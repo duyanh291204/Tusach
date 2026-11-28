@@ -2982,15 +2982,15 @@ body {
 
 .bai-crop-btn {
   position: absolute;
-  top: 4px;
-  left: 4px;
-  height: 20px;
-  padding: 0 6px;
-  border-radius: 3px;
-  background: rgba(18, 17, 16, 0.84);
+  top: 3px;
+  left: 3px;
+  height: 16px;
+  padding: 0 5px;
+  border-radius: 2px;
+  background: rgba(18, 17, 16, 0.82);
   border: 1px solid rgba(255, 255, 255, 0.22);
   color: #FFF;
-  font-size: 10px;
+  font-size: 8.5px;
   font-weight: 600;
   line-height: 1;
   display: inline-flex;
@@ -6408,7 +6408,7 @@ function openImageCropper(file, opts = {}) {
           cleanup();
           try {
             const orig = await compressImageFile(file, 0, 0, 1.0);
-            resolve(orig);
+            resolve(opts.returnMeta ? { dataUrl: orig, cropMeta: null } : orig);
           } catch {
             resolve(null);
           }
@@ -6445,8 +6445,18 @@ function openImageCropper(file, opts = {}) {
           octx.restore();
 
           const dataUrl = outCanvas.toDataURL("image/jpeg", quality);
+          const cropMeta = {
+            aspect,
+            rotation,
+            zoom,
+            panFracX: boxW > 0 ? panX / boxW : 0,
+            panFracY: boxH > 0 ? panY / boxH : 0,
+            maxW,
+            maxH,
+            quality,
+          };
           cleanup();
-          resolve(dataUrl);
+          resolve(opts.returnMeta ? { dataUrl, cropMeta } : dataUrl);
         };
 
         canvas.addEventListener("pointerdown", onPointerDown);
@@ -6465,6 +6475,66 @@ function openImageCropper(file, opts = {}) {
           computeGeometry();
           drawStage();
         });
+      };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+function applyCropParamsToFile(file, meta) {
+  return new Promise((resolve) => {
+    if (!file || !meta) return resolve(null);
+    const reader = new FileReader();
+    reader.onerror = () => resolve(null);
+    reader.onload = () => {
+      const img = new Image();
+      img.onerror = () => resolve(null);
+      img.onload = () => {
+        const rotation = meta.rotation || 0;
+        const swapped = rotation % 180 !== 0;
+        const rw = swapped ? img.height : img.width;
+        const rh = swapped ? img.width : img.height;
+        const effAspect = meta.aspect > 0 ? meta.aspect : rw / rh;
+        const maxW = meta.maxW || 1400;
+        const maxH = meta.maxH || 2100;
+        const quality = meta.quality !== undefined ? meta.quality : 1.0;
+
+        let outW = maxW;
+        let outH = Math.round(outW / effAspect);
+        if (outH > maxH) {
+          outH = maxH;
+          outW = Math.round(outH * effAspect);
+        }
+        const outCanvas = document.createElement("canvas");
+        outCanvas.width = Math.max(1, outW);
+        outCanvas.height = Math.max(1, outH);
+        const octx = outCanvas.getContext("2d");
+        octx.fillStyle = "#FFFFFF";
+        octx.fillRect(0, 0, outCanvas.width, outCanvas.height);
+
+        const zoom = Math.max(1, Number(meta.zoom) || 1);
+        const baseScaleOut = Math.max(outCanvas.width / rw, outCanvas.height / rh);
+        const totalScale = baseScaleOut * zoom;
+        const drawW = rw * totalScale;
+        const drawH = rh * totalScale;
+        const maxPanX = Math.max(0, (drawW - outCanvas.width) / 2);
+        const maxPanY = Math.max(0, (drawH - outCanvas.height) / 2);
+        const panXOut = Math.max(-maxPanX, Math.min(maxPanX, (meta.panFracX || 0) * outCanvas.width));
+        const panYOut = Math.max(-maxPanY, Math.min(maxPanY, (meta.panFracY || 0) * outCanvas.height));
+
+        octx.save();
+        octx.translate(outCanvas.width / 2 + panXOut, outCanvas.height / 2 + panYOut);
+        octx.rotate((rotation * Math.PI) / 180);
+        octx.drawImage(
+          img,
+          (-img.width * totalScale) / 2,
+          (-img.height * totalScale) / 2,
+          img.width * totalScale,
+          img.height * totalScale
+        );
+        octx.restore();
+        resolve(outCanvas.toDataURL("image/jpeg", quality));
       };
       img.src = reader.result;
     };
@@ -8570,6 +8640,7 @@ function openBatchAttachImagesModal(seriesId, sectionId) {
           + Chọn nhiều ảnh
           <input type="file" id="baiFileInput" accept="image/*" multiple style="display:none;" />
         </label>
+        <button type="button" class="btn btn-sm" id="baiBatchCropBtn" style="display:none;" title="Cắt mẫu 1 ảnh rồi tự áp dụng khung cắt đó cho toàn bộ danh sách">Cắt 1 loạt</button>
         <button type="button" class="btn btn-sm" id="baiReverseBtn" style="display:none;">Đảo ngược thứ tự</button>
         <button type="button" class="btn btn-sm btn-danger" id="baiClearAllBtn" style="display:none;">Xoá hết</button>
       </div>
@@ -8594,6 +8665,7 @@ function openBatchAttachImagesModal(seriesId, sectionId) {
       const startNumIn = body.querySelector("#baiStartNumIn");
       const autoCreateChk = body.querySelector("#baiAutoCreateChk");
       const fileIn = body.querySelector("#baiFileInput");
+      const batchCropBtn = body.querySelector("#baiBatchCropBtn");
       const revBtn = body.querySelector("#baiReverseBtn");
       const clearBtn = body.querySelector("#baiClearAllBtn");
       const summaryBox = body.querySelector("#baiSummaryBox");
@@ -8641,6 +8713,7 @@ function openBatchAttachImagesModal(seriesId, sectionId) {
       const renderPreview = () => {
         fromWrap.style.display = modeSel.value === "fromNum" ? "grid" : "none";
         const has = pickedItems.length > 0;
+        batchCropBtn.style.display = has && !isBusy ? "" : "none";
         revBtn.style.display = pickedItems.length > 1 && !isBusy ? "" : "none";
         clearBtn.style.display = has && !isBusy ? "" : "none";
         applyBtn.disabled = !has || isBusy;
@@ -8808,6 +8881,40 @@ function openBatchAttachImagesModal(seriesId, sectionId) {
         const files = [...(e.target.files || [])];
         e.target.value = "";
         appendFiles(files);
+      });
+
+      batchCropBtn.addEventListener("click", async () => {
+        if (isBusy || !pickedItems.length) return;
+        const res = await openImageCropper(pickedItems[0].file, {
+          ratio: 2 / 3,
+          maxW: 1400,
+          maxH: 2100,
+          quality: 1.0,
+          returnMeta: true,
+          title: `Cắt mẫu áp dụng cho cả ${pickedItems.length} ảnh`,
+        });
+        if (!res || !res.dataUrl) return;
+        if (!res.cropMeta) {
+          // Người dùng bấm "Dùng ảnh gốc" -> bỏ cắt toàn bộ
+          pickedItems.forEach((it) => { it.croppedDataUrl = ""; });
+          renderPreview();
+          showToast("Đã đặt lại dùng ảnh gốc cho toàn bộ.");
+          return;
+        }
+        isBusy = true;
+        applyBtn.disabled = true;
+        batchCropBtn.disabled = true;
+        pickedItems[0].croppedDataUrl = res.dataUrl;
+        for (let i = 1; i < pickedItems.length; i++) {
+          summaryBox.textContent = `Đang cắt hàng loạt ${i + 1}/${pickedItems.length}...`;
+          const cutUrl = await applyCropParamsToFile(pickedItems[i].file, res.cropMeta);
+          if (cutUrl) pickedItems[i].croppedDataUrl = cutUrl;
+        }
+        isBusy = false;
+        batchCropBtn.disabled = false;
+        SFX.success();
+        renderPreview();
+        showToast(`Đã cắt đồng loạt xong ${pickedItems.length} ảnh!`);
       });
 
       revBtn.addEventListener("click", () => {
