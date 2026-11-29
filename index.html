@@ -2545,17 +2545,22 @@ body {
   color: var(--muted);
 }
 
-/* Khung tủ gỗ vuông vức, đồng bộ màu gỗ trầm sang trọng của Tủ kính */
+/* Khung tủ gỗ nâu hiện đại (tông sồi nâu / óc chó sáng ấm áp, không quá đậm) */
 .shelf-bookcase {
   position: relative;
   border-radius: 2px;
   padding: 11px 11px 13px;
-  background: linear-gradient(155deg, #4C4E52 0%, #34363A 52%, #232528 100%);
-  border: 1.5px solid rgba(228, 234, 242, 0.16);
+  background: linear-gradient(155deg, #A47E5A 0%, #866243 52%, #6D4E34 100%);
+  border: 1.5px solid rgba(248, 232, 210, 0.28);
   box-shadow:
-    0 12px 28px rgba(0, 0, 0, 0.32),
-    inset 0 1px 0 rgba(255, 240, 215, 0.22),
-    inset 0 -2px 6px rgba(0, 0, 0, 0.48);
+    0 10px 24px rgba(59, 40, 24, 0.22),
+    inset 0 1px 0 rgba(255, 244, 224, 0.34),
+    inset 0 -2px 6px rgba(45, 28, 16, 0.32);
+}
+
+[data-theme="dark"] .shelf-bookcase {
+  background: linear-gradient(155deg, #8B694A 0%, #705238 52%, #59402B 100%);
+  border-color: rgba(240, 218, 190, 0.2);
 }
 
 [data-theme="midnight"] .shelf-bookcase {
@@ -2579,12 +2584,12 @@ body {
   align-items: center;
   padding: 2px 6px 5px;
   font-size: 10px;
-  color: rgba(224, 230, 238, 0.72);
+  color: rgba(255, 245, 230, 0.84);
   letter-spacing: 0.05em;
   text-transform: uppercase;
 }
 
-/* Hốc tủ gỗ sâu vuông vức giống nền Tủ kính */
+/* Hốc tủ gỗ nâu ấm hiện đại có vân gỗ mịn */
 .shelf-row {
   position: relative;
   display: flex;
@@ -2596,19 +2601,34 @@ body {
   scrollbar-width: none;
   perspective: 720px;
   background:
-    radial-gradient(ellipse 85% 42% at 50% 0%, rgba(228, 235, 244, 0.11) 0%, transparent 72%),
+    radial-gradient(ellipse 85% 42% at 50% 0%, rgba(255, 240, 218, 0.14) 0%, transparent 72%),
     repeating-linear-gradient(
       90deg,
-      rgba(230, 236, 244, 0.03) 0px,
-      rgba(230, 236, 244, 0.03) 2px,
-      rgba(0, 0, 0, 0.16) 2px,
-      rgba(0, 0, 0, 0.16) 6px,
+      rgba(255, 240, 218, 0.04) 0px,
+      rgba(255, 240, 218, 0.04) 2px,
+      rgba(45, 26, 12, 0.12) 2px,
+      rgba(45, 26, 12, 0.12) 6px,
       transparent 6px,
       transparent 16px
     ),
-    linear-gradient(180deg, #2B2D30 0%, #1F2124 58%, #151719 100%);
+    linear-gradient(180deg, #6E5038 0%, #593E2A 58%, #473020 100%);
   border-radius: 1px 1px 0 0;
-  box-shadow: inset 0 10px 18px rgba(0, 0, 0, 0.58), inset 0 0 0 1px rgba(228, 234, 242, 0.08);
+  box-shadow: inset 0 8px 16px rgba(32, 18, 8, 0.42), inset 0 0 0 1px rgba(255, 238, 214, 0.12);
+}
+
+[data-theme="dark"] .shelf-row {
+  background:
+    radial-gradient(ellipse 85% 42% at 50% 0%, rgba(255, 236, 210, 0.1) 0%, transparent 72%),
+    repeating-linear-gradient(
+      90deg,
+      rgba(255, 238, 215, 0.03) 0px,
+      rgba(255, 238, 215, 0.03) 2px,
+      rgba(30, 18, 8, 0.14) 2px,
+      rgba(30, 18, 8, 0.14) 6px,
+      transparent 6px,
+      transparent 16px
+    ),
+    linear-gradient(180deg, #5A412E 0%, #483323 58%, #38261A 100%);
 }
 
 [data-theme="midnight"] .shelf-row {
@@ -2621,19 +2641,24 @@ body {
   display: none;
 }
 
-/* Tấm ván gỗ ngang vuông vức đồng bộ màu gỗ tủ kính */
+/* Tấm ván gỗ ngang nâu ấm hiện đại, mặt trên sáng nhẹ đón ánh sáng */
 .shelf-plank {
   height: 13px;
   margin: 0;
   border-radius: 1px;
-  background: linear-gradient(180deg, #595B60 0px, #43464B 2.5px, #303236 65%, #202226 100%);
-  border-top: 1px solid rgba(232, 238, 246, 0.24);
-  border-bottom: 1px solid rgba(10, 12, 14, 0.85);
+  background: linear-gradient(180deg, #B9926C 0px, #9B7552 2.5px, #805D3F 65%, #65472F 100%);
+  border-top: 1px solid rgba(255, 244, 226, 0.38);
+  border-bottom: 1px solid rgba(48, 30, 16, 0.65);
   box-shadow:
-    0 8px 16px rgba(0, 0, 0, 0.56),
-    inset 0 -2px 3px rgba(0, 0, 0, 0.4);
+    0 6px 14px rgba(38, 22, 10, 0.34),
+    inset 0 -2px 3px rgba(45, 26, 12, 0.28);
   position: relative;
   z-index: 4;
+}
+
+[data-theme="dark"] .shelf-plank {
+  background: linear-gradient(180deg, #9E7B59 0px, #826245 2.5px, #6B4F37 65%, #533C29 100%);
+  border-top-color: rgba(255, 240, 218, 0.28);
 }
 
 [data-theme="midnight"] .shelf-plank {
@@ -4765,6 +4790,11 @@ function compactImagesInState(obj) {
   });
 
   obj.images = nextPool;
+  if (obj === state) {
+    for (const key of imgBlobUrlCache.keys()) {
+      if (!nextPool[key]) invalidateImgBlobCache(key);
+    }
+  }
 }
 
 // Tạo bản sao chỉ gồm chữ & số (bỏ ảnh) siêu nhẹ để cất dự phòng khẩn cấp vào localStorage
@@ -7759,6 +7789,7 @@ function openSeriesForm(existingId = null, initialMode = "single") {
         state.lastEntry = { ...last, publisher, category };
       }
 
+      pushUndo(`thêm bộ "${title}"`);
       state.series.unshift(newS);
       saveState();
       renderBooks();
@@ -8128,9 +8159,7 @@ function openSectionForm(seriesId, sectionId = null) {
 
     previewEl.addEventListener("click", () => {
       if (!currentSecImg) return;
-      openImageLightbox(currentSecImg, `${s.title} — ${nameInput.value || "Mục"}`, () =>
-        openSectionForm(seriesId, sectionId)
-      );
+      openFormImgOverlay(currentSecImg);
     });
 
     const undoSecImgBtn = body.querySelector("#undoSecImgBtn");
@@ -8197,11 +8226,12 @@ function openSectionForm(seriesId, sectionId = null) {
           note: fd.get("note").trim(),
           volumes: [],
         };
+        pushUndo(`tạo mục "${name}"`);
         s.sections.push(newSec);
         saveState();
         renderBooks();
         openSectionDetail(seriesId, newSec.id);
-        showToast(`Đã tạo mục "${name}".`);
+        showToast(`Đã tạo mục "${name}".`, { undoable: true });
       }
     });
   });
@@ -8382,6 +8412,7 @@ function openSectionDetail(seriesId, sectionId) {
       const pp = lastVol
         ? Number(lastVol.paidPrice) || 0
         : Math.round(cp * (1 - (Number(last.discount) || 0) / 100));
+      pushUndo(`thêm nhanh Tập ${nextQuickNum} (${s.title})`);
       sec.volumes = sec.volumes || [];
       sec.volumes.push({
         id: uid(),
@@ -8401,7 +8432,7 @@ function openSectionDetail(seriesId, sectionId) {
       renderSpending();
       openSectionDetail(seriesId, sectionId);
       notifyCapooEvent("added");
-      showToast(`Đã thêm nhanh Tập ${nextQuickNum} (${fmtMoney(pp)}).`);
+      showToast(`Đã thêm nhanh Tập ${nextQuickNum} (${fmtMoney(pp)}).`, { undoable: true });
     });
 
     const secUndoBtn = body.querySelector("#secUndoBtn");
@@ -8586,9 +8617,7 @@ function openVolumeForm(seriesId, sectionId, volId = null, prefillVolNum = null)
 
     previewEl.addEventListener("click", () => {
       if (!currentImg) return;
-      openImageLightbox(currentImg, `${s.title} — ${sec.name} (Tập ${defaultNum})`, () =>
-        openVolumeForm(seriesId, sectionId, volId, prefillVolNum)
-      );
+      openFormImgOverlay(currentImg);
     });
 
     const undoVolImgBtn = body.querySelector("#undoVolImgBtn");
@@ -8675,8 +8704,8 @@ function openVolumeForm(seriesId, sectionId, volId = null, prefillVolNum = null)
         date: fd.get("date") || todayISO(),
         isLegacy: Boolean(volLegacyChk && volLegacyChk.checked),
         image: currentImg,
-        readState: "",
-        lentTo: "", 
+        readState: v?.readState || "",
+        lentTo: v?.lentTo || "",
         note: fd.get("note").trim(),
         groupId: v?.groupId || "",
         groupLabel: v?.groupLabel || "",
@@ -8907,7 +8936,7 @@ function openBulkVolumeForm(seriesId, sectionId) {
       const file = e.target.files?.[0];
       e.target.value = "";
       if (!file) return;
-      const cropped = await openImageCropper(file, { ratio: looksLikeBox ? 4 / 3 : 2 / 3, maxW: 1200, maxH: 1600, quality: 0.88, title: "Cắt ảnh đợt tập / Boxset" });
+      const cropped = await openImageCropper(file, { ratio: looksLikeBox ? 4 / 3 : 2 / 3, maxW: 760, maxH: 1140, quality: 0.85, title: "Cắt ảnh đợt tập / Boxset" });
       if (cropped) {
         sharedImg = cropped;
         imgPrev.innerHTML = `<img src="${esc(sharedImg)}" alt="" />`;
@@ -9374,6 +9403,15 @@ function openBatchAttachImagesModal(seriesId, sectionId) {
 }
 
 // Lightbox xem ảnh to chung cho Tập & Quà
+function openFormImgOverlay(imgSrc) {
+  if (!imgSrc) return;
+  const ov = document.createElement("div");
+  ov.style.cssText = "position:fixed;inset:0;z-index:85;background:rgba(12,11,10,0.88);display:flex;align-items:center;justify-content:center;padding:16px;cursor:zoom-out;";
+  ov.innerHTML = `<img src="${esc(imgSrc)}" style="max-width:100%;max-height:85dvh;object-fit:contain;border-radius:4px;box-shadow:0 12px 32px rgba(0,0,0,0.5);" />`;
+  ov.addEventListener("click", () => ov.remove());
+  document.body.appendChild(ov);
+}
+
 function openImageLightbox(imgSrc, caption, onBack = null, opts = null) {
   const canEdit = Boolean(opts && typeof opts.onReplace === "function");
   const editLabel = (opts && opts.editLabel) || "Sửa ảnh bìa";
@@ -10052,7 +10090,7 @@ function openQuickCoverModal(initialTab = "single") {
         setStatus("Đang nén ảnh siêu nhẹ...", "", true);
         try {
           const [coverUrl, aiObj] = await Promise.all([
-            compressImageFile(f, 360, 540, 0.78),
+            compressImageFile(f, 760, 1140, 0.85),
             prepareImageForAI(f, 720, 0.72),
           ]);
           frontCoverData = coverUrl;
@@ -10206,7 +10244,7 @@ function openQuickCoverModal(initialTab = "single") {
 
             try {
               const [coverData, aiObj] = await Promise.all([
-                compressImageFile(fObj.file, 360, 540, 0.76),
+                compressImageFile(fObj.file, 760, 1140, 0.85),
                 prepareImageForAI(fObj.file, 560, 0.68),
               ]);
 
@@ -10243,7 +10281,7 @@ function openQuickCoverModal(initialTab = "single") {
               });
             } catch (err) {
               let fallbackThumb = "";
-              try { fallbackThumb = await compressImageFile(fObj.file, 360, 540, 0.76); } catch {}
+              try { fallbackThumb = await compressImageFile(fObj.file, 760, 1140, 0.85); } catch {}
               results.push({
                 coverData: fallbackThumb,
                 seriesTitle: "",
@@ -12467,6 +12505,7 @@ function openGiftGroupForm(groupId = null) {
       const title = fd.get("title").trim();
       if (!title) return;
       if (g) {
+        pushUndo(`sửa bộ quà "${g.title}"`);
         g.title = title;
         g.publisher = fd.get("publisher");
         g.note = fd.get("note").trim();
@@ -12475,8 +12514,9 @@ function openGiftGroupForm(groupId = null) {
         renderMerch();
         renderSpending();
         openGiftGroupDetail(g.id);
-        showToast("Đã cập nhật.");
+        showToast("Đã cập nhật.", { undoable: true });
       } else {
+        pushUndo(`tạo bộ quà "${title}"`);
         const newG = {
           id: uid(),
           title,
@@ -12490,7 +12530,7 @@ function openGiftGroupForm(groupId = null) {
         saveState();
         renderMerch();
         openGiftGroupDetail(newG.id);
-        showToast(`Đã tạo "${title}" — thêm các món quà vào đây nhé.`);
+        showToast(`Đã tạo "${title}" — thêm các món quà vào đây nhé.`, { undoable: true });
       }
     });
   });
@@ -12749,7 +12789,7 @@ function openGiftItemForm(groupId, giftId = null) {
 
     previewEl.addEventListener("click", () => {
       if (!currentImage) return;
-      openImageLightbox(currentImage, it ? it.name : g.title, () => openGiftItemForm(groupId, giftId));
+      openFormImgOverlay(currentImage);
     });
 
     const undoGiftImgBtn = body.querySelector("#undoGiftImgBtn");
@@ -12786,7 +12826,7 @@ function openGiftItemForm(groupId, giftId = null) {
       const file = e.target.files?.[0];
       e.target.value = "";
       if (!file) return;
-      const cropped = await openImageCropper(file, { ratio: 1, maxW: 1400, maxH: 1400, quality: 1.0, title: "Cắt ảnh quà" });
+      const cropped = await openImageCropper(file, { ratio: 1, maxW: 760, maxH: 760, quality: 0.85, title: "Cắt ảnh quà" });
       if (cropped) {
         setGiftPreview(cropped);
         if (undoGiftImgBtn) undoGiftImgBtn.style.display = "none";
@@ -12831,6 +12871,7 @@ function openGiftItemForm(groupId, giftId = null) {
         const idx = g.gifts.findIndex((x) => x.id === giftId);
         g.gifts[idx] = rec;
       } else {
+        pushUndo(`thêm quà "${rec.name}"`);
         g.gifts.unshift(rec);
       }
       saveState();
@@ -13167,6 +13208,7 @@ function openManualPinForm(editId = null) {
         manual: true,
       };
       if (!rec.title) return;
+      pushUndo(existing ? `sửa kèo "${existing.title}"` : `thêm kèo "${rec.title}"`);
       if (existing) {
         const idx = state.pinned.findIndex((x) => x.id === existing.id);
         state.pinned[idx] = rec;
@@ -13274,6 +13316,7 @@ function openQuickImportFromNews(item) {
       const name = fd.get("name").trim();
       const coverPrice = Math.max(0, Number(fd.get("coverPrice")) || 0);
       const paidPrice = Math.max(0, Number(fd.get("paidPrice")) || 0);
+      pushUndo(`nhập kho nhanh "${name}"`);
 
       if (fd.get("target") === "book") {
         let existing = state.series.find((s) => normVN(s.title) === normVN(name));
@@ -13636,17 +13679,23 @@ function renderSpending(animateSpending = false) {
         if (!p) return;
         const val = prompt(`Nhập số tiền dự chi (VNĐ) cho "${p.title}":`, String(p.estPrice || 0));
         if (val === null) return;
+        pushUndo(`đổi dự chi "${p.title}"`);
         p.estPrice = Math.max(0, Number(val.replace(/[^\d]/g, "")) || 0);
         saveState();
         renderSpending();
+        showToast("Đã cập nhật dự chi.", { undoable: true });
       });
     });
     pinContainer.querySelectorAll("[data-unpin]").forEach((btn) => {
       btn.addEventListener("click", () => {
+        const targetPin = state.pinned.find((x) => x.id === btn.dataset.unpin);
+        pushUndo(`bỏ ghim "${targetPin ? targetPin.title : "dự chi"}"`);
         state.pinned = state.pinned.filter((x) => x.id !== btn.dataset.unpin);
         saveState();
         renderNews();
         renderSpending();
+        SFX.del();
+        showToast("Đã bỏ khỏi dự chi.", { undoable: true });
       });
     });
   }
@@ -14351,7 +14400,7 @@ document.getElementById("importFileInput").addEventListener("change", async (e) 
 
     // Tương thích ngược 100% với file .json cũ
     if (sizeMB > 20) {
-      showToast(`Đang đọc file cũ (${sizeMB.toFixed(1)} MB) & tự tối ưu ảnh 1080×1620...`, { duration: 15000 });
+      showToast(`Đang đọc file cũ (${sizeMB.toFixed(1)} MB) & tự tối ưu ảnh 760×1140...`, { duration: 15000 });
     }
     const rawText = await file.text();
     const parsed = JSON.parse(rawText);
@@ -14363,7 +14412,7 @@ document.getElementById("importFileInput").addEventListener("change", async (e) 
     if (sizeMB > 18) {
       const res = await optimizeAllImagesInState(migrated, (cur, tot) => {
         if (cur % 5 === 0 || cur === tot) {
-          showToast(`Đang tối ưu ảnh ${cur}/${tot} (1080×1620)...`, { duration: 6000 });
+          showToast(`Đang tối ưu ảnh ${cur}/${tot} (760×1140)...`, { duration: 6000 });
         }
       });
       invalidateImgBlobCache();
@@ -17872,9 +17921,9 @@ function openVolumeBookFlip(seriesId, sectionId, volId) {
       if (!file) return;
       const cropped = await openImageCropper(file, {
         ratio: 2 / 3,
-        maxW: 1080,
-        maxH: 1620,
-        quality: 0.88,
+        maxW: 760,
+        maxH: 1140,
+        quality: 0.85,
         title: `Cắt ảnh tập ${v.number}`,
       });
       if (!cropped) return;
