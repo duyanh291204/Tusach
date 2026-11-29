@@ -4438,9 +4438,7 @@ body {
         <button class="icon-btn undo-ready" id="undoBtn" title="Hoàn tác thao tác vừa rồi">
           <span id="undoBtnLabel">Hoàn tác</span>
         </button>
-        <button class="icon-btn" id="soundBtn" title="Bật / tắt âm thanh" style="padding:0 8px;">
-          <svg id="soundIconSvg" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
-        </button>
+
         <button class="icon-btn" id="themeBtn" title="Đổi bảng màu giấy">
           <span class="theme-dot-mini" id="themeDotMini"></span>
           <span id="themeLabel">Giấy ấm</span>
@@ -4596,8 +4594,8 @@ body {
               <button class="btn btn-sm" id="editBudgetBtn">Đổi hạn mức</button>
             </div>
           </div>
-          <div style="display:flex; justify-content:space-between; font-size:12.5px; margin-bottom:6px;">
-            <span class="mono" id="budgetSpentText">0đ</span>
+          <div style="display:flex; align-items:baseline; gap:6px; flex-wrap:wrap; font-size:13px; margin-bottom:6px;">
+            <span class="mono" id="budgetSpentText" style="font-weight:700;">0đ</span>
             <span class="mono small-muted" id="budgetLimitText">/ 1.000.000đ</span>
           </div>
           <div class="budget-cat-wrap" id="budgetCatWrap">
@@ -8577,7 +8575,6 @@ function openSectionDetail(seriesId, sectionId) {
       </div>
       <div style="display:flex; gap:5px; flex-wrap:wrap;">
         ${typeof undoStack !== "undefined" && undoStack.length ? `<button type="button" class="btn btn-sm" id="secUndoBtn" style="border-color:var(--accent); color:var(--accent); background:var(--accent-soft);" title="Hoàn tác: ${esc(undoStack[undoStack.length - 1].label)}">↺ Hoàn tác</button>` : ""}
-        <button type="button" class="btn btn-sm btn-accent mono" id="quickAddNextVolBtn" title="Thêm nhanh 1 chạm theo giá tập trước">+ T.${nextQuickNum}</button>
         <button type="button" class="btn btn-sm" id="addBulkVolBtn">+ Nhiều tập</button>
         <button type="button" class="btn btn-sm btn-primary" id="addOneVolBtn">+ 1 tập</button>
       </div>
@@ -8616,37 +8613,7 @@ function openSectionDetail(seriesId, sectionId) {
       btn.addEventListener("click", () => openVolumeForm(seriesId, sectionId, null, Number(btn.dataset.addMissing)));
     });
 
-    // 1-Tap Quick Add Next Volume!
-    body.querySelector("#quickAddNextVolBtn").addEventListener("click", (ev) => {
-      SFX.pop();
-      spawnCelebrationFromEl(ev.currentTarget, 12);
-      const last = { ...DEFAULT_STATE.lastEntry, ...(state.lastEntry || {}) };
-      const cp = lastVol ? Number(lastVol.coverPrice) || 0 : Number(last.coverPrice) || 35000;
-      const pp = lastVol
-        ? Number(lastVol.paidPrice) || 0
-        : Math.round(cp * (1 - (Number(last.discount) || 0) / 100));
-      pushUndo(`thêm nhanh Tập ${nextQuickNum} (${s.title})`);
-      sec.volumes = sec.volumes || [];
-      sec.volumes.push({
-        id: uid(),
-        number: nextQuickNum,
-        coverPrice: cp,
-        paidPrice: pp,
-        date: todayISO(),
-        image: "",
-        readState: "Chưa đọc",
-        lentTo: "",
-        note: "",
-        groupId: "",
-        groupLabel: "",
-      });
-      saveState();
-      renderBooks();
-      renderSpending();
-      openSectionDetail(seriesId, sectionId);
-      notifyCapooEvent("added");
-      showToast(`Đã thêm nhanh Tập ${nextQuickNum} (${fmtMoney(pp)}).`, { undoable: true });
-    });
+
 
     const secUndoBtn = body.querySelector("#secUndoBtn");
     if (secUndoBtn) {
@@ -13275,6 +13242,15 @@ function renderNews() {
                     <div class="news-body">
                       <div class="news-text">
                         <h3 class="news-title">${esc(it.title)}</h3>
+                        ${
+                          it.linkedSeriesTitle || it.targetVol
+                            ? `<div class="small-muted" style="margin-top:2px;">
+                                 ${it.linkedSeriesTitle ? `Bộ: <strong>${esc(it.linkedSeriesTitle)}</strong>` : ""}
+                                 ${it.linkedSectionName ? ` · ${esc(it.linkedSectionName)}` : ""}
+                                 ${it.targetVol ? ` · Tập ${esc(it.targetVol)}` : ""}
+                               </div>`
+                            : ""
+                        }
                         ${it.estPrice ? `<div class="mono small-muted" style="margin-top:3px;">Dự chi: <strong>${fmtMoney(it.estPrice)}</strong></div>` : ""}
                       </div>
                     </div>
@@ -13360,33 +13336,60 @@ function renderNews() {
 
 function openManualPinForm(editId = null) {
   const existing = editId ? state.pinned.find((x) => x.id === editId) : null;
+  const allSeries = [...(state.series || [])].sort((a, b) => (a.title || "").localeCompare(b.title || "", "vi"));
+  const matchedInit = existing?.linkedSeriesId
+    ? allSeries.find((s) => s.id === existing.linkedSeriesId)
+    : existing?.title
+    ? findMatchingSeriesByTitle(existing.title)
+    : null;
+  const initSeriesId = matchedInit ? matchedInit.id : "__new__";
+
   const html = `
     <form id="manualPinForm" class="form-grid">
       <div class="field">
-        <label>Tên bộ / Kèo cần săn *</label>
-        <input name="title" required value="${esc(existing?.title || "")}" placeholder="VD: Naruto Boxset 4-5-6, Dungeon Meshi tập 14 ĐB..." />
+        <label>Gắn với bộ truyện / sách</label>
+        <select name="linkedSeriesId" id="pinSeriesSel">
+          <option value="__new__" ${initSeriesId === "__new__" ? "selected" : ""}>+ Bộ mới / Kèo độc lập</option>
+          ${allSeries
+            .map((s) => `<option value="${s.id}" ${s.id === initSeriesId ? "selected" : ""}>${esc(s.title)} (${esc(s.publisher)})</option>`)
+            .join("")}
+        </select>
+      </div>
+      <div class="field">
+        <label id="pinTitleLabel">Tên bộ / Kèo cần săn *</label>
+        <input name="title" id="pinTitleInput" required value="${esc(existing?.title || "")}" placeholder="VD: Naruto Boxset 4-5-6, Dungeon Meshi tập 14 ĐB..." />
       </div>
       <div class="form-row-2">
         <div class="field">
           <label>Nhà xuất bản</label>
-          <select name="publisher">
+          <select name="publisher" id="pinPubSel">
             ${["Kim Đồng", "Trẻ", "IPM", "Nhã Nam", "Khác"]
-              .map((p) => `<option value="${p}" ${(existing?.publisher || "Kim Đồng") === p ? "selected" : ""}>${p}</option>`)
+              .map((p) => `<option value="${p}" ${(existing?.publisher || matchedInit?.publisher || "Kim Đồng") === p ? "selected" : ""}>${p}</option>`)
               .join("")}
           </select>
         </div>
         <div class="field">
           <label>Loại kèo</label>
-          <select name="type">
+          <select name="type" id="pinTypeSel">
             ${[
               ["new", "Truyện / Tập mới"],
               ["reprint", "Tái bản / Boxset"],
-              ["gift", "Bản ĐB / Quà"],
+              ["gift", "Quà kèm / Bản ĐB"],
               ["fes", "Fes / Sự kiện"],
             ]
               .map(([val, lbl]) => `<option value="${val}" ${(existing?.type || "new") === val ? "selected" : ""}>${lbl}</option>`)
               .join("")}
           </select>
+        </div>
+      </div>
+      <div class="form-row-2" id="pinTargetExtraRow">
+        <div class="field" id="pinTargetSecWrap">
+          <label>Mục trong bộ (nếu săn tập)</label>
+          <select name="linkedSectionName" id="pinSecSel"></select>
+        </div>
+        <div class="field" id="pinTargetVolWrap">
+          <label>Tập cần săn (tuỳ chọn)</label>
+          <input name="targetVol" id="pinTargetVolIn" value="${esc(existing?.targetVol || "")}" placeholder="VD: 15 hoặc 15-16" />
         </div>
       </div>
       <div class="form-row-2">
@@ -13400,8 +13403,8 @@ function openManualPinForm(editId = null) {
         </div>
       </div>
       <div class="field">
-        <label>Quà kèm / Ghi chú</label>
-        <input name="gift" value="${esc(existing?.gift || "")}" placeholder="VD: Kèm tranh Metalize, săn trên Fahasa 0h..." />
+        <label id="pinGiftLabel">Quà kèm / Ghi chú</label>
+        <input name="gift" id="pinGiftInput" value="${esc(existing?.gift || "")}" placeholder="VD: Kèm tranh Metalize, Standee, săn trên Fahasa 0h..." />
       </div>
       <div class="field">
         <label>Link bài Facebook / TikTok / Shopee (tuỳ chọn)</label>
@@ -13414,23 +13417,88 @@ function openManualPinForm(editId = null) {
     </form>`;
 
   openModal(existing ? "Sửa kèo săn" : "Thêm kèo săn / Wishlist", html, (body) => {
+    const serSel = body.querySelector("#pinSeriesSel");
+    const titleIn = body.querySelector("#pinTitleInput");
+    const titleLbl = body.querySelector("#pinTitleLabel");
+    const pubSel = body.querySelector("#pinPubSel");
+    const typeSel = body.querySelector("#pinTypeSel");
+    const secSel = body.querySelector("#pinSecSel");
+    const volIn = body.querySelector("#pinTargetVolIn");
+    const giftLbl = body.querySelector("#pinGiftLabel");
+    const giftIn = body.querySelector("#pinGiftInput");
+
+    const syncSeriesMeta = (fromUserChange = false) => {
+      const sid = serSel.value;
+      const sObj = sid !== "__new__" ? state.series.find((x) => x.id === sid) : null;
+      const isGiftType = typeSel.value === "gift" || typeSel.value === "fes";
+
+      if (sObj) {
+        if (fromUserChange) {
+          pubSel.value = ["Kim Đồng", "Trẻ", "IPM", "Nhã Nam", "Khác"].includes(sObj.publisher) ? sObj.publisher : "Khác";
+          if (!titleIn.value.trim() || titleIn.dataset.autoFilled === "1") {
+            titleIn.value = sObj.title;
+            titleIn.dataset.autoFilled = "1";
+          }
+        }
+        titleLbl.textContent = "Tên kèo săn (có thể ghi rõ tập / quà) *";
+        const secs = sObj.sections || [];
+        const savedSec = existing?.linkedSectionName || "";
+        secSel.innerHTML =
+          secs
+            .map((sec) => `<option value="${esc(sec.name)}" ${sec.name === savedSec ? "selected" : ""}>${esc(sec.name)} (${(sec.volumes || []).length} tập)</option>`)
+            .join("") +
+          `<option value="Limited" ${savedSec === "Limited" ? "selected" : ""}>+ Mục Limited</option>` +
+          `<option value="Boxset" ${savedSec === "Boxset" ? "selected" : ""}>+ Mục Boxset</option>` +
+          `<option value="Bản thường" ${!secs.length && !savedSec ? "selected" : ""}>Bản thường</option>`;
+
+        if (fromUserChange && !volIn.value.trim() && !isGiftType) {
+          const allV = getAllSeriesVolumes(sObj);
+          const maxV = allV.reduce((m, v) => Math.max(m, Math.floor(Number(v.number) || 0)), 0);
+          if (maxV > 0) volIn.placeholder = `Gợi ý: Tập ${maxV + 1}`;
+        }
+      } else {
+        titleLbl.textContent = "Tên bộ / Kèo cần săn *";
+        secSel.innerHTML = `<option value="Bản thường">Bản thường</option><option value="Limited">Limited</option><option value="Boxset">Boxset</option>`;
+      }
+
+      giftLbl.textContent = isGiftType ? "Tên món quà cần săn *" : "Quà kèm / Ghi chú";
+      giftIn.placeholder = isGiftType ? "VD: Standee mica, Shikishi, Card bo góc..." : "VD: Kèm tranh Metalize, săn trên Fahasa 0h...";
+    };
+
+    titleIn.addEventListener("input", () => {
+      delete titleIn.dataset.autoFilled;
+    });
+    serSel.addEventListener("change", () => syncSeriesMeta(true));
+    typeSel.addEventListener("change", () => syncSeriesMeta(false));
+    syncSeriesMeta(false);
+
     body.querySelector("#cancelPinBtn").addEventListener("click", closeModal);
     body.querySelector("#manualPinForm").addEventListener("submit", (e) => {
       e.preventDefault();
       const fd = new FormData(e.target);
+      const sid = String(fd.get("linkedSeriesId") || "__new__");
+      const sObj = sid !== "__new__" ? state.series.find((x) => x.id === sid) : null;
+      const targetVol = String(fd.get("targetVol") || "").trim();
+      let title = String(fd.get("title") || "").trim();
+      if (!title && sObj) title = sObj.title;
+      if (!title) return;
+
       const rec = {
         id: existing?.id || "man_" + uid(),
-        title: fd.get("title").trim(),
+        title,
+        linkedSeriesId: sObj ? sObj.id : "",
+        linkedSeriesTitle: sObj ? sObj.title : "",
+        linkedSectionName: String(fd.get("linkedSectionName") || "Bản thường").trim(),
+        targetVol,
         publisher: fd.get("publisher"),
         type: fd.get("type"),
         channel: "Wishlist",
         releaseDate: fd.get("releaseDate") || "",
         estPrice: Math.max(0, Number(fd.get("estPrice")) || 0),
-        gift: fd.get("gift").trim(),
-        url: fd.get("url").trim(),
+        gift: String(fd.get("gift") || "").trim(),
+        url: String(fd.get("url") || "").trim(),
         manual: true,
       };
-      if (!rec.title) return;
       pushUndo(existing ? `sửa kèo "${existing.title}"` : `thêm kèo "${rec.title}"`);
       if (existing) {
         const idx = state.pinned.findIndex((x) => x.id === existing.id);
@@ -13450,21 +13518,50 @@ function openManualPinForm(editId = null) {
 
 function openQuickImportFromNews(item) {
   const defaultTarget = item.type === "gift" || item.type === "fes" ? "merch" : "book";
+  const linkedSeries = item.linkedSeriesId
+    ? state.series.find((s) => s.id === item.linkedSeriesId)
+    : findMatchingSeriesByTitle(item.linkedSeriesTitle || item.series || item.title);
+  const defaultSeriesName = linkedSeries ? linkedSeries.title : (item.linkedSeriesTitle || item.series || item.title);
   const defaultSecName =
-    item.type === "reprint" ? "Tái bản" : item.type === "gift" ? "Limited" : "Bản thường";
+    item.linkedSectionName ||
+    (item.type === "reprint" ? "Tái bản" : item.type === "gift" ? "Limited" : "Bản thường");
+
+  // Tự tính số tập bắt đầu (nếu có targetVol hoặc nối tiếp tập lớn nhất của bộ cũ)
+  let defFrom = 1;
+  let defTo = "";
+  const tvMatch = String(item.targetVol || "").match(/^(\d+(?:\.\d+)?)(?:\s*[-–~]\s*(\d+(?:\.\d+)?))?$/);
+  if (tvMatch) {
+    defFrom = Number(tvMatch[1]) || 1;
+    if (tvMatch[2]) defTo = tvMatch[2];
+  } else if (linkedSeries) {
+    const allV = getAllSeriesVolumes(linkedSeries);
+    const maxV = allV.reduce((m, v) => Math.max(m, Math.floor(Number(v.number) || 0)), 0);
+    if (maxV > 0) defFrom = maxV + 1;
+  }
+
+  const allSeriesSorted = [...(state.series || [])].sort((a, b) => (a.title || "").localeCompare(b.title || "", "vi"));
 
   const html = `
     <form id="quickImportForm" class="form-grid">
       <div class="field">
-        <label>Nhập vào mục</label>
+        <label>Nhập vào kho</label>
         <select name="target" id="qiTarget">
-          <option value="book" ${defaultTarget === "book" ? "selected" : ""}>Tủ sách (Sách / Truyện)</option>
-          <option value="merch" ${defaultTarget === "merch" ? "selected" : ""}>Quà & Đồ (Quà kèm / Fes)</option>
+          <option value="book" ${defaultTarget === "book" ? "selected" : ""}>Tủ sách (Thêm tập vào bộ)</option>
+          <option value="merch" ${defaultTarget === "merch" ? "selected" : ""}>Quà & Đồ (Thêm quà vào bộ)</option>
         </select>
       </div>
       <div class="field">
+        <label>Chọn bộ có sẵn hoặc tạo mới</label>
+        <select name="existingSeriesId" id="qiSeriesPick">
+          <option value="__custom__" ${!linkedSeries ? "selected" : ""}>+ Nhập tên bộ bên dưới</option>
+          ${allSeriesSorted
+            .map((s) => `<option value="${s.id}" ${linkedSeries && s.id === linkedSeries.id ? "selected" : ""}>${esc(s.title)} (${esc(s.publisher)})</option>`)
+            .join("")}
+        </select>
+      </div>
+      <div class="field" id="qiCustomNameWrap" style="${linkedSeries ? "display:none;" : ""}">
         <label id="qiNameLabel">Tên bộ truyện / sách *</label>
-        <input name="name" required value="${esc(item.series || item.title)}" />
+        <input name="name" id="qiNameIn" required value="${esc(defaultSeriesName)}" />
       </div>
       <div class="field" id="qiGiftNameWrap" style="display:none;">
         <label>Tên món quà *</label>
@@ -13493,12 +13590,20 @@ function openQuickImportFromNews(item) {
         <div class="form-row-2">
           <div class="field">
             <label>Từ tập</label>
-            <input name="volFrom" type="number" step="0.5" value="1" />
+            <input name="volFrom" id="qiVolFromIn" type="number" step="0.5" value="${esc(defFrom)}" />
           </div>
           <div class="field">
             <label>Đến tập (để trống nếu 1 tập)</label>
-            <input name="volTo" type="number" min="1" placeholder="1 tập thì bỏ trống" />
+            <input name="volTo" type="number" min="1" value="${esc(defTo)}" placeholder="1 tập thì bỏ trống" />
           </div>
+        </div>
+        <label class="check-inline" id="qiAlsoGiftWrap">
+          <input type="checkbox" name="alsoAddGift" id="qiAlsoGiftChk" ${item.gift && defaultTarget === "book" ? "checked" : ""} />
+          <span>Lưu luôn quà kèm vào tab Quà & Đồ</span>
+        </label>
+        <div class="field" id="qiAlsoGiftNameWrap" style="${item.gift && defaultTarget === "book" ? "" : "display:none;"}">
+          <label>Tên quà kèm</label>
+          <input name="alsoGiftName" value="${esc(item.gift || "")}" placeholder="VD: Standee, Postcard, Bookmark..." />
         </div>
       </div>
       <div class="modal-actions">
@@ -13510,9 +13615,14 @@ function openQuickImportFromNews(item) {
   openModal("Đã mua → Nhập kho nhanh", html, (body) => {
     if (typeof startModalCelebrateCat === "function") startModalCelebrateCat();
     const targetSel = body.querySelector("#qiTarget");
+    const seriesPick = body.querySelector("#qiSeriesPick");
+    const customNameWrap = body.querySelector("#qiCustomNameWrap");
+    const nameIn = body.querySelector("#qiNameIn");
     const bookExtra = body.querySelector("#qiBookExtra");
     const giftNameWrap = body.querySelector("#qiGiftNameWrap");
     const nameLabel = body.querySelector("#qiNameLabel");
+    const alsoGiftChk = body.querySelector("#qiAlsoGiftChk");
+    const alsoGiftNameWrap = body.querySelector("#qiAlsoGiftNameWrap");
 
     const toggleExtra = () => {
       const isBook = targetSel.value === "book";
@@ -13522,6 +13632,24 @@ function openQuickImportFromNews(item) {
     };
     targetSel.addEventListener("change", toggleExtra);
     toggleExtra();
+
+    seriesPick.addEventListener("change", () => {
+      const sid = seriesPick.value;
+      const sObj = sid !== "__custom__" ? state.series.find((x) => x.id === sid) : null;
+      if (sObj) {
+        customNameWrap.style.display = "none";
+        nameIn.value = sObj.title;
+      } else {
+        customNameWrap.style.display = "";
+        nameIn.focus();
+      }
+    });
+
+    if (alsoGiftChk && alsoGiftNameWrap) {
+      alsoGiftChk.addEventListener("change", () => {
+        alsoGiftNameWrap.style.display = alsoGiftChk.checked ? "" : "none";
+      });
+    }
 
     const qiCover = body.querySelector("#qiCoverIn");
     const qiPaid = body.querySelector("#qiPaidIn");
@@ -13536,13 +13664,45 @@ function openQuickImportFromNews(item) {
     body.querySelector("#quickImportForm").addEventListener("submit", (e) => {
       e.preventDefault();
       const fd = new FormData(e.target);
-      const name = fd.get("name").trim();
+      const pickedSid = String(fd.get("existingSeriesId") || "__custom__");
+      const pickedSeries = pickedSid !== "__custom__" ? state.series.find((s) => s.id === pickedSid) : null;
+      const name = pickedSeries ? pickedSeries.title : fd.get("name").trim();
+      if (!name) return;
       const coverPrice = Math.max(0, Number(fd.get("coverPrice")) || 0);
       const paidPrice = Math.max(0, Number(fd.get("paidPrice")) || 0);
       pushUndo(`nhập kho nhanh "${name}"`);
 
+      const ensureGiftInGroup = (gName, gPrice, gSource) => {
+        if (!gName) return;
+        let group = state.giftGroups.find((g) => normVN(g.title) === normVN(gName));
+        if (!group) {
+          const matchedS = pickedSeries || state.series.find((s) => normVN(s.title) === normVN(gName));
+          group = {
+            id: uid(),
+            title: gName,
+            publisher: item.publisher || matchedS?.publisher || "Khác",
+            cover: matchedS?.cover || "",
+            note: "",
+            createdAt: todayISO(),
+            gifts: [],
+          };
+          state.giftGroups.unshift(group);
+        }
+        group.gifts.unshift({
+          id: uid(),
+          name: gName === name ? (item.gift || item.title) : gName,
+          quantity: 1,
+          price: gPrice,
+          source: gSource,
+          status: "Đã có",
+          date: todayISO(),
+          image: "",
+          note: "",
+        });
+      };
+
       if (fd.get("target") === "book") {
-        let existing = state.series.find((s) => normVN(s.title) === normVN(name));
+        let existing = pickedSeries || state.series.find((s) => normVN(s.title) === normVN(name));
         if (!existing) {
           existing = {
             id: uid(),
@@ -13590,11 +13750,41 @@ function openQuickImportFromNews(item) {
             note: item.gift ? `Quà: ${item.gift}` : "",
           });
         }
-        showToast(`Đã nhập "${name}" (${secName}) vào Tủ sách.`);
+
+        if (fd.get("alsoAddGift")) {
+          const extraGift = String(fd.get("alsoGiftName") || item.gift || "").trim();
+          if (extraGift) {
+            let group = state.giftGroups.find((g) => normVN(g.title) === normVN(existing.title));
+            if (!group) {
+              group = {
+                id: uid(),
+                title: existing.title,
+                publisher: existing.publisher || item.publisher || "Khác",
+                cover: existing.cover || "",
+                note: "",
+                createdAt: todayISO(),
+                gifts: [],
+              };
+              state.giftGroups.unshift(group);
+            }
+            group.gifts.unshift({
+              id: uid(),
+              name: extraGift,
+              quantity: 1,
+              price: 0,
+              source: "Kèm bản ĐB",
+              status: "Đã có",
+              date: todayISO(),
+              image: "",
+              note: `Kèm Tập ${f}`,
+            });
+          }
+        }
+        showToast(`Đã nhập "${existing.title}" (${secName}) vào Tủ sách.`);
       } else {
         let group = state.giftGroups.find((g) => normVN(g.title) === normVN(name));
         if (!group) {
-          const matchedS = state.series.find((s) => normVN(s.title) === normVN(name));
+          const matchedS = pickedSeries || state.series.find((s) => normVN(s.title) === normVN(name));
           group = {
             id: uid(),
             title: name,
@@ -16201,13 +16391,7 @@ document.getElementById("themeBtn").addEventListener("click", (e) => {
   showToast(`Bảng màu: ${nextTheme.label}`);
 });
 
-document.getElementById("soundBtn").addEventListener("click", () => {
-  state.soundEnabled = !isSoundOn();
-  applySoundUI();
-  saveState();
-  if (state.soundEnabled) SFX.pop();
-  showToast(state.soundEnabled ? "Đã bật âm thanh." : "Đã tắt âm thanh.");
-});
+
 document.getElementById("undoBtn").addEventListener("click", performUndo);
 document.getElementById("markLegacyBtn").addEventListener("click", openMarkLegacyModal);
 document.getElementById("settingsBtn").addEventListener("click", openSettingsModal);
