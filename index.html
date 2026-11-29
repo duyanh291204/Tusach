@@ -2546,6 +2546,29 @@ body {
   color: #4D3B16;
   font-weight: 500;
 }
+
+.vol-card.is-boxset-card {
+  border-color: #B4BECB;
+  box-shadow: 0 3px 10px rgba(176, 188, 204, 0.22);
+}
+
+.vol-card.is-boxset-card .vol-card-media {
+  border-bottom-color: rgba(146, 158, 174, 0.5);
+}
+
+.vol-card.is-boxset-card .vol-card-body {
+  background: linear-gradient(120deg, #CFD6DF 0%, #F4F7FA 45%, #A6B1BF 100%);
+  color: #181C22;
+}
+
+.vol-card.is-boxset-card .vol-card-label {
+  color: #181C22;
+}
+
+.vol-card.is-boxset-card .vol-card-price {
+  color: #3D4654;
+  font-weight: 500;
+}
 .is-holo::after {
   content: "" !important;
   position: absolute !important;
@@ -2604,6 +2627,11 @@ body {
   background: linear-gradient(120deg, #F6E08E 0%, #FFEFC2 45%, #D9B762 100%);
   box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
   pointer-events: none;
+}
+
+.holo-pill.is-boxset-pill {
+  color: #181C22;
+  background: linear-gradient(120deg, #CFD6DF 0%, #F4F7FA 45%, #A6B1BF 100%);
 }
 
 [data-fx="minimal"] .is-holo::after {
@@ -8967,11 +8995,13 @@ function openSectionDetail(seriesId, sectionId) {
           ? `<img src="${esc(volImg)}" alt="Tập ${esc(v.number)}" loading="lazy" decoding="async" />`
           : `<span class="vol-card-num-big mono">${esc(numStr)}</span>
              <span class="small-muted" style="font-size:10px; margin-top:2px;">Tập ${esc(v.number)}</span>`;
+        const cardCls = specialLbl === "LIMITED" ? "is-limited-card" : specialLbl === "BOXSET" ? "is-boxset-card" : "";
+        const pillCls = specialLbl === "BOXSET" ? "is-boxset-pill" : "";
         return `
-          <button type="button" class="vol-card fx-card-in ${specialLbl === "LIMITED" ? "is-limited-card" : ""}" style="--stagger:${idx}" data-vol-id="${v.id}">
+          <button type="button" class="vol-card fx-card-in ${cardCls}" style="--stagger:${idx}" data-vol-id="${v.id}">
             <div class="vol-card-media ${specialLbl === "LIMITED" ? "is-holo" : ""}">
               ${mediaHtml}
-              ${specialLbl ? `<span class="holo-pill mono">${specialLbl}</span>` : ""}
+              ${specialLbl ? `<span class="holo-pill ${pillCls} mono">${specialLbl}</span>` : ""}
             </div>
             <div class="vol-card-body">
               <div class="vol-card-label">${esc(v.title || `Tập ${v.number}`)}</div>
@@ -19826,7 +19856,7 @@ function openVolumeBookFlip(seriesId, sectionId, volId) {
 
   const frontHtml = coverImg
     ? `<img src="${esc(coverImg)}" alt="Tập ${esc(v.number)}" />
-       ${specialLbl ? `<span class="holo-pill mono">${specialLbl}</span>` : ""}`
+       ${specialLbl ? `<span class="holo-pill ${specialLbl === "BOXSET" ? "is-boxset-pill" : ""} mono">${specialLbl}</span>` : ""}`
     : `<div class="typo-cover" style="border-left-color:${pubColorVar(s.publisher)}; height:100%;">
          <div class="typo-pub mono">${esc(s.publisher)}</div>
          <div class="typo-title" style="font-size:15px;">${esc(s.title)}<br/><span class="mono" style="font-size:13px; color:var(--accent);">Tập ${esc(v.number)}</span></div>
