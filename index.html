@@ -2695,66 +2695,44 @@ body {
 }
 
 /* ============================
-   4. CHẾ ĐỘ XEM KỆ GỖ (REALISTIC WOOD BOOKCASE + TANKOBON SPINE)
+   4. CHẾ ĐỘ XEM KỆ SÁCH ĐÈN LED + GÁY TRÀN ẢNH BÌA
    ============================ */
 .shelf-section-group {
-  margin-bottom: 24px;
+  margin-bottom: 26px;
 }
 
 .shelf-section-title {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  font-size: 11.5px;
+  font-size: 12.5px;
   font-weight: 700;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--ink);
-  margin: 4px 0 12px;
-  padding: 0 4px;
+  margin: 4px 0 11px;
+  padding: 0 2px;
 }
 
 .shelf-section-title span.mono {
-  font-size: 10.5px;
+  font-size: 11px;
   font-weight: 500;
   color: var(--muted);
 }
 
-/* Khung tủ gỗ: Giấy ấm dùng tông nâu sáng #F2D7A4; Đèn bàn giữ nguyên nâu trầm #3B2818 */
+/* Kệ tối giản không khung viền dày — các tầng nổi trực tiếp với dải đèn LED vàng ấm */
 .shelf-bookcase {
   position: relative;
-  border-radius: 2px;
-  padding: 11px 11px 13px;
-  background: linear-gradient(155deg, #F5DFB5 0%, #E7C68E 52%, #D4AC6E 100%);
-  border: 1.5px solid #C99F5E;
-  box-shadow:
-    0 10px 24px rgba(124, 96, 70, 0.2),
-    inset 0 1px 0 rgba(255, 250, 238, 0.65),
-    inset 0 -2px 6px rgba(140, 100, 48, 0.24);
-}
-
-[data-theme="dark"] .shelf-bookcase {
-  background: linear-gradient(155deg, #4D3622 0%, #3B2818 52%, #2B1C10 100%);
-  border-color: rgba(242, 224, 200, 0.18);
-  box-shadow:
-    0 12px 28px rgba(32, 20, 10, 0.3),
-    inset 0 1px 0 rgba(255, 238, 214, 0.24),
-    inset 0 -2px 6px rgba(18, 10, 4, 0.46);
-}
-
-[data-theme="midnight"] .shelf-bookcase {
-  background: linear-gradient(155deg, #F2F7FE 0%, #E4EEF9 52%, #CEDDF0 100%);
-  border-color: #B4C8E2;
-  box-shadow:
-    0 12px 28px rgba(4, 9, 18, 0.42),
-    inset 0 1px 0 rgba(255, 255, 255, 0.85),
-    inset 0 -2px 6px rgba(96, 122, 158, 0.26);
+  padding: 0;
+  background: transparent;
+  border: none;
+  box-shadow: none;
 }
 
 .shelf-wrap {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 18px;
 }
 
 .shelf-unit {
@@ -2765,118 +2743,131 @@ body {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 2px 6px 5px;
-  font-size: 10px;
-  color: rgba(74, 48, 22, 0.85);
-  letter-spacing: 0.05em;
+  padding: 2px 4px 6px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--muted);
+  letter-spacing: 0.06em;
   text-transform: uppercase;
 }
 
-[data-theme="dark"] .shelf-bay-meta {
-  color: rgba(246, 234, 216, 0.78);
+/* Thanh tiêu đề tầng đầu tiên có thanh bar nổi + dải LED vàng phía dưới giống kệ trưng bày */
+.shelf-unit:first-child .shelf-bay-meta {
+  position: relative;
+  padding: 7px 12px;
+  margin-bottom: 4px;
+  border-radius: 4px;
+  background: linear-gradient(180deg, #E8D5B2 0%, #DAC196 100%);
+  border: 1px solid rgba(154, 118, 66, 0.35);
+  color: #4A331C;
+  box-shadow: 0 4px 12px rgba(96, 66, 28, 0.14);
 }
 
-[data-theme="midnight"] .shelf-bay-meta {
-  color: rgba(14, 21, 33, 0.82);
+[data-theme="dark"] .shelf-unit:first-child .shelf-bay-meta {
+  background: linear-gradient(180deg, #2C2A28 0%, #211F1D 100%);
+  border-color: rgba(255, 255, 255, 0.08);
+  color: rgba(238, 232, 222, 0.85);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
 }
 
-/* Hốc tủ gỗ: Giấy ấm dùng tông gỗ mật ong sáng #D9B67C -> #B2894C; Đèn bàn giữ nguyên */
+[data-theme="midnight"] .shelf-unit:first-child .shelf-bay-meta {
+  background: linear-gradient(180deg, #1E2D45 0%, #162235 100%);
+  border-color: rgba(150, 190, 240, 0.16);
+  color: rgba(226, 238, 252, 0.88);
+  box-shadow: 0 4px 14px rgba(4, 10, 20, 0.45);
+}
+
+/* Thanh LED vàng ấm phát sáng nhẹ ngay dưới bar tầng 1 */
+.shelf-unit:first-child .shelf-bay-meta::after {
+  content: "";
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: -4px;
+  height: 2px;
+  border-radius: 99px;
+  background: linear-gradient(90deg, transparent 0%, #E7AE52 10%, #FFE6A8 50%, #E7AE52 90%, transparent 100%);
+  box-shadow:
+    0 2px 10px 1.5px rgba(245, 184, 86, 0.65),
+    0 7px 22px 4px rgba(235, 162, 58, 0.28);
+  pointer-events: none;
+}
+
+/* Khoang kệ sạch, ánh đèn vàng rọi nhẹ từ trên xuống */
 .shelf-row {
   position: relative;
   display: flex;
   align-items: flex-end;
-  gap: 7px;
-  padding: 12px 9px 0;
-  min-height: 200px;
+  gap: 8px;
+  padding: 14px 8px 0;
+  min-height: 206px;
   overflow-x: auto;
   scrollbar-width: none;
-  perspective: 720px;
-  background:
-    radial-gradient(ellipse 85% 42% at 50% 0%, rgba(255, 248, 230, 0.24) 0%, transparent 72%),
-    repeating-linear-gradient(
-      90deg,
-      rgba(255, 248, 230, 0.08) 0px,
-      rgba(255, 248, 230, 0.08) 2px,
-      rgba(120, 82, 34, 0.09) 2px,
-      rgba(120, 82, 34, 0.09) 6px,
-      transparent 6px,
-      transparent 16px
-    ),
-    linear-gradient(180deg, #D9B67C 0%, #C7A063 58%, #B2894C 100%);
-  border-radius: 1px 1px 0 0;
-  box-shadow: inset 0 8px 16px rgba(96, 64, 24, 0.28), inset 0 0 0 1px rgba(168, 126, 66, 0.28);
+  background: radial-gradient(ellipse 92% 48% at 50% 0%, rgba(242, 186, 92, 0.16) 0%, transparent 70%);
 }
 
 [data-theme="dark"] .shelf-row {
-  background:
-    radial-gradient(ellipse 85% 42% at 50% 0%, rgba(248, 226, 196, 0.11) 0%, transparent 72%),
-    repeating-linear-gradient(
-      90deg,
-      rgba(248, 228, 200, 0.032) 0px,
-      rgba(248, 228, 200, 0.032) 2px,
-      rgba(14, 8, 3, 0.16) 2px,
-      rgba(14, 8, 3, 0.16) 6px,
-      transparent 6px,
-      transparent 16px
-    ),
-    linear-gradient(180deg, #2D1E12 0%, #22160D 58%, #180F08 100%);
-  box-shadow: inset 0 10px 18px rgba(14, 8, 3, 0.56), inset 0 0 0 1px rgba(244, 224, 196, 0.09);
+  background: radial-gradient(ellipse 92% 48% at 50% 0%, rgba(255, 204, 118, 0.13) 0%, transparent 72%);
 }
 
 [data-theme="midnight"] .shelf-row {
-  background:
-    radial-gradient(ellipse 85% 42% at 50% 0%, rgba(255, 255, 255, 0.34) 0%, transparent 72%),
-    repeating-linear-gradient(
-      90deg,
-      rgba(255, 255, 255, 0.12) 0px,
-      rgba(255, 255, 255, 0.12) 2px,
-      rgba(74, 102, 138, 0.08) 2px,
-      rgba(74, 102, 138, 0.08) 6px,
-      transparent 6px,
-      transparent 16px
-    ),
-    linear-gradient(180deg, #D5E2F2 0%, #C2D4EA 58%, #AEC4DF 100%);
-  box-shadow: inset 0 8px 16px rgba(24, 42, 68, 0.22), inset 0 0 0 1px rgba(132, 160, 196, 0.32);
+  background: radial-gradient(ellipse 92% 48% at 50% 0%, rgba(255, 208, 128, 0.11) 0%, transparent 72%);
 }
 
 .shelf-row::-webkit-scrollbar {
   display: none;
 }
 
-/* Tấm ván gỗ ngang: Giấy ấm tông #F2D7A4; Đèn bàn giữ nguyên #3B2818 */
+/* Tấm kệ ngang tối giản nổi 3D + dải LED vàng ấm giấu dưới gầm kệ */
 .shelf-plank {
-  height: 13px;
-  margin: 0;
-  border-radius: 1px;
-  background: linear-gradient(180deg, #FAE8C6 0px, #F2D7A4 2.5px, #E0BC7E 65%, #C9A060 100%);
-  border-top: 1px solid rgba(255, 252, 242, 0.72);
-  border-bottom: 1px solid rgba(138, 98, 44, 0.55);
-  box-shadow:
-    0 6px 14px rgba(104, 72, 30, 0.24),
-    inset 0 -2px 3px rgba(140, 100, 44, 0.22);
   position: relative;
+  height: 11px;
+  margin: 0;
+  border-radius: 3px;
+  background: linear-gradient(180deg, #C7A472 0%, #AD8754 45%, #8F6B3D 100%);
+  border-top: 1px solid rgba(255, 248, 232, 0.55);
+  border-bottom: 1px solid rgba(92, 62, 26, 0.45);
+  box-shadow:
+    0 6px 16px rgba(84, 56, 22, 0.24),
+    inset 0 -1px 2px rgba(72, 46, 16, 0.25);
   z-index: 4;
 }
 
 [data-theme="dark"] .shelf-plank {
-  background: linear-gradient(180deg, #593F28 0px, #47311E 2.5px, #3B2818 65%, #291B10 100%);
-  border-top-color: rgba(250, 232, 208, 0.26);
-  border-bottom-color: rgba(16, 9, 4, 0.82);
+  background: linear-gradient(180deg, #33302E 0%, #242220 48%, #171514 100%);
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+  border-bottom: 1px solid rgba(0, 0, 0, 0.72);
   box-shadow:
-    0 8px 16px rgba(18, 10, 4, 0.52),
-    inset 0 -2px 3px rgba(18, 10, 4, 0.38);
+    0 8px 20px rgba(0, 0, 0, 0.65),
+    inset 0 -1px 2px rgba(0, 0, 0, 0.55);
 }
 
 [data-theme="midnight"] .shelf-plank {
-  background: linear-gradient(180deg, #F8FBFF 0px, #E8F0FA 2.5px, #D4E1F2 65%, #BCCEE6 100%);
-  border-top-color: rgba(255, 255, 255, 0.88);
-  border-bottom-color: rgba(98, 124, 160, 0.55);
+  background: linear-gradient(180deg, #273852 0%, #1B293E 48%, #121D2E 100%);
+  border-top: 1px solid rgba(200, 225, 255, 0.18);
+  border-bottom: 1px solid rgba(4, 10, 20, 0.72);
   box-shadow:
-    0 6px 14px rgba(14, 24, 42, 0.24),
-    inset 0 -2px 3px rgba(110, 138, 174, 0.22);
+    0 8px 20px rgba(4, 10, 20, 0.58),
+    inset 0 -1px 2px rgba(4, 10, 20, 0.48);
 }
 
-/* Cụm 1 bộ sách trên kệ + hiệu ứng lấy sách tối giản (nhấc nhẹ gọn gàng) */
+/* Dải đèn LED vàng ấm hắt xuống từ gầm mỗi tấm kệ */
+.shelf-plank::after {
+  content: "";
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: -2px;
+  height: 2px;
+  border-radius: 99px;
+  background: linear-gradient(90deg, transparent 0%, #E7AE52 12%, #FFE5A3 50%, #E7AE52 88%, transparent 100%);
+  box-shadow:
+    0 3px 12px 1.5px rgba(245, 184, 86, 0.55),
+    0 9px 24px 4px rgba(235, 162, 58, 0.24);
+  pointer-events: none;
+}
+
+/* Cụm 1 bộ sách trên kệ + hiệu ứng nhấc nhẹ gọn gàng */
 .shelf-book-group {
   position: relative;
   z-index: 3;
@@ -2901,74 +2892,72 @@ body {
   z-index: 10;
 }
 
+/* Gáy sách tràn ảnh bìa (Full-bleed Cover Spine) */
 .shelf-spine-main {
   position: relative;
-  width: 44px;
-  border-radius: 4px 3px 0 0;
+  width: 48px;
+  border-radius: 4px 4px 1px 1px;
   overflow: hidden;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: flex-start;
-  padding: 0 0 6px;
-  color: var(--sp-ink, #F7F4EE);
+  padding: 0;
+  color: #FFFFFF;
   background: var(--sp-bg, #2B2825);
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.1);
   border-bottom: none;
   box-shadow:
-    inset 4px 0 6px rgba(255, 255, 255, 0.14),
-    inset -4px 0 7px rgba(0, 0, 0, 0.34),
-    0 -1px 0 rgba(255, 255, 255, 0.12),
-    2px 0 6px rgba(0, 0, 0, 0.34);
+    0 2px 8px rgba(0, 0, 0, 0.42),
+    2px 0 6px rgba(0, 0, 0, 0.3);
   z-index: 3;
+}
+
+/* Đổ bóng trụ tròn gáy sách (sáng mép trái, tối mép phải) phủ lên toàn bộ gáy */
+.shelf-spine-main::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.22) 0px,
+    rgba(255, 255, 255, 0.08) 4px,
+    transparent 10px,
+    transparent calc(100% - 9px),
+    rgba(0, 0, 0, 0.22) calc(100% - 4px),
+    rgba(0, 0, 0, 0.45) 100%
+  );
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
 }
 
 .shelf-spine-main.sp-gold {
   border-top: 2px solid #E5C16C;
   box-shadow:
-    inset 4px 0 6px rgba(255, 240, 200, 0.16),
-    inset -4px 0 7px rgba(0, 0, 0, 0.34),
-    0 0 10px rgba(229, 193, 108, 0.22),
-    2px 0 6px rgba(0, 0, 0, 0.34);
+    0 0 10px rgba(229, 193, 108, 0.24),
+    2px 0 6px rgba(0, 0, 0, 0.36);
 }
 
-.shelf-stack-slices {
-  display: inline-flex;
-  align-items: flex-end;
-  height: 100%;
-  z-index: 1;
-}
-
-.shelf-slice {
-  width: 5px;
-  border-radius: 0 1.5px 0 0;
-  background: var(--sp-slice, #23201D);
-  border-top: 1px solid rgba(255, 255, 255, 0.12);
-  border-right: 1px solid rgba(0, 0, 0, 0.45);
-  box-shadow: inset 1px 0 2px rgba(255, 255, 255, 0.12);
-}
-
+/* Đầu gáy NXB phía trên cùng */
 .sp-top-cap {
+  position: relative;
+  z-index: 4;
   width: 100%;
-  height: 18px;
+  height: 22px;
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 2px;
-  font-size: 7.5px;
+  font-size: 9px;
   font-weight: 700;
-  letter-spacing: 0.03em;
+  letter-spacing: 0.05em;
   text-transform: uppercase;
-  background: rgba(0, 0, 0, 0.16);
-  border-bottom: 1.5px solid var(--sp-accent, #9E472A);
-  color: rgba(255, 253, 248, 0.96);
+  background: var(--sp-cap, linear-gradient(180deg, rgba(48, 36, 32, 0.96) 0%, rgba(30, 22, 20, 0.98) 100%));
+  border-bottom: 1.5px solid var(--sp-accent, rgba(226, 178, 146, 0.72));
+  color: #FFFFFF;
   flex-shrink: 0;
-}
-
-[data-theme="dark"] .sp-top-cap,
-[data-theme="midnight"] .sp-top-cap {
-  background: rgba(0, 0, 0, 0.28);
-  color: rgba(255, 252, 246, 0.92);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
 }
 
 .sp-gold-dot {
@@ -2977,39 +2966,55 @@ body {
   line-height: 1;
 }
 
-.sp-thumb-win {
-  position: relative;
-  z-index: 3;
-  width: 32px;
-  height: 38px;
-  margin-top: 5px;
-  border-radius: 3px;
+/* Ảnh bìa tràn toàn bộ thân gáy phía dưới nắp NXB */
+.sp-cover-full {
+  position: absolute;
+  top: 22px;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 1;
   overflow: hidden;
-  border: 1px solid rgba(255, 255, 255, 0.24);
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
-  flex: 0 0 36px;
-  background: rgba(0, 0, 0, 0.24);
+  background: var(--sp-bg, #2B2825);
 }
 
-.sp-thumb-win img {
+.sp-cover-full img {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  object-position: center 22%;
   display: block;
 }
 
-/* Chữ gáy dọc: cách rõ ảnh bìa trên (9px) và số tập dưới (7px), tự chia 2 dòng dọc song song khi tên dài */
+/* Lớp phủ chuyển tối mượt từ giữa xuống đáy để ảnh phía trên sáng rõ, chữ dọc & số tập sắc nét */
+.sp-cover-full::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    rgba(12, 9, 8, 0.02) 0%,
+    rgba(12, 9, 8, 0.06) 28%,
+    rgba(12, 9, 8, 0.44) 52%,
+    rgba(12, 9, 8, 0.78) 78%,
+    rgba(10, 8, 7, 0.94) 100%
+  );
+}
+
+/* Chữ gáy dọc căn giữa nổi bật trên lớp tối mượt */
 .sp-title-vert {
   position: relative;
-  z-index: 2;
+  z-index: 4;
   display: flex;
   flex-direction: row-reverse;
   align-items: center;
   justify-content: center;
   gap: 2.5px;
   width: 100%;
-  margin: 9px 0 7px;
-  padding: 0 3px;
+  margin: auto 0 10px;
+  padding: 36px 3px 0;
   overflow: hidden;
   flex: 1 1 auto;
   min-height: 0;
@@ -3020,41 +3025,43 @@ body {
   writing-mode: vertical-rl;
   -webkit-writing-mode: vertical-rl;
   text-orientation: mixed;
-  font-size: 9.2px;
-  font-weight: 600;
-  line-height: 1.1;
-  max-height: 86px;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.15;
+  max-height: 104px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  letter-spacing: 0.015em;
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.52);
+  letter-spacing: 0.03em;
+  color: #FFFFFF;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.88), 0 0 8px rgba(0, 0, 0, 0.48);
 }
 
 .sp-title-vert.is-two-line .sp-line {
-  font-size: 8.3px;
-  max-height: 86px;
+  font-size: 9.2px;
+  max-height: 104px;
 }
 
+/* Nút tròn số tập dưới đáy gáy */
 .sp-vol-box {
   position: relative;
-  z-index: 3;
-  margin-top: auto;
-  font-size: 9px;
+  z-index: 4;
+  margin-bottom: 8px;
+  font-size: 10.5px;
   font-weight: 700;
-  min-width: 26px;
-  height: 16px;
-  padding: 0 5px;
+  min-width: 28px;
+  height: 20px;
+  padding: 0 7px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   border-radius: 99px;
-  background: rgba(255, 255, 255, 0.14);
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  color: #FFFDF8;
-  flex: 0 0 16px;
+  background: rgba(54, 44, 40, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: #FFFFFF;
+  flex: 0 0 20px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.42);
 }
-
 /* Sound pack selector pills in Settings */
 .sound-pack-grid {
   display: grid;
@@ -6745,8 +6752,12 @@ function rgbToSpinePalette(rgb) {
     const accR = Math.min(255, Math.round(dr * 1.15 + 36));
     const accG = Math.min(255, Math.round(dg * 1.15 + 36));
     const accB = Math.min(255, Math.round(db * 1.15 + 36));
+    const capR = Math.max(28, Math.round(dr * 0.36));
+    const capG = Math.max(22, Math.round(dg * 0.34));
+    const capB = Math.max(20, Math.round(db * 0.34));
     return {
       bg: `linear-gradient(180deg, rgb(${dr},${dg},${db}) 0%, rgb(${botR},${botG},${botB}) 100%)`,
+      cap: `linear-gradient(180deg, rgba(${capR + 18},${capG + 14},${capB + 12},0.96) 0%, rgba(${capR},${capG},${capB},0.98) 100%)`,
       slice: `rgb(${slR},${slG},${slB})`,
       accent: `rgb(${accR},${accG},${accB})`,
     };
@@ -6767,8 +6778,12 @@ function rgbToSpinePalette(rgb) {
   const accR = Math.min(245, Math.round(dr * 1.55 + 32));
   const accG = Math.min(245, Math.round(dg * 1.55 + 32));
   const accB = Math.min(245, Math.round(db * 1.55 + 32));
+  const capR = Math.max(24, Math.round(dr * 0.62));
+  const capG = Math.max(18, Math.round(dg * 0.56));
+  const capB = Math.max(16, Math.round(db * 0.54));
   return {
     bg: `linear-gradient(180deg, rgb(${dr},${dg},${db}) 0%, rgb(${botR},${botG},${botB}) 100%)`,
+    cap: `linear-gradient(180deg, rgba(${capR + 18},${capG + 14},${capB + 12},0.96) 0%, rgba(${capR},${capG},${capB},0.98) 100%)`,
     slice: `rgb(${slR},${slG},${slB})`,
     accent: `rgb(${accR},${accG},${accB})`,
   };
@@ -7846,8 +7861,7 @@ function renderBooks() {
                           const vCount = vols.length;
                           const holo = isSpecialSeries(s);
                           const coverSrc = resolveImg(s.cover);
-                          const sliceCount = vCount >= 30 ? 3 : vCount >= 15 ? 2 : vCount >= 5 ? 1 : 0;
-                          const heightPx = 186;
+                          const heightPx = 192;
                           const pubShort =
                             s.publisher === "Kim Đồng"
                               ? "KĐ"
@@ -7857,21 +7871,14 @@ function renderBooks() {
                               ? "Khác"
                               : s.publisher.slice(0, 3);
                           const pal = rgbToSpinePalette(pubFallbackRGB(s.publisher));
-                          const slicesHtml = sliceCount
-                            ? `<span class="shelf-stack-slices">${Array.from(
-                                { length: sliceCount },
-                                (_, k) => `<span class="shelf-slice" style="height:${heightPx - 3 - k * 2}px; opacity:${(0.88 - k * 0.14).toFixed(2)};"></span>`
-                              ).join("")}</span>`
-                            : "";
                           return `
-                            <button type="button" class="shelf-book-group fx-card-in" style="--stagger:${baseOffset + rIdx * perShelf + idx}; --sp-bg:${pal.bg}; --sp-slice:${pal.slice}; --sp-accent:${pal.accent};" data-shelf-id="${s.id}" title="${esc(s.title)} (${vCount} tập)">
+                            <button type="button" class="shelf-book-group fx-card-in" style="--stagger:${baseOffset + rIdx * perShelf + idx}; --sp-bg:${pal.bg}; --sp-cap:${pal.cap}; --sp-accent:${pal.accent};" data-shelf-id="${s.id}" title="${esc(s.title)} (${vCount} tập)">
                               <span class="shelf-spine-main ${holo ? "sp-gold" : ""}" style="height:${heightPx}px;">
                                 <span class="sp-top-cap mono">${esc(pubShort)}${holo ? '<span class="sp-gold-dot">✦</span>' : ""}</span>
-                                ${coverSrc ? `<span class="sp-thumb-win"><img src="${esc(coverSrc)}" alt="" loading="lazy" decoding="async" /></span>` : ""}
-                                ${formatSpineTitleHtml(s.title, Boolean(coverSrc))}
+                                ${coverSrc ? `<span class="sp-cover-full"><img src="${esc(coverSrc)}" alt="" loading="lazy" decoding="async" /></span>` : ""}
+                                ${formatSpineTitleHtml(s.title, false)}
                                 <span class="sp-vol-box mono">${vCount}</span>
                               </span>
-                              ${slicesHtml}
                             </button>`;
                         })
                         .join("")}
@@ -7908,7 +7915,7 @@ function renderBooks() {
           if (!el.isConnected) return;
           const pal = rgbToSpinePalette(rgb);
           el.style.setProperty("--sp-bg", pal.bg);
-          el.style.setProperty("--sp-slice", pal.slice);
+          el.style.setProperty("--sp-cap", pal.cap);
           el.style.setProperty("--sp-accent", pal.accent);
         });
       }
