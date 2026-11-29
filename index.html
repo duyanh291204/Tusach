@@ -6336,31 +6336,42 @@ const SFX = {
     else if (sectionKey === "camera") this.shutter();
   },
 
+  _catStepIdx: 0,
+  // Tiếng bước chân chạy lạch bạch "pita-pata" nảy giòn kiểu Capoo (pop bong bóng hoạt hình siêu cute)
+  catRunStep(isFast = false) {
+    if (!isCatSoundOn()) return;
+    runWithAudioCtx((ctx) => {
+      try {
+        const now = ctx.currentTime;
+        const step = this._catStepIdx++ % 4;
+        const pitches = isFast ? [430, 560, 470, 630] : [350, 440, 380, 490];
+        const f0 = pitches[step];
+        const f1 = f0 * (isFast ? 1.52 : 1.38);
+        const dur = isFast ? 0.044 : 0.056;
+
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(f0, now);
+        osc.frequency.exponentialRampToValueAtTime(f1, now + dur * 0.65);
+        osc.frequency.exponentialRampToValueAtTime(f0 * 0.9, now + dur);
+
+        const peak = isFast ? 0.088 : 0.068;
+        g.gain.setValueAtTime(0.0001, now);
+        g.gain.linearRampToValueAtTime(peak, now + 0.006);
+        g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+
+        osc.connect(g);
+        g.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + dur + 0.012);
+      } catch {}
+    });
+  },
   catStep(isFast = false) {
     if (!isCatSoundOn()) return;
     markSfx();
-    const gap = isFast ? 0.068 : 0.105;
-    playModalResonance({
-      f1: isFast ? 250 : 210,
-      f2: 115,
-      bodyDur: 0.028,
-      gain: 0.072,
-      wave: "sine",
-      noiseDur: 0.012,
-      seed: 0x7701,
-      modes: [{ freq: 720, q: 2.5, amp: 0.35 }],
-    });
-    playModalResonance({
-      delay: gap,
-      f1: isFast ? 280 : 230,
-      f2: 125,
-      bodyDur: 0.026,
-      gain: 0.064,
-      wave: "sine",
-      noiseDur: 0.01,
-      seed: 0x7702,
-      modes: [{ freq: 780, q: 2.5, amp: 0.35 }],
-    });
+    this.catRunStep(isFast);
   },
   catTap(isFast = false) {
     this.catStep(isFast);
@@ -6388,19 +6399,43 @@ const SFX = {
     } else if (mood === "proud") {
       playCatMeowVoice({ fStart: 620, fPeak: 1020, fEnd: 780, dur: 0.34, peakAt: 0.4, gain: 0.125 });
     } else {
-      // 4 kiểu "mew~" chibi mềm ngọt + xen kẽ tiếng "gr gr" khoái chí
-      const idx = this._catMeowIdx++ % 5;
+      // 10 kiểu âm thanh Capoo siêu đa dạng xoay vòng (mew~, gr gr, mew-mew!, mew?, mi-mi-mew!, rung lưỡi, nũng nịu...)
+      const idx = this._catMeowIdx++ % 10;
       if (idx === 0) {
-        playCatMeowVoice({ fStart: 580, fPeak: 980, fEnd: 700, dur: 0.35, peakAt: 0.42, gain: 0.125 });
+        // 1. "Mew~" mềm ngọt chuẩn chibi
+        playCatMeowVoice({ fStart: 580, fPeak: 980, fEnd: 700, dur: 0.34, peakAt: 0.42, gain: 0.125 });
       } else if (idx === 1) {
+        // 2. Tiếng "gr gr" khoái chí trầm ấm
         playCatPurrVoice(0.6, 0);
       } else if (idx === 2) {
-        playCatMeowVoice({ fStart: 620, fPeak: 1060, fEnd: 780, dur: 0.22, peakAt: 0.46, gain: 0.12 });
-        playCatMeowVoice({ delay: 0.21, fStart: 660, fPeak: 1120, fEnd: 820, dur: 0.28, peakAt: 0.4, gain: 0.125 });
+        // 3. Nhí nhảnh 2 nhịp "mew-mew!"
+        playCatMeowVoice({ fStart: 620, fPeak: 1060, fEnd: 780, dur: 0.2, peakAt: 0.46, gain: 0.12 });
+        playCatMeowVoice({ delay: 0.2, fStart: 680, fPeak: 1160, fEnd: 840, dur: 0.26, peakAt: 0.4, gain: 0.125 });
       } else if (idx === 3) {
-        playCatMeowVoice({ fStart: 540, fPeak: 780, fEnd: 1040, dur: 0.3, peakAt: 0.52, gain: 0.125 });
+        // 4. Hỏi tò mò "mew?" lên tông cuối
+        playCatMeowVoice({ fStart: 540, fPeak: 780, fEnd: 1080, dur: 0.28, peakAt: 0.52, gain: 0.125 });
+      } else if (idx === 4) {
+        // 5. Kéo dài làm nũng "meeeew~"
+        playCatMeowVoice({ fStart: 600, fPeak: 940, fEnd: 600, dur: 0.46, peakAt: 0.36, vibDepth: 10, gain: 0.125 });
+      } else if (idx === 5) {
+        // 6. Phấn khích 3 nốt "mi-mi-mew!"
+        playCatMeowVoice({ fStart: 660, fPeak: 980, fEnd: 820, dur: 0.13, peakAt: 0.45, gain: 0.115 });
+        playCatMeowVoice({ delay: 0.13, fStart: 740, fPeak: 1080, fEnd: 900, dur: 0.13, peakAt: 0.45, gain: 0.115 });
+        playCatMeowVoice({ delay: 0.26, fStart: 780, fPeak: 1240, fEnd: 920, dur: 0.24, peakAt: 0.4, gain: 0.125 });
+      } else if (idx === 6) {
+        // 7. Ngắn gọn "mrrp!" vui tai
+        playCatMeowVoice({ fStart: 640, fPeak: 1180, fEnd: 1040, dur: 0.16, peakAt: 0.55, vibHz: 22, vibDepth: 16, gain: 0.12 });
+      } else if (idx === 7) {
+        // 8. "Gr gr" ngắn + "mew~"
+        playCatPurrVoice(0.32, 0);
+        playCatMeowVoice({ delay: 0.24, fStart: 600, fPeak: 1020, fEnd: 760, dur: 0.28, peakAt: 0.42, gain: 0.12 });
+      } else if (idx === 8) {
+        // 9. Dịu dàng trầm ấm "myaa~"
+        playCatMeowVoice({ fStart: 500, fPeak: 780, fEnd: 520, dur: 0.4, peakAt: 0.34, vibDepth: 8, gain: 0.12 });
       } else {
-        playCatMeowVoice({ fStart: 600, fPeak: 940, fEnd: 620, dur: 0.44, peakAt: 0.36, vibDepth: 9, gain: 0.125 });
+        // 10. Cười khúc khích nảy "bop-mew!"
+        this.catRunStep(true);
+        playCatMeowVoice({ delay: 0.08, fStart: 700, fPeak: 1180, fEnd: 860, dur: 0.26, peakAt: 0.44, gain: 0.125 });
       }
     }
   },
@@ -10156,8 +10191,8 @@ async function callGeminiFastJson(apiKey, parts, opts = {}) {
 
   const options = typeof opts === "number" ? { maxTokens: opts } : opts || {};
   const preferAccurate = options.accurate !== undefined ? options.accurate : getAiPrecisionMode() === "accurate";
-  const thinkingBudget = preferAccurate ? (options.thinkingBudget ?? 4096) : 0;
-  const maxTokens = options.maxTokens || (preferAccurate ? 6144 : 700);
+  const thinkingBudget = preferAccurate ? (options.thinkingBudget ?? 512) : 0;
+  const maxTokens = options.maxTokens || (preferAccurate ? 1600 : 700);
   const responseSchema = options.responseSchema || null;
 
   const t0 = performance.now();
@@ -10307,8 +10342,8 @@ Chỉ trả về JSON:
 
   const res = await callGeminiFastJson(apiKey, parts, {
     accurate: precise,
-    thinkingBudget: 4096,
-    maxTokens: precise ? 6144 : 700,
+    thinkingBudget: 512,
+    maxTokens: precise ? 1400 : 700,
   });
   const out = { ...(res.data || {}), _model: res.model, _elapsedSec: res.elapsedSec };
   _aiResultCache.set(cacheKey, out);
@@ -10349,8 +10384,8 @@ Trả về JSON:
   ];
   const res = await callGeminiFastJson(apiKey, parts, {
     accurate: precise,
-    thinkingBudget: 8192,
-    maxTokens: precise ? 12288 : 2500,
+    thinkingBudget: 1536,
+    maxTokens: precise ? 4096 : 2500,
   });
   const list = Array.isArray(res.data) ? res.data : Array.isArray(res.data?.items) ? res.data.items : [];
   const out = { items: list, model: res.model, elapsedSec: res.elapsedSec };
@@ -10429,8 +10464,8 @@ Trả về JSON:
 
   const res = await callGeminiFastJson(apiKey, parts, {
     accurate: precise,
-    thinkingBudget: Math.min(6144, 1280 * batchAiObjs.length),
-    maxTokens: precise ? 9216 : 1800,
+    thinkingBudget: Math.min(1536, 320 * batchAiObjs.length),
+    maxTokens: precise ? 2800 : 1800,
   });
 
   const items = Array.isArray(res.data)
@@ -10527,7 +10562,7 @@ function openQuickCoverModal(initialTab = "single") {
       <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; padding:6px 9px; border:1px solid var(--line); border-radius:2px; background:var(--surface);">
         <span class="small-muted" style="font-size:11.5px;">Chế độ đọc AI:</span>
         <div class="seg" id="qcPrecisionSeg">
-          <button type="button" class="${curPrec === "accurate" ? "active" : ""}" data-qcp="accurate">Suy luận sâu (~15s)</button>
+          <button type="button" class="${curPrec === "accurate" ? "active" : ""}" data-qcp="accurate">Chuẩn xác (~4s)</button>
           <button type="button" class="${curPrec === "fast" ? "active" : ""}" data-qcp="fast">Nhanh (2s)</button>
         </div>
       </div>
@@ -16243,7 +16278,12 @@ function updateCapooPhysics(dt) {
       } else {
         capoo.x += stepX;
       }
+      const prevStepTick = Math.floor(capoo.gait / 3.4);
       capoo.gait += Math.abs(stepX) * 0.31;
+      const nextStepTick = Math.floor(capoo.gait / 3.4);
+      if (nextStepTick > prevStepTick && Math.abs(capoo.vx) > 28) {
+        SFX.catRunStep(capoo.state === "run");
+      }
 
       if (capoo.state === "run") {
         capoo.stamina = Math.max(0, capoo.stamina - dt * 12);
