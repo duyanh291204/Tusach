@@ -5136,9 +5136,8 @@ async function loadStateAsync() {
   }
 
   const migrated = loadedRaw ? migrateStateData(loadedRaw) : structuredClone(DEFAULT_STATE);
-  compactImagesInState(migrated);
 
-  // Nạp các ảnh lưu tách lẻ theo từng key `img:<hash>` trong IndexedDB (chống tràn RAM iOS)
+  // PHẢI nạp các ảnh lưu tách lẻ `img:<hash>` từ IndexedDB TRƯỚC khi chạy compactImagesInState!
   if (idbWorked && loadedRaw) {
     const refKeys = [...collectReferencedImgKeys(migrated)];
     const missingKeys = refKeys.filter((k) => !migrated.images[k]);
@@ -5152,6 +5151,8 @@ async function loadStateAsync() {
       } catch {}
     }
   }
+
+  compactImagesInState(migrated);
 
   state = migrated;
 
