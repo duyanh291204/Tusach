@@ -414,6 +414,8 @@ a {
   display: flex;
   flex-direction: column;
   cursor: pointer;
+  content-visibility: auto;
+  contain-intrinsic-size: auto 185px;
 }
 
 .book-cover {
@@ -473,9 +475,7 @@ a {
   bottom: 6px;
   right: 6px;
   z-index: 4;
-  background: rgba(18, 17, 16, 0.76);
-  -webkit-backdrop-filter: blur(6px);
-  backdrop-filter: blur(6px);
+  background: rgba(18, 17, 16, 0.84);
   color: #FAF8F4;
   font-size: 9.5px;
   font-weight: 600;
@@ -2480,8 +2480,6 @@ body {
 .vol-card-media,
 .ambient-cover {
   box-shadow: 0 6px 16px rgba(24, 20, 16, 0.15), 0 1px 3px rgba(24, 20, 16, 0.08);
-  transform-style: preserve-3d;
-  will-change: transform;
 }
 
 [data-theme="dark"] .book-cover, [data-theme="midnight"] .book-cover,
@@ -3403,6 +3401,8 @@ body {
   display: block;
   z-index: 6;
   pointer-events: none;
+  transform: translateZ(0);
+  will-change: transform;
 }
 
 .group-switch-stage.no-cat .capoo-canvas {
@@ -3439,11 +3439,9 @@ body {
   letter-spacing: 0.06em;
   line-height: 1.1;
   color: #F6F5F1;
-  background: rgba(20, 19, 18, 0.78);
+  background: rgba(20, 19, 18, 0.86);
   border: 1px solid rgba(255, 255, 255, 0.16);
   border-radius: 99px;
-  -webkit-backdrop-filter: blur(4px);
-  backdrop-filter: blur(4px);
   box-shadow: 0 1px 4px rgba(0, 0, 0, 0.32);
   pointer-events: none;
   text-transform: uppercase;
@@ -6338,41 +6336,45 @@ const SFX = {
 
   _catStepIdx: 0,
   _lastRunStepMs: 0,
-  // Đúng tiếng chạy "blup-blup-blup" bong bóng hoạt hình kiểu Capoo trong clip (có chống spam để 60fps không lag)
+  // Đúng tiếng bước chân chạy lạch bạch "puk-puk-puk-puk" / "tok-tok-tok" nhanh giòn kiểu Capoo trong clip
   catRunStep(isFast = false) {
     if (!isCatSoundOn()) return;
     const nowMs = performance.now();
-    const minGap = isFast ? 78 : 112;
+    const minGap = isFast ? 60 : 92;
     if (nowMs - this._lastRunStepMs < minGap) return;
     this._lastRunStepMs = nowMs;
 
     runWithAudioCtx((ctx) => {
       try {
         const now = ctx.currentTime;
-        const step = this._catStepIdx++ % 4;
-        // Quét tần số vút lên sắc gọn kiểu giọt nước/bong bóng hoạt hình ("bloop!")
-        const bases = isFast ? [235, 290, 255, 325] : [205, 245, 220, 270];
-        const f0 = bases[step];
-        const fPeak = f0 * (isFast ? 2.85 : 2.45);
-        const dur = isFast ? 0.048 : 0.058;
+        const step = this._catStepIdx++ % 6;
+        // Nhịp gõ chân hoạt hình 6 nốt lạch bạch giòn gọn, hơi rỗng kiểu gỗ/cao su mềm
+        const notes = isFast ? [470, 550, 505, 610, 535, 650] : [390, 445, 415, 485, 430, 510];
+        const f0 = notes[step];
+        const dur = isFast ? 0.032 : 0.04;
 
         const osc = ctx.createOscillator();
         const g = ctx.createGain();
-        osc.type = "sine";
-        osc.frequency.setValueAtTime(f0, now);
-        osc.frequency.exponentialRampToValueAtTime(fPeak, now + dur * 0.78);
-        osc.frequency.exponentialRampToValueAtTime(fPeak * 0.88, now + dur);
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(f0 * 0.82, now);
+        osc.frequency.exponentialRampToValueAtTime(f0 * 1.32, now + 0.008);
+        osc.frequency.exponentialRampToValueAtTime(f0 * 0.58, now + dur);
 
-        const peak = isFast ? 0.115 : 0.085;
+        const lp = ctx.createBiquadFilter();
+        lp.type = "lowpass";
+        lp.frequency.value = isFast ? 1550 : 1250;
+        lp.Q.value = 1.4;
+
+        const peak = isFast ? 0.125 : 0.092;
         g.gain.setValueAtTime(0.0001, now);
-        g.gain.linearRampToValueAtTime(peak, now + 0.004);
-        g.gain.setValueAtTime(peak * 0.88, now + dur * 0.55);
+        g.gain.linearRampToValueAtTime(peak, now + 0.002);
         g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
 
-        osc.connect(g);
+        osc.connect(lp);
+        lp.connect(g);
         g.connect(ctx.destination);
         osc.start(now);
-        osc.stop(now + dur + 0.01);
+        osc.stop(now + dur + 0.008);
       } catch {}
     });
   },
@@ -17308,20 +17310,23 @@ document.getElementById("editBudgetBtn").addEventListener("click", () => {
   }
 });
 
+let _groupRenderRaf = 0;
 document.getElementById("bookGroupSwitch").addEventListener("click", (e) => {
   const btn = e.target.closest("button[data-group]");
   if (!btn) return;
   const grp = btn.dataset.group;
   const idx = grp === "all" ? 0 : grp === "truyen" ? 1 : 2;
   SFX.groupSwitch(idx);
+  onCapooTabSwitch(grp);
+  if (filters.bookGroup === grp) return;
   filters.bookGroup = grp;
   if (filters.bookGroup === "truyen" && filters.bookCat === "Sách") {
     filters.bookCat = "Tất cả";
     document.querySelectorAll("#bookCatChips .chip").forEach((c) => c.classList.toggle("active", c.dataset.cat === "Tất cả"));
   }
   document.querySelectorAll("#bookGroupSwitch button").forEach((b) => b.classList.toggle("active", b === btn));
-  renderBooks();
-  onCapooTabSwitch(grp);
+  cancelAnimationFrame(_groupRenderRaf);
+  _groupRenderRaf = requestAnimationFrame(() => renderBooks());
 });
 
 document.getElementById("bookSortSel").addEventListener("change", (e) => {
@@ -17329,9 +17334,11 @@ document.getElementById("bookSortSel").addEventListener("change", (e) => {
   renderBooks();
 });
 
+let _bookSearchTimer = 0;
 document.getElementById("bookSearch").addEventListener("input", (e) => {
   filters.bookSearch = e.target.value;
-  renderBooks();
+  clearTimeout(_bookSearchTimer);
+  _bookSearchTimer = setTimeout(() => renderBooks(), 110);
 });
 
 document.getElementById("bookCatChips").addEventListener("click", (e) => {
