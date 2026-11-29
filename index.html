@@ -2519,37 +2519,32 @@ body {
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), inset 0 -1px 0 rgba(0, 0, 0, 0.18);
 }
 
-/* Ánh kim nhũ lạnh / phản quang chéo TĨNH chỉ cho bản Limited (0% mờ đục bìa, 0% sao phèn, 0% animation -> không tốn RAM/pin) */
+/* Bản Limited: giữ bìa nét 100% (bỏ vạch tĩnh) + chân thẻ vàng kim loại đồng bộ nhãn LIMITED */
 .is-holo {
   isolation: isolate;
-  border-color: rgba(242, 208, 125, 0.62) !important;
-  box-shadow: 0 4px 14px rgba(242, 208, 125, 0.16), 0 6px 16px rgba(24, 20, 16, 0.16) !important;
 }
 
-.is-holo::before {
-  background:
-    linear-gradient(
-      126deg,
-      transparent 0%,
-      transparent 11%,
-      rgba(255, 115, 205, 0.28) 13%,
-      rgba(255, 245, 190, 0.42) 14.5%,
-      transparent 16.5%,
-      transparent 39%,
-      rgba(120, 185, 255, 0.24) 41%,
-      rgba(255, 255, 255, 0.48) 43%,
-      rgba(255, 232, 130, 0.34) 45%,
-      rgba(95, 248, 220, 0.26) 46.5%,
-      transparent 49%,
-      transparent 73%,
-      rgba(255, 135, 215, 0.24) 75%,
-      rgba(255, 255, 255, 0.36) 76.5%,
-      rgba(130, 225, 255, 0.24) 78%,
-      transparent 80%,
-      transparent 100%
-    ) !important;
-  mix-blend-mode: screen;
-  box-shadow: inset 0 0 0 1px rgba(255, 234, 165, 0.45) !important;
+.vol-card.is-limited-card {
+  border-color: #D4AE52;
+  box-shadow: 0 3px 10px rgba(212, 174, 82, 0.22);
+}
+
+.vol-card.is-limited-card .vol-card-media {
+  border-bottom-color: rgba(180, 140, 48, 0.45);
+}
+
+.vol-card.is-limited-card .vol-card-body {
+  background: linear-gradient(120deg, #F6E08E 0%, #FFEFC2 45%, #D9B762 100%);
+  color: #1A1612;
+}
+
+.vol-card.is-limited-card .vol-card-label {
+  color: #1A1612;
+}
+
+.vol-card.is-limited-card .vol-card-price {
+  color: #4D3B16;
+  font-weight: 500;
 }
 .is-holo::after {
   content: "" !important;
@@ -8973,7 +8968,7 @@ function openSectionDetail(seriesId, sectionId) {
           : `<span class="vol-card-num-big mono">${esc(numStr)}</span>
              <span class="small-muted" style="font-size:10px; margin-top:2px;">Tập ${esc(v.number)}</span>`;
         return `
-          <button type="button" class="vol-card fx-card-in" style="--stagger:${idx}" data-vol-id="${v.id}">
+          <button type="button" class="vol-card fx-card-in ${specialLbl === "LIMITED" ? "is-limited-card" : ""}" style="--stagger:${idx}" data-vol-id="${v.id}">
             <div class="vol-card-media ${specialLbl === "LIMITED" ? "is-holo" : ""}">
               ${mediaHtml}
               ${specialLbl ? `<span class="holo-pill mono">${specialLbl}</span>` : ""}
@@ -12511,7 +12506,7 @@ function updateAndDrawCabinetCat(dt) {
   // Đang xoa đầu -> bê nguyên nhịp lắc lư hưởng thụ của con kệ sách (tilt 7.5 * 0.075, squish -0.1, earDroop 0.22)
   if (cabCat.phase === "sit" && cabCat.isPetting && typeof drawExactCapooBase === "function") {
     const petSq = -0.1 + Math.sin(cabCat.clock * 3.0) * 0.022;
-    const petTilt = Math.sin(cabCat.clock * 7.5) * 0.075;
+    const petTilt = Math.sin(cabCat.clock * 6.8) * 0.055;
     drawExactCapooBase(ctx, {
       x: cabCat.x,
       y: cabCat.h - 4,
@@ -18238,10 +18233,10 @@ function drawPettingHappyFace(c, pal) {
   c.lineWidth = 1.75;
   c.lineCap = "round";
   c.beginPath();
-  c.arc(-5.6, 0.5, 2.2, 1.15 * Math.PI, 1.85 * Math.PI);
+  c.arc(-5.6, 0.4, 2.2, 0.15 * Math.PI, 0.85 * Math.PI);
   c.stroke();
   c.beginPath();
-  c.arc(5.6, 0.5, 2.2, 1.15 * Math.PI, 1.85 * Math.PI);
+  c.arc(5.6, 0.4, 2.2, 0.15 * Math.PI, 0.85 * Math.PI);
   c.stroke();
   c.lineWidth = 1.55;
   c.beginPath();
@@ -18341,7 +18336,7 @@ function ensureBudgetCatLoop() {
       if (budgetCat.isPetting) {
         const cx = r >= 1.0 ? Math.max(30, cw - 28) : Math.max(24, Math.min(cw - 24, rawEdgeX));
         const petSq = -0.1 + Math.sin(budgetCat.clock * 3.0) * 0.022;
-        const petTilt = Math.sin(budgetCat.clock * 7.5) * 0.075;
+        const petTilt = Math.sin(budgetCat.clock * 6.8) * 0.055;
         drawExactCapooBase(ctx, {
           x: cx,
           y: 45.2,
@@ -18735,7 +18730,7 @@ function ensureHunterCatLoop() {
         faceDir: isPet || isCeleb ? 0 : 0.65,
         squash: isPet ? -0.1 + Math.sin(hunterCat.clock * 3.0) * 0.022 : isTired ? yawnOpen * 0.08 : 0,
         earDroop: isPet ? 0.22 : isTired ? 0.28 + yawnOpen * 0.22 : 0,
-        tilt: isPet ? Math.sin(hunterCat.clock * 7.5) * 0.075 : isTired ? -0.05 * yawnOpen : 0,
+        tilt: isPet ? Math.sin(hunterCat.clock * 6.8) * 0.055 : isTired ? -0.05 * yawnOpen : 0,
         showShadow: false,
         extraPass: (mode, pal, outlineCol, rx, ry) => {
           const applyShape = () => {
@@ -19179,7 +19174,7 @@ function mountSearchMagnifierCat(container) {
       faceDir: isPetting || pauseT > 0 ? 0 : dir * 0.85,
       squash: isPetting ? -0.1 + Math.sin(clock * 3.0) * 0.022 : 0,
       earDroop: isPetting ? 0.22 : 0,
-      tilt: isPetting ? Math.sin(clock * 7.5) * 0.075 : moveMix ? dir * 0.05 : 0,
+      tilt: isPetting ? Math.sin(clock * 6.8) * 0.055 : moveMix ? dir * 0.05 : 0,
       faceDraw: isPetting ? drawPettingHappyFace : undefined,
     });
     if (isPetting) {
