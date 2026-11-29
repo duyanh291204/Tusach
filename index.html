@@ -38,12 +38,18 @@
   --pub-ipm: #2F5D50;
   --pub-nn: #8F6424;
   --pub-other: #6B533E;
+  --active-bg: #F2D7A4;
+  --active-ink: #3B2818;
+  --active-border: #D2AE72;
   --radius: 2px;
   --safe-top: env(safe-area-inset-top, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
 }
 
 [data-theme="dark"] {
+  --active-bg: var(--ink);
+  --active-ink: var(--bg);
+  --active-border: var(--ink);
   --bg: #141312;
   --surface: #1C1A18;
   --surface-2: #25221F;
@@ -66,6 +72,9 @@
 }
 
 [data-theme="midnight"] {
+  --active-bg: var(--ink);
+  --active-ink: var(--bg);
+  --active-border: var(--ink);
   --bg: #0E1521;
   --surface: #151F30;
   --surface-2: #1D2B40;
@@ -275,9 +284,9 @@ a {
 }
 
 .btn-primary {
-  background: var(--ink);
-  color: var(--bg);
-  border-color: var(--ink);
+  background: var(--active-bg);
+  color: var(--active-ink);
+  border-color: var(--active-border);
 }
 
 .btn-primary:active {
@@ -332,9 +341,9 @@ a {
 }
 
 .chip.active {
-  background: var(--ink);
-  color: var(--bg);
-  border-color: var(--ink);
+  background: var(--active-bg);
+  color: var(--active-ink);
+  border-color: var(--active-border);
 }
 
 .chip.accent-active {
@@ -377,8 +386,8 @@ a {
 }
 
 .seg button.active {
-  background: var(--ink);
-  color: var(--bg);
+  background: var(--active-bg);
+  color: var(--active-ink);
 }
 
 /* Books Grid */
@@ -755,8 +764,8 @@ a {
 }
 
 .scope-switch button.active {
-  background: var(--ink);
-  color: var(--bg);
+  background: var(--active-bg);
+  color: var(--active-ink);
   font-weight: 600;
 }
 
@@ -1435,8 +1444,8 @@ a {
 }
 
 .preset-chip:active {
-  background: var(--ink);
-  color: var(--bg);
+  background: var(--active-bg);
+  color: var(--active-ink);
 }
 
 /* Volume Cards (supports photo + price per volume) */
@@ -1625,8 +1634,8 @@ a {
 }
 
 .scope-switch-3 button.active {
-  background: var(--ink);
-  color: var(--bg);
+  background: var(--active-bg);
+  color: var(--active-ink);
   font-weight: 600;
 }
 
@@ -1675,9 +1684,9 @@ a {
 }
 
 .ck-btn.active {
-  background: var(--ink);
-  color: var(--bg);
-  border-color: var(--ink);
+  background: var(--active-bg);
+  color: var(--active-ink);
+  border-color: var(--active-border);
 }
 
 .ck-meta {
@@ -2545,13 +2554,22 @@ body {
   color: var(--muted);
 }
 
-/* Khung tủ gỗ nâu đồng bộ chuẩn màu nút active (#3B2818) & Tủ kính */
+/* Khung tủ gỗ: Giấy ấm dùng tông nâu sáng #F2D7A4; Đèn bàn giữ nguyên nâu trầm #3B2818 */
 .shelf-bookcase {
   position: relative;
   border-radius: 2px;
   padding: 11px 11px 13px;
+  background: linear-gradient(155deg, #F5DFB5 0%, #E7C68E 52%, #D4AC6E 100%);
+  border: 1.5px solid #C99F5E;
+  box-shadow:
+    0 10px 24px rgba(124, 96, 70, 0.2),
+    inset 0 1px 0 rgba(255, 250, 238, 0.65),
+    inset 0 -2px 6px rgba(140, 100, 48, 0.24);
+}
+
+[data-theme="dark"] .shelf-bookcase {
   background: linear-gradient(155deg, #4D3622 0%, #3B2818 52%, #2B1C10 100%);
-  border: 1.5px solid rgba(242, 224, 200, 0.18);
+  border-color: rgba(242, 224, 200, 0.18);
   box-shadow:
     0 12px 28px rgba(32, 20, 10, 0.3),
     inset 0 1px 0 rgba(255, 238, 214, 0.24),
@@ -2579,12 +2597,17 @@ body {
   align-items: center;
   padding: 2px 6px 5px;
   font-size: 10px;
-  color: rgba(246, 234, 216, 0.78);
+  color: rgba(74, 48, 22, 0.85);
   letter-spacing: 0.05em;
   text-transform: uppercase;
 }
 
-/* Hốc tủ gỗ nâu espresso đồng bộ với Tủ kính */
+[data-theme="dark"] .shelf-bay-meta,
+[data-theme="midnight"] .shelf-bay-meta {
+  color: rgba(246, 234, 216, 0.78);
+}
+
+/* Hốc tủ gỗ: Giấy ấm dùng tông gỗ mật ong sáng #D9B67C -> #B2894C; Đèn bàn giữ nguyên */
 .shelf-row {
   position: relative;
   display: flex;
@@ -2595,6 +2618,23 @@ body {
   overflow-x: auto;
   scrollbar-width: none;
   perspective: 720px;
+  background:
+    radial-gradient(ellipse 85% 42% at 50% 0%, rgba(255, 248, 230, 0.24) 0%, transparent 72%),
+    repeating-linear-gradient(
+      90deg,
+      rgba(255, 248, 230, 0.08) 0px,
+      rgba(255, 248, 230, 0.08) 2px,
+      rgba(120, 82, 34, 0.09) 2px,
+      rgba(120, 82, 34, 0.09) 6px,
+      transparent 6px,
+      transparent 16px
+    ),
+    linear-gradient(180deg, #D9B67C 0%, #C7A063 58%, #B2894C 100%);
+  border-radius: 1px 1px 0 0;
+  box-shadow: inset 0 8px 16px rgba(96, 64, 24, 0.28), inset 0 0 0 1px rgba(168, 126, 66, 0.28);
+}
+
+[data-theme="dark"] .shelf-row {
   background:
     radial-gradient(ellipse 85% 42% at 50% 0%, rgba(248, 226, 196, 0.11) 0%, transparent 72%),
     repeating-linear-gradient(
@@ -2607,7 +2647,6 @@ body {
       transparent 16px
     ),
     linear-gradient(180deg, #2D1E12 0%, #22160D 58%, #180F08 100%);
-  border-radius: 1px 1px 0 0;
   box-shadow: inset 0 10px 18px rgba(14, 8, 3, 0.56), inset 0 0 0 1px rgba(244, 224, 196, 0.09);
 }
 
@@ -2621,19 +2660,28 @@ body {
   display: none;
 }
 
-/* Tấm ván gỗ ngang đồng bộ tông #3B2818 */
+/* Tấm ván gỗ ngang: Giấy ấm tông #F2D7A4; Đèn bàn giữ nguyên #3B2818 */
 .shelf-plank {
   height: 13px;
   margin: 0;
   border-radius: 1px;
+  background: linear-gradient(180deg, #FAE8C6 0px, #F2D7A4 2.5px, #E0BC7E 65%, #C9A060 100%);
+  border-top: 1px solid rgba(255, 252, 242, 0.72);
+  border-bottom: 1px solid rgba(138, 98, 44, 0.55);
+  box-shadow:
+    0 6px 14px rgba(104, 72, 30, 0.24),
+    inset 0 -2px 3px rgba(140, 100, 44, 0.22);
+  position: relative;
+  z-index: 4;
+}
+
+[data-theme="dark"] .shelf-plank {
   background: linear-gradient(180deg, #593F28 0px, #47311E 2.5px, #3B2818 65%, #291B10 100%);
-  border-top: 1px solid rgba(250, 232, 208, 0.26);
-  border-bottom: 1px solid rgba(16, 9, 4, 0.82);
+  border-top-color: rgba(250, 232, 208, 0.26);
+  border-bottom-color: rgba(16, 9, 4, 0.82);
   box-shadow:
     0 8px 16px rgba(18, 10, 4, 0.52),
     inset 0 -2px 3px rgba(18, 10, 4, 0.38);
-  position: relative;
-  z-index: 4;
 }
 
 [data-theme="midnight"] .shelf-plank {
@@ -2834,9 +2882,9 @@ body {
 }
 
 .sound-pack-btn.active {
-  background: var(--ink);
-  color: var(--bg);
-  border-color: var(--ink);
+  background: var(--active-bg);
+  color: var(--active-ink);
+  border-color: var(--active-border);
 }
 
 .sound-pack-btn .sp-name {
@@ -3306,14 +3354,23 @@ body {
   position: relative;
   border-radius: 7px;
   padding: 11px 11px 14px;
+  background: linear-gradient(155deg, #F5DFB5 0%, #E7C68E 52%, #D4AC6E 100%);
+  border: 1.5px solid #C99F5E;
+  box-shadow:
+    0 12px 28px rgba(124, 96, 70, 0.24),
+    inset 0 1px 0 rgba(255, 250, 238, 0.68),
+    inset 0 -2px 6px rgba(140, 100, 48, 0.26);
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+[data-theme="dark"] .cabinet-frame {
   background: linear-gradient(155deg, #4D3622 0%, #3B2818 52%, #2B1C10 100%);
-  border: 1.5px solid rgba(242, 224, 200, 0.18);
+  border-color: rgba(242, 224, 200, 0.18);
   box-shadow:
     0 14px 34px rgba(32, 20, 10, 0.32),
     inset 0 1px 0 rgba(255, 238, 214, 0.25),
     inset 0 -2px 6px rgba(18, 10, 4, 0.48);
-  user-select: none;
-  -webkit-user-select: none;
 }
 
 [data-theme="midnight"] .cabinet-frame {
@@ -3330,14 +3387,21 @@ body {
   perspective: 980px;
   touch-action: none;
   cursor: grab;
-  background: linear-gradient(180deg, #2D1E12 0%, #22160D 58%, #180F08 100%);
+  background: linear-gradient(180deg, #D9B67C 0%, #C7A063 58%, #B2894C 100%);
   box-shadow:
-    inset 0 12px 26px rgba(14, 8, 3, 0.64),
-    inset 0 0 0 1px rgba(244, 224, 196, 0.11);
+    inset 0 10px 22px rgba(96, 64, 24, 0.34),
+    inset 0 0 0 1px rgba(168, 126, 66, 0.32);
 }
 
 .cabinet-stage.is-dragging {
   cursor: grabbing;
+}
+
+[data-theme="dark"] .cabinet-stage {
+  background: linear-gradient(180deg, #2D1E12 0%, #22160D 58%, #180F08 100%);
+  box-shadow:
+    inset 0 12px 26px rgba(14, 8, 3, 0.64),
+    inset 0 0 0 1px rgba(244, 224, 196, 0.11);
 }
 
 [data-theme="midnight"] .cabinet-stage {
@@ -3353,6 +3417,20 @@ body {
   inset: 0;
   z-index: 0;
   pointer-events: none;
+  background:
+    repeating-linear-gradient(
+      90deg,
+      rgba(255, 248, 230, 0.08) 0px,
+      rgba(255, 248, 230, 0.08) 2px,
+      rgba(120, 82, 34, 0.1) 2px,
+      rgba(120, 82, 34, 0.1) 6px,
+      transparent 6px,
+      transparent 16px
+    ),
+    radial-gradient(ellipse 84% 58% at 50% 48%, rgba(255, 245, 220, 0.24) 0%, rgba(188, 146, 84, 0.08) 56%, rgba(102, 68, 26, 0.34) 100%);
+}
+
+[data-theme="dark"] .cabinet-backdrop {
   background:
     repeating-linear-gradient(
       90deg,
@@ -3388,11 +3466,17 @@ body {
   top: 14px;
   bottom: 34px;
   border-radius: 140px 140px 4px 4px;
-  border: 1px solid rgba(246, 226, 198, 0.14);
-  background: radial-gradient(ellipse 75% 70% at 50% 42%, rgba(246, 226, 198, 0.07) 0%, rgba(34, 22, 13, 0.24) 70%, rgba(16, 9, 4, 0.44) 100%);
-  box-shadow: inset 0 1px 16px rgba(14, 8, 3, 0.42);
+  border: 1px solid rgba(255, 248, 230, 0.36);
+  background: radial-gradient(ellipse 75% 70% at 50% 42%, rgba(255, 248, 232, 0.14) 0%, rgba(154, 114, 58, 0.18) 70%, rgba(108, 74, 30, 0.3) 100%);
+  box-shadow: inset 0 1px 14px rgba(104, 70, 28, 0.24);
   pointer-events: none;
   z-index: 1;
+}
+
+[data-theme="dark"] .cabinet-arch {
+  border-color: rgba(246, 226, 198, 0.14);
+  background: radial-gradient(ellipse 75% 70% at 50% 42%, rgba(246, 226, 198, 0.07) 0%, rgba(34, 22, 13, 0.24) 70%, rgba(16, 9, 4, 0.44) 100%);
+  box-shadow: inset 0 1px 16px rgba(14, 8, 3, 0.42);
 }
 
 [data-theme="midnight"] .cabinet-arch {
@@ -3503,10 +3587,15 @@ body {
   right: 0;
   bottom: 0;
   height: 34px;
-  background: linear-gradient(180deg, rgba(246, 226, 198, 0.11) 0%, rgba(50, 34, 20, 0.86) 32%, rgba(22, 14, 8, 0.96) 100%);
-  border-top: 1px solid rgba(246, 226, 198, 0.18);
+  background: linear-gradient(180deg, rgba(255, 248, 232, 0.38) 0%, rgba(226, 190, 132, 0.92) 32%, rgba(190, 148, 86, 0.98) 100%);
+  border-top: 1px solid rgba(255, 250, 238, 0.56);
   pointer-events: none;
   z-index: 1;
+}
+
+[data-theme="dark"] .cabinet-floor {
+  background: linear-gradient(180deg, rgba(246, 226, 198, 0.11) 0%, rgba(50, 34, 20, 0.86) 32%, rgba(22, 14, 8, 0.96) 100%);
+  border-top-color: rgba(246, 226, 198, 0.18);
 }
 
 [data-theme="midnight"] .cabinet-floor {
