@@ -2519,21 +2519,32 @@ body {
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), inset 0 -1px 0 rgba(0, 0, 0, 0.18);
 }
 
-/* Lớp màng ánh kim mờ TĨNH cho bản Limited / Boxset (0% animation -> không tốn RAM/pin) + vệt cầu vồng lướt qua khi ấn */
+/* Lớp màng ánh kim + hạt lấp lánh TĨNH chỉ cho bản Limited (0% animation -> không tốn RAM/pin) */
 .is-holo {
   isolation: isolate;
 }
 
 .is-holo::before {
   background:
+    /* Các đốm sáng lấp lánh tĩnh kiểu màng kim tuyến / nhũ lạnh hologram */
+    radial-gradient(circle at 18% 22%, rgba(255, 255, 255, 0.92) 0px, rgba(255, 244, 180, 0.55) 1.6px, transparent 4.5px),
+    radial-gradient(circle at 76% 18%, rgba(255, 255, 255, 0.85) 0px, rgba(160, 245, 255, 0.5) 1.4px, transparent 4px),
+    radial-gradient(circle at 46% 36%, rgba(255, 255, 255, 0.88) 0px, rgba(255, 175, 230, 0.5) 1.5px, transparent 4.2px),
+    radial-gradient(circle at 84% 48%, rgba(255, 255, 255, 0.9) 0px, rgba(255, 238, 150, 0.55) 1.7px, transparent 4.8px),
+    radial-gradient(circle at 26% 62%, rgba(255, 255, 255, 0.85) 0px, rgba(150, 250, 225, 0.52) 1.5px, transparent 4.2px),
+    radial-gradient(circle at 64% 72%, rgba(255, 255, 255, 0.92) 0px, rgba(180, 200, 255, 0.55) 1.6px, transparent 4.5px),
+    radial-gradient(circle at 38% 84%, rgba(255, 255, 255, 0.82) 0px, rgba(255, 200, 235, 0.48) 1.3px, transparent 3.8px),
+    radial-gradient(circle at 82% 82%, rgba(255, 255, 255, 0.86) 0px, rgba(255, 240, 165, 0.5) 1.5px, transparent 4.2px),
+    /* Vệt màng cầu vồng mờ tĩnh chéo bìa */
     linear-gradient(
-      128deg,
-      rgba(255, 110, 196, 0.13) 0%,
-      rgba(255, 232, 128, 0.15) 28%,
-      rgba(110, 246, 218, 0.14) 56%,
-      rgba(138, 174, 255, 0.14) 82%,
-      rgba(255, 130, 200, 0.10) 100%
+      125deg,
+      rgba(255, 105, 195, 0.22) 0%,
+      rgba(255, 234, 115, 0.26) 24%,
+      rgba(95, 248, 220, 0.24) 48%,
+      rgba(130, 175, 255, 0.24) 72%,
+      rgba(255, 125, 205, 0.18) 100%
     ),
+    /* Rãnh gáy sách */
     linear-gradient(
       90deg,
       rgba(0, 0, 0, 0.28) 0px,
@@ -2545,6 +2556,7 @@ body {
       transparent calc(100% - 2px),
       rgba(0, 0, 0, 0.12) 100%
     ) !important;
+  box-shadow: inset 0 0 0 1px rgba(255, 238, 170, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.32) !important;
 }
 
 .is-holo::after {
@@ -8970,7 +8982,7 @@ function openSectionDetail(seriesId, sectionId) {
              <span class="small-muted" style="font-size:10px; margin-top:2px;">Tập ${esc(v.number)}</span>`;
         return `
           <button type="button" class="vol-card fx-card-in" style="--stagger:${idx}" data-vol-id="${v.id}">
-            <div class="vol-card-media ${specialLbl ? "is-holo" : ""}">
+            <div class="vol-card-media ${specialLbl === "LIMITED" ? "is-holo" : ""}">
               ${mediaHtml}
               ${specialLbl ? `<span class="holo-pill mono">${specialLbl}</span>` : ""}
             </div>
@@ -19816,7 +19828,7 @@ function openVolumeBookFlip(seriesId, sectionId, volId) {
 
   const coverImg = resolveImg(v.image) || resolveImg(s.cover);
   const specialLbl = getSpecialBadgeLabel(sec, v);
-  const holo = Boolean(specialLbl);
+  const holo = specialLbl === "LIMITED";
   const cp = Number(v.coverPrice) || 0;
   const pp = Number(v.paidPrice) || 0;
   const discPct = cp > 0 && pp <= cp ? Math.round(((cp - pp) / cp) * 100) : 0;
