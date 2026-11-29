@@ -5832,129 +5832,150 @@ function runWithAudioCtx(fn) {
   }
 }
 
-// Bộ tổng hợp giọng mèo con thanh trong dễ thương (mew~ / myaa~ / prrr-mew~, nghe rõ trên loa iPhone)
+// Bộ tổng hợp giọng mèo thật (dây thanh sawtooth + 2 formant khẩu hình m -> e -> a -> o + hơi thở mềm)
 function playCatMeowVoice(opts = {}) {
   if (!isCatSoundOn()) return;
   runWithAudioCtx((ctx) => {
     try {
       const now = ctx.currentTime + (opts.delay || 0);
-      const dur = opts.dur || 0.28;
-      const fStart = opts.fStart || 740;
-      const fPeak = opts.fPeak || 1220;
-      const fEnd = opts.fEnd || 900;
-      const peakAt = opts.peakAt || 0.38;
-      const gain = opts.gain || 0.165;
-      const vibHz = opts.vibHz ?? 6.8;
-      const vibDepth = opts.vibDepth ?? 18;
+      const dur = opts.dur || 0.44;
+      const fStart = opts.fStart || 520;
+      const fPeak = opts.fPeak || 740;
+      const fEnd = opts.fEnd || 470;
+      const peakAt = opts.peakAt || 0.36;
+      const gain = opts.gain || 0.145;
+      const vibHz = opts.vibHz ?? 5.6;
+      const vibDepth = opts.vibDepth ?? 10;
 
-      // Dây thanh mèo con: sine chính trong trẻo + hòa âm bậc 2 mềm mại
-      const osc1 = ctx.createOscillator();
-      const osc2 = ctx.createOscillator();
-      osc1.type = "sine";
-      osc2.type = "triangle";
-
+      const tOpen = now + Math.min(0.085, dur * 0.2);
       const tPeak = now + dur * peakAt;
       const tEnd = now + dur;
-      osc1.frequency.setValueAtTime(fStart, now);
-      osc1.frequency.exponentialRampToValueAtTime(Math.max(200, fPeak), tPeak);
-      osc1.frequency.exponentialRampToValueAtTime(Math.max(180, fEnd), tEnd);
 
-      osc2.frequency.setValueAtTime(fStart * 2, now);
-      osc2.frequency.exponentialRampToValueAtTime(Math.max(400, fPeak * 2), tPeak);
-      osc2.frequency.exponentialRampToValueAtTime(Math.max(360, fEnd * 2), tEnd);
+      // Nguồn dây thanh mèo: sawtooth giàu hoạ âm để bộ lọc Formant tạo âm mũi "meee-aaa-ooo" thật sự
+      const osc = ctx.createOscillator();
+      osc.type = "sawtooth";
+      osc.frequency.setValueAtTime(fStart, now);
+      osc.frequency.exponentialRampToValueAtTime(Math.max(180, fPeak), tPeak);
+      osc.frequency.exponentialRampToValueAtTime(Math.max(150, fEnd), tEnd);
 
-      // Rung nhẹ tự nhiên ở phần ngân ("mew~")
-      let vib = null;
+      // Rung thanh quản nhẹ khi kéo dài chữ "o~"
       if (vibDepth > 0) {
-        vib = ctx.createOscillator();
+        const vib = ctx.createOscillator();
         const vibG = ctx.createGain();
         vib.type = "sine";
         vib.frequency.value = vibHz;
         vibG.gain.setValueAtTime(0, now);
         vibG.gain.linearRampToValueAtTime(vibDepth, tPeak);
-        vibG.gain.linearRampToValueAtTime(vibDepth * 0.4, tEnd);
+        vibG.gain.linearRampToValueAtTime(vibDepth * 0.5, tEnd);
         vib.connect(vibG);
-        vibG.connect(osc1.frequency);
+        vibG.connect(osc.frequency);
         vib.start(now);
         vib.stop(tEnd + 0.02);
       }
 
-      const mix = ctx.createGain();
-      const g2 = ctx.createGain();
-      g2.gain.value = 0.2;
-      osc1.connect(mix);
-      osc2.connect(g2);
-      g2.connect(mix);
+      // Chút hơi thở nhẹ cho giọng mèo tự nhiên, đỡ bị điện tử
+      const breathBuf = getDetNoiseBuffer(ctx, dur, 1.4, "arch", 0x6d656f77);
+      const breathSrc = ctx.createBufferSource();
+      breathSrc.buffer = breathBuf;
+      const breathG = ctx.createGain();
+      breathG.gain.value = 0.055;
 
-      // Khẩu hình mở miệng "m -> e -> o -> w": lowpass mượt, không bao giờ nghe cục như tiếng sủa!
-      const lp = ctx.createBiquadFilter();
-      lp.type = "lowpass";
-      lp.frequency.setValueAtTime(opts.lpStart || 1300, now);
-      lp.frequency.exponentialRampToValueAtTime(opts.lpPeak || 3600, tPeak);
-      lp.frequency.exponentialRampToValueAtTime(opts.lpEnd || 1500, tEnd);
-      lp.Q.value = 1.3;
+      const sourceBus = ctx.createGain();
+      osc.connect(sourceBus);
+      breathSrc.connect(breathG);
+      breathG.connect(sourceBus);
 
-      // Bao biên độ mở mềm 42ms ("m-") rồi ngân mượt và hạ dần ("-ew~")
+      // Formant 1 (đóng miệng "m" 340Hz -> mở "e/a" 860Hz -> tròn môi "o" 460Hz)
+      const f1 = ctx.createBiquadFilter();
+      f1.type = "bandpass";
+      f1.Q.value = 3.8;
+      f1.frequency.setValueAtTime(opts.f1Start || 340, now);
+      f1.frequency.exponentialRampToValueAtTime(opts.f1Peak || 880, tPeak);
+      f1.frequency.exponentialRampToValueAtTime(opts.f1End || 450, tEnd);
+
+      // Formant 2 (chất giọng mũi "ee" 2200Hz -> "oo" 1050Hz)
+      const f2 = ctx.createBiquadFilter();
+      f2.type = "bandpass";
+      f2.Q.value = 4.5;
+      f2.frequency.setValueAtTime(opts.f2Start || 1450, now);
+      f2.frequency.exponentialRampToValueAtTime(opts.f2Peak || 2250, tPeak);
+      f2.frequency.exponentialRampToValueAtTime(opts.f2End || 1050, tEnd);
+
+      // Cắt bớt dải chói > 3400Hz cho êm tai
+      const softLp = ctx.createBiquadFilter();
+      softLp.type = "lowpass";
+      softLp.frequency.value = 3400;
+
+      const gF1 = ctx.createGain();
+      gF1.gain.value = 1.0;
+      const gF2 = ctx.createGain();
+      gF2.gain.value = 0.62;
+
       const outG = ctx.createGain();
       outG.gain.setValueAtTime(0.0001, now);
-      outG.gain.linearRampToValueAtTime(gain, now + Math.min(0.048, dur * 0.24));
-      outG.gain.setValueAtTime(gain * 0.9, now + dur * 0.62);
+      outG.gain.linearRampToValueAtTime(gain, tOpen);
+      outG.gain.setValueAtTime(gain * 0.92, now + dur * 0.62);
       outG.gain.exponentialRampToValueAtTime(0.0001, tEnd);
 
-      mix.connect(lp);
-      lp.connect(outG);
+      sourceBus.connect(f1);
+      sourceBus.connect(f2);
+      f1.connect(gF1);
+      f2.connect(gF2);
+      gF1.connect(softLp);
+      gF2.connect(softLp);
+      softLp.connect(outG);
       outG.connect(ctx.destination);
 
-      osc1.start(now);
-      osc2.start(now);
-      osc1.stop(tEnd + 0.03);
-      osc2.stop(tEnd + 0.03);
+      osc.start(now);
+      breathSrc.start(now);
+      osc.stop(tEnd + 0.03);
+      breathSrc.stop(tEnd + 0.03);
     } catch {}
   });
 }
 
-// Tiếng mèo "prrr-mew~" (chirrup/trill) siêu dễ thương khi được vuốt đầu / gãi bụng (nghe rõ trên loa iPhone)
-function playCatPurrVoice(duration = 0.34, delay = 0) {
+// Khôi phục đúng tiếng "gr gr" trầm ấm rung cổ họng lúc xoa đầu (có thêm hoạ âm nhẹ để nghe rõ trên loa iPhone)
+function playCatPurrVoice(duration = 0.6, delay = 0) {
   if (!isCatSoundOn()) return;
   runWithAudioCtx((ctx) => {
     try {
       const now = ctx.currentTime + delay;
-      const dur = Math.max(0.24, Math.min(0.48, duration));
+      const dur = Math.max(0.32, duration);
       const tEnd = now + dur;
 
       const osc = ctx.createOscillator();
-      osc.type = "sine";
-      osc.frequency.setValueAtTime(640, now);
-      osc.frequency.exponentialRampToValueAtTime(1060, now + dur * 0.72);
-      osc.frequency.exponentialRampToValueAtTime(920, tEnd);
-
-      // LFO 28Hz tạo tiếng rung lưỡi "prrrrr~" đặc trưng của mèo khi sướng
-      const trill = ctx.createOscillator();
-      const trillFreqG = ctx.createGain();
-      trill.type = "sine";
-      trill.frequency.value = 28;
-      trillFreqG.gain.value = 46;
-      trill.connect(trillFreqG);
-      trillFreqG.connect(osc.frequency);
-
-      const amp = ctx.createGain();
-      amp.gain.setValueAtTime(0.0001, now);
-      amp.gain.linearRampToValueAtTime(0.13, now + 0.045);
-      amp.gain.setValueAtTime(0.11, now + dur * 0.68);
-      amp.gain.exponentialRampToValueAtTime(0.0001, tEnd);
+      osc.type = "sawtooth";
+      osc.frequency.setValueAtTime(54, now);
+      osc.frequency.linearRampToValueAtTime(48, tEnd);
 
       const lp = ctx.createBiquadFilter();
       lp.type = "lowpass";
-      lp.frequency.value = 2600;
+      lp.frequency.value = 260;
+      lp.Q.value = 1.7;
+
+      const lfo = ctx.createOscillator();
+      lfo.type = "sine";
+      lfo.frequency.value = 24;
+      const lfoDepth = ctx.createGain();
+      lfoDepth.gain.value = 0.055;
+
+      const amp = ctx.createGain();
+      amp.gain.setValueAtTime(0.0001, now);
+      amp.gain.linearRampToValueAtTime(0.095, now + 0.08);
+      amp.gain.setValueAtTime(0.09, now + Math.max(0.14, dur - 0.14));
+      amp.gain.exponentialRampToValueAtTime(0.0001, tEnd);
+
+      lfo.connect(lfoDepth);
+      lfoDepth.connect(amp.gain);
 
       osc.connect(lp);
       lp.connect(amp);
       amp.connect(ctx.destination);
 
       osc.start(now);
-      trill.start(now);
+      lfo.start(now);
       osc.stop(tEnd + 0.03);
-      trill.stop(tEnd + 0.03);
+      lfo.stop(tEnd + 0.03);
     } catch {}
   });
 }
@@ -6382,52 +6403,43 @@ const SFX = {
     if (!isCatSoundOn()) return;
     markSfx();
     if (mood === "happy" || mood === "celebrate") {
-      const alt = this._catMeowIdx++ % 2 === 0;
-      if (alt) {
-        playCatMeowVoice({ fStart: 780, fPeak: 1260, fEnd: 980, dur: 0.19, peakAt: 0.42, gain: 0.16 });
-        playCatMeowVoice({ delay: 0.18, fStart: 880, fPeak: 1390, fEnd: 1080, dur: 0.24, peakAt: 0.38, gain: 0.17 });
-      } else {
-        playCatPurrVoice(0.24, 0);
-        playCatMeowVoice({ delay: 0.18, fStart: 840, fPeak: 1340, fEnd: 1040, dur: 0.22, peakAt: 0.4, gain: 0.165 });
-      }
+      playCatMeowVoice({ fStart: 560, fPeak: 820, fEnd: 610, dur: 0.28, peakAt: 0.42, gain: 0.145 });
+      playCatMeowVoice({ delay: 0.27, fStart: 620, fPeak: 900, fEnd: 650, dur: 0.34, peakAt: 0.38, gain: 0.15 });
     } else if (mood === "sleepy") {
-      playCatMeowVoice({ fStart: 660, fPeak: 820, fEnd: 560, dur: 0.38, peakAt: 0.3, lpPeak: 2000, vibDepth: 12, gain: 0.14 });
+      playCatMeowVoice({ fStart: 440, fPeak: 530, fEnd: 350, dur: 0.52, peakAt: 0.28, f1Peak: 720, f2Peak: 1750, gain: 0.135 });
     } else if (mood === "pout" || mood === "sad") {
-      playCatMeowVoice({ fStart: 880, fPeak: 1020, fEnd: 590, dur: 0.38, peakAt: 0.24, lpPeak: 2500, vibDepth: 22, gain: 0.155 });
+      playCatMeowVoice({ fStart: 580, fPeak: 650, fEnd: 390, dur: 0.54, peakAt: 0.22, f1Peak: 820, f2Peak: 1950, vibDepth: 14, gain: 0.145 });
     } else if (mood === "question") {
-      playCatMeowVoice({ fStart: 680, fPeak: 960, fEnd: 1300, dur: 0.27, peakAt: 0.55, lpPeak: 3800, vibDepth: 14, gain: 0.165 });
+      playCatMeowVoice({ fStart: 480, fPeak: 660, fEnd: 820, dur: 0.38, peakAt: 0.62, f1Peak: 920, f2Peak: 2350, gain: 0.145 });
     } else if (mood === "effort") {
-      playCatMeowVoice({ fStart: 760, fPeak: 1040, fEnd: 820, dur: 0.2, peakAt: 0.42, lpPeak: 2800, vibDepth: 12, gain: 0.15 });
+      playCatMeowVoice({ fStart: 500, fPeak: 640, fEnd: 460, dur: 0.3, peakAt: 0.38, f1Peak: 780, f2Peak: 1900, gain: 0.14 });
     } else if (mood === "proud") {
-      playCatMeowVoice({ fStart: 780, fPeak: 1240, fEnd: 980, dur: 0.26, peakAt: 0.38, gain: 0.165 });
+      playCatMeowVoice({ fStart: 550, fPeak: 800, fEnd: 540, dur: 0.42, peakAt: 0.36, gain: 0.15 });
     } else {
-      // 7 kiểu kêu mèo con đa dạng xoay vòng: mew~, mi-ew!, mrrp!, mew-mew!, myaa~, mew?, prrr-mew~
-      const idx = this._catMeowIdx++ % 7;
+      // 6 kiểu kêu mèo êm dịu tự nhiên (ngân mượt "meee-ooo~", không bị gắt như chó)
+      const idx = this._catMeowIdx++ % 6;
       if (idx === 0) {
-        playCatMeowVoice({ fStart: 740, fPeak: 1220, fEnd: 900, dur: 0.27, peakAt: 0.38, gain: 0.165 });
+        playCatMeowVoice({ fStart: 520, fPeak: 740, fEnd: 470, dur: 0.44, peakAt: 0.36, gain: 0.145 });
       } else if (idx === 1) {
-        // Chirp ngắn "mrrp!" vui tai
-        playCatMeowVoice({ fStart: 760, fPeak: 1340, fEnd: 1180, dur: 0.17, peakAt: 0.52, lpPeak: 3900, vibDepth: 8, gain: 0.16 });
+        // Mèo gọi dịu "meee-o~"
+        playCatMeowVoice({ fStart: 570, fPeak: 830, fEnd: 530, dur: 0.48, peakAt: 0.34, f2Peak: 2350, gain: 0.145 });
       } else if (idx === 2) {
-        // Kêu 2 nhịp nhí nhảnh "mew-mew!"
-        playCatMeowVoice({ fStart: 800, fPeak: 1240, fEnd: 980, dur: 0.15, peakAt: 0.42, gain: 0.155 });
-        playCatMeowVoice({ delay: 0.15, fStart: 860, fPeak: 1350, fEnd: 1020, dur: 0.2, peakAt: 0.38, gain: 0.165 });
+        // Tiếng "gr gr" khoái chí ngắn
+        playCatPurrVoice(0.55, 0);
       } else if (idx === 3) {
-        // "Myaa~" kéo dài dịu dàng
-        playCatMeowVoice({ fStart: 700, fPeak: 1140, fEnd: 820, dur: 0.34, peakAt: 0.34, lpPeak: 3100, vibDepth: 22, gain: 0.16 });
+        // Hỏi nhỏ "méo?" lên tông cuối
+        playCatMeowVoice({ fStart: 490, fPeak: 680, fEnd: 810, dur: 0.36, peakAt: 0.58, f2Peak: 2300, gain: 0.145 });
       } else if (idx === 4) {
-        // "Mew?" lên giọng tò mò
-        playCatMeowVoice({ fStart: 690, fPeak: 980, fEnd: 1280, dur: 0.25, peakAt: 0.54, lpPeak: 3700, vibDepth: 12, gain: 0.16 });
-      } else if (idx === 5) {
-        // Rung lưỡi "prrr-mew~"
-        playCatPurrVoice(0.28, 0);
+        // Làm nũng kéo dài "mèooo~"
+        playCatMeowVoice({ fStart: 540, fPeak: 710, fEnd: 420, dur: 0.56, peakAt: 0.28, vibDepth: 14, gain: 0.145 });
       } else {
-        // "Mi-ew!" cao trong sáng
-        playCatMeowVoice({ fStart: 840, fPeak: 1380, fEnd: 960, dur: 0.24, peakAt: 0.36, lpPeak: 4000, vibDepth: 16, gain: 0.165 });
+        // Gọi 2 tiếng nhỏ "méo... meo~"
+        playCatMeowVoice({ fStart: 550, fPeak: 770, fEnd: 560, dur: 0.25, peakAt: 0.4, gain: 0.135 });
+        playCatMeowVoice({ delay: 0.26, fStart: 510, fPeak: 720, fEnd: 460, dur: 0.38, peakAt: 0.36, gain: 0.145 });
       }
     }
   },
-  catPurr(duration = 0.34) {
+  catPurr(duration = 0.6) {
     if (!isCatSoundOn()) return;
     markSfx();
     playCatPurrVoice(duration, 0);
@@ -6439,45 +6451,42 @@ const SFX = {
     if (!isCatSoundOn()) return;
     markSfx();
     const v = this._catTiredIdx++ % 3;
-    playPaperBrush(900, 0.16, 0.045, 0, 0x7705 + v);
+    playPaperBrush(780, 0.2, 0.05, 0, 0x7705 + v);
     if (v === 0) {
-      // Thở dài "phùu... méo~"
-      playCatMeowVoice({ delay: 0.04, fStart: 720, fPeak: 780, fEnd: 510, dur: 0.35, peakAt: 0.22, lpPeak: 2000, vibDepth: 16, gain: 0.145 });
+      playCatMeowVoice({ delay: 0.05, fStart: 470, fPeak: 500, fEnd: 330, dur: 0.52, peakAt: 0.2, f1Peak: 680, f2Peak: 1650, vibDepth: 12, gain: 0.135 });
     } else if (v === 1) {
-      // Rên rỉ 2 nhịp yếu ớt "méo... meo..."
-      playCatMeowVoice({ delay: 0.02, fStart: 760, fPeak: 820, fEnd: 590, dur: 0.2, peakAt: 0.25, lpPeak: 2100, vibDepth: 12, gain: 0.14 });
-      playCatMeowVoice({ delay: 0.22, fStart: 640, fPeak: 680, fEnd: 480, dur: 0.24, peakAt: 0.2, lpPeak: 1800, vibDepth: 14, gain: 0.13 });
+      playCatMeowVoice({ delay: 0.03, fStart: 510, fPeak: 540, fEnd: 380, dur: 0.34, peakAt: 0.22, f1Peak: 720, f2Peak: 1700, gain: 0.13 });
+      playCatMeowVoice({ delay: 0.36, fStart: 430, fPeak: 450, fEnd: 310, dur: 0.4, peakAt: 0.18, f1Peak: 640, f2Peak: 1550, gain: 0.125 });
     } else {
-      // Kéo dài tụt tông chóng mặt "myaaa..."
-      playCatMeowVoice({ delay: 0.03, fStart: 800, fPeak: 860, fEnd: 470, dur: 0.42, peakAt: 0.18, lpPeak: 2200, vibHz: 8.5, vibDepth: 24, gain: 0.145 });
+      playCatMeowVoice({ delay: 0.04, fStart: 520, fPeak: 550, fEnd: 300, dur: 0.62, peakAt: 0.16, f1Peak: 680, f2Peak: 1600, vibHz: 6.5, vibDepth: 16, gain: 0.135 });
     }
   },
   catCoin() {
     if (!isCatSoundOn()) return;
     markSfx();
-    playCatMeowVoice({ fStart: 780, fPeak: 1260, fEnd: 960, dur: 0.24, peakAt: 0.38, gain: 0.16 });
-    playCleanChime(1318.5, 0.12, 0.06, 0.11, 2.0);
-    playCleanChime(1760.0, 0.18, 0.065, 0.18, 2.0);
+    playCatMeowVoice({ fStart: 540, fPeak: 780, fEnd: 520, dur: 0.38, peakAt: 0.36, gain: 0.14 });
+    playCleanChime(1318.5, 0.12, 0.06, 0.14, 2.0);
+    playCleanChime(1760.0, 0.18, 0.065, 0.21, 2.0);
   },
   catGlassOpen() {
     if (!isCatSoundOn()) return;
     markSfx();
-    playCatMeowVoice({ fStart: 760, fPeak: 1250, fEnd: 960, dur: 0.25, peakAt: 0.4, gain: 0.16 });
-    playCleanChime(1046.5, 0.16, 0.05, 0.08, 2.5);
-    playCleanChime(1568.0, 0.2, 0.045, 0.15, 2.5);
+    playCatMeowVoice({ fStart: 540, fPeak: 790, fEnd: 540, dur: 0.38, peakAt: 0.38, gain: 0.14 });
+    playCleanChime(1046.5, 0.16, 0.05, 0.1, 2.5);
+    playCleanChime(1568.0, 0.2, 0.045, 0.17, 2.5);
   },
   catGlassClose() {
     if (!isCatSoundOn()) return;
     markSfx();
     playVoiceStrike("marble", 0.82, 0, 0.72);
-    playCatMeowVoice({ delay: 0.05, fStart: 740, fPeak: 1160, fEnd: 880, dur: 0.24, peakAt: 0.36, gain: 0.155 });
+    playCatMeowVoice({ delay: 0.06, fStart: 510, fPeak: 720, fEnd: 460, dur: 0.36, peakAt: 0.35, gain: 0.135 });
   },
   catKeyTap() {
     if (!isCatSoundOn()) return;
     markSfx();
     playVoiceStrike("tactile", 1.32, 0, 0.6);
     playVoiceStrike("tactile", 1.44, 0.055, 0.55);
-    playCatMeowVoice({ delay: 0.09, fStart: 820, fPeak: 1320, fEnd: 1020, dur: 0.24, peakAt: 0.4, gain: 0.165 });
+    playCatMeowVoice({ delay: 0.09, fStart: 560, fPeak: 820, fEnd: 580, dur: 0.34, peakAt: 0.4, gain: 0.14 });
   },
   demoPack() {
     this.filter();
@@ -18131,19 +18140,20 @@ function ensureHunterCatLoop() {
       const tapCycle = hunterCat.clock * 22;
       const leftSlap = Math.sin(tapCycle) > 0 ? 1 : 0;
       const rightSlap = leftSlap ? 0 : 1;
-      const tiredBreath = isTired ? Math.sin(hunterCat.clock * 9) * 0.65 : 0;
+      const tiredBreath = isTired ? Math.sin(hunterCat.clock * 2.6) * 0.55 : 0;
       const hopY = isCeleb
         ? Math.abs(Math.sin(hunterCat.timer * 10)) * 5.5
         : isTired
-        ? -1.6 + tiredBreath
+        ? -2.8 + tiredBreath * 0.4
         : Math.abs(Math.sin(tapCycle * 0.5)) * 0.6;
 
       drawExactCapooBase(ctx, {
-        x: cx + (isTired ? Math.sin(hunterCat.clock * 26) * 0.45 : 0),
+        x: cx,
         y: groundY - hopY,
-        faceDir: isCeleb ? 0 : isTired ? 0.2 : 0.65,
-        earDroop: isTired ? 0.68 : 0,
-        tilt: isTired ? -0.07 : 0,
+        faceDir: isCeleb ? 0 : isTired ? 0.15 : 0.65,
+        squash: isTired ? -0.26 + tiredBreath * 0.04 : 0,
+        earDroop: isTired ? 0.96 : 0,
+        tilt: isTired ? 0.06 : 0,
         showShadow: false,
         extraPass: (mode, pal, outlineCol, rx, ry) => {
           const applyShape = () => {
@@ -18172,14 +18182,16 @@ function ensureHunterCatLoop() {
               ctx.restore();
             });
           } else if (isTired) {
-            // Hai tay buông thõng rũ rượi vì canh săn quá lâu
-            ctx.save();
-            ctx.translate(rx * 0.88, -ry * 0.25);
-            ctx.rotate(1.48);
-            ctx.beginPath();
-            ctx.ellipse(0, 0, 2.0, 3.8, 0, 0, Math.PI * 2);
-            applyShape();
-            ctx.restore();
+            // Hai tay xụi lơ bẹp dí xuống bàn vì thức đêm săn kèo phờ cả người
+            [-1, 1].forEach((side) => {
+              ctx.save();
+              ctx.translate(side * (rx * 0.92), -ry * 0.16);
+              ctx.rotate(side * 1.48);
+              ctx.beginPath();
+              ctx.ellipse(0, 0, 1.9, 4.1, 0, 0, Math.PI * 2);
+              applyShape();
+              ctx.restore();
+            });
           } else {
             // Hai tay vỗ phím bạch bạch liên tục về phía laptop bên phải!
             ctx.save();
@@ -18200,8 +18212,57 @@ function ensureHunterCatLoop() {
           }
         },
         faceDraw: (c, pal) => {
+          if (isTired) {
+            // Bóng đen sầu đời phủ nhẹ nửa trên trán
+            c.fillStyle = "rgba(45, 50, 72, 0.22)";
+            c.beginPath();
+            c.ellipse(0, -4.4, 11.2, 4.2, 0, 0, Math.PI * 2);
+            c.fill();
+
+            // Quầng thâm mắt thức đêm canh kèo 0h
+            c.fillStyle = "rgba(72, 66, 102, 0.42)";
+            c.beginPath();
+            c.ellipse(-5.6, 2.1, 2.8, 1.35, 0, 0, Math.PI * 2);
+            c.ellipse(5.6, 2.1, 2.8, 1.35, 0, 0, Math.PI * 2);
+            c.fill();
+
+            // Mắt lim dim đờ đẫn nửa nhắm nửa mở (— —)
+            c.strokeStyle = pal.mouthLine;
+            c.lineWidth = 1.75;
+            c.lineCap = "round";
+            c.beginPath();
+            c.moveTo(-7.6, 0.1);
+            c.lineTo(-3.6, 0.5);
+            c.moveTo(3.6, 0.5);
+            c.lineTo(7.6, 0.1);
+            c.stroke();
+
+            // Miệng há nhẹ thở dài phờ phạc
+            c.fillStyle = "#D97585";
+            c.beginPath();
+            c.ellipse(0, 3.0, 1.6, 1.15 + Math.abs(tiredBreath) * 0.4, 0, 0, Math.PI * 2);
+            c.fill();
+            c.strokeStyle = pal.mouthLine;
+            c.lineWidth = 1.25;
+            c.stroke();
+
+            // Làn khói hồn lìa khỏi xác / hơi thở dài bay lên chậm rãi
+            const p = (hunterCat.timer * 0.55) % 1;
+            const sy = -7.5 - p * 10;
+            const sx = 8.5 + Math.sin(p * Math.PI * 2) * 2.2;
+            c.save();
+            c.globalAlpha = Math.max(0, 0.72 * (1 - p));
+            c.fillStyle = "#DCEBFF";
+            c.beginPath();
+            c.arc(sx, sy, 2.3 + p * 1.1, 0, Math.PI * 2);
+            c.arc(sx - 1.8, sy + 1.8, 1.5, 0, Math.PI * 2);
+            c.fill();
+            c.restore();
+            return;
+          }
+
           c.fillStyle = pal.cheek;
-          c.globalAlpha = isTired ? 0.5 : 0.68;
+          c.globalAlpha = 0.68;
           c.beginPath();
           c.ellipse(-8.4, 1.6, 2.0, 1.2, 0, 0, Math.PI * 2);
           c.ellipse(8.4, 1.6, 2.0, 1.2, 0, 0, Math.PI * 2);
@@ -18223,40 +18284,6 @@ function ensureHunterCatLoop() {
             c.moveTo(-2.85, 0.8);
             c.quadraticCurveTo(-1.425, 2.8, 0, 1.1);
             c.quadraticCurveTo(1.425, 2.8, 2.85, 0.8);
-            c.stroke();
-          } else if (isTired) {
-            // Mắt > < mệt lả + thở hổn hển thè lưỡi + giọt mồ hôi rơi!
-            c.strokeStyle = pal.mouthLine;
-            c.lineWidth = 1.65;
-            c.beginPath();
-            c.moveTo(-7.2, -1.6);
-            c.lineTo(-4.3, -0.1);
-            c.lineTo(-7.2, 1.4);
-            c.moveTo(7.2, -1.6);
-            c.lineTo(4.3, -0.1);
-            c.lineTo(7.2, 1.4);
-            c.stroke();
-            // Lưỡi hồng nhỏ thở hổn hển
-            const pant = Math.abs(Math.sin(hunterCat.clock * 11));
-            c.fillStyle = "#FF8FA3";
-            c.beginPath();
-            c.ellipse(0, 2.6 + pant * 0.7, 1.9, 1.5 + pant * 0.7, 0, 0, Math.PI * 2);
-            c.fill();
-            c.lineWidth = 1.4;
-            c.beginPath();
-            c.moveTo(-2.6, 1.8);
-            c.quadraticCurveTo(0, 0.7, 2.6, 1.8);
-            c.stroke();
-            // Giọt mồ hôi bên thái dương
-            const swY = -5.6 + ((hunterCat.timer * 8) % 4.8);
-            c.fillStyle = "#6ED0FF";
-            c.strokeStyle = "#266899";
-            c.lineWidth = 1.0;
-            c.beginPath();
-            c.moveTo(-10.8, swY - 2.6);
-            c.quadraticCurveTo(-12.9, swY + 1.0, -10.8, swY + 2.2);
-            c.quadraticCurveTo(-8.7, swY + 1.0, -10.8, swY - 2.6);
-            c.fill();
             c.stroke();
           } else {
             // Mắt tập trung sáng rực canh 0h
