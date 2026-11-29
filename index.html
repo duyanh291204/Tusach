@@ -2904,6 +2904,43 @@ body {
   color: var(--bg);
 }
 
+
+/* Universal Image Drag & Drop Highlight */
+.modal-body.is-img-dragover {
+  outline: 2px dashed var(--accent);
+  outline-offset: -6px;
+  background-color: var(--accent-soft);
+}
+.cover-preview.is-img-dragover,
+.merch-preview.is-img-dragover,
+.qc-preview.is-img-dragover,
+.flip3d-stage.is-img-dragover {
+  outline: 2.5px dashed var(--accent);
+  outline-offset: 2px;
+  background: var(--accent-soft) !important;
+  transform: scale(1.02);
+  transition: transform 0.14s ease, outline-color 0.14s ease;
+}
+.drop-hint-badge {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  margin: -6px 0 8px;
+  padding: 6px 10px;
+  border-radius: 4px;
+  background: var(--accent);
+  color: #FFF;
+  font-size: 12px;
+  font-weight: 600;
+  text-align: center;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+  pointer-events: none;
+  display: none;
+}
+.modal-body.is-img-dragover .drop-hint-badge {
+  display: block;
+}
+
 /* Batch attach images grid & multi-AI progress */
 .bai-grid {
   display: grid;
@@ -4629,10 +4666,58 @@ function hashStringFast(str) {
   return (h2 >>> 0).toString(36) + (h1 >>> 0).toString(36) + "_" + str.length.toString(36);
 }
 
+const imgBlobUrlCache = new Map();
+const blobUrlToImgRef = new Map();
+
+function invalidateImgBlobCache(key = null) {
+  if (key !== null) {
+    const oldUrl = imgBlobUrlCache.get(key);
+    if (oldUrl) {
+      blobUrlToImgRef.delete(oldUrl);
+      if (oldUrl.startsWith("blob:")) {
+        try { URL.revokeObjectURL(oldUrl); } catch {}
+      }
+      imgBlobUrlCache.delete(key);
+    }
+    return;
+  }
+  imgBlobUrlCache.forEach((url) => {
+    if (url && url.startsWith("blob:")) {
+      try { URL.revokeObjectURL(url); } catch {}
+    }
+  });
+  imgBlobUrlCache.clear();
+  blobUrlToImgRef.clear();
+}
+
+function dataUrlToBlobUrl(dataUrl) {
+  if (!dataUrl || typeof dataUrl !== "string" || !dataUrl.startsWith("data:")) return dataUrl;
+  try {
+    const comma = dataUrl.indexOf(",");
+    if (comma === -1) return dataUrl;
+    const header = dataUrl.slice(5, comma);
+    const mime = header.split(";")[0] || "image/jpeg";
+    const bin = atob(dataUrl.slice(comma + 1));
+    const arr = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+    return URL.createObjectURL(new Blob([arr], { type: mime }));
+  } catch {
+    return dataUrl;
+  }
+}
+
 function resolveImg(ref) {
   if (!ref) return "";
   if (typeof ref === "string" && ref.startsWith("img:")) {
-    return (state.images && state.images[ref.slice(4)]) || "";
+    const key = ref.slice(4);
+    const cached = imgBlobUrlCache.get(key);
+    if (cached) return cached;
+    const raw = (state.images && state.images[key]) || "";
+    if (!raw) return "";
+    const burl = dataUrlToBlobUrl(raw);
+    imgBlobUrlCache.set(key, burl);
+    if (burl.startsWith("blob:")) blobUrlToImgRef.set(burl, ref);
+    return burl;
   }
   return ref;
 }
@@ -4644,6 +4729,7 @@ function compactImagesInState(obj) {
 
   const packRef = (val) => {
     if (!val || typeof val !== "string") return "";
+    if (blobUrlToImgRef.has(val)) val = blobUrlToImgRef.get(val);
     if (val.startsWith("img:")) {
       const key = val.slice(4);
       if (oldPool[key]) {
@@ -4716,10 +4802,19 @@ function readTextOnlyShadow() {
 }
 
 function estimateStateBytes(obj) {
+  if (!obj || typeof obj !== "object") return 0;
   try {
-    return new Blob([JSON.stringify(obj)]).size;
+    let bytes = new Blob([JSON.stringify({ ...obj, images: {} })]).size;
+    const pool = obj.images;
+    if (pool && typeof pool === "object") {
+      for (const k in pool) {
+        const v = pool[k];
+        if (typeof v === "string") bytes += k.length + v.length + 8;
+      }
+    }
+    return bytes;
   } catch {
-    return JSON.stringify(obj).length;
+    return 0;
   }
 }
 
@@ -4934,6 +5029,77 @@ function loadFromLocalStorageLegacy() {
   }
 }
 
+const savedIdbImgKeys = new Set();
+
+function collectReferencedImgKeys(obj) {
+  const keys = new Set();
+  const add = (ref) => {
+    if (typeof ref === "string" && ref.startsWith("img:")) keys.add(ref.slice(4));
+  };
+  (obj.series || []).forEach((s) => {
+    add(s.cover);
+    (s.sections || []).forEach((sec) => {
+      add(sec.image);
+      (sec.volumes || []).forEach((v) => add(v.image));
+    });
+  });
+  (obj.giftGroups || []).forEach((g) => {
+    add(g.cover);
+    (g.gifts || []).forEach((it) => add(it.image));
+  });
+  return keys;
+}
+
+async function idbGetImagesBatch(keys) {
+  const out = {};
+  if (!keys || !keys.length) return out;
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      const db = await openIDB();
+      return await new Promise((resolve, reject) => {
+        const tx = db.transaction(IDB_STORE, "readonly");
+        const store = tx.objectStore(IDB_STORE);
+        keys.forEach((k) => {
+          const req = store.get("img:" + k);
+          req.onsuccess = () => {
+            if (req.result) out[k] = req.result;
+          };
+        });
+        tx.oncomplete = () => resolve(out);
+        tx.onerror = () => reject(tx.error || new Error("IDB batch read error"));
+        tx.onabort = () => reject(tx.error || new Error("IDB batch read abort"));
+      });
+    } catch (err) {
+      resetIDBHandle();
+      if (attempt === 1) throw err;
+    }
+  }
+  return out;
+}
+
+async function idbSaveSplitState(metaSnapshot, newImgEntries) {
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      const db = await openIDB();
+      return await new Promise((resolve, reject) => {
+        const tx = db.transaction(IDB_STORE, "readwrite");
+        const store = tx.objectStore(IDB_STORE);
+        store.put(metaSnapshot, STORAGE_KEY);
+        for (let i = 0; i < newImgEntries.length; i++) {
+          store.put(newImgEntries[i][1], "img:" + newImgEntries[i][0]);
+        }
+        tx.oncomplete = () => resolve(true);
+        tx.onerror = () => reject(tx.error || new Error("Lỗi ghi IndexedDB"));
+        tx.onabort = () => reject(tx.error || new Error("Giao dịch IndexedDB bị huỷ"));
+      });
+    } catch (err) {
+      resetIDBHandle();
+      if (attempt === 1) throw err;
+    }
+  }
+  return false;
+}
+
 async function loadStateAsync() {
   let loadedRaw = null;
   let idbWorked = false;
@@ -4951,8 +5117,6 @@ async function loadStateAsync() {
     storageEngine = "localStorage";
   }
 
-  // CHỐNG MẤT DỮ LIỆU: Nếu trước đây đã chuyển sang IndexedDB mà nay IDB bị lỗi tạm thời,
-  // KHÔNG ĐƯỢC tự nạp bản localStorage cũ lên đè! Báo lỗi & cho bấm tải lại.
   if (!idbWorked && alreadyMigrated) {
     setSaveStatus("error", "Lỗi đọc kho");
     alert(
@@ -4972,14 +5136,33 @@ async function loadStateAsync() {
 
   const migrated = loadedRaw ? migrateStateData(loadedRaw) : structuredClone(DEFAULT_STATE);
   compactImagesInState(migrated);
+
+  // Nạp các ảnh lưu tách lẻ theo từng key `img:<hash>` trong IndexedDB (chống tràn RAM iOS)
+  if (idbWorked && loadedRaw) {
+    const refKeys = [...collectReferencedImgKeys(migrated)];
+    const missingKeys = refKeys.filter((k) => !migrated.images[k]);
+    if (missingKeys.length) {
+      try {
+        const fetched = await idbGetImagesBatch(missingKeys);
+        Object.keys(fetched).forEach((k) => {
+          migrated.images[k] = fetched[k];
+          savedIdbImgKeys.add(k);
+        });
+      } catch {}
+    }
+  }
+
   state = migrated;
 
-  if (idbWorked && (cameFromLegacy || loadedRaw)) {
+  // Nếu trước đó ảnh còn nằm chung 1 cục trong STORAGE_KEY -> tự tách sang lưu từng ảnh riêng
+  if (idbWorked && (cameFromLegacy || (loadedRaw && loadedRaw.images && Object.keys(loadedRaw.images).length > 0))) {
     try {
-      await idbSet(STORAGE_KEY, state);
+      const entries = Object.entries(state.images || {});
+      const metaSnap = { ...state, images: {}, __splitImages: true };
+      await idbSaveSplitState(metaSnap, entries);
+      entries.forEach(([k]) => savedIdbImgKeys.add(k));
       localStorage.setItem(IDB_MIGRATED_FLAG, "1");
-      writeTextOnlyShadow(state);
-      // Xoá bản localStorage cũ chứa ảnh nặng để tránh đọc nhầm về sau
+      writeTextOnlyShadow(metaSnap);
       if (cameFromLegacy) {
         try { localStorage.removeItem(STORAGE_KEY); } catch {}
       }
@@ -4995,39 +5178,44 @@ async function loadStateAsync() {
 }
 
 function saveState() {
-  // Không bao giờ cho phép ghi đè trước khi loadStateAsync() đọc xong dữ liệu cũ
   if (!appReady) return;
   compactImagesInState(state);
   updateHeaderSummary();
 
-  const snapshot = structuredClone(state);
+  // CHỐNG TRÀN RAM IPHONE: Không bao giờ structuredClone(state.images)!
+  // Chỉ clone phần chữ (~50KB) và chỉ ghi thêm những ảnh MỚI chưa có trong IndexedDB
+  const metaSnapshot = structuredClone({ ...state, images: {}, __splitImages: true });
+  const newImgEntries = [];
+  const pool = state.images || {};
+  for (const k in pool) {
+    if (pool[k] && !savedIdbImgKeys.has(k)) {
+      newImgEntries.push([k, pool[k]]);
+    }
+  }
+
   pendingSaves++;
   setSaveStatus("saving", "Đang lưu...");
 
   saveChain = saveChain.then(async () => {
     try {
-      await idbSet(STORAGE_KEY, snapshot);
+      await idbSaveSplitState(metaSnapshot, newImgEntries);
+      newImgEntries.forEach(([k]) => savedIdbImgKeys.add(k));
       storageEngine = "IndexedDB";
       try { localStorage.setItem(IDB_MIGRATED_FLAG, "1"); } catch {}
-      writeTextOnlyShadow(snapshot);
+      writeTextOnlyShadow(metaSnapshot);
     } catch (idbErr) {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(snapshot));
-        storageEngine = "localStorage";
-      } catch (lsErr) {
-        setSaveStatus("error", "Lỗi lưu!");
-        const now = Date.now();
-        if (now - lastSaveErrorShown > 4000) {
-          lastSaveErrorShown = now;
-          alert(
-            "CẢNH BÁO: Chưa lưu được vào bộ nhớ máy (" +
-              (idbErr?.message || lsErr?.message || "QuotaExceeded") +
-              "). Vào Cài đặt -> Xuất file sao lưu ngay trước khi thoát app!"
-          );
-        }
-        pendingSaves = Math.max(0, pendingSaves - 1);
-        return;
+      setSaveStatus("error", "Lỗi lưu!");
+      const now = Date.now();
+      if (now - lastSaveErrorShown > 4000) {
+        lastSaveErrorShown = now;
+        alert(
+          "CẢNH BÁO: Chưa lưu được vào bộ nhớ máy (" +
+            (idbErr?.message || "QuotaExceeded") +
+            "). Vào Cài đặt -> Lưu iCloud / Xuất .json ngay!"
+        );
       }
+      pendingSaves = Math.max(0, pendingSaves - 1);
+      return;
     }
     pendingSaves = Math.max(0, pendingSaves - 1);
     if (pendingSaves === 0) {
@@ -6113,6 +6301,150 @@ function closeModal() {
 }
 
 document.getElementById("modalCloseBtn").addEventListener("click", closeModal);
+
+// ============================
+// KÉO THẢ ẢNH TRỰC TIẾP CHO TOÀN BỘ CÁC Ô SỬA / CHỌN ẢNH TRONG APP
+// ============================
+(function initUniversalModalImageDrop() {
+  let dragDepth = 0;
+  let activeSlotEl = null;
+
+  const isExternalFileDrag = (e) => {
+    const types = e.dataTransfer?.types;
+    return Boolean(types && [...types].includes("Files"));
+  };
+
+  const findTargetFileInput = (targetEl) => {
+    if (!modalBodyEl || modalBodyEl.querySelector("#baiModalRoot")) return null;
+
+    // 1. Nếu thả đúng vào 1 slot cụ thể trong Tạo bìa AI (Bìa trước / Bìa sau / Cả kệ)
+    const qcSlot = targetEl?.closest?.(".qc-slot");
+    if (qcSlot) {
+      const libIn = qcSlot.querySelector('input[type="file"]:not([capture])') || qcSlot.querySelector('input[type="file"]');
+      if (libIn) return { input: libIn, highlight: qcSlot.querySelector(".qc-preview") || qcSlot };
+    }
+
+    // 2. Nếu thả vào khung cover-preview-wrap (Sửa bộ, Sửa mục, Sửa tập, Thêm nhiều tập, Sửa bộ quà, Sửa món quà)
+    const covWrap = targetEl?.closest?.(".cover-preview-wrap");
+    if (covWrap) {
+      const inp = covWrap.querySelector('input[type="file"][accept*="image"]');
+      if (inp) return { input: inp, highlight: covWrap.querySelector(".cover-preview, .merch-preview") || covWrap };
+    }
+
+    // 3. Fallback: tìm input ảnh đang hiển thị đầu tiên trong modal (VD: flipPhotoInput ở màn hình Lật bìa 3D, hoặc bất kỳ form sửa nào)
+    const allInputs = [...modalBodyEl.querySelectorAll('input[type="file"][accept*="image"]')];
+    const visibleInput =
+      allInputs.find((inp) => {
+        const pane = inp.closest("#qcSinglePane, #qcShelfPane, #qcMultiPane, #seriesForm, #batchSeriesForm");
+        if (pane && pane.style.display === "none") return false;
+        return !inp.hasAttribute("capture");
+      }) || allInputs[0];
+
+    if (!visibleInput) return null;
+    const hl =
+      modalBodyEl.querySelector(".flip3d-stage, .cover-preview, .merch-preview") ||
+      visibleInput.closest(".qc-slot")?.querySelector(".qc-preview") ||
+      null;
+    return { input: visibleInput, highlight: hl };
+  };
+
+  const ensureHintBadge = () => {
+    let badge = modalBodyEl.querySelector(".drop-hint-badge");
+    if (!badge) {
+      badge = document.createElement("div");
+      badge.className = "drop-hint-badge";
+      badge.textContent = "Thả ảnh vào đây để cập nhật ảnh ngay";
+      modalBodyEl.prepend(badge);
+    }
+    return badge;
+  };
+
+  const clearDragVisuals = () => {
+    dragDepth = 0;
+    modalBodyEl.classList.remove("is-img-dragover");
+    if (activeSlotEl) {
+      activeSlotEl.classList.remove("is-img-dragover");
+      activeSlotEl = null;
+    }
+  };
+
+  modalBodyEl.addEventListener("dragenter", (e) => {
+    if (!isExternalFileDrag(e)) return;
+    const found = findTargetFileInput(e.target);
+    if (!found) return;
+    e.preventDefault();
+    dragDepth++;
+    ensureHintBadge();
+    modalBodyEl.classList.add("is-img-dragover");
+    if (activeSlotEl && activeSlotEl !== found.highlight) {
+      activeSlotEl.classList.remove("is-img-dragover");
+    }
+    if (found.highlight) {
+      activeSlotEl = found.highlight;
+      activeSlotEl.classList.add("is-img-dragover");
+    }
+  });
+
+  modalBodyEl.addEventListener("dragover", (e) => {
+    if (!isExternalFileDrag(e)) return;
+    const found = findTargetFileInput(e.target);
+    if (!found) return;
+    e.preventDefault();
+    if (e.dataTransfer) e.dataTransfer.dropEffect = "copy";
+    if (activeSlotEl && activeSlotEl !== found.highlight) {
+      activeSlotEl.classList.remove("is-img-dragover");
+    }
+    if (found.highlight) {
+      activeSlotEl = found.highlight;
+      activeSlotEl.classList.add("is-img-dragover");
+    }
+  });
+
+  modalBodyEl.addEventListener("dragleave", (e) => {
+    if (!isExternalFileDrag(e)) return;
+    dragDepth = Math.max(0, dragDepth - 1);
+    if (dragDepth === 0) clearDragVisuals();
+  });
+
+  modalBodyEl.addEventListener("drop", (e) => {
+    if (!isExternalFileDrag(e)) return;
+    const found = findTargetFileInput(e.target);
+    clearDragVisuals();
+    if (!found) return;
+    e.preventDefault();
+    e.stopPropagation();
+
+    const files = [...(e.dataTransfer?.files || [])].filter((f) => f && (!f.type || f.type.startsWith("image/")));
+    if (!files.length) {
+      showToast("Hãy thả file ảnh (JPG, PNG, WebP...).");
+      return;
+    }
+    try {
+      const dt = new DataTransfer();
+      if (found.input.multiple) {
+        files.forEach((f) => dt.items.add(f));
+      } else {
+        dt.items.add(files[0]);
+      }
+      found.input.files = dt.files;
+      found.input.dispatchEvent(new Event("change", { bubbles: true }));
+    } catch {
+      showToast("Trình duyệt không hỗ trợ kéo thả vào ô này.");
+    }
+  });
+
+  // Ngăn trình duyệt mở tab ảnh mới nếu lỡ thả hơi lệch ra ngoài viền modal
+  modalBackdrop.addEventListener("dragover", (e) => {
+    if (isExternalFileDrag(e)) e.preventDefault();
+  });
+  modalBackdrop.addEventListener("drop", (e) => {
+    if (isExternalFileDrag(e)) {
+      e.preventDefault();
+      clearDragVisuals();
+    }
+  });
+})();
+
 modalBackdrop.addEventListener("click", (e) => {
   if (e.target === modalBackdrop) closeModal();
 });
@@ -6149,7 +6481,7 @@ function encodeCanvasOptimal(canvas, quality = 0.88, forceJpeg = false) {
 }
 
 // Đọc & nén ảnh chuẩn nét căng Retina (1080x1620 · WebP/JPEG 88%)
-function compressImageFile(file, maxW = 1080, maxH = 1620, quality = 0.88, forceJpeg = false) {
+function compressImageFile(file, maxW = 760, maxH = 1140, quality = 0.85, forceJpeg = false) {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
     reader.onload = () => {
@@ -6191,9 +6523,9 @@ function compressImageFile(file, maxW = 1080, maxH = 1620, quality = 0.88, force
 // ============================
 function openImageCropper(file, opts = {}) {
   const defaultRatio = opts.ratio !== undefined ? opts.ratio : 2 / 3;
-  const maxW = opts.maxW || 1080;
-  const maxH = opts.maxH || 1620;
-  const quality = opts.quality !== undefined ? opts.quality : 0.88;
+  const maxW = opts.maxW || 760;
+  const maxH = opts.maxH || 1140;
+  const quality = opts.quality !== undefined ? opts.quality : 0.85;
   const title = opts.title || "Cắt ảnh";
 
   return new Promise((resolve) => {
@@ -6433,7 +6765,7 @@ function openImageCropper(file, opts = {}) {
         const onUseOrig = async () => {
           cleanup();
           try {
-            const orig = await compressImageFile(file, 1080, 1620, 0.88);
+            const orig = await compressImageFile(file, 760, 1140, 0.85);
             resolve(opts.returnMeta ? { dataUrl: orig, cropMeta: null } : orig);
           } catch {
             resolve(null);
@@ -6522,9 +6854,9 @@ function applyCropParamsToFile(file, meta) {
         const rw = swapped ? img.height : img.width;
         const rh = swapped ? img.width : img.height;
         const effAspect = meta.aspect > 0 ? meta.aspect : rw / rh;
-        const maxW = meta.maxW || 1080;
-        const maxH = meta.maxH || 1620;
-        const quality = meta.quality !== undefined ? meta.quality : 0.88;
+        const maxW = meta.maxW || 760;
+        const maxH = meta.maxH || 1140;
+        const quality = meta.quality !== undefined ? meta.quality : 0.85;
 
         let outW = maxW;
         let outH = Math.round(outW / effAspect);
@@ -6748,7 +7080,7 @@ function renderBooks() {
         const progPct = totV > 0 ? Math.min(100, Math.round((vols.length / totV) * 100)) : 0;
         const badgeTxt = totV > 0 ? `${vols.length}/${totV}` : `${vols.length} tập`;
         const coverHtml = coverSrc
-          ? `<img src="${esc(coverSrc)}" alt="${esc(s.title)}" loading="lazy" referrerpolicy="no-referrer" />`
+          ? `<img src="${esc(coverSrc)}" alt="${esc(s.title)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" />`
           : `<div class="typo-cover" style="border-left-color:${pubColorVar(s.publisher)}">
                <div class="typo-pub mono">${esc(s.publisher)}</div>
                <div class="typo-title">${esc(s.title)}</div>
@@ -6826,7 +7158,7 @@ function renderBooks() {
                             <button type="button" class="shelf-book-group fx-card-in" style="--stagger:${baseOffset + rIdx * perShelf + idx}; --sp-bg:${pal.bg}; --sp-slice:${pal.slice}; --sp-accent:${pal.accent};" data-shelf-id="${s.id}" title="${esc(s.title)} (${vCount} tập)">
                               <span class="shelf-spine-main ${holo ? "sp-gold" : ""}" style="height:${heightPx}px;">
                                 <span class="sp-top-cap mono">${esc(pubShort)}${holo ? '<span class="sp-gold-dot">✦</span>' : ""}</span>
-                                ${coverSrc ? `<span class="sp-thumb-win"><img src="${esc(coverSrc)}" alt="" loading="lazy" /></span>` : ""}
+                                ${coverSrc ? `<span class="sp-thumb-win"><img src="${esc(coverSrc)}" alt="" loading="lazy" decoding="async" /></span>` : ""}
                                 ${formatSpineTitleHtml(s.title, Boolean(coverSrc))}
                                 <span class="sp-vol-box mono">${vCount}</span>
                               </span>
@@ -7292,7 +7624,7 @@ function openSeriesForm(existingId = null, initialMode = "single") {
       const file = e.target.files?.[0];
       e.target.value = "";
       if (!file) return;
-      const cropped = await openImageCropper(file, { ratio: 2 / 3, maxW: 1080, maxH: 1620, quality: 0.88, title: "Cắt ảnh bìa" });
+      const cropped = await openImageCropper(file, { ratio: 2 / 3, maxW: 760, maxH: 1140, quality: 0.85, title: "Cắt ảnh bìa" });
       if (cropped) {
         setPreview(cropped);
         if (undoCoverBtn) undoCoverBtn.style.display = "none";
@@ -7602,7 +7934,7 @@ function openSeriesDetail(seriesId) {
               ${
                 secImg
                   ? `<button type="button" class="sec-thumb" data-zoom-sec="${sec.id}" title="Xem ảnh mục">
-                       <img src="${esc(secImg)}" alt="${esc(sec.name)}" loading="lazy" />
+                       <img src="${esc(secImg)}" alt="${esc(sec.name)}" loading="lazy" decoding="async" />
                      </button>`
                   : ""
               }
@@ -7808,7 +8140,7 @@ function openSectionForm(seriesId, sectionId = null) {
       const file = e.target.files?.[0];
       e.target.value = "";
       if (!file) return;
-      const cropped = await openImageCropper(file, { ratio: 2 / 3, maxW: 1080, maxH: 1620, quality: 0.88, title: "Cắt ảnh mục" });
+      const cropped = await openImageCropper(file, { ratio: 2 / 3, maxW: 760, maxH: 1140, quality: 0.85, title: "Cắt ảnh mục" });
       if (cropped) {
         setSecPreview(cropped);
         if (undoSecImgBtn) undoSecImgBtn.style.display = "none";
@@ -7931,7 +8263,7 @@ function openSectionDetail(seriesId, sectionId) {
         const numStr = String(v.number).padStart(2, "0");
         const volImg = resolveImg(v.image);
         const mediaHtml = volImg
-          ? `<img src="${esc(volImg)}" alt="Tập ${esc(v.number)}" loading="lazy" />`
+          ? `<img src="${esc(volImg)}" alt="Tập ${esc(v.number)}" loading="lazy" decoding="async" />`
           : `<span class="vol-card-num-big mono">${esc(numStr)}</span>
              <span class="small-muted" style="font-size:10px; margin-top:2px;">Tập ${esc(v.number)}</span>`;
         return `
@@ -8276,7 +8608,7 @@ function openVolumeForm(seriesId, sectionId, volId = null, prefillVolNum = null)
       const file = e.target.files?.[0];
       e.target.value = "";
       if (!file) return;
-      const cropped = await openImageCropper(file, { ratio: 2 / 3, maxW: 1080, maxH: 1620, quality: 0.88, title: `Cắt ảnh tập ${defaultNum}` });
+      const cropped = await openImageCropper(file, { ratio: 2 / 3, maxW: 760, maxH: 1140, quality: 0.85, title: `Cắt ảnh tập ${defaultNum}` });
       if (cropped) {
         setVolPreview(cropped);
         if (undoVolImgBtn) undoVolImgBtn.style.display = "none";
@@ -8633,7 +8965,7 @@ function openBatchAttachImagesModal(seriesId, sectionId) {
   const html = `
     <div class="form-grid" id="baiModalRoot">
       <div class="small-muted">
-        Kéo thả ảnh từ máy vào khung bên dưới hoặc chọn nhiều ảnh → gắn lần lượt đúng theo thứ tự bạn kéo vào mục <strong>${esc(sec.name)}</strong> (nét căng 1080×1620 · siêu nhẹ).
+        Kéo thả ảnh từ máy vào khung bên dưới hoặc chọn nhiều ảnh → gắn lần lượt đúng theo thứ tự bạn kéo vào mục <strong>${esc(sec.name)}</strong> (nét căng · siêu nhẹ).
       </div>
 
       <div class="field">
@@ -8790,9 +9122,9 @@ function openBatchAttachImagesModal(seriesId, sectionId) {
             const tgt = plan[idx];
             const cropped = await openImageCropper(it.file, {
               ratio: 2 / 3,
-              maxW: 1080,
-              maxH: 1620,
-              quality: 0.88,
+              maxW: 760,
+              maxH: 1140,
+              quality: 0.85,
               title: tgt ? `Cắt ảnh Tập ${tgt.number}` : `Cắt ảnh #${idx + 1}`,
             });
             if (cropped) {
@@ -8913,9 +9245,9 @@ function openBatchAttachImagesModal(seriesId, sectionId) {
         if (isBusy || !pickedItems.length) return;
         const res = await openImageCropper(pickedItems[0].file, {
           ratio: 2 / 3,
-          maxW: 1080,
-          maxH: 1620,
-          quality: 0.88,
+          maxW: 760,
+          maxH: 1140,
+          quality: 0.85,
           returnMeta: true,
           title: `Cắt mẫu áp dụng cho cả ${pickedItems.length} ảnh`,
         });
@@ -8982,7 +9314,7 @@ function openBatchAttachImagesModal(seriesId, sectionId) {
         for (let i = 0; i < count; i++) {
           applyBtn.textContent = `Đang nạp ${i + 1}/${count}...`;
           try {
-            const dataUrl = pickedItems[i].croppedDataUrl || (await compressImageFile(pickedItems[i].file, 1080, 1620, 0.88));
+            const dataUrl = pickedItems[i].croppedDataUrl || (await compressImageFile(pickedItems[i].file, 760, 1140, 0.85));
             const tgt = plan[i];
             if (tgt.existingVol) {
               tgt.existingVol.image = dataUrl;
@@ -9015,7 +9347,7 @@ function openBatchAttachImagesModal(seriesId, sectionId) {
         openSectionDetail(seriesId, sectionId);
         SFX.success();
         spawnCelebration(undefined, undefined, 18);
-        showToast(`Đã gắn ${okCount} ảnh (nét căng 1080×1620) vào "${sec.name}"!`, { undoable: true });
+        showToast(`Đã gắn ${okCount} ảnh (nét căng · siêu nhẹ) vào "${sec.name}"!`, { undoable: true });
       });
 
       renderPreview();
@@ -9770,7 +10102,7 @@ function openQuickCoverModal(initialTab = "single") {
       cropFrontBtn.addEventListener("click", async () => {
         if (!frontFile) return;
         const cropped = await openImageCropper(frontFile, {
-          ratio: 2 / 3, maxW: 1080, maxH: 1620, quality: 0.88, title: "Cắt ảnh bìa lưu vào Tủ",
+          ratio: 2 / 3, maxW: 760, maxH: 1140, quality: 0.85, title: "Cắt ảnh bìa lưu vào Tủ",
         });
         if (cropped) {
           frontCoverData = cropped;
@@ -10467,7 +10799,7 @@ function openQuickCoverConfirmModal(info, initialCoverData = "", initialCoverFil
     if (cropBtn && currentFile) {
       cropBtn.addEventListener("click", async () => {
         const cropped = await openImageCropper(currentFile, {
-          ratio: 2 / 3, maxW: 1080, maxH: 1620, quality: 0.88, title: "Cắt ảnh bìa",
+          ratio: 2 / 3, maxW: 760, maxH: 1140, quality: 0.85, title: "Cắt ảnh bìa",
         });
         if (cropped) {
           currentCoverData = cropped;
@@ -10490,7 +10822,7 @@ function openQuickCoverConfirmModal(info, initialCoverData = "", initialCoverFil
       if (!f) return;
       currentFile = f;
       const cropped = await openImageCropper(f, {
-        ratio: 2 / 3, maxW: 1080, maxH: 1620, quality: 0.88, title: "Cắt ảnh bìa",
+        ratio: 2 / 3, maxW: 760, maxH: 1140, quality: 0.85, title: "Cắt ảnh bìa",
       });
       if (cropped) {
         currentCoverData = cropped;
@@ -11653,7 +11985,7 @@ function renderMerch() {
             <span class="cabinet-item-media">
               ${
                 imgSrc
-                  ? `<img src="${esc(imgSrc)}" alt="${esc(it.name)}" loading="lazy" />`
+                  ? `<img src="${esc(imgSrc)}" alt="${esc(it.name)}" loading="lazy" decoding="async" />`
                   : `<span class="cabinet-item-fallback">${esc(it.name)}</span>`
               }
               ${qty > 1 ? `<span class="cabinet-item-qty mono">x${qty}</span>` : ""}
@@ -11832,7 +12164,7 @@ function renderMerch() {
       return `
         <div class="gift-group-card fx-card-in" style="--stagger:${idx}" data-open-group="${g.id}">
           <div class="gift-group-thumb" style="border-left:2px solid ${pubColorVar(g.publisher)}">
-            ${thumbSrc ? `<img src="${esc(thumbSrc)}" alt="" loading="lazy" />` : `<span class="mono">${esc(g.publisher.slice(0, 3))}</span>`}
+            ${thumbSrc ? `<img src="${esc(thumbSrc)}" alt="" loading="lazy" decoding="async" />` : `<span class="mono">${esc(g.publisher.slice(0, 3))}</span>`}
           </div>
           <div style="flex:1; min-width:0;">
             <div style="font-size:13.5px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${esc(g.title)}</div>
@@ -11965,7 +12297,7 @@ function openGiftGroupForm(groupId = null) {
       const file = e.target.files?.[0];
       e.target.value = "";
       if (!file) return;
-      const cropped = await openImageCropper(file, { ratio: 2 / 3, maxW: 1080, maxH: 1620, quality: 0.88, title: "Cắt ảnh đại diện bộ quà" });
+      const cropped = await openImageCropper(file, { ratio: 2 / 3, maxW: 760, maxH: 1140, quality: 0.85, title: "Cắt ảnh đại diện bộ quà" });
       if (cropped) {
         setGgPreview(cropped);
         if (undoGgCoverBtn) undoGgCoverBtn.style.display = "none";
@@ -12028,7 +12360,7 @@ function openGiftGroupDetail(groupId, filterStatus = "Tất cả") {
               ${
                 resolveImg(it.image)
                   ? `<button type="button" class="merch-thumb" data-zoom-gift="${it.id}" title="Xem ảnh lớn">
-                       <img src="${esc(resolveImg(it.image))}" alt="${esc(it.name)}" loading="lazy" />
+                       <img src="${esc(resolveImg(it.image))}" alt="${esc(it.name)}" loading="lazy" decoding="async" />
                      </button>`
                   : ""
               }
@@ -13727,13 +14059,13 @@ function openSettingsModal() {
   });
 }
 
-function recompressDataUrl(dataUrl, maxW = 1080, maxH = 1620, quality = 0.88) {
+function recompressDataUrl(dataUrl, maxW = 760, maxH = 1140, quality = 0.85) {
   return new Promise((resolve) => {
     if (!dataUrl || typeof dataUrl !== "string" || !dataUrl.startsWith("data:image/")) {
       return resolve(dataUrl);
     }
     // Bỏ qua nếu ảnh đã gọn (< ~220 KB base64)
-    if (dataUrl.length < 300000) return resolve(dataUrl);
+    if (dataUrl.length < 180000) return resolve(dataUrl);
     const img = new Image();
     img.onerror = () => resolve(dataUrl);
     img.onload = () => {
@@ -13767,9 +14099,13 @@ async function optimizeAllImagesInState(targetState, onProgress = null) {
     const k = keys[i];
     const orig = pool[k];
     if (typeof onProgress === "function") onProgress(i + 1, keys.length);
-    if (orig && orig.length >= 300000) {
-      pool[k] = await recompressDataUrl(orig, 1080, 1620, 0.88);
-      if (pool[k].length < orig.length) optimizedCount++;
+    if (orig && orig.length >= 180000) {
+      pool[k] = await recompressDataUrl(orig, 760, 1140, 0.85);
+      if (pool[k].length < orig.length) {
+        optimizedCount++;
+        savedIdbImgKeys.delete(k);
+        invalidateImgBlobCache(k);
+      }
     }
   }
   return { total: keys.length, optimizedCount };
@@ -13849,6 +14185,8 @@ document.getElementById("importFileInput").addEventListener("change", async (e) 
       pushUndo("nhập file sao lưu");
       const migrated = migrateStateData(parsed);
       compactImagesInState(migrated);
+      invalidateImgBlobCache();
+      savedIdbImgKeys.clear();
       state = migrated;
       saveState();
       applyTheme();
@@ -13876,6 +14214,8 @@ document.getElementById("importFileInput").addEventListener("change", async (e) 
           showToast(`Đang tối ưu ảnh ${cur}/${tot} (1080×1620)...`, { duration: 6000 });
         }
       });
+      invalidateImgBlobCache();
+      savedIdbImgKeys.clear();
       state = migrated;
       saveState();
       applyTheme();
@@ -13885,6 +14225,8 @@ document.getElementById("importFileInput").addEventListener("change", async (e) 
       const newMB = (estimateStateBytes(state) / (1024 * 1024)).toFixed(1);
       showToast(`Đã khôi phục & tối ưu ${res.optimizedCount} ảnh (${sizeMB.toFixed(0)} MB → ${newMB} MB)!`, { duration: 5000 });
     } else {
+      invalidateImgBlobCache();
+      savedIdbImgKeys.clear();
       state = migrated;
       saveState();
       applyTheme();
