@@ -2519,32 +2519,14 @@ body {
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), inset 0 -1px 0 rgba(0, 0, 0, 0.18);
 }
 
-/* Lớp màng ánh kim + hạt lấp lánh TĨNH chỉ cho bản Limited (0% animation -> không tốn RAM/pin) */
+/* Tia sao lấp lánh ✦ TĨNH sắc nét chỉ cho bản Limited (KHÔNG phủ mờ bìa, 0% animation -> không tốn RAM/pin) */
 .is-holo {
   isolation: isolate;
 }
 
 .is-holo::before {
-  background:
-    /* Các đốm sáng lấp lánh tĩnh kiểu màng kim tuyến / nhũ lạnh hologram */
-    radial-gradient(circle at 18% 22%, rgba(255, 255, 255, 0.92) 0px, rgba(255, 244, 180, 0.55) 1.6px, transparent 4.5px),
-    radial-gradient(circle at 76% 18%, rgba(255, 255, 255, 0.85) 0px, rgba(160, 245, 255, 0.5) 1.4px, transparent 4px),
-    radial-gradient(circle at 46% 36%, rgba(255, 255, 255, 0.88) 0px, rgba(255, 175, 230, 0.5) 1.5px, transparent 4.2px),
-    radial-gradient(circle at 84% 48%, rgba(255, 255, 255, 0.9) 0px, rgba(255, 238, 150, 0.55) 1.7px, transparent 4.8px),
-    radial-gradient(circle at 26% 62%, rgba(255, 255, 255, 0.85) 0px, rgba(150, 250, 225, 0.52) 1.5px, transparent 4.2px),
-    radial-gradient(circle at 64% 72%, rgba(255, 255, 255, 0.92) 0px, rgba(180, 200, 255, 0.55) 1.6px, transparent 4.5px),
-    radial-gradient(circle at 38% 84%, rgba(255, 255, 255, 0.82) 0px, rgba(255, 200, 235, 0.48) 1.3px, transparent 3.8px),
-    radial-gradient(circle at 82% 82%, rgba(255, 255, 255, 0.86) 0px, rgba(255, 240, 165, 0.5) 1.5px, transparent 4.2px),
-    /* Vệt màng cầu vồng mờ tĩnh chéo bìa */
-    linear-gradient(
-      125deg,
-      rgba(255, 105, 195, 0.22) 0%,
-      rgba(255, 234, 115, 0.26) 24%,
-      rgba(95, 248, 220, 0.24) 48%,
-      rgba(130, 175, 255, 0.24) 72%,
-      rgba(255, 125, 205, 0.18) 100%
-    ),
-    /* Rãnh gáy sách */
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 180'%3E%3Cdefs%3E%3Cfilter id='g' x='-50%25' y='-50%25' width='200%25' height='200%25'%3E%3CfeGaussianBlur stdDeviation='1.1' result='b'/%3E%3CfeMerge%3E%3CfeMergeNode in='b'/%3E%3CfeMergeNode in='SourceGraphic'/%3E%3C/feMerge%3E%3C/filter%3E%3C/defs%3E%3Cg filter='url(%23g)'%3E%3Cpath d='M22 24 L24 31 L31 33 L24 35 L22 42 L20 35 L13 33 L20 31 Z' fill='%23FFF8D6' opacity='0.95'/%3E%3Cpath d='M94 42 L95.5 47 L100.5 48.5 L95.5 50 L94 55 L92.5 50 L87.5 48.5 L92.5 47 Z' fill='%23B8F6FF' opacity='0.92'/%3E%3Cpath d='M32 108 L34 114 L40 116 L34 118 L32 124 L30 118 L24 116 L30 114 Z' fill='%23FFE4F2' opacity='0.92'/%3E%3Cpath d='M92 132 L94.2 139.5 L101.7 141.7 L94.2 143.9 L92 151.4 L89.8 143.9 L82.3 141.7 L89.8 139.5 Z' fill='%23FFF5B8' opacity='0.95'/%3E%3Cpath d='M62 68 L63.2 72 L67.2 73.2 L63.2 74.4 L62 78.4 L60.8 74.4 L56.8 73.2 L60.8 72 Z' fill='%23FFFFFF' opacity='0.9'/%3E%3Cpath d='M20 152 L21.2 156 L25.2 157.2 L21.2 158.4 L20 162.4 L18.8 158.4 L14.8 157.2 L18.8 156 Z' fill='%23C8E8FF' opacity='0.88'/%3E%3C/g%3E%3Ccircle cx='48' cy='26' r='1.3' fill='%23FFFFFF' opacity='0.9'/%3E%3Ccircle cx='82' cy='86' r='1.4' fill='%23FFF2A8' opacity='0.9'/%3E%3Ccircle cx='18' cy='76' r='1.1' fill='%23B8F6FF' opacity='0.85'/%3E%3Ccircle cx='58' cy='148' r='1.3' fill='%23FFD6EC' opacity='0.88'/%3E%3Ccircle cx='104' cy='96' r='1.1' fill='%23FFFFFF' opacity='0.85'/%3E%3Ccircle cx='74' cy='162' r='1.2' fill='%23FFF6C2' opacity='0.85'/%3E%3C/svg%3E"),
     linear-gradient(
       90deg,
       rgba(0, 0, 0, 0.28) 0px,
@@ -2556,7 +2538,9 @@ body {
       transparent calc(100% - 2px),
       rgba(0, 0, 0, 0.12) 100%
     ) !important;
-  box-shadow: inset 0 0 0 1px rgba(255, 238, 170, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.32) !important;
+  background-size: 100% 100%, 100% 100% !important;
+  background-repeat: no-repeat !important;
+  box-shadow: inset 0 0 0 1.2px rgba(255, 228, 138, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.35) !important;
 }
 
 .is-holo::after {
@@ -12516,15 +12500,18 @@ function updateAndDrawCabinetCat(dt) {
   ctx.setTransform(cabCat.dpr, 0, 0, cabCat.dpr, 0, 0);
   ctx.clearRect(0, 0, cabCat.w, cabCat.h);
 
-  // Đang xoa đầu -> ngồi nhắm mắt hưởng thụ y hệt con kệ sách; thả tay mới lăn ngửa ra làm nũng!
+  // Đang xoa đầu -> ngồi nhắm mắt lắc lư hưởng thụ y hệt con kệ sách; thả tay mới lăn ngửa ra làm nũng!
   if (cabCat.phase === "sit" && cabCat.isPetting && typeof drawExactCapooBase === "function") {
-    const purrSq = Math.sin(cabCat.clock * 16) * 0.04 - 0.09;
+    const purrSq = Math.sin(cabCat.clock * 16) * 0.045 - 0.09;
+    const petWiggle = Math.sin(cabCat.clock * 13.5) * 0.11;
+    const petSwayX = Math.sin(cabCat.clock * 13.5) * 1.1;
     drawExactCapooBase(ctx, {
-      x: cabCat.x,
+      x: cabCat.x + petSwayX,
       y: cabCat.h - 4,
-      faceDir: 0,
+      faceDir: Math.sin(cabCat.clock * 6.8) * 0.25,
       squash: purrSq,
-      earDroop: 0.16,
+      tilt: petWiggle,
+      earDroop: 0.18 + Math.abs(Math.sin(cabCat.clock * 13.5)) * 0.08,
       showShadow: true,
       faceDraw: drawPettingHappyFace,
     });
@@ -18346,13 +18333,16 @@ function ensureBudgetCatLoop() {
 
       if (budgetCat.isPetting) {
         const cx = r >= 1.0 ? Math.max(30, cw - 28) : Math.max(24, Math.min(cw - 24, rawEdgeX));
-        const purrSq = Math.sin(budgetCat.clock * 16) * 0.04 - 0.09;
+        const purrSq = Math.sin(budgetCat.clock * 16) * 0.045 - 0.09;
+        const petWiggle = Math.sin(budgetCat.clock * 13.5) * 0.11;
+        const petSwayX = Math.sin(budgetCat.clock * 13.5) * 1.1;
         drawExactCapooBase(ctx, {
-          x: cx,
+          x: cx + petSwayX,
           y: 45.2,
-          faceDir: 0,
+          faceDir: Math.sin(budgetCat.clock * 6.8) * 0.25,
           squash: purrSq,
-          earDroop: 0.16,
+          tilt: petWiggle,
+          earDroop: 0.18 + Math.abs(Math.sin(budgetCat.clock * 13.5)) * 0.08,
           showShadow: false,
           faceDraw: drawPettingHappyFace,
         });
@@ -18734,12 +18724,12 @@ function ensureHunterCatLoop() {
         : Math.abs(Math.sin(tapCycle * 0.5)) * 0.6;
 
       drawExactCapooBase(ctx, {
-        x: cx,
+        x: cx + (isPet ? Math.sin(hunterCat.clock * 13.5) * 1.1 : 0),
         y: groundY - hopY,
-        faceDir: isPet || isCeleb ? 0 : 0.65,
-        squash: isPet ? Math.sin(hunterCat.clock * 16) * 0.04 - 0.08 : isTired ? yawnOpen * 0.08 : 0,
-        earDroop: isPet ? 0.14 : isTired ? 0.28 + yawnOpen * 0.22 : 0,
-        tilt: isPet ? 0 : isTired ? -0.05 * yawnOpen : 0,
+        faceDir: isPet ? Math.sin(hunterCat.clock * 6.8) * 0.25 : isCeleb ? 0 : 0.65,
+        squash: isPet ? Math.sin(hunterCat.clock * 16) * 0.045 - 0.09 : isTired ? yawnOpen * 0.08 : 0,
+        earDroop: isPet ? 0.18 + Math.abs(Math.sin(hunterCat.clock * 13.5)) * 0.08 : isTired ? 0.28 + yawnOpen * 0.22 : 0,
+        tilt: isPet ? Math.sin(hunterCat.clock * 13.5) * 0.11 : isTired ? -0.05 * yawnOpen : 0,
         showShadow: false,
         extraPass: (mode, pal, outlineCol, rx, ry) => {
           const applyShape = () => {
@@ -19176,14 +19166,14 @@ function mountSearchMagnifierCat(container) {
 
     const bounce = moveMix ? Math.abs(Math.sin(gait)) * 1.8 : 0;
     drawExactCapooBase(ctx, {
-      x,
+      x: x + (isPetting ? Math.sin(clock * 13.5) * 1.1 : 0),
       y: 48 - bounce,
       gait,
       moveMix,
-      faceDir: isPetting || pauseT > 0 ? 0 : dir * 0.85,
-      squash: isPetting ? Math.sin(clock * 16) * 0.04 - 0.08 : 0,
-      earDroop: isPetting ? 0.14 : 0,
-      tilt: moveMix ? dir * 0.05 : 0,
+      faceDir: isPetting ? Math.sin(clock * 6.8) * 0.25 : pauseT > 0 ? 0 : dir * 0.85,
+      squash: isPetting ? Math.sin(clock * 16) * 0.045 - 0.09 : 0,
+      earDroop: isPetting ? 0.18 + Math.abs(Math.sin(clock * 13.5)) * 0.08 : 0,
+      tilt: isPetting ? Math.sin(clock * 13.5) * 0.11 : moveMix ? dir * 0.05 : 0,
       faceDraw: isPetting ? drawPettingHappyFace : undefined,
     });
     if (isPetting) {
