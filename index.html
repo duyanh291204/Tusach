@@ -2577,8 +2577,12 @@ body {
 }
 
 [data-theme="midnight"] .shelf-bookcase {
-  background: linear-gradient(155deg, #273754 0%, #162135 55%, #0C1320 100%);
-  border-color: rgba(150, 195, 255, 0.2);
+  background: linear-gradient(155deg, #F2F7FE 0%, #E4EEF9 52%, #CEDDF0 100%);
+  border-color: #B4C8E2;
+  box-shadow:
+    0 12px 28px rgba(4, 9, 18, 0.42),
+    inset 0 1px 0 rgba(255, 255, 255, 0.85),
+    inset 0 -2px 6px rgba(96, 122, 158, 0.26);
 }
 
 .shelf-wrap {
@@ -2602,9 +2606,12 @@ body {
   text-transform: uppercase;
 }
 
-[data-theme="dark"] .shelf-bay-meta,
-[data-theme="midnight"] .shelf-bay-meta {
+[data-theme="dark"] .shelf-bay-meta {
   color: rgba(246, 234, 216, 0.78);
+}
+
+[data-theme="midnight"] .shelf-bay-meta {
+  color: rgba(14, 21, 33, 0.82);
 }
 
 /* Hốc tủ gỗ: Giấy ấm dùng tông gỗ mật ong sáng #D9B67C -> #B2894C; Đèn bàn giữ nguyên */
@@ -2652,8 +2659,18 @@ body {
 
 [data-theme="midnight"] .shelf-row {
   background:
-    radial-gradient(ellipse 85% 42% at 50% 0%, rgba(145, 202, 255, 0.12) 0%, transparent 72%),
-    linear-gradient(180deg, #18253C 0%, #101A2B 58%, #09101C 100%);
+    radial-gradient(ellipse 85% 42% at 50% 0%, rgba(255, 255, 255, 0.34) 0%, transparent 72%),
+    repeating-linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0.12) 0px,
+      rgba(255, 255, 255, 0.12) 2px,
+      rgba(74, 102, 138, 0.08) 2px,
+      rgba(74, 102, 138, 0.08) 6px,
+      transparent 6px,
+      transparent 16px
+    ),
+    linear-gradient(180deg, #D5E2F2 0%, #C2D4EA 58%, #AEC4DF 100%);
+  box-shadow: inset 0 8px 16px rgba(24, 42, 68, 0.22), inset 0 0 0 1px rgba(132, 160, 196, 0.32);
 }
 
 .shelf-row::-webkit-scrollbar {
@@ -2685,8 +2702,12 @@ body {
 }
 
 [data-theme="midnight"] .shelf-plank {
-  background: linear-gradient(180deg, #2D3F5F 0px, #1E2C45 3px, #141E30 100%);
-  border-top-color: rgba(155, 202, 255, 0.24);
+  background: linear-gradient(180deg, #F8FBFF 0px, #E8F0FA 2.5px, #D4E1F2 65%, #BCCEE6 100%);
+  border-top-color: rgba(255, 255, 255, 0.88);
+  border-bottom-color: rgba(98, 124, 160, 0.55);
+  box-shadow:
+    0 6px 14px rgba(14, 24, 42, 0.24),
+    inset 0 -2px 3px rgba(110, 138, 174, 0.22);
 }
 
 /* Cụm 1 bộ sách trên kệ + hiệu ứng lấy sách tối giản (nhấc nhẹ gọn gàng) */
@@ -3380,8 +3401,12 @@ body {
 }
 
 [data-theme="midnight"] .cabinet-frame {
-  background: linear-gradient(155deg, #273754 0%, #162135 55%, #0C1320 100%);
-  border-color: rgba(150, 195, 255, 0.2);
+  background: linear-gradient(155deg, #F2F7FE 0%, #E4EEF9 52%, #CEDDF0 100%);
+  border-color: #B4C8E2;
+  box-shadow:
+    0 14px 32px rgba(4, 9, 18, 0.44),
+    inset 0 1px 0 rgba(255, 255, 255, 0.88),
+    inset 0 -2px 6px rgba(96, 122, 158, 0.28);
 }
 
 .cabinet-stage {
@@ -3411,10 +3436,10 @@ body {
 }
 
 [data-theme="midnight"] .cabinet-stage {
-  background: linear-gradient(180deg, #18253C 0%, #101A2B 58%, #09101C 100%);
+  background: linear-gradient(180deg, #D5E2F2 0%, #C2D4EA 58%, #AEC4DF 100%);
   box-shadow:
-    inset 0 12px 26px rgba(0, 0, 0, 0.72),
-    inset 0 0 0 1px rgba(155, 198, 255, 0.12);
+    inset 0 10px 22px rgba(24, 42, 68, 0.28),
+    inset 0 0 0 1px rgba(132, 160, 196, 0.36);
 }
 
 /* Nền hậu tủ kính (Vách gỗ sọc dọc + khung vòm trưng bày + ánh đèn spotlight) */
@@ -3454,14 +3479,14 @@ body {
   background:
     repeating-linear-gradient(
       90deg,
-      rgba(165, 208, 255, 0.04) 0px,
-      rgba(165, 208, 255, 0.04) 2px,
-      rgba(0, 0, 0, 0.18) 2px,
-      rgba(0, 0, 0, 0.18) 6px,
+      rgba(255, 255, 255, 0.14) 0px,
+      rgba(255, 255, 255, 0.14) 2px,
+      rgba(74, 102, 138, 0.09) 2px,
+      rgba(74, 102, 138, 0.09) 6px,
       transparent 6px,
       transparent 16px
     ),
-    radial-gradient(ellipse 84% 58% at 50% 48%, rgba(104, 168, 234, 0.18) 0%, rgba(20, 34, 56, 0.08) 56%, rgba(5, 9, 16, 0.6) 100%);
+    radial-gradient(ellipse 84% 58% at 50% 48%, rgba(255, 255, 255, 0.34) 0%, rgba(186, 208, 234, 0.12) 56%, rgba(72, 100, 138, 0.28) 100%);
 }
 
 /* Hốc vòm kính sang trọng phía sau */
@@ -3486,8 +3511,9 @@ body {
 }
 
 [data-theme="midnight"] .cabinet-arch {
-  border-color: rgba(155, 202, 255, 0.15);
-  background: radial-gradient(ellipse 75% 70% at 50% 42%, rgba(132, 194, 255, 0.09) 0%, rgba(12, 20, 34, 0.26) 70%, rgba(5, 10, 18, 0.48) 100%);
+  border-color: rgba(255, 255, 255, 0.48);
+  background: radial-gradient(ellipse 75% 70% at 50% 42%, rgba(255, 255, 255, 0.2) 0%, rgba(146, 174, 210, 0.16) 70%, rgba(92, 120, 158, 0.26) 100%);
+  box-shadow: inset 0 1px 14px rgba(32, 54, 86, 0.2);
 }
 
 /* Luồng đèn spotlight rọi từ nóc tủ xuống khối cầu */
@@ -3605,8 +3631,8 @@ body {
 }
 
 [data-theme="midnight"] .cabinet-floor {
-  background: linear-gradient(180deg, rgba(160, 206, 255, 0.1) 0%, rgba(14, 24, 40, 0.85) 34%, rgba(6, 11, 20, 0.96) 100%);
-  border-top-color: rgba(155, 202, 255, 0.18);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.48) 0%, rgba(218, 230, 246, 0.94) 34%, rgba(186, 204, 228, 0.98) 100%);
+  border-top-color: rgba(255, 255, 255, 0.72);
 }
 
 .cabinet-floor-glow {
@@ -3644,11 +3670,16 @@ body {
   transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
-[data-theme="dark"] .cabinet-item,
-[data-theme="midnight"] .cabinet-item {
+[data-theme="dark"] .cabinet-item {
   border-color: rgba(255, 244, 226, 0.26);
   background: rgba(34, 31, 28, 0.94);
   box-shadow: 0 10px 20px rgba(0, 0, 0, 0.52), 0 0 0 1px rgba(0, 0, 0, 0.3);
+}
+
+[data-theme="midnight"] .cabinet-item {
+  border-color: rgba(148, 176, 212, 0.78);
+  background: #FFFFFF;
+  box-shadow: 0 8px 18px rgba(14, 26, 46, 0.24), 0 1px 3px rgba(14, 26, 46, 0.14);
 }
 
 .cabinet-item:active {
@@ -3668,9 +3699,12 @@ body {
   overflow: hidden;
 }
 
-[data-theme="dark"] .cabinet-item-media,
-[data-theme="midnight"] .cabinet-item-media {
+[data-theme="dark"] .cabinet-item-media {
   background: linear-gradient(145deg, #2B2723 0%, #191715 100%);
+}
+
+[data-theme="midnight"] .cabinet-item-media {
+  background: linear-gradient(145deg, #F5F9FF 0%, #E2ECF8 100%);
 }
 
 .cabinet-item-media img {
@@ -3695,9 +3729,12 @@ body {
   overflow: hidden;
 }
 
-[data-theme="dark"] .cabinet-item-fallback,
-[data-theme="midnight"] .cabinet-item-fallback {
+[data-theme="dark"] .cabinet-item-fallback {
   color: #EFEAE0;
+}
+
+[data-theme="midnight"] .cabinet-item-fallback {
+  color: #0E1521;
 }
 
 .cabinet-item-name {
@@ -3712,11 +3749,16 @@ body {
   border-top: 1px solid #E4D3B4;
 }
 
-[data-theme="dark"] .cabinet-item-name,
-[data-theme="midnight"] .cabinet-item-name {
+[data-theme="dark"] .cabinet-item-name {
   color: #F6F5F1;
   background: rgba(16, 15, 14, 0.9);
   border-top-color: rgba(255, 255, 255, 0.08);
+}
+
+[data-theme="midnight"] .cabinet-item-name {
+  color: #0E1521;
+  background: #FFFFFF;
+  border-top-color: #D2DFEF;
 }
 
 .cabinet-item-qty {
@@ -3733,11 +3775,16 @@ body {
   border: 1px solid rgba(59, 40, 24, 0.16);
 }
 
-[data-theme="dark"] .cabinet-item-qty,
-[data-theme="midnight"] .cabinet-item-qty {
+[data-theme="dark"] .cabinet-item-qty {
   background: rgba(16, 15, 14, 0.84);
   color: #F6F5F1;
   border: none;
+}
+
+[data-theme="midnight"] .cabinet-item-qty {
+  background: rgba(255, 255, 255, 0.94);
+  color: #0E1521;
+  border: 1px solid rgba(14, 21, 33, 0.16);
 }
 
 /* 2 Cánh cửa kính đóng/mở 3D (pointer-events: none để kéo xoay cầu ngay cả khi đóng & chạm để mở) */
