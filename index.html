@@ -1480,7 +1480,10 @@ a {
 }
 
 .pin-cov-item {
-  flex: 0 0 64px;
+  flex: 0 0 70px;
+  width: 70px;
+  min-width: 70px;
+  max-width: 70px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -1528,11 +1531,14 @@ a {
   width: 100%;
   font-size: 10.5px;
   font-weight: 600;
-  line-height: 1.2;
+  line-height: 1.24;
   text-align: center;
-  white-space: nowrap;
+  white-space: normal;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
   overflow: hidden;
-  text-overflow: ellipsis;
+  word-break: break-word;
   color: var(--ink);
 }
 
@@ -5053,6 +5059,10 @@ function compactImagesInState(obj) {
     });
   });
 
+  (obj.pinned || []).forEach((p) => {
+    p.image = packRef(p.image);
+  });
+
   obj.images = nextPool;
   if (obj === state) {
     for (const key of imgBlobUrlCache.keys()) {
@@ -5081,6 +5091,7 @@ function writeTextOnlyShadow(snapshot) {
         cover: "",
         gifts: (g.gifts || []).map((it) => ({ ...it, image: "" })),
       })),
+      pinned: (snapshot.pinned || []).map((p) => ({ ...p, image: "" })),
       shadowSavedAt: new Date().toISOString(),
     };
     localStorage.setItem(TEXT_SHADOW_KEY, JSON.stringify(shadow));
@@ -5342,6 +5353,7 @@ function collectReferencedImgKeys(obj) {
     add(g.cover);
     (g.gifts || []).forEach((it) => add(it.image));
   });
+  (obj.pinned || []).forEach((p) => add(p.image));
   return keys;
 }
 
@@ -5650,6 +5662,7 @@ function collectImgKeysFromState(obj) {
     addKey(g.cover);
     (g.gifts || []).forEach((it) => addKey(it.image));
   });
+  (obj.pinned || []).forEach((p) => addKey(p.image));
   return keys;
 }
 
@@ -9735,19 +9748,38 @@ function openImageLightbox(imgSrc, caption, onBack = null, opts = null) {
 "use strict";
 
 // ============================
-// TẠO BÌA NHANH SIÊU TỐC (TẮT THINKING BUDGET -> ~1.5-3s + QUÉT CẢ KỆ NHIỀU CUỐN 1 LẦN!)
+// TẠO BÌA AI CHUẨN XÁC & TIẾT KIỆM API
+// - Ưu tiên model Flash đầy đủ + bật thinking vừa đủ để đọc kỹ chữ Việt, số tập, giá bìa & gáy sách
+// - Tự gom 5 ảnh / 1 lượt gọi API ở chế độ Nhiều ảnh AI (tiết kiệm 5× lượt API)
+// - Tự đổi model dự phòng khi chạm giới hạn 429 + cache kết quả theo mã ảnh (quét lại tốn 0 API)
 // ============================
-const GEMINI_FALLBACK_MODELS = [
+const GEMINI_FALLBACK_ACCURATE = [
+  "gemini-2.5-flash",
+  "gemini-flash-latest",
+  "gemini-3-flash-preview",
+  "gemini-3.0-flash",
+  "gemini-2.5-flash-lite",
+  "gemini-flash-lite-latest",
+];
+const GEMINI_FALLBACK_FAST = [
   "gemini-2.5-flash-lite",
   "gemini-flash-lite-latest",
   "gemini-2.5-flash",
   "gemini-flash-latest",
-  "gemini-3.0-flash",
   "gemini-3-flash-preview",
 ];
-let discoveredGeminiModelsCache = { keyHash: "", models: [], at: 0 };
+const MULTI_AI_BATCH_SIZE = 5;
 
-function rankGeminiModelName(name) {
+let discoveredGeminiModelsCache = { keyHash: "", accurate: [], fast: [], at: 0 };
+const _geminiModelCooldowns = new Map(); // model -> timestamp hết phạt 429
+const _geminiNoThinkingModels = new Set(); // model không hỗ trợ thinkingConfig.thinkingBudget
+const _aiResultCache = new Map(); // cacheKey -> parsed result (0 API call nếu quét lại)
+
+function getAiPrecisionMode() {
+  return state.aiPrecision === "fast" ? "fast" : "accurate";
+}
+
+function rankGeminiModelName(name, preferAccurate = true) {
   const low = name.toLowerCase();
   if (
     /embedding|aqa|imagen|veo|tts|audio|robotics|computer-use|deep-research|lyria|gemma|learnlm|vision-001|gemini-1\.|gemini-2\.0-flash(?:-001|-exp)?$/i.test(
@@ -9758,45 +9790,64 @@ function rankGeminiModelName(name) {
   }
   if (!low.startsWith("gemini-")) return -1;
   let score = 100;
-  // Ưu tiên tốc độ cực cao cho đọc bìa: flash-lite & flash đứng đầu (tránh pro/thinking chậm 20-30s)
-  if (low.includes("flash-lite")) score += 680;
-  else if (low.includes("flash")) score += 520;
-  else if (low.includes("pro")) score += 120;
+  if (preferAccurate) {
+    // Ưu tiên Full Flash (đọc ảnh cực nét, ít ảo giác) -> Flash-Lite làm dự phòng khi Flash hết quota -> Pro
+    if (low.includes("flash") && !low.includes("lite")) score += 740;
+    else if (low.includes("flash-lite")) score += 420;
+    else if (low.includes("pro")) score += 360;
+  } else {
+    if (low.includes("flash-lite")) score += 720;
+    else if (low.includes("flash")) score += 520;
+    else if (low.includes("pro")) score += 120;
+  }
 
-  if (low.includes("latest")) score += 90;
+  if (low.includes("latest")) score += 60;
   const verMatch = low.match(/gemini-(\d+)(?:\.(\d+))?/);
   if (verMatch) {
     const maj = Number(verMatch[1]) || 0;
     const min = Number(verMatch[2]) || 0;
-    score += maj * 60 + min * 8;
+    score += maj * 55 + min * 10;
   }
-  if (low.includes("preview") || low.includes("exp")) score -= 25;
-  if (low.includes("thinking")) score -= 200;
+  if (low.includes("preview") || low.includes("exp")) score -= 35;
+  if (low.includes("thinking")) score -= 180;
   return score;
 }
 
-async function discoverActiveGeminiModels(apiKey, forceRefresh = false) {
+async function discoverActiveGeminiModels(apiKey, forceRefresh = false, preferAccurate = true) {
   const key = String(apiKey || "").trim();
   const kHash = hashStringFast(key);
   const now = Date.now();
+  const modeKey = preferAccurate ? "accurate" : "fast";
+
   if (
     !forceRefresh &&
     discoveredGeminiModelsCache.keyHash === kHash &&
-    discoveredGeminiModelsCache.models.length &&
-    now - discoveredGeminiModelsCache.at < 1000 * 60 * 45
+    discoveredGeminiModelsCache[modeKey].length &&
+    now - discoveredGeminiModelsCache.at < 1000 * 60 * 360
   ) {
-    return discoveredGeminiModelsCache.models;
+    return discoveredGeminiModelsCache[modeKey];
   }
 
-  // Nếu đã có model chạy ngon được lưu trong máy & không ép làm mới -> dùng ngay khỏi tốn thêm 1 request GET /models!
+  const fallbacks = preferAccurate ? GEMINI_FALLBACK_ACCURATE : GEMINI_FALLBACK_FAST;
   const savedModel = String(state.geminiModel || "").trim();
-  if (!forceRefresh && savedModel && rankGeminiModelName(savedModel) > 0) {
-    const fastList = [savedModel, ...GEMINI_FALLBACK_MODELS.filter((m) => m !== savedModel)].slice(0, 5);
-    discoveredGeminiModelsCache = { keyHash: kHash, models: fastList, at: now };
-    return fastList;
+  const savedMatchesMode =
+    savedModel &&
+    rankGeminiModelName(savedModel, preferAccurate) > 0 &&
+    (!preferAccurate || !savedModel.toLowerCase().includes("lite"));
+
+  if (!forceRefresh && savedMatchesMode) {
+    const list = [savedModel, ...fallbacks.filter((m) => m !== savedModel)].slice(0, 6);
+    discoveredGeminiModelsCache = {
+      ...discoveredGeminiModelsCache,
+      keyHash: kHash,
+      [modeKey]: list,
+      at: now,
+    };
+    return list;
   }
 
-  const found = [];
+  const foundAcc = [];
+  const foundFast = [];
   try {
     const res = await fetch(
       `https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(key)}&pageSize=100`,
@@ -9809,30 +9860,37 @@ async function discoverActiveGeminiModels(apiKey, forceRefresh = false) {
         throw new Error("API Key không hợp lệ — kiểm tra lại Key đã dán trong Cài đặt.");
       }
     } else if (Array.isArray(data.models)) {
-      const scored = [];
+      const scoredAcc = [];
+      const scoredFast = [];
       for (const m of data.models) {
         const methods = Array.isArray(m.supportedGenerationMethods) ? m.supportedGenerationMethods : [];
         if (!methods.includes("generateContent")) continue;
         const shortName = String(m.name || "").replace(/^models\//, "").trim();
-        const sc = rankGeminiModelName(shortName);
-        if (sc > 0) scored.push({ name: shortName, score: sc });
+        const scA = rankGeminiModelName(shortName, true);
+        const scF = rankGeminiModelName(shortName, false);
+        if (scA > 0) scoredAcc.push({ name: shortName, score: scA });
+        if (scF > 0) scoredFast.push({ name: shortName, score: scF });
       }
-      scored.sort((a, b) => b.score - a.score);
-      scored.forEach((x) => {
-        if (!found.includes(x.name)) found.push(x.name);
-      });
+      scoredAcc.sort((a, b) => b.score - a.score);
+      scoredFast.sort((a, b) => b.score - a.score);
+      scoredAcc.forEach((x) => { if (!foundAcc.includes(x.name)) foundAcc.push(x.name); });
+      scoredFast.forEach((x) => { if (!foundFast.includes(x.name)) foundFast.push(x.name); });
     }
   } catch (err) {
     if (/API Key không hợp lệ/i.test(err?.message || "")) throw err;
   }
 
-  const ordered = [];
-  found.forEach((m) => { if (!ordered.includes(m)) ordered.push(m); });
-  GEMINI_FALLBACK_MODELS.forEach((m) => { if (!ordered.includes(m)) ordered.push(m); });
+  const buildList = (found, fb) => {
+    const out = [];
+    found.forEach((m) => { if (!out.includes(m)) out.push(m); });
+    fb.forEach((m) => { if (!out.includes(m)) out.push(m); });
+    return out.slice(0, 6);
+  };
 
-  const finalList = ordered.slice(0, 5);
-  discoveredGeminiModelsCache = { keyHash: kHash, models: finalList, at: now };
-  return finalList;
+  const accList = buildList(foundAcc, GEMINI_FALLBACK_ACCURATE);
+  const fastList = buildList(foundFast, GEMINI_FALLBACK_FAST);
+  discoveredGeminiModelsCache = { keyHash: kHash, accurate: accList, fast: fastList, at: now };
+  return preferAccurate ? accList : fastList;
 }
 
 function extractJsonFromText(rawText) {
@@ -9860,40 +9918,67 @@ function extractJsonFromText(rawText) {
   throw new Error("AI trả về sai định dạng JSON.");
 }
 
-// Nén ảnh gọn 720px @ 0.72 (~45KB) -> upload chớp nhoáng trên 4G/Wi-Fi, vẫn đủ nét đọc chữ giá bìa
-async function prepareImageForAI(file, maxDim = 720, quality = 0.72) {
+// Nén ảnh nét cao cho AI đọc rõ chữ giá bìa, mã vạch NXB và gáy truyện
+async function prepareImageForAI(file, maxDim = 1400, quality = 0.88) {
   const dataUrl = await compressImageFile(file, maxDim, maxDim, quality, true);
   const commaIdx = dataUrl.indexOf(",");
+  const base64 = commaIdx !== -1 ? dataUrl.slice(commaIdx + 1) : dataUrl;
   return {
     dataUrl,
-    base64: commaIdx !== -1 ? dataUrl.slice(commaIdx + 1) : dataUrl,
+    base64,
+    hash: hashStringFast(base64),
     mimeType: "image/jpeg",
   };
 }
 
-// Gọi Gemini với thinkingBudget=0 (tắt suy luận dài dòng) -> giảm từ 30s xuống ~1.5-3s!
-async function callGeminiFastJson(apiKey, parts, maxTokens = 280) {
+function getLibraryHintsForAI(limit = 150) {
+  return (state.series || []).slice(0, limit).map((s) => {
+    const al = (s.aliases || "").trim();
+    return al ? `${s.title} (${al})` : s.title;
+  });
+}
+
+// Gọi Gemini thông minh: bật thinking vừa đủ để đọc chuẩn xác + tự xoay vòng model dự phòng khi gặp 429
+async function callGeminiFastJson(apiKey, parts, opts = {}) {
   const key = String(apiKey || "").trim();
   if (!key) throw new Error("Chưa nhập Gemini API Key.");
+
+  const options = typeof opts === "number" ? { maxTokens: opts } : opts || {};
+  const preferAccurate = options.accurate !== undefined ? options.accurate : getAiPrecisionMode() === "accurate";
+  const thinkingBudget = preferAccurate ? (options.thinkingBudget ?? 4096) : 0;
+  const maxTokens = options.maxTokens || (preferAccurate ? 6144 : 700);
+  const responseSchema = options.responseSchema || null;
+
   const t0 = performance.now();
-  let modelsToTry = await discoverActiveGeminiModels(key, false);
+  let modelsToTry = await discoverActiveGeminiModels(key, false, preferAccurate);
+
+  // Đẩy các model đang bị phạt 429 xuống cuối danh sách để ưu tiên model còn hạn mức
+  const now = Date.now();
+  const sortReadyFirst = (list) => [
+    ...list.filter((m) => (_geminiModelCooldowns.get(m) || 0) <= now),
+    ...list.filter((m) => (_geminiModelCooldowns.get(m) || 0) > now),
+  ];
+  modelsToTry = sortReadyFirst(modelsToTry);
+
   let firstMeaningfulErr = "";
   let lastErr = "Không kết nối được Gemini API.";
   let triedFreshDiscovery = false;
+  let allRateLimited = true;
 
   for (let i = 0; i < modelsToTry.length; i++) {
     const model = modelsToTry[i];
     const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(key)}`;
 
-    // Tắt thinking cho 2.5/3.x để phản hồi siêu tốc; nếu model từ chối field thinkingConfig -> thử lại không có field đó
     const genCfgs = [];
     const baseCfg = {
-      temperature: 0.1,
+      temperature: 0.0,
       maxOutputTokens: maxTokens,
       responseMimeType: "application/json",
     };
-    if (/gemini-(?:2\.5|3)/i.test(model)) {
-      genCfgs.push({ ...baseCfg, thinkingConfig: { thinkingBudget: 0 } });
+    if (responseSchema) baseCfg.responseSchema = responseSchema;
+
+    if (/gemini-(?:2\.5|3)/i.test(model) && !_geminiNoThinkingModels.has(model)) {
+      genCfgs.push({ ...baseCfg, thinkingConfig: { thinkingBudget } });
     }
     genCfgs.push(baseCfg);
 
@@ -9914,25 +9999,38 @@ async function callGeminiFastJson(apiKey, parts, maxTokens = 280) {
           if (/API_KEY_INVALID|API key not valid|invalid api key/i.test(msg)) {
             throw new Error("API Key không hợp lệ — kiểm tra lại Key trong Cài đặt.");
           }
-          // Nếu chỉ lỗi tham số thinkingConfig -> thử lại gCfg tiếp theo của cùng model
-          if (res.status === 400 && /thinking|unknown name/i.test(msg) && gCfg.thinkingConfig) {
-            continue;
+          if (res.status === 400 && /thinking|unknown name|responseSchema|schema/i.test(msg)) {
+            if (/thinking/i.test(msg) && gCfg.thinkingConfig) {
+              _geminiNoThinkingModels.add(model);
+              continue;
+            }
+            if (gCfg.responseSchema) {
+              delete gCfg.responseSchema;
+              continue;
+            }
           }
-          if (res.status === 429 && !firstMeaningfulErr) {
-            firstMeaningfulErr = "API Key chạm giới hạn lượt/phút (429) — đợi ~30 giây thử lại.";
-          } else if (!firstMeaningfulErr && !/no longer available|not found|not supported/i.test(msg)) {
+          if (res.status === 429) {
+            // Đánh dấu model này tạm nghỉ 65s và nhảy ngay sang model dự phòng tiếp theo!
+            _geminiModelCooldowns.set(model, Date.now() + 65000);
+            if (!firstMeaningfulErr) {
+              firstMeaningfulErr = "API Key chạm giới hạn lượt/phút (429) — đợi ~25 giây thử lại.";
+            }
+            break;
+          }
+          allRateLimited = false;
+          if (!firstMeaningfulErr && !/no longer available|not found|not supported/i.test(msg)) {
             firstMeaningfulErr = lastErr;
           }
-          // Nếu model cũ đã lưu bị gỡ -> tự quét lại danh sách model sống
           if (!triedFreshDiscovery && i === 0 && /no longer available|not found/i.test(msg)) {
             triedFreshDiscovery = true;
             state.geminiModel = "";
-            modelsToTry = await discoverActiveGeminiModels(key, true);
+            modelsToTry = sortReadyFirst(await discoverActiveGeminiModels(key, true, preferAccurate));
             i = -1;
           }
           break;
         }
 
+        allRateLimited = false;
         const respParts = data?.candidates?.[0]?.content?.parts || [];
         const textParts = respParts.filter((p) => !p.thought && typeof p.text === "string");
         const rawText = (textParts.length ? textParts : respParts)
@@ -9944,54 +10042,116 @@ async function callGeminiFastJson(apiKey, parts, maxTokens = 280) {
           break;
         }
         const parsed = extractJsonFromText(rawText);
-        if (state.geminiModel !== model) {
+        // Chỉ lưu làm model mặc định nếu khớp đúng chế độ đang chọn
+        if (preferAccurate && !model.toLowerCase().includes("lite") && state.geminiModel !== model) {
           state.geminiModel = model;
           saveState();
         }
         const elapsedSec = ((performance.now() - t0) / 1000).toFixed(1);
         return { data: parsed, model, elapsedSec };
       } catch (err) {
+        allRateLimited = false;
         lastErr = err?.message || String(err);
         if (/API Key không hợp lệ/i.test(lastErr)) throw err;
         break;
       }
     }
   }
-  throw new Error(firstMeaningfulErr || lastErr);
+  const finalErr = new Error(firstMeaningfulErr || lastErr);
+  if (allRateLimited) finalErr.isRateLimit = true;
+  throw finalErr;
 }
 
 async function callGeminiReadCovers(apiKey, imagesList) {
   if (!imagesList || !imagesList.length) throw new Error("Chưa có ảnh bìa nào để đọc.");
-  const promptText = `Đọc bìa manga/sách Việt Nam trong ảnh, trả về JSON gọn (không markdown):
-{"seriesTitle":"Tên bộ (bỏ số tập/quà)","volumeNumber":1,"author":"Tác giả hoặc rỗng","publisher":"Kim Đồng|Trẻ|IPM|Nhã Nam|Khác","category":"Manga|Light Novel|Sách|Artbook","coverPrice":0,"editionHint":"Bản thường|Limited|Boxset|Tái bản|Bìa cứng","aliases":"Tên gốc/Anh nếu có","note":""}
-Chú ý: nhận diện NXB qua logo/mã (KĐ=8935244/52x, Trẻ=8934974, IPM=8935250, Nhã Nam=8935235); coverPrice là số nguyên VNĐ đúng theo chữ Giá trên bìa (0 nếu không thấy).`;
+  const precise = getAiPrecisionMode() === "accurate";
+  const cacheKey = `single_${precise ? "acc" : "fast"}_${imagesList.map((x) => x.hash || "").join("_")}`;
+  if (_aiResultCache.has(cacheKey)) {
+    return { ..._aiResultCache.get(cacheKey), _elapsedSec: "0.0", _cached: true };
+  }
+
+  const libHints = getLibraryHintsForAI(150);
+  const libHintBlock = libHints.length
+    ? `\nDANH SÁCH BỘ TRUYỆN/SÁCH ĐANG CÓ TRONG TỦ NGƯỜI DÙNG (nếu bìa thuộc bộ nào dưới đây, BẮT BUỘC dùng ĐÚNG tên bộ đó trong trường seriesTitle):\n- ${libHints.join("\n- ")}`
+    : "";
+
+  const promptText = `Bạn là chuyên gia kiểm định manga, light novel và sách phát hành tại Việt Nam. Hãy dành thời gian SUY LUẬN THẬT KỸ từng chi tiết chữ, logo, số tập và giá trên ảnh bìa trước (và bìa sau nếu có) trước khi chốt JSON cuối cùng.
+
+QUY TRÌNH KIỂM TRA 5 BƯỚC (suy nghĩ kỹ trước khi xuất kết quả):
+- Bước 1 (Tên bộ): Đọc tên chính trên bìa, loại bỏ số tập/chữ "Tập X"/"Bản đặc biệt"/"Tái bản". So sánh kỹ với danh sách tủ sẵn có bên dưới — nếu là cùng một bộ (kể cả tên Việt vs tên Anh/Nhật) thì BẮT BUỘC trả ĐÚNG Y HỆT tên trong tủ.
+- Bước 2 (Số tập): Soi kỹ mọi góc bìa, vòng tròn, dưới tên truyện, trên gáy/obi để đọc đúng volumeNumber (đổi số La Mã I=1, II=2, III=3...; giữ .5 hoặc 0 nếu là ngoại truyện/tập 0). Kiểm tra chéo để KHÔNG nhầm số "Phần/Part", năm xuất bản hay độ tuổi (16+, 18+) thành số tập. Nếu sách 1 tập không đánh số thì trả 1.
+- Bước 3 (Tác giả & NXB): Đọc tên tác giả in trên bìa. Chọn publisher ĐÚNG 1 trong 5 giá trị: "Kim Đồng" | "Trẻ" | "IPM" | "Nhã Nam" | "Khác". Nhận diện theo logo + tên NXB + đầu mã vạch: Kim Đồng (logo KĐ, 8935244/8935251/978-604-2), Trẻ (logo mặt trời/chữ Trẻ, 8934974), IPM (logo IPM, 8935250), Nhã Nam (logo con cá/Nhã Nam, 8935235). Các NXB/đơn vị khác (Skybooks, Amak, Tsuki, Hikari, Wings, Uranix, Quảng Văn...) trả "Khác".
+- Bước 4 (Giá bìa & Danh mục): Đọc chính xác từng chữ số ở dòng "Giá:" / "Giá bìa:" (VD: "45.000đ" -> 45000, "95.000 VNĐ" -> 95000, "35K" -> 35000). Nếu KHÔNG nhìn rõ chữ giá in trên ảnh thì trả 0, TUYỆT ĐỐI không tự đoán bừa. Chọn category: "Manga" | "Light Novel" | "Sách" | "Artbook".
+- Bước 5 (Phiên bản & Ghi chú): Xác định editionHint ("Bản thường" | "Limited" | "Boxset" | "Tái bản" | "Bìa cứng"), aliases (tên gốc/tiếng Anh nếu có) và note (quà kèm/obi nếu thấy, không có để "").
+${libHintBlock}
+
+Chỉ trả về JSON:
+{"seriesTitle":"","volumeNumber":1,"author":"","publisher":"Kim Đồng","category":"Manga","coverPrice":0,"editionHint":"Bản thường","aliases":"","note":""}`;
 
   const parts = [{ text: promptText }];
-  imagesList.forEach((imgObj) => {
+  imagesList.forEach((imgObj, idx) => {
+    parts.push({ text: idx === 0 ? "[Ảnh bìa 1]" : "[Ảnh bìa 2 (bìa sau)]" });
     parts.push({ inline_data: { mime_type: imgObj.mimeType || "image/jpeg", data: imgObj.base64 } });
   });
-  const res = await callGeminiFastJson(apiKey, parts, 260);
-  return { ...(res.data || {}), _model: res.model, _elapsedSec: res.elapsedSec };
+
+  const res = await callGeminiFastJson(apiKey, parts, {
+    accurate: precise,
+    thinkingBudget: 4096,
+    maxTokens: precise ? 6144 : 700,
+  });
+  const out = { ...(res.data || {}), _model: res.model, _elapsedSec: res.elapsedSec };
+  _aiResultCache.set(cacheKey, out);
+  return out;
 }
 
 async function callGeminiReadShelfBatch(apiKey, imgObj) {
-  const promptText = `Nhìn ảnh kệ sách hoặc nhiều cuốn manga/sách Việt Nam này. Liệt kê TẤT CẢ các bộ truyện/sách nhìn thấy, gộp các tập cùng bộ thành 1 mục, trả về JSON:
-{"items":[{"seriesTitle":"Tên bộ","fromVol":1,"toVol":10,"publisher":"Kim Đồng|Trẻ|IPM|Nhã Nam|Khác","category":"Manga|Light Novel|Sách|Artbook","coverPrice":35000}]}
-Nếu chỉ thấy số lượng cuốn mà không đọc rõ số tập từng cuốn, đặt fromVol=1 và toVol=số cuốn thấy được. Không thêm markdown.`;
+  const precise = getAiPrecisionMode() === "accurate";
+  const cacheKey = `shelf_${precise ? "acc" : "fast"}_${imgObj.hash || ""}`;
+  if (_aiResultCache.has(cacheKey)) {
+    return { ..._aiResultCache.get(cacheKey), elapsedSec: "0.0", cached: true };
+  }
+
+  const libHints = getLibraryHintsForAI(150);
+  const libHintBlock = libHints.length
+    ? `\nCÁC BỘ ĐANG CÓ SẴN TRONG TỦ (ưu tiên khớp đúng tên nếu thấy trên gáy):\n- ${libHints.join("\n- ")}`
+    : "";
+
+  const promptText = `Bạn là chuyên gia kiểm kê kệ sách manga/light novel Việt Nam. Hãy dành thời gian SUY LUẬN SÂU, quét tuần tự TỪNG CUỐN MỘT từ trái sang phải (và từ tầng trên xuống tầng dưới nếu có nhiều tầng) để nhận diện chính xác 100%, không sót, không bịa.
+
+QUY TRÌNH QUÉT TỪNG GÁY SÁCH:
+1. Đếm và đọc từng gáy sách một theo đúng thứ tự vật lý trên kệ. Ghi nhận tên truyện in dọc/ngang trên gáy, số tập in ở trên/dưới gáy và logo NXB ở đầu/đáy gáy.
+2. Gom các cuốn liền kề cùng một bộ thành 1 mục trong "items":
+   - Xác định chuẩn xác fromVol (số tập nhỏ nhất nhìn thấy) và toVol (số tập lớn nhất nhìn thấy).
+   - Nếu chữ số bị mờ nhưng đếm chắc chắn được N cuốn cùng bộ đứng cạnh nhau -> đặt fromVol=1, toVol=N.
+   - Chú ý nhận diện hộp Boxset / bản dày (đọc số tập ghi trên hộp nếu có).
+3. Khớp tên bộ với DANH SÁCH TỦ SẴN CÓ bên dưới: nếu cùng bộ thì BẮT BUỘC trả đúng tên trong tủ.
+4. Nhận diện chuẩn publisher ("Kim Đồng" | "Trẻ" | "IPM" | "Nhã Nam" | "Khác") dựa vào logo đặc trưng trên gáy (chữ KĐ/khung đỏ-xanh, mặt trời/Trẻ, chữ IPM, con cá/Nhã Nam) và category ("Manga" | "Light Novel" | "Sách" | "Artbook").
+5. Rà soát lại một lượt toàn ảnh từ trái qua phải xem còn sót cuốn lẻ nào không trước khi xuất JSON.
+${libHintBlock}
+
+Trả về JSON:
+{"items":[{"seriesTitle":"Tên bộ","fromVol":1,"toVol":10,"publisher":"Kim Đồng","category":"Manga","coverPrice":0}]}`;
 
   const parts = [
     { text: promptText },
     { inline_data: { mime_type: imgObj.mimeType || "image/jpeg", data: imgObj.base64 } },
   ];
-  const res = await callGeminiFastJson(apiKey, parts, 900);
+  const res = await callGeminiFastJson(apiKey, parts, {
+    accurate: precise,
+    thinkingBudget: 8192,
+    maxTokens: precise ? 12288 : 2500,
+  });
   const list = Array.isArray(res.data) ? res.data : Array.isArray(res.data?.items) ? res.data.items : [];
-  return { items: list, model: res.model, elapsedSec: res.elapsedSec };
+  const out = { items: list, model: res.model, elapsedSec: res.elapsedSec };
+  _aiResultCache.set(cacheKey, out);
+  return out;
 }
 
 async function testGeminiApiKey(apiKey) {
   const key = String(apiKey || "").trim();
   if (!key) throw new Error("Hãy dán API Key trước.");
-  const modelsToTry = await discoverActiveGeminiModels(key, true);
+  const preferAccurate = getAiPrecisionMode() === "accurate";
+  const modelsToTry = await discoverActiveGeminiModels(key, true, preferAccurate);
   let firstMeaningfulErr = "";
   let lastErr = "Không kết nối được.";
   for (const model of modelsToTry) {
@@ -10028,40 +10188,79 @@ async function testGeminiApiKey(apiKey) {
   throw new Error(firstMeaningfulErr || lastErr);
 }
 
-// Đọc nhanh 1 ảnh bìa trong chế độ Nhiều ảnh AI (truyền kèm danh sách tên bộ đang có trong tủ để khớp 99%)
-async function callGeminiIdentifyCoverQuick(apiKey, imgObj, existingTitlesList) {
+// Gom tối đa 5 ảnh bìa vào CÙNG 1 request API -> vừa chính xác cao vừa tiết kiệm 5× lượt API!
+async function callGeminiIdentifyCoversBatch(apiKey, batchAiObjs, existingTitlesList) {
+  const precise = getAiPrecisionMode() === "accurate";
   const listStr = existingTitlesList.length
-    ? `\nDanh sách bộ đang có trong tủ của người dùng (nếu bìa thuộc bộ nào trong này thì trả về ĐÚNG Y HỆT tên đó): ${existingTitlesList.join(" | ")}`
+    ? `\nDANH SÁCH BỘ TRUYỆN/SÁCH ĐANG CÓ TRONG TỦ (nếu ảnh khớp bộ nào dưới đây, BẮT BUỘC trả về ĐÚNG tên bộ trong tủ):\n- ${existingTitlesList.join("\n- ")}`
     : "";
-  const promptText = `Nhìn ảnh bìa manga/sách Việt Nam này, trả về JSON gọn (không markdown):
-{"seriesTitle":"Tên bộ (bỏ số tập)","volumeNumber":1,"publisher":"Kim Đồng|Trẻ|IPM|Nhã Nam|Khác","category":"Manga|Light Novel|Sách|Artbook","coverPrice":0}${listStr}`;
-  const parts = [
-    { text: promptText },
-    { inline_data: { mime_type: imgObj.mimeType || "image/jpeg", data: imgObj.base64 } },
-  ];
-  const res = await callGeminiFastJson(apiKey, parts, 180);
-  return { ...(res.data || {}), _model: res.model };
+
+  const promptText = `Bạn được gửi ${batchAiObjs.length} ảnh bìa manga/sách Việt Nam được đánh số từ Ảnh #1 đến Ảnh #${batchAiObjs.length}.
+Hãy đọc thật chính xác TỪNG ẢNH theo đúng số thứ tự index (1..${batchAiObjs.length}) và trả về mảng JSON "items" gồm ĐÚNG ${batchAiObjs.length} phần tử:
+
+QUY TẮC:
+- index: đúng số thứ tự ảnh (1..${batchAiObjs.length}).
+- seriesTitle: Tên bộ truyện/sách (bỏ số tập, bỏ "Bản đặc biệt/Tái bản"). Ưu tiên khớp đúng tên trong tủ bên dưới nếu cùng bộ.
+- volumeNumber: Số tập chính xác nhìn thấy trên bìa (số Ả Rập hoặc đổi từ số La Mã I=1, II=2...; nếu không có số tập trả 1). Đừng nhầm năm phát hành hay số phần (Part) với số tập.
+- publisher: "Kim Đồng" | "Trẻ" | "IPM" | "Nhã Nam" | "Khác".
+- category: "Manga" | "Light Novel" | "Sách" | "Artbook".
+- coverPrice: Giá bìa số nguyên VNĐ nếu nhìn thấy trên bìa (không thấy trả 0, không bịa).
+${listStr}
+
+Trả về JSON:
+{"items":[{"index":1,"seriesTitle":"","volumeNumber":1,"publisher":"Kim Đồng","category":"Manga","coverPrice":0}]}`;
+
+  const parts = [{ text: promptText }];
+  batchAiObjs.forEach((imgObj, i) => {
+    parts.push({ text: `[Ảnh #${i + 1}]` });
+    parts.push({ inline_data: { mime_type: imgObj.mimeType || "image/jpeg", data: imgObj.base64 } });
+  });
+
+  const res = await callGeminiFastJson(apiKey, parts, {
+    accurate: precise,
+    thinkingBudget: Math.min(6144, 1280 * batchAiObjs.length),
+    maxTokens: precise ? 9216 : 1800,
+  });
+
+  const items = Array.isArray(res.data)
+    ? res.data
+    : Array.isArray(res.data?.items)
+    ? res.data.items
+    : [];
+  return { items, model: res.model, elapsedSec: res.elapsedSec };
 }
 
 function findMatchingSeriesByTitle(rawTitle) {
   const clean = normVN(rawTitle || "");
   if (!clean) return null;
-  let exact = state.series.find((s) => normVN(s.title) === clean);
-  if (exact) return exact;
-  // Khớp theo aliases
-  exact = state.series.find((s) => {
-    const aliases = (s.aliases || "").split(",").map((a) => normVN(a)).filter(Boolean);
-    return aliases.includes(clean);
+  const cleanCompact = clean.replace(/\s+/g, "");
+
+  // 1. Khớp chính xác có dấu cách hoặc bỏ dấu cách (VD: "Dragon Ball" === "Dragonball")
+  let hit = state.series.find((s) => {
+    const st = normVN(s.title);
+    return st === clean || st.replace(/\s+/g, "") === cleanCompact;
   });
-  if (exact) return exact;
-  // Khớp gần đúng (contains với chuỗi >= 4 ký tự)
-  if (clean.length >= 4) {
-    return (
-      state.series.find((s) => {
-        const st = normVN(s.title);
-        return st.length >= 4 && (st.includes(clean) || clean.includes(st));
-      }) || null
-    );
+  if (hit) return hit;
+
+  // 2. Khớp theo aliases
+  hit = state.series.find((s) => {
+    const aliases = (s.aliases || "").split(",").map((a) => normVN(a)).filter(Boolean);
+    return aliases.some((a) => a === clean || a.replace(/\s+/g, "") === cleanCompact);
+  });
+  if (hit) return hit;
+
+  // 3. Khớp gần đúng (chứa nhau hoặc bỏ 's' cuối như "Gravity Falls" <-> "GRAVITY FALL")
+  if (cleanCompact.length >= 4) {
+    hit = state.series.find((s) => {
+      const st = normVN(s.title);
+      const stCompact = st.replace(/\s+/g, "");
+      if (stCompact.length >= 4 && (stCompact.includes(cleanCompact) || cleanCompact.includes(stCompact))) {
+        return true;
+      }
+      const aliases = (s.aliases || "").split(",").map((a) => normVN(a).replace(/\s+/g, "")).filter(Boolean);
+      return aliases.some((a) => a.length >= 4 && (a.includes(cleanCompact) || cleanCompact.includes(a)));
+    });
+    if (hit) return hit;
   }
   return null;
 }
@@ -10087,6 +10286,7 @@ function openQuickCoverModal(initialTab = "single") {
   };
 
   const hasKey = Boolean((state.geminiApiKey || "").trim());
+  const curPrec = getAiPrecisionMode();
 
   const html = `
     <div class="form-grid">
@@ -10107,16 +10307,24 @@ function openQuickCoverModal(initialTab = "single") {
           : ""
       }
 
-      <div class="scope-switch-3" id="qcModeSwitch" style="margin-bottom:2px;">
+      <div class="scope-switch-3" id="qcModeSwitch" style="margin-bottom:0;">
         <button type="button" class="${mode === "single" ? "active" : ""}" data-qcm="single">1 cuốn</button>
         <button type="button" class="${mode === "shelf" ? "active" : ""}" data-qcm="shelf">Cả kệ</button>
         <button type="button" class="${mode === "multi" ? "active" : ""}" data-qcm="multi">Nhiều ảnh AI</button>
       </div>
 
+      <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; padding:6px 9px; border:1px solid var(--line); border-radius:2px; background:var(--surface);">
+        <span class="small-muted" style="font-size:11.5px;">Chế độ đọc AI:</span>
+        <div class="seg" id="qcPrecisionSeg">
+          <button type="button" class="${curPrec === "accurate" ? "active" : ""}" data-qcp="accurate">Suy luận sâu (~15s)</button>
+          <button type="button" class="${curPrec === "fast" ? "active" : ""}" data-qcp="fast">Nhanh (2s)</button>
+        </div>
+      </div>
+
       <!-- MODE 1: SINGLE BOOK -->
       <div id="qcSinglePane" class="form-grid" style="${mode === "single" ? "" : "display:none;"}">
         <div class="small-muted">
-          Chụp <strong>Bìa trước</strong> (làm ảnh bìa + đọc tên, tác giả, NXB trong ~2 giây). Cần tự lấy đúng giá in sau sách thì chụp thêm <strong>Bìa sau</strong>.
+          Chụp <strong>Bìa trước</strong> (ảnh nét cao, tự khớp tên bộ trong tủ). Cần lấy đúng <strong>giá bìa & NXB</strong> thì chụp thêm <strong>Bìa sau</strong> (vẫn chỉ tốn đúng 1 lượt API).
         </div>
         <div class="qc-grid">
           <div class="qc-slot">
@@ -10166,12 +10374,12 @@ function openQuickCoverModal(initialTab = "single") {
       <!-- MODE 2: SHELF BATCH SCAN -->
       <div id="qcShelfPane" class="form-grid" style="${mode === "shelf" ? "" : "display:none;"}">
         <div class="small-muted">
-          Dành cho tủ hàng trăm cuốn: chụp <strong>1 tấm cả tầng kệ sách hoặc 1 xấp truyện</strong> → AI quét một phát ra hết các bộ & số tập rồi nhập hàng loạt trong 3 giây!
+          Chụp <strong>1 tấm cả tầng kệ</strong> (ảnh siêu nét 2048px + AI suy luận sâu ~20–30s) → quét kỹ từng gáy sách chỉ trong <strong>1 lượt gọi API</strong>.
         </div>
         <div class="qc-slot">
           <div class="qc-preview" id="qcShelfPrev" style="aspect-ratio:4/3;">
             <span>Chụp ngang 1 tầng kệ (rõ chữ gáy hoặc bìa)</span>
-            <span style="font-size:10px; margin-top:4px;">Nên chụp mỗi lần 1 tầng ~10–25 cuốn để AI đọc chuẩn nhất</span>
+            <span style="font-size:10px; margin-top:4px;">Nên chụp mỗi lần 1 tầng ~10–20 cuốn đủ sáng để AI đọc chuẩn nhất</span>
           </div>
           <div class="qc-slot-btns">
             <label class="btn btn-sm btn-primary" style="margin:0;">
@@ -10189,7 +10397,7 @@ function openQuickCoverModal(initialTab = "single") {
       <!-- MODE 3: MULTI COVERS AI AUTO-MATCH -->
       <div id="qcMultiPane" class="form-grid" style="${mode === "multi" ? "" : "display:none;"}">
         <div class="small-muted">
-          Chọn <strong>nhiều ảnh bìa lộn xộn cùng lúc</strong> (khuyên 10–30 ảnh/lần) → AI tự đọc tên bộ + số tập từng ảnh rồi tự khớp vào đúng bộ & tập trong Tủ của bạn!
+          Chọn nhiều ảnh bìa lộn xộn cùng lúc → app tự <strong>gom 5 ảnh / 1 lượt API</strong> (tiết kiệm 5× hạn mức, không sợ báo 429) rồi tự khớp vào đúng bộ & tập trong tủ!
         </div>
         <label class="bai-dropzone" style="display:block; margin:0;">
           <div style="font-weight:600; color:var(--ink); margin-bottom:2px;">Kéo & thả nhiều ảnh bìa vào đây</div>
@@ -10226,13 +10434,13 @@ function openQuickCoverModal(initialTab = "single") {
         <button type="button" class="btn btn-sm" id="qcOpenSettingsBtn">Cài đặt API Key</button>
         <div style="display:flex; gap:6px;">
           <button type="button" class="btn btn-sm" id="qcSkipAiBtn" style="display:none;">Tự điền</button>
-          <button type="button" class="btn btn-sm btn-primary" id="qcAnalyzeBtn" disabled>Đọc nhanh bằng AI</button>
+          <button type="button" class="btn btn-sm btn-primary" id="qcAnalyzeBtn" disabled>Đọc bằng AI</button>
         </div>
       </div>
     </div>`;
 
   openModal(
-    "Tạo bìa nhanh (AI siêu tốc)",
+    "Tạo bìa bằng AI",
     html,
     (body) => {
       const singlePane = body.querySelector("#qcSinglePane");
@@ -10264,9 +10472,27 @@ function openQuickCoverModal(initialTab = "single") {
         statusBox.style.display = "block";
       };
 
+      body.querySelector("#qcPrecisionSeg").addEventListener("click", (e) => {
+        if (isReading) return;
+        const btn = e.target.closest("button[data-qcp]");
+        if (!btn) return;
+        SFX.filter();
+        state.aiPrecision = btn.dataset.qcp;
+        saveState();
+        body.querySelectorAll("#qcPrecisionSeg button").forEach((b) => b.classList.toggle("active", b === btn));
+        showToast(
+          state.aiPrecision === "accurate"
+            ? "Đã bật Suy luận sâu (1 cuốn ~10–15s · cả kệ ~20–30s, chuẩn tối đa)."
+            : "Đã bật chế độ Nhanh (Flash-Lite ~2s)."
+        );
+      });
+
       const renderMultiPreview = () => {
         const n = multiFiles.length;
-        multiCountLbl.textContent = n ? `Đã chọn ${n} ảnh` : "Chưa chọn ảnh nào";
+        const calls = n ? Math.ceil(n / MULTI_AI_BATCH_SIZE) : 0;
+        multiCountLbl.textContent = n
+          ? `${n} ảnh → gộp còn ${calls} lượt API`
+          : "Chưa chọn ảnh nào";
         multiClearBtn.style.display = n && !isReading ? "" : "none";
         if (!n) {
           multiGrid.style.display = "none";
@@ -10300,23 +10526,26 @@ function openQuickCoverModal(initialTab = "single") {
       const updateButtons = () => {
         if (mode === "shelf") {
           analyzeBtn.disabled = !shelfAiObj || isReading;
-          analyzeBtn.textContent = "Quét cả kệ bằng AI";
+          analyzeBtn.textContent = "Quét kỹ cả kệ (1 API)";
           skipAiBtn.style.display = "none";
           return;
         }
         if (mode === "multi") {
+          const calls = multiFiles.length ? Math.ceil(multiFiles.length / MULTI_AI_BATCH_SIZE) : 0;
           analyzeBtn.disabled = !multiFiles.length || isReading;
-          analyzeBtn.textContent = multiFiles.length ? `Đọc ${multiFiles.length} ảnh bằng AI` : "Đọc nhiều ảnh bằng AI";
+          analyzeBtn.textContent = multiFiles.length
+            ? `Đọc ${multiFiles.length} ảnh (${calls} lượt API)`
+            : "Đọc nhiều ảnh bằng AI";
           skipAiBtn.style.display = "none";
           return;
         }
         const hasAnyImg = Boolean(frontAiObj || backAiObj);
         analyzeBtn.disabled = !hasAnyImg || isReading;
         skipAiBtn.style.display = frontCoverData ? "" : "none";
-        if (frontAiObj && backAiObj) analyzeBtn.textContent = "Đọc nhanh 2 bìa";
-        else if (frontAiObj) analyzeBtn.textContent = "Đọc nhanh bìa trước";
-        else if (backAiObj) analyzeBtn.textContent = "Đọc nhanh bìa sau";
-        else analyzeBtn.textContent = "Đọc nhanh bằng AI";
+        if (frontAiObj && backAiObj) analyzeBtn.textContent = "Đọc kỹ 2 bìa (1 API)";
+        else if (frontAiObj) analyzeBtn.textContent = "Đọc kỹ bìa trước";
+        else if (backAiObj) analyzeBtn.textContent = "Đọc kỹ bìa sau";
+        else analyzeBtn.textContent = "Đọc bằng AI";
       };
 
       body.querySelector("#qcModeSwitch").addEventListener("click", (e) => {
@@ -10359,18 +10588,18 @@ function openQuickCoverModal(initialTab = "single") {
         if (!f) return;
         SFX.shutter();
         frontFile = f;
-        setStatus("Đang nén ảnh siêu nhẹ...", "", true);
+        setStatus("Đang xử lý ảnh nét cao...", "", true);
         try {
           const [coverUrl, aiObj] = await Promise.all([
             compressImageFile(f, 760, 1140, 0.85),
-            prepareImageForAI(f, 720, 0.72),
+            prepareImageForAI(f, 1400, 0.88),
           ]);
           frontCoverData = coverUrl;
           frontAiObj = aiObj;
           frontPrev.classList.add("has-img");
           frontPrev.innerHTML = `<img src="${esc(frontCoverData)}" alt="Bìa trước" />`;
           cropFrontBtn.style.display = "";
-          setStatus("Đã nạp <strong>bìa trước</strong> — chụp thêm bìa sau (để lấy giá) hoặc bấm <strong>Đọc nhanh</strong>!", "ok");
+          setStatus("Đã nạp <strong>bìa trước nét cao</strong> — chụp thêm bìa sau (để lấy đúng giá) hoặc bấm <strong>Đọc kỹ</strong>!", "ok");
           updateButtons();
         } catch {
           SFX.error();
@@ -10383,17 +10612,17 @@ function openQuickCoverModal(initialTab = "single") {
         e.target.value = "";
         if (!f) return;
         SFX.shutter();
-        setStatus("Đang nén ảnh bìa sau...", "", true);
+        setStatus("Đang xử lý ảnh bìa sau nét cao...", "", true);
         try {
           const [thumbUrl, aiObj] = await Promise.all([
             compressImageFile(f, 300, 450, 0.68),
-            prepareImageForAI(f, 720, 0.72),
+            prepareImageForAI(f, 1400, 0.88),
           ]);
           backThumbData = thumbUrl;
           backAiObj = aiObj;
           backPrev.classList.add("has-img");
           backPrev.innerHTML = `<img src="${esc(backThumbData)}" alt="Bìa sau" />`;
-          setStatus("Đã nạp <strong>bìa sau</strong> — bấm <strong>Đọc nhanh</strong> ngay!", "ok");
+          setStatus("Đã nạp <strong>bìa sau nét cao</strong> — bấm <strong>Đọc kỹ 2 bìa</strong> (chỉ tốn 1 lượt API)!", "ok");
           updateButtons();
         } catch {
           SFX.error();
@@ -10406,17 +10635,17 @@ function openQuickCoverModal(initialTab = "single") {
         e.target.value = "";
         if (!f) return;
         SFX.shutter();
-        setStatus("Đang nén ảnh tầng kệ...", "", true);
+        setStatus("Đang xử lý ảnh tầng kệ siêu nét (2048px)...", "", true);
         try {
           const [thumbUrl, aiObj] = await Promise.all([
             compressImageFile(f, 520, 400, 0.72),
-            prepareImageForAI(f, 1024, 0.76),
+            prepareImageForAI(f, 2048, 0.9),
           ]);
           shelfThumbData = thumbUrl;
           shelfAiObj = aiObj;
           shelfPrev.classList.add("has-img");
           shelfPrev.innerHTML = `<img src="${esc(shelfThumbData)}" alt="Ảnh tầng kệ" />`;
-          setStatus("Đã nạp ảnh tầng kệ — bấm <strong>Quét cả kệ bằng AI</strong>!", "ok");
+          setStatus("Đã nạp ảnh tầng kệ nét cao — bấm <strong>Quét kỹ cả kệ</strong>!", "ok");
           updateButtons();
         } catch {
           SFX.error();
@@ -10432,7 +10661,11 @@ function openQuickCoverModal(initialTab = "single") {
         SFX.pop();
         renderMultiPreview();
         updateButtons();
-        setStatus(`Đã chọn <strong>${multiFiles.length} ảnh</strong> — bấm nút bên dưới để AI tự đọc và ghép vào Tủ!`, "ok");
+        const calls = Math.ceil(multiFiles.length / MULTI_AI_BATCH_SIZE);
+        setStatus(
+          `Đã chọn <strong>${multiFiles.length} ảnh</strong> → gộp còn <strong>${calls} lượt gọi API</strong> (tiết kiệm ${Math.min(MULTI_AI_BATCH_SIZE, multiFiles.length)}×)!`,
+          "ok"
+        );
       });
 
       multiClearBtn.addEventListener("click", () => {
@@ -10494,9 +10727,11 @@ function openQuickCoverModal(initialTab = "single") {
         if (mode === "multi") {
           cancelMultiScan = false;
           const total = multiFiles.length;
+          const totalBatches = Math.ceil(total / MULTI_AI_BATCH_SIZE);
           const setSeriesCover = Boolean(body.querySelector("#qcMultiSetSeriesCoverChk")?.checked);
           const createMissing = Boolean(body.querySelector("#qcMultiCreateMissingChk")?.checked);
-          const existingTitles = state.series.slice(0, 120).map((s) => s.title);
+          const existingTitles = getLibraryHintsForAI(150);
+          const precTag = getAiPrecisionMode();
 
           multiClearBtn.style.display = "none";
           multiProgWrap.style.display = "block";
@@ -10506,73 +10741,141 @@ function openQuickCoverModal(initialTab = "single") {
 
           const results = [];
           let matchedOk = 0;
+          let apiCallsUsed = 0;
 
-          for (let i = 0; i < total; i++) {
+          const pushNormalizedResult = (coverData, info, errMsg = "") => {
+            const seriesTitle = String(info?.seriesTitle || "").trim();
+            const volNum = Number(info?.volumeNumber) > 0 ? Number(info.volumeNumber) : 1;
+            const matchedS = findMatchingSeriesByTitle(seriesTitle);
+            if (matchedS || seriesTitle) matchedOk++;
+            results.push({
+              coverData,
+              seriesTitle: matchedS ? matchedS.title : seriesTitle,
+              matchedSeriesId: matchedS ? matchedS.id : "",
+              volumeNumber: volNum,
+              publisher: info?.publisher || matchedS?.publisher || "Khác",
+              category: info?.category || matchedS?.category || "Manga",
+              coverPrice: Math.max(0, Math.round(Number(info?.coverPrice) || 0)),
+              ok: Boolean(!errMsg && (matchedS || seriesTitle)),
+              errMsg,
+            });
+          };
+
+          for (let bStart = 0; bStart < total; bStart += MULTI_AI_BATCH_SIZE) {
             if (cancelMultiScan) break;
-            const fObj = multiFiles[i];
-            multiProgText.textContent = `Đang đọc ảnh ${i + 1}/${total}... (khớp ${matchedOk})`;
-            multiProgBar.style.width = `${Math.round((i / total) * 100)}%`;
-            setStatus(`AI đang đọc ảnh #${i + 1}/${total}...`, "", true);
+            const batchIdx = Math.floor(bStart / MULTI_AI_BATCH_SIZE) + 1;
+            const slice = multiFiles.slice(bStart, bStart + MULTI_AI_BATCH_SIZE);
 
-            try {
-              const [coverData, aiObj] = await Promise.all([
-                compressImageFile(fObj.file, 760, 1140, 0.85),
-                prepareImageForAI(fObj.file, 560, 0.68),
-              ]);
+            multiProgText.textContent = `Đợt ${batchIdx}/${totalBatches} (ảnh ${bStart + 1}–${bStart + slice.length}/${total}) · khớp ${matchedOk}`;
+            multiProgBar.style.width = `${Math.round((bStart / total) * 100)}%`;
+            setStatus(`Đang nén nét cao đợt ${batchIdx}/${totalBatches} (${slice.length} ảnh)...`, "", true);
 
-              let info = null;
+            const prepared = await Promise.all(
+              slice.map(async (fObj) => {
+                try {
+                  const [coverData, aiObj] = await Promise.all([
+                    compressImageFile(fObj.file, 760, 1140, 0.85),
+                    prepareImageForAI(fObj.file, 1024, 0.84),
+                  ]);
+                  return { coverData, aiObj, err: "" };
+                } catch {
+                  return { coverData: "", aiObj: null, err: "Lỗi đọc tệp ảnh" };
+                }
+              })
+            );
+
+            // Tách ảnh đã có sẵn trong cache (0 API call) và ảnh cần gửi Gemini
+            const needAi = [];
+            const batchOutputs = new Array(slice.length).fill(null);
+
+            prepared.forEach((p, localIdx) => {
+              if (!p.aiObj) {
+                batchOutputs[localIdx] = { info: null, err: p.err || "Lỗi ảnh" };
+                return;
+              }
+              const cKey = `multi_${precTag}_${p.aiObj.hash}`;
+              if (_aiResultCache.has(cKey)) {
+                batchOutputs[localIdx] = { info: _aiResultCache.get(cKey), err: "" };
+              } else {
+                needAi.push({ localIdx, aiObj: p.aiObj, cKey });
+              }
+            });
+
+            let stopAll = false;
+            if (needAi.length > 0 && !cancelMultiScan) {
+              setStatus(
+                `AI đang đọc kỹ ${needAi.length} ảnh trong 1 lượt gọi (Đợt ${batchIdx}/${totalBatches})...`,
+                "",
+                true
+              );
+
+              let batchRes = null;
+              let batchErr = "";
+
               for (let attempt = 0; attempt < 2; attempt++) {
                 try {
-                  info = await callGeminiIdentifyCoverQuick(key, aiObj, existingTitles);
+                  apiCallsUsed++;
+                  batchRes = await callGeminiIdentifyCoversBatch(
+                    key,
+                    needAi.map((x) => x.aiObj),
+                    existingTitles
+                  );
+                  batchErr = "";
                   break;
                 } catch (err) {
-                  if (attempt === 0 && /429|giới hạn/i.test(err?.message || "")) {
-                    setStatus(`Chạm giới hạn phút (429), tự chờ 4 giây rồi đọc tiếp ảnh #${i + 1}...`, "", true);
-                    await new Promise((r) => setTimeout(r, 4000));
-                    continue;
+                  batchErr = err?.message || "Lỗi đọc ảnh";
+                  if (/API Key không hợp lệ/i.test(batchErr)) {
+                    stopAll = true;
+                    break;
                   }
-                  throw err;
+                  if (attempt === 0 && (err?.isRateLimit || /429|giới hạn/i.test(batchErr))) {
+                    for (let sec = 18; sec > 0 && !cancelMultiScan; sec--) {
+                      setStatus(`Chạm giới hạn phút (429), tự chờ ${sec}s rồi đọc tiếp đợt ${batchIdx}...`, "", true);
+                      await new Promise((r) => setTimeout(r, 1000));
+                    }
+                    if (!cancelMultiScan) continue;
+                  }
+                  break;
                 }
               }
 
-              const seriesTitle = String(info?.seriesTitle || "").trim();
-              const volNum = Number(info?.volumeNumber) > 0 ? Number(info.volumeNumber) : 1;
-              const matchedS = findMatchingSeriesByTitle(seriesTitle);
-              if (matchedS || seriesTitle) matchedOk++;
-
-              results.push({
-                coverData,
-                seriesTitle: matchedS ? matchedS.title : seriesTitle,
-                matchedSeriesId: matchedS ? matchedS.id : "",
-                volumeNumber: volNum,
-                publisher: info?.publisher || matchedS?.publisher || "Khác",
-                category: info?.category || matchedS?.category || "Manga",
-                coverPrice: Math.max(0, Math.round(Number(info?.coverPrice) || 0)),
-                ok: Boolean(matchedS || seriesTitle),
-                errMsg: "",
-              });
-            } catch (err) {
-              let fallbackThumb = "";
-              try { fallbackThumb = await compressImageFile(fObj.file, 760, 1140, 0.85); } catch {}
-              results.push({
-                coverData: fallbackThumb,
-                seriesTitle: "",
-                matchedSeriesId: "",
-                volumeNumber: 1,
-                publisher: "Khác",
-                category: "Manga",
-                coverPrice: 0,
-                ok: false,
-                errMsg: err?.message || "Lỗi đọc ảnh",
-              });
-              if (/API Key không hợp lệ/i.test(err?.message || "")) {
-                break;
+              if (batchRes && Array.isArray(batchRes.items)) {
+                const byIdx = new Map();
+                batchRes.items.forEach((it, pos) => {
+                  const idxNum = Math.round(Number(it?.index));
+                  if (idxNum >= 1 && idxNum <= needAi.length && !byIdx.has(idxNum)) {
+                    byIdx.set(idxNum, it);
+                  } else if (!byIdx.has(pos + 1)) {
+                    byIdx.set(pos + 1, it);
+                  }
+                });
+                needAi.forEach((entry, pos) => {
+                  const hit = byIdx.get(pos + 1) || null;
+                  if (hit) {
+                    _aiResultCache.set(entry.cKey, hit);
+                    batchOutputs[entry.localIdx] = { info: hit, err: "" };
+                  } else {
+                    batchOutputs[entry.localIdx] = { info: null, err: "AI bỏ sót ảnh này" };
+                  }
+                });
+              } else {
+                needAi.forEach((entry) => {
+                  batchOutputs[entry.localIdx] = { info: null, err: batchErr || "Lỗi đọc đợt ảnh" };
+                });
               }
             }
 
-            // Nghỉ ngắn 300ms để giữ nhịp mượt với free tier
-            if (i < total - 1 && !cancelMultiScan) {
-              await new Promise((r) => setTimeout(r, 300));
+            prepared.forEach((p, localIdx) => {
+              const out = batchOutputs[localIdx] || { info: null, err: "Không có kết quả" };
+              pushNormalizedResult(p.coverData, out.info, out.err);
+            });
+
+            if (stopAll) break;
+
+            // Nghỉ 2.8s giữa các đợt để tôn trọng RPM free-tier & không bị 429
+            if (bStart + MULTI_AI_BATCH_SIZE < total && needAi.length > 0 && !cancelMultiScan) {
+              setStatus(`Xong đợt ${batchIdx}/${totalBatches} (đã dùng ${apiCallsUsed} API). Nghỉ 3s tránh giới hạn...`, "ok");
+              await new Promise((r) => setTimeout(r, 2800));
             }
           }
 
@@ -10584,19 +10887,26 @@ function openQuickCoverModal(initialTab = "single") {
             return;
           }
           SFX.success();
+          showToast(`Đọc xong ${results.length} ảnh chỉ với ${apiCallsUsed} lượt gọi API!`);
           openMultiCoverConfirmModal(results, { setSeriesCover, createMissing });
           return;
         }
 
         if (mode === "shelf") {
-          setStatus("Đang quét nhanh tất cả đầu truyện trong ảnh kệ...", "", true);
+          setStatus(
+            getAiPrecisionMode() === "accurate"
+              ? "AI đang suy luận sâu từng gáy sách từ trái sang phải (khoảng 15–30s cho chuẩn)..."
+              : "Đang quét nhanh kệ sách...",
+            "",
+            true
+          );
           try {
             const res = await callGeminiReadShelfBatch(key, shelfAiObj);
             isReading = false;
             if (!res.items.length) {
               SFX.error();
               updateButtons();
-              setStatus("Chưa đọc rõ chữ trên gáy sách — thử chụp gần hơn một chút nhé.", "err");
+              setStatus("Chưa đọc rõ chữ trên gáy sách — thử chụp gần và đủ sáng hơn một chút nhé.", "err");
               return;
             }
             SFX.success();
@@ -10614,7 +10924,13 @@ function openQuickCoverModal(initialTab = "single") {
         if (frontAiObj) imgs.push(frontAiObj);
         if (backAiObj) imgs.push(backAiObj);
         if (!imgs.length) return;
-        setStatus("Đang đọc bìa siêu tốc...", "", true);
+        setStatus(
+          getAiPrecisionMode() === "accurate"
+            ? "AI đang suy luận sâu tên bộ, số tập, NXB & giá bìa (khoảng 8–15s)..."
+            : "Đang đọc nhanh...",
+          "",
+          true
+        );
         try {
           const info = await callGeminiReadCovers(key, imgs);
           isReading = false;
@@ -10833,7 +11149,7 @@ function openShelfBatchConfirmModal(rawItems, modelName = "", elapsedSec = "") {
     const pub = validPubs.includes(it.publisher) ? it.publisher : last.publisher || "Kim Đồng";
     const cat = validCats.includes(it.category) ? it.category : "Manga";
     const cp = Math.max(0, Math.round(Number(it.coverPrice) || 0)) || last.coverPrice || 35000;
-    const existing = state.series.find((s) => normVN(s.title) === normVN(title));
+    const existing = findMatchingSeriesByTitle(title);
     return { idx, title, fromV, toV, pub, cat, cp, existing };
   }).filter((x) => x.title);
 
@@ -10971,13 +11287,7 @@ function openShelfBatchConfirmModal(rawItems, modelName = "", elapsedSec = "") {
 function openQuickCoverConfirmModal(info, initialCoverData = "", initialCoverFile = null) {
   const last = { ...DEFAULT_STATE.lastEntry, ...(state.lastEntry || {}) };
   const cleanTitle = String(info.seriesTitle || "").trim();
-  const matchedExisting = cleanTitle
-    ? state.series.find((s) => {
-        const a = normVN(s.title);
-        const b = normVN(cleanTitle);
-        return a === b || (a.length >= 4 && b.length >= 4 && (a.includes(b) || b.includes(a)));
-      })
-    : null;
+  const matchedExisting = cleanTitle ? findMatchingSeriesByTitle(cleanTitle) : null;
 
   let currentCoverData = initialCoverData || "";
   let currentFile = initialCoverFile || null;
@@ -10995,7 +11305,7 @@ function openQuickCoverConfirmModal(info, initialCoverData = "", initialCoverFil
 
   const bannerHtml = info.aiSuccess
     ? `<div class="qc-status-box ok">
-         Đọc xong trong <strong>${esc(info._elapsedSec || "?")}s</strong>${parsedPrice > 0 ? ` · Bắt được giá <strong>${fmtMoney(parsedPrice)}</strong>` : " · Kiểm tra lại giá bìa bên dưới nhé"}!
+         Đọc xong trong <strong>${esc(info._elapsedSec || "?")}s</strong>${info._cached ? " (từ cache · 0 API)" : info._model ? ` · <code>${esc(info._model)}</code>` : ""}${parsedPrice > 0 ? ` · Bắt được giá <strong>${fmtMoney(parsedPrice)}</strong>` : " · Kiểm tra lại giá bìa bên dưới nhé"}!
        </div>`
     : "";
 
@@ -13328,6 +13638,11 @@ function renderNews() {
                       ${cd ? `<span class="small-muted mono" style="margin-left:auto;">${esc(cd)}</span>` : ""}
                     </div>
                     <div class="news-body">
+                      ${
+                        resolveImg(it.image)
+                          ? `<img class="news-thumb" src="${esc(resolveImg(it.image))}" alt="${esc(it.title)}" data-zoom-wish="${esc(it.id)}" style="cursor:zoom-in; border-radius:4px;" loading="lazy" decoding="async" />`
+                          : ""
+                      }
                       <div class="news-text">
                         <h3 class="news-title">${esc(it.title)}</h3>
                         ${
@@ -13403,6 +13718,14 @@ function renderNews() {
     });
   });
 
+  container.querySelectorAll("[data-zoom-wish]").forEach((imgEl) => {
+    imgEl.addEventListener("click", () => {
+      const item = state.pinned.find((x) => x.id === imgEl.dataset.zoomWish);
+      const src = resolveImg(item?.image);
+      if (src) openImageLightbox(src, item.title);
+    });
+  });
+
   container.querySelectorAll("[data-edit-wish]").forEach((btn) => {
     btn.addEventListener("click", () => openManualPinForm(btn.dataset.editWish));
   });
@@ -13431,6 +13754,7 @@ function openManualPinForm(editId = null) {
     ? findMatchingSeriesByTitle(existing.title)
     : null;
   const initSeriesId = matchedInit ? matchedInit.id : "__new__";
+  let currentPinImg = resolveImg(existing?.image || "");
 
   const html = `
     <form id="manualPinForm" class="form-grid">
@@ -13509,6 +13833,25 @@ function openManualPinForm(editId = null) {
       <div class="field">
         <label id="pinGiftLabel">Quà kèm / Ghi chú</label>
         <input name="gift" id="pinGiftInput" value="${esc(existing?.gift || "")}" placeholder="VD: Kèm tranh Metalize, Standee, săn trên Fahasa 0h..." />
+      </div>
+      <div class="field">
+        <label>Ảnh truyện / quà cần săn (tuỳ chọn)</label>
+        <div class="cover-preview-wrap">
+          <div class="cover-preview" id="pinImgPreview" style="cursor:${currentPinImg ? "zoom-in" : "default"};">
+            ${currentPinImg ? `<img src="${esc(currentPinImg)}" alt="" />` : "Chưa có"}
+          </div>
+          <div style="flex:1; min-width:0; display:flex; flex-direction:column; gap:6px;">
+            <label class="bai-dropzone bai-dropzone-sm">
+              <span class="dz-title">Kéo & thả ảnh vào đây</span>
+              <span class="dz-sub">Hoặc chạm để chọn ảnh truyện / quà</span>
+              <input type="file" id="pinImgInput" accept="image/*" style="display:none;" />
+            </label>
+            <div style="display:flex; flex-wrap:wrap; gap:6px;">
+              <button type="button" class="btn btn-sm btn-danger" id="clearPinImgBtn" style="${currentPinImg ? "" : "display:none;"}">Xoá ảnh</button>
+              <button type="button" class="btn btn-sm" id="undoPinImgBtn" style="display:none;">Hoàn tác ảnh</button>
+            </div>
+          </div>
+        </div>
       </div>
       <div class="field">
         <label>Link bài Facebook / TikTok / Shopee (tuỳ chọn)</label>
@@ -13594,6 +13937,55 @@ function openManualPinForm(editId = null) {
     typeSel.addEventListener("change", () => syncSeriesMeta(false));
     syncSeriesMeta(false);
 
+    const pinImgPrev = body.querySelector("#pinImgPreview");
+    const clearPinImgBtn = body.querySelector("#clearPinImgBtn");
+    const undoPinImgBtn = body.querySelector("#undoPinImgBtn");
+    let clearedPinImgBackup = "";
+
+    const setPinPreview = (url) => {
+      currentPinImg = url || "";
+      pinImgPrev.innerHTML = currentPinImg ? `<img src="${esc(currentPinImg)}" alt="" />` : "Chưa có";
+      pinImgPrev.style.cursor = currentPinImg ? "zoom-in" : "default";
+      clearPinImgBtn.style.display = currentPinImg ? "" : "none";
+    };
+
+    pinImgPrev.addEventListener("click", () => {
+      if (currentPinImg) openFormImgOverlay(currentPinImg);
+    });
+
+    clearPinImgBtn.addEventListener("click", () => {
+      if (currentPinImg) clearedPinImgBackup = currentPinImg;
+      setPinPreview("");
+      if (undoPinImgBtn && clearedPinImgBackup) undoPinImgBtn.style.display = "";
+      showToast("Đã xoá ảnh kèo săn — bấm 'Hoàn tác ảnh' nếu lỡ tay.");
+    });
+
+    undoPinImgBtn.addEventListener("click", () => {
+      if (!clearedPinImgBackup) return;
+      setPinPreview(clearedPinImgBackup);
+      clearedPinImgBackup = "";
+      undoPinImgBtn.style.display = "none";
+      showToast("Đã khôi phục ảnh kèo săn.");
+    });
+
+    body.querySelector("#pinImgInput").addEventListener("change", async (e) => {
+      const file = e.target.files?.[0];
+      e.target.value = "";
+      if (!file) return;
+      const isGiftNow = typeSel.value === "gift" || typeSel.value === "fes";
+      const cropped = await openImageCropper(file, {
+        ratio: isGiftNow ? 1 : 2 / 3,
+        maxW: 760,
+        maxH: 1140,
+        quality: 0.85,
+        title: isGiftNow ? "Cắt ảnh quà cần săn" : "Cắt ảnh truyện cần săn",
+      });
+      if (cropped) {
+        setPinPreview(cropped);
+        undoPinImgBtn.style.display = "none";
+      }
+    });
+
     body.querySelector("#cancelPinBtn").addEventListener("click", closeModal);
     body.querySelector("#manualPinForm").addEventListener("submit", (e) => {
       e.preventDefault();
@@ -13618,6 +14010,7 @@ function openManualPinForm(editId = null) {
         releaseDate: fd.get("releaseDate") || "",
         estPrice: Math.max(0, Number(fd.get("estPrice")) || 0),
         gift: String(fd.get("gift") || "").trim(),
+        image: currentPinImg,
         url: String(fd.get("url") || "").trim(),
         manual: true,
       };
@@ -13662,9 +14055,21 @@ function openQuickImportFromNews(item) {
   }
 
   const allSeriesSorted = [...(state.series || [])].sort((a, b) => (a.title || "").localeCompare(b.title || "", "vi"));
+  const pinImgPreviewSrc = resolveImg(item.image || "");
 
   const html = `
     <form id="quickImportForm" class="form-grid">
+      ${
+        pinImgPreviewSrc
+          ? `<div style="display:flex; align-items:center; gap:10px; padding:8px 10px; border:1px solid var(--line); border-radius:4px; background:var(--surface);">
+               <img src="${esc(pinImgPreviewSrc)}" alt="" style="width:42px; height:58px; object-fit:cover; border-radius:3px; border:1px solid var(--line-strong); flex-shrink:0;" />
+               <label class="check-inline" style="flex:1; margin:0; border:none; padding:0; background:transparent;">
+                 <input type="checkbox" name="carryPinImg" checked />
+                 <span>Chuyển luôn ảnh kèo săn này vào mục vừa nhập</span>
+               </label>
+             </div>`
+          : ""
+      }
       <div class="field">
         <label>Nhập vào kho</label>
         <select name="target" id="qiTarget">
@@ -13820,6 +14225,7 @@ function openQuickImportFromNews(item) {
       if (!name) return;
       const coverPrice = Math.max(0, Number(fd.get("coverPrice")) || 0);
       const paidPrice = Math.max(0, Number(fd.get("paidPrice")) || 0);
+      const carriedImg = item.image && fd.get("carryPinImg") ? item.image : "";
       pushUndo(`nhập kho nhanh "${name}"`);
 
       if (fd.get("target") === "book") {
@@ -13833,11 +14239,13 @@ function openQuickImportFromNews(item) {
             status: "Đang theo",
             aliases: "",
             note: "",
-            cover: "",
+            cover: carriedImg,
             sections: [],
             createdAt: todayISO(),
           };
           state.series.unshift(existing);
+        } else if (!existing.cover && carriedImg) {
+          existing.cover = carriedImg;
         }
         const secName = (fd.get("sectionName") || "Bản thường").trim();
         existing.sections = existing.sections || [];
@@ -13857,7 +14265,7 @@ function openQuickImportFromNews(item) {
             paidInput: paidPrice,
             discount: 0,
             date: todayISO(),
-            image: "",
+            image: carriedImg,
             note: item.gift ? `Quà: ${item.gift}` : "",
           });
         } else {
@@ -13867,7 +14275,7 @@ function openQuickImportFromNews(item) {
             coverPrice,
             paidPrice,
             date: todayISO(),
-            image: "",
+            image: carriedImg,
             note: item.gift ? `Quà: ${item.gift}` : "",
           });
         }
@@ -13926,7 +14334,7 @@ function openQuickImportFromNews(item) {
           source: item.type === "fes" ? "Săn tại Fes" : "Kèm bản ĐB",
           status: "Đã có",
           date: todayISO(),
-          image: "",
+          image: carriedImg,
           note: "",
         });
         showToast(`Đã nhập quà "${gName}" vào "${name}".`);
@@ -18475,7 +18883,7 @@ document.getElementById("openTimelapseBtn")?.addEventListener("click", () => {
   </script>
 
   <script>
-/* ===== cloud-sync.js (Supabase Auth + Storage Sync) ===== */
+/* ===== cloud-sync.js (Supabase Auth + Storage Sync + Anti-Wipe Guard & Auto-Backup) ===== */
 "use strict";
 
 let _sbClient = null;
@@ -18532,25 +18940,114 @@ function blobToDataUrl(blob) {
   });
 }
 
+function summarizeStateCounts(obj) {
+  const series = Array.isArray(obj?.series) ? obj.series : [];
+  const vols = series.reduce((sum, s) => {
+    const secs = Array.isArray(s?.sections) ? s.sections : [];
+    return sum + secs.reduce((a, sec) => a + (Array.isArray(sec?.volumes) ? sec.volumes.length : 0), 0);
+  }, 0);
+  const giftGroups = Array.isArray(obj?.giftGroups) ? obj.giftGroups : [];
+  const gifts = giftGroups.reduce((sum, g) => sum + (Array.isArray(g?.gifts) ? g.gifts.length : 0), 0);
+  const pinned = Array.isArray(obj?.pinned) ? obj.pinned.length : 0;
+  const isEmpty = series.length === 0 && giftGroups.length === 0 && pinned === 0;
+  return { series: series.length, vols, giftGroups: giftGroups.length, gifts, pinned, isEmpty };
+}
+
+function fmtCountsBrief(c) {
+  const parts = [`${c.series} bộ`, `${c.vols} tập`];
+  if (c.gifts > 0) parts.push(`${c.gifts} quà`);
+  if (c.pinned > 0) parts.push(`${c.pinned} kèo`);
+  return parts.join(" · ");
+}
+
+async function fetchCloudJsonSafe(sb, bucketName, path) {
+  try {
+    const { data, error } = await sb.storage.from(bucketName).download(path);
+    if (error || !data) return { ok: false, rawText: "", parsed: null };
+    const rawText = await data.text();
+    const parsed = JSON.parse(rawText);
+    return { ok: true, rawText, parsed };
+  } catch {
+    return { ok: false, rawText: "", parsed: null };
+  }
+}
+
 async function openCloudSyncModal() {
   const hasCfg = Boolean((state.cloudUrl || "").trim() && (state.cloudAnonKey || "").trim());
   let currentUser = null;
   let initErr = "";
+  let remoteMeta = null;
+  let remoteCounts = null;
+  let backupMeta = null;
+  let backupCounts = null;
+
+  const bucketName = "tusach-cloud";
 
   if (hasCfg) {
     try {
       const sb = await getSupabaseClient();
       const { data } = await sb.auth.getUser();
       currentUser = data?.user || null;
+      if (currentUser) {
+        const uidPrefix = currentUser.id;
+        const [curRes, bakRes] = await Promise.all([
+          fetchCloudJsonSafe(sb, bucketName, `${uidPrefix}/state.json`),
+          fetchCloudJsonSafe(sb, bucketName, `${uidPrefix}/state.backup.json`),
+        ]);
+        if (curRes.ok && curRes.parsed) {
+          remoteMeta = curRes.parsed;
+          remoteCounts = summarizeStateCounts(remoteMeta);
+        }
+        if (bakRes.ok && bakRes.parsed) {
+          backupMeta = bakRes.parsed;
+          backupCounts = summarizeStateCounts(backupMeta);
+        }
+      }
     } catch (e) {
       initErr = e?.message || "Không kết nối được Supabase.";
     }
   }
 
-  const bucketName = "tusach-cloud";
+  const localCounts = summarizeStateCounts(state);
   const lastSyncTxt = state.cloudLastSyncAt
     ? new Date(state.cloudLastSyncAt).toLocaleString("vi-VN")
     : "Chưa đồng bộ lần nào";
+  const remoteUpdatedTxt = remoteMeta?.cloudLastSyncAt
+    ? new Date(remoteMeta.cloudLastSyncAt).toLocaleString("vi-VN")
+    : "";
+  const backupUpdatedTxt = backupMeta?.cloudBackupAt || backupMeta?.cloudLastSyncAt
+    ? new Date(backupMeta.cloudBackupAt || backupMeta.cloudLastSyncAt).toLocaleString("vi-VN")
+    : "";
+
+  const isLocalEmptyButCloudHasData = Boolean(localCounts.isEmpty && remoteCounts && !remoteCounts.isEmpty);
+  const isLocalSmallerThanCloud = Boolean(
+    remoteCounts &&
+      !remoteCounts.isEmpty &&
+      !localCounts.isEmpty &&
+      (localCounts.series < remoteCounts.series || localCounts.vols < remoteCounts.vols)
+  );
+
+  const cloudStatusBannerHtml = currentUser
+    ? `<div style="margin-top:8px; padding:8px 9px; border:1px solid var(--line); border-radius:2px; background:var(--surface); font-size:11.5px; line-height:1.5;">
+         <div><strong>Máy này:</strong> <span class="mono">${esc(fmtCountsBrief(localCounts))}</span></div>
+         <div><strong>Trên Cloud:</strong> <span class="mono">${
+           remoteCounts
+             ? `${esc(fmtCountsBrief(remoteCounts))}${remoteUpdatedTxt ? ` (${esc(remoteUpdatedTxt)})` : ""}`
+             : "Chưa có dữ liệu trên Cloud"
+         }</span></div>
+       </div>
+       ${
+         isLocalEmptyButCloudHasData
+           ? `<div class="missing-strip" style="margin-top:8px; border-color:var(--danger); border-left-color:var(--danger);">
+                <strong>Đã khoá nút Đẩy lên Cloud:</strong> Máy này đang trống (0 bộ) nhưng trên Cloud đang có <strong>${esc(fmtCountsBrief(remoteCounts))}</strong>. Hãy bấm <strong>↓ Tải từ Cloud</strong> để lấy truyện về!
+              </div>`
+           : isLocalSmallerThanCloud
+           ? `<div class="missing-strip" style="margin-top:8px;">
+                <strong>Lưu ý:</strong> Máy này đang có ít bộ/tập hơn bản trên Cloud. Kiểm tra kỹ trước khi bấm Đẩy lên.
+              </div>`
+           : ""
+       }`
+    : "";
 
   const authBlockHtml = !hasCfg
     ? `<div class="missing-strip">
@@ -18568,11 +19065,25 @@ async function openCloudSyncModal() {
            </div>
            <button type="button" class="btn btn-sm" id="cloudLogoutBtn">Đăng xuất</button>
          </div>
-         <div class="small-muted mono" style="margin-top:6px;">Lần đồng bộ gần nhất: ${esc(lastSyncTxt)}</div>
-         <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:10px;">
-           <button type="button" class="btn btn-sm btn-primary" id="cloudPushBtn">↑ Đẩy lên Cloud</button>
-           <button type="button" class="btn btn-sm" id="cloudPullBtn">↓ Tải từ Cloud</button>
+         <div class="small-muted mono" style="margin-top:6px;">Đồng bộ gần nhất trên máy: ${esc(lastSyncTxt)}</div>
+         ${cloudStatusBannerHtml}
+         <div style="display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:8px; margin-top:10px;">
+           <button type="button" class="btn btn-sm ${isLocalEmptyButCloudHasData ? "" : "btn-primary"}" id="cloudPushBtn" ${
+             isLocalEmptyButCloudHasData ? 'style="opacity:0.55;" title="Đã khoá vì máy đang trống"' : ""
+           }>↑ Đẩy lên Cloud</button>
+           <button type="button" class="btn btn-sm ${isLocalEmptyButCloudHasData ? "btn-primary" : ""}" id="cloudPullBtn">↓ Tải từ Cloud</button>
          </div>
+         ${
+           backupCounts && !backupCounts.isEmpty
+             ? `<div style="margin-top:8px; padding-top:8px; border-top:1px dashed var(--line-strong); display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+                  <div class="small-muted" style="font-size:11px;">
+                    Bản dự phòng Cloud gần nhất:<br/>
+                    <span class="mono">${esc(fmtCountsBrief(backupCounts))}${backupUpdatedTxt ? ` · ${esc(backupUpdatedTxt)}` : ""}</span>
+                  </div>
+                  <button type="button" class="btn btn-sm" id="cloudRestoreBackupBtn">↺ Khôi phục bản cũ</button>
+                </div>`
+             : ""
+         }
          <div id="cloudProgBox" class="small-muted mono" style="margin-top:8px; display:none;"></div>
        </div>`
     : `<form id="cloudAuthForm" class="quick-box form-grid" style="gap:9px;">
@@ -18697,14 +19208,129 @@ async function openCloudSyncModal() {
       progBox.textContent = msg;
     };
 
+    const pullStateFromPath = async (filePath, triggerBtn, confirmMsg, doneLabel) => {
+      if (!confirm(confirmMsg)) return;
+      triggerBtn.disabled = true;
+      try {
+        const sb = await getSupabaseClient();
+        const uidPrefix = currentUser.id;
+        setProg("Đang tải dữ liệu từ Cloud...");
+        const { data: metaBlob, error: dlErr } = await sb.storage.from(bucketName).download(`${uidPrefix}/${filePath}`);
+        if (dlErr) throw dlErr;
+        const parsed = JSON.parse(await metaBlob.text());
+        const migrated = migrateStateData(parsed);
+
+        // Giữ lại cấu hình Cloud hiện tại trên máy
+        migrated.cloudUrl = state.cloudUrl;
+        migrated.cloudAnonKey = state.cloudAnonKey;
+
+        const neededKeys = [...collectReferencedImgKeys(migrated)];
+        const localPool = state.images || {};
+        migrated.images = {};
+
+        for (let i = 0; i < neededKeys.length; i++) {
+          const k = neededKeys[i];
+          if (localPool[k]) {
+            migrated.images[k] = localPool[k];
+            continue;
+          }
+          setProg(`Đang tải ảnh từ Cloud (${i + 1}/${neededKeys.length})...`);
+          const { data: imgBlob } = await sb.storage.from(bucketName).download(`${uidPrefix}/images/${k}`);
+          if (imgBlob) {
+            migrated.images[k] = await blobToDataUrl(imgBlob);
+          }
+        }
+
+        pushUndo(doneLabel);
+        invalidateImgBlobCache();
+        savedIdbImgKeys.clear();
+        state = migrated;
+        state.cloudLastSyncAt = new Date().toISOString();
+        saveState();
+        applyTheme();
+        applyFxLevel();
+        applySoundUI();
+        applyCatVisibility();
+        renderAll();
+        SFX.success();
+        const c = summarizeStateCounts(state);
+        setProg(`✓ Đã tải xong ${fmtCountsBrief(c)} từ Cloud!`);
+        showToast("Đã đồng bộ từ Cloud về máy!", { undoable: true });
+      } catch (err) {
+        SFX.error();
+        setProg("Lỗi tải Cloud: " + (err?.message || "Chưa có bản sao lưu trên Cloud."));
+      } finally {
+        triggerBtn.disabled = false;
+      }
+    };
+
     const pushBtn = body.querySelector("#cloudPushBtn");
     if (pushBtn && currentUser) {
       pushBtn.addEventListener("click", async () => {
         pushBtn.disabled = true;
         try {
           const sb = await getSupabaseClient();
-          compactImagesInState(state);
           const uidPrefix = currentUser.id;
+          const nowCounts = summarizeStateCounts(state);
+
+          // Luôn kiểm tra trực tiếp dữ liệu mới nhất trên Cloud trước khi cho phép đẩy
+          setProg("Đang kiểm tra dữ liệu hiện tại trên Cloud...");
+          const liveRemote = await fetchCloudJsonSafe(sb, bucketName, `${uidPrefix}/state.json`);
+          const liveRemoteCounts = liveRemote.ok && liveRemote.parsed ? summarizeStateCounts(liveRemote.parsed) : null;
+
+          // 1. KHOÁ CỨNG: Không bao giờ cho đẩy tủ trống lên đè tủ đang có dữ liệu trên Cloud
+          if (nowCounts.isEmpty) {
+            SFX.error();
+            if (liveRemoteCounts && !liveRemoteCounts.isEmpty) {
+              setProg(`Đã chặn đẩy tủ trống! Trên Cloud đang có ${fmtCountsBrief(liveRemoteCounts)} — hãy bấm "↓ Tải từ Cloud".`);
+              alert(
+                `ĐÃ CHẶN THAO TÁC!\n\nMáy này đang trống (0 bộ truyện), trong khi trên Cloud đang lưu ${fmtCountsBrief(liveRemoteCounts)}.\n\nNếu muốn lấy truyện về máy này, hãy bấm nút "↓ Tải từ Cloud".`
+              );
+            } else {
+              setProg("Tủ sách trên máy đang trống (0 bộ), chưa có gì để đẩy lên Cloud.");
+              showToast("Tủ đang trống, chưa có dữ liệu để đẩy lên Cloud.");
+            }
+            return;
+          }
+
+          // 2. HỎI XÁC NHẬN (cảnh báo mạnh nếu máy có ít dữ liệu hơn trên Cloud)
+          let confirmText = `Đẩy dữ liệu máy này (${fmtCountsBrief(nowCounts)}) lên Cloud?`;
+          if (liveRemoteCounts && !liveRemoteCounts.isEmpty) {
+            const lostSeries = nowCounts.series < liveRemoteCounts.series;
+            const lostVols = nowCounts.vols < liveRemoteCounts.vols;
+            if (lostSeries || lostVols) {
+              confirmText =
+                `CẢNH BÁO DỮ LIỆU ÍT HƠN CLOUD!\n\n` +
+                `• Trên Cloud hiện có: ${fmtCountsBrief(liveRemoteCounts)}\n` +
+                `• Máy này hiện có: ${fmtCountsBrief(nowCounts)}\n\n` +
+                `Bản cũ trên Cloud sẽ được tự động lưu vào mục Backup trước khi ghi đè. Bạn vẫn chắc chắn muốn đẩy lên?`;
+            } else {
+              confirmText =
+                `Xác nhận đẩy lên Cloud?\n\n` +
+                `• Máy này: ${fmtCountsBrief(nowCounts)}\n` +
+                `• Bản Cloud hiện tại: ${fmtCountsBrief(liveRemoteCounts)} (sẽ tự lưu vào Backup trước khi ghi đè)`;
+            }
+          }
+          if (!confirm(confirmText)) {
+            setProg("Đã huỷ đẩy lên Cloud.");
+            return;
+          }
+
+          // 3. TỰ ĐỘNG BACKUP BẢN CŨ TRÊN SUPABASE (state.backup.json) TRƯỚC KHI GHI ĐÈ
+          if (liveRemote.ok && liveRemote.parsed && liveRemoteCounts && !liveRemoteCounts.isEmpty) {
+            setProg("Đang tự động lưu bản dự phòng Cloud (state.backup.json)...");
+            const backupPayload = {
+              ...liveRemote.parsed,
+              cloudBackupAt: new Date().toISOString(),
+            };
+            const backupBlob = new Blob([JSON.stringify(backupPayload)], { type: "application/json" });
+            const { error: bakErr } = await sb.storage
+              .from(bucketName)
+              .upload(`${uidPrefix}/state.backup.json`, backupBlob, { upsert: true, contentType: "application/json" });
+            if (bakErr) throw new Error("Không tạo được bản backup Cloud: " + bakErr.message);
+          }
+
+          compactImagesInState(state);
           const imgEntries = Object.entries(state.images || {});
 
           // Kiểm tra danh sách ảnh đã có trên Cloud (phân trang để hỗ trợ >1000 ảnh)
@@ -18744,8 +19370,8 @@ async function openCloudSyncModal() {
           state.cloudLastSyncAt = metaOnly.cloudLastSyncAt;
           saveState();
           SFX.success();
-          setProg(`✓ Đã đẩy xong (${toUpload.length} ảnh mới + toàn bộ dữ liệu).`);
-          showToast("Đã đồng bộ lên Cloud thành công!");
+          setProg(`✓ Đã đẩy xong (${toUpload.length} ảnh mới + ${fmtCountsBrief(nowCounts)} · đã tự lưu Backup cũ).`);
+          showToast("Đã đồng bộ lên Cloud an toàn!");
         } catch (err) {
           SFX.error();
           setProg("Lỗi đẩy Cloud: " + (err?.message || "Kiểm tra lại bucket & policy tusach-cloud."));
@@ -18757,59 +19383,21 @@ async function openCloudSyncModal() {
 
     const pullBtn = body.querySelector("#cloudPullBtn");
     if (pullBtn && currentUser) {
-      pullBtn.addEventListener("click", async () => {
-        if (!confirm("Tải dữ liệu từ Cloud sẽ ghi đè dữ liệu hiện tại trên máy này. Tiếp tục?")) return;
-        pullBtn.disabled = true;
-        try {
-          const sb = await getSupabaseClient();
-          const uidPrefix = currentUser.id;
-          setProg("Đang tải dữ liệu từ Cloud...");
-          const { data: metaBlob, error: dlErr } = await sb.storage.from(bucketName).download(`${uidPrefix}/state.json`);
-          if (dlErr) throw dlErr;
-          const parsed = JSON.parse(await metaBlob.text());
-          const migrated = migrateStateData(parsed);
+      pullBtn.addEventListener("click", () => {
+        const msg = remoteCounts
+          ? `Tải dữ liệu từ Cloud (${fmtCountsBrief(remoteCounts)}) về sẽ ghi đè dữ liệu hiện tại trên máy này (${fmtCountsBrief(localCounts)}). Tiếp tục?`
+          : "Tải dữ liệu từ Cloud sẽ ghi đè dữ liệu hiện tại trên máy này. Tiếp tục?";
+        pullStateFromPath("state.json", pullBtn, msg, "tải dữ liệu từ Cloud");
+      });
+    }
 
-          // Giữ lại cấu hình Cloud hiện tại trên máy
-          migrated.cloudUrl = state.cloudUrl;
-          migrated.cloudAnonKey = state.cloudAnonKey;
-
-          const neededKeys = [...collectReferencedImgKeys(migrated)];
-          const localPool = state.images || {};
-          migrated.images = {};
-
-          for (let i = 0; i < neededKeys.length; i++) {
-            const k = neededKeys[i];
-            if (localPool[k]) {
-              migrated.images[k] = localPool[k];
-              continue;
-            }
-            setProg(`Đang tải ảnh từ Cloud (${i + 1}/${neededKeys.length})...`);
-            const { data: imgBlob } = await sb.storage.from(bucketName).download(`${uidPrefix}/images/${k}`);
-            if (imgBlob) {
-              migrated.images[k] = await blobToDataUrl(imgBlob);
-            }
-          }
-
-          pushUndo("tải dữ liệu từ Cloud");
-          invalidateImgBlobCache();
-          savedIdbImgKeys.clear();
-          state = migrated;
-          state.cloudLastSyncAt = new Date().toISOString();
-          saveState();
-          applyTheme();
-          applyFxLevel();
-          applySoundUI();
-          applyCatVisibility();
-          renderAll();
-          SFX.success();
-          setProg(`✓ Đã tải xong ${state.series.length} đầu sách từ Cloud!`);
-          showToast("Đã đồng bộ từ Cloud về máy!", { undoable: true });
-        } catch (err) {
-          SFX.error();
-          setProg("Lỗi tải Cloud: " + (err?.message || "Chưa có bản sao lưu trên Cloud."));
-        } finally {
-          pullBtn.disabled = false;
-        }
+    const restoreBakBtn = body.querySelector("#cloudRestoreBackupBtn");
+    if (restoreBakBtn && currentUser && backupCounts) {
+      restoreBakBtn.addEventListener("click", () => {
+        const msg =
+          `Khôi phục bản dự phòng Cloud trước đó (${fmtCountsBrief(backupCounts)}) về máy này?\n\n` +
+          `Dữ liệu hiện tại trên máy sẽ được thay bằng bản backup này (bạn vẫn có thể bấm Hoàn tác nếu đổi ý).`;
+        pullStateFromPath("state.backup.json", restoreBakBtn, msg, "khôi phục bản Backup Cloud");
       });
     }
   });
