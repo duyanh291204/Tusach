@@ -2509,7 +2509,7 @@ body {
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), inset 0 -1px 0 rgba(0, 0, 0, 0.18);
 }
 
-/* Vệt ánh kim Hologram cầu vồng cho bản Limited / ĐB / Boxset / Artbook */
+/* Vệt ánh kim Hologram cầu vồng CHỈ chạy qua khi ấn / di chuột vào từng tập ĐB (không chạy nền -> tiết kiệm pin) */
 .is-holo {
   isolation: isolate;
 }
@@ -2517,34 +2517,39 @@ body {
 .is-holo::after {
   content: "" !important;
   position: absolute !important;
-  inset: -30% !important;
+  inset: -25% !important;
   z-index: 3 !important;
   pointer-events: none !important;
   background: linear-gradient(
     118deg,
-    transparent 20%,
-    rgba(255, 96, 184, 0.36) 34%,
-    rgba(255, 230, 108, 0.44) 44%,
-    rgba(96, 246, 214, 0.40) 54%,
-    rgba(128, 168, 255, 0.38) 64%,
+    transparent 22%,
+    rgba(255, 96, 184, 0.42) 35%,
+    rgba(255, 230, 108, 0.50) 45%,
+    rgba(96, 246, 214, 0.46) 55%,
+    rgba(128, 168, 255, 0.44) 65%,
     transparent 78%
   ) !important;
   mix-blend-mode: screen;
-  opacity: 0.78;
-  transition: opacity 0.25s ease !important;
-  animation: holoIdleDrift 4.8s ease-in-out infinite;
+  opacity: 0;
+  transform: translateX(-135%);
+  transition: transform 0.58s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease !important;
+}
+
+.vol-card:hover .is-holo::after,
+.vol-card.is-pressed .is-holo::after,
+.vol-card:active .is-holo::after,
+.flip3d-book:hover .is-holo::after,
+.flip3d-book:active .is-holo::after,
+.is-holo:hover::after,
+.is-holo:active::after {
+  opacity: 0.96;
+  transform: translateX(135%);
 }
 
 .is-holo.tilting::after {
-  animation: none;
   opacity: 0.96;
   transform: translateX(calc((var(--mx, 0.5) - 0.5) * 90%)) translateY(calc((var(--my, 0.5) - 0.5) * 40%)) !important;
-  transition: transform 0.14s ease-out, opacity 0.2s ease !important;
-}
-
-@keyframes holoIdleDrift {
-  0%, 100% { transform: translateX(-42%) translateY(-6%); opacity: 0.48; }
-  50% { transform: translateX(42%) translateY(6%); opacity: 0.88; }
+  transition: transform 0.14s ease-out, opacity 0.18s ease !important;
 }
 
 .holo-pill {
@@ -6339,7 +6344,7 @@ const SFX = {
 
   _catStepIdx: 0,
   _lastRunStepMs: 0,
-  // Đúng tiếng Bubble Pop ("bọp!") nhưng cao tông hơn một chút cho bước chân Capoo chạy siêu vui tai
+  // Tiếng Bubble Pop hơi điện tử (triangle + square nhẹ qua lowpass) cao tông vui tai cho bước chân Capoo
   catRunStep(isFast = false) {
     if (!isCatSoundOn()) return;
     const nowMs = performance.now();
@@ -6351,28 +6356,50 @@ const SFX = {
       try {
         const now = ctx.currentTime;
         const step = this._catStepIdx++ % 4;
-        // Quét sine vút gắt lên cao kiểu Bubble Pop (cao hơn bản chuẩn 1 chút)
-        const bases = isFast ? [520, 610, 560, 660] : [440, 505, 470, 540];
+        const bases = isFast ? [540, 635, 580, 690] : [460, 525, 490, 565];
         const f0 = bases[step];
-        const fPeak = f0 * 3.15;
+        const fPeak = f0 * 3.2;
         const dur = isFast ? 0.036 : 0.044;
 
-        const osc = ctx.createOscillator();
-        const g = ctx.createGain();
-        osc.type = "sine";
-        osc.frequency.setValueAtTime(f0, now);
-        osc.frequency.exponentialRampToValueAtTime(fPeak, now + dur * 0.86);
+        const o1 = ctx.createOscillator();
+        const o2 = ctx.createOscillator();
+        o1.type = "triangle";
+        o2.type = "square";
 
-        const peak = isFast ? 0.12 : 0.09;
-        g.gain.setValueAtTime(0.0001, now);
-        g.gain.linearRampToValueAtTime(peak, now + 0.0025);
-        g.gain.setValueAtTime(peak * 0.92, now + dur * 0.62);
-        g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+        o1.frequency.setValueAtTime(f0, now);
+        o1.frequency.exponentialRampToValueAtTime(fPeak, now + dur * 0.86);
 
-        osc.connect(g);
-        g.connect(ctx.destination);
-        osc.start(now);
-        osc.stop(now + dur + 0.008);
+        o2.frequency.setValueAtTime(f0 * 1.5, now);
+        o2.frequency.exponentialRampToValueAtTime(fPeak * 1.5, now + dur * 0.86);
+
+        const lp = ctx.createBiquadFilter();
+        lp.type = "lowpass";
+        lp.frequency.setValueAtTime(3200, now);
+        lp.Q.value = 1.6;
+
+        const g1 = ctx.createGain();
+        g1.gain.value = 1.0;
+        const g2 = ctx.createGain();
+        g2.gain.value = 0.22;
+
+        const outG = ctx.createGain();
+        const peak = isFast ? 0.115 : 0.086;
+        outG.gain.setValueAtTime(0.0001, now);
+        outG.gain.linearRampToValueAtTime(peak, now + 0.002);
+        outG.gain.setValueAtTime(peak * 0.9, now + dur * 0.62);
+        outG.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+
+        o1.connect(g1);
+        o2.connect(g2);
+        g1.connect(lp);
+        g2.connect(lp);
+        lp.connect(outG);
+        outG.connect(ctx.destination);
+
+        o1.start(now);
+        o2.start(now);
+        o1.stop(now + dur + 0.008);
+        o2.stop(now + dur + 0.008);
       } catch {}
     });
   },
@@ -7666,7 +7693,6 @@ function renderBooks() {
         const secCount = (s.sections || []).length;
         const spent = vols.reduce((a, v) => a + (Number(v.paidPrice) || 0), 0);
         const coverSrc = resolveImg(s.cover);
-        const holo = isSpecialSeries(s);
         const isFull = isSeriesFull(s);
         const totV = Math.round(Number(s.totalVolumes) || 0);
         const progPct = totV > 0 ? Math.min(100, Math.round((vols.length / totV) * 100)) : 0;
@@ -7680,10 +7706,9 @@ function renderBooks() {
              </div>`;
         return `
           <article class="book-card fx-card-in" style="--stagger:${idx}" data-id="${s.id}">
-            <div class="book-cover ${holo ? "is-holo" : ""}">
+            <div class="book-cover">
               ${coverHtml}
               ${isFull ? `<span class="hanko-full">FULL</span>` : ""}
-              ${holo ? `<span class="holo-pill mono">ĐB</span>` : ""}
               <span class="cover-badge mono">${badgeTxt}</span>
               ${totV > 0 ? `<div class="book-prog-bar"><div class="book-prog-fill ${isFull ? "is-done" : ""}" style="width:${progPct}%"></div></div>` : ""}
             </div>
@@ -8554,16 +8579,14 @@ function openSeriesDetail(seriesId) {
        </div>`;
 
   const seriesCoverSrc = resolveImg(s.cover);
-  const seriesHolo = isSpecialSeries(s);
   const fbRgb = pubFallbackRGB(s.publisher);
 
   const html = `
     <div class="ambient-hero" id="seriesAmbientHero" style="--amb-rgb:${fbRgb.join(",")}">
       <div style="display:flex; gap:13px; align-items:flex-start;">
-        <div class="ambient-cover ${seriesHolo ? "is-holo" : ""}" id="seriesHeroCover" style="${seriesCoverSrc ? "" : `border-left:3px solid ${pubColorVar(s.publisher)}`}">
+        <div class="ambient-cover" id="seriesHeroCover" style="${seriesCoverSrc ? "" : `border-left:3px solid ${pubColorVar(s.publisher)}`}">
           ${seriesCoverSrc ? `<img src="${esc(seriesCoverSrc)}" alt="" referrerpolicy="no-referrer" />` : `<span class="mono" style="text-align:center; padding:4px;">${esc(s.publisher)}</span>`}
           ${isSeriesFull(s) ? `<span class="hanko-full">FULL</span>` : ""}
-          ${seriesHolo ? `<span class="holo-pill mono">ĐB</span>` : ""}
         </div>
         <div style="flex:1; min-width:0;">
           <div style="font-size:15.5px; font-weight:700; line-height:1.3;">${esc(s.title)}</div>
@@ -8875,13 +8898,17 @@ function openSectionDetail(seriesId, sectionId) {
       .map((v, idx) => {
         const numStr = String(v.number).padStart(2, "0");
         const volImg = resolveImg(v.image);
+        const isVolSpecial = isSpecialSection(sec) || HOLO_REGEX.test(`${v.title || ""} ${v.note || ""}`);
         const mediaHtml = volImg
           ? `<img src="${esc(volImg)}" alt="Tập ${esc(v.number)}" loading="lazy" decoding="async" />`
           : `<span class="vol-card-num-big mono">${esc(numStr)}</span>
              <span class="small-muted" style="font-size:10px; margin-top:2px;">Tập ${esc(v.number)}</span>`;
         return `
           <button type="button" class="vol-card fx-card-in" style="--stagger:${idx}" data-vol-id="${v.id}">
-            <div class="vol-card-media ${isSpecialSection(sec) ? "is-holo" : ""}">${mediaHtml}</div>
+            <div class="vol-card-media ${isVolSpecial ? "is-holo" : ""}">
+              ${mediaHtml}
+              ${isVolSpecial ? `<span class="holo-pill mono">ĐB</span>` : ""}
+            </div>
             <div class="vol-card-body">
               <div class="vol-card-label">${esc(v.title || `Tập ${v.number}`)}</div>
               <div class="vol-card-price mono">${fmtMoney(v.paidPrice)}</div>
@@ -11979,6 +12006,7 @@ const cabCat = {
   lookDir: 0,
   onActionCb: null,
   acted: false,
+  isPetting: false,
   _lastHitX: -1,
   _safetyTimer: null,
 };
@@ -12641,7 +12669,9 @@ function updateAndDrawCabinetCat(dt) {
     ctx.fillStyle = pal.eye;
     ctx.lineWidth = 1.65;
 
-    if (isPulling) {
+    if (cabCat.isPetting) {
+      drawPettingHappyFace(ctx, pal);
+    } else if (isPulling) {
       // BIỂU CẢM GỒNG KÉO NẶNG RÕ NÉT
       ctx.beginPath();
       ctx.moveTo(-7.6, -2.0);
@@ -12795,6 +12825,9 @@ function updateAndDrawCabinetCat(dt) {
     ctx.restore();
   }
 
+  if (cabCat.isPetting) {
+    drawPettingHeartsOverlay(ctx, 0, -25, cabCat.clock);
+  }
   ctx.restore();
 }
 
@@ -13093,16 +13126,21 @@ function renderMerch() {
 
     if (catHitEl) {
       let lastCatTapTs = 0;
-      const onCatTap = (e) => {
-        e.stopPropagation();
-        const now = performance.now();
-        if (now - lastCatTapTs < 260) return;
-        lastCatTapTs = now;
-        setCabinetOpen(!cabinetIsOpen);
-      };
-      catHitEl.addEventListener("pointerdown", (e) => e.stopPropagation());
-      catHitEl.addEventListener("pointerup", onCatTap);
-      catHitEl.addEventListener("click", onCatTap);
+      bindUniversalCatPetting(catHitEl, {
+        stopProp: true,
+        onTap: () => {
+          const now = performance.now();
+          if (now - lastCatTapTs < 260) return;
+          lastCatTapTs = now;
+          setCabinetOpen(!cabinetIsOpen);
+        },
+        onPetStart: () => {
+          cabCat.isPetting = true;
+        },
+        onPetEnd: () => {
+          cabCat.isPetting = false;
+        },
+      });
     }
 
     // Kéo tay xoay khối cầu 3D (có quán tính) + phân biệt rõ kéo vs chạm mở tủ / chạm món quà
@@ -17759,6 +17797,146 @@ function drawExactSleepingCapoo(ctx, opts) {
 /* ============================================================
    1. MÈO GÁC KÉT (TAB CHI TIÊU — PHẢN ỨNG THEO HẠN MỨC THÁNG)
    ============================================================ */
+// Tiện ích xoa đầu chung cho MỌI bé mèo trong app (giữ tay hoặc xoa qua lại -> hiện tim + kêu gr gr!)
+function bindUniversalCatPetting(el, opts = {}) {
+  if (!el) return;
+  let ptrId = null;
+  let startX = 0;
+  let startY = 0;
+  let rubDist = 0;
+  let isPetting = false;
+  let holdTimer = null;
+  let purrTimer = null;
+  let suppressClickUntil = 0;
+
+  const beginPet = () => {
+    if (isPetting) return;
+    isPetting = true;
+    clearTimeout(holdTimer);
+    holdTimer = null;
+    if (typeof opts.onPetStart === "function") opts.onPetStart();
+    SFX.catPurr(0.7);
+    clearInterval(purrTimer);
+    purrTimer = setInterval(() => {
+      if (isPetting) SFX.catPurr(0.65);
+    }, 640);
+  };
+
+  const finishPet = (wasCancel) => {
+    clearTimeout(holdTimer);
+    holdTimer = null;
+    clearInterval(purrTimer);
+    purrTimer = null;
+    const wasPetting = isPetting;
+    isPetting = false;
+    ptrId = null;
+    if (wasPetting) {
+      suppressClickUntil = performance.now() + 320;
+      if (typeof opts.onPetEnd === "function") opts.onPetEnd();
+      return true;
+    }
+    if (!wasCancel && typeof opts.onTap === "function") {
+      opts.onTap();
+    }
+    return false;
+  };
+
+  el.addEventListener("pointerdown", (e) => {
+    if (state.catEnabled === false) return;
+    if (typeof opts.shouldIgnore === "function" && opts.shouldIgnore(e)) return;
+    if (opts.stopProp) e.stopPropagation();
+    ptrId = e.pointerId;
+    startX = e.clientX;
+    startY = e.clientY;
+    rubDist = 0;
+    isPetting = false;
+    try { el.setPointerCapture(e.pointerId); } catch {}
+    clearTimeout(holdTimer);
+    holdTimer = setTimeout(() => {
+      if (ptrId !== null) beginPet();
+    }, 220);
+  });
+
+  el.addEventListener("pointermove", (e) => {
+    if (ptrId === null || e.pointerId !== ptrId) return;
+    const dx = e.clientX - startX;
+    const dy = e.clientY - startY;
+    rubDist += Math.hypot(dx, dy);
+    startX = e.clientX;
+    startY = e.clientY;
+    if (!isPetting && rubDist > 9) {
+      beginPet();
+    }
+  });
+
+  el.addEventListener("pointerup", (e) => {
+    if (ptrId === null || e.pointerId !== ptrId) return;
+    if (opts.stopProp) e.stopPropagation();
+    finishPet(false);
+  });
+
+  el.addEventListener("pointercancel", (e) => {
+    if (ptrId === null || e.pointerId !== ptrId) return;
+    finishPet(true);
+  });
+
+  el.addEventListener("click", (e) => {
+    if (performance.now() < suppressClickUntil) {
+      e.preventDefault();
+      e.stopPropagation();
+    }
+  }, true);
+}
+
+function drawPettingHeartsOverlay(ctx, cx, topY, clock) {
+  ctx.save();
+  for (let k = 0; k < 3; k++) {
+    const p = ((clock * 1.15) + k * 0.33) % 1;
+    const hx = cx + (k - 1) * 10 + Math.sin(p * 6 + k) * 2.5;
+    const hy = topY - p * 14;
+    const sc = 0.72 + Math.sin(p * Math.PI) * 0.35;
+    ctx.save();
+    ctx.translate(hx, hy);
+    ctx.scale(sc, sc);
+    ctx.globalAlpha = Math.max(0, Math.sin(p * Math.PI) * 0.95);
+    ctx.fillStyle = "#FF6B81";
+    ctx.beginPath();
+    ctx.moveTo(0, 2.2);
+    ctx.bezierCurveTo(-3.4, -0.4, -3.6, -3.4, -1.6, -3.6);
+    ctx.bezierCurveTo(-0.4, -3.7, 0, -2.5, 0, -2.1);
+    ctx.bezierCurveTo(0, -2.5, 0.4, -3.7, 1.6, -3.6);
+    ctx.bezierCurveTo(3.6, -3.4, 3.4, -0.4, 0, 2.2);
+    ctx.fill();
+    ctx.restore();
+  }
+  ctx.restore();
+}
+
+function drawPettingHappyFace(c, pal) {
+  c.fillStyle = pal.cheek;
+  c.globalAlpha = 0.88;
+  c.beginPath();
+  c.ellipse(-8.4, 1.6, 2.3, 1.35, 0, 0, Math.PI * 2);
+  c.ellipse(8.4, 1.6, 2.3, 1.35, 0, 0, Math.PI * 2);
+  c.fill();
+  c.globalAlpha = 1;
+  c.strokeStyle = pal.mouthLine;
+  c.lineWidth = 1.75;
+  c.lineCap = "round";
+  c.beginPath();
+  c.arc(-5.6, 0.5, 2.2, 1.15 * Math.PI, 1.85 * Math.PI);
+  c.stroke();
+  c.beginPath();
+  c.arc(5.6, 0.5, 2.2, 1.15 * Math.PI, 1.85 * Math.PI);
+  c.stroke();
+  c.lineWidth = 1.55;
+  c.beginPath();
+  c.moveTo(-2.7, 0.9);
+  c.quadraticCurveTo(-1.35, 2.8, 0, 1.1);
+  c.quadraticCurveTo(1.35, 2.8, 2.7, 0.9);
+  c.stroke();
+}
+
 const budgetCat = {
   ratio: 0,
   clock: 0,
@@ -17766,6 +17944,7 @@ const budgetCat = {
   lastTs: 0,
   wakeTimer: 0,
   hopTimer: 0,
+  isPetting: false,
   clickBound: false,
 };
 
@@ -17776,16 +17955,25 @@ function updateBudgetVaultCat(ratio) {
     wrap.style.display = state.catEnabled === false ? "none" : "block";
     if (!budgetCat.clickBound) {
       budgetCat.clickBound = true;
-      wrap.addEventListener("click", () => {
-        if (state.catEnabled === false) return;
-        const wasNightSleep = typeof isLateNightHour === "function" && isLateNightHour() && budgetCat.wakeTimer <= 0;
-        budgetCat.wakeTimer = 8.0; // Đánh thức bé mèo 8 giây
-        budgetCat.hopTimer = 0.34;
-        if (wasNightSleep) SFX.catMeow("sleepy");
-        else if (budgetCat.ratio < 0.5) SFX.catCoin();
-        else if (budgetCat.ratio < 1.0) SFX.catMeow("effort");
-        else SFX.catMeow("sad");
-        ensureBudgetCatLoop();
+      bindUniversalCatPetting(wrap, {
+        onTap: () => {
+          const wasNightSleep = typeof isLateNightHour === "function" && isLateNightHour() && budgetCat.wakeTimer <= 0;
+          budgetCat.wakeTimer = 8.0;
+          budgetCat.hopTimer = 0.34;
+          if (wasNightSleep) SFX.catMeow("sleepy");
+          else if (budgetCat.ratio < 0.5) SFX.catCoin();
+          else if (budgetCat.ratio < 1.0) SFX.catMeow("effort");
+          else SFX.catMeow("sad");
+          ensureBudgetCatLoop();
+        },
+        onPetStart: () => {
+          budgetCat.isPetting = true;
+          budgetCat.wakeTimer = 8.0;
+          ensureBudgetCatLoop();
+        },
+        onPetEnd: () => {
+          budgetCat.isPetting = false;
+        },
       });
     }
   }
@@ -17830,7 +18018,20 @@ function ensureBudgetCatLoop() {
       const groundY = 45.2 - wakeHop; // Đáy 4 chân chạm khít mép trên thanh hạn mức, chạm vào mới nhảy dậy!
       const isNightSleep = typeof isLateNightHour === "function" && isLateNightHour() && budgetCat.wakeTimer <= 0;
 
-      if (isNightSleep) {
+      if (budgetCat.isPetting) {
+        const cx = r >= 1.0 ? Math.max(30, cw - 28) : Math.max(24, Math.min(cw - 24, rawEdgeX));
+        const purrSq = Math.sin(budgetCat.clock * 16) * 0.04 - 0.08;
+        drawExactCapooBase(ctx, {
+          x: cx,
+          y: 45.2,
+          faceDir: 0,
+          squash: purrSq,
+          earDroop: 0.14,
+          showShadow: false,
+          faceDraw: drawPettingHappyFace,
+        });
+        drawPettingHeartsOverlay(ctx, cx, 16, budgetCat.clock);
+      } else if (isNightSleep) {
         // Sau 23h: Bé mèo nằm ngủ dẹt đội mũ ngủ y hệt tab Tủ sách ngay trên thanh hạn mức!
         const cx = r >= 1.0 ? Math.max(30, cw - 28) : Math.max(24, Math.min(cw - 24, rawEdgeX));
         drawExactSleepingCapoo(ctx, {
@@ -18095,6 +18296,7 @@ const hunterCat = {
   clock: 0,
   rafId: null,
   lastTs: 0,
+  isPetting: false,
 };
 
 function triggerHunterPounce() {
@@ -18118,9 +18320,18 @@ function ensureHunterCatLoop() {
   if (hCvs) hCvs.style.display = state.catEnabled === false ? "none" : "block";
   if (stage && !hunterCat.clickBound) {
     hunterCat.clickBound = true;
-    stage.addEventListener("click", (e) => {
-      if (state.catEnabled === false || e.target.closest(".toolbar")) return;
-      if (hunterCat.phase !== "celebrate") triggerHunterTired();
+    bindUniversalCatPetting(stage, {
+      shouldIgnore: (e) => Boolean(e.target.closest(".toolbar")),
+      onTap: () => {
+        if (hunterCat.phase !== "celebrate") triggerHunterTired();
+      },
+      onPetStart: () => {
+        hunterCat.isPetting = true;
+        ensureHunterCatLoop();
+      },
+      onPetEnd: () => {
+        hunterCat.isPetting = false;
+      },
     });
   }
   if (hunterCat.rafId !== null) return;
@@ -18152,16 +18363,18 @@ function ensureHunterCatLoop() {
 
       const cx = Math.max(42, Math.min(cw - 130, cw * 0.28));
       const groundY = 35.5;
-      const isCeleb = hunterCat.phase === "celebrate";
-      const isTired = hunterCat.phase === "tired";
+      const isPet = hunterCat.isPetting;
+      const isCeleb = !isPet && hunterCat.phase === "celebrate";
+      const isNightSleepy = typeof isLateNightHour === "function" && isLateNightHour();
+      const isTired = !isPet && !isCeleb && (hunterCat.phase === "tired" || isNightSleepy);
 
-      if (isCeleb) {
+      if (hunterCat.phase === "celebrate") {
         hunterCat.timer += dt;
         if (hunterCat.timer >= 1.45) {
           hunterCat.phase = "type";
           hunterCat.timer = 0;
         }
-      } else if (isTired) {
+      } else if (hunterCat.phase === "tired") {
         hunterCat.timer += dt;
         if (hunterCat.timer >= 3.2) {
           hunterCat.phase = "type";
@@ -18169,13 +18382,17 @@ function ensureHunterCatLoop() {
         }
       }
 
-      // Lúc ngáp buồn ngủ vẫn cố đánh máy tiếp (gõ chậm rãi uể oải hơn xíu)
-      const tapCycle = hunterCat.clock * (isTired ? 13 : 22);
+      // Lúc ngáp buồn ngủ (hoặc sau 23h) vẫn cố đánh máy tiếp (gõ chậm rãi uể oải hơn xíu)
+      const tapCycle = hunterCat.clock * (isTired ? 11.5 : 22);
       const leftSlap = Math.sin(tapCycle) > 0 ? 1 : 0;
       const rightSlap = leftSlap ? 0 : 1;
-      // Đường cong ngáp mượt: mở miệng ngáp to rồi từ từ khép lại
-      const yawnOpen = isTired ? Math.pow(Math.max(0, Math.sin(hunterCat.timer * 2.2)), 0.7) : 0;
-      const hopY = isCeleb
+      const yawnWave = hunterCat.phase === "tired"
+        ? Math.max(0, Math.sin(hunterCat.timer * 2.2))
+        : Math.max(0, Math.sin(hunterCat.clock * 1.15) - 0.35) / 0.65;
+      const yawnOpen = isTired ? Math.pow(yawnWave, 0.75) : 0;
+      const hopY = isPet
+        ? 0
+        : isCeleb
         ? Math.abs(Math.sin(hunterCat.timer * 10)) * 5.5
         : isTired
         ? -0.4 + yawnOpen * 0.8
@@ -18184,10 +18401,10 @@ function ensureHunterCatLoop() {
       drawExactCapooBase(ctx, {
         x: cx,
         y: groundY - hopY,
-        faceDir: isCeleb ? 0 : 0.65,
-        squash: isTired ? yawnOpen * 0.08 : 0,
-        earDroop: isTired ? 0.25 + yawnOpen * 0.22 : 0,
-        tilt: isTired ? -0.05 * yawnOpen : 0,
+        faceDir: isPet || isCeleb ? 0 : 0.65,
+        squash: isPet ? Math.sin(hunterCat.clock * 16) * 0.04 - 0.08 : isTired ? yawnOpen * 0.08 : 0,
+        earDroop: isPet ? 0.14 : isTired ? 0.28 + yawnOpen * 0.22 : 0,
+        tilt: isPet ? 0 : isTired ? -0.05 * yawnOpen : 0,
         showShadow: false,
         extraPass: (mode, pal, outlineCol, rx, ry) => {
           const applyShape = () => {
@@ -18235,6 +18452,10 @@ function ensureHunterCatLoop() {
           }
         },
         faceDraw: (c, pal) => {
+          if (isPet) {
+            drawPettingHappyFace(c, pal);
+            return;
+          }
           if (isTired) {
             // Má hồng nhẹ cute
             c.fillStyle = pal.cheek;
@@ -18354,13 +18575,18 @@ function ensureHunterCatLoop() {
       ctx.closePath();
       ctx.fill();
 
-      // Chữ z Z bay nhẹ lên khi bé mèo thợ săn ngủ gật vì canh kèo quá lâu
+      // Tim bay lên khi xoa đầu bé mèo thợ săn
+      if (isPet) {
+        drawPettingHeartsOverlay(ctx, cx, groundY - 22, hunterCat.clock);
+      }
+
+      // Chữ z Z bay nhẹ lên khi bé mèo thợ săn buồn ngủ (chạm vào hoặc sau 23h)
       if (isTired) {
         ctx.save();
         ctx.font = "700 8.5px 'IBM Plex Mono', monospace";
         ctx.textAlign = "center";
         for (let k = 0; k < 2; k++) {
-          const p = ((hunterCat.timer * 0.65) + k * 0.5) % 1;
+          const p = ((hunterCat.clock * 0.65) + k * 0.5) % 1;
           const zx = cx - 10 + p * 6 + Math.sin(p * 5) * 1.5;
           const zy = groundY - 21 - p * 12;
           ctx.globalAlpha = Math.max(0, Math.sin(p * Math.PI) * 0.85);
@@ -18565,12 +18791,20 @@ function mountSearchMagnifierCat(container) {
   let gait = 0;
   let clock = 0;
   let pauseT = 0;
+  let isPetting = false;
   let lastTs = performance.now();
 
-  canvas.addEventListener("click", () => {
-    if (state.catEnabled === false) return;
-    pauseT = 1.6;
-    SFX.catMeow("question");
+  bindUniversalCatPetting(canvas, {
+    onTap: () => {
+      pauseT = 1.6;
+      SFX.catMeow("question");
+    },
+    onPetStart: () => {
+      isPetting = true;
+    },
+    onPetEnd: () => {
+      isPetting = false;
+    },
   });
 
   const tick = (now) => {
@@ -18583,7 +18817,9 @@ function mountSearchMagnifierCat(container) {
     clock += dt;
 
     let moveMix = 0;
-    if (pauseT > 0) {
+    if (isPetting) {
+      moveMix = 0;
+    } else if (pauseT > 0) {
       pauseT -= dt;
     } else {
       moveMix = 1;
@@ -18609,9 +18845,15 @@ function mountSearchMagnifierCat(container) {
       y: 48 - bounce,
       gait,
       moveMix,
-      faceDir: pauseT > 0 ? 0 : dir * 0.85,
+      faceDir: isPetting || pauseT > 0 ? 0 : dir * 0.85,
+      squash: isPetting ? Math.sin(clock * 16) * 0.04 - 0.08 : 0,
+      earDroop: isPetting ? 0.14 : 0,
       tilt: moveMix ? dir * 0.05 : 0,
+      faceDraw: isPetting ? drawPettingHappyFace : undefined,
     });
+    if (isPetting) {
+      drawPettingHeartsOverlay(ctx, x, 20, clock);
+    }
 
     // Kính lúp đưa ra phía trước mặt mèo
     const gx = x + (pauseT > 0 ? 18 : dir * 21);
@@ -19250,7 +19492,7 @@ function openVolumeBookFlip(seriesId, sectionId, volId) {
   const nextVol = curIdx < sortedVols.length - 1 ? sortedVols[curIdx + 1] : null;
 
   const coverImg = resolveImg(v.image) || resolveImg(s.cover);
-  const holo = isSpecialSection(sec) || isSpecialSeries(s);
+  const holo = isSpecialSection(sec) || HOLO_REGEX.test(`${v.title || ""} ${v.note || ""}`);
   const cp = Number(v.coverPrice) || 0;
   const pp = Number(v.paidPrice) || 0;
   const discPct = cp > 0 && pp <= cp ? Math.round(((cp - pp) / cp) * 100) : 0;
@@ -19301,7 +19543,7 @@ function openVolumeBookFlip(seriesId, sectionId, volId) {
         </div>
 
         <div class="flip3d-cover">
-          <div class="flip3d-front">${frontHtml}</div>
+          <div class="flip3d-front ${holo ? "is-holo" : ""}">${frontHtml}</div>
           <div class="flip3d-back">
             <div class="mono" style="font-size:10px; letter-spacing:0.08em; text-transform:uppercase; opacity:0.7;">EX LIBRIS</div>
             <div style="font-size:13px; font-weight:700; margin:6px 0;">Tủ Sách</div>
