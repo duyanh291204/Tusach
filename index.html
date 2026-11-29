@@ -1448,6 +1448,75 @@ a {
   color: var(--active-ink);
 }
 
+.pin-cover-strip {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 4px 2px 6px;
+  scrollbar-width: none;
+}
+
+.pin-cover-strip::-webkit-scrollbar {
+  display: none;
+}
+
+.pin-cov-item {
+  flex: 0 0 64px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+  padding: 4px;
+  border-radius: 6px;
+  border: 1.5px solid transparent;
+  background: transparent;
+  transition: transform 0.14s ease, border-color 0.14s ease, background-color 0.14s ease;
+}
+
+.pin-cov-item:active {
+  transform: scale(0.95);
+}
+
+.pin-cov-item.active {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.pin-cov-box {
+  width: 52px;
+  height: 76px;
+  border-radius: 5px;
+  border: 1px solid var(--line-strong);
+  background: var(--surface-2);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.pin-cov-box img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.pin-cov-lbl {
+  width: 100%;
+  font-size: 10.5px;
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--ink);
+}
+
 /* Volume Cards (supports photo + price per volume) */
 .vol-card-grid {
   display: grid;
@@ -4594,7 +4663,7 @@ body {
               <button class="btn btn-sm" id="editBudgetBtn">Đổi hạn mức</button>
             </div>
           </div>
-          <div style="display:flex; align-items:baseline; gap:6px; flex-wrap:wrap; font-size:13px; margin-bottom:6px;">
+          <div style="display:flex; justify-content:flex-end; align-items:baseline; gap:6px; flex-wrap:wrap; font-size:13px; margin-bottom:6px;">
             <span class="mono" id="budgetSpentText" style="font-weight:700;">0đ</span>
             <span class="mono small-muted" id="budgetLimitText">/ 1.000.000đ</span>
           </div>
@@ -13347,13 +13416,29 @@ function openManualPinForm(editId = null) {
   const html = `
     <form id="manualPinForm" class="form-grid">
       <div class="field">
-        <label>Gắn với bộ truyện / sách</label>
-        <select name="linkedSeriesId" id="pinSeriesSel">
-          <option value="__new__" ${initSeriesId === "__new__" ? "selected" : ""}>+ Bộ mới / Kèo độc lập</option>
+        <label>Chọn ảnh bộ truyện có sẵn (hoặc Kèo mới)</label>
+        <input type="hidden" name="linkedSeriesId" id="pinSeriesSel" value="${esc(initSeriesId)}" />
+        <div class="pin-cover-strip" id="pinCoverStrip">
+          <button type="button" class="pin-cov-item ${initSeriesId === "__new__" ? "active" : ""}" data-pinsid="__new__">
+            <span class="pin-cov-box">+</span>
+            <span class="pin-cov-lbl">Kèo mới</span>
+          </button>
           ${allSeries
-            .map((s) => `<option value="${s.id}" ${s.id === initSeriesId ? "selected" : ""}>${esc(s.title)} (${esc(s.publisher)})</option>`)
+            .map((s) => {
+              const cSrc = resolveImg(s.cover);
+              const isAct = s.id === initSeriesId;
+              return `
+                <button type="button" class="pin-cov-item ${isAct ? "active" : ""}" data-pinsid="${s.id}" title="${esc(s.title)}">
+                  <span class="pin-cov-box">${
+                    cSrc
+                      ? `<img src="${esc(cSrc)}" alt="" loading="lazy" decoding="async" />`
+                      : `<span class="mono">${esc((s.title || "?").slice(0, 2).toUpperCase())}</span>`
+                  }</span>
+                  <span class="pin-cov-lbl">${esc(s.title)}</span>
+                </button>`;
+            })
             .join("")}
-        </select>
+        </div>
       </div>
       <div class="field">
         <label id="pinTitleLabel">Tên bộ / Kèo cần săn *</label>
@@ -13418,6 +13503,17 @@ function openManualPinForm(editId = null) {
 
   openModal(existing ? "Sửa kèo săn" : "Thêm kèo săn / Wishlist", html, (body) => {
     const serSel = body.querySelector("#pinSeriesSel");
+    const covStrip = body.querySelector("#pinCoverStrip");
+    if (covStrip && serSel) {
+      covStrip.addEventListener("click", (e) => {
+        const itemBtn = e.target.closest("[data-pinsid]");
+        if (!itemBtn) return;
+        SFX.filter();
+        serSel.value = itemBtn.dataset.pinsid;
+        covStrip.querySelectorAll(".pin-cov-item").forEach((el) => el.classList.toggle("active", el === itemBtn));
+        syncSeriesMeta(true);
+      });
+    }
     const titleIn = body.querySelector("#pinTitleInput");
     const titleLbl = body.querySelector("#pinTitleLabel");
     const pubSel = body.querySelector("#pinPubSel");
