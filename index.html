@@ -4086,9 +4086,11 @@ body {
   top: 0;
   left: 0;
   width: 100%;
-  height: 40px;
+  height: 34px;
   z-index: 6;
-  pointer-events: none;
+  pointer-events: auto;
+  cursor: pointer;
+  touch-action: manipulation;
   display: block;
 }
 
@@ -4098,6 +4100,8 @@ body {
   height: 54px;
   display: block;
   margin: 0 auto 6px;
+  cursor: pointer;
+  touch-action: manipulation;
 }
 
 /* ============================
@@ -4819,8 +4823,10 @@ const DEFAULT_STATE = {
   theme: "light",
   fxLevel: "rich", // "rich" | "minimal"
   catEnabled: true,
+  catSoundEnabled: true,
   catCoat: "blue", // "blue" | "yellow" | "gray" | "white" | "black"
   soundEnabled: true,
+  aiPrecision: "accurate",
   soundPack: "marble", // "marble" | "tactile" | "console" | "watch"
   soundMap: {
     tabs: "auto",
@@ -4872,12 +4878,7 @@ let pendingSaves = 0;
 let saveChain = Promise.resolve();
 let lastSaveErrorShown = 0;
 
-function setSaveStatus(status, text) {
-  const el = document.getElementById("saveIndicator");
-  if (!el) return;
-  el.textContent = text || "";
-  el.className = "save-status mono" + (status ? " " + status : "");
-}
+function setSaveStatus() {}
 
 function resetIDBHandle() {
   if (idbInstance) {
@@ -5528,14 +5529,6 @@ function saveState() {
     pendingSaves = Math.max(0, pendingSaves - 1);
     if (pendingSaves === 0) {
       setSaveStatus("", "✓ Đã lưu");
-      if (isRichFx()) {
-        const sEl = document.getElementById("saveIndicator");
-        if (sEl) {
-          sEl.classList.remove("save-flash");
-          void sEl.offsetWidth;
-          sEl.classList.add("save-flash");
-        }
-      }
     }
   });
 }
@@ -5822,6 +5815,127 @@ function markSfx() {
 
 function isSoundOn() {
   return state.soundEnabled !== false;
+}
+
+function isCatSoundOn() {
+  return isSoundOn() && state.catSoundEnabled !== false;
+}
+
+// Bộ tổng hợp giọng mèo bằng Web Audio (Formant vocal-tract + pitch glide + purr LFO, 0 KB mp3)
+function playCatMeowVoice(opts = {}) {
+  if (!isCatSoundOn()) return;
+  const ctx = ensureAudioCtx();
+  if (!ctx) return;
+  try {
+    const now = ctx.currentTime + (opts.delay || 0);
+    const dur = opts.dur || 0.2;
+    const fStart = opts.fStart || 560;
+    const fPeak = opts.fPeak || 820;
+    const fEnd = opts.fEnd || 640;
+    const peakAt = opts.peakAt || 0.34;
+    const gain = opts.gain || 0.085;
+    const f1Freq = opts.f1 || 960;
+    const f2Freq = opts.f2 || 2250;
+
+    // Nguồn dây thanh: triangle mềm + sine bậc 2 tạo chất giọng tròn mũm mĩm
+    const osc1 = ctx.createOscillator();
+    const osc2 = ctx.createOscillator();
+    osc1.type = "triangle";
+    osc2.type = "sine";
+
+    osc1.frequency.setValueAtTime(fStart, now);
+    osc1.frequency.exponentialRampToValueAtTime(Math.max(120, fPeak), now + dur * peakAt);
+    osc1.frequency.exponentialRampToValueAtTime(Math.max(110, fEnd), now + dur);
+
+    osc2.frequency.setValueAtTime(fStart * 2, now);
+    osc2.frequency.exponentialRampToValueAtTime(Math.max(240, fPeak * 2), now + dur * peakAt);
+    osc2.frequency.exponentialRampToValueAtTime(Math.max(220, fEnd * 2), now + dur);
+
+    const mix = ctx.createGain();
+    const g2 = ctx.createGain();
+    g2.gain.value = 0.32;
+    osc1.connect(mix);
+    osc2.connect(g2);
+    g2.connect(mix);
+
+    // 2 bộ lọc Formant giả lập khẩu hình "m-e-o"
+    const bp1 = ctx.createBiquadFilter();
+    bp1.type = "bandpass";
+    bp1.frequency.setValueAtTime(f1Freq * 0.82, now);
+    bp1.frequency.exponentialRampToValueAtTime(f1Freq * 1.18, now + dur * peakAt);
+    bp1.frequency.exponentialRampToValueAtTime(f1Freq * 0.9, now + dur);
+    bp1.Q.value = 2.6;
+
+    const bp2 = ctx.createBiquadFilter();
+    bp2.type = "bandpass";
+    bp2.frequency.setValueAtTime(f2Freq * 0.88, now);
+    bp2.frequency.exponentialRampToValueAtTime(f2Freq * 1.1, now + dur * peakAt);
+    bp2.frequency.exponentialRampToValueAtTime(f2Freq * 0.85, now + dur);
+    bp2.Q.value = 3.4;
+
+    const outG = ctx.createGain();
+    outG.gain.setValueAtTime(0.0001, now);
+    outG.gain.linearRampToValueAtTime(gain, now + Math.min(0.032, dur * 0.22));
+    outG.gain.setValueAtTime(gain * 0.92, now + dur * 0.58);
+    outG.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+
+    const gForm2 = ctx.createGain();
+    gForm2.gain.value = 0.42;
+
+    mix.connect(bp1);
+    mix.connect(bp2);
+    bp1.connect(outG);
+    bp2.connect(gForm2);
+    gForm2.connect(outG);
+    outG.connect(ctx.destination);
+
+    osc1.start(now);
+    osc2.start(now);
+    osc1.stop(now + dur + 0.025);
+    osc2.stop(now + dur + 0.025);
+  } catch {}
+}
+
+function playCatPurrVoice(duration = 0.55, delay = 0) {
+  if (!isCatSoundOn()) return;
+  const ctx = ensureAudioCtx();
+  if (!ctx) return;
+  try {
+    const now = ctx.currentTime + delay;
+    const osc = ctx.createOscillator();
+    osc.type = "sawtooth";
+    osc.frequency.setValueAtTime(54, now);
+    osc.frequency.linearRampToValueAtTime(48, now + duration);
+
+    const lp = ctx.createBiquadFilter();
+    lp.type = "lowpass";
+    lp.frequency.value = 230;
+    lp.Q.value = 1.6;
+
+    const lfo = ctx.createOscillator();
+    lfo.type = "sine";
+    lfo.frequency.value = 24;
+    const lfoDepth = ctx.createGain();
+    lfoDepth.gain.value = 0.038;
+
+    const amp = ctx.createGain();
+    amp.gain.setValueAtTime(0.0001, now);
+    amp.gain.linearRampToValueAtTime(0.055, now + 0.09);
+    amp.gain.setValueAtTime(0.052, now + Math.max(0.12, duration - 0.14));
+    amp.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+    lfo.connect(lfoDepth);
+    lfoDepth.connect(amp.gain);
+
+    osc.connect(lp);
+    lp.connect(amp);
+    amp.connect(ctx.destination);
+
+    osc.start(now);
+    lfo.start(now);
+    osc.stop(now + duration + 0.03);
+    lfo.stop(now + duration + 0.03);
+  } catch {}
 }
 
 function getSectionVoice(sectionKey) {
@@ -6203,31 +6317,95 @@ const SFX = {
     else if (sectionKey === "camera") this.shutter();
   },
 
-  catTap(isFast = false) {
-    if (!isSoundOn()) return;
+  catStep(isFast = false) {
+    if (!isCatSoundOn()) return;
     markSfx();
+    const gap = isFast ? 0.068 : 0.105;
     playModalResonance({
-      f1: isFast ? 480 : 340,
-      f2: isFast ? 290 : 210,
-      bodyDur: isFast ? 0.02 : 0.026,
-      gain: isFast ? 0.075 : 0.065,
+      f1: isFast ? 250 : 210,
+      f2: 115,
+      bodyDur: 0.028,
+      gain: 0.072,
+      wave: "sine",
+      noiseDur: 0.012,
+      seed: 0x7701,
+      modes: [{ freq: 720, q: 2.5, amp: 0.35 }],
+    });
+    playModalResonance({
+      delay: gap,
+      f1: isFast ? 280 : 230,
+      f2: 125,
+      bodyDur: 0.026,
+      gain: 0.064,
       wave: "sine",
       noiseDur: 0.01,
-      seed: isFast ? 0x7702 : 0x7701,
-      modes: [{ freq: isFast ? 1850 : 1280, q: 5.0, amp: 0.45 }],
+      seed: 0x7702,
+      modes: [{ freq: 780, q: 2.5, amp: 0.35 }],
     });
   },
-  catWake() {
-    if (!isSoundOn()) return;
+  catTap(isFast = false) {
+    this.catStep(isFast);
+  },
+  catMeow(mood = "normal") {
+    if (!isCatSoundOn()) return;
     markSfx();
-    playCleanChime(587.33, 0.08, 0.055, 0, 1.5);
-    playCleanChime(783.99, 0.1, 0.05, 0.045, 1.5);
+    if (mood === "happy" || mood === "celebrate") {
+      playCatMeowVoice({ fStart: 590, fPeak: 880, fEnd: 740, dur: 0.14, peakAt: 0.42, gain: 0.085 });
+      playCatMeowVoice({ delay: 0.145, fStart: 660, fPeak: 980, fEnd: 820, dur: 0.17, peakAt: 0.38, gain: 0.09 });
+    } else if (mood === "sleepy") {
+      playCatMeowVoice({ fStart: 420, fPeak: 510, fEnd: 340, dur: 0.28, peakAt: 0.28, f1: 720, f2: 1750, gain: 0.072 });
+    } else if (mood === "pout" || mood === "sad") {
+      playCatMeowVoice({ fStart: 560, fPeak: 610, fEnd: 340, dur: 0.3, peakAt: 0.2, f1: 780, f2: 1850, gain: 0.082 });
+    } else if (mood === "question") {
+      playCatMeowVoice({ fStart: 490, fPeak: 680, fEnd: 860, dur: 0.21, peakAt: 0.65, f1: 980, f2: 2350, gain: 0.085 });
+    } else if (mood === "effort") {
+      playCatMeowVoice({ fStart: 410, fPeak: 490, fEnd: 360, dur: 0.13, peakAt: 0.4, f1: 740, f2: 1650, gain: 0.075 });
+    } else if (mood === "proud") {
+      playCatMeowVoice({ fStart: 540, fPeak: 820, fEnd: 700, dur: 0.19, peakAt: 0.36, f1: 960, f2: 2280, gain: 0.088 });
+    } else {
+      playCatMeowVoice({ fStart: 540, fPeak: 820, fEnd: 630, dur: 0.19, peakAt: 0.34, f1: 940, f2: 2220, gain: 0.085 });
+    }
+  },
+  catPurr(duration = 0.55) {
+    if (!isCatSoundOn()) return;
+    markSfx();
+    playCatPurrVoice(duration, 0);
+  },
+  catWake() {
+    this.catMeow("normal");
   },
   catTired() {
-    if (!isSoundOn()) return;
+    if (!isCatSoundOn()) return;
     markSfx();
-    playPaperBrush(780, 0.14, 0.055, 0, 0x7705);
-    playModalResonance({ f1: 310, f2: 180, bodyDur: 0.09, gain: 0.06, wave: "sine", delay: 0.02 });
+    playPaperBrush(760, 0.16, 0.055, 0, 0x7705);
+    playCatMeowVoice({ delay: 0.03, fStart: 430, fPeak: 450, fEnd: 290, dur: 0.24, peakAt: 0.18, f1: 680, f2: 1600, gain: 0.068 });
+  },
+  catCoin() {
+    if (!isCatSoundOn()) return;
+    markSfx();
+    playCatMeowVoice({ fStart: 580, fPeak: 860, fEnd: 700, dur: 0.16, peakAt: 0.35, gain: 0.08 });
+    playCleanChime(1318.5, 0.12, 0.06, 0.09, 2.0);
+    playCleanChime(1760.0, 0.18, 0.065, 0.16, 2.0);
+  },
+  catGlassOpen() {
+    if (!isCatSoundOn()) return;
+    markSfx();
+    playCatMeowVoice({ fStart: 560, fPeak: 870, fEnd: 730, dur: 0.17, peakAt: 0.38, gain: 0.08 });
+    playCleanChime(1046.5, 0.16, 0.048, 0.06, 2.5);
+    playCleanChime(1568.0, 0.2, 0.04, 0.12, 2.5);
+  },
+  catGlassClose() {
+    if (!isCatSoundOn()) return;
+    markSfx();
+    playVoiceStrike("marble", 0.82, 0, 0.78);
+    playCatMeowVoice({ delay: 0.05, fStart: 520, fPeak: 780, fEnd: 650, dur: 0.16, peakAt: 0.35, gain: 0.078 });
+  },
+  catKeyTap() {
+    if (!isCatSoundOn()) return;
+    markSfx();
+    playVoiceStrike("tactile", 1.32, 0, 0.65);
+    playVoiceStrike("tactile", 1.44, 0.055, 0.6);
+    playCatMeowVoice({ delay: 0.09, fStart: 620, fPeak: 930, fEnd: 780, dur: 0.16, peakAt: 0.38, gain: 0.085 });
   },
   demoPack() {
     this.filter();
@@ -6236,20 +6414,7 @@ const SFX = {
   },
 };
 
-function applySoundUI() {
-  const btn = document.getElementById("soundBtn");
-  const svg = document.getElementById("soundIconSvg");
-  const on = isSoundOn();
-  if (btn) {
-    btn.classList.toggle("sound-off", !on);
-    btn.title = on ? "Đang bật âm thanh (chạm để tắt)" : "Đang tắt âm thanh (chạm để bật)";
-  }
-  if (svg) {
-    svg.innerHTML = on
-      ? '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>'
-      : '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/>';
-  }
-}
+function applySoundUI() {}
 
 document.addEventListener("pointercancel", releasePressedEl, { passive: true });
 document.addEventListener("scroll", releasePressedEl, { passive: true, capture: true });
@@ -11234,7 +11399,7 @@ function openShelfBatchConfirmModal(rawItems, modelName = "", elapsedSec = "") {
       pushUndo(`quét kệ nhập ${picked.length} bộ`);
       let totalVolsAdded = 0;
       picked.forEach((it) => {
-        let s = state.series.find((x) => normVN(x.title) === normVN(it.title));
+        let s = findMatchingSeriesByTitle(it.title);
         if (!s) {
           s = {
             id: uid(),
@@ -11995,7 +12160,7 @@ function triggerCabinetCatAction(actionType, onAct) {
     cabCat.phase = "toCenter";
   }
 
-  SFX.catTap(false);
+  SFX.catStep(actionType === "open");
   resumeCabinetOrbitIfVisible();
   if (cabCat._safetyTimer) clearTimeout(cabCat._safetyTimer);
   cabCat._safetyTimer = setTimeout(() => {
@@ -12099,6 +12264,7 @@ function updateAndDrawCabinetCat(dt) {
     if (cabCat.timer >= 0.16) {
       cabCat.phase = "pullClose";
       cabCat.timer = 0;
+      SFX.catMeow("effort");
     }
   } else if (cabCat.phase === "pullClose") {
     // BƯỚC 3: Kéo cánh tủ từ mép phải về giữa bằng 1 tay — cánh cửa bám chặt đúng tọa độ bàn tay!
@@ -12814,13 +12980,15 @@ function renderMerch() {
       if (openVal) {
         triggerCabinetCatAction("open", () => {
           cabinetIsOpen = true;
-          SFX.openBook();
+          if (state.catEnabled !== false && isCatSoundOn()) SFX.catGlassOpen();
+          else SFX.openBook();
           syncDoorUI();
         });
       } else {
         triggerCabinetCatAction("close", () => {
           cabinetIsOpen = false;
-          SFX.close();
+          if (state.catEnabled !== false && isCatSoundOn()) SFX.catGlassClose();
+          else SFX.close();
           syncDoorUI();
         });
       }
@@ -14375,7 +14543,7 @@ function computePhysicalStats() {
     const vols = getAllSeriesVolumes(s);
     const cnt = vols.length;
     totalVols += cnt;
-    if (s.status === "Đã full") fullSeriesCount++;
+    if (isSeriesFull(s)) fullSeriesCount++;
     const cmPerVol =
       s.category === "Sách" ? 2.3 : s.category === "Light Novel" ? 2.0 : s.category === "Artbook" ? 1.8 : 1.5;
     const gPerVol =
@@ -14814,6 +14982,16 @@ function openSettingsModal() {
               </button>`;
           }).join("")}
         </div>
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-top:8px; padding:6px 9px; border:1px solid var(--line); border-radius:2px; background:var(--surface);">
+          <span class="small-muted" style="font-size:11.5px;">Tiếng kêu của mèo:</span>
+          <div style="display:flex; align-items:center; gap:6px;">
+            <div class="seg" id="catSoundSeg">
+              <button type="button" class="${state.catSoundEnabled !== false ? "active" : ""}" data-catsnd="on">Bật</button>
+              <button type="button" class="${state.catSoundEnabled === false ? "active" : ""}" data-catsnd="off">Tắt</button>
+            </div>
+            <button type="button" class="btn btn-sm" id="testCatSoundBtn" style="height:26px; padding:0 8px; font-size:11px;">Nghe thử</button>
+          </div>
+        </div>
       </div>
 
       <div class="divider"></div>
@@ -14924,9 +15102,39 @@ function openSettingsModal() {
           catEnSw.querySelectorAll("button").forEach((b) => b.classList.toggle("active", b.dataset.caten === "on"));
         }
         triggerCapooExpression("love", 1.5);
-        SFX.catWake();
+        SFX.catMeow("happy");
         const info = CAT_COLORS[colId];
         showToast(`Đã đổi màu mèo: ${info ? info.label : colId}!`);
+      });
+    }
+    const catSndSeg = body.querySelector("#catSoundSeg");
+    if (catSndSeg) {
+      catSndSeg.addEventListener("click", (e) => {
+        const btn = e.target.closest("button[data-catsnd]");
+        if (!btn) return;
+        state.catSoundEnabled = btn.dataset.catsnd === "on";
+        saveState();
+        catSndSeg.querySelectorAll("button").forEach((b) => b.classList.toggle("active", b === btn));
+        if (state.catSoundEnabled) {
+          if (!isSoundOn()) showToast("Đang tắt âm thanh chung — bật lại ở trên để nghe tiếng mèo nhé.");
+          else {
+            SFX.catMeow("happy");
+            showToast("Đã bật tiếng kêu của dàn mèo!");
+          }
+        } else {
+          showToast("Đã tắt riêng tiếng mèo.");
+        }
+      });
+    }
+    const testCatSndBtn = body.querySelector("#testCatSoundBtn");
+    if (testCatSndBtn) {
+      testCatSndBtn.addEventListener("click", () => {
+        if (!isSoundOn() || state.catSoundEnabled === false) {
+          showToast("Hãy bật âm thanh & tiếng mèo trước để nghe thử nhé.");
+          return;
+        }
+        SFX.catMeow("happy");
+        setTimeout(() => SFX.catPurr(0.45), 340);
       });
     }
 
@@ -15066,6 +15274,7 @@ function openSettingsModal() {
     });
     body.querySelector("#loadSampleBtn").addEventListener("click", () => {
       if (state.series.length && !confirm("Thêm 3 bộ mẫu vào tủ hiện tại?")) return;
+      pushUndo("nạp 3 bộ mẫu");
       const d = todayISO();
       state.series.push(
         {
@@ -15187,16 +15396,23 @@ function openSettingsModal() {
       saveState();
       renderAll();
       closeModal();
-      showToast("Đã nạp 3 bộ mẫu + bộ quà mẫu.");
+      SFX.success();
+      showToast("Đã nạp 3 bộ mẫu + bộ quà mẫu.", { undoable: true });
     });
     body.querySelector("#wipeAllBtn").addEventListener("click", () => {
       if (!confirm("Xoá sạch toàn bộ sách, quà và mục đã ghim?")) return;
       pushUndo("xoá toàn bộ tủ sách");
+      invalidateImgBlobCache();
+      savedIdbImgKeys.clear();
       state = structuredClone(DEFAULT_STATE);
       saveState();
       applyTheme();
+      applyFxLevel();
+      applySoundUI();
+      applyCatVisibility();
       renderAll();
       closeModal();
+      SFX.del();
       showToast("Đã đặt lại sạch sẽ.", { undoable: true });
     });
   });
@@ -15333,6 +15549,9 @@ document.getElementById("importFileInput").addEventListener("change", async (e) 
       state = migrated;
       saveState();
       applyTheme();
+      applyFxLevel();
+      applySoundUI();
+      applyCatVisibility();
       renderAll();
       closeModal();
       SFX.success();
@@ -15362,6 +15581,9 @@ document.getElementById("importFileInput").addEventListener("change", async (e) 
       state = migrated;
       saveState();
       applyTheme();
+      applyFxLevel();
+      applySoundUI();
+      applyCatVisibility();
       renderAll();
       closeModal();
       SFX.success();
@@ -15373,6 +15595,9 @@ document.getElementById("importFileInput").addEventListener("change", async (e) 
       state = migrated;
       saveState();
       applyTheme();
+      applyFxLevel();
+      applySoundUI();
+      applyCatVisibility();
       renderAll();
       closeModal();
       SFX.success();
@@ -15574,15 +15799,29 @@ function getGroupCenterX(groupName) {
 }
 
 function applyCatVisibility() {
-  if (!catStage) return;
   const on = state.catEnabled !== false;
-  catStage.classList.toggle("no-cat", !on);
-  if (on) {
-    resizeCatCanvas();
-    capoo.targetX = getGroupCenterX(capoo.activeGroup);
-    if (capoo.state === "idle" || capoo.state === "sleep") {
-      capoo.x = capoo.targetX;
+  if (catStage) {
+    catStage.classList.toggle("no-cat", !on);
+    if (on) {
+      resizeCatCanvas();
+      capoo.targetX = getGroupCenterX(capoo.activeGroup);
+      if (capoo.state === "idle" || capoo.state === "sleep") {
+        capoo.x = capoo.targetX;
+      }
     }
+  }
+  const budgetWrap = document.getElementById("budgetCatWrap");
+  if (budgetWrap) budgetWrap.style.display = on ? "block" : "none";
+  const hunterStage = document.getElementById("hunterCatStage");
+  if (hunterStage) hunterStage.style.paddingTop = on ? "34px" : "0";
+  const hunterCvs = document.getElementById("hunterCatCanvas");
+  if (hunterCvs) hunterCvs.style.display = on ? "block" : "none";
+  const cabHit = document.getElementById("cabinetCatHit");
+  if (cabHit) cabHit.style.display = on ? "" : "none";
+  if (!on && typeof stopModalCelebrateCat === "function") stopModalCelebrateCat();
+  if (on) {
+    if (typeof ensureBudgetCatLoop === "function") ensureBudgetCatLoop();
+    if (typeof ensureHunterCatLoop === "function") ensureHunterCatLoop();
   }
 }
 
@@ -15676,9 +15915,11 @@ function notifyCapooEvent(evName) {
       triggerCapooExpression(celebrate, 2.2, true);
       spawnCapooParticle("star", capoo.x - 14, 11, { vx: -10, vy: -16, life: 0.85, size: 4.2 });
       spawnCapooParticle("heart", capoo.x + 14, 10, { vx: 10, vy: -18, life: 0.95, size: 4.8 });
+      setTimeout(() => SFX.catMeow("happy"), 180);
     }
   } else if (evName === "deleted") {
-    triggerCapooExpression("gasp", 1.5, false);
+    triggerCapooExpression("pout", 1.6, false);
+    setTimeout(() => SFX.catMeow("pout"), 160);
   }
 }
 
@@ -15717,16 +15958,19 @@ function onCapooTabSwitch(groupName) {
     return;
   }
 
-  if (capoo.state === "sleep") {
+  const wokeFromSleep = capoo.state === "sleep";
+  if (wokeFromSleep) {
     capoo.hopV = -108;
     capoo.squashV = 4.8;
     capoo.expr = "gasp";
     capoo.exprTimer = 0.55;
+    SFX.catMeow("sleepy");
   }
 
   if (prevGroup === groupName && Math.abs(capoo.x - capoo.targetX) < 6) {
     capoo.state = "idle";
     triggerCapooExpression("", 1.85, true);
+    if (!wokeFromSleep) SFX.catMeow("normal");
     return;
   }
 
@@ -15765,9 +16009,11 @@ function onCapooTabSwitch(groupName) {
         size: 2.9,
       });
     }
+    if (capoo.state === "run" && !wokeFromSleep) SFX.catStep(true);
   } else {
     capoo.state = "walk";
     capoo.squashV = 2.2;
+    if (!wokeFromSleep) SFX.catStep(false);
   }
 }
 
@@ -15781,6 +16027,7 @@ if (catHitBox) {
       capoo.isPetting = false;
       // Xoa đầu xong khoái quá lăn ngửa ra làm nũng!
       triggerCapooExpression("bellyup", 3.4, false);
+      SFX.catPurr(0.5);
       return;
     }
     if (wasCancel || state.catEnabled === false) return;
@@ -15791,17 +16038,19 @@ if (catHitBox) {
       SFX.catTired();
       return;
     }
+    const wasAsleep = capoo.state === "sleep";
     capoo.idleTimer = 0;
-    if (capoo.state === "sleep") capoo.state = "idle";
-    SFX.catWake();
+    if (wasAsleep) capoo.state = "idle";
     if (capoo.expr === "bellyup") {
       // Chạm bụng lúc đang nằm ngửa -> quẫy chân thích thú bắn tim!
+      SFX.catPurr(0.55);
       capoo.exprTimer = 3.2;
       capoo.squashV = 4.2;
       spawnCapooParticle("heart", capoo.x - 11, 11, { vx: -10, vy: -18, life: 0.9, size: 4.8 });
       spawnCapooParticle("heart", capoo.x + 11, 11, { vx: 10, vy: -18, life: 0.9, size: 4.8 });
       spawnCapooParticle("star", capoo.x, 8, { vx: 0, vy: -15, life: 0.85, size: 4.2 });
     } else {
+      SFX.catMeow(wasAsleep ? "sleepy" : "normal");
       triggerCapooExpression("", 2.2, true);
     }
   };
@@ -15821,7 +16070,7 @@ if (catHitBox) {
       capoo.expr = "pet";
       capoo.exprTimer = 99;
       capoo.squashV = -2.4;
-      SFX.catWake();
+      SFX.catPurr(0.75);
       spawnCapooParticle("heart", capoo.x, 9, { vx: 0, vy: -15, life: 0.9, size: 4.8 });
     }, 240);
   });
@@ -17406,9 +17655,13 @@ function updateBudgetVaultCat(ratio) {
       budgetCat.clickBound = true;
       wrap.addEventListener("click", () => {
         if (state.catEnabled === false) return;
+        const wasNightSleep = typeof isLateNightHour === "function" && isLateNightHour() && budgetCat.wakeTimer <= 0;
         budgetCat.wakeTimer = 8.0; // Đánh thức bé mèo 8 giây
         budgetCat.hopTimer = 0.34;
-        SFX.catWake();
+        if (wasNightSleep) SFX.catMeow("sleepy");
+        else if (budgetCat.ratio < 0.5) SFX.catCoin();
+        else if (budgetCat.ratio < 1.0) SFX.catMeow("effort");
+        else SFX.catMeow("sad");
         ensureBudgetCatLoop();
       });
     }
@@ -17463,7 +17716,7 @@ function ensureBudgetCatLoop() {
           clock: budgetCat.clock,
           showShadow: false,
         });
-      } else       if (r < 0.5) {
+      } else if (r < 0.5) {
         // DƯỚI 50%: Đứng yên chắc 4 chân trên vạch hạn mức, đội đồng xu vàng (không bay!)
         const cx = Math.max(22, Math.min(cw - 22, rawEdgeX));
         const catY = groundY;
@@ -17472,11 +17725,9 @@ function ensureBudgetCatLoop() {
           x: cx,
           y: catY,
           faceDir: 0,
-          earDroop: isNightSleep ? 0.38 : 0,
+          earDroop: 0,
           showShadow: false,
-          faceDraw: isNightSleep
-            ? drawNightSleepFace
-            : (c, pal) => {
+          faceDraw: (c, pal) => {
                 c.fillStyle = pal.cheek;
                 c.globalAlpha = 0.78;
                 c.beginPath();
@@ -17536,22 +17787,9 @@ function ensureBudgetCatLoop() {
         ctx.fill();
         ctx.restore();
 
-        if (isNightSleep) {
-          drawFloatingZzz(cx + 12, catY - 22);
-        }
       } else if (r < 1.0) {
-        // 50%–99%: Sau 23h đi ngủ trên vạch, ban ngày đẩy ngược vạch hạn mức!
-        if (isNightSleep) {
-          const cx = Math.min(cw - 22, Math.max(24, rawEdgeX));
-          drawExactCapooBase(ctx, {
-            x: cx,
-            y: groundY,
-            earDroop: 0.4,
-            showShadow: false,
-            faceDraw: drawNightSleepFace,
-          });
-          drawFloatingZzz(cx + 12, groundY - 20);
-        } else {
+        // 50%–99%: Ban ngày đẩy ngược vạch hạn mức!
+        {
           const shake = Math.sin(budgetCat.clock * 38) * 0.7;
           const cx = Math.min(cw - 22, Math.max(24, rawEdgeX + 22));
           drawExactCapooBase(ctx, {
@@ -17617,9 +17855,7 @@ function ensureBudgetCatLoop() {
           y: groundY,
           earDroop: 0.45,
           showShadow: false,
-          faceDraw: isNightSleep
-            ? drawNightSleepFace
-            : (c, pal) => {
+          faceDraw: (c, pal) => {
                 c.fillStyle = pal.cheek;
                 c.globalAlpha = 0.55;
                 c.beginPath();
@@ -17702,9 +17938,7 @@ function ensureBudgetCatLoop() {
         ctx.stroke();
         ctx.restore();
 
-        if (isNightSleep) {
-          drawFloatingZzz(wx + 13, wy - 4);
-        } else {
+        {
           // Con ruồi nhỏ bay vòng vòng phía trên miệng ví rỗng
           const fx = wx + Math.cos(budgetCat.clock * 4.4) * 9.5;
           const fy = wy - 12.0 + Math.sin(budgetCat.clock * 8.8) * 2.5;
@@ -17743,13 +17977,24 @@ const hunterCat = {
 function triggerHunterPounce() {
   hunterCat.phase = "celebrate";
   hunterCat.timer = 0;
-  SFX.catWake();
+  SFX.catKeyTap();
   ensureHunterCatLoop();
 }
 
 function ensureHunterCatLoop() {
   const stage = document.getElementById("hunterCatStage");
   if (stage) stage.style.paddingTop = state.catEnabled === false ? "0" : "34px";
+  const hCvs = document.getElementById("hunterCatCanvas");
+  if (hCvs) {
+    hCvs.style.display = state.catEnabled === false ? "none" : "block";
+    if (!hunterCat.clickBound) {
+      hunterCat.clickBound = true;
+      hCvs.addEventListener("click", () => {
+        if (state.catEnabled === false) return;
+        triggerHunterPounce();
+      });
+    }
+  }
   if (hunterCat.rafId !== null) return;
   const view = document.getElementById("view-news");
   if (!view || !view.classList.contains("active") || state.catEnabled === false || document.hidden) return;
@@ -17953,6 +18198,7 @@ function startModalCelebrateCat() {
   const cvs = document.getElementById("modalCatCanvas");
   if (!cvs) return;
   cvs.classList.add("show");
+  setTimeout(() => SFX.catMeow("happy"), 120);
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
   cvs.width = Math.round(120 * dpr);
   cvs.height = Math.round(44 * dpr);
@@ -18073,6 +18319,12 @@ function mountSearchMagnifierCat(container) {
   let pauseT = 0;
   let lastTs = performance.now();
 
+  canvas.addEventListener("click", () => {
+    if (state.catEnabled === false) return;
+    pauseT = 1.6;
+    SFX.catMeow("question");
+  });
+
   const tick = (now) => {
     if (!canvas.isConnected || state.catEnabled === false || document.hidden) {
       searchCatRafId = null;
@@ -18149,7 +18401,7 @@ function mountSearchMagnifierCat(container) {
   searchCatRafId = requestAnimationFrame(tick);
 }
 
-// Tự đánh thức Mèo Gác Két / Mèo Thợ Săn khi chuyển tab
+// Tự đánh thức Mèo Gác Két / Mèo Thợ Săn khi chuyển tab hoặc quay lại từ nền iPhone
 document.addEventListener("click", (e) => {
   const tabBtn = e.target.closest(".tab-btn[data-tab]");
   if (!tabBtn) return;
@@ -18158,6 +18410,13 @@ document.addEventListener("click", (e) => {
     if (tab === "spending") ensureBudgetCatLoop();
     else if (tab === "news") ensureHunterCatLoop();
   }, 40);
+});
+
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "visible" && state.catEnabled !== false) {
+    ensureBudgetCatLoop();
+    ensureHunterCatLoop();
+  }
 });
   </script>
 
@@ -19255,7 +19514,10 @@ async function openCloudSyncModal() {
         SFX.success();
         const c = summarizeStateCounts(state);
         setProg(`✓ Đã tải xong ${fmtCountsBrief(c)} từ Cloud!`);
-        showToast("Đã đồng bộ từ Cloud về máy!", { undoable: true });
+        showToast(`Đã đồng bộ ${fmtCountsBrief(c)} từ Cloud về máy!`, { undoable: true });
+        setTimeout(() => {
+          if (modalBackdrop.classList.contains("open")) openCloudSyncModal();
+        }, 350);
       } catch (err) {
         SFX.error();
         setProg("Lỗi tải Cloud: " + (err?.message || "Chưa có bản sao lưu trên Cloud."));
