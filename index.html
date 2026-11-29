@@ -6337,34 +6337,42 @@ const SFX = {
   },
 
   _catStepIdx: 0,
-  // Tiếng bước chân chạy lạch bạch "pita-pata" nảy giòn kiểu Capoo (pop bong bóng hoạt hình siêu cute)
+  _lastRunStepMs: 0,
+  // Đúng tiếng chạy "blup-blup-blup" bong bóng hoạt hình kiểu Capoo trong clip (có chống spam để 60fps không lag)
   catRunStep(isFast = false) {
     if (!isCatSoundOn()) return;
+    const nowMs = performance.now();
+    const minGap = isFast ? 78 : 112;
+    if (nowMs - this._lastRunStepMs < minGap) return;
+    this._lastRunStepMs = nowMs;
+
     runWithAudioCtx((ctx) => {
       try {
         const now = ctx.currentTime;
         const step = this._catStepIdx++ % 4;
-        const pitches = isFast ? [430, 560, 470, 630] : [350, 440, 380, 490];
-        const f0 = pitches[step];
-        const f1 = f0 * (isFast ? 1.52 : 1.38);
-        const dur = isFast ? 0.044 : 0.056;
+        // Quét tần số vút lên sắc gọn kiểu giọt nước/bong bóng hoạt hình ("bloop!")
+        const bases = isFast ? [235, 290, 255, 325] : [205, 245, 220, 270];
+        const f0 = bases[step];
+        const fPeak = f0 * (isFast ? 2.85 : 2.45);
+        const dur = isFast ? 0.048 : 0.058;
 
         const osc = ctx.createOscillator();
         const g = ctx.createGain();
         osc.type = "sine";
         osc.frequency.setValueAtTime(f0, now);
-        osc.frequency.exponentialRampToValueAtTime(f1, now + dur * 0.65);
-        osc.frequency.exponentialRampToValueAtTime(f0 * 0.9, now + dur);
+        osc.frequency.exponentialRampToValueAtTime(fPeak, now + dur * 0.78);
+        osc.frequency.exponentialRampToValueAtTime(fPeak * 0.88, now + dur);
 
-        const peak = isFast ? 0.088 : 0.068;
+        const peak = isFast ? 0.115 : 0.085;
         g.gain.setValueAtTime(0.0001, now);
-        g.gain.linearRampToValueAtTime(peak, now + 0.006);
+        g.gain.linearRampToValueAtTime(peak, now + 0.004);
+        g.gain.setValueAtTime(peak * 0.88, now + dur * 0.55);
         g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
 
         osc.connect(g);
         g.connect(ctx.destination);
         osc.start(now);
-        osc.stop(now + dur + 0.012);
+        osc.stop(now + dur + 0.01);
       } catch {}
     });
   },
@@ -12302,11 +12310,19 @@ function updateAndDrawCabinetCat(dt) {
   const runSpeed = 190;
   const pullSpeed = 112;
 
+  const stepCabGait = (inc, isFast) => {
+    const prev = Math.floor(cabCat.gait / 2.2);
+    cabCat.gait += inc;
+    if (Math.floor(cabCat.gait / 2.2) > prev) {
+      SFX.catRunStep(isFast);
+    }
+  };
+
   if (cabCat.phase === "toCenter") {
     const dx = midX - cabCat.x;
     cabCat.dir = dx >= 0 ? 1 : -1;
     const step = runSpeed * dt;
-    cabCat.gait += dt * 18;
+    stepCabGait(dt * 18, true);
     if (Math.abs(dx) <= step) {
       cabCat.x = midX;
       cabCat.phase = "openAct";
@@ -12328,7 +12344,7 @@ function updateAndDrawCabinetCat(dt) {
     const dx = grabX - cabCat.x;
     cabCat.dir = dx >= 0 ? 1 : -1;
     const step = runSpeed * dt;
-    cabCat.gait += dt * 18;
+    stepCabGait(dt * 18, true);
     if (Math.abs(dx) <= step) {
       cabCat.x = grabX;
       cabCat.dir = 1;
@@ -12353,7 +12369,7 @@ function updateAndDrawCabinetCat(dt) {
     cabCat.dir = -1;
     const tugFactor = 0.72 + Math.abs(Math.sin(cabCat.timer * 7.5)) * 0.56;
     const step = pullSpeed * tugFactor * dt;
-    cabCat.gait += dt * 12;
+    stepCabGait(dt * 12, false);
 
     if (cabCat.x - step <= pullEndX) {
       cabCat.x = pullEndX;
@@ -12375,7 +12391,7 @@ function updateAndDrawCabinetCat(dt) {
     const dx = homeX - cabCat.x;
     cabCat.dir = dx >= 0 ? 1 : -1;
     const step = runSpeed * 0.94 * dt;
-    cabCat.gait += dt * 16;
+    stepCabGait(dt * 16, true);
     if (Math.abs(dx) <= step) {
       cabCat.x = homeX;
       cabCat.dir = -1;
@@ -16278,10 +16294,10 @@ function updateCapooPhysics(dt) {
       } else {
         capoo.x += stepX;
       }
-      const prevStepTick = Math.floor(capoo.gait / 3.4);
+      const prevStepTick = Math.floor(capoo.gait / 2.6);
       capoo.gait += Math.abs(stepX) * 0.31;
-      const nextStepTick = Math.floor(capoo.gait / 3.4);
-      if (nextStepTick > prevStepTick && Math.abs(capoo.vx) > 28) {
+      const nextStepTick = Math.floor(capoo.gait / 2.6);
+      if (nextStepTick > prevStepTick && Math.abs(capoo.vx) > 35) {
         SFX.catRunStep(capoo.state === "run");
       }
 
@@ -16752,9 +16768,10 @@ function paintCapooUnifiedSilhouette(ctx, geom, mode, pal, outlineCol) {
   drawShape();
 }
 
+let _catCtx = null;
 function drawCapooScene() {
   if (!catCanvas) return;
-  const ctx = catCanvas.getContext("2d");
+  const ctx = _catCtx || (_catCtx = catCanvas.getContext("2d", { alpha: true }));
   const w = capoo.w;
   const h = capoo.h;
   const isDark = isDarkTheme();
@@ -17195,6 +17212,7 @@ function drawCapooScene() {
 }
 
 let lastCatFrame = 0;
+let lastCatDraw = 0;
 function catLoop(ts) {
   requestAnimationFrame(catLoop);
   if (document.hidden || state.catEnabled === false) {
@@ -17209,8 +17227,12 @@ function catLoop(ts) {
     lastCatFrame = ts;
     return;
   }
-  const dt = lastCatFrame ? Math.min(0.033, Math.max(0.004, (ts - lastCatFrame) / 1000)) : 0.016;
+  const isActiveAnim = capoo.state !== "idle" || capoo.expr !== "none" || capoo.particles.length > 0 || Math.abs(capoo.hopY) > 0.2;
+  // Khi ngồi nghỉ yên giảm vẽ xuống ~30fps tiết kiệm CPU/pin iPhone; khi chạy giữ trọn 60fps mượt tuyệt đối
+  if (!isActiveAnim && ts - lastCatDraw < 32) return;
+  const dt = lastCatFrame ? Math.min(0.04, Math.max(0.004, (ts - lastCatFrame) / 1000)) : 0.016;
   lastCatFrame = ts;
+  lastCatDraw = ts;
   updateCapooPhysics(dt);
   drawCapooScene();
 }
