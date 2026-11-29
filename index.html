@@ -2545,22 +2545,17 @@ body {
   color: var(--muted);
 }
 
-/* Khung tủ gỗ nâu hiện đại (tông sồi nâu / óc chó sáng ấm áp, không quá đậm) */
+/* Khung tủ gỗ nâu đồng bộ chuẩn màu nút active (#3B2818) & Tủ kính */
 .shelf-bookcase {
   position: relative;
   border-radius: 2px;
   padding: 11px 11px 13px;
-  background: linear-gradient(155deg, #A47E5A 0%, #866243 52%, #6D4E34 100%);
-  border: 1.5px solid rgba(248, 232, 210, 0.28);
+  background: linear-gradient(155deg, #4D3622 0%, #3B2818 52%, #2B1C10 100%);
+  border: 1.5px solid rgba(242, 224, 200, 0.18);
   box-shadow:
-    0 10px 24px rgba(59, 40, 24, 0.22),
-    inset 0 1px 0 rgba(255, 244, 224, 0.34),
-    inset 0 -2px 6px rgba(45, 28, 16, 0.32);
-}
-
-[data-theme="dark"] .shelf-bookcase {
-  background: linear-gradient(155deg, #8B694A 0%, #705238 52%, #59402B 100%);
-  border-color: rgba(240, 218, 190, 0.2);
+    0 12px 28px rgba(32, 20, 10, 0.3),
+    inset 0 1px 0 rgba(255, 238, 214, 0.24),
+    inset 0 -2px 6px rgba(18, 10, 4, 0.46);
 }
 
 [data-theme="midnight"] .shelf-bookcase {
@@ -2584,12 +2579,12 @@ body {
   align-items: center;
   padding: 2px 6px 5px;
   font-size: 10px;
-  color: rgba(255, 245, 230, 0.84);
+  color: rgba(246, 234, 216, 0.78);
   letter-spacing: 0.05em;
   text-transform: uppercase;
 }
 
-/* Hốc tủ gỗ nâu ấm hiện đại có vân gỗ mịn */
+/* Hốc tủ gỗ nâu espresso đồng bộ với Tủ kính */
 .shelf-row {
   position: relative;
   display: flex;
@@ -2601,34 +2596,19 @@ body {
   scrollbar-width: none;
   perspective: 720px;
   background:
-    radial-gradient(ellipse 85% 42% at 50% 0%, rgba(255, 240, 218, 0.14) 0%, transparent 72%),
+    radial-gradient(ellipse 85% 42% at 50% 0%, rgba(248, 226, 196, 0.11) 0%, transparent 72%),
     repeating-linear-gradient(
       90deg,
-      rgba(255, 240, 218, 0.04) 0px,
-      rgba(255, 240, 218, 0.04) 2px,
-      rgba(45, 26, 12, 0.12) 2px,
-      rgba(45, 26, 12, 0.12) 6px,
+      rgba(248, 228, 200, 0.032) 0px,
+      rgba(248, 228, 200, 0.032) 2px,
+      rgba(14, 8, 3, 0.16) 2px,
+      rgba(14, 8, 3, 0.16) 6px,
       transparent 6px,
       transparent 16px
     ),
-    linear-gradient(180deg, #6E5038 0%, #593E2A 58%, #473020 100%);
+    linear-gradient(180deg, #2D1E12 0%, #22160D 58%, #180F08 100%);
   border-radius: 1px 1px 0 0;
-  box-shadow: inset 0 8px 16px rgba(32, 18, 8, 0.42), inset 0 0 0 1px rgba(255, 238, 214, 0.12);
-}
-
-[data-theme="dark"] .shelf-row {
-  background:
-    radial-gradient(ellipse 85% 42% at 50% 0%, rgba(255, 236, 210, 0.1) 0%, transparent 72%),
-    repeating-linear-gradient(
-      90deg,
-      rgba(255, 238, 215, 0.03) 0px,
-      rgba(255, 238, 215, 0.03) 2px,
-      rgba(30, 18, 8, 0.14) 2px,
-      rgba(30, 18, 8, 0.14) 6px,
-      transparent 6px,
-      transparent 16px
-    ),
-    linear-gradient(180deg, #5A412E 0%, #483323 58%, #38261A 100%);
+  box-shadow: inset 0 10px 18px rgba(14, 8, 3, 0.56), inset 0 0 0 1px rgba(244, 224, 196, 0.09);
 }
 
 [data-theme="midnight"] .shelf-row {
@@ -2641,24 +2621,19 @@ body {
   display: none;
 }
 
-/* Tấm ván gỗ ngang nâu ấm hiện đại, mặt trên sáng nhẹ đón ánh sáng */
+/* Tấm ván gỗ ngang đồng bộ tông #3B2818 */
 .shelf-plank {
   height: 13px;
   margin: 0;
   border-radius: 1px;
-  background: linear-gradient(180deg, #B9926C 0px, #9B7552 2.5px, #805D3F 65%, #65472F 100%);
-  border-top: 1px solid rgba(255, 244, 226, 0.38);
-  border-bottom: 1px solid rgba(48, 30, 16, 0.65);
+  background: linear-gradient(180deg, #593F28 0px, #47311E 2.5px, #3B2818 65%, #291B10 100%);
+  border-top: 1px solid rgba(250, 232, 208, 0.26);
+  border-bottom: 1px solid rgba(16, 9, 4, 0.82);
   box-shadow:
-    0 6px 14px rgba(38, 22, 10, 0.34),
-    inset 0 -2px 3px rgba(45, 26, 12, 0.28);
+    0 8px 16px rgba(18, 10, 4, 0.52),
+    inset 0 -2px 3px rgba(18, 10, 4, 0.38);
   position: relative;
   z-index: 4;
-}
-
-[data-theme="dark"] .shelf-plank {
-  background: linear-gradient(180deg, #9E7B59 0px, #826245 2.5px, #6B4F37 65%, #533C29 100%);
-  border-top-color: rgba(255, 240, 218, 0.28);
 }
 
 [data-theme="midnight"] .shelf-plank {
@@ -3331,12 +3306,12 @@ body {
   position: relative;
   border-radius: 7px;
   padding: 11px 11px 14px;
-  background: linear-gradient(155deg, #4C4E52 0%, #34363A 52%, #232528 100%);
-  border: 1.5px solid rgba(228, 234, 242, 0.16);
+  background: linear-gradient(155deg, #4D3622 0%, #3B2818 52%, #2B1C10 100%);
+  border: 1.5px solid rgba(242, 224, 200, 0.18);
   box-shadow:
-    0 14px 34px rgba(0, 0, 0, 0.3),
-    inset 0 1px 0 rgba(255, 240, 215, 0.25),
-    inset 0 -2px 6px rgba(0, 0, 0, 0.48);
+    0 14px 34px rgba(32, 20, 10, 0.32),
+    inset 0 1px 0 rgba(255, 238, 214, 0.25),
+    inset 0 -2px 6px rgba(18, 10, 4, 0.48);
   user-select: none;
   -webkit-user-select: none;
 }
@@ -3355,10 +3330,10 @@ body {
   perspective: 980px;
   touch-action: none;
   cursor: grab;
-  background: linear-gradient(180deg, #2B2D30 0%, #1F2124 58%, #151719 100%);
+  background: linear-gradient(180deg, #2D1E12 0%, #22160D 58%, #180F08 100%);
   box-shadow:
-    inset 0 12px 26px rgba(0, 0, 0, 0.64),
-    inset 0 0 0 1px rgba(228, 234, 242, 0.1);
+    inset 0 12px 26px rgba(14, 8, 3, 0.64),
+    inset 0 0 0 1px rgba(244, 224, 196, 0.11);
 }
 
 .cabinet-stage.is-dragging {
@@ -3381,14 +3356,14 @@ body {
   background:
     repeating-linear-gradient(
       90deg,
-      rgba(228, 235, 245, 0.036) 0px,
-      rgba(228, 235, 245, 0.036) 2px,
-      rgba(0, 0, 0, 0.16) 2px,
-      rgba(0, 0, 0, 0.16) 6px,
+      rgba(248, 228, 200, 0.036) 0px,
+      rgba(248, 228, 200, 0.036) 2px,
+      rgba(14, 8, 3, 0.16) 2px,
+      rgba(14, 8, 3, 0.16) 6px,
       transparent 6px,
       transparent 16px
     ),
-    radial-gradient(ellipse 84% 58% at 50% 48%, rgba(164, 174, 188, 0.15) 0%, rgba(36, 39, 44, 0.06) 56%, rgba(8, 10, 12, 0.56) 100%);
+    radial-gradient(ellipse 84% 58% at 50% 48%, rgba(196, 152, 108, 0.15) 0%, rgba(45, 30, 18, 0.06) 56%, rgba(12, 7, 3, 0.56) 100%);
 }
 
 [data-theme="midnight"] .cabinet-backdrop {
@@ -3413,9 +3388,9 @@ body {
   top: 14px;
   bottom: 34px;
   border-radius: 140px 140px 4px 4px;
-  border: 1px solid rgba(226, 234, 244, 0.13);
-  background: radial-gradient(ellipse 75% 70% at 50% 42%, rgba(226, 234, 244, 0.07) 0%, rgba(22, 24, 28, 0.24) 70%, rgba(10, 12, 14, 0.44) 100%);
-  box-shadow: inset 0 1px 16px rgba(0, 0, 0, 0.42);
+  border: 1px solid rgba(246, 226, 198, 0.14);
+  background: radial-gradient(ellipse 75% 70% at 50% 42%, rgba(246, 226, 198, 0.07) 0%, rgba(34, 22, 13, 0.24) 70%, rgba(16, 9, 4, 0.44) 100%);
+  box-shadow: inset 0 1px 16px rgba(14, 8, 3, 0.42);
   pointer-events: none;
   z-index: 1;
 }
@@ -3528,8 +3503,8 @@ body {
   right: 0;
   bottom: 0;
   height: 34px;
-  background: linear-gradient(180deg, rgba(230, 236, 245, 0.09) 0%, rgba(34, 36, 40, 0.84) 32%, rgba(15, 17, 20, 0.96) 100%);
-  border-top: 1px solid rgba(228, 234, 242, 0.16);
+  background: linear-gradient(180deg, rgba(246, 226, 198, 0.11) 0%, rgba(50, 34, 20, 0.86) 32%, rgba(22, 14, 8, 0.96) 100%);
+  border-top: 1px solid rgba(246, 226, 198, 0.18);
   pointer-events: none;
   z-index: 1;
 }
