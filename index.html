@@ -2167,7 +2167,7 @@ body {
   }
 }
 
-/* Diagonal gloss / paper sheen sweep on book covers & volume cards */
+/* Diagonal gloss / paper sheen sweep — chỉ lướt 1 chiều trên ĐÚNG quyển đang chạm (không dính hover sang quyển khác!) */
 .book-cover::after,
 .vol-card-media::after {
   content: "";
@@ -2175,26 +2175,36 @@ body {
   inset: 0;
   background: linear-gradient(
     118deg,
-    transparent 32%,
-    rgba(255, 255, 255, 0.26) 48%,
-    rgba(255, 255, 255, 0.08) 56%,
-    transparent 68%
+    transparent 30%,
+    rgba(255, 255, 255, 0.28) 48%,
+    rgba(255, 255, 255, 0.10) 56%,
+    transparent 70%
   );
-  transform: translateX(-130%);
+  transform: translateX(-135%);
+  opacity: 0;
   pointer-events: none;
-  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.book-card:hover .book-cover::after,
-.book-card.is-pressed .book-cover::after,
-.vol-card:hover .vol-card-media::after,
-.vol-card.is-pressed .vol-card-media::after {
-  transform: translateX(130%);
+.book-cover.sheen-flash::after,
+.vol-card-media.sheen-flash::after {
+  animation: coverSheenSweep 0.56s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
-.book-card:hover .book-cover {
-  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.12);
-  border-color: var(--line-strong);
+@keyframes coverSheenSweep {
+  0% { transform: translateX(-135%); opacity: 0.95; }
+  85% { opacity: 0.95; }
+  100% { transform: translateX(135%); opacity: 0; }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .book-card:hover .book-cover::after,
+  .vol-card:hover .vol-card-media::after {
+    animation: coverSheenSweep 0.56s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+  .book-card:hover .book-cover {
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.12);
+    border-color: var(--line-strong);
+  }
 }
 
 /* Smooth animated bars on Tab Chi tiêu */
@@ -2509,7 +2519,7 @@ body {
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), inset 0 -1px 0 rgba(0, 0, 0, 0.18);
 }
 
-/* Vệt ánh kim Hologram cầu vồng CHỈ chạy qua khi ấn / di chuột vào từng tập ĐB (không chạy nền -> tiết kiệm pin) */
+/* Vệt ánh kim Hologram cầu vồng CHỈ lướt lấp lánh 1 lần khi ấn / nghiêng vào từng tập ĐB (0% chạy nền -> tiết kiệm pin) */
 .is-holo {
   isolation: isolate;
 }
@@ -2517,37 +2527,43 @@ body {
 .is-holo::after {
   content: "" !important;
   position: absolute !important;
-  inset: -25% !important;
+  inset: -28% !important;
   z-index: 3 !important;
   pointer-events: none !important;
   background: linear-gradient(
-    118deg,
-    transparent 22%,
-    rgba(255, 96, 184, 0.42) 35%,
-    rgba(255, 230, 108, 0.50) 45%,
-    rgba(96, 246, 214, 0.46) 55%,
-    rgba(128, 168, 255, 0.44) 65%,
-    transparent 78%
+    116deg,
+    transparent 16%,
+    rgba(255, 86, 186, 0.58) 32%,
+    rgba(255, 232, 98, 0.66) 44%,
+    rgba(86, 250, 216, 0.62) 56%,
+    rgba(120, 166, 255, 0.58) 68%,
+    transparent 84%
   ) !important;
   mix-blend-mode: screen;
   opacity: 0;
-  transform: translateX(-135%);
-  transition: transform 0.58s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease !important;
+  transform: translateX(-140%);
 }
 
-.vol-card:hover .is-holo::after,
-.vol-card.is-pressed .is-holo::after,
-.vol-card:active .is-holo::after,
-.flip3d-book:hover .is-holo::after,
-.flip3d-book:active .is-holo::after,
-.is-holo:hover::after,
-.is-holo:active::after {
-  opacity: 0.96;
-  transform: translateX(135%);
+.is-holo.sheen-flash::after {
+  animation: holoRainbowSweep 0.68s cubic-bezier(0.22, 1, 0.36, 1) forwards !important;
+}
+
+@keyframes holoRainbowSweep {
+  0% { transform: translateX(-140%); opacity: 0.98; }
+  82% { opacity: 0.98; }
+  100% { transform: translateX(140%); opacity: 0; }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .vol-card:hover .is-holo::after,
+  .flip3d-book:hover .is-holo::after {
+    animation: holoRainbowSweep 0.68s cubic-bezier(0.22, 1, 0.36, 1) forwards !important;
+  }
 }
 
 .is-holo.tilting::after {
-  opacity: 0.96;
+  animation: none !important;
+  opacity: 0.95;
   transform: translateX(calc((var(--mx, 0.5) - 0.5) * 90%)) translateY(calc((var(--my, 0.5) - 0.5) * 40%)) !important;
   transition: transform 0.14s ease-out, opacity 0.18s ease !important;
 }
@@ -4001,7 +4017,9 @@ body {
   background: transparent;
   border: none;
   padding: 0;
-  touch-action: manipulation;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
   will-change: transform;
 }
 
@@ -4071,7 +4089,9 @@ body {
   margin-bottom: 0;
   pointer-events: auto;
   cursor: pointer;
-  touch-action: manipulation;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
 }
 .budget-cat-canvas {
   width: 100%;
@@ -4106,7 +4126,9 @@ body {
   display: block;
   margin: 0 auto 6px;
   cursor: pointer;
-  touch-action: manipulation;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
 }
 
 /* ============================
@@ -5748,6 +5770,18 @@ document.addEventListener(
     // Chỉ mở khoá AudioContext im lặng trên iOS (KHÔNG phát tiếng ở pointerdown để lúc cuộn trang không bị kêu bừa!)
     ensureAudioCtx();
 
+    // Kích hoạt tia sáng / cầu vồng lướt qua ĐÚNG 1 quyển đang chạm (không bị lan sang quyển khác)
+    const sheenTarget = target.matches(".book-card, .vol-card")
+      ? target.querySelector(".book-cover, .vol-card-media")
+      : e.target.closest(".flip3d-front.is-holo");
+    if (sheenTarget && isRichFx()) {
+      sheenTarget.classList.remove("sheen-flash");
+      void sheenTarget.offsetWidth;
+      sheenTarget.classList.add("sheen-flash");
+      clearTimeout(sheenTarget._sheenT);
+      sheenTarget._sheenT = setTimeout(() => sheenTarget.classList.remove("sheen-flash"), 720);
+    }
+
     // Hiệu ứng gợn sóng nhẹ cho các nút bấm
     if (target.matches(RIPPLE_SELECTOR)) {
       const rect = target.getBoundingClientRect();
@@ -5924,19 +5958,19 @@ function playCatPurrVoice(duration = 0.6, delay = 0) {
 
       const lp = ctx.createBiquadFilter();
       lp.type = "lowpass";
-      lp.frequency.value = 260;
-      lp.Q.value = 1.7;
+      lp.frequency.value = 215;
+      lp.Q.value = 1.35;
 
       const lfo = ctx.createOscillator();
       lfo.type = "sine";
-      lfo.frequency.value = 24;
+      lfo.frequency.value = 23;
       const lfoDepth = ctx.createGain();
-      lfoDepth.gain.value = 0.055;
+      lfoDepth.gain.value = 0.022;
 
       const amp = ctx.createGain();
       amp.gain.setValueAtTime(0.0001, now);
-      amp.gain.linearRampToValueAtTime(0.095, now + 0.08);
-      amp.gain.setValueAtTime(0.09, now + Math.max(0.14, dur - 0.14));
+      amp.gain.linearRampToValueAtTime(0.042, now + 0.08);
+      amp.gain.setValueAtTime(0.038, now + Math.max(0.14, dur - 0.14));
       amp.gain.exponentialRampToValueAtTime(0.0001, tEnd);
 
       lfo.connect(lfoDepth);
@@ -6356,10 +6390,10 @@ const SFX = {
       try {
         const now = ctx.currentTime;
         const step = this._catStepIdx++ % 4;
-        const bases = isFast ? [540, 635, 580, 690] : [460, 525, 490, 565];
+        const bases = isFast ? [340, 405, 370, 445] : [295, 345, 315, 375];
         const f0 = bases[step];
-        const fPeak = f0 * 3.2;
-        const dur = isFast ? 0.036 : 0.044;
+        const fPeak = f0 * 2.65;
+        const dur = isFast ? 0.038 : 0.046;
 
         const o1 = ctx.createOscillator();
         const o2 = ctx.createOscillator();
@@ -6367,23 +6401,23 @@ const SFX = {
         o2.type = "square";
 
         o1.frequency.setValueAtTime(f0, now);
-        o1.frequency.exponentialRampToValueAtTime(fPeak, now + dur * 0.86);
+        o1.frequency.exponentialRampToValueAtTime(fPeak, now + dur * 0.84);
 
         o2.frequency.setValueAtTime(f0 * 1.5, now);
-        o2.frequency.exponentialRampToValueAtTime(fPeak * 1.5, now + dur * 0.86);
+        o2.frequency.exponentialRampToValueAtTime(fPeak * 1.5, now + dur * 0.84);
 
         const lp = ctx.createBiquadFilter();
         lp.type = "lowpass";
-        lp.frequency.setValueAtTime(3200, now);
-        lp.Q.value = 1.6;
+        lp.frequency.setValueAtTime(1950, now);
+        lp.Q.value = 1.4;
 
         const g1 = ctx.createGain();
         g1.gain.value = 1.0;
         const g2 = ctx.createGain();
-        g2.gain.value = 0.22;
+        g2.gain.value = 0.16;
 
         const outG = ctx.createGain();
-        const peak = isFast ? 0.115 : 0.086;
+        const peak = isFast ? 0.102 : 0.078;
         outG.gain.setValueAtTime(0.0001, now);
         outG.gain.linearRampToValueAtTime(peak, now + 0.002);
         outG.gain.setValueAtTime(peak * 0.9, now + dur * 0.62);
@@ -6603,9 +6637,17 @@ function extractDominantColor(imgSrc, fallbackPub = "Khác") {
 }
 
 const HOLO_REGEX = /limited|đặc biệt|ban db|bản đb|boxset|box\b|artbook|bìa cứng|giới hạn|special|collector|deluxe|hologram/i;
+const BOXSET_REGEX = /boxset|box\s*set|\bbox\b|hộp\s*cứng|hộp\s*box/i;
 
 function isSpecialSection(sec) {
   return Boolean(sec && HOLO_REGEX.test(`${sec.name || ""} ${sec.note || ""}`));
+}
+
+function getSpecialBadgeLabel(sec, vol = null) {
+  const txt = `${sec?.name || ""} ${sec?.note || ""} ${vol?.title || ""} ${vol?.note || ""}`;
+  if (BOXSET_REGEX.test(txt)) return "BOXSET";
+  if (HOLO_REGEX.test(txt)) return "LIMITED";
+  return "";
 }
 
 function isSpecialSeries(s) {
@@ -8898,16 +8940,16 @@ function openSectionDetail(seriesId, sectionId) {
       .map((v, idx) => {
         const numStr = String(v.number).padStart(2, "0");
         const volImg = resolveImg(v.image);
-        const isVolSpecial = isSpecialSection(sec) || HOLO_REGEX.test(`${v.title || ""} ${v.note || ""}`);
+        const specialLbl = getSpecialBadgeLabel(sec, v);
         const mediaHtml = volImg
           ? `<img src="${esc(volImg)}" alt="Tập ${esc(v.number)}" loading="lazy" decoding="async" />`
           : `<span class="vol-card-num-big mono">${esc(numStr)}</span>
              <span class="small-muted" style="font-size:10px; margin-top:2px;">Tập ${esc(v.number)}</span>`;
         return `
           <button type="button" class="vol-card fx-card-in" style="--stagger:${idx}" data-vol-id="${v.id}">
-            <div class="vol-card-media ${isVolSpecial ? "is-holo" : ""}">
+            <div class="vol-card-media ${specialLbl ? "is-holo" : ""}">
               ${mediaHtml}
-              ${isVolSpecial ? `<span class="holo-pill mono">ĐB</span>` : ""}
+              ${specialLbl ? `<span class="holo-pill mono">${specialLbl}</span>` : ""}
             </div>
             <div class="vol-card-body">
               <div class="vol-card-label">${esc(v.title || `Tập ${v.number}`)}</div>
@@ -12007,6 +12049,7 @@ const cabCat = {
   onActionCb: null,
   acted: false,
   isPetting: false,
+  bellyTimer: 0,
   _lastHitX: -1,
   _safetyTimer: null,
 };
@@ -12302,6 +12345,9 @@ function updateAndDrawCabinetCat(dt) {
   }
 
   cabCat.clock += dt;
+  if (cabCat.bellyTimer > 0 && !cabCat.isPetting) {
+    cabCat.bellyTimer = Math.max(0, cabCat.bellyTimer - dt);
+  }
   cabCat.blinkT -= dt;
   if (cabCat.blinkT <= 0) {
     cabCat.blinkDur = 0.13;
@@ -12434,6 +12480,22 @@ function updateAndDrawCabinetCat(dt) {
 
   ctx.setTransform(cabCat.dpr, 0, 0, cabCat.dpr, 0, 0);
   ctx.clearRect(0, 0, cabCat.w, cabCat.h);
+
+  // Đang xoa đầu hoặc vừa xoa xong -> nằm ngửa khoái chí y hệt con ở kệ sách (ưu tiên cả sau 23h!)
+  if (
+    cabCat.phase === "sit" &&
+    (cabCat.isPetting || cabCat.bellyTimer > 0) &&
+    typeof drawExactBellyUpCapoo === "function"
+  ) {
+    drawExactBellyUpCapoo(ctx, {
+      x: cabCat.x,
+      y: cabCat.h - 4,
+      clock: cabCat.clock,
+      isPetting: cabCat.isPetting,
+    });
+    drawPettingHeartsOverlay(ctx, cabCat.x, cabCat.h - 28, cabCat.clock);
+    return;
+  }
 
   // Sau 23h: Bé mèo quản gia nằm ngủ dẹt đội mũ ngủ y hệt tab Tủ sách (chạm vào vẫn dậy mở/đóng tủ bình thường!)
   if (
@@ -13136,9 +13198,12 @@ function renderMerch() {
         },
         onPetStart: () => {
           cabCat.isPetting = true;
+          cabCat.bellyTimer = 3.4;
+          resumeCabinetOrbitIfVisible();
         },
         onPetEnd: () => {
           cabCat.isPetting = false;
+          cabCat.bellyTimer = 3.4;
         },
       });
     }
@@ -16196,6 +16261,24 @@ if (catHitBox) {
     }
   };
 
+  let _capooPurrInterval = null;
+  const onCapooWinUp = (e) => {
+    if (activePointerId !== null && e.pointerId !== activePointerId) return;
+    window.removeEventListener("pointerup", onCapooWinUp);
+    window.removeEventListener("pointercancel", onCapooWinCancel);
+    clearInterval(_capooPurrInterval);
+    _capooPurrInterval = null;
+    stopPetting(false);
+  };
+  const onCapooWinCancel = (e) => {
+    if (activePointerId !== null && e.pointerId !== activePointerId) return;
+    window.removeEventListener("pointerup", onCapooWinUp);
+    window.removeEventListener("pointercancel", onCapooWinCancel);
+    clearInterval(_capooPurrInterval);
+    _capooPurrInterval = null;
+    stopPetting(true);
+  };
+
   catHitBox.addEventListener("pointerdown", (e) => {
     e.preventDefault();
     e.stopPropagation();
@@ -16203,6 +16286,8 @@ if (catHitBox) {
     catPointerActive = true;
     activePointerId = e.pointerId;
     try { catHitBox.setPointerCapture(e.pointerId); } catch {}
+    window.addEventListener("pointerup", onCapooWinUp);
+    window.addEventListener("pointercancel", onCapooWinCancel);
     ensureAudioCtx();
     capoo.petHoldActive = false;
     clearTimeout(capoo.petPressTimer);
@@ -16215,16 +16300,14 @@ if (catHitBox) {
       capoo.expr = "pet";
       capoo.exprTimer = 99;
       capoo.squashV = -2.4;
-      SFX.catPurr(0.4);
+      SFX.catPurr(0.65);
+      clearInterval(_capooPurrInterval);
+      _capooPurrInterval = setInterval(() => {
+        if (capoo.isPetting) SFX.catPurr(0.62);
+      }, 640);
       spawnCapooParticle("heart", capoo.x, 9, { vx: 0, vy: -15, life: 0.9, size: 4.8 });
-    }, 260);
+    }, 240);
   });
-
-  catHitBox.addEventListener("pointerup", (e) => {
-    if (activePointerId !== null && e.pointerId !== activePointerId) return;
-    stopPetting(false);
-  });
-  catHitBox.addEventListener("pointercancel", () => stopPetting(true));
 }
 
 function updateCapooPhysics(dt) {
@@ -17797,7 +17880,7 @@ function drawExactSleepingCapoo(ctx, opts) {
 /* ============================================================
    1. MÈO GÁC KÉT (TAB CHI TIÊU — PHẢN ỨNG THEO HẠN MỨC THÁNG)
    ============================================================ */
-// Tiện ích xoa đầu chung cho MỌI bé mèo trong app (giữ tay hoặc xoa qua lại -> hiện tim + kêu gr gr!)
+// Tiện ích xoa đầu chung cho MỌI bé mèo (kéo tay ra chỗ khác vẫn giữ chạm màn hình vẫn tính đang xoa đầu!)
 function bindUniversalCatPetting(el, opts = {}) {
   if (!el) return;
   let ptrId = null;
@@ -17822,7 +17905,37 @@ function bindUniversalCatPetting(el, opts = {}) {
     }, 640);
   };
 
+  const onWinMove = (e) => {
+    if (ptrId === null || e.pointerId !== ptrId) return;
+    const dx = e.clientX - startX;
+    const dy = e.clientY - startY;
+    rubDist += Math.hypot(dx, dy);
+    startX = e.clientX;
+    startY = e.clientY;
+    if (!isPetting && rubDist > 8) {
+      beginPet();
+    }
+  };
+
+  const onWinUp = (e) => {
+    if (ptrId === null || e.pointerId !== ptrId) return;
+    if (opts.stopProp) e.stopPropagation();
+    finishPet(false);
+  };
+
+  const onWinCancel = (e) => {
+    if (ptrId === null || e.pointerId !== ptrId) return;
+    finishPet(true);
+  };
+
+  const detachWin = () => {
+    window.removeEventListener("pointermove", onWinMove);
+    window.removeEventListener("pointerup", onWinUp);
+    window.removeEventListener("pointercancel", onWinCancel);
+  };
+
   const finishPet = (wasCancel) => {
+    detachWin();
     clearTimeout(holdTimer);
     holdTimer = null;
     clearInterval(purrTimer);
@@ -17831,7 +17944,7 @@ function bindUniversalCatPetting(el, opts = {}) {
     isPetting = false;
     ptrId = null;
     if (wasPetting) {
-      suppressClickUntil = performance.now() + 320;
+      suppressClickUntil = performance.now() + 340;
       if (typeof opts.onPetEnd === "function") opts.onPetEnd();
       return true;
     }
@@ -17845,39 +17958,21 @@ function bindUniversalCatPetting(el, opts = {}) {
     if (state.catEnabled === false) return;
     if (typeof opts.shouldIgnore === "function" && opts.shouldIgnore(e)) return;
     if (opts.stopProp) e.stopPropagation();
+    e.preventDefault();
+    ensureAudioCtx();
     ptrId = e.pointerId;
     startX = e.clientX;
     startY = e.clientY;
     rubDist = 0;
     isPetting = false;
     try { el.setPointerCapture(e.pointerId); } catch {}
+    window.addEventListener("pointermove", onWinMove, { passive: true });
+    window.addEventListener("pointerup", onWinUp);
+    window.addEventListener("pointercancel", onWinCancel);
     clearTimeout(holdTimer);
     holdTimer = setTimeout(() => {
       if (ptrId !== null) beginPet();
     }, 220);
-  });
-
-  el.addEventListener("pointermove", (e) => {
-    if (ptrId === null || e.pointerId !== ptrId) return;
-    const dx = e.clientX - startX;
-    const dy = e.clientY - startY;
-    rubDist += Math.hypot(dx, dy);
-    startX = e.clientX;
-    startY = e.clientY;
-    if (!isPetting && rubDist > 9) {
-      beginPet();
-    }
-  });
-
-  el.addEventListener("pointerup", (e) => {
-    if (ptrId === null || e.pointerId !== ptrId) return;
-    if (opts.stopProp) e.stopPropagation();
-    finishPet(false);
-  });
-
-  el.addEventListener("pointercancel", (e) => {
-    if (ptrId === null || e.pointerId !== ptrId) return;
-    finishPet(true);
   });
 
   el.addEventListener("click", (e) => {
@@ -17886,6 +17981,186 @@ function bindUniversalCatPetting(el, opts = {}) {
       e.stopPropagation();
     }
   }, true);
+}
+
+// Tư thế nằm ngửa khoái chí y hệt Mèo Kệ Sách (dùng chung cho Mèo Tủ Kính & Mèo Hạn Mức)
+function drawExactBellyUpCapoo(ctx, opts = {}) {
+  const { pal, outlineCol } = getExactCapooPalette();
+  const x = opts.x ?? 40;
+  const y = opts.y ?? 44;
+  const clock = opts.clock ?? 0;
+  const isPetting = Boolean(opts.isPetting);
+  const wiggleSpeed = isPetting ? 11.5 : 6.2;
+  const rock = Math.sin(clock * wiggleSpeed) * 0.11;
+  const brx = 17.2;
+  const bry = 9.5;
+
+  ctx.save();
+  ctx.translate(x, y - 0.8);
+  ctx.rotate(rock);
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
+
+  const pawDefs = [
+    { x: -brx * 0.62, y: -bry * 1.68, rw: 2.35, rh: 3.4, baseRot: -0.42, phase: 0 },
+    { x: -brx * 0.24, y: -bry * 1.92, rw: 2.25, rh: 3.2, baseRot: -0.16, phase: 1.5 },
+    { x: brx * 0.24, y: -bry * 1.92, rw: 2.25, rh: 3.2, baseRot: 0.16, phase: 3.1 },
+    { x: brx * 0.62, y: -bry * 1.68, rw: 2.35, rh: 3.4, baseRot: 0.42, phase: 4.6 },
+  ];
+
+  const traceBellyBody = () => {
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.bezierCurveTo(brx * 0.92, 0, brx * 1.1, -bry * 0.3, brx * 1.0, -bry * 0.96);
+    ctx.bezierCurveTo(brx * 0.9, -bry * 1.64, brx * 0.56, -bry * 1.88, 0, -bry * 1.88);
+    ctx.bezierCurveTo(-brx * 0.56, -bry * 1.88, -brx * 0.9, -bry * 1.64, -brx * 1.0, -bry * 0.96);
+    ctx.bezierCurveTo(-brx * 1.1, -bry * 0.3, -brx * 0.92, 0, 0, 0);
+    ctx.closePath();
+  };
+
+  const traceFlippedEar = (side) => {
+    const bx1 = side * brx * 0.56;
+    const by1 = -bry * 0.12;
+    const bx2 = side * brx * 0.94;
+    const by2 = -bry * 0.68;
+    const tx = side * (brx * 1.16);
+    const ty = -bry * 0.06 + Math.sin(clock * wiggleSpeed + side) * 0.65;
+    ctx.beginPath();
+    ctx.moveTo(bx1, by1);
+    ctx.quadraticCurveTo(side * brx * 0.98, ty + 1.1, tx, ty);
+    ctx.quadraticCurveTo(side * brx * 1.12, by2 + 1.4, bx2, by2);
+    ctx.closePath();
+  };
+
+  const paintBellyPass = (mode) => {
+    const apply = () => {
+      if (mode === "outline") {
+        ctx.fillStyle = outlineCol;
+        ctx.strokeStyle = outlineCol;
+        ctx.lineWidth = 4.2;
+        ctx.stroke();
+        ctx.fill();
+      } else {
+        ctx.fillStyle = pal.body;
+        ctx.fill();
+      }
+    };
+    traceFlippedEar(-1); apply();
+    traceFlippedEar(1); apply();
+    pawDefs.forEach((p) => {
+      const kick = Math.sin(clock * 13.0 + p.phase);
+      const lift = kick * 1.45;
+      const rot = p.baseRot + kick * 0.32;
+      ctx.save();
+      ctx.translate(p.x, p.y - lift);
+      ctx.rotate(rot);
+      ctx.beginPath();
+      ctx.ellipse(0, 0, p.rw, p.rh, 0, 0, Math.PI * 2);
+      apply();
+      ctx.restore();
+    });
+    traceBellyBody();
+    apply();
+  };
+
+  paintBellyPass("outline");
+  paintBellyPass("fill");
+
+  pawDefs.forEach((p) => {
+    const kick = Math.sin(clock * 13.0 + p.phase);
+    const lift = kick * 1.45;
+    const rot = p.baseRot + kick * 0.32;
+    ctx.save();
+    ctx.translate(p.x, p.y - lift);
+    ctx.rotate(rot);
+    ctx.fillStyle = pal.cheek;
+    ctx.globalAlpha = 0.85;
+    ctx.beginPath();
+    ctx.ellipse(0, -1.0, 1.1, 0.9, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  });
+
+  ctx.save();
+  traceBellyBody();
+  ctx.clip();
+  const bellyPulse = Math.sin(clock * 5.0) * 0.45;
+  ctx.fillStyle = pal.belly || "#FFFFFF";
+  ctx.beginPath();
+  ctx.ellipse(0, -bry * 1.48, brx * 0.56, bry * 0.62 + bellyPulse * 0.35, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+
+  ctx.save();
+  ctx.translate(0, -bry * 0.62);
+  ctx.scale(1, -1);
+
+  ctx.fillStyle = pal.cheek;
+  ctx.globalAlpha = 0.82;
+  ctx.beginPath();
+  ctx.ellipse(-8.0, 1.4, 2.4, 1.35, 0, 0, Math.PI * 2);
+  ctx.ellipse(8.0, 1.4, 2.4, 1.35, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.globalAlpha = 1;
+
+  ctx.strokeStyle = pal.mouthLine;
+  ctx.lineWidth = 1.7;
+  if (Math.sin(clock * 3.2) > -0.35) {
+    ctx.beginPath();
+    ctx.moveTo(-7.2, -1.8);
+    ctx.lineTo(-4.5, -0.3);
+    ctx.lineTo(-7.2, 1.2);
+    ctx.moveTo(7.2, -1.8);
+    ctx.lineTo(4.5, -0.3);
+    ctx.lineTo(7.2, 1.2);
+    ctx.stroke();
+  } else {
+    const drawPleadEye = (ex) => {
+      ctx.fillStyle = pal.isBlack ? "#FFFDF7" : pal.eye;
+      ctx.beginPath();
+      ctx.ellipse(ex, -0.3, 2.15, 2.35, 0, 0, Math.PI * 2);
+      ctx.fill();
+      if (pal.isBlack) {
+        ctx.fillStyle = "#1D1F28";
+        ctx.beginPath();
+        ctx.ellipse(ex, -0.3, 1.35, 1.45, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.fillStyle = "#FFFFFF";
+      ctx.beginPath();
+      ctx.arc(ex - 0.7, -1.0, 0.85, 0, Math.PI * 2);
+      ctx.arc(ex + 0.6, 0.45, 0.45, 0, Math.PI * 2);
+      ctx.fill();
+    };
+    drawPleadEye(-5.6);
+    drawPleadEye(5.6);
+  }
+
+  ctx.fillStyle = pal.pink;
+  ctx.strokeStyle = pal.mouthLine;
+  ctx.lineWidth = 1.4;
+  ctx.beginPath();
+  ctx.moveTo(-2.6, 0.6);
+  ctx.quadraticCurveTo(-1.3, 2.1, 0, 0.8);
+  ctx.quadraticCurveTo(1.3, 2.1, 2.6, 0.6);
+  ctx.bezierCurveTo(2.3, 3.6, -2.3, 3.6, -2.6, 0.6);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+  ctx.restore();
+
+  const wAlpha = 0.3 + Math.abs(Math.sin(clock * wiggleSpeed)) * 0.35;
+  ctx.strokeStyle = outlineCol;
+  ctx.globalAlpha = wAlpha;
+  ctx.lineWidth = 1.15;
+  ctx.beginPath();
+  ctx.arc(-brx - 3.6, -bry * 0.95, 3.2, 0.72 * Math.PI, 1.28 * Math.PI);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.arc(brx + 3.6, -bry * 0.95, 3.2, -0.28 * Math.PI, 0.28 * Math.PI);
+  ctx.stroke();
+
+  ctx.restore();
 }
 
 function drawPettingHeartsOverlay(ctx, cx, topY, clock) {
@@ -17945,6 +18220,7 @@ const budgetCat = {
   wakeTimer: 0,
   hopTimer: 0,
   isPetting: false,
+  bellyTimer: 0,
   clickBound: false,
 };
 
@@ -17968,11 +18244,13 @@ function updateBudgetVaultCat(ratio) {
         },
         onPetStart: () => {
           budgetCat.isPetting = true;
+          budgetCat.bellyTimer = 3.4;
           budgetCat.wakeTimer = 8.0;
           ensureBudgetCatLoop();
         },
         onPetEnd: () => {
           budgetCat.isPetting = false;
+          budgetCat.bellyTimer = 3.4;
         },
       });
     }
@@ -18014,23 +18292,22 @@ function ensureBudgetCatLoop() {
       const rawEdgeX = cw * pctClamped;
       if (budgetCat.wakeTimer > 0) budgetCat.wakeTimer = Math.max(0, budgetCat.wakeTimer - dt);
       if (budgetCat.hopTimer > 0) budgetCat.hopTimer = Math.max(0, budgetCat.hopTimer - dt);
+      if (budgetCat.bellyTimer > 0 && !budgetCat.isPetting) {
+        budgetCat.bellyTimer = Math.max(0, budgetCat.bellyTimer - dt);
+      }
       const wakeHop = budgetCat.hopTimer > 0 ? Math.sin((budgetCat.hopTimer / 0.34) * Math.PI) * 5.5 : 0;
       const groundY = 45.2 - wakeHop; // Đáy 4 chân chạm khít mép trên thanh hạn mức, chạm vào mới nhảy dậy!
       const isNightSleep = typeof isLateNightHour === "function" && isLateNightHour() && budgetCat.wakeTimer <= 0;
 
-      if (budgetCat.isPetting) {
+      if (budgetCat.isPetting || budgetCat.bellyTimer > 0) {
         const cx = r >= 1.0 ? Math.max(30, cw - 28) : Math.max(24, Math.min(cw - 24, rawEdgeX));
-        const purrSq = Math.sin(budgetCat.clock * 16) * 0.04 - 0.08;
-        drawExactCapooBase(ctx, {
+        drawExactBellyUpCapoo(ctx, {
           x: cx,
-          y: 45.2,
-          faceDir: 0,
-          squash: purrSq,
-          earDroop: 0.14,
-          showShadow: false,
-          faceDraw: drawPettingHappyFace,
+          y: 46.8,
+          clock: budgetCat.clock,
+          isPetting: budgetCat.isPetting,
         });
-        drawPettingHeartsOverlay(ctx, cx, 16, budgetCat.clock);
+        drawPettingHeartsOverlay(ctx, cx, 18, budgetCat.clock);
       } else if (isNightSleep) {
         // Sau 23h: Bé mèo nằm ngủ dẹt đội mũ ngủ y hệt tab Tủ sách ngay trên thanh hạn mức!
         const cx = r >= 1.0 ? Math.max(30, cw - 28) : Math.max(24, Math.min(cw - 24, rawEdgeX));
@@ -19492,14 +19769,15 @@ function openVolumeBookFlip(seriesId, sectionId, volId) {
   const nextVol = curIdx < sortedVols.length - 1 ? sortedVols[curIdx + 1] : null;
 
   const coverImg = resolveImg(v.image) || resolveImg(s.cover);
-  const holo = isSpecialSection(sec) || HOLO_REGEX.test(`${v.title || ""} ${v.note || ""}`);
+  const specialLbl = getSpecialBadgeLabel(sec, v);
+  const holo = Boolean(specialLbl);
   const cp = Number(v.coverPrice) || 0;
   const pp = Number(v.paidPrice) || 0;
   const discPct = cp > 0 && pp <= cp ? Math.round(((cp - pp) / cp) * 100) : 0;
 
   const frontHtml = coverImg
     ? `<img src="${esc(coverImg)}" alt="Tập ${esc(v.number)}" />
-       ${holo ? `<span class="holo-pill mono">ĐB</span>` : ""}`
+       ${specialLbl ? `<span class="holo-pill mono">${specialLbl}</span>` : ""}`
     : `<div class="typo-cover" style="border-left-color:${pubColorVar(s.publisher)}; height:100%;">
          <div class="typo-pub mono">${esc(s.publisher)}</div>
          <div class="typo-title" style="font-size:15px;">${esc(s.title)}<br/><span class="mono" style="font-size:13px; color:var(--accent);">Tập ${esc(v.number)}</span></div>
