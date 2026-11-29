@@ -3452,17 +3452,18 @@ body {
 .hanko-inline {
   display: inline-flex;
   align-items: center;
-  gap: 3px;
-  padding: 0 5px;
-  height: 17px;
+  padding: 2px 6.5px;
   font-family: "IBM Plex Mono", ui-monospace, monospace;
-  font-size: 9px;
-  font-weight: 600;
-  letter-spacing: 0.05em;
-  color: var(--forest);
-  border: 1px solid var(--forest);
-  border-radius: 1.5px;
-  background: var(--forest-soft);
+  font-size: 8.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  line-height: 1.1;
+  color: #F6F5F1;
+  background: rgba(20, 19, 18, 0.82);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 99px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.28);
+  text-transform: uppercase;
   flex-shrink: 0;
 }
 
@@ -4086,11 +4087,9 @@ body {
   top: 0;
   left: 0;
   width: 100%;
-  height: 34px;
+  height: 40px;
   z-index: 6;
-  pointer-events: auto;
-  cursor: pointer;
-  touch-action: manipulation;
+  pointer-events: none;
   display: block;
 }
 
@@ -5821,121 +5820,143 @@ function isCatSoundOn() {
   return isSoundOn() && state.catSoundEnabled !== false;
 }
 
-// Bộ tổng hợp giọng mèo bằng Web Audio (Formant vocal-tract + pitch glide + purr LFO, 0 KB mp3)
-function playCatMeowVoice(opts = {}) {
-  if (!isCatSoundOn()) return;
+function runWithAudioCtx(fn) {
   const ctx = ensureAudioCtx();
   if (!ctx) return;
-  try {
-    const now = ctx.currentTime + (opts.delay || 0);
-    const dur = opts.dur || 0.2;
-    const fStart = opts.fStart || 560;
-    const fPeak = opts.fPeak || 820;
-    const fEnd = opts.fEnd || 640;
-    const peakAt = opts.peakAt || 0.34;
-    const gain = opts.gain || 0.085;
-    const f1Freq = opts.f1 || 960;
-    const f2Freq = opts.f2 || 2250;
-
-    // Nguồn dây thanh: triangle mềm + sine bậc 2 tạo chất giọng tròn mũm mĩm
-    const osc1 = ctx.createOscillator();
-    const osc2 = ctx.createOscillator();
-    osc1.type = "triangle";
-    osc2.type = "sine";
-
-    osc1.frequency.setValueAtTime(fStart, now);
-    osc1.frequency.exponentialRampToValueAtTime(Math.max(120, fPeak), now + dur * peakAt);
-    osc1.frequency.exponentialRampToValueAtTime(Math.max(110, fEnd), now + dur);
-
-    osc2.frequency.setValueAtTime(fStart * 2, now);
-    osc2.frequency.exponentialRampToValueAtTime(Math.max(240, fPeak * 2), now + dur * peakAt);
-    osc2.frequency.exponentialRampToValueAtTime(Math.max(220, fEnd * 2), now + dur);
-
-    const mix = ctx.createGain();
-    const g2 = ctx.createGain();
-    g2.gain.value = 0.32;
-    osc1.connect(mix);
-    osc2.connect(g2);
-    g2.connect(mix);
-
-    // 2 bộ lọc Formant giả lập khẩu hình "m-e-o"
-    const bp1 = ctx.createBiquadFilter();
-    bp1.type = "bandpass";
-    bp1.frequency.setValueAtTime(f1Freq * 0.82, now);
-    bp1.frequency.exponentialRampToValueAtTime(f1Freq * 1.18, now + dur * peakAt);
-    bp1.frequency.exponentialRampToValueAtTime(f1Freq * 0.9, now + dur);
-    bp1.Q.value = 2.6;
-
-    const bp2 = ctx.createBiquadFilter();
-    bp2.type = "bandpass";
-    bp2.frequency.setValueAtTime(f2Freq * 0.88, now);
-    bp2.frequency.exponentialRampToValueAtTime(f2Freq * 1.1, now + dur * peakAt);
-    bp2.frequency.exponentialRampToValueAtTime(f2Freq * 0.85, now + dur);
-    bp2.Q.value = 3.4;
-
-    const outG = ctx.createGain();
-    outG.gain.setValueAtTime(0.0001, now);
-    outG.gain.linearRampToValueAtTime(gain, now + Math.min(0.032, dur * 0.22));
-    outG.gain.setValueAtTime(gain * 0.92, now + dur * 0.58);
-    outG.gain.exponentialRampToValueAtTime(0.0001, now + dur);
-
-    const gForm2 = ctx.createGain();
-    gForm2.gain.value = 0.42;
-
-    mix.connect(bp1);
-    mix.connect(bp2);
-    bp1.connect(outG);
-    bp2.connect(gForm2);
-    gForm2.connect(outG);
-    outG.connect(ctx.destination);
-
-    osc1.start(now);
-    osc2.start(now);
-    osc1.stop(now + dur + 0.025);
-    osc2.stop(now + dur + 0.025);
-  } catch {}
+  if (ctx.state === "running") {
+    fn(ctx);
+  } else {
+    ctx.resume().then(() => {
+      if (ctx.state === "running") fn(ctx);
+    }).catch(() => {});
+  }
 }
 
-function playCatPurrVoice(duration = 0.55, delay = 0) {
+// Bộ tổng hợp giọng mèo con thanh trong dễ thương (mew~ / myaa~ / prrr-mew~, nghe rõ trên loa iPhone)
+function playCatMeowVoice(opts = {}) {
   if (!isCatSoundOn()) return;
-  const ctx = ensureAudioCtx();
-  if (!ctx) return;
-  try {
-    const now = ctx.currentTime + delay;
-    const osc = ctx.createOscillator();
-    osc.type = "sawtooth";
-    osc.frequency.setValueAtTime(54, now);
-    osc.frequency.linearRampToValueAtTime(48, now + duration);
+  runWithAudioCtx((ctx) => {
+    try {
+      const now = ctx.currentTime + (opts.delay || 0);
+      const dur = opts.dur || 0.28;
+      const fStart = opts.fStart || 740;
+      const fPeak = opts.fPeak || 1220;
+      const fEnd = opts.fEnd || 900;
+      const peakAt = opts.peakAt || 0.38;
+      const gain = opts.gain || 0.165;
+      const vibHz = opts.vibHz ?? 6.8;
+      const vibDepth = opts.vibDepth ?? 18;
 
-    const lp = ctx.createBiquadFilter();
-    lp.type = "lowpass";
-    lp.frequency.value = 230;
-    lp.Q.value = 1.6;
+      // Dây thanh mèo con: sine chính trong trẻo + hòa âm bậc 2 mềm mại
+      const osc1 = ctx.createOscillator();
+      const osc2 = ctx.createOscillator();
+      osc1.type = "sine";
+      osc2.type = "triangle";
 
-    const lfo = ctx.createOscillator();
-    lfo.type = "sine";
-    lfo.frequency.value = 24;
-    const lfoDepth = ctx.createGain();
-    lfoDepth.gain.value = 0.038;
+      const tPeak = now + dur * peakAt;
+      const tEnd = now + dur;
+      osc1.frequency.setValueAtTime(fStart, now);
+      osc1.frequency.exponentialRampToValueAtTime(Math.max(200, fPeak), tPeak);
+      osc1.frequency.exponentialRampToValueAtTime(Math.max(180, fEnd), tEnd);
 
-    const amp = ctx.createGain();
-    amp.gain.setValueAtTime(0.0001, now);
-    amp.gain.linearRampToValueAtTime(0.055, now + 0.09);
-    amp.gain.setValueAtTime(0.052, now + Math.max(0.12, duration - 0.14));
-    amp.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+      osc2.frequency.setValueAtTime(fStart * 2, now);
+      osc2.frequency.exponentialRampToValueAtTime(Math.max(400, fPeak * 2), tPeak);
+      osc2.frequency.exponentialRampToValueAtTime(Math.max(360, fEnd * 2), tEnd);
 
-    lfo.connect(lfoDepth);
-    lfoDepth.connect(amp.gain);
+      // Rung nhẹ tự nhiên ở phần ngân ("mew~")
+      let vib = null;
+      if (vibDepth > 0) {
+        vib = ctx.createOscillator();
+        const vibG = ctx.createGain();
+        vib.type = "sine";
+        vib.frequency.value = vibHz;
+        vibG.gain.setValueAtTime(0, now);
+        vibG.gain.linearRampToValueAtTime(vibDepth, tPeak);
+        vibG.gain.linearRampToValueAtTime(vibDepth * 0.4, tEnd);
+        vib.connect(vibG);
+        vibG.connect(osc1.frequency);
+        vib.start(now);
+        vib.stop(tEnd + 0.02);
+      }
 
-    osc.connect(lp);
-    lp.connect(amp);
-    amp.connect(ctx.destination);
+      const mix = ctx.createGain();
+      const g2 = ctx.createGain();
+      g2.gain.value = 0.2;
+      osc1.connect(mix);
+      osc2.connect(g2);
+      g2.connect(mix);
 
-    osc.start(now);
-    lfo.start(now);
-    osc.stop(now + duration + 0.03);
-    lfo.stop(now + duration + 0.03);
-  } catch {}
+      // Khẩu hình mở miệng "m -> e -> o -> w": lowpass mượt, không bao giờ nghe cục như tiếng sủa!
+      const lp = ctx.createBiquadFilter();
+      lp.type = "lowpass";
+      lp.frequency.setValueAtTime(opts.lpStart || 1300, now);
+      lp.frequency.exponentialRampToValueAtTime(opts.lpPeak || 3600, tPeak);
+      lp.frequency.exponentialRampToValueAtTime(opts.lpEnd || 1500, tEnd);
+      lp.Q.value = 1.3;
+
+      // Bao biên độ mở mềm 42ms ("m-") rồi ngân mượt và hạ dần ("-ew~")
+      const outG = ctx.createGain();
+      outG.gain.setValueAtTime(0.0001, now);
+      outG.gain.linearRampToValueAtTime(gain, now + Math.min(0.048, dur * 0.24));
+      outG.gain.setValueAtTime(gain * 0.9, now + dur * 0.62);
+      outG.gain.exponentialRampToValueAtTime(0.0001, tEnd);
+
+      mix.connect(lp);
+      lp.connect(outG);
+      outG.connect(ctx.destination);
+
+      osc1.start(now);
+      osc2.start(now);
+      osc1.stop(tEnd + 0.03);
+      osc2.stop(tEnd + 0.03);
+    } catch {}
+  });
+}
+
+// Tiếng mèo "prrr-mew~" (chirrup/trill) siêu dễ thương khi được vuốt đầu / gãi bụng (nghe rõ trên loa iPhone)
+function playCatPurrVoice(duration = 0.34, delay = 0) {
+  if (!isCatSoundOn()) return;
+  runWithAudioCtx((ctx) => {
+    try {
+      const now = ctx.currentTime + delay;
+      const dur = Math.max(0.24, Math.min(0.48, duration));
+      const tEnd = now + dur;
+
+      const osc = ctx.createOscillator();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(640, now);
+      osc.frequency.exponentialRampToValueAtTime(1060, now + dur * 0.72);
+      osc.frequency.exponentialRampToValueAtTime(920, tEnd);
+
+      // LFO 28Hz tạo tiếng rung lưỡi "prrrrr~" đặc trưng của mèo khi sướng
+      const trill = ctx.createOscillator();
+      const trillFreqG = ctx.createGain();
+      trill.type = "sine";
+      trill.frequency.value = 28;
+      trillFreqG.gain.value = 46;
+      trill.connect(trillFreqG);
+      trillFreqG.connect(osc.frequency);
+
+      const amp = ctx.createGain();
+      amp.gain.setValueAtTime(0.0001, now);
+      amp.gain.linearRampToValueAtTime(0.13, now + 0.045);
+      amp.gain.setValueAtTime(0.11, now + dur * 0.68);
+      amp.gain.exponentialRampToValueAtTime(0.0001, tEnd);
+
+      const lp = ctx.createBiquadFilter();
+      lp.type = "lowpass";
+      lp.frequency.value = 2600;
+
+      osc.connect(lp);
+      lp.connect(amp);
+      amp.connect(ctx.destination);
+
+      osc.start(now);
+      trill.start(now);
+      osc.stop(tEnd + 0.03);
+      trill.stop(tEnd + 0.03);
+    } catch {}
+  });
 }
 
 function getSectionVoice(sectionKey) {
@@ -5948,7 +5969,7 @@ function ensureAudioCtx() {
     const Ctor = window.AudioContext || window.webkitAudioContext;
     if (!Ctor) return null;
     if (!audioCtx) audioCtx = new Ctor();
-    if (audioCtx.state === "suspended") {
+    if (audioCtx.state !== "running") {
       audioCtx.resume().catch(() => {});
     }
     return audioCtx;
@@ -5956,6 +5977,15 @@ function ensureAudioCtx() {
     return null;
   }
 }
+
+// Mở khoá AudioContext chắc chắn trên iOS Safari ngay khi chạm lần đầu hoặc quay lại từ nền
+["touchstart", "touchend", "pointerdown", "click"].forEach((ev) => {
+  document.addEventListener(ev, () => {
+    if (audioCtx && audioCtx.state !== "running" && isSoundOn()) {
+      audioCtx.resume().catch(() => {});
+    }
+  }, { passive: true, capture: true });
+});
 
 // Tạo buffer nhiễu CỐ ĐỊNH (seeded PRNG + chuẩn hoá biên độ) -> không bao giờ bị biến thiên random giữa các lần bấm!
 function getDetNoiseBuffer(ctx, duration, decayPow = 2.6, shape = "decay", seed = 0x54555341) {
@@ -6346,27 +6376,36 @@ const SFX = {
   catTap(isFast = false) {
     this.catStep(isFast);
   },
+  _catMeowIdx: 0,
   catMeow(mood = "normal") {
     if (!isCatSoundOn()) return;
     markSfx();
     if (mood === "happy" || mood === "celebrate") {
-      playCatMeowVoice({ fStart: 590, fPeak: 880, fEnd: 740, dur: 0.14, peakAt: 0.42, gain: 0.085 });
-      playCatMeowVoice({ delay: 0.145, fStart: 660, fPeak: 980, fEnd: 820, dur: 0.17, peakAt: 0.38, gain: 0.09 });
+      playCatMeowVoice({ fStart: 780, fPeak: 1260, fEnd: 980, dur: 0.2, peakAt: 0.42, gain: 0.16 });
+      playCatMeowVoice({ delay: 0.19, fStart: 880, fPeak: 1380, fEnd: 1060, dur: 0.25, peakAt: 0.38, gain: 0.17 });
     } else if (mood === "sleepy") {
-      playCatMeowVoice({ fStart: 420, fPeak: 510, fEnd: 340, dur: 0.28, peakAt: 0.28, f1: 720, f2: 1750, gain: 0.072 });
+      playCatMeowVoice({ fStart: 660, fPeak: 820, fEnd: 580, dur: 0.36, peakAt: 0.3, lpPeak: 2100, vibDepth: 12, gain: 0.14 });
     } else if (mood === "pout" || mood === "sad") {
-      playCatMeowVoice({ fStart: 560, fPeak: 610, fEnd: 340, dur: 0.3, peakAt: 0.2, f1: 780, f2: 1850, gain: 0.082 });
+      playCatMeowVoice({ fStart: 880, fPeak: 1020, fEnd: 600, dur: 0.38, peakAt: 0.24, lpPeak: 2600, vibDepth: 22, gain: 0.155 });
     } else if (mood === "question") {
-      playCatMeowVoice({ fStart: 490, fPeak: 680, fEnd: 860, dur: 0.21, peakAt: 0.65, f1: 980, f2: 2350, gain: 0.085 });
+      playCatMeowVoice({ fStart: 680, fPeak: 960, fEnd: 1290, dur: 0.27, peakAt: 0.55, lpPeak: 3800, vibDepth: 14, gain: 0.165 });
     } else if (mood === "effort") {
-      playCatMeowVoice({ fStart: 410, fPeak: 490, fEnd: 360, dur: 0.13, peakAt: 0.4, f1: 740, f2: 1650, gain: 0.075 });
+      playCatMeowVoice({ fStart: 760, fPeak: 1040, fEnd: 820, dur: 0.2, peakAt: 0.42, lpPeak: 2800, vibDepth: 12, gain: 0.15 });
     } else if (mood === "proud") {
-      playCatMeowVoice({ fStart: 540, fPeak: 820, fEnd: 700, dur: 0.19, peakAt: 0.36, f1: 960, f2: 2280, gain: 0.088 });
+      playCatMeowVoice({ fStart: 780, fPeak: 1240, fEnd: 980, dur: 0.26, peakAt: 0.38, gain: 0.165 });
     } else {
-      playCatMeowVoice({ fStart: 540, fPeak: 820, fEnd: 630, dur: 0.19, peakAt: 0.34, f1: 940, f2: 2220, gain: 0.085 });
+      // 3 sắc thái "mew~" dễ thương xoay vòng để bấm liên tiếp vẫn sinh động
+      const variants = [
+        { fStart: 740, fPeak: 1220, fEnd: 900, dur: 0.27, peakAt: 0.38 },
+        { fStart: 800, fPeak: 1320, fEnd: 980, dur: 0.25, peakAt: 0.4 },
+        { fStart: 700, fPeak: 1140, fEnd: 860, dur: 0.3, peakAt: 0.36 },
+      ];
+      const v = variants[this._catMeowIdx % variants.length];
+      this._catMeowIdx++;
+      playCatMeowVoice({ ...v, gain: 0.165 });
     }
   },
-  catPurr(duration = 0.55) {
+  catPurr(duration = 0.34) {
     if (!isCatSoundOn()) return;
     markSfx();
     playCatPurrVoice(duration, 0);
@@ -6377,35 +6416,35 @@ const SFX = {
   catTired() {
     if (!isCatSoundOn()) return;
     markSfx();
-    playPaperBrush(760, 0.16, 0.055, 0, 0x7705);
-    playCatMeowVoice({ delay: 0.03, fStart: 430, fPeak: 450, fEnd: 290, dur: 0.24, peakAt: 0.18, f1: 680, f2: 1600, gain: 0.068 });
+    playPaperBrush(920, 0.14, 0.045, 0, 0x7705);
+    playCatMeowVoice({ delay: 0.03, fStart: 700, fPeak: 770, fEnd: 520, dur: 0.32, peakAt: 0.22, lpPeak: 2000, vibDepth: 14, gain: 0.14 });
   },
   catCoin() {
     if (!isCatSoundOn()) return;
     markSfx();
-    playCatMeowVoice({ fStart: 580, fPeak: 860, fEnd: 700, dur: 0.16, peakAt: 0.35, gain: 0.08 });
-    playCleanChime(1318.5, 0.12, 0.06, 0.09, 2.0);
-    playCleanChime(1760.0, 0.18, 0.065, 0.16, 2.0);
+    playCatMeowVoice({ fStart: 780, fPeak: 1260, fEnd: 960, dur: 0.24, peakAt: 0.38, gain: 0.16 });
+    playCleanChime(1318.5, 0.12, 0.06, 0.11, 2.0);
+    playCleanChime(1760.0, 0.18, 0.065, 0.18, 2.0);
   },
   catGlassOpen() {
     if (!isCatSoundOn()) return;
     markSfx();
-    playCatMeowVoice({ fStart: 560, fPeak: 870, fEnd: 730, dur: 0.17, peakAt: 0.38, gain: 0.08 });
-    playCleanChime(1046.5, 0.16, 0.048, 0.06, 2.5);
-    playCleanChime(1568.0, 0.2, 0.04, 0.12, 2.5);
+    playCatMeowVoice({ fStart: 760, fPeak: 1250, fEnd: 960, dur: 0.25, peakAt: 0.4, gain: 0.16 });
+    playCleanChime(1046.5, 0.16, 0.05, 0.08, 2.5);
+    playCleanChime(1568.0, 0.2, 0.045, 0.15, 2.5);
   },
   catGlassClose() {
     if (!isCatSoundOn()) return;
     markSfx();
-    playVoiceStrike("marble", 0.82, 0, 0.78);
-    playCatMeowVoice({ delay: 0.05, fStart: 520, fPeak: 780, fEnd: 650, dur: 0.16, peakAt: 0.35, gain: 0.078 });
+    playVoiceStrike("marble", 0.82, 0, 0.72);
+    playCatMeowVoice({ delay: 0.05, fStart: 740, fPeak: 1160, fEnd: 880, dur: 0.24, peakAt: 0.36, gain: 0.155 });
   },
   catKeyTap() {
     if (!isCatSoundOn()) return;
     markSfx();
-    playVoiceStrike("tactile", 1.32, 0, 0.65);
-    playVoiceStrike("tactile", 1.44, 0.055, 0.6);
-    playCatMeowVoice({ delay: 0.09, fStart: 620, fPeak: 930, fEnd: 780, dur: 0.16, peakAt: 0.38, gain: 0.085 });
+    playVoiceStrike("tactile", 1.32, 0, 0.6);
+    playVoiceStrike("tactile", 1.44, 0.055, 0.55);
+    playCatMeowVoice({ delay: 0.09, fStart: 820, fPeak: 1320, fEnd: 1020, dur: 0.24, peakAt: 0.4, gain: 0.165 });
   },
   demoPack() {
     this.filter();
@@ -16017,9 +16056,15 @@ function onCapooTabSwitch(groupName) {
   }
 }
 
-// Chạm nhanh -> nhảy làm biểu cảm | Giữ tay (>240ms) -> xoa đầu lim dim thả tim liên tục!
+// Chạm nhanh -> nhảy làm biểu cảm + kêu "mew~" | Giữ tay (>260ms) -> xoa đầu "prrr-mew~" thả tim liên tục!
 if (catHitBox) {
+  let catPointerActive = false;
+  let activePointerId = null;
+
   const stopPetting = (wasCancel = false) => {
+    if (!catPointerActive && !capoo.petPressTimer && !capoo.petHoldActive) return;
+    catPointerActive = false;
+    activePointerId = null;
     clearTimeout(capoo.petPressTimer);
     capoo.petPressTimer = null;
     if (capoo.petHoldActive) {
@@ -16027,11 +16072,11 @@ if (catHitBox) {
       capoo.isPetting = false;
       // Xoa đầu xong khoái quá lăn ngửa ra làm nũng!
       triggerCapooExpression("bellyup", 3.4, false);
-      SFX.catPurr(0.5);
+      SFX.catPurr(0.34);
       return;
     }
     if (wasCancel || state.catEnabled === false) return;
-    // Chạm nhanh
+    // Chạm nhanh — luôn kêu rõ ràng kể cả chạm liên tiếp
     if (capoo.state === "tired") {
       capoo.wobble = 1.0;
       spawnCapooParticle("sweat", capoo.x + 11, 16, { vx: 20, vy: -30, life: 0.58, size: 2.8 });
@@ -16042,8 +16087,8 @@ if (catHitBox) {
     capoo.idleTimer = 0;
     if (wasAsleep) capoo.state = "idle";
     if (capoo.expr === "bellyup") {
-      // Chạm bụng lúc đang nằm ngửa -> quẫy chân thích thú bắn tim!
-      SFX.catPurr(0.55);
+      // Chạm bụng lúc đang nằm ngửa -> quẫy chân thích thú kêu "prrr-mew~" bắn tim!
+      SFX.catPurr(0.36);
       capoo.exprTimer = 3.2;
       capoo.squashV = 4.2;
       spawnCapooParticle("heart", capoo.x - 11, 11, { vx: -10, vy: -18, life: 0.9, size: 4.8 });
@@ -16059,10 +16104,14 @@ if (catHitBox) {
     e.preventDefault();
     e.stopPropagation();
     if (state.catEnabled === false) return;
+    catPointerActive = true;
+    activePointerId = e.pointerId;
+    try { catHitBox.setPointerCapture(e.pointerId); } catch {}
     ensureAudioCtx();
     capoo.petHoldActive = false;
     clearTimeout(capoo.petPressTimer);
     capoo.petPressTimer = setTimeout(() => {
+      if (!catPointerActive) return;
       capoo.petHoldActive = true;
       capoo.isPetting = true;
       capoo.idleTimer = 0;
@@ -16070,14 +16119,14 @@ if (catHitBox) {
       capoo.expr = "pet";
       capoo.exprTimer = 99;
       capoo.squashV = -2.4;
-      SFX.catPurr(0.75);
+      SFX.catPurr(0.4);
       spawnCapooParticle("heart", capoo.x, 9, { vx: 0, vy: -15, life: 0.9, size: 4.8 });
-    }, 240);
+    }, 260);
   });
 
-  catHitBox.addEventListener("pointerup", () => stopPetting(false));
-  catHitBox.addEventListener("pointerleave", () => {
-    if (capoo.petPressTimer || capoo.petHoldActive) stopPetting(true);
+  catHitBox.addEventListener("pointerup", (e) => {
+    if (activePointerId !== null && e.pointerId !== activePointerId) return;
+    stopPetting(false);
   });
   catHitBox.addEventListener("pointercancel", () => stopPetting(true));
 }
@@ -17985,15 +18034,13 @@ function ensureHunterCatLoop() {
   const stage = document.getElementById("hunterCatStage");
   if (stage) stage.style.paddingTop = state.catEnabled === false ? "0" : "34px";
   const hCvs = document.getElementById("hunterCatCanvas");
-  if (hCvs) {
-    hCvs.style.display = state.catEnabled === false ? "none" : "block";
-    if (!hunterCat.clickBound) {
-      hunterCat.clickBound = true;
-      hCvs.addEventListener("click", () => {
-        if (state.catEnabled === false) return;
-        triggerHunterPounce();
-      });
-    }
+  if (hCvs) hCvs.style.display = state.catEnabled === false ? "none" : "block";
+  if (stage && !hunterCat.clickBound) {
+    hunterCat.clickBound = true;
+    stage.addEventListener("click", (e) => {
+      if (state.catEnabled === false || e.target.closest(".toolbar")) return;
+      triggerHunterPounce();
+    });
   }
   if (hunterCat.rafId !== null) return;
   const view = document.getElementById("view-news");
