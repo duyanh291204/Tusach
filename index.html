@@ -3050,6 +3050,29 @@ body {
   transform: scale(1.01);
 }
 
+.bai-dropzone-sm {
+  flex: 1;
+  min-width: 150px;
+  padding: 10px 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  margin: 0;
+}
+
+.bai-dropzone-sm .dz-title {
+  font-weight: 600;
+  color: var(--ink);
+  font-size: 12px;
+}
+
+.bai-dropzone-sm .dz-sub {
+  font-size: 10.5px;
+  color: var(--muted);
+}
+
 .bai-item {
   position: relative;
   border: 1px solid var(--line-strong);
@@ -4422,6 +4445,9 @@ body {
           <span class="theme-dot-mini" id="themeDotMini"></span>
           <span id="themeLabel">Giấy ấm</span>
         </button>
+        <button class="icon-btn" id="cloudSyncBtn" title="Đăng nhập & Đồng bộ Cloud" style="padding:0 8px;">
+          <svg viewBox="0 0 24 24"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/></svg>
+        </button>
         <button class="icon-btn" id="settingsBtn" title="Cài đặt & Sao lưu">
           <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
         </button>
@@ -4721,6 +4747,9 @@ const DEFAULT_STATE = {
   aiNewsCache: { updatedAt: "", items: [] },
   geminiApiKey: "",
   geminiModel: "",
+  cloudUrl: "",
+  cloudAnonKey: "",
+  cloudLastSyncAt: "",
   lastBackupAt: "",
   lastEntry: {
     publisher: "Kim Đồng",
@@ -7689,13 +7718,16 @@ function openSeriesForm(existingId = null, initialMode = "single") {
           <div class="cover-preview" id="coverPreviewBox">
             ${currentCover ? `<img src="${esc(currentCover)}" alt="" referrerpolicy="no-referrer" />` : "Bìa chữ"}
           </div>
-          <div style="display:flex; flex-wrap:wrap; gap:6px;">
-            <label class="btn btn-sm" style="margin:0;">
-              ${currentCover ? "Đổi ảnh" : "Chọn ảnh từ máy"}
+          <div style="flex:1; min-width:0; display:flex; flex-direction:column; gap:6px;">
+            <label class="bai-dropzone bai-dropzone-sm">
+              <span class="dz-title">Kéo & thả ảnh vào đây</span>
+              <span class="dz-sub">Hoặc chạm để chọn ảnh bìa</span>
               <input type="file" id="coverFileInput" accept="image/*" style="display:none;" />
             </label>
-            <button type="button" class="btn btn-sm btn-danger" id="clearCoverBtn" style="${currentCover ? "" : "display:none;"}">Xoá ảnh</button>
-            <button type="button" class="btn btn-sm" id="undoCoverBtn" style="display:none;">Hoàn tác ảnh</button>
+            <div style="display:flex; flex-wrap:wrap; gap:6px;">
+              <button type="button" class="btn btn-sm btn-danger" id="clearCoverBtn" style="${currentCover ? "" : "display:none;"}">Xoá ảnh</button>
+              <button type="button" class="btn btn-sm" id="undoCoverBtn" style="display:none;">Hoàn tác ảnh</button>
+            </div>
           </div>
         </div>
       </div>
@@ -8302,13 +8334,16 @@ function openSectionForm(seriesId, sectionId = null) {
           <div class="cover-preview" id="secImgPreview" style="cursor:${currentSecImg ? "zoom-in" : "default"};">
             ${currentSecImg ? `<img src="${esc(currentSecImg)}" alt="" />` : "Chưa có"}
           </div>
-          <div style="display:flex; flex-wrap:wrap; gap:6px;">
-            <label class="btn btn-sm" style="margin:0;">
-              ${currentSecImg ? "Đổi ảnh" : "Chọn ảnh"}
+          <div style="flex:1; min-width:0; display:flex; flex-direction:column; gap:6px;">
+            <label class="bai-dropzone bai-dropzone-sm">
+              <span class="dz-title">Kéo & thả ảnh vào đây</span>
+              <span class="dz-sub">Hoặc chạm để chọn ảnh mục</span>
               <input type="file" id="secImgInput" accept="image/*" style="display:none;" />
             </label>
-            <button type="button" class="btn btn-sm btn-danger" id="clearSecImgBtn" style="${currentSecImg ? "" : "display:none;"}">Xoá ảnh</button>
-            <button type="button" class="btn btn-sm" id="undoSecImgBtn" style="display:none;">Hoàn tác ảnh</button>
+            <div style="display:flex; flex-wrap:wrap; gap:6px;">
+              <button type="button" class="btn btn-sm btn-danger" id="clearSecImgBtn" style="${currentSecImg ? "" : "display:none;"}">Xoá ảnh</button>
+              <button type="button" class="btn btn-sm" id="undoSecImgBtn" style="display:none;">Hoàn tác ảnh</button>
+            </div>
           </div>
         </div>
       </div>
@@ -8673,13 +8708,16 @@ function openVolumeForm(seriesId, sectionId, volId = null, prefillVolNum = null)
           <div class="cover-preview" id="volImgPreview" style="cursor:${currentImg ? "zoom-in" : "default"};">
             ${currentImg ? `<img src="${esc(currentImg)}" alt="" />` : "Chưa có"}
           </div>
-          <div style="display:flex; flex-wrap:wrap; gap:6px;">
-            <label class="btn btn-sm" style="margin:0;">
-              ${currentImg ? "Đổi ảnh" : "Chọn ảnh"}
+          <div style="flex:1; min-width:0; display:flex; flex-direction:column; gap:6px;">
+            <label class="bai-dropzone bai-dropzone-sm">
+              <span class="dz-title">Kéo & thả ảnh vào đây</span>
+              <span class="dz-sub">Hoặc chạm để chọn ảnh tập</span>
               <input type="file" id="volImgInput" accept="image/*" style="display:none;" />
             </label>
-            <button type="button" class="btn btn-sm btn-danger" id="clearVolImgBtn" style="${currentImg ? "" : "display:none;"}">Xoá ảnh</button>
-            <button type="button" class="btn btn-sm" id="undoVolImgBtn" style="display:none;">Hoàn tác ảnh</button>
+            <div style="display:flex; flex-wrap:wrap; gap:6px;">
+              <button type="button" class="btn btn-sm btn-danger" id="clearVolImgBtn" style="${currentImg ? "" : "display:none;"}">Xoá ảnh</button>
+              <button type="button" class="btn btn-sm" id="undoVolImgBtn" style="display:none;">Hoàn tác ảnh</button>
+            </div>
           </div>
         </div>
       </div>
@@ -8987,13 +9025,16 @@ function openBulkVolumeForm(seriesId, sectionId) {
         <label>Ảnh chung cho đợt / hộp Boxset (tuỳ chọn)</label>
         <div class="cover-preview-wrap">
           <div class="cover-preview" id="bulkImgPreview">Chưa có</div>
-          <div style="display:flex; flex-wrap:wrap; gap:6px;">
-            <label class="btn btn-sm" style="margin:0;">
-              Chọn ảnh
+          <div style="flex:1; min-width:0; display:flex; flex-direction:column; gap:6px;">
+            <label class="bai-dropzone bai-dropzone-sm">
+              <span class="dz-title">Kéo & thả ảnh vào đây</span>
+              <span class="dz-sub">Hoặc chạm để chọn ảnh chung</span>
               <input type="file" id="bulkImgInput" accept="image/*" style="display:none;" />
             </label>
-            <button type="button" class="btn btn-sm btn-danger" id="clearBulkImgBtn" style="display:none;">Xoá ảnh</button>
-            <button type="button" class="btn btn-sm" id="undoBulkImgBtn" style="display:none;">Hoàn tác ảnh</button>
+            <div style="display:flex; flex-wrap:wrap; gap:6px;">
+              <button type="button" class="btn btn-sm btn-danger" id="clearBulkImgBtn" style="display:none;">Xoá ảnh</button>
+              <button type="button" class="btn btn-sm" id="undoBulkImgBtn" style="display:none;">Hoàn tác ảnh</button>
+            </div>
           </div>
         </div>
       </div>
@@ -9217,11 +9258,8 @@ function openBatchAttachImagesModal(seriesId, sectionId) {
         <div style="font-size:11px;">Thả từng ảnh theo đúng thứ tự tập, hoặc thả nhiều ảnh rồi kéo đổi vị trí bên dưới</div>
       </div>
 
+      <input type="file" id="baiFileInput" accept="image/*" multiple style="display:none;" />
       <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
-        <label class="btn btn-sm btn-primary" style="margin:0;">
-          + Chọn nhiều ảnh
-          <input type="file" id="baiFileInput" accept="image/*" multiple style="display:none;" />
-        </label>
         <button type="button" class="btn btn-sm" id="baiBatchCropBtn" style="display:none;" title="Cắt mẫu 1 ảnh rồi tự áp dụng khung cắt đó cho toàn bộ danh sách">Cắt 1 loạt</button>
         <button type="button" class="btn btn-sm" id="baiReverseBtn" style="display:none;">Đảo ngược thứ tự</button>
         <button type="button" class="btn btn-sm btn-danger" id="baiClearAllBtn" style="display:none;">Xoá hết</button>
@@ -9301,7 +9339,7 @@ function openBatchAttachImagesModal(seriesId, sectionId) {
         applyBtn.disabled = !has || isBusy;
 
         if (!has) {
-          summaryBox.textContent = "Chưa có ảnh nào. Kéo thả ảnh vào khung trên hoặc bấm '+ Chọn nhiều ảnh'.";
+          summaryBox.textContent = "Chưa có ảnh nào. Kéo thả hoặc chạm vào khung trên để chọn ảnh.";
           gridEl.style.display = "none";
           gridEl.innerHTML = "";
           return;
@@ -10098,13 +10136,14 @@ function openQuickCoverModal(initialTab = "single") {
         <div class="small-muted">
           Chọn <strong>nhiều ảnh bìa lộn xộn cùng lúc</strong> (khuyên 10–30 ảnh/lần) → AI tự đọc tên bộ + số tập từng ảnh rồi tự khớp vào đúng bộ & tập trong Tủ của bạn!
         </div>
-        <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
-          <label class="btn btn-sm btn-primary" style="margin:0;">
-            + Chọn nhiều ảnh bìa
-            <input type="file" id="qcMultiLibIn" accept="image/*" multiple style="display:none;" />
-          </label>
-          <button type="button" class="btn btn-sm btn-danger" id="qcMultiClearBtn" style="display:none;">Xoá danh sách</button>
+        <label class="bai-dropzone" style="display:block; margin:0;">
+          <div style="font-weight:600; color:var(--ink); margin-bottom:2px;">Kéo & thả nhiều ảnh bìa vào đây</div>
+          <div style="font-size:11px;">Hoặc chạm vào khung để chọn nhiều ảnh từ máy</div>
+          <input type="file" id="qcMultiLibIn" accept="image/*" multiple style="display:none;" />
+        </label>
+        <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center; justify-content:space-between;">
           <span class="small-muted mono" id="qcMultiCountLbl">Chưa chọn ảnh nào</span>
+          <button type="button" class="btn btn-sm btn-danger" id="qcMultiClearBtn" style="display:none;">Xoá danh sách</button>
         </div>
         <div class="bai-grid" id="qcMultiPreviewGrid" style="display:none; max-height:28dvh;"></div>
         <label class="check-inline">
@@ -12598,13 +12637,16 @@ function openGiftGroupForm(groupId = null) {
           <div class="cover-preview" id="ggCoverPreview">
             ${currentCover ? `<img src="${esc(currentCover)}" alt="" />` : "Chưa có"}
           </div>
-          <div style="display:flex; flex-wrap:wrap; gap:6px;">
-            <label class="btn btn-sm" style="margin:0;">
-              ${currentCover ? "Đổi ảnh" : "Chọn ảnh"}
+          <div style="flex:1; min-width:0; display:flex; flex-direction:column; gap:6px;">
+            <label class="bai-dropzone bai-dropzone-sm">
+              <span class="dz-title">Kéo & thả ảnh vào đây</span>
+              <span class="dz-sub">Hoặc chạm để chọn ảnh bìa</span>
               <input type="file" id="ggCoverInput" accept="image/*" style="display:none;" />
             </label>
-            <button type="button" class="btn btn-sm btn-danger" id="clearGgCoverBtn" style="${currentCover ? "" : "display:none;"}">Xoá ảnh</button>
-            <button type="button" class="btn btn-sm" id="undoGgCoverBtn" style="display:none;">Hoàn tác ảnh</button>
+            <div style="display:flex; flex-wrap:wrap; gap:6px;">
+              <button type="button" class="btn btn-sm btn-danger" id="clearGgCoverBtn" style="${currentCover ? "" : "display:none;"}">Xoá ảnh</button>
+              <button type="button" class="btn btn-sm" id="undoGgCoverBtn" style="display:none;">Hoàn tác ảnh</button>
+            </div>
           </div>
         </div>
       </div>
@@ -12876,13 +12918,16 @@ function openGiftItemForm(groupId, giftId = null) {
           <div class="merch-preview" id="giftImgPreview" style="cursor:${currentImage ? "zoom-in" : "default"};">
             ${currentImage ? `<img src="${esc(currentImage)}" alt="" />` : "Chưa có"}
           </div>
-          <div style="display:flex; flex-wrap:wrap; gap:6px;">
-            <label class="btn btn-sm" style="margin:0;">
-              ${currentImage ? "Đổi ảnh" : "Chọn ảnh"}
+          <div style="flex:1; min-width:0; display:flex; flex-direction:column; gap:6px;">
+            <label class="bai-dropzone bai-dropzone-sm">
+              <span class="dz-title">Kéo & thả ảnh vào đây</span>
+              <span class="dz-sub">Hoặc chạm để chọn ảnh quà</span>
               <input type="file" id="giftImgInput" accept="image/*" style="display:none;" />
             </label>
-            <button type="button" class="btn btn-sm btn-danger" id="clearGiftImgBtn" style="${currentImage ? "" : "display:none;"}">Xoá ảnh</button>
-            <button type="button" class="btn btn-sm" id="undoGiftImgBtn" style="display:none;">Hoàn tác ảnh</button>
+            <div style="display:flex; flex-wrap:wrap; gap:6px;">
+              <button type="button" class="btn btn-sm btn-danger" id="clearGiftImgBtn" style="${currentImage ? "" : "display:none;"}">Xoá ảnh</button>
+              <button type="button" class="btn btn-sm" id="undoGiftImgBtn" style="display:none;">Hoàn tác ảnh</button>
+            </div>
           </div>
         </div>
       </div>
@@ -18124,5 +18169,336 @@ document.getElementById("openTimelapseBtn")?.addEventListener("click", () => {
 });
   </script>
 
+  <script>
+/* ===== cloud-sync.js (Supabase Auth + Storage Sync) ===== */
+"use strict";
+
+let _sbClient = null;
+let _sbClientKey = "";
+let _sbSdkPromise = null;
+
+function loadSupabaseSdk() {
+  if (window.supabase && typeof window.supabase.createClient === "function") {
+    return Promise.resolve(window.supabase);
+  }
+  if (_sbSdkPromise) return _sbSdkPromise;
+  _sbSdkPromise = new Promise((resolve, reject) => {
+    const s = document.createElement("script");
+    s.src = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js";
+    s.async = true;
+    s.onload = () => {
+      if (window.supabase && typeof window.supabase.createClient === "function") resolve(window.supabase);
+      else reject(new Error("Không nạp được Supabase SDK."));
+    };
+    s.onerror = () => {
+      _sbSdkPromise = null;
+      reject(new Error("Lỗi mạng khi tải Supabase SDK."));
+    };
+    document.head.appendChild(s);
+  });
+  return _sbSdkPromise;
+}
+
+async function getSupabaseClient() {
+  const url = String(state.cloudUrl || "").trim().replace(/\/+$/, "");
+  const key = String(state.cloudAnonKey || "").trim();
+  if (!url || !key) return null;
+  const sig = url + "|" + key;
+  if (_sbClient && _sbClientKey === sig) return _sbClient;
+  const sdk = await loadSupabaseSdk();
+  _sbClient = sdk.createClient(url, key, {
+    auth: { persistSession: true, autoRefreshToken: true },
+  });
+  _sbClientKey = sig;
+  return _sbClient;
+}
+
+async function dataUrlToBlob(dataUrl) {
+  const res = await fetch(dataUrl);
+  return await res.blob();
+}
+
+function blobToDataUrl(blob) {
+  return new Promise((resolve, reject) => {
+    const r = new FileReader();
+    r.onload = () => resolve(r.result);
+    r.onerror = reject;
+    r.readAsDataURL(blob);
+  });
+}
+
+async function openCloudSyncModal() {
+  const hasCfg = Boolean((state.cloudUrl || "").trim() && (state.cloudAnonKey || "").trim());
+  let currentUser = null;
+  let initErr = "";
+
+  if (hasCfg) {
+    try {
+      const sb = await getSupabaseClient();
+      const { data } = await sb.auth.getUser();
+      currentUser = data?.user || null;
+    } catch (e) {
+      initErr = e?.message || "Không kết nối được Supabase.";
+    }
+  }
+
+  const bucketName = "tusach-cloud";
+  const lastSyncTxt = state.cloudLastSyncAt
+    ? new Date(state.cloudLastSyncAt).toLocaleString("vi-VN")
+    : "Chưa đồng bộ lần nào";
+
+  const authBlockHtml = !hasCfg
+    ? `<div class="missing-strip">
+         <strong>Chưa kết nối máy chủ Cloud miễn phí (Supabase)</strong>
+         <div class="small-muted" style="margin-top:4px;">
+           Dán <strong>Project URL</strong> và <strong>Anon Public Key</strong> ở bên dưới để bật Đăng nhập & Đồng bộ nhiều máy (iPhone, iPad, Laptop).
+         </div>
+       </div>`
+    : currentUser
+    ? `<div class="quick-box" style="border-color:var(--forest); background:var(--forest-soft);">
+         <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+           <div>
+             <div style="font-size:13px; font-weight:700; color:var(--forest);">Đã đăng nhập</div>
+             <div class="mono" style="font-size:12px; margin-top:2px;">${esc(currentUser.email)}</div>
+           </div>
+           <button type="button" class="btn btn-sm" id="cloudLogoutBtn">Đăng xuất</button>
+         </div>
+         <div class="small-muted mono" style="margin-top:6px;">Lần đồng bộ gần nhất: ${esc(lastSyncTxt)}</div>
+         <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:10px;">
+           <button type="button" class="btn btn-sm btn-primary" id="cloudPushBtn">↑ Đẩy lên Cloud</button>
+           <button type="button" class="btn btn-sm" id="cloudPullBtn">↓ Tải từ Cloud</button>
+         </div>
+         <div id="cloudProgBox" class="small-muted mono" style="margin-top:8px; display:none;"></div>
+       </div>`
+    : `<form id="cloudAuthForm" class="quick-box form-grid" style="gap:9px;">
+         <div class="quick-box-title">Đăng nhập / Đăng ký tài khoản</div>
+         <div class="field">
+           <label>Email</label>
+           <input type="email" name="email" required placeholder="ban@email.com" />
+         </div>
+         <div class="field">
+           <label>Mật khẩu (tối thiểu 6 ký tự)</label>
+           <input type="password" name="password" required minlength="6" placeholder="••••••" />
+         </div>
+         <div style="display:flex; gap:8px;">
+           <button type="submit" class="btn btn-sm btn-primary" data-authact="login" style="flex:1;">Đăng nhập</button>
+           <button type="button" class="btn btn-sm" id="cloudSignUpBtn" style="flex:1;">Đăng ký mới</button>
+         </div>
+         <div id="cloudAuthStatus" class="small-muted" style="display:none;"></div>
+       </form>`;
+
+  const html = `
+    <div class="form-grid">
+      ${initErr ? `<div class="qc-status-box err">${esc(initErr)}</div>` : ""}
+      ${authBlockHtml}
+
+      <details ${hasCfg ? "" : "open"} style="border:1px solid var(--line); border-radius:2px; padding:9px 10px; background:var(--surface);">
+        <summary style="font-size:12px; font-weight:600; cursor:pointer;">Cấu hình Supabase Cloud (miễn phí 1GB ảnh)</summary>
+        <div class="form-grid" style="margin-top:9px; gap:8px;">
+          <div class="small-muted" style="font-size:11.5px; line-height:1.5;">
+            1. Tạo project miễn phí tại <a href="https://supabase.com" target="_blank" rel="noopener noreferrer" style="text-decoration:underline; font-weight:600;">supabase.com</a>.<br/>
+            2. Vào <strong>Storage → New bucket</strong> tạo bucket tên <code>tusach-cloud</code> (Private).<br/>
+            3. Vào <strong>SQL Editor</strong> chạy lệnh tạo quyền cho user tự lưu/đọc thư mục của mình:<br/>
+            <code style="display:block; margin-top:4px; padding:6px; background:var(--surface-2); font-size:10.5px; word-break:break-all;">create policy "own_folder" on storage.objects for all to authenticated using (bucket_id = 'tusach-cloud' and (storage.foldername(name))[1] = auth.uid()::text) with check (bucket_id = 'tusach-cloud' and (storage.foldername(name))[1] = auth.uid()::text);</code>
+            4. Copy <strong>Project URL</strong> & <strong>anon public key</strong> (Settings → API) dán vào đây:
+          </div>
+          <div class="field">
+            <label>Supabase Project URL</label>
+            <input type="url" id="cloudUrlIn" value="${esc(state.cloudUrl || "")}" placeholder="https://xxxx.supabase.co" />
+          </div>
+          <div class="field">
+            <label>Supabase Anon Key</label>
+            <input type="text" id="cloudKeyIn" value="${esc(state.cloudAnonKey || "")}" placeholder="eyJhbGciOi..." />
+          </div>
+          <button type="button" class="btn btn-sm btn-primary" id="saveCloudCfgBtn">Lưu cấu hình Cloud</button>
+        </div>
+      </details>
+    </div>`;
+
+  openModal("Đăng nhập & Đồng bộ Cloud", html, (body) => {
+    const saveCfgBtn = body.querySelector("#saveCloudCfgBtn");
+    if (saveCfgBtn) {
+      saveCfgBtn.addEventListener("click", () => {
+        state.cloudUrl = (body.querySelector("#cloudUrlIn")?.value || "").trim().replace(/\/+$/, "");
+        state.cloudAnonKey = (body.querySelector("#cloudKeyIn")?.value || "").trim();
+        _sbClient = null;
+        _sbClientKey = "";
+        saveState();
+        SFX.success();
+        showToast("Đã lưu cấu hình Cloud.");
+        openCloudSyncModal();
+      });
+    }
+
+    const authForm = body.querySelector("#cloudAuthForm");
+    if (authForm) {
+      const authStatus = body.querySelector("#cloudAuthStatus");
+      const setAuthMsg = (msg, isErr = false) => {
+        authStatus.style.display = "block";
+        authStatus.style.color = isErr ? "var(--danger)" : "var(--forest)";
+        authStatus.textContent = msg;
+      };
+      const runAuth = async (isSignUp) => {
+        if (!authForm.reportValidity()) return;
+        const fd = new FormData(authForm);
+        const email = String(fd.get("email") || "").trim();
+        const password = String(fd.get("password") || "");
+        setAuthMsg(isSignUp ? "Đang tạo tài khoản..." : "Đang đăng nhập...");
+        try {
+          const sb = await getSupabaseClient();
+          const res = isSignUp
+            ? await sb.auth.signUp({ email, password })
+            : await sb.auth.signInWithPassword({ email, password });
+          if (res.error) throw res.error;
+          SFX.success();
+          if (isSignUp && !res.data?.session) {
+            setAuthMsg("Đăng ký xong! Kiểm tra email xác nhận (hoặc tắt Confirm Email trong Supabase Auth) rồi đăng nhập.");
+          } else {
+            showToast("Đăng nhập thành công!");
+            openCloudSyncModal();
+          }
+        } catch (err) {
+          SFX.error();
+          setAuthMsg("Lỗi: " + (err?.message || "Không thể đăng nhập"), true);
+        }
+      };
+      authForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        runAuth(false);
+      });
+      body.querySelector("#cloudSignUpBtn")?.addEventListener("click", () => runAuth(true));
+    }
+
+    const logoutBtn = body.querySelector("#cloudLogoutBtn");
+    if (logoutBtn) {
+      logoutBtn.addEventListener("click", async () => {
+        try {
+          const sb = await getSupabaseClient();
+          await sb.auth.signOut();
+          SFX.close();
+          showToast("Đã đăng xuất.");
+          openCloudSyncModal();
+        } catch {}
+      });
+    }
+
+    const progBox = body.querySelector("#cloudProgBox");
+    const setProg = (msg) => {
+      if (!progBox) return;
+      progBox.style.display = "block";
+      progBox.textContent = msg;
+    };
+
+    const pushBtn = body.querySelector("#cloudPushBtn");
+    if (pushBtn && currentUser) {
+      pushBtn.addEventListener("click", async () => {
+        pushBtn.disabled = true;
+        try {
+          const sb = await getSupabaseClient();
+          compactImagesInState(state);
+          const uidPrefix = currentUser.id;
+          const imgEntries = Object.entries(state.images || {});
+
+          // Kiểm tra danh sách ảnh đã có trên Cloud để chỉ up ảnh mới
+          setProg("Đang kiểm tra ảnh trên Cloud...");
+          const existingSet = new Set();
+          const { data: listed } = await sb.storage.from(bucketName).list(`${uidPrefix}/images`, { limit: 1000 });
+          (listed || []).forEach((f) => existingSet.add(f.name));
+
+          const toUpload = imgEntries.filter(([k]) => !existingSet.has(k));
+          for (let i = 0; i < toUpload.length; i++) {
+            const [k, dataUrl] = toUpload[i];
+            setProg(`Đang tải ảnh mới lên Cloud (${i + 1}/${toUpload.length})...`);
+            const blob = await dataUrlToBlob(dataUrl);
+            const { error: upErr } = await sb.storage
+              .from(bucketName)
+              .upload(`${uidPrefix}/images/${k}`, blob, { upsert: true, contentType: blob.type || "image/jpeg" });
+            if (upErr) throw upErr;
+          }
+
+          setProg("Đang lưu dữ liệu tủ sách lên Cloud...");
+          const metaOnly = { ...state, images: {}, cloudLastSyncAt: new Date().toISOString() };
+          const jsonBlob = new Blob([JSON.stringify(metaOnly)], { type: "application/json" });
+          const { error: metaErr } = await sb.storage
+            .from(bucketName)
+            .upload(`${uidPrefix}/state.json`, jsonBlob, { upsert: true, contentType: "application/json" });
+          if (metaErr) throw metaErr;
+
+          state.cloudLastSyncAt = metaOnly.cloudLastSyncAt;
+          saveState();
+          SFX.success();
+          setProg(`✓ Đã đẩy xong (${toUpload.length} ảnh mới + toàn bộ dữ liệu).`);
+          showToast("Đã đồng bộ lên Cloud thành công!");
+        } catch (err) {
+          SFX.error();
+          setProg("Lỗi đẩy Cloud: " + (err?.message || "Kiểm tra lại bucket & policy tusach-cloud."));
+        } finally {
+          pushBtn.disabled = false;
+        }
+      });
+    }
+
+    const pullBtn = body.querySelector("#cloudPullBtn");
+    if (pullBtn && currentUser) {
+      pullBtn.addEventListener("click", async () => {
+        if (!confirm("Tải dữ liệu từ Cloud sẽ ghi đè dữ liệu hiện tại trên máy này. Tiếp tục?")) return;
+        pullBtn.disabled = true;
+        try {
+          const sb = await getSupabaseClient();
+          const uidPrefix = currentUser.id;
+          setProg("Đang tải dữ liệu từ Cloud...");
+          const { data: metaBlob, error: dlErr } = await sb.storage.from(bucketName).download(`${uidPrefix}/state.json`);
+          if (dlErr) throw dlErr;
+          const parsed = JSON.parse(await metaBlob.text());
+          const migrated = migrateStateData(parsed);
+
+          // Giữ lại cấu hình Cloud hiện tại trên máy
+          migrated.cloudUrl = state.cloudUrl;
+          migrated.cloudAnonKey = state.cloudAnonKey;
+
+          const neededKeys = [...collectReferencedImgKeys(migrated)];
+          const localPool = state.images || {};
+          migrated.images = {};
+
+          for (let i = 0; i < neededKeys.length; i++) {
+            const k = neededKeys[i];
+            if (localPool[k]) {
+              migrated.images[k] = localPool[k];
+              continue;
+            }
+            setProg(`Đang tải ảnh từ Cloud (${i + 1}/${neededKeys.length})...`);
+            const { data: imgBlob } = await sb.storage.from(bucketName).download(`${uidPrefix}/images/${k}`);
+            if (imgBlob) {
+              migrated.images[k] = await blobToDataUrl(imgBlob);
+            }
+          }
+
+          pushUndo("tải dữ liệu từ Cloud");
+          invalidateImgBlobCache();
+          savedIdbImgKeys.clear();
+          state = migrated;
+          state.cloudLastSyncAt = new Date().toISOString();
+          saveState();
+          applyTheme();
+          applyFxLevel();
+          applySoundUI();
+          applyCatVisibility();
+          renderAll();
+          SFX.success();
+          setProg(`✓ Đã tải xong ${state.series.length} đầu sách từ Cloud!`);
+          showToast("Đã đồng bộ từ Cloud về máy!", { undoable: true });
+        } catch (err) {
+          SFX.error();
+          setProg("Lỗi tải Cloud: " + (err?.message || "Chưa có bản sao lưu trên Cloud."));
+        } finally {
+          pullBtn.disabled = false;
+        }
+      });
+    }
+  });
+}
+
+document.getElementById("cloudSyncBtn")?.addEventListener("click", openCloudSyncModal);
+  </script>
 </body>
 </html>
