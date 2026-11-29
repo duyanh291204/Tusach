@@ -8018,7 +8018,22 @@ function openSeriesDetail(seriesId) {
       detachGyro = attachHeroGyroTilt(heroCov);
       if (seriesCoverSrc) {
         heroCov.style.cursor = "zoom-in";
-        heroCov.addEventListener("click", () => openImageLightbox(seriesCoverSrc, s.title, () => openSeriesDetail(seriesId)));
+        heroCov.addEventListener("click", () =>
+          openImageLightbox(seriesCoverSrc, s.title, () => openSeriesDetail(seriesId), {
+            editLabel: "Sửa ảnh bìa",
+            ratio: 2 / 3,
+            cropTitle: `Cắt ảnh bìa — ${s.title}`,
+            onReplace: (newDataUrl) => {
+              pushUndo(`đổi ảnh bìa "${s.title}"`);
+              s.cover = newDataUrl;
+              saveState();
+              renderBooks();
+              SFX.success();
+              showToast("Đã cập nhật ảnh bìa truyện.", { undoable: true });
+              return resolveImg(s.cover);
+            },
+          })
+        );
       }
     }
     body.querySelector("#addSectionBtn").addEventListener("click", () => openSectionForm(seriesId));
@@ -9359,12 +9374,19 @@ function openBatchAttachImagesModal(seriesId, sectionId) {
 }
 
 // Lightbox xem ảnh to chung cho Tập & Quà
-function openImageLightbox(imgSrc, caption, onBack = null) {
+function openImageLightbox(imgSrc, caption, onBack = null, opts = null) {
+  const canEdit = Boolean(opts && typeof opts.onReplace === "function");
+  const editLabel = (opts && opts.editLabel) || "Sửa ảnh bìa";
+  const cropRatio = opts && opts.ratio !== undefined ? opts.ratio : 2 / 3;
+  const cropTitle = (opts && opts.cropTitle) || `Cắt ảnh — ${caption}`;
+
   const html = `
     <div class="img-zoom-wrap">
-      <img src="${esc(imgSrc)}" alt="${esc(caption)}" />
+      <img id="lbZoomImg" src="${esc(imgSrc)}" alt="${esc(caption)}" />
       <div style="font-weight:600; font-size:13.5px;">${esc(caption)}</div>
-      <div class="modal-actions" style="justify-content:flex-end;">
+      ${canEdit ? `<input type="file" id="lbPhotoInput" accept="image/*" style="display:none;" />` : ""}
+      <div class="modal-actions" style="justify-content:${canEdit ? "space-between" : "flex-end"};">
+        ${canEdit ? `<button type="button" class="btn btn-sm" id="lbEditImgBtn">${esc(editLabel)}</button>` : ""}
         <button type="button" class="btn btn-sm btn-primary" id="lbDoneBtn">${onBack ? "Quay lại" : "Đóng"}</button>
       </div>
     </div>`;
@@ -9373,6 +9395,28 @@ function openImageLightbox(imgSrc, caption, onBack = null) {
       if (typeof onBack === "function") onBack();
       else closeModal();
     });
+    if (canEdit) {
+      const fileIn = body.querySelector("#lbPhotoInput");
+      body.querySelector("#lbEditImgBtn").addEventListener("click", () => fileIn.click());
+      fileIn.addEventListener("change", async (e) => {
+        const file = e.target.files?.[0];
+        e.target.value = "";
+        if (!file) return;
+        const cropped = await openImageCropper(file, {
+          ratio: cropRatio,
+          maxW: 760,
+          maxH: 1140,
+          quality: 0.85,
+          title: cropTitle,
+        });
+        if (!cropped) return;
+        const nextSrc = await opts.onReplace(cropped);
+        const imgEl = body.querySelector("#lbZoomImg");
+        if (imgEl && imgEl.isConnected) {
+          imgEl.src = nextSrc || cropped;
+        }
+      });
+    }
   });
 }
 
