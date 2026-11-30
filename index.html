@@ -1035,269 +1035,8 @@ a {
   }
 }
 
-.kpi-card,
-.gift-kpi,
-.panel,
-.phys-stat,
-.merch-card,
-.news-card,
-.section-card,
-.quick-box,
-.books-filter-panel,
-.empty,
-.qc-slot {
-  position: relative;
-  overflow: hidden;
-  background: linear-gradient(180deg, #FFFDF7 0%, #FBF2DE 100%);
-  border: 1px solid rgba(196, 158, 102, 0.36);
-  border-radius: 11px;
-  box-shadow: 0 3px 10px rgba(124, 90, 48, 0.08), inset 0 1px 0 rgba(255, 252, 244, 0.86);
-}
-
-.empty {
-  border-style: dashed;
-}
-
 .kpi-card {
   padding: 11px 12px;
-}
-
-.kpi-card > *,
-.gift-kpi > *,
-.panel > *,
-.phys-stat > *,
-.merch-card > *,
-.news-card > *,
-.section-card > *,
-.quick-box > *,
-.books-filter-panel > *,
-.empty > *,
-.qc-slot > * {
-  position: relative;
-  z-index: 1;
-}
-
-.kpi-card::before,
-.gift-kpi::before,
-.panel::before,
-.phys-stat::before,
-.merch-card::before,
-.news-card::before,
-.section-card::before,
-.quick-box::before,
-.books-filter-panel::before,
-.empty::before,
-.qc-slot::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  pointer-events: none;
-  background: radial-gradient(
-    ellipse 94% 64% at 50% -14%,
-    rgba(246, 198, 114, 0.22) 0%,
-    rgba(242, 186, 94, 0.06) 46%,
-    transparent 76%
-  );
-}
-
-.kpi-card::after,
-.gift-kpi::after,
-.panel::after,
-.phys-stat::after,
-.merch-card::after,
-.news-card::after,
-.section-card::after,
-.quick-box::after,
-.books-filter-panel::after,
-.qc-slot::after {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: 10%;
-  right: 10%;
-  height: 1.5px;
-  z-index: 2;
-  pointer-events: none;
-  border-radius: 99px;
-  background: linear-gradient(90deg, transparent 0%, rgba(242, 188, 98, 0.62) 50%, transparent 100%);
-  box-shadow: 0 1px 8px 1px rgba(242, 186, 94, 0.24);
-}
-
-[data-theme="dark"] .kpi-card,
-[data-theme="dark"] .gift-kpi,
-[data-theme="dark"] .panel,
-[data-theme="dark"] .phys-stat,
-[data-theme="dark"] .merch-card,
-[data-theme="dark"] .news-card,
-[data-theme="dark"] .section-card,
-[data-theme="dark"] .quick-box,
-[data-theme="dark"] .books-filter-panel,
-[data-theme="dark"] .empty,
-[data-theme="dark"] .qc-slot {
-  background: linear-gradient(180deg, rgba(46, 39, 32, 0.86) 0%, rgba(28, 25, 22, 0.96) 56%, rgba(23, 21, 19, 0.98) 100%);
-  border-color: rgba(255, 212, 152, 0.15);
-  box-shadow: 0 5px 16px rgba(0, 0, 0, 0.36), inset 0 1px 0 rgba(255, 222, 168, 0.14);
-}
-
-[data-theme="dark"] .kpi-card::before,
-[data-theme="dark"] .gift-kpi::before,
-[data-theme="dark"] .panel::before,
-[data-theme="dark"] .phys-stat::before,
-[data-theme="dark"] .merch-card::before,
-[data-theme="dark"] .news-card::before,
-[data-theme="dark"] .section-card::before,
-[data-theme="dark"] .quick-box::before,
-[data-theme="dark"] .books-filter-panel::before,
-[data-theme="dark"] .empty::before,
-[data-theme="dark"] .qc-slot::before {
-  background: radial-gradient(
-    ellipse 94% 66% at 50% -14%,
-    rgba(252, 200, 122, 0.19) 0%,
-    rgba(244, 174, 86, 0.06) 46%,
-    transparent 76%
-  );
-}
-
-[data-theme="dark"] .kpi-card::after,
-[data-theme="dark"] .gift-kpi::after,
-[data-theme="dark"] .panel::after,
-[data-theme="dark"] .phys-stat::after,
-[data-theme="dark"] .merch-card::after,
-[data-theme="dark"] .news-card::after,
-[data-theme="dark"] .section-card::after,
-[data-theme="dark"] .quick-box::after,
-[data-theme="dark"] .books-filter-panel::after,
-[data-theme="dark"] .qc-slot::after {
-  background: linear-gradient(90deg, transparent 0%, rgba(255, 214, 148, 0.50) 50%, transparent 100%);
-  box-shadow: 0 1px 9px 1px rgba(255, 196, 108, 0.28);
-}
-
-[data-theme="dark"] .kpi-val,
-[data-theme="dark"] .gift-kpi-val,
-[data-theme="dark"] .phys-val {
-  color: #F7E8D0;
-}
-
-[data-theme="midnight"] .kpi-card,
-[data-theme="midnight"] .gift-kpi,
-[data-theme="midnight"] .panel,
-[data-theme="midnight"] .phys-stat,
-[data-theme="midnight"] .merch-card,
-[data-theme="midnight"] .news-card,
-[data-theme="midnight"] .section-card,
-[data-theme="midnight"] .quick-box,
-[data-theme="midnight"] .books-filter-panel,
-[data-theme="midnight"] .empty,
-[data-theme="midnight"] .qc-slot {
-  background: linear-gradient(180deg, rgba(31, 45, 68, 0.88) 0%, rgba(21, 31, 48, 0.96) 56%, rgba(16, 24, 38, 0.98) 100%);
-  border-color: rgba(232, 244, 255, 0.18);
-  box-shadow: 0 5px 16px rgba(4, 10, 20, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.16);
-}
-
-[data-theme="midnight"] .kpi-card::before,
-[data-theme="midnight"] .gift-kpi::before,
-[data-theme="midnight"] .panel::before,
-[data-theme="midnight"] .phys-stat::before,
-[data-theme="midnight"] .merch-card::before,
-[data-theme="midnight"] .news-card::before,
-[data-theme="midnight"] .section-card::before,
-[data-theme="midnight"] .quick-box::before,
-[data-theme="midnight"] .books-filter-panel::before,
-[data-theme="midnight"] .empty::before,
-[data-theme="midnight"] .qc-slot::before {
-  background: radial-gradient(
-    ellipse 94% 66% at 50% -14%,
-    rgba(255, 255, 255, 0.18) 0%,
-    rgba(232, 244, 255, 0.06) 46%,
-    transparent 76%
-  );
-}
-
-[data-theme="midnight"] .kpi-card::after,
-[data-theme="midnight"] .gift-kpi::after,
-[data-theme="midnight"] .panel::after,
-[data-theme="midnight"] .phys-stat::after,
-[data-theme="midnight"] .merch-card::after,
-[data-theme="midnight"] .news-card::after,
-[data-theme="midnight"] .section-card::after,
-[data-theme="midnight"] .quick-box::after,
-[data-theme="midnight"] .books-filter-panel::after,
-[data-theme="midnight"] .qc-slot::after {
-  background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.58) 50%, transparent 100%);
-  box-shadow: 0 1px 9px 1px rgba(255, 255, 255, 0.28);
-}
-
-[data-theme="midnight"] .kpi-val,
-[data-theme="midnight"] .gift-kpi-val,
-[data-theme="midnight"] .phys-val {
-  color: #F5F9FF;
-}
-
-/* Đồng bộ khung bo góc & ánh hắt nhẹ trên đầu cho ô tìm kiếm, chip lọc, nút trên thanh công cụ & bộ chuyển mục */
-.search-input,
-.icon-btn:not(.undo-ready),
-.chip:not(.active):not(.accent-active),
-.books-filter-btn:not(.is-open):not(.has-active),
-.books-view-btn:not(.is-open) {
-  border-radius: 8px;
-  border-color: rgba(196, 158, 102, 0.36);
-  background:
-    radial-gradient(ellipse 90% 80% at 50% -25%, rgba(248, 200, 114, 0.20) 0%, transparent 72%),
-    linear-gradient(180deg, #FFFDF7 0%, #FBF2DF 100%);
-  box-shadow: inset 0 1px 0 rgba(255, 252, 244, 0.85);
-}
-
-.chip.active,
-.chip.accent-active,
-.btn-primary {
-  border-radius: 8px;
-}
-
-.seg,
-.scope-switch,
-.scope-switch-3 {
-  border-radius: 8px;
-  border-color: rgba(196, 158, 102, 0.38);
-  box-shadow: inset 0 1px 0 rgba(255, 252, 244, 0.72);
-}
-
-[data-theme="dark"] .search-input,
-[data-theme="dark"] .icon-btn:not(.undo-ready),
-[data-theme="dark"] .chip:not(.active):not(.accent-active),
-[data-theme="dark"] .books-filter-btn:not(.is-open):not(.has-active),
-[data-theme="dark"] .books-view-btn:not(.is-open) {
-  border-color: rgba(255, 212, 152, 0.16);
-  background:
-    radial-gradient(ellipse 90% 85% at 50% -28%, rgba(255, 204, 126, 0.16) 0%, transparent 74%),
-    linear-gradient(180deg, rgba(44, 38, 32, 0.90) 0%, rgba(27, 24, 21, 0.98) 100%);
-  box-shadow: inset 0 1px 0 rgba(255, 220, 166, 0.14);
-}
-
-[data-theme="dark"] .seg,
-[data-theme="dark"] .scope-switch,
-[data-theme="dark"] .scope-switch-3 {
-  border-color: rgba(255, 212, 152, 0.18);
-  box-shadow: inset 0 1px 0 rgba(255, 220, 166, 0.12);
-}
-
-[data-theme="midnight"] .search-input,
-[data-theme="midnight"] .icon-btn:not(.undo-ready),
-[data-theme="midnight"] .chip:not(.active):not(.accent-active),
-[data-theme="midnight"] .books-filter-btn:not(.is-open):not(.has-active),
-[data-theme="midnight"] .books-view-btn:not(.is-open) {
-  border-color: rgba(232, 244, 255, 0.18);
-  background:
-    radial-gradient(ellipse 90% 85% at 50% -28%, rgba(255, 255, 255, 0.15) 0%, transparent 74%),
-    linear-gradient(180deg, rgba(30, 44, 66, 0.90) 0%, rgba(20, 30, 46, 0.98) 100%);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
-}
-
-[data-theme="midnight"] .seg,
-[data-theme="midnight"] .scope-switch,
-[data-theme="midnight"] .scope-switch-3 {
-  border-color: rgba(232, 244, 255, 0.20);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
 }
 
 .kpi-label {
@@ -3236,31 +2975,31 @@ body {
   box-shadow: 0 4px 14px rgba(4, 10, 20, 0.45);
 }
 
-/* Thanh LED hắt sáng mờ dịu & ấm ngay dưới bar mỗi tầng (đồng bộ gu đèn tủ kính) */
+/* Thanh LED vàng ấm giữ nguyên độ sáng, blend mềm mịn không gắt cạnh */
 .shelf-bay-meta::after {
   content: "";
   position: absolute;
-  left: 5%;
-  right: 5%;
-  bottom: -3px;
-  height: 2px;
+  left: 6px;
+  right: 6px;
+  bottom: -4px;
+  height: 3.5px;
   border-radius: 99px;
-  background: linear-gradient(90deg, transparent 0%, rgba(232, 186, 112, 0.42) 18%, rgba(248, 220, 162, 0.62) 50%, rgba(232, 186, 112, 0.42) 82%, transparent 100%);
-  filter: blur(0.9px);
+  background: linear-gradient(90deg, transparent 0%, rgba(244, 190, 94, 0.78) 14%, #FFF1C4 50%, rgba(244, 190, 94, 0.78) 86%, transparent 100%);
+  filter: blur(2px);
   box-shadow:
-    0 2px 12px 2px rgba(238, 188, 104, 0.26),
-    0 10px 28px 6px rgba(230, 170, 82, 0.15);
+    0 3px 16px 4px rgba(252, 198, 102, 0.58),
+    0 12px 38px 10px rgba(242, 172, 68, 0.34);
   pointer-events: none;
 }
 
 [data-theme="midnight"] .shelf-bay-meta::after {
-  background: linear-gradient(90deg, transparent 0%, rgba(230, 242, 255, 0.44) 18%, rgba(255, 255, 255, 0.64) 50%, rgba(230, 242, 255, 0.44) 82%, transparent 100%);
+  background: linear-gradient(90deg, transparent 0%, rgba(235, 246, 255, 0.80) 14%, #FFFFFF 50%, rgba(235, 246, 255, 0.80) 86%, transparent 100%);
   box-shadow:
-    0 2px 12px 2px rgba(255, 255, 255, 0.24),
-    0 10px 28px 6px rgba(232, 244, 255, 0.14);
+    0 3px 16px 4px rgba(255, 255, 255, 0.56),
+    0 12px 38px 10px rgba(232, 244, 255, 0.30);
 }
 
-/* Khoang kệ sạch, ánh đèn mờ dịu toả ngang từ trên xuống */
+/* Khoang kệ có luồng sáng ấm giữ nguyên cường độ, tan loang mềm mượt từ trên xuống */
 .shelf-row {
   position: relative;
   display: flex;
@@ -3270,15 +3009,15 @@ body {
   min-height: 206px;
   overflow-x: auto;
   scrollbar-width: none;
-  background: radial-gradient(ellipse 96% 58% at 50% 0%, rgba(240, 192, 112, 0.14) 0%, rgba(232, 174, 88, 0.05) 48%, transparent 80%);
+  background: radial-gradient(ellipse 98% 68% at 50% 0%, rgba(255, 206, 114, 0.28) 0%, rgba(246, 182, 82, 0.13) 38%, rgba(238, 166, 66, 0.04) 68%, transparent 88%);
 }
 
 [data-theme="dark"] .shelf-row {
-  background: radial-gradient(ellipse 96% 60% at 50% 0%, rgba(242, 194, 116, 0.15) 0%, rgba(234, 174, 86, 0.05) 48%, transparent 82%);
+  background: radial-gradient(ellipse 98% 70% at 50% 0%, rgba(255, 208, 118, 0.30) 0%, rgba(246, 182, 82, 0.14) 38%, rgba(238, 164, 64, 0.04) 68%, transparent 88%);
 }
 
 [data-theme="midnight"] .shelf-row {
-  background: radial-gradient(ellipse 96% 60% at 50% 0%, rgba(242, 248, 255, 0.13) 0%, rgba(226, 240, 255, 0.04) 48%, transparent 82%);
+  background: radial-gradient(ellipse 98% 70% at 50% 0%, rgba(255, 255, 255, 0.24) 0%, rgba(235, 246, 255, 0.11) 38%, rgba(220, 236, 255, 0.03) 68%, transparent 88%);
 }
 
 .shelf-row::-webkit-scrollbar {
@@ -3318,28 +3057,28 @@ body {
     inset 0 -1px 2px rgba(4, 10, 20, 0.48);
 }
 
-/* Dải đèn LED mờ dịu hắt xuống từ gầm mỗi tấm kệ */
+/* Dải đèn LED dưới gầm kệ: giữ độ sáng vàng ấm & blend mềm mịn */
 .shelf-plank::after {
   content: "";
   position: absolute;
-  left: 6%;
-  right: 6%;
-  bottom: -2px;
-  height: 2px;
+  left: 8px;
+  right: 8px;
+  bottom: -3px;
+  height: 3.5px;
   border-radius: 99px;
-  background: linear-gradient(90deg, transparent 0%, rgba(232, 186, 112, 0.38) 18%, rgba(248, 220, 162, 0.56) 50%, rgba(232, 186, 112, 0.38) 82%, transparent 100%);
-  filter: blur(0.9px);
+  background: linear-gradient(90deg, transparent 0%, rgba(244, 190, 94, 0.74) 14%, #FFF0C0 50%, rgba(244, 190, 94, 0.74) 86%, transparent 100%);
+  filter: blur(2px);
   box-shadow:
-    0 3px 12px 2px rgba(238, 186, 102, 0.24),
-    0 10px 26px 5px rgba(230, 168, 80, 0.14);
+    0 4px 16px 4px rgba(252, 196, 98, 0.54),
+    0 13px 36px 9px rgba(240, 168, 66, 0.30);
   pointer-events: none;
 }
 
 [data-theme="midnight"] .shelf-plank::after {
-  background: linear-gradient(90deg, transparent 0%, rgba(230, 242, 255, 0.40) 18%, rgba(255, 255, 255, 0.58) 50%, rgba(230, 242, 255, 0.40) 82%, transparent 100%);
+  background: linear-gradient(90deg, transparent 0%, rgba(235, 246, 255, 0.78) 14%, #FFFFFF 50%, rgba(235, 246, 255, 0.78) 86%, transparent 100%);
   box-shadow:
-    0 3px 12px 2px rgba(255, 255, 255, 0.22),
-    0 10px 26px 5px rgba(232, 244, 255, 0.13);
+    0 4px 16px 4px rgba(255, 255, 255, 0.52),
+    0 13px 36px 9px rgba(232, 244, 255, 0.28);
 }
 
 /* Cụm 1 bộ sách trên kệ + hiệu ứng nhấc nhẹ gọn gàng (bỏ will-change thường trực để iOS mượt mèo) */
@@ -4577,32 +4316,32 @@ body {
   box-shadow: inset 0 1px 16px rgba(4, 10, 20, 0.45);
 }
 
-/* Luồng sáng khuếch tán rất nhẹ từ nóc tủ (không cắt vệt gắt, hoà mịn vào đèn thanh) */
+/* Luồng sáng khuếch tán mềm ấm rọi từ nóc tủ hoà mịn vào đèn thanh */
 .cabinet-spot {
   position: absolute;
-  top: -6px;
-  width: 72%;
-  height: 58%;
+  top: -10px;
+  width: 76%;
+  height: 70%;
   pointer-events: none;
   z-index: 1;
-  opacity: 0.42;
-  background: radial-gradient(ellipse 68% 72% at 50% 0%, rgba(240, 202, 134, 0.14) 0%, rgba(232, 184, 102, 0.04) 54%, transparent 84%);
+  opacity: 0.78;
+  background: radial-gradient(ellipse 68% 72% at 50% 0%, rgba(255, 222, 152, 0.24) 0%, rgba(248, 196, 108, 0.09) 46%, transparent 84%);
   transition: opacity 0.35s ease;
 }
 
-.cabinet-spot-left { left: 0; }
-.cabinet-spot-right { right: 0; }
+.cabinet-spot-left { left: -4%; }
+.cabinet-spot-right { right: -4%; }
 
 [data-theme="dark"] .cabinet-spot {
-  background: radial-gradient(ellipse 68% 72% at 50% 0%, rgba(240, 198, 126, 0.15) 0%, rgba(228, 174, 88, 0.05) 54%, transparent 84%);
+  background: radial-gradient(ellipse 68% 74% at 50% 0%, rgba(255, 214, 136, 0.28) 0%, rgba(246, 184, 88, 0.11) 48%, transparent 84%);
 }
 
 [data-theme="midnight"] .cabinet-spot {
-  background: radial-gradient(ellipse 68% 72% at 50% 0%, rgba(242, 248, 255, 0.14) 0%, rgba(228, 240, 255, 0.04) 54%, transparent 84%);
+  background: radial-gradient(ellipse 68% 74% at 50% 0%, rgba(255, 255, 255, 0.24) 0%, rgba(235, 245, 255, 0.09) 48%, transparent 84%);
 }
 
 .cabinet-frame.is-open .cabinet-spot {
-  opacity: 0.56;
+  opacity: 1;
 }
 
 /* Bụi lấp lánh bay trong luồng đèn spotlight */
@@ -4661,26 +4400,26 @@ body {
   z-index: 1;
 }
 
-/* Đèn thanh âm tủ ánh sáng mờ dịu & loang sương ấm đúng kiểu ảnh mẫu */
+/* Đèn thanh âm tủ: giữ nguyên độ sáng vàng ấm rực dịu & blend sương mượt xuống dưới y hệt ảnh mẫu */
 .cabinet-led {
   position: absolute;
-  top: 5px;
+  top: 4px;
   left: 4%;
   right: 4%;
-  height: 2px;
+  height: 4px;
   border-radius: 99px;
   background: linear-gradient(
     90deg,
     transparent 0%,
-    rgba(236, 198, 128, 0.38) 12%,
-    rgba(248, 224, 168, 0.64) 50%,
-    rgba(236, 198, 128, 0.38) 88%,
+    rgba(252, 214, 134, 0.72) 12%,
+    #FFF4CE 50%,
+    rgba(252, 214, 134, 0.72) 88%,
     transparent 100%
   );
-  filter: blur(0.75px);
+  filter: blur(1.8px);
   box-shadow:
-    0 2px 10px 2px rgba(236, 190, 110, 0.24),
-    0 10px 28px 8px rgba(226, 172, 86, 0.16);
+    0 3px 16px 4px rgba(255, 214, 128, 0.56),
+    0 14px 44px 14px rgba(248, 188, 92, 0.36);
   z-index: 2;
   pointer-events: none;
   transition: opacity 0.4s ease, box-shadow 0.4s ease;
@@ -4689,42 +4428,44 @@ body {
 .cabinet-led::after {
   content: "";
   position: absolute;
-  top: -5px;
+  top: -4px;
   left: -6%;
   right: -6%;
-  height: 92px;
+  height: 124px;
   pointer-events: none;
   background: linear-gradient(
     180deg,
-    rgba(242, 200, 126, 0.20) 0%,
-    rgba(234, 184, 102, 0.10) 34%,
-    rgba(226, 170, 84, 0.03) 68%,
+    rgba(255, 224, 154, 0.42) 0%,
+    rgba(250, 198, 112, 0.22) 28%,
+    rgba(242, 180, 88, 0.08) 58%,
+    rgba(235, 168, 76, 0.02) 80%,
     transparent 100%
   );
-  mask-image: linear-gradient(90deg, transparent 0%, #000 14%, #000 86%, transparent 100%);
-  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 14%, #000 86%, transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0%, #000 12%, #000 88%, transparent 100%);
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 12%, #000 88%, transparent 100%);
 }
 
 [data-theme="dark"] .cabinet-led {
   background: linear-gradient(
     90deg,
     transparent 0%,
-    rgba(232, 192, 120, 0.42) 12%,
-    rgba(248, 222, 166, 0.66) 50%,
-    rgba(232, 192, 120, 0.42) 88%,
+    rgba(252, 206, 120, 0.78) 12%,
+    #FFF2C6 50%,
+    rgba(252, 206, 120, 0.78) 88%,
     transparent 100%
   );
   box-shadow:
-    0 2px 12px 2px rgba(236, 188, 106, 0.28),
-    0 12px 32px 10px rgba(226, 170, 82, 0.18);
+    0 3px 18px 5px rgba(255, 206, 114, 0.64),
+    0 16px 48px 16px rgba(245, 178, 78, 0.42);
 }
 
 [data-theme="dark"] .cabinet-led::after {
   background: linear-gradient(
     180deg,
-    rgba(244, 202, 128, 0.22) 0%,
-    rgba(234, 184, 100, 0.11) 36%,
-    rgba(224, 168, 80, 0.03) 70%,
+    rgba(255, 218, 142, 0.46) 0%,
+    rgba(248, 192, 102, 0.24) 30%,
+    rgba(238, 174, 80, 0.09) 60%,
+    rgba(228, 162, 68, 0.02) 82%,
     transparent 100%
   );
 }
@@ -4733,42 +4474,43 @@ body {
   background: linear-gradient(
     90deg,
     transparent 0%,
-    rgba(226, 240, 255, 0.42) 12%,
-    rgba(255, 255, 255, 0.68) 50%,
-    rgba(226, 240, 255, 0.42) 88%,
+    rgba(236, 246, 255, 0.78) 12%,
+    #FFFFFF 50%,
+    rgba(236, 246, 255, 0.78) 88%,
     transparent 100%
   );
   box-shadow:
-    0 2px 12px 2px rgba(255, 255, 255, 0.26),
-    0 12px 32px 10px rgba(230, 244, 255, 0.16);
+    0 3px 18px 5px rgba(255, 255, 255, 0.58),
+    0 16px 48px 16px rgba(232, 244, 255, 0.34);
 }
 
 [data-theme="midnight"] .cabinet-led::after {
   background: linear-gradient(
     180deg,
-    rgba(244, 250, 255, 0.19) 0%,
-    rgba(230, 242, 255, 0.09) 36%,
-    rgba(220, 236, 255, 0.025) 70%,
+    rgba(255, 255, 255, 0.38) 0%,
+    rgba(236, 246, 255, 0.19) 30%,
+    rgba(224, 238, 255, 0.07) 60%,
+    rgba(215, 232, 255, 0.015) 82%,
     transparent 100%
   );
 }
 
 .cabinet-frame.is-open .cabinet-led {
   box-shadow:
-    0 2px 14px 3px rgba(242, 198, 118, 0.34),
-    0 14px 36px 12px rgba(232, 178, 90, 0.22);
+    0 3px 20px 6px rgba(255, 220, 140, 0.68),
+    0 18px 54px 18px rgba(248, 192, 96, 0.44);
 }
 
 [data-theme="dark"] .cabinet-frame.is-open .cabinet-led {
   box-shadow:
-    0 2px 15px 3px rgba(242, 196, 114, 0.38),
-    0 14px 38px 12px rgba(232, 176, 86, 0.24);
+    0 3px 22px 6px rgba(255, 212, 122, 0.74),
+    0 18px 56px 18px rgba(246, 182, 82, 0.48);
 }
 
 [data-theme="midnight"] .cabinet-frame.is-open .cabinet-led {
   box-shadow:
-    0 2px 15px 3px rgba(255, 255, 255, 0.34),
-    0 14px 38px 12px rgba(234, 246, 255, 0.20);
+    0 3px 22px 6px rgba(255, 255, 255, 0.68),
+    0 18px 56px 18px rgba(236, 246, 255, 0.40);
 }
 
 /* Bệ đáy tủ kính có ánh hắt nhẹ bên dưới hình cầu */
@@ -5665,6 +5407,277 @@ body {
 }
 .modal-cat-canvas.show {
   display: block;
+}
+
+/* ============================
+   7. ĐỒNG BỘ PHONG CÁCH Ô KÍNH MỜ ÁNH SÁNG ẤM (ĐÈN BÀN / GIẤY ẤM) & ÁNH TRẮNG (XANH ĐÊM)
+   Đặt cuối cùng trong bảng CSS để không bị bất kỳ luật cũ nào ghi đè!
+   ============================ */
+
+/* A. Các ô thẻ lớn: KPI, Panel, Quy đổi kệ, Thẻ quà, Thẻ săn kèo, Thẻ mục, Hộp nhanh, Bảng lọc */
+.kpi-card,
+.gift-kpi,
+.panel,
+.phys-stat,
+.merch-card,
+.news-card,
+.section-card,
+.quick-box,
+.books-filter-panel,
+.empty,
+.qc-slot {
+  position: relative;
+  overflow: hidden;
+  border-radius: 11px;
+  border: 1px solid rgba(196, 158, 102, 0.40);
+  background:
+    radial-gradient(ellipse 88% 72% at 50% 0%, rgba(255, 248, 228, 0.85) 0%, transparent 72%),
+    linear-gradient(180deg, #FFFDF7 0%, #F8EED8 100%);
+  box-shadow:
+    0 4px 14px rgba(124, 90, 48, 0.09),
+    inset 0 1px 0 rgba(255, 255, 252, 0.94),
+    inset 0 -1px 0 rgba(196, 158, 102, 0.18);
+}
+
+.empty {
+  border-style: dashed;
+}
+
+.kpi-card > *,
+.gift-kpi > *,
+.panel > *,
+.phys-stat > *,
+.merch-card > *,
+.news-card > *,
+.section-card > *,
+.quick-box > *,
+.books-filter-panel > *,
+.empty > *,
+.qc-slot > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* Đèn bàn: kính tối phủ sương ấm mềm mại, sáng nhẹ ở mép trên & tan đều xuống lòng ô y hệt ảnh mẫu */
+[data-theme="dark"] .kpi-card,
+[data-theme="dark"] .gift-kpi,
+[data-theme="dark"] .panel,
+[data-theme="dark"] .phys-stat,
+[data-theme="dark"] .merch-card,
+[data-theme="dark"] .news-card,
+[data-theme="dark"] .section-card,
+[data-theme="dark"] .quick-box,
+[data-theme="dark"] .books-filter-panel,
+[data-theme="dark"] .empty,
+[data-theme="dark"] .qc-slot {
+  border-color: rgba(255, 224, 180, 0.19);
+  background:
+    radial-gradient(ellipse 96% 80% at 50% -18%, rgba(255, 214, 156, 0.16) 0%, rgba(220, 172, 114, 0.05) 48%, transparent 78%),
+    radial-gradient(ellipse 80% 55% at 50% 112%, rgba(232, 182, 118, 0.08) 0%, transparent 72%),
+    linear-gradient(180deg, rgba(46, 41, 36, 0.88) 0%, rgba(30, 27, 24, 0.94) 55%, rgba(23, 21, 19, 0.98) 100%);
+  box-shadow:
+    0 6px 18px rgba(0, 0, 0, 0.36),
+    inset 0 1px 0 rgba(255, 232, 196, 0.22),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.35);
+}
+
+[data-theme="dark"] .kpi-val,
+[data-theme="dark"] .gift-kpi-val,
+[data-theme="dark"] .phys-val {
+  color: #F7ECDB;
+}
+
+/* Xanh đêm: cùng độ sâu kính mờ nhưng ánh sáng trắng tinh sạch */
+[data-theme="midnight"] .kpi-card,
+[data-theme="midnight"] .gift-kpi,
+[data-theme="midnight"] .panel,
+[data-theme="midnight"] .phys-stat,
+[data-theme="midnight"] .merch-card,
+[data-theme="midnight"] .news-card,
+[data-theme="midnight"] .section-card,
+[data-theme="midnight"] .quick-box,
+[data-theme="midnight"] .books-filter-panel,
+[data-theme="midnight"] .empty,
+[data-theme="midnight"] .qc-slot {
+  border-color: rgba(255, 255, 255, 0.20);
+  background:
+    radial-gradient(ellipse 96% 80% at 50% -18%, rgba(255, 255, 255, 0.16) 0%, rgba(226, 240, 255, 0.05) 48%, transparent 78%),
+    radial-gradient(ellipse 80% 55% at 50% 112%, rgba(235, 246, 255, 0.08) 0%, transparent 72%),
+    linear-gradient(180deg, rgba(31, 45, 68, 0.88) 0%, rgba(21, 31, 48, 0.94) 55%, rgba(16, 24, 38, 0.98) 100%);
+  box-shadow:
+    0 6px 18px rgba(4, 10, 20, 0.42),
+    inset 0 1px 0 rgba(255, 255, 255, 0.24),
+    inset 0 -1px 0 rgba(4, 10, 20, 0.40);
+}
+
+[data-theme="midnight"] .kpi-val,
+[data-theme="midnight"] .gift-kpi-val,
+[data-theme="midnight"] .phys-val {
+  color: #F6FAFF;
+}
+
+/* B. Thanh tìm kiếm, nút thanh công cụ, nút header, chip lọc & bộ chuyển mục (Tất cả / Truyện / Sách, Danh sách / Tủ kính) */
+.search-input,
+.search-wrap .search-input,
+.icon-btn:not(.undo-ready),
+.chip:not(.active):not(.accent-active),
+.books-filter-btn:not(.is-open):not(.has-active),
+.books-view-btn:not(.is-open),
+.view-pop,
+.fab-action,
+.sort-select {
+  border-radius: 9px;
+  border: 1px solid rgba(196, 158, 102, 0.38);
+  background:
+    radial-gradient(ellipse 92% 85% at 50% -20%, rgba(255, 249, 232, 0.85) 0%, transparent 74%),
+    linear-gradient(180deg, #FFFDF8 0%, #F7ECDA 100%);
+  box-shadow:
+    0 2px 8px rgba(124, 90, 48, 0.07),
+    inset 0 1px 0 rgba(255, 255, 252, 0.92);
+}
+
+.scope-switch-3,
+.scope-switch,
+.seg {
+  border-radius: 10px;
+  border: 1px solid rgba(196, 158, 102, 0.42);
+  background:
+    radial-gradient(ellipse 92% 85% at 50% -20%, rgba(255, 249, 232, 0.80) 0%, transparent 74%),
+    linear-gradient(180deg, #FFFDF7 0%, #F5E8CE 100%);
+  box-shadow:
+    0 3px 10px rgba(124, 90, 48, 0.08),
+    inset 0 1px 0 rgba(255, 255, 252, 0.90);
+}
+
+.seg {
+  border-radius: 8px;
+}
+
+.scope-switch-3 button,
+.scope-switch button,
+.seg button {
+  background: transparent;
+}
+
+.scope-switch-3 button + button,
+.scope-switch button + button,
+.seg button + button {
+  border-left: 1px solid rgba(196, 158, 102, 0.28);
+}
+
+.scope-switch-3 button.active,
+.scope-switch button.active,
+.seg button.active,
+.chip.active,
+.btn-primary,
+.books-filter-btn.is-open,
+.books-filter-btn.has-active,
+.books-view-btn.is-open {
+  background: linear-gradient(180deg, #F6E2B8 0%, #E9CB92 100%);
+  color: #3B2818;
+  border-color: #CFA864;
+  box-shadow:
+    0 2px 10px rgba(168, 114, 48, 0.20),
+    inset 0 1px 0 rgba(255, 252, 244, 0.78);
+}
+
+.chip.active,
+.chip.accent-active,
+.btn-primary,
+.books-filter-btn.is-open,
+.books-filter-btn.has-active,
+.books-view-btn.is-open {
+  border-radius: 9px;
+}
+
+/* Đèn bàn: kính tối mờ sang trọng cho toàn bộ ô lọc, tìm kiếm & thanh Tất cả / Truyện / Sách */
+[data-theme="dark"] .search-input,
+[data-theme="dark"] .search-wrap .search-input,
+[data-theme="dark"] .icon-btn:not(.undo-ready),
+[data-theme="dark"] .chip:not(.active):not(.accent-active),
+[data-theme="dark"] .books-filter-btn:not(.is-open):not(.has-active),
+[data-theme="dark"] .books-view-btn:not(.is-open),
+[data-theme="dark"] .view-pop,
+[data-theme="dark"] .fab-action,
+[data-theme="dark"] .sort-select,
+[data-theme="dark"] .scope-switch-3,
+[data-theme="dark"] .scope-switch,
+[data-theme="dark"] .seg {
+  border-color: rgba(255, 224, 180, 0.19);
+  background:
+    radial-gradient(ellipse 94% 85% at 50% -22%, rgba(255, 214, 156, 0.15) 0%, rgba(220, 172, 114, 0.04) 50%, transparent 78%),
+    linear-gradient(180deg, rgba(44, 39, 34, 0.90) 0%, rgba(28, 25, 22, 0.96) 58%, rgba(22, 20, 18, 0.98) 100%);
+  box-shadow:
+    0 4px 12px rgba(0, 0, 0, 0.32),
+    inset 0 1px 0 rgba(255, 232, 196, 0.20),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.34);
+}
+
+[data-theme="dark"] .scope-switch-3 button + button,
+[data-theme="dark"] .scope-switch button + button,
+[data-theme="dark"] .seg button + button {
+  border-left-color: rgba(255, 224, 180, 0.14);
+}
+
+[data-theme="dark"] .scope-switch-3 button.active,
+[data-theme="dark"] .scope-switch button.active,
+[data-theme="dark"] .seg button.active,
+[data-theme="dark"] .chip.active,
+[data-theme="dark"] .btn-primary,
+[data-theme="dark"] .books-filter-btn.is-open,
+[data-theme="dark"] .books-filter-btn.has-active,
+[data-theme="dark"] .books-view-btn.is-open {
+  background: linear-gradient(180deg, #F6F1E8 0%, #E7DFD2 100%);
+  color: #181614;
+  border-color: rgba(255, 240, 214, 0.65);
+  box-shadow:
+    0 0 14px rgba(255, 212, 150, 0.24),
+    inset 0 1px 0 rgba(255, 255, 255, 0.85);
+}
+
+/* Xanh đêm: kính xanh đêm ánh trắng tinh sạch cho toàn bộ ô lọc, tìm kiếm & thanh Tất cả / Truyện / Sách */
+[data-theme="midnight"] .search-input,
+[data-theme="midnight"] .search-wrap .search-input,
+[data-theme="midnight"] .icon-btn:not(.undo-ready),
+[data-theme="midnight"] .chip:not(.active):not(.accent-active),
+[data-theme="midnight"] .books-filter-btn:not(.is-open):not(.has-active),
+[data-theme="midnight"] .books-view-btn:not(.is-open),
+[data-theme="midnight"] .view-pop,
+[data-theme="midnight"] .fab-action,
+[data-theme="midnight"] .sort-select,
+[data-theme="midnight"] .scope-switch-3,
+[data-theme="midnight"] .scope-switch,
+[data-theme="midnight"] .seg {
+  border-color: rgba(255, 255, 255, 0.20);
+  background:
+    radial-gradient(ellipse 94% 85% at 50% -22%, rgba(255, 255, 255, 0.15) 0%, rgba(226, 240, 255, 0.04) 50%, transparent 78%),
+    linear-gradient(180deg, rgba(30, 44, 66, 0.90) 0%, rgba(20, 30, 46, 0.96) 58%, rgba(15, 23, 36, 0.98) 100%);
+  box-shadow:
+    0 4px 12px rgba(4, 10, 20, 0.36),
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    inset 0 -1px 0 rgba(4, 10, 20, 0.38);
+}
+
+[data-theme="midnight"] .scope-switch-3 button + button,
+[data-theme="midnight"] .scope-switch button + button,
+[data-theme="midnight"] .seg button + button {
+  border-left-color: rgba(255, 255, 255, 0.14);
+}
+
+[data-theme="midnight"] .scope-switch-3 button.active,
+[data-theme="midnight"] .scope-switch button.active,
+[data-theme="midnight"] .seg button.active,
+[data-theme="midnight"] .chip.active,
+[data-theme="midnight"] .btn-primary,
+[data-theme="midnight"] .books-filter-btn.is-open,
+[data-theme="midnight"] .books-filter-btn.has-active,
+[data-theme="midnight"] .books-view-btn.is-open {
+  background: linear-gradient(180deg, #FFFFFF 0%, #E4EEF9 100%);
+  color: #0E1521;
+  border-color: rgba(255, 255, 255, 0.72);
+  box-shadow:
+    0 0 14px rgba(255, 255, 255, 0.24),
+    inset 0 1px 0 #FFFFFF;
 }
 </style>
 </head>
