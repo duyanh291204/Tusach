@@ -539,7 +539,7 @@ a {
   background: var(--surface-2);
 }
 
-/* Ảnh bìa xoá phông nhẹ phía sau + nền đen mờ loang giúp chữ nổi rõ cho Dòng & Danh sách Quà */
+/* Ảnh bìa giữ nguyên màu gốc (xoá phông rất nhẹ) + quầng đen mờ loang nhỏ ôm sát từng cụm chữ */
 .row-bg-cover {
   position: absolute;
   inset: 0;
@@ -554,48 +554,64 @@ a {
   object-fit: cover;
   object-position: center 25%;
   display: block;
-  transform: scale(1.04);
-  filter: blur(1.2px) saturate(1.05);
+  transform: scale(1.03);
+  filter: blur(1px);
   opacity: 1;
 }
 
-.row-bg-cover::after {
+.row-text-scrim {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  flex-direction: column;
+  max-width: 100%;
+  min-width: 0;
+}
+
+.has-bg-cover .row-text-scrim::before {
   content: "";
   position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    90deg,
-    rgba(10, 9, 8, 0.74) 0%,
-    rgba(10, 9, 8, 0.44) 52%,
-    rgba(10, 9, 8, 0.72) 100%
+  inset: -14px -22px;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse 70% 68% at 50% 50%,
+    rgba(6, 5, 4, 0.72) 0%,
+    rgba(6, 5, 4, 0.46) 42%,
+    rgba(6, 5, 4, 0.14) 72%,
+    rgba(6, 5, 4, 0) 100%
   );
+}
+
+.has-bg-cover .row-text-scrim.is-right::before {
+  inset: -14px -20px;
 }
 
 .book-row.has-bg-cover,
 .gift-group-card.has-bg-cover {
   color: #FFFFFF;
-  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.88), 0 0 10px rgba(0, 0, 0, 0.45);
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.94), 0 0 8px rgba(0, 0, 0, 0.62);
 }
 
 .book-row.has-bg-cover {
-  border-bottom-color: rgba(255, 255, 255, 0.14);
+  border-bottom-color: rgba(255, 255, 255, 0.16);
 }
 
 .book-row.has-bg-cover .small-muted,
 .gift-group-card.has-bg-cover .small-muted {
-  color: rgba(255, 255, 255, 0.86);
+  color: rgba(255, 255, 255, 0.92);
 }
 
 .gift-group-card.has-bg-cover .tag {
-  background: rgba(14, 13, 12, 0.64);
-  border-color: rgba(255, 255, 255, 0.24);
+  background: rgba(14, 13, 12, 0.68);
+  border-color: rgba(255, 255, 255, 0.28);
   color: #F6F5F1;
   text-shadow: none;
 }
 
 .gift-group-card.has-bg-cover .tag-accent {
-  background: rgba(156, 78, 36, 0.84);
-  border-color: rgba(255, 210, 180, 0.48);
+  background: rgba(156, 78, 36, 0.88);
+  border-color: rgba(255, 210, 180, 0.5);
   color: #FFFFFF;
 }
 
@@ -8399,10 +8415,12 @@ function renderBooks() {
           <div class="book-row fx-card-in ${coverSrc ? "has-bg-cover" : ""}" style="--stagger:${idx}" data-id="${s.id}">
             ${coverSrc ? `<div class="row-bg-cover"><img src="${esc(coverSrc)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" /></div>` : ""}
             <div style="min-width:0;">
-              <div style="font-weight:600; display:flex; align-items:center; gap:5px; min-width:0;"><span style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${esc(s.title)}</span>${isSeriesFull(s) ? `<span class="hanko-inline">FULL</span>` : ""}</div>
-              <div class="small-muted" style="margin-top:2px;">${esc(s.publisher)} · ${esc(s.category)} · ${secCount} mục · ${esc(s.status || "Đang theo")}</div>
+              <div class="row-text-scrim">
+                <div style="font-weight:600; display:flex; align-items:center; gap:5px; min-width:0;"><span style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${esc(s.title)}</span>${isSeriesFull(s) ? `<span class="hanko-inline">FULL</span>` : ""}</div>
+                <div class="small-muted" style="margin-top:2px;">${esc(s.publisher)} · ${esc(s.category)} · ${secCount} mục · ${esc(s.status || "Đang theo")}</div>
+              </div>
             </div>
-            <div style="text-align:right;">
+            <div class="row-text-scrim is-right" style="text-align:right; align-items:flex-end;">
               <div class="mono" style="font-size:12.5px; font-weight:600;">${vols.length} tập</div>
               <div class="mono small-muted">${fmtMoney(spent)}</div>
             </div>
@@ -13836,14 +13854,16 @@ function renderMerch() {
         <div class="gift-group-card fx-card-in ${thumbSrc ? "has-bg-cover" : ""}" style="--stagger:${idx}" data-open-group="${g.id}">
           ${thumbSrc ? `<div class="row-bg-cover"><img src="${esc(thumbSrc)}" alt="" loading="lazy" decoding="async" /></div>` : ""}
           <div style="flex:1; min-width:0;">
-            <div style="font-size:13.5px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${esc(g.title)}</div>
-            <div class="merch-meta" style="margin-top:5px;">
-              <span class="tag">${esc(g.publisher)}</span>
-              <span class="tag tag-accent mono">${st.qty} quà</span>
-              ${st.hunting ? `<span class="tag mono">Đang săn ${st.hunting}</span>` : ""}
+            <div class="row-text-scrim">
+              <div style="font-size:13.5px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${esc(g.title)}</div>
+              <div class="merch-meta" style="margin-top:5px;">
+                <span class="tag">${esc(g.publisher)}</span>
+                <span class="tag tag-accent mono">${st.qty} quà</span>
+                ${st.hunting ? `<span class="tag mono">Đang săn ${st.hunting}</span>` : ""}
+              </div>
             </div>
           </div>
-          <div style="text-align:right; flex-shrink:0;">
+          <div class="row-text-scrim is-right" style="text-align:right; align-items:flex-end; flex-shrink:0;">
             <div class="mono" style="font-size:13px; font-weight:600;">${fmtMoney(st.spent)}</div>
             <div class="small-muted" style="margin-top:2px;">Mở →</div>
           </div>
