@@ -5300,16 +5300,134 @@ body {
   color: #F4F9FF;
 }
 
-/* B. Ô tìm kiếm, nút thanh công cụ, chip lọc, nút header & thanh chuyển mục */
+/* Thanh chuyển 4 mục (Toàn tủ / Hành trình / Cuối tháng / Cuối năm) */
+.scope-switch-4 {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  background: var(--surface);
+  margin-bottom: 8px;
+  overflow: hidden;
+}
+
+.scope-switch-4 button {
+  height: 32px;
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--muted);
+  background: transparent;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 3px;
+  white-space: nowrap;
+}
+
+.scope-switch-4 button.active {
+  font-weight: 600;
+}
+
+/* Chỉnh ngày mua nhanh (từng quyển & cả lô) */
+.date-pick-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(60px, 1fr));
+  gap: 6px;
+  max-height: 34dvh;
+  overflow-y: auto;
+  padding: 2px;
+}
+
+.date-vol-pill {
+  height: 34px;
+  padding: 0 6px;
+  border-radius: 7px;
+  font-size: 11.5px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.date-vol-pill.selected {
+  background: var(--active-bg) !important;
+  color: var(--active-ink) !important;
+  border-color: var(--active-border) !important;
+}
+
+.date-row-list {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  max-height: 50dvh;
+  overflow-y: auto;
+  padding-right: 2px;
+}
+
+.date-row-item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 144px;
+  gap: 8px;
+  align-items: center;
+  padding: 7px 10px;
+  border-radius: 8px;
+}
+
+.date-row-item input[type="date"] {
+  height: 32px;
+  min-height: 32px;
+  padding: 2px 7px;
+  font-size: 13px;
+  border-radius: 6px;
+  border: 1px solid var(--line-strong);
+  background: var(--bg);
+}
+
+.flip-quick-date {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px;
+  margin-top: 4px;
+  border-radius: 9px;
+}
+
+.flip-quick-date input[type="date"] {
+  flex: 1;
+  min-width: 0;
+  height: 30px;
+  padding: 2px 8px;
+  font-size: 13px;
+  border-radius: 6px;
+  border: 1px solid var(--line-strong);
+  background: var(--bg);
+}
+
+/* B. Ô tìm kiếm, nút bấm trong & ngoài modal, ô tập gọn, thẻ tập, chip lọc, thanh chuyển mục (đồng bộ hiệu ứng kính lõm) */
 .search-input,
 .search-wrap .search-input,
 .icon-btn:not(.undo-ready),
+.btn:not(.btn-primary):not(.btn-accent):not(.btn-danger),
 .chip:not(.active):not(.accent-active),
+.ck-btn:not(.active),
+.preset-chip,
+.check-inline,
+.boxset-hint,
+.vol-compact-cell:not(.is-boxset-cell):not(.is-limited-cell),
+.vol-card:not(.is-boxset-card):not(.is-limited-card),
+.date-vol-pill:not(.selected),
+.date-row-item,
+.flip-quick-date,
 .books-filter-btn:not(.is-open):not(.has-active),
 .books-view-btn:not(.is-open),
 .view-pop,
 .fab-action,
 .sort-select,
+.scope-switch-4,
 .scope-switch-3,
 .scope-switch,
 .seg {
@@ -5321,27 +5439,42 @@ body {
     inset 0 1px 0 rgba(255, 255, 255, 0.94);
 }
 
+.btn-danger {
+  border-radius: 8px;
+  background: rgba(168, 53, 40, 0.08);
+  border-color: rgba(168, 53, 40, 0.52);
+  box-shadow:
+    inset 0 0 9px rgba(255, 210, 204, 0.45),
+    inset 0 1px 0 rgba(255, 232, 228, 0.72);
+}
+
 .chip:not(.active):not(.accent-active),
+.ck-btn:not(.active),
+.preset-chip,
 .seg {
   border-radius: 7px;
 }
 
+.scope-switch-4 button,
 .scope-switch-3 button,
 .scope-switch button,
 .seg button {
   background: transparent;
 }
 
+.scope-switch-4 button + button,
 .scope-switch-3 button + button,
 .scope-switch button + button,
 .seg button + button {
   border-left: 1px solid rgba(186, 146, 88, 0.28);
 }
 
+.scope-switch-4 button.active,
 .scope-switch-3 button.active,
 .scope-switch button.active,
 .seg button.active,
 .chip.active,
+.ck-btn.active,
 .btn-primary,
 .books-filter-btn.is-open,
 .books-filter-btn.has-active,
@@ -5353,7 +5486,8 @@ body {
 }
 
 .chip.active,
-.chip.accent-active {
+.chip.accent-active,
+.ck-btn.active {
   border-radius: 7px;
 }
 
@@ -5364,16 +5498,27 @@ body {
   border-radius: 8px;
 }
 
-/* Đèn bàn: nút / chip / thanh chuyển mục / ô tìm kiếm ám vàng nhẹ hết mức */
+/* Đèn bàn: đồng bộ kính lõm viền sáng trong cho toàn bộ nút, ô tập & thanh chuyển mục */
 [data-theme="dark"] .search-input,
 [data-theme="dark"] .search-wrap .search-input,
 [data-theme="dark"] .icon-btn:not(.undo-ready),
+[data-theme="dark"] .btn:not(.btn-primary):not(.btn-accent):not(.btn-danger),
 [data-theme="dark"] .chip:not(.active):not(.accent-active),
+[data-theme="dark"] .ck-btn:not(.active),
+[data-theme="dark"] .preset-chip,
+[data-theme="dark"] .check-inline,
+[data-theme="dark"] .boxset-hint,
+[data-theme="dark"] .vol-compact-cell:not(.is-boxset-cell):not(.is-limited-cell),
+[data-theme="dark"] .vol-card:not(.is-boxset-card):not(.is-limited-card),
+[data-theme="dark"] .date-vol-pill:not(.selected),
+[data-theme="dark"] .date-row-item,
+[data-theme="dark"] .flip-quick-date,
 [data-theme="dark"] .books-filter-btn:not(.is-open):not(.has-active),
 [data-theme="dark"] .books-view-btn:not(.is-open),
 [data-theme="dark"] .view-pop,
 [data-theme="dark"] .fab-action,
 [data-theme="dark"] .sort-select,
+[data-theme="dark"] .scope-switch-4,
 [data-theme="dark"] .scope-switch-3,
 [data-theme="dark"] .scope-switch,
 [data-theme="dark"] .seg {
@@ -5384,16 +5529,27 @@ body {
     inset 0 1px 0 rgba(255, 248, 228, 0.26);
 }
 
+[data-theme="dark"] .btn-danger {
+  background: rgba(216, 98, 89, 0.10);
+  border-color: rgba(216, 98, 89, 0.56);
+  box-shadow:
+    inset 0 0 10px rgba(216, 98, 89, 0.18),
+    inset 0 1px 0 rgba(255, 185, 178, 0.28);
+}
+
+[data-theme="dark"] .scope-switch-4 button + button,
 [data-theme="dark"] .scope-switch-3 button + button,
 [data-theme="dark"] .scope-switch button + button,
 [data-theme="dark"] .seg button + button {
   border-left-color: rgba(255, 244, 214, 0.14);
 }
 
+[data-theme="dark"] .scope-switch-4 button.active,
 [data-theme="dark"] .scope-switch-3 button.active,
 [data-theme="dark"] .scope-switch button.active,
 [data-theme="dark"] .seg button.active,
 [data-theme="dark"] .chip.active,
+[data-theme="dark"] .ck-btn.active,
 [data-theme="dark"] .btn-primary,
 [data-theme="dark"] .books-filter-btn.is-open,
 [data-theme="dark"] .books-filter-btn.has-active,
@@ -5404,16 +5560,27 @@ body {
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.90);
 }
 
-/* Xanh đêm: nút / chip / thanh chuyển mục / ô tìm kiếm sáng trắng sạch */
+/* Xanh đêm: đồng bộ kính lõm viền sáng trắng sạch cho toàn bộ nút, ô tập & thanh chuyển mục */
 [data-theme="midnight"] .search-input,
 [data-theme="midnight"] .search-wrap .search-input,
 [data-theme="midnight"] .icon-btn:not(.undo-ready),
+[data-theme="midnight"] .btn:not(.btn-primary):not(.btn-accent):not(.btn-danger),
 [data-theme="midnight"] .chip:not(.active):not(.accent-active),
+[data-theme="midnight"] .ck-btn:not(.active),
+[data-theme="midnight"] .preset-chip,
+[data-theme="midnight"] .check-inline,
+[data-theme="midnight"] .boxset-hint,
+[data-theme="midnight"] .vol-compact-cell:not(.is-boxset-cell):not(.is-limited-cell),
+[data-theme="midnight"] .vol-card:not(.is-boxset-card):not(.is-limited-card),
+[data-theme="midnight"] .date-vol-pill:not(.selected),
+[data-theme="midnight"] .date-row-item,
+[data-theme="midnight"] .flip-quick-date,
 [data-theme="midnight"] .books-filter-btn:not(.is-open):not(.has-active),
 [data-theme="midnight"] .books-view-btn:not(.is-open),
 [data-theme="midnight"] .view-pop,
 [data-theme="midnight"] .fab-action,
 [data-theme="midnight"] .sort-select,
+[data-theme="midnight"] .scope-switch-4,
 [data-theme="midnight"] .scope-switch-3,
 [data-theme="midnight"] .scope-switch,
 [data-theme="midnight"] .seg {
@@ -5424,16 +5591,27 @@ body {
     inset 0 1px 0 rgba(255, 255, 255, 0.27);
 }
 
+[data-theme="midnight"] .btn-danger {
+  background: rgba(224, 107, 102, 0.11);
+  border-color: rgba(224, 107, 102, 0.56);
+  box-shadow:
+    inset 0 0 10px rgba(224, 107, 102, 0.18),
+    inset 0 1px 0 rgba(255, 196, 192, 0.28);
+}
+
+[data-theme="midnight"] .scope-switch-4 button + button,
 [data-theme="midnight"] .scope-switch-3 button + button,
 [data-theme="midnight"] .scope-switch button + button,
 [data-theme="midnight"] .seg button + button {
   border-left-color: rgba(255, 255, 255, 0.14);
 }
 
+[data-theme="midnight"] .scope-switch-4 button.active,
 [data-theme="midnight"] .scope-switch-3 button.active,
 [data-theme="midnight"] .scope-switch button.active,
 [data-theme="midnight"] .seg button.active,
 [data-theme="midnight"] .chip.active,
+[data-theme="midnight"] .ck-btn.active,
 [data-theme="midnight"] .btn-primary,
 [data-theme="midnight"] .books-filter-btn.is-open,
 [data-theme="midnight"] .books-filter-btn.has-active,
@@ -6157,6 +6335,8 @@ function migrateStateData(rawObj) {
               coverPrice: Math.max(0, Number(v.coverPrice) || 0),
               paidPrice: Math.max(0, Number(v.paidPrice) || 0),
               date: v.date || todayISO(),
+              dateCustom: Boolean(v.dateCustom),
+              memoryTag: v.memoryTag || "",
               isLegacy: Boolean(v.isLegacy),
               image: v.image || "",
               readState: v.readState || "Chưa đọc",
@@ -8705,7 +8885,7 @@ function splitTotalExact(total, count) {
   return Array.from({ length: count }, (_, idx) => base + (idx < rem ? 1 : 0));
 }
 
-function addBatchVolumesToSection(section, { from, to, priceMode, coverInput, paidInput, discount, date, isLegacy = false, image, note }) {
+function addBatchVolumesToSection(section, { from, to, priceMode, coverInput, paidInput, discount, date, isLegacy = false, dateCustom = false, memoryTag = "", image, note }) {
   const f = Math.round(Number(from));
   const t = Math.round(Number(to));
   const count = t - f + 1;
@@ -8731,6 +8911,8 @@ function addBatchVolumesToSection(section, { from, to, priceMode, coverInput, pa
       coverPrice: coverParts[i],
       paidPrice: paidParts[i],
       date: date || todayISO(),
+      dateCustom: Boolean(dateCustom || (date && date !== todayISO())),
+      memoryTag: memoryTag || "",
       isLegacy: Boolean(isLegacy),
       image: image || "",
       readState: "Chưa đọc",
@@ -10070,9 +10252,12 @@ function openSeriesDetail(seriesId) {
     </div>
     ${sectionsHtml}
 
-    <div class="modal-actions" style="justify-content:space-between;">
+    <div class="modal-actions" style="justify-content:space-between; flex-wrap:wrap;">
       <button type="button" class="btn btn-sm btn-danger" id="delSeriesBtn">Xoá bộ này</button>
-      <button type="button" class="btn btn-sm" id="editSeriesBtn">Sửa thông tin bộ</button>
+      <div style="display:flex; gap:6px; flex-wrap:wrap;">
+        ${allVols.length ? `<button type="button" class="btn btn-sm" id="seriesBatchDateBtn">Ngày mua cả bộ</button>` : ""}
+        <button type="button" class="btn btn-sm" id="editSeriesBtn">Sửa thông tin bộ</button>
+      </div>
     </div>`;
 
   let detachGyro = null;
@@ -10116,6 +10301,8 @@ function openSeriesDetail(seriesId) {
     const emptyBtn = body.querySelector("#emptyCreateSecBtn");
     if (emptyBtn) emptyBtn.addEventListener("click", () => openSectionForm(seriesId));
     body.querySelector("#editSeriesBtn").addEventListener("click", () => openSeriesForm(seriesId));
+    const sDateBtn = body.querySelector("#seriesBatchDateBtn");
+    if (sDateBtn) sDateBtn.addEventListener("click", () => openBatchDateModal(seriesId, null));
     body.querySelector("#delSeriesBtn").addEventListener("click", () => {
       if (!confirm(`Xoá bộ "${s.title}" cùng toàn bộ ${sections.length} mục và ${allVols.length} tập?`)) return;
       pushUndo(`xoá bộ "${s.title}"`);
@@ -10385,6 +10572,7 @@ function openSectionDetail(seriesId, sectionId) {
     <div class="crumb-bar">
       <button type="button" class="btn btn-sm" id="backToSeriesBtn">← ${esc(s.title.slice(0, 24))}</button>
       <div style="display:flex; gap:5px; flex-wrap:wrap; justify-content:flex-end;">
+        ${vols.length ? `<button type="button" class="btn btn-sm" id="batchDateBtn" title="Chỉnh ngày mua từng quyển hoặc cả lô để đồng bộ vào Kỷ niệm">Ngày mua</button>` : ""}
         <button type="button" class="btn btn-sm" id="batchAttachImgBtn" title="Chọn nhiều ảnh cùng lúc để gắn nhanh theo thứ tự tập">Gắn ảnh</button>
         <button type="button" class="btn btn-sm" id="editSecBtn">Sửa mục</button>
         <button type="button" class="btn btn-sm btn-danger" id="delSecBtn">Xoá mục</button>
@@ -10470,6 +10658,8 @@ function openSectionDetail(seriesId, sectionId) {
         else if (stillS) openSeriesDetail(seriesId);
       });
     }
+    const bdBtn = body.querySelector("#batchDateBtn");
+    if (bdBtn) bdBtn.addEventListener("click", () => openBatchDateModal(seriesId, sectionId));
     body.querySelector("#batchAttachImgBtn").addEventListener("click", () => openBatchAttachImagesModal(seriesId, sectionId));
     body.querySelector("#addOneVolBtn").addEventListener("click", () => openVolumeForm(seriesId, sectionId));
     body.querySelector("#addBulkVolBtn").addEventListener("click", () => openBulkVolumeForm(seriesId, sectionId));
@@ -10480,6 +10670,346 @@ function openSectionDetail(seriesId, sectionId) {
         else openVolumeForm(seriesId, sectionId, btn.dataset.volId);
       });
     });
+  });
+}
+
+
+// Định dạng ngày ISO (YYYY-MM-DD) sang DD/MM/YYYY dễ đọc
+function fmtDateVNShort(iso) {
+  if (!iso || !/^\d{4}-\d{2}-\d{2}/.test(iso)) return "—";
+  const [y, m, d] = iso.slice(0, 10).split("-");
+  return `${d}/${m}/${y}`;
+}
+
+// Chỉnh ngày mua CẢ LÔ (nhiều tập) hoặc TỪNG QUYỂN — tự đồng bộ thẳng vào Kỷ niệm!
+function openBatchDateModal(seriesId, sectionId = null) {
+  const s = state.series.find((x) => x.id === seriesId);
+  if (!s) return;
+  const sec = sectionId ? (s.sections || []).find((x) => x.id === sectionId) : null;
+
+  const entries = [];
+  if (sec) {
+    [...(sec.volumes || [])]
+      .sort((a, b) => (Number(a.number) || 0) - (Number(b.number) || 0))
+      .forEach((v) => entries.push({ sec, vol: v }));
+  } else {
+    (s.sections || []).forEach((sc) => {
+      [...(sc.volumes || [])]
+        .sort((a, b) => (Number(a.number) || 0) - (Number(b.number) || 0))
+        .forEach((v) => entries.push({ sec: sc, vol: v }));
+    });
+  }
+
+  if (!entries.length) {
+    showToast("Chưa có tập nào để chỉnh ngày mua.");
+    return;
+  }
+
+  const nums = entries.map((e) => Number(e.vol.number) || 0).filter((n) => Number.isFinite(n));
+  const minNum = nums.length ? Math.min(...nums) : 1;
+  const maxNum = nums.length ? Math.max(...nums) : 1;
+  const defaultDate = entries[0]?.vol?.date && /^\d{4}-\d{2}-\d{2}/.test(entries[0].vol.date)
+    ? entries[0].vol.date.slice(0, 10)
+    : todayISO();
+
+  const shiftDateISO = (daysDelta) => {
+    const d = new Date();
+    d.setDate(d.getDate() + daysDelta);
+    const pad = (x) => String(x).padStart(2, "0");
+    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  };
+
+  let tabMode = "batch"; // "batch" | "each"
+  let batchScope = "all"; // "all" | "range" | "pick"
+  const pickedIds = new Set(entries.map((e) => e.vol.id));
+
+  const titleStr = sec ? `${s.title} / ${sec.name} — Ngày mua` : `${s.title} — Ngày mua cả bộ`;
+  const goBack = () => {
+    if (sec) openSectionDetail(seriesId, sec.id);
+    else openSeriesDetail(seriesId);
+  };
+
+  const html = `
+    <div class="form-grid" style="gap:10px;">
+      <div class="scope-switch" id="bdModeSwitch" style="margin-bottom:0;">
+        <button type="button" class="active" data-bdm="batch">Chỉnh cả lô (nhiều tập)</button>
+        <button type="button" data-bdm="each">Chỉnh từng quyển (${entries.length})</button>
+      </div>
+
+      <!-- TAB 1: CHỈNH CẢ LÔ -->
+      <form id="bdBatchForm" class="form-grid" style="gap:10px;">
+        <div class="small-muted">
+          Đặt cùng 1 ngày mua cho cả đống tập mua chung 1 đợt — tự động gom thành mốc <strong>Hành trình</strong> & đồng bộ vào <strong>Kỷ niệm</strong>.
+        </div>
+
+        <div class="field">
+          <label>Áp dụng cho các tập</label>
+          <div class="scope-switch-3" id="bdScopeSwitch" style="margin-bottom:0;">
+            <button type="button" class="active" data-bds="all">Tất cả (${entries.length})</button>
+            <button type="button" data-bds="range">Theo khoảng</button>
+            <button type="button" data-bds="pick">Tự chọn</button>
+          </div>
+        </div>
+
+        <div id="bdRangeBox" class="form-row-2" style="display:none;">
+          <div class="field">
+            <label>Từ tập</label>
+            <input type="number" step="0.5" id="bdFromIn" value="${esc(minNum)}" />
+          </div>
+          <div class="field">
+            <label>Đến tập</label>
+            <input type="number" step="0.5" id="bdToIn" value="${esc(maxNum)}" />
+          </div>
+        </div>
+
+        <div id="bdPickBox" style="display:none;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+            <span class="small-muted" id="bdPickCountLbl">Đã chọn ${entries.length}/${entries.length} tập</span>
+            <div style="display:flex; gap:5px;">
+              <button type="button" class="btn btn-sm" id="bdPickAllBtn" style="height:25px; font-size:11px;">Chọn hết</button>
+              <button type="button" class="btn btn-sm" id="bdPickNoneBtn" style="height:25px; font-size:11px;">Bỏ hết</button>
+            </div>
+          </div>
+          <div class="date-pick-grid" id="bdPickGrid">
+            ${entries
+              .map(({ sec: sc, vol: v }) => {
+                const lbl = v.title ? v.title.slice(0, 10) : `T.${v.number}`;
+                const subTitle = sec ? lbl : `${sc.name.slice(0, 8)} · ${lbl}`;
+                return `<button type="button" class="date-vol-pill selected mono" data-pick-vid="${v.id}" title="${esc(subTitle)} · ${esc(fmtDateVNShort(v.date))}">${esc(lbl)}</button>`;
+              })
+              .join("")}
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Ngày mua *</label>
+          <input type="date" id="bdDateIn" required value="${esc(defaultDate)}" />
+          <div class="preset-chips" id="bdDatePresets">
+            <button type="button" class="preset-chip" data-dshift="0">Hôm nay</button>
+            <button type="button" class="preset-chip" data-dshift="-1">Hôm qua</button>
+            <button type="button" class="preset-chip" data-dshift="-7">7 ngày trước</button>
+            <button type="button" class="preset-chip" data-dshift="-30">1 tháng trước</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Tên kỷ niệm / Đợt mua (tuỳ chọn — hiện trong Kỷ niệm)</label>
+          <input type="text" id="bdMemTagIn" placeholder="VD: Chốt full bộ, Săn ở Fes, Quà sinh nhật, Mua đợt sale..." />
+        </div>
+
+        <label class="check-inline">
+          <input type="checkbox" id="bdKeepLegacyChk" />
+          <span>Không tính vào hạn mức tháng này (nhưng vẫn lên Kỷ niệm đầy đủ theo ngày đã chọn)</span>
+        </label>
+
+        <div class="boxset-hint mono" id="bdBatchSummary"></div>
+
+        <div class="modal-actions" style="justify-content:space-between; flex-wrap:wrap;">
+          <button type="button" class="btn btn-sm" id="bdBackBtn1">Quay lại</button>
+          <button type="submit" class="btn btn-sm btn-primary" id="bdBatchSaveBtn">Lưu ngày mua cả lô</button>
+        </div>
+      </form>
+
+      <!-- TAB 2: CHỈNH TỪNG QUYỂN -->
+      <form id="bdEachForm" class="form-grid" style="display:none; gap:10px;">
+        <div class="small-muted">
+          Sửa nhanh ngày mua cho từng quyển bên dưới rồi bấm <strong>Lưu tất cả</strong> — mọi ngày đã sửa sẽ tự đồng bộ vào Kỷ niệm.
+        </div>
+        <div class="date-row-list" id="bdEachList">
+          ${entries
+            .map(({ sec: sc, vol: v }) => {
+              const vDate = v.date && /^\d{4}-\d{2}-\d{2}/.test(v.date) ? v.date.slice(0, 10) : todayISO();
+              const vTitle = v.title || `Tập ${v.number}`;
+              const extra = !sec ? ` · ${sc.name}` : "";
+              const badge = v.dateCustom ? ` · ✓` : "";
+              return `
+                <div class="date-row-item">
+                  <div style="min-width:0;">
+                    <div style="font-size:12.5px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${esc(vTitle)}</div>
+                    <div class="small-muted mono" style="font-size:10.5px;">${fmtMoney(v.paidPrice)}${esc(extra)}${badge}</div>
+                  </div>
+                  <input type="date" data-each-vid="${v.id}" data-orig-date="${esc(vDate)}" value="${esc(vDate)}" />
+                </div>`;
+            })
+            .join("")}
+        </div>
+        <div class="modal-actions" style="justify-content:space-between; flex-wrap:wrap;">
+          <button type="button" class="btn btn-sm" id="bdBackBtn2">Quay lại</button>
+          <button type="submit" class="btn btn-sm btn-primary" id="bdEachSaveBtn">Lưu ngày từng quyển</button>
+        </div>
+      </form>
+    </div>`;
+
+  openModal(titleStr, html, (body) => {
+    const modeSwitch = body.querySelector("#bdModeSwitch");
+    const batchForm = body.querySelector("#bdBatchForm");
+    const eachForm = body.querySelector("#bdEachForm");
+    const scopeSwitch = body.querySelector("#bdScopeSwitch");
+    const rangeBox = body.querySelector("#bdRangeBox");
+    const pickBox = body.querySelector("#bdPickBox");
+    const fromIn = body.querySelector("#bdFromIn");
+    const toIn = body.querySelector("#bdToIn");
+    const pickGrid = body.querySelector("#bdPickGrid");
+    const pickCountLbl = body.querySelector("#bdPickCountLbl");
+    const dateIn = body.querySelector("#bdDateIn");
+    const memTagIn = body.querySelector("#bdMemTagIn");
+    const keepLegacyChk = body.querySelector("#bdKeepLegacyChk");
+    const summaryEl = body.querySelector("#bdBatchSummary");
+
+    const getBatchTargets = () => {
+      if (batchScope === "all") return entries.map((e) => e.vol);
+      if (batchScope === "range") {
+        const f = Number(fromIn.value);
+        const t = Number(toIn.value);
+        const lo = Math.min(f, t);
+        const hi = Math.max(f, t);
+        return entries.filter((e) => {
+          const n = Number(e.vol.number);
+          return Number.isFinite(n) && n >= lo && n <= hi;
+        }).map((e) => e.vol);
+      }
+      return entries.filter((e) => pickedIds.has(e.vol.id)).map((e) => e.vol);
+    };
+
+    const refreshSummary = () => {
+      rangeBox.style.display = batchScope === "range" ? "grid" : "none";
+      pickBox.style.display = batchScope === "pick" ? "block" : "none";
+      if (pickCountLbl) pickCountLbl.textContent = `Đã chọn ${pickedIds.size}/${entries.length} tập`;
+      const tgts = getBatchTargets();
+      const dVal = dateIn.value || todayISO();
+      summaryEl.textContent = tgts.length
+        ? `Cập nhật ngày ${fmtDateVNShort(dVal)} cho ${tgts.length} tập · Tự đồng bộ vào Kỷ niệm.`
+        : "Chưa có tập nào khớp phạm vi đang chọn.";
+    };
+
+    modeSwitch.addEventListener("click", (e) => {
+      const btn = e.target.closest("button[data-bdm]");
+      if (!btn || btn.dataset.bdm === tabMode) return;
+      tabMode = btn.dataset.bdm;
+      modeSwitch.querySelectorAll("button").forEach((b) => b.classList.toggle("active", b === btn));
+      batchForm.style.display = tabMode === "batch" ? "grid" : "none";
+      eachForm.style.display = tabMode === "each" ? "grid" : "none";
+      SFX.filter();
+    });
+
+    scopeSwitch.addEventListener("click", (e) => {
+      const btn = e.target.closest("button[data-bds]");
+      if (!btn || btn.dataset.bds === batchScope) return;
+      batchScope = btn.dataset.bds;
+      scopeSwitch.querySelectorAll("button").forEach((b) => b.classList.toggle("active", b === btn));
+      SFX.filter();
+      refreshSummary();
+    });
+
+    [fromIn, toIn, dateIn].forEach((el) => el.addEventListener("input", refreshSummary));
+
+    body.querySelectorAll("#bdDatePresets [data-dshift]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        dateIn.value = shiftDateISO(Number(btn.dataset.dshift) || 0);
+        SFX.filter();
+        refreshSummary();
+      });
+    });
+
+    if (pickGrid) {
+      pickGrid.addEventListener("click", (e) => {
+        const pill = e.target.closest("[data-pick-vid]");
+        if (!pill) return;
+        const vid = pill.dataset.pickVid;
+        if (pickedIds.has(vid)) {
+          pickedIds.delete(vid);
+          pill.classList.remove("selected");
+        } else {
+          pickedIds.add(vid);
+          pill.classList.add("selected");
+        }
+        SFX.filter();
+        refreshSummary();
+      });
+    }
+
+    body.querySelector("#bdPickAllBtn")?.addEventListener("click", () => {
+      entries.forEach((e) => pickedIds.add(e.vol.id));
+      pickGrid.querySelectorAll("[data-pick-vid]").forEach((p) => p.classList.add("selected"));
+      SFX.filter();
+      refreshSummary();
+    });
+
+    body.querySelector("#bdPickNoneBtn")?.addEventListener("click", () => {
+      pickedIds.clear();
+      pickGrid.querySelectorAll("[data-pick-vid]").forEach((p) => p.classList.remove("selected"));
+      SFX.filter();
+      refreshSummary();
+    });
+
+    body.querySelector("#bdBackBtn1").addEventListener("click", goBack);
+    body.querySelector("#bdBackBtn2").addEventListener("click", goBack);
+
+    batchForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const targets = getBatchTargets();
+      if (!targets.length) {
+        SFX.error();
+        showToast("Hãy chọn ít nhất 1 tập.");
+        return;
+      }
+      const chosenDate = dateIn.value || todayISO();
+      const tagTxt = (memTagIn.value || "").trim();
+      const keepLegacy = Boolean(keepLegacyChk.checked);
+      const curYM = todayISO().slice(0, 7);
+      const isPastMonth = chosenDate.slice(0, 7) !== curYM;
+
+      pushUndo(`chỉnh ngày mua ${targets.length} tập (${s.title})`);
+      targets.forEach((v) => {
+        v.date = chosenDate;
+        v.dateCustom = true;
+        if (tagTxt) v.memoryTag = tagTxt;
+        if (keepLegacy) v.isLegacy = true;
+        else if (isPastMonth) v.isLegacy = false;
+        else v.isLegacy = false;
+      });
+      saveState();
+      renderBooks();
+      renderSpending();
+      SFX.success();
+      spawnCelebration(undefined, undefined, 14);
+      goBack();
+      showToast(`Đã cập nhật ngày ${fmtDateVNShort(chosenDate)} cho ${targets.length} tập & đồng bộ Kỷ niệm!`, { undoable: true });
+    });
+
+    eachForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const inputs = [...body.querySelectorAll("#bdEachList input[data-each-vid]")];
+      const byId = new Map(entries.map((x) => [x.vol.id, x.vol]));
+      const changed = [];
+      inputs.forEach((inp) => {
+        const val = inp.value;
+        const orig = inp.dataset.origDate;
+        const v = byId.get(inp.dataset.eachVid);
+        if (v && val && (val !== orig || !v.dateCustom)) {
+          changed.push({ vol: v, date: val });
+        }
+      });
+      if (!changed.length) {
+        showToast("Chưa có ngày nào thay đổi.");
+        return;
+      }
+      pushUndo(`chỉnh ngày mua ${changed.length} tập (${s.title})`);
+      const curYM = todayISO().slice(0, 7);
+      changed.forEach(({ vol, date }) => {
+        vol.date = date;
+        vol.dateCustom = true;
+        if (date.slice(0, 7) !== curYM) vol.isLegacy = false;
+      });
+      saveState();
+      renderBooks();
+      renderSpending();
+      SFX.success();
+      goBack();
+      showToast(`Đã lưu ngày mua cho ${changed.length} tập & đồng bộ Kỷ niệm!`, { undoable: true });
+    });
+
+    refreshSummary();
   });
 }
 
@@ -10505,7 +11035,7 @@ function openVolumeForm(seriesId, sectionId, volId = null, prefillVolNum = null)
           <input name="number" type="number" step="0.5" required value="${esc(defaultNum)}" />
         </div>
         <div class="field">
-          <label>Ngày mua</label>
+          <label>Ngày mua (đồng bộ Kỷ niệm)</label>
           <input name="date" id="volDateInput" type="date" value="${esc(v?.date || todayISO())}" />
         </div>
       </div>
@@ -10557,12 +11087,18 @@ function openVolumeForm(seriesId, sectionId, volId = null, prefillVolNum = null)
 
       <label class="check-inline">
         <input type="checkbox" name="isLegacy" id="volLegacyChk" ${v?.isLegacy ? "checked" : ""} />
-        <span>Mua từ trước (không tính vào hạn mức tháng này)</span>
+        <span>Mua từ trước (không trừ hạn mức tháng này — vẫn đồng bộ Kỷ niệm theo ngày mua)</span>
       </label>
 
-      <div class="field">
-        <label>Ghi chú (Obi, bookmark, nơi mua...)</label>
-        <input name="note" value="${esc(v?.note || "")}" placeholder="VD: Kèm obi + postcard, mua Shopee" />
+      <div class="form-row-2">
+        <div class="field">
+          <label>Nhãn kỷ niệm đợt mua (tuỳ chọn)</label>
+          <input name="memoryTag" value="${esc(v?.memoryTag || "")}" placeholder="VD: Săn ở Fes, Quà sinh nhật..." />
+        </div>
+        <div class="field">
+          <label>Ghi chú (Obi, nơi mua...)</label>
+          <input name="note" value="${esc(v?.note || "")}" placeholder="VD: Kèm obi + postcard..." />
+        </div>
       </div>
 
       <div class="modal-actions" style="justify-content:space-between; flex-wrap:wrap;">
@@ -10653,12 +11189,9 @@ function openVolumeForm(seriesId, sectionId, volId = null, prefillVolNum = null)
     const volDateInput = body.querySelector("#volDateInput");
     let clearedVolImgBackup = "";
 
-    if (volLegacyChk && volDateInput) {
-      const syncVolLegacyUI = () => {
-        volDateInput.style.opacity = volLegacyChk.checked ? "0.45" : "1";
-      };
-      volLegacyChk.addEventListener("change", syncVolLegacyUI);
-      syncVolLegacyUI();
+    let volDateTouched = false;
+    if (volDateInput) {
+      volDateInput.addEventListener("change", () => { volDateTouched = true; });
     }
 
     clearBtn.addEventListener("click", () => {
@@ -10730,11 +11263,13 @@ function openVolumeForm(seriesId, sectionId, volId = null, prefillVolNum = null)
         coverPrice: Math.max(0, Number(fd.get("coverPrice")) || 0),
         paidPrice: Math.max(0, Number(fd.get("paidPrice")) || 0),
         date: fd.get("date") || todayISO(),
+        dateCustom: Boolean(volDateTouched || v?.dateCustom || (fd.get("date") && fd.get("date") !== (v?.date || "")) || !(volLegacyChk && volLegacyChk.checked)),
+        memoryTag: (fd.get("memoryTag") || "").trim(),
         isLegacy: Boolean(volLegacyChk && volLegacyChk.checked),
         image: currentImg,
         readState: v?.readState || "",
         lentTo: v?.lentTo || "",
-        note: fd.get("note").trim(),
+        note: (fd.get("note") || "").trim(),
         groupId: v?.groupId || "",
         groupLabel: v?.groupLabel || "",
       };
@@ -21713,48 +22248,98 @@ function openTimelapseModal(initialMode = null) {
   const season = getRecapSeasonInfo();
   let activeMode = initialMode || (season.isEndOfYear ? "year" : season.isEndOfMonth ? "month" : "all");
 
-  // Thu thập toàn bộ dữ liệu tập & quà (phân biệt rõ hàng mới mua vs isLegacy mua từ trước)
+  const fmtDateVN = (iso) => {
+    if (!iso || !/^\d{4}-\d{2}-\d{2}/.test(iso)) return "—";
+    const [y, m, d] = iso.slice(0, 10).split("-");
+    return `${d}/${m}/${y}`;
+  };
+
+  const fmtMonthVN = (ym) => {
+    const [y, m] = ym.split("-");
+    return `Tháng ${Number(m)}/${y}`;
+  };
+
+  const formatVolNumsShort = (volsList) => {
+    const nums = volsList
+      .map((v) => Number(v.number))
+      .filter((n) => Number.isFinite(n))
+      .sort((a, b) => a - b);
+    if (!nums.length) return `${volsList.length} cuốn`;
+    if (nums.length === 1) return `Tập ${nums[0]}`;
+    if (nums.length <= 4) return `Tập ${nums.join(", ")}`;
+    return `Tập ${nums[0]}–${nums[nums.length - 1]}`;
+  };
+
+  // Mọi tập có ngày mua user nhập (dateCustom) HOẶC mua mới (!isLegacy) đều đồng bộ 100% vào Kỷ niệm!
+  const isInMemoryTimeline = (v) => Boolean(v && (v.dateCustom || !v.isLegacy));
+
   const allVols = [];
   const pubVols = {};
   const monthKeysSet = new Set([season.ymKey]);
   const yearKeysSet = new Set([season.yearKey]);
   let topSeries = null;
   let topSeriesCount = -1;
+  let topSeriesSpent = 0;
   let totalSpentAll = 0;
+  let totalCoverAll = 0;
 
   state.series.forEach((s) => {
     const vols = getAllSeriesVolumes(s);
-    if (vols.length > topSeriesCount) {
+    const sSpent = vols.reduce((a, x) => a + (Number(x.paidPrice) || 0), 0);
+    if (vols.length > topSeriesCount || (vols.length === topSeriesCount && sSpent > topSeriesSpent)) {
       topSeriesCount = vols.length;
       topSeries = s;
+      topSeriesSpent = sSpent;
     }
     const pub = s.publisher || "Khác";
     pubVols[pub] = (pubVols[pub] || 0) + vols.length;
-    vols.forEach((v) => {
-      totalSpentAll += Number(v.paidPrice) || 0;
-      const dStr = v.date && /^\d{4}-\d{2}-\d{2}/.test(v.date) ? v.date.slice(0, 10) : (s.createdAt || todayISO());
-      if (!v.isLegacy && /^\d{4}-\d{2}/.test(dStr)) {
-        monthKeysSet.add(dStr.slice(0, 7));
-        yearKeysSet.add(dStr.slice(0, 4));
-      }
-      allVols.push({
-        series: s,
-        vol: v,
-        date: dStr,
-        isLegacy: Boolean(v.isLegacy),
+    (s.sections || []).forEach((sec) => {
+      (sec.volumes || []).forEach((v) => {
+        totalSpentAll += Number(v.paidPrice) || 0;
+        totalCoverAll += Number(v.coverPrice) || 0;
+        const dStr = v.date && /^\d{4}-\d{2}-\d{2}/.test(v.date) ? v.date.slice(0, 10) : (s.createdAt || todayISO());
+        const inMem = isInMemoryTimeline(v);
+        if (inMem && /^\d{4}-\d{2}/.test(dStr)) {
+          monthKeysSet.add(dStr.slice(0, 7));
+          yearKeysSet.add(dStr.slice(0, 4));
+        }
+        allVols.push({
+          series: s,
+          section: sec,
+          vol: v,
+          date: dStr,
+          dateCustom: Boolean(v.dateCustom),
+          memoryTag: (v.memoryTag || "").trim(),
+          inMemory: inMem,
+          isLegacy: Boolean(v.isLegacy),
+          specialLbl: getSpecialBadgeLabel(sec, v),
+        });
       });
     });
   });
 
   const allGifts = [];
+  let totalGiftSpentAll = 0;
+  let totalGiftOwnedQty = 0;
+  let topGiftGroup = null;
+  let topGiftGroupQty = 0;
   (state.giftGroups || []).forEach((g) => {
+    const st = getGroupGiftStats(g);
+    if (st.qty > topGiftGroupQty) {
+      topGiftGroupQty = st.qty;
+      topGiftGroup = g;
+    }
     (g.gifts || []).forEach((it) => {
+      const q = Math.max(1, Number(it.quantity) || 1);
+      totalGiftSpentAll += Math.max(0, Number(it.price) || 0);
+      if (it.status === "Đã có") totalGiftOwnedQty += q;
       const dStr = it.date && /^\d{4}-\d{2}-\d{2}/.test(it.date) ? it.date.slice(0, 10) : (g.createdAt || todayISO());
-      if (!it.isLegacy && /^\d{4}-\d{2}/.test(dStr)) {
+      const inMem = !it.isLegacy;
+      if (inMem && /^\d{4}-\d{2}/.test(dStr)) {
         monthKeysSet.add(dStr.slice(0, 7));
         yearKeysSet.add(dStr.slice(0, 4));
       }
-      allGifts.push({ group: g, gift: it, date: dStr, isLegacy: Boolean(it.isLegacy) });
+      allGifts.push({ group: g, gift: it, date: dStr, inMemory: inMem, isLegacy: Boolean(it.isLegacy) });
     });
   });
 
@@ -21763,15 +22348,57 @@ function openTimelapseModal(initialMode = null) {
   let selectedMonth = availMonths[0] || season.ymKey;
   let selectedYear = availYears[0] || season.yearKey;
 
-  const fmtMonthVN = (ym) => {
-    const [y, m] = ym.split("-");
-    return `Tháng ${Number(m)}/${y}`;
+  // Gom các tập theo từng ngày mua thực tế (để tìm Đợt mua khủng nhất & dựng Dòng thời gian Hành trình)
+  const groupHaulsByDate = (entriesList) => {
+    const byDay = new Map();
+    entriesList.forEach((x) => {
+      if (!byDay.has(x.date)) {
+        byDay.set(x.date, { date: x.date, items: [], spent: 0, cover: 0, tags: new Set(), seriesMap: new Map() });
+      }
+      const d = byDay.get(x.date);
+      d.items.push(x);
+      d.spent += Number(x.vol.paidPrice) || 0;
+      d.cover += Number(x.vol.coverPrice) || 0;
+      if (x.memoryTag) d.tags.add(x.memoryTag);
+      const sid = x.series.id;
+      if (!d.seriesMap.has(sid)) d.seriesMap.set(sid, { series: x.series, vols: [], spent: 0 });
+      const sr = d.seriesMap.get(sid);
+      sr.vols.push(x.vol);
+      sr.spent += Number(x.vol.paidPrice) || 0;
+    });
+    return [...byDay.values()];
+  };
+
+  const getHaulCovers = (haul, maxCount = 3) => {
+    const out = [];
+    const seen = new Set();
+    const ranked = [...haul.seriesMap.values()].sort((a, b) => b.vols.length - a.vols.length || b.spent - a.spent);
+    ranked.forEach((r) => {
+      const src = resolveImg(r.vols[0]?.image) || resolveImg(r.series.cover);
+      if (src && !seen.has(src) && out.length < maxCount) {
+        seen.add(src);
+        out.push(src);
+      }
+    });
+    if (out.length < maxCount) {
+      haul.items.forEach((x) => {
+        const src = resolveImg(x.vol.image) || resolveImg(x.series.cover);
+        if (src && !seen.has(src) && out.length < maxCount) {
+          seen.add(src);
+          out.push(src);
+        }
+      });
+    }
+    return out;
   };
 
   const buildAllSlides = () => {
-    const sorted = [...allVols].sort((a, b) => a.date.localeCompare(b.date));
+    const datedVols = allVols.filter((x) => x.inMemory);
+    const poolForDates = datedVols.length ? datedVols : allVols;
+    const sorted = [...poolForDates].sort((a, b) => a.date.localeCompare(b.date));
     const firstEntry = sorted[0] || { series: state.series[state.series.length - 1], vol: null, date: todayISO() };
     const latestEntry = sorted[sorted.length - 1] || { series: state.series[0], vol: null, date: todayISO() };
+
     const phys =
       typeof computePhysicalStats === "function"
         ? computePhysicalStats()
@@ -21795,12 +22422,18 @@ function openTimelapseModal(initialMode = null) {
     const firstCover = resolveImg(firstEntry.vol?.image) || resolveImg(firstEntry.series?.cover);
     const topCover = resolveImg(topSeries?.cover);
 
-    return [
+    const startMs = Date.parse(firstEntry.date);
+    const daysCollecting = Number.isFinite(startMs)
+      ? Math.max(1, Math.floor((Date.now() - startMs) / 86400000) + 1)
+      : 1;
+
+    const slides = [
+      // 1. Tổng quan toàn tủ
       {
         rgb: "214, 138, 72",
         eyebrow: "KỶ NIỆM TỦ SÁCH",
         title: `${phys.totalVols} cuốn truyện & sách đã về chung một nhà`,
-        sub: `Hành trình sưu tầm bắt đầu từ ${firstEntry.date} đến hôm nay — đủ xếp dài ${phys.lengthText} và nặng ${phys.weightText} giấy.`,
+        sub: `Hành trình bắt đầu từ ${fmtDateVN(firstEntry.date)} (${daysCollecting} ngày gắn bó) — đủ xếp dài ${phys.lengthText} và nặng ${phys.weightText} giấy.`,
         mediaHtml: recentCovers.length
           ? `<div class="mem-collage">${recentCovers
               .map((c) => `<div class="mem-collage-item"><img src="${esc(c.src)}" alt="" /></div>`)
@@ -21808,55 +22441,261 @@ function openTimelapseModal(initialMode = null) {
           : "",
         pills: [`${state.series.length} đầu sách`, `${phys.fullSeriesCount} bộ đã FULL`, `${phys.totalGiftQty} món quà`],
       },
+      // 2. Cuốn đầu tiên mở màn hành trình (đồng bộ trực tiếp theo ngày mua sớm nhất)
       {
         rgb: "110, 168, 218",
         eyebrow: "KHỞI ĐẦU HÀNH TRÌNH",
         title: firstEntry.series?.title || "Cuốn đầu tiên",
-        sub: `Mốc đầu tiên được ghi lại vào ngày ${firstEntry.date}${firstEntry.vol ? ` (Tập ${firstEntry.vol.number})` : ""}. Mọi tủ sách lớn đều bắt đầu từ cuốn đầu tiên này.`,
+        sub: `Mốc đầu tiên ghi nhận ngày ${fmtDateVN(firstEntry.date)}${firstEntry.vol ? ` (${firstEntry.vol.title || `Tập ${firstEntry.vol.number}`})` : ""}${firstEntry.memoryTag ? ` · "${firstEntry.memoryTag}"` : ""}. Mọi tủ sách lớn đều bắt đầu từ cuốn đầu tiên này.`,
         mediaHtml: firstCover
-          ? `<div class="mem-polaroid"><img src="${esc(firstCover)}" alt="" /><div class="mem-polaroid-cap mono">${esc(firstEntry.date)}</div></div>`
+          ? `<div class="mem-polaroid"><img src="${esc(firstCover)}" alt="" /><div class="mem-polaroid-cap mono">${esc(fmtDateVN(firstEntry.date))}</div></div>`
           : "",
-        pills: [firstEntry.series?.publisher || "Tủ Sách", firstEntry.series?.category || "Manga"],
-      },
-      {
-        rgb: "224, 112, 92",
-        eyebrow: "BỘ TÂM HUYẾT NHẤT",
-        title: topSeries?.title || "Bộ nhiều tập nhất",
-        sub: `Bạn đã gắn bó tới ${topSeriesCount} tập cho bộ này — chiếm vị trí trang trọng nhất trên kệ.`,
-        mediaHtml: topCover
-          ? `<div class="mem-polaroid" style="transform:rotate(2.2deg);"><img src="${esc(topCover)}" alt="" /><div class="mem-polaroid-cap mono">${topSeriesCount} tập</div></div>`
-          : "",
-        pills: [`${topSeriesCount} tập`, topSeries?.publisher || "", topSeries?.status || "Đang theo"].filter(Boolean),
-      },
-      {
-        rgb: "95, 179, 156",
-        eyebrow: "NHÀ XUẤT BẢN RUỘT",
-        title: `Tín đồ ${favPub}`,
-        sub: `${favPub} chiếm ${favPubPct}% toàn bộ tủ sách của bạn với ${favPubCnt} tập đã sưu tầm.`,
-        mediaHtml: favPubCovers.length
-          ? `<div class="mem-collage">${favPubCovers
-              .map((c) => `<div class="mem-collage-item"><img src="${esc(c.src)}" alt="" /></div>`)
-              .join("")}</div>`
-          : "",
-        pills: [`${favPubCnt} tập`, `${favPubPct}% tủ sách`],
-      },
-      {
-        rgb: "212, 170, 98",
-        eyebrow: "TIẾP TỤC VIẾT TIẾP",
-        title: `Mới nhất: ${latestEntry.series?.title || "Tủ Sách"}`,
-        sub: `Tổng giá trị sưu tầm ${fmtMoney(totalSpentAll)}. Chúc bạn săn được thật nhiều bản ĐB đẹp và lấp đầy kệ mơ ước!`,
-        mediaHtml: resolveImg(latestEntry.series?.cover)
-          ? `<div class="mem-polaroid"><img src="${esc(resolveImg(latestEntry.series?.cover))}" alt="" /><div class="mem-polaroid-cap mono">${esc(latestEntry.date)}</div></div>`
-          : "",
-        pills: [fmtMoney(totalSpentAll), `${phys.lengthText} kệ`, `${phys.totalVols} tập`],
+        pills: [fmtDateVN(firstEntry.date), firstEntry.series?.publisher || "Tủ Sách", firstEntry.series?.category || "Manga"],
       },
     ];
+
+    // 3. Đợt rước khủng nhất trong 1 ngày (đồng bộ theo ngày mua)
+    const allHauls = groupHaulsByDate(poolForDates).sort((a, b) => b.items.length - a.items.length || b.spent - a.spent);
+    const bigHaul = allHauls[0];
+    if (bigHaul && bigHaul.items.length >= 2) {
+      const hSeries = [...bigHaul.seriesMap.values()].sort((a, b) => b.vols.length - a.vols.length);
+      const hCovers = getHaulCovers(bigHaul, 3);
+      const tagStr = [...bigHaul.tags][0] || "";
+      const mainLine =
+        hSeries.length === 1
+          ? `Rước liền ${bigHaul.items.length} tập ${hSeries[0].series.title} (${formatVolNumsShort(hSeries[0].vols)})`
+          : `Đợt rước ${bigHaul.items.length} cuốn từ ${hSeries.length} đầu sách`;
+      slides.push({
+        rgb: "226, 130, 88",
+        eyebrow: tagStr ? `KỶ LỤC 1 NGÀY · ${tagStr.toUpperCase()}` : "NGÀY RƯỚC KHỦNG NHẤT",
+        title: `${fmtDateVN(bigHaul.date)} — ${bigHaul.items.length} cuốn về tủ`,
+        sub: `${mainLine} · Tổng thực chi ${fmtMoney(bigHaul.spent)}${hSeries.length > 1 ? ` (dẫn đầu là ${hSeries[0].series.title} +${hSeries[0].vols.length})` : ""}.`,
+        mediaHtml:
+          hCovers.length >= 2
+            ? `<div class="mem-collage">${hCovers.map((u) => `<div class="mem-collage-item"><img src="${esc(u)}" alt="" /></div>`).join("")}</div>`
+            : hCovers.length === 1
+            ? `<div class="mem-polaroid" style="transform:rotate(-2deg);"><img src="${esc(hCovers[0])}" alt="" /><div class="mem-polaroid-cap mono">+${bigHaul.items.length} cuốn</div></div>`
+            : "",
+        pills: [fmtDateVN(bigHaul.date), `+${bigHaul.items.length} cuốn`, fmtMoney(bigHaul.spent)],
+      });
+    }
+
+    // 4. Bộ tâm huyết nhất
+    slides.push({
+      rgb: "224, 112, 92",
+      eyebrow: "BỘ TÂM HUYẾT NHẤT",
+      title: topSeries?.title || "Bộ nhiều tập nhất",
+      sub: `Bạn đã gắn bó tới ${topSeriesCount} tập cho bộ này (${fmtMoney(topSeriesSpent)}) — chiếm vị trí trang trọng nhất trên kệ.`,
+      mediaHtml: topCover
+        ? `<div class="mem-polaroid" style="transform:rotate(2.2deg);"><img src="${esc(topCover)}" alt="" /><div class="mem-polaroid-cap mono">${topSeriesCount} tập</div></div>`
+        : "",
+      pills: [`${topSeriesCount} tập`, fmtMoney(topSeriesSpent), topSeries?.publisher || ""].filter(Boolean),
+    });
+
+    // 5. Danh sách bộ đã FULL
+    const fullSeriesList = state.series.filter((s) => isSeriesFull(s));
+    if (fullSeriesList.length) {
+      const fullCovers = fullSeriesList.map((s) => resolveImg(s.cover)).filter(Boolean).slice(0, 3);
+      const fullPct = Math.round((fullSeriesList.length / Math.max(1, state.series.length)) * 100);
+      slides.push({
+        rgb: "95, 179, 156",
+        eyebrow: "THÀNH TỰU LẤP ĐẦY KỆ",
+        title: `${fullSeriesList.length} bộ đã sưu tầm FULL trọn vẹn`,
+        sub: `Chiếm ${fullPct}% tổng số đầu sách trong tủ — cảm giác gáy xếp đủ không thiếu tập nào luôn là đỉnh cao nhất!`,
+        mediaHtml: fullCovers.length
+          ? `<div class="mem-collage">${fullCovers.map((u) => `<div class="mem-collage-item"><img src="${esc(u)}" alt="" /></div>`).join("")}</div>`
+          : "",
+        pills: fullSeriesList.slice(0, 3).map((s) => `✓ ${s.title.slice(0, 18)}`),
+      });
+    }
+
+    // 6. Kho báu Bản Đặc Biệt / Limited / Boxset
+    const specialVols = allVols.filter((x) => Boolean(x.specialLbl));
+    if (specialVols.length) {
+      const spSpent = specialVols.reduce((a, x) => a + (Number(x.vol.paidPrice) || 0), 0);
+      const spCovers = [];
+      const seenSp = new Set();
+      specialVols.forEach((x) => {
+        const src = resolveImg(x.vol.image) || resolveImg(x.section.image) || resolveImg(x.series.cover);
+        if (src && !seenSp.has(src) && spCovers.length < 3) {
+          seenSp.add(src);
+          spCovers.push(src);
+        }
+      });
+      const boxCnt = specialVols.filter((x) => x.specialLbl === "BOXSET").length;
+      const limCnt = specialVols.length - boxCnt;
+      slides.push({
+        rgb: "218, 178, 86",
+        eyebrow: "KHO BÁU BẢN ĐẶC BIỆT",
+        title: `${specialVols.length} cuốn Limited & Boxset sáng giá`,
+        sub: `Những ấn bản hiếm và hộp cứng giá trị nhất tủ sách với tổng đầu tư ${fmtMoney(spSpent)}.`,
+        mediaHtml:
+          spCovers.length >= 2
+            ? `<div class="mem-collage">${spCovers.map((u) => `<div class="mem-collage-item"><img src="${esc(u)}" alt="" /></div>`).join("")}</div>`
+            : spCovers.length === 1
+            ? `<div class="mem-polaroid" style="transform:rotate(1.8deg);"><img src="${esc(spCovers[0])}" alt="" /><div class="mem-polaroid-cap mono">LIMITED</div></div>`
+            : "",
+        pills: [
+          limCnt ? `${limCnt} bản Limited` : "",
+          boxCnt ? `${boxCnt} cuốn Boxset` : "",
+          fmtMoney(spSpent),
+        ].filter(Boolean),
+      });
+    }
+
+    // 7. Bậc thầy săn Sale (nếu có chiết khấu tiết kiệm)
+    const totalSavedAll = totalCoverAll - totalSpentAll;
+    if (totalCoverAll > 0 && totalSavedAll > 0) {
+      const avgDisc = ((totalSavedAll / totalCoverAll) * 100).toFixed(1).replace(/\.0$/, "");
+      const avgVolPrice = allVols.length ? Math.max(15000, Math.round(totalSpentAll / allVols.length)) : 30000;
+      const freeEq = Math.max(1, Math.round(totalSavedAll / avgVolPrice));
+      slides.push({
+        rgb: "82, 176, 134",
+        eyebrow: "BẬC THẦY SĂN SALE",
+        title: `Tiết kiệm tới ${fmtMoney(totalSavedAll)} so với giá bìa`,
+        sub: `Mức chiết khấu trung bình toàn tủ đạt ${avgDisc}% — số tiền lời đủ rước miễn phí thêm khoảng ${freeEq} cuốn truyện mới!`,
+        mediaHtml: "",
+        pills: [`-${avgDisc}% trung bình`, `Lời ${fmtMoney(totalSavedAll)}`, `≈ ${freeEq} cuốn free`],
+      });
+    }
+
+    // 8. Nhà xuất bản ruột
+    slides.push({
+      rgb: "95, 179, 156",
+      eyebrow: "NHÀ XUẤT BẢN RUỘT",
+      title: `Tín đồ ${favPub}`,
+      sub: `${favPub} chiếm ${favPubPct}% toàn bộ tủ sách của bạn với ${favPubCnt} tập đã sưu tầm.`,
+      mediaHtml: favPubCovers.length
+        ? `<div class="mem-collage">${favPubCovers
+            .map((c) => `<div class="mem-collage-item"><img src="${esc(c.src)}" alt="" /></div>`)
+            .join("")}</div>`
+        : "",
+      pills: sortedPubs.slice(0, 3).map(([p, c]) => `${p}: ${c} tập`),
+    });
+
+    // 9. Góc Quà tặng & Đồ sưu tầm (nếu có)
+    if (phys.totalGiftQty > 0) {
+      const giftCovers = [];
+      const seenG = new Set();
+      allGifts.forEach((x) => {
+        const src = resolveImg(x.gift.image) || resolveImg(x.group.cover);
+        if (src && !seenG.has(src) && giftCovers.length < 3) {
+          seenG.add(src);
+          giftCovers.push(src);
+        }
+      });
+      slides.push({
+        rgb: "184, 134, 214",
+        eyebrow: "TỦ KÍNH QUÀ & MERCH",
+        title: `${phys.totalGiftQty} món quà & đồ sưu tầm đồng hành`,
+        sub: `Gồm ${totalGiftOwnedQty} món đã trưng bày${topGiftGroup ? ` · Bộ nhiều quà nhất là ${topGiftGroup.title} (${topGiftGroupQty} món)` : ""}${totalGiftSpentAll > 0 ? ` · Chi riêng cho quà ${fmtMoney(totalGiftSpentAll)}` : ""}.`,
+        mediaHtml:
+          giftCovers.length >= 2
+            ? `<div class="mem-collage">${giftCovers.map((u) => `<div class="mem-collage-item"><img src="${esc(u)}" alt="" /></div>`).join("")}</div>`
+            : giftCovers.length === 1
+            ? `<div class="mem-polaroid" style="transform:rotate(-2deg);"><img src="${esc(giftCovers[0])}" alt="" /><div class="mem-polaroid-cap mono">${phys.totalGiftQty} món</div></div>`
+            : "",
+        pills: [`${phys.totalGiftQty} món quà`, `${totalGiftOwnedQty} đã có`, `${(state.giftGroups || []).length} bộ có quà`],
+      });
+    }
+
+    // 10. Chốt sổ & Tiếp tục viết tiếp
+    const activeDaysCount = new Set(poolForDates.map((x) => x.date)).size;
+    const latestCover = resolveImg(latestEntry.vol?.image) || resolveImg(latestEntry.series?.cover);
+    slides.push({
+      rgb: "212, 170, 98",
+      eyebrow: "TIẾP TỤC VIẾT TIẾP",
+      title: `Mới nhất: ${latestEntry.series?.title || "Tủ Sách"}`,
+      sub: `Ghi nhận gần nhất ngày ${fmtDateVN(latestEntry.date)} qua ${activeDaysCount} ngày đi săn · Tổng giá trị sưu tầm ${fmtMoney(totalSpentAll + totalGiftSpentAll)}.`,
+      mediaHtml: latestCover
+        ? `<div class="mem-polaroid"><img src="${esc(latestCover)}" alt="" /><div class="mem-polaroid-cap mono">${esc(fmtDateVN(latestEntry.date))}</div></div>`
+        : "",
+      pills: [fmtMoney(totalSpentAll + totalGiftSpentAll), `${phys.lengthText} kệ`, `${activeDaysCount} mốc ngày`],
+    });
+
+    return slides;
+  };
+
+  // CHẾ ĐỘ MỚI: HÀNH TRÌNH THEO DÒNG THỜI GIAN NGÀY MUA THỰC TẾ!
+  const buildTimelineSlides = () => {
+    const datedVols = allVols.filter((x) => x.inMemory);
+    if (!datedVols.length) {
+      return [
+        {
+          rgb: "110, 168, 218",
+          eyebrow: "HÀNH TRÌNH THEO NGÀY MUA",
+          title: "Chưa có mốc ngày mua nào được ghi nhận",
+          sub: "Vào bất kỳ bộ truyện nào → bấm nút 'Ngày mua' (để nhập ngày cho từng quyển hoặc cả lô) là dòng thời gian kỷ niệm sẽ tự lên hình ngay!",
+          mediaHtml: "",
+          pills: ["Chỉnh ngày mua từng quyển", "Hoặc chỉnh cả lô"],
+        },
+      ];
+    }
+
+    const hauls = groupHaulsByDate(datedVols).sort((a, b) => a.date.localeCompare(b.date));
+    let selectedHauls = hauls;
+    if (hauls.length > 10) {
+      // Giữ mốc đầu, mốc cuối, các mốc có nhãn kỷ niệm và các đợt mua lớn nhất (tối đa 10 mốc)
+      const mustKeep = new Set([hauls[0].date, hauls[hauls.length - 1].date]);
+      hauls.forEach((h) => { if (h.tags.size > 0 && mustKeep.size < 8) mustKeep.add(h.date); });
+      const bySize = [...hauls].sort((a, b) => b.items.length - a.items.length || b.spent - a.spent);
+      for (const h of bySize) {
+        if (mustKeep.size >= 10) break;
+        mustKeep.add(h.date);
+      }
+      selectedHauls = hauls.filter((h) => mustKeep.has(h.date));
+    }
+
+    const palette = [
+      "214, 138, 72",
+      "110, 168, 218",
+      "224, 112, 92",
+      "95, 179, 156",
+      "212, 170, 98",
+      "184, 134, 214",
+    ];
+
+    const slides = selectedHauls.map((h, idx) => {
+      const sArr = [...h.seriesMap.values()].sort((a, b) => b.vols.length - a.vols.length || b.spent - a.spent);
+      const covers = getHaulCovers(h, 3);
+      const tagStr = [...h.tags][0] || "";
+      const savedDay = Math.max(0, h.cover - h.spent);
+      const isSingleSeries = sArr.length === 1;
+      const titleTxt = isSingleSeries
+        ? `${sArr[0].series.title} (${formatVolNumsShort(sArr[0].vols)})`
+        : `Rước ${h.items.length} cuốn từ ${sArr.length} bộ`;
+      const descParts = sArr.slice(0, 3).map((r) => `${r.series.title} (${formatVolNumsShort(r.vols)})`);
+      if (sArr.length > 3) descParts.push(`+${sArr.length - 3} bộ khác`);
+
+      return {
+        rgb: palette[idx % palette.length],
+        eyebrow: tagStr
+          ? `MỐC #${idx + 1} · ${fmtDateVN(h.date)} · ${tagStr.toUpperCase()}`
+          : `MỐC #${idx + 1} · ${fmtDateVN(h.date)}`,
+        title: titleTxt,
+        sub: `${isSingleSeries ? `Đợt rước ${h.items.length} cuốn` : descParts.join(" · ")} · Thực chi ${fmtMoney(h.spent)}${savedDay > 0 ? ` (lời ${fmtMoney(savedDay)} so với giá bìa)` : ""}.`,
+        mediaHtml:
+          covers.length >= 2
+            ? `<div class="mem-collage">${covers.map((u) => `<div class="mem-collage-item"><img src="${esc(u)}" alt="" /></div>`).join("")}</div>`
+            : covers.length === 1
+            ? `<div class="mem-polaroid" style="transform:rotate(${idx % 2 === 0 ? "-2.2" : "2.2"}deg);"><img src="${esc(covers[0])}" alt="" /><div class="mem-polaroid-cap mono">${esc(fmtDateVN(h.date))}</div></div>`
+            : "",
+        pills: [
+          fmtDateVN(h.date),
+          `+${h.items.length} tập`,
+          fmtMoney(h.spent),
+          isSingleSeries ? sArr[0].series.publisher || "" : `${sArr.length} bộ`,
+        ].filter(Boolean),
+      };
+    });
+
+    return slides;
   };
 
   const buildMonthSlides = (ym) => {
     const label = fmtMonthVN(ym);
-    const mVols = allVols.filter((x) => !x.isLegacy && x.date.startsWith(ym));
-    const mGifts = allGifts.filter((x) => !x.isLegacy && x.date.startsWith(ym));
+    const mVols = allVols.filter((x) => x.inMemory && x.date.startsWith(ym));
+    const mGifts = allGifts.filter((x) => x.inMemory && x.date.startsWith(ym));
     const giftQty = mGifts.reduce((a, x) => a + Math.max(1, Number(x.gift.quantity) || 1), 0);
     const giftSpent = mGifts.reduce((a, x) => a + (Number(x.gift.price) || 0), 0);
 
@@ -21866,7 +22705,7 @@ function openTimelapseModal(initialMode = null) {
           rgb: "110, 168, 218",
           eyebrow: `TỔNG KẾT ${label.toUpperCase()}`,
           title: `Chưa ghi nhận cuốn mới trong ${label}`,
-          sub: "Tháng này ví được nghỉ ngơi trọn vẹn (các tập đánh dấu 'Mua từ trước' không tính vào tổng kết tháng).",
+          sub: "Tháng này chưa có cuốn nào mang ngày mua thuộc tháng này. Bấm 'Ngày mua' trong bộ truyện để đồng bộ các tập bạn mua trong tháng này nhé!",
           mediaHtml: "",
           pills: ["0 tập", "0đ thực chi"],
         },
@@ -21916,8 +22755,7 @@ function openTimelapseModal(initialMode = null) {
 
     if (topM) {
       const topImg = resolveImg(topM.vols[0]?.image) || resolveImg(topM.series.cover);
-      const nums = topM.vols.map((v) => v.number).sort((a, b) => a - b);
-      const numDesc = nums.length <= 4 ? `Tập ${nums.join(", ")}` : `Tập ${nums[0]}–${nums[nums.length - 1]}`;
+      const numDesc = formatVolNumsShort(topM.vols);
       slides.push({
         rgb: "224, 112, 92",
         eyebrow: `NGÔI SAO ${label.toUpperCase()}`,
@@ -21927,6 +22765,44 @@ function openTimelapseModal(initialMode = null) {
           ? `<div class="mem-polaroid" style="transform:rotate(2deg);"><img src="${esc(topImg)}" alt="" /><div class="mem-polaroid-cap mono">+${topM.vols.length} tập</div></div>`
           : "",
         pills: [`${topM.vols.length} tập`, fmtMoney(topM.spent), topM.series.publisher || ""],
+      });
+    }
+
+    // Đợt rước lớn nhất trong tháng
+    const mHauls = groupHaulsByDate(mVols).sort((a, b) => b.items.length - a.items.length || b.spent - a.spent);
+    if (mHauls.length && mHauls[0].items.length >= 2) {
+      const mh = mHauls[0];
+      const mhCovers = getHaulCovers(mh, 3);
+      const tagStr = [...mh.tags][0] || "";
+      slides.push({
+        rgb: "218, 162, 84",
+        eyebrow: tagStr ? `ĐỢT MUA ĐÁNG NHỚ · ${tagStr.toUpperCase()}` : `NGÀY BÙNG NỔ ${label.toUpperCase()}`,
+        title: `${fmtDateVN(mh.date)} — rước liền ${mh.items.length} cuốn`,
+        sub: `Ngày bạn mua nhiều nhất trong ${label} với tổng chi ${fmtMoney(mh.spent)} (${mh.seriesMap.size} đầu sách).`,
+        mediaHtml:
+          mhCovers.length >= 2
+            ? `<div class="mem-collage">${mhCovers.map((u) => `<div class="mem-collage-item"><img src="${esc(u)}" alt="" /></div>`).join("")}</div>`
+            : mhCovers.length === 1
+            ? `<div class="mem-polaroid" style="transform:rotate(-2deg);"><img src="${esc(mhCovers[0])}" alt="" /><div class="mem-polaroid-cap mono">${esc(fmtDateVN(mh.date))}</div></div>`
+            : "",
+        pills: [fmtDateVN(mh.date), `+${mh.items.length} tập`, fmtMoney(mh.spent)],
+      });
+    }
+
+    // Bản đặc biệt / Quà mới tháng này (nếu có)
+    const mSpecials = mVols.filter((x) => Boolean(x.specialLbl));
+    if (mSpecials.length || giftQty > 0) {
+      slides.push({
+        rgb: "184, 134, 214",
+        eyebrow: `ĐIỂM NHẤN ${label.toUpperCase()}`,
+        title: mSpecials.length ? `Săn được ${mSpecials.length} bản Đặc biệt / Boxset` : `Thêm ${giftQty} món quà & đồ sưu tầm`,
+        sub: `${mSpecials.length ? `Gồm ${mSpecials.slice(0, 2).map((x) => `${x.series.title} T.${x.vol.number}`).join(", ")}. ` : ""}${giftQty ? `Kèm ${giftQty} món quà mới về tủ trong ${label}.` : ""}`,
+        mediaHtml: "",
+        pills: [
+          mSpecials.length ? `${mSpecials.length} bản ĐB` : "",
+          giftQty ? `+${giftQty} món quà` : "",
+          saved > 0 ? `Lời ${fmtMoney(saved)}` : "",
+        ].filter(Boolean),
       });
     }
 
@@ -21948,8 +22824,8 @@ function openTimelapseModal(initialMode = null) {
   };
 
   const buildYearSlides = (yr) => {
-    const yVols = allVols.filter((x) => !x.isLegacy && x.date.startsWith(yr));
-    const yGifts = allGifts.filter((x) => !x.isLegacy && x.date.startsWith(yr));
+    const yVols = allVols.filter((x) => x.inMemory && x.date.startsWith(yr));
+    const yGifts = allGifts.filter((x) => x.inMemory && x.date.startsWith(yr));
     const giftQty = yGifts.reduce((a, x) => a + Math.max(1, Number(x.gift.quantity) || 1), 0);
     const giftSpent = yGifts.reduce((a, x) => a + (Number(x.gift.price) || 0), 0);
 
@@ -21959,7 +22835,7 @@ function openTimelapseModal(initialMode = null) {
           rgb: "110, 168, 218",
           eyebrow: `TỔNG KẾT NĂM ${yr}`,
           title: `Chưa có dữ liệu mua mới trong năm ${yr}`,
-          sub: "Các tập đánh dấu 'Mua từ trước' không tính vào tổng kết năm. Hãy ghi ngày mua cho các tập mới để cuối năm xem tổng kết nhé!",
+          sub: "Hãy chỉnh 'Ngày mua' trong các bộ truyện/sách thuộc năm này để tự động đồng bộ vào tổng kết năm nhé!",
           mediaHtml: "",
           pills: ["0 tập", "0đ thực chi"],
         },
@@ -22002,6 +22878,10 @@ function openTimelapseModal(initialMode = null) {
       .filter(Boolean)
       .slice(0, 3);
 
+    const ySorted = [...yVols].sort((a, b) => a.date.localeCompare(b.date));
+    const firstY = ySorted[0];
+    const lastY = ySorted[ySorted.length - 1];
+
     const slides = [
       {
         rgb: "212, 170, 98",
@@ -22016,6 +22896,20 @@ function openTimelapseModal(initialMode = null) {
         pills: [`+${yVols.length} tập`, `${rankedSeries.length} bộ`, fmtMoney(totalYearSpent)],
       },
     ];
+
+    if (firstY && lastY && firstY !== lastY) {
+      const fImg = resolveImg(firstY.vol.image) || resolveImg(firstY.series.cover);
+      slides.push({
+        rgb: "110, 168, 218",
+        eyebrow: `MỞ BÁT & CHỐT SỔ NĂM ${yr}`,
+        title: `Từ ${fmtDateVN(firstY.date)} đến ${fmtDateVN(lastY.date)}`,
+        sub: `Cuốn mở bát năm ${yr}: ${firstY.series.title} (Tập ${firstY.vol.number}). Cuốn chốt hạ năm: ${lastY.series.title} (Tập ${lastY.vol.number}).`,
+        mediaHtml: fImg
+          ? `<div class="mem-polaroid" style="transform:rotate(-2deg);"><img src="${esc(fImg)}" alt="" /><div class="mem-polaroid-cap mono">${esc(fmtDateVN(firstY.date))}</div></div>`
+          : "",
+        pills: [`Mở bát: ${firstY.series.title.slice(0, 14)}`, `Chốt năm: ${lastY.series.title.slice(0, 14)}`],
+      });
+    }
 
     if (rankedSeries.length) {
       const top1 = rankedSeries[0];
@@ -22033,9 +22927,30 @@ function openTimelapseModal(initialMode = null) {
             : "."
         }`,
         mediaHtml: top1Img
-          ? `<div class="mem-polaroid" style="transform:rotate(-2deg);"><img src="${esc(top1Img)}" alt="" /><div class="mem-polaroid-cap mono">${top1.vols.length} tập</div></div>`
+          ? `<div class="mem-polaroid" style="transform:rotate(2deg);"><img src="${esc(top1Img)}" alt="" /><div class="mem-polaroid-cap mono">${top1.vols.length} tập</div></div>`
           : "",
         pills: rankedSeries.slice(0, 3).map((r, i) => `#${i + 1} ${r.series.title.slice(0, 16)} (${r.vols.length})`),
+      });
+    }
+
+    // Ngày rước khủng nhất năm
+    const yHauls = groupHaulsByDate(yVols).sort((a, b) => b.items.length - a.items.length || b.spent - a.spent);
+    if (yHauls.length && yHauls[0].items.length >= 2) {
+      const yh = yHauls[0];
+      const yhCovers = getHaulCovers(yh, 3);
+      const tagStr = [...yh.tags][0] || "";
+      slides.push({
+        rgb: "226, 130, 88",
+        eyebrow: tagStr ? `ĐỢT SĂN ĐỈNH NHẤT ${yr} · ${tagStr.toUpperCase()}` : `NGÀY CHÁY VÍ NHẤT NĂM ${yr}`,
+        title: `${fmtDateVN(yh.date)} — rước ${yh.items.length} cuốn`,
+        sub: `Đợt rước lớn nhất trong năm ${yr} với tổng thực chi ${fmtMoney(yh.spent)} qua ${yh.seriesMap.size} đầu sách.`,
+        mediaHtml:
+          yhCovers.length >= 2
+            ? `<div class="mem-collage">${yhCovers.map((u) => `<div class="mem-collage-item"><img src="${esc(u)}" alt="" /></div>`).join("")}</div>`
+            : yhCovers.length === 1
+            ? `<div class="mem-polaroid"><img src="${esc(yhCovers[0])}" alt="" /><div class="mem-polaroid-cap mono">+${yh.items.length} cuốn</div></div>`
+            : "",
+        pills: [fmtDateVN(yh.date), `+${yh.items.length} cuốn`, fmtMoney(yh.spent)],
       });
     }
 
@@ -22060,7 +22975,7 @@ function openTimelapseModal(initialMode = null) {
       rgb: "110, 168, 218",
       eyebrow: `CHỐT SỔ NĂM ${yr}`,
       title: saved > 0 ? `Săn sale lời ${fmtMoney(saved)} cả năm!` : `Khép lại năm ${yr} rực rỡ`,
-      sub: `Tổng thực chi ${fmtMoney(totalYearSpent)} trên ${yVols.length} tập${giftQty ? ` & ${giftQty} quà` : ""}. Chúc năm tiếp theo săn được thật nhiều bản ĐB xịn sò!`,
+      sub: `Tổng thực chi ${fmtMoney(totalYearSpent)} trên ${yVols.length} tập${giftQty ? ` & ${giftQty} quà` : ""} qua ${byMonth.size} tháng hoạt động. Chúc năm tiếp theo săn được thật nhiều bản ĐB xịn sò!`,
       mediaHtml: "",
       pills: [`${yVols.length} tập`, fmtMoney(totalYearSpent), saved > 0 ? `Tiết kiệm ${fmtMoney(saved)}` : `${rankedSeries.length} bộ`],
     });
@@ -22863,13 +23778,14 @@ function openTimelapseModal(initialMode = null) {
 
   const html = `
     <div class="form-grid" style="gap:9px;">
-      <div class="scope-switch-3" id="memModeSwitch" style="margin-bottom:0;">
+      <div class="scope-switch-4" id="memModeSwitch" style="margin-bottom:0;">
         <button type="button" class="${activeMode === "all" ? "active" : ""}" data-mm="all">Toàn tủ</button>
-        <button type="button" class="${activeMode === "month" ? "active" : ""}" data-mm="month">Cuối tháng</button>
-        <button type="button" class="${activeMode === "year" ? "active" : ""}" data-mm="year">Cuối năm</button>
+        <button type="button" class="${activeMode === "timeline" ? "active" : ""}" data-mm="timeline">Hành trình</button>
+        <button type="button" class="${activeMode === "month" ? "active" : ""}" data-mm="month">Tháng</button>
+        <button type="button" class="${activeMode === "year" ? "active" : ""}" data-mm="year">Năm</button>
       </div>
 
-      <div id="memPeriodPickerWrap" style="display:${activeMode === "all" ? "none" : "flex"}; justify-content:space-between; align-items:center; gap:8px;">
+      <div id="memPeriodPickerWrap" style="display:${activeMode === "month" || activeMode === "year" ? "flex" : "none"}; justify-content:space-between; align-items:center; gap:8px;">
         <span class="small-muted" id="memPeriodLabel">${activeMode === "month" ? "Chọn tháng tổng kết:" : "Chọn năm tổng kết:"}</span>
         <select class="sort-select mono" id="memMonthSel" style="display:${activeMode === "month" ? "" : "none"}; height:30px;">
           ${availMonths.map((ym) => `<option value="${esc(ym)}" ${ym === selectedMonth ? "selected" : ""}>${esc(fmtMonthVN(ym))}</option>`).join("")}
@@ -23038,13 +23954,15 @@ function openTimelapseModal(initialMode = null) {
     };
 
     const loadCurrentDeck = () => {
-      periodWrap.style.display = activeMode === "all" ? "none" : "flex";
+      periodWrap.style.display = activeMode === "month" || activeMode === "year" ? "flex" : "none";
       periodLabel.textContent = activeMode === "month" ? "Chọn tháng tổng kết:" : "Chọn năm tổng kết:";
       monthSel.style.display = activeMode === "month" ? "" : "none";
       yearSel.style.display = activeMode === "year" ? "" : "none";
 
       slides =
-        activeMode === "month"
+        activeMode === "timeline"
+          ? buildTimelineSlides()
+          : activeMode === "month"
           ? buildMonthSlides(selectedMonth)
           : activeMode === "year"
           ? buildYearSlides(selectedYear)
@@ -23397,7 +24315,7 @@ function openVolumeBookFlip(seriesId, sectionId, volId) {
             <div class="flip3d-colophon-rows">
               <div class="flip3d-row">
                 <span>Ngày mua</span>
-                <strong class="mono">${v.isLegacy ? "Mua từ trước" : esc(v.date || "—")}</strong>
+                <strong class="mono" id="flipColophonDate">${v.dateCustom || !v.isLegacy ? esc(fmtDateVNShort(v.date)) : "Mua từ trước"}</strong>
               </div>
               <div class="flip3d-row">
                 <span>Giá bìa</span>
@@ -23424,6 +24342,12 @@ function openVolumeBookFlip(seriesId, sectionId, volId) {
         </div>
       </div>
       <div class="flip3d-hint" id="flip3dHint">Chạm vào bìa sách để lật mở 3D ↻</div>
+    </div>
+
+    <div class="flip-quick-date">
+      <span class="small-muted" style="font-size:11.5px; font-weight:600; white-space:nowrap;">Ngày mua:</span>
+      <input type="date" id="flipQuickDateIn" value="${esc(v.date && /^\d{4}-\d{2}-\d{2}/.test(v.date) ? v.date.slice(0, 10) : todayISO())}" />
+      <button type="button" class="btn btn-sm btn-primary" id="flipQuickDateSaveBtn" style="height:30px; padding:0 10px;">Lưu ngày</button>
     </div>
 
     <div class="modal-actions" style="justify-content:space-between; flex-wrap:wrap;">
@@ -23470,6 +24394,24 @@ function openVolumeBookFlip(seriesId, sectionId, volId) {
       body.querySelector("#flipNextBtn").addEventListener("click", () => openVolumeBookFlip(seriesId, sectionId, nextVol.id));
     }
     body.querySelector("#flipEditBtn").addEventListener("click", () => openVolumeForm(seriesId, sectionId, volId));
+    const qDateIn = body.querySelector("#flipQuickDateIn");
+    const qDateSaveBtn = body.querySelector("#flipQuickDateSaveBtn");
+    const colDateEl = body.querySelector("#flipColophonDate");
+    if (qDateIn && qDateSaveBtn) {
+      qDateSaveBtn.addEventListener("click", () => {
+        const chosen = qDateIn.value;
+        if (!chosen) return;
+        pushUndo(`đổi ngày mua Tập ${v.number} (${s.title})`);
+        v.date = chosen;
+        v.dateCustom = true;
+        if (chosen.slice(0, 7) !== todayISO().slice(0, 7)) v.isLegacy = false;
+        saveState();
+        renderSpending();
+        if (colDateEl) colDateEl.textContent = fmtDateVNShort(chosen);
+        SFX.success();
+        showToast(`Đã lưu ngày ${fmtDateVNShort(chosen)} cho Tập ${v.number} & đồng bộ Kỷ niệm!`, { undoable: true });
+      });
+    }
 
     body.querySelector("#flipPhotoInput").addEventListener("change", async (e) => {
       const file = e.target.files?.[0];
