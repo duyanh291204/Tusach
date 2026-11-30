@@ -2739,46 +2739,41 @@ body {
   position: relative;
 }
 
+/* Thanh tiêu đề tất cả các tầng đều có thanh bar nổi + dải LED vàng phía dưới đồng bộ */
 .shelf-bay-meta {
+  position: relative;
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 2px 4px 6px;
-  font-size: 11px;
-  font-weight: 600;
-  color: var(--muted);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-}
-
-/* Thanh tiêu đề tầng đầu tiên có thanh bar nổi + dải LED vàng phía dưới giống kệ trưng bày */
-.shelf-unit:first-child .shelf-bay-meta {
-  position: relative;
   padding: 7px 12px;
   margin-bottom: 4px;
   border-radius: 4px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
   background: linear-gradient(180deg, #E8D5B2 0%, #DAC196 100%);
   border: 1px solid rgba(154, 118, 66, 0.35);
   color: #4A331C;
   box-shadow: 0 4px 12px rgba(96, 66, 28, 0.14);
 }
 
-[data-theme="dark"] .shelf-unit:first-child .shelf-bay-meta {
+[data-theme="dark"] .shelf-bay-meta {
   background: linear-gradient(180deg, #2C2A28 0%, #211F1D 100%);
   border-color: rgba(255, 255, 255, 0.08);
   color: rgba(238, 232, 222, 0.85);
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
 }
 
-[data-theme="midnight"] .shelf-unit:first-child .shelf-bay-meta {
+[data-theme="midnight"] .shelf-bay-meta {
   background: linear-gradient(180deg, #1E2D45 0%, #162235 100%);
   border-color: rgba(150, 190, 240, 0.16);
   color: rgba(226, 238, 252, 0.88);
   box-shadow: 0 4px 14px rgba(4, 10, 20, 0.45);
 }
 
-/* Thanh LED vàng ấm phát sáng nhẹ ngay dưới bar tầng 1 */
-.shelf-unit:first-child .shelf-bay-meta::after {
+/* Thanh LED vàng ấm phát sáng nhẹ ngay dưới bar mỗi tầng */
+.shelf-bay-meta::after {
   content: "";
   position: absolute;
   left: 10px;
@@ -2798,8 +2793,8 @@ body {
   position: relative;
   display: flex;
   align-items: flex-end;
-  gap: 8px;
-  padding: 14px 8px 0;
+  gap: 6px;
+  padding: 14px 6px 0;
   min-height: 206px;
   overflow-x: auto;
   scrollbar-width: none;
@@ -2895,7 +2890,7 @@ body {
 /* Gáy sách tràn ảnh bìa (Full-bleed Cover Spine) */
 .shelf-spine-main {
   position: relative;
-  width: 48px;
+  width: 46px;
   border-radius: 4px 4px 1px 1px;
   overflow: hidden;
   display: flex;
@@ -3019,17 +3014,22 @@ body {
 }
 
 .sp-title-scrim {
+  position: relative;
   display: inline-flex;
   flex-direction: row-reverse;
   align-items: center;
   justify-content: center;
   gap: 2px;
-  padding: 5px 4px;
-  border-radius: 8px;
-  background: rgba(8, 7, 6, 0.46);
-  box-shadow: 0 0 10px 4px rgba(8, 7, 6, 0.44);
-  max-width: 100%;
-  overflow: hidden;
+  padding: 12px 9px;
+  margin: -12px -9px;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(6, 5, 4, 0.68) 0%,
+    rgba(6, 5, 4, 0.44) 42%,
+    rgba(6, 5, 4, 0.14) 68%,
+    rgba(6, 5, 4, 0) 92%
+  );
+  max-width: calc(100% + 18px);
 }
 
 .sp-title-vert .sp-line {
@@ -7842,7 +7842,7 @@ function renderBooks() {
       })
       .join("")}</div>`;
   } else if (state.bookView === "shelf") {
-    const perShelf = window.innerWidth >= 720 ? 10 : 6;
+    const perShelf = window.innerWidth >= 720 ? 10 : 7;
     const renderBookcaseGroup = (groupTitle, items, baseOffset) => {
       if (!items.length) return "";
       const rows = [];
