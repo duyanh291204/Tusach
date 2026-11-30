@@ -41,7 +41,7 @@
   --active-bg: #F2D7A4;
   --active-ink: #3B2818;
   --active-border: #D2AE72;
-  --radius: 8px;
+  --radius: 5px;
   --safe-top: env(safe-area-inset-top, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
 }
@@ -559,7 +559,7 @@ a {
   height: 20px;
   padding: 0 6px;
   border: 1px solid var(--line);
-  border-radius: 5px;
+  border-radius: 3px;
   font-size: 10.5px;
   font-weight: 500;
   color: var(--muted);
@@ -1106,7 +1106,7 @@ a {
   max-height: 90dvh;
   background: var(--bg);
   border-top: 1px solid var(--line-strong);
-  border-radius: 14px 14px 0 0;
+  border-radius: 10px 10px 0 0;
   display: flex;
   flex-direction: column;
   overflow: visible;
@@ -2740,7 +2740,7 @@ body {
   position: relative;
 }
 
-/* Thanh tiêu đề tất cả các tầng đều có thanh bar nổi + dải LED vàng nhẹ GPU */
+/* Thanh tiêu đề tất cả các tầng đều có thanh bar nổi + dải LED vàng phía dưới đồng bộ */
 .shelf-bay-meta {
   position: relative;
   display: flex;
@@ -2748,7 +2748,7 @@ body {
   align-items: center;
   padding: 7px 12px;
   margin-bottom: 4px;
-  border-radius: 8px;
+  border-radius: 5px;
   font-size: 11px;
   font-weight: 600;
   letter-spacing: 0.06em;
@@ -2756,34 +2756,36 @@ body {
   background: linear-gradient(180deg, #E8D5B2 0%, #DAC196 100%);
   border: 1px solid rgba(154, 118, 66, 0.35);
   color: #4A331C;
-  box-shadow: 0 2px 6px rgba(96, 66, 28, 0.12);
+  box-shadow: 0 4px 12px rgba(96, 66, 28, 0.14);
 }
 
 [data-theme="dark"] .shelf-bay-meta {
   background: linear-gradient(180deg, #2C2A28 0%, #211F1D 100%);
   border-color: rgba(255, 255, 255, 0.08);
   color: rgba(238, 232, 222, 0.85);
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.38);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
 }
 
 [data-theme="midnight"] .shelf-bay-meta {
   background: linear-gradient(180deg, #1E2D45 0%, #162235 100%);
   border-color: rgba(150, 190, 240, 0.16);
   color: rgba(226, 238, 252, 0.88);
-  box-shadow: 0 2px 8px rgba(4, 10, 20, 0.38);
+  box-shadow: 0 4px 14px rgba(4, 10, 20, 0.45);
 }
 
-/* Dải LED vàng ấm siêu nhẹ GPU (không dùng box-shadow blur lớn gây giật iOS) */
+/* Thanh LED vàng ấm phát sáng nhẹ ngay dưới bar mỗi tầng */
 .shelf-bay-meta::after {
   content: "";
   position: absolute;
-  left: 12px;
-  right: 12px;
-  bottom: -6px;
-  height: 6px;
-  background:
-    linear-gradient(180deg, rgba(255, 228, 152, 0.92) 0px, rgba(242, 182, 82, 0.42) 2px, rgba(242, 182, 82, 0) 6px);
-  border-radius: 0 0 8px 8px;
+  left: 10px;
+  right: 10px;
+  bottom: -4px;
+  height: 2px;
+  border-radius: 99px;
+  background: linear-gradient(90deg, transparent 0%, #E7AE52 10%, #FFE6A8 50%, #E7AE52 90%, transparent 100%);
+  box-shadow:
+    0 2px 10px 1.5px rgba(245, 184, 86, 0.65),
+    0 7px 22px 4px rgba(235, 162, 58, 0.28);
   pointer-events: none;
 }
 
@@ -2792,8 +2794,8 @@ body {
   position: relative;
   display: flex;
   align-items: flex-end;
-  gap: 6px;
-  padding: 14px 6px 0;
+  gap: 7px;
+  padding: 14px 5px 0;
   min-height: 206px;
   overflow-x: auto;
   scrollbar-width: none;
@@ -2812,16 +2814,18 @@ body {
   display: none;
 }
 
-/* Tấm kệ ngang tối giản nổi 3D + dải LED vàng ấm siêu nhẹ GPU */
+/* Tấm kệ ngang tối giản nổi 3D + dải LED vàng ấm giấu dưới gầm kệ */
 .shelf-plank {
   position: relative;
   height: 11px;
   margin: 0;
-  border-radius: 5px;
+  border-radius: 3px;
   background: linear-gradient(180deg, #C7A472 0%, #AD8754 45%, #8F6B3D 100%);
   border-top: 1px solid rgba(255, 248, 232, 0.55);
   border-bottom: 1px solid rgba(92, 62, 26, 0.45);
-  box-shadow: 0 3px 8px rgba(84, 56, 22, 0.2);
+  box-shadow:
+    0 6px 16px rgba(84, 56, 22, 0.24),
+    inset 0 -1px 2px rgba(72, 46, 16, 0.25);
   z-index: 4;
 }
 
@@ -2829,27 +2833,33 @@ body {
   background: linear-gradient(180deg, #33302E 0%, #242220 48%, #171514 100%);
   border-top: 1px solid rgba(255, 255, 255, 0.14);
   border-bottom: 1px solid rgba(0, 0, 0, 0.72);
-  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.5);
+  box-shadow:
+    0 8px 20px rgba(0, 0, 0, 0.65),
+    inset 0 -1px 2px rgba(0, 0, 0, 0.55);
 }
 
 [data-theme="midnight"] .shelf-plank {
   background: linear-gradient(180deg, #273852 0%, #1B293E 48%, #121D2E 100%);
   border-top: 1px solid rgba(200, 225, 255, 0.18);
   border-bottom: 1px solid rgba(4, 10, 20, 0.72);
-  box-shadow: 0 4px 10px rgba(4, 10, 20, 0.46);
+  box-shadow:
+    0 8px 20px rgba(4, 10, 20, 0.58),
+    inset 0 -1px 2px rgba(4, 10, 20, 0.48);
 }
 
-/* Dải đèn LED vàng ấm hắt xuống từ gầm mỗi tấm kệ (gradient nhẹ, mượt 60fps) */
+/* Dải đèn LED vàng ấm hắt xuống từ gầm mỗi tấm kệ */
 .shelf-plank::after {
   content: "";
   position: absolute;
-  left: 14px;
-  right: 14px;
-  bottom: -6px;
-  height: 6px;
-  background:
-    linear-gradient(180deg, rgba(255, 226, 152, 0.88) 0px, rgba(242, 180, 78, 0.36) 2px, rgba(242, 180, 78, 0) 6px);
-  border-radius: 0 0 8px 8px;
+  left: 12px;
+  right: 12px;
+  bottom: -2px;
+  height: 2px;
+  border-radius: 99px;
+  background: linear-gradient(90deg, transparent 0%, #E7AE52 12%, #FFE5A3 50%, #E7AE52 88%, transparent 100%);
+  box-shadow:
+    0 3px 12px 1.5px rgba(245, 184, 86, 0.55),
+    0 9px 24px 4px rgba(235, 162, 58, 0.24);
   pointer-events: none;
 }
 
@@ -2880,7 +2890,7 @@ body {
 /* Gáy sách tràn ảnh bìa (Full-bleed Cover Spine) */
 .shelf-spine-main {
   position: relative;
-  width: 46px;
+  width: 48px;
   border-radius: 4px 4px 1px 1px;
   overflow: hidden;
   display: flex;
@@ -3570,7 +3580,7 @@ body {
   padding: 5px;
   background: var(--surface);
   border: 1px solid var(--line-strong);
-  border-radius: 10px;
+  border-radius: 7px;
   box-shadow: 0 10px 26px rgba(0, 0, 0, 0.18);
   display: none;
   flex-direction: column;
@@ -3585,7 +3595,7 @@ body {
 .view-pop button {
   height: 34px;
   padding: 0 10px;
-  border-radius: 7px;
+  border-radius: 5px;
   display: flex;
   align-items: center;
   gap: 8px;
@@ -3614,7 +3624,7 @@ body {
   display: none;
   background: var(--surface);
   border: 1px solid var(--line);
-  border-radius: 10px;
+  border-radius: 7px;
   padding: 11px 12px 10px;
   margin-bottom: 12px;
   box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
