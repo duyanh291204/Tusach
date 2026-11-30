@@ -2935,7 +2935,7 @@ body {
 .shelf-wrap {
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 0;
 }
 
 .shelf-unit {
@@ -2943,101 +2943,171 @@ body {
   contain: layout style;
 }
 
-/* Thanh tiêu đề tất cả các tầng đều có thanh bar nổi + dải LED vàng phía dưới đồng bộ */
-.shelf-bay-meta {
+/* Tầng 1: Thanh gỗ đỉnh kệ chứa tiêu đề TẦNG 1 */
+.shelf-bay-meta.is-top-bar {
   position: relative;
   display: flex;
   justify-content: space-between;
   align-items: center;
   padding: 7px 12px;
-  margin-bottom: 4px;
-  border-radius: 5px;
+  margin-bottom: 0;
+  border-radius: 5px 5px 3px 3px;
   font-size: 11px;
   font-weight: 600;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  background: linear-gradient(180deg, #E8D5B2 0%, #DAC196 100%);
-  border: 1px solid rgba(154, 118, 66, 0.35);
-  color: #4A331C;
-  box-shadow: 0 4px 12px rgba(96, 66, 28, 0.14);
+  background: linear-gradient(180deg, #E2C695 0%, #CCA972 52%, #B68F56 100%);
+  border: 1px solid rgba(140, 100, 48, 0.40);
+  color: #3E2A15;
+  box-shadow: 0 3px 10px rgba(84, 56, 22, 0.16), inset 0 1px 0 rgba(255, 248, 232, 0.55);
 }
 
-[data-theme="dark"] .shelf-bay-meta {
-  background: linear-gradient(180deg, #2C2A28 0%, #211F1D 100%);
-  border-color: rgba(255, 255, 255, 0.08);
-  color: rgba(238, 232, 222, 0.85);
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+[data-theme="dark"] .shelf-bay-meta.is-top-bar {
+  background: linear-gradient(180deg, #34302C 0%, #262320 52%, #1C1A18 100%);
+  border-color: rgba(255, 244, 220, 0.10);
+  color: rgba(238, 232, 222, 0.88);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 244, 220, 0.10);
 }
 
-[data-theme="midnight"] .shelf-bay-meta {
-  background: linear-gradient(180deg, #1E2D45 0%, #162235 100%);
-  border-color: rgba(150, 190, 240, 0.16);
-  color: rgba(226, 238, 252, 0.88);
-  box-shadow: 0 4px 14px rgba(4, 10, 20, 0.45);
+[data-theme="midnight"] .shelf-bay-meta.is-top-bar {
+  background: linear-gradient(180deg, #21324B 0%, #172539 52%, #111C2D 100%);
+  border-color: rgba(165, 200, 245, 0.18);
+  color: rgba(226, 238, 252, 0.90);
+  box-shadow: 0 4px 12px rgba(4, 10, 20, 0.48), inset 0 1px 0 rgba(210, 232, 255, 0.14);
 }
 
-/* Luồng sáng trắng pha cực nhẹ hơi ấm toả mịn từ đỉnh khoang kệ (không còn lớp chồng từ .shelf-bay-meta::after) */
+/* Tầng 2 trở đi: chữ tiêu đề nổi trực tiếp trong luồng đèn LED dưới gầm tấm kệ trên (không đóng khung hộp) */
+.shelf-bay-meta.is-floating {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 18px 4px 10px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #6B4D2B;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+}
+
+[data-theme="dark"] .shelf-bay-meta.is-floating {
+  color: rgba(236, 224, 202, 0.72);
+}
+
+[data-theme="midnight"] .shelf-bay-meta.is-floating {
+  color: rgba(206, 224, 248, 0.76);
+}
+
+/* Khoang kệ có dải LED 3000K vàng kem ấm ẩn sát gầm tấm kệ trên + quầng sáng loang mịn xuống đỉnh sách */
+.shelf-bay-cavity {
+  position: relative;
+  overflow: hidden;
+  background: radial-gradient(
+    ellipse 86% 62% at 50% -4%,
+    rgba(255, 232, 168, 0.44) 0%,
+    rgba(244, 198, 108, 0.21) 30%,
+    rgba(220, 170, 82, 0.065) 60%,
+    transparent 88%
+  );
+}
+
+[data-theme="dark"] .shelf-bay-cavity {
+  background: radial-gradient(
+    ellipse 88% 64% at 50% -4%,
+    rgba(255, 228, 158, 0.38) 0%,
+    rgba(240, 190, 98, 0.18) 30%,
+    rgba(212, 160, 74, 0.055) 60%,
+    transparent 88%
+  );
+}
+
+[data-theme="midnight"] .shelf-bay-cavity {
+  background: radial-gradient(
+    ellipse 88% 64% at 50% -4%,
+    rgba(255, 255, 255, 0.30) 0%,
+    rgba(226, 240, 255, 0.14) 30%,
+    rgba(196, 220, 248, 0.04) 60%,
+    transparent 88%
+  );
+}
+
+/* Thanh đèn LED âm tủ mảnh sáng ấm chuẩn 3000K (y hệt ánh đèn mẫu) */
+.shelf-led-bar {
+  position: absolute;
+  top: 0;
+  left: 4%;
+  right: 4%;
+  height: 2.5px;
+  border-radius: 0 0 99px 99px;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    rgba(255, 232, 168, 0) 0%,
+    rgba(255, 244, 210, 0.92) 14%,
+    rgba(255, 248, 224, 0.98) 50%,
+    rgba(255, 244, 210, 0.92) 86%,
+    rgba(255, 232, 168, 0) 100%
+  );
+  box-shadow:
+    0 1px 8px rgba(255, 224, 148, 0.78),
+    0 4px 20px rgba(240, 188, 96, 0.42);
+}
+
+[data-theme="midnight"] .shelf-led-bar {
+  background: linear-gradient(
+    90deg,
+    rgba(225, 240, 255, 0) 0%,
+    rgba(246, 251, 255, 0.88) 14%,
+    rgba(255, 255, 255, 0.96) 50%,
+    rgba(246, 251, 255, 0.88) 86%,
+    rgba(225, 240, 255, 0) 100%
+  );
+  box-shadow:
+    0 1px 8px rgba(232, 244, 255, 0.72),
+    0 4px 20px rgba(196, 222, 252, 0.36);
+}
+
 .shelf-row {
   position: relative;
   display: flex;
   align-items: flex-end;
   gap: 6px;
-  padding: 16px 4px 0;
-  min-height: 208px;
+  padding: 20px 4px 0;
+  min-height: 212px;
   overflow: hidden;
-  background: radial-gradient(
-    ellipse 88% 72% at 50% -10%,
-    rgba(255, 252, 244, 0.40) 0%,
-    rgba(255, 247, 232, 0.18) 34%,
-    rgba(250, 238, 218, 0.05) 66%,
-    transparent 92%
-  );
 }
 
-[data-theme="dark"] .shelf-row {
-  background: radial-gradient(
-    ellipse 88% 74% at 50% -10%,
-    rgba(255, 252, 244, 0.34) 0%,
-    rgba(255, 246, 230, 0.16) 34%,
-    rgba(248, 236, 214, 0.045) 66%,
-    transparent 92%
-  );
+.shelf-bay-cavity.is-sub-tier .shelf-row {
+  padding-top: 2px;
+  min-height: 194px;
 }
 
-[data-theme="midnight"] .shelf-row {
-  background: radial-gradient(
-    ellipse 88% 74% at 50% -10%,
-    rgba(255, 255, 255, 0.28) 0%,
-    rgba(232, 244, 255, 0.12) 34%,
-    rgba(216, 234, 255, 0.035) 66%,
-    transparent 92%
-  );
-}
-
-/* Tấm kệ ngang tối giản nổi 3D (đã xoá hoàn toàn phần sáng thừa phía dưới thanh kệ) */
+/* Tấm ván gỗ ngang nổi 3D (tầng cuối sạch trơn phía dưới, không còn quầng sáng thừa) */
 .shelf-plank {
   position: relative;
-  height: 11px;
+  height: 12px;
   margin: 0;
   border-radius: 3px;
-  background: linear-gradient(180deg, #C7A472 0%, #AD8754 45%, #8F6B3D 100%);
-  border-top: 1px solid rgba(255, 248, 232, 0.55);
-  border-bottom: 1px solid rgba(92, 62, 26, 0.45);
+  background: linear-gradient(180deg, #D2AE78 0%, #B48B54 46%, #946D3B 100%);
+  border-top: 1px solid rgba(255, 248, 232, 0.58);
+  border-bottom: 1px solid rgba(92, 62, 26, 0.48);
   box-shadow: 0 5px 12px rgba(84, 56, 22, 0.22);
 }
 
 [data-theme="dark"] .shelf-plank {
-  background: linear-gradient(180deg, #33302E 0%, #242220 48%, #171514 100%);
-  border-top: 1px solid rgba(255, 255, 255, 0.14);
-  border-bottom: 1px solid rgba(0, 0, 0, 0.72);
-  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.56);
+  background: linear-gradient(180deg, #35312D 0%, #262320 48%, #181614 100%);
+  border-top: 1px solid rgba(255, 244, 220, 0.15);
+  border-bottom: 1px solid rgba(0, 0, 0, 0.78);
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.58);
 }
 
 [data-theme="midnight"] .shelf-plank {
   background: linear-gradient(180deg, #273852 0%, #1B293E 48%, #121D2E 100%);
   border-top: 1px solid rgba(200, 225, 255, 0.18);
-  border-bottom: 1px solid rgba(4, 10, 20, 0.72);
-  box-shadow: 0 6px 14px rgba(4, 10, 20, 0.52);
+  border-bottom: 1px solid rgba(4, 10, 20, 0.76);
+  box-shadow: 0 6px 14px rgba(4, 10, 20, 0.54);
 }
 
 /* Cụm 1 bộ sách trên kệ — co giãn vừa khít 7 cuốn/tầng (10 cuốn trên màn lớn), 0 thanh cuộn lồng nhau -> mèo chạy 60fps mượt như lưới! */
@@ -8725,13 +8795,28 @@ function renderBooks() {
             <div class="shelf-wrap">${rows
               .map((rowItems, rIdx) => {
                 const rowVolTotal = rowItems.reduce((a, s) => a + getAllSeriesVolumes(s).length, 0);
+                const isFirstRow = rIdx === 0;
                 return `
                   <div class="shelf-unit">
-                    <div class="shelf-bay-meta mono">
-                      <span>Tầng ${rIdx + 1}</span>
-                      <span>${rowItems.length} bộ · ${rowVolTotal} tập</span>
-                    </div>
-                    <div class="shelf-row">
+                    ${
+                      isFirstRow
+                        ? `<div class="shelf-bay-meta is-top-bar mono">
+                             <span>Tầng 1</span>
+                             <span>${rowItems.length} bộ · ${rowVolTotal} tập</span>
+                           </div>`
+                        : ""
+                    }
+                    <div class="shelf-bay-cavity ${isFirstRow ? "" : "is-sub-tier"}">
+                      <div class="shelf-led-bar" aria-hidden="true"></div>
+                      ${
+                        !isFirstRow
+                          ? `<div class="shelf-bay-meta is-floating mono">
+                               <span>Tầng ${rIdx + 1}</span>
+                               <span>${rowItems.length} bộ · ${rowVolTotal} tập</span>
+                             </div>`
+                          : ""
+                      }
+                      <div class="shelf-row">
                       ${rowItems
                         .map((s, idx) => {
                           const vols = getAllSeriesVolumes(s);
@@ -8760,6 +8845,7 @@ function renderBooks() {
                             </button>`;
                         })
                         .join("")}
+                      </div>
                     </div>
                     <div class="shelf-plank"></div>
                   </div>`;
@@ -13430,18 +13516,19 @@ function buildCabinetStaticBgUrl(themeId) {
   ctx.stroke();
   ctx.restore();
 
-  // 6. Ánh sáng trắng trong pha chút xíu ấm phát ra mềm mịn từ hư vô trên đỉnh tủ (sang sạch, không ám vàng cam)
+  // 6. Đèn LED thanh âm trần màu vàng kem ấm 3000K + luồng sáng hắt mềm xuống tủ (y hệt ảnh mẫu)
+  // 6a. Quầng sáng hắt rộng lan xuống khoang tủ
   ctx.save();
-  ctx.scale(1.24, 0.76);
-  const lx = (w * 0.5) / 1.24;
-  const ly = -8 / 0.76;
-  const lightOuter = ctx.createRadialGradient(lx, ly, 4, lx, ly, 248);
+  ctx.scale(1.26, 0.78);
+  const lx = (w * 0.5) / 1.26;
+  const ly = 4 / 0.78;
+  const lightOuter = ctx.createRadialGradient(lx, ly, 4, lx, ly, 245);
   if (isDark) {
-    lightOuter.addColorStop(0, "rgba(255,252,244,0.46)");
-    lightOuter.addColorStop(0.24, "rgba(255,246,230,0.24)");
-    lightOuter.addColorStop(0.52, "rgba(246,234,214,0.09)");
-    lightOuter.addColorStop(0.78, "rgba(232,218,196,0.025)");
-    lightOuter.addColorStop(1, "rgba(232,218,196,0)");
+    lightOuter.addColorStop(0, "rgba(255,234,174,0.46)");
+    lightOuter.addColorStop(0.24, "rgba(244,198,112,0.24)");
+    lightOuter.addColorStop(0.52, "rgba(216,166,84,0.095)");
+    lightOuter.addColorStop(0.78, "rgba(184,136,64,0.025)");
+    lightOuter.addColorStop(1, "rgba(184,136,64,0)");
   } else if (isMid) {
     lightOuter.addColorStop(0, "rgba(255,255,255,0.44)");
     lightOuter.addColorStop(0.24, "rgba(232,244,255,0.22)");
@@ -13449,13 +13536,58 @@ function buildCabinetStaticBgUrl(themeId) {
     lightOuter.addColorStop(0.78, "rgba(166,196,232,0.02)");
     lightOuter.addColorStop(1, "rgba(166,196,232,0)");
   } else {
-    lightOuter.addColorStop(0, "rgba(255,253,246,0.52)");
-    lightOuter.addColorStop(0.26, "rgba(255,248,234,0.25)");
-    lightOuter.addColorStop(0.54, "rgba(248,238,220,0.09)");
-    lightOuter.addColorStop(1, "rgba(248,238,220,0)");
+    lightOuter.addColorStop(0, "rgba(255,240,192,0.52)");
+    lightOuter.addColorStop(0.26, "rgba(248,210,132,0.25)");
+    lightOuter.addColorStop(0.54, "rgba(228,182,100,0.09)");
+    lightOuter.addColorStop(1, "rgba(228,182,100,0)");
   }
   ctx.fillStyle = lightOuter;
   ctx.fillRect(0, 0, w, h * 1.5);
+  ctx.restore();
+
+  // 6b. Vầng hào quang ôm sát thanh LED ở trần tủ
+  ctx.save();
+  const barX = w * 0.14;
+  const barW = w * 0.72;
+  const barY = 5;
+  ctx.save();
+  ctx.translate(w * 0.5, barY + 2);
+  ctx.scale(1.0, 0.16);
+  const barHalo = ctx.createRadialGradient(0, 0, 8, 0, 0, barW * 0.62);
+  if (isMid) {
+    barHalo.addColorStop(0, "rgba(255,255,255,0.72)");
+    barHalo.addColorStop(0.45, "rgba(226,242,255,0.34)");
+    barHalo.addColorStop(1, "rgba(226,242,255,0)");
+  } else {
+    barHalo.addColorStop(0, "rgba(255,244,206,0.78)");
+    barHalo.addColorStop(0.45, "rgba(248,208,124,0.36)");
+    barHalo.addColorStop(1, "rgba(248,208,124,0)");
+  }
+  ctx.fillStyle = barHalo;
+  ctx.beginPath();
+  ctx.arc(0, 0, barW * 0.62, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+
+  // 6c. Thanh LED lõi sáng mềm gọn 3px ở đỉnh tủ
+  const tubeGrad = ctx.createLinearGradient(barX, 0, barX + barW, 0);
+  if (isMid) {
+    tubeGrad.addColorStop(0, "rgba(232,244,255,0)");
+    tubeGrad.addColorStop(0.14, "rgba(246,251,255,0.88)");
+    tubeGrad.addColorStop(0.5, "rgba(255,255,255,0.96)");
+    tubeGrad.addColorStop(0.86, "rgba(246,251,255,0.88)");
+    tubeGrad.addColorStop(1, "rgba(232,244,255,0)");
+  } else {
+    tubeGrad.addColorStop(0, "rgba(255,232,168,0)");
+    tubeGrad.addColorStop(0.14, "rgba(255,244,208,0.90)");
+    tubeGrad.addColorStop(0.5, "rgba(255,250,228,0.98)");
+    tubeGrad.addColorStop(0.86, "rgba(255,244,208,0.90)");
+    tubeGrad.addColorStop(1, "rgba(255,232,168,0)");
+  }
+  ctx.fillStyle = tubeGrad;
+  ctx.beginPath();
+  ctx.roundRect(barX, barY, barW, 2.8, 2);
+  ctx.fill();
   ctx.restore();
 
   // 7. Đáy tủ chuyển tối mềm tự nhiên (đã xoá hẳn vạch trắng ngang!)
@@ -13545,7 +13677,7 @@ function getDustSprite(key, isStar = false) {
   sc.height = 24;
   const sctx = sc.getContext("2d");
   const g = sctx.createRadialGradient(12, 12, 0, 12, 12, 11);
-  const rgb = key === "mid" ? "238,248,255" : "255,250,238";
+  const rgb = key === "mid" ? "238,248,255" : "255,234,178";
   g.addColorStop(0, "rgba(255,255,255,1)");
   g.addColorStop(0.28, "rgba(255,255,255,0.88)");
   g.addColorStop(0.58, `rgba(${rgb},0.34)`);
