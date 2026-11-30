@@ -2940,6 +2940,7 @@ body {
 
 .shelf-unit {
   position: relative;
+  contain: layout style;
 }
 
 /* Thanh tiêu đề tất cả các tầng đều có thanh bar nổi + dải LED vàng phía dưới đồng bộ */
@@ -2975,20 +2976,20 @@ body {
   box-shadow: 0 4px 14px rgba(4, 10, 20, 0.45);
 }
 
-/* Bỏ hình thanh đèn — chỉ giữ quầng sáng mềm toả tự nhiên từ hư vô xuống khoang kệ */
+/* Ánh sáng hắt mềm từ hư vô tông vàng cam ấm áp (không lộ hình thanh đèn) */
 .shelf-bay-meta::after {
   content: "";
   position: absolute;
   left: 0;
   right: 0;
-  bottom: -44px;
-  height: 44px;
+  bottom: -48px;
+  height: 48px;
   z-index: 1;
   background: radial-gradient(
     ellipse 86% 100% at 50% 0%,
-    rgba(255, 214, 128, 0.34) 0%,
-    rgba(242, 186, 86, 0.14) 42%,
-    rgba(228, 166, 68, 0.03) 74%,
+    rgba(255, 190, 92, 0.40) 0%,
+    rgba(244, 146, 54, 0.19) 40%,
+    rgba(222, 112, 34, 0.045) 74%,
     transparent 100%
   );
   pointer-events: none;
@@ -3004,7 +3005,7 @@ body {
   );
 }
 
-/* Khoang kệ có ánh sáng tan loang mềm mượt từ trên xuống (không lộ vạch đèn) */
+/* Khoang kệ có luồng sáng vàng-cam ấm tan loang mềm mượt từ trên xuống */
 .shelf-row {
   position: relative;
   display: flex;
@@ -3014,15 +3015,15 @@ body {
   min-height: 206px;
   overflow-x: auto;
   scrollbar-width: none;
-  background: radial-gradient(ellipse 88% 72% at 50% -6%, rgba(252, 206, 118, 0.26) 0%, rgba(235, 180, 86, 0.11) 36%, rgba(210, 152, 64, 0.035) 66%, transparent 90%);
+  background: radial-gradient(ellipse 90% 74% at 50% -6%, rgba(255, 186, 86, 0.30) 0%, rgba(242, 142, 48, 0.14) 36%, rgba(216, 106, 30, 0.045) 68%, transparent 92%);
 }
 
 [data-theme="dark"] .shelf-row {
-  background: radial-gradient(ellipse 88% 74% at 50% -6%, rgba(255, 208, 118, 0.30) 0%, rgba(236, 178, 84, 0.13) 36%, rgba(206, 148, 62, 0.04) 66%, transparent 90%);
+  background: radial-gradient(ellipse 90% 76% at 50% -6%, rgba(255, 184, 82, 0.35) 0%, rgba(242, 138, 46, 0.16) 36%, rgba(212, 102, 28, 0.05) 68%, transparent 92%);
 }
 
 [data-theme="midnight"] .shelf-row {
-  background: radial-gradient(ellipse 88% 74% at 50% -6%, rgba(255, 255, 255, 0.23) 0%, rgba(232, 244, 255, 0.10) 36%, rgba(216, 234, 255, 0.03) 66%, transparent 90%);
+  background: radial-gradient(ellipse 90% 76% at 50% -6%, rgba(255, 255, 255, 0.23) 0%, rgba(232, 244, 255, 0.10) 36%, rgba(216, 234, 255, 0.03) 68%, transparent 92%);
 }
 
 .shelf-row::-webkit-scrollbar {
@@ -3062,19 +3063,19 @@ body {
     inset 0 -1px 2px rgba(4, 10, 20, 0.48);
 }
 
-/* Ánh sáng toả mờ không viền dưới gầm kệ (bỏ hình thanh đèn) */
+/* Ánh sáng dưới gầm kệ tông vàng cam ấm áp (không lộ vạch đèn) */
 .shelf-plank::after {
   content: "";
   position: absolute;
   left: 2%;
   right: 2%;
-  bottom: -36px;
-  height: 36px;
+  bottom: -34px;
+  height: 34px;
   background: radial-gradient(
     ellipse 86% 100% at 50% 0%,
-    rgba(255, 210, 122, 0.30) 0%,
-    rgba(240, 182, 82, 0.12) 44%,
-    rgba(224, 160, 64, 0.025) 76%,
+    rgba(255, 184, 84, 0.32) 0%,
+    rgba(242, 140, 48, 0.13) 44%,
+    rgba(216, 102, 28, 0.03) 76%,
     transparent 100%
   );
   pointer-events: none;
@@ -3120,6 +3121,7 @@ body {
   width: 48px;
   border-radius: 4px 4px 1px 1px;
   overflow: hidden;
+  contain: layout style paint;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -3129,9 +3131,7 @@ body {
   background: var(--sp-bg, #F2E4CC);
   border: 1px solid rgba(154, 118, 66, 0.28);
   border-bottom: none;
-  box-shadow:
-    0 2px 7px rgba(96, 66, 28, 0.18),
-    1.5px 0 4px rgba(96, 66, 28, 0.14);
+  box-shadow: 0 2px 6px rgba(96, 66, 28, 0.18);
   z-index: 3;
 }
 
@@ -3231,19 +3231,19 @@ body {
   background: var(--sp-bg, #F2E4CC);
 }
 
+/* Bỏ live CSS filter: blur() trên 28+ gáy sách (thủ phạm số 1 làm tụt FPS con mèo trên iOS Safari!) */
 .sp-cover-full img {
   width: 100%;
   height: 100%;
   object-fit: cover;
   object-position: center 22%;
   display: block;
-  transform: scale(1.03);
-  filter: blur(0.65px) brightness(1.04) saturate(0.86) contrast(0.96);
+  opacity: 0.90;
 }
 
 [data-theme="dark"] .sp-cover-full img,
 [data-theme="midnight"] .sp-cover-full img {
-  filter: blur(0.65px);
+  opacity: 0.94;
 }
 
 /* Lớp phủ chuyển màu rất nhẹ chỉ ở sát đáy gáy (không làm tối gắt nửa dưới ảnh bìa) */
@@ -3778,7 +3778,8 @@ body {
   position: relative;
   padding-top: 34px;
   margin-bottom: 10px;
-  contain: layout style;
+  contain: layout style paint;
+  isolation: isolate;
 }
 
 /* Clean Toolbar (Search + Lọc + 4-squares View Switch) & Floating Red FAB */
@@ -4412,7 +4413,7 @@ body {
   border: none;
 }
 
-/* Khi tủ đóng: khoá tương tác từ bên ngoài, không chạy 16 filter blur tốn GPU trên iPhone */
+/* Khi tủ đóng: khoá tương tác từ bên ngoài + làm mờ kính rõ ràng (kể cả trên iOS Safari) */
 .cabinet-frame:not(.is-open) .cabinet-stage {
   cursor: default;
   touch-action: pan-y;
@@ -4420,6 +4421,15 @@ body {
 
 .cabinet-frame:not(.is-open) .cabinet-item {
   pointer-events: none;
+  filter: blur(4px) brightness(0.84) saturate(0.78);
+}
+
+.cabinet-frame.is-open .cabinet-item {
+  filter: none;
+}
+
+.cabinet-item {
+  transition: border-color 0.22s ease, box-shadow 0.22s ease, filter 0.45s ease;
 }
 
 .cabinet-item.is-selected {
@@ -4451,16 +4461,18 @@ body {
   position: relative;
   width: 50%;
   height: 100%;
+  -webkit-backdrop-filter: blur(11px) saturate(0.76);
+  backdrop-filter: blur(11px) saturate(0.76);
   background: linear-gradient(
     135deg,
-    rgba(255, 250, 238, 0.72) 0%,
-    rgba(244, 230, 202, 0.56) 40%,
-    rgba(255, 252, 242, 0.66) 54%,
-    rgba(232, 214, 182, 0.60) 100%
+    rgba(255, 250, 238, 0.44) 0%,
+    rgba(246, 234, 210, 0.28) 38%,
+    rgba(255, 250, 240, 0.38) 54%,
+    rgba(238, 222, 194, 0.32) 100%
   );
-  border: 1px solid rgba(255, 250, 238, 0.36);
-  box-shadow: inset 0 0 18px rgba(255, 252, 244, 0.24);
-  transition: transform 0.62s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.4s ease;
+  border: 1px solid rgba(255, 250, 238, 0.34);
+  box-shadow: inset 0 0 24px rgba(255, 252, 244, 0.22);
+  transition: transform 0.68s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease, backdrop-filter 0.35s ease;
   backface-visibility: hidden;
   will-change: transform;
 }
@@ -4468,25 +4480,25 @@ body {
 [data-theme="dark"] .cabinet-door {
   background: linear-gradient(
     135deg,
-    rgba(46, 42, 38, 0.80) 0%,
-    rgba(26, 24, 22, 0.68) 40%,
-    rgba(40, 36, 32, 0.74) 54%,
-    rgba(20, 18, 17, 0.76) 100%
+    rgba(48, 43, 38, 0.62) 0%,
+    rgba(28, 25, 22, 0.48) 38%,
+    rgba(42, 38, 33, 0.56) 54%,
+    rgba(22, 20, 18, 0.54) 100%
   );
-  border-color: rgba(255, 244, 220, 0.16);
-  box-shadow: inset 0 0 18px rgba(255, 244, 218, 0.08);
+  border-color: rgba(255, 230, 190, 0.16);
+  box-shadow: inset 0 0 24px rgba(255, 236, 200, 0.08);
 }
 
 [data-theme="midnight"] .cabinet-door {
   background: linear-gradient(
     135deg,
-    rgba(28, 42, 66, 0.80) 0%,
-    rgba(16, 24, 38, 0.68) 40%,
-    rgba(24, 37, 58, 0.74) 54%,
-    rgba(12, 19, 32, 0.76) 100%
+    rgba(30, 44, 68, 0.64) 0%,
+    rgba(16, 25, 40, 0.50) 38%,
+    rgba(26, 39, 60, 0.58) 54%,
+    rgba(12, 20, 34, 0.56) 100%
   );
-  border-color: rgba(232, 244, 255, 0.20);
-  box-shadow: inset 0 0 18px rgba(236, 246, 255, 0.09);
+  border-color: rgba(226, 240, 255, 0.20);
+  box-shadow: inset 0 0 24px rgba(236, 246, 255, 0.09);
 }
 
 .cabinet-door-left {
@@ -4497,6 +4509,11 @@ body {
 .cabinet-door-right {
   transform-origin: right center;
   border-left: 1px solid rgba(0, 0, 0, 0.35);
+}
+
+.cabinet-frame.is-open .cabinet-door {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
 }
 
 .cabinet-frame.is-open .cabinet-door-left {
@@ -13505,18 +13522,18 @@ function buildCabinetStaticBgUrl(themeId) {
   ctx.stroke();
   ctx.restore();
 
-  // 6. Ánh sáng mềm mịn phát ra từ hư vô phía đỉnh tủ (KHÔNG lộ hình bóng đèn / thanh đèn!)
+  // 6. Ánh sáng vàng-cam ấm áp phát ra mềm mịn từ hư vô phía đỉnh tủ (KHÔNG lộ hình bóng đèn / thanh đèn!)
   ctx.save();
-  ctx.scale(1.22, 0.72);
-  const lx = (w * 0.5) / 1.22;
-  const ly = -8 / 0.72;
-  const lightOuter = ctx.createRadialGradient(lx, ly, 4, lx, ly, 235);
+  ctx.scale(1.24, 0.76);
+  const lx = (w * 0.5) / 1.24;
+  const ly = -8 / 0.76;
+  const lightOuter = ctx.createRadialGradient(lx, ly, 4, lx, ly, 248);
   if (isDark) {
-    lightOuter.addColorStop(0, "rgba(255,228,164,0.52)");
-    lightOuter.addColorStop(0.24, "rgba(244,198,116,0.28)");
-    lightOuter.addColorStop(0.52, "rgba(206,158,84,0.11)");
-    lightOuter.addColorStop(0.78, "rgba(156,118,62,0.03)");
-    lightOuter.addColorStop(1, "rgba(156,118,62,0)");
+    lightOuter.addColorStop(0, "rgba(255,204,118,0.58)");
+    lightOuter.addColorStop(0.24, "rgba(246,154,60,0.34)");
+    lightOuter.addColorStop(0.52, "rgba(214,114,34,0.14)");
+    lightOuter.addColorStop(0.78, "rgba(166,82,22,0.04)");
+    lightOuter.addColorStop(1, "rgba(166,82,22,0)");
   } else if (isMid) {
     lightOuter.addColorStop(0, "rgba(255,255,255,0.44)");
     lightOuter.addColorStop(0.24, "rgba(232,244,255,0.22)");
@@ -13524,10 +13541,10 @@ function buildCabinetStaticBgUrl(themeId) {
     lightOuter.addColorStop(0.78, "rgba(166,196,232,0.02)");
     lightOuter.addColorStop(1, "rgba(166,196,232,0)");
   } else {
-    lightOuter.addColorStop(0, "rgba(255,238,192,0.48)");
-    lightOuter.addColorStop(0.26, "rgba(248,214,140,0.24)");
-    lightOuter.addColorStop(0.54, "rgba(228,184,102,0.09)");
-    lightOuter.addColorStop(1, "rgba(228,184,102,0)");
+    lightOuter.addColorStop(0, "rgba(255,212,126,0.52)");
+    lightOuter.addColorStop(0.26, "rgba(248,166,72,0.28)");
+    lightOuter.addColorStop(0.54, "rgba(226,128,44,0.11)");
+    lightOuter.addColorStop(1, "rgba(226,128,44,0)");
   }
   ctx.fillStyle = lightOuter;
   ctx.fillRect(0, 0, w, h * 1.5);
@@ -13558,7 +13575,7 @@ function buildCabinetStaticBgUrl(themeId) {
   ctx.translate(w * 0.5, fy + 13);
   ctx.scale(1, 0.22);
   const fg = ctx.createRadialGradient(0, 0, 2, 0, 0, w * 0.3);
-  fg.addColorStop(0, isMid ? "rgba(255,255,255,0.34)" : isDark ? "rgba(255,208,118,0.30)" : "rgba(255,232,188,0.24)");
+  fg.addColorStop(0, isMid ? "rgba(255,255,255,0.34)" : isDark ? "rgba(250,168,76,0.34)" : "rgba(255,206,126,0.28)");
   fg.addColorStop(1, "rgba(255,255,255,0)");
   ctx.fillStyle = fg;
   ctx.beginPath();
@@ -18245,8 +18262,8 @@ function updateCapooPhysics(dt) {
     } else {
       capoo.dir = dx >= 0 ? 1 : -1;
       const boost = Math.min(1, Math.max(0, (capoo.switchTimes.length - 2) / 4));
-      const maxSpd = capoo.state === "run" ? 310 + boost * 150 : 165;
-      const arriveFactor = Math.min(1, Math.max(0.18, Math.pow(dist / 58, 0.78)));
+      const maxSpd = capoo.state === "run" ? 340 + boost * 150 : 225;
+      const arriveFactor = Math.min(1, Math.max(0.28, Math.pow(dist / 52, 0.74)));
       const desiredVx = capoo.dir * maxSpd * arriveFactor;
       capoo.vx = smooth(capoo.vx, desiredVx, 13);
       const stepX = capoo.vx * dt;
@@ -18737,7 +18754,7 @@ function drawCapooScene() {
   const ctx = _catCtx || (_catCtx = catCanvas.getContext("2d", { alpha: true }));
   const w = capoo.w;
   const h = capoo.h;
-  const isDark = isDarkTheme();
+  const isDark = state.theme === "dark" || state.theme === "midnight";
   const pal = CAT_COLORS[getCapooColorKey()] || CAT_COLORS.blue;
   const outlineCol = isDark ? pal.inkDark : pal.ink;
   const groundY = 37.5; // khung gọn sát ngay mép trên thanh Tất cả / Truyện / Sách
@@ -18831,16 +18848,13 @@ function drawCapooScene() {
   // PASS 2: TÔ MÀU LÔNG ĐÈ SẠCH ĐƯỜNG GIAO CẮT (KHÔNG SỌC/ĐỐM TRÊN ĐẦU!)
   paintCapooUnifiedSilhouette(ctx, geom, "fill", pal, outlineCol);
 
-  // PASS 3: BỤNG TRẮNG MÚP (ĐẦU SẠCH ĐẸP 100%, KHÔNG ĐỐM TRÁN)
+  // PASS 3: BỤNG TRẮNG MÚP (vẽ trực tiếp nửa elip gọn sạch, bỏ ctx.clip() tránh cấp phát stencil GPU mỗi frame!)
   const faceShift = capoo.faceDir * 3.4;
-  ctx.save();
-  traceCapooLoaf(ctx, rx, ry);
-  ctx.clip();
   ctx.fillStyle = pal.belly;
   ctx.beginPath();
-  ctx.ellipse(faceShift * 0.55, 1.5, rx * 0.46, ry * 0.68, 0, 0, Math.PI * 2);
+  ctx.ellipse(faceShift * 0.55, 0, rx * 0.45, ry * 0.55, 0, Math.PI, 0);
+  ctx.closePath();
   ctx.fill();
-  ctx.restore();
 
   // 2 trái tim trên tay khi tung tim ("love")
   if (showArms && capoo.expr === "love") {
@@ -19190,6 +19204,7 @@ function shouldRunCatLoop() {
   if (!catLoop._booksView) catLoop._booksView = document.getElementById("view-books");
   if (catLoop._booksView && !catLoop._booksView.classList.contains("active")) return false;
   if (modalBackdrop && modalBackdrop.classList.contains("open")) return false;
+  if (window.scrollY > 130 && capoo.state !== "walk" && capoo.state !== "run") return false;
   return true;
 }
 
@@ -19215,15 +19230,21 @@ function catLoop(ts) {
     return;
   }
   catRafId = requestAnimationFrame(catLoop);
-  const isActiveAnim = capoo.state !== "idle" || capoo.expr !== "none" || capoo.particles.length > 0 || Math.abs(capoo.hopY) > 0.2;
-  // Khi ngồi nghỉ yên giảm vẽ xuống ~30fps tiết kiệm CPU/pin iPhone; khi chạy giữ trọn 60fps mượt tuyệt đối
-  if (!isActiveAnim && ts - lastCatDraw < 32) return;
+  const isActiveAnim = capoo.state !== "idle" || capoo.expr !== "none" || capoo.particles.length > 0 || Math.abs(capoo.hopY) > 0.2 || capoo.isPetting;
+  // Khi ngồi nghỉ yên giảm vẽ xuống ~20fps để 0% tranh GPU với kệ sách; khi chạy/chạm giữ trọn 60fps mượt tuyệt đối
+  if (!isActiveAnim && ts - lastCatDraw < 48) return;
   const dt = lastCatFrame ? Math.min(0.04, Math.max(0.004, (ts - lastCatFrame) / 1000)) : 0.016;
   lastCatFrame = ts;
   lastCatDraw = ts;
   updateCapooPhysics(dt);
   drawCapooScene();
 }
+
+window.addEventListener("scroll", () => {
+  if (window.scrollY <= 130 && catRafId === null && shouldRunCatLoop()) {
+    ensureCatLoop();
+  }
+}, { passive: true });
 
 window.addEventListener("resize", resizeCatCanvas, { passive: true });
 resizeCatCanvas();
@@ -19415,7 +19436,7 @@ document.getElementById("bookGroupSwitch").addEventListener("click", (e) => {
   document.querySelectorAll("#bookGroupSwitch button").forEach((b) => b.classList.toggle("active", b === btn));
   syncBookFilterBadge();
   clearTimeout(_groupRenderRaf);
-  scheduleAfterCapooMove(() => renderBooks(), 560);
+  scheduleAfterCapooMove(() => renderBooks(), 1500);
 });
 
 document.getElementById("bookSortSel").addEventListener("change", (e) => {
