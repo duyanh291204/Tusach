@@ -2945,8 +2945,10 @@ body {
 .shelf-unit {
   position: relative;
   contain: layout style;
-  content-visibility: auto;
-  contain-intrinsic-size: auto 226px;
+}
+
+#booksContainer {
+  contain: layout style;
 }
 
 /* Tầng 1: Thanh gỗ đỉnh kệ chứa tiêu đề TẦNG 1 */
@@ -3006,66 +3008,94 @@ body {
   color: rgba(206, 224, 248, 0.76);
 }
 
-/* Khoang kệ có dải LED 3000K vàng kem ấm ẩn sát gầm tấm kệ trên + quầng sáng loang mịn xuống đỉnh sách */
+/* Hiệu ứng đèn kệ sách 3 lớp loang cực mịn đồng bộ 100% với ánh đèn tủ kính (tâm sáng mềm + quầng nối + tán sáng rộng 7 nấc) */
 .shelf-bay-cavity {
   position: relative;
   overflow: hidden;
-  background: radial-gradient(
-    ellipse 86% 62% at 50% -4%,
-    rgba(255, 232, 168, 0.44) 0%,
-    rgba(244, 198, 108, 0.21) 30%,
-    rgba(220, 170, 82, 0.065) 60%,
-    transparent 88%
-  );
+  background:
+    radial-gradient(
+      ellipse 40% 10px at 50% 1px,
+      rgba(255, 252, 236, 0.94) 0%,
+      rgba(255, 240, 198, 0.68) 38%,
+      rgba(252, 216, 138, 0.22) 72%,
+      rgba(252, 216, 138, 0) 100%
+    ),
+    radial-gradient(
+      ellipse 56% 56px at 50% 2px,
+      rgba(255, 248, 220, 0.54) 0%,
+      rgba(255, 226, 154, 0.28) 30%,
+      rgba(242, 194, 104, 0.085) 64%,
+      rgba(242, 194, 104, 0) 100%
+    ),
+    radial-gradient(
+      ellipse 104% 112% at 50% -6%,
+      rgba(255, 244, 204, 0.46) 0%,
+      rgba(252, 222, 150, 0.28) 18%,
+      rgba(242, 198, 116, 0.15) 36%,
+      rgba(228, 180, 98, 0.07) 56%,
+      rgba(214, 166, 88, 0.022) 78%,
+      rgba(214, 166, 88, 0) 100%
+    );
 }
 
 [data-theme="dark"] .shelf-bay-cavity {
-  background: radial-gradient(
-    ellipse 88% 64% at 50% -4%,
-    rgba(255, 228, 158, 0.38) 0%,
-    rgba(240, 190, 98, 0.18) 30%,
-    rgba(212, 160, 74, 0.055) 60%,
-    transparent 88%
-  );
+  background:
+    radial-gradient(
+      ellipse 40% 10px at 50% 1px,
+      rgba(255, 252, 236, 0.92) 0%,
+      rgba(255, 240, 198, 0.66) 38%,
+      rgba(252, 216, 138, 0.22) 72%,
+      rgba(252, 216, 138, 0) 100%
+    ),
+    radial-gradient(
+      ellipse 56% 56px at 50% 2px,
+      rgba(255, 248, 220, 0.52) 0%,
+      rgba(255, 226, 154, 0.27) 30%,
+      rgba(242, 194, 104, 0.08) 64%,
+      rgba(242, 194, 104, 0) 100%
+    ),
+    radial-gradient(
+      ellipse 104% 112% at 50% -6%,
+      rgba(255, 238, 186, 0.42) 0%,
+      rgba(250, 214, 136, 0.27) 16%,
+      rgba(238, 190, 104, 0.16) 32%,
+      rgba(218, 168, 84, 0.082) 50%,
+      rgba(196, 148, 70, 0.034) 68%,
+      rgba(176, 130, 60, 0.01) 84%,
+      rgba(176, 130, 60, 0) 100%
+    );
 }
 
 [data-theme="midnight"] .shelf-bay-cavity {
-  background: radial-gradient(
-    ellipse 88% 64% at 50% -4%,
-    rgba(255, 255, 255, 0.30) 0%,
-    rgba(226, 240, 255, 0.14) 30%,
-    rgba(196, 220, 248, 0.04) 60%,
-    transparent 88%
-  );
+  background:
+    radial-gradient(
+      ellipse 40% 10px at 50% 1px,
+      rgba(255, 255, 255, 0.90) 0%,
+      rgba(244, 250, 255, 0.65) 38%,
+      rgba(222, 238, 255, 0.20) 72%,
+      rgba(222, 238, 255, 0) 100%
+    ),
+    radial-gradient(
+      ellipse 56% 56px at 50% 2px,
+      rgba(255, 255, 255, 0.48) 0%,
+      rgba(238, 248, 255, 0.25) 30%,
+      rgba(210, 232, 254, 0.075) 64%,
+      rgba(210, 232, 254, 0) 100%
+    ),
+    radial-gradient(
+      ellipse 104% 112% at 50% -6%,
+      rgba(255, 255, 255, 0.40) 0%,
+      rgba(236, 246, 255, 0.25) 16%,
+      rgba(214, 232, 252, 0.14) 32%,
+      rgba(190, 216, 246, 0.07) 50%,
+      rgba(168, 198, 236, 0.028) 68%,
+      rgba(150, 184, 226, 0.008) 84%,
+      rgba(150, 184, 226, 0) 100%
+    );
 }
 
-/* Thanh đèn LED kệ sách làm mờ viền tự nhiên hoà thẳng vào quầng sáng (không còn vạch cạnh sắc, giữ nguyên ánh sáng khoang kệ) */
 .shelf-led-bar {
-  position: absolute;
-  top: -1px;
-  left: 2%;
-  right: 2%;
-  height: 12px;
-  pointer-events: none;
-  background:
-    radial-gradient(
-      ellipse 48% 58% at 50% 10%,
-      rgba(255, 249, 228, 0.90) 0%,
-      rgba(255, 240, 198, 0.56) 36%,
-      rgba(255, 226, 152, 0.22) 66%,
-      rgba(255, 216, 132, 0) 100%
-    );
-}
-
-[data-theme="midnight"] .shelf-led-bar {
-  background:
-    radial-gradient(
-      ellipse 48% 58% at 50% 10%,
-      rgba(255, 255, 255, 0.86) 0%,
-      rgba(236, 246, 255, 0.50) 36%,
-      rgba(210, 232, 255, 0.18) 66%,
-      rgba(196, 222, 252, 0) 100%
-    );
+  display: none;
 }
 
 .shelf-row {
@@ -3144,16 +3174,14 @@ body {
   padding: 0;
   color: #FFFFFF;
   background: var(--sp-bg, #F2E4CC);
-  border: 1px solid rgba(154, 118, 66, 0.28);
+  border: 1px solid rgba(154, 118, 66, 0.30);
   border-bottom: none;
-  box-shadow: 0 2px 5px rgba(96, 66, 28, 0.16);
 }
 
 [data-theme="dark"] .shelf-spine-main,
 [data-theme="midnight"] .shelf-spine-main {
   background: var(--sp-bg, #2B2825);
-  border-color: rgba(255, 255, 255, 0.10);
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.38);
+  border-color: rgba(255, 255, 255, 0.11);
 }
 
 .shelf-spine-main.sp-gold {
@@ -3274,15 +3302,13 @@ body {
   border: 1px solid rgba(154, 118, 66, 0.34);
   color: #4A331C;
   flex: 0 0 20px;
-  box-shadow: 0 1px 3px rgba(96, 66, 28, 0.16);
 }
 
 [data-theme="dark"] .sp-vol-box,
 [data-theme="midnight"] .sp-vol-box {
-  background: rgba(54, 44, 40, 0.78);
+  background: rgba(54, 44, 40, 0.80);
   border-color: rgba(255, 255, 255, 0.14);
   color: #FFFFFF;
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.42);
 }
 /* Sound pack selector pills in Settings */
 .sound-pack-grid {
@@ -3990,6 +4016,16 @@ body {
   margin-bottom: 0;
 }
 
+#bookGroupSwitch button {
+  transition: none !important;
+}
+
+#bookGroupSwitch button:active,
+#bookGroupSwitch button.is-pressed {
+  transform: none !important;
+  opacity: 0.92;
+}
+
 .capoo-canvas {
   position: absolute;
   top: 0;
@@ -4137,6 +4173,12 @@ body {
   box-shadow:
     inset 0 10px 22px rgba(96, 64, 24, 0.34),
     inset 0 0 0 1px rgba(168, 126, 66, 0.32);
+}
+
+@media (min-width: 720px) {
+  .cabinet-stage {
+    height: 460px;
+  }
 }
 
 .cabinet-stage.is-dragging {
@@ -6630,8 +6672,8 @@ document.addEventListener(
       sheenTarget._sheenT = setTimeout(() => sheenTarget.classList.remove("sheen-flash"), 720);
     }
 
-    // Hiệu ứng gợn sóng nhẹ cho các nút bấm
-    if (target.matches(RIPPLE_SELECTOR)) {
+    // Hiệu ứng gợn sóng nhẹ cho các nút bấm (bỏ qua thanh dưới chân mèo để tránh DOM repaint lúc mèo xuất phát)
+    if (target.matches(RIPPLE_SELECTOR) && !target.closest("#bookGroupSwitch")) {
       const rect = target.getBoundingClientRect();
       const size = Math.max(rect.width, rect.height);
       const ripple = document.createElement("span");
@@ -8873,10 +8915,12 @@ function renderBooks() {
           tmp.decoding = "async";
           tmp.onload = () => {
             try {
-              const tw = 64, th = 192;
+              const tw = 144, th = 432;
               const cv = document.createElement("canvas");
               cv.width = tw; cv.height = th;
               const c2 = cv.getContext("2d");
+              c2.imageSmoothingEnabled = true;
+              c2.imageSmoothingQuality = "high";
               const sc = Math.max(tw / (tmp.naturalWidth || 1), th / (tmp.naturalHeight || 1));
               const dw = tmp.naturalWidth * sc;
               const dh = tmp.naturalHeight * sc;
@@ -8904,7 +8948,7 @@ function renderBooks() {
                   imEl.style.opacity = "1";
                   imEl.removeAttribute("data-orig-cov");
                 }
-              }, "image/jpeg", 0.66);
+              }, "image/jpeg", 0.88);
             } catch {}
           };
           tmp.src = origSrc;
@@ -13255,7 +13299,15 @@ function layoutCabinetItems(stageEl, specs) {
   const sh = cabinetStageH || 376;
   const cx = sw * 0.5;
   const cy = sh * 0.47;
-  const radius = Math.max(78, Math.min(sw * 0.34, sh * 0.32, 124));
+  const isWide = sw >= 540;
+  const radiusY = isWide
+    ? Math.max(122, Math.min(sh * 0.35, 162))
+    : Math.max(78, Math.min(sw * 0.34, sh * 0.32, 124));
+  const radiusX = isWide
+    ? Math.max(radiusY * 1.15, Math.min(sw * 0.34, 275))
+    : radiusY;
+  const radiusZ = isWide ? Math.min(185, radiusX * 0.72) : radiusY;
+  const perspDist = isWide ? 680 : 460;
   const cosY = Math.cos(cabinetRotY);
   const sinY = Math.sin(cabinetRotY);
   const cosX = Math.cos(cabinetRotX);
@@ -13277,10 +13329,10 @@ function layoutCabinetItems(stageEl, specs) {
     }
 
     const depth = (z2 + 1) * 0.5;
-    const persp = 460 / (460 - z2 * radius);
-    const px = cx + x1 * radius * persp;
-    const py = cy + y2 * radius * persp;
-    const scale = 0.62 + depth * 0.46;
+    const persp = perspDist / (perspDist - z2 * radiusZ);
+    const px = cx + x1 * radiusX * persp;
+    const py = cy + y2 * radiusY * persp;
+    const scale = isWide ? 0.68 + depth * 0.54 : 0.62 + depth * 0.46;
     const alpha = (0.42 + depth * 0.58).toFixed(2);
     const zIdx = 10 + Math.round(depth * 90);
 
@@ -13412,8 +13464,8 @@ const _cabBgCache = new Map();
 function buildCabinetStaticBgUrl(themeId) {
   const key = themeId || "light";
   if (_cabBgCache.has(key)) return _cabBgCache.get(key);
-  const w = 420;
-  const h = 376;
+  const w = 640;
+  const h = 440;
   const c = document.createElement("canvas");
   c.width = w;
   c.height = h;
@@ -13476,7 +13528,7 @@ function buildCabinetStaticBgUrl(themeId) {
 
   // 4. Hốc vòm kính phía sau (để hở đáy, KHÔNG vẽ nét ngang phía dưới)
   ctx.save();
-  const ax = 16, ay = 14, aw = w - 32, ah = h - 22, ar = 136;
+  const ax = 20, ay = 16, aw = w - 40, ah = h - 24, ar = 165;
   ctx.beginPath();
   ctx.moveTo(ax, ay + ah);
   ctx.lineTo(ax, ay + ar);
@@ -13519,37 +13571,7 @@ function buildCabinetStaticBgUrl(themeId) {
   ctx.stroke();
   ctx.restore();
 
-  // 5. Vầng cầu định hình 3D + đường xích đạo mảnh
-  ctx.save();
-  const scx = w * 0.5, scy = h * 0.48, sr = 122;
-  const auraGrad = ctx.createRadialGradient(scx - 28, scy - 42, 8, scx, scy, sr);
-  if (isDark) {
-    auraGrad.addColorStop(0, "rgba(255,252,244,0.08)");
-    auraGrad.addColorStop(0.55, "rgba(255,248,234,0.025)");
-    auraGrad.addColorStop(1, "rgba(255,248,234,0)");
-  } else if (isMid) {
-    auraGrad.addColorStop(0, "rgba(255,255,255,0.11)");
-    auraGrad.addColorStop(0.55, "rgba(255,255,255,0.025)");
-    auraGrad.addColorStop(1, "rgba(255,255,255,0)");
-  } else {
-    auraGrad.addColorStop(0, "rgba(255,250,240,0.08)");
-    auraGrad.addColorStop(0.55, "rgba(255,244,224,0.02)");
-    auraGrad.addColorStop(1, "rgba(255,244,224,0)");
-  }
-  ctx.fillStyle = auraGrad;
-  ctx.beginPath();
-  ctx.arc(scx, scy, sr, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.strokeStyle = isDark ? "rgba(255,250,240,0.11)" : isMid ? "rgba(255,255,255,0.20)" : "rgba(255,246,232,0.14)";
-  ctx.lineWidth = 1;
-  ctx.stroke();
-
-  ctx.setLineDash([4, 4]);
-  ctx.strokeStyle = isMid ? "rgba(255,255,255,0.10)" : "rgba(255,250,240,0.08)";
-  ctx.beginPath();
-  ctx.ellipse(scx, scy, sr, 38, 0, 0, Math.PI * 2);
-  ctx.stroke();
-  ctx.restore();
+  // (Đã xoá hẳn vết vòng tròn hình cầu + đường xích đạo khỏi nền tủ kính)
 
   // 6. Ánh đèn tủ kính loang cực mịn (KHÔNG lộ viền thanh đèn & KHÔNG thấy ranh giới hình bầu dục!)
   // 6a. Lớp tán sáng rộng phủ mềm gần hết khoang tủ theo hàm suy giảm mũ mượt tuyệt đối
@@ -13557,7 +13579,7 @@ function buildCabinetStaticBgUrl(themeId) {
   ctx.scale(1.38, 1.02);
   const lx = (w * 0.5) / 1.38;
   const ly = -12 / 1.02;
-  const lightOuter = ctx.createRadialGradient(lx, ly, 4, lx, ly, 330);
+  const lightOuter = ctx.createRadialGradient(lx, ly, 6, lx, ly, Math.max(w * 0.72, h * 0.92));
   if (isDark) {
     lightOuter.addColorStop(0, "rgba(255,238,186,0.44)");
     lightOuter.addColorStop(0.16, "rgba(250,214,136,0.29)");
@@ -18080,6 +18102,9 @@ function checkCapooBudgetMood() {
 function onCapooTabSwitch(groupName) {
   if (state.catEnabled === false) return;
   if (typeof ensureCatLoop === "function") ensureCatLoop();
+  // Reset mốc thời gian khung hình để frame đầu tiên lúc xuất phát luôn chuẩn 16ms, không bị nhảy dt=40ms từ chế độ ngồi nghỉ!
+  lastCatFrame = performance.now() - 16;
+  lastCatDraw = 0;
   const now = performance.now();
   const prevAt = capoo.lastSwitchAt;
   const prevGroup = capoo.activeGroup;
@@ -18157,11 +18182,9 @@ function onCapooTabSwitch(groupName) {
         size: 2.9,
       });
     }
-    if (capoo.state === "run" && !wokeFromSleep) SFX.catStep(true);
   } else {
     capoo.state = "walk";
     capoo.squashV = 2.2;
-    if (!wokeFromSleep) SFX.catStep(false);
   }
 }
 
@@ -18480,7 +18503,8 @@ function updateCapooPhysics(dt) {
   else if (capoo.expr === "pout") targetTilt = Math.sin(capoo.clock * 24) * 0.03;
   capoo.tilt = smooth(capoo.tilt, targetTilt, 12);
 
-  if (catHitBox) {
+  // Chỉ cập nhật DOM hitBox khi mèo đứng yên -> 0 thao tác DOM trên toàn trang suốt lúc mèo chạy!
+  if (catHitBox && !isMoving) {
     const hx = Math.max(0, Math.round(capoo.x - 27));
     if (capoo._lastHitX !== hx) {
       capoo._lastHitX = hx;
@@ -19324,7 +19348,8 @@ function catLoop(ts) {
   const isActiveAnim = capoo.state !== "idle" || capoo.expr !== "none" || capoo.particles.length > 0 || Math.abs(capoo.hopY) > 0.2 || capoo.isPetting || Math.abs(capoo.squash) > 0.008 || Math.abs(capoo.squashV) > 0.08 || capoo.moveMix > 0.02 || Math.abs(capoo.tilt) > 0.008;
   // Khi ngồi nghỉ yên giảm vẽ xuống ~20fps để 0% tranh GPU với kệ sách; khi chạy/chạm giữ trọn 60fps mượt tuyệt đối
   if (!isActiveAnim && ts - lastCatDraw < 48) return;
-  const dt = lastCatFrame ? Math.min(0.04, Math.max(0.004, (ts - lastCatFrame) / 1000)) : 0.016;
+  const maxDt = isActiveAnim ? 0.025 : 0.04;
+  const dt = lastCatFrame ? Math.min(maxDt, Math.max(0.004, (ts - lastCatFrame) / 1000)) : 0.016;
   lastCatFrame = ts;
   lastCatDraw = ts;
   updateCapooPhysics(dt);
@@ -19340,6 +19365,13 @@ window.addEventListener("scroll", () => {
 let _shelfResizeTimer = 0;
 window.addEventListener("resize", () => {
   resizeCatCanvas();
+  if (cabinetActiveStage && cabinetActiveStage.isConnected) {
+    cabinetStageW = cabinetActiveStage.clientWidth || 320;
+    cabinetStageH = cabinetActiveStage.clientHeight || 376;
+    cabinetNeedsLayout = true;
+    syncCabinetCatSize(true);
+    syncCabinetDustSize(true);
+  }
   if (appReady && state.bookView === "shelf") {
     clearTimeout(_shelfResizeTimer);
     _shelfResizeTimer = setTimeout(() => {
