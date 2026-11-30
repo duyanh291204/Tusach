@@ -571,20 +571,21 @@ a {
 .has-bg-cover .row-text-scrim::before {
   content: "";
   position: absolute;
-  inset: -14px -22px;
+  inset: -28px -56px;
   z-index: -1;
   pointer-events: none;
   background: radial-gradient(
-    ellipse 70% 68% at 50% 50%,
-    rgba(6, 5, 4, 0.72) 0%,
-    rgba(6, 5, 4, 0.46) 42%,
-    rgba(6, 5, 4, 0.14) 72%,
-    rgba(6, 5, 4, 0) 100%
+    ellipse 50% 50% at 50% 50%,
+    rgba(6, 5, 4, 0.56) 0%,
+    rgba(6, 5, 4, 0.36) 30%,
+    rgba(6, 5, 4, 0.15) 56%,
+    rgba(6, 5, 4, 0.04) 78%,
+    rgba(6, 5, 4, 0) 96%
   );
 }
 
 .has-bg-cover .row-text-scrim.is-right::before {
-  inset: -14px -20px;
+  inset: -28px -48px;
 }
 
 .book-row.has-bg-cover,
@@ -2972,7 +2973,7 @@ body {
   z-index: 10;
 }
 
-/* Gáy sách tràn ảnh bìa (Full-bleed Cover Spine) */
+/* Gáy sách tràn ảnh bìa (Giấy ấm: pastel dịu nhẹ; Đèn bàn & Xanh đêm: matte trầm) */
 .shelf-spine-main {
   position: relative;
   width: 48px;
@@ -2984,22 +2985,45 @@ body {
   justify-content: flex-start;
   padding: 0;
   color: #FFFFFF;
-  background: var(--sp-bg, #2B2825);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: var(--sp-bg, #F2E4CC);
+  border: 1px solid rgba(154, 118, 66, 0.28);
   border-bottom: none;
   box-shadow:
-    0 2px 8px rgba(0, 0, 0, 0.42),
-    2px 0 6px rgba(0, 0, 0, 0.3);
+    0 2px 7px rgba(96, 66, 28, 0.18),
+    1.5px 0 4px rgba(96, 66, 28, 0.14);
   z-index: 3;
 }
 
-/* Đổ bóng trụ tròn gáy sách (sáng mép trái, tối mép phải) phủ lên toàn bộ gáy */
+[data-theme="dark"] .shelf-spine-main,
+[data-theme="midnight"] .shelf-spine-main {
+  background: var(--sp-bg, #2B2825);
+  border-color: rgba(255, 255, 255, 0.1);
+  box-shadow:
+    0 2px 8px rgba(0, 0, 0, 0.42),
+    2px 0 6px rgba(0, 0, 0, 0.3);
+}
+
+/* Đổ bóng trụ tròn gáy sách (mềm nhẹ ở Giấy ấm, sâu hơn ở Đèn bàn / Xanh đêm) */
 .shelf-spine-main::after {
   content: "";
   position: absolute;
   inset: 0;
   z-index: 5;
   pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.34) 0px,
+    rgba(255, 255, 255, 0.12) 4px,
+    transparent 10px,
+    transparent calc(100% - 9px),
+    rgba(92, 62, 26, 0.1) calc(100% - 4px),
+    rgba(92, 62, 26, 0.22) 100%
+  );
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45);
+}
+
+[data-theme="dark"] .shelf-spine-main::after,
+[data-theme="midnight"] .shelf-spine-main::after {
   background: linear-gradient(
     90deg,
     rgba(255, 255, 255, 0.22) 0px,
@@ -3019,7 +3043,7 @@ body {
     2px 0 6px rgba(0, 0, 0, 0.36);
 }
 
-/* Đầu gáy NXB phía trên cùng */
+/* Đầu gáy NXB phía trên cùng (pastel nhẹ ở Giấy ấm, trầm ở Đèn bàn / Xanh đêm) */
 .sp-top-cap {
   position: relative;
   z-index: 4;
@@ -3033,10 +3057,18 @@ body {
   font-weight: 700;
   letter-spacing: 0.05em;
   text-transform: uppercase;
-  background: var(--sp-cap, linear-gradient(180deg, rgba(48, 36, 32, 0.96) 0%, rgba(30, 22, 20, 0.98) 100%));
-  border-bottom: 1.5px solid var(--sp-accent, rgba(226, 178, 146, 0.72));
-  color: #FFFFFF;
+  background: var(--sp-cap, linear-gradient(180deg, #F5E6CC 0%, #EAD4B0 100%));
+  border-bottom: 1.5px solid var(--sp-accent, rgba(196, 160, 110, 0.65));
+  color: #4A331C;
   flex-shrink: 0;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.55);
+}
+
+[data-theme="dark"] .sp-top-cap,
+[data-theme="midnight"] .sp-top-cap {
+  background: var(--sp-cap, linear-gradient(180deg, rgba(48, 36, 32, 0.96) 0%, rgba(30, 22, 20, 0.98) 100%));
+  border-bottom-color: var(--sp-accent, rgba(226, 178, 146, 0.72));
+  color: #FFFFFF;
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
 }
 
@@ -3055,7 +3087,7 @@ body {
   bottom: 0;
   z-index: 1;
   overflow: hidden;
-  background: var(--sp-bg, #2B2825);
+  background: var(--sp-bg, #F2E4CC);
 }
 
 .sp-cover-full img {
@@ -3064,9 +3096,15 @@ body {
   object-fit: cover;
   object-position: center 22%;
   display: block;
+  filter: brightness(1.04) saturate(0.84) contrast(0.95);
 }
 
-/* Lớp phủ chuyển tối mượt từ giữa xuống đáy để ảnh phía trên sáng rõ, chữ dọc & số tập sắc nét */
+[data-theme="dark"] .sp-cover-full img,
+[data-theme="midnight"] .sp-cover-full img {
+  filter: none;
+}
+
+/* Lớp phủ chuyển màu rất nhẹ chỉ ở sát đáy gáy (không làm tối gắt nửa dưới ảnh bìa) */
 .sp-cover-full::after {
   content: "";
   position: absolute;
@@ -3075,15 +3113,25 @@ body {
   pointer-events: none;
   background: linear-gradient(
     180deg,
-    rgba(12, 9, 8, 0.02) 0%,
-    rgba(12, 9, 8, 0.06) 28%,
-    rgba(12, 9, 8, 0.44) 52%,
-    rgba(12, 9, 8, 0.78) 78%,
-    rgba(10, 8, 7, 0.94) 100%
+    rgba(255, 248, 234, 0) 0%,
+    rgba(255, 248, 234, 0) 68%,
+    rgba(248, 236, 214, 0.24) 86%,
+    rgba(240, 224, 196, 0.54) 100%
   );
 }
 
-/* Chữ gáy dọc căn giữa nổi bật với lớp nền đen mờ ôm sát chữ */
+[data-theme="dark"] .sp-cover-full::after,
+[data-theme="midnight"] .sp-cover-full::after {
+  background: linear-gradient(
+    180deg,
+    rgba(12, 9, 8, 0) 0%,
+    rgba(12, 9, 8, 0) 64%,
+    rgba(12, 9, 8, 0.18) 84%,
+    rgba(10, 8, 7, 0.46) 100%
+  );
+}
+
+/* Chữ gáy dọc căn giữa với quầng mờ tan hết trước mép (0% lộ viền) */
 .sp-title-vert {
   position: relative;
   z-index: 4;
@@ -3100,21 +3148,39 @@ body {
 
 .sp-title-scrim {
   position: relative;
+  z-index: 1;
   display: inline-flex;
   flex-direction: row-reverse;
   align-items: center;
   justify-content: center;
   gap: 2px;
-  padding: 12px 9px;
-  margin: -12px -9px;
+  max-width: 100%;
+}
+
+.sp-title-scrim::before {
+  content: "";
+  position: absolute;
+  inset: -26px -22px;
+  z-index: -1;
+  pointer-events: none;
   background: radial-gradient(
-    ellipse at center,
-    rgba(6, 5, 4, 0.68) 0%,
-    rgba(6, 5, 4, 0.44) 42%,
-    rgba(6, 5, 4, 0.14) 68%,
-    rgba(6, 5, 4, 0) 92%
+    ellipse 50% 50% at 50% 50%,
+    rgba(52, 36, 22, 0.36) 0%,
+    rgba(52, 36, 22, 0.2) 34%,
+    rgba(52, 36, 22, 0.06) 64%,
+    rgba(52, 36, 22, 0) 92%
   );
-  max-width: calc(100% + 18px);
+}
+
+[data-theme="dark"] .sp-title-scrim::before,
+[data-theme="midnight"] .sp-title-scrim::before {
+  background: radial-gradient(
+    ellipse 50% 50% at 50% 50%,
+    rgba(8, 6, 5, 0.44) 0%,
+    rgba(8, 6, 5, 0.25) 34%,
+    rgba(8, 6, 5, 0.08) 64%,
+    rgba(8, 6, 5, 0) 92%
+  );
 }
 
 .sp-title-vert .sp-line {
@@ -3131,6 +3197,11 @@ body {
   white-space: nowrap;
   letter-spacing: 0.03em;
   color: #FFFFFF;
+  text-shadow: 0 1px 3px rgba(32, 20, 10, 0.85), 0 0 6px rgba(32, 20, 10, 0.48);
+}
+
+[data-theme="dark"] .sp-title-vert .sp-line,
+[data-theme="midnight"] .sp-title-vert .sp-line {
   text-shadow: 0 1px 3px rgba(0, 0, 0, 0.92), 0 0 6px rgba(0, 0, 0, 0.55);
 }
 
@@ -3139,7 +3210,7 @@ body {
   max-height: 100px;
 }
 
-/* Nút tròn số tập dưới đáy gáy */
+/* Nút tròn số tập dưới đáy gáy (pastel dịu ở Giấy ấm, trầm ở Đèn bàn / Xanh đêm) */
 .sp-vol-box {
   position: relative;
   z-index: 4;
@@ -3153,10 +3224,18 @@ body {
   align-items: center;
   justify-content: center;
   border-radius: 99px;
-  background: rgba(54, 44, 40, 0.78);
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  color: #FFFFFF;
+  background: var(--sp-pill, rgba(252, 244, 228, 0.92));
+  border: 1px solid rgba(154, 118, 66, 0.34);
+  color: #4A331C;
   flex: 0 0 20px;
+  box-shadow: 0 1px 3px rgba(96, 66, 28, 0.16);
+}
+
+[data-theme="dark"] .sp-vol-box,
+[data-theme="midnight"] .sp-vol-box {
+  background: rgba(54, 44, 40, 0.78);
+  border-color: rgba(255, 255, 255, 0.14);
+  color: #FFFFFF;
   box-shadow: 0 1px 4px rgba(0, 0, 0, 0.42);
 }
 /* Sound pack selector pills in Settings */
@@ -7205,29 +7284,25 @@ function rgbToSpinePalette(rgb) {
   const lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
 
   if (isWarmLight) {
-    // Tone Giấy ấm: gáy sách tươi sáng, rực rỡ hài hòa với kệ gỗ mật ong
-    const targetLum = 0.49;
-    const factor = lum > 0.05 ? Math.min(2.15, Math.max(0.62, targetLum / lum)) : 1.5;
-    const dr = Math.min(228, Math.max(58, Math.round(r * factor + 14)));
-    const dg = Math.min(228, Math.max(58, Math.round(g * factor + 14)));
-    const db = Math.min(228, Math.max(58, Math.round(b * factor + 14)));
-    const botR = Math.max(42, Math.round(dr * 0.84));
-    const botG = Math.max(42, Math.round(dg * 0.84));
-    const botB = Math.max(42, Math.round(db * 0.84));
-    const slR = Math.max(38, Math.round(dr * 0.78));
-    const slG = Math.max(38, Math.round(dg * 0.78));
-    const slB = Math.max(38, Math.round(db * 0.78));
-    const accR = Math.min(255, Math.round(dr * 1.15 + 36));
-    const accG = Math.min(255, Math.round(dg * 1.15 + 36));
-    const accB = Math.min(255, Math.round(db * 1.15 + 36));
-    const capR = Math.max(28, Math.round(dr * 0.36));
-    const capG = Math.max(22, Math.round(dg * 0.34));
-    const capB = Math.max(20, Math.round(db * 0.34));
+    // Tone Giấy ấm: gáy sách pastel dịu nhẹ, hài hòa với nền giấy kem & kệ gỗ mật ong
+    const targetLum = 0.56;
+    const factor = lum > 0.06 ? Math.min(2.0, Math.max(0.65, targetLum / lum)) : 1.4;
+    const baseR = Math.min(235, Math.max(70, Math.round(r * factor)));
+    const baseG = Math.min(235, Math.max(70, Math.round(g * factor)));
+    const baseB = Math.min(235, Math.max(70, Math.round(b * factor)));
+    const mix = (c, target, t) => Math.round(c * (1 - t) + target * t);
+    const capTopR = mix(baseR, 255, 0.68), capTopG = mix(baseG, 249, 0.68), capTopB = mix(baseB, 238, 0.68);
+    const capBotR = mix(baseR, 246, 0.56), capBotG = mix(baseG, 236, 0.56), capBotB = mix(baseB, 218, 0.56);
+    const bgTopR = mix(baseR, 252, 0.6), bgTopG = mix(baseG, 244, 0.6), bgTopB = mix(baseB, 228, 0.6);
+    const bgBotR = mix(baseR, 238, 0.5), bgBotG = mix(baseG, 224, 0.5), bgBotB = mix(baseB, 200, 0.5);
+    const accR = mix(baseR, 210, 0.34), accG = mix(baseG, 186, 0.34), accB = mix(baseB, 154, 0.34);
+    const pillR = mix(baseR, 255, 0.74), pillG = mix(baseG, 250, 0.74), pillB = mix(baseB, 240, 0.74);
     return {
-      bg: `linear-gradient(180deg, rgb(${dr},${dg},${db}) 0%, rgb(${botR},${botG},${botB}) 100%)`,
-      cap: `linear-gradient(180deg, rgba(${capR + 18},${capG + 14},${capB + 12},0.96) 0%, rgba(${capR},${capG},${capB},0.98) 100%)`,
-      slice: `rgb(${slR},${slG},${slB})`,
+      bg: `linear-gradient(180deg, rgb(${bgTopR},${bgTopG},${bgTopB}) 0%, rgb(${bgBotR},${bgBotG},${bgBotB}) 100%)`,
+      cap: `linear-gradient(180deg, rgb(${capTopR},${capTopG},${capTopB}) 0%, rgb(${capBotR},${capBotG},${capBotB}) 100%)`,
+      slice: `rgb(${bgBotR},${bgBotG},${bgBotB})`,
       accent: `rgb(${accR},${accG},${accB})`,
+      pill: `rgba(${pillR},${pillG},${pillB},0.92)`,
     };
   }
 
@@ -7254,6 +7329,7 @@ function rgbToSpinePalette(rgb) {
     cap: `linear-gradient(180deg, rgba(${capR + 18},${capG + 14},${capB + 12},0.96) 0%, rgba(${capR},${capG},${capB},0.98) 100%)`,
     slice: `rgb(${slR},${slG},${slB})`,
     accent: `rgb(${accR},${accG},${accB})`,
+    pill: `rgba(54, 44, 40, 0.78)`,
   };
 }
 
@@ -8342,7 +8418,7 @@ function renderBooks() {
                           const cachedRgb = cKey && dominantColorCache.has(cKey) ? dominantColorCache.get(cKey) : null;
                           const pal = rgbToSpinePalette(cachedRgb || pubFallbackRGB(s.publisher));
                           return `
-                            <button type="button" class="shelf-book-group" style="--sp-bg:${pal.bg}; --sp-cap:${pal.cap}; --sp-accent:${pal.accent};" data-shelf-id="${s.id}" title="${esc(s.title)} (${vCount} tập)">
+                            <button type="button" class="shelf-book-group" style="--sp-bg:${pal.bg}; --sp-cap:${pal.cap}; --sp-accent:${pal.accent}; --sp-pill:${pal.pill};" data-shelf-id="${s.id}" title="${esc(s.title)} (${vCount} tập)">
                               <span class="shelf-spine-main" style="height:${heightPx}px;">
                                 <span class="sp-top-cap mono">${esc(pubShort)}</span>
                                 ${coverSrc ? `<span class="sp-cover-full"><img src="${esc(coverSrc)}" alt="" loading="lazy" decoding="async" /></span>` : ""}
@@ -8389,6 +8465,7 @@ function renderBooks() {
             el.style.setProperty("--sp-bg", pal.bg);
             el.style.setProperty("--sp-cap", pal.cap);
             el.style.setProperty("--sp-accent", pal.accent);
+            el.style.setProperty("--sp-pill", pal.pill);
           });
         }
       }
