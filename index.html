@@ -3109,12 +3109,11 @@ body {
   box-shadow: 0 6px 14px rgba(4, 10, 20, 0.54);
 }
 
-/* Cụm 1 bộ sách trên kệ — co giãn vừa khít 7 cuốn/tầng (10 cuốn trên màn lớn), 0 thanh cuộn lồng nhau -> mèo chạy 60fps mượt như lưới! */
+/* Cụm 1 bộ sách trên kệ — tự tính số cột theo bề rộng thực tế (--shelf-cols) để tràn full kệ cả trên PC lẫn điện thoại! */
 .shelf-book-group {
   position: relative;
-  flex: 0 0 calc((100% - 36px) / 7);
-  max-width: 50px;
-  min-width: 38px;
+  flex: 0 0 calc((100% - (var(--shelf-cols, 7) - 1) * 6px) / var(--shelf-cols, 7));
+  min-width: 0;
   display: inline-flex;
   align-items: flex-end;
   cursor: pointer;
@@ -3122,13 +3121,6 @@ body {
   background: none;
   border: none;
   transition: transform 0.15s ease-out;
-}
-
-@media (min-width: 720px) {
-  .shelf-book-group {
-    flex: 0 0 calc((100% - 54px) / 10);
-    max-width: 54px;
-  }
 }
 
 .shelf-book-group:hover {
@@ -3219,27 +3211,7 @@ body {
   display: block;
 }
 
-/* 1 lớp phủ duy nhất (bo sáng nhẹ mép trái + dịu nền giúp chữ dọc nổi bật mà không cần radial-gradient z-index:-1) */
-.sp-cover-full::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background:
-    linear-gradient(
-      90deg,
-      rgba(255, 255, 255, 0.22) 0px,
-      transparent 7px,
-      transparent calc(100% - 6px),
-      rgba(0, 0, 0, 0.24) 100%
-    ),
-    linear-gradient(
-      180deg,
-      rgba(12, 10, 8, 0.10) 0%,
-      rgba(12, 10, 8, 0.28) 54%,
-      rgba(12, 10, 8, 0.46) 100%
-    );
-}
+/* Bóng gáy + lớp dịu nền đã được vẽ gộp sẵn vào ảnh thu nhỏ 64x192 -> bỏ hẳn lớp phủ ::after để GPU iPhone không phải blend 28 lớp gradient! */
 
 /* Chữ gáy dọc căn giữa siêu nhẹ GPU */
 .sp-title-vert {
@@ -8770,13 +8742,13 @@ function renderBooks() {
       })
       .join("")}</div>`;
   } else if (state.bookView === "shelf") {
-    const perShelf = window.innerWidth >= 720 ? 10 : 7;
+    const shelfAvailW = Math.max(300, Math.min(928, (container.clientWidth || window.innerWidth - 32) - 8));
+    const perShelf = shelfAvailW < 500 ? 7 : Math.max(8, Math.floor((shelfAvailW + 6) / 57));
+    window._lastShelfCols = perShelf;
     if (!window._shelfThumbCache) window._shelfThumbCache = new Map();
     const getShelfThumb = (src) => {
       if (!src) return "";
-      const hit = window._shelfThumbCache.get(src);
-      if (hit) return hit;
-      return src;
+      return window._shelfThumbCache.get(src) || "";
     };
     const renderBookcaseGroup = (groupTitle, items, baseOffset) => {
       if (!items.length) return "";
@@ -8792,7 +8764,7 @@ function renderBooks() {
             <span class="mono">${items.length} bộ · ${grpVolTotal} tập</span>
           </div>
           <div class="shelf-bookcase">
-            <div class="shelf-wrap">${rows
+            <div class="shelf-wrap" style="--shelf-cols:${perShelf};">${rows
               .map((rowItems, rIdx) => {
                 const rowVolTotal = rowItems.reduce((a, s) => a + getAllSeriesVolumes(s).length, 0);
                 const isFirstRow = rIdx === 0;
@@ -8838,7 +8810,16 @@ function renderBooks() {
                             <button type="button" class="shelf-book-group" style="--sp-bg:${pal.bg}; --sp-cap:${pal.cap}; --sp-accent:${pal.accent}; --sp-pill:${pal.pill};" data-shelf-id="${s.id}" title="${esc(s.title)} (${vCount} tập)">
                               <span class="shelf-spine-main" style="height:${heightPx}px;">
                                 <span class="sp-top-cap mono">${esc(pubShort)}</span>
-                                ${coverSrc ? `<span class="sp-cover-full"><img src="${esc(getShelfThumb(coverSrc))}" data-orig-cov="${esc(coverSrc)}" alt="" loading="lazy" decoding="async" /></span>` : ""}
+                                ${
+                                  coverSrc
+                                    ? (() => {
+                                        const thUrl = getShelfThumb(coverSrc);
+                                        return thUrl
+                                          ? `<span class="sp-cover-full"><img src="${esc(thUrl)}" alt="" decoding="async" /></span>`
+                                          : `<span class="sp-cover-full"><img data-orig-cov="${esc(coverSrc)}" alt="" decoding="async" style="opacity:0; transition:opacity 0.14s ease;" /></span>`;
+                                      })()
+                                    : ""
+                                }
                                 ${formatSpineTitleHtml(s.title, false)}
                                 <span class="sp-vol-box mono">${vCount}</span>
                               </span>
@@ -8869,23 +8850,30 @@ function renderBooks() {
     }
     container.innerHTML = shelfHtml;
 
-    // Hạ độ phân giải ảnh gáy xuống 112x340 (nhẹ hơn ~20 lần bộ nhớ GPU iPhone -> mèo chạy 60fps không bao giờ tụt!)
-    const spineImgsToShrink = [...container.querySelectorAll(".sp-cover-full img[data-orig-cov]")].filter(
-      (im) => im.dataset.origCov && !window._shelfThumbCache.has(im.dataset.origCov)
-    );
+    // Nén ảnh gáy siêu gọn 64x192 (vừa đủ nét rõ cho gáy bé 48x170px, nhẹ hơn ảnh gốc ~70 lần) + vẽ gộp luôn lớp bóng gáy vào ảnh -> 0 lớp gradient đè trên GPU!
+    const spineImgsToShrink = [...container.querySelectorAll(".sp-cover-full img[data-orig-cov]")];
     if (spineImgsToShrink.length) {
       let shIdx = 0;
       const shrinkStep = () => {
-        const end = Math.min(shIdx + 3, spineImgsToShrink.length);
+        const end = Math.min(shIdx + 4, spineImgsToShrink.length);
         for (; shIdx < end; shIdx++) {
           const imEl = spineImgsToShrink[shIdx];
           const origSrc = imEl.dataset.origCov;
-          if (!origSrc || window._shelfThumbCache.has(origSrc)) continue;
+          if (!origSrc) continue;
+          const cached = window._shelfThumbCache.get(origSrc);
+          if (cached) {
+            if (imEl.isConnected) {
+              imEl.src = cached;
+              imEl.style.opacity = "1";
+              imEl.removeAttribute("data-orig-cov");
+            }
+            continue;
+          }
           const tmp = new Image();
           tmp.decoding = "async";
           tmp.onload = () => {
             try {
-              const tw = 112, th = 340;
+              const tw = 64, th = 192;
               const cv = document.createElement("canvas");
               cv.width = tw; cv.height = th;
               const c2 = cv.getContext("2d");
@@ -8893,19 +8881,37 @@ function renderBooks() {
               const dw = tmp.naturalWidth * sc;
               const dh = tmp.naturalHeight * sc;
               c2.drawImage(tmp, (tw - dw) * 0.5, (th - dh) * 0.22, dw, dh);
+              // Vẽ gộp luôn bóng trụ ngang + lớp dịu nền dọc vào thẳng ảnh -> bỏ được 28 pseudo-element ::after
+              const hGrad = c2.createLinearGradient(0, 0, tw, 0);
+              hGrad.addColorStop(0, "rgba(255,255,255,0.24)");
+              hGrad.addColorStop(0.14, "rgba(255,255,255,0)");
+              hGrad.addColorStop(0.86, "rgba(0,0,0,0)");
+              hGrad.addColorStop(1, "rgba(0,0,0,0.28)");
+              c2.fillStyle = hGrad;
+              c2.fillRect(0, 0, tw, th);
+              const vGrad = c2.createLinearGradient(0, 0, 0, th);
+              vGrad.addColorStop(0, "rgba(12,10,8,0.10)");
+              vGrad.addColorStop(0.55, "rgba(12,10,8,0.28)");
+              vGrad.addColorStop(1, "rgba(12,10,8,0.46)");
+              c2.fillStyle = vGrad;
+              c2.fillRect(0, 0, tw, th);
               cv.toBlob((blob) => {
                 if (!blob) return;
                 const burl = URL.createObjectURL(blob);
                 window._shelfThumbCache.set(origSrc, burl);
-                if (imEl.isConnected) imEl.src = burl;
-              }, "image/jpeg", 0.82);
+                if (imEl.isConnected) {
+                  imEl.src = burl;
+                  imEl.style.opacity = "1";
+                  imEl.removeAttribute("data-orig-cov");
+                }
+              }, "image/jpeg", 0.66);
             } catch {}
           };
           tmp.src = origSrc;
         }
-        if (shIdx < spineImgsToShrink.length) setTimeout(shrinkStep, 60);
+        if (shIdx < spineImgsToShrink.length) setTimeout(shrinkStep, 35);
       };
-      setTimeout(shrinkStep, 120);
+      setTimeout(shrinkStep, 20);
     }
 
     // Nhuộm màu gáy từ ảnh bìa thật (dùng Map O(1) thay vì list.find O(n²))
@@ -13707,26 +13713,33 @@ function getDustSprite(key, isStar = false) {
   const ck = key + (isStar ? "_s" : "");
   if (cabDust.sprites[ck]) return cabDust.sprites[ck];
   const sc = document.createElement("canvas");
-  sc.width = 24;
-  sc.height = 24;
+  sc.width = 28;
+  sc.height = 28;
   const sctx = sc.getContext("2d");
-  const g = sctx.createRadialGradient(12, 12, 0, 12, 12, 11.5);
+  const g = sctx.createRadialGradient(14, 14, 0, 14, 14, 13.5);
   const rgb = key === "mid" ? "238,248,255" : "255,238,186";
-  g.addColorStop(0, "rgba(255,255,255,1)");
-  g.addColorStop(0.32, "rgba(255,255,255,0.95)");
-  g.addColorStop(0.60, `rgba(${rgb},0.46)`);
+  // Hạt bụi mờ ảo kiểu bokeh mềm nhẹ (bỏ lõi trắng gắt)
+  g.addColorStop(0, "rgba(255,255,255,0.72)");
+  g.addColorStop(0.24, `rgba(${rgb},0.42)`);
+  g.addColorStop(0.54, `rgba(${rgb},0.16)`);
+  g.addColorStop(0.82, `rgba(${rgb},0.04)`);
   g.addColorStop(1, `rgba(${rgb},0)`);
   sctx.fillStyle = g;
-  sctx.fillRect(0, 0, 24, 24);
+  sctx.fillRect(0, 0, 28, 28);
   if (isStar) {
-    sctx.strokeStyle = "rgba(255,255,255,0.98)";
-    sctx.lineWidth = 1.25;
-    sctx.beginPath();
-    sctx.moveTo(3, 12);
-    sctx.lineTo(21, 12);
-    sctx.moveTo(12, 3);
-    sctx.lineTo(12, 21);
-    sctx.stroke();
+    // Tia sáng dịu mềm thay vì vạch chữ thập sắc cứng
+    const hg = sctx.createLinearGradient(4, 14, 24, 14);
+    hg.addColorStop(0, `rgba(${rgb},0)`);
+    hg.addColorStop(0.5, "rgba(255,255,255,0.48)");
+    hg.addColorStop(1, `rgba(${rgb},0)`);
+    sctx.fillStyle = hg;
+    sctx.fillRect(4, 13.2, 20, 1.6);
+    const vg = sctx.createLinearGradient(14, 4, 14, 24);
+    vg.addColorStop(0, `rgba(${rgb},0)`);
+    vg.addColorStop(0.5, "rgba(255,255,255,0.48)");
+    vg.addColorStop(1, `rgba(${rgb},0)`);
+    sctx.fillStyle = vg;
+    sctx.fillRect(13.2, 4, 1.6, 20);
   }
   cabDust.sprites[ck] = sc;
   return sc;
@@ -13818,11 +13831,11 @@ function updateAndDrawCabinetDust(dt) {
 
     const vFade = Math.sin(Math.min(1, m.t) * Math.PI);
     const rawPulse = 0.5 + 0.5 * Math.sin(cabDust.clock * m.twinkleFreq + m.twinklePhase);
-    const alpha = Math.min(1.0, vFade * (0.42 + 0.65 * rawPulse));
-    if (alpha < 0.05) continue;
+    const alpha = Math.min(0.68, vFade * (0.24 + 0.44 * rawPulse));
+    if (alpha < 0.04) continue;
 
-    const useStar = m.isStar && rawPulse > 0.58;
-    const sz = m.r * (useStar ? 7.4 + rawPulse * 3.0 : 5.2 + rawPulse * 2.8);
+    const useStar = m.isStar && rawPulse > 0.62;
+    const sz = m.r * (useStar ? 8.2 + rawPulse * 3.2 : 6.0 + rawPulse * 3.0);
     ctx.globalAlpha = alpha;
     ctx.drawImage(useStar ? spriteStar : spriteDot, px - sz * 0.5, py - sz * 0.5, sz, sz);
   }
@@ -19324,7 +19337,20 @@ window.addEventListener("scroll", () => {
   }
 }, { passive: true });
 
-window.addEventListener("resize", resizeCatCanvas, { passive: true });
+let _shelfResizeTimer = 0;
+window.addEventListener("resize", () => {
+  resizeCatCanvas();
+  if (appReady && state.bookView === "shelf") {
+    clearTimeout(_shelfResizeTimer);
+    _shelfResizeTimer = setTimeout(() => {
+      const c = document.getElementById("booksContainer");
+      if (!c) return;
+      const w = Math.max(300, Math.min(928, (c.clientWidth || window.innerWidth - 32) - 8));
+      const nextCols = w < 500 ? 7 : Math.max(8, Math.floor((w + 6) / 57));
+      if (nextCols !== window._lastShelfCols) renderBooks();
+    }, 120);
+  }
+}, { passive: true });
 resizeCatCanvas();
 capoo.x = getGroupCenterX(filters.bookGroup || "all");
 capoo.targetX = capoo.x;
