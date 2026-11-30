@@ -507,10 +507,9 @@ a {
 
 /* Books List */
 .book-list {
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  background: var(--surface);
-  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
 }
 
 .book-row {
@@ -520,19 +519,17 @@ a {
   grid-template-columns: 1fr auto;
   gap: 12px;
   align-items: center;
-  padding: 13px 14px;
-  min-height: 64px;
-  border-bottom: 1px solid var(--line);
+  padding: 16px 15px;
+  min-height: 84px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 11px;
   cursor: pointer;
 }
 
 .book-row > *:not(.row-bg-cover) {
   position: relative;
   z-index: 1;
-}
-
-.book-row:last-child {
-  border-bottom: none;
 }
 
 .book-row:active {
@@ -594,8 +591,9 @@ a {
   text-shadow: 0 1px 3px rgba(0, 0, 0, 0.94), 0 0 8px rgba(0, 0, 0, 0.62);
 }
 
-.book-row.has-bg-cover {
-  border-bottom-color: rgba(255, 255, 255, 0.16);
+.book-row.has-bg-cover,
+.gift-group-card.has-bg-cover {
+  border-color: rgba(128, 118, 104, 0.28);
 }
 
 .book-row.has-bg-cover .small-muted,
@@ -705,8 +703,8 @@ a {
 
 .row-pos-preview {
   position: relative;
-  height: 64px;
-  border-radius: 6px;
+  height: 82px;
+  border-radius: 11px;
   overflow: hidden;
   border: 1px solid var(--line-strong);
   display: flex;
@@ -835,7 +833,7 @@ a {
 .merch-list {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 10px;
 }
 
 .merch-card {
@@ -1847,9 +1845,9 @@ a {
   overflow: hidden;
   background: var(--surface);
   border: 1px solid var(--line);
-  border-radius: var(--radius);
-  padding: 13px 14px;
-  min-height: 66px;
+  border-radius: 11px;
+  padding: 15px 15px;
+  min-height: 82px;
   display: flex;
   align-items: center;
   gap: 12px;
@@ -4996,11 +4994,37 @@ body {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 8px;
   margin-top: 12px;
   padding-top: 10px;
   border-top: 1px solid rgba(255, 255, 255, 0.12);
   font-size: 11px;
   color: rgba(255, 240, 220, 0.65);
+}
+
+.mem-music-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border-radius: 99px;
+  border: 1px solid rgba(255, 244, 224, 0.28);
+  background: rgba(255, 244, 224, 0.12);
+  color: #FFF4E2;
+  font-size: 10.5px;
+  font-weight: 600;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background-color 0.16s ease, opacity 0.16s ease;
+}
+
+.mem-music-btn.is-off {
+  opacity: 0.6;
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.mem-music-btn:active {
+  transform: scale(0.94);
 }
 
 /* ============================
@@ -5998,7 +6022,9 @@ function migrateStateData(rawObj) {
       title: g.title || "Chưa đặt tên",
       publisher: g.publisher || "Khác",
       cover: g.cover || "",
+      customCover: Boolean(g.customCover),
       coverPosY: typeof g.coverPosY === "number" && Number.isFinite(g.coverPosY) ? Math.max(0, Math.min(100, Math.round(g.coverPosY))) : 25,
+      customPosY: Boolean(g.customPosY),
       note: g.note || "",
       createdAt: g.createdAt || todayISO(),
       gifts: Array.isArray(g.gifts)
@@ -8714,7 +8740,7 @@ function renderBooks() {
             <div style="min-width:0;">
               <div class="row-text-scrim">
                 <div style="font-weight:600; display:flex; align-items:center; gap:5px; min-width:0;"><span style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${esc(s.title)}</span>${isSeriesFull(s) ? `<span class="hanko-inline">FULL</span>` : ""}</div>
-                <div class="small-muted" style="margin-top:2px;">${esc(s.publisher)} · ${esc(s.category)} · ${secCount} mục · ${esc(s.status || "Đang theo")}</div>
+                <div class="small-muted" style="margin-top:2px;">${esc(s.publisher)} · ${esc(s.category)} · ${secCount} mục</div>
               </div>
             </div>
             <div class="row-text-scrim is-right" style="text-align:right; align-items:flex-end;">
@@ -8764,6 +8790,7 @@ function renderBooks() {
           if (item) {
             item.coverPosY = val;
             saveState();
+            if (typeof renderMerch === "function") renderMerch();
             SFX.filter();
           }
         });
@@ -8783,6 +8810,7 @@ function renderBooks() {
           if (item) {
             item.coverPosY = 25;
             saveState();
+            if (typeof renderMerch === "function") renderMerch();
             SFX.filter();
           }
         });
@@ -9329,6 +9357,7 @@ function openSeriesForm(existingId = null, initialMode = "single") {
         s.coverPosY = currentCoverPosY;
         saveState();
         renderBooks();
+        renderMerch();
         renderNews();
         renderSpending();
         openSeriesDetail(s.id);
@@ -9654,6 +9683,7 @@ function openSeriesDetail(seriesId) {
               s.cover = newDataUrl;
               saveState();
               renderBooks();
+              renderMerch();
               SFX.success();
               showToast("Đã cập nhật ảnh bìa truyện.", { undoable: true });
               return resolveImg(s.cover);
@@ -13976,12 +14006,67 @@ document.addEventListener("visibilitychange", () => {
   else resumeCabinetOrbitIfVisible();
 });
 
+function findLinkedSeriesForGiftGroup(g) {
+  if (!g || !g.title) return null;
+  if (typeof findMatchingSeriesByTitle === "function") {
+    return findMatchingSeriesByTitle(g.title);
+  }
+  const clean = normVN(g.title);
+  const compact = clean.replace(/\s+/g, "");
+  return (state.series || []).find((s) => {
+    const st = normVN(s.title);
+    return st === clean || st.replace(/\s+/g, "") === compact;
+  }) || null;
+}
+
+function getGiftGroupCoverSrc(g) {
+  if (!g) return "";
+  if (g.customCover) {
+    const custom = resolveImg(g.cover);
+    if (custom) return custom;
+  }
+  const linked = findLinkedSeriesForGiftGroup(g);
+  const seriesCover = linked ? resolveImg(linked.cover) : "";
+  if (seriesCover) return seriesCover;
+  const ownCover = resolveImg(g.cover);
+  if (ownCover) return ownCover;
+  const firstGiftImg = (g.gifts || []).find((x) => resolveImg(x.image))?.image || "";
+  return resolveImg(firstGiftImg);
+}
+
+function getGiftGroupCoverPosY(g) {
+  if (!g) return 25;
+  if (g.customPosY) return getCoverPosY(g);
+  const linked = findLinkedSeriesForGiftGroup(g);
+  if (linked && resolveImg(linked.cover)) return getCoverPosY(linked);
+  return getCoverPosY(g);
+}
+
+function getPinnedGiftHunts() {
+  return (state.pinned || []).filter((p) => p && (p.type === "gift" || p.type === "fes"));
+}
+
+function getPinnedGiftHuntsForGroup(g) {
+  if (!g) return [];
+  const linked = findLinkedSeriesForGiftGroup(g);
+  const gNorm = normVN(g.title);
+  const gComp = gNorm.replace(/\s+/g, "");
+  return getPinnedGiftHunts().filter((p) => {
+    if (linked && p.linkedSeriesId && p.linkedSeriesId === linked.id) return true;
+    const refTitle = p.linkedSeriesTitle || p.title || "";
+    const pNorm = normVN(refTitle);
+    const pComp = pNorm.replace(/\s+/g, "");
+    if (!pComp || !gComp) return false;
+    return pNorm === gNorm || pComp === gComp || (pComp.length >= 4 && gComp.length >= 4 && (pComp.includes(gComp) || gComp.includes(pComp)));
+  });
+}
+
 function renderMerch() {
   const kpiEl = document.getElementById("giftSummaryKpis");
   const container = document.getElementById("merchContainer");
   const q = normVN(filters.merchSearch);
 
-  // Thống kê tổng toàn bộ quà
+  // Thống kê tổng toàn bộ quà (đồng bộ cả quà đang săn từ tab Săn kèo)
   let totalQtyAll = 0;
   let totalTypesAll = 0;
   let totalSpentAll = 0;
@@ -13998,6 +14083,9 @@ function renderMerch() {
     totalShipAll += st.shipping;
     totalHuntAll += st.hunting;
   });
+
+  const pinnedGiftHunts = getPinnedGiftHunts();
+  totalHuntAll += pinnedGiftHunts.length;
 
   kpiEl.innerHTML = `
     <div class="gift-kpi">
@@ -14093,7 +14181,7 @@ function renderMerch() {
 
     const itemsHtml = allCards
       .map(({ g, it }) => {
-        const imgSrc = resolveImg(it.image) || resolveImg(g.cover);
+        const imgSrc = resolveImg(it.image) || getGiftGroupCoverSrc(g);
         const qty = Math.max(1, Number(it.quantity) || 1);
         return `
           <button type="button" class="cabinet-item" data-cab-item="${g.id}::${it.id}" title="${esc(it.name)} — ${esc(g.title)}">
@@ -14281,10 +14369,7 @@ function renderMerch() {
     return;
   }
 
-  const hasAnyGiftCover = list.some((g) => {
-    const firstGiftImg = (g.gifts || []).find((x) => resolveImg(x.image))?.image || "";
-    return Boolean(resolveImg(g.cover) || resolveImg(firstGiftImg));
-  });
+  const hasAnyGiftCover = list.some((g) => Boolean(getGiftGroupCoverSrc(g)));
   const editGiftPos = Boolean(window._merchListCropEditMode) && hasAnyGiftCover;
   const giftPosBarHtml = hasAnyGiftCover
     ? `<div class="list-pos-bar">
@@ -14296,9 +14381,10 @@ function renderMerch() {
   container.innerHTML = `${giftPosBarHtml}<div class="merch-list">${list
     .map((g, idx) => {
       const st = getGroupGiftStats(g);
-      const firstGiftImg = (g.gifts || []).find((x) => resolveImg(x.image))?.image || "";
-      const thumbSrc = resolveImg(g.cover) || resolveImg(firstGiftImg);
-      const posY = getCoverPosY(g);
+      const groupPinnedHunts = getPinnedGiftHuntsForGroup(g);
+      const groupHuntTotal = st.hunting + groupPinnedHunts.length;
+      const thumbSrc = getGiftGroupCoverSrc(g);
+      const posY = getGiftGroupCoverPosY(g);
       return `
         <div class="gift-group-card ${idx < 18 ? "fx-card-in" : ""} ${thumbSrc ? "has-bg-cover" : ""} ${editGiftPos && thumbSrc ? "is-pos-editing" : ""}" ${idx < 18 ? `style="--stagger:${idx}"` : ""} data-open-group="${g.id}">
           ${thumbSrc ? `<div class="row-bg-cover"><img src="${esc(thumbSrc)}" style="object-position:center ${posY}%;" alt="" loading="lazy" decoding="async" /></div>` : ""}
@@ -14308,7 +14394,7 @@ function renderMerch() {
               <div class="merch-meta" style="margin-top:5px;">
                 <span class="tag">${esc(g.publisher)}</span>
                 <span class="tag tag-accent mono">${st.qty} quà</span>
-                ${st.hunting ? `<span class="tag mono">Đang săn ${st.hunting}</span>` : ""}
+                ${groupHuntTotal ? `<span class="tag mono">Đang săn ${groupHuntTotal}</span>` : ""}
               </div>
             </div>
           </div>
@@ -14321,7 +14407,7 @@ function renderMerch() {
               ? `<div class="row-pos-ctrl" data-mpos-ctrl="1">
                    <span class="row-pos-lbl mono" data-mpos-val="${g.id}">${posY}%</span>
                    <input type="range" class="row-pos-slider" min="0" max="100" value="${posY}" data-mpos-group="${g.id}" aria-label="Chỉnh góc ảnh ${esc(g.title)}" />
-                   <button type="button" class="row-pos-reset" data-mpos-reset="${g.id}" title="Về mặc định 25%">↺</button>
+                   <button type="button" class="row-pos-reset" data-mpos-reset="${g.id}" title="Đồng bộ lại góc ảnh bộ truyện">↺</button>
                  </div>`
               : ""
           }
@@ -14358,6 +14444,7 @@ function renderMerch() {
         const item = state.giftGroups.find((x) => x.id === gid);
         if (item) {
           item.coverPosY = val;
+          item.customPosY = true;
           saveState();
           SFX.filter();
         }
@@ -14367,16 +14454,18 @@ function renderMerch() {
       btn.addEventListener("click", (e) => {
         e.stopPropagation();
         const gid = btn.dataset.mposReset;
-        const card = btn.closest(".gift-group-card");
-        const img = card ? card.querySelector(".row-bg-cover img") : null;
-        const lbl = card ? card.querySelector(`[data-mpos-val="${gid}"]`) : null;
-        const slider = card ? card.querySelector(`[data-mpos-group="${gid}"]`) : null;
-        if (img) img.style.objectPosition = "center 25%";
-        if (lbl) lbl.textContent = "25%";
-        if (slider) slider.value = "25";
         const item = state.giftGroups.find((x) => x.id === gid);
         if (item) {
-          item.coverPosY = 25;
+          item.customPosY = false;
+          const syncedPos = getGiftGroupCoverPosY(item);
+          item.coverPosY = syncedPos;
+          const card = btn.closest(".gift-group-card");
+          const img = card ? card.querySelector(".row-bg-cover img") : null;
+          const lbl = card ? card.querySelector(`[data-mpos-val="${gid}"]`) : null;
+          const slider = card ? card.querySelector(`[data-mpos-group="${gid}"]`) : null;
+          if (img) img.style.objectPosition = `center ${syncedPos}%`;
+          if (lbl) lbl.textContent = `${syncedPos}%`;
+          if (slider) slider.value = String(syncedPos);
           saveState();
           SFX.filter();
         }
@@ -14396,8 +14485,10 @@ function renderMerch() {
 // Tạo / Sửa đầu Manga / Sách có quà
 function openGiftGroupForm(groupId = null) {
   const g = groupId ? state.giftGroups.find((x) => x.id === groupId) : null;
-  let currentCover = resolveImg(g?.cover || "");
-  let currentCoverPosY = getCoverPosY(g);
+  let currentCover = g ? getGiftGroupCoverSrc(g) : "";
+  let currentCoverPosY = g ? getGiftGroupCoverPosY(g) : 25;
+  let isCustomCover = Boolean(g?.customCover);
+  let isCustomPosY = Boolean(g?.customPosY);
 
   // Gợi ý nhanh các đầu sách đang có trong Tủ sách (chưa tạo bên tab Quà)
   const existingTitles = new Set(state.giftGroups.map((x) => normVN(x.title)));
@@ -14500,8 +14591,19 @@ function openGiftGroupForm(groupId = null) {
       if (ggPosValEl) ggPosValEl.textContent = `${currentCoverPosY}%`;
     };
 
-    if (ggPosSlider) ggPosSlider.addEventListener("input", () => syncGgPosUI(ggPosSlider.value));
-    if (ggPosResetBtn) ggPosResetBtn.addEventListener("click", () => syncGgPosUI(25));
+    if (ggPosSlider) {
+      ggPosSlider.addEventListener("input", () => {
+        isCustomPosY = true;
+        syncGgPosUI(ggPosSlider.value);
+      });
+    }
+    if (ggPosResetBtn) {
+      ggPosResetBtn.addEventListener("click", () => {
+        isCustomPosY = false;
+        const linked = g ? findLinkedSeriesForGiftGroup(g) : null;
+        syncGgPosUI(linked && resolveImg(linked.cover) ? getCoverPosY(linked) : 25);
+      });
+    }
     if (titleInput && ggPosTitleEl) {
       titleInput.addEventListener("input", () => {
         ggPosTitleEl.textContent = titleInput.value.trim() || "Tên bộ có quà";
@@ -14519,6 +14621,7 @@ function openGiftGroupForm(groupId = null) {
       });
       ggPosPreview.addEventListener("pointermove", (e) => {
         if (!dragging) return;
+        isCustomPosY = true;
         const dy = e.clientY - dragStartY;
         syncGgPosUI(dragStartPos - dy * 0.75);
       });
@@ -14543,6 +14646,8 @@ function openGiftGroupForm(groupId = null) {
         if (ggPosTitleEl) ggPosTitleEl.textContent = s.title;
         pubSel.value = s.publisher || "Khác";
         if (s.cover) {
+          isCustomCover = false;
+          isCustomPosY = false;
           syncGgPosUI(getCoverPosY(s));
           setGgPreview(resolveImg(s.cover));
         }
@@ -14555,9 +14660,10 @@ function openGiftGroupForm(groupId = null) {
 
     clearBtn.addEventListener("click", () => {
       if (currentCover) clearedGgBackup = currentCover;
+      isCustomCover = false;
       setGgPreview("");
       if (undoGgCoverBtn && clearedGgBackup) undoGgCoverBtn.style.display = "";
-      showToast("Đã xoá ảnh — bấm 'Hoàn tác ảnh' nếu lỡ tay.");
+      showToast("Đã xoá ảnh riêng — sẽ tự đồng bộ theo ảnh bộ truyện nếu có.");
     });
 
     if (undoGgCoverBtn) {
@@ -14576,6 +14682,7 @@ function openGiftGroupForm(groupId = null) {
       if (!file) return;
       const cropped = await openImageCropper(file, { ratio: 2 / 3, maxW: 760, maxH: 1140, quality: 0.85, title: "Cắt ảnh đại diện bộ quà" });
       if (cropped) {
+        isCustomCover = true;
         setGgPreview(cropped);
         if (undoGgCoverBtn) undoGgCoverBtn.style.display = "none";
       }
@@ -14596,8 +14703,10 @@ function openGiftGroupForm(groupId = null) {
         g.title = title;
         g.publisher = fd.get("publisher");
         g.note = fd.get("note").trim();
-        g.cover = currentCover;
+        g.cover = isCustomCover ? currentCover : "";
+        g.customCover = isCustomCover && Boolean(currentCover);
         g.coverPosY = currentCoverPosY;
+        g.customPosY = isCustomPosY;
         saveState();
         renderMerch();
         renderSpending();
@@ -14609,8 +14718,10 @@ function openGiftGroupForm(groupId = null) {
           id: uid(),
           title,
           publisher: fd.get("publisher"),
-          cover: currentCover,
+          cover: isCustomCover ? currentCover : "",
+          customCover: isCustomCover && Boolean(currentCover),
           coverPosY: currentCoverPosY,
+          customPosY: isCustomPosY,
           note: fd.get("note").trim(),
           createdAt: todayISO(),
           gifts: [],
@@ -14630,9 +14741,39 @@ function openGiftGroupDetail(groupId, filterStatus = "Tất cả") {
   const g = state.giftGroups.find((x) => x.id === groupId);
   if (!g) return;
   const st = getGroupGiftStats(g);
+  const linkedPinnedHunts = getPinnedGiftHuntsForGroup(g);
+  const totalGroupHunt = st.hunting + linkedPinnedHunts.length;
   const shownGifts = (g.gifts || []).filter((it) => filterStatus === "Tất cả" || it.status === filterStatus);
+  const showPinnedHunts = (filterStatus === "Tất cả" || filterStatus === "Đang săn") ? linkedPinnedHunts : [];
+  const syncedCoverSrc = getGiftGroupCoverSrc(g);
 
-  const listHtml = shownGifts.length
+  const pinnedHuntCardsHtml = showPinnedHunts
+    .map((p) => {
+      const pImg = resolveImg(p.image);
+      return `
+        <div class="merch-card" style="border-left:3px solid var(--accent);">
+          ${
+            pImg
+              ? `<div class="merch-thumb" style="cursor:default;"><img src="${esc(pImg)}" alt="${esc(p.title)}" loading="lazy" decoding="async" /></div>`
+              : ""
+          }
+          <div class="merch-main">
+            <div class="merch-title">${esc(p.gift || p.title)}</div>
+            ${p.gift && p.title && p.gift !== p.title ? `<div class="merch-sub">${esc(p.title)}</div>` : ""}
+            <div class="merch-meta">
+              <span class="tag tag-accent">Từ Săn kèo</span>
+              ${p.releaseDate ? `<span class="small-muted mono">${esc(p.releaseDate)}</span>` : ""}
+            </div>
+          </div>
+          <div class="merch-right">
+            <button type="button" class="btn btn-sm btn-primary" style="height:24px; font-size:11px; padding:0 8px;" data-import-group-pin="${esc(p.id)}">Đã mua →</button>
+            <div class="mono" style="font-size:12.5px; font-weight:600;">${fmtMoney(p.estPrice || 0)}</div>
+          </div>
+        </div>`;
+    })
+    .join("");
+
+  const listHtml = shownGifts.length || showPinnedHunts.length
     ? `<div class="merch-list" style="margin-top:8px;">${shownGifts
         .map((it) => {
           const qty = Math.max(1, Number(it.quantity) || 1);
@@ -14662,26 +14803,27 @@ function openGiftGroupDetail(groupId, filterStatus = "Tất cả") {
               </div>
             </div>`;
         })
-        .join("")}</div>`
+        .join("")}${pinnedHuntCardsHtml}</div>`
     : `<div class="empty" style="padding:18px; margin-top:8px;">
-         <div class="empty-title" style="font-size:13px;">${(g.gifts || []).length ? "Không có quà ở trạng thái này" : "Chưa thêm món quà nào"}</div>
+         <div class="empty-title" style="font-size:13px;">${(g.gifts || []).length || linkedPinnedHunts.length ? "Không có quà ở trạng thái này" : "Chưa thêm món quà nào"}</div>
          <div class="empty-desc" style="margin-bottom:0;">Bấm <strong>+ Thêm quà</strong> để lưu tên quà, ảnh quà, số lượng và giá tiền.</div>
        </div>`;
 
   const html = `
     <div style="display:flex; gap:12px; align-items:flex-start;">
       <div class="cover-preview" style="width:56px; height:82px; border-left:3px solid ${pubColorVar(g.publisher)}">
-        ${resolveImg(g.cover) ? `<img src="${esc(resolveImg(g.cover))}" alt="" />` : `<span class="mono" style="text-align:center; padding:3px;">${esc(g.publisher)}</span>`}
+        ${syncedCoverSrc ? `<img src="${esc(syncedCoverSrc)}" alt="" />` : `<span class="mono" style="text-align:center; padding:3px;">${esc(g.publisher)}</span>`}
       </div>
       <div style="flex:1; min-width:0;">
         <div style="font-size:15px; font-weight:700; line-height:1.3;">${esc(g.title)}</div>
         <div style="display:flex; flex-wrap:wrap; gap:5px; margin-top:5px;">
           <span class="tag">${esc(g.publisher)}</span>
           <span class="tag tag-accent mono">${st.qty} quà (${st.itemCount} loại)</span>
+          ${linkedPinnedHunts.length ? `<span class="tag mono">Săn kèo +${linkedPinnedHunts.length}</span>` : ""}
         </div>
         <div class="mono small-muted" style="margin-top:6px;">
           Tổng tiền quà: <strong>${fmtMoney(st.spent)}</strong><br/>
-          Đã có ${st.owned} · Đang ship ${st.shipping} · Đang săn ${st.hunting}
+          Đã có ${st.owned} · Đang ship ${st.shipping} · Đang săn ${totalGroupHunt}
         </div>
       </div>
     </div>
@@ -14707,7 +14849,7 @@ function openGiftGroupDetail(groupId, filterStatus = "Tất cả") {
     </div>`;
 
   openModal(`Quà — ${g.title}`, html, (body) => {
-    const ggAmbSrc = resolveImg(g.cover) || resolveImg((g.gifts || []).find((x) => resolveImg(x.image))?.image || "");
+    const ggAmbSrc = syncedCoverSrc;
     const ggFbRgb = pubFallbackRGB(g.publisher);
     body.classList.add("has-ambient");
     body.style.setProperty("--amb-rgb", ggFbRgb.join(","));
@@ -14763,6 +14905,14 @@ function openGiftGroupDetail(groupId, filterStatus = "Tất cả") {
 
     body.querySelectorAll("[data-edit-gift]").forEach((el) => {
       el.addEventListener("click", () => openGiftItemForm(groupId, el.dataset.editGift));
+    });
+    body.querySelectorAll("[data-import-group-pin]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const pinItem = (state.pinned || []).find((x) => x.id === btn.dataset.importGroupPin);
+        if (pinItem && typeof openQuickImportFromNews === "function") {
+          openQuickImportFromNews({ ...pinItem, price: pinItem.estPrice || 0, series: pinItem.title });
+        }
+      });
     });
   });
 }
@@ -15242,6 +15392,7 @@ function renderNews() {
       state.pinned = state.pinned.filter((x) => x.id !== item.id);
       saveState();
       renderNews();
+      if (typeof renderMerch === "function") renderMerch();
       renderSpending();
       SFX.del();
       showToast(`Đã xoá "${item.title}".`, { undoable: true });
@@ -15527,6 +15678,7 @@ function openManualPinForm(editId = null) {
       }
       saveState();
       renderNews();
+      if (typeof renderMerch === "function") renderMerch();
       renderSpending();
       closeModal();
       SFX.success();
@@ -18613,8 +18765,10 @@ tabButtons.forEach((btn, idx) => {
       document.getElementById("booksFabBackdrop")?.classList.remove("open");
       document.getElementById("booksFabBtn")?.setAttribute("aria-expanded", "false");
     }
-    if (tab === "merch") resumeCabinetOrbitIfVisible();
-    else stopCabinetOrbit();
+    if (tab === "merch") {
+      if ((state.merchView || "list") !== "gallery") renderMerch();
+      else resumeCabinetOrbitIfVisible();
+    } else stopCabinetOrbit();
   });
 });
 
@@ -20529,7 +20683,238 @@ document.addEventListener("visibilitychange", () => {
 
 /* ============================================================
    1. KỶ NIỆM TỦ SÁCH (MEMORY REEL STORY — KIỂU SPOTIFY WRAPPED / PHOTOS MEMORIES)
+      + NHẠC NỀN KỶ NIỆM (MUSIC BOX & FELT PIANO WEB AUDIO)
    ============================================================ */
+const MemoryMusic = (() => {
+  let playing = false;
+  let stepIdx = 0;
+  let timerId = null;
+  let mode = "all";
+  let masterGain = null;
+  let delayNode = null;
+  let delayFeedback = null;
+  let delayFilter = null;
+  let dryBus = null;
+  let activeCtx = null;
+
+  // Bảng tần số nốt nhạc chuẩn A4 = 440Hz (âm giai Đô trưởng / La thứ ấm áp, hoài niệm)
+  const N = {
+    A2: 110.0, C3: 130.81, D3: 146.83, E3: 164.81, F3: 174.61, G3: 196.0,
+    A3: 220.0, B3: 246.94, C4: 261.63, D4: 293.66, E4: 329.63, F4: 349.23, G4: 392.0,
+    A4: 440.0, B4: 493.88, C5: 523.25, D5: 587.33, E5: 659.25, F5: 698.46, G5: 783.99,
+    A5: 880.0, B5: 987.77, C6: 1046.5,
+  };
+
+  // Vòng hoà âm 8 ô nhịp (32 phách móc đơn): Fmaj7 -> G6 -> Em7 -> Am9 -> Dm7 -> G9 -> Cmaj7 -> Cmaj9
+  const PROGRESSION = [
+    { chord: [N.F3, N.C4, N.E4, N.A4], mel: [N.A5, null, N.G5, N.E5] },
+    { chord: [N.G3, N.D4, N.E4, N.B4], mel: [N.D5, N.E5, N.G5, null] },
+    { chord: [N.E3, N.B3, N.D4, N.G4], mel: [N.A5, null, N.G5, N.E5] },
+    { chord: [N.A2, N.E3, N.B3, N.C4], mel: [N.E5, N.C5, N.B4, null] },
+    { chord: [N.D3, N.A3, N.C4, N.F4], mel: [N.F5, null, N.E5, N.D5] },
+    { chord: [N.G3, N.D4, N.F4, N.A4], mel: [N.C5, N.D5, N.G5, N.E5] },
+    { chord: [N.C3, N.G3, N.B3, N.E4], mel: [N.E5, null, N.D5, N.C5] },
+    { chord: [N.C3, N.G3, N.A3, N.D4], mel: [N.E5, N.G5, N.A5, null] },
+  ];
+
+  // Biến tấu giai điệu nhẹ cho Tổng kết Cuối năm (thêm nốt cao lung linh)
+  const YEAR_MEL_ALT = [
+    [N.C6, null, N.A5, N.G5],
+    [N.G5, N.A5, N.B5, null],
+    [N.B5, null, N.A5, N.G5],
+    [N.E5, N.G5, N.A5, null],
+    [N.A5, null, N.G5, N.F5],
+    [N.E5, N.G5, N.A5, N.G5],
+    [N.G5, null, N.E5, N.C5],
+    [N.E5, N.G5, N.C6, null],
+  ];
+
+  function setupBus(ctx) {
+    if (activeCtx === ctx && masterGain) return;
+    activeCtx = ctx;
+    masterGain = ctx.createGain();
+    masterGain.gain.setValueAtTime(0.0001, ctx.currentTime);
+    masterGain.connect(ctx.destination);
+
+    dryBus = ctx.createBiquadFilter();
+    dryBus.type = "lowpass";
+    dryBus.frequency.value = 2600;
+    dryBus.connect(masterGain);
+
+    // Echo vọng ấm nhẹ kiểu hộp nhạc trong phòng tối
+    delayNode = ctx.createDelay(1.0);
+    delayNode.delayTime.value = 0.38;
+    delayFilter = ctx.createBiquadFilter();
+    delayFilter.type = "lowpass";
+    delayFilter.frequency.value = 1450;
+    delayFeedback = ctx.createGain();
+    delayFeedback.gain.value = 0.28;
+    const wetGain = ctx.createGain();
+    wetGain.gain.value = 0.34;
+
+    dryBus.connect(delayNode);
+    delayNode.connect(delayFilter);
+    delayFilter.connect(delayFeedback);
+    delayFeedback.connect(delayNode);
+    delayFilter.connect(wetGain);
+    wetGain.connect(masterGain);
+  }
+
+  function playFeltPadNote(ctx, freq, startT, dur, peak) {
+    const o1 = ctx.createOscillator();
+    const o2 = ctx.createOscillator();
+    o1.type = "sine";
+    o2.type = "triangle";
+    o1.frequency.setValueAtTime(freq, startT);
+    o2.frequency.setValueAtTime(freq * 1.0018, startT);
+
+    const g1 = ctx.createGain();
+    const g2 = ctx.createGain();
+    g1.gain.value = 0.85;
+    g2.gain.value = 0.15;
+
+    const env = ctx.createGain();
+    env.gain.setValueAtTime(0.0001, startT);
+    env.gain.linearRampToValueAtTime(peak, startT + 0.055);
+    env.gain.exponentialRampToValueAtTime(peak * 0.42, startT + dur * 0.55);
+    env.gain.exponentialRampToValueAtTime(0.0001, startT + dur);
+
+    o1.connect(g1);
+    o2.connect(g2);
+    g1.connect(env);
+    g2.connect(env);
+    env.connect(dryBus);
+
+    o1.start(startT);
+    o2.start(startT);
+    o1.stop(startT + dur + 0.04);
+    o2.stop(startT + dur + 0.04);
+  }
+
+  function playMusicBoxNote(ctx, freq, startT, dur, peak) {
+    const o1 = ctx.createOscillator();
+    const o2 = ctx.createOscillator();
+    o1.type = "sine";
+    o2.type = "sine";
+    o1.frequency.setValueAtTime(freq, startT);
+    o2.frequency.setValueAtTime(freq * 2, startT);
+
+    const g2 = ctx.createGain();
+    g2.gain.setValueAtTime(peak * 0.14, startT);
+    g2.gain.exponentialRampToValueAtTime(0.0001, startT + Math.min(0.28, dur * 0.32));
+
+    const env = ctx.createGain();
+    env.gain.setValueAtTime(0.0001, startT);
+    env.gain.linearRampToValueAtTime(peak, startT + 0.01);
+    env.gain.exponentialRampToValueAtTime(peak * 0.28, startT + dur * 0.48);
+    env.gain.exponentialRampToValueAtTime(0.0001, startT + dur);
+
+    o1.connect(env);
+    o2.connect(g2);
+    g2.connect(dryBus);
+    env.connect(dryBus);
+
+    o1.start(startT);
+    o2.start(startT);
+    o1.stop(startT + dur + 0.04);
+    o2.stop(startT + Math.min(0.32, dur) + 0.04);
+  }
+
+  function scheduleStep() {
+    if (!playing || !activeCtx || activeCtx.state !== "running") return;
+    try {
+      const ctx = activeCtx;
+      const now = ctx.currentTime + 0.02;
+      const bar = Math.floor(stepIdx / 4) % PROGRESSION.length;
+      const beat = stepIdx % 4;
+      const cycle = Math.floor(stepIdx / 32);
+      const spec = PROGRESSION[bar];
+      const beatSec = mode === "year" ? 0.45 : mode === "month" ? 0.41 : 0.43;
+
+      // Rải hợp âm nhẹ bằng felt piano mỗi đầu ô nhịp & nhịp thứ 3
+      if (beat === 0) {
+        spec.chord.forEach((f, idx) => {
+          playFeltPadNote(ctx, f, now + idx * 0.048, beatSec * 4.4, idx === 0 ? 0.088 : 0.052);
+        });
+      } else if (beat === 2) {
+        const arpNote = spec.chord[2] || spec.chord[1];
+        if (arpNote) playFeltPadNote(ctx, arpNote, now, beatSec * 2.2, 0.036);
+      }
+
+      // Giai điệu hộp nhạc (Music Box) ấm & trong trẻo
+      const useAlt = (mode === "year" || cycle % 2 === 1) && YEAR_MEL_ALT[bar];
+      const melNote = (useAlt ? YEAR_MEL_ALT[bar] : spec.mel)[beat];
+      if (melNote) {
+        playMusicBoxNote(ctx, melNote, now, beatSec * 3.1, 0.072);
+      }
+
+      stepIdx++;
+    } catch {}
+  }
+
+  function start(nextMode = "all") {
+    mode = nextMode || "all";
+    const Ctor = window.AudioContext || window.webkitAudioContext;
+    if (!Ctor) return false;
+    try {
+      if (!audioCtx) audioCtx = new Ctor();
+      const ctx = audioCtx;
+      const boot = () => {
+        if (ctx.state !== "running") return;
+        setupBus(ctx);
+        const now = ctx.currentTime;
+        masterGain.gain.cancelScheduledValues(now);
+        masterGain.gain.setValueAtTime(Math.max(0.0001, masterGain.gain.value || 0.0001), now);
+        masterGain.gain.linearRampToValueAtTime(0.72, now + 0.85);
+        if (!playing) {
+          playing = true;
+          stepIdx = 0;
+          scheduleStep();
+          const stepMs = mode === "year" ? 450 : mode === "month" ? 410 : 430;
+          clearInterval(timerId);
+          timerId = setInterval(scheduleStep, stepMs);
+        }
+      };
+      if (ctx.state === "running") {
+        boot();
+      } else {
+        ctx.resume().then(boot).catch(() => {});
+      }
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  function setMode(nextMode) {
+    mode = nextMode || "all";
+    if (playing) {
+      const stepMs = mode === "year" ? 450 : mode === "month" ? 410 : 430;
+      clearInterval(timerId);
+      timerId = setInterval(scheduleStep, stepMs);
+    }
+  }
+
+  function stop() {
+    playing = false;
+    clearInterval(timerId);
+    timerId = null;
+    if (activeCtx && masterGain) {
+      try {
+        const now = activeCtx.currentTime;
+        masterGain.gain.cancelScheduledValues(now);
+        masterGain.gain.setValueAtTime(Math.max(0.0001, masterGain.gain.value || 0.0001), now);
+        masterGain.gain.linearRampToValueAtTime(0.0001, now + 0.32);
+      } catch {}
+    }
+  }
+
+  function isPlaying() {
+    return playing;
+  }
+
+  return { start, stop, setMode, isPlaying };
+})();
 function getRecapSeasonInfo() {
   const now = new Date();
   const y = now.getFullYear();
@@ -20949,7 +21334,8 @@ function openTimelapseModal(initialMode = null) {
         <div class="mem-body" id="memBody"></div>
         <div class="mem-footer">
           <span class="mono" id="memStepLabel">1 / 1</span>
-          <span>Chạm trái / phải để chuyển · Giữ để dừng</span>
+          <span style="flex:1; text-align:center;">Chạm trái / phải · Giữ dừng</span>
+          <button type="button" class="mem-music-btn" id="memMusicBtn" aria-label="Bật hoặc tắt nhạc nền kỷ niệm">♫ Nhạc</button>
         </div>
       </div>
     </div>`;
@@ -20965,6 +21351,37 @@ function openTimelapseModal(initialMode = null) {
     const barsEl = body.querySelector("#memBars");
     const bodyEl = body.querySelector("#memBody");
     const stepLbl = body.querySelector("#memStepLabel");
+    const musicBtn = body.querySelector("#memMusicBtn");
+
+    let musicWanted = isSoundOn();
+    const syncMusicBtnUI = () => {
+      if (!musicBtn) return;
+      musicBtn.classList.toggle("is-off", !musicWanted);
+      musicBtn.textContent = musicWanted ? "♫ Nhạc: Bật" : "♫ Nhạc: Tắt";
+    };
+    if (musicBtn) {
+      musicBtn.addEventListener("pointerdown", (e) => e.stopPropagation());
+      musicBtn.addEventListener("pointerup", (e) => e.stopPropagation());
+      musicBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        musicWanted = !musicWanted;
+        if (musicWanted) MemoryMusic.start(activeMode);
+        else MemoryMusic.stop();
+        syncMusicBtnUI();
+      });
+    }
+    if (musicWanted) MemoryMusic.start(activeMode);
+    syncMusicBtnUI();
+
+    const onMemVisChange = () => {
+      if (!card.isConnected) {
+        document.removeEventListener("visibilitychange", onMemVisChange);
+        return;
+      }
+      if (document.hidden) MemoryMusic.stop();
+      else if (musicWanted) MemoryMusic.start(activeMode);
+    };
+    document.addEventListener("visibilitychange", onMemVisChange);
 
     let slides = [];
     let barFills = [];
@@ -21024,6 +21441,7 @@ function openTimelapseModal(initialMode = null) {
       activeMode = btn.dataset.mm;
       modeSwitch.querySelectorAll("button").forEach((b) => b.classList.toggle("active", b === btn));
       SFX.filter();
+      MemoryMusic.setMode(activeMode);
       loadCurrentDeck();
     });
 
@@ -21084,6 +21502,7 @@ function openTimelapseModal(initialMode = null) {
     rafId = requestAnimationFrame(tick);
   }, () => {
     if (rafId !== null) cancelAnimationFrame(rafId);
+    MemoryMusic.stop();
   });
 }
 
