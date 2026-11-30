@@ -3003,21 +3003,33 @@ body {
   );
 }
 
-/* Chữ gáy dọc căn giữa nổi bật trên lớp tối mượt */
+/* Chữ gáy dọc căn giữa nổi bật với lớp nền đen mờ ôm sát chữ */
 .sp-title-vert {
   position: relative;
   z-index: 4;
   display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  margin: auto 0 8px;
+  padding: 34px 3px 0;
+  overflow: visible;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.sp-title-scrim {
+  display: inline-flex;
   flex-direction: row-reverse;
   align-items: center;
   justify-content: center;
-  gap: 2.5px;
-  width: 100%;
-  margin: auto 0 10px;
-  padding: 36px 3px 0;
+  gap: 2px;
+  padding: 5px 4px;
+  border-radius: 8px;
+  background: rgba(8, 7, 6, 0.46);
+  box-shadow: 0 0 10px 4px rgba(8, 7, 6, 0.44);
+  max-width: 100%;
   overflow: hidden;
-  flex: 1 1 auto;
-  min-height: 0;
 }
 
 .sp-title-vert .sp-line {
@@ -3025,21 +3037,21 @@ body {
   writing-mode: vertical-rl;
   -webkit-writing-mode: vertical-rl;
   text-orientation: mixed;
-  font-size: 11px;
+  font-size: 10.8px;
   font-weight: 500;
   line-height: 1.15;
-  max-height: 104px;
+  max-height: 100px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
   letter-spacing: 0.03em;
   color: #FFFFFF;
-  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.88), 0 0 8px rgba(0, 0, 0, 0.48);
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.92), 0 0 6px rgba(0, 0, 0, 0.55);
 }
 
 .sp-title-vert.is-two-line .sp-line {
-  font-size: 9.2px;
-  max-height: 104px;
+  font-size: 9px;
+  max-height: 100px;
 }
 
 /* Nút tròn số tập dưới đáy gáy */
@@ -7684,7 +7696,7 @@ function formatSpineTitleHtml(rawTitle, hasThumb) {
   const title = String(rawTitle || "").trim();
   const limit = hasThumb ? 13 : 18;
   if (title.length <= limit) {
-    return `<span class="sp-title-vert"><span class="sp-line">${esc(title)}</span></span>`;
+    return `<span class="sp-title-vert"><span class="sp-title-scrim"><span class="sp-line">${esc(title)}</span></span></span>`;
   }
   const words = title.split(/\s+/).filter(Boolean);
   if (words.length >= 2) {
@@ -7702,10 +7714,10 @@ function formatSpineTitleHtml(rawTitle, hasThumb) {
     }
     const line1 = words.slice(0, bestIdx).join(" ");
     const line2 = words.slice(bestIdx).join(" ");
-    return `<span class="sp-title-vert is-two-line"><span class="sp-line">${esc(line1)}</span><span class="sp-line">${esc(line2)}</span></span>`;
+    return `<span class="sp-title-vert is-two-line"><span class="sp-title-scrim"><span class="sp-line">${esc(line1)}</span><span class="sp-line">${esc(line2)}</span></span></span>`;
   }
   const half = Math.ceil(title.length / 2);
-  return `<span class="sp-title-vert is-two-line"><span class="sp-line">${esc(title.slice(0, half))}</span><span class="sp-line">${esc(title.slice(half))}</span></span>`;
+  return `<span class="sp-title-vert is-two-line"><span class="sp-title-scrim"><span class="sp-line">${esc(title.slice(0, half))}</span><span class="sp-line">${esc(title.slice(half))}</span></span></span>`;
 }
 
 function renderBooks() {
@@ -7859,7 +7871,6 @@ function renderBooks() {
                         .map((s, idx) => {
                           const vols = getAllSeriesVolumes(s);
                           const vCount = vols.length;
-                          const holo = isSpecialSeries(s);
                           const coverSrc = resolveImg(s.cover);
                           const heightPx = 192;
                           const pubShort =
@@ -7873,8 +7884,8 @@ function renderBooks() {
                           const pal = rgbToSpinePalette(pubFallbackRGB(s.publisher));
                           return `
                             <button type="button" class="shelf-book-group fx-card-in" style="--stagger:${baseOffset + rIdx * perShelf + idx}; --sp-bg:${pal.bg}; --sp-cap:${pal.cap}; --sp-accent:${pal.accent};" data-shelf-id="${s.id}" title="${esc(s.title)} (${vCount} tập)">
-                              <span class="shelf-spine-main ${holo ? "sp-gold" : ""}" style="height:${heightPx}px;">
-                                <span class="sp-top-cap mono">${esc(pubShort)}${holo ? '<span class="sp-gold-dot">✦</span>' : ""}</span>
+                              <span class="shelf-spine-main" style="height:${heightPx}px;">
+                                <span class="sp-top-cap mono">${esc(pubShort)}</span>
                                 ${coverSrc ? `<span class="sp-cover-full"><img src="${esc(coverSrc)}" alt="" loading="lazy" decoding="async" /></span>` : ""}
                                 ${formatSpineTitleHtml(s.title, false)}
                                 <span class="sp-vol-box mono">${vCount}</span>
