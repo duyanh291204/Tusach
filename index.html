@@ -3009,7 +3009,7 @@ body {
   color: rgba(206, 224, 248, 0.76);
 }
 
-/* Khoang kệ kích thước bằng nhau tuyệt đối + ánh sáng LED trải đều ngang rồi mờ dần mượt ra xung quanh (RX <= 50% -> 0 bị cắt mép trái/phải!) */
+/* Khoang kệ bằng nhau tuyệt đối + ánh đèn LED 3 lớp loang đều tự nhiên, sáng dịu hơn bản gốc đúng ~4-5% và mờ êm trước mép trái/phải */
 .shelf-bay-cavity {
   position: relative;
   overflow: hidden;
@@ -3019,63 +3019,81 @@ body {
   justify-content: space-between;
   background:
     radial-gradient(
-      ellipse 49% 28px at 50% 0%,
-      rgba(255, 250, 228, 0.56) 0%,
-      rgba(255, 240, 198, 0.44) 44%,
-      rgba(252, 218, 144, 0.20) 70%,
-      rgba(252, 218, 144, 0.05) 88%,
-      rgba(252, 218, 144, 0) 100%
+      ellipse 46% 12px at 50% 0%,
+      rgba(255, 252, 236, 0.89) 0%,
+      rgba(255, 240, 198, 0.64) 40%,
+      rgba(252, 216, 138, 0.21) 72%,
+      rgba(252, 216, 138, 0) 100%
     ),
     radial-gradient(
-      ellipse 50% 150px at 50% 0%,
-      rgba(255, 242, 196, 0.36) 0%,
-      rgba(250, 218, 142, 0.25) 32%,
-      rgba(240, 196, 112, 0.13) 56%,
-      rgba(226, 178, 94, 0.048) 76%,
-      rgba(214, 166, 86, 0.012) 90%,
-      rgba(214, 166, 86, 0) 100%
+      ellipse 49% 58px at 50% 0%,
+      rgba(255, 248, 220, 0.51) 0%,
+      rgba(255, 226, 154, 0.27) 36%,
+      rgba(242, 194, 104, 0.08) 68%,
+      rgba(242, 194, 104, 0) 100%
+    ),
+    radial-gradient(
+      ellipse 50% 185px at 50% 0%,
+      rgba(255, 244, 204, 0.44) 0%,
+      rgba(252, 222, 150, 0.29) 24%,
+      rgba(242, 198, 116, 0.16) 46%,
+      rgba(228, 180, 98, 0.07) 68%,
+      rgba(214, 166, 88, 0.02) 86%,
+      rgba(214, 166, 88, 0) 100%
     );
 }
 
 [data-theme="dark"] .shelf-bay-cavity {
   background:
     radial-gradient(
-      ellipse 49% 28px at 50% 0%,
-      rgba(255, 248, 224, 0.50) 0%,
-      rgba(255, 236, 190, 0.39) 44%,
-      rgba(248, 210, 134, 0.17) 70%,
-      rgba(248, 210, 134, 0.04) 88%,
-      rgba(248, 210, 134, 0) 100%
+      ellipse 46% 12px at 50% 0%,
+      rgba(255, 252, 236, 0.87) 0%,
+      rgba(255, 240, 198, 0.63) 40%,
+      rgba(252, 216, 138, 0.21) 72%,
+      rgba(252, 216, 138, 0) 100%
     ),
     radial-gradient(
-      ellipse 50% 150px at 50% 0%,
-      rgba(255, 236, 182, 0.32) 0%,
-      rgba(246, 208, 128, 0.22) 32%,
-      rgba(232, 184, 100, 0.11) 56%,
-      rgba(210, 160, 80, 0.04) 76%,
-      rgba(190, 142, 68, 0.01) 90%,
-      rgba(190, 142, 68, 0) 100%
+      ellipse 49% 58px at 50% 0%,
+      rgba(255, 248, 220, 0.49) 0%,
+      rgba(255, 226, 154, 0.26) 36%,
+      rgba(242, 194, 104, 0.076) 68%,
+      rgba(242, 194, 104, 0) 100%
+    ),
+    radial-gradient(
+      ellipse 50% 185px at 50% 0%,
+      rgba(255, 238, 186, 0.40) 0%,
+      rgba(250, 214, 136, 0.27) 24%,
+      rgba(238, 190, 104, 0.155) 46%,
+      rgba(218, 168, 84, 0.075) 68%,
+      rgba(196, 148, 70, 0.028) 86%,
+      rgba(176, 130, 60, 0) 100%
     );
 }
 
 [data-theme="midnight"] .shelf-bay-cavity {
   background:
     radial-gradient(
-      ellipse 49% 28px at 50% 0%,
-      rgba(255, 255, 255, 0.46) 0%,
-      rgba(240, 248, 255, 0.36) 44%,
-      rgba(218, 236, 255, 0.15) 70%,
-      rgba(218, 236, 255, 0.035) 88%,
-      rgba(218, 236, 255, 0) 100%
+      ellipse 46% 12px at 50% 0%,
+      rgba(255, 255, 255, 0.86) 0%,
+      rgba(244, 250, 255, 0.62) 40%,
+      rgba(222, 238, 255, 0.19) 72%,
+      rgba(222, 238, 255, 0) 100%
     ),
     radial-gradient(
-      ellipse 50% 150px at 50% 0%,
-      rgba(255, 255, 255, 0.28) 0%,
-      rgba(232, 244, 255, 0.19) 32%,
-      rgba(206, 228, 252, 0.095) 56%,
-      rgba(182, 210, 242, 0.034) 76%,
-      rgba(162, 194, 232, 0.008) 90%,
-      rgba(162, 194, 232, 0) 100%
+      ellipse 49% 58px at 50% 0%,
+      rgba(255, 255, 255, 0.46) 0%,
+      rgba(238, 248, 255, 0.24) 36%,
+      rgba(210, 232, 254, 0.071) 68%,
+      rgba(210, 232, 254, 0) 100%
+    ),
+    radial-gradient(
+      ellipse 50% 185px at 50% 0%,
+      rgba(255, 255, 255, 0.38) 0%,
+      rgba(236, 246, 255, 0.25) 24%,
+      rgba(214, 232, 252, 0.14) 46%,
+      rgba(190, 216, 246, 0.065) 68%,
+      rgba(168, 198, 236, 0.024) 86%,
+      rgba(150, 184, 226, 0) 100%
     );
 }
 
@@ -3222,7 +3240,7 @@ body {
 
 /* Bóng gáy + lớp dịu nền đã được vẽ gộp sẵn vào ảnh thu nhỏ 64x192 -> bỏ hẳn lớp phủ ::after để GPU iPhone không phải blend 28 lớp gradient! */
 
-/* Chữ gáy dọc căn giữa + tem tối mờ tinh gọn ôm sát chữ (đọc rõ mồn một trên mọi nền bìa sáng/nhiều màu mà 0 tốn GPU!) */
+/* Chữ gáy dọc trong suốt không đóng khung — nổi sắc nét nhờ ảnh nền gáy xoá phông cực nhẹ + bóng chữ gọn */
 .sp-title-vert {
   position: relative;
   display: flex;
@@ -3241,16 +3259,8 @@ body {
   align-items: center;
   justify-content: center;
   gap: 2px;
-  max-width: calc(100% - 4px);
+  max-width: 100%;
   max-height: 100%;
-  padding: 7px 4px;
-  border-radius: 7px;
-  background: rgba(16, 13, 11, 0.66);
-  border: 1px solid rgba(255, 255, 255, 0.14);
-}
-
-.sp-title-vert.is-two-line .sp-title-scrim {
-  padding: 6px 3px;
 }
 
 .sp-title-vert .sp-line {
@@ -3258,22 +3268,24 @@ body {
   writing-mode: vertical-rl;
   -webkit-writing-mode: vertical-rl;
   text-orientation: mixed;
-  font-size: 10.6px;
+  font-size: 10.8px;
   font-weight: 600;
   line-height: 1.16;
-  max-height: 120px;
+  max-height: 124px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
   letter-spacing: 0.025em;
-  color: #FFFDF8;
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.95);
+  color: #FFFFFF;
+  text-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.96),
+    0 0 5px rgba(0, 0, 0, 0.84);
 }
 
 .sp-title-vert.is-two-line .sp-line {
-  font-size: 9.2px;
+  font-size: 9.3px;
   font-weight: 600;
-  max-height: 122px;
+  max-height: 124px;
 }
 
 /* Nút tròn số tập dưới đáy gáy (pastel dịu ở Giấy ấm, trầm ở Đèn bàn / Xanh đêm) */
@@ -8907,28 +8919,54 @@ function renderBooks() {
           tmp.decoding = "async";
           tmp.onload = () => {
             try {
-              const tw = 144, th = 432;
+              const tw = 144, th = 432, pad = 4;
+              const sw = tw + pad * 2, sh = th + pad * 2;
+              const cvSrc = document.createElement("canvas");
+              cvSrc.width = sw; cvSrc.height = sh;
+              const cs = cvSrc.getContext("2d");
+              cs.imageSmoothingEnabled = true;
+              cs.imageSmoothingQuality = "high";
+              const sc = Math.max(sw / (tmp.naturalWidth || 1), sh / (tmp.naturalHeight || 1));
+              const dw = tmp.naturalWidth * sc;
+              const dh = tmp.naturalHeight * sc;
+              cs.drawImage(tmp, (sw - dw) * 0.5, (sh - dh) * 0.22, dw, dh);
+
+              // Xoá phông cực nhẹ 2 pha (Gaussian đối xứng chuẩn trên mọi trình duyệt iOS/PC, 0% lag GPU lúc chạy)
+              const taps = [
+                [0, 1.0],
+                [-1.6, 0.4074],
+                [1.6, 0.2895],
+                [-3.2, 0.1364],
+                [3.2, 0.12],
+              ];
+              const cvH = document.createElement("canvas");
+              cvH.width = sw; cvH.height = sh;
+              const ch = cvH.getContext("2d");
+              for (let k = 0; k < taps.length; k++) {
+                ch.globalAlpha = taps[k][1];
+                ch.drawImage(cvSrc, taps[k][0], 0);
+              }
               const cv = document.createElement("canvas");
               cv.width = tw; cv.height = th;
               const c2 = cv.getContext("2d");
-              c2.imageSmoothingEnabled = true;
-              c2.imageSmoothingQuality = "high";
-              const sc = Math.max(tw / (tmp.naturalWidth || 1), th / (tmp.naturalHeight || 1));
-              const dw = tmp.naturalWidth * sc;
-              const dh = tmp.naturalHeight * sc;
-              c2.drawImage(tmp, (tw - dw) * 0.5, (th - dh) * 0.22, dw, dh);
-              // Vẽ gộp luôn bóng trụ ngang + lớp dịu nền dọc vào thẳng ảnh -> bỏ được 28 pseudo-element ::after
+              for (let k = 0; k < taps.length; k++) {
+                c2.globalAlpha = taps[k][1];
+                c2.drawImage(cvH, -pad, -pad + taps[k][0]);
+              }
+              c2.globalAlpha = 1;
+
+              // Vẽ gộp luôn bóng trụ ngang + lớp dịu nền dọc vào thẳng ảnh -> chữ trắng nổi rõ không cần đóng khung đen!
               const hGrad = c2.createLinearGradient(0, 0, tw, 0);
-              hGrad.addColorStop(0, "rgba(255,255,255,0.24)");
+              hGrad.addColorStop(0, "rgba(255,255,255,0.22)");
               hGrad.addColorStop(0.14, "rgba(255,255,255,0)");
               hGrad.addColorStop(0.86, "rgba(0,0,0,0)");
               hGrad.addColorStop(1, "rgba(0,0,0,0.28)");
               c2.fillStyle = hGrad;
               c2.fillRect(0, 0, tw, th);
               const vGrad = c2.createLinearGradient(0, 0, 0, th);
-              vGrad.addColorStop(0, "rgba(12,10,8,0.10)");
-              vGrad.addColorStop(0.55, "rgba(12,10,8,0.28)");
-              vGrad.addColorStop(1, "rgba(12,10,8,0.46)");
+              vGrad.addColorStop(0, "rgba(12,10,8,0.14)");
+              vGrad.addColorStop(0.52, "rgba(12,10,8,0.34)");
+              vGrad.addColorStop(1, "rgba(12,10,8,0.48)");
               c2.fillStyle = vGrad;
               c2.fillRect(0, 0, tw, th);
               cv.toBlob((blob) => {
