@@ -514,13 +514,21 @@ a {
 }
 
 .book-row {
+  position: relative;
+  overflow: hidden;
   display: grid;
-  grid-template-columns: 38px 1fr auto;
-  gap: 10px;
+  grid-template-columns: 1fr auto;
+  gap: 12px;
   align-items: center;
-  padding: 10px 12px;
+  padding: 13px 14px;
+  min-height: 64px;
   border-bottom: 1px solid var(--line);
   cursor: pointer;
+}
+
+.book-row > *:not(.row-bg-cover) {
+  position: relative;
+  z-index: 1;
 }
 
 .book-row:last-child {
@@ -531,25 +539,60 @@ a {
   background: var(--surface-2);
 }
 
-.row-thumb {
-  width: 40px;
-  height: 58px;
-  border: 1px solid var(--line);
-  border-radius: 5px;
-  background: var(--surface-2);
+/* Ảnh bìa làm nền mờ tịt phía sau chữ cho chế độ Dòng & Danh sách Quà */
+.row-bg-cover {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
   overflow: hidden;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 10px;
-  color: var(--muted);
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
 }
 
-.row-thumb img {
+.row-bg-cover img {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  object-position: center 26%;
+  display: block;
+  transform: scale(1.06);
+  filter: blur(1.8px) saturate(0.85);
+  opacity: 0.24;
+}
+
+[data-theme="dark"] .row-bg-cover img,
+[data-theme="midnight"] .row-bg-cover img {
+  opacity: 0.26;
+  filter: blur(1.8px) saturate(0.9);
+}
+
+.row-bg-cover::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    rgba(255, 251, 240, 0.84) 0%,
+    rgba(255, 251, 240, 0.62) 55%,
+    rgba(255, 251, 240, 0.86) 100%
+  );
+}
+
+[data-theme="dark"] .row-bg-cover::after {
+  background: linear-gradient(
+    90deg,
+    rgba(28, 26, 24, 0.82) 0%,
+    rgba(28, 26, 24, 0.58) 55%,
+    rgba(28, 26, 24, 0.86) 100%
+  );
+}
+
+[data-theme="midnight"] .row-bg-cover::after {
+  background: linear-gradient(
+    90deg,
+    rgba(21, 31, 48, 0.84) 0%,
+    rgba(21, 31, 48, 0.6) 55%,
+    rgba(21, 31, 48, 0.88) 100%
+  );
 }
 
 /* Tags & Badges */
@@ -1655,14 +1698,22 @@ a {
 }
 
 .gift-group-card {
+  position: relative;
+  overflow: hidden;
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: var(--radius);
-  padding: 10px 12px;
+  padding: 13px 14px;
+  min-height: 66px;
   display: flex;
   align-items: center;
-  gap: 11px;
+  gap: 12px;
   cursor: pointer;
+}
+
+.gift-group-card > *:not(.row-bg-cover) {
+  position: relative;
+  z-index: 1;
 }
 
 .gift-group-card:active {
@@ -8339,11 +8390,10 @@ function renderBooks() {
         const vols = getAllSeriesVolumes(s);
         const secCount = (s.sections || []).length;
         const spent = vols.reduce((a, v) => a + (Number(v.paidPrice) || 0), 0);
+        const coverSrc = resolveImg(s.cover);
         return `
           <div class="book-row fx-card-in" style="--stagger:${idx}" data-id="${s.id}">
-            <div class="row-thumb" style="border-left:2px solid ${pubColorVar(s.publisher)}">
-              ${resolveImg(s.cover) ? `<img src="${esc(resolveImg(s.cover))}" alt="" referrerpolicy="no-referrer" />` : `<span class="mono">${esc(s.publisher.slice(0, 3))}</span>`}
-            </div>
+            ${coverSrc ? `<div class="row-bg-cover"><img src="${esc(coverSrc)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" /></div>` : ""}
             <div style="min-width:0;">
               <div style="font-weight:600; display:flex; align-items:center; gap:5px; min-width:0;"><span style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${esc(s.title)}</span>${isSeriesFull(s) ? `<span class="hanko-inline">FULL</span>` : ""}</div>
               <div class="small-muted" style="margin-top:2px;">${esc(s.publisher)} · ${esc(s.category)} · ${secCount} mục · ${esc(s.status || "Đang theo")}</div>
@@ -13780,9 +13830,7 @@ function renderMerch() {
       const thumbSrc = resolveImg(g.cover) || resolveImg(firstGiftImg);
       return `
         <div class="gift-group-card fx-card-in" style="--stagger:${idx}" data-open-group="${g.id}">
-          <div class="gift-group-thumb" style="border-left:2px solid ${pubColorVar(g.publisher)}">
-            ${thumbSrc ? `<img src="${esc(thumbSrc)}" alt="" loading="lazy" decoding="async" />` : `<span class="mono">${esc(g.publisher.slice(0, 3))}</span>`}
-          </div>
+          ${thumbSrc ? `<div class="row-bg-cover"><img src="${esc(thumbSrc)}" alt="" loading="lazy" decoding="async" /></div>` : ""}
           <div style="flex:1; min-width:0;">
             <div style="font-size:13.5px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${esc(g.title)}</div>
             <div class="merch-meta" style="margin-top:5px;">
