@@ -2976,61 +2976,45 @@ body {
   box-shadow: 0 4px 14px rgba(4, 10, 20, 0.45);
 }
 
-/* Ánh sáng hắt mềm từ hư vô tông vàng cam ấm áp (không lộ hình thanh đèn) */
-.shelf-bay-meta::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: -48px;
-  height: 48px;
-  z-index: 1;
-  background: radial-gradient(
-    ellipse 86% 100% at 50% 0%,
-    rgba(255, 190, 92, 0.40) 0%,
-    rgba(244, 146, 54, 0.19) 40%,
-    rgba(222, 112, 34, 0.045) 74%,
-    transparent 100%
-  );
-  pointer-events: none;
-}
-
-[data-theme="midnight"] .shelf-bay-meta::after {
-  background: radial-gradient(
-    ellipse 86% 100% at 50% 0%,
-    rgba(255, 255, 255, 0.28) 0%,
-    rgba(232, 244, 255, 0.12) 42%,
-    rgba(218, 236, 255, 0.025) 74%,
-    transparent 100%
-  );
-}
-
-/* Khoang kệ có luồng sáng vàng-cam ấm tan loang mềm mượt từ trên xuống */
+/* Luồng sáng trắng pha cực nhẹ hơi ấm toả mịn từ đỉnh khoang kệ (không còn lớp chồng từ .shelf-bay-meta::after) */
 .shelf-row {
   position: relative;
   display: flex;
   align-items: flex-end;
-  gap: 7px;
-  padding: 14px 5px 0;
-  min-height: 206px;
-  overflow-x: auto;
-  scrollbar-width: none;
-  background: radial-gradient(ellipse 90% 74% at 50% -6%, rgba(255, 186, 86, 0.30) 0%, rgba(242, 142, 48, 0.14) 36%, rgba(216, 106, 30, 0.045) 68%, transparent 92%);
+  gap: 6px;
+  padding: 16px 4px 0;
+  min-height: 208px;
+  overflow: hidden;
+  background: radial-gradient(
+    ellipse 88% 72% at 50% -10%,
+    rgba(255, 252, 244, 0.40) 0%,
+    rgba(255, 247, 232, 0.18) 34%,
+    rgba(250, 238, 218, 0.05) 66%,
+    transparent 92%
+  );
 }
 
 [data-theme="dark"] .shelf-row {
-  background: radial-gradient(ellipse 90% 76% at 50% -6%, rgba(255, 184, 82, 0.35) 0%, rgba(242, 138, 46, 0.16) 36%, rgba(212, 102, 28, 0.05) 68%, transparent 92%);
+  background: radial-gradient(
+    ellipse 88% 74% at 50% -10%,
+    rgba(255, 252, 244, 0.34) 0%,
+    rgba(255, 246, 230, 0.16) 34%,
+    rgba(248, 236, 214, 0.045) 66%,
+    transparent 92%
+  );
 }
 
 [data-theme="midnight"] .shelf-row {
-  background: radial-gradient(ellipse 90% 76% at 50% -6%, rgba(255, 255, 255, 0.23) 0%, rgba(232, 244, 255, 0.10) 36%, rgba(216, 234, 255, 0.03) 68%, transparent 92%);
+  background: radial-gradient(
+    ellipse 88% 74% at 50% -10%,
+    rgba(255, 255, 255, 0.28) 0%,
+    rgba(232, 244, 255, 0.12) 34%,
+    rgba(216, 234, 255, 0.035) 66%,
+    transparent 92%
+  );
 }
 
-.shelf-row::-webkit-scrollbar {
-  display: none;
-}
-
-/* Tấm kệ ngang tối giản nổi 3D + dải LED giấu dưới gầm kệ */
+/* Tấm kệ ngang tối giản nổi 3D (đã xoá hoàn toàn phần sáng thừa phía dưới thanh kệ) */
 .shelf-plank {
   position: relative;
   height: 11px;
@@ -3039,89 +3023,59 @@ body {
   background: linear-gradient(180deg, #C7A472 0%, #AD8754 45%, #8F6B3D 100%);
   border-top: 1px solid rgba(255, 248, 232, 0.55);
   border-bottom: 1px solid rgba(92, 62, 26, 0.45);
-  box-shadow:
-    0 6px 16px rgba(84, 56, 22, 0.24),
-    inset 0 -1px 2px rgba(72, 46, 16, 0.25);
-  z-index: 4;
+  box-shadow: 0 5px 12px rgba(84, 56, 22, 0.22);
 }
 
 [data-theme="dark"] .shelf-plank {
   background: linear-gradient(180deg, #33302E 0%, #242220 48%, #171514 100%);
   border-top: 1px solid rgba(255, 255, 255, 0.14);
   border-bottom: 1px solid rgba(0, 0, 0, 0.72);
-  box-shadow:
-    0 8px 20px rgba(0, 0, 0, 0.65),
-    inset 0 -1px 2px rgba(0, 0, 0, 0.55);
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.56);
 }
 
 [data-theme="midnight"] .shelf-plank {
   background: linear-gradient(180deg, #273852 0%, #1B293E 48%, #121D2E 100%);
   border-top: 1px solid rgba(200, 225, 255, 0.18);
   border-bottom: 1px solid rgba(4, 10, 20, 0.72);
-  box-shadow:
-    0 8px 20px rgba(4, 10, 20, 0.58),
-    inset 0 -1px 2px rgba(4, 10, 20, 0.48);
+  box-shadow: 0 6px 14px rgba(4, 10, 20, 0.52);
 }
 
-/* Ánh sáng dưới gầm kệ tông vàng cam ấm áp (không lộ vạch đèn) */
-.shelf-plank::after {
-  content: "";
-  position: absolute;
-  left: 2%;
-  right: 2%;
-  bottom: -34px;
-  height: 34px;
-  background: radial-gradient(
-    ellipse 86% 100% at 50% 0%,
-    rgba(255, 184, 84, 0.32) 0%,
-    rgba(242, 140, 48, 0.13) 44%,
-    rgba(216, 102, 28, 0.03) 76%,
-    transparent 100%
-  );
-  pointer-events: none;
-}
-
-[data-theme="midnight"] .shelf-plank::after {
-  background: radial-gradient(
-    ellipse 86% 100% at 50% 0%,
-    rgba(255, 255, 255, 0.24) 0%,
-    rgba(232, 244, 255, 0.10) 44%,
-    rgba(216, 234, 255, 0.02) 76%,
-    transparent 100%
-  );
-}
-
-/* Cụm 1 bộ sách trên kệ + hiệu ứng nhấc nhẹ gọn gàng (bỏ will-change thường trực để iOS mượt mèo) */
+/* Cụm 1 bộ sách trên kệ — co giãn vừa khít 7 cuốn/tầng (10 cuốn trên màn lớn), 0 thanh cuộn lồng nhau -> mèo chạy 60fps mượt như lưới! */
 .shelf-book-group {
   position: relative;
-  z-index: 3;
-  flex: 0 0 auto;
+  flex: 0 0 calc((100% - 36px) / 7);
+  max-width: 50px;
+  min-width: 38px;
   display: inline-flex;
   align-items: flex-end;
   cursor: pointer;
   padding: 0;
   background: none;
   border: none;
-  transition: transform 0.16s ease-out;
+  transition: transform 0.15s ease-out;
+}
+
+@media (min-width: 720px) {
+  .shelf-book-group {
+    flex: 0 0 calc((100% - 54px) / 10);
+    max-width: 54px;
+  }
 }
 
 .shelf-book-group:hover {
   transform: translateY(-4px);
-  z-index: 6;
 }
 
 .shelf-book-group.pulled {
   transform: translateY(-8px);
-  z-index: 10;
 }
 
-/* Gáy sách tràn ảnh bìa (Giấy ấm: pastel dịu nhẹ; Đèn bàn & Xanh đêm: matte trầm) */
+/* Gáy sách phẳng nhẹ GPU (bỏ 5 lớp stacking context & pseudo-element chồng chéo từng gây lag mèo trên iOS Safari) */
 .shelf-spine-main {
   position: relative;
-  width: 48px;
+  width: 100%;
   border-radius: 4px 4px 1px 1px;
   overflow: hidden;
-  contain: layout style paint;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -3131,63 +3085,23 @@ body {
   background: var(--sp-bg, #F2E4CC);
   border: 1px solid rgba(154, 118, 66, 0.28);
   border-bottom: none;
-  box-shadow: 0 2px 6px rgba(96, 66, 28, 0.18);
-  z-index: 3;
+  box-shadow: 0 2px 5px rgba(96, 66, 28, 0.16);
 }
 
 [data-theme="dark"] .shelf-spine-main,
 [data-theme="midnight"] .shelf-spine-main {
   background: var(--sp-bg, #2B2825);
-  border-color: rgba(255, 255, 255, 0.1);
-  box-shadow:
-    0 2px 8px rgba(0, 0, 0, 0.42),
-    2px 0 6px rgba(0, 0, 0, 0.3);
-}
-
-/* Đổ bóng trụ tròn gáy sách (mềm nhẹ ở Giấy ấm, sâu hơn ở Đèn bàn / Xanh đêm) */
-.shelf-spine-main::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: 5;
-  pointer-events: none;
-  background: linear-gradient(
-    90deg,
-    rgba(255, 255, 255, 0.34) 0px,
-    rgba(255, 255, 255, 0.12) 4px,
-    transparent 10px,
-    transparent calc(100% - 9px),
-    rgba(92, 62, 26, 0.1) calc(100% - 4px),
-    rgba(92, 62, 26, 0.22) 100%
-  );
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45);
-}
-
-[data-theme="dark"] .shelf-spine-main::after,
-[data-theme="midnight"] .shelf-spine-main::after {
-  background: linear-gradient(
-    90deg,
-    rgba(255, 255, 255, 0.22) 0px,
-    rgba(255, 255, 255, 0.08) 4px,
-    transparent 10px,
-    transparent calc(100% - 9px),
-    rgba(0, 0, 0, 0.22) calc(100% - 4px),
-    rgba(0, 0, 0, 0.45) 100%
-  );
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  border-color: rgba(255, 255, 255, 0.10);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.38);
 }
 
 .shelf-spine-main.sp-gold {
   border-top: 2px solid #E5C16C;
-  box-shadow:
-    0 0 10px rgba(229, 193, 108, 0.24),
-    2px 0 6px rgba(0, 0, 0, 0.36);
 }
 
-/* Đầu gáy NXB phía trên cùng (pastel nhẹ ở Giấy ấm, trầm ở Đèn bàn / Xanh đêm) */
+/* Đầu gáy NXB phía trên cùng */
 .sp-top-cap {
   position: relative;
-  z-index: 4;
   width: 100%;
   height: 22px;
   display: flex;
@@ -3202,7 +3116,6 @@ body {
   border-bottom: 1.5px solid var(--sp-accent, rgba(196, 160, 110, 0.65));
   color: #4A331C;
   flex-shrink: 0;
-  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.55);
 }
 
 [data-theme="dark"] .sp-top-cap,
@@ -3210,7 +3123,6 @@ body {
   background: var(--sp-cap, linear-gradient(180deg, rgba(48, 36, 32, 0.96) 0%, rgba(30, 22, 20, 0.98) 100%));
   border-bottom-color: var(--sp-accent, rgba(226, 178, 146, 0.72));
   color: #FFFFFF;
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
 }
 
 .sp-gold-dot {
@@ -3226,103 +3138,60 @@ body {
   left: 0;
   right: 0;
   bottom: 0;
-  z-index: 1;
   overflow: hidden;
   background: var(--sp-bg, #F2E4CC);
 }
 
-/* Bỏ live CSS filter: blur() trên 28+ gáy sách (thủ phạm số 1 làm tụt FPS con mèo trên iOS Safari!) */
 .sp-cover-full img {
   width: 100%;
   height: 100%;
   object-fit: cover;
   object-position: center 22%;
   display: block;
-  opacity: 0.90;
 }
 
-[data-theme="dark"] .sp-cover-full img,
-[data-theme="midnight"] .sp-cover-full img {
-  opacity: 0.94;
-}
-
-/* Lớp phủ chuyển màu rất nhẹ chỉ ở sát đáy gáy (không làm tối gắt nửa dưới ảnh bìa) */
+/* 1 lớp phủ duy nhất (bo sáng nhẹ mép trái + dịu nền giúp chữ dọc nổi bật mà không cần radial-gradient z-index:-1) */
 .sp-cover-full::after {
   content: "";
   position: absolute;
   inset: 0;
-  z-index: 2;
   pointer-events: none;
-  background: linear-gradient(
-    180deg,
-    rgba(255, 248, 234, 0) 0%,
-    rgba(255, 248, 234, 0) 68%,
-    rgba(248, 236, 214, 0.24) 86%,
-    rgba(240, 224, 196, 0.54) 100%
-  );
+  background:
+    linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0.22) 0px,
+      transparent 7px,
+      transparent calc(100% - 6px),
+      rgba(0, 0, 0, 0.24) 100%
+    ),
+    linear-gradient(
+      180deg,
+      rgba(12, 10, 8, 0.10) 0%,
+      rgba(12, 10, 8, 0.28) 54%,
+      rgba(12, 10, 8, 0.46) 100%
+    );
 }
 
-[data-theme="dark"] .sp-cover-full::after,
-[data-theme="midnight"] .sp-cover-full::after {
-  background: linear-gradient(
-    180deg,
-    rgba(12, 9, 8, 0) 0%,
-    rgba(12, 9, 8, 0) 64%,
-    rgba(12, 9, 8, 0.18) 84%,
-    rgba(10, 8, 7, 0.46) 100%
-  );
-}
-
-/* Chữ gáy dọc căn giữa với quầng mờ tan hết trước mép (0% lộ viền) */
+/* Chữ gáy dọc căn giữa siêu nhẹ GPU */
 .sp-title-vert {
   position: relative;
-  z-index: 4;
   display: flex;
   align-items: center;
   justify-content: center;
   width: 100%;
   margin: auto 0 8px;
   padding: 34px 3px 0;
-  overflow: visible;
   flex: 1 1 auto;
   min-height: 0;
 }
 
 .sp-title-scrim {
-  position: relative;
-  z-index: 1;
   display: inline-flex;
   flex-direction: row-reverse;
   align-items: center;
   justify-content: center;
   gap: 2px;
   max-width: 100%;
-}
-
-.sp-title-scrim::before {
-  content: "";
-  position: absolute;
-  inset: -26px -22px;
-  z-index: -1;
-  pointer-events: none;
-  background: radial-gradient(
-    ellipse 50% 50% at 50% 50%,
-    rgba(52, 36, 22, 0.36) 0%,
-    rgba(52, 36, 22, 0.2) 34%,
-    rgba(52, 36, 22, 0.06) 64%,
-    rgba(52, 36, 22, 0) 92%
-  );
-}
-
-[data-theme="dark"] .sp-title-scrim::before,
-[data-theme="midnight"] .sp-title-scrim::before {
-  background: radial-gradient(
-    ellipse 50% 50% at 50% 50%,
-    rgba(8, 6, 5, 0.44) 0%,
-    rgba(8, 6, 5, 0.25) 34%,
-    rgba(8, 6, 5, 0.08) 64%,
-    rgba(8, 6, 5, 0) 92%
-  );
 }
 
 .sp-title-vert .sp-line {
@@ -3339,12 +3208,7 @@ body {
   white-space: nowrap;
   letter-spacing: 0.03em;
   color: #FFFFFF;
-  text-shadow: 0 1px 3px rgba(32, 20, 10, 0.85), 0 0 6px rgba(32, 20, 10, 0.48);
-}
-
-[data-theme="dark"] .sp-title-vert .sp-line,
-[data-theme="midnight"] .sp-title-vert .sp-line {
-  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.92), 0 0 6px rgba(0, 0, 0, 0.55);
+  text-shadow: 0 1px 2.5px rgba(0, 0, 0, 0.90);
 }
 
 .sp-title-vert.is-two-line .sp-line {
@@ -3355,7 +3219,6 @@ body {
 /* Nút tròn số tập dưới đáy gáy (pastel dịu ở Giấy ấm, trầm ở Đèn bàn / Xanh đêm) */
 .sp-vol-box {
   position: relative;
-  z-index: 4;
   margin-bottom: 8px;
   font-size: 10.5px;
   font-weight: 700;
@@ -8838,6 +8701,13 @@ function renderBooks() {
       .join("")}</div>`;
   } else if (state.bookView === "shelf") {
     const perShelf = window.innerWidth >= 720 ? 10 : 7;
+    if (!window._shelfThumbCache) window._shelfThumbCache = new Map();
+    const getShelfThumb = (src) => {
+      if (!src) return "";
+      const hit = window._shelfThumbCache.get(src);
+      if (hit) return hit;
+      return src;
+    };
     const renderBookcaseGroup = (groupTitle, items, baseOffset) => {
       if (!items.length) return "";
       const rows = [];
@@ -8883,7 +8753,7 @@ function renderBooks() {
                             <button type="button" class="shelf-book-group" style="--sp-bg:${pal.bg}; --sp-cap:${pal.cap}; --sp-accent:${pal.accent}; --sp-pill:${pal.pill};" data-shelf-id="${s.id}" title="${esc(s.title)} (${vCount} tập)">
                               <span class="shelf-spine-main" style="height:${heightPx}px;">
                                 <span class="sp-top-cap mono">${esc(pubShort)}</span>
-                                ${coverSrc ? `<span class="sp-cover-full"><img src="${esc(coverSrc)}" alt="" loading="lazy" decoding="async" /></span>` : ""}
+                                ${coverSrc ? `<span class="sp-cover-full"><img src="${esc(getShelfThumb(coverSrc))}" data-orig-cov="${esc(coverSrc)}" alt="" loading="lazy" decoding="async" /></span>` : ""}
                                 ${formatSpineTitleHtml(s.title, false)}
                                 <span class="sp-vol-box mono">${vCount}</span>
                               </span>
@@ -8912,6 +8782,45 @@ function renderBooks() {
       shelfHtml = renderBookcaseGroup("Kệ Sách chữ", bookList, 0);
     }
     container.innerHTML = shelfHtml;
+
+    // Hạ độ phân giải ảnh gáy xuống 112x340 (nhẹ hơn ~20 lần bộ nhớ GPU iPhone -> mèo chạy 60fps không bao giờ tụt!)
+    const spineImgsToShrink = [...container.querySelectorAll(".sp-cover-full img[data-orig-cov]")].filter(
+      (im) => im.dataset.origCov && !window._shelfThumbCache.has(im.dataset.origCov)
+    );
+    if (spineImgsToShrink.length) {
+      let shIdx = 0;
+      const shrinkStep = () => {
+        const end = Math.min(shIdx + 3, spineImgsToShrink.length);
+        for (; shIdx < end; shIdx++) {
+          const imEl = spineImgsToShrink[shIdx];
+          const origSrc = imEl.dataset.origCov;
+          if (!origSrc || window._shelfThumbCache.has(origSrc)) continue;
+          const tmp = new Image();
+          tmp.decoding = "async";
+          tmp.onload = () => {
+            try {
+              const tw = 112, th = 340;
+              const cv = document.createElement("canvas");
+              cv.width = tw; cv.height = th;
+              const c2 = cv.getContext("2d");
+              const sc = Math.max(tw / (tmp.naturalWidth || 1), th / (tmp.naturalHeight || 1));
+              const dw = tmp.naturalWidth * sc;
+              const dh = tmp.naturalHeight * sc;
+              c2.drawImage(tmp, (tw - dw) * 0.5, (th - dh) * 0.22, dw, dh);
+              cv.toBlob((blob) => {
+                if (!blob) return;
+                const burl = URL.createObjectURL(blob);
+                window._shelfThumbCache.set(origSrc, burl);
+                if (imEl.isConnected) imEl.src = burl;
+              }, "image/jpeg", 0.82);
+            } catch {}
+          };
+          tmp.src = origSrc;
+        }
+        if (shIdx < spineImgsToShrink.length) setTimeout(shrinkStep, 60);
+      };
+      setTimeout(shrinkStep, 120);
+    }
 
     // Nhuộm màu gáy từ ảnh bìa thật (dùng Map O(1) thay vì list.find O(n²))
     const seriesById = new Map(list.map((x) => [x.id, x]));
@@ -13409,8 +13318,8 @@ function buildCabinetStaticBgUrl(themeId) {
   // 1. Nền gốc khoang tủ
   const baseGrad = ctx.createLinearGradient(0, 0, 0, h);
   if (isDark) {
-    baseGrad.addColorStop(0, "#211F1D");
-    baseGrad.addColorStop(0.58, "#191716");
+    baseGrad.addColorStop(0, "#1F1E1D");
+    baseGrad.addColorStop(0.58, "#181716");
     baseGrad.addColorStop(1, "#121110");
   } else if (isMid) {
     baseGrad.addColorStop(0, "#162235");
@@ -13427,7 +13336,7 @@ function buildCabinetStaticBgUrl(themeId) {
   // 2. Vách gỗ sọc dọc tinh tế
   for (let x = 0; x < w; x += 16) {
     ctx.fillStyle = isDark
-      ? "rgba(255,255,255,0.028)"
+      ? "rgba(255,255,255,0.026)"
       : isMid
       ? "rgba(200,225,255,0.036)"
       : "rgba(255,248,230,0.08)";
@@ -13443,49 +13352,48 @@ function buildCabinetStaticBgUrl(themeId) {
   // 3. Vignette viền hốc tủ
   const vig = ctx.createRadialGradient(w * 0.5, h * 0.46, 30, w * 0.5, h * 0.46, w * 0.62);
   if (isDark) {
-    vig.addColorStop(0, "rgba(255,214,136,0.08)");
-    vig.addColorStop(0.58, "rgba(28,26,24,0.06)");
-    vig.addColorStop(1, "rgba(0,0,0,0.56)");
+    vig.addColorStop(0, "rgba(255,250,242,0.06)");
+    vig.addColorStop(0.58, "rgba(26,25,24,0.06)");
+    vig.addColorStop(1, "rgba(0,0,0,0.58)");
   } else if (isMid) {
     vig.addColorStop(0, "rgba(255,255,255,0.08)");
     vig.addColorStop(0.58, "rgba(22,34,53,0.08)");
     vig.addColorStop(1, "rgba(4,10,20,0.56)");
   } else {
-    vig.addColorStop(0, "rgba(255,245,220,0.22)");
+    vig.addColorStop(0, "rgba(255,250,240,0.22)");
     vig.addColorStop(0.58, "rgba(188,146,84,0.08)");
     vig.addColorStop(1, "rgba(102,68,26,0.34)");
   }
   ctx.fillStyle = vig;
   ctx.fillRect(0, 0, w, h);
 
-  // 4. Hốc vòm kính sang trọng phía sau
+  // 4. Hốc vòm kính phía sau (để hở đáy, KHÔNG vẽ nét ngang phía dưới)
   ctx.save();
-  const ax = 16, ay = 14, aw = w - 32, ah = h - 48, ar = 136;
+  const ax = 16, ay = 14, aw = w - 32, ah = h - 22, ar = 136;
   ctx.beginPath();
-  ctx.moveTo(ax, ay + ah - 4);
+  ctx.moveTo(ax, ay + ah);
   ctx.lineTo(ax, ay + ar);
   ctx.quadraticCurveTo(ax, ay, ax + ar, ay);
   ctx.lineTo(ax + aw - ar, ay);
   ctx.quadraticCurveTo(ax + aw, ay, ax + aw, ay + ar);
-  ctx.lineTo(ax + aw, ay + ah - 4);
-  ctx.closePath();
+  ctx.lineTo(ax + aw, ay + ah);
   const archGrad = ctx.createRadialGradient(w * 0.5, h * 0.40, 20, w * 0.5, h * 0.42, aw * 0.64);
   if (isDark) {
-    archGrad.addColorStop(0, "rgba(255,224,160,0.05)");
-    archGrad.addColorStop(0.7, "rgba(28,26,24,0.22)");
-    archGrad.addColorStop(1, "rgba(10,9,8,0.44)");
+    archGrad.addColorStop(0, "rgba(255,252,245,0.04)");
+    archGrad.addColorStop(0.7, "rgba(26,25,24,0.22)");
+    archGrad.addColorStop(1, "rgba(10,9,8,0.46)");
   } else if (isMid) {
     archGrad.addColorStop(0, "rgba(255,255,255,0.06)");
     archGrad.addColorStop(0.7, "rgba(22,34,53,0.24)");
     archGrad.addColorStop(1, "rgba(8,14,24,0.44)");
   } else {
-    archGrad.addColorStop(0, "rgba(255,248,232,0.14)");
+    archGrad.addColorStop(0, "rgba(255,250,242,0.14)");
     archGrad.addColorStop(0.7, "rgba(154,114,58,0.16)");
     archGrad.addColorStop(1, "rgba(108,74,30,0.28)");
   }
   ctx.fillStyle = archGrad;
   ctx.fill();
-  ctx.strokeStyle = isDark ? "rgba(255,255,255,0.09)" : isMid ? "rgba(180,210,250,0.15)" : "rgba(255,248,230,0.34)";
+  ctx.strokeStyle = isDark ? "rgba(255,252,244,0.08)" : isMid ? "rgba(180,210,250,0.15)" : "rgba(255,248,230,0.32)";
   ctx.lineWidth = 1;
   ctx.stroke();
   ctx.restore();
@@ -13495,45 +13403,45 @@ function buildCabinetStaticBgUrl(themeId) {
   const scx = w * 0.5, scy = h * 0.48, sr = 122;
   const auraGrad = ctx.createRadialGradient(scx - 28, scy - 42, 8, scx, scy, sr);
   if (isDark) {
-    auraGrad.addColorStop(0, "rgba(255,224,154,0.09)");
-    auraGrad.addColorStop(0.55, "rgba(255,202,112,0.025)");
-    auraGrad.addColorStop(1, "rgba(255,202,112,0)");
+    auraGrad.addColorStop(0, "rgba(255,252,244,0.08)");
+    auraGrad.addColorStop(0.55, "rgba(255,248,234,0.025)");
+    auraGrad.addColorStop(1, "rgba(255,248,234,0)");
   } else if (isMid) {
     auraGrad.addColorStop(0, "rgba(255,255,255,0.11)");
     auraGrad.addColorStop(0.55, "rgba(255,255,255,0.025)");
     auraGrad.addColorStop(1, "rgba(255,255,255,0)");
   } else {
-    auraGrad.addColorStop(0, "rgba(255,244,224,0.08)");
-    auraGrad.addColorStop(0.55, "rgba(255,232,195,0.02)");
-    auraGrad.addColorStop(1, "rgba(255,232,195,0)");
+    auraGrad.addColorStop(0, "rgba(255,250,240,0.08)");
+    auraGrad.addColorStop(0.55, "rgba(255,244,224,0.02)");
+    auraGrad.addColorStop(1, "rgba(255,244,224,0)");
   }
   ctx.fillStyle = auraGrad;
   ctx.beginPath();
   ctx.arc(scx, scy, sr, 0, Math.PI * 2);
   ctx.fill();
-  ctx.strokeStyle = isDark ? "rgba(255,216,140,0.13)" : isMid ? "rgba(255,255,255,0.20)" : "rgba(255,240,214,0.14)";
+  ctx.strokeStyle = isDark ? "rgba(255,250,240,0.11)" : isMid ? "rgba(255,255,255,0.20)" : "rgba(255,246,232,0.14)";
   ctx.lineWidth = 1;
   ctx.stroke();
 
   ctx.setLineDash([4, 4]);
-  ctx.strokeStyle = isMid ? "rgba(255,255,255,0.10)" : "rgba(255,242,218,0.09)";
+  ctx.strokeStyle = isMid ? "rgba(255,255,255,0.10)" : "rgba(255,250,240,0.08)";
   ctx.beginPath();
   ctx.ellipse(scx, scy, sr, 38, 0, 0, Math.PI * 2);
   ctx.stroke();
   ctx.restore();
 
-  // 6. Ánh sáng vàng-cam ấm áp phát ra mềm mịn từ hư vô phía đỉnh tủ (KHÔNG lộ hình bóng đèn / thanh đèn!)
+  // 6. Ánh sáng trắng trong pha chút xíu ấm phát ra mềm mịn từ hư vô trên đỉnh tủ (sang sạch, không ám vàng cam)
   ctx.save();
   ctx.scale(1.24, 0.76);
   const lx = (w * 0.5) / 1.24;
   const ly = -8 / 0.76;
   const lightOuter = ctx.createRadialGradient(lx, ly, 4, lx, ly, 248);
   if (isDark) {
-    lightOuter.addColorStop(0, "rgba(255,204,118,0.58)");
-    lightOuter.addColorStop(0.24, "rgba(246,154,60,0.34)");
-    lightOuter.addColorStop(0.52, "rgba(214,114,34,0.14)");
-    lightOuter.addColorStop(0.78, "rgba(166,82,22,0.04)");
-    lightOuter.addColorStop(1, "rgba(166,82,22,0)");
+    lightOuter.addColorStop(0, "rgba(255,252,244,0.46)");
+    lightOuter.addColorStop(0.24, "rgba(255,246,230,0.24)");
+    lightOuter.addColorStop(0.52, "rgba(246,234,214,0.09)");
+    lightOuter.addColorStop(0.78, "rgba(232,218,196,0.025)");
+    lightOuter.addColorStop(1, "rgba(232,218,196,0)");
   } else if (isMid) {
     lightOuter.addColorStop(0, "rgba(255,255,255,0.44)");
     lightOuter.addColorStop(0.24, "rgba(232,244,255,0.22)");
@@ -13541,47 +13449,33 @@ function buildCabinetStaticBgUrl(themeId) {
     lightOuter.addColorStop(0.78, "rgba(166,196,232,0.02)");
     lightOuter.addColorStop(1, "rgba(166,196,232,0)");
   } else {
-    lightOuter.addColorStop(0, "rgba(255,212,126,0.52)");
-    lightOuter.addColorStop(0.26, "rgba(248,166,72,0.28)");
-    lightOuter.addColorStop(0.54, "rgba(226,128,44,0.11)");
-    lightOuter.addColorStop(1, "rgba(226,128,44,0)");
+    lightOuter.addColorStop(0, "rgba(255,253,246,0.52)");
+    lightOuter.addColorStop(0.26, "rgba(255,248,234,0.25)");
+    lightOuter.addColorStop(0.54, "rgba(248,238,220,0.09)");
+    lightOuter.addColorStop(1, "rgba(248,238,220,0)");
   }
   ctx.fillStyle = lightOuter;
   ctx.fillRect(0, 0, w, h * 1.5);
   ctx.restore();
 
-  // 7. Bệ đáy tủ kính + quầng ánh hắt nhẹ
-  const fy = h - 34;
+  // 7. Đáy tủ chuyển tối mềm tự nhiên (đã xoá hẳn vạch trắng ngang!)
+  const fy = h - 42;
   const fGrad = ctx.createLinearGradient(0, fy, 0, h);
   if (isDark) {
-    fGrad.addColorStop(0, "rgba(255,255,255,0.08)");
-    fGrad.addColorStop(0.32, "rgba(36,34,32,0.94)");
-    fGrad.addColorStop(1, "rgba(20,18,17,0.98)");
+    fGrad.addColorStop(0, "rgba(18,17,16,0)");
+    fGrad.addColorStop(0.55, "rgba(16,15,14,0.68)");
+    fGrad.addColorStop(1, "rgba(12,11,10,0.92)");
   } else if (isMid) {
-    fGrad.addColorStop(0, "rgba(200,225,255,0.12)");
-    fGrad.addColorStop(0.34, "rgba(27,41,62,0.94)");
-    fGrad.addColorStop(1, "rgba(18,29,46,0.98)");
+    fGrad.addColorStop(0, "rgba(12,20,33,0)");
+    fGrad.addColorStop(0.55, "rgba(11,19,32,0.68)");
+    fGrad.addColorStop(1, "rgba(9,16,28,0.92)");
   } else {
-    fGrad.addColorStop(0, "rgba(255,248,232,0.38)");
-    fGrad.addColorStop(0.32, "rgba(226,190,132,0.94)");
-    fGrad.addColorStop(1, "rgba(190,148,86,0.98)");
+    fGrad.addColorStop(0, "rgba(154,114,58,0)");
+    fGrad.addColorStop(0.55, "rgba(154,114,58,0.42)");
+    fGrad.addColorStop(1, "rgba(132,94,44,0.72)");
   }
   ctx.fillStyle = fGrad;
-  ctx.fillRect(0, fy, w, 34);
-  ctx.fillStyle = isDark ? "rgba(255,255,255,0.14)" : isMid ? "rgba(180,210,250,0.20)" : "rgba(255,250,238,0.56)";
-  ctx.fillRect(0, fy, w, 1);
-
-  ctx.save();
-  ctx.translate(w * 0.5, fy + 13);
-  ctx.scale(1, 0.22);
-  const fg = ctx.createRadialGradient(0, 0, 2, 0, 0, w * 0.3);
-  fg.addColorStop(0, isMid ? "rgba(255,255,255,0.34)" : isDark ? "rgba(250,168,76,0.34)" : "rgba(255,206,126,0.28)");
-  fg.addColorStop(1, "rgba(255,255,255,0)");
-  ctx.fillStyle = fg;
-  ctx.beginPath();
-  ctx.arc(0, 0, w * 0.3, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.restore();
+  ctx.fillRect(0, fy, w, 42);
 
   const url = c.toDataURL("image/png");
   _cabBgCache.set(key, url);
@@ -13643,20 +13537,32 @@ const cabDust = {
   sprites: {},
 };
 
-function getDustSprite(key) {
-  if (cabDust.sprites[key]) return cabDust.sprites[key];
+function getDustSprite(key, isStar = false) {
+  const ck = key + (isStar ? "_s" : "");
+  if (cabDust.sprites[ck]) return cabDust.sprites[ck];
   const sc = document.createElement("canvas");
-  sc.width = 16;
-  sc.height = 16;
+  sc.width = 24;
+  sc.height = 24;
   const sctx = sc.getContext("2d");
-  const g = sctx.createRadialGradient(8, 8, 0, 8, 8, 8);
-  const rgb = key === "mid" ? "255,255,255" : key === "dark" ? "255,228,158" : "255,250,232";
-  g.addColorStop(0, "rgba(255,255,255,0.92)");
-  g.addColorStop(0.42, `rgba(${rgb},0.36)`);
+  const g = sctx.createRadialGradient(12, 12, 0, 12, 12, 11);
+  const rgb = key === "mid" ? "238,248,255" : "255,250,238";
+  g.addColorStop(0, "rgba(255,255,255,1)");
+  g.addColorStop(0.28, "rgba(255,255,255,0.88)");
+  g.addColorStop(0.58, `rgba(${rgb},0.34)`);
   g.addColorStop(1, `rgba(${rgb},0)`);
   sctx.fillStyle = g;
-  sctx.fillRect(0, 0, 16, 16);
-  cabDust.sprites[key] = sc;
+  sctx.fillRect(0, 0, 24, 24);
+  if (isStar) {
+    sctx.strokeStyle = "rgba(255,255,255,0.92)";
+    sctx.lineWidth = 1.1;
+    sctx.beginPath();
+    sctx.moveTo(4, 12);
+    sctx.lineTo(20, 12);
+    sctx.moveTo(12, 4);
+    sctx.lineTo(12, 20);
+    sctx.stroke();
+  }
+  cabDust.sprites[ck] = sc;
   return sc;
 }
 
@@ -13670,7 +13576,7 @@ function initCabinetDust(canvasEl) {
   cabDust.motes = [];
   if (!canvasEl) return;
 
-  const count = 26;
+  const count = 34;
   for (let i = 0; i < count; i++) {
     cabDust.motes.push({
       t: Math.random(),
@@ -13680,8 +13586,9 @@ function initCabinetDust(canvasEl) {
       swayFreq: 0.5 + Math.random() * 0.85,
       swayAmp: 3 + Math.random() * 6,
       twinklePhase: Math.random() * Math.PI * 2,
-      twinkleFreq: 1.6 + Math.random() * 2.4,
-      r: 0.85 + Math.random() * 0.9,
+      twinkleFreq: 1.7 + Math.random() * 2.5,
+      r: 0.95 + Math.random() * 1.0,
+      isStar: i % 4 === 0,
     });
   }
   syncCabinetDustSize(true);
@@ -13704,14 +13611,13 @@ function syncCabinetDustSize(force = false) {
 }
 
 function updateAndDrawCabinetDust(dt) {
-  if (!cabinetIsOpen) return; // Tủ đóng -> 0% tốn GPU cho bụi!
+  if (!cabinetIsOpen) return;
   const canvas = cabDust.canvas;
   const ctx = cabDust.ctx;
   if (!canvas || !ctx || !canvas.isConnected) return;
   if (typeof isRichFx === "function" && !isRichFx()) return;
   if (!syncCabinetDustSize(false)) return;
 
-  // Chạy bụi ở ~30fps để nhường toàn bộ băng thông GPU cho con mèo & xoay 3D 60fps
   cabDust.accum += dt;
   if (cabDust.accum < 0.032) return;
   const stepDt = cabDust.accum;
@@ -13723,11 +13629,13 @@ function updateAndDrawCabinetDust(dt) {
 
   const curThemeAttr = document.documentElement.getAttribute("data-theme");
   const spriteKey = curThemeAttr === "midnight" ? "mid" : curThemeAttr === "dark" ? "dark" : "light";
-  const sprite = getDustSprite(spriteKey);
+  const spriteDot = getDustSprite(spriteKey, false);
+  const spriteStar = getDustSprite(spriteKey, true);
   const w = cabDust.w;
   const h = cabDust.h;
 
   ctx.save();
+  ctx.globalCompositeOperation = "lighter";
   for (let i = 0; i < cabDust.motes.length; i++) {
     const m = cabDust.motes[i];
     m.t += m.speed * stepDt;
@@ -13736,19 +13644,20 @@ function updateAndDrawCabinetDust(dt) {
       m.spread = (Math.random() * 2 - 1) * 0.92;
     }
 
-    const coneHalfW = w * (0.18 + m.t * 0.28);
+    const coneHalfW = w * (0.20 + m.t * 0.28);
     const sway = Math.sin(cabDust.clock * m.swayFreq + m.swayPhase) * m.swayAmp;
     const px = w * 0.5 + m.spread * coneHalfW + sway;
-    const py = 8 + m.t * (h * 0.68);
+    const py = 8 + m.t * (h * 0.72);
 
     const vFade = Math.sin(Math.min(1, m.t) * Math.PI);
     const rawPulse = 0.5 + 0.5 * Math.sin(cabDust.clock * m.twinkleFreq + m.twinklePhase);
-    const alpha = Math.min(0.62, vFade * (0.14 + 0.48 * rawPulse * rawPulse));
-    if (alpha < 0.04) continue;
+    const alpha = Math.min(0.92, vFade * (0.30 + 0.65 * rawPulse * rawPulse));
+    if (alpha < 0.05) continue;
 
-    const sz = m.r * (4.2 + rawPulse * 2.2);
+    const useStar = m.isStar && rawPulse > 0.68;
+    const sz = m.r * (useStar ? 6.8 + rawPulse * 2.8 : 4.8 + rawPulse * 2.6);
     ctx.globalAlpha = alpha;
-    ctx.drawImage(sprite, px - sz * 0.5, py - sz * 0.5, sz, sz);
+    ctx.drawImage(useStar ? spriteStar : spriteDot, px - sz * 0.5, py - sz * 0.5, sz, sz);
   }
   ctx.restore();
 }
