@@ -41,7 +41,7 @@
   --active-bg: #F2D7A4;
   --active-ink: #3B2818;
   --active-border: #D2AE72;
-  --radius: 2px;
+  --radius: 8px;
   --safe-top: env(safe-area-inset-top, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
 }
@@ -559,7 +559,7 @@ a {
   height: 20px;
   padding: 0 6px;
   border: 1px solid var(--line);
-  border-radius: 1px;
+  border-radius: 5px;
   font-size: 10.5px;
   font-weight: 500;
   color: var(--muted);
@@ -1106,6 +1106,7 @@ a {
   max-height: 90dvh;
   background: var(--bg);
   border-top: 1px solid var(--line-strong);
+  border-radius: 14px 14px 0 0;
   display: flex;
   flex-direction: column;
   overflow: visible;
@@ -2739,7 +2740,7 @@ body {
   position: relative;
 }
 
-/* Thanh tiêu đề tất cả các tầng đều có thanh bar nổi + dải LED vàng phía dưới đồng bộ */
+/* Thanh tiêu đề tất cả các tầng đều có thanh bar nổi + dải LED vàng nhẹ GPU */
 .shelf-bay-meta {
   position: relative;
   display: flex;
@@ -2747,7 +2748,7 @@ body {
   align-items: center;
   padding: 7px 12px;
   margin-bottom: 4px;
-  border-radius: 4px;
+  border-radius: 8px;
   font-size: 11px;
   font-weight: 600;
   letter-spacing: 0.06em;
@@ -2755,36 +2756,34 @@ body {
   background: linear-gradient(180deg, #E8D5B2 0%, #DAC196 100%);
   border: 1px solid rgba(154, 118, 66, 0.35);
   color: #4A331C;
-  box-shadow: 0 4px 12px rgba(96, 66, 28, 0.14);
+  box-shadow: 0 2px 6px rgba(96, 66, 28, 0.12);
 }
 
 [data-theme="dark"] .shelf-bay-meta {
   background: linear-gradient(180deg, #2C2A28 0%, #211F1D 100%);
   border-color: rgba(255, 255, 255, 0.08);
   color: rgba(238, 232, 222, 0.85);
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.38);
 }
 
 [data-theme="midnight"] .shelf-bay-meta {
   background: linear-gradient(180deg, #1E2D45 0%, #162235 100%);
   border-color: rgba(150, 190, 240, 0.16);
   color: rgba(226, 238, 252, 0.88);
-  box-shadow: 0 4px 14px rgba(4, 10, 20, 0.45);
+  box-shadow: 0 2px 8px rgba(4, 10, 20, 0.38);
 }
 
-/* Thanh LED vàng ấm phát sáng nhẹ ngay dưới bar mỗi tầng */
+/* Dải LED vàng ấm siêu nhẹ GPU (không dùng box-shadow blur lớn gây giật iOS) */
 .shelf-bay-meta::after {
   content: "";
   position: absolute;
-  left: 10px;
-  right: 10px;
-  bottom: -4px;
-  height: 2px;
-  border-radius: 99px;
-  background: linear-gradient(90deg, transparent 0%, #E7AE52 10%, #FFE6A8 50%, #E7AE52 90%, transparent 100%);
-  box-shadow:
-    0 2px 10px 1.5px rgba(245, 184, 86, 0.65),
-    0 7px 22px 4px rgba(235, 162, 58, 0.28);
+  left: 12px;
+  right: 12px;
+  bottom: -6px;
+  height: 6px;
+  background:
+    linear-gradient(180deg, rgba(255, 228, 152, 0.92) 0px, rgba(242, 182, 82, 0.42) 2px, rgba(242, 182, 82, 0) 6px);
+  border-radius: 0 0 8px 8px;
   pointer-events: none;
 }
 
@@ -2813,18 +2812,16 @@ body {
   display: none;
 }
 
-/* Tấm kệ ngang tối giản nổi 3D + dải LED vàng ấm giấu dưới gầm kệ */
+/* Tấm kệ ngang tối giản nổi 3D + dải LED vàng ấm siêu nhẹ GPU */
 .shelf-plank {
   position: relative;
   height: 11px;
   margin: 0;
-  border-radius: 3px;
+  border-radius: 5px;
   background: linear-gradient(180deg, #C7A472 0%, #AD8754 45%, #8F6B3D 100%);
   border-top: 1px solid rgba(255, 248, 232, 0.55);
   border-bottom: 1px solid rgba(92, 62, 26, 0.45);
-  box-shadow:
-    0 6px 16px rgba(84, 56, 22, 0.24),
-    inset 0 -1px 2px rgba(72, 46, 16, 0.25);
+  box-shadow: 0 3px 8px rgba(84, 56, 22, 0.2);
   z-index: 4;
 }
 
@@ -2832,37 +2829,31 @@ body {
   background: linear-gradient(180deg, #33302E 0%, #242220 48%, #171514 100%);
   border-top: 1px solid rgba(255, 255, 255, 0.14);
   border-bottom: 1px solid rgba(0, 0, 0, 0.72);
-  box-shadow:
-    0 8px 20px rgba(0, 0, 0, 0.65),
-    inset 0 -1px 2px rgba(0, 0, 0, 0.55);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.5);
 }
 
 [data-theme="midnight"] .shelf-plank {
   background: linear-gradient(180deg, #273852 0%, #1B293E 48%, #121D2E 100%);
   border-top: 1px solid rgba(200, 225, 255, 0.18);
   border-bottom: 1px solid rgba(4, 10, 20, 0.72);
-  box-shadow:
-    0 8px 20px rgba(4, 10, 20, 0.58),
-    inset 0 -1px 2px rgba(4, 10, 20, 0.48);
+  box-shadow: 0 4px 10px rgba(4, 10, 20, 0.46);
 }
 
-/* Dải đèn LED vàng ấm hắt xuống từ gầm mỗi tấm kệ */
+/* Dải đèn LED vàng ấm hắt xuống từ gầm mỗi tấm kệ (gradient nhẹ, mượt 60fps) */
 .shelf-plank::after {
   content: "";
   position: absolute;
-  left: 12px;
-  right: 12px;
-  bottom: -2px;
-  height: 2px;
-  border-radius: 99px;
-  background: linear-gradient(90deg, transparent 0%, #E7AE52 12%, #FFE5A3 50%, #E7AE52 88%, transparent 100%);
-  box-shadow:
-    0 3px 12px 1.5px rgba(245, 184, 86, 0.55),
-    0 9px 24px 4px rgba(235, 162, 58, 0.24);
+  left: 14px;
+  right: 14px;
+  bottom: -6px;
+  height: 6px;
+  background:
+    linear-gradient(180deg, rgba(255, 226, 152, 0.88) 0px, rgba(242, 180, 78, 0.36) 2px, rgba(242, 180, 78, 0) 6px);
+  border-radius: 0 0 8px 8px;
   pointer-events: none;
 }
 
-/* Cụm 1 bộ sách trên kệ + hiệu ứng nhấc nhẹ gọn gàng */
+/* Cụm 1 bộ sách trên kệ + hiệu ứng nhấc nhẹ gọn gàng (bỏ will-change thường trực để iOS mượt mèo) */
 .shelf-book-group {
   position: relative;
   z-index: 3;
@@ -2873,7 +2864,6 @@ body {
   padding: 0;
   background: none;
   border: none;
-  will-change: transform;
   transition: transform 0.16s ease-out;
 }
 
@@ -3474,7 +3464,292 @@ body {
 .group-switch-stage {
   position: relative;
   padding-top: 34px;
-  margin-bottom: 8px;
+  margin-bottom: 10px;
+  contain: layout style;
+}
+
+/* Clean Toolbar (Search + Lọc + 4-squares View Switch) & Floating Red FAB */
+.books-toolbar-clean {
+  gap: 7px;
+  margin-bottom: 12px;
+}
+
+.search-wrap {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+}
+
+.search-wrap .search-ico {
+  position: absolute;
+  left: 11px;
+  width: 15px;
+  height: 15px;
+  stroke: var(--muted);
+  fill: none;
+  stroke-width: 1.9;
+  pointer-events: none;
+}
+
+.search-wrap .search-input {
+  width: 100%;
+  padding-left: 33px;
+  height: 38px;
+  border-radius: var(--radius);
+}
+
+.books-filter-btn {
+  position: relative;
+  height: 38px;
+  padding: 0 11px;
+  gap: 5px;
+  border-color: var(--line);
+  border-radius: var(--radius);
+  font-weight: 600;
+  font-size: 13px;
+}
+
+.books-filter-btn.is-open,
+.books-filter-btn.has-active {
+  border-color: var(--active-border);
+  background: var(--active-bg);
+  color: var(--active-ink);
+}
+
+.books-filter-btn svg,
+.books-view-btn svg {
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.filter-dot {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+  display: none;
+}
+
+.filter-dot.show {
+  display: block;
+}
+
+.view-menu-wrap {
+  position: relative;
+  flex-shrink: 0;
+}
+
+.books-view-btn {
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  border-color: var(--line);
+  border-radius: var(--radius);
+}
+
+.books-view-btn.is-open {
+  border-color: var(--active-border);
+  background: var(--active-bg);
+  color: var(--active-ink);
+}
+
+.view-pop {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 38;
+  min-width: 118px;
+  padding: 5px;
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.18);
+  display: none;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.view-pop.open {
+  display: flex;
+  animation: cardPopIn 0.16s ease both;
+}
+
+.view-pop button {
+  height: 34px;
+  padding: 0 10px;
+  border-radius: 7px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink);
+  text-align: left;
+}
+
+.view-pop button svg {
+  width: 15px;
+  height: 15px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.8;
+  flex-shrink: 0;
+}
+
+.view-pop button.active {
+  background: var(--active-bg);
+  color: var(--active-ink);
+  font-weight: 600;
+}
+
+.books-filter-panel {
+  display: none;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 11px 12px 10px;
+  margin-bottom: 12px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
+}
+
+.books-filter-panel.open {
+  display: block;
+  animation: cardPopIn 0.18s ease both;
+}
+
+.filter-panel-sec-lbl {
+  font-size: 10.5px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+  margin: 0 0 5px;
+}
+
+.books-filter-panel .chip-row {
+  flex-wrap: wrap;
+  overflow-x: visible;
+  padding-bottom: 0;
+  margin-bottom: 10px;
+}
+
+.books-filter-panel .filter-panel-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+}
+
+/* Floating Action Button (+) màu đỏ cam nổi góc dưới phải (y hệt mẫu) */
+.fab-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 44;
+  background: rgba(15, 14, 12, 0.22);
+  display: none;
+}
+
+.fab-backdrop.open {
+  display: block;
+}
+
+.fab-wrap {
+  position: fixed;
+  right: max(18px, calc(50% - 462px));
+  bottom: calc(68px + var(--safe-bottom));
+  z-index: 45;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 10px;
+  pointer-events: none;
+}
+
+.fab-wrap.hidden {
+  display: none;
+}
+
+.fab-menu {
+  display: none;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+  pointer-events: auto;
+}
+
+.fab-wrap.open .fab-menu {
+  display: flex;
+  animation: cardPopIn 0.18s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.fab-action {
+  height: 40px;
+  padding: 0 14px;
+  border-radius: 99px;
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--line-strong);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.22);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.fab-action svg {
+  width: 16px;
+  height: 16px;
+  stroke: var(--accent);
+  fill: none;
+  stroke-width: 2;
+}
+
+.fab-action:active {
+  transform: scale(0.95);
+}
+
+.fab-main {
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  background: linear-gradient(145deg, #D97236 0%, #C65A28 55%, #B0471D 100%);
+  color: #FFFFFF;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 6px 18px rgba(176, 71, 29, 0.42), 0 2px 6px rgba(0, 0, 0, 0.18);
+  pointer-events: auto;
+  transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease;
+}
+
+.fab-main:active {
+  transform: scale(0.92);
+}
+
+.fab-main svg {
+  width: 24px;
+  height: 24px;
+  stroke: #FFFFFF;
+  fill: none;
+  stroke-width: 2.3;
+  stroke-linecap: round;
+  transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.fab-wrap.open .fab-main svg {
+  transform: rotate(45deg);
 }
 
 .group-switch-stage.no-cat {
@@ -4659,45 +4934,69 @@ body {
           </div>
         </div>
 
-        <div class="toolbar">
-          <input type="search" class="search-input" id="bookSearch" placeholder="Tìm tên truyện, sách, tác giả, NXB..." />
-          <button class="btn btn-ai-cam" id="quickCoverBtn" title="Chụp bìa sách để AI tự đọc tên, tác giả, NXB & giá">
-            <svg viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
-            <span>Tạo bìa</span>
+        <div class="toolbar books-toolbar-clean">
+          <div class="search-wrap">
+            <svg class="search-ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.65" y2="16.65"/></svg>
+            <input type="search" class="search-input" id="bookSearch" placeholder="Tìm tên truyện, sách, tác giả..." />
+          </div>
+          <button type="button" class="btn books-filter-btn" id="bookFilterToggleBtn" aria-expanded="false">
+            <span>Lọc</span>
+            <svg viewBox="0 0 24 24" width="15" height="15"><line x1="4" y1="6" x2="20" y2="6"/><line x1="7" y1="12" x2="17" y2="12"/><line x1="10" y1="18" x2="14" y2="18"/></svg>
+            <span class="filter-dot" id="bookFilterDot"></span>
           </button>
-          <button class="btn btn-primary" id="addSeriesBtn">+ Thêm bộ</button>
+          <div class="view-menu-wrap" id="bookViewWrap">
+            <button type="button" class="btn books-view-btn" id="bookViewToggleBtn" title="Kiểu hiển thị (Lưới / Dòng / Kệ)" aria-expanded="false">
+              <svg viewBox="0 0 24 24" width="16" height="16"><rect x="3" y="3" width="7" height="7" rx="1.4"/><rect x="14" y="3" width="7" height="7" rx="1.4"/><rect x="3" y="14" width="7" height="7" rx="1.4"/><rect x="14" y="14" width="7" height="7" rx="1.4"/></svg>
+            </button>
+            <div class="view-pop" id="bookViewSeg">
+              <button type="button" class="active" data-mode="grid">
+                <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+                <span>Lưới</span>
+              </button>
+              <button type="button" data-mode="list">
+                <svg viewBox="0 0 24 24"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/></svg>
+                <span>Dòng</span>
+              </button>
+              <button type="button" data-mode="shelf">
+                <svg viewBox="0 0 24 24"><path d="M4 19h16"/><rect x="5" y="5" width="3.5" height="12" rx="0.8"/><rect x="10.25" y="4" width="3.5" height="13" rx="0.8"/><rect x="15.5" y="6" width="3.5" height="11" rx="0.8"/></svg>
+                <span>Kệ</span>
+              </button>
+            </div>
+          </div>
         </div>
 
-        <div class="chip-row" id="bookCatChips">
-          <button class="chip active" data-cat="Tất cả">Mọi loại</button>
-          <button class="chip" data-cat="Manga">Manga</button>
-          <button class="chip" data-cat="Light Novel">Light Novel</button>
-          <button class="chip" data-cat="Artbook">Artbook</button>
-          <button class="chip" data-cat="Sách">Sách chữ</button>
-        </div>
+        <div class="books-filter-panel" id="bookFilterPanel">
+          <div id="bookCatSection">
+            <div class="filter-panel-sec-lbl">Thể loại</div>
+            <div class="chip-row" id="bookCatChips">
+              <button class="chip active" data-cat="Tất cả">Mọi loại</button>
+              <button class="chip" data-cat="Manga">Manga</button>
+              <button class="chip" data-cat="Light Novel">Light Novel</button>
+              <button class="chip" data-cat="Artbook">Artbook</button>
+              <button class="chip" data-cat="Sách">Sách chữ</button>
+            </div>
+          </div>
 
-        <div class="chip-row" id="bookPubChips">
-          <button class="chip active" data-pub="Tất cả">Mọi NXB</button>
-          <button class="chip" data-pub="Trẻ">Trẻ</button>
-          <button class="chip" data-pub="Kim Đồng">Kim Đồng</button>
-          <button class="chip" data-pub="IPM">IPM</button>
-          <button class="chip" data-pub="Nhã Nam">Nhã Nam</button>
-          <button class="chip" data-pub="Khác">Khác</button>
-        </div>
+          <div class="filter-panel-sec-lbl">Nhà xuất bản</div>
+          <div class="chip-row" id="bookPubChips">
+            <button class="chip active" data-pub="Tất cả">Mọi NXB</button>
+            <button class="chip" data-pub="Trẻ">Trẻ</button>
+            <button class="chip" data-pub="Kim Đồng">Kim Đồng</button>
+            <button class="chip" data-pub="IPM">IPM</button>
+            <button class="chip" data-pub="Nhã Nam">Nhã Nam</button>
+            <button class="chip" data-pub="Khác">Khác</button>
+          </div>
 
-        <div class="subbar">
-          <span class="mono" id="bookCountLabel">0 đầu sách</span>
-          <div style="display:flex; align-items:center; gap:6px;">
-            <select class="sort-select" id="bookSortSel" title="Sắp xếp">
-              <option value="recent">Mới thêm</option>
-              <option value="name">Tên A–Z</option>
-              <option value="vols">Nhiều tập</option>
-              <option value="spent">Chi nhiều</option>
-            </select>
-            <div class="seg" id="bookViewSeg">
-              <button class="active" data-mode="grid">Lưới</button>
-              <button data-mode="list">Dòng</button>
-              <button data-mode="shelf">Kệ</button>
+          <div class="filter-panel-foot">
+            <span class="mono small-muted" id="bookCountLabel">0 đầu sách</span>
+            <div style="display:flex; align-items:center; gap:6px;">
+              <select class="sort-select" id="bookSortSel" title="Sắp xếp">
+                <option value="recent">Mới thêm</option>
+                <option value="name">Tên A–Z</option>
+                <option value="vols">Nhiều tập</option>
+                <option value="spent">Chi nhiều</option>
+              </select>
+              <button type="button" class="btn btn-sm" id="bookFilterResetBtn" style="height:26px; font-size:11px; display:none;">Đặt lại</button>
             </div>
           </div>
         </div>
@@ -4831,6 +5130,24 @@ body {
         </div>
       </section>
     </main>
+
+    <!-- Floating Action Button (+ Thêm bộ & Tạo bìa AI) cho Tab Tủ sách -->
+    <div class="fab-backdrop" id="booksFabBackdrop"></div>
+    <div class="fab-wrap" id="booksFabWrap">
+      <div class="fab-menu" id="booksFabMenu">
+        <button type="button" class="fab-action" id="quickCoverBtn">
+          <svg viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+          <span>Tạo bìa bằng AI</span>
+        </button>
+        <button type="button" class="fab-action" id="addSeriesBtn">
+          <svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+          <span>Thêm bộ mới</span>
+        </button>
+      </div>
+      <button type="button" class="fab-main" id="booksFabBtn" aria-label="Thêm bộ hoặc Tạo bìa AI" aria-expanded="false">
+        <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      </button>
+    </div>
 
     <!-- Bottom Tab Bar -->
     <nav class="tabbar">
@@ -7735,10 +8052,11 @@ function renderBooks() {
   if (elTr) elTr.textContent = `(${truyenCount})`;
   if (elSa) elSa.textContent = `(${sachCount})`;
 
-  // Ẩn thanh lọc loại phụ khi đang xem riêng Sách chữ
+  // Ẩn mục lọc thể loại khi đang xem riêng Sách chữ
+  const catSec = document.getElementById("bookCatSection");
   const catRow = document.getElementById("bookCatChips");
+  if (catSec) catSec.style.display = filters.bookGroup === "sach" ? "none" : "";
   if (catRow) {
-    catRow.style.display = filters.bookGroup === "sach" ? "none" : "flex";
     const sachChip = catRow.querySelector('[data-cat="Sách"]');
     if (sachChip) sachChip.style.display = filters.bookGroup === "truyen" ? "none" : "";
   }
@@ -7881,9 +8199,11 @@ function renderBooks() {
                               : s.publisher === "Khác"
                               ? "Khác"
                               : s.publisher.slice(0, 3);
-                          const pal = rgbToSpinePalette(pubFallbackRGB(s.publisher));
+                          const cKey = coverSrc ? (coverSrc.length > 120 ? hashStringFast(coverSrc) : coverSrc) : "";
+                          const cachedRgb = cKey && dominantColorCache.has(cKey) ? dominantColorCache.get(cKey) : null;
+                          const pal = rgbToSpinePalette(cachedRgb || pubFallbackRGB(s.publisher));
                           return `
-                            <button type="button" class="shelf-book-group fx-card-in" style="--stagger:${baseOffset + rIdx * perShelf + idx}; --sp-bg:${pal.bg}; --sp-cap:${pal.cap}; --sp-accent:${pal.accent};" data-shelf-id="${s.id}" title="${esc(s.title)} (${vCount} tập)">
+                            <button type="button" class="shelf-book-group" style="--sp-bg:${pal.bg}; --sp-cap:${pal.cap}; --sp-accent:${pal.accent};" data-shelf-id="${s.id}" title="${esc(s.title)} (${vCount} tập)">
                               <span class="shelf-spine-main" style="height:${heightPx}px;">
                                 <span class="sp-top-cap mono">${esc(pubShort)}</span>
                                 ${coverSrc ? `<span class="sp-cover-full"><img src="${esc(coverSrc)}" alt="" loading="lazy" decoding="async" /></span>` : ""}
@@ -7922,13 +8242,16 @@ function renderBooks() {
       if (!s) return;
       const cSrc = resolveImg(s.cover);
       if (cSrc) {
-        extractDominantColor(cSrc, s.publisher).then((rgb) => {
-          if (!el.isConnected) return;
-          const pal = rgbToSpinePalette(rgb);
-          el.style.setProperty("--sp-bg", pal.bg);
-          el.style.setProperty("--sp-cap", pal.cap);
-          el.style.setProperty("--sp-accent", pal.accent);
-        });
+        const cKey = cSrc.length > 120 ? hashStringFast(cSrc) : cSrc;
+        if (!dominantColorCache.has(cKey)) {
+          extractDominantColor(cSrc, s.publisher).then((rgb) => {
+            if (!el.isConnected) return;
+            const pal = rgbToSpinePalette(rgb);
+            el.style.setProperty("--sp-bg", pal.bg);
+            el.style.setProperty("--sp-cap", pal.cap);
+            el.style.setProperty("--sp-accent", pal.accent);
+          });
+        }
       }
       el.addEventListener("click", () => {
         if (el.classList.contains("pulled")) return;
@@ -17474,6 +17797,13 @@ tabButtons.forEach((btn, idx) => {
     if (tab === "spending") renderSpending(true);
     if (tab === "news") renderNews();
     if (tab === "books") checkCapooBudgetMood();
+    const fabWrapEl = document.getElementById("booksFabWrap");
+    if (fabWrapEl) {
+      fabWrapEl.classList.toggle("hidden", tab !== "books");
+      fabWrapEl.classList.remove("open");
+      document.getElementById("booksFabBackdrop")?.classList.remove("open");
+      document.getElementById("booksFabBtn")?.setAttribute("aria-expanded", "false");
+    }
     if (tab === "merch") resumeCabinetOrbitIfVisible();
     else stopCabinetOrbit();
   });
@@ -17494,8 +17824,95 @@ document.getElementById("themeBtn").addEventListener("click", (e) => {
 document.getElementById("undoBtn").addEventListener("click", performUndo);
 document.getElementById("markLegacyBtn").addEventListener("click", openMarkLegacyModal);
 document.getElementById("settingsBtn").addEventListener("click", openSettingsModal);
-document.getElementById("quickCoverBtn").addEventListener("click", () => openQuickCoverModal("single"));
-document.getElementById("addSeriesBtn").addEventListener("click", () => openSeriesForm());
+const booksFabWrap = document.getElementById("booksFabWrap");
+const booksFabBtn = document.getElementById("booksFabBtn");
+const booksFabBackdrop = document.getElementById("booksFabBackdrop");
+const closeBooksFab = () => {
+  if (!booksFabWrap) return;
+  booksFabWrap.classList.remove("open");
+  if (booksFabBackdrop) booksFabBackdrop.classList.remove("open");
+  if (booksFabBtn) booksFabBtn.setAttribute("aria-expanded", "false");
+};
+if (booksFabBtn) {
+  booksFabBtn.addEventListener("click", () => {
+    const next = !booksFabWrap.classList.contains("open");
+    SFX.filter();
+    booksFabWrap.classList.toggle("open", next);
+    if (booksFabBackdrop) booksFabBackdrop.classList.toggle("open", next);
+    booksFabBtn.setAttribute("aria-expanded", String(next));
+  });
+}
+if (booksFabBackdrop) booksFabBackdrop.addEventListener("click", closeBooksFab);
+
+document.getElementById("quickCoverBtn").addEventListener("click", () => {
+  closeBooksFab();
+  openQuickCoverModal("single");
+});
+document.getElementById("addSeriesBtn").addEventListener("click", () => {
+  closeBooksFab();
+  openSeriesForm();
+});
+
+// Lọc panel & 4-squares view popover
+const bookFilterToggleBtn = document.getElementById("bookFilterToggleBtn");
+const bookFilterPanel = document.getElementById("bookFilterPanel");
+const bookFilterDot = document.getElementById("bookFilterDot");
+const bookFilterResetBtn = document.getElementById("bookFilterResetBtn");
+const bookViewToggleBtn = document.getElementById("bookViewToggleBtn");
+const bookViewPop = document.getElementById("bookViewSeg");
+
+function syncBookFilterBadge() {
+  const hasFilter = filters.bookCat !== "Tất cả" || filters.bookPub !== "Tất cả" || filters.bookSort !== "recent";
+  if (bookFilterDot) bookFilterDot.classList.toggle("show", hasFilter);
+  if (bookFilterToggleBtn) bookFilterToggleBtn.classList.toggle("has-active", hasFilter);
+  if (bookFilterResetBtn) bookFilterResetBtn.style.display = hasFilter ? "" : "none";
+}
+
+if (bookFilterToggleBtn && bookFilterPanel) {
+  bookFilterToggleBtn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    const next = !bookFilterPanel.classList.contains("open");
+    bookFilterPanel.classList.toggle("open", next);
+    bookFilterToggleBtn.classList.toggle("is-open", next);
+    bookFilterToggleBtn.setAttribute("aria-expanded", String(next));
+    if (bookViewPop) {
+      bookViewPop.classList.remove("open");
+      bookViewToggleBtn?.classList.remove("is-open");
+    }
+  });
+}
+
+if (bookFilterResetBtn) {
+  bookFilterResetBtn.addEventListener("click", () => {
+    filters.bookCat = "Tất cả";
+    filters.bookPub = "Tất cả";
+    filters.bookSort = "recent";
+    document.querySelectorAll("#bookCatChips .chip").forEach((c) => c.classList.toggle("active", c.dataset.cat === "Tất cả"));
+    document.querySelectorAll("#bookPubChips .chip").forEach((c) => c.classList.toggle("active", c.dataset.pub === "Tất cả"));
+    const sortEl = document.getElementById("bookSortSel");
+    if (sortEl) sortEl.value = "recent";
+    syncBookFilterBadge();
+    renderBooks();
+  });
+}
+
+if (bookViewToggleBtn && bookViewPop) {
+  bookViewToggleBtn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    const next = !bookViewPop.classList.contains("open");
+    bookViewPop.classList.toggle("open", next);
+    bookViewToggleBtn.classList.toggle("is-open", next);
+    bookViewToggleBtn.setAttribute("aria-expanded", String(next));
+  });
+}
+
+document.addEventListener("click", (e) => {
+  if (bookViewPop && bookViewPop.classList.contains("open") && !e.target.closest("#bookViewWrap")) {
+    bookViewPop.classList.remove("open");
+    bookViewToggleBtn?.classList.remove("is-open");
+    bookViewToggleBtn?.setAttribute("aria-expanded", "false");
+  }
+});
 document.getElementById("addGiftGroupBtn").addEventListener("click", () => openGiftGroupForm());
 document.getElementById("manualPinBtn").addEventListener("click", () => openManualPinForm());
 
@@ -17526,12 +17943,14 @@ document.getElementById("bookGroupSwitch").addEventListener("click", (e) => {
     document.querySelectorAll("#bookCatChips .chip").forEach((c) => c.classList.toggle("active", c.dataset.cat === "Tất cả"));
   }
   document.querySelectorAll("#bookGroupSwitch button").forEach((b) => b.classList.toggle("active", b === btn));
-  cancelAnimationFrame(_groupRenderRaf);
-  _groupRenderRaf = requestAnimationFrame(() => renderBooks());
+  syncBookFilterBadge();
+  clearTimeout(_groupRenderRaf);
+  _groupRenderRaf = setTimeout(() => renderBooks(), 55);
 });
 
 document.getElementById("bookSortSel").addEventListener("change", (e) => {
   filters.bookSort = e.target.value;
+  syncBookFilterBadge();
   renderBooks();
 });
 
@@ -17547,6 +17966,7 @@ document.getElementById("bookCatChips").addEventListener("click", (e) => {
   if (!btn) return;
   filters.bookCat = btn.dataset.cat;
   document.querySelectorAll("#bookCatChips .chip").forEach((c) => c.classList.toggle("active", c === btn));
+  syncBookFilterBadge();
   renderBooks();
 });
 
@@ -17555,6 +17975,7 @@ document.getElementById("bookPubChips").addEventListener("click", (e) => {
   if (!btn) return;
   filters.bookPub = btn.dataset.pub;
   document.querySelectorAll("#bookPubChips .chip").forEach((c) => c.classList.toggle("active", c === btn));
+  syncBookFilterBadge();
   renderBooks();
 });
 
@@ -17564,6 +17985,11 @@ document.getElementById("bookViewSeg").addEventListener("click", (e) => {
   state.bookView = btn.dataset.mode;
   saveState();
   document.querySelectorAll("#bookViewSeg button").forEach((b) => b.classList.toggle("active", b === btn));
+  if (bookViewPop) {
+    bookViewPop.classList.remove("open");
+    bookViewToggleBtn?.classList.remove("is-open");
+    bookViewToggleBtn?.setAttribute("aria-expanded", "false");
+  }
   renderBooks();
 });
 
