@@ -3187,7 +3187,7 @@ body {
   border-top: 2px solid #E5C16C;
 }
 
-/* Đầu gáy NXB phía trên cùng */
+/* Đầu gáy NXB phía trên cùng — đồng bộ màu giá sách + hiệu ứng kính lõm */
 .sp-top-cap {
   position: relative;
   width: 100%;
@@ -3200,17 +3200,31 @@ body {
   font-weight: 700;
   letter-spacing: 0.05em;
   text-transform: uppercase;
-  background: var(--sp-cap, linear-gradient(180deg, #F5E6CC 0%, #EAD4B0 100%));
-  border-bottom: 1.5px solid var(--sp-accent, rgba(196, 160, 110, 0.65));
-  color: #4A331C;
+  background: linear-gradient(180deg, #CCA56B 0%, #B48B54 100%);
+  border-bottom: 1px solid rgba(108, 72, 28, 0.42);
+  box-shadow:
+    inset 0 0 8px rgba(255, 250, 236, 0.68),
+    inset 0 1px 0 rgba(255, 253, 246, 0.85);
+  color: #3B2818;
   flex-shrink: 0;
 }
 
-[data-theme="dark"] .sp-top-cap,
+[data-theme="dark"] .sp-top-cap {
+  background: linear-gradient(180deg, #2D2926 0%, #221F1D 100%);
+  border-bottom: 1px solid rgba(255, 244, 214, 0.22);
+  box-shadow:
+    inset 0 0 9px rgba(255, 240, 202, 0.14),
+    inset 0 1px 0 rgba(255, 248, 228, 0.28);
+  color: #F4EFE4;
+}
+
 [data-theme="midnight"] .sp-top-cap {
-  background: var(--sp-cap, linear-gradient(180deg, rgba(48, 36, 32, 0.96) 0%, rgba(30, 22, 20, 0.98) 100%));
-  border-bottom-color: var(--sp-accent, rgba(226, 178, 146, 0.72));
-  color: #FFFFFF;
+  background: linear-gradient(180deg, #21324B 0%, #172539 100%);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.24);
+  box-shadow:
+    inset 0 0 9px rgba(255, 255, 255, 0.15),
+    inset 0 1px 0 rgba(255, 255, 255, 0.30);
+  color: #F4F9FF;
 }
 
 .sp-gold-dot {
@@ -3288,7 +3302,7 @@ body {
   max-height: 124px;
 }
 
-/* Nút tròn số tập dưới đáy gáy (pastel dịu ở Giấy ấm, trầm ở Đèn bàn / Xanh đêm) */
+/* Nút tròn số tập dưới đáy gáy — cùng màu theme + hiệu ứng kính lõm */
 .sp-vol-box {
   position: relative;
   margin-bottom: 8px;
@@ -3301,17 +3315,34 @@ body {
   align-items: center;
   justify-content: center;
   border-radius: 99px;
-  background: var(--sp-pill, rgba(252, 244, 228, 0.92));
-  border: 1px solid rgba(154, 118, 66, 0.34);
-  color: #4A331C;
+  background: rgba(250, 242, 223, 0.94);
+  border: 1px solid rgba(186, 146, 88, 0.56);
+  box-shadow:
+    inset 0 0 8px rgba(255, 253, 246, 0.92),
+    inset 0 1px 0 rgba(255, 255, 255, 0.96),
+    0 2px 5px rgba(59, 40, 24, 0.22);
+  color: #3B2818;
   flex: 0 0 20px;
 }
 
-[data-theme="dark"] .sp-vol-box,
+[data-theme="dark"] .sp-vol-box {
+  background: rgba(26, 25, 24, 0.92);
+  border-color: rgba(255, 244, 214, 0.28);
+  box-shadow:
+    inset 0 0 8px rgba(255, 240, 202, 0.16),
+    inset 0 1px 0 rgba(255, 248, 228, 0.30),
+    0 2px 6px rgba(0, 0, 0, 0.44);
+  color: #F4EFE4;
+}
+
 [data-theme="midnight"] .sp-vol-box {
-  background: rgba(54, 44, 40, 0.80);
-  border-color: rgba(255, 255, 255, 0.14);
-  color: #FFFFFF;
+  background: rgba(18, 28, 44, 0.92);
+  border-color: rgba(255, 255, 255, 0.28);
+  box-shadow:
+    inset 0 0 8px rgba(255, 255, 255, 0.16),
+    inset 0 1px 0 rgba(255, 255, 255, 0.32),
+    0 2px 6px rgba(4, 10, 20, 0.46);
+  color: #F4F9FF;
 }
 /* Sound pack selector pills in Settings */
 .sound-pack-grid {
@@ -5457,7 +5488,7 @@ body {
 .search-input,
 .search-wrap .search-input,
 .icon-btn:not(.undo-ready),
-.btn:not(.btn-primary):not(.btn-accent):not(.btn-danger),
+.btn:not(.btn-primary):not(.btn-accent):not(.btn-danger):not(.is-open):not(.has-active),
 .chip:not(.active):not(.accent-active),
 .ck-btn:not(.active),
 .preset-chip,
@@ -5548,7 +5579,7 @@ body {
 [data-theme="dark"] .search-input,
 [data-theme="dark"] .search-wrap .search-input,
 [data-theme="dark"] .icon-btn:not(.undo-ready),
-[data-theme="dark"] .btn:not(.btn-primary):not(.btn-accent):not(.btn-danger),
+[data-theme="dark"] .btn:not(.btn-primary):not(.btn-accent):not(.btn-danger):not(.is-open):not(.has-active),
 [data-theme="dark"] .chip:not(.active):not(.accent-active),
 [data-theme="dark"] .ck-btn:not(.active),
 [data-theme="dark"] .preset-chip,
@@ -5610,7 +5641,7 @@ body {
 [data-theme="midnight"] .search-input,
 [data-theme="midnight"] .search-wrap .search-input,
 [data-theme="midnight"] .icon-btn:not(.undo-ready),
-[data-theme="midnight"] .btn:not(.btn-primary):not(.btn-accent):not(.btn-danger),
+[data-theme="midnight"] .btn:not(.btn-primary):not(.btn-accent):not(.btn-danger):not(.is-open):not(.has-active),
 [data-theme="midnight"] .chip:not(.active):not(.accent-active),
 [data-theme="midnight"] .ck-btn:not(.active),
 [data-theme="midnight"] .preset-chip,
@@ -5666,6 +5697,46 @@ body {
   color: #0E1521;
   border-color: rgba(255, 255, 255, 0.90);
   box-shadow: inset 0 1px 0 #FFFFFF;
+}
+
+/* C. Nhãn số tập (.cover-badge) & nhãn FULL (.hanko-full, .hanko-inline) đồng bộ màu theme + kính lõm */
+.cover-badge,
+.hanko-full,
+.hanko-inline {
+  background: rgba(250, 242, 223, 0.94);
+  color: #3B2818;
+  border: 1px solid rgba(186, 146, 88, 0.56);
+  box-shadow:
+    inset 0 0 8px rgba(255, 253, 246, 0.92),
+    inset 0 1px 0 rgba(255, 255, 255, 0.96),
+    0 2px 6px rgba(59, 40, 24, 0.22);
+  text-shadow: none;
+}
+
+[data-theme="dark"] .cover-badge,
+[data-theme="dark"] .hanko-full,
+[data-theme="dark"] .hanko-inline {
+  background: rgba(26, 25, 24, 0.92);
+  color: #F4EFE4;
+  border: 1px solid rgba(255, 244, 214, 0.28);
+  box-shadow:
+    inset 0 0 9px rgba(255, 240, 202, 0.16),
+    inset 0 1px 0 rgba(255, 248, 228, 0.30),
+    0 2px 6px rgba(0, 0, 0, 0.44);
+  text-shadow: none;
+}
+
+[data-theme="midnight"] .cover-badge,
+[data-theme="midnight"] .hanko-full,
+[data-theme="midnight"] .hanko-inline {
+  background: rgba(18, 28, 44, 0.92);
+  color: #F4F9FF;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  box-shadow:
+    inset 0 0 9px rgba(255, 255, 255, 0.16),
+    inset 0 1px 0 rgba(255, 255, 255, 0.32),
+    0 2px 6px rgba(4, 10, 20, 0.46);
+  text-shadow: none;
 }
 </style>
 </head>
@@ -8077,61 +8148,28 @@ window.addEventListener(
   { passive: true, capture: true }
 );
 
-// Nghiêng nhẹ ảnh bìa hero trong modal theo cảm biến con quay iPhone (xin quyền sạch, không rò listener)
-let _heroGyroPerm = "unknown"; // "unknown" | "granted" | "denied"
+// Nghiêng nhẹ ảnh bìa hero trong modal (tắt hẳn xin quyền cảm biến trên iOS để không bao giờ bật popup hỏi quyền chuyển động & hướng)
 function attachHeroGyroTilt(coverEl) {
   if (!coverEl || !isRichFx() || !("DeviceOrientationEvent" in window)) return () => {};
+  // iOS Safari yêu cầu requestPermission() và bật popup hệ thống khó chịu -> bỏ qua luôn trên iOS
+  if (typeof DeviceOrientationEvent.requestPermission === "function") return () => {};
   let disposed = false;
-  let orientActive = false;
   const onOrient = (ev) => {
     if (disposed || !coverEl.isConnected) {
       window.removeEventListener("deviceorientation", onOrient);
-      orientActive = false;
       return;
     }
     if (ev.gamma === null || ev.beta === null) return;
-    const gx = Math.max(-18, Math.min(18, ev.gamma)) / 18; // -1..1
+    const gx = Math.max(-18, Math.min(18, ev.gamma)) / 18;
     const gy = Math.max(-18, Math.min(18, ev.beta - 42)) / 18;
     coverEl.style.setProperty("--mx", (0.5 + gx * 0.45).toFixed(3));
     coverEl.style.setProperty("--my", (0.5 + gy * 0.45).toFixed(3));
     coverEl.style.transform = `perspective(520px) rotateX(${(-gy * 9).toFixed(1)}deg) rotateY(${(gx * 11).toFixed(1)}deg)`;
   };
-  const startOrient = () => {
-    if (disposed || orientActive || !coverEl.isConnected) return;
-    orientActive = true;
-    window.addEventListener("deviceorientation", onOrient, { passive: true });
-  };
-  let askTap = null;
-  const askTarget = modalBodyEl || coverEl;
-  if (typeof DeviceOrientationEvent.requestPermission === "function") {
-    if (_heroGyroPerm === "granted") {
-      startOrient();
-    } else if (_heroGyroPerm === "unknown") {
-      askTap = () => {
-        askTarget.removeEventListener("click", askTap, true);
-        askTap = null;
-        DeviceOrientationEvent.requestPermission()
-          .then((r) => {
-            _heroGyroPerm = r === "granted" ? "granted" : "denied";
-            if (r === "granted") startOrient();
-          })
-          .catch(() => {});
-      };
-      askTarget.addEventListener("click", askTap, { capture: true });
-    }
-  } else {
-    startOrient();
-  }
+  window.addEventListener("deviceorientation", onOrient, { passive: true });
   return () => {
     disposed = true;
-    if (orientActive) {
-      window.removeEventListener("deviceorientation", onOrient);
-      orientActive = false;
-    }
-    if (askTap) {
-      askTarget.removeEventListener("click", askTap, true);
-      askTap = null;
-    }
+    window.removeEventListener("deviceorientation", onOrient);
   };
 }
 
