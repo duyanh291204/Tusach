@@ -6071,6 +6071,7 @@ function normVN(str) {
 }
 
 let state = structuredClone(DEFAULT_STATE);
+let stateRevision = 0;
 let newsItems = [];
 let newsMeta = { updatedAt: "", loaded: false, error: "" };
 
@@ -6225,6 +6226,7 @@ async function loadStateAsync() {
   compactImagesInState(migrated);
 
   state = migrated;
+  stateRevision++;
 
   // Nếu trước đó ảnh còn nằm chung 1 cục trong STORAGE_KEY -> tự tách sang lưu từng ảnh riêng
   if (idbWorked && (cameFromLegacy || (loadedRaw && loadedRaw.images && Object.keys(loadedRaw.images).length > 0))) {
@@ -6251,6 +6253,7 @@ async function loadStateAsync() {
 
 function saveState() {
   if (!appReady) return;
+  stateRevision++;
   compactImagesInState(state);
   updateHeaderSummary();
 
@@ -6438,6 +6441,7 @@ function performUndo() {
   });
   restored.images = rebuiltPool;
   state = migrateStateData(restored);
+  stateRevision++;
   saveState();
   applyTheme();
   applyFxLevel();
@@ -7114,7 +7118,72 @@ const SFX = {
 
   _catStepIdx: 0,
   _lastRunStepMs: 0,
-  // Tiếng Bubble Pop hơi điện tử (triangle + square nhẹ qua lowpass) cao tông vui tai cho bước chân Capoo
+  _catStepBufs: new Map(),
+  _getCatStepBuf(ctx, isFast, step) {
+    const sr = ctx.sampleRate || 44100;
+    const key = `${sr}_${isFast ? 1 : 0}_${step}`;
+    let buf = this._catStepBufs.get(key);
+    if (buf) return buf;
+    const bases = isFast ? [340, 405, 370, 445] : [295, 345, 315, 375];
+    const f0 = bases[step];
+    const ratio = 2.65;
+    const dur = isFast ? 0.038 : 0.046;
+    const peak = isFast ? 0.102 : 0.078;
+    const len = Math.max(32, Math.ceil((dur + 0.004) * sr));
+    buf = ctx.createBuffer(1, len, sr);
+    const ch = buf.getChannelData(0);
+
+    // 2nd-order RBJ lowpass (fc = 1950Hz, Q = 1.4)
+    const w0 = (2 * Math.PI * 1950) / sr;
+    const cosW = Math.cos(w0);
+    const alpha = Math.sin(w0) / (2 * 1.4);
+    const a0 = 1 + alpha;
+    const b0 = ((1 - cosW) * 0.5) / a0;
+    const b1 = (1 - cosW) / a0;
+    const b2 = b0;
+    const a1 = (-2 * cosW) / a0;
+    const a2 = (1 - alpha) / a0;
+
+    let x1 = 0, x2 = 0, y1 = 0, y2 = 0;
+    let ph1 = 0, ph2 = 0;
+    const rampEnd = dur * 0.84;
+    const holdEnd = dur * 0.62;
+    const atkEnd = 0.002;
+    const decayLen = Math.max(0.001, dur - holdEnd);
+
+    for (let i = 0; i < len; i++) {
+      const t = i / sr;
+      if (t > dur) {
+        ch[i] = 0;
+        continue;
+      }
+      const pFreq = Math.min(1, t / rampEnd);
+      const freq = f0 * Math.pow(ratio, pFreq);
+      ph1 = (ph1 + freq / sr) % 1;
+      ph2 = (ph2 + (freq * 1.5) / sr) % 1;
+      const tri = 4 * Math.abs(ph1 - 0.5) - 1;
+      const sq = ph2 < 0.5 ? 1 : -1;
+      const raw = tri + 0.16 * sq;
+
+      const y = b0 * raw + b1 * x1 + b2 * x2 - a1 * y1 - a2 * y2;
+      x2 = x1; x1 = raw;
+      y2 = y1; y1 = y;
+
+      let env = 0;
+      if (t < atkEnd) {
+        env = peak * (t / atkEnd);
+      } else if (t < holdEnd) {
+        env = peak * (1 - 0.1 * ((t - atkEnd) / Math.max(0.0001, holdEnd - atkEnd)));
+      } else {
+        const dp = (t - holdEnd) / decayLen;
+        env = peak * 0.9 * Math.pow(0.0001 / (peak * 0.9), dp);
+      }
+      ch[i] = y * env;
+    }
+    this._catStepBufs.set(key, buf);
+    return buf;
+  },
+  // Tiếng Bubble Pop dựng sẵn trong AudioBuffer -> mỗi bước chỉ tạo đúng 1 BufferSourceNode duy nhất
   catRunStep(isFast = false) {
     if (!isCatSoundOn()) return;
     const nowMs = performance.now();
@@ -7124,52 +7193,11 @@ const SFX = {
 
     runWithAudioCtx((ctx) => {
       try {
-        const now = ctx.currentTime;
         const step = this._catStepIdx++ % 4;
-        const bases = isFast ? [340, 405, 370, 445] : [295, 345, 315, 375];
-        const f0 = bases[step];
-        const fPeak = f0 * 2.65;
-        const dur = isFast ? 0.038 : 0.046;
-
-        const o1 = ctx.createOscillator();
-        const o2 = ctx.createOscillator();
-        o1.type = "triangle";
-        o2.type = "square";
-
-        o1.frequency.setValueAtTime(f0, now);
-        o1.frequency.exponentialRampToValueAtTime(fPeak, now + dur * 0.84);
-
-        o2.frequency.setValueAtTime(f0 * 1.5, now);
-        o2.frequency.exponentialRampToValueAtTime(fPeak * 1.5, now + dur * 0.84);
-
-        const lp = ctx.createBiquadFilter();
-        lp.type = "lowpass";
-        lp.frequency.setValueAtTime(1950, now);
-        lp.Q.value = 1.4;
-
-        const g1 = ctx.createGain();
-        g1.gain.value = 1.0;
-        const g2 = ctx.createGain();
-        g2.gain.value = 0.16;
-
-        const outG = ctx.createGain();
-        const peak = isFast ? 0.102 : 0.078;
-        outG.gain.setValueAtTime(0.0001, now);
-        outG.gain.linearRampToValueAtTime(peak, now + 0.002);
-        outG.gain.setValueAtTime(peak * 0.9, now + dur * 0.62);
-        outG.gain.exponentialRampToValueAtTime(0.0001, now + dur);
-
-        o1.connect(g1);
-        o2.connect(g2);
-        g1.connect(lp);
-        g2.connect(lp);
-        lp.connect(outG);
-        outG.connect(ctx.destination);
-
-        o1.start(now);
-        o2.start(now);
-        o1.stop(now + dur + 0.008);
-        o2.stop(now + dur + 0.008);
+        const src = ctx.createBufferSource();
+        src.buffer = this._getCatStepBuf(ctx, isFast, step);
+        src.connect(ctx.destination);
+        src.start(ctx.currentTime);
       } catch {}
     });
   },
@@ -7315,6 +7343,7 @@ function isRichFx() {
 // MÀU CHỦ ĐẠO (AMBIENT GLOW) + NHẬN DIỆN BẢN ĐB (HOLO) + NGHIÊNG 3D
 // ============================
 const dominantColorCache = new Map();
+const dominantColorPending = new Map();
 
 function pubFallbackRGB(pub) {
   if (pub === "Trẻ") return [168, 58, 47];
@@ -7331,9 +7360,17 @@ function extractDominantColor(imgSrc, fallbackPub = "Khác") {
   if (dominantColorCache.has(cacheKey)) {
     return Promise.resolve(dominantColorCache.get(cacheKey));
   }
-  return new Promise((resolve) => {
+  if (dominantColorPending.has(cacheKey)) {
+    return dominantColorPending.get(cacheKey);
+  }
+  const p = new Promise((resolve) => {
     const img = new Image();
     img.crossOrigin = "anonymous";
+    const finish = (rgb) => {
+      dominantColorCache.set(cacheKey, rgb);
+      dominantColorPending.delete(cacheKey);
+      resolve(rgb);
+    };
     img.onload = () => {
       try {
         const c = document.createElement("canvas");
@@ -7358,18 +7395,17 @@ function extractDominantColor(imgSrc, fallbackPub = "Khác") {
           wSum += weight;
         }
         if (wSum > 0) {
-          const rgb = [Math.round(rSum / wSum), Math.round(gSum / wSum), Math.round(bSum / wSum)];
-          dominantColorCache.set(cacheKey, rgb);
-          resolve(rgb);
+          finish([Math.round(rSum / wSum), Math.round(gSum / wSum), Math.round(bSum / wSum)]);
           return;
         }
       } catch {}
-      dominantColorCache.set(cacheKey, fb);
-      resolve(fb);
+      finish(fb);
     };
-    img.onerror = () => resolve(fb);
+    img.onerror = () => finish(fb);
     img.src = imgSrc;
   });
+  dominantColorPending.set(cacheKey, p);
+  return p;
 }
 
 const HOLO_REGEX = /limited|đặc biệt|ban db|bản đb|boxset|box\b|artbook|bìa cứng|giới hạn|special|collector|deluxe|hologram/i;
@@ -7465,37 +7501,59 @@ function rgbToSpinePalette(rgb) {
   };
 }
 
-// Hiệu ứng nghiêng bìa 3D + Hologram theo ngón tay (hoạt động mượt trên iPhone & chuột)
+// Hiệu ứng nghiêng bìa 3D + Hologram (cache rect 1 lần + gộp cập nhật theo rAF, không ép layout)
 let activeTiltEl = null;
+let activeTiltRect = null;
+let tiltRafId = 0;
+let pendingTiltX = 0;
+let pendingTiltY = 0;
 
 function resetTiltEl(el) {
+  if (tiltRafId) {
+    cancelAnimationFrame(tiltRafId);
+    tiltRafId = 0;
+  }
+  activeTiltRect = null;
   if (!el) return;
   el.classList.remove("tilting");
   el.style.transform = "";
+}
+
+function flushTiltFrame() {
+  tiltRafId = 0;
+  const cover = activeTiltEl;
+  const rect = activeTiltRect;
+  if (!cover || !rect || !rect.width || !rect.height) return;
+  const nx = Math.max(0, Math.min(1, (pendingTiltX - rect.left) / rect.width));
+  const ny = Math.max(0, Math.min(1, (pendingTiltY - rect.top) / rect.height));
+  const rotY = (nx - 0.5) * 18;
+  const rotX = (0.5 - ny) * 14;
+  cover.classList.add("tilting");
+  cover.style.setProperty("--mx", nx.toFixed(3));
+  cover.style.setProperty("--my", ny.toFixed(3));
+  cover.style.transform = `perspective(520px) rotateX(${rotX.toFixed(1)}deg) rotateY(${rotY.toFixed(1)}deg) scale(1.02)`;
 }
 
 document.addEventListener(
   "pointermove",
   (e) => {
     if (!isRichFx()) return;
-    const cover = e.target.closest(".book-cover, .vol-card-media, .ambient-cover");
+    if (e.pointerType === "touch" && e.buttons === 0) return;
+    const cover = e.target && e.target.closest ? e.target.closest(".book-cover, .vol-card-media, .ambient-cover") : null;
     if (activeTiltEl && activeTiltEl !== cover) {
       resetTiltEl(activeTiltEl);
       activeTiltEl = null;
     }
     if (!cover) return;
-    if (e.pointerType === "touch" && e.buttons === 0) return;
-    activeTiltEl = cover;
-    const rect = cover.getBoundingClientRect();
-    if (!rect.width || !rect.height) return;
-    const nx = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
-    const ny = Math.max(0, Math.min(1, (e.clientY - rect.top) / rect.height));
-    const rotY = (nx - 0.5) * 18;
-    const rotX = (0.5 - ny) * 14;
-    cover.classList.add("tilting");
-    cover.style.setProperty("--mx", nx.toFixed(3));
-    cover.style.setProperty("--my", ny.toFixed(3));
-    cover.style.transform = `perspective(520px) rotateX(${rotX.toFixed(1)}deg) rotateY(${rotY.toFixed(1)}deg) scale(1.02)`;
+    if (activeTiltEl !== cover || !activeTiltRect) {
+      activeTiltEl = cover;
+      activeTiltRect = cover.getBoundingClientRect();
+    }
+    pendingTiltX = e.clientX;
+    pendingTiltY = e.clientY;
+    if (!tiltRafId) {
+      tiltRafId = requestAnimationFrame(flushTiltFrame);
+    }
   },
   { passive: true }
 );
@@ -7512,6 +7570,17 @@ document.addEventListener(
     { passive: true }
   );
 });
+
+window.addEventListener(
+  "scroll",
+  () => {
+    if (activeTiltEl) {
+      resetTiltEl(activeTiltEl);
+      activeTiltEl = null;
+    }
+  },
+  { passive: true, capture: true }
+);
 
 // Nghiêng nhẹ ảnh bìa hero trong modal theo cảm biến con quay iPhone (nếu máy hỗ trợ)
 function attachHeroGyroTilt(coverEl) {
@@ -7670,6 +7739,7 @@ function openModal(title, html, onMount, onClose = null) {
   modalBodyEl.scrollTop = 0;
   if (!wasAlreadyOpen) SFX.open();
   modalBackdrop.classList.add("open");
+  if (typeof stopCatLoop === "function") stopCatLoop();
 
   if (wasAlreadyOpen && isRichFx()) {
     modalBodyEl.classList.remove("step-in");
@@ -7690,8 +7760,14 @@ function closeModal() {
     currentModalCleanup = null;
   }
   if (!modalBackdrop.classList.contains("open")) return;
+  const resumeVisibleCats = () => {
+    if (typeof ensureCatLoop === "function") ensureCatLoop();
+    if (typeof ensureBudgetCatLoop === "function") ensureBudgetCatLoop();
+    if (typeof ensureHunterCatLoop === "function") ensureHunterCatLoop();
+  };
   if (!isRichFx()) {
     modalBackdrop.classList.remove("open", "closing");
+    resumeVisibleCats();
     return;
   }
   modalBackdrop.classList.add("closing");
@@ -7699,6 +7775,7 @@ function closeModal() {
   modalCloseTimer = setTimeout(() => {
     modalBackdrop.classList.remove("open", "closing");
     modalCloseTimer = null;
+    resumeVisibleCats();
   }, 200);
 }
 
@@ -8490,7 +8567,7 @@ function renderBooks() {
                <div class="typo-cat mono">${esc(s.category)}</div>
              </div>`;
         return `
-          <article class="book-card fx-card-in" style="--stagger:${idx}" data-id="${s.id}">
+          <article class="book-card ${idx < 18 ? "fx-card-in" : ""}" ${idx < 18 ? `style="--stagger:${idx}"` : ""} data-id="${s.id}">
             <div class="book-cover">
               ${coverHtml}
               ${isFull ? `<span class="hanko-full">FULL</span>` : ""}
@@ -8584,9 +8661,10 @@ function renderBooks() {
     }
     container.innerHTML = shelfHtml;
 
-    // Nhuộm màu gáy từ ảnh bìa thật (giữ màu trong trẻo, không xỉn)
+    // Nhuộm màu gáy từ ảnh bìa thật (dùng Map O(1) thay vì list.find O(n²))
+    const seriesById = new Map(list.map((x) => [x.id, x]));
     container.querySelectorAll("[data-shelf-id]").forEach((el) => {
-      const s = list.find((x) => x.id === el.dataset.shelfId);
+      const s = seriesById.get(el.dataset.shelfId);
       if (!s) return;
       const cSrc = resolveImg(s.cover);
       if (cSrc) {
@@ -8631,7 +8709,7 @@ function renderBooks() {
         const coverSrc = resolveImg(s.cover);
         const posY = getCoverPosY(s);
         return `
-          <div class="book-row fx-card-in ${coverSrc ? "has-bg-cover" : ""} ${editOn && coverSrc ? "is-pos-editing" : ""}" style="--stagger:${idx}" data-id="${s.id}">
+          <div class="book-row ${idx < 18 ? "fx-card-in" : ""} ${coverSrc ? "has-bg-cover" : ""} ${editOn && coverSrc ? "is-pos-editing" : ""}" ${idx < 18 ? `style="--stagger:${idx}"` : ""} data-id="${s.id}">
             ${coverSrc ? `<div class="row-bg-cover"><img src="${esc(coverSrc)}" style="object-position:center ${posY}%;" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" /></div>` : ""}
             <div style="min-width:0;">
               <div class="row-text-scrim">
@@ -9837,7 +9915,7 @@ function openSectionDetail(seriesId, sectionId) {
         const cardCls = specialLbl === "LIMITED" ? "is-limited-card" : specialLbl === "BOXSET" ? "is-boxset-card" : "";
         const pillCls = specialLbl === "BOXSET" ? "is-boxset-pill" : "";
         return `
-          <button type="button" class="vol-card fx-card-in ${cardCls}" style="--stagger:${idx}" data-vol-id="${v.id}">
+          <button type="button" class="vol-card ${idx < 18 ? "fx-card-in" : ""} ${cardCls}" ${idx < 18 ? `style="--stagger:${idx}"` : ""} data-vol-id="${v.id}">
             <div class="vol-card-media ${specialLbl === "LIMITED" ? "is-holo" : ""}">
               ${mediaHtml}
               ${specialLbl ? `<span class="holo-pill ${pillCls} mono">${specialLbl}</span>` : ""}
@@ -14222,7 +14300,7 @@ function renderMerch() {
       const thumbSrc = resolveImg(g.cover) || resolveImg(firstGiftImg);
       const posY = getCoverPosY(g);
       return `
-        <div class="gift-group-card fx-card-in ${thumbSrc ? "has-bg-cover" : ""} ${editGiftPos && thumbSrc ? "is-pos-editing" : ""}" style="--stagger:${idx}" data-open-group="${g.id}">
+        <div class="gift-group-card ${idx < 18 ? "fx-card-in" : ""} ${thumbSrc ? "has-bg-cover" : ""} ${editGiftPos && thumbSrc ? "is-pos-editing" : ""}" ${idx < 18 ? `style="--stagger:${idx}"` : ""} data-open-group="${g.id}">
           ${thumbSrc ? `<div class="row-bg-cover"><img src="${esc(thumbSrc)}" style="object-position:center ${posY}%;" alt="" loading="lazy" decoding="async" /></div>` : ""}
           <div style="flex:1; min-width:0;">
             <div class="row-text-scrim">
@@ -16978,21 +17056,37 @@ function isLateNightHour() {
   return hr >= 23 || hr < 5;
 }
 
+let _budgetOverCache = { ym: "", rev: -1, limit: -1, val: false };
 function isOverMonthlyBudget() {
   const now = new Date();
   const ym = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
+  const limit = Number(state.budgetLimit) || 1000000;
+  if (_budgetOverCache.rev === stateRevision && _budgetOverCache.ym === ym && _budgetOverCache.limit === limit) {
+    return _budgetOverCache.val;
+  }
   let spent = 0;
-  (state.series || []).forEach((s) => {
-    getAllSeriesVolumes(s).forEach((v) => {
-      if (!v.isLegacy && (v.date || "").slice(0, 7) === ym) spent += Number(v.paidPrice) || 0;
-    });
-  });
-  (state.giftGroups || []).forEach((g) => {
-    (g.gifts || []).forEach((m) => {
+  const seriesList = state.series || [];
+  for (let i = 0; i < seriesList.length; i++) {
+    const secs = seriesList[i].sections || [];
+    for (let j = 0; j < secs.length; j++) {
+      const vols = secs[j].volumes || [];
+      for (let k = 0; k < vols.length; k++) {
+        const v = vols[k];
+        if (!v.isLegacy && (v.date || "").slice(0, 7) === ym) spent += Number(v.paidPrice) || 0;
+      }
+    }
+  }
+  const groups = state.giftGroups || [];
+  for (let i = 0; i < groups.length; i++) {
+    const gifts = groups[i].gifts || [];
+    for (let j = 0; j < gifts.length; j++) {
+      const m = gifts[j];
       if (!m.isLegacy && (m.date || "").slice(0, 7) === ym) spent += Number(m.price) || 0;
-    });
-  });
-  return spent > (Number(state.budgetLimit) || 1000000);
+    }
+  }
+  const val = spent > limit;
+  _budgetOverCache = { ym, rev: stateRevision, limit, val };
+  return val;
 }
 
 const CAPOO_IDLE_EXPRS = ["sparkle", "question", "blep", "happy", "love", "happy", "chew", "bellyup", "bellyup"];
@@ -17078,21 +17172,34 @@ function applyCatVisibility() {
   if (cabHit) cabHit.style.display = on ? "" : "none";
   if (!on && typeof stopModalCelebrateCat === "function") stopModalCelebrateCat();
   if (on) {
+    if (typeof ensureCatLoop === "function") ensureCatLoop();
     if (typeof ensureBudgetCatLoop === "function") ensureBudgetCatLoop();
     if (typeof ensureHunterCatLoop === "function") ensureHunterCatLoop();
+  } else {
+    if (typeof stopCatLoop === "function") stopCatLoop();
   }
 }
 
 function resizeCatCanvas() {
   if (!catCanvas || !catStage) return;
+  const booksView = document.getElementById("view-books");
+  if (booksView && !booksView.classList.contains("active")) return;
   const rect = (bookGroupSwitchEl || catStage).getBoundingClientRect();
-  if (rect.width < 40) return;
-  const prevW = capoo.w || rect.width;
-  capoo.w = Math.round(rect.width);
-  capoo.h = 41;
-  capoo.dpr = Math.min(window.devicePixelRatio || 1, 2);
-  catCanvas.width = Math.round(capoo.w * capoo.dpr);
-  catCanvas.height = Math.round(capoo.h * capoo.dpr);
+  const nextW = Math.round(rect.width);
+  if (nextW < 40) return;
+  const nextH = 41;
+  const nextDpr = Math.min(window.devicePixelRatio || 1, 2);
+  const pxW = Math.round(nextW * nextDpr);
+  const pxH = Math.round(nextH * nextDpr);
+  if (catCanvas.width === pxW && catCanvas.height === pxH && capoo.w === nextW && capoo.dpr === nextDpr) {
+    return;
+  }
+  const prevW = capoo.w || nextW;
+  capoo.w = nextW;
+  capoo.h = nextH;
+  capoo.dpr = nextDpr;
+  catCanvas.width = pxW;
+  catCanvas.height = pxH;
   capoo.targetX = getGroupCenterX(capoo.activeGroup);
   if (prevW > 40) {
     capoo.x = Math.max(22, Math.min(capoo.w - 22, (capoo.x / prevW) * capoo.w));
@@ -17190,6 +17297,7 @@ function checkCapooBudgetMood() {
 
 function onCapooTabSwitch(groupName) {
   if (state.catEnabled === false) return;
+  if (typeof ensureCatLoop === "function") ensureCatLoop();
   const now = performance.now();
   const prevAt = capoo.lastSwitchAt;
   const prevGroup = capoo.activeGroup;
@@ -17459,6 +17567,7 @@ function updateCapooPhysics(dt) {
       } else if (Math.random() < 0.35) {
         triggerCapooExpression("", 1.5, false);
       }
+      if (typeof flushAfterCapooMove === "function") setTimeout(flushAfterCapooMove, 0);
     } else {
       capoo.dir = dx >= 0 ? 1 : -1;
       const boost = Math.min(1, Math.max(0, (capoo.switchTimes.length - 2) / 4));
@@ -17498,6 +17607,7 @@ function updateCapooPhysics(dt) {
           capoo.wobble = 1.0;
           capoo.squashV = -5.6;
           SFX.catTired();
+          if (typeof flushAfterCapooMove === "function") setTimeout(flushAfterCapooMove, 0);
         }
       } else {
         capoo.stamina = Math.min(100, capoo.stamina + dt * 14);
@@ -18392,20 +18502,60 @@ function drawCapooScene() {
 
 let lastCatFrame = 0;
 let lastCatDraw = 0;
-function catLoop(ts) {
-  requestAnimationFrame(catLoop);
-  if (document.hidden || state.catEnabled === false) {
-    lastCatFrame = ts;
+let catRafId = null;
+let _pendingAfterCapooMove = null;
+let _pendingAfterCapooTimer = 0;
+
+function flushAfterCapooMove() {
+  clearTimeout(_pendingAfterCapooTimer);
+  _pendingAfterCapooTimer = 0;
+  const cb = _pendingAfterCapooMove;
+  _pendingAfterCapooMove = null;
+  if (typeof cb === "function") cb();
+}
+
+function scheduleAfterCapooMove(fn, maxWaitMs = 560) {
+  clearTimeout(_pendingAfterCapooTimer);
+  _pendingAfterCapooTimer = 0;
+  _pendingAfterCapooMove = null;
+  if (state.catEnabled === false || (capoo.state !== "walk" && capoo.state !== "run")) {
+    _pendingAfterCapooTimer = setTimeout(fn, 16);
     return;
   }
+  _pendingAfterCapooMove = fn;
+  _pendingAfterCapooTimer = setTimeout(flushAfterCapooMove, maxWaitMs);
+}
+
+function shouldRunCatLoop() {
+  if (document.hidden || state.catEnabled === false) return false;
   if (!catLoop._booksView) catLoop._booksView = document.getElementById("view-books");
-  if (
-    (catLoop._booksView && !catLoop._booksView.classList.contains("active")) ||
-    (modalBackdrop && modalBackdrop.classList.contains("open"))
-  ) {
-    lastCatFrame = ts;
+  if (catLoop._booksView && !catLoop._booksView.classList.contains("active")) return false;
+  if (modalBackdrop && modalBackdrop.classList.contains("open")) return false;
+  return true;
+}
+
+function stopCatLoop() {
+  if (catRafId !== null) {
+    cancelAnimationFrame(catRafId);
+    catRafId = null;
+  }
+  lastCatFrame = 0;
+}
+
+function ensureCatLoop() {
+  if (catRafId !== null) return;
+  if (!shouldRunCatLoop()) return;
+  lastCatFrame = 0;
+  catRafId = requestAnimationFrame(catLoop);
+}
+
+function catLoop(ts) {
+  if (!shouldRunCatLoop()) {
+    catRafId = null;
+    lastCatFrame = 0;
     return;
   }
+  catRafId = requestAnimationFrame(catLoop);
   const isActiveAnim = capoo.state !== "idle" || capoo.expr !== "none" || capoo.particles.length > 0 || Math.abs(capoo.hopY) > 0.2;
   // Khi ngồi nghỉ yên giảm vẽ xuống ~30fps tiết kiệm CPU/pin iPhone; khi chạy giữ trọn 60fps mượt tuyệt đối
   if (!isActiveAnim && ts - lastCatDraw < 32) return;
@@ -18420,7 +18570,7 @@ window.addEventListener("resize", resizeCatCanvas, { passive: true });
 resizeCatCanvas();
 capoo.x = getGroupCenterX(filters.bookGroup || "all");
 capoo.targetX = capoo.x;
-requestAnimationFrame(catLoop);
+ensureCatLoop();
 
   </script>
   <script>
@@ -18449,7 +18599,13 @@ tabButtons.forEach((btn, idx) => {
     window.scrollTo({ top: 0, behavior: isRichFx() ? "smooth" : "auto" });
     if (tab === "spending") renderSpending(true);
     if (tab === "news") renderNews();
-    if (tab === "books") checkCapooBudgetMood();
+    if (tab === "books") {
+      resizeCatCanvas();
+      ensureCatLoop();
+      checkCapooBudgetMood();
+    } else {
+      stopCatLoop();
+    }
     const fabWrapEl = document.getElementById("booksFabWrap");
     if (fabWrapEl) {
       fabWrapEl.classList.toggle("hidden", tab !== "books");
@@ -18598,7 +18754,7 @@ document.getElementById("bookGroupSwitch").addEventListener("click", (e) => {
   document.querySelectorAll("#bookGroupSwitch button").forEach((b) => b.classList.toggle("active", b === btn));
   syncBookFilterBadge();
   clearTimeout(_groupRenderRaf);
-  _groupRenderRaf = setTimeout(() => renderBooks(), 55);
+  scheduleAfterCapooMove(() => renderBooks(), 560);
 });
 
 document.getElementById("bookSortSel").addEventListener("change", (e) => {
@@ -19422,13 +19578,13 @@ function updateBudgetVaultCat(ratio) {
 function ensureBudgetCatLoop() {
   if (budgetCat.rafId !== null) return;
   const view = document.getElementById("view-spending");
-  if (!view || !view.classList.contains("active") || state.catEnabled === false || document.hidden) return;
+  if (!view || !view.classList.contains("active") || state.catEnabled === false || document.hidden || (modalBackdrop && modalBackdrop.classList.contains("open"))) return;
   budgetCat.lastTs = performance.now();
 
   const tick = (now) => {
     const spView = document.getElementById("view-spending");
     const canvas = document.getElementById("budgetCatCanvas");
-    if (!spView || !spView.classList.contains("active") || !canvas || state.catEnabled === false || document.hidden) {
+    if (!spView || !spView.classList.contains("active") || !canvas || state.catEnabled === false || document.hidden || (modalBackdrop && modalBackdrop.classList.contains("open"))) {
       budgetCat.rafId = null;
       return;
     }
@@ -19789,13 +19945,13 @@ function ensureHunterCatLoop() {
   }
   if (hunterCat.rafId !== null) return;
   const view = document.getElementById("view-news");
-  if (!view || !view.classList.contains("active") || state.catEnabled === false || document.hidden) return;
+  if (!view || !view.classList.contains("active") || state.catEnabled === false || document.hidden || (modalBackdrop && modalBackdrop.classList.contains("open"))) return;
   hunterCat.lastTs = performance.now();
 
   const tick = (now) => {
     const nView = document.getElementById("view-news");
     const canvas = document.getElementById("hunterCatCanvas");
-    if (!nView || !nView.classList.contains("active") || !canvas || state.catEnabled === false || document.hidden) {
+    if (!nView || !nView.classList.contains("active") || !canvas || state.catEnabled === false || document.hidden || (modalBackdrop && modalBackdrop.classList.contains("open"))) {
       hunterCat.rafId = null;
       return;
     }
@@ -20357,8 +20513,11 @@ document.addEventListener("click", (e) => {
 
 document.addEventListener("visibilitychange", () => {
   if (document.visibilityState === "visible" && state.catEnabled !== false) {
+    if (typeof ensureCatLoop === "function") ensureCatLoop();
     ensureBudgetCatLoop();
     ensureHunterCatLoop();
+  } else {
+    if (typeof stopCatLoop === "function") stopCatLoop();
   }
 });
   </script>
