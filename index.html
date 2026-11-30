@@ -2127,11 +2127,15 @@ a {
 .missing-chip:active, .missing-chip.is-pressed,
 .status-cycle:active, .status-cycle.is-pressed,
 .seg button:active, .seg button.is-pressed,
-.scope-switch button:active, .scope-switch button.is-pressed,
-.scope-switch-3 button:active, .scope-switch-3 button.is-pressed {
+.scope-switch button:active, .scope-switch button.is-pressed {
   transform: scale(0.94);
   filter: brightness(0.9);
   box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.18);
+}
+
+.scope-switch-3 button:active, .scope-switch-3 button.is-pressed {
+  transform: scale(0.96);
+  opacity: 0.86;
 }
 
 .btn-primary:active, .btn-primary.is-pressed,
@@ -2941,6 +2945,8 @@ body {
 .shelf-unit {
   position: relative;
   contain: layout style;
+  content-visibility: auto;
+  contain-intrinsic-size: auto 226px;
 }
 
 /* Tầng 1: Thanh gỗ đỉnh kệ chứa tiêu đề TẦNG 1 */
@@ -3033,40 +3039,33 @@ body {
   );
 }
 
-/* Thanh đèn LED âm tủ mảnh sáng ấm chuẩn 3000K (y hệt ánh đèn mẫu) */
+/* Thanh đèn LED kệ sách làm mờ viền tự nhiên hoà thẳng vào quầng sáng (không còn vạch cạnh sắc, giữ nguyên ánh sáng khoang kệ) */
 .shelf-led-bar {
   position: absolute;
-  top: 0;
-  left: 4%;
-  right: 4%;
-  height: 2.5px;
-  border-radius: 0 0 99px 99px;
+  top: -1px;
+  left: 2%;
+  right: 2%;
+  height: 12px;
   pointer-events: none;
-  background: linear-gradient(
-    90deg,
-    rgba(255, 232, 168, 0) 0%,
-    rgba(255, 244, 210, 0.92) 14%,
-    rgba(255, 248, 224, 0.98) 50%,
-    rgba(255, 244, 210, 0.92) 86%,
-    rgba(255, 232, 168, 0) 100%
-  );
-  box-shadow:
-    0 1px 8px rgba(255, 224, 148, 0.78),
-    0 4px 20px rgba(240, 188, 96, 0.42);
+  background:
+    radial-gradient(
+      ellipse 48% 58% at 50% 10%,
+      rgba(255, 249, 228, 0.90) 0%,
+      rgba(255, 240, 198, 0.56) 36%,
+      rgba(255, 226, 152, 0.22) 66%,
+      rgba(255, 216, 132, 0) 100%
+    );
 }
 
 [data-theme="midnight"] .shelf-led-bar {
-  background: linear-gradient(
-    90deg,
-    rgba(225, 240, 255, 0) 0%,
-    rgba(246, 251, 255, 0.88) 14%,
-    rgba(255, 255, 255, 0.96) 50%,
-    rgba(246, 251, 255, 0.88) 86%,
-    rgba(225, 240, 255, 0) 100%
-  );
-  box-shadow:
-    0 1px 8px rgba(232, 244, 255, 0.72),
-    0 4px 20px rgba(196, 222, 252, 0.36);
+  background:
+    radial-gradient(
+      ellipse 48% 58% at 50% 10%,
+      rgba(255, 255, 255, 0.86) 0%,
+      rgba(236, 246, 255, 0.50) 36%,
+      rgba(210, 232, 255, 0.18) 66%,
+      rgba(196, 222, 252, 0) 100%
+    );
 }
 
 .shelf-row {
@@ -4028,7 +4027,8 @@ body {
   display: block;
   z-index: 6;
   pointer-events: none;
-  transform: translateZ(0);
+  contain: strict;
+  transform: translate3d(0, 0, 0);
   will-change: transform;
 }
 
@@ -13362,12 +13362,27 @@ function setDoorAngleDeg(angDeg) {
   }
 }
 
-// Khóa mép cánh cửa phải bám CHÍNH XÁC từng pixel theo tọa độ bàn tay mèo (handX)
-function setDoorAngleFromHand(handX) {
+// Tính góc cửa khi mép cửa phải chạm chính xác mép phải tủ (W) có tính phối cảnh CSS perspective: 980px
+function getCabinetEdgeAngleDeg() {
   const halfW = Math.max(1, cabCat.w * 0.5);
-  // Mép cánh cửa phải ở tọa độ: W - halfW * cos(theta) = handX => cos(theta) = (W - handX) / halfW
-  const cosVal = Math.max(0, Math.min(1, (cabCat.w - handX) / halfW));
-  const angDeg = (Math.acos(cosVal) * 180) / Math.PI;
+  return (Math.atan2(980, halfW) * 180) / Math.PI;
+}
+
+// Khóa mép cánh cửa phải bám CHÍNH XÁC từng pixel theo tọa độ bàn tay mèo (handX) trên cả Mobile lẫn PC rộng!
+function setDoorAngleFromHand(handX) {
+  const P = 980;
+  const halfW = Math.max(1, cabCat.w * 0.5);
+  const u = Math.max(0, Math.min(1, (handX - halfW) / halfW));
+  // Nghiệm chính xác ngược phép chiếu phối cảnh CSS 3D:
+  // edgeX(theta) = halfW + halfW*(1 - cos(theta))*P / (P - halfW*sin(theta)) = handX
+  // => P*cos(theta) - (u*halfW)*sin(theta) = P*(1 - u)
+  const A = P;
+  const B = u * halfW;
+  const C = P * (1 - u);
+  const R = Math.hypot(A, B);
+  const phi = Math.atan2(B, A);
+  const th = Math.acos(Math.max(-1, Math.min(1, C / R))) - phi;
+  const angDeg = Math.max(0, (th * 180) / Math.PI);
   setDoorAngleDeg(angDeg);
 }
 
@@ -13479,7 +13494,21 @@ function buildCabinetStaticBgUrl(themeId) {
   }
   ctx.fillStyle = archGrad;
   ctx.fill();
-  ctx.strokeStyle = isDark ? "rgba(255,252,244,0.08)" : isMid ? "rgba(180,210,250,0.15)" : "rgba(255,248,230,0.32)";
+  const archStrokeGrad = ctx.createLinearGradient(0, ay, 0, ay + ah);
+  if (isDark) {
+    archStrokeGrad.addColorStop(0, "rgba(255,252,244,0.015)");
+    archStrokeGrad.addColorStop(0.28, "rgba(255,252,244,0.055)");
+    archStrokeGrad.addColorStop(1, "rgba(255,252,244,0.03)");
+  } else if (isMid) {
+    archStrokeGrad.addColorStop(0, "rgba(180,210,250,0.02)");
+    archStrokeGrad.addColorStop(0.28, "rgba(180,210,250,0.08)");
+    archStrokeGrad.addColorStop(1, "rgba(180,210,250,0.04)");
+  } else {
+    archStrokeGrad.addColorStop(0, "rgba(255,248,230,0.06)");
+    archStrokeGrad.addColorStop(0.28, "rgba(255,248,230,0.22)");
+    archStrokeGrad.addColorStop(1, "rgba(255,248,230,0.12)");
+  }
+  ctx.strokeStyle = archStrokeGrad;
   ctx.lineWidth = 1;
   ctx.stroke();
   ctx.restore();
@@ -13516,77 +13545,82 @@ function buildCabinetStaticBgUrl(themeId) {
   ctx.stroke();
   ctx.restore();
 
-  // 6. Đèn LED thanh âm trần màu vàng kem ấm 3000K + luồng sáng hắt mềm xuống tủ (y hệt ảnh mẫu)
-  // 6a. Quầng sáng hắt rộng lan xuống khoang tủ
+  // 6. Ánh đèn tủ kính loang cực mịn (KHÔNG lộ viền thanh đèn & KHÔNG thấy ranh giới hình bầu dục!)
+  // 6a. Lớp tán sáng rộng phủ mềm gần hết khoang tủ theo hàm suy giảm mũ mượt tuyệt đối
   ctx.save();
-  ctx.scale(1.26, 0.78);
-  const lx = (w * 0.5) / 1.26;
-  const ly = 4 / 0.78;
-  const lightOuter = ctx.createRadialGradient(lx, ly, 4, lx, ly, 245);
+  ctx.scale(1.38, 1.02);
+  const lx = (w * 0.5) / 1.38;
+  const ly = -12 / 1.02;
+  const lightOuter = ctx.createRadialGradient(lx, ly, 4, lx, ly, 330);
   if (isDark) {
-    lightOuter.addColorStop(0, "rgba(255,234,174,0.46)");
-    lightOuter.addColorStop(0.24, "rgba(244,198,112,0.24)");
-    lightOuter.addColorStop(0.52, "rgba(216,166,84,0.095)");
-    lightOuter.addColorStop(0.78, "rgba(184,136,64,0.025)");
-    lightOuter.addColorStop(1, "rgba(184,136,64,0)");
+    lightOuter.addColorStop(0, "rgba(255,238,186,0.44)");
+    lightOuter.addColorStop(0.16, "rgba(250,214,136,0.29)");
+    lightOuter.addColorStop(0.32, "rgba(238,190,104,0.17)");
+    lightOuter.addColorStop(0.50, "rgba(218,168,84,0.088)");
+    lightOuter.addColorStop(0.68, "rgba(196,148,70,0.038)");
+    lightOuter.addColorStop(0.84, "rgba(176,130,60,0.012)");
+    lightOuter.addColorStop(1, "rgba(176,130,60,0)");
   } else if (isMid) {
-    lightOuter.addColorStop(0, "rgba(255,255,255,0.44)");
-    lightOuter.addColorStop(0.24, "rgba(232,244,255,0.22)");
-    lightOuter.addColorStop(0.52, "rgba(196,220,248,0.08)");
-    lightOuter.addColorStop(0.78, "rgba(166,196,232,0.02)");
-    lightOuter.addColorStop(1, "rgba(166,196,232,0)");
+    lightOuter.addColorStop(0, "rgba(255,255,255,0.42)");
+    lightOuter.addColorStop(0.16, "rgba(236,246,255,0.27)");
+    lightOuter.addColorStop(0.32, "rgba(214,232,252,0.15)");
+    lightOuter.addColorStop(0.50, "rgba(190,216,246,0.075)");
+    lightOuter.addColorStop(0.68, "rgba(168,198,236,0.032)");
+    lightOuter.addColorStop(0.84, "rgba(150,184,226,0.01)");
+    lightOuter.addColorStop(1, "rgba(150,184,226,0)");
   } else {
-    lightOuter.addColorStop(0, "rgba(255,240,192,0.52)");
-    lightOuter.addColorStop(0.26, "rgba(248,210,132,0.25)");
-    lightOuter.addColorStop(0.54, "rgba(228,182,100,0.09)");
-    lightOuter.addColorStop(1, "rgba(228,182,100,0)");
+    lightOuter.addColorStop(0, "rgba(255,244,204,0.48)");
+    lightOuter.addColorStop(0.18, "rgba(252,222,150,0.30)");
+    lightOuter.addColorStop(0.36, "rgba(242,198,116,0.16)");
+    lightOuter.addColorStop(0.56, "rgba(228,180,98,0.075)");
+    lightOuter.addColorStop(0.78, "rgba(214,166,88,0.022)");
+    lightOuter.addColorStop(1, "rgba(214,166,88,0)");
   }
   ctx.fillStyle = lightOuter;
-  ctx.fillRect(0, 0, w, h * 1.5);
+  ctx.fillRect(0, 0, w, h * 1.2);
   ctx.restore();
 
-  // 6b. Vầng hào quang ôm sát thanh LED ở trần tủ
+  // 6b. Quầng mềm trung gian nối mượt đỉnh đèn xuống luồng sáng (không tạo vệt cắt ngang)
   ctx.save();
-  const barX = w * 0.14;
-  const barW = w * 0.72;
-  const barY = 5;
-  ctx.save();
-  ctx.translate(w * 0.5, barY + 2);
-  ctx.scale(1.0, 0.16);
-  const barHalo = ctx.createRadialGradient(0, 0, 8, 0, 0, barW * 0.62);
+  ctx.translate(w * 0.5, 4);
+  ctx.scale(1.25, 0.34);
+  const midGlow = ctx.createRadialGradient(0, 0, 2, 0, 0, w * 0.44);
   if (isMid) {
-    barHalo.addColorStop(0, "rgba(255,255,255,0.72)");
-    barHalo.addColorStop(0.45, "rgba(226,242,255,0.34)");
-    barHalo.addColorStop(1, "rgba(226,242,255,0)");
+    midGlow.addColorStop(0, "rgba(255,255,255,0.52)");
+    midGlow.addColorStop(0.28, "rgba(238,248,255,0.28)");
+    midGlow.addColorStop(0.62, "rgba(210,232,254,0.08)");
+    midGlow.addColorStop(1, "rgba(210,232,254,0)");
   } else {
-    barHalo.addColorStop(0, "rgba(255,244,206,0.78)");
-    barHalo.addColorStop(0.45, "rgba(248,208,124,0.36)");
-    barHalo.addColorStop(1, "rgba(248,208,124,0)");
+    midGlow.addColorStop(0, "rgba(255,248,220,0.56)");
+    midGlow.addColorStop(0.28, "rgba(255,226,154,0.30)");
+    midGlow.addColorStop(0.62, "rgba(242,194,104,0.09)");
+    midGlow.addColorStop(1, "rgba(242,194,104,0)");
   }
-  ctx.fillStyle = barHalo;
+  ctx.fillStyle = midGlow;
   ctx.beginPath();
-  ctx.arc(0, 0, barW * 0.62, 0, Math.PI * 2);
+  ctx.arc(0, 0, w * 0.44, 0, Math.PI * 2);
   ctx.fill();
   ctx.restore();
 
-  // 6c. Thanh LED lõi sáng mềm gọn 3px ở đỉnh tủ
-  const tubeGrad = ctx.createLinearGradient(barX, 0, barX + barW, 0);
+  // 6c. Tâm đèn siêu mềm mờ viền hoà tan trực tiếp vào ánh sáng (dùng ellipse feather, 0 cạnh cứng!)
+  ctx.save();
+  ctx.translate(w * 0.5, 3);
+  ctx.scale(1.0, 0.055);
+  const coreGlow = ctx.createRadialGradient(0, 0, 4, 0, 0, w * 0.36);
   if (isMid) {
-    tubeGrad.addColorStop(0, "rgba(232,244,255,0)");
-    tubeGrad.addColorStop(0.14, "rgba(246,251,255,0.88)");
-    tubeGrad.addColorStop(0.5, "rgba(255,255,255,0.96)");
-    tubeGrad.addColorStop(0.86, "rgba(246,251,255,0.88)");
-    tubeGrad.addColorStop(1, "rgba(232,244,255,0)");
+    coreGlow.addColorStop(0, "rgba(255,255,255,0.92)");
+    coreGlow.addColorStop(0.38, "rgba(244,250,255,0.68)");
+    coreGlow.addColorStop(0.72, "rgba(222,238,255,0.22)");
+    coreGlow.addColorStop(1, "rgba(222,238,255,0)");
   } else {
-    tubeGrad.addColorStop(0, "rgba(255,232,168,0)");
-    tubeGrad.addColorStop(0.14, "rgba(255,244,208,0.90)");
-    tubeGrad.addColorStop(0.5, "rgba(255,250,228,0.98)");
-    tubeGrad.addColorStop(0.86, "rgba(255,244,208,0.90)");
-    tubeGrad.addColorStop(1, "rgba(255,232,168,0)");
+    coreGlow.addColorStop(0, "rgba(255,252,236,0.94)");
+    coreGlow.addColorStop(0.38, "rgba(255,240,198,0.70)");
+    coreGlow.addColorStop(0.72, "rgba(252,216,138,0.24)");
+    coreGlow.addColorStop(1, "rgba(252,216,138,0)");
   }
-  ctx.fillStyle = tubeGrad;
+  ctx.fillStyle = coreGlow;
   ctx.beginPath();
-  ctx.roundRect(barX, barY, barW, 2.8, 2);
+  ctx.arc(0, 0, w * 0.36, 0, Math.PI * 2);
   ctx.fill();
   ctx.restore();
 
@@ -13676,22 +13710,22 @@ function getDustSprite(key, isStar = false) {
   sc.width = 24;
   sc.height = 24;
   const sctx = sc.getContext("2d");
-  const g = sctx.createRadialGradient(12, 12, 0, 12, 12, 11);
-  const rgb = key === "mid" ? "238,248,255" : "255,234,178";
+  const g = sctx.createRadialGradient(12, 12, 0, 12, 12, 11.5);
+  const rgb = key === "mid" ? "238,248,255" : "255,238,186";
   g.addColorStop(0, "rgba(255,255,255,1)");
-  g.addColorStop(0.28, "rgba(255,255,255,0.88)");
-  g.addColorStop(0.58, `rgba(${rgb},0.34)`);
+  g.addColorStop(0.32, "rgba(255,255,255,0.95)");
+  g.addColorStop(0.60, `rgba(${rgb},0.46)`);
   g.addColorStop(1, `rgba(${rgb},0)`);
   sctx.fillStyle = g;
   sctx.fillRect(0, 0, 24, 24);
   if (isStar) {
-    sctx.strokeStyle = "rgba(255,255,255,0.92)";
-    sctx.lineWidth = 1.1;
+    sctx.strokeStyle = "rgba(255,255,255,0.98)";
+    sctx.lineWidth = 1.25;
     sctx.beginPath();
-    sctx.moveTo(4, 12);
-    sctx.lineTo(20, 12);
-    sctx.moveTo(12, 4);
-    sctx.lineTo(12, 20);
+    sctx.moveTo(3, 12);
+    sctx.lineTo(21, 12);
+    sctx.moveTo(12, 3);
+    sctx.lineTo(12, 21);
     sctx.stroke();
   }
   cabDust.sprites[ck] = sc;
@@ -13708,19 +13742,19 @@ function initCabinetDust(canvasEl) {
   cabDust.motes = [];
   if (!canvasEl) return;
 
-  const count = 34;
+  const count = 96;
   for (let i = 0; i < count; i++) {
     cabDust.motes.push({
       t: Math.random(),
-      spread: (Math.random() * 2 - 1) * 0.92,
-      speed: 0.015 + Math.random() * 0.024,
+      spread: (Math.random() * 2 - 1) * 0.98,
+      speed: 0.012 + Math.random() * 0.025,
       swayPhase: Math.random() * Math.PI * 2,
-      swayFreq: 0.5 + Math.random() * 0.85,
-      swayAmp: 3 + Math.random() * 6,
+      swayFreq: 0.45 + Math.random() * 0.95,
+      swayAmp: 4 + Math.random() * 9,
       twinklePhase: Math.random() * Math.PI * 2,
-      twinkleFreq: 1.7 + Math.random() * 2.5,
-      r: 0.95 + Math.random() * 1.0,
-      isStar: i % 4 === 0,
+      twinkleFreq: 1.6 + Math.random() * 2.8,
+      r: 0.72 + Math.random() * 1.15,
+      isStar: i % 3 === 0,
     });
   }
   syncCabinetDustSize(true);
@@ -13751,7 +13785,7 @@ function updateAndDrawCabinetDust(dt) {
   if (!syncCabinetDustSize(false)) return;
 
   cabDust.accum += dt;
-  if (cabDust.accum < 0.032) return;
+  if (cabDust.accum < 0.024) return;
   const stepDt = cabDust.accum;
   cabDust.accum = 0;
 
@@ -13773,21 +13807,22 @@ function updateAndDrawCabinetDust(dt) {
     m.t += m.speed * stepDt;
     if (m.t > 1) {
       m.t -= 1;
-      m.spread = (Math.random() * 2 - 1) * 0.92;
+      m.spread = (Math.random() * 2 - 1) * 0.98;
     }
 
-    const coneHalfW = w * (0.20 + m.t * 0.28);
+    // Vùng bụi mở rộng gần kín bề ngang và chiều sâu tủ
+    const coneHalfW = w * (0.37 + m.t * 0.14);
     const sway = Math.sin(cabDust.clock * m.swayFreq + m.swayPhase) * m.swayAmp;
     const px = w * 0.5 + m.spread * coneHalfW + sway;
-    const py = 8 + m.t * (h * 0.72);
+    const py = 6 + m.t * (h * 0.86);
 
     const vFade = Math.sin(Math.min(1, m.t) * Math.PI);
     const rawPulse = 0.5 + 0.5 * Math.sin(cabDust.clock * m.twinkleFreq + m.twinklePhase);
-    const alpha = Math.min(0.92, vFade * (0.30 + 0.65 * rawPulse * rawPulse));
+    const alpha = Math.min(1.0, vFade * (0.42 + 0.65 * rawPulse));
     if (alpha < 0.05) continue;
 
-    const useStar = m.isStar && rawPulse > 0.68;
-    const sz = m.r * (useStar ? 6.8 + rawPulse * 2.8 : 4.8 + rawPulse * 2.6);
+    const useStar = m.isStar && rawPulse > 0.58;
+    const sz = m.r * (useStar ? 7.4 + rawPulse * 3.0 : 5.2 + rawPulse * 2.8);
     ctx.globalAlpha = alpha;
     ctx.drawImage(useStar ? spriteStar : spriteDot, px - sz * 0.5, py - sz * 0.5, sz, sz);
   }
@@ -13855,7 +13890,7 @@ function triggerCabinetCatAction(actionType, onAct) {
       cabCat.x = cabCat.w - 44;
       syncCabinetCatHit();
     }
-  }, 2800);
+  }, 5400);
 }
 
 function updateAndDrawCabinetCat(dt) {
@@ -13911,12 +13946,12 @@ function updateAndDrawCabinetCat(dt) {
   }
 
   const homeX = cabCat.w - 44;
-  const pawReachX = 18; // Khoảng cách từ tâm mèo đến đầu bàn tay phải khi nắm mép cửa
+  const pawReachX = 19; // Khớp đúng đầu bàn tay phải khi nghiêng người kéo (-0.18 rad)
   const grabX = cabCat.w - pawReachX; // Đứng sát mép phải sao cho tay vừa chạm đúng mép cửa ở W
   const pullEndX = cabCat.w * 0.5 - pawReachX; // Kéo đến khi bàn tay phải (x + pawReachX) chạm đúng tâm W/2
   const midX = cabCat.w * 0.5;
-  const runSpeed = 190;
-  const pullSpeed = 112;
+  const runSpeed = Math.max(190, cabCat.w * 0.56);
+  const pullSpeed = Math.max(112, cabCat.w * 0.30);
 
   const stepCabGait = (inc) => {
     const prev = Math.floor(cabCat.gait / 2.6);
@@ -13962,11 +13997,13 @@ function updateAndDrawCabinetCat(dt) {
       cabCat.x += cabCat.dir * step;
     }
   } else if (cabCat.phase === "grabPause") {
-    // BƯỚC 2: Vươn tay nắm lấy cánh cửa đang mở (cánh cửa từ 104° khép nhẹ về 90° chạm đúng tay)
+    // BƯỚC 2: Vươn tay nắm lấy cánh cửa đang mở (khép từ 104° về đúng góc mép cửa chạm tay theo phối cảnh 3D)
     cabCat.timer += dt;
-    const p = Math.min(1, cabCat.timer / 0.16);
-    setDoorAngleDeg(104 - 14 * p);
-    if (cabCat.timer >= 0.16) {
+    const p = Math.min(1, cabCat.timer / 0.18);
+    const edgeAng = getCabinetEdgeAngleDeg();
+    setDoorAngleDeg(104 - (104 - edgeAng) * p);
+    if (cabCat.timer >= 0.18) {
+      setDoorAngleDeg(edgeAng);
       cabCat.phase = "pullClose";
       cabCat.timer = 0;
       SFX.catMeow("effort");
@@ -19271,7 +19308,7 @@ function catLoop(ts) {
     return;
   }
   catRafId = requestAnimationFrame(catLoop);
-  const isActiveAnim = capoo.state !== "idle" || capoo.expr !== "none" || capoo.particles.length > 0 || Math.abs(capoo.hopY) > 0.2 || capoo.isPetting;
+  const isActiveAnim = capoo.state !== "idle" || capoo.expr !== "none" || capoo.particles.length > 0 || Math.abs(capoo.hopY) > 0.2 || capoo.isPetting || Math.abs(capoo.squash) > 0.008 || Math.abs(capoo.squashV) > 0.08 || capoo.moveMix > 0.02 || Math.abs(capoo.tilt) > 0.008;
   // Khi ngồi nghỉ yên giảm vẽ xuống ~20fps để 0% tranh GPU với kệ sách; khi chạy/chạm giữ trọn 60fps mượt tuyệt đối
   if (!isActiveAnim && ts - lastCatDraw < 48) return;
   const dt = lastCatFrame ? Math.min(0.04, Math.max(0.004, (ts - lastCatFrame) / 1000)) : 0.016;
