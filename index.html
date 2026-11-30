@@ -4938,6 +4938,36 @@ body {
   transform: scale(0.95);
 }
 
+.mem-export-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.mem-export-bar .btn {
+  flex: 1 1 130px;
+  height: 34px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.mem-export-status {
+  padding: 9px 11px;
+  border-radius: 8px;
+  background: var(--surface-2);
+  border: 1px solid var(--line-strong);
+  font-size: 12px;
+  display: none;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.mem-export-status.show {
+  display: flex;
+}
+
 /* ============================
    LẬT BÌA 3D NHƯ CẦM SÁCH THẬT (CHỐNG NHÁY 100% TRÊN IOS SAFARI)
    ============================ */
@@ -13768,60 +13798,78 @@ function buildCabinetStaticBgUrl(themeId) {
   ctx.fill();
   ctx.restore();
 
-  // 7. Đáy tủ kính 3D hoàn chỉnh + quầng sáng đèn trần chiếu xuống + đổ bóng mềm giữa bệ đáy
-  const fy = h - 46;
+  // 7. Đáy tủ kính kiểu SÀN BÓNG (gương sơn mài/kính bóng) + phản chiếu vách gỗ + phản quang đèn trần + đổ bóng mềm
+  const fy = h - 54;
   const fh = h - fy;
 
-  // 7a. Bóng tiếp giáp chân vách phía trên mép đáy (ambient occlusion tạo chiều sâu hốc tủ)
-  const backAo = ctx.createLinearGradient(0, fy - 14, 0, fy);
+  // 7a. Bóng tiếp giáp chân vách phía trên mép sàn bóng (tạo chiều sâu chân tường)
+  const backAo = ctx.createLinearGradient(0, fy - 16, 0, fy);
   backAo.addColorStop(0, "rgba(0,0,0,0)");
-  backAo.addColorStop(1, isDark ? "rgba(0,0,0,0.52)" : isMid ? "rgba(3,8,16,0.54)" : "rgba(76,48,18,0.34)");
+  backAo.addColorStop(1, isDark ? "rgba(0,0,0,0.62)" : isMid ? "rgba(2,6,14,0.64)" : "rgba(68,42,14,0.38)");
   ctx.fillStyle = backAo;
-  ctx.fillRect(0, fy - 14, w, 14);
+  ctx.fillRect(0, fy - 16, w, 16);
 
-  // 7b. Mặt sàn đáy tủ kính theo chiều sâu phối cảnh
-  const fGrad = ctx.createLinearGradient(0, fy, 0, h);
-  if (isDark) {
-    fGrad.addColorStop(0, "#171513");
-    fGrad.addColorStop(0.28, "#25221E");
-    fGrad.addColorStop(0.76, "#211E1B");
-    fGrad.addColorStop(1, "#141210");
-  } else if (isMid) {
-    fGrad.addColorStop(0, "#0E1726");
-    fGrad.addColorStop(0.28, "#1A283F");
-    fGrad.addColorStop(0.76, "#162338");
-    fGrad.addColorStop(1, "#0C1422");
-  } else {
-    fGrad.addColorStop(0, "#A97D45");
-    fGrad.addColorStop(0.28, "#CAA168");
-    fGrad.addColorStop(0.76, "#BE945B");
-    fGrad.addColorStop(1, "#9B713B");
-  }
-  ctx.fillStyle = fGrad;
-  ctx.fillRect(0, fy, w, fh);
-
-  // 7c. Ánh sáng đèn trần rọi xuống giữa đáy tủ (tạo vầng sáng mềm trên mặt sàn đáy)
+  // 7b. Nền mặt sàn bóng (tông sâu giàu tương phản kiểu kính đen / gỗ phủ bóng gương)
   ctx.save();
   ctx.beginPath();
   ctx.rect(0, fy, w, fh);
   ctx.clip();
-  ctx.translate(w * 0.5, fy + fh * 0.46);
-  ctx.scale(1.0, 0.24);
+
+  const fGrad = ctx.createLinearGradient(0, fy, 0, h);
+  if (isDark) {
+    fGrad.addColorStop(0, "#0C0B0A");
+    fGrad.addColorStop(0.18, "#181614");
+    fGrad.addColorStop(0.55, "#1E1B18");
+    fGrad.addColorStop(0.88, "#141210");
+    fGrad.addColorStop(1, "#0B0A09");
+  } else if (isMid) {
+    fGrad.addColorStop(0, "#070E1A");
+    fGrad.addColorStop(0.18, "#111E32");
+    fGrad.addColorStop(0.55, "#16263E");
+    fGrad.addColorStop(0.88, "#0E1A2C");
+    fGrad.addColorStop(1, "#060C16");
+  } else {
+    fGrad.addColorStop(0, "#7C5629");
+    fGrad.addColorStop(0.18, "#A37840");
+    fGrad.addColorStop(0.55, "#B5894F");
+    fGrad.addColorStop(0.88, "#946A35");
+    fGrad.addColorStop(1, "#724E22");
+  }
+  ctx.fillStyle = fGrad;
+  ctx.fillRect(0, fy, w, fh);
+
+  // 7c. Phản chiếu mờ các nan vách gỗ dọc xuống mặt sàn bóng (tạo hiệu ứng mặt gương rõ rệt)
+  for (let x = 0; x < w; x += 16) {
+    const slatRef = ctx.createLinearGradient(0, fy, 0, h);
+    slatRef.addColorStop(
+      0,
+      isDark ? "rgba(255,244,220,0.065)" : isMid ? "rgba(210,232,255,0.08)" : "rgba(255,248,230,0.14)"
+    );
+    slatRef.addColorStop(0.65, "rgba(255,255,255,0.015)");
+    slatRef.addColorStop(1, "rgba(255,255,255,0)");
+    ctx.fillStyle = slatRef;
+    ctx.fillRect(x, fy, 2, fh);
+  }
+
+  // 7d. Phản quang đèn trần chiếu xuống sàn bóng — 2 lớp (vầng sáng rộng + vệt bóng gương sắc hơn ở tâm)
+  ctx.save();
+  ctx.translate(w * 0.5, fy + fh * 0.44);
+  ctx.scale(1.0, 0.28);
   const floorPool = ctx.createRadialGradient(0, 0, 8, 0, 0, w * 0.46);
   if (isDark) {
-    floorPool.addColorStop(0, "rgba(255,236,180,0.30)");
-    floorPool.addColorStop(0.42, "rgba(244,202,120,0.14)");
-    floorPool.addColorStop(0.76, "rgba(218,168,84,0.035)");
+    floorPool.addColorStop(0, "rgba(255,238,184,0.36)");
+    floorPool.addColorStop(0.38, "rgba(246,206,124,0.17)");
+    floorPool.addColorStop(0.72, "rgba(218,168,84,0.04)");
     floorPool.addColorStop(1, "rgba(218,168,84,0)");
   } else if (isMid) {
-    floorPool.addColorStop(0, "rgba(232,245,255,0.28)");
-    floorPool.addColorStop(0.42, "rgba(196,222,252,0.13)");
-    floorPool.addColorStop(0.76, "rgba(164,198,240,0.03)");
+    floorPool.addColorStop(0, "rgba(238,248,255,0.34)");
+    floorPool.addColorStop(0.38, "rgba(200,226,255,0.16)");
+    floorPool.addColorStop(0.72, "rgba(164,198,240,0.038)");
     floorPool.addColorStop(1, "rgba(164,198,240,0)");
   } else {
-    floorPool.addColorStop(0, "rgba(255,248,220,0.44)");
-    floorPool.addColorStop(0.42, "rgba(255,232,172,0.20)");
-    floorPool.addColorStop(0.76, "rgba(244,204,126,0.05)");
+    floorPool.addColorStop(0, "rgba(255,250,226,0.52)");
+    floorPool.addColorStop(0.38, "rgba(255,234,178,0.24)");
+    floorPool.addColorStop(0.72, "rgba(244,204,126,0.055)");
     floorPool.addColorStop(1, "rgba(244,204,126,0)");
   }
   ctx.fillStyle = floorPool;
@@ -13830,9 +13878,44 @@ function buildCabinetStaticBgUrl(themeId) {
   ctx.fill();
   ctx.restore();
 
-  // 7d. Đổ bóng hai bên góc đáy tủ (vùng tối ngoài nón sáng đèn trần)
+  // Vệt phản quang gương dài đổ dọc từ chân vách ra mép trước sàn bóng
+  ctx.save();
+  ctx.translate(w * 0.5, fy + fh * 0.34);
+  ctx.scale(1.0, 0.38);
+  const specStreak = ctx.createRadialGradient(0, 0, 4, 0, 0, w * 0.25);
+  if (isDark) {
+    specStreak.addColorStop(0, "rgba(255,248,224,0.34)");
+    specStreak.addColorStop(0.45, "rgba(255,226,158,0.14)");
+    specStreak.addColorStop(1, "rgba(255,226,158,0)");
+  } else if (isMid) {
+    specStreak.addColorStop(0, "rgba(255,255,255,0.34)");
+    specStreak.addColorStop(0.45, "rgba(218,238,255,0.14)");
+    specStreak.addColorStop(1, "rgba(218,238,255,0)");
+  } else {
+    specStreak.addColorStop(0, "rgba(255,254,244,0.46)");
+    specStreak.addColorStop(0.45, "rgba(255,240,198,0.18)");
+    specStreak.addColorStop(1, "rgba(255,240,198,0)");
+  }
+  ctx.fillStyle = specStreak;
+  ctx.beginPath();
+  ctx.arc(0, 0, w * 0.25, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+
+  // 7e. Vệt bóng láng chéo tinh tế của lớp kính/sơn mài phủ bóng (gloss sheen sweep)
+  const diagSheen = ctx.createLinearGradient(w * 0.14, fy, w * 0.72, h);
+  diagSheen.addColorStop(0, "rgba(255,255,255,0)");
+  diagSheen.addColorStop(0.36, "rgba(255,255,255,0)");
+  diagSheen.addColorStop(0.48, isMid ? "rgba(235,246,255,0.11)" : isDark ? "rgba(255,246,220,0.095)" : "rgba(255,252,240,0.18)");
+  diagSheen.addColorStop(0.56, isMid ? "rgba(235,246,255,0.04)" : isDark ? "rgba(255,246,220,0.035)" : "rgba(255,252,240,0.06)");
+  diagSheen.addColorStop(0.68, "rgba(255,255,255,0)");
+  diagSheen.addColorStop(1, "rgba(255,255,255,0)");
+  ctx.fillStyle = diagSheen;
+  ctx.fillRect(0, fy, w, fh);
+
+  // 7f. Đổ bóng hai bên góc sàn (ngoài vùng nón sáng đèn trần)
   const sideFloorVig = ctx.createLinearGradient(0, 0, w, 0);
-  const edgeCol = isDark ? "rgba(0,0,0,0.52)" : isMid ? "rgba(3,8,16,0.50)" : "rgba(74,46,16,0.30)";
+  const edgeCol = isDark ? "rgba(0,0,0,0.62)" : isMid ? "rgba(2,6,14,0.58)" : "rgba(62,38,12,0.36)";
   sideFloorVig.addColorStop(0, edgeCol);
   sideFloorVig.addColorStop(0.24, "rgba(0,0,0,0)");
   sideFloorVig.addColorStop(0.76, "rgba(0,0,0,0)");
@@ -13840,33 +13923,35 @@ function buildCabinetStaticBgUrl(themeId) {
   ctx.fillStyle = sideFloorVig;
   ctx.fillRect(0, fy, w, fh);
 
-  // 7e. Đổ bóng mềm của cụm vật phẩm dưới ánh đèn trần xuống ngay giữa đáy tủ (2 lớp umbra + penumbra)
+  // 7g. Đổ bóng mềm của cụm vật phẩm dưới ánh đèn trần in lên mặt sàn bóng (2 lớp umbra + penumbra)
   ctx.save();
-  ctx.translate(w * 0.5, fy + fh * 0.50);
+  ctx.translate(w * 0.5, fy + fh * 0.52);
   ctx.scale(1.0, 0.145);
-  const castPenumbra = ctx.createRadialGradient(0, 0, 10, 0, 0, 142);
-  castPenumbra.addColorStop(0, isDark ? "rgba(0,0,0,0.56)" : isMid ? "rgba(2,6,14,0.58)" : "rgba(62,38,14,0.38)");
-  castPenumbra.addColorStop(0.45, isDark ? "rgba(0,0,0,0.30)" : isMid ? "rgba(2,6,14,0.32)" : "rgba(62,38,14,0.18)");
-  castPenumbra.addColorStop(0.78, isDark ? "rgba(0,0,0,0.08)" : isMid ? "rgba(2,6,14,0.09)" : "rgba(62,38,14,0.04)");
+  const castPenumbra = ctx.createRadialGradient(0, 0, 10, 0, 0, 146);
+  castPenumbra.addColorStop(0, isDark ? "rgba(0,0,0,0.62)" : isMid ? "rgba(2,5,12,0.64)" : "rgba(54,32,10,0.44)");
+  castPenumbra.addColorStop(0.46, isDark ? "rgba(0,0,0,0.32)" : isMid ? "rgba(2,5,12,0.34)" : "rgba(54,32,10,0.20)");
+  castPenumbra.addColorStop(0.78, isDark ? "rgba(0,0,0,0.08)" : isMid ? "rgba(2,5,12,0.09)" : "rgba(54,32,10,0.04)");
   castPenumbra.addColorStop(1, "rgba(0,0,0,0)");
   ctx.fillStyle = castPenumbra;
   ctx.beginPath();
-  ctx.arc(0, 0, 142, 0, Math.PI * 2);
+  ctx.arc(0, 0, 146, 0, Math.PI * 2);
   ctx.fill();
   ctx.restore();
 
-  // 7f. Mép vát sau nhẹ dịu chỉ bắt sáng đèn ở giữa (không tạo vạch trắng cứng hết chiều ngang)
+  ctx.restore();
+
+  // 7h. Mép vát phản quang nhẹ chỉ bắt sáng đèn ở giữa sàn bóng (không lộ vạch cứng ở 2 mép)
   const rimGrad = ctx.createLinearGradient(0, 0, w, 0);
   rimGrad.addColorStop(0, "rgba(255,255,255,0)");
-  rimGrad.addColorStop(0.24, isMid ? "rgba(210,232,255,0.08)" : isDark ? "rgba(255,236,188,0.08)" : "rgba(255,248,224,0.16)");
-  rimGrad.addColorStop(0.5, isMid ? "rgba(240,248,255,0.22)" : isDark ? "rgba(255,242,202,0.22)" : "rgba(255,252,236,0.36)");
-  rimGrad.addColorStop(0.76, isMid ? "rgba(210,232,255,0.08)" : isDark ? "rgba(255,236,188,0.08)" : "rgba(255,248,224,0.16)");
+  rimGrad.addColorStop(0.22, isMid ? "rgba(210,234,255,0.12)" : isDark ? "rgba(255,238,194,0.12)" : "rgba(255,250,232,0.22)");
+  rimGrad.addColorStop(0.5, isMid ? "rgba(246,252,255,0.34)" : isDark ? "rgba(255,246,210,0.32)" : "rgba(255,254,242,0.52)");
+  rimGrad.addColorStop(0.78, isMid ? "rgba(210,234,255,0.12)" : isDark ? "rgba(255,238,194,0.12)" : "rgba(255,250,232,0.22)");
   rimGrad.addColorStop(1, "rgba(255,255,255,0)");
   ctx.fillStyle = rimGrad;
   ctx.fillRect(0, fy, w, 1.5);
 
-  // Viền gờ tối phía trước sát mép dưới tủ
-  ctx.fillStyle = isDark ? "rgba(0,0,0,0.45)" : isMid ? "rgba(2,6,14,0.48)" : "rgba(74,46,16,0.24)";
+  // Viền gờ tối sắc phía trước sát mép dưới tủ
+  ctx.fillStyle = isDark ? "rgba(0,0,0,0.55)" : isMid ? "rgba(2,6,14,0.58)" : "rgba(62,38,12,0.28)";
   ctx.fillRect(0, h - 3, w, 3);
 
   const url = c.toDataURL("image/png");
@@ -21985,34 +22070,73 @@ function openTimelapseModal(initialMode = null) {
 
   const MEM_BGM_IDB_KEY = "tusach_mem_bgm_demons_v1";
 
+  // Helper parse dữ liệu ảnh từ slide (Polaroid hoặc Collage) để vẽ Canvas xuất ảnh/video HD
+  const extractSlideMedia = (sl) => {
+    if (!sl || !sl.mediaHtml) return null;
+    const tmp = document.createElement("div");
+    tmp.innerHTML = sl.mediaHtml;
+    const pol = tmp.querySelector(".mem-polaroid");
+    if (pol) {
+      const img = pol.querySelector("img");
+      const cap = pol.querySelector(".mem-polaroid-cap");
+      const st = pol.getAttribute("style") || "";
+      const rotM = st.match(/rotate\(\s*([+-]?[\d.]+)deg\s*\)/i);
+      return {
+        type: "polaroid",
+        src: img ? img.getAttribute("src") || "" : "",
+        cap: cap ? cap.textContent || "" : "",
+        rotDeg: rotM ? Number(rotM[1]) : -2.5,
+      };
+    }
+    const colImgs = [...tmp.querySelectorAll(".mem-collage-item img")]
+      .map((im) => im.getAttribute("src") || "")
+      .filter(Boolean);
+    if (colImgs.length) {
+      return { type: "collage", srcs: colImgs };
+    }
+    return null;
+  };
+
   // Bộ phát nhạc nền Kỷ niệm: "Demons — Imagine Dragons"
-  // Ưu tiên: (1) File MP3 gốc bạn đã chọn lưu trong máy -> (2) File ./demons.mp3 đặt cùng thư mục GitHub -> (3) Bản phối Piano + Pad Eb-major 90 BPM dựng sẵn bằng Web Audio (chạy tức thì, 0 cần mạng!)
+  // Dùng hoàn toàn Web Audio API (decodeAudioData + GainNode) -> chạy mượt 100% trên iPhone Safari (chỉnh âm lượng/tắt tiếng thật, lưu ArrayBuffer siêu bền vào IndexedDB, VÀ thu được luôn nhạc vào Video xuất ra!)
   const createDemonsBgmPlayer = (onStateChange) => {
     let active = false;
     let muted = false;
     let sourceLabel = "Demons · Piano";
-    let mode = "none"; // "audio" | "synth"
-    let audioEl = null;
-    let objUrl = "";
+    let mode = "none"; // "buffer" | "synth"
+    let decodedBuf = null;
+    let bufSource = null;
+    let busGain = null;
+    let recordDest = null;
     let synthTimer = null;
     let synthMaster = null;
     let synthDelay = null;
     let synthStep = 0;
-    let fadeTimer = null;
 
     const notify = () => {
-      if (typeof onStateChange === "function") onStateChange({ muted, label: sourceLabel, mode });
+      if (typeof onStateChange === "function") {
+        onStateChange({ muted, label: sourceLabel, mode, isCustom: mode === "buffer" });
+      }
     };
 
-    const stopAudioEl = () => {
-      if (fadeTimer) { clearInterval(fadeTimer); fadeTimer = null; }
-      if (audioEl) {
-        try { audioEl.pause(); audioEl.src = ""; } catch {}
-        audioEl = null;
+    const ensureBus = (ctx) => {
+      if (!ctx) return null;
+      if (!busGain) {
+        busGain = ctx.createGain();
+        busGain.gain.setValueAtTime(muted ? 0.0001 : 1.0, ctx.currentTime);
+        busGain.connect(ctx.destination);
+        if (recordDest) {
+          try { busGain.connect(recordDest); } catch {}
+        }
       }
-      if (objUrl) {
-        try { URL.revokeObjectURL(objUrl); } catch {}
-        objUrl = "";
+      return busGain;
+    };
+
+    const stopBufferSrc = () => {
+      if (bufSource) {
+        try { bufSource.stop(); } catch {}
+        try { bufSource.disconnect(); } catch {}
+        bufSource = null;
       }
     };
 
@@ -22022,7 +22146,7 @@ function openTimelapseModal(initialMode = null) {
         try {
           const now = audioCtx.currentTime;
           synthMaster.gain.cancelScheduledValues(now);
-          synthMaster.gain.setTargetAtTime(0.0001, now, 0.08);
+          synthMaster.gain.setTargetAtTime(0.0001, now, 0.06);
         } catch {}
       }
       const oldM = synthMaster;
@@ -22032,13 +22156,57 @@ function openTimelapseModal(initialMode = null) {
       setTimeout(() => {
         try { oldM?.disconnect(); } catch {}
         try { oldD?.disconnect(); } catch {}
-      }, 320);
+      }, 280);
+    };
+
+    const playDecodedBuffer = (audioBuf, label, offsetSec = 0) => {
+      if (!active || !audioBuf) return false;
+      const ctx = ensureAudioCtx();
+      if (!ctx) return false;
+      stopSynth();
+      stopBufferSrc();
+      const bus = ensureBus(ctx);
+      if (ctx.state !== "running") ctx.resume().catch(() => {});
+
+      const src = ctx.createBufferSource();
+      src.buffer = audioBuf;
+      src.loop = true;
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(0.0001, ctx.currentTime);
+      g.gain.linearRampToValueAtTime(0.75, ctx.currentTime + 0.45);
+      src.connect(g);
+      g.connect(bus);
+      const safeOff = audioBuf.duration > 0 ? offsetSec % audioBuf.duration : 0;
+      src.start(0, safeOff);
+
+      decodedBuf = audioBuf;
+      bufSource = src;
+      mode = "buffer";
+      sourceLabel = label;
+      notify();
+      return true;
+    };
+
+    const decodeArrayBufferSafe = async (ctx, rawArrBuf) => {
+      // Clone buffer vì decodeAudioData sẽ detach ArrayBuffer trên Safari
+      const copy = rawArrBuf.slice(0);
+      return await new Promise((resolve, reject) => {
+        let settled = false;
+        const ok = (b) => { if (!settled) { settled = true; resolve(b); } };
+        const fail = (e) => { if (!settled) { settled = true; reject(e || new Error("Decode error")); } };
+        try {
+          const p = ctx.decodeAudioData(copy, ok, fail);
+          if (p && typeof p.then === "function") p.then(ok, fail);
+        } catch (err) {
+          fail(err);
+        }
+      });
     };
 
     // Bản phối felt-piano + pad + nhịp trống trầm "Demons" (Eb Major · 90 BPM · I–V–vi–IV)
     const startSynth = () => {
       if (!active) return;
-      stopAudioEl();
+      stopBufferSrc();
       stopSynth();
       mode = "synth";
       sourceLabel = "Demons · Piano";
@@ -22046,16 +22214,16 @@ function openTimelapseModal(initialMode = null) {
 
       const ctx = ensureAudioCtx();
       if (!ctx) return;
+      const bus = ensureBus(ctx);
 
       const master = ctx.createGain();
       master.gain.setValueAtTime(0.0001, ctx.currentTime);
-      master.gain.linearRampToValueAtTime(muted ? 0.0001 : 0.72, ctx.currentTime + 0.55);
+      master.gain.linearRampToValueAtTime(0.72, ctx.currentTime + 0.55);
 
       const lpMaster = ctx.createBiquadFilter();
       lpMaster.type = "lowpass";
       lpMaster.frequency.value = 3400;
 
-      // Echo không gian ấm (8th-note delay)
       const delay = ctx.createDelay(1.0);
       delay.delayTime.value = 0.333;
       const fb = ctx.createGain();
@@ -22073,7 +22241,7 @@ function openTimelapseModal(initialMode = null) {
       fb.connect(delay);
       delayLp.connect(wet);
       wet.connect(master);
-      master.connect(ctx.destination);
+      master.connect(bus);
 
       synthMaster = master;
       synthDelay = delay;
@@ -22091,15 +22259,11 @@ function openTimelapseModal(initialMode = null) {
         { bass: N.Ab2, pad: [N.Ab2, N.Eb3, N.C4], arp: [N.Ab2, N.Eb3, N.Ab3, N.C4, N.Eb3, N.Ab3, N.C4, N.Eb3] },
       ];
 
-      // Giai điệu điệp khúc "When you feel my heat / Look into my eyes / It's where my demons hide..." (64 bước nốt móc đơn = 8 ô nhịp)
-      // null = nghỉ/ngân tiếp
       const melody = [
-        // Phrase 1 (Bars 1-4): "When you feel my heat / Look into my eyes / It's where my demons hide / It's where my demons hide"
         [N.Bb4, 0.45], [N.Bb4, 0.45], [N.Bb4, 0.45], [N.G4, 0.48], [N.G4, 0.95], null, [N.G4, 0.45], [N.G4, 0.45],
         [N.G4, 0.45],  [N.F4, 0.48],  [N.F4, 1.35],  null,         null,         [N.F4, 0.45], [N.G4, 0.45], [N.G4, 0.45],
         [N.G4, 0.45],  [N.Eb4, 0.48], [N.Eb4, 1.35], null,         null,         [N.Eb4, 0.45], [N.F4, 0.45], [N.G4, 0.45],
         [N.F4, 0.45],  [N.Eb4, 0.48], [N.Eb4, 1.45], null,         null,         [N.Eb4, 0.5], [N.Ab4, 0.5], [N.Bb4, 0.5],
-        // Phrase 2 (Bars 5-8): "Don't get too close / It's dark inside / It's where my demons hide..." (với sắc thái bay hơn ở quãng 8 nhẹ)
         [N.Bb4, 0.48], [N.Bb4, 0.48], [N.C5, 0.48],  [N.Bb4, 0.5], [N.G4, 1.05], null, [N.G4, 0.45], [N.Ab4, 0.45],
         [N.G4, 0.48],  [N.F4, 0.48],  [N.F4, 1.35],  null,         null,         [N.F4, 0.45], [N.G4, 0.45], [N.Bb4, 0.45],
         [N.G4, 0.48],  [N.Eb4, 0.5],  [N.Eb4, 1.35], null,         null,         [N.Eb4, 0.45], [N.F4, 0.45], [N.G4, 0.45],
@@ -22171,14 +22335,12 @@ function openTimelapseModal(initialMode = null) {
         o.stop(time + 0.25);
       };
 
-      const eighthSec = 60 / 90 / 2; // 0.3333s (90 BPM)
+      const eighthSec = 60 / 90 / 2;
       synthStep = 0;
 
       const scheduleStep = () => {
         if (!active || !synthMaster) return;
-        if (ctx.state !== "running") {
-          ctx.resume().catch(() => {});
-        }
+        if (ctx.state !== "running") ctx.resume().catch(() => {});
         const now = ctx.currentTime + 0.03;
         const stepInLoop = synthStep % melody.length;
         const barIdx = Math.floor(stepInLoop / 8) % 4;
@@ -22192,12 +22354,10 @@ function openTimelapseModal(initialMode = null) {
         if (beatStep === 0 || beatStep === 4) {
           playSoftKick(now);
         }
-        // Rải hợp âm piano êm dịu
         const arpNote = ch.arp[beatStep];
         if (arpNote) {
           playPianoNote(arpNote, eighthSec * 1.9, beatStep % 2 === 0 ? 0.052 : 0.038, now, false);
         }
-        // Giai điệu chính "Demons"
         const mel = melody[stepInLoop];
         if (mel) {
           const [freq, durBeats] = mel;
@@ -22214,123 +22374,491 @@ function openTimelapseModal(initialMode = null) {
       synthTimer = setInterval(scheduleStep, Math.round(eighthSec * 1000));
     };
 
-    const startAudioSource = (srcUrl, label, revokeAfter = false) =>
-      new Promise((resolve) => {
-        if (!active) return resolve(false);
-        stopAudioEl();
-        const a = new Audio();
-        a.loop = true;
-        a.preload = "auto";
-        a.volume = 0;
-        if (revokeAfter) objUrl = srcUrl;
-        audioEl = a;
-        let settled = false;
-        const done = (ok) => {
-          if (settled) return;
-          settled = true;
-          clearTimeout(failGuard);
-          resolve(ok);
-        };
-        const failGuard = setTimeout(() => done(false), 3200);
-        a.addEventListener("error", () => done(false), { once: true });
-        a.addEventListener(
-          "canplay",
-          () => {
-            if (!active || audioEl !== a) return done(false);
-            a.play()
-              .then(() => {
-                mode = "audio";
-                sourceLabel = label;
-                stopSynth();
-                if (muted) {
-                  a.volume = 0;
-                } else {
-                  let v = 0;
-                  fadeTimer = setInterval(() => {
-                    if (!active || audioEl !== a || muted) {
-                      clearInterval(fadeTimer);
-                      fadeTimer = null;
-                      return;
-                    }
-                    v = Math.min(0.55, v + 0.05);
-                    a.volume = v;
-                    if (v >= 0.55) {
-                      clearInterval(fadeTimer);
-                      fadeTimer = null;
-                    }
-                  }, 55);
-                }
-                notify();
-                done(true);
-              })
-              .catch(() => done(false));
-          },
-          { once: true }
-        );
-        a.src = srcUrl;
-        try { a.load(); } catch {}
-      });
+    const syncBusMute = () => {
+      if (busGain && audioCtx) {
+        const now = audioCtx.currentTime;
+        busGain.gain.cancelScheduledValues(now);
+        busGain.gain.setTargetAtTime(muted ? 0.0001 : 1.0, now, 0.05);
+      }
+    };
 
     return {
       async start() {
         active = true;
         muted = !isSoundOn();
-        // 1. Thử file MP3 người dùng đã lưu trong máy (IndexedDB)
-        try {
-          const savedRec = await idbGet(MEM_BGM_IDB_KEY);
-          if (active && savedRec && savedRec.blob) {
-            const url = URL.createObjectURL(savedRec.blob);
-            const ok = await startAudioSource(url, savedRec.name || "Demons · MP3", true);
-            if (ok) return;
-          }
-        } catch {}
-        // 2. Thử tự tải file ./demons.mp3 đặt cùng thư mục GitHub Pages
-        if (active) {
-          const okLocal = await startAudioSource("./demons.mp3", "Demons · Imagine Dragons", false);
-          if (okLocal) return;
+        const ctx = ensureAudioCtx();
+        if (ctx) ensureBus(ctx);
+
+        // 1. Nạp file MP3 gốc đã lưu trong máy (IndexedDB — hỗ trợ cả ArrayBuffer mới lẫn Blob cũ)
+        if (ctx) {
+          try {
+            const savedRec = await idbGet(MEM_BGM_IDB_KEY);
+            if (active && savedRec) {
+              const rawBuf =
+                savedRec.buffer instanceof ArrayBuffer
+                  ? savedRec.buffer
+                  : savedRec.blob && typeof savedRec.blob.arrayBuffer === "function"
+                  ? await savedRec.blob.arrayBuffer()
+                  : null;
+              if (active && rawBuf && rawBuf.byteLength > 1000) {
+                const ab = await decodeArrayBufferSafe(ctx, rawBuf);
+                if (active && playDecodedBuffer(ab, savedRec.name || "Demons · MP3")) return;
+              }
+            }
+          } catch {}
+
+          // 2. Thử tự tải file ./demons.mp3 đặt cùng thư mục GitHub Pages
+          try {
+            const res = await fetchWithTimeout("./demons.mp3", { cache: "force-cache" }, 4500);
+            if (active && res.ok) {
+              const rawBuf = await res.arrayBuffer();
+              if (active && rawBuf.byteLength > 1000) {
+                const ab = await decodeArrayBufferSafe(ctx, rawBuf);
+                if (active && playDecodedBuffer(ab, "Demons · Imagine Dragons")) return;
+              }
+            }
+          } catch {}
         }
-        // 3. Tự phát ngay bản phối Piano + Pad "Demons" tích hợp sẵn
+
+        // 3. Tự phát ngay bản phối Piano + Pad "Demons" dựng sẵn
         if (active) startSynth();
       },
       async setCustomFile(file) {
         if (!file) return false;
-        const cleanName = (file.name || "Demons.mp3").replace(/\.[^.]+$/, "").slice(0, 28);
+        const ctx = ensureAudioCtx();
+        if (!ctx) return false;
+        if (ctx.state !== "running") ctx.resume().catch(() => {});
+        const cleanName = (file.name || "Demons.mp3").replace(/\.[^.]+$/, "").slice(0, 26);
         try {
-          await idbSet(MEM_BGM_IDB_KEY, { blob: file, name: cleanName, savedAt: Date.now() });
+          const rawBuf = await file.arrayBuffer();
+          if (!rawBuf || rawBuf.byteLength < 512) return false;
+          const ab = await decodeArrayBufferSafe(ctx, rawBuf);
+          muted = false;
+          syncBusMute();
+          const ok = playDecodedBuffer(ab, cleanName);
+          if (ok) {
+            // Lưu bản ArrayBuffer thuần vào IndexedDB (ổn định 100% trên iPhone Safari)
+            idbSet(MEM_BGM_IDB_KEY, {
+              buffer: rawBuf,
+              mimeType: file.type || "audio/mpeg",
+              name: cleanName,
+              savedAt: Date.now(),
+            }).catch(() => {});
+            return true;
+          }
         } catch {}
+        return false;
+      },
+      async resetToPiano() {
+        try { await idbSet(MEM_BGM_IDB_KEY, null); } catch {}
+        decodedBuf = null;
         muted = false;
-        const url = URL.createObjectURL(file);
-        const ok = await startAudioSource(url, cleanName, true);
-        if (!ok) {
-          startSynth();
-          return false;
+        syncBusMute();
+        startSynth();
+      },
+      attachRecorderDest() {
+        const ctx = ensureAudioCtx();
+        if (!ctx || typeof ctx.createMediaStreamDestination !== "function") return null;
+        const bus = ensureBus(ctx);
+        if (!recordDest) {
+          recordDest = ctx.createMediaStreamDestination();
         }
-        return true;
+        try { bus.connect(recordDest); } catch {}
+        // Đảm bảo có tiếng phát ra khi xuất video
+        if (muted) {
+          muted = false;
+          syncBusMute();
+          notify();
+        }
+        if (mode === "buffer" && decodedBuf) {
+          playDecodedBuffer(decodedBuf, sourceLabel, 0);
+        } else {
+          startSynth();
+        }
+        return recordDest.stream;
+      },
+      detachRecorderDest() {
+        if (busGain && recordDest) {
+          try { busGain.disconnect(recordDest); } catch {}
+        }
+        recordDest = null;
       },
       toggleMute() {
         muted = !muted;
-        if (mode === "audio" && audioEl) {
-          audioEl.volume = muted ? 0 : 0.55;
-          if (!muted && audioEl.paused) audioEl.play().catch(() => {});
-        } else if (mode === "synth") {
-          if (!muted && !synthMaster) {
-            startSynth();
-          } else if (synthMaster && audioCtx) {
-            const now = audioCtx.currentTime;
-            synthMaster.gain.cancelScheduledValues(now);
-            synthMaster.gain.setTargetAtTime(muted ? 0.0001 : 0.72, now, 0.06);
-          }
-        } else if (!muted) {
+        if (!muted && mode === "none") {
           startSynth();
         }
+        if (audioCtx && audioCtx.state !== "running" && !muted) {
+          audioCtx.resume().catch(() => {});
+        }
+        syncBusMute();
         notify();
       },
       stop() {
         active = false;
-        stopAudioEl();
+        this.detachRecorderDest();
+        stopBufferSrc();
         stopSynth();
+        if (busGain) {
+          try { busGain.disconnect(); } catch {}
+          busGain = null;
+        }
       },
     };
+  };
+
+  // ==============================================================
+  // BỘ VẼ CANVAS HD CHO KỶ NIỆM (XUẤT ẢNH 1080×1920 & VIDEO 720×1280)
+  // ==============================================================
+  const loadCanvasImgSafe = (src) =>
+    new Promise((resolve) => {
+      if (!src) return resolve(null);
+      const im = new Image();
+      if (!src.startsWith("blob:") && !src.startsWith("data:")) {
+        im.crossOrigin = "anonymous";
+      }
+      im.onload = () => resolve(im);
+      im.onerror = () => resolve(null);
+      im.src = src;
+    });
+
+  const rrPath = (c, x, y, w, h, r) => {
+    const rad = Math.min(r, w / 2, h / 2);
+    c.beginPath();
+    c.moveTo(x + rad, y);
+    c.arcTo(x + w, y, x + w, y + h, rad);
+    c.arcTo(x + w, y + h, x, y + h, rad);
+    c.arcTo(x, y + h, x, y, rad);
+    c.arcTo(x, y, x + w, y, rad);
+    c.closePath();
+  };
+
+  const drawImgCover = (c, img, x, y, w, h) => {
+    if (!img || !img.naturalWidth || !img.naturalHeight) return;
+    const sc = Math.max(w / img.naturalWidth, h / img.naturalHeight);
+    const dw = img.naturalWidth * sc;
+    const dh = img.naturalHeight * sc;
+    try {
+      c.drawImage(img, x + (w - dw) / 2, y + (h - dh) / 2, dw, dh);
+    } catch {}
+  };
+
+  const wrapCanvasLines = (c, text, maxW, maxLines = 4) => {
+    const words = String(text || "").trim().split(/\s+/).filter(Boolean);
+    if (!words.length) return [];
+    const lines = [];
+    let cur = words[0];
+    for (let i = 1; i < words.length; i++) {
+      const test = cur + " " + words[i];
+      if (c.measureText(test).width <= maxW) {
+        cur = test;
+      } else {
+        lines.push(cur);
+        cur = words[i];
+        if (lines.length === maxLines - 1) {
+          const rest = words.slice(i).join(" ");
+          let clipped = rest;
+          while (clipped.length > 3 && c.measureText(clipped + "…").width > maxW) {
+            clipped = clipped.slice(0, -1);
+          }
+          lines.push(clipped === rest ? clipped : clipped + "…");
+          return lines;
+        }
+      }
+    }
+    lines.push(cur);
+    return lines;
+  };
+
+  const drawMemorySlideFrame = (ctx, W, H, slideObj, slideIndex, totalSlides, barProgress, loadedImgMap, enterAlpha = 1) => {
+    const s = W / 720; // tỷ lệ chuẩn hóa cho cả 720x1280 lẫn 1080x1920
+    ctx.save();
+
+    // 1. Nền gradient đậm ấm chuẩn thẻ Kỷ niệm
+    const bg = ctx.createLinearGradient(0, 0, W * 0.45, H);
+    bg.addColorStop(0, "#2B211A");
+    bg.addColorStop(0.58, "#17120E");
+    bg.addColorStop(1, "#0E0B09");
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, W, H);
+
+    // 2. Quầng ambient glow màu chủ đạo của slide
+    const rgb = slideObj.rgb || "214, 138, 72";
+    const g1 = ctx.createRadialGradient(W * 0.24, H * 0.2, 20 * s, W * 0.24, H * 0.2, W * 0.85);
+    g1.addColorStop(0, `rgba(${rgb}, 0.38)`);
+    g1.addColorStop(1, `rgba(${rgb}, 0)`);
+    ctx.fillStyle = g1;
+    ctx.fillRect(0, 0, W, H);
+
+    const g2 = ctx.createRadialGradient(W * 0.82, H * 0.82, 20 * s, W * 0.82, H * 0.82, W * 0.78);
+    g2.addColorStop(0, `rgba(${rgb}, 0.24)`);
+    g2.addColorStop(1, `rgba(${rgb}, 0)`);
+    ctx.fillStyle = g2;
+    ctx.fillRect(0, 0, W, H);
+
+    // 3. Thanh progress Story trên cùng
+    const padX = 44 * s;
+    const barY = 56 * s;
+    const barGap = 10 * s;
+    const barH = 6 * s;
+    const totalBarW = W - padX * 2 - barGap * Math.max(0, totalSlides - 1);
+    const segW = totalBarW / Math.max(1, totalSlides);
+    for (let i = 0; i < totalSlides; i++) {
+      const bx = padX + i * (segW + barGap);
+      ctx.fillStyle = "rgba(255, 255, 255, 0.22)";
+      rrPath(ctx, bx, barY, segW, barH, 3 * s);
+      ctx.fill();
+      const fillRatio = i < slideIndex ? 1 : i === slideIndex ? Math.max(0, Math.min(1, barProgress)) : 0;
+      if (fillRatio > 0) {
+        ctx.fillStyle = "#FFF6E4";
+        rrPath(ctx, bx, barY, segW * fillRatio, barH, 3 * s);
+        ctx.fill();
+      }
+    }
+
+    // Nhãn góc trên "TỦ SÁCH · DEMONS"
+    ctx.fillStyle = "rgba(255, 240, 214, 0.72)";
+    ctx.font = `600 ${Math.round(18 * s)}px "IBM Plex Mono", monospace`;
+    ctx.textAlign = "left";
+    ctx.textBaseline = "middle";
+    ctx.fillText("TỦ SÁCH · KỶ NIỆM", padX, barY + 34 * s);
+    ctx.textAlign = "right";
+    ctx.fillText(`${slideIndex + 1} / ${totalSlides}`, W - padX, barY + 34 * s);
+
+    // 4. Phần nội dung chính (có hiệu ứng trồi nhẹ & fade-in mượt khi chuyển slide)
+    const ease = 1 - Math.pow(1 - Math.max(0, Math.min(1, enterAlpha)), 3);
+    const dy = (1 - ease) * 26 * s;
+    ctx.globalAlpha = ease;
+    ctx.translate(0, dy);
+
+    const media = extractSlideMedia(slideObj);
+    const hasMedia = Boolean(media && (media.src || (media.srcs && media.srcs.length)));
+
+    // Đo chiều cao các khối để căn giữa dọc hoàn hảo
+    const maxTextW = W - 104 * s;
+    ctx.font = `700 ${Math.round(42 * s)}px "Be Vietnam Pro", -apple-system, sans-serif`;
+    const titleLines = wrapCanvasLines(ctx, slideObj.title || "", maxTextW, 3);
+    ctx.font = `400 ${Math.round(24 * s)}px "Be Vietnam Pro", -apple-system, sans-serif`;
+    const subLines = wrapCanvasLines(ctx, slideObj.sub || "", maxTextW, 4);
+
+    const eyebrowH = 26 * s;
+    const titleH = titleLines.length * 54 * s;
+    const mediaH = hasMedia ? (media.type === "polaroid" ? 390 * s : 320 * s) : 0;
+    const subH = subLines.length * 36 * s;
+    const pillsH = (slideObj.pills && slideObj.pills.length) ? 92 * s : 0;
+    const totalContentH =
+      eyebrowH + 18 * s + titleH + (hasMedia ? 34 * s + mediaH + 34 * s : 30 * s) + subH + (pillsH ? 28 * s + pillsH : 0);
+
+    let y = Math.max(150 * s, (H - totalContentH) * 0.49);
+
+    // Eyebrow
+    ctx.textAlign = "center";
+    ctx.textBaseline = "top";
+    ctx.fillStyle = "rgba(255, 236, 204, 0.76)";
+    ctx.font = `600 ${Math.round(20 * s)}px "IBM Plex Mono", monospace`;
+    ctx.fillText(String(slideObj.eyebrow || "").toUpperCase(), W / 2, y);
+    y += eyebrowH + 18 * s;
+
+    // Title
+    ctx.fillStyle = "#FAF3E6";
+    ctx.font = `700 ${Math.round(42 * s)}px "Be Vietnam Pro", -apple-system, sans-serif`;
+    titleLines.forEach((ln) => {
+      ctx.fillText(ln, W / 2, y);
+      y += 54 * s;
+    });
+
+    // Media (Polaroid hoặc 3-cover Collage)
+    if (hasMedia) {
+      y += 30 * s;
+      if (media.type === "polaroid") {
+        const pw = 248 * s;
+        const ph = 378 * s;
+        const cx = W / 2;
+        const cy = y + ph / 2;
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(((media.rotDeg || -2.5) * Math.PI) / 180);
+        ctx.shadowColor = "rgba(0,0,0,0.52)";
+        ctx.shadowBlur = 34 * s;
+        ctx.shadowOffsetY = 16 * s;
+        ctx.fillStyle = "#FAF4E8";
+        rrPath(ctx, -pw / 2, -ph / 2, pw, ph, 7 * s);
+        ctx.fill();
+        ctx.shadowColor = "transparent";
+
+        const inset = 12 * s;
+        const imgW = pw - inset * 2;
+        const imgH = ph - inset - 46 * s;
+        ctx.save();
+        rrPath(ctx, -pw / 2 + inset, -ph / 2 + inset, imgW, imgH, 3 * s);
+        ctx.clip();
+        const im = loadedImgMap.get(media.src);
+        if (im) drawImgCover(ctx, im, -pw / 2 + inset, -ph / 2 + inset, imgW, imgH);
+        else {
+          ctx.fillStyle = "#2C241E";
+          ctx.fillRect(-pw / 2 + inset, -ph / 2 + inset, imgW, imgH);
+        }
+        ctx.restore();
+
+        if (media.cap) {
+          ctx.fillStyle = "#5C4630";
+          ctx.font = `600 ${Math.round(18 * s)}px "IBM Plex Mono", monospace`;
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText(media.cap, 0, ph / 2 - 22 * s);
+        }
+        ctx.restore();
+        y += ph + 34 * s;
+      } else if (media.type === "collage") {
+        const srcs = media.srcs.slice(0, 3);
+        const cw = 182 * s;
+        const ch = 274 * s;
+        const gap = 20 * s;
+        const totalW = srcs.length * cw + (srcs.length - 1) * gap;
+        const startX = (W - totalW) / 2;
+        const order = srcs.length === 3 ? [0, 2, 1] : srcs.map((_, i) => i);
+        order.forEach((idx) => {
+          const cx = startX + idx * (cw + gap) + cw / 2;
+          const isMidCard = srcs.length === 3 && idx === 1;
+          const cy = y + ch / 2 + (isMidCard ? -6 * s : 10 * s);
+          const rot = srcs.length === 3 ? (idx === 0 ? -6 : idx === 2 ? 6 : 0) : 0;
+          const scCard = isMidCard ? 1.07 : 1.0;
+
+          ctx.save();
+          ctx.translate(cx, cy);
+          ctx.rotate((rot * Math.PI) / 180);
+          ctx.scale(scCard, scCard);
+          ctx.shadowColor = "rgba(0,0,0,0.48)";
+          ctx.shadowBlur = 24 * s;
+          ctx.shadowOffsetY = 12 * s;
+          ctx.fillStyle = "#FAF4E8";
+          rrPath(ctx, -cw / 2 - 4 * s, -ch / 2 - 4 * s, cw + 8 * s, ch + 8 * s, 10 * s);
+          ctx.fill();
+          ctx.shadowColor = "transparent";
+
+          ctx.save();
+          rrPath(ctx, -cw / 2, -ch / 2, cw, ch, 7 * s);
+          ctx.clip();
+          const im = loadedImgMap.get(srcs[idx]);
+          if (im) drawImgCover(ctx, im, -cw / 2, -ch / 2, cw, ch);
+          else {
+            ctx.fillStyle = "#2C241E";
+            ctx.fillRect(-cw / 2, -ch / 2, cw, ch);
+          }
+          ctx.restore();
+          ctx.restore();
+        });
+        y += ch + 46 * s;
+      }
+    } else {
+      y += 28 * s;
+    }
+
+    // Subtitle
+    ctx.textAlign = "center";
+    ctx.textBaseline = "top";
+    ctx.fillStyle = "rgba(250, 240, 224, 0.84)";
+    ctx.font = `400 ${Math.round(24 * s)}px "Be Vietnam Pro", -apple-system, sans-serif`;
+    subLines.forEach((ln) => {
+      ctx.fillText(ln, W / 2, y);
+      y += 36 * s;
+    });
+
+    // Pills (wrap gọn tối đa 2 hàng)
+    const pills = (slideObj.pills || []).filter(Boolean);
+    if (pills.length) {
+      y += 28 * s;
+      ctx.font = `500 ${Math.round(20 * s)}px "IBM Plex Mono", monospace`;
+      const pillPadX = 20 * s;
+      const pillH = 40 * s;
+      const pillGap = 12 * s;
+      const rows = [[]];
+      let rowW = 0;
+      pills.forEach((txt) => {
+        const w = Math.min(maxTextW, ctx.measureText(txt).width + pillPadX * 2);
+        if (rows[rows.length - 1].length && rowW + pillGap + w > maxTextW) {
+          rows.push([]);
+          rowW = 0;
+        }
+        rows[rows.length - 1].push({ txt, w });
+        rowW += (rows[rows.length - 1].length > 1 ? pillGap : 0) + w;
+      });
+      rows.slice(0, 3).forEach((row) => {
+        const rTotal = row.reduce((a, p) => a + p.w, 0) + pillGap * Math.max(0, row.length - 1);
+        let px = (W - rTotal) / 2;
+        row.forEach((p) => {
+          ctx.fillStyle = "rgba(255, 244, 224, 0.13)";
+          ctx.strokeStyle = "rgba(255, 244, 224, 0.26)";
+          ctx.lineWidth = 1.5 * s;
+          rrPath(ctx, px, y, p.w, pillH, pillH / 2);
+          ctx.fill();
+          ctx.stroke();
+          ctx.fillStyle = "#FFF4E2";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText(p.txt, px + p.w / 2, y + pillH / 2 + 1 * s);
+          px += p.w + pillGap;
+        });
+        y += pillH + 12 * s;
+      });
+    }
+
+    ctx.restore();
+
+    // 5. Chân trang tinh tế
+    ctx.save();
+    ctx.strokeStyle = "rgba(255, 255, 255, 0.14)";
+    ctx.lineWidth = 1.5 * s;
+    ctx.beginPath();
+    ctx.moveTo(padX, H - 78 * s);
+    ctx.lineTo(W - padX, H - 78 * s);
+    ctx.stroke();
+    ctx.fillStyle = "rgba(255, 240, 220, 0.62)";
+    ctx.font = `500 ${Math.round(18 * s)}px "IBM Plex Mono", monospace`;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(`TỦ SÁCH · ${todayISO()}`, W / 2, H - 44 * s);
+    ctx.restore();
+  };
+
+  const preloadDeckImages = async (deck) => {
+    const urls = new Set();
+    deck.forEach((sl) => {
+      const m = extractSlideMedia(sl);
+      if (!m) return;
+      if (m.src) urls.add(m.src);
+      if (Array.isArray(m.srcs)) m.srcs.forEach((u) => urls.add(u));
+    });
+    const map = new Map();
+    await Promise.all(
+      [...urls].map(async (u) => {
+        const im = await loadCanvasImgSafe(u);
+        if (im) map.set(u, im);
+      })
+    );
+    return map;
+  };
+
+  const saveOrShareBlob = async (blob, fileName, mimeType) => {
+    const file = new File([blob], fileName, { type: mimeType || blob.type || "application/octet-stream" });
+    const isMobileLike = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent || "");
+    if (isMobileLike && navigator.canShare && navigator.canShare({ files: [file] })) {
+      try {
+        await navigator.share({ files: [file], title: "Kỷ niệm Tủ Sách" });
+        return "shared";
+      } catch (err) {
+        if (err && err.name === "AbortError") return "cancelled";
+      }
+    }
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = fileName;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => { try { URL.revokeObjectURL(url); } catch {} }, 8000);
+    return "downloaded";
   };
 
   const html = `
@@ -22357,12 +22885,13 @@ function openTimelapseModal(initialMode = null) {
         <div class="mem-bgm-bar" id="memBgmBar">
           <button type="button" class="mem-bgm-btn" id="memBgmToggleBtn" title="Bật / Tắt nhạc nền Demons">
             <span class="mem-bgm-eq" aria-hidden="true"><i></i><i></i><i></i></span>
-            <span id="memBgmLabel">Demons · Imagine Dragons</span>
+            <span id="memBgmLabel">Demons · Piano</span>
           </button>
-          <label class="mem-bgm-upload" id="memBgmUploadLbl" title="Chọn file MP3 Demons gốc từ máy (lưu sẵn cho lần sau)">
-            <span>+ MP3 gốc</span>
-            <input type="file" id="memBgmFileIn" accept="audio/*" style="display:none;" />
-          </label>
+          <div style="display:flex; align-items:center; gap:5px; flex-shrink:0;">
+            <button type="button" class="mem-bgm-upload" id="memBgmResetBtn" style="display:none;" title="Quay về bản Piano Demons">↺ Piano</button>
+            <button type="button" class="mem-bgm-upload" id="memBgmPickBtn" title="Chọn file MP3 / M4A từ Tệp (Files) — lưu sẵn cho lần sau">+ Chọn MP3</button>
+            <input type="file" id="memBgmFileIn" accept=".mp3,.m4a,.wav,.aac,.ogg,.flac" style="display:none;" />
+          </div>
         </div>
         <div class="mem-body" id="memBody"></div>
         <div class="mem-footer">
@@ -22370,10 +22899,31 @@ function openTimelapseModal(initialMode = null) {
           <span>Chạm trái / phải để chuyển · Giữ để dừng</span>
         </div>
       </div>
+
+      <div class="mem-export-status" id="memExportStatus">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+          <span class="mono" id="memExportText">Đang xử lý...</span>
+          <button type="button" class="btn btn-sm" id="memExportCancelBtn" style="height:26px; font-size:11px;">Huỷ</button>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="memExportBar" style="width:0%"></div>
+        </div>
+        <div id="memExportReadyRow" style="display:none; gap:6px; justify-content:flex-end;">
+          <button type="button" class="btn btn-sm btn-primary" id="memExportSaveNowBtn">Lưu Video về máy</button>
+        </div>
+      </div>
+
+      <div class="mem-export-bar">
+        <button type="button" class="btn btn-sm" id="memDownloadImgBtn">Tải ảnh slide (PNG)</button>
+        <button type="button" class="btn btn-sm btn-primary" id="memDownloadVidBtn">Tải Video (có nhạc)</button>
+      </div>
     </div>`;
 
   let rafId = null;
   let bgmPlayer = null;
+  let activeExportAbort = null;
+  let readyVideoObj = null;
+
   openModal("Kỷ niệm & Tổng kết Tủ Sách", html, (body) => {
     const modeSwitch = body.querySelector("#memModeSwitch");
     const periodWrap = body.querySelector("#memPeriodPickerWrap");
@@ -22387,19 +22937,30 @@ function openTimelapseModal(initialMode = null) {
     const bgmBar = body.querySelector("#memBgmBar");
     const bgmToggleBtn = body.querySelector("#memBgmToggleBtn");
     const bgmLabelEl = body.querySelector("#memBgmLabel");
+    const bgmPickBtn = body.querySelector("#memBgmPickBtn");
+    const bgmResetBtn = body.querySelector("#memBgmResetBtn");
     const bgmFileIn = body.querySelector("#memBgmFileIn");
 
-    // Ngăn thao tác trên thanh nhạc làm chuyển slide
+    const dlImgBtn = body.querySelector("#memDownloadImgBtn");
+    const dlVidBtn = body.querySelector("#memDownloadVidBtn");
+    const expStatus = body.querySelector("#memExportStatus");
+    const expText = body.querySelector("#memExportText");
+    const expBar = body.querySelector("#memExportBar");
+    const expCancelBtn = body.querySelector("#memExportCancelBtn");
+    const expReadyRow = body.querySelector("#memExportReadyRow");
+    const expSaveNowBtn = body.querySelector("#memExportSaveNowBtn");
+
     if (bgmBar) {
       ["pointerdown", "pointerup", "click"].forEach((ev) => {
         bgmBar.addEventListener(ev, (e) => e.stopPropagation());
       });
     }
 
-    bgmPlayer = createDemonsBgmPlayer(({ muted, label }) => {
+    bgmPlayer = createDemonsBgmPlayer(({ muted, label, isCustom }) => {
       if (!bgmToggleBtn || !bgmToggleBtn.isConnected) return;
       bgmToggleBtn.classList.toggle("is-muted", muted);
       if (bgmLabelEl) bgmLabelEl.textContent = muted ? "Đã tắt nhạc · Demons" : label;
+      if (bgmResetBtn) bgmResetBtn.style.display = isCustom ? "" : "none";
     });
 
     if (bgmToggleBtn) {
@@ -22409,14 +22970,36 @@ function openTimelapseModal(initialMode = null) {
       });
     }
 
+    if (bgmPickBtn && bgmFileIn) {
+      bgmPickBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        ensureAudioCtx();
+        bgmFileIn.click();
+      });
+    }
+
+    if (bgmResetBtn) {
+      bgmResetBtn.addEventListener("click", async (e) => {
+        e.stopPropagation();
+        await bgmPlayer.resetToPiano();
+        showToast("Đã chuyển lại bản Piano Demons.");
+      });
+    }
+
     if (bgmFileIn) {
       bgmFileIn.addEventListener("change", async (e) => {
         const f = e.target.files?.[0];
         e.target.value = "";
         if (!f) return;
+        showToast("Đang nạp file nhạc...");
         const ok = await bgmPlayer.setCustomFile(f);
-        if (ok) showToast("Đã ghép file nhạc gốc vào Kỷ niệm (tự lưu trên máy)!");
-        else showToast("Không đọc được file nhạc này — đang dùng bản Piano Demons.");
+        if (ok) {
+          SFX.success();
+          showToast("Đã ghép file MP3 gốc vào Kỷ niệm (tự lưu trên máy)!");
+        } else {
+          SFX.error();
+          showToast("File này chưa đọc được — thử file .mp3 hoặc .m4a chuẩn nhé!");
+        }
       });
     }
 
@@ -22473,6 +23056,219 @@ function openTimelapseModal(initialMode = null) {
       lastTs = performance.now();
       renderSlide(0);
     };
+
+    // 1) Tải ảnh PNG HD (1080x1920 chuẩn Story) của slide đang xem
+    if (dlImgBtn) {
+      dlImgBtn.addEventListener("click", async () => {
+        if (!slides.length) return;
+        dlImgBtn.disabled = true;
+        const oldTxt = dlImgBtn.textContent;
+        dlImgBtn.textContent = "Đang tạo ảnh...";
+        try {
+          const sl = slides[curIdx];
+          const imgMap = await preloadDeckImages([sl]);
+          const cv = document.createElement("canvas");
+          cv.width = 1080;
+          cv.height = 1920;
+          const ctx = cv.getContext("2d");
+          drawMemorySlideFrame(ctx, 1080, 1920, sl, curIdx, slides.length, 1, imgMap, 1);
+          const blob = await new Promise((res) => cv.toBlob(res, "image/png"));
+          if (!blob) throw new Error("Không tạo được ảnh");
+          const fname = `ky-niem-tu-sach-${activeMode}-${curIdx + 1}.png`;
+          const outcome = await saveOrShareBlob(blob, fname, "image/png");
+          SFX.shutter();
+          if (outcome === "shared") showToast("Đã mở chia sẻ / lưu ảnh vào máy!");
+          else if (outcome === "downloaded") showToast(`Đã tải ảnh Story (${fname})!`);
+        } catch (err) {
+          SFX.error();
+          showToast("Chưa xuất được ảnh: " + (err?.message || "lỗi không xác định"));
+        } finally {
+          dlImgBtn.disabled = false;
+          dlImgBtn.textContent = oldTxt;
+        }
+      });
+    }
+
+    // 2) Xuất toàn bộ Kỷ niệm thành Video (720x1280 @ 30fps kèm nhạc Demons!)
+    const finishExportUI = () => {
+      activeExportAbort = null;
+      if (dlVidBtn) {
+        dlVidBtn.disabled = false;
+        dlVidBtn.textContent = "Tải Video (có nhạc)";
+      }
+      if (dlImgBtn) dlImgBtn.disabled = false;
+    };
+
+    if (expCancelBtn) {
+      expCancelBtn.addEventListener("click", () => {
+        if (typeof activeExportAbort === "function") {
+          activeExportAbort();
+        } else {
+          expStatus.classList.remove("show");
+          readyVideoObj = null;
+        }
+      });
+    }
+
+    if (expSaveNowBtn) {
+      expSaveNowBtn.addEventListener("click", async () => {
+        if (!readyVideoObj) return;
+        const outcome = await saveOrShareBlob(readyVideoObj.blob, readyVideoObj.fileName, readyVideoObj.mimeType);
+        if (outcome === "shared") showToast("Đã mở bảng Lưu Video vào Ảnh!");
+        else if (outcome === "downloaded") showToast(`Đã tải ${readyVideoObj.fileName}!`);
+      });
+    }
+
+    if (dlVidBtn) {
+      dlVidBtn.addEventListener("click", async () => {
+        if (!slides.length || activeExportAbort) return;
+        if (typeof MediaRecorder === "undefined") {
+          showToast("Trình duyệt máy này chưa hỗ trợ xuất Video — dùng nút Tải ảnh slide (PNG) nhé!");
+          return;
+        }
+        const cv = document.createElement("canvas");
+        cv.width = 720;
+        cv.height = 1280;
+        if (typeof cv.captureStream !== "function") {
+          showToast("Trình duyệt chưa hỗ trợ captureStream — dùng nút Tải ảnh slide (PNG) nhé!");
+          return;
+        }
+
+        const mimeCandidates = [
+          "video/mp4;codecs=avc1.42E01E,mp4a.40.2",
+          "video/mp4",
+          "video/webm;codecs=vp9,opus",
+          "video/webm;codecs=vp8,opus",
+          "video/webm",
+        ];
+        const chosenMime = mimeCandidates.find((m) => {
+          try { return MediaRecorder.isTypeSupported(m); } catch { return false; }
+        }) || "";
+
+        dlVidBtn.disabled = true;
+        dlImgBtn.disabled = true;
+        dlVidBtn.textContent = "Đang xuất Video...";
+        readyVideoObj = null;
+        expReadyRow.style.display = "none";
+        expCancelBtn.textContent = "Huỷ";
+        expStatus.classList.add("show");
+        expText.textContent = "Đang nạp ảnh bìa...";
+        expBar.style.width = "4%";
+
+        let aborted = false;
+        let recRaf = null;
+        let recorder = null;
+
+        const deckSnap = [...slides];
+        const imgMap = await preloadDeckImages(deckSnap);
+        if (aborted) return;
+
+        const ctx = cv.getContext("2d");
+        const vStream = cv.captureStream(30);
+        const aStream = bgmPlayer ? bgmPlayer.attachRecorderDest() : null;
+        const tracks = [...vStream.getVideoTracks()];
+        if (aStream && aStream.getAudioTracks().length) {
+          tracks.push(...aStream.getAudioTracks());
+        }
+        const combinedStream = new MediaStream(tracks);
+
+        const chunks = [];
+        try {
+          recorder = chosenMime
+            ? new MediaRecorder(combinedStream, { mimeType: chosenMime, videoBitsPerSecond: 3200000 })
+            : new MediaRecorder(combinedStream);
+        } catch {
+          try {
+            recorder = new MediaRecorder(combinedStream);
+          } catch (err) {
+            if (bgmPlayer) bgmPlayer.detachRecorderDest();
+            expStatus.classList.remove("show");
+            finishExportUI();
+            showToast("Không khởi tạo được bộ ghi Video trên trình duyệt này.");
+            return;
+          }
+        }
+
+        const actualMime = recorder.mimeType || chosenMime || "video/mp4";
+        const ext = actualMime.includes("mp4") ? "mp4" : "webm";
+        const fileName = `ky-niem-tu-sach-${activeMode}-${todayISO()}.${ext}`;
+
+        recorder.ondataavailable = (ev) => {
+          if (ev.data && ev.data.size > 0) chunks.push(ev.data);
+        };
+
+        const cleanupTracks = () => {
+          if (recRaf !== null) { cancelAnimationFrame(recRaf); recRaf = null; }
+          if (bgmPlayer) bgmPlayer.detachRecorderDest();
+          vStream.getTracks().forEach((t) => { try { t.stop(); } catch {} });
+        };
+
+        activeExportAbort = () => {
+          aborted = true;
+          cleanupTracks();
+          try { if (recorder && recorder.state !== "inactive") recorder.stop(); } catch {}
+          expStatus.classList.remove("show");
+          finishExportUI();
+          showToast("Đã huỷ xuất Video.");
+        };
+
+        recorder.onstop = () => {
+          cleanupTracks();
+          if (aborted) return;
+          const blob = new Blob(chunks, { type: actualMime });
+          finishExportUI();
+          if (!blob.size) {
+            expStatus.classList.remove("show");
+            showToast("Xuất Video bị rỗng — thử lại hoặc dùng Tải ảnh PNG nhé!");
+            return;
+          }
+          readyVideoObj = { blob, fileName, mimeType: actualMime };
+          const mb = (blob.size / (1024 * 1024)).toFixed(1);
+          expBar.style.width = "100%";
+          expText.textContent = `✓ Video đã xong (${mb} MB · ${ext.toUpperCase()})`;
+          expCancelBtn.textContent = "Đóng";
+          expReadyRow.style.display = "flex";
+          SFX.success();
+          const isMobileLike = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent || "");
+          if (!isMobileLike) {
+            saveOrShareBlob(blob, fileName, actualMime);
+            showToast(`Đã tải Video Kỷ niệm (${fileName})!`);
+          } else {
+            showToast("Video đã xong — bấm nút 'Lưu Video về máy' bên dưới!");
+          }
+        };
+
+        const perSlideMs = 3400;
+        const totalMs = deckSnap.length * perSlideMs;
+        const tStart = performance.now();
+        recorder.start(250);
+
+        const stepRec = (now) => {
+          if (aborted || !card.isConnected) {
+            if (!aborted && activeExportAbort) activeExportAbort();
+            return;
+          }
+          const elapsed = now - tStart;
+          const idx = Math.min(deckSnap.length - 1, Math.floor(elapsed / perSlideMs));
+          const localMs = elapsed - idx * perSlideMs;
+          const prog = Math.max(0, Math.min(1, localMs / perSlideMs));
+          const enterA = Math.min(1, localMs / 420);
+
+          drawMemorySlideFrame(ctx, 720, 1280, deckSnap[idx], idx, deckSnap.length, prog, imgMap, enterA);
+
+          const pct = Math.min(99, Math.round((elapsed / totalMs) * 100));
+          expBar.style.width = `${pct}%`;
+          expText.textContent = `Đang ghi slide ${idx + 1}/${deckSnap.length} (${pct}%)...`;
+
+          if (elapsed >= totalMs) {
+            try { if (recorder && recorder.state !== "inactive") recorder.stop(); } catch {}
+            return;
+          }
+          recRaf = requestAnimationFrame(stepRec);
+        };
+        recRaf = requestAnimationFrame(stepRec);
+      });
+    }
 
     modeSwitch.addEventListener("click", (e) => {
       const btn = e.target.closest("button[data-mm]");
@@ -22539,11 +23335,13 @@ function openTimelapseModal(initialMode = null) {
     loadCurrentDeck();
     rafId = requestAnimationFrame(tick);
   }, () => {
+    if (typeof activeExportAbort === "function") activeExportAbort();
     if (rafId !== null) cancelAnimationFrame(rafId);
     if (bgmPlayer) {
       bgmPlayer.stop();
       bgmPlayer = null;
     }
+    readyVideoObj = null;
   });
 }
 
