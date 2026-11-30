@@ -5814,9 +5814,8 @@ function compactImagesInState(obj) {
       const key = val.slice(4);
       if (oldPool[key]) {
         nextPool[key] = oldPool[key];
-        return val;
       }
-      return "";
+      return val;
     }
     if (val.startsWith("data:image/")) {
       const key = hashStringFast(val);
@@ -5858,6 +5857,10 @@ function compactImagesInState(obj) {
 // Tạo bản sao chỉ gồm chữ & số (bỏ ảnh) siêu nhẹ để cất dự phòng khẩn cấp vào localStorage
 function writeTextOnlyShadow(snapshot) {
   try {
+    if (!(snapshot.series || []).length) {
+      const old = readTextOnlyShadow();
+      if (old && Array.isArray(old.series) && old.series.length) return;
+    }
     const shadow = {
       ...snapshot,
       images: {},
@@ -6246,7 +6249,11 @@ async function loadStateAsync() {
           migrated.images[k] = fetched[k];
           savedIdbImgKeys.add(k);
         });
-      } catch {}
+      } catch (e) {
+        setSaveStatus("error", "Lỗi đọc ảnh");
+        alert("Không đọc được kho ảnh (iOS đang khoá IndexedDB). App tạm dừng ghi để không mất bìa — hãy tắt hẳn app rồi mở lại!");
+        return false;
+      }
     }
   }
 
@@ -6340,6 +6347,57 @@ window.addEventListener("beforeunload", (e) => {
   }
 });
 
+const VI_COLLATOR = new Intl.Collator("vi");
+
+async function pruneOrphanIdbImages() {
+  try {
+    if (!appReady || !state.series.length) return;
+    if (Date.now() - Number(localStorage.getItem("tusach_last_prune") || 0) < 7 * 86400000) return;
+    const db = await openIDB();
+    const keys = await new Promise((res, rej) => {
+      const r = db.transaction(IDB_STORE, "readonly").objectStore(IDB_STORE).getAllKeys();
+      r.onsuccess = () => res(r.result || []);
+      r.onerror = () => rej(r.error);
+    });
+    if (pendingSaves > 0) return;
+    const keep = collectReferencedImgKeys(state);
+    const orphans = keys.filter((k) => typeof k === "string" && k.startsWith("img:") && !keep.has(k.slice(4)));
+    if (orphans.length) {
+      await new Promise((res, rej) => {
+        const tx = db.transaction(IDB_STORE, "readwrite");
+        const st = tx.objectStore(IDB_STORE);
+        orphans.forEach((k) => st.delete(k));
+        tx.oncomplete = () => res();
+        tx.onerror = tx.onabort = () => rej(tx.error);
+      });
+      orphans.forEach((k) => savedIdbImgKeys.delete(k.slice(4)));
+    }
+    localStorage.setItem("tusach_last_prune", String(Date.now()));
+  } catch {}
+}
+
+function fetchWithTimeout(url, opts = {}, ms = 15000) {
+  const ctrl = new AbortController();
+  const t = setTimeout(() => ctrl.abort(), ms);
+  return fetch(url, { ...opts, signal: ctrl.signal })
+    .catch((err) => {
+      if (err && err.name === "AbortError") {
+        const te = new Error(`Quá thời gian chờ phản hồi (${Math.round(ms / 1000)}s) — kiểm tra mạng rồi thử lại.`);
+        te.isTimeout = true;
+        throw te;
+      }
+      throw err;
+    })
+    .finally(() => clearTimeout(t));
+}
+
+function keepLocalSecrets(next) {
+  ["cloudUrl", "cloudAnonKey", "geminiApiKey", "geminiModel"].forEach((k) => {
+    next[k] = state[k] || next[k] || "";
+  });
+  return next;
+}
+
 function fmtMoney(n) {
   const val = Math.round(Number(n) || 0);
   return val.toLocaleString("vi-VN") + "đ";
@@ -6350,7 +6408,8 @@ function esc(str) {
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;");
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
 }
 
 function pubColorVar(pub) {
@@ -6429,6 +6488,9 @@ function pushUndo(label) {
   const lightSnap = structuredClone({ ...state, images: {} });
   undoStack.push({ label: label || "thao tác vừa rồi", snap: lightSnap });
   if (undoStack.length > MAX_UNDO_STEPS) undoStack.shift();
+  const keepImg = collectImgKeysFromState(state);
+  undoStack.forEach((e) => collectImgKeysFromState(e.snap).forEach((k) => keepImg.add(k)));
+  Object.keys(undoImageBank).forEach((k) => { if (!keepImg.has(k)) delete undoImageBank[k]; });
   flashUndoBtnFor5s();
 }
 
@@ -7362,7 +7424,7 @@ document.addEventListener("scroll", releasePressedEl, { passive: true, capture: 
 
 // Hiệu ứng & Chuyển động
 function isRichFx() {
-  return (state.fxLevel || "rich") !== "minimal";
+  return (state.fxLevel || "rich") !== "minimal" && !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
 
 
@@ -7609,10 +7671,18 @@ window.addEventListener(
   { passive: true, capture: true }
 );
 
-// Nghiêng nhẹ ảnh bìa hero trong modal theo cảm biến con quay iPhone (nếu máy hỗ trợ)
+// Nghiêng nhẹ ảnh bìa hero trong modal theo cảm biến con quay iPhone (xin quyền sạch, không rò listener)
+let _heroGyroPerm = "unknown"; // "unknown" | "granted" | "denied"
 function attachHeroGyroTilt(coverEl) {
   if (!coverEl || !isRichFx() || !("DeviceOrientationEvent" in window)) return () => {};
+  let disposed = false;
+  let orientActive = false;
   const onOrient = (ev) => {
+    if (disposed || !coverEl.isConnected) {
+      window.removeEventListener("deviceorientation", onOrient);
+      orientActive = false;
+      return;
+    }
     if (ev.gamma === null || ev.beta === null) return;
     const gx = Math.max(-18, Math.min(18, ev.gamma)) / 18; // -1..1
     const gy = Math.max(-18, Math.min(18, ev.beta - 42)) / 18;
@@ -7620,8 +7690,43 @@ function attachHeroGyroTilt(coverEl) {
     coverEl.style.setProperty("--my", (0.5 + gy * 0.45).toFixed(3));
     coverEl.style.transform = `perspective(520px) rotateX(${(-gy * 9).toFixed(1)}deg) rotateY(${(gx * 11).toFixed(1)}deg)`;
   };
-  window.addEventListener("deviceorientation", onOrient, { passive: true });
-  return () => window.removeEventListener("deviceorientation", onOrient);
+  const startOrient = () => {
+    if (disposed || orientActive || !coverEl.isConnected) return;
+    orientActive = true;
+    window.addEventListener("deviceorientation", onOrient, { passive: true });
+  };
+  let askTap = null;
+  const askTarget = modalBodyEl || coverEl;
+  if (typeof DeviceOrientationEvent.requestPermission === "function") {
+    if (_heroGyroPerm === "granted") {
+      startOrient();
+    } else if (_heroGyroPerm === "unknown") {
+      askTap = () => {
+        askTarget.removeEventListener("click", askTap, true);
+        askTap = null;
+        DeviceOrientationEvent.requestPermission()
+          .then((r) => {
+            _heroGyroPerm = r === "granted" ? "granted" : "denied";
+            if (r === "granted") startOrient();
+          })
+          .catch(() => {});
+      };
+      askTarget.addEventListener("click", askTap, { capture: true });
+    }
+  } else {
+    startOrient();
+  }
+  return () => {
+    disposed = true;
+    if (orientActive) {
+      window.removeEventListener("deviceorientation", onOrient);
+      orientActive = false;
+    }
+    if (askTap) {
+      askTarget.removeEventListener("click", askTap, true);
+      askTap = null;
+    }
+  };
 }
 
 function applyFxLevel() {
@@ -7807,6 +7912,9 @@ function closeModal() {
 }
 
 document.getElementById("modalCloseBtn").addEventListener("click", closeModal);
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && modalBackdrop.classList.contains("open")) closeModal();
+});
 
 // ============================
 // KÉO THẢ ẢNH TRỰC TIẾP CHO TOÀN BỘ CÁC Ô SỬA / CHỌN ẢNH TRONG APP
@@ -8537,7 +8645,7 @@ function renderBooks() {
 
   // Sắp xếp danh sách
   if (filters.bookSort === "name") {
-    list = [...list].sort((a, b) => (a.title || "").localeCompare(b.title || "", "vi"));
+    list = [...list].sort((a, b) => VI_COLLATOR.compare(a.title || "", b.title || ""));
   } else if (filters.bookSort === "vols") {
     list = [...list].sort((a, b) => getAllSeriesVolumes(b).length - getAllSeriesVolumes(a).length);
   } else if (filters.bookSort === "spent") {
@@ -11177,9 +11285,10 @@ async function discoverActiveGeminiModels(apiKey, forceRefresh = false, preferAc
   const foundAcc = [];
   const foundFast = [];
   try {
-    const res = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(key)}&pageSize=100`,
-      { cache: "no-store" }
+    const res = await fetchWithTimeout(
+      `https://generativelanguage.googleapis.com/v1beta/models?pageSize=100`,
+      { cache: "no-store", headers: { "x-goog-api-key": key } },
+      10000
     );
     const data = await res.json().catch(() => ({}));
     if (!res.ok) {
@@ -11276,6 +11385,7 @@ async function callGeminiFastJson(apiKey, parts, opts = {}) {
   const thinkingBudget = preferAccurate ? (options.thinkingBudget ?? 512) : 0;
   const maxTokens = options.maxTokens || (preferAccurate ? 1600 : 700);
   const responseSchema = options.responseSchema || null;
+  const timeoutMs = options.timeoutMs || 15000;
 
   const t0 = performance.now();
   let modelsToTry = await discoverActiveGeminiModels(key, false, preferAccurate);
@@ -11295,7 +11405,7 @@ async function callGeminiFastJson(apiKey, parts, opts = {}) {
 
   for (let i = 0; i < modelsToTry.length; i++) {
     const model = modelsToTry[i];
-    const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(key)}`;
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
 
     const genCfgs = [];
     const baseCfg = {
@@ -11310,16 +11420,18 @@ async function callGeminiFastJson(apiKey, parts, opts = {}) {
     }
     genCfgs.push(baseCfg);
 
-    for (const gCfg of genCfgs) {
+    let retriedWithoutSchema = false;
+    for (let ci = 0; ci < genCfgs.length; ci++) {
+      const gCfg = genCfgs[ci];
       try {
-        const res = await fetch(url, {
+        const res = await fetchWithTimeout(url, {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
+          headers: { "Content-Type": "application/json", "x-goog-api-key": key },
           body: JSON.stringify({
             contents: [{ parts }],
             generationConfig: gCfg,
           }),
-        });
+        }, timeoutMs);
         const data = await res.json().catch(() => ({}));
         if (!res.ok) {
           const msg = data?.error?.message || `HTTP ${res.status}`;
@@ -11332,8 +11444,10 @@ async function callGeminiFastJson(apiKey, parts, opts = {}) {
               _geminiNoThinkingModels.add(model);
               continue;
             }
-            if (gCfg.responseSchema) {
-              delete gCfg.responseSchema;
+            if (gCfg.responseSchema && !retriedWithoutSchema) {
+              retriedWithoutSchema = true;
+              genCfgs.forEach((c) => { if (c.responseSchema) delete c.responseSchema; });
+              ci--;
               continue;
             }
           }
@@ -11380,7 +11494,7 @@ async function callGeminiFastJson(apiKey, parts, opts = {}) {
       } catch (err) {
         allRateLimited = false;
         lastErr = err?.message || String(err);
-        if (/API Key không hợp lệ/i.test(lastErr)) throw err;
+        if (err?.isTimeout || /API Key không hợp lệ/i.test(lastErr)) throw err;
         break;
       }
     }
@@ -11426,6 +11540,7 @@ Chỉ trả về JSON:
     accurate: precise,
     thinkingBudget: 512,
     maxTokens: precise ? 1400 : 700,
+    timeoutMs: 15000,
   });
   const out = { ...(res.data || {}), _model: res.model, _elapsedSec: res.elapsedSec };
   _aiResultCache.set(cacheKey, out);
@@ -11468,6 +11583,7 @@ Trả về JSON:
     accurate: precise,
     thinkingBudget: 1536,
     maxTokens: precise ? 4096 : 2500,
+    timeoutMs: 45000,
   });
   const list = Array.isArray(res.data) ? res.data : Array.isArray(res.data?.items) ? res.data.items : [];
   const out = { items: list, model: res.model, elapsedSec: res.elapsedSec };
@@ -11484,16 +11600,17 @@ async function testGeminiApiKey(apiKey) {
   let lastErr = "Không kết nối được.";
   for (const model of modelsToTry) {
     try {
-      const res = await fetch(
-        `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(key)}`,
+      const res = await fetchWithTimeout(
+        `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,
         {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
+          headers: { "Content-Type": "application/json", "x-goog-api-key": key },
           body: JSON.stringify({
             contents: [{ parts: [{ text: "OK" }] }],
             generationConfig: { maxOutputTokens: 8 },
           }),
-        }
+        },
+        12000
       );
       const data = await res.json().catch(() => ({}));
       if (res.ok) {
@@ -11510,7 +11627,7 @@ async function testGeminiApiKey(apiKey) {
       }
     } catch (e) {
       lastErr = e?.message || String(e);
-      if (/API Key không đúng/i.test(lastErr)) throw e;
+      if (e?.isTimeout || /API Key không đúng/i.test(lastErr)) throw e;
     }
   }
   throw new Error(firstMeaningfulErr || lastErr);
@@ -11548,6 +11665,7 @@ Trả về JSON:
     accurate: precise,
     thinkingBudget: Math.min(1536, 320 * batchAiObjs.length),
     maxTokens: precise ? 2800 : 1800,
+    timeoutMs: 45000,
   });
 
   const items = Array.isArray(res.data)
@@ -15405,7 +15523,7 @@ function renderNews() {
 
 function openManualPinForm(editId = null) {
   const existing = editId ? state.pinned.find((x) => x.id === editId) : null;
-  const allSeries = [...(state.series || [])].sort((a, b) => (a.title || "").localeCompare(b.title || "", "vi"));
+  const allSeries = [...(state.series || [])].sort((a, b) => VI_COLLATOR.compare(a.title || "", b.title || ""));
   const matchedInit = existing?.linkedSeriesId
     ? allSeries.find((s) => s.id === existing.linkedSeriesId)
     : existing?.title
@@ -15713,7 +15831,7 @@ function openQuickImportFromNews(item) {
     if (maxV > 0) defFrom = maxV + 1;
   }
 
-  const allSeriesSorted = [...(state.series || [])].sort((a, b) => (a.title || "").localeCompare(b.title || "", "vi"));
+  const allSeriesSorted = [...(state.series || [])].sort((a, b) => VI_COLLATOR.compare(a.title || "", b.title || ""));
   const pinImgPreviewSrc = resolveImg(item.image || "");
 
   const html = `
@@ -16688,7 +16806,7 @@ function openSettingsModal() {
       const fileName = `tusach-backup-${todayISO()}.json`;
       const parts = [];
       const metaSnap = { ...state, images: {} };
-      parts.push(JSON.stringify({ __tusach_ndjson: 1, meta: metaSnap }) + "\n");
+      parts.push(JSON.stringify({ __tusach_ndjson: 1, meta: { ...metaSnap, geminiApiKey: "", cloudUrl: "", cloudAnonKey: "" } }) + "\n");
       const imgPool = state.images || {};
       const imgKeys = Object.keys(imgPool);
       for (let i = 0; i < imgKeys.length; i++) {
@@ -16970,6 +17088,7 @@ async function parseNdjsonBackupStream(file, onProgress = null) {
   let metaObj = null;
   const imgPool = {};
   let imgCount = 0;
+  const decoder = new TextDecoder("utf-8");
 
   const processLine = (rawLine) => {
     const line = rawLine.trim();
@@ -16985,7 +17104,7 @@ async function parseNdjsonBackupStream(file, onProgress = null) {
 
   while (offset < totalSize) {
     const slice = file.slice(offset, Math.min(totalSize, offset + CHUNK_SIZE));
-    const text = await slice.text();
+    const text = decoder.decode(await slice.arrayBuffer(), { stream: true });
     offset += slice.size;
     carry += text;
 
@@ -17009,6 +17128,7 @@ async function parseNdjsonBackupStream(file, onProgress = null) {
     await new Promise((r) => setTimeout(r, 0));
   }
 
+  carry += decoder.decode();
   if (carry.trim()) processLine(carry);
   if (!metaObj || !Array.isArray(metaObj.series)) {
     throw new Error("File sao lưu NDJSON thiếu dữ liệu tủ sách.");
@@ -17033,7 +17153,7 @@ document.getElementById("importFileInput").addEventListener("change", async (e) 
         showToast(`Đang nạp sao lưu ${pct}% (${cnt} ảnh)...`, { duration: 8000 });
       });
       pushUndo("nhập file sao lưu");
-      const migrated = migrateStateData(parsed);
+      const migrated = keepLocalSecrets(migrateStateData(parsed));
       compactImagesInState(migrated);
       invalidateImgBlobCache();
       savedIdbImgKeys.clear();
@@ -17058,7 +17178,7 @@ document.getElementById("importFileInput").addEventListener("change", async (e) 
     const parsed = JSON.parse(rawText);
     if (!Array.isArray(parsed.series)) throw new Error("Sai định dạng");
     pushUndo("nhập file sao lưu");
-    const migrated = migrateStateData(parsed);
+    const migrated = keepLocalSecrets(migrateStateData(parsed));
     compactImagesInState(migrated);
 
     if (sizeMB > 18) {
@@ -18944,9 +19064,11 @@ document.getElementById("bookViewSeg").addEventListener("click", (e) => {
   renderBooks();
 });
 
+let _merchSearchTimer = 0;
 document.getElementById("merchSearch").addEventListener("input", (e) => {
   filters.merchSearch = e.target.value;
-  renderMerch();
+  clearTimeout(_merchSearchTimer);
+  _merchSearchTimer = setTimeout(() => renderMerch(), 110);
 });
 
 const merchViewSeg = document.getElementById("merchViewSeg");
@@ -18977,10 +19099,12 @@ document.getElementById("newsPubChips").addEventListener("click", (e) => {
 });
 
 const wishlistSearchEl = document.getElementById("wishlistSearch");
+let _wishSearchTimer = 0;
 if (wishlistSearchEl) {
   wishlistSearchEl.addEventListener("input", (e) => {
     filters.wishlistSearch = e.target.value;
-    renderNews();
+    clearTimeout(_wishSearchTimer);
+    _wishSearchTimer = setTimeout(() => renderNews(), 110);
   });
 }
 
@@ -19003,8 +19127,30 @@ function renderAll() {
   renderSpending();
 }
 
+function showStorageBlocker(msg) {
+  if (document.getElementById("storageBlocker")) return;
+  const d = document.createElement("div");
+  d.id = "storageBlocker";
+  d.style.cssText = "position:fixed;inset:0;z-index:99999;background:var(--bg,#fff);color:var(--ink,#000);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center;font:14px/1.5 sans-serif;";
+  const p = document.createElement("div");
+  p.style.maxWidth = "320px";
+  p.textContent = msg;
+  const btn = document.createElement("button");
+  btn.type = "button";
+  btn.className = "btn btn-primary";
+  btn.textContent = "Thử lại";
+  btn.addEventListener("click", () => location.reload());
+  d.append(p, btn);
+  document.body.appendChild(d);
+}
+
 async function initApp() {
-  const ok = await loadStateAsync();
+  let ok = false;
+  try {
+    ok = await loadStateAsync();
+  } catch (e) {
+    console.error(e);
+  }
   applyTheme();
   applyFxLevel();
   applySoundUI();
@@ -19012,11 +19158,27 @@ async function initApp() {
   if (ok) {
     updateUndoBtnUI();
     renderAll();
-    fetchNews(false);
+    setTimeout(pruneOrphanIdbImages, 8000);
+  } else {
+    showStorageBlocker("Chưa đọc được kho dữ liệu nên app tạm khoá để không ghi đè dữ liệu của bạn. Hãy tắt hẳn app rồi mở lại.");
   }
 }
 
 initApp();
+
+// Chế độ 1 file index.html duy nhất: tự gỡ sw.js cũ (nếu từng cài) để bản mới luôn ăn ngay, không bị kẹt cache
+if ("serviceWorker" in navigator && location.protocol.indexOf("http") === 0) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.getRegistrations()
+      .then((regs) => Promise.all(regs.map((r) => r.unregister())))
+      .catch(() => {});
+    if ("caches" in window) {
+      caches.keys()
+        .then((ks) => Promise.all(ks.filter((k) => k.startsWith("tusach-shell")).map((k) => caches.delete(k))))
+        .catch(() => {});
+    }
+  });
+}
 
   </script>
 
@@ -21401,7 +21563,7 @@ function loadSupabaseSdk() {
   if (_sbSdkPromise) return _sbSdkPromise;
   _sbSdkPromise = new Promise((resolve, reject) => {
     const s = document.createElement("script");
-    s.src = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js";
+    s.src = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js";
     s.async = true;
     s.onload = () => {
       if (window.supabase && typeof window.supabase.createClient === "function") resolve(window.supabase);
@@ -21722,34 +21884,35 @@ async function openCloudSyncModal() {
         const { data: metaBlob, error: dlErr } = await sb.storage.from(bucketName).download(`${uidPrefix}/${filePath}`);
         if (dlErr) throw dlErr;
         const parsed = JSON.parse(await metaBlob.text());
-        const migrated = migrateStateData(parsed);
-
-        // Giữ lại cấu hình Cloud hiện tại trên máy
-        migrated.cloudUrl = state.cloudUrl;
-        migrated.cloudAnonKey = state.cloudAnonKey;
+        const migrated = keepLocalSecrets(migrateStateData(parsed));
 
         const neededKeys = [...collectReferencedImgKeys(migrated)];
         const localPool = state.images || {};
         migrated.images = {};
 
-        for (let i = 0; i < neededKeys.length; i++) {
-          const k = neededKeys[i];
-          if (localPool[k]) {
-            migrated.images[k] = localPool[k];
-            continue;
-          }
-          setProg(`Đang tải ảnh từ Cloud (${i + 1}/${neededKeys.length})...`);
-          const { data: imgBlob } = await sb.storage.from(bucketName).download(`${uidPrefix}/images/${k}`);
-          if (imgBlob) {
+        const todo = [];
+        neededKeys.forEach((k) => {
+          if (localPool[k]) migrated.images[k] = localPool[k];
+          else todo.push(k);
+        });
+        let done = 0;
+        let cursor = 0;
+        const worker = async () => {
+          while (cursor < todo.length) {
+            const k = todo[cursor++];
+            const { data: imgBlob, error: imgErr } = await sb.storage.from(bucketName).download(`${uidPrefix}/images/${k}`);
+            if (imgErr || !imgBlob) throw new Error("Thiếu ảnh trên Cloud — đã huỷ để không mất bìa trên máy.");
             migrated.images[k] = await blobToDataUrl(imgBlob);
+            setProg(`Đang tải ảnh từ Cloud (${++done}/${todo.length})...`);
           }
-        }
+        };
+        await Promise.all(Array.from({ length: Math.min(4, todo.length) }, worker));
 
         pushUndo(doneLabel);
         invalidateImgBlobCache();
         savedIdbImgKeys.clear();
         state = migrated;
-        state.cloudLastSyncAt = new Date().toISOString();
+        state.cloudLastSyncAt = parsed.cloudLastSyncAt || new Date().toISOString();
         saveState();
         applyTheme();
         applyFxLevel();
@@ -21818,6 +21981,15 @@ async function openCloudSyncModal() {
                 `• Bản Cloud hiện tại: ${fmtCountsBrief(liveRemoteCounts)} (sẽ tự lưu vào Backup trước khi ghi đè)`;
             }
           }
+          const remoteSyncAt = (liveRemote.ok && liveRemote.parsed && liveRemote.parsed.cloudLastSyncAt) || "";
+          if (
+            remoteSyncAt &&
+            remoteSyncAt > (state.cloudLastSyncAt || "") &&
+            !confirm("Cloud đã được máy khác cập nhật (" + new Date(remoteSyncAt).toLocaleString("vi-VN") + ") sau lần đồng bộ cuối của máy này.\n\nĐẩy lên sẽ GHI ĐÈ thay đổi đó. Nên bấm Huỷ rồi \"↓ Tải từ Cloud\" trước. Vẫn đẩy lên?")
+          ) {
+            setProg("Đã huỷ: Cloud có bản mới hơn máy này.");
+            return;
+          }
           if (!confirm(confirmText)) {
             setProg("Đã huỷ đẩy lên Cloud.");
             return;
@@ -21830,6 +22002,11 @@ async function openCloudSyncModal() {
               ...liveRemote.parsed,
               cloudBackupAt: new Date().toISOString(),
             };
+            try {
+              const bk = sb.storage.from(bucketName);
+              await bk.remove([`${uidPrefix}/state.backup2.json`]);
+              await bk.copy(`${uidPrefix}/state.backup.json`, `${uidPrefix}/state.backup2.json`);
+            } catch {}
             const backupBlob = new Blob([JSON.stringify(backupPayload)], { type: "application/json" });
             const { error: bakErr } = await sb.storage
               .from(bucketName)
@@ -21867,7 +22044,7 @@ async function openCloudSyncModal() {
           }
 
           setProg("Đang lưu dữ liệu tủ sách lên Cloud...");
-          const metaOnly = { ...state, images: {}, cloudLastSyncAt: new Date().toISOString() };
+          const metaOnly = { ...state, images: {}, geminiApiKey: "", cloudUrl: "", cloudAnonKey: "", cloudLastSyncAt: new Date().toISOString() };
           const jsonBlob = new Blob([JSON.stringify(metaOnly)], { type: "application/json" });
           const { error: metaErr } = await sb.storage
             .from(bucketName)
