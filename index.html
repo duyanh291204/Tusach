@@ -2975,31 +2975,31 @@ body {
   box-shadow: 0 4px 14px rgba(4, 10, 20, 0.45);
 }
 
-/* Thanh LED vàng ấm giữ nguyên độ sáng, blend mềm mịn không gắt cạnh */
+/* Thanh LED hắt âm vàng champagne chuẩn mẫu: thanh mảnh sáng êm + quầng ấm loang mềm */
 .shelf-bay-meta::after {
   content: "";
   position: absolute;
-  left: 6px;
-  right: 6px;
-  bottom: -4px;
-  height: 3.5px;
+  left: 10%;
+  right: 10%;
+  bottom: -3px;
+  height: 2.5px;
   border-radius: 99px;
-  background: linear-gradient(90deg, transparent 0%, rgba(244, 190, 94, 0.78) 14%, #FFF1C4 50%, rgba(244, 190, 94, 0.78) 86%, transparent 100%);
-  filter: blur(2px);
+  background: linear-gradient(90deg, transparent 0%, rgba(196, 162, 102, 0.45) 12%, rgba(224, 196, 140, 0.94) 28%, #EAE0C2 50%, rgba(224, 196, 140, 0.94) 72%, rgba(196, 162, 102, 0.45) 88%, transparent 100%);
+  filter: blur(0.6px);
   box-shadow:
-    0 3px 16px 4px rgba(252, 198, 102, 0.58),
-    0 12px 38px 10px rgba(242, 172, 68, 0.34);
+    0 0 8px 1.5px rgba(218, 188, 130, 0.55),
+    0 8px 26px 7px rgba(196, 158, 96, 0.34);
   pointer-events: none;
 }
 
 [data-theme="midnight"] .shelf-bay-meta::after {
-  background: linear-gradient(90deg, transparent 0%, rgba(235, 246, 255, 0.80) 14%, #FFFFFF 50%, rgba(235, 246, 255, 0.80) 86%, transparent 100%);
+  background: linear-gradient(90deg, transparent 0%, rgba(220, 236, 255, 0.45) 12%, rgba(242, 249, 255, 0.94) 28%, #FFFFFF 50%, rgba(242, 249, 255, 0.94) 72%, rgba(220, 236, 255, 0.45) 88%, transparent 100%);
   box-shadow:
-    0 3px 16px 4px rgba(255, 255, 255, 0.56),
-    0 12px 38px 10px rgba(232, 244, 255, 0.30);
+    0 0 8px 1.5px rgba(255, 255, 255, 0.52),
+    0 8px 26px 7px rgba(230, 242, 255, 0.28);
 }
 
-/* Khoang kệ có luồng sáng ấm giữ nguyên cường độ, tan loang mềm mượt từ trên xuống */
+/* Khoang kệ có luồng sáng champagne mềm mịn từ trên xuống */
 .shelf-row {
   position: relative;
   display: flex;
@@ -3009,15 +3009,15 @@ body {
   min-height: 206px;
   overflow-x: auto;
   scrollbar-width: none;
-  background: radial-gradient(ellipse 98% 68% at 50% 0%, rgba(255, 206, 114, 0.28) 0%, rgba(246, 182, 82, 0.13) 38%, rgba(238, 166, 66, 0.04) 68%, transparent 88%);
+  background: radial-gradient(ellipse 76% 68% at 50% 0%, rgba(210, 174, 112, 0.30) 0%, rgba(178, 146, 92, 0.14) 32%, rgba(140, 114, 72, 0.05) 62%, transparent 86%);
 }
 
 [data-theme="dark"] .shelf-row {
-  background: radial-gradient(ellipse 98% 70% at 50% 0%, rgba(255, 208, 118, 0.30) 0%, rgba(246, 182, 82, 0.14) 38%, rgba(238, 164, 64, 0.04) 68%, transparent 88%);
+  background: radial-gradient(ellipse 76% 70% at 50% 0%, rgba(206, 174, 116, 0.34) 0%, rgba(172, 142, 92, 0.16) 32%, rgba(132, 108, 70, 0.05) 62%, transparent 86%);
 }
 
 [data-theme="midnight"] .shelf-row {
-  background: radial-gradient(ellipse 98% 70% at 50% 0%, rgba(255, 255, 255, 0.24) 0%, rgba(235, 246, 255, 0.11) 38%, rgba(220, 236, 255, 0.03) 68%, transparent 88%);
+  background: radial-gradient(ellipse 76% 70% at 50% 0%, rgba(255, 255, 255, 0.24) 0%, rgba(232, 244, 255, 0.11) 32%, rgba(216, 234, 255, 0.03) 62%, transparent 86%);
 }
 
 .shelf-row::-webkit-scrollbar {
@@ -3057,28 +3057,28 @@ body {
     inset 0 -1px 2px rgba(4, 10, 20, 0.48);
 }
 
-/* Dải đèn LED dưới gầm kệ: giữ độ sáng vàng ấm & blend mềm mịn */
+/* Dải đèn LED dưới gầm kệ đồng bộ ánh vàng champagne chuẩn mẫu */
 .shelf-plank::after {
   content: "";
   position: absolute;
-  left: 8px;
-  right: 8px;
-  bottom: -3px;
-  height: 3.5px;
+  left: 11%;
+  right: 11%;
+  bottom: -2px;
+  height: 2.5px;
   border-radius: 99px;
-  background: linear-gradient(90deg, transparent 0%, rgba(244, 190, 94, 0.74) 14%, #FFF0C0 50%, rgba(244, 190, 94, 0.74) 86%, transparent 100%);
-  filter: blur(2px);
+  background: linear-gradient(90deg, transparent 0%, rgba(196, 162, 102, 0.42) 12%, rgba(224, 196, 140, 0.90) 28%, #EAE0C2 50%, rgba(224, 196, 140, 0.90) 72%, rgba(196, 162, 102, 0.42) 88%, transparent 100%);
+  filter: blur(0.6px);
   box-shadow:
-    0 4px 16px 4px rgba(252, 196, 98, 0.54),
-    0 13px 36px 9px rgba(240, 168, 66, 0.30);
+    0 0 8px 1.5px rgba(218, 188, 130, 0.50),
+    0 8px 24px 6px rgba(196, 158, 96, 0.30);
   pointer-events: none;
 }
 
 [data-theme="midnight"] .shelf-plank::after {
-  background: linear-gradient(90deg, transparent 0%, rgba(235, 246, 255, 0.78) 14%, #FFFFFF 50%, rgba(235, 246, 255, 0.78) 86%, transparent 100%);
+  background: linear-gradient(90deg, transparent 0%, rgba(220, 236, 255, 0.42) 12%, rgba(242, 249, 255, 0.90) 28%, #FFFFFF 50%, rgba(242, 249, 255, 0.90) 72%, rgba(220, 236, 255, 0.42) 88%, transparent 100%);
   box-shadow:
-    0 4px 16px 4px rgba(255, 255, 255, 0.52),
-    0 13px 36px 9px rgba(232, 244, 255, 0.28);
+    0 0 8px 1.5px rgba(255, 255, 255, 0.48),
+    0 8px 24px 6px rgba(230, 242, 255, 0.26);
 }
 
 /* Cụm 1 bộ sách trên kệ + hiệu ứng nhấc nhẹ gọn gàng (bỏ will-change thường trực để iOS mượt mèo) */
@@ -4316,32 +4316,9 @@ body {
   box-shadow: inset 0 1px 16px rgba(4, 10, 20, 0.45);
 }
 
-/* Luồng sáng khuếch tán mềm ấm rọi từ nóc tủ hoà mịn vào đèn thanh */
+/* Tắt 2 chùm spotlight tách đôi cũ — dùng đúng 1 đèn hắt trần âm tủ liền mạch như mẫu */
 .cabinet-spot {
-  position: absolute;
-  top: -10px;
-  width: 76%;
-  height: 70%;
-  pointer-events: none;
-  z-index: 1;
-  opacity: 0.78;
-  background: radial-gradient(ellipse 68% 72% at 50% 0%, rgba(255, 222, 152, 0.24) 0%, rgba(248, 196, 108, 0.09) 46%, transparent 84%);
-  transition: opacity 0.35s ease;
-}
-
-.cabinet-spot-left { left: -4%; }
-.cabinet-spot-right { right: -4%; }
-
-[data-theme="dark"] .cabinet-spot {
-  background: radial-gradient(ellipse 68% 74% at 50% 0%, rgba(255, 214, 136, 0.28) 0%, rgba(246, 184, 88, 0.11) 48%, transparent 84%);
-}
-
-[data-theme="midnight"] .cabinet-spot {
-  background: radial-gradient(ellipse 68% 74% at 50% 0%, rgba(255, 255, 255, 0.24) 0%, rgba(235, 245, 255, 0.09) 48%, transparent 84%);
-}
-
-.cabinet-frame.is-open .cabinet-spot {
-  opacity: 1;
+  display: none;
 }
 
 /* Bụi lấp lánh bay trong luồng đèn spotlight */
@@ -4400,117 +4377,189 @@ body {
   z-index: 1;
 }
 
-/* Đèn thanh âm tủ: giữ nguyên độ sáng vàng ấm rực dịu & blend sương mượt xuống dưới y hệt ảnh mẫu */
+/* Đèn hắt trần âm tủ chuẩn mẫu: viền trần tối phía trên + thanh LED vàng champagne mảnh êm + luồng sáng rộng tan mượt */
 .cabinet-led {
   position: absolute;
-  top: 4px;
-  left: 4%;
-  right: 4%;
-  height: 4px;
-  border-radius: 99px;
-  background: linear-gradient(
-    90deg,
-    transparent 0%,
-    rgba(252, 214, 134, 0.72) 12%,
-    #FFF4CE 50%,
-    rgba(252, 214, 134, 0.72) 88%,
-    transparent 100%
-  );
-  filter: blur(1.8px);
-  box-shadow:
-    0 3px 16px 4px rgba(255, 214, 128, 0.56),
-    0 14px 44px 14px rgba(248, 188, 92, 0.36);
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 128px;
   z-index: 2;
   pointer-events: none;
-  transition: opacity 0.4s ease, box-shadow 0.4s ease;
+  background:
+    radial-gradient(
+      ellipse 72% 16% at 50% 13px,
+      rgba(226, 198, 144, 0.50) 0%,
+      rgba(196, 166, 112, 0.24) 46%,
+      transparent 82%
+    ),
+    radial-gradient(
+      ellipse 76% 74% at 50% 14px,
+      rgba(206, 174, 118, 0.40) 0%,
+      rgba(176, 146, 98, 0.23) 26%,
+      rgba(136, 112, 74, 0.10) 54%,
+      rgba(96, 78, 52, 0.03) 76%,
+      transparent 96%
+    );
+  transition: opacity 0.35s ease;
 }
 
+/* Máng trần hắt sáng phía trên thanh LED (13px đầu) */
+.cabinet-led::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 14px;
+  pointer-events: none;
+  background:
+    radial-gradient(
+      ellipse 64% 120% at 50% 100%,
+      rgba(196, 168, 118, 0.48) 0%,
+      rgba(120, 102, 74, 0.28) 52%,
+      rgba(56, 48, 38, 0.14) 84%,
+      transparent 100%
+    ),
+    linear-gradient(180deg, rgba(64, 48, 28, 0.36) 0%, rgba(84, 66, 40, 0.16) 100%);
+}
+
+/* Thanh LED ống mảnh màu champagne ấm (sáng đều giữa, tan mềm 2 đầu) */
 .cabinet-led::after {
   content: "";
   position: absolute;
-  top: -4px;
-  left: -6%;
-  right: -6%;
-  height: 124px;
+  top: 13px;
+  left: 11%;
+  right: 11%;
+  height: 2.5px;
+  border-radius: 99px;
   pointer-events: none;
-  background: linear-gradient(
-    180deg,
-    rgba(255, 224, 154, 0.42) 0%,
-    rgba(250, 198, 112, 0.22) 28%,
-    rgba(242, 180, 88, 0.08) 58%,
-    rgba(235, 168, 76, 0.02) 80%,
-    transparent 100%
-  );
-  mask-image: linear-gradient(90deg, transparent 0%, #000 12%, #000 88%, transparent 100%);
-  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 12%, #000 88%, transparent 100%);
-}
-
-[data-theme="dark"] .cabinet-led {
   background: linear-gradient(
     90deg,
     transparent 0%,
-    rgba(252, 206, 120, 0.78) 12%,
-    #FFF2C6 50%,
-    rgba(252, 206, 120, 0.78) 88%,
+    rgba(198, 164, 106, 0.42) 10%,
+    rgba(222, 194, 138, 0.90) 24%,
+    #EDE0BE 50%,
+    rgba(222, 194, 138, 0.90) 76%,
+    rgba(198, 164, 106, 0.42) 90%,
     transparent 100%
   );
+  filter: blur(0.6px);
   box-shadow:
-    0 3px 18px 5px rgba(255, 206, 114, 0.64),
-    0 16px 48px 16px rgba(245, 178, 78, 0.42);
+    0 0 8px 1.5px rgba(218, 190, 134, 0.56),
+    0 -3px 11px 2px rgba(196, 164, 108, 0.32),
+    0 7px 24px 6px rgba(188, 154, 96, 0.32);
+  transition: box-shadow 0.35s ease;
+}
+
+/* Đèn bàn: tái tạo y nguyên bảng màu pixel #cbb88e -> #77664c -> #4a4237 của ảnh mẫu */
+[data-theme="dark"] .cabinet-led {
+  background:
+    radial-gradient(
+      ellipse 72% 16% at 50% 13px,
+      rgba(218, 190, 136, 0.54) 0%,
+      rgba(178, 150, 100, 0.24) 48%,
+      transparent 82%
+    ),
+    radial-gradient(
+      ellipse 78% 76% at 50% 14px,
+      rgba(194, 164, 112, 0.42) 0%,
+      rgba(156, 130, 88, 0.24) 26%,
+      rgba(116, 98, 68, 0.11) 54%,
+      rgba(78, 66, 48, 0.03) 78%,
+      transparent 96%
+    );
+}
+
+[data-theme="dark"] .cabinet-led::before {
+  background:
+    radial-gradient(
+      ellipse 64% 120% at 50% 100%,
+      rgba(182, 156, 110, 0.52) 0%,
+      rgba(104, 90, 68, 0.36) 52%,
+      rgba(44, 40, 36, 0.52) 86%,
+      rgba(28, 26, 25, 0.65) 100%
+    ),
+    linear-gradient(180deg, rgba(24, 22, 21, 0.72) 0%, rgba(44, 39, 34, 0.42) 100%);
 }
 
 [data-theme="dark"] .cabinet-led::after {
   background: linear-gradient(
-    180deg,
-    rgba(255, 218, 142, 0.46) 0%,
-    rgba(248, 192, 102, 0.24) 30%,
-    rgba(238, 174, 80, 0.09) 60%,
-    rgba(228, 162, 68, 0.02) 82%,
-    transparent 100%
-  );
-}
-
-[data-theme="midnight"] .cabinet-led {
-  background: linear-gradient(
     90deg,
     transparent 0%,
-    rgba(236, 246, 255, 0.78) 12%,
-    #FFFFFF 50%,
-    rgba(236, 246, 255, 0.78) 88%,
+    rgba(178, 148, 98, 0.44) 10%,
+    rgba(206, 178, 126, 0.94) 24%,
+    #DFCEAA 50%,
+    rgba(206, 178, 126, 0.94) 76%,
+    rgba(178, 148, 98, 0.44) 90%,
     transparent 100%
   );
   box-shadow:
-    0 3px 18px 5px rgba(255, 255, 255, 0.58),
-    0 16px 48px 16px rgba(232, 244, 255, 0.34);
+    0 0 9px 1.5px rgba(208, 182, 132, 0.58),
+    0 -3px 12px 2px rgba(182, 154, 104, 0.34),
+    0 8px 26px 7px rgba(176, 146, 94, 0.34);
+}
+
+/* Xanh đêm: đúng y cấu trúc đèn hắt trần âm tủ nhưng chuyển ánh sáng trắng sạch */
+[data-theme="midnight"] .cabinet-led {
+  background:
+    radial-gradient(
+      ellipse 72% 16% at 50% 13px,
+      rgba(244, 250, 255, 0.48) 0%,
+      rgba(218, 234, 252, 0.20) 48%,
+      transparent 82%
+    ),
+    radial-gradient(
+      ellipse 78% 76% at 50% 14px,
+      rgba(232, 244, 255, 0.34) 0%,
+      rgba(206, 226, 248, 0.18) 26%,
+      rgba(172, 200, 232, 0.08) 54%,
+      rgba(136, 168, 208, 0.02) 78%,
+      transparent 96%
+    );
+}
+
+[data-theme="midnight"] .cabinet-led::before {
+  background:
+    radial-gradient(
+      ellipse 64% 120% at 50% 100%,
+      rgba(232, 244, 255, 0.46) 0%,
+      rgba(116, 142, 178, 0.30) 52%,
+      rgba(24, 36, 56, 0.56) 86%,
+      rgba(16, 24, 38, 0.72) 100%
+    ),
+    linear-gradient(180deg, rgba(14, 22, 36, 0.74) 0%, rgba(28, 42, 64, 0.42) 100%);
 }
 
 [data-theme="midnight"] .cabinet-led::after {
   background: linear-gradient(
-    180deg,
-    rgba(255, 255, 255, 0.38) 0%,
-    rgba(236, 246, 255, 0.19) 30%,
-    rgba(224, 238, 255, 0.07) 60%,
-    rgba(215, 232, 255, 0.015) 82%,
+    90deg,
+    transparent 0%,
+    rgba(218, 234, 252, 0.44) 10%,
+    rgba(240, 248, 255, 0.94) 24%,
+    #FFFFFF 50%,
+    rgba(240, 248, 255, 0.94) 76%,
+    rgba(218, 234, 252, 0.44) 90%,
     transparent 100%
   );
+  box-shadow:
+    0 0 9px 1.5px rgba(255, 255, 255, 0.56),
+    0 -3px 12px 2px rgba(232, 244, 255, 0.30),
+    0 8px 26px 7px rgba(220, 238, 255, 0.28);
 }
 
-.cabinet-frame.is-open .cabinet-led {
+.cabinet-frame.is-open .cabinet-led::after {
   box-shadow:
-    0 3px 20px 6px rgba(255, 220, 140, 0.68),
-    0 18px 54px 18px rgba(248, 192, 96, 0.44);
+    0 0 11px 2px rgba(226, 198, 142, 0.68),
+    0 -4px 13px 2px rgba(204, 172, 114, 0.38),
+    0 9px 30px 8px rgba(196, 160, 100, 0.40);
 }
 
-[data-theme="dark"] .cabinet-frame.is-open .cabinet-led {
+[data-theme="midnight"] .cabinet-frame.is-open .cabinet-led::after {
   box-shadow:
-    0 3px 22px 6px rgba(255, 212, 122, 0.74),
-    0 18px 56px 18px rgba(246, 182, 82, 0.48);
-}
-
-[data-theme="midnight"] .cabinet-frame.is-open .cabinet-led {
-  box-shadow:
-    0 3px 22px 6px rgba(255, 255, 255, 0.68),
-    0 18px 56px 18px rgba(236, 246, 255, 0.40);
+    0 0 11px 2px rgba(255, 255, 255, 0.68),
+    0 -4px 13px 2px rgba(236, 246, 255, 0.36),
+    0 9px 30px 8px rgba(226, 242, 255, 0.34);
 }
 
 /* Bệ đáy tủ kính có ánh hắt nhẹ bên dưới hình cầu */
@@ -5410,8 +5459,10 @@ body {
 }
 
 /* ============================
-   7. ĐỒNG BỘ PHONG CÁCH Ô KÍNH MỜ ÁNH SÁNG ẤM (ĐÈN BÀN / GIẤY ẤM) & ÁNH TRẮNG (XANH ĐÊM)
-   Đặt cuối cùng trong bảng CSS để không bị bất kỳ luật cũ nào ghi đè!
+   7. ĐỒNG BỘ PHONG CÁCH Ô KÍNH LÕM VIỀN SÁNG (CONCAVE LIQUID GLASS RIM) CHUẨN 1:1 ẢNH MẪU
+   - Lòng ô tối lì gọn sạch (#1A1816 ở Đèn bàn, #121C2C ở Xanh đêm, #FAF1DC ở Giấy ấm)
+   - Viền trong sáng mờ chạy quanh cả 4 cạnh & hội tụ sáng ở 4 góc bo tròn
+   - Nút đang chọn (active): nền kem/trắng sạch sẽ, chữ tối nét căng
    ============================ */
 
 /* A. Các ô thẻ lớn: KPI, Panel, Quy đổi kệ, Thẻ quà, Thẻ săn kèo, Thẻ mục, Hộp nhanh, Bảng lọc */
@@ -5428,15 +5479,15 @@ body {
 .qc-slot {
   position: relative;
   overflow: hidden;
-  border-radius: 11px;
-  border: 1px solid rgba(196, 158, 102, 0.40);
-  background:
-    radial-gradient(ellipse 88% 72% at 50% 0%, rgba(255, 248, 228, 0.85) 0%, transparent 72%),
-    linear-gradient(180deg, #FFFDF7 0%, #F8EED8 100%);
+  border-radius: 10px;
+  background: #FAF2DF;
+  border: 1px solid rgba(186, 146, 88, 0.46);
   box-shadow:
-    0 4px 14px rgba(124, 90, 48, 0.09),
-    inset 0 1px 0 rgba(255, 255, 252, 0.94),
-    inset 0 -1px 0 rgba(196, 158, 102, 0.18);
+    0 3px 10px rgba(124, 90, 48, 0.08),
+    inset 0 0 16px rgba(255, 253, 246, 0.88),
+    inset 0 0 4px rgba(255, 255, 255, 0.92),
+    inset 0 1px 0 rgba(255, 255, 255, 0.96),
+    inset 0 -1px 0 rgba(255, 252, 244, 0.72);
 }
 
 .empty {
@@ -5458,7 +5509,7 @@ body {
   z-index: 1;
 }
 
-/* Đèn bàn: kính tối phủ sương ấm mềm mại, sáng nhẹ ở mép trên & tan đều xuống lòng ô y hệt ảnh mẫu */
+/* Đèn bàn: lòng tối #1B1916, viền trong sáng ấm đều 4 cạnh & tụ sáng 4 góc y hệt ảnh mẫu */
 [data-theme="dark"] .kpi-card,
 [data-theme="dark"] .gift-kpi,
 [data-theme="dark"] .panel,
@@ -5470,24 +5521,23 @@ body {
 [data-theme="dark"] .books-filter-panel,
 [data-theme="dark"] .empty,
 [data-theme="dark"] .qc-slot {
-  border-color: rgba(255, 224, 180, 0.19);
-  background:
-    radial-gradient(ellipse 96% 80% at 50% -18%, rgba(255, 214, 156, 0.16) 0%, rgba(220, 172, 114, 0.05) 48%, transparent 78%),
-    radial-gradient(ellipse 80% 55% at 50% 112%, rgba(232, 182, 118, 0.08) 0%, transparent 72%),
-    linear-gradient(180deg, rgba(46, 41, 36, 0.88) 0%, rgba(30, 27, 24, 0.94) 55%, rgba(23, 21, 19, 0.98) 100%);
+  background: #1B1916;
+  border: 1px solid rgba(255, 236, 208, 0.24);
   box-shadow:
-    0 6px 18px rgba(0, 0, 0, 0.36),
-    inset 0 1px 0 rgba(255, 232, 196, 0.22),
-    inset 0 -1px 0 rgba(0, 0, 0, 0.35);
+    0 4px 14px rgba(0, 0, 0, 0.40),
+    inset 0 0 18px rgba(255, 234, 200, 0.14),
+    inset 0 0 5px rgba(255, 240, 214, 0.20),
+    inset 0 1px 0 rgba(255, 244, 224, 0.28),
+    inset 0 -1px 0 rgba(255, 236, 206, 0.22);
 }
 
 [data-theme="dark"] .kpi-val,
 [data-theme="dark"] .gift-kpi-val,
 [data-theme="dark"] .phys-val {
-  color: #F7ECDB;
+  color: #F2E4CE;
 }
 
-/* Xanh đêm: cùng độ sâu kính mờ nhưng ánh sáng trắng tinh sạch */
+/* Xanh đêm: lòng xanh đêm tối #121C2C, viền trong sáng trắng đều 4 cạnh & tụ sáng 4 góc */
 [data-theme="midnight"] .kpi-card,
 [data-theme="midnight"] .gift-kpi,
 [data-theme="midnight"] .panel,
@@ -5499,24 +5549,23 @@ body {
 [data-theme="midnight"] .books-filter-panel,
 [data-theme="midnight"] .empty,
 [data-theme="midnight"] .qc-slot {
-  border-color: rgba(255, 255, 255, 0.20);
-  background:
-    radial-gradient(ellipse 96% 80% at 50% -18%, rgba(255, 255, 255, 0.16) 0%, rgba(226, 240, 255, 0.05) 48%, transparent 78%),
-    radial-gradient(ellipse 80% 55% at 50% 112%, rgba(235, 246, 255, 0.08) 0%, transparent 72%),
-    linear-gradient(180deg, rgba(31, 45, 68, 0.88) 0%, rgba(21, 31, 48, 0.94) 55%, rgba(16, 24, 38, 0.98) 100%);
+  background: #121C2C;
+  border: 1px solid rgba(255, 255, 255, 0.24);
   box-shadow:
-    0 6px 18px rgba(4, 10, 20, 0.42),
-    inset 0 1px 0 rgba(255, 255, 255, 0.24),
-    inset 0 -1px 0 rgba(4, 10, 20, 0.40);
+    0 4px 14px rgba(4, 10, 20, 0.46),
+    inset 0 0 18px rgba(255, 255, 255, 0.14),
+    inset 0 0 5px rgba(255, 255, 255, 0.20),
+    inset 0 1px 0 rgba(255, 255, 255, 0.30),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.22);
 }
 
 [data-theme="midnight"] .kpi-val,
 [data-theme="midnight"] .gift-kpi-val,
 [data-theme="midnight"] .phys-val {
-  color: #F6FAFF;
+  color: #F4F9FF;
 }
 
-/* B. Thanh tìm kiếm, nút thanh công cụ, nút header, chip lọc & bộ chuyển mục (Tất cả / Truyện / Sách, Danh sách / Tủ kính) */
+/* B. Ô tìm kiếm, nút thanh công cụ, chip lọc, nút header & thanh chuyển mục (Tất cả / Truyện / Sách, Danh sách / Tủ kính) */
 .search-input,
 .search-wrap .search-input,
 .icon-btn:not(.undo-ready),
@@ -5525,32 +5574,24 @@ body {
 .books-view-btn:not(.is-open),
 .view-pop,
 .fab-action,
-.sort-select {
-  border-radius: 9px;
-  border: 1px solid rgba(196, 158, 102, 0.38);
-  background:
-    radial-gradient(ellipse 92% 85% at 50% -20%, rgba(255, 249, 232, 0.85) 0%, transparent 74%),
-    linear-gradient(180deg, #FFFDF8 0%, #F7ECDA 100%);
-  box-shadow:
-    0 2px 8px rgba(124, 90, 48, 0.07),
-    inset 0 1px 0 rgba(255, 255, 252, 0.92);
-}
-
+.sort-select,
 .scope-switch-3,
 .scope-switch,
 .seg {
-  border-radius: 10px;
-  border: 1px solid rgba(196, 158, 102, 0.42);
-  background:
-    radial-gradient(ellipse 92% 85% at 50% -20%, rgba(255, 249, 232, 0.80) 0%, transparent 74%),
-    linear-gradient(180deg, #FFFDF7 0%, #F5E8CE 100%);
+  border-radius: 8px;
+  background: #FAF2DF;
+  border: 1px solid rgba(186, 146, 88, 0.44);
   box-shadow:
-    0 3px 10px rgba(124, 90, 48, 0.08),
-    inset 0 1px 0 rgba(255, 255, 252, 0.90);
+    0 2px 6px rgba(124, 90, 48, 0.06),
+    inset 0 0 11px rgba(255, 253, 246, 0.86),
+    inset 0 0 3px rgba(255, 255, 255, 0.90),
+    inset 0 1px 0 rgba(255, 255, 255, 0.94),
+    inset 0 -1px 0 rgba(255, 252, 244, 0.70);
 }
 
+.chip:not(.active):not(.accent-active),
 .seg {
-  border-radius: 8px;
+  border-radius: 7px;
 }
 
 .scope-switch-3 button,
@@ -5562,7 +5603,7 @@ body {
 .scope-switch-3 button + button,
 .scope-switch button + button,
 .seg button + button {
-  border-left: 1px solid rgba(196, 158, 102, 0.28);
+  border-left: 1px solid rgba(186, 146, 88, 0.30);
 }
 
 .scope-switch-3 button.active,
@@ -5573,24 +5614,27 @@ body {
 .books-filter-btn.is-open,
 .books-filter-btn.has-active,
 .books-view-btn.is-open {
-  background: linear-gradient(180deg, #F6E2B8 0%, #E9CB92 100%);
+  background: #F0D6A4;
   color: #3B2818;
   border-color: #CFA864;
   box-shadow:
-    0 2px 10px rgba(168, 114, 48, 0.20),
-    inset 0 1px 0 rgba(255, 252, 244, 0.78);
+    0 2px 8px rgba(168, 114, 48, 0.16),
+    inset 0 1px 0 rgba(255, 252, 244, 0.80);
 }
 
 .chip.active,
-.chip.accent-active,
+.chip.accent-active {
+  border-radius: 7px;
+}
+
 .btn-primary,
 .books-filter-btn.is-open,
 .books-filter-btn.has-active,
 .books-view-btn.is-open {
-  border-radius: 9px;
+  border-radius: 8px;
 }
 
-/* Đèn bàn: kính tối mờ sang trọng cho toàn bộ ô lọc, tìm kiếm & thanh Tất cả / Truyện / Sách */
+/* Đèn bàn: các nút / chip / thanh chuyển mục / ô tìm kiếm đồng bộ 100% viền kính lõm sáng ấm */
 [data-theme="dark"] .search-input,
 [data-theme="dark"] .search-wrap .search-input,
 [data-theme="dark"] .icon-btn:not(.undo-ready),
@@ -5603,22 +5647,23 @@ body {
 [data-theme="dark"] .scope-switch-3,
 [data-theme="dark"] .scope-switch,
 [data-theme="dark"] .seg {
-  border-color: rgba(255, 224, 180, 0.19);
-  background:
-    radial-gradient(ellipse 94% 85% at 50% -22%, rgba(255, 214, 156, 0.15) 0%, rgba(220, 172, 114, 0.04) 50%, transparent 78%),
-    linear-gradient(180deg, rgba(44, 39, 34, 0.90) 0%, rgba(28, 25, 22, 0.96) 58%, rgba(22, 20, 18, 0.98) 100%);
+  background: #1A1816;
+  border-color: rgba(255, 236, 208, 0.25);
   box-shadow:
-    0 4px 12px rgba(0, 0, 0, 0.32),
-    inset 0 1px 0 rgba(255, 232, 196, 0.20),
-    inset 0 -1px 0 rgba(0, 0, 0, 0.34);
+    0 3px 10px rgba(0, 0, 0, 0.34),
+    inset 0 0 12px rgba(255, 234, 200, 0.14),
+    inset 0 0 3.5px rgba(255, 240, 214, 0.22),
+    inset 0 1px 0 rgba(255, 244, 224, 0.28),
+    inset 0 -1px 0 rgba(255, 236, 206, 0.22);
 }
 
 [data-theme="dark"] .scope-switch-3 button + button,
 [data-theme="dark"] .scope-switch button + button,
 [data-theme="dark"] .seg button + button {
-  border-left-color: rgba(255, 224, 180, 0.14);
+  border-left-color: rgba(255, 236, 208, 0.15);
 }
 
+/* Nút đang chọn (Mọi NXB, + Truyện có quà, Tủ kính, Tất cả): kem sạch gọn nét y hệt mẫu */
 [data-theme="dark"] .scope-switch-3 button.active,
 [data-theme="dark"] .scope-switch button.active,
 [data-theme="dark"] .seg button.active,
@@ -5627,15 +5672,15 @@ body {
 [data-theme="dark"] .books-filter-btn.is-open,
 [data-theme="dark"] .books-filter-btn.has-active,
 [data-theme="dark"] .books-view-btn.is-open {
-  background: linear-gradient(180deg, #F6F1E8 0%, #E7DFD2 100%);
-  color: #181614;
-  border-color: rgba(255, 240, 214, 0.65);
+  background: #ECE8DF;
+  color: #161412;
+  border-color: rgba(255, 250, 240, 0.85);
   box-shadow:
-    0 0 14px rgba(255, 212, 150, 0.24),
-    inset 0 1px 0 rgba(255, 255, 255, 0.85);
+    0 0 12px rgba(255, 232, 194, 0.16),
+    inset 0 1px 0 rgba(255, 255, 255, 0.90);
 }
 
-/* Xanh đêm: kính xanh đêm ánh trắng tinh sạch cho toàn bộ ô lọc, tìm kiếm & thanh Tất cả / Truyện / Sách */
+/* Xanh đêm: các nút / chip / thanh chuyển mục / ô tìm kiếm đồng bộ viền kính lõm sáng trắng */
 [data-theme="midnight"] .search-input,
 [data-theme="midnight"] .search-wrap .search-input,
 [data-theme="midnight"] .icon-btn:not(.undo-ready),
@@ -5648,20 +5693,20 @@ body {
 [data-theme="midnight"] .scope-switch-3,
 [data-theme="midnight"] .scope-switch,
 [data-theme="midnight"] .seg {
-  border-color: rgba(255, 255, 255, 0.20);
-  background:
-    radial-gradient(ellipse 94% 85% at 50% -22%, rgba(255, 255, 255, 0.15) 0%, rgba(226, 240, 255, 0.04) 50%, transparent 78%),
-    linear-gradient(180deg, rgba(30, 44, 66, 0.90) 0%, rgba(20, 30, 46, 0.96) 58%, rgba(15, 23, 36, 0.98) 100%);
+  background: #121C2C;
+  border-color: rgba(255, 255, 255, 0.25);
   box-shadow:
-    0 4px 12px rgba(4, 10, 20, 0.36),
-    inset 0 1px 0 rgba(255, 255, 255, 0.22),
-    inset 0 -1px 0 rgba(4, 10, 20, 0.38);
+    0 3px 10px rgba(4, 10, 20, 0.38),
+    inset 0 0 12px rgba(255, 255, 255, 0.14),
+    inset 0 0 3.5px rgba(255, 255, 255, 0.22),
+    inset 0 1px 0 rgba(255, 255, 255, 0.30),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.22);
 }
 
 [data-theme="midnight"] .scope-switch-3 button + button,
 [data-theme="midnight"] .scope-switch button + button,
 [data-theme="midnight"] .seg button + button {
-  border-left-color: rgba(255, 255, 255, 0.14);
+  border-left-color: rgba(255, 255, 255, 0.15);
 }
 
 [data-theme="midnight"] .scope-switch-3 button.active,
@@ -5672,11 +5717,11 @@ body {
 [data-theme="midnight"] .books-filter-btn.is-open,
 [data-theme="midnight"] .books-filter-btn.has-active,
 [data-theme="midnight"] .books-view-btn.is-open {
-  background: linear-gradient(180deg, #FFFFFF 0%, #E4EEF9 100%);
+  background: #F4F8FF;
   color: #0E1521;
-  border-color: rgba(255, 255, 255, 0.72);
+  border-color: rgba(255, 255, 255, 0.90);
   box-shadow:
-    0 0 14px rgba(255, 255, 255, 0.24),
+    0 0 12px rgba(255, 255, 255, 0.18),
     inset 0 1px 0 #FFFFFF;
 }
 </style>
