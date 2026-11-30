@@ -616,6 +616,130 @@ a {
   color: #FFFFFF;
 }
 
+/* Chỉnh góc hiển thị ảnh nền trong chế độ Dòng / Danh sách */
+.list-pos-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+  font-size: 11.5px;
+  color: var(--muted);
+}
+
+.list-pos-bar .btn-pos-toggle {
+  height: 28px;
+  padding: 0 10px;
+  font-size: 11.5px;
+  font-weight: 600;
+  border-radius: var(--radius);
+}
+
+.book-row.is-pos-editing {
+  cursor: default;
+  padding-bottom: 10px;
+}
+
+.gift-group-card.is-pos-editing {
+  cursor: default;
+  flex-wrap: wrap;
+  padding-bottom: 10px;
+}
+
+.row-pos-ctrl {
+  grid-column: 1 / -1;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+  padding: 5px 9px;
+  border-radius: 6px;
+  background: rgba(12, 10, 9, 0.62);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  text-shadow: none;
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+}
+
+.row-pos-ctrl .row-pos-lbl {
+  font-size: 10.5px;
+  color: rgba(255, 255, 255, 0.9);
+  white-space: nowrap;
+  min-width: 34px;
+}
+
+.row-pos-slider {
+  flex: 1;
+  min-width: 0;
+  height: 22px;
+  margin: 0;
+  accent-color: #F2D7A4;
+  cursor: pointer;
+}
+
+.row-pos-reset {
+  height: 22px;
+  padding: 0 7px;
+  border-radius: 4px;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  background: rgba(255, 255, 255, 0.14);
+  color: #FFFFFF;
+  font-size: 11px;
+  font-weight: 600;
+  flex-shrink: 0;
+}
+
+.row-pos-reset:active {
+  transform: scale(0.93);
+}
+
+/* Xem trước & kéo chỉnh khung ảnh dòng ngay trong form Sửa bộ / Sửa bộ quà */
+.row-pos-editor {
+  margin-top: 8px;
+  padding: 9px 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface-2);
+}
+
+.row-pos-preview {
+  position: relative;
+  height: 64px;
+  border-radius: 6px;
+  overflow: hidden;
+  border: 1px solid var(--line-strong);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 12px;
+  color: #FFFFFF;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.94), 0 0 8px rgba(0, 0, 0, 0.62);
+  cursor: ns-resize;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.row-pos-preview .row-bg-cover img {
+  pointer-events: none;
+}
+
+.row-pos-editor-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 7px;
+  font-size: 11px;
+}
+
+.row-pos-editor-bar input[type="range"] {
+  flex: 1;
+  height: 22px;
+  margin: 0;
+  accent-color: var(--accent);
+}
+
 /* Tags & Badges */
 .tag {
   display: inline-flex;
@@ -3096,12 +3220,13 @@ body {
   object-fit: cover;
   object-position: center 22%;
   display: block;
-  filter: brightness(1.04) saturate(0.84) contrast(0.95);
+  transform: scale(1.03);
+  filter: blur(0.65px) brightness(1.04) saturate(0.86) contrast(0.96);
 }
 
 [data-theme="dark"] .sp-cover-full img,
 [data-theme="midnight"] .sp-cover-full img {
-  filter: none;
+  filter: blur(0.65px);
 }
 
 /* Lớp phủ chuyển màu rất nhẹ chỉ ở sát đáy gáy (không làm tối gắt nửa dưới ảnh bìa) */
@@ -5873,6 +5998,7 @@ function migrateStateData(rawObj) {
       title: g.title || "Chưa đặt tên",
       publisher: g.publisher || "Khác",
       cover: g.cover || "",
+      coverPosY: typeof g.coverPosY === "number" && Number.isFinite(g.coverPosY) ? Math.max(0, Math.min(100, Math.round(g.coverPosY))) : 25,
       note: g.note || "",
       createdAt: g.createdAt || todayISO(),
       gifts: Array.isArray(g.gifts)
@@ -5893,6 +6019,12 @@ function migrateStateData(rawObj) {
   }
   delete merged.merch;
   return merged;
+}
+
+function getCoverPosY(obj) {
+  return typeof obj?.coverPosY === "number" && Number.isFinite(obj.coverPosY)
+    ? Math.max(0, Math.min(100, Math.round(obj.coverPosY)))
+    : 25;
 }
 
 function getAllSeriesVolumes(s) {
@@ -8224,6 +8356,7 @@ function addBatchVolumesToSection(section, { from, to, priceMode, coverInput, pa
 // ============================
 // TAB 1: TỦ SÁCH (Đầu sách -> Các mục -> Tập + Ảnh + Giá)
 // ============================
+let bookListCropEditMode = false;
 function formatSpineTitleHtml(rawTitle, hasThumb) {
   const title = String(rawTitle || "").trim();
   const limit = hasThumb ? 13 : 18;
@@ -8482,15 +8615,24 @@ function renderBooks() {
 
     return;
   } else {
-    container.innerHTML = `<div class="book-list">${list
+    const hasAnyCover = list.some((s) => Boolean(resolveImg(s.cover)));
+    const editOn = bookListCropEditMode && hasAnyCover;
+    const barHtml = hasAnyCover
+      ? `<div class="list-pos-bar">
+           <span>${editOn ? "Kéo thanh trượt từng dòng để chỉnh góc ảnh" : `${list.length} ${unitLabel} · ${totalVols} tập`}</span>
+           <button type="button" class="btn btn-pos-toggle ${editOn ? "btn-primary" : ""}" id="toggleBookPosEditBtn">${editOn ? "✓ Xong" : "Chỉnh góc ảnh"}</button>
+         </div>`
+      : "";
+    container.innerHTML = `${barHtml}<div class="book-list">${list
       .map((s, idx) => {
         const vols = getAllSeriesVolumes(s);
         const secCount = (s.sections || []).length;
         const spent = vols.reduce((a, v) => a + (Number(v.paidPrice) || 0), 0);
         const coverSrc = resolveImg(s.cover);
+        const posY = getCoverPosY(s);
         return `
-          <div class="book-row fx-card-in ${coverSrc ? "has-bg-cover" : ""}" style="--stagger:${idx}" data-id="${s.id}">
-            ${coverSrc ? `<div class="row-bg-cover"><img src="${esc(coverSrc)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" /></div>` : ""}
+          <div class="book-row fx-card-in ${coverSrc ? "has-bg-cover" : ""} ${editOn && coverSrc ? "is-pos-editing" : ""}" style="--stagger:${idx}" data-id="${s.id}">
+            ${coverSrc ? `<div class="row-bg-cover"><img src="${esc(coverSrc)}" style="object-position:center ${posY}%;" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" /></div>` : ""}
             <div style="min-width:0;">
               <div class="row-text-scrim">
                 <div style="font-weight:600; display:flex; align-items:center; gap:5px; min-width:0;"><span style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${esc(s.title)}</span>${isSeriesFull(s) ? `<span class="hanko-inline">FULL</span>` : ""}</div>
@@ -8501,13 +8643,81 @@ function renderBooks() {
               <div class="mono" style="font-size:12.5px; font-weight:600;">${vols.length} tập</div>
               <div class="mono small-muted">${fmtMoney(spent)}</div>
             </div>
+            ${
+              editOn && coverSrc
+                ? `<div class="row-pos-ctrl" data-pos-ctrl="1">
+                     <span class="row-pos-lbl mono" data-pos-val="${s.id}">${posY}%</span>
+                     <input type="range" class="row-pos-slider" min="0" max="100" value="${posY}" data-pos-series="${s.id}" aria-label="Chỉnh góc ảnh ${esc(s.title)}" />
+                     <button type="button" class="row-pos-reset" data-pos-reset="${s.id}" title="Về mặc định 25%">↺</button>
+                   </div>`
+                : ""
+            }
           </div>`;
       })
       .join("")}</div>`;
+
+    const togglePosBtn = container.querySelector("#toggleBookPosEditBtn");
+    if (togglePosBtn) {
+      togglePosBtn.addEventListener("click", () => {
+        bookListCropEditMode = !bookListCropEditMode;
+        SFX.filter();
+        renderBooks();
+      });
+    }
+
+    if (editOn) {
+      container.querySelectorAll("[data-pos-ctrl]").forEach((ctrl) => {
+        ctrl.addEventListener("click", (e) => e.stopPropagation());
+        ctrl.addEventListener("pointerdown", (e) => e.stopPropagation());
+      });
+      container.querySelectorAll("[data-pos-series]").forEach((slider) => {
+        const sid = slider.dataset.posSeries;
+        const row = slider.closest(".book-row");
+        const img = row ? row.querySelector(".row-bg-cover img") : null;
+        const lbl = row ? row.querySelector(`[data-pos-val="${sid}"]`) : null;
+        slider.addEventListener("input", () => {
+          const val = Math.max(0, Math.min(100, Math.round(Number(slider.value) || 0)));
+          if (img) img.style.objectPosition = `center ${val}%`;
+          if (lbl) lbl.textContent = `${val}%`;
+        });
+        slider.addEventListener("change", () => {
+          const val = Math.max(0, Math.min(100, Math.round(Number(slider.value) || 0)));
+          const item = state.series.find((x) => x.id === sid);
+          if (item) {
+            item.coverPosY = val;
+            saveState();
+            SFX.filter();
+          }
+        });
+      });
+      container.querySelectorAll("[data-pos-reset]").forEach((btn) => {
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          const sid = btn.dataset.posReset;
+          const row = btn.closest(".book-row");
+          const img = row ? row.querySelector(".row-bg-cover img") : null;
+          const lbl = row ? row.querySelector(`[data-pos-val="${sid}"]`) : null;
+          const slider = row ? row.querySelector(`[data-pos-series="${sid}"]`) : null;
+          if (img) img.style.objectPosition = "center 25%";
+          if (lbl) lbl.textContent = "25%";
+          if (slider) slider.value = "25";
+          const item = state.series.find((x) => x.id === sid);
+          if (item) {
+            item.coverPosY = 25;
+            saveState();
+            SFX.filter();
+          }
+        });
+      });
+    }
   }
 
   container.querySelectorAll("[data-id]").forEach((el) => {
-    el.addEventListener("click", () => { SFX.openBook(); openSeriesDetail(el.dataset.id); });
+    el.addEventListener("click", () => {
+      if (state.bookView === "list" && bookListCropEditMode) return;
+      SFX.openBook();
+      openSeriesDetail(el.dataset.id);
+    });
   });
 }
 
@@ -8633,6 +8843,7 @@ function parseBatchSeriesLines(rawText, defaults) {
 function openSeriesForm(existingId = null, initialMode = "single") {
   const s = existingId ? state.series.find((x) => x.id === existingId) : null;
   let currentCover = resolveImg(s?.cover || "");
+  let currentCoverPosY = getCoverPosY(s);
   const last = { ...DEFAULT_STATE.lastEntry, ...(state.lastEntry || {}) };
   const defCat = s ? s.category : filters.bookGroup === "sach" ? "Sách" : last.category || "Manga";
   const defPub = s ? s.publisher : last.publisher || "Kim Đồng";
@@ -8758,6 +8969,25 @@ function openSeriesForm(existingId = null, initialMode = "single") {
             </div>
           </div>
         </div>
+        <div class="row-pos-editor" id="seriesCoverPosWrap" style="${currentCover ? "" : "display:none;"}">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:5px;">
+            <span class="small-muted" style="font-size:11px; font-weight:600;">Góc ảnh khi xem dạng Dòng (kéo trực tiếp hoặc trượt)</span>
+            <span class="mono small-muted" id="seriesCoverPosVal">${currentCoverPosY}%</span>
+          </div>
+          <div class="row-pos-preview has-bg-cover" id="seriesCoverPosPreview">
+            <div class="row-bg-cover"><img id="seriesCoverPosImg" src="${esc(currentCover)}" style="object-position:center ${currentCoverPosY}%;" alt="" /></div>
+            <div class="row-text-scrim" style="min-width:0;">
+              <div id="seriesCoverPosTitle" style="font-weight:600; font-size:13px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${esc(s?.title || "Tên bộ truyện")}</div>
+              <div class="small-muted" style="font-size:11px;">Kéo lên/xuống để chọn góc ảnh</div>
+            </div>
+          </div>
+          <div class="row-pos-editor-bar">
+            <span class="small-muted">Trên</span>
+            <input type="range" id="seriesCoverPosSlider" min="0" max="100" value="${currentCoverPosY}" />
+            <span class="small-muted">Dưới</span>
+            <button type="button" class="btn btn-sm" id="seriesCoverPosReset" style="height:24px; font-size:11px; padding:0 7px;">Mặc định</button>
+          </div>
+        </div>
       </div>
       <div class="field">
         <label>Tên khác / Từ khoá bắt tin NXB (cách nhau dấu phẩy, tuỳ chọn)</label>
@@ -8861,12 +9091,61 @@ function openSeriesForm(existingId = null, initialMode = "single") {
       });
     }
 
+    const posWrap = body.querySelector("#seriesCoverPosWrap");
+    const posPreview = body.querySelector("#seriesCoverPosPreview");
+    const posImg = body.querySelector("#seriesCoverPosImg");
+    const posSlider = body.querySelector("#seriesCoverPosSlider");
+    const posValEl = body.querySelector("#seriesCoverPosVal");
+    const posTitleEl = body.querySelector("#seriesCoverPosTitle");
+    const posResetBtn = body.querySelector("#seriesCoverPosReset");
+    const titleInpEl = body.querySelector("#seriesTitleInput");
+
+    const syncSeriesPosUI = (val) => {
+      currentCoverPosY = Math.max(0, Math.min(100, Math.round(Number(val) || 0)));
+      if (posImg) posImg.style.objectPosition = `center ${currentCoverPosY}%`;
+      if (posSlider) posSlider.value = String(currentCoverPosY);
+      if (posValEl) posValEl.textContent = `${currentCoverPosY}%`;
+    };
+
+    if (posSlider) {
+      posSlider.addEventListener("input", () => syncSeriesPosUI(posSlider.value));
+    }
+    if (posResetBtn) {
+      posResetBtn.addEventListener("click", () => syncSeriesPosUI(25));
+    }
+    if (titleInpEl && posTitleEl) {
+      titleInpEl.addEventListener("input", () => {
+        posTitleEl.textContent = titleInpEl.value.trim() || "Tên bộ truyện";
+      });
+    }
+    if (posPreview) {
+      let dragStartY = 0;
+      let dragStartPos = currentCoverPosY;
+      let dragging = false;
+      posPreview.addEventListener("pointerdown", (e) => {
+        dragging = true;
+        dragStartY = e.clientY;
+        dragStartPos = currentCoverPosY;
+        posPreview.setPointerCapture?.(e.pointerId);
+      });
+      posPreview.addEventListener("pointermove", (e) => {
+        if (!dragging) return;
+        const dy = e.clientY - dragStartY;
+        syncSeriesPosUI(dragStartPos - dy * 0.75);
+      });
+      const endDrag = () => { dragging = false; };
+      posPreview.addEventListener("pointerup", endDrag);
+      posPreview.addEventListener("pointercancel", endDrag);
+    }
+
     const setPreview = (url) => {
       currentCover = url || "";
       previewBox.innerHTML = currentCover
         ? `<img src="${esc(currentCover)}" alt="" referrerpolicy="no-referrer" />`
         : "Bìa chữ";
       clearBtn.style.display = currentCover ? "" : "none";
+      if (posWrap) posWrap.style.display = currentCover ? "" : "none";
+      if (posImg) posImg.src = currentCover || "";
     };
 
     const undoCoverBtn = body.querySelector("#undoCoverBtn");
@@ -8969,6 +9248,7 @@ function openSeriesForm(existingId = null, initialMode = "single") {
         s.aliases = (fd.get("aliases") || "").trim();
         s.note = fd.get("note").trim();
         s.cover = currentCover;
+        s.coverPosY = currentCoverPosY;
         saveState();
         renderBooks();
         renderNews();
@@ -8989,6 +9269,7 @@ function openSeriesForm(existingId = null, initialMode = "single") {
         aliases: (fd.get("aliases") || "").trim(),
         note: fd.get("note").trim(),
         cover: currentCover,
+        coverPosY: currentCoverPosY,
         sections: [],
         createdAt: todayISO(),
       };
@@ -13922,14 +14203,27 @@ function renderMerch() {
     return;
   }
 
-  container.innerHTML = `<div class="merch-list">${list
+  const hasAnyGiftCover = list.some((g) => {
+    const firstGiftImg = (g.gifts || []).find((x) => resolveImg(x.image))?.image || "";
+    return Boolean(resolveImg(g.cover) || resolveImg(firstGiftImg));
+  });
+  const editGiftPos = Boolean(window._merchListCropEditMode) && hasAnyGiftCover;
+  const giftPosBarHtml = hasAnyGiftCover
+    ? `<div class="list-pos-bar">
+         <span>${editGiftPos ? "Kéo thanh trượt từng dòng để chỉnh góc ảnh" : `${list.length} bộ có quà`}</span>
+         <button type="button" class="btn btn-pos-toggle ${editGiftPos ? "btn-primary" : ""}" id="toggleMerchPosEditBtn">${editGiftPos ? "✓ Xong" : "Chỉnh góc ảnh"}</button>
+       </div>`
+    : "";
+
+  container.innerHTML = `${giftPosBarHtml}<div class="merch-list">${list
     .map((g, idx) => {
       const st = getGroupGiftStats(g);
       const firstGiftImg = (g.gifts || []).find((x) => resolveImg(x.image))?.image || "";
       const thumbSrc = resolveImg(g.cover) || resolveImg(firstGiftImg);
+      const posY = getCoverPosY(g);
       return `
-        <div class="gift-group-card fx-card-in ${thumbSrc ? "has-bg-cover" : ""}" style="--stagger:${idx}" data-open-group="${g.id}">
-          ${thumbSrc ? `<div class="row-bg-cover"><img src="${esc(thumbSrc)}" alt="" loading="lazy" decoding="async" /></div>` : ""}
+        <div class="gift-group-card fx-card-in ${thumbSrc ? "has-bg-cover" : ""} ${editGiftPos && thumbSrc ? "is-pos-editing" : ""}" style="--stagger:${idx}" data-open-group="${g.id}">
+          ${thumbSrc ? `<div class="row-bg-cover"><img src="${esc(thumbSrc)}" style="object-position:center ${posY}%;" alt="" loading="lazy" decoding="async" /></div>` : ""}
           <div style="flex:1; min-width:0;">
             <div class="row-text-scrim">
               <div style="font-size:13.5px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${esc(g.title)}</div>
@@ -13944,12 +14238,80 @@ function renderMerch() {
             <div class="mono" style="font-size:13px; font-weight:600;">${fmtMoney(st.spent)}</div>
             <div class="small-muted" style="margin-top:2px;">Mở →</div>
           </div>
+          ${
+            editGiftPos && thumbSrc
+              ? `<div class="row-pos-ctrl" data-mpos-ctrl="1">
+                   <span class="row-pos-lbl mono" data-mpos-val="${g.id}">${posY}%</span>
+                   <input type="range" class="row-pos-slider" min="0" max="100" value="${posY}" data-mpos-group="${g.id}" aria-label="Chỉnh góc ảnh ${esc(g.title)}" />
+                   <button type="button" class="row-pos-reset" data-mpos-reset="${g.id}" title="Về mặc định 25%">↺</button>
+                 </div>`
+              : ""
+          }
         </div>`;
     })
     .join("")}</div>`;
 
+  const toggleMerchPosBtn = container.querySelector("#toggleMerchPosEditBtn");
+  if (toggleMerchPosBtn) {
+    toggleMerchPosBtn.addEventListener("click", () => {
+      window._merchListCropEditMode = !window._merchListCropEditMode;
+      SFX.filter();
+      renderMerch();
+    });
+  }
+
+  if (editGiftPos) {
+    container.querySelectorAll("[data-mpos-ctrl]").forEach((ctrl) => {
+      ctrl.addEventListener("click", (e) => e.stopPropagation());
+      ctrl.addEventListener("pointerdown", (e) => e.stopPropagation());
+    });
+    container.querySelectorAll("[data-mpos-group]").forEach((slider) => {
+      const gid = slider.dataset.mposGroup;
+      const card = slider.closest(".gift-group-card");
+      const img = card ? card.querySelector(".row-bg-cover img") : null;
+      const lbl = card ? card.querySelector(`[data-mpos-val="${gid}"]`) : null;
+      slider.addEventListener("input", () => {
+        const val = Math.max(0, Math.min(100, Math.round(Number(slider.value) || 0)));
+        if (img) img.style.objectPosition = `center ${val}%`;
+        if (lbl) lbl.textContent = `${val}%`;
+      });
+      slider.addEventListener("change", () => {
+        const val = Math.max(0, Math.min(100, Math.round(Number(slider.value) || 0)));
+        const item = state.giftGroups.find((x) => x.id === gid);
+        if (item) {
+          item.coverPosY = val;
+          saveState();
+          SFX.filter();
+        }
+      });
+    });
+    container.querySelectorAll("[data-mpos-reset]").forEach((btn) => {
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const gid = btn.dataset.mposReset;
+        const card = btn.closest(".gift-group-card");
+        const img = card ? card.querySelector(".row-bg-cover img") : null;
+        const lbl = card ? card.querySelector(`[data-mpos-val="${gid}"]`) : null;
+        const slider = card ? card.querySelector(`[data-mpos-group="${gid}"]`) : null;
+        if (img) img.style.objectPosition = "center 25%";
+        if (lbl) lbl.textContent = "25%";
+        if (slider) slider.value = "25";
+        const item = state.giftGroups.find((x) => x.id === gid);
+        if (item) {
+          item.coverPosY = 25;
+          saveState();
+          SFX.filter();
+        }
+      });
+    });
+  }
+
   container.querySelectorAll("[data-open-group]").forEach((el) => {
-    el.addEventListener("click", () => { SFX.openBook(); openGiftGroupDetail(el.dataset.openGroup); });
+    el.addEventListener("click", () => {
+      if (window._merchListCropEditMode) return;
+      SFX.openBook();
+      openGiftGroupDetail(el.dataset.openGroup);
+    });
   });
 }
 
@@ -13957,6 +14319,7 @@ function renderMerch() {
 function openGiftGroupForm(groupId = null) {
   const g = groupId ? state.giftGroups.find((x) => x.id === groupId) : null;
   let currentCover = resolveImg(g?.cover || "");
+  let currentCoverPosY = getCoverPosY(g);
 
   // Gợi ý nhanh các đầu sách đang có trong Tủ sách (chưa tạo bên tab Quà)
   const existingTitles = new Set(state.giftGroups.map((x) => normVN(x.title)));
@@ -14008,6 +14371,25 @@ function openGiftGroupForm(groupId = null) {
             </div>
           </div>
         </div>
+        <div class="row-pos-editor" id="ggCoverPosWrap" style="${currentCover ? "" : "display:none;"}">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:5px;">
+            <span class="small-muted" style="font-size:11px; font-weight:600;">Góc ảnh khi xem dạng Danh sách (kéo hoặc trượt)</span>
+            <span class="mono small-muted" id="ggCoverPosVal">${currentCoverPosY}%</span>
+          </div>
+          <div class="row-pos-preview has-bg-cover" id="ggCoverPosPreview">
+            <div class="row-bg-cover"><img id="ggCoverPosImg" src="${esc(currentCover)}" style="object-position:center ${currentCoverPosY}%;" alt="" /></div>
+            <div class="row-text-scrim" style="min-width:0;">
+              <div id="ggCoverPosTitle" style="font-weight:600; font-size:13px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${esc(g?.title || "Tên bộ có quà")}</div>
+              <div class="small-muted" style="font-size:11px;">Kéo lên/xuống để chọn góc ảnh</div>
+            </div>
+          </div>
+          <div class="row-pos-editor-bar">
+            <span class="small-muted">Trên</span>
+            <input type="range" id="ggCoverPosSlider" min="0" max="100" value="${currentCoverPosY}" />
+            <span class="small-muted">Dưới</span>
+            <button type="button" class="btn btn-sm" id="ggCoverPosReset" style="height:24px; font-size:11px; padding:0 7px;">Mặc định</button>
+          </div>
+        </div>
       </div>
       <div class="field">
         <label>Ghi chú</label>
@@ -14025,10 +14407,54 @@ function openGiftGroupForm(groupId = null) {
     const previewEl = body.querySelector("#ggCoverPreview");
     const clearBtn = body.querySelector("#clearGgCoverBtn");
 
+    const ggPosWrap = body.querySelector("#ggCoverPosWrap");
+    const ggPosPreview = body.querySelector("#ggCoverPosPreview");
+    const ggPosImg = body.querySelector("#ggCoverPosImg");
+    const ggPosSlider = body.querySelector("#ggCoverPosSlider");
+    const ggPosValEl = body.querySelector("#ggCoverPosVal");
+    const ggPosTitleEl = body.querySelector("#ggCoverPosTitle");
+    const ggPosResetBtn = body.querySelector("#ggCoverPosReset");
+
+    const syncGgPosUI = (val) => {
+      currentCoverPosY = Math.max(0, Math.min(100, Math.round(Number(val) || 0)));
+      if (ggPosImg) ggPosImg.style.objectPosition = `center ${currentCoverPosY}%`;
+      if (ggPosSlider) ggPosSlider.value = String(currentCoverPosY);
+      if (ggPosValEl) ggPosValEl.textContent = `${currentCoverPosY}%`;
+    };
+
+    if (ggPosSlider) ggPosSlider.addEventListener("input", () => syncGgPosUI(ggPosSlider.value));
+    if (ggPosResetBtn) ggPosResetBtn.addEventListener("click", () => syncGgPosUI(25));
+    if (titleInput && ggPosTitleEl) {
+      titleInput.addEventListener("input", () => {
+        ggPosTitleEl.textContent = titleInput.value.trim() || "Tên bộ có quà";
+      });
+    }
+    if (ggPosPreview) {
+      let dragStartY = 0;
+      let dragStartPos = currentCoverPosY;
+      let dragging = false;
+      ggPosPreview.addEventListener("pointerdown", (e) => {
+        dragging = true;
+        dragStartY = e.clientY;
+        dragStartPos = currentCoverPosY;
+        ggPosPreview.setPointerCapture?.(e.pointerId);
+      });
+      ggPosPreview.addEventListener("pointermove", (e) => {
+        if (!dragging) return;
+        const dy = e.clientY - dragStartY;
+        syncGgPosUI(dragStartPos - dy * 0.75);
+      });
+      const endDrag = () => { dragging = false; };
+      ggPosPreview.addEventListener("pointerup", endDrag);
+      ggPosPreview.addEventListener("pointercancel", endDrag);
+    }
+
     const setGgPreview = (url) => {
       currentCover = url || "";
       previewEl.innerHTML = currentCover ? `<img src="${esc(currentCover)}" alt="" />` : "Chưa có";
       clearBtn.style.display = currentCover ? "" : "none";
+      if (ggPosWrap) ggPosWrap.style.display = currentCover ? "" : "none";
+      if (ggPosImg) ggPosImg.src = currentCover || "";
     };
 
     body.querySelectorAll("[data-pick-shelf]").forEach((btn) => {
@@ -14036,8 +14462,12 @@ function openGiftGroupForm(groupId = null) {
         const s = state.series.find((x) => x.id === btn.dataset.pickShelf);
         if (!s) return;
         titleInput.value = s.title;
+        if (ggPosTitleEl) ggPosTitleEl.textContent = s.title;
         pubSel.value = s.publisher || "Khác";
-        if (s.cover) setGgPreview(resolveImg(s.cover));
+        if (s.cover) {
+          syncGgPosUI(getCoverPosY(s));
+          setGgPreview(resolveImg(s.cover));
+        }
         showToast(`Đã điền từ Tủ sách: ${s.title}`);
       });
     });
@@ -14089,6 +14519,7 @@ function openGiftGroupForm(groupId = null) {
         g.publisher = fd.get("publisher");
         g.note = fd.get("note").trim();
         g.cover = currentCover;
+        g.coverPosY = currentCoverPosY;
         saveState();
         renderMerch();
         renderSpending();
@@ -14101,6 +14532,7 @@ function openGiftGroupForm(groupId = null) {
           title,
           publisher: fd.get("publisher"),
           cover: currentCover,
+          coverPosY: currentCoverPosY,
           note: fd.get("note").trim(),
           createdAt: todayISO(),
           gifts: [],
