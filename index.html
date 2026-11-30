@@ -2760,17 +2760,17 @@ body {
 }
 
 [data-theme="dark"] .shelf-bay-meta {
-  background: linear-gradient(180deg, #2C2A28 0%, #211F1D 100%);
-  border-color: rgba(255, 255, 255, 0.08);
-  color: rgba(238, 232, 222, 0.85);
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+  background: linear-gradient(180deg, #4D3622 0%, #372516 100%);
+  border-color: rgba(242, 224, 200, 0.2);
+  color: #F2E4CE;
+  box-shadow: 0 4px 14px rgba(18, 10, 4, 0.48);
 }
 
 [data-theme="midnight"] .shelf-bay-meta {
-  background: linear-gradient(180deg, #1E2D45 0%, #162235 100%);
-  border-color: rgba(150, 190, 240, 0.16);
-  color: rgba(226, 238, 252, 0.88);
-  box-shadow: 0 4px 14px rgba(4, 10, 20, 0.45);
+  background: linear-gradient(180deg, #EFF5FD 0%, #DCE8F6 100%);
+  border-color: #B4C8E2;
+  color: #1A2C47;
+  box-shadow: 0 4px 14px rgba(4, 10, 20, 0.36);
 }
 
 /* Thanh LED vàng ấm phát sáng nhẹ ngay dưới bar mỗi tầng */
@@ -2789,7 +2789,14 @@ body {
   pointer-events: none;
 }
 
-/* Khoang kệ sạch, ánh đèn vàng rọi nhẹ từ trên xuống */
+[data-theme="midnight"] .shelf-bay-meta::after {
+  background: linear-gradient(90deg, transparent 0%, rgba(235, 244, 255, 0.85) 12%, #FFFFFF 50%, rgba(235, 244, 255, 0.85) 88%, transparent 100%);
+  box-shadow:
+    0 2px 10px 1.5px rgba(255, 255, 255, 0.62),
+    0 7px 22px 4px rgba(230, 242, 255, 0.26);
+}
+
+/* Khoang kệ sạch, ánh đèn rọi nhẹ từ trên xuống */
 .shelf-row {
   position: relative;
   display: flex;
@@ -2803,18 +2810,18 @@ body {
 }
 
 [data-theme="dark"] .shelf-row {
-  background: radial-gradient(ellipse 92% 48% at 50% 0%, rgba(255, 204, 118, 0.13) 0%, transparent 72%);
+  background: radial-gradient(ellipse 92% 48% at 50% 0%, rgba(255, 206, 114, 0.16) 0%, transparent 72%);
 }
 
 [data-theme="midnight"] .shelf-row {
-  background: radial-gradient(ellipse 92% 48% at 50% 0%, rgba(255, 208, 128, 0.11) 0%, transparent 72%);
+  background: radial-gradient(ellipse 92% 48% at 50% 0%, rgba(255, 255, 255, 0.14) 0%, transparent 72%);
 }
 
 .shelf-row::-webkit-scrollbar {
   display: none;
 }
 
-/* Tấm kệ ngang tối giản nổi 3D + dải LED vàng ấm giấu dưới gầm kệ */
+/* Tấm kệ ngang tối giản nổi 3D + dải LED giấu dưới gầm kệ */
 .shelf-plank {
   position: relative;
   height: 11px;
@@ -2830,24 +2837,24 @@ body {
 }
 
 [data-theme="dark"] .shelf-plank {
-  background: linear-gradient(180deg, #33302E 0%, #242220 48%, #171514 100%);
-  border-top: 1px solid rgba(255, 255, 255, 0.14);
-  border-bottom: 1px solid rgba(0, 0, 0, 0.72);
+  background: linear-gradient(180deg, #533A24 0%, #3E2A19 48%, #2B1C10 100%);
+  border-top: 1px solid rgba(255, 238, 214, 0.22);
+  border-bottom: 1px solid rgba(14, 8, 3, 0.78);
   box-shadow:
-    0 8px 20px rgba(0, 0, 0, 0.65),
-    inset 0 -1px 2px rgba(0, 0, 0, 0.55);
+    0 8px 20px rgba(14, 8, 3, 0.65),
+    inset 0 -1px 2px rgba(14, 8, 3, 0.55);
 }
 
 [data-theme="midnight"] .shelf-plank {
-  background: linear-gradient(180deg, #273852 0%, #1B293E 48%, #121D2E 100%);
-  border-top: 1px solid rgba(200, 225, 255, 0.18);
-  border-bottom: 1px solid rgba(4, 10, 20, 0.72);
+  background: linear-gradient(180deg, #E8F1FC 0%, #D2E1F3 48%, #B4C8E2 100%);
+  border-top: 1px solid rgba(255, 255, 255, 0.88);
+  border-bottom: 1px solid rgba(52, 76, 112, 0.46);
   box-shadow:
-    0 8px 20px rgba(4, 10, 20, 0.58),
-    inset 0 -1px 2px rgba(4, 10, 20, 0.48);
+    0 8px 20px rgba(4, 10, 20, 0.48),
+    inset 0 -1px 2px rgba(96, 122, 158, 0.28);
 }
 
-/* Dải đèn LED vàng ấm hắt xuống từ gầm mỗi tấm kệ */
+/* Dải đèn LED hắt xuống từ gầm mỗi tấm kệ */
 .shelf-plank::after {
   content: "";
   position: absolute;
@@ -2861,6 +2868,13 @@ body {
     0 3px 12px 1.5px rgba(245, 184, 86, 0.55),
     0 9px 24px 4px rgba(235, 162, 58, 0.24);
   pointer-events: none;
+}
+
+[data-theme="midnight"] .shelf-plank::after {
+  background: linear-gradient(90deg, transparent 0%, rgba(235, 244, 255, 0.85) 14%, #FFFFFF 50%, rgba(235, 244, 255, 0.85) 86%, transparent 100%);
+  box-shadow:
+    0 3px 12px 1.5px rgba(255, 255, 255, 0.58),
+    0 9px 24px 4px rgba(230, 242, 255, 0.24);
 }
 
 /* Cụm 1 bộ sách trên kệ + hiệu ứng nhấc nhẹ gọn gàng (bỏ will-change thường trực để iOS mượt mèo) */
@@ -3703,13 +3717,13 @@ body {
 }
 
 .fab-action {
-  height: 40px;
-  padding: 0 14px;
-  border-radius: 99px;
+  height: 38px;
+  padding: 0 13px;
+  border-radius: 8px;
   background: var(--surface);
   color: var(--ink);
   border: 1px solid var(--line-strong);
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.22);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.16);
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -3719,11 +3733,12 @@ body {
 }
 
 .fab-action svg {
-  width: 16px;
-  height: 16px;
-  stroke: var(--accent);
+  width: 15px;
+  height: 15px;
+  stroke: currentColor;
+  opacity: 0.78;
   fill: none;
-  stroke-width: 2;
+  stroke-width: 1.9;
 }
 
 .fab-action:active {
@@ -3731,17 +3746,32 @@ body {
 }
 
 .fab-main {
-  width: 54px;
-  height: 54px;
-  border-radius: 50%;
-  background: linear-gradient(145deg, #D97236 0%, #C65A28 55%, #B0471D 100%);
-  color: #FFFFFF;
+  width: 48px;
+  height: 48px;
+  border-radius: 13px;
+  background: linear-gradient(180deg, #F4DFB4 0%, #E7C992 100%);
+  color: #3B2818;
+  border: 1.5px solid #C99F5E;
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 6px 18px rgba(176, 71, 29, 0.42), 0 2px 6px rgba(0, 0, 0, 0.18);
+  box-shadow: 0 4px 14px rgba(74, 48, 22, 0.22), inset 0 1px 0 rgba(255, 250, 238, 0.75);
   pointer-events: auto;
   transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease;
+}
+
+[data-theme="dark"] .fab-main {
+  background: linear-gradient(180deg, #4D3622 0%, #342314 100%);
+  color: #F6E2B8;
+  border-color: rgba(242, 215, 164, 0.34);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.52), inset 0 1px 0 rgba(255, 238, 214, 0.2);
+}
+
+[data-theme="midnight"] .fab-main {
+  background: linear-gradient(180deg, #EFF5FD 0%, #D9E6F5 100%);
+  color: #1A2C47;
+  border-color: #B4C8E2;
+  box-shadow: 0 6px 18px rgba(4, 10, 20, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.9);
 }
 
 .fab-main:active {
@@ -3749,11 +3779,11 @@ body {
 }
 
 .fab-main svg {
-  width: 24px;
-  height: 24px;
-  stroke: #FFFFFF;
+  width: 21px;
+  height: 21px;
+  stroke: currentColor;
   fill: none;
-  stroke-width: 2.3;
+  stroke-width: 2.2;
   stroke-linecap: round;
   transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
@@ -4025,8 +4055,12 @@ body {
 .cabinet-spot-left { left: 4%; transform: rotate(-7deg); }
 .cabinet-spot-right { right: 4%; transform: rotate(7deg); }
 
+[data-theme="dark"] .cabinet-spot {
+  background: radial-gradient(ellipse 50% 72% at 50% 0%, rgba(255, 214, 126, 0.3) 0%, rgba(255, 196, 94, 0.09) 55%, transparent 82%);
+}
+
 [data-theme="midnight"] .cabinet-spot {
-  background: radial-gradient(ellipse 50% 72% at 50% 0%, rgba(145, 202, 255, 0.22) 0%, rgba(104, 168, 234, 0.05) 55%, transparent 82%);
+  background: radial-gradient(ellipse 50% 72% at 50% 0%, rgba(255, 255, 255, 0.32) 0%, rgba(255, 255, 255, 0.08) 55%, transparent 82%);
 }
 
 .cabinet-frame.is-open .cabinet-spot {
@@ -4064,9 +4098,16 @@ body {
   z-index: 1;
 }
 
+[data-theme="dark"] .cabinet-sphere-aura {
+  border-color: rgba(255, 216, 140, 0.14);
+  background: radial-gradient(circle at 38% 32%, rgba(255, 220, 148, 0.09) 0%, rgba(255, 202, 112, 0.03) 48%, transparent 74%);
+  box-shadow: inset 0 0 28px rgba(255, 210, 126, 0.08);
+}
+
 [data-theme="midnight"] .cabinet-sphere-aura {
-  border-color: rgba(155, 205, 255, 0.12);
-  background: radial-gradient(circle at 38% 32%, rgba(155, 208, 255, 0.08) 0%, rgba(104, 168, 234, 0.02) 48%, transparent 74%);
+  border-color: rgba(255, 255, 255, 0.24);
+  background: radial-gradient(circle at 38% 32%, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0.03) 48%, transparent 74%);
+  box-shadow: inset 0 0 28px rgba(255, 255, 255, 0.08);
 }
 
 .cabinet-sphere-equator {
@@ -4097,13 +4138,26 @@ body {
   transition: opacity 0.35s ease, box-shadow 0.35s ease;
 }
 
+[data-theme="dark"] .cabinet-led {
+  background: linear-gradient(90deg, transparent, #F5BE5B 18%, #FFF0B8 50%, #F5BE5B 82%, transparent);
+  box-shadow: 0 2px 16px 3px rgba(255, 198, 96, 0.72);
+}
+
 [data-theme="midnight"] .cabinet-led {
-  background: linear-gradient(90deg, transparent, #CFE8FF 22%, #FFFFFF 50%, #CFE8FF 78%, transparent);
-  box-shadow: 0 2px 14px 3px rgba(120, 185, 255, 0.52);
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.84) 20%, #FFFFFF 50%, rgba(255, 255, 255, 0.84) 80%, transparent);
+  box-shadow: 0 2px 16px 3px rgba(255, 255, 255, 0.78);
 }
 
 .cabinet-frame.is-open .cabinet-led {
   box-shadow: 0 3px 20px 5px rgba(255, 236, 190, 0.8);
+}
+
+[data-theme="dark"] .cabinet-frame.is-open .cabinet-led {
+  box-shadow: 0 3px 22px 5px rgba(255, 204, 108, 0.9);
+}
+
+[data-theme="midnight"] .cabinet-frame.is-open .cabinet-led {
+  box-shadow: 0 3px 22px 5px rgba(255, 255, 255, 0.95);
 }
 
 /* Bệ đáy tủ kính có ánh hắt nhẹ bên dưới hình cầu */
@@ -4140,8 +4194,12 @@ body {
   background: radial-gradient(ellipse at center, rgba(255, 232, 188, 0.24) 0%, transparent 72%);
 }
 
+[data-theme="dark"] .cabinet-floor-glow {
+  background: radial-gradient(ellipse at center, rgba(255, 206, 114, 0.34) 0%, transparent 72%);
+}
+
 [data-theme="midnight"] .cabinet-floor-glow {
-  background: radial-gradient(ellipse at center, rgba(126, 192, 255, 0.24) 0%, transparent 72%);
+  background: radial-gradient(ellipse at center, rgba(255, 255, 255, 0.38) 0%, transparent 72%);
 }
 
 /* Vật phẩm quà lơ lửng theo hình cầu 3D */
@@ -12610,7 +12668,9 @@ function updateAndDrawCabinetDust(dt) {
   ctx.setTransform(cabDust.dpr, 0, 0, cabDust.dpr, 0, 0);
   ctx.clearRect(0, 0, cabDust.w, cabDust.h);
 
-  const isMid = document.documentElement.getAttribute("data-theme") === "midnight";
+  const curThemeAttr = document.documentElement.getAttribute("data-theme");
+  const isMid = curThemeAttr === "midnight";
+  const isDark = curThemeAttr === "dark";
   const w = cabDust.w;
   const h = cabDust.h;
 
@@ -12641,7 +12701,9 @@ function updateAndDrawCabinetDust(dt) {
     if (alpha < 0.03) continue;
 
     const tintRgb = isMid
-      ? "205, 240, 255"
+      ? "255, 255, 255"
+      : isDark
+      ? (m.warmTint > 0.5 ? "255, 224, 148" : "255, 238, 184")
       : (m.warmTint > 0.5 ? "255, 250, 232" : "242, 248, 255");
 
     // 1. Hạt bụi mịn mờ ảo
