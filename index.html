@@ -633,36 +633,34 @@ a {
   border-radius: var(--radius);
 }
 
-.book-row.is-pos-editing {
-  cursor: default;
-  padding-bottom: 10px;
+.row-pos-group {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
 }
 
+.book-row.is-pos-editing,
 .gift-group-card.is-pos-editing {
   cursor: default;
-  flex-wrap: wrap;
-  padding-bottom: 10px;
 }
 
 .row-pos-ctrl {
-  grid-column: 1 / -1;
   width: 100%;
   display: flex;
   align-items: center;
   gap: 8px;
-  margin-top: 8px;
-  padding: 5px 9px;
-  border-radius: 6px;
-  background: rgba(12, 10, 9, 0.62);
-  border: 1px solid rgba(255, 255, 255, 0.22);
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  color: var(--ink);
   text-shadow: none;
-  -webkit-backdrop-filter: blur(4px);
-  backdrop-filter: blur(4px);
 }
 
 .row-pos-ctrl .row-pos-lbl {
-  font-size: 10.5px;
-  color: rgba(255, 255, 255, 0.9);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--muted);
   white-space: nowrap;
   min-width: 34px;
 }
@@ -672,18 +670,18 @@ a {
   min-width: 0;
   height: 22px;
   margin: 0;
-  accent-color: #F2D7A4;
+  accent-color: var(--accent);
   cursor: pointer;
 }
 
 .row-pos-reset {
-  height: 22px;
-  padding: 0 7px;
+  height: 24px;
+  padding: 0 8px;
   border-radius: 4px;
-  border: 1px solid rgba(255, 255, 255, 0.28);
-  background: rgba(255, 255, 255, 0.14);
-  color: #FFFFFF;
-  font-size: 11px;
+  border: 1px solid var(--line-strong);
+  background: var(--surface-2);
+  color: var(--ink);
+  font-size: 11.5px;
   font-weight: 600;
   flex-shrink: 0;
 }
@@ -893,12 +891,6 @@ a {
   border-color: var(--forest);
   color: var(--forest);
   background: var(--forest-soft);
-}
-
-.status-cycle[data-status="Đang ship"] {
-  border-color: var(--amber);
-  color: var(--amber);
-  background: var(--amber-soft);
 }
 
 .status-cycle[data-status="Đang săn"] {
@@ -2035,26 +2027,59 @@ a {
 
 .vol-compact-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(56px, 1fr));
-  gap: 6px;
+  grid-template-columns: repeat(auto-fill, minmax(68px, 1fr));
+  gap: 7px;
   margin: 12px 0;
 }
 
 .vol-compact-cell {
   position: relative;
-  height: 46px;
+  height: 48px;
   border: 1px solid var(--line-strong);
-  border-radius: var(--radius);
+  border-radius: 6px;
   background: var(--surface);
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 2px;
+  padding: 3px 5px;
+  min-width: 0;
 }
 
 .vol-compact-cell:active {
   background: var(--surface-2);
+}
+
+.vol-compact-cell.is-boxset-cell {
+  background: linear-gradient(135deg, #D2D9E2 0%, #F4F7FA 48%, #A9B4C2 100%);
+  border-color: #B4BECB;
+  color: #181C22;
+  box-shadow: 0 2px 7px rgba(166, 178, 194, 0.28);
+}
+
+.vol-compact-cell.is-boxset-cell .vol-compact-num {
+  color: #181C22;
+}
+
+.vol-compact-cell.is-boxset-cell .vol-compact-price {
+  color: #3D4654;
+  font-weight: 500;
+}
+
+.vol-compact-cell.is-limited-cell {
+  background: linear-gradient(135deg, #F6E08E 0%, #FFF1C9 48%, #D9B762 100%);
+  border-color: #D4AE52;
+  color: #1A1612;
+  box-shadow: 0 2px 7px rgba(212, 174, 82, 0.28);
+}
+
+.vol-compact-cell.is-limited-cell .vol-compact-num {
+  color: #1A1612;
+}
+
+.vol-compact-cell.is-limited-cell .vol-compact-price {
+  color: #4D3B16;
+  font-weight: 500;
 }
 
 .vol-compact-cell.is-lent {
@@ -2067,13 +2092,17 @@ a {
 }
 
 .vol-compact-num {
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 600;
-  line-height: 1.1;
+  line-height: 1.15;
+  max-width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .vol-compact-price {
-  font-size: 9.5px;
+  font-size: 10px;
   color: var(--muted);
   margin-top: 2px;
 }
@@ -4994,37 +5023,11 @@ body {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 8px;
   margin-top: 12px;
   padding-top: 10px;
   border-top: 1px solid rgba(255, 255, 255, 0.12);
   font-size: 11px;
   color: rgba(255, 240, 220, 0.65);
-}
-
-.mem-music-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  padding: 3px 9px;
-  border-radius: 99px;
-  border: 1px solid rgba(255, 244, 224, 0.28);
-  background: rgba(255, 244, 224, 0.12);
-  color: #FFF4E2;
-  font-size: 10.5px;
-  font-weight: 600;
-  cursor: pointer;
-  flex-shrink: 0;
-  transition: background-color 0.16s ease, opacity 0.16s ease;
-}
-
-.mem-music-btn.is-off {
-  opacity: 0.6;
-  background: rgba(255, 255, 255, 0.05);
-}
-
-.mem-music-btn:active {
-  transform: scale(0.94);
 }
 
 /* ============================
@@ -5392,7 +5395,7 @@ body {
         <div class="subbar" style="flex-wrap:wrap;">
           <div>
             <span class="mono" id="merchCountLabel">0 bộ có quà · 0 quà</span>
-            <div class="small-muted" id="merchStatusSummary" style="font-size:11px;">Đã có 0 · Đang ship 0 · Đang săn 0</div>
+            <div class="small-muted" id="merchStatusSummary" style="font-size:11px;">Đã có 0 · Săn 0</div>
           </div>
           <div class="seg" id="merchViewSeg">
             <button class="active" data-mmode="list">Danh sách</button>
@@ -6034,7 +6037,7 @@ function migrateStateData(rawObj) {
             quantity: Math.max(1, Number(it.quantity) || 1),
             price: Math.max(0, Number(it.price) || 0),
             source: it.source || "Kèm bản ĐB",
-            status: it.status || "Đã có",
+            status: it.status === "Đang ship" ? "Đang săn" : (it.status || "Đã có"),
             date: it.date || todayISO(),
             isLegacy: Boolean(it.isLegacy),
             image: it.image || "",
@@ -6066,17 +6069,15 @@ function getGroupGiftStats(g) {
   let qty = 0;
   let spent = 0;
   let owned = 0;
-  let shipping = 0;
   let hunting = 0;
   gifts.forEach((it) => {
     const q = Math.max(1, Number(it.quantity) || 1);
     qty += q;
     spent += Math.max(0, Number(it.price) || 0);
     if (it.status === "Đã có") owned += q;
-    else if (it.status === "Đang ship") shipping += q;
-    else if (it.status === "Đang săn") hunting += q;
+    else hunting += q;
   });
-  return { itemCount: gifts.length, qty, spent, owned, shipping, hunting };
+  return { itemCount: gifts.length, qty, spent, owned, hunting };
 }
 
 function todayISO() {
@@ -7057,7 +7058,7 @@ const SFX = {
     playCleanChime(587.33, 0.095, 0.065, 0.02, 2.0);
   },
 
-  // Đổi trạng thái Quà (3 bậc rõ ràng: Đã có / Đang ship / Đang săn)
+  // Đổi trạng thái Quà (2 bậc rõ ràng: Đã có / Đang săn)
   status(idx = 0) {
     const v = getSectionVoice("filter");
     if (v === "off") return;
@@ -8734,7 +8735,7 @@ function renderBooks() {
         const spent = vols.reduce((a, v) => a + (Number(v.paidPrice) || 0), 0);
         const coverSrc = resolveImg(s.cover);
         const posY = getCoverPosY(s);
-        return `
+        const rowHtml = `
           <div class="book-row ${idx < 18 ? "fx-card-in" : ""} ${coverSrc ? "has-bg-cover" : ""} ${editOn && coverSrc ? "is-pos-editing" : ""}" ${idx < 18 ? `style="--stagger:${idx}"` : ""} data-id="${s.id}">
             ${coverSrc ? `<div class="row-bg-cover"><img src="${esc(coverSrc)}" style="object-position:center ${posY}%;" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" /></div>` : ""}
             <div style="min-width:0;">
@@ -8747,16 +8748,19 @@ function renderBooks() {
               <div class="mono" style="font-size:12.5px; font-weight:600;">${vols.length} tập</div>
               <div class="mono small-muted">${fmtMoney(spent)}</div>
             </div>
-            ${
-              editOn && coverSrc
-                ? `<div class="row-pos-ctrl" data-pos-ctrl="1">
-                     <span class="row-pos-lbl mono" data-pos-val="${s.id}">${posY}%</span>
-                     <input type="range" class="row-pos-slider" min="0" max="100" value="${posY}" data-pos-series="${s.id}" aria-label="Chỉnh góc ảnh ${esc(s.title)}" />
-                     <button type="button" class="row-pos-reset" data-pos-reset="${s.id}" title="Về mặc định 25%">↺</button>
-                   </div>`
-                : ""
-            }
           </div>`;
+        if (editOn && coverSrc) {
+          return `
+            <div class="row-pos-group">
+              ${rowHtml}
+              <div class="row-pos-ctrl" data-pos-ctrl="1">
+                <span class="row-pos-lbl mono" data-pos-val="${s.id}">${posY}%</span>
+                <input type="range" class="row-pos-slider" min="0" max="100" value="${posY}" data-pos-series="${s.id}" aria-label="Chỉnh góc ảnh ${esc(s.title)}" />
+                <button type="button" class="row-pos-reset" data-pos-reset="${s.id}" title="Về mặc định 25%">↺</button>
+              </div>
+            </div>`;
+        }
+        return rowHtml;
       })
       .join("")}</div>`;
 
@@ -8776,9 +8780,9 @@ function renderBooks() {
       });
       container.querySelectorAll("[data-pos-series]").forEach((slider) => {
         const sid = slider.dataset.posSeries;
-        const row = slider.closest(".book-row");
-        const img = row ? row.querySelector(".row-bg-cover img") : null;
-        const lbl = row ? row.querySelector(`[data-pos-val="${sid}"]`) : null;
+        const grp = slider.closest(".row-pos-group");
+        const img = grp ? grp.querySelector(".row-bg-cover img") : null;
+        const lbl = grp ? grp.querySelector(`[data-pos-val="${sid}"]`) : null;
         slider.addEventListener("input", () => {
           const val = Math.max(0, Math.min(100, Math.round(Number(slider.value) || 0)));
           if (img) img.style.objectPosition = `center ${val}%`;
@@ -8799,10 +8803,10 @@ function renderBooks() {
         btn.addEventListener("click", (e) => {
           e.stopPropagation();
           const sid = btn.dataset.posReset;
-          const row = btn.closest(".book-row");
-          const img = row ? row.querySelector(".row-bg-cover img") : null;
-          const lbl = row ? row.querySelector(`[data-pos-val="${sid}"]`) : null;
-          const slider = row ? row.querySelector(`[data-pos-series="${sid}"]`) : null;
+          const grp = btn.closest(".row-pos-group");
+          const img = grp ? grp.querySelector(".row-bg-cover img") : null;
+          const lbl = grp ? grp.querySelector(`[data-pos-val="${sid}"]`) : null;
+          const slider = grp ? grp.querySelector(`[data-pos-series="${sid}"]`) : null;
           if (img) img.style.objectPosition = "center 25%";
           if (lbl) lbl.textContent = "25%";
           if (slider) slider.value = "25";
@@ -9923,11 +9927,13 @@ function openSectionDetail(seriesId, sectionId) {
   } else if (viewMode === "compact") {
     volsHtml = `<div class="vol-compact-grid">${vols
       .map((v) => {
-        const numStr = String(v.number).padStart(2, "0");
+        const volLbl = v.title ? v.title : `Tập ${v.number}`;
         const kPrice = v.paidPrice >= 1000 ? `${Math.round(v.paidPrice / 1000)}k` : `${v.paidPrice}đ`;
+        const specialLbl = getSpecialBadgeLabel(sec, v);
+        const cellCls = specialLbl === "BOXSET" ? "is-boxset-cell" : specialLbl === "LIMITED" ? "is-limited-cell" : "";
         return `
-          <button type="button" class="vol-compact-cell" data-vol-id="${v.id}" title="${esc(v.title || `Tập ${v.number}`)}">
-            <span class="vol-compact-num mono">${esc(numStr)}</span>
+          <button type="button" class="vol-compact-cell ${cellCls}" data-vol-id="${v.id}" title="${esc(volLbl)}">
+            <span class="vol-compact-num">${esc(volLbl)}</span>
             <span class="vol-compact-price mono">${kPrice}</span>
           </button>`;
       })
@@ -12953,7 +12959,7 @@ function openQuickCoverConfirmModal(info, initialCoverData = "", initialCoverFil
 // ============================
 // TAB 2: QUÀ & ĐỒ (Manga/Sách có quà -> Thống kê số lượng quà -> Tên, ảnh, giá...)
 // ============================
-const MERCH_STATUSES = ["Đã có", "Đang ship", "Đang săn"];
+const MERCH_STATUSES = ["Đã có", "Đang săn"];
 
 let cabinetAnimId = null;
 let cabinetIsOpen = false;
@@ -14071,7 +14077,6 @@ function renderMerch() {
   let totalTypesAll = 0;
   let totalSpentAll = 0;
   let totalOwnedAll = 0;
-  let totalShipAll = 0;
   let totalHuntAll = 0;
 
   state.giftGroups.forEach((g) => {
@@ -14080,7 +14085,6 @@ function renderMerch() {
     totalTypesAll += st.itemCount;
     totalSpentAll += st.spent;
     totalOwnedAll += st.owned;
-    totalShipAll += st.shipping;
     totalHuntAll += st.hunting;
   });
 
@@ -14105,7 +14109,7 @@ function renderMerch() {
     </div>`;
 
   document.getElementById("merchStatusSummary").textContent =
-    `Đã có ${totalOwnedAll} · Ship ${totalShipAll} · Săn ${totalHuntAll}`;
+    `Đã có ${totalOwnedAll} · Săn ${totalHuntAll}`;
 
   const list = state.giftGroups.filter((g) => {
     if (filters.merchPub !== "Tất cả") {
@@ -14385,33 +14389,32 @@ function renderMerch() {
       const groupHuntTotal = st.hunting + groupPinnedHunts.length;
       const thumbSrc = getGiftGroupCoverSrc(g);
       const posY = getGiftGroupCoverPosY(g);
-      return `
+      const cardHtml = `
         <div class="gift-group-card ${idx < 18 ? "fx-card-in" : ""} ${thumbSrc ? "has-bg-cover" : ""} ${editGiftPos && thumbSrc ? "is-pos-editing" : ""}" ${idx < 18 ? `style="--stagger:${idx}"` : ""} data-open-group="${g.id}">
           ${thumbSrc ? `<div class="row-bg-cover"><img src="${esc(thumbSrc)}" style="object-position:center ${posY}%;" alt="" loading="lazy" decoding="async" /></div>` : ""}
           <div style="flex:1; min-width:0;">
             <div class="row-text-scrim">
               <div style="font-size:13.5px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${esc(g.title)}</div>
-              <div class="merch-meta" style="margin-top:5px;">
-                <span class="tag">${esc(g.publisher)}</span>
-                <span class="tag tag-accent mono">${st.qty} quà</span>
-                ${groupHuntTotal ? `<span class="tag mono">Đang săn ${groupHuntTotal}</span>` : ""}
-              </div>
+              <div class="small-muted" style="margin-top:2px;">${esc(g.publisher)} · ${st.qty} quà${groupHuntTotal ? ` · Đang săn ${groupHuntTotal}` : ""}</div>
             </div>
           </div>
           <div class="row-text-scrim is-right" style="text-align:right; align-items:flex-end; flex-shrink:0;">
             <div class="mono" style="font-size:13px; font-weight:600;">${fmtMoney(st.spent)}</div>
             <div class="small-muted" style="margin-top:2px;">Mở →</div>
           </div>
-          ${
-            editGiftPos && thumbSrc
-              ? `<div class="row-pos-ctrl" data-mpos-ctrl="1">
-                   <span class="row-pos-lbl mono" data-mpos-val="${g.id}">${posY}%</span>
-                   <input type="range" class="row-pos-slider" min="0" max="100" value="${posY}" data-mpos-group="${g.id}" aria-label="Chỉnh góc ảnh ${esc(g.title)}" />
-                   <button type="button" class="row-pos-reset" data-mpos-reset="${g.id}" title="Đồng bộ lại góc ảnh bộ truyện">↺</button>
-                 </div>`
-              : ""
-          }
         </div>`;
+      if (editGiftPos && thumbSrc) {
+        return `
+          <div class="row-pos-group">
+            ${cardHtml}
+            <div class="row-pos-ctrl" data-mpos-ctrl="1">
+              <span class="row-pos-lbl mono" data-mpos-val="${g.id}">${posY}%</span>
+              <input type="range" class="row-pos-slider" min="0" max="100" value="${posY}" data-mpos-group="${g.id}" aria-label="Chỉnh góc ảnh ${esc(g.title)}" />
+              <button type="button" class="row-pos-reset" data-mpos-reset="${g.id}" title="Đồng bộ lại góc ảnh bộ truyện">↺</button>
+            </div>
+          </div>`;
+      }
+      return cardHtml;
     })
     .join("")}</div>`;
 
@@ -14431,9 +14434,9 @@ function renderMerch() {
     });
     container.querySelectorAll("[data-mpos-group]").forEach((slider) => {
       const gid = slider.dataset.mposGroup;
-      const card = slider.closest(".gift-group-card");
-      const img = card ? card.querySelector(".row-bg-cover img") : null;
-      const lbl = card ? card.querySelector(`[data-mpos-val="${gid}"]`) : null;
+      const grp = slider.closest(".row-pos-group");
+      const img = grp ? grp.querySelector(".row-bg-cover img") : null;
+      const lbl = grp ? grp.querySelector(`[data-mpos-val="${gid}"]`) : null;
       slider.addEventListener("input", () => {
         const val = Math.max(0, Math.min(100, Math.round(Number(slider.value) || 0)));
         if (img) img.style.objectPosition = `center ${val}%`;
@@ -14459,10 +14462,10 @@ function renderMerch() {
           item.customPosY = false;
           const syncedPos = getGiftGroupCoverPosY(item);
           item.coverPosY = syncedPos;
-          const card = btn.closest(".gift-group-card");
-          const img = card ? card.querySelector(".row-bg-cover img") : null;
-          const lbl = card ? card.querySelector(`[data-mpos-val="${gid}"]`) : null;
-          const slider = card ? card.querySelector(`[data-mpos-group="${gid}"]`) : null;
+          const grp = btn.closest(".row-pos-group");
+          const img = grp ? grp.querySelector(".row-bg-cover img") : null;
+          const lbl = grp ? grp.querySelector(`[data-mpos-val="${gid}"]`) : null;
+          const slider = grp ? grp.querySelector(`[data-mpos-group="${gid}"]`) : null;
           if (img) img.style.objectPosition = `center ${syncedPos}%`;
           if (lbl) lbl.textContent = `${syncedPos}%`;
           if (slider) slider.value = String(syncedPos);
@@ -14823,7 +14826,7 @@ function openGiftGroupDetail(groupId, filterStatus = "Tất cả") {
         </div>
         <div class="mono small-muted" style="margin-top:6px;">
           Tổng tiền quà: <strong>${fmtMoney(st.spent)}</strong><br/>
-          Đã có ${st.owned} · Đang ship ${st.shipping} · Đang săn ${totalGroupHunt}
+          Đã có ${st.owned} · Đang săn ${totalGroupHunt}
         </div>
       </div>
     </div>
@@ -14836,7 +14839,7 @@ function openGiftGroupDetail(groupId, filterStatus = "Tất cả") {
     </div>
 
     <div class="chip-row" id="groupStatusChips">
-      ${["Tất cả", "Đã có", "Đang ship", "Đang săn"]
+      ${["Tất cả", "Đã có", "Đang săn"]
         .map((stLabel) => `<button type="button" class="chip ${filterStatus === stLabel ? "active" : ""}" data-gs="${stLabel}">${stLabel}</button>`)
         .join("")}
     </div>
@@ -17735,7 +17738,7 @@ function updateCapooPhysics(dt) {
         capoo.x += stepX;
       }
       const prevStepTick = Math.floor(capoo.gait / 2.6);
-      capoo.gait += Math.abs(stepX) * 0.31;
+      capoo.gait += dt * (capoo.state === "run" ? 21 : 18);
       const nextStepTick = Math.floor(capoo.gait / 2.6);
       if (nextStepTick > prevStepTick && Math.abs(capoo.vx) > 35) {
         SFX.catRunStep(capoo.state === "run");
@@ -17844,7 +17847,7 @@ function updateCapooPhysics(dt) {
   capoo.faceDir = smooth(capoo.faceDir, isMoving ? capoo.dir : 0, 9.5);
 
   let targetTilt = 0;
-  if (isMoving) targetTilt = capoo.dir * (0.055 + capoo.runMix * 0.085);
+  if (isMoving) targetTilt = capoo.dir * 0.07;
   else if (capoo.expr === "question") targetTilt = 0.14;
   else if (capoo.expr === "happy" || capoo.expr === "pet") targetTilt = Math.sin(capoo.clock * 7.5) * 0.075;
   else if (capoo.expr === "pout") targetTilt = Math.sin(capoo.clock * 24) * 0.03;
@@ -18243,8 +18246,8 @@ function drawCapooScene() {
   ctx.ellipse(capoo.x, groundY + 0.5, Math.max(6, shadowRx), 1.8, 0, 0, Math.PI * 2);
   ctx.fill();
 
-  // 3. Co giãn mochi + nhún bước chạy
-  const moveBob = Math.abs(Math.sin(capoo.gait * 0.5)) * (1.8 + capoo.runMix * 1.8) * capoo.moveMix;
+  // 3. Co giãn mochi + nhún bước chạy y hệt dáng chạy mèo tủ kính (nảy đều 2.2px, không bị dẹt người)
+  const moveBob = Math.abs(Math.sin(capoo.gait)) * 2.2 * capoo.moveMix;
   const chewPulse = capoo.expr === "chew" ? Math.sin(capoo.clock * 14) * 0.045 : 0;
   const petSquish = capoo.isPetting ? -0.1 : 0;
   const breath =
@@ -18252,29 +18255,11 @@ function drawCapooScene() {
       ? Math.sin(capoo.clock * 2.4) * 0.06 * capoo.sleepMix
       : capoo.tiredMix > 0.2
       ? Math.sin(capoo.clock * 12) * 0.075 * capoo.tiredMix
-      : Math.sin(capoo.clock * 3.0) * 0.022;
+      : Math.sin(capoo.clock * 3.0) * 0.022 * (1 - capoo.moveMix * 0.7);
   const wobbleX = capoo.wobble > 0 ? Math.sin(capoo.clock * 46) * capoo.wobble * 2.0 : 0;
 
-  const sprintStretch = capoo.runMix * 0.13;
-  const scaleY = 1 + capoo.squash + breath + petSquish - capoo.sleepMix * 0.26 - capoo.tiredMix * 0.32 - sprintStretch * 0.45;
-  const scaleX = 1 - capoo.squash * 0.72 - breath * 0.4 - petSquish * 0.8 + chewPulse + capoo.sleepMix * 0.2 + capoo.tiredMix * 0.24 + sprintStretch;
-
-  // Vệt gió khi chạy nước rút
-  if (capoo.runMix > 0.42) {
-    ctx.strokeStyle = pal.isBlack
-      ? `rgba(180, 190, 210, ${(capoo.runMix * 0.45).toFixed(2)})`
-      : `rgba(89, 203, 240, ${(capoo.runMix * 0.52).toFixed(2)})`;
-    ctx.lineWidth = 1.5;
-    ctx.lineCap = "round";
-    const gx = capoo.x - capoo.dir * 20;
-    for (let k = 0; k < 2; k++) {
-      const gy = groundY - 9 - k * 7 + Math.sin(capoo.clock * 22 + k) * 1.2;
-      ctx.beginPath();
-      ctx.moveTo(gx, gy);
-      ctx.lineTo(gx - capoo.dir * (7 + capoo.runMix * 6), gy);
-      ctx.stroke();
-    }
-  }
+  const scaleY = 1 + capoo.squash + breath + petSquish - capoo.sleepMix * 0.26 - capoo.tiredMix * 0.32;
+  const scaleX = 1 - capoo.squash * 0.72 - breath * 0.4 - petSquish * 0.8 + chewPulse + capoo.sleepMix * 0.2 + capoo.tiredMix * 0.24;
 
   if (capoo.bellyMix > 0.45) {
     drawCapooBellyUp(ctx, pal, outlineCol, groundY, wobbleX, scaleX, scaleY);
@@ -18288,25 +18273,28 @@ function drawCapooScene() {
   ctx.lineCap = "round";
   ctx.lineJoin = "round";
 
-  // Kích thước bánh bao bè ngang béo múp hơn, vẫn gọn đẹp trong khung 41px
-  const rx = 16.6 + capoo.moveMix * 1.5;
+  // Kích thước & cụp tai lúc chạy y hệt con mèo tủ kính (rx 16.6 -> 17.6, earDroop +0.18)
+  const rx = 16.6 + capoo.moveMix * 1.0;
   const ry = 9.7;
-  const earDroop = capoo.sleepMix * 0.45 + capoo.tiredMix * 0.72 + capoo.runMix * 0.22 + (capoo.expr === "pout" ? 0.16 : 0) + (capoo.isPetting ? 0.22 : 0);
+  const earDroop = capoo.sleepMix * 0.45 + capoo.tiredMix * 0.72 + capoo.moveMix * 0.18 + (capoo.expr === "pout" ? 0.16 : 0) + (capoo.isPetting ? 0.22 : 0);
 
-  // 4 mấu chân ngắn tũn dính liền nhau kiểu Bugcat Capoo siêu cute!
+  // 4 mấu chân chạy nhịp cặp so le y hệt mèo tủ kính (s1/s2 mượt & cực cute)
+  const s1 = Math.sin(capoo.gait) * 2.2;
+  const s2 = Math.sin(capoo.gait + Math.PI) * 2.2;
+  const runXs = [-9.2, -4.4, 4.4, 9.2];
+  const runS = [s1, s2, s1, s2];
   const paws = [];
   for (let k = 0; k < 4; k++) {
-    const frac = (k / 3) * 2 - 1; // -1, -0.33, 0.33, 1
-    const baseX = frac * (rx * 0.62);
-    const phase = capoo.gait + k * 1.45;
-    const swingX = Math.sin(phase) * (2.5 + capoo.runMix * 2.0) * capoo.moveMix;
-    const liftY = Math.max(0, -Math.cos(phase)) * (1.9 + capoo.runMix * 1.3) * capoo.moveMix;
+    const frac = (k / 3) * 2 - 1;
+    const idleX = frac * (rx * 0.62);
+    const runX = runXs[k] + runS[k] * 0.55;
+    const runY = -0.9 - Math.max(0, runS[k]) * 0.8;
     paws.push({
-      x: baseX + swingX,
-      y: 0.35 - liftY,
-      rw: 2.25,
-      rh: 2.75,
-      rot: Math.sin(phase) * 0.26 * capoo.moveMix,
+      x: idleX + (runX - idleX) * capoo.moveMix,
+      y: 0.35 + (runY - 0.35) * capoo.moveMix,
+      rw: 2.25 - 0.05 * capoo.moveMix,
+      rh: 2.75 - 0.05 * capoo.moveMix,
+      rot: 0,
     });
   }
 
@@ -18325,7 +18313,7 @@ function drawCapooScene() {
   paintCapooUnifiedSilhouette(ctx, geom, "fill", pal, outlineCol);
 
   // PASS 3: BỤNG TRẮNG MÚP (ĐẦU SẠCH ĐẸP 100%, KHÔNG ĐỐM TRÁN)
-  const faceShift = capoo.faceDir * 3.8;
+  const faceShift = capoo.faceDir * 3.4;
   ctx.save();
   traceCapooLoaf(ctx, rx, ry);
   ctx.clip();
@@ -18487,7 +18475,7 @@ function drawCapooScene() {
     ctx.ellipse(0, 2.7 + pant * 0.9, 2.3, 2.0 + pant * 1.0, 0, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
-  } else if (capoo.runMix > 0.45 || capoo.expr === "love") {
+  } else if (capoo.expr === "love") {
     ctx.strokeStyle = pal.mouthLine;
     ctx.lineWidth = 1.8;
     ctx.beginPath();
@@ -20683,238 +20671,7 @@ document.addEventListener("visibilitychange", () => {
 
 /* ============================================================
    1. KỶ NIỆM TỦ SÁCH (MEMORY REEL STORY — KIỂU SPOTIFY WRAPPED / PHOTOS MEMORIES)
-      + NHẠC NỀN KỶ NIỆM (MUSIC BOX & FELT PIANO WEB AUDIO)
    ============================================================ */
-const MemoryMusic = (() => {
-  let playing = false;
-  let stepIdx = 0;
-  let timerId = null;
-  let mode = "all";
-  let masterGain = null;
-  let delayNode = null;
-  let delayFeedback = null;
-  let delayFilter = null;
-  let dryBus = null;
-  let activeCtx = null;
-
-  // Bảng tần số nốt nhạc chuẩn A4 = 440Hz (âm giai Đô trưởng / La thứ ấm áp, hoài niệm)
-  const N = {
-    A2: 110.0, C3: 130.81, D3: 146.83, E3: 164.81, F3: 174.61, G3: 196.0,
-    A3: 220.0, B3: 246.94, C4: 261.63, D4: 293.66, E4: 329.63, F4: 349.23, G4: 392.0,
-    A4: 440.0, B4: 493.88, C5: 523.25, D5: 587.33, E5: 659.25, F5: 698.46, G5: 783.99,
-    A5: 880.0, B5: 987.77, C6: 1046.5,
-  };
-
-  // Vòng hoà âm 8 ô nhịp (32 phách móc đơn): Fmaj7 -> G6 -> Em7 -> Am9 -> Dm7 -> G9 -> Cmaj7 -> Cmaj9
-  const PROGRESSION = [
-    { chord: [N.F3, N.C4, N.E4, N.A4], mel: [N.A5, null, N.G5, N.E5] },
-    { chord: [N.G3, N.D4, N.E4, N.B4], mel: [N.D5, N.E5, N.G5, null] },
-    { chord: [N.E3, N.B3, N.D4, N.G4], mel: [N.A5, null, N.G5, N.E5] },
-    { chord: [N.A2, N.E3, N.B3, N.C4], mel: [N.E5, N.C5, N.B4, null] },
-    { chord: [N.D3, N.A3, N.C4, N.F4], mel: [N.F5, null, N.E5, N.D5] },
-    { chord: [N.G3, N.D4, N.F4, N.A4], mel: [N.C5, N.D5, N.G5, N.E5] },
-    { chord: [N.C3, N.G3, N.B3, N.E4], mel: [N.E5, null, N.D5, N.C5] },
-    { chord: [N.C3, N.G3, N.A3, N.D4], mel: [N.E5, N.G5, N.A5, null] },
-  ];
-
-  // Biến tấu giai điệu nhẹ cho Tổng kết Cuối năm (thêm nốt cao lung linh)
-  const YEAR_MEL_ALT = [
-    [N.C6, null, N.A5, N.G5],
-    [N.G5, N.A5, N.B5, null],
-    [N.B5, null, N.A5, N.G5],
-    [N.E5, N.G5, N.A5, null],
-    [N.A5, null, N.G5, N.F5],
-    [N.E5, N.G5, N.A5, N.G5],
-    [N.G5, null, N.E5, N.C5],
-    [N.E5, N.G5, N.C6, null],
-  ];
-
-  function setupBus(ctx) {
-    if (activeCtx === ctx && masterGain) return;
-    activeCtx = ctx;
-    masterGain = ctx.createGain();
-    masterGain.gain.setValueAtTime(0.0001, ctx.currentTime);
-    masterGain.connect(ctx.destination);
-
-    dryBus = ctx.createBiquadFilter();
-    dryBus.type = "lowpass";
-    dryBus.frequency.value = 2600;
-    dryBus.connect(masterGain);
-
-    // Echo vọng ấm nhẹ kiểu hộp nhạc trong phòng tối
-    delayNode = ctx.createDelay(1.0);
-    delayNode.delayTime.value = 0.38;
-    delayFilter = ctx.createBiquadFilter();
-    delayFilter.type = "lowpass";
-    delayFilter.frequency.value = 1450;
-    delayFeedback = ctx.createGain();
-    delayFeedback.gain.value = 0.28;
-    const wetGain = ctx.createGain();
-    wetGain.gain.value = 0.34;
-
-    dryBus.connect(delayNode);
-    delayNode.connect(delayFilter);
-    delayFilter.connect(delayFeedback);
-    delayFeedback.connect(delayNode);
-    delayFilter.connect(wetGain);
-    wetGain.connect(masterGain);
-  }
-
-  function playFeltPadNote(ctx, freq, startT, dur, peak) {
-    const o1 = ctx.createOscillator();
-    const o2 = ctx.createOscillator();
-    o1.type = "sine";
-    o2.type = "triangle";
-    o1.frequency.setValueAtTime(freq, startT);
-    o2.frequency.setValueAtTime(freq * 1.0018, startT);
-
-    const g1 = ctx.createGain();
-    const g2 = ctx.createGain();
-    g1.gain.value = 0.85;
-    g2.gain.value = 0.15;
-
-    const env = ctx.createGain();
-    env.gain.setValueAtTime(0.0001, startT);
-    env.gain.linearRampToValueAtTime(peak, startT + 0.055);
-    env.gain.exponentialRampToValueAtTime(peak * 0.42, startT + dur * 0.55);
-    env.gain.exponentialRampToValueAtTime(0.0001, startT + dur);
-
-    o1.connect(g1);
-    o2.connect(g2);
-    g1.connect(env);
-    g2.connect(env);
-    env.connect(dryBus);
-
-    o1.start(startT);
-    o2.start(startT);
-    o1.stop(startT + dur + 0.04);
-    o2.stop(startT + dur + 0.04);
-  }
-
-  function playMusicBoxNote(ctx, freq, startT, dur, peak) {
-    const o1 = ctx.createOscillator();
-    const o2 = ctx.createOscillator();
-    o1.type = "sine";
-    o2.type = "sine";
-    o1.frequency.setValueAtTime(freq, startT);
-    o2.frequency.setValueAtTime(freq * 2, startT);
-
-    const g2 = ctx.createGain();
-    g2.gain.setValueAtTime(peak * 0.14, startT);
-    g2.gain.exponentialRampToValueAtTime(0.0001, startT + Math.min(0.28, dur * 0.32));
-
-    const env = ctx.createGain();
-    env.gain.setValueAtTime(0.0001, startT);
-    env.gain.linearRampToValueAtTime(peak, startT + 0.01);
-    env.gain.exponentialRampToValueAtTime(peak * 0.28, startT + dur * 0.48);
-    env.gain.exponentialRampToValueAtTime(0.0001, startT + dur);
-
-    o1.connect(env);
-    o2.connect(g2);
-    g2.connect(dryBus);
-    env.connect(dryBus);
-
-    o1.start(startT);
-    o2.start(startT);
-    o1.stop(startT + dur + 0.04);
-    o2.stop(startT + Math.min(0.32, dur) + 0.04);
-  }
-
-  function scheduleStep() {
-    if (!playing || !activeCtx || activeCtx.state !== "running") return;
-    try {
-      const ctx = activeCtx;
-      const now = ctx.currentTime + 0.02;
-      const bar = Math.floor(stepIdx / 4) % PROGRESSION.length;
-      const beat = stepIdx % 4;
-      const cycle = Math.floor(stepIdx / 32);
-      const spec = PROGRESSION[bar];
-      const beatSec = mode === "year" ? 0.45 : mode === "month" ? 0.41 : 0.43;
-
-      // Rải hợp âm nhẹ bằng felt piano mỗi đầu ô nhịp & nhịp thứ 3
-      if (beat === 0) {
-        spec.chord.forEach((f, idx) => {
-          playFeltPadNote(ctx, f, now + idx * 0.048, beatSec * 4.4, idx === 0 ? 0.088 : 0.052);
-        });
-      } else if (beat === 2) {
-        const arpNote = spec.chord[2] || spec.chord[1];
-        if (arpNote) playFeltPadNote(ctx, arpNote, now, beatSec * 2.2, 0.036);
-      }
-
-      // Giai điệu hộp nhạc (Music Box) ấm & trong trẻo
-      const useAlt = (mode === "year" || cycle % 2 === 1) && YEAR_MEL_ALT[bar];
-      const melNote = (useAlt ? YEAR_MEL_ALT[bar] : spec.mel)[beat];
-      if (melNote) {
-        playMusicBoxNote(ctx, melNote, now, beatSec * 3.1, 0.072);
-      }
-
-      stepIdx++;
-    } catch {}
-  }
-
-  function start(nextMode = "all") {
-    mode = nextMode || "all";
-    const Ctor = window.AudioContext || window.webkitAudioContext;
-    if (!Ctor) return false;
-    try {
-      if (!audioCtx) audioCtx = new Ctor();
-      const ctx = audioCtx;
-      const boot = () => {
-        if (ctx.state !== "running") return;
-        setupBus(ctx);
-        const now = ctx.currentTime;
-        masterGain.gain.cancelScheduledValues(now);
-        masterGain.gain.setValueAtTime(Math.max(0.0001, masterGain.gain.value || 0.0001), now);
-        masterGain.gain.linearRampToValueAtTime(0.72, now + 0.85);
-        if (!playing) {
-          playing = true;
-          stepIdx = 0;
-          scheduleStep();
-          const stepMs = mode === "year" ? 450 : mode === "month" ? 410 : 430;
-          clearInterval(timerId);
-          timerId = setInterval(scheduleStep, stepMs);
-        }
-      };
-      if (ctx.state === "running") {
-        boot();
-      } else {
-        ctx.resume().then(boot).catch(() => {});
-      }
-      return true;
-    } catch {
-      return false;
-    }
-  }
-
-  function setMode(nextMode) {
-    mode = nextMode || "all";
-    if (playing) {
-      const stepMs = mode === "year" ? 450 : mode === "month" ? 410 : 430;
-      clearInterval(timerId);
-      timerId = setInterval(scheduleStep, stepMs);
-    }
-  }
-
-  function stop() {
-    playing = false;
-    clearInterval(timerId);
-    timerId = null;
-    if (activeCtx && masterGain) {
-      try {
-        const now = activeCtx.currentTime;
-        masterGain.gain.cancelScheduledValues(now);
-        masterGain.gain.setValueAtTime(Math.max(0.0001, masterGain.gain.value || 0.0001), now);
-        masterGain.gain.linearRampToValueAtTime(0.0001, now + 0.32);
-      } catch {}
-    }
-  }
-
-  function isPlaying() {
-    return playing;
-  }
-
-  return { start, stop, setMode, isPlaying };
-})();
 function getRecapSeasonInfo() {
   const now = new Date();
   const y = now.getFullYear();
@@ -21334,8 +21091,7 @@ function openTimelapseModal(initialMode = null) {
         <div class="mem-body" id="memBody"></div>
         <div class="mem-footer">
           <span class="mono" id="memStepLabel">1 / 1</span>
-          <span style="flex:1; text-align:center;">Chạm trái / phải · Giữ dừng</span>
-          <button type="button" class="mem-music-btn" id="memMusicBtn" aria-label="Bật hoặc tắt nhạc nền kỷ niệm">♫ Nhạc</button>
+          <span>Chạm trái / phải để chuyển · Giữ để dừng</span>
         </div>
       </div>
     </div>`;
@@ -21351,37 +21107,6 @@ function openTimelapseModal(initialMode = null) {
     const barsEl = body.querySelector("#memBars");
     const bodyEl = body.querySelector("#memBody");
     const stepLbl = body.querySelector("#memStepLabel");
-    const musicBtn = body.querySelector("#memMusicBtn");
-
-    let musicWanted = isSoundOn();
-    const syncMusicBtnUI = () => {
-      if (!musicBtn) return;
-      musicBtn.classList.toggle("is-off", !musicWanted);
-      musicBtn.textContent = musicWanted ? "♫ Nhạc: Bật" : "♫ Nhạc: Tắt";
-    };
-    if (musicBtn) {
-      musicBtn.addEventListener("pointerdown", (e) => e.stopPropagation());
-      musicBtn.addEventListener("pointerup", (e) => e.stopPropagation());
-      musicBtn.addEventListener("click", (e) => {
-        e.stopPropagation();
-        musicWanted = !musicWanted;
-        if (musicWanted) MemoryMusic.start(activeMode);
-        else MemoryMusic.stop();
-        syncMusicBtnUI();
-      });
-    }
-    if (musicWanted) MemoryMusic.start(activeMode);
-    syncMusicBtnUI();
-
-    const onMemVisChange = () => {
-      if (!card.isConnected) {
-        document.removeEventListener("visibilitychange", onMemVisChange);
-        return;
-      }
-      if (document.hidden) MemoryMusic.stop();
-      else if (musicWanted) MemoryMusic.start(activeMode);
-    };
-    document.addEventListener("visibilitychange", onMemVisChange);
 
     let slides = [];
     let barFills = [];
@@ -21441,7 +21166,6 @@ function openTimelapseModal(initialMode = null) {
       activeMode = btn.dataset.mm;
       modeSwitch.querySelectorAll("button").forEach((b) => b.classList.toggle("active", b === btn));
       SFX.filter();
-      MemoryMusic.setMode(activeMode);
       loadCurrentDeck();
     });
 
@@ -21502,7 +21226,6 @@ function openTimelapseModal(initialMode = null) {
     rafId = requestAnimationFrame(tick);
   }, () => {
     if (rafId !== null) cancelAnimationFrame(rafId);
-    MemoryMusic.stop();
   });
 }
 
