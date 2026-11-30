@@ -4852,6 +4852,92 @@ body {
   color: rgba(255, 240, 220, 0.65);
 }
 
+.mem-bgm-bar {
+  position: relative;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: -4px;
+  margin-bottom: 10px;
+}
+
+.mem-bgm-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 99px;
+  background: rgba(255, 246, 230, 0.12);
+  border: 1px solid rgba(255, 246, 230, 0.22);
+  color: #FFF4E2;
+  font-size: 11px;
+  font-weight: 500;
+  cursor: pointer;
+  max-width: 72%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.mem-bgm-btn:active {
+  transform: scale(0.95);
+}
+
+.mem-bgm-btn.is-muted {
+  opacity: 0.56;
+}
+
+.mem-bgm-eq {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 1.5px;
+  height: 10px;
+  flex-shrink: 0;
+}
+
+.mem-bgm-eq i {
+  display: block;
+  width: 2px;
+  height: 4px;
+  border-radius: 1px;
+  background: #FFE5B4;
+  animation: memEqBar 0.78s ease-in-out infinite alternate;
+}
+
+.mem-bgm-eq i:nth-child(2) { animation-delay: 0.22s; height: 9px; }
+.mem-bgm-eq i:nth-child(3) { animation-delay: 0.44s; height: 6px; }
+
+.mem-bgm-btn.is-muted .mem-bgm-eq i {
+  animation: none;
+  height: 2px;
+  opacity: 0.5;
+}
+
+@keyframes memEqBar {
+  from { height: 2.5px; }
+  to { height: 10px; }
+}
+
+.mem-bgm-upload {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 9px;
+  border-radius: 99px;
+  background: rgba(255, 246, 230, 0.08);
+  border: 1px solid rgba(255, 246, 230, 0.16);
+  color: rgba(255, 244, 224, 0.82);
+  font-size: 10.5px;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.mem-bgm-upload:active {
+  transform: scale(0.95);
+}
+
 /* ============================
    LẬT BÌA 3D NHƯ CẦM SÁCH THẬT (CHỐNG NHÁY 100% TRÊN IOS SAFARI)
    ============================ */
@@ -13682,24 +13768,106 @@ function buildCabinetStaticBgUrl(themeId) {
   ctx.fill();
   ctx.restore();
 
-  // 7. Đáy tủ chuyển tối mềm tự nhiên (đã xoá hẳn vạch trắng ngang!)
-  const fy = h - 42;
+  // 7. Đáy tủ kính 3D hoàn chỉnh + quầng sáng đèn trần chiếu xuống + đổ bóng mềm giữa bệ đáy
+  const fy = h - 46;
+  const fh = h - fy;
+
+  // 7a. Bóng tiếp giáp chân vách phía trên mép đáy (ambient occlusion tạo chiều sâu hốc tủ)
+  const backAo = ctx.createLinearGradient(0, fy - 14, 0, fy);
+  backAo.addColorStop(0, "rgba(0,0,0,0)");
+  backAo.addColorStop(1, isDark ? "rgba(0,0,0,0.52)" : isMid ? "rgba(3,8,16,0.54)" : "rgba(76,48,18,0.34)");
+  ctx.fillStyle = backAo;
+  ctx.fillRect(0, fy - 14, w, 14);
+
+  // 7b. Mặt sàn đáy tủ kính theo chiều sâu phối cảnh
   const fGrad = ctx.createLinearGradient(0, fy, 0, h);
   if (isDark) {
-    fGrad.addColorStop(0, "rgba(18,17,16,0)");
-    fGrad.addColorStop(0.55, "rgba(16,15,14,0.68)");
-    fGrad.addColorStop(1, "rgba(12,11,10,0.92)");
+    fGrad.addColorStop(0, "#171513");
+    fGrad.addColorStop(0.28, "#25221E");
+    fGrad.addColorStop(0.76, "#211E1B");
+    fGrad.addColorStop(1, "#141210");
   } else if (isMid) {
-    fGrad.addColorStop(0, "rgba(12,20,33,0)");
-    fGrad.addColorStop(0.55, "rgba(11,19,32,0.68)");
-    fGrad.addColorStop(1, "rgba(9,16,28,0.92)");
+    fGrad.addColorStop(0, "#0E1726");
+    fGrad.addColorStop(0.28, "#1A283F");
+    fGrad.addColorStop(0.76, "#162338");
+    fGrad.addColorStop(1, "#0C1422");
   } else {
-    fGrad.addColorStop(0, "rgba(154,114,58,0)");
-    fGrad.addColorStop(0.55, "rgba(154,114,58,0.42)");
-    fGrad.addColorStop(1, "rgba(132,94,44,0.72)");
+    fGrad.addColorStop(0, "#A97D45");
+    fGrad.addColorStop(0.28, "#CAA168");
+    fGrad.addColorStop(0.76, "#BE945B");
+    fGrad.addColorStop(1, "#9B713B");
   }
   ctx.fillStyle = fGrad;
-  ctx.fillRect(0, fy, w, 42);
+  ctx.fillRect(0, fy, w, fh);
+
+  // 7c. Ánh sáng đèn trần rọi xuống giữa đáy tủ (tạo vầng sáng mềm trên mặt sàn đáy)
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(0, fy, w, fh);
+  ctx.clip();
+  ctx.translate(w * 0.5, fy + fh * 0.46);
+  ctx.scale(1.0, 0.24);
+  const floorPool = ctx.createRadialGradient(0, 0, 8, 0, 0, w * 0.46);
+  if (isDark) {
+    floorPool.addColorStop(0, "rgba(255,236,180,0.30)");
+    floorPool.addColorStop(0.42, "rgba(244,202,120,0.14)");
+    floorPool.addColorStop(0.76, "rgba(218,168,84,0.035)");
+    floorPool.addColorStop(1, "rgba(218,168,84,0)");
+  } else if (isMid) {
+    floorPool.addColorStop(0, "rgba(232,245,255,0.28)");
+    floorPool.addColorStop(0.42, "rgba(196,222,252,0.13)");
+    floorPool.addColorStop(0.76, "rgba(164,198,240,0.03)");
+    floorPool.addColorStop(1, "rgba(164,198,240,0)");
+  } else {
+    floorPool.addColorStop(0, "rgba(255,248,220,0.44)");
+    floorPool.addColorStop(0.42, "rgba(255,232,172,0.20)");
+    floorPool.addColorStop(0.76, "rgba(244,204,126,0.05)");
+    floorPool.addColorStop(1, "rgba(244,204,126,0)");
+  }
+  ctx.fillStyle = floorPool;
+  ctx.beginPath();
+  ctx.arc(0, 0, w * 0.46, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+
+  // 7d. Đổ bóng hai bên góc đáy tủ (vùng tối ngoài nón sáng đèn trần)
+  const sideFloorVig = ctx.createLinearGradient(0, 0, w, 0);
+  const edgeCol = isDark ? "rgba(0,0,0,0.52)" : isMid ? "rgba(3,8,16,0.50)" : "rgba(74,46,16,0.30)";
+  sideFloorVig.addColorStop(0, edgeCol);
+  sideFloorVig.addColorStop(0.24, "rgba(0,0,0,0)");
+  sideFloorVig.addColorStop(0.76, "rgba(0,0,0,0)");
+  sideFloorVig.addColorStop(1, edgeCol);
+  ctx.fillStyle = sideFloorVig;
+  ctx.fillRect(0, fy, w, fh);
+
+  // 7e. Đổ bóng mềm của cụm vật phẩm dưới ánh đèn trần xuống ngay giữa đáy tủ (2 lớp umbra + penumbra)
+  ctx.save();
+  ctx.translate(w * 0.5, fy + fh * 0.50);
+  ctx.scale(1.0, 0.145);
+  const castPenumbra = ctx.createRadialGradient(0, 0, 10, 0, 0, 142);
+  castPenumbra.addColorStop(0, isDark ? "rgba(0,0,0,0.56)" : isMid ? "rgba(2,6,14,0.58)" : "rgba(62,38,14,0.38)");
+  castPenumbra.addColorStop(0.45, isDark ? "rgba(0,0,0,0.30)" : isMid ? "rgba(2,6,14,0.32)" : "rgba(62,38,14,0.18)");
+  castPenumbra.addColorStop(0.78, isDark ? "rgba(0,0,0,0.08)" : isMid ? "rgba(2,6,14,0.09)" : "rgba(62,38,14,0.04)");
+  castPenumbra.addColorStop(1, "rgba(0,0,0,0)");
+  ctx.fillStyle = castPenumbra;
+  ctx.beginPath();
+  ctx.arc(0, 0, 142, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+
+  // 7f. Mép vát sau nhẹ dịu chỉ bắt sáng đèn ở giữa (không tạo vạch trắng cứng hết chiều ngang)
+  const rimGrad = ctx.createLinearGradient(0, 0, w, 0);
+  rimGrad.addColorStop(0, "rgba(255,255,255,0)");
+  rimGrad.addColorStop(0.24, isMid ? "rgba(210,232,255,0.08)" : isDark ? "rgba(255,236,188,0.08)" : "rgba(255,248,224,0.16)");
+  rimGrad.addColorStop(0.5, isMid ? "rgba(240,248,255,0.22)" : isDark ? "rgba(255,242,202,0.22)" : "rgba(255,252,236,0.36)");
+  rimGrad.addColorStop(0.76, isMid ? "rgba(210,232,255,0.08)" : isDark ? "rgba(255,236,188,0.08)" : "rgba(255,248,224,0.16)");
+  rimGrad.addColorStop(1, "rgba(255,255,255,0)");
+  ctx.fillStyle = rimGrad;
+  ctx.fillRect(0, fy, w, 1.5);
+
+  // Viền gờ tối phía trước sát mép dưới tủ
+  ctx.fillStyle = isDark ? "rgba(0,0,0,0.45)" : isMid ? "rgba(2,6,14,0.48)" : "rgba(74,46,16,0.24)";
+  ctx.fillRect(0, h - 3, w, 3);
 
   const url = c.toDataURL("image/png");
   _cabBgCache.set(key, url);
@@ -21815,6 +21983,356 @@ function openTimelapseModal(initialMode = null) {
     return slides;
   };
 
+  const MEM_BGM_IDB_KEY = "tusach_mem_bgm_demons_v1";
+
+  // Bộ phát nhạc nền Kỷ niệm: "Demons — Imagine Dragons"
+  // Ưu tiên: (1) File MP3 gốc bạn đã chọn lưu trong máy -> (2) File ./demons.mp3 đặt cùng thư mục GitHub -> (3) Bản phối Piano + Pad Eb-major 90 BPM dựng sẵn bằng Web Audio (chạy tức thì, 0 cần mạng!)
+  const createDemonsBgmPlayer = (onStateChange) => {
+    let active = false;
+    let muted = false;
+    let sourceLabel = "Demons · Piano";
+    let mode = "none"; // "audio" | "synth"
+    let audioEl = null;
+    let objUrl = "";
+    let synthTimer = null;
+    let synthMaster = null;
+    let synthDelay = null;
+    let synthStep = 0;
+    let fadeTimer = null;
+
+    const notify = () => {
+      if (typeof onStateChange === "function") onStateChange({ muted, label: sourceLabel, mode });
+    };
+
+    const stopAudioEl = () => {
+      if (fadeTimer) { clearInterval(fadeTimer); fadeTimer = null; }
+      if (audioEl) {
+        try { audioEl.pause(); audioEl.src = ""; } catch {}
+        audioEl = null;
+      }
+      if (objUrl) {
+        try { URL.revokeObjectURL(objUrl); } catch {}
+        objUrl = "";
+      }
+    };
+
+    const stopSynth = () => {
+      if (synthTimer) { clearInterval(synthTimer); synthTimer = null; }
+      if (synthMaster && audioCtx) {
+        try {
+          const now = audioCtx.currentTime;
+          synthMaster.gain.cancelScheduledValues(now);
+          synthMaster.gain.setTargetAtTime(0.0001, now, 0.08);
+        } catch {}
+      }
+      const oldM = synthMaster;
+      const oldD = synthDelay;
+      synthMaster = null;
+      synthDelay = null;
+      setTimeout(() => {
+        try { oldM?.disconnect(); } catch {}
+        try { oldD?.disconnect(); } catch {}
+      }, 320);
+    };
+
+    // Bản phối felt-piano + pad + nhịp trống trầm "Demons" (Eb Major · 90 BPM · I–V–vi–IV)
+    const startSynth = () => {
+      if (!active) return;
+      stopAudioEl();
+      stopSynth();
+      mode = "synth";
+      sourceLabel = "Demons · Piano";
+      notify();
+
+      const ctx = ensureAudioCtx();
+      if (!ctx) return;
+
+      const master = ctx.createGain();
+      master.gain.setValueAtTime(0.0001, ctx.currentTime);
+      master.gain.linearRampToValueAtTime(muted ? 0.0001 : 0.72, ctx.currentTime + 0.55);
+
+      const lpMaster = ctx.createBiquadFilter();
+      lpMaster.type = "lowpass";
+      lpMaster.frequency.value = 3400;
+
+      // Echo không gian ấm (8th-note delay)
+      const delay = ctx.createDelay(1.0);
+      delay.delayTime.value = 0.333;
+      const fb = ctx.createGain();
+      fb.gain.value = 0.28;
+      const wet = ctx.createGain();
+      wet.gain.value = 0.22;
+      const delayLp = ctx.createBiquadFilter();
+      delayLp.type = "lowpass";
+      delayLp.frequency.value = 1850;
+
+      lpMaster.connect(master);
+      lpMaster.connect(delay);
+      delay.connect(delayLp);
+      delayLp.connect(fb);
+      fb.connect(delay);
+      delayLp.connect(wet);
+      wet.connect(master);
+      master.connect(ctx.destination);
+
+      synthMaster = master;
+      synthDelay = delay;
+
+      const N = {
+        Ab2: 103.83, Bb2: 116.54, C3: 130.81, Eb3: 155.56, F3: 174.61, G3: 196.0, Ab3: 207.65, Bb3: 233.08,
+        C4: 261.63, D4: 293.66, Eb4: 311.13, F4: 349.23, G4: 392.0, Ab4: 415.3, Bb4: 466.16,
+        C5: 523.25, D5: 587.33, Eb5: 622.25,
+      };
+
+      const chords = [
+        { bass: N.Eb3, pad: [N.Eb3, N.Bb3, N.G4], arp: [N.Eb3, N.Bb3, N.Eb4, N.G4, N.Bb3, N.Eb4, N.G4, N.Bb3] },
+        { bass: N.Bb2, pad: [N.Bb2, N.F3, N.D4], arp: [N.Bb2, N.F3, N.Bb3, N.D4, N.F3, N.Bb3, N.D4, N.F3] },
+        { bass: N.C3,  pad: [N.C3, N.G3, N.Eb4], arp: [N.C3, N.G3, N.C4, N.Eb4, N.G3, N.C4, N.Eb4, N.G3] },
+        { bass: N.Ab2, pad: [N.Ab2, N.Eb3, N.C4], arp: [N.Ab2, N.Eb3, N.Ab3, N.C4, N.Eb3, N.Ab3, N.C4, N.Eb3] },
+      ];
+
+      // Giai điệu điệp khúc "When you feel my heat / Look into my eyes / It's where my demons hide..." (64 bước nốt móc đơn = 8 ô nhịp)
+      // null = nghỉ/ngân tiếp
+      const melody = [
+        // Phrase 1 (Bars 1-4): "When you feel my heat / Look into my eyes / It's where my demons hide / It's where my demons hide"
+        [N.Bb4, 0.45], [N.Bb4, 0.45], [N.Bb4, 0.45], [N.G4, 0.48], [N.G4, 0.95], null, [N.G4, 0.45], [N.G4, 0.45],
+        [N.G4, 0.45],  [N.F4, 0.48],  [N.F4, 1.35],  null,         null,         [N.F4, 0.45], [N.G4, 0.45], [N.G4, 0.45],
+        [N.G4, 0.45],  [N.Eb4, 0.48], [N.Eb4, 1.35], null,         null,         [N.Eb4, 0.45], [N.F4, 0.45], [N.G4, 0.45],
+        [N.F4, 0.45],  [N.Eb4, 0.48], [N.Eb4, 1.45], null,         null,         [N.Eb4, 0.5], [N.Ab4, 0.5], [N.Bb4, 0.5],
+        // Phrase 2 (Bars 5-8): "Don't get too close / It's dark inside / It's where my demons hide..." (với sắc thái bay hơn ở quãng 8 nhẹ)
+        [N.Bb4, 0.48], [N.Bb4, 0.48], [N.C5, 0.48],  [N.Bb4, 0.5], [N.G4, 1.05], null, [N.G4, 0.45], [N.Ab4, 0.45],
+        [N.G4, 0.48],  [N.F4, 0.48],  [N.F4, 1.35],  null,         null,         [N.F4, 0.45], [N.G4, 0.45], [N.Bb4, 0.45],
+        [N.G4, 0.48],  [N.Eb4, 0.5],  [N.Eb4, 1.35], null,         null,         [N.Eb4, 0.45], [N.F4, 0.45], [N.G4, 0.45],
+        [N.F4, 0.48],  [N.Eb4, 0.55], [N.Eb4, 1.55], null,         null,         null, [N.G4, 0.5], [N.Ab4, 0.5],
+      ];
+
+      const playPianoNote = (freq, dur, vol, time, bright = false) => {
+        if (!freq || !synthMaster) return;
+        const o1 = ctx.createOscillator();
+        const o2 = ctx.createOscillator();
+        o1.type = "triangle";
+        o2.type = "sine";
+        o1.frequency.setValueAtTime(freq, time);
+        o2.frequency.setValueAtTime(freq * 2, time);
+        const g1 = ctx.createGain();
+        const g2 = ctx.createGain();
+        g1.gain.setValueAtTime(0.0001, time);
+        g1.gain.linearRampToValueAtTime(vol, time + 0.012);
+        g1.gain.exponentialRampToValueAtTime(vol * 0.32, time + Math.min(0.28, dur * 0.6));
+        g1.gain.exponentialRampToValueAtTime(0.0001, time + dur + 0.35);
+
+        g2.gain.setValueAtTime(0.0001, time);
+        g2.gain.linearRampToValueAtTime(vol * (bright ? 0.24 : 0.14), time + 0.008);
+        g2.gain.exponentialRampToValueAtTime(0.0001, time + Math.min(0.22, dur * 0.5));
+
+        o1.connect(g1); o2.connect(g2);
+        g1.connect(lpMaster); g2.connect(lpMaster);
+        o1.start(time); o2.start(time);
+        o1.stop(time + dur + 0.42); o2.stop(time + dur + 0.28);
+      };
+
+      const playPadChord = (freqs, dur, time) => {
+        if (!synthMaster) return;
+        const padLp = ctx.createBiquadFilter();
+        padLp.type = "lowpass";
+        padLp.frequency.value = 680;
+        const pg = ctx.createGain();
+        pg.gain.setValueAtTime(0.0001, time);
+        pg.gain.linearRampToValueAtTime(0.055, time + 0.45);
+        pg.gain.setValueAtTime(0.05, time + Math.max(0.5, dur - 0.5));
+        pg.gain.exponentialRampToValueAtTime(0.0001, time + dur + 0.35);
+        padLp.connect(pg);
+        pg.connect(lpMaster);
+
+        freqs.forEach((f) => {
+          const osc = ctx.createOscillator();
+          osc.type = "sawtooth";
+          osc.frequency.setValueAtTime(f, time);
+          osc.detune.value = (f % 2 === 0 ? 5 : -5);
+          osc.connect(padLp);
+          osc.start(time);
+          osc.stop(time + dur + 0.4);
+        });
+      };
+
+      const playSoftKick = (time) => {
+        if (!synthMaster) return;
+        const o = ctx.createOscillator();
+        const g = ctx.createGain();
+        o.type = "sine";
+        o.frequency.setValueAtTime(102, time);
+        o.frequency.exponentialRampToValueAtTime(42, time + 0.14);
+        g.gain.setValueAtTime(0.0001, time);
+        g.gain.linearRampToValueAtTime(0.11, time + 0.008);
+        g.gain.exponentialRampToValueAtTime(0.0001, time + 0.22);
+        o.connect(g);
+        g.connect(lpMaster);
+        o.start(time);
+        o.stop(time + 0.25);
+      };
+
+      const eighthSec = 60 / 90 / 2; // 0.3333s (90 BPM)
+      synthStep = 0;
+
+      const scheduleStep = () => {
+        if (!active || !synthMaster) return;
+        if (ctx.state !== "running") {
+          ctx.resume().catch(() => {});
+        }
+        const now = ctx.currentTime + 0.03;
+        const stepInLoop = synthStep % melody.length;
+        const barIdx = Math.floor(stepInLoop / 8) % 4;
+        const beatStep = stepInLoop % 8;
+        const ch = chords[barIdx];
+
+        if (beatStep === 0) {
+          playPadChord(ch.pad, eighthSec * 8, now);
+          playPianoNote(ch.bass, eighthSec * 4.2, 0.11, now, false);
+        }
+        if (beatStep === 0 || beatStep === 4) {
+          playSoftKick(now);
+        }
+        // Rải hợp âm piano êm dịu
+        const arpNote = ch.arp[beatStep];
+        if (arpNote) {
+          playPianoNote(arpNote, eighthSec * 1.9, beatStep % 2 === 0 ? 0.052 : 0.038, now, false);
+        }
+        // Giai điệu chính "Demons"
+        const mel = melody[stepInLoop];
+        if (mel) {
+          const [freq, durBeats] = mel;
+          const isPhrase2 = stepInLoop >= 32;
+          playPianoNote(freq, durBeats * eighthSec * 1.95, 0.125, now, true);
+          if (isPhrase2) {
+            playPianoNote(freq * 2, durBeats * eighthSec * 1.4, 0.026, now, false);
+          }
+        }
+        synthStep++;
+      };
+
+      scheduleStep();
+      synthTimer = setInterval(scheduleStep, Math.round(eighthSec * 1000));
+    };
+
+    const startAudioSource = (srcUrl, label, revokeAfter = false) =>
+      new Promise((resolve) => {
+        if (!active) return resolve(false);
+        stopAudioEl();
+        const a = new Audio();
+        a.loop = true;
+        a.preload = "auto";
+        a.volume = 0;
+        if (revokeAfter) objUrl = srcUrl;
+        audioEl = a;
+        let settled = false;
+        const done = (ok) => {
+          if (settled) return;
+          settled = true;
+          clearTimeout(failGuard);
+          resolve(ok);
+        };
+        const failGuard = setTimeout(() => done(false), 3200);
+        a.addEventListener("error", () => done(false), { once: true });
+        a.addEventListener(
+          "canplay",
+          () => {
+            if (!active || audioEl !== a) return done(false);
+            a.play()
+              .then(() => {
+                mode = "audio";
+                sourceLabel = label;
+                stopSynth();
+                if (muted) {
+                  a.volume = 0;
+                } else {
+                  let v = 0;
+                  fadeTimer = setInterval(() => {
+                    if (!active || audioEl !== a || muted) {
+                      clearInterval(fadeTimer);
+                      fadeTimer = null;
+                      return;
+                    }
+                    v = Math.min(0.55, v + 0.05);
+                    a.volume = v;
+                    if (v >= 0.55) {
+                      clearInterval(fadeTimer);
+                      fadeTimer = null;
+                    }
+                  }, 55);
+                }
+                notify();
+                done(true);
+              })
+              .catch(() => done(false));
+          },
+          { once: true }
+        );
+        a.src = srcUrl;
+        try { a.load(); } catch {}
+      });
+
+    return {
+      async start() {
+        active = true;
+        muted = !isSoundOn();
+        // 1. Thử file MP3 người dùng đã lưu trong máy (IndexedDB)
+        try {
+          const savedRec = await idbGet(MEM_BGM_IDB_KEY);
+          if (active && savedRec && savedRec.blob) {
+            const url = URL.createObjectURL(savedRec.blob);
+            const ok = await startAudioSource(url, savedRec.name || "Demons · MP3", true);
+            if (ok) return;
+          }
+        } catch {}
+        // 2. Thử tự tải file ./demons.mp3 đặt cùng thư mục GitHub Pages
+        if (active) {
+          const okLocal = await startAudioSource("./demons.mp3", "Demons · Imagine Dragons", false);
+          if (okLocal) return;
+        }
+        // 3. Tự phát ngay bản phối Piano + Pad "Demons" tích hợp sẵn
+        if (active) startSynth();
+      },
+      async setCustomFile(file) {
+        if (!file) return false;
+        const cleanName = (file.name || "Demons.mp3").replace(/\.[^.]+$/, "").slice(0, 28);
+        try {
+          await idbSet(MEM_BGM_IDB_KEY, { blob: file, name: cleanName, savedAt: Date.now() });
+        } catch {}
+        muted = false;
+        const url = URL.createObjectURL(file);
+        const ok = await startAudioSource(url, cleanName, true);
+        if (!ok) {
+          startSynth();
+          return false;
+        }
+        return true;
+      },
+      toggleMute() {
+        muted = !muted;
+        if (mode === "audio" && audioEl) {
+          audioEl.volume = muted ? 0 : 0.55;
+          if (!muted && audioEl.paused) audioEl.play().catch(() => {});
+        } else if (mode === "synth") {
+          if (!muted && !synthMaster) {
+            startSynth();
+          } else if (synthMaster && audioCtx) {
+            const now = audioCtx.currentTime;
+            synthMaster.gain.cancelScheduledValues(now);
+            synthMaster.gain.setTargetAtTime(muted ? 0.0001 : 0.72, now, 0.06);
+          }
+        } else if (!muted) {
+          startSynth();
+        }
+        notify();
+      },
+      stop() {
+        active = false;
+        stopAudioEl();
+        stopSynth();
+      },
+    };
+  };
+
   const html = `
     <div class="form-grid" style="gap:9px;">
       <div class="scope-switch-3" id="memModeSwitch" style="margin-bottom:0;">
@@ -21836,6 +22354,16 @@ function openTimelapseModal(initialMode = null) {
       <div class="mem-card" id="memCard">
         <div class="mem-glow" id="memGlow"></div>
         <div class="mem-bars" id="memBars"></div>
+        <div class="mem-bgm-bar" id="memBgmBar">
+          <button type="button" class="mem-bgm-btn" id="memBgmToggleBtn" title="Bật / Tắt nhạc nền Demons">
+            <span class="mem-bgm-eq" aria-hidden="true"><i></i><i></i><i></i></span>
+            <span id="memBgmLabel">Demons · Imagine Dragons</span>
+          </button>
+          <label class="mem-bgm-upload" id="memBgmUploadLbl" title="Chọn file MP3 Demons gốc từ máy (lưu sẵn cho lần sau)">
+            <span>+ MP3 gốc</span>
+            <input type="file" id="memBgmFileIn" accept="audio/*" style="display:none;" />
+          </label>
+        </div>
         <div class="mem-body" id="memBody"></div>
         <div class="mem-footer">
           <span class="mono" id="memStepLabel">1 / 1</span>
@@ -21845,6 +22373,7 @@ function openTimelapseModal(initialMode = null) {
     </div>`;
 
   let rafId = null;
+  let bgmPlayer = null;
   openModal("Kỷ niệm & Tổng kết Tủ Sách", html, (body) => {
     const modeSwitch = body.querySelector("#memModeSwitch");
     const periodWrap = body.querySelector("#memPeriodPickerWrap");
@@ -21855,6 +22384,43 @@ function openTimelapseModal(initialMode = null) {
     const barsEl = body.querySelector("#memBars");
     const bodyEl = body.querySelector("#memBody");
     const stepLbl = body.querySelector("#memStepLabel");
+    const bgmBar = body.querySelector("#memBgmBar");
+    const bgmToggleBtn = body.querySelector("#memBgmToggleBtn");
+    const bgmLabelEl = body.querySelector("#memBgmLabel");
+    const bgmFileIn = body.querySelector("#memBgmFileIn");
+
+    // Ngăn thao tác trên thanh nhạc làm chuyển slide
+    if (bgmBar) {
+      ["pointerdown", "pointerup", "click"].forEach((ev) => {
+        bgmBar.addEventListener(ev, (e) => e.stopPropagation());
+      });
+    }
+
+    bgmPlayer = createDemonsBgmPlayer(({ muted, label }) => {
+      if (!bgmToggleBtn || !bgmToggleBtn.isConnected) return;
+      bgmToggleBtn.classList.toggle("is-muted", muted);
+      if (bgmLabelEl) bgmLabelEl.textContent = muted ? "Đã tắt nhạc · Demons" : label;
+    });
+
+    if (bgmToggleBtn) {
+      bgmToggleBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        bgmPlayer.toggleMute();
+      });
+    }
+
+    if (bgmFileIn) {
+      bgmFileIn.addEventListener("change", async (e) => {
+        const f = e.target.files?.[0];
+        e.target.value = "";
+        if (!f) return;
+        const ok = await bgmPlayer.setCustomFile(f);
+        if (ok) showToast("Đã ghép file nhạc gốc vào Kỷ niệm (tự lưu trên máy)!");
+        else showToast("Không đọc được file nhạc này — đang dùng bản Piano Demons.");
+      });
+    }
+
+    bgmPlayer.start();
 
     let slides = [];
     let barFills = [];
@@ -21974,6 +22540,10 @@ function openTimelapseModal(initialMode = null) {
     rafId = requestAnimationFrame(tick);
   }, () => {
     if (rafId !== null) cancelAnimationFrame(rafId);
+    if (bgmPlayer) {
+      bgmPlayer.stop();
+      bgmPlayer = null;
+    }
   });
 }
 
