@@ -1036,13 +1036,26 @@ a {
 }
 
 .kpi-card,
-.gift-kpi {
+.gift-kpi,
+.panel,
+.phys-stat,
+.merch-card,
+.news-card,
+.section-card,
+.quick-box,
+.books-filter-panel,
+.empty,
+.qc-slot {
   position: relative;
   overflow: hidden;
   background: linear-gradient(180deg, #FFFDF7 0%, #FBF2DE 100%);
-  border: 1px solid rgba(196, 158, 102, 0.34);
+  border: 1px solid rgba(196, 158, 102, 0.36);
   border-radius: 11px;
   box-shadow: 0 3px 10px rgba(124, 90, 48, 0.08), inset 0 1px 0 rgba(255, 252, 244, 0.86);
+}
+
+.empty {
+  border-style: dashed;
 }
 
 .kpi-card {
@@ -1050,28 +1063,54 @@ a {
 }
 
 .kpi-card > *,
-.gift-kpi > * {
+.gift-kpi > *,
+.panel > *,
+.phys-stat > *,
+.merch-card > *,
+.news-card > *,
+.section-card > *,
+.quick-box > *,
+.books-filter-panel > *,
+.empty > *,
+.qc-slot > * {
   position: relative;
   z-index: 1;
 }
 
 .kpi-card::before,
-.gift-kpi::before {
+.gift-kpi::before,
+.panel::before,
+.phys-stat::before,
+.merch-card::before,
+.news-card::before,
+.section-card::before,
+.quick-box::before,
+.books-filter-panel::before,
+.empty::before,
+.qc-slot::before {
   content: "";
   position: absolute;
   inset: 0;
   z-index: 0;
   pointer-events: none;
   background: radial-gradient(
-    ellipse 94% 72% at 50% -12%,
-    rgba(248, 200, 114, 0.26) 0%,
-    rgba(245, 190, 98, 0.08) 48%,
-    transparent 78%
+    ellipse 94% 64% at 50% -14%,
+    rgba(246, 198, 114, 0.22) 0%,
+    rgba(242, 186, 94, 0.06) 46%,
+    transparent 76%
   );
 }
 
 .kpi-card::after,
-.gift-kpi::after {
+.gift-kpi::after,
+.panel::after,
+.phys-stat::after,
+.merch-card::after,
+.news-card::after,
+.section-card::after,
+.quick-box::after,
+.books-filter-panel::after,
+.qc-slot::after {
   content: "";
   position: absolute;
   top: 0;
@@ -1081,64 +1120,184 @@ a {
   z-index: 2;
   pointer-events: none;
   border-radius: 99px;
-  background: linear-gradient(90deg, transparent 0%, rgba(242, 188, 98, 0.68) 50%, transparent 100%);
-  box-shadow: 0 1px 8px 1px rgba(242, 186, 94, 0.28);
+  background: linear-gradient(90deg, transparent 0%, rgba(242, 188, 98, 0.62) 50%, transparent 100%);
+  box-shadow: 0 1px 8px 1px rgba(242, 186, 94, 0.24);
 }
 
 [data-theme="dark"] .kpi-card,
-[data-theme="dark"] .gift-kpi {
-  background: linear-gradient(180deg, rgba(46, 39, 32, 0.88) 0%, rgba(29, 26, 23, 0.96) 56%, rgba(24, 22, 20, 0.98) 100%);
-  border-color: rgba(255, 214, 156, 0.14);
-  box-shadow: 0 5px 16px rgba(0, 0, 0, 0.38), inset 0 1px 0 rgba(255, 224, 174, 0.14);
+[data-theme="dark"] .gift-kpi,
+[data-theme="dark"] .panel,
+[data-theme="dark"] .phys-stat,
+[data-theme="dark"] .merch-card,
+[data-theme="dark"] .news-card,
+[data-theme="dark"] .section-card,
+[data-theme="dark"] .quick-box,
+[data-theme="dark"] .books-filter-panel,
+[data-theme="dark"] .empty,
+[data-theme="dark"] .qc-slot {
+  background: linear-gradient(180deg, rgba(46, 39, 32, 0.86) 0%, rgba(28, 25, 22, 0.96) 56%, rgba(23, 21, 19, 0.98) 100%);
+  border-color: rgba(255, 212, 152, 0.15);
+  box-shadow: 0 5px 16px rgba(0, 0, 0, 0.36), inset 0 1px 0 rgba(255, 222, 168, 0.14);
 }
 
 [data-theme="dark"] .kpi-card::before,
-[data-theme="dark"] .gift-kpi::before {
+[data-theme="dark"] .gift-kpi::before,
+[data-theme="dark"] .panel::before,
+[data-theme="dark"] .phys-stat::before,
+[data-theme="dark"] .merch-card::before,
+[data-theme="dark"] .news-card::before,
+[data-theme="dark"] .section-card::before,
+[data-theme="dark"] .quick-box::before,
+[data-theme="dark"] .books-filter-panel::before,
+[data-theme="dark"] .empty::before,
+[data-theme="dark"] .qc-slot::before {
   background: radial-gradient(
-    ellipse 94% 74% at 50% -14%,
-    rgba(255, 204, 128, 0.22) 0%,
-    rgba(246, 176, 88, 0.07) 48%,
-    transparent 78%
+    ellipse 94% 66% at 50% -14%,
+    rgba(252, 200, 122, 0.19) 0%,
+    rgba(244, 174, 86, 0.06) 46%,
+    transparent 76%
   );
 }
 
 [data-theme="dark"] .kpi-card::after,
-[data-theme="dark"] .gift-kpi::after {
-  background: linear-gradient(90deg, transparent 0%, rgba(255, 218, 156, 0.56) 50%, transparent 100%);
-  box-shadow: 0 1px 10px 1px rgba(255, 198, 112, 0.34);
+[data-theme="dark"] .gift-kpi::after,
+[data-theme="dark"] .panel::after,
+[data-theme="dark"] .phys-stat::after,
+[data-theme="dark"] .merch-card::after,
+[data-theme="dark"] .news-card::after,
+[data-theme="dark"] .section-card::after,
+[data-theme="dark"] .quick-box::after,
+[data-theme="dark"] .books-filter-panel::after,
+[data-theme="dark"] .qc-slot::after {
+  background: linear-gradient(90deg, transparent 0%, rgba(255, 214, 148, 0.50) 50%, transparent 100%);
+  box-shadow: 0 1px 9px 1px rgba(255, 196, 108, 0.28);
 }
 
 [data-theme="dark"] .kpi-val,
-[data-theme="dark"] .gift-kpi-val {
+[data-theme="dark"] .gift-kpi-val,
+[data-theme="dark"] .phys-val {
   color: #F7E8D0;
 }
 
 [data-theme="midnight"] .kpi-card,
-[data-theme="midnight"] .gift-kpi {
-  background: linear-gradient(180deg, rgba(31, 45, 68, 0.90) 0%, rgba(21, 31, 48, 0.96) 56%, rgba(16, 24, 38, 0.98) 100%);
-  border-color: rgba(230, 242, 255, 0.18);
-  box-shadow: 0 5px 16px rgba(4, 10, 20, 0.44), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+[data-theme="midnight"] .gift-kpi,
+[data-theme="midnight"] .panel,
+[data-theme="midnight"] .phys-stat,
+[data-theme="midnight"] .merch-card,
+[data-theme="midnight"] .news-card,
+[data-theme="midnight"] .section-card,
+[data-theme="midnight"] .quick-box,
+[data-theme="midnight"] .books-filter-panel,
+[data-theme="midnight"] .empty,
+[data-theme="midnight"] .qc-slot {
+  background: linear-gradient(180deg, rgba(31, 45, 68, 0.88) 0%, rgba(21, 31, 48, 0.96) 56%, rgba(16, 24, 38, 0.98) 100%);
+  border-color: rgba(232, 244, 255, 0.18);
+  box-shadow: 0 5px 16px rgba(4, 10, 20, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.16);
 }
 
 [data-theme="midnight"] .kpi-card::before,
-[data-theme="midnight"] .gift-kpi::before {
+[data-theme="midnight"] .gift-kpi::before,
+[data-theme="midnight"] .panel::before,
+[data-theme="midnight"] .phys-stat::before,
+[data-theme="midnight"] .merch-card::before,
+[data-theme="midnight"] .news-card::before,
+[data-theme="midnight"] .section-card::before,
+[data-theme="midnight"] .quick-box::before,
+[data-theme="midnight"] .books-filter-panel::before,
+[data-theme="midnight"] .empty::before,
+[data-theme="midnight"] .qc-slot::before {
   background: radial-gradient(
-    ellipse 94% 74% at 50% -14%,
-    rgba(255, 255, 255, 0.20) 0%,
-    rgba(232, 244, 255, 0.07) 48%,
-    transparent 78%
+    ellipse 94% 66% at 50% -14%,
+    rgba(255, 255, 255, 0.18) 0%,
+    rgba(232, 244, 255, 0.06) 46%,
+    transparent 76%
   );
 }
 
 [data-theme="midnight"] .kpi-card::after,
-[data-theme="midnight"] .gift-kpi::after {
-  background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.66) 50%, transparent 100%);
-  box-shadow: 0 1px 10px 1px rgba(255, 255, 255, 0.34);
+[data-theme="midnight"] .gift-kpi::after,
+[data-theme="midnight"] .panel::after,
+[data-theme="midnight"] .phys-stat::after,
+[data-theme="midnight"] .merch-card::after,
+[data-theme="midnight"] .news-card::after,
+[data-theme="midnight"] .section-card::after,
+[data-theme="midnight"] .quick-box::after,
+[data-theme="midnight"] .books-filter-panel::after,
+[data-theme="midnight"] .qc-slot::after {
+  background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.58) 50%, transparent 100%);
+  box-shadow: 0 1px 9px 1px rgba(255, 255, 255, 0.28);
 }
 
 [data-theme="midnight"] .kpi-val,
-[data-theme="midnight"] .gift-kpi-val {
+[data-theme="midnight"] .gift-kpi-val,
+[data-theme="midnight"] .phys-val {
   color: #F5F9FF;
+}
+
+/* Đồng bộ khung bo góc & ánh hắt nhẹ trên đầu cho ô tìm kiếm, chip lọc, nút trên thanh công cụ & bộ chuyển mục */
+.search-input,
+.icon-btn:not(.undo-ready),
+.chip:not(.active):not(.accent-active),
+.books-filter-btn:not(.is-open):not(.has-active),
+.books-view-btn:not(.is-open) {
+  border-radius: 8px;
+  border-color: rgba(196, 158, 102, 0.36);
+  background:
+    radial-gradient(ellipse 90% 80% at 50% -25%, rgba(248, 200, 114, 0.20) 0%, transparent 72%),
+    linear-gradient(180deg, #FFFDF7 0%, #FBF2DF 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 252, 244, 0.85);
+}
+
+.chip.active,
+.chip.accent-active,
+.btn-primary {
+  border-radius: 8px;
+}
+
+.seg,
+.scope-switch,
+.scope-switch-3 {
+  border-radius: 8px;
+  border-color: rgba(196, 158, 102, 0.38);
+  box-shadow: inset 0 1px 0 rgba(255, 252, 244, 0.72);
+}
+
+[data-theme="dark"] .search-input,
+[data-theme="dark"] .icon-btn:not(.undo-ready),
+[data-theme="dark"] .chip:not(.active):not(.accent-active),
+[data-theme="dark"] .books-filter-btn:not(.is-open):not(.has-active),
+[data-theme="dark"] .books-view-btn:not(.is-open) {
+  border-color: rgba(255, 212, 152, 0.16);
+  background:
+    radial-gradient(ellipse 90% 85% at 50% -28%, rgba(255, 204, 126, 0.16) 0%, transparent 74%),
+    linear-gradient(180deg, rgba(44, 38, 32, 0.90) 0%, rgba(27, 24, 21, 0.98) 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 220, 166, 0.14);
+}
+
+[data-theme="dark"] .seg,
+[data-theme="dark"] .scope-switch,
+[data-theme="dark"] .scope-switch-3 {
+  border-color: rgba(255, 212, 152, 0.18);
+  box-shadow: inset 0 1px 0 rgba(255, 220, 166, 0.12);
+}
+
+[data-theme="midnight"] .search-input,
+[data-theme="midnight"] .icon-btn:not(.undo-ready),
+[data-theme="midnight"] .chip:not(.active):not(.accent-active),
+[data-theme="midnight"] .books-filter-btn:not(.is-open):not(.has-active),
+[data-theme="midnight"] .books-view-btn:not(.is-open) {
+  border-color: rgba(232, 244, 255, 0.18);
+  background:
+    radial-gradient(ellipse 90% 85% at 50% -28%, rgba(255, 255, 255, 0.15) 0%, transparent 74%),
+    linear-gradient(180deg, rgba(30, 44, 66, 0.90) 0%, rgba(20, 30, 46, 0.98) 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
+}
+
+[data-theme="midnight"] .seg,
+[data-theme="midnight"] .scope-switch,
+[data-theme="midnight"] .scope-switch-3 {
+  border-color: rgba(232, 244, 255, 0.20);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
 }
 
 .kpi-label {
@@ -1161,9 +1320,6 @@ a {
 }
 
 .panel {
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
   padding: 12px;
   margin-bottom: 12px;
 }
@@ -1232,9 +1388,6 @@ a {
 
 /* Empty State */
 .empty {
-  background: var(--surface);
-  border: 1px dashed var(--line-strong);
-  border-radius: var(--radius);
   padding: 28px 18px;
   text-align: center;
   color: var(--muted);
@@ -1622,9 +1775,6 @@ a {
 .section-card {
   width: 100%;
   text-align: left;
-  background: var(--surface);
-  border: 1px solid var(--line-strong);
-  border-radius: var(--radius);
   padding: 10px 12px;
   display: flex;
   justify-content: space-between;
@@ -1657,9 +1807,6 @@ a {
 }
 
 .quick-box {
-  border: 1px solid var(--line-strong);
-  border-radius: var(--radius);
-  background: var(--surface);
   padding: 10px 11px;
 }
 
@@ -2694,9 +2841,6 @@ body {
 }
 
 .qc-slot {
-  border: 1px solid var(--line-strong);
-  border-radius: var(--radius);
-  background: var(--surface);
   padding: 8px;
   display: flex;
   flex-direction: column;
@@ -3092,31 +3236,31 @@ body {
   box-shadow: 0 4px 14px rgba(4, 10, 20, 0.45);
 }
 
-/* Thanh LED vàng ấm tán sáng mềm mịn ngay dưới bar mỗi tầng */
+/* Thanh LED hắt sáng mờ dịu & ấm ngay dưới bar mỗi tầng (đồng bộ gu đèn tủ kính) */
 .shelf-bay-meta::after {
   content: "";
   position: absolute;
-  left: 8px;
-  right: 8px;
-  bottom: -4px;
-  height: 3px;
+  left: 5%;
+  right: 5%;
+  bottom: -3px;
+  height: 2px;
   border-radius: 99px;
-  background: linear-gradient(90deg, transparent 0%, rgba(246, 188, 96, 0.65) 18%, #FFF0C8 50%, rgba(246, 188, 96, 0.65) 82%, transparent 100%);
-  filter: blur(0.8px);
+  background: linear-gradient(90deg, transparent 0%, rgba(232, 186, 112, 0.42) 18%, rgba(248, 220, 162, 0.62) 50%, rgba(232, 186, 112, 0.42) 82%, transparent 100%);
+  filter: blur(0.9px);
   box-shadow:
-    0 3px 16px 3px rgba(255, 198, 106, 0.48),
-    0 12px 34px 8px rgba(244, 166, 68, 0.24);
+    0 2px 12px 2px rgba(238, 188, 104, 0.26),
+    0 10px 28px 6px rgba(230, 170, 82, 0.15);
   pointer-events: none;
 }
 
 [data-theme="midnight"] .shelf-bay-meta::after {
-  background: linear-gradient(90deg, transparent 0%, rgba(240, 248, 255, 0.7) 18%, #FFFFFF 50%, rgba(240, 248, 255, 0.7) 82%, transparent 100%);
+  background: linear-gradient(90deg, transparent 0%, rgba(230, 242, 255, 0.44) 18%, rgba(255, 255, 255, 0.64) 50%, rgba(230, 242, 255, 0.44) 82%, transparent 100%);
   box-shadow:
-    0 3px 16px 3px rgba(255, 255, 255, 0.46),
-    0 12px 34px 8px rgba(235, 246, 255, 0.22);
+    0 2px 12px 2px rgba(255, 255, 255, 0.24),
+    0 10px 28px 6px rgba(232, 244, 255, 0.14);
 }
 
-/* Khoang kệ sạch, ánh đèn tán mềm & ấm từ trên xuống */
+/* Khoang kệ sạch, ánh đèn mờ dịu toả ngang từ trên xuống */
 .shelf-row {
   position: relative;
   display: flex;
@@ -3126,15 +3270,15 @@ body {
   min-height: 206px;
   overflow-x: auto;
   scrollbar-width: none;
-  background: radial-gradient(ellipse 96% 62% at 50% 0%, rgba(252, 196, 104, 0.22) 0%, rgba(244, 174, 78, 0.07) 48%, transparent 80%);
+  background: radial-gradient(ellipse 96% 58% at 50% 0%, rgba(240, 192, 112, 0.14) 0%, rgba(232, 174, 88, 0.05) 48%, transparent 80%);
 }
 
 [data-theme="dark"] .shelf-row {
-  background: radial-gradient(ellipse 96% 64% at 50% 0%, rgba(255, 202, 114, 0.22) 0%, rgba(245, 172, 74, 0.08) 48%, transparent 82%);
+  background: radial-gradient(ellipse 96% 60% at 50% 0%, rgba(242, 194, 116, 0.15) 0%, rgba(234, 174, 86, 0.05) 48%, transparent 82%);
 }
 
 [data-theme="midnight"] .shelf-row {
-  background: radial-gradient(ellipse 96% 64% at 50% 0%, rgba(255, 255, 255, 0.18) 0%, rgba(232, 244, 255, 0.06) 48%, transparent 82%);
+  background: radial-gradient(ellipse 96% 60% at 50% 0%, rgba(242, 248, 255, 0.13) 0%, rgba(226, 240, 255, 0.04) 48%, transparent 82%);
 }
 
 .shelf-row::-webkit-scrollbar {
@@ -3174,28 +3318,28 @@ body {
     inset 0 -1px 2px rgba(4, 10, 20, 0.48);
 }
 
-/* Dải đèn LED tán mềm hắt xuống từ gầm mỗi tấm kệ */
+/* Dải đèn LED mờ dịu hắt xuống từ gầm mỗi tấm kệ */
 .shelf-plank::after {
   content: "";
   position: absolute;
-  left: 10px;
-  right: 10px;
+  left: 6%;
+  right: 6%;
   bottom: -2px;
-  height: 3px;
+  height: 2px;
   border-radius: 99px;
-  background: linear-gradient(90deg, transparent 0%, rgba(246, 188, 96, 0.62) 18%, #FFF0C8 50%, rgba(246, 188, 96, 0.62) 82%, transparent 100%);
-  filter: blur(0.8px);
+  background: linear-gradient(90deg, transparent 0%, rgba(232, 186, 112, 0.38) 18%, rgba(248, 220, 162, 0.56) 50%, rgba(232, 186, 112, 0.38) 82%, transparent 100%);
+  filter: blur(0.9px);
   box-shadow:
-    0 4px 16px 3px rgba(255, 196, 102, 0.44),
-    0 12px 32px 7px rgba(242, 162, 66, 0.22);
+    0 3px 12px 2px rgba(238, 186, 102, 0.24),
+    0 10px 26px 5px rgba(230, 168, 80, 0.14);
   pointer-events: none;
 }
 
 [data-theme="midnight"] .shelf-plank::after {
-  background: linear-gradient(90deg, transparent 0%, rgba(240, 248, 255, 0.68) 18%, #FFFFFF 50%, rgba(240, 248, 255, 0.68) 82%, transparent 100%);
+  background: linear-gradient(90deg, transparent 0%, rgba(230, 242, 255, 0.40) 18%, rgba(255, 255, 255, 0.58) 50%, rgba(230, 242, 255, 0.40) 82%, transparent 100%);
   box-shadow:
-    0 4px 16px 3px rgba(255, 255, 255, 0.44),
-    0 12px 32px 7px rgba(235, 246, 255, 0.20);
+    0 3px 12px 2px rgba(255, 255, 255, 0.22),
+    0 10px 26px 5px rgba(232, 244, 255, 0.13);
 }
 
 /* Cụm 1 bộ sách trên kệ + hiệu ứng nhấc nhẹ gọn gàng (bỏ will-change thường trực để iOS mượt mèo) */
@@ -3834,10 +3978,7 @@ body {
 }
 
 .phys-stat {
-  background: var(--surface-2);
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  padding: 8px 9px;
+  padding: 9px 9px;
   text-align: center;
 }
 
@@ -4036,12 +4177,8 @@ body {
 
 .books-filter-panel {
   display: none;
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: 7px;
   padding: 11px 12px 10px;
   margin-bottom: 12px;
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
 }
 
 .books-filter-panel.open {
@@ -4440,31 +4577,32 @@ body {
   box-shadow: inset 0 1px 16px rgba(4, 10, 20, 0.45);
 }
 
-/* Luồng đèn tán mềm ấm áp rọi từ nóc tủ xuống khối cầu */
+/* Luồng sáng khuếch tán rất nhẹ từ nóc tủ (không cắt vệt gắt, hoà mịn vào đèn thanh) */
 .cabinet-spot {
   position: absolute;
-  top: -12px;
-  width: 68%;
-  height: 78%;
+  top: -6px;
+  width: 72%;
+  height: 58%;
   pointer-events: none;
   z-index: 1;
-  background: radial-gradient(ellipse 56% 74% at 50% 0%, rgba(255, 226, 166, 0.24) 0%, rgba(252, 202, 124, 0.08) 50%, transparent 84%);
+  opacity: 0.42;
+  background: radial-gradient(ellipse 68% 72% at 50% 0%, rgba(240, 202, 134, 0.14) 0%, rgba(232, 184, 102, 0.04) 54%, transparent 84%);
   transition: opacity 0.35s ease;
 }
 
-.cabinet-spot-left { left: 0; transform: rotate(-5deg); }
-.cabinet-spot-right { right: 0; transform: rotate(5deg); }
+.cabinet-spot-left { left: 0; }
+.cabinet-spot-right { right: 0; }
 
 [data-theme="dark"] .cabinet-spot {
-  background: radial-gradient(ellipse 58% 76% at 50% 0%, rgba(255, 206, 124, 0.26) 0%, rgba(246, 178, 84, 0.09) 52%, transparent 84%);
+  background: radial-gradient(ellipse 68% 72% at 50% 0%, rgba(240, 198, 126, 0.15) 0%, rgba(228, 174, 88, 0.05) 54%, transparent 84%);
 }
 
 [data-theme="midnight"] .cabinet-spot {
-  background: radial-gradient(ellipse 58% 76% at 50% 0%, rgba(255, 255, 255, 0.24) 0%, rgba(235, 245, 255, 0.07) 52%, transparent 84%);
+  background: radial-gradient(ellipse 68% 72% at 50% 0%, rgba(242, 248, 255, 0.14) 0%, rgba(228, 240, 255, 0.04) 54%, transparent 84%);
 }
 
 .cabinet-frame.is-open .cabinet-spot {
-  opacity: 1;
+  opacity: 0.56;
 }
 
 /* Bụi lấp lánh bay trong luồng đèn spotlight */
@@ -4523,87 +4661,114 @@ body {
   z-index: 1;
 }
 
-/* Đèn LED tán sáng mềm & ấm trên nóc tủ (y hệt ánh sáng hắt tủ trưng bày) */
+/* Đèn thanh âm tủ ánh sáng mờ dịu & loang sương ấm đúng kiểu ảnh mẫu */
 .cabinet-led {
   position: absolute;
-  top: 1px;
-  left: 8%;
-  right: 8%;
-  height: 4px;
+  top: 5px;
+  left: 4%;
+  right: 4%;
+  height: 2px;
   border-radius: 99px;
-  background: linear-gradient(90deg, transparent 0%, rgba(255, 218, 148, 0.65) 16%, #FFF5D8 50%, rgba(255, 218, 148, 0.65) 84%, transparent 100%);
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(236, 198, 128, 0.38) 12%,
+    rgba(248, 224, 168, 0.64) 50%,
+    rgba(236, 198, 128, 0.38) 88%,
+    transparent 100%
+  );
+  filter: blur(0.75px);
   box-shadow:
-    0 2px 14px 4px rgba(255, 216, 142, 0.45),
-    0 12px 38px 12px rgba(248, 186, 94, 0.28);
+    0 2px 10px 2px rgba(236, 190, 110, 0.24),
+    0 10px 28px 8px rgba(226, 172, 86, 0.16);
   z-index: 2;
   pointer-events: none;
-  transition: opacity 0.35s ease, box-shadow 0.35s ease;
+  transition: opacity 0.4s ease, box-shadow 0.4s ease;
 }
 
 .cabinet-led::after {
   content: "";
   position: absolute;
-  top: 0;
-  left: -14%;
-  right: -14%;
-  height: 118px;
+  top: -5px;
+  left: -6%;
+  right: -6%;
+  height: 92px;
   pointer-events: none;
-  background: radial-gradient(
-    ellipse 70% 72% at 50% 0%,
-    rgba(255, 218, 144, 0.32) 0%,
-    rgba(250, 190, 102, 0.13) 44%,
-    transparent 82%
+  background: linear-gradient(
+    180deg,
+    rgba(242, 200, 126, 0.20) 0%,
+    rgba(234, 184, 102, 0.10) 34%,
+    rgba(226, 170, 84, 0.03) 68%,
+    transparent 100%
   );
+  mask-image: linear-gradient(90deg, transparent 0%, #000 14%, #000 86%, transparent 100%);
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 14%, #000 86%, transparent 100%);
 }
 
 [data-theme="dark"] .cabinet-led {
-  background: linear-gradient(90deg, transparent 0%, rgba(255, 198, 108, 0.68) 16%, #FFEEC2 50%, rgba(255, 198, 108, 0.68) 84%, transparent 100%);
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(232, 192, 120, 0.42) 12%,
+    rgba(248, 222, 166, 0.66) 50%,
+    rgba(232, 192, 120, 0.42) 88%,
+    transparent 100%
+  );
   box-shadow:
-    0 2px 16px 4px rgba(255, 196, 102, 0.52),
-    0 14px 44px 14px rgba(244, 168, 72, 0.34);
+    0 2px 12px 2px rgba(236, 188, 106, 0.28),
+    0 12px 32px 10px rgba(226, 170, 82, 0.18);
 }
 
 [data-theme="dark"] .cabinet-led::after {
-  background: radial-gradient(
-    ellipse 72% 76% at 50% 0%,
-    rgba(255, 206, 126, 0.38) 0%,
-    rgba(244, 174, 82, 0.16) 44%,
-    transparent 84%
+  background: linear-gradient(
+    180deg,
+    rgba(244, 202, 128, 0.22) 0%,
+    rgba(234, 184, 100, 0.11) 36%,
+    rgba(224, 168, 80, 0.03) 70%,
+    transparent 100%
   );
 }
 
 [data-theme="midnight"] .cabinet-led {
-  background: linear-gradient(90deg, transparent 0%, rgba(236, 246, 255, 0.72) 16%, #FFFFFF 50%, rgba(236, 246, 255, 0.72) 84%, transparent 100%);
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(226, 240, 255, 0.42) 12%,
+    rgba(255, 255, 255, 0.68) 50%,
+    rgba(226, 240, 255, 0.42) 88%,
+    transparent 100%
+  );
   box-shadow:
-    0 2px 16px 4px rgba(255, 255, 255, 0.50),
-    0 14px 44px 14px rgba(230, 244, 255, 0.28);
+    0 2px 12px 2px rgba(255, 255, 255, 0.26),
+    0 12px 32px 10px rgba(230, 244, 255, 0.16);
 }
 
 [data-theme="midnight"] .cabinet-led::after {
-  background: radial-gradient(
-    ellipse 72% 76% at 50% 0%,
-    rgba(255, 255, 255, 0.32) 0%,
-    rgba(232, 244, 255, 0.12) 44%,
-    transparent 84%
+  background: linear-gradient(
+    180deg,
+    rgba(244, 250, 255, 0.19) 0%,
+    rgba(230, 242, 255, 0.09) 36%,
+    rgba(220, 236, 255, 0.025) 70%,
+    transparent 100%
   );
 }
 
 .cabinet-frame.is-open .cabinet-led {
   box-shadow:
-    0 3px 18px 5px rgba(255, 224, 156, 0.62),
-    0 16px 48px 16px rgba(250, 192, 104, 0.36);
+    0 2px 14px 3px rgba(242, 198, 118, 0.34),
+    0 14px 36px 12px rgba(232, 178, 90, 0.22);
 }
 
 [data-theme="dark"] .cabinet-frame.is-open .cabinet-led {
   box-shadow:
-    0 3px 20px 6px rgba(255, 202, 112, 0.66),
-    0 18px 52px 18px rgba(246, 174, 80, 0.42);
+    0 2px 15px 3px rgba(242, 196, 114, 0.38),
+    0 14px 38px 12px rgba(232, 176, 86, 0.24);
 }
 
 [data-theme="midnight"] .cabinet-frame.is-open .cabinet-led {
   box-shadow:
-    0 3px 20px 6px rgba(255, 255, 255, 0.64),
-    0 18px 52px 18px rgba(236, 246, 255, 0.34);
+    0 2px 15px 3px rgba(255, 255, 255, 0.34),
+    0 14px 38px 12px rgba(234, 246, 255, 0.20);
 }
 
 /* Bệ đáy tủ kính có ánh hắt nhẹ bên dưới hình cầu */
@@ -4780,7 +4945,41 @@ body {
   border: none;
 }
 
-/* 2 Cánh cửa kính đóng/mở 3D (pointer-events: none để kéo xoay cầu ngay cả khi đóng & chạm để mở) */
+/* Khi tủ đóng: khoá tương tác từ bên ngoài + làm mờ kính rõ ràng (kể cả trên iOS Safari) */
+.cabinet-frame:not(.is-open) .cabinet-stage {
+  cursor: default;
+  touch-action: pan-y;
+}
+
+.cabinet-frame:not(.is-open) .cabinet-item {
+  pointer-events: none;
+  filter: blur(4px) brightness(0.84) saturate(0.78);
+}
+
+.cabinet-frame.is-open .cabinet-item {
+  filter: none;
+}
+
+.cabinet-item {
+  transition: border-color 0.22s ease, box-shadow 0.22s ease, filter 0.45s ease;
+}
+
+.cabinet-item.is-selected {
+  border-color: rgba(255, 224, 152, 0.96);
+  box-shadow: 0 14px 28px rgba(74, 48, 22, 0.34), 0 0 18px rgba(255, 206, 118, 0.42);
+}
+
+[data-theme="dark"] .cabinet-item.is-selected {
+  border-color: rgba(255, 218, 146, 0.92);
+  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.68), 0 0 20px rgba(255, 198, 108, 0.38);
+}
+
+[data-theme="midnight"] .cabinet-item.is-selected {
+  border-color: rgba(255, 255, 255, 0.92);
+  box-shadow: 0 14px 30px rgba(4, 10, 20, 0.68), 0 0 20px rgba(255, 255, 255, 0.34);
+}
+
+/* 2 Cánh cửa kính mờ đóng/mở 3D */
 .cabinet-doors {
   position: absolute;
   inset: 0;
@@ -4794,22 +4993,48 @@ body {
   position: relative;
   width: 50%;
   height: 100%;
+  -webkit-backdrop-filter: blur(11px) saturate(0.76);
+  backdrop-filter: blur(11px) saturate(0.76);
   background: linear-gradient(
     135deg,
-    rgba(255, 255, 255, 0.16) 0%,
-    rgba(255, 255, 255, 0.04) 38%,
-    rgba(255, 255, 255, 0.12) 52%,
-    rgba(255, 255, 255, 0.03) 100%
+    rgba(255, 250, 238, 0.44) 0%,
+    rgba(246, 234, 210, 0.28) 38%,
+    rgba(255, 250, 240, 0.38) 54%,
+    rgba(238, 222, 194, 0.32) 100%
   );
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  box-shadow: inset 0 0 18px rgba(255, 255, 255, 0.06);
-  transition: transform 0.68s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease;
+  border: 1px solid rgba(255, 250, 238, 0.34);
+  box-shadow: inset 0 0 24px rgba(255, 252, 244, 0.22);
+  transition: transform 0.68s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease, backdrop-filter 0.35s ease;
   backface-visibility: hidden;
+}
+
+[data-theme="dark"] .cabinet-door {
+  background: linear-gradient(
+    135deg,
+    rgba(48, 43, 38, 0.62) 0%,
+    rgba(28, 25, 22, 0.48) 38%,
+    rgba(42, 38, 33, 0.56) 54%,
+    rgba(22, 20, 18, 0.54) 100%
+  );
+  border-color: rgba(255, 230, 190, 0.16);
+  box-shadow: inset 0 0 24px rgba(255, 236, 200, 0.08);
+}
+
+[data-theme="midnight"] .cabinet-door {
+  background: linear-gradient(
+    135deg,
+    rgba(30, 44, 68, 0.64) 0%,
+    rgba(16, 25, 40, 0.50) 38%,
+    rgba(26, 39, 60, 0.58) 54%,
+    rgba(12, 20, 34, 0.56) 100%
+  );
+  border-color: rgba(226, 240, 255, 0.20);
+  box-shadow: inset 0 0 24px rgba(236, 246, 255, 0.09);
 }
 
 .cabinet-door-left {
   transform-origin: left center;
-  border-right: 1px solid rgba(255, 255, 255, 0.24);
+  border-right: 1px solid rgba(255, 255, 255, 0.26);
 }
 
 .cabinet-door-right {
@@ -4817,14 +5042,19 @@ body {
   border-left: 1px solid rgba(0, 0, 0, 0.35);
 }
 
+.cabinet-frame.is-open .cabinet-door {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
 .cabinet-frame.is-open .cabinet-door-left {
   transform: rotateY(-104deg);
-  opacity: 0.35;
+  opacity: 0.28;
 }
 
 .cabinet-frame.is-open .cabinet-door-right {
   transform: rotateY(104deg);
-  opacity: 0.35;
+  opacity: 0.28;
 }
 
 /* Tay nắm kim loại ở giữa 2 cánh cửa kính */
@@ -4876,10 +5106,44 @@ body {
   will-change: transform;
 }
 
+.cabinet-selected-line {
+  text-align: center;
+  font-size: 12.5px;
+  line-height: 1.4;
+  padding: 4px 8px 0;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: opacity 0.28s ease;
+}
+
+.cabinet-selected-line.is-clickable {
+  cursor: pointer;
+}
+
+.cabinet-selected-line.is-dimmed {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.cabinet-selected-line .cab-sel-name {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+[data-theme="dark"] .cabinet-selected-line .cab-sel-name {
+  color: #E8B16D;
+}
+
+[data-theme="midnight"] .cabinet-selected-line .cab-sel-name {
+  color: #FFFFFF;
+}
+
 .cabinet-sub-tip {
   text-align: center;
   font-size: 11.5px;
-  padding: 2px 4px 0;
+  padding: 0 4px;
 }
 
 /* 5-Theme swatch picker */
@@ -13245,6 +13509,29 @@ function stopCabinetOrbit() {
 let cabinetStageW = 320;
 let cabinetStageH = 376;
 let cabinetNeedsLayout = true;
+let cabinetSelectedEl = null;
+let cabinetLastSelKey = "";
+
+function updateCabinetSelectedLine(bestSp) {
+  const lineEl = cabinetSelectedEl || document.getElementById("cabinetSelectedLine");
+  if (!lineEl || !lineEl.isConnected) return;
+  cabinetSelectedEl = lineEl;
+  if (!bestSp) {
+    lineEl.innerHTML = "";
+    lineEl.dataset.cabItem = "";
+    cabinetLastSelKey = "";
+    return;
+  }
+  const key = `${bestSp.cabKey || ""}|${cabinetIsOpen ? 1 : 0}`;
+  if (cabinetLastSelKey === key) return;
+  cabinetLastSelKey = key;
+  lineEl.dataset.cabItem = bestSp.cabKey || "";
+  lineEl.classList.toggle("is-clickable", cabinetIsOpen);
+  lineEl.classList.toggle("is-dimmed", !cabinetIsOpen);
+  lineEl.innerHTML = `Đang chọn: <span class="cab-sel-name">${esc(bestSp.itemName || "")}</span>${
+    bestSp.groupTitle ? ` — <span>${esc(bestSp.groupTitle)}</span>` : ""
+  }`;
+}
 
 function layoutCabinetItems(stageEl, specs) {
   const sw = cabinetStageW || 320;
@@ -13257,12 +13544,20 @@ function layoutCabinetItems(stageEl, specs) {
   const cosX = Math.cos(cabinetRotX);
   const sinX = Math.sin(cabinetRotX);
 
+  let bestIdx = -1;
+  let bestZ = -Infinity;
+
   for (let i = 0; i < specs.length; i++) {
     const sp = specs[i];
     const x1 = sp.ux * cosY + sp.uz * sinY;
     const z1 = -sp.ux * sinY + sp.uz * cosY;
     const y2 = sp.uy * cosX - z1 * sinX;
     const z2 = sp.uy * sinX + z1 * cosX;
+
+    if (z2 > bestZ) {
+      bestZ = z2;
+      bestIdx = i;
+    }
 
     const depth = (z2 + 1) * 0.5;
     const persp = 460 / (460 - z2 * radius);
@@ -13287,6 +13582,15 @@ function layoutCabinetItems(stageEl, specs) {
       sp.el.classList.toggle("is-front", isFront);
     }
   }
+
+  for (let i = 0; i < specs.length; i++) {
+    const isSel = i === bestIdx;
+    if (specs[i]._lastSel !== isSel) {
+      specs[i]._lastSel = isSel;
+      specs[i].el.classList.toggle("is-selected", isSel);
+    }
+  }
+  updateCabinetSelectedLine(bestIdx >= 0 ? specs[bestIdx] : null);
 }
 
 // Mèo Capoo quản gia đi trên thanh gỗ đáy tủ kính
@@ -14252,6 +14556,9 @@ function startCabinetOrbit(stageEl, itemEls) {
     }
     return {
       el,
+      cabKey: el.dataset.cabItem || "",
+      itemName: el.dataset.cabName || "",
+      groupTitle: el.dataset.cabGroup || "",
       ux,
       uy,
       uz,
@@ -14450,7 +14757,7 @@ function renderMerch() {
         const imgSrc = resolveImg(it.image) || getGiftGroupCoverSrc(g);
         const qty = Math.max(1, Number(it.quantity) || 1);
         return `
-          <button type="button" class="cabinet-item" data-cab-item="${g.id}::${it.id}" title="${esc(it.name)} — ${esc(g.title)}">
+          <button type="button" class="cabinet-item" data-cab-item="${g.id}::${it.id}" data-cab-name="${esc(it.name)}" data-cab-group="${esc(g.title)}" title="${esc(it.name)} — ${esc(g.title)}">
             <span class="cabinet-item-media">
               ${
                 imgSrc
@@ -14485,8 +14792,13 @@ function renderMerch() {
           <canvas class="cabinet-cat-canvas" id="cabinetCatCanvas" aria-hidden="true"></canvas>
           <button type="button" class="cabinet-cat-hit" id="cabinetCatHit" aria-label="Chạm mèo để mở hoặc đóng tủ kính"></button>
         </div>
+        <div class="cabinet-selected-line" id="cabinetSelectedLine"></div>
         <div class="cabinet-sub-tip small-muted" id="cabinetStateHint">${
-          cabinetIsOpen ? "Chạm bé mèo để đóng tủ · Kéo xoay 3D" : "Chạm bé mèo hoặc tủ để mở"
+          cabinetIsOpen
+            ? "Vuốt để xoay quả cầu 3D · Chạm bé mèo để đóng"
+            : state.catEnabled === false
+            ? "Tủ đang đóng · Chạm vào tủ để mở"
+            : "Tủ đang đóng · Chạm bé mèo để mở"
         }</div>
       </div>`;
 
@@ -14494,13 +14806,43 @@ function renderMerch() {
     const stageEl = container.querySelector("#giftCabinetStage");
     const catHitEl = container.querySelector("#cabinetCatHit");
     const stateHint = container.querySelector("#cabinetStateHint");
+    const selLineEl = container.querySelector("#cabinetSelectedLine");
+    cabinetSelectedEl = selLineEl;
+    cabinetLastSelKey = "";
 
     const syncDoorUI = () => {
       frameEl.classList.toggle("is-open", cabinetIsOpen);
+      if (!cabinetIsOpen) {
+        cabinetDragging = false;
+        cabinetVelY = 0;
+        cabinetVelX = 0;
+        stageEl.classList.remove("is-dragging");
+      }
       stateHint.textContent = cabinetIsOpen
-        ? "Chạm bé mèo để đóng tủ · Kéo xoay 3D"
-        : "Chạm bé mèo hoặc tủ để mở";
+        ? "Vuốt để xoay quả cầu 3D · Chạm bé mèo để đóng"
+        : state.catEnabled === false
+        ? "Tủ đang đóng · Chạm vào tủ để mở"
+        : "Tủ đang đóng · Chạm bé mèo để mở";
+      cabinetLastSelKey = "";
+      cabinetNeedsLayout = true;
+      if (cabinetActiveSpecs.length) {
+        const curSel = cabinetActiveSpecs.find((sp) => sp._lastSel) || cabinetActiveSpecs[0];
+        updateCabinetSelectedLine(curSel);
+      }
     };
+
+    if (selLineEl) {
+      selLineEl.addEventListener("click", () => {
+        if (!cabinetIsOpen || !selLineEl.dataset.cabItem) return;
+        const [gid, iid] = selLineEl.dataset.cabItem.split("::");
+        const g = state.giftGroups.find((x) => x.id === gid);
+        const it = g && (g.gifts || []).find((x) => x.id === iid);
+        if (g && it) {
+          SFX.openBook();
+          openGiftItemForm(gid, iid);
+        }
+      });
+    }
 
     initCabinetDust(container.querySelector("#cabinetDustCanvas"));
     initCabinetCat(container.querySelector("#cabinetCatCanvas"), catHitEl, frameEl);
@@ -14557,6 +14899,15 @@ function renderMerch() {
     let downTarget = null;
 
     stageEl.addEventListener("pointerdown", (e) => {
+      if (!cabinetIsOpen) {
+        // Khi tủ đóng: khoá hoàn toàn tương tác từ bên ngoài (chỉ cho mở bằng tap khi người dùng đã tắt bé mèo)
+        if (state.catEnabled !== false) return;
+        activePtrId = e.pointerId;
+        startX = lastX = e.clientX;
+        startY = lastY = e.clientY;
+        didDrag = false;
+        return;
+      }
       if (activePtrId !== null) return;
       activePtrId = e.pointerId;
       startX = lastX = e.clientX;
@@ -14571,6 +14922,10 @@ function renderMerch() {
 
     stageEl.addEventListener("pointermove", (e) => {
       if (e.pointerId !== activePtrId) return;
+      if (!cabinetIsOpen) {
+        if (Math.hypot(e.clientX - startX, e.clientY - startY) > 6) didDrag = true;
+        return;
+      }
       const dx = e.clientX - lastX;
       const dy = e.clientY - lastY;
       const totalDist = Math.hypot(e.clientX - startX, e.clientY - startY);
@@ -14609,7 +14964,7 @@ function renderMerch() {
       }
       if (!didDrag && !isCancel) {
         if (!cabinetIsOpen) {
-          setCabinetOpen(true);
+          if (state.catEnabled === false) setCabinetOpen(true);
         } else {
           const itemBtn = downTarget && downTarget.closest ? downTarget.closest(".cabinet-item") : null;
           if (itemBtn && itemBtn.dataset.cabItem) {
