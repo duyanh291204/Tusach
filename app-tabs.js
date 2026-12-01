@@ -330,6 +330,19 @@ async function callGeminiFastJson(apiKey, parts, opts = {}) {
   throw finalErr;
 }
 
+const VALID_BOOK_CATS = ["Truyện tranh", "Light Novel", "Sách", "Artbook"];
+
+function normalizeBookCategory(raw, fallback = "Truyện tranh") {
+  const s = String(raw || "").trim();
+  if (VALID_BOOK_CATS.includes(s)) return s;
+  const low = normVN(s);
+  if (/manga|manhwa|manhua|comic|truyen tranh/.test(low)) return "Truyện tranh";
+  if (/light novel|ln/.test(low)) return "Light Novel";
+  if (/artbook/.test(low)) return "Artbook";
+  if (/sach|tieu thuyet|novel/.test(low)) return "Sách";
+  return VALID_BOOK_CATS.includes(fallback) ? fallback : "Truyện tranh";
+}
+
 async function callGeminiReadCovers(apiKey, imagesList) {
   if (!imagesList || !imagesList.length) throw new Error("Chưa có ảnh bìa nào để đọc.");
   const precise = getAiPrecisionMode() === "accurate";
@@ -343,18 +356,18 @@ async function callGeminiReadCovers(apiKey, imagesList) {
     ? `\nDANH SÁCH BỘ TRUYỆN/SÁCH ĐANG CÓ TRONG TỦ NGƯỜI DÙNG (nếu bìa thuộc bộ nào dưới đây, BẮT BUỘC dùng ĐÚNG tên bộ đó trong trường seriesTitle):\n- ${libHints.join("\n- ")}`
     : "";
 
-  const promptText = `Bạn là chuyên gia kiểm định manga, light novel và sách phát hành tại Việt Nam. Hãy dành thời gian SUY LUẬN THẬT KỸ từng chi tiết chữ, logo, số tập và giá trên ảnh bìa trước (và bìa sau nếu có) trước khi chốt JSON cuối cùng.
+  const promptText = `Bạn là chuyên gia kiểm định truyện tranh (manga/manhwa/manhua/comic), light novel và sách phát hành tại Việt Nam. Hãy dành thời gian SUY LUẬN THẬT KỸ từng chi tiết chữ, logo, số tập và giá trên ảnh bìa trước (và bìa sau nếu có) trước khi chốt JSON cuối cùng.
 
 QUY TRÌNH KIỂM TRA 5 BƯỚC (suy nghĩ kỹ trước khi xuất kết quả):
 - Bước 1 (Tên bộ): Đọc tên chính trên bìa, loại bỏ số tập/chữ "Tập X"/"Bản đặc biệt"/"Tái bản". So sánh kỹ với danh sách tủ sẵn có bên dưới — nếu là cùng một bộ (kể cả tên Việt vs tên Anh/Nhật) thì BẮT BUỘC trả ĐÚNG Y HỆT tên trong tủ.
 - Bước 2 (Số tập): Soi kỹ mọi góc bìa, vòng tròn, dưới tên truyện, trên gáy/obi để đọc đúng volumeNumber (đổi số La Mã I=1, II=2, III=3...; giữ .5 hoặc 0 nếu là ngoại truyện/tập 0). Kiểm tra chéo để KHÔNG nhầm số "Phần/Part", năm xuất bản hay độ tuổi (16+, 18+) thành số tập. Nếu sách 1 tập không đánh số thì trả 1.
-- Bước 3 (Tác giả & NXB): Đọc tên tác giả in trên bìa. Ưu tiên khớp 1 trong các NXB đã có trong tủ (${getAllPublishers().map((p) => `"${p}"`).join(" | ")}). Nhận diện theo logo + tên NXB + đầu mã vạch: Kim Đồng (logo KĐ, 8935244/8935251/978-604-2), Trẻ (logo mặt trời/chữ Trẻ, 8934974), IPM (logo IPM, 8935250), Nhã Nam (logo con cá/Nhã Nam, 8935235). Nếu là đơn vị phát hành rõ ràng khác (Skybooks, Amak, Tsuki, Hikari, Wings, Uranix, Quảng Văn...) thì trả đúng tên ngắn gọn của đơn vị đó, không rõ mới trả "Khác".
-- Bước 4 (Giá bìa & Danh mục): Đọc chính xác từng chữ số ở dòng "Giá:" / "Giá bìa:" (VD: "45.000đ" -> 45000, "95.000 VNĐ" -> 95000, "35K" -> 35000). Nếu KHÔNG nhìn rõ chữ giá in trên ảnh thì trả 0, TUYỆT ĐỐI không tự đoán bừa. Chọn category: "Manga" | "Light Novel" | "Sách" | "Artbook".
-- Bước 5 (Phiên bản & Ghi chú): Xác định editionHint ("Bản thường" | "Limited" | "Boxset" | "Tái bản" | "Bìa cứng"), aliases (tên gốc/tiếng Anh nếu có) và note (quà kèm/obi nếu thấy, không có để "").
+- Bước 3 (Tác giả, NXB & Nhà phát hành): Đọc tên tác giả in trên bìa. Nhận diện Nhà xuất bản (publisher, ưu tiên khớp: ${getAllPublishers().map((p) => `"${p}"`).join(" | ")} hoặc tên NXB in trên bìa như NXB Hà Nội, NXB Dân Trí, NXB Thế Giới...) theo logo + chữ NXB + đầu mã vạch: Kim Đồng (logo KĐ, 8935244/8935251/978-604-2), Trẻ (logo mặt trời/chữ Trẻ, 8934974), IPM (logo IPM, 8935250), Nhã Nam (logo con cá/Nhã Nam, 8935235). Đồng thời nhận diện Nhà phát hành / công ty sách (distributor: VD IPM, Nhã Nam, Amak, Hikari, Tsuki, Skybooks, Wings Books, Uranix, AZ Việt Nam, Thái Hà, First News, Quảng Văn...); nếu NXB tự phát hành (như Kim Đồng, Trẻ) hoặc không rõ thì để distributor là "".
+- Bước 4 (Giá bìa & Danh mục): Đọc chính xác từng chữ số ở dòng "Giá:" / "Giá bìa:" (VD: "45.000đ" -> 45000, "95.000 VNĐ" -> 95000, "35K" -> 35000). Nếu KHÔNG nhìn rõ chữ giá in trên ảnh thì trả 0, TUYỆT ĐỐI không tự đoán bừa. Chọn category: "Truyện tranh" | "Light Novel" | "Sách" | "Artbook".
+- Bước 5 (Phiên bản & Ghi chú): Xác định editionHint ("Bản thường" | "Limited" | "Boxset" | "Tái bản" | "Bìa cứng") và note (quà kèm/obi nếu thấy, không có để "").
 ${libHintBlock}
 
 Chỉ trả về JSON:
-{"seriesTitle":"","volumeNumber":1,"author":"","publisher":"Kim Đồng","category":"Manga","coverPrice":0,"editionHint":"Bản thường","aliases":"","note":""}`;
+{"seriesTitle":"","volumeNumber":1,"author":"","publisher":"Kim Đồng","distributor":"","category":"Truyện tranh","coverPrice":0,"editionHint":"Bản thường","note":""}`;
 
   const parts = [{ text: promptText }];
   imagesList.forEach((imgObj, idx) => {
@@ -385,7 +398,7 @@ async function callGeminiReadShelfBatch(apiKey, imgObj) {
     ? `\nCÁC BỘ ĐANG CÓ SẴN TRONG TỦ (ưu tiên khớp đúng tên nếu thấy trên gáy):\n- ${libHints.join("\n- ")}`
     : "";
 
-  const promptText = `Bạn là chuyên gia kiểm kê kệ sách manga/light novel Việt Nam. Hãy dành thời gian SUY LUẬN SÂU, quét tuần tự TỪNG CUỐN MỘT từ trái sang phải (và từ tầng trên xuống tầng dưới nếu có nhiều tầng) để nhận diện chính xác 100%, không sót, không bịa.
+  const promptText = `Bạn là chuyên gia kiểm kê kệ sách truyện tranh/light novel Việt Nam. Hãy dành thời gian SUY LUẬN SÂU, quét tuần tự TỪNG CUỐN MỘT từ trái sang phải (và từ tầng trên xuống tầng dưới nếu có nhiều tầng) để nhận diện chính xác 100%, không sót, không bịa.
 
 QUY TRÌNH QUÉT TỪNG GÁY SÁCH:
 1. Đếm và đọc từng gáy sách một theo đúng thứ tự vật lý trên kệ. Ghi nhận tên truyện in dọc/ngang trên gáy, số tập in ở trên/dưới gáy và logo NXB ở đầu/đáy gáy.
@@ -394,12 +407,12 @@ QUY TRÌNH QUÉT TỪNG GÁY SÁCH:
    - Nếu chữ số bị mờ nhưng đếm chắc chắn được N cuốn cùng bộ đứng cạnh nhau -> đặt fromVol=1, toVol=N.
    - Chú ý nhận diện hộp Boxset / bản dày (đọc số tập ghi trên hộp nếu có).
 3. Khớp tên bộ với DANH SÁCH TỦ SẴN CÓ bên dưới: nếu cùng bộ thì BẮT BUỘC trả đúng tên trong tủ.
-4. Nhận diện chuẩn publisher (ưu tiên: ${getAllPublishers().map((p) => `"${p}"`).join(" | ")}, hoặc tên NXB/đơn vị phát hành in trên gáy) và category ("Manga" | "Light Novel" | "Sách" | "Artbook").
+4. Nhận diện chuẩn publisher (ưu tiên: ${getAllPublishers().map((p) => `"${p}"`).join(" | ")}, hoặc tên NXB/đơn vị phát hành in trên gáy) và category ("Truyện tranh" | "Light Novel" | "Sách" | "Artbook").
 5. Rà soát lại một lượt toàn ảnh từ trái qua phải xem còn sót cuốn lẻ nào không trước khi xuất JSON.
 ${libHintBlock}
 
 Trả về JSON:
-{"items":[{"seriesTitle":"Tên bộ","fromVol":1,"toVol":10,"publisher":"Kim Đồng","category":"Manga","coverPrice":0}]}`;
+{"items":[{"seriesTitle":"Tên bộ","fromVol":1,"toVol":10,"publisher":"Kim Đồng","category":"Truyện tranh","coverPrice":0}]}`;
 
   const parts = [
     { text: promptText },
@@ -466,7 +479,7 @@ async function callGeminiIdentifyCoversBatch(apiKey, batchAiObjs, existingTitles
     ? `\nDANH SÁCH BỘ TRUYỆN/SÁCH ĐANG CÓ TRONG TỦ (nếu ảnh khớp bộ nào dưới đây, BẮT BUỘC trả về ĐÚNG tên bộ trong tủ):\n- ${existingTitlesList.join("\n- ")}`
     : "";
 
-  const promptText = `Bạn được gửi ${batchAiObjs.length} ảnh bìa manga/sách Việt Nam được đánh số từ Ảnh #1 đến Ảnh #${batchAiObjs.length}.
+  const promptText = `Bạn được gửi ${batchAiObjs.length} ảnh bìa truyện tranh/sách Việt Nam được đánh số từ Ảnh #1 đến Ảnh #${batchAiObjs.length}.
 Hãy đọc thật chính xác TỪNG ẢNH theo đúng số thứ tự index (1..${batchAiObjs.length}) và trả về mảng JSON "items" gồm ĐÚNG ${batchAiObjs.length} phần tử:
 
 QUY TẮC:
@@ -474,12 +487,12 @@ QUY TẮC:
 - seriesTitle: Tên bộ truyện/sách (bỏ số tập, bỏ "Bản đặc biệt/Tái bản"). Ưu tiên khớp đúng tên trong tủ bên dưới nếu cùng bộ.
 - volumeNumber: Số tập chính xác nhìn thấy trên bìa (số Ả Rập hoặc đổi từ số La Mã I=1, II=2...; nếu không có số tập trả 1). Đừng nhầm năm phát hành hay số phần (Part) với số tập.
 - publisher: ưu tiên ${getAllPublishers().map((p) => `"${p}"`).join(" | ")} (hoặc tên NXB ngắn gọn in trên bìa).
-- category: "Manga" | "Light Novel" | "Sách" | "Artbook".
+- category: "Truyện tranh" | "Light Novel" | "Sách" | "Artbook".
 - coverPrice: Giá bìa số nguyên VNĐ nếu nhìn thấy trên bìa (không thấy trả 0, không bịa).
 ${listStr}
 
 Trả về JSON:
-{"items":[{"index":1,"seriesTitle":"","volumeNumber":1,"publisher":"Kim Đồng","category":"Manga","coverPrice":0}]}`;
+{"items":[{"index":1,"seriesTitle":"","volumeNumber":1,"publisher":"Kim Đồng","category":"Truyện tranh","coverPrice":0}]}`;
 
   const parts = [{ text: promptText }];
   batchAiObjs.forEach((imgObj, i) => {
@@ -987,7 +1000,7 @@ function openQuickCoverModal(initialTab = "single") {
           {
             seriesTitle: "", volumeNumber: 1, author: "",
             publisher: state.lastEntry?.publisher || "Kim Đồng",
-            category: state.lastEntry?.category || "Manga",
+            category: state.lastEntry?.category || "Truyện tranh",
             coverPrice: state.lastEntry?.coverPrice || 35000,
             editionHint: "Bản thường", aliases: "", note: "", aiSuccess: false,
           },
@@ -1036,7 +1049,7 @@ function openQuickCoverModal(initialTab = "single") {
               matchedSeriesId: matchedS ? matchedS.id : "",
               volumeNumber: volNum,
               publisher: info?.publisher || matchedS?.publisher || "Khác",
-              category: info?.category || matchedS?.category || "Manga",
+              category: normalizeBookCategory(info?.category, matchedS?.category || "Truyện tranh"),
               coverPrice: Math.max(0, Math.round(Number(info?.coverPrice) || 0)),
               ok: Boolean(!errMsg && (matchedS || seriesTitle)),
               errMsg,
@@ -1284,6 +1297,16 @@ function openMultiCoverConfirmModal(results, opts = {}) {
           .join("")}
       </div>
 
+      <div class="field">
+        <label>Ngày mua (đồng bộ Kỷ niệm)</label>
+        <input name="date" id="mcDateIn" type="date" value="${todayISO()}" />
+      </div>
+
+      <label class="check-inline">
+        <input type="checkbox" id="mcLegacyChk" />
+        <span>Mua từ trước (không trừ hạn mức tháng này — vẫn đồng bộ Kỷ niệm theo ngày mua)</span>
+      </label>
+
       <label class="check-inline">
         <input type="checkbox" id="mcSetCoverChk" ${setSeriesCover ? "checked" : ""} />
         <span>Tự đặt làm ảnh bìa đại diện bộ nếu bộ đó chưa có bìa</span>
@@ -1312,10 +1335,17 @@ function openMultiCoverConfirmModal(results, opts = {}) {
       openQuickCoverModal("multi");
     });
 
+    const mcDateEl = body.querySelector("#mcDateIn");
+    let mcDateTouched = false;
+    if (mcDateEl) mcDateEl.addEventListener("change", () => { mcDateTouched = true; });
+
     body.querySelector("#multiCoverConfirmForm").addEventListener("submit", (e) => {
       e.preventDefault();
       const fd = new FormData(e.target);
       const doSetCover = Boolean(body.querySelector("#mcSetCoverChk")?.checked);
+      const mcChosenDate = String(fd.get("date") || "").trim() || todayISO();
+      const mcIsLegacy = Boolean(body.querySelector("#mcLegacyChk")?.checked);
+      const mcDateCustom = Boolean(mcDateTouched || mcChosenDate !== todayISO() || !mcIsLegacy);
 
       const picked = [];
       for (let i = 0; i < results.length; i++) {
@@ -1348,12 +1378,13 @@ function openMultiCoverConfirmModal(results, opts = {}) {
             title,
             author: "",
             publisher: registerCustomPublisher(r.publisher || last.publisher || "Khác"),
-            category: ["Manga", "Light Novel", "Sách", "Artbook"].includes(r.category) ? r.category : "Manga",
+            distributor: "",
+            category: normalizeBookCategory(r.category, "Truyện tranh"),
             status: "Đang theo",
             aliases: "",
             note: "",
             cover: r.coverData,
-            createdAt: todayISO(),
+            createdAt: mcChosenDate,
             sections: [],
           };
           state.series.unshift(s);
@@ -1390,8 +1421,9 @@ function openMultiCoverConfirmModal(results, opts = {}) {
             title: "",
             coverPrice: cp,
             paidPrice: pp,
-            date: todayISO(),
-            isLegacy: false,
+            date: mcChosenDate,
+            dateCustom: mcDateCustom,
+            isLegacy: mcIsLegacy,
             image: r.coverData,
             note: "",
             groupId: "",
@@ -1425,14 +1457,13 @@ function openMultiCoverConfirmModal(results, opts = {}) {
 function openShelfBatchConfirmModal(rawItems, modelName = "", elapsedSec = "") {
   const last = { ...DEFAULT_STATE.lastEntry, ...(state.lastEntry || {}) };
   const validPubs = getAllPublishers();
-  const validCats = ["Manga", "Light Novel", "Sách", "Artbook"];
   const items = rawItems.map((it, idx) => {
     const title = String(it.seriesTitle || it.title || "").trim();
     const fromV = Math.max(1, Math.round(Number(it.fromVol) || 1));
     const toV = Math.max(fromV, Math.round(Number(it.toVol) || fromV));
     const pub = findCanonicalPublisher(it.publisher || last.publisher || "Kim Đồng");
     if (pub && !validPubs.some((p) => normVN(p) === normVN(pub))) validPubs.splice(validPubs.length - 1, 0, pub);
-    const cat = validCats.includes(it.category) ? it.category : "Manga";
+    const cat = normalizeBookCategory(it.category, "Truyện tranh");
     const cp = Math.max(0, Math.round(Number(it.coverPrice) || 0)) || last.coverPrice || 35000;
     const existing = findMatchingSeriesByTitle(title);
     return { idx, title, fromV, toV, pub, cat, cp, existing };
@@ -1480,9 +1511,14 @@ function openShelfBatchConfirmModal(rawItems, modelName = "", elapsedSec = "") {
         </div>
       </div>
 
+      <div class="field">
+        <label>Ngày mua (đồng bộ Kỷ niệm)</label>
+        <input name="date" id="sbDateIn" type="date" value="${todayISO()}" />
+      </div>
+
       <label class="check-inline">
         <input type="checkbox" id="shelfBatchLegacyChk" checked />
-        <span>Mua từ trước (không cộng vào hạn mức tháng này)</span>
+        <span>Mua từ trước (không trừ hạn mức tháng này — vẫn đồng bộ Kỷ niệm nếu đổi ngày)</span>
       </label>
 
       <div class="modal-actions" style="justify-content:space-between;">
@@ -1499,12 +1535,18 @@ function openShelfBatchConfirmModal(rawItems, modelName = "", elapsedSec = "") {
       if (!confirm("Chụp kệ khác sẽ bỏ kết quả AI vừa quét. Tiếp tục?")) return;
       openQuickCoverModal("shelf");
     });
+    const sbDateEl = body.querySelector("#sbDateIn");
+    let sbDateTouched = false;
+    if (sbDateEl) sbDateEl.addEventListener("change", () => { sbDateTouched = true; });
+
     body.querySelector("#shelfBatchForm").addEventListener("submit", (e) => {
       e.preventDefault();
       const fd = new FormData(e.target);
       const disc = Math.min(100, Math.max(0, Number(fd.get("discount")) || 0));
       const secName = (fd.get("secName") || "Bản thường").trim();
       const isLegacy = Boolean(body.querySelector("#shelfBatchLegacyChk")?.checked);
+      const sbChosenDate = String(fd.get("date") || "").trim() || todayISO();
+      const sbDateCustom = Boolean(sbDateTouched || sbChosenDate !== todayISO() || !isLegacy);
 
       const picked = [];
       for (let i = 0; i < items.length; i++) {
@@ -1532,12 +1574,13 @@ function openShelfBatchConfirmModal(rawItems, modelName = "", elapsedSec = "") {
             title: it.title,
             author: "",
             publisher: it.pub,
+            distributor: "",
             category: it.cat,
             status: "Đang theo",
             aliases: "",
             note: "",
             cover: "",
-            createdAt: todayISO(),
+            createdAt: sbChosenDate,
             sections: [],
           };
           state.series.unshift(s);
@@ -1555,7 +1598,8 @@ function openShelfBatchConfirmModal(rawItems, modelName = "", elapsedSec = "") {
           coverInput: it.cp,
           paidInput: 0,
           discount: disc,
-          date: todayISO(),
+          date: sbChosenDate,
+          dateCustom: sbDateCustom,
           isLegacy,
           image: "",
           note: "",
@@ -1583,9 +1627,10 @@ function openQuickCoverConfirmModal(info, initialCoverData = "", initialCoverFil
   let currentCoverData = initialCoverData || "";
   let currentFile = initialCoverFile || null;
 
-  const validCats = ["Manga", "Light Novel", "Sách", "Artbook"];
+  const validCats = VALID_BOOK_CATS;
   const defPub = findCanonicalPublisher(info.publisher || last.publisher || "Kim Đồng");
-  const defCat = validCats.includes(info.category) ? info.category : last.category || "Manga";
+  const defDist = findCanonicalDistributor(info.distributor || matchedExisting?.distributor || "");
+  const defCat = normalizeBookCategory(info.category, last.category || "Truyện tranh");
   const defSec = (info.editionHint || "").trim() || last.sectionName || "Bản thường";
   const parsedPrice = Math.max(0, Math.round(Number(info.coverPrice) || 0));
   const defCoverPrice = parsedPrice > 0 ? parsedPrice : last.coverPrice || 35000;
@@ -1660,26 +1705,31 @@ function openQuickCoverConfirmModal(info, initialCoverData = "", initialCoverFil
 
       <div class="form-row-2">
         <div class="field">
-          <label>Mục (Bản thường / ĐB...)</label>
-          <input name="secName" value="${esc(defSec)}" />
-        </div>
-        <div class="field">
           <label>Nhà xuất bản</label>
           ${renderPublisherSelectFieldHtml({ name: "publisher", id: "qcConfPubSel", selected: defPub })}
+        </div>
+        <div class="field">
+          <label>Nhà phát hành (tuỳ chọn)</label>
+          ${renderDistributorSelectFieldHtml({ name: "distributor", id: "qcConfDistSel", selected: defDist })}
         </div>
       </div>
 
       <div class="form-row-2">
+        <div class="field">
+          <label>Mục (Bản thường / ĐB...)</label>
+          <input name="secName" value="${esc(defSec)}" />
+        </div>
         <div class="field">
           <label>Danh mục</label>
           <select name="category">
             ${validCats.map((c) => `<option value="${c}" ${defCat === c ? "selected" : ""}>${c}</option>`).join("")}
           </select>
         </div>
-        <div class="field">
-          <label>Ngày mua</label>
-          <input name="date" type="date" value="${todayISO()}" />
-        </div>
+      </div>
+
+      <div class="field">
+        <label>Ngày mua</label>
+        <input name="date" type="date" value="${todayISO()}" />
       </div>
 
       <div class="field">
@@ -1697,15 +1747,6 @@ function openQuickCoverConfirmModal(info, initialCoverData = "", initialCoverFil
           ${CK_PRESETS.map((pct) => `<button type="button" class="ck-btn mono" data-qcck="${pct}">-${pct}%</button>`).join("")}
         </div>
       </div>
-
-      ${
-        !matchedExisting
-          ? `<div class="field">
-               <label>Tên khác / Từ khoá bắt tin NXB</label>
-               <input name="aliases" value="${esc(info.aliases || "")}" placeholder="VD: tên tiếng Anh/Nhật..." />
-             </div>`
-          : ""
-      }
 
       <div class="field">
         <label>Ghi chú</label>
@@ -1731,6 +1772,7 @@ function openQuickCoverConfirmModal(info, initialCoverData = "", initialCoverFil
   openModal("Xác nhận thông tin từ bìa", html, (body) => {
     const form = body.querySelector("#qcConfirmForm");
     wirePublisherSelectField(form);
+    wireDistributorSelectField(form);
     const coverBox = body.querySelector("#qcConfCoverBox");
     const clearBtn = body.querySelector("#qcConfClearBtn");
     const cpIn = body.querySelector("#qcConfCoverPrice");
@@ -1834,6 +1876,7 @@ function openQuickCoverConfirmModal(info, initialCoverData = "", initialCoverFil
       if (!title) return;
       const author = (fd.get("author") || "").trim();
       const publisher = resolvePublisherSelectValue(body.querySelector("#qcConfPubSel"), "Khác");
+      const distributor = resolveDistributorSelectValue(body.querySelector("#qcConfDistSel"));
       const category = fd.get("category");
       const secName = (fd.get("secName") || "Bản thường").trim();
       const volFrom = Number(fd.get("volFrom")) || 1;
@@ -1842,7 +1885,6 @@ function openQuickCoverConfirmModal(info, initialCoverData = "", initialCoverFil
       const coverPrice = Math.max(0, Number(fd.get("coverPrice")) || 0);
       const paidPrice = Math.max(0, Number(fd.get("paidPrice")) || 0);
       const note = (fd.get("note") || "").trim();
-      const aliases = (fd.get("aliases") || "").trim();
       const isLegacy = Boolean(body.querySelector("#qcConfLegacyChk")?.checked);
       const chosenDate = String(fd.get("date") || "").trim() || todayISO();
       const dateCustomVal = Boolean(chosenDate !== todayISO() || !isLegacy);
@@ -1858,9 +1900,10 @@ function openQuickCoverConfirmModal(info, initialCoverData = "", initialCoverFil
           title,
           author,
           publisher,
+          distributor,
           category,
           status: "Đang theo",
-          aliases,
+          aliases: "",
           note: "",
           cover: currentCoverData,
           createdAt: chosenDate,
@@ -1869,6 +1912,7 @@ function openQuickCoverConfirmModal(info, initialCoverData = "", initialCoverFil
         state.series.unshift(targetSeries);
       } else {
         if (author && !targetSeries.author) targetSeries.author = author;
+        if (distributor && !targetSeries.distributor) targetSeries.distributor = distributor;
         if (currentCoverData && !targetSeries.cover) targetSeries.cover = currentCoverData;
       }
 
@@ -1955,7 +1999,7 @@ function openQuickCoverConfirmModal(info, initialCoverData = "", initialCoverFil
 /* ===== merch.js ===== */
 
 // ============================
-// TAB 2: QUÀ & ĐỒ (Manga/Sách có quà -> Thống kê số lượng quà -> Tên, ảnh, giá...)
+// TAB 2: QUÀ & ĐỒ (Truyện tranh/Sách có quà -> Thống kê số lượng quà -> Tên, ảnh, giá...)
 // ============================
 const MERCH_STATUSES = ["Đã có", "Đang săn"];
 
@@ -4481,8 +4525,8 @@ function renderMerch() {
     container.innerHTML = `
       <div class="empty">
         ${state.giftGroups.length ? '<canvas class="search-cat-canvas" data-search-cat="1" aria-hidden="true"></canvas>' : ""}
-        <div class="empty-title">${state.giftGroups.length ? "Không tìm thấy truyện/quà phù hợp" : "Chưa có manga hay sách có quà nào"}</div>
-        <div class="empty-desc">Tạo từng đầu manga/sách có quà, rồi bấm vào để thêm tên quà, ảnh quà, số lượng và giá tiền.</div>
+        <div class="empty-title">${state.giftGroups.length ? "Không tìm thấy truyện/quà phù hợp" : "Chưa có truyện tranh hay sách có quà nào"}</div>
+        <div class="empty-desc">Tạo từng đầu truyện tranh/sách có quà, rồi bấm vào để thêm tên quà, ảnh quà, số lượng và giá tiền.</div>
         ${state.giftGroups.length ? "" : `<button class="btn btn-primary" id="emptyAddGiftGroupBtn">+ Tạo truyện có quà đầu tiên</button>`}
       </div>`;
     const btn = document.getElementById("emptyAddGiftGroupBtn");
@@ -5153,7 +5197,7 @@ function renderMerch() {
   });
 }
 
-// Tạo / Sửa đầu Manga / Sách có quà
+// Tạo / Sửa đầu Truyện tranh / Sách có quà
 function openGiftGroupForm(groupId = null) {
   const g = groupId ? state.giftGroups.find((x) => x.id === groupId) : null;
   let currentCover = g ? getGiftGroupCoverSrc(g) : "";
@@ -5199,7 +5243,7 @@ function openGiftGroupForm(groupId = null) {
           : ""
       }
       <div class="field">
-        <label>Tên manga / sách có quà *</label>
+        <label>Tên truyện tranh / sách có quà *</label>
         <input name="title" id="ggTitleInput" required value="${esc(g?.title || "")}" placeholder="VD: Dungeon Meshi, Chainsaw Man, Rừng Na Uy..." />
       </div>
       <div class="form-row-2">
@@ -5260,7 +5304,7 @@ function openGiftGroupForm(groupId = null) {
       </div>
     </form>`;
 
-  openModal(g ? "Sửa truyện/sách có quà" : "Tạo manga / sách có quà", html, (body) => {
+  openModal(g ? "Sửa truyện/sách có quà" : "Tạo truyện tranh / sách có quà", html, (body) => {
     const titleInput = body.querySelector("#ggTitleInput");
     const pubSel = body.querySelector("#ggPubSelect");
     wirePublisherSelectField(body);
@@ -5454,14 +5498,14 @@ function openGiftGroupForm(groupId = null) {
         state.giftGroups.unshift(newG);
         saveState();
         renderMerch();
-        openGiftGroupDetail(newG.id);
-        showToast(`Đã tạo "${title}" — thêm các món quà vào đây nhé.`, { undoable: true });
+        openGiftItemForm(newG.id);
+        showToast(`Đã tạo "${title}" — nhập luôn món quà đầu tiên nhé.`, { undoable: true });
       }
     });
   });
 }
 
-// Chi tiết 1 Manga / Sách có quà: Thống kê số lượng quà + danh sách quà + thêm/sửa quà
+// Chi tiết 1 Truyện tranh / Sách có quà: Thống kê số lượng quà + danh sách quà + thêm/sửa quà
 async function openGiftGroupDetail(groupId, filterStatus = "Tất cả") {
   const g = state.giftGroups.find((x) => x.id === groupId);
   if (!g) return;
@@ -5649,7 +5693,7 @@ async function openGiftGroupDetail(groupId, filterStatus = "Tất cả") {
   });
 }
 
-// Thêm / Sửa từng món quà trong Manga/Sách có quà
+// Thêm / Sửa từng món quà trong Truyện tranh/Sách có quà
 async function openGiftItemForm(groupId, giftId = null) {
   const g = state.giftGroups.find((x) => x.id === groupId);
   if (!g) return;
@@ -5713,12 +5757,12 @@ async function openGiftItemForm(groupId, giftId = null) {
       </div>
 
       <div class="field">
-        <label>Ngày mua / nhận</label>
+        <label>Ngày mua / nhận (đồng bộ Kỷ niệm)</label>
         <input name="date" id="giftDateInput" type="date" value="${esc(it?.date || (!(g.gifts || []).length && g.createdAt ? g.createdAt : todayISO()))}" />
       </div>
       <label class="check-inline">
         <input type="checkbox" id="giftLegacyChk" ${it?.isLegacy ? "checked" : ""} />
-        <span>Mua / nhận từ trước (không tính vào hạn mức tháng này)</span>
+        <span>Mua / nhận từ trước (không trừ hạn mức tháng này — vẫn đồng bộ Kỷ niệm theo ngày mua)</span>
       </label>
 
       <div class="field">
@@ -5772,12 +5816,9 @@ async function openGiftItemForm(groupId, giftId = null) {
     const giftDateInput = body.querySelector("#giftDateInput");
     let clearedGiftImgBackup = "";
 
-    if (giftLegacyChk && giftDateInput) {
-      const syncGiftLegacy = () => {
-        giftDateInput.style.opacity = giftLegacyChk.checked ? "0.45" : "1";
-      };
-      giftLegacyChk.addEventListener("change", syncGiftLegacy);
-      syncGiftLegacy();
+    let giftDateTouched = false;
+    if (giftDateInput) {
+      giftDateInput.addEventListener("change", () => { giftDateTouched = true; });
     }
 
     clearBtn.addEventListener("click", () => {
@@ -5828,6 +5869,9 @@ async function openGiftItemForm(groupId, giftId = null) {
     body.querySelector("#giftItemForm").addEventListener("submit", (e) => {
       e.preventDefault();
       const fd = new FormData(e.target);
+      const chosenGiftDate = fd.get("date") || todayISO();
+      const baselineGiftDate = it ? (it.date || "") : todayISO();
+      const giftIsLegacyVal = Boolean(giftLegacyChk && giftLegacyChk.checked);
       const rec = {
         id: it?.id || uid(),
         name: fd.get("name").trim(),
@@ -5835,8 +5879,9 @@ async function openGiftItemForm(groupId, giftId = null) {
         price: Math.max(0, Number(fd.get("price")) || 0),
         source: fd.get("source"),
         status: fd.get("status"),
-        date: fd.get("date") || todayISO(),
-        isLegacy: Boolean(giftLegacyChk && giftLegacyChk.checked),
+        date: chosenGiftDate,
+        dateCustom: Boolean(giftDateTouched || it?.dateCustom || (chosenGiftDate !== baselineGiftDate) || !giftIsLegacyVal),
+        isLegacy: giftIsLegacyVal,
         image: currentImage,
         note: fd.get("note").trim(),
       };
@@ -6256,6 +6301,7 @@ function openManualPinForm(editId = null) {
     const typeSel = body.querySelector("#pinTypeSel");
     const secSel = body.querySelector("#pinSecSel");
     const volIn = body.querySelector("#pinTargetVolIn");
+    const targetExtraRow = body.querySelector("#pinTargetExtraRow");
     const giftLbl = body.querySelector("#pinGiftLabel");
     const giftIn = body.querySelector("#pinGiftInput");
 
@@ -6263,6 +6309,8 @@ function openManualPinForm(editId = null) {
       const sid = serSel.value;
       const sObj = sid !== "__new__" ? state.series.find((x) => x.id === sid) : null;
       const isGiftType = typeSel.value === "gift" || typeSel.value === "fes";
+      const isFesType = typeSel.value === "fes";
+      if (targetExtraRow) targetExtraRow.style.display = isFesType ? "none" : "grid";
 
       if (sObj) {
         if (fromUserChange) {
@@ -6301,6 +6349,7 @@ function openManualPinForm(editId = null) {
       }
 
       giftLbl.textContent = isGiftType ? "Tên món quà cần săn *" : "Quà kèm / Ghi chú";
+      giftIn.required = isGiftType;
       giftIn.placeholder = isGiftType ? "VD: Standee mica, Shikishi, Card bo góc..." : "VD: Kèm tranh Metalize, săn trên Fahasa 0h...";
     };
 
@@ -6380,7 +6429,6 @@ function openManualPinForm(editId = null) {
         targetVol,
         publisher: resolvePublisherSelectValue(pubSel, "Khác"),
         type: fd.get("type"),
-        channel: "Wishlist",
         releaseDate: fd.get("releaseDate") || "",
         estPrice: Math.max(0, Number(fd.get("estPrice")) || 0),
         gift: String(fd.get("gift") || "").trim(),
@@ -6489,16 +6537,16 @@ function openQuickImportFromNews(item) {
       </div>
       <div class="field" id="qiGiftNameWrap" style="display:none;">
         <label>Tên món quà *</label>
-        <input name="giftName" value="${esc(item.gift || item.title)}" />
+        <input name="giftName" id="qiGiftNameIn" value="${esc(item.gift || item.title)}" />
       </div>
       <div class="field">
-        <div class="form-row-2">
-          <div>
+        <div class="form-row-2" id="qiPriceRow">
+          <div id="qiCoverCol">
             <label>Giá bìa (VNĐ)</label>
             <input name="coverPrice" id="qiCoverIn" type="number" min="0" value="${Number(item.price) || 0}" />
           </div>
           <div>
-            <label>Thực chi (VNĐ)</label>
+            <label id="qiPaidLabel">Thực chi (VNĐ)</label>
             <input name="paidPrice" id="qiPaidIn" type="number" min="0" value="${Number(item.price) || 0}" />
           </div>
         </div>
@@ -6506,6 +6554,10 @@ function openQuickImportFromNews(item) {
           ${CK_PRESETS.map((pct) => `<button type="button" class="ck-btn mono" data-qck="${pct}">-${pct}%</button>`).join("")}
         </div>
       </div>
+      <label class="check-inline">
+        <input type="checkbox" name="isLegacy" id="qiLegacyChk" />
+        <span>Mua từ trước (không trừ hạn mức tháng này — vẫn đồng bộ Kỷ niệm)</span>
+      </label>
       <div id="qiBookExtra" class="form-grid">
         <div class="field">
           <label>Tên mục trong bộ (VD: Bản thường, Boxset, Limited, Tái bản)</label>
@@ -6544,7 +6596,12 @@ function openQuickImportFromNews(item) {
     const nameIn = body.querySelector("#qiNameIn");
     const bookExtra = body.querySelector("#qiBookExtra");
     const giftNameWrap = body.querySelector("#qiGiftNameWrap");
+    const giftNameIn = body.querySelector("#qiGiftNameIn");
     const nameLabel = body.querySelector("#qiNameLabel");
+    const qiPriceRow = body.querySelector("#qiPriceRow");
+    const qiCoverCol = body.querySelector("#qiCoverCol");
+    const qiPaidLabel = body.querySelector("#qiPaidLabel");
+    const qiCkRowEl = body.querySelector("#qiCkRow");
     const alsoGiftChk = body.querySelector("#qiAlsoGiftChk");
     const alsoGiftNameWrap = body.querySelector("#qiAlsoGiftNameWrap");
 
@@ -6552,6 +6609,11 @@ function openQuickImportFromNews(item) {
       const isBook = targetSel.value === "book";
       bookExtra.style.display = isBook ? "grid" : "none";
       giftNameWrap.style.display = isBook ? "none" : "";
+      if (giftNameIn) giftNameIn.required = !isBook;
+      if (qiCoverCol) qiCoverCol.style.display = isBook ? "" : "none";
+      if (qiCkRowEl) qiCkRowEl.style.display = isBook ? "" : "none";
+      if (qiPriceRow) qiPriceRow.style.gridTemplateColumns = isBook ? "" : "minmax(0, 1fr)";
+      if (qiPaidLabel) qiPaidLabel.textContent = isBook ? "Thực chi (VNĐ)" : "Giá mua / Thực chi (VNĐ)";
       nameLabel.textContent = isBook ? "Tên bộ truyện / sách *" : "Thuộc truyện / sách có quà *";
     };
     targetSel.addEventListener("change", toggleExtra);
@@ -6649,6 +6711,7 @@ function openQuickImportFromNews(item) {
         }
       }
       const chosenQiDate = String(fd.get("date") || "").trim() || todayISO();
+      const qiIsLegacy = Boolean(fd.get("isLegacy"));
       const carriedImg = item.image && fd.get("carryPinImg") ? item.image : "";
       pushUndo(`nhập kho nhanh "${name}"`);
 
@@ -6659,7 +6722,8 @@ function openQuickImportFromNews(item) {
             id: uid(),
             title: name,
             publisher: item.publisher || "Khác",
-            category: "Manga",
+            distributor: "",
+            category: "Truyện tranh",
             status: "Đang theo",
             aliases: "",
             note: "",
@@ -6690,6 +6754,7 @@ function openQuickImportFromNews(item) {
             discount: 0,
             date: chosenQiDate,
             dateCustom: true,
+            isLegacy: qiIsLegacy,
             image: carriedImg,
             note: item.gift ? `Quà: ${item.gift}` : "",
           });
@@ -6701,6 +6766,7 @@ function openQuickImportFromNews(item) {
             paidPrice,
             date: chosenQiDate,
             dateCustom: true,
+            isLegacy: qiIsLegacy,
             image: carriedImg,
             note: item.gift ? `Quà: ${item.gift}` : "",
           });
@@ -6730,6 +6796,8 @@ function openQuickImportFromNews(item) {
               source: "Kèm bản ĐB",
               status: "Đã có",
               date: chosenQiDate,
+              dateCustom: true,
+              isLegacy: qiIsLegacy,
               image: "",
               note: `Kèm Tập ${f}`,
             });
@@ -6760,6 +6828,8 @@ function openQuickImportFromNews(item) {
           source: item.type === "fes" ? "Săn tại Fes" : "Kèm bản ĐB",
           status: "Đã có",
           date: chosenQiDate,
+          dateCustom: true,
+          isLegacy: qiIsLegacy,
           image: carriedImg,
           note: "",
         });
@@ -6840,7 +6910,7 @@ function renderSpending(animateSpending = false) {
   let merchPaid = 0;
   const pubTotals = {};
   getAllPublishers().forEach((p) => { pubTotals[p] = 0; });
-  const catTotals = { Manga: 0, "Light Novel": 0, Sách: 0, Artbook: 0, "Quà & Đồ": 0 };
+  const catTotals = { "Truyện tranh": 0, "Light Novel": 0, Sách: 0, Artbook: 0, "Quà & Đồ": 0 };
   const monthTotals = {};
 
   const now = new Date();
@@ -7348,7 +7418,6 @@ function openSettingsModal() {
         const btn = e.target.closest("button[data-sndval]");
         if (!btn) return;
         state.soundEnabled = btn.dataset.sndval === "on";
-        applySoundUI();
         saveState();
         sndSwitch.querySelectorAll("button").forEach((b) => b.classList.toggle("active", b === btn));
         if (state.soundEnabled) SFX.pop();
@@ -7644,7 +7713,6 @@ function openSettingsModal() {
       saveState();
       applyTheme();
       applyFxLevel();
-      applySoundUI();
       applyCatVisibility();
       renderAll();
       closeModal();
@@ -7688,7 +7756,7 @@ function openSettingsModal() {
           id: uid(),
           title: "Dungeon Meshi — Mỹ Vị Hầm Ngục",
           publisher: "Kim Đồng",
-          category: "Manga",
+          category: "Truyện tranh",
           status: "Đã full",
           aliases: "Dungeon Meshi, Mỹ Vị Hầm Ngục",
           note: "Bản in có áo bọc",
@@ -7697,7 +7765,7 @@ function openSettingsModal() {
           sections: [
             {
               id: uid(),
-              name: "Manga — Bản thường",
+              name: "Truyện tranh — Bản thường",
               note: "",
               volumes: [1, 2, 3].map((n) => ({
                 id: uid(),
@@ -7723,7 +7791,7 @@ function openSettingsModal() {
           id: uid(),
           title: "JoJo's Bizarre Adventure — Phần 1",
           publisher: "Kim Đồng",
-          category: "Manga",
+          category: "Truyện tranh",
           status: "Đang theo",
           aliases: "JoJo, Phantom Blood",
           note: "Bìa cứng",
@@ -7815,7 +7883,6 @@ function openSettingsModal() {
       saveState();
       applyTheme();
       applyFxLevel();
-      applySoundUI();
       applyCatVisibility();
       renderAll();
       closeModal();
@@ -8034,7 +8101,6 @@ document.getElementById("importFileInput").addEventListener("change", async (e) 
       saveState();
       applyTheme();
       applyFxLevel();
-      applySoundUI();
       applyCatVisibility();
       renderAll();
       closeModal();
@@ -8067,7 +8133,6 @@ document.getElementById("importFileInput").addEventListener("change", async (e) 
       saveState();
       applyTheme();
       applyFxLevel();
-      applySoundUI();
       applyCatVisibility();
       renderAll();
       closeModal();
@@ -8082,7 +8147,6 @@ document.getElementById("importFileInput").addEventListener("change", async (e) 
       saveState();
       applyTheme();
       applyFxLevel();
-      applySoundUI();
       applyCatVisibility();
       renderAll();
       closeModal();

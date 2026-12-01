@@ -29,13 +29,14 @@ const DEFAULT_STATE = {
   lastBackupAt: "",
   lastEntry: {
     publisher: "Kim Đồng",
-    category: "Manga",
+    category: "Truyện tranh",
     sectionName: "Bản thường",
     coverPrice: 35000,
     discount: 15,
   },
   customPublishers: [], // NXB tự viết thêm bởi người dùng
-  series: [],     // { id, title, publisher, category, status, aliases, note, cover, createdAt, sections: [{ id, name, note, volumes: [...] }] }
+  customDistributors: [], // Nhà phát hành tự viết thêm bởi người dùng
+  series: [],     // { id, title, publisher, distributor, category, status, aliases, note, cover, createdAt, sections: [{ id, name, note, volumes: [...] }] }
   giftGroups: [], // { id, title, publisher, cover, note, createdAt, gifts: [{ id, name, quantity, price, source, status, date, image, note }] }
   pinned: [],     // { id, title, publisher, type, channel, releaseDate, estPrice, gift, url, manual }
   images: {},     // Kho ảnh chống trùng lặp: { hashId: "data:image/jpeg;base64,..." }
@@ -57,7 +58,6 @@ let pendingSaves = 0;
 let saveChain = Promise.resolve();
 let lastSaveErrorShown = 0;
 
-function setSaveStatus() {}
 
 function resetIDBHandle() {
   if (idbInstance) {
@@ -499,6 +499,9 @@ function migrateStateData(rawObj) {
     customPublishers: Array.isArray(rawObj?.customPublishers)
       ? rawObj.customPublishers.map((x) => String(x || "").trim().replace(/\s+/g, " ")).filter(Boolean)
       : [],
+    customDistributors: Array.isArray(rawObj?.customDistributors)
+      ? rawObj.customDistributors.map((x) => String(x || "").trim().replace(/\s+/g, " ")).filter(Boolean)
+      : [],
     series: Array.isArray(rawObj?.series) ? rawObj.series : [],
     giftGroups: Array.isArray(rawObj?.giftGroups) ? rawObj.giftGroups : [],
     pinned: Array.isArray(rawObj?.pinned) ? rawObj.pinned : [],
@@ -509,14 +512,19 @@ function migrateStateData(rawObj) {
   delete merged.soundMap;
   delete merged.aiNewsCache;
 
+  if (merged.lastEntry && merged.lastEntry.category === "Manga") {
+    merged.lastEntry.category = "Truyện tranh";
+  }
+
   const edNameMap = {
-    "Thường": "Manga — Bản thường",
+    "Thường": "Truyện tranh — Bản thường",
     "ĐB / Limited": "Limited",
     "Tái bản": "Tái bản",
     "Boxset": "Boxset",
   };
   merged.series = merged.series.map((s) => {
-    const copy = { author: "", ...s };
+    const copy = { author: "", distributor: "", ...s };
+    if (copy.category === "Manga") copy.category = "Truyện tranh";
     if (!Array.isArray(copy.sections)) {
       const legacyVols = Array.isArray(copy.volumes) ? copy.volumes : [];
       const byEd = new Map();
@@ -622,6 +630,7 @@ function migrateStateData(rawObj) {
             source: it.source || "Kèm bản ĐB",
             status: it.status === "Đang ship" ? "Đang săn" : (it.status || "Đã có"),
             date: it.date || todayISO(),
+            dateCustom: Boolean(it.dateCustom),
             isLegacy: Boolean(it.isLegacy),
             image: it.image || "",
             note: it.note || "",
@@ -846,7 +855,6 @@ async function loadStateAsync() {
   }
 
   if (!idbWorked && alreadyMigrated) {
-    setSaveStatus("error", "Lỗi đọc kho");
     alert(
       "Trình duyệt iPhone đang tạm khoá kho IndexedDB. App tạm dừng ghi để bảo vệ dữ liệu của bạn — hãy tắt hẳn app rồi mở lại!"
     );
@@ -903,7 +911,6 @@ async function loadStateAsync() {
         if (savedIdbImgKeys.has(k)) delete state.images[k];
       }
     } catch (e) {
-      setSaveStatus("error", "Lỗi đọc ảnh");
       alert("Không đọc được kho ảnh (iOS đang khoá IndexedDB). App tạm dừng ghi để không mất bìa — hãy tắt hẳn app rồi mở lại!");
       return false;
     }
@@ -913,7 +920,6 @@ async function loadStateAsync() {
     navigator.storage.persist().catch(() => {});
   }
   appReady = true;
-  setSaveStatus("", "Đã lưu");
   return true;
 }
 
@@ -935,7 +941,6 @@ function saveState() {
   }
 
   pendingSaves++;
-  setSaveStatus("saving", "Đang lưu...");
 
   saveChain = saveChain.then(async () => {
     try {
@@ -955,7 +960,6 @@ function saveState() {
       try { localStorage.setItem(IDB_MIGRATED_FLAG, "1"); } catch {}
       writeTextOnlyShadow(metaSnapshot);
     } catch (idbErr) {
-      setSaveStatus("error", "Lỗi lưu!");
       const now = Date.now();
       if (now - lastSaveErrorShown > 4000) {
         lastSaveErrorShown = now;
@@ -970,7 +974,6 @@ function saveState() {
     }
     pendingSaves = Math.max(0, pendingSaves - 1);
     if (pendingSaves === 0) {
-      setSaveStatus("", "✓ Đã lưu");
     }
   });
 }
@@ -1280,6 +1283,176 @@ function resolvePublisherSelectValue(selOrWrap, fallback = "Khác") {
   return saved;
 }
 
+const DEFAULT_DISTRIBUTORS = [
+  "IPM",
+  "Nhã Nam",
+  "Amak",
+  "Hikari",
+  "Tsuki",
+  "Skybooks",
+  "Wings Books",
+  "Uranix",
+  "AZ Việt Nam",
+  "Thái Hà",
+  "First News",
+  "Quảng Văn",
+];
+
+function getCustomDistributors() {
+  const out = [];
+  const seen = new Set(DEFAULT_DISTRIBUTORS.map((d) => normVN(d)));
+  const add = (raw) => {
+    const clean = String(raw || "").trim().replace(/\s+/g, " ");
+    if (!clean) return;
+    const k = normVN(clean);
+    if (!k || seen.has(k)) return;
+    seen.add(k);
+    out.push(clean);
+  };
+  (Array.isArray(state?.customDistributors) ? state.customDistributors : []).forEach(add);
+  (state?.series || []).forEach((s) => add(s?.distributor));
+  return out;
+}
+
+function getAllDistributors() {
+  return [...DEFAULT_DISTRIBUTORS, ...getCustomDistributors()];
+}
+
+function findCanonicalDistributor(raw) {
+  const clean = String(raw || "").trim().replace(/\s+/g, " ");
+  if (!clean) return "";
+  const k = normVN(clean);
+  if (!k) return "";
+  const hit = getAllDistributors().find((d) => normVN(d) === k);
+  return hit || clean;
+}
+
+function registerCustomDistributor(raw) {
+  const clean = String(raw || "").trim().replace(/\s+/g, " ");
+  if (!clean) return "";
+  const k = normVN(clean);
+  if (!k) return "";
+  const defHit = DEFAULT_DISTRIBUTORS.find((d) => normVN(d) === k);
+  if (defHit) return defHit;
+  state.customDistributors = Array.isArray(state.customDistributors) ? state.customDistributors : [];
+  const exHit = state.customDistributors.find((d) => normVN(d) === k);
+  if (exHit) return exHit;
+  state.customDistributors.push(clean);
+  return clean;
+}
+
+function buildDistributorOptionsHtml(selectedDist = "", includeCustomOpt = true) {
+  const dists = getAllDistributors();
+  const canon = findCanonicalDistributor(selectedDist);
+  const list = canon && !dists.some((d) => normVN(d) === normVN(canon)) ? [...dists, canon] : dists;
+  return (
+    `<option value="" ${!canon ? "selected" : ""}>Không / Tự phát hành</option>` +
+    list
+      .map((d) => `<option value="${esc(d)}" ${canon && normVN(d) === normVN(canon) ? "selected" : ""}>${esc(d)}</option>`)
+      .join("") +
+    (includeCustomOpt ? `<option value="__custom__">+ Tự nhập NPH mới...</option>` : "")
+  );
+}
+
+function renderDistributorSelectFieldHtml({ name = "distributor", id = "", selected = "" } = {}) {
+  const idAttr = id ? ` id="${esc(id)}"` : "";
+  const nameAttr = name ? ` name="${esc(name)}"` : "";
+  return `
+    <div class="pub-select-wrap" data-dist-wrap>
+      <select${nameAttr}${idAttr} data-dist-select>
+        ${buildDistributorOptionsHtml(selected, true)}
+      </select>
+      <div class="pub-custom-row" data-dist-custom-row style="display:none;">
+        <input type="text" class="pub-custom-input" data-dist-custom-input placeholder="Tên nhà phát hành (VD: Mori, Nhã Nam, Amak...)" />
+        <button type="button" class="btn btn-sm btn-primary pub-custom-add-btn" data-dist-custom-add>Thêm</button>
+      </div>
+    </div>`;
+}
+
+function wireDistributorSelectField(rootEl, onChangeCb = null) {
+  if (!rootEl) return;
+  const wraps = rootEl.matches?.("[data-dist-wrap]") ? [rootEl] : [...rootEl.querySelectorAll("[data-dist-wrap]")];
+  wraps.forEach((wrap) => {
+    const sel = wrap.querySelector("[data-dist-select]");
+    const row = wrap.querySelector("[data-dist-custom-row]");
+    const inp = wrap.querySelector("[data-dist-custom-input]");
+    const addBtn = wrap.querySelector("[data-dist-custom-add]");
+    const parentField = wrap.closest(".field");
+    if (!sel || !row || !inp) return;
+
+    const setExpanded = (on) => {
+      row.style.display = on ? "flex" : "none";
+      if (parentField) parentField.classList.toggle("is-pub-expanding", on);
+    };
+
+    const commitNewDist = (showNotice = true) => {
+      const raw = (inp.value || "").trim().replace(/\s+/g, " ");
+      if (!raw) {
+        if (showNotice) {
+          SFX.error();
+          showToast("Hãy nhập tên nhà phát hành trước nhé.");
+          inp.focus();
+        }
+        return "";
+      }
+      const saved = registerCustomDistributor(raw);
+      inp.value = "";
+      sel.innerHTML = buildDistributorOptionsHtml(saved, true);
+      sel.value = saved;
+      setExpanded(false);
+      saveState();
+      if (showNotice) {
+        SFX.pop();
+        showToast(`Đã thêm nhà phát hành "${saved}"!`);
+      }
+      if (typeof onChangeCb === "function") onChangeCb(saved);
+      return saved;
+    };
+
+    sel.addEventListener("change", () => {
+      if (sel.value === "__custom__") {
+        setExpanded(true);
+        setTimeout(() => inp.focus(), 20);
+      } else {
+        setExpanded(false);
+        if (typeof onChangeCb === "function") onChangeCb(sel.value);
+      }
+    });
+
+    if (addBtn) {
+      addBtn.addEventListener("click", () => commitNewDist(true));
+    }
+    inp.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        commitNewDist(true);
+      }
+    });
+  });
+}
+
+function resolveDistributorSelectValue(selOrWrap) {
+  const wrap = selOrWrap?.matches?.("[data-dist-wrap]") ? selOrWrap : selOrWrap?.closest?.("[data-dist-wrap]");
+  const sel = wrap ? wrap.querySelector("[data-dist-select]") : selOrWrap;
+  if (!sel) return "";
+  if (sel.value === "__custom__") {
+    const inp = wrap?.querySelector("[data-dist-custom-input]");
+    const raw = (inp?.value || "").trim().replace(/\s+/g, " ");
+    if (!raw) return "";
+    const saved = registerCustomDistributor(raw);
+    sel.innerHTML = buildDistributorOptionsHtml(saved, true);
+    sel.value = saved;
+    const row = wrap?.querySelector("[data-dist-custom-row]");
+    const parentField = wrap?.closest(".field");
+    if (row) row.style.display = "none";
+    if (parentField) parentField.classList.remove("is-pub-expanding");
+    return saved;
+  }
+  const chosen = String(sel.value || "").trim();
+  if (!chosen) return "";
+  return registerCustomDistributor(chosen);
+}
+
 function pubColorVar(pub) {
   if (pub === "Trẻ") return "var(--pub-tre)";
   if (pub === "Kim Đồng") return "var(--pub-kim)";
@@ -1412,7 +1585,6 @@ function performUndo() {
   saveState();
   applyTheme();
   applyFxLevel();
-  applySoundUI();
   applyCatVisibility();
   renderAll();
   closeModal();
@@ -1517,7 +1689,7 @@ const FILTER_CLICK_SEL =
 const BACK_CLICK_SEL =
   "#backToSeriesBtn, #backFromSecFormBtn, #backSecBtn, #backBulkBtn, #lbDoneBtn, #backGiftGroupBtn";
 const SILENT_FALLBACK_SEL =
-  "#themeBtn, #soundBtn, #undoBtn, #modalCloseBtn, .status-cycle, .tab-btn, .shelf-book-group, #bookGroupSwitch button, [data-sndval]";
+  "#themeBtn, #undoBtn, #modalCloseBtn, .status-cycle, .tab-btn, .shelf-book-group, #bookGroupSwitch button, [data-sndval]";
 
 document.addEventListener("click", (e) => {
   // Nếu nút vừa bấm đã tự phát tiếng chuyên biệt (mở sách, rút kệ, lưu, xoá, đóng, chuyển tab...) -> bỏ qua không phát chồng!
@@ -1555,7 +1727,7 @@ const FIXED_SOUND_MAP = {
   save: "marble",      // Lưu & thêm tập (+T.x)
   close: "marble",     // Đóng bảng / quay lại
   del: "tactile",      // Xoá & hoàn tác
-  camera: "watch",     // Chụp bìa AI & Xuất hoá đơn (màn trập máy ảnh)
+  camera: "watch",     // Chụp bìa AI (màn trập máy ảnh)
 };
 
 function markSfx() {
@@ -1946,7 +2118,7 @@ const SFX = {
       playVoiceStrike(v, 1.15, 0, 0.92);
       playCleanChime(523.25, 0.085, 0.055, 0.016, 2.0);
     } else if (tabName === "news") {
-      // Tin NXB: tiếng giở tờ báo sắc gọn
+      // Săn kèo: tiếng giở trang sắc gọn
       playPaperBrush(1680, 0.055, 0.052, 0, 0x3103);
       playVoiceStrike(v, 1.28, 0.018, 0.85);
     } else if (tabName === "spending") {
@@ -2043,7 +2215,7 @@ const SFX = {
     playVoiceStrike(v, 1.18, 0.05, 0.95);
   },
 
-  // 10. Chụp bìa AI / Xuất Hoá đơn hiệu sách (Màn trập máy ảnh cơ)
+  // 10. Chụp bìa AI (Màn trập máy ảnh cơ)
   shutter() {
     const v = getSectionVoice("camera");
     if (v === "off") return;
@@ -2297,7 +2469,6 @@ const SFX = {
   },
 };
 
-function applySoundUI() {}
 
 document.addEventListener("pointercancel", releasePressedEl, { passive: true });
 document.addEventListener("scroll", releasePressedEl, { passive: true, capture: true });
@@ -2400,11 +2571,24 @@ function getSpecialBadgeLabel(sec, vol = null) {
   return "";
 }
 
+function getDistinctVolumeCount(s) {
+  if (!s) return 0;
+  const vols = getAllSeriesVolumes(s);
+  const nums = new Set();
+  let unnumbered = 0;
+  for (let i = 0; i < vols.length; i++) {
+    const n = Number(vols[i].number);
+    if (Number.isFinite(n) && n > 0) nums.add(n);
+    else unnumbered++;
+  }
+  return nums.size + unnumbered;
+}
+
 function isSeriesFull(s) {
   if (!s) return false;
   if (s.status === "Đã full") return true;
   const tot = Math.round(Number(s.totalVolumes) || 0);
-  if (tot > 0 && getAllSeriesVolumes(s).length >= tot) return true;
+  if (tot > 0 && getDistinctVolumeCount(s) >= tot) return true;
   return false;
 }
 
@@ -3700,12 +3884,14 @@ function renderBooks() {
     if (filters.bookGroup !== "sach" && filters.bookCat !== "Tất cả" && s.category !== filters.bookCat) {
       return false;
     }
-    if (filters.bookPub !== "Tất cả" && !matchPublisherFilter(s.publisher, filters.bookPub)) {
-      return false;
+    if (filters.bookPub !== "Tất cả") {
+      const pubHit = matchPublisherFilter(s.publisher, filters.bookPub);
+      const distHit = filters.bookPub !== "Khác" && Boolean(s.distributor) && matchPublisherFilter(s.distributor, filters.bookPub);
+      if (!pubHit && !distHit) return false;
     }
     if (q) {
       const secNames = (s.sections || []).map((sec) => sec.name).join(" ");
-      const hay = normVN(`${s.title} ${s.author || ""} ${s.publisher} ${s.category} ${s.aliases || ""} ${secNames} ${s.note || ""}`);
+      const hay = normVN(`${s.title} ${s.author || ""} ${s.publisher} ${s.distributor || ""} ${s.category} ${s.aliases || ""} ${secNames} ${s.note || ""}`);
       if (!hay.includes(q)) return false;
     }
     return true;
@@ -3763,8 +3949,9 @@ function renderBooks() {
         const coverSrc = resolveImg(s.cover);
         const isFull = isSeriesFull(s);
         const totV = Math.round(Number(s.totalVolumes) || 0);
-        const progPct = totV > 0 ? Math.min(100, Math.round((vols.length / totV) * 100)) : 0;
-        const badgeTxt = totV > 0 ? `${vols.length}/${totV}` : `${vols.length} tập`;
+        const distV = totV > 0 ? getDistinctVolumeCount(s) : vols.length;
+        const progPct = totV > 0 ? Math.min(100, Math.round((distV / totV) * 100)) : 0;
+        const badgeTxt = totV > 0 ? `${distV}/${totV}` : `${vols.length} tập`;
         const coverHtml = coverSrc
           ? `<img src="${esc(coverSrc)}" alt="${esc(s.title)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" />`
           : `<div class="typo-cover" style="border-left-color:${pubColorVar(s.publisher)}">
@@ -3878,10 +4065,10 @@ function renderBooks() {
     let shelfHtml = "";
     if (mangaList.length && bookList.length) {
       shelfHtml =
-        renderBookcaseGroup("Kệ Truyện / Manga", mangaList, 0) +
+        renderBookcaseGroup("Kệ Truyện tranh", mangaList, 0) +
         renderBookcaseGroup("Kệ Sách chữ", bookList, mangaList.length);
     } else if (mangaList.length) {
-      shelfHtml = renderBookcaseGroup("Kệ Truyện / Manga", mangaList, 0);
+      shelfHtml = renderBookcaseGroup("Kệ Truyện tranh", mangaList, 0);
     } else {
       shelfHtml = renderBookcaseGroup("Kệ Sách chữ", bookList, 0);
     }
@@ -4091,7 +4278,7 @@ function renderBooks() {
             <div style="min-width:0;">
               <div class="row-text-scrim">
                 <div style="font-weight:600; display:flex; align-items:center; gap:5px; min-width:0;"><span style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${esc(s.title)}</span>${isSeriesFull(s) ? `<span class="hanko-inline">FULL</span>` : ""}</div>
-                <div class="small-muted" style="margin-top:2px;">${esc(s.publisher)} · ${esc(s.category)} · ${secCount} mục</div>
+                <div class="small-muted" style="margin-top:2px;">${esc(s.publisher)}${s.distributor ? ` · ${esc(s.distributor)}` : ""} · ${esc(s.category)} · ${secCount} mục</div>
               </div>
             </div>
             <div class="row-text-scrim is-right" style="text-align:right; align-items:flex-end;">
@@ -4328,8 +4515,9 @@ function openSeriesForm(existingId = null, initialMode = "single") {
   let currentCover = resolveImg(s?.cover || "");
   let currentCoverPosY = getCoverPosY(s);
   const last = { ...DEFAULT_STATE.lastEntry, ...(state.lastEntry || {}) };
-  const defCat = s ? s.category : filters.bookGroup === "sach" ? "Sách" : last.category || "Manga";
+  const defCat = s ? s.category : filters.bookGroup === "sach" ? "Sách" : last.category || "Truyện tranh";
   const defPub = s ? s.publisher : last.publisher || "Kim Đồng";
+  const defDist = s ? (s.distributor || "") : "";
   const defSecName = defCat === "Sách" ? "Sách chữ" : last.sectionName || "Bản thường";
   const isCreate = !s;
 
@@ -4401,9 +4589,19 @@ function openSeriesForm(existingId = null, initialMode = "single") {
         <label>Tên bộ truyện / Đầu sách *</label>
         <input name="title" id="seriesTitleInput" required value="${esc(s?.title || "")}" placeholder="VD: Dungeon Meshi, Chainsaw Man, Rừng Na Uy..." />
       </div>
-      <div class="field">
-        <label>Tác giả (tuỳ chọn)</label>
-        <input name="author" id="seriesAuthorInput" value="${esc(s?.author || "")}" placeholder="VD: Tatsuki Fujimoto, Haruki Murakami..." />
+      <div class="form-row-2">
+        <div class="field">
+          <label>Tác giả (tuỳ chọn)</label>
+          <input name="author" id="seriesAuthorInput" value="${esc(s?.author || "")}" placeholder="VD: Tatsuki Fujimoto..." />
+        </div>
+        <div class="field">
+          <label>Danh mục</label>
+          <select name="category" id="seriesCatSel">
+            ${["Truyện tranh", "Light Novel", "Sách", "Artbook"]
+              .map((c) => `<option value="${c}" ${defCat === c ? "selected" : ""}>${c}</option>`)
+              .join("")}
+          </select>
+        </div>
       </div>
       <div class="form-row-2">
         <div class="field">
@@ -4411,12 +4609,8 @@ function openSeriesForm(existingId = null, initialMode = "single") {
           ${renderPublisherSelectFieldHtml({ name: "publisher", id: "seriesPubSel", selected: defPub })}
         </div>
         <div class="field">
-          <label>Danh mục</label>
-          <select name="category" id="seriesCatSel">
-            ${["Manga", "Light Novel", "Sách", "Artbook"]
-              .map((c) => `<option value="${c}" ${defCat === c ? "selected" : ""}>${c}</option>`)
-              .join("")}
-          </select>
+          <label>Nhà phát hành (tuỳ chọn)</label>
+          ${renderDistributorSelectFieldHtml({ name: "distributor", id: "seriesDistSel", selected: defDist })}
         </div>
       </div>
       <div class="form-row-2">
@@ -4473,10 +4667,6 @@ function openSeriesForm(existingId = null, initialMode = "single") {
         </div>
       </div>
       <div class="field">
-        <label>Tên khác / Từ khoá bắt tin NXB (cách nhau dấu phẩy, tuỳ chọn)</label>
-        <input name="aliases" value="${esc(s?.aliases || "")}" placeholder="VD: Mỹ Vị Hầm Ngục, Dungeon Meshi, JoJo, ORV..." />
-      </div>
-      <div class="field">
         <label>Ghi chú</label>
         <textarea name="note" placeholder="Bản in, bọc plastic, chỗ hay mua...">${esc(s?.note || "")}</textarea>
       </div>
@@ -4508,23 +4698,27 @@ function openSeriesForm(existingId = null, initialMode = "single") {
              ${renderPublisherSelectFieldHtml({ name: "", id: "batchPubSel", selected: defPub })}
            </div>
            <div class="field">
-             <label>Danh mục mặc định</label>
-             <select id="batchCatSel">
-               ${["Manga", "Light Novel", "Sách", "Artbook"]
-                 .map((c) => `<option value="${c}" ${defCat === c ? "selected" : ""}>${c}</option>`)
-                 .join("")}
-             </select>
+             <label>Nhà phát hành mặc định</label>
+             ${renderDistributorSelectFieldHtml({ name: "", id: "batchDistSel", selected: "" })}
            </div>
          </div>
          <div class="form-row-2">
            <div class="field">
+             <label>Danh mục mặc định</label>
+             <select id="batchCatSel">
+               ${["Truyện tranh", "Light Novel", "Sách", "Artbook"]
+                 .map((c) => `<option value="${c}" ${defCat === c ? "selected" : ""}>${c}</option>`)
+                 .join("")}
+             </select>
+           </div>
+           <div class="field">
              <label>Tên mục mặc định</label>
              <input id="batchSecInput" value="${esc(defSecName)}" placeholder="Bản thường" />
            </div>
-           <div class="field">
-             <label>Số tập mặc định (khi dòng chỉ ghi tên)</label>
-             <input id="batchDefVols" type="number" min="0" value="1" />
-           </div>
+         </div>
+         <div class="field">
+           <label>Số tập mặc định (khi dòng chỉ ghi tên)</label>
+           <input id="batchDefVols" type="number" min="0" value="1" />
          </div>
          <div class="form-row-2">
            <div class="field">
@@ -4559,6 +4753,7 @@ function openSeriesForm(existingId = null, initialMode = "single") {
     const singleForm = body.querySelector("#seriesForm");
     const batchForm = body.querySelector("#batchSeriesForm");
     wirePublisherSelectField(singleForm);
+    wireDistributorSelectField(singleForm);
     const previewBox = body.querySelector("#coverPreviewBox");
     const clearBtn = body.querySelector("#clearCoverBtn");
 
@@ -4668,6 +4863,17 @@ function openSeriesForm(existingId = null, initialMode = "single") {
     const qEnable = body.querySelector("#quickVolEnable");
     const qFields = body.querySelector("#quickVolFields");
     const qSecIn = body.querySelector("#quickSecNameInput");
+    const catSelEl = body.querySelector("#seriesCatSel");
+    let qSecTouched = false;
+    if (qSecIn) qSecIn.addEventListener("input", () => { qSecTouched = true; });
+    if (catSelEl && qSecIn) {
+      catSelEl.addEventListener("change", () => {
+        if (qSecTouched) return;
+        const nextDef = catSelEl.value === "Sách" ? "Sách chữ" : (last.sectionName || "Bản thường");
+        qSecIn.value = nextDef;
+        if (typeof updateQuickVolPreview === "function") updateQuickVolPreview();
+      });
+    }
     const qFromIn = body.querySelector("#quickFromIn");
     const qToIn = body.querySelector("#quickToIn");
     const qPriceIn = body.querySelector("#quickCoverPriceIn");
@@ -4722,6 +4928,7 @@ function openSeriesForm(existingId = null, initialMode = "single") {
       const title = fd.get("title").trim();
       if (!title) return;
       const publisher = resolvePublisherSelectValue(body.querySelector("#seriesPubSel"), "Khác");
+      const distributor = resolveDistributorSelectValue(body.querySelector("#seriesDistSel"));
       const category = fd.get("category");
 
       if (s) {
@@ -4729,10 +4936,10 @@ function openSeriesForm(existingId = null, initialMode = "single") {
         s.title = title;
         s.author = (fd.get("author") || "").trim();
         s.publisher = publisher;
+        s.distributor = distributor;
         s.category = category;
         s.status = fd.get("status");
         s.totalVolumes = Math.max(0, Math.round(Number(fd.get("totalVolumes")) || 0));
-        s.aliases = (fd.get("aliases") || "").trim();
         s.note = fd.get("note").trim();
         s.cover = currentCover;
         s.coverPosY = currentCoverPosY;
@@ -4753,10 +4960,11 @@ function openSeriesForm(existingId = null, initialMode = "single") {
         title,
         author: (fd.get("author") || "").trim(),
         publisher,
+        distributor,
         category,
         status: fd.get("status"),
         totalVolumes: Math.max(0, Math.round(Number(fd.get("totalVolumes")) || 0)),
-        aliases: (fd.get("aliases") || "").trim(),
+        aliases: "",
         note: fd.get("note").trim(),
         cover: currentCover,
         coverPosY: currentCoverPosY,
@@ -4836,6 +5044,7 @@ function openSeriesForm(existingId = null, initialMode = "single") {
     if (batchForm) {
       const linesIn = body.querySelector("#batchLinesInput");
       const bPub = body.querySelector("#batchPubSel");
+      const bDist = body.querySelector("#batchDistSel");
       const bCat = body.querySelector("#batchCatSel");
       const bSec = body.querySelector("#batchSecInput");
       const bDefVols = body.querySelector("#batchDefVols");
@@ -4888,6 +5097,7 @@ function openSeriesForm(existingId = null, initialMode = "single") {
       });
 
       wirePublisherSelectField(batchForm, () => updateBatchPreview());
+      wireDistributorSelectField(batchForm);
       [linesIn, bPub, bCat, bSec, bDefVols, bDefPrice, bDefCk].forEach((el) =>
         el.addEventListener("input", updateBatchPreview)
       );
@@ -4899,6 +5109,7 @@ function openSeriesForm(existingId = null, initialMode = "single") {
       batchForm.addEventListener("submit", (e) => {
         e.preventDefault();
         resolvePublisherSelectValue(bPub, "Khác");
+        const batchDistributor = resolveDistributorSelectValue(bDist);
         const defs = getBatchDefaults();
         const items = parseBatchSeriesLines(linesIn.value, defs);
         if (!items.length) {
@@ -4916,6 +5127,7 @@ function openSeriesForm(existingId = null, initialMode = "single") {
             id: uid(),
             title: it.title,
             publisher: it.publisher,
+            distributor: batchDistributor,
             category: defs.category,
             status: "Đang theo",
             aliases: "",
@@ -4964,7 +5176,7 @@ function openSeriesForm(existingId = null, initialMode = "single") {
   });
 }
 
-// Cấp 1 bên trong Manga / Sách: Quản lý CÁC MỤC (Manga, Boxset, Limited, Tái bản...)
+// Cấp 1 bên trong Truyện / Sách: Quản lý CÁC MỤC (Truyện tranh, Boxset, Limited, Tái bản...)
 
 /* ===== books-volumes.js ===== */
 
@@ -5009,7 +5221,7 @@ async function openSeriesDetail(seriesId) {
         .join("")}</div>`
     : `<div class="empty" style="padding:20px 14px; margin:10px 0;">
          <div class="empty-title" style="font-size:13px;">Chưa có mục nào</div>
-         <div class="empty-desc" style="margin-bottom:10px;">Tạo các mục như <strong>Manga</strong>, <strong>Boxset</strong>, <strong>Limited</strong>, <strong>Tái bản</strong>... (kèm ảnh mục) rồi bấm vào để thêm tập và giá.</div>
+         <div class="empty-desc" style="margin-bottom:10px;">Tạo các mục như <strong>Truyện tranh</strong>, <strong>Boxset</strong>, <strong>Limited</strong>, <strong>Tái bản</strong>... (kèm ảnh mục) rồi bấm vào để thêm tập và giá.</div>
          <button type="button" class="btn btn-sm btn-primary" id="emptyCreateSecBtn">+ Tạo mục đầu tiên</button>
        </div>`;
 
@@ -5028,11 +5240,12 @@ async function openSeriesDetail(seriesId) {
           ${s.author ? `<div class="small-muted" style="margin-top:2px;">Tác giả: ${esc(s.author)}</div>` : ""}
           <div style="display:flex; flex-wrap:wrap; gap:5px; margin-top:6px;">
             <span class="tag">${esc(s.publisher)}</span>
+            ${s.distributor ? `<span class="tag">NPH: ${esc(s.distributor)}</span>` : ""}
             <span class="tag">${esc(s.category)}</span>
             <span class="tag">${esc(s.status || "Đang theo")}</span>
           </div>
           <div class="mono small-muted" style="margin-top:8px;">
-            ${sections.length} mục · ${allVols.length} tập · Thực chi ${fmtMoney(totalPaid)}<br/>
+            ${sections.length} mục · ${allVols.length} tập${Number(s.totalVolumes) > 0 ? ` (${getDistinctVolumeCount(s)}/${Math.round(Number(s.totalVolumes))} bộ)` : ""} · Thực chi ${fmtMoney(totalPaid)}<br/>
             Giá bìa ${fmtMoney(totalCover)} (${diff >= 0 ? `tiết kiệm ${fmtMoney(diff)}` : `chênh +${fmtMoney(-diff)}`})
           </div>
         </div>
@@ -5133,14 +5346,14 @@ async function openSectionForm(seriesId, sectionId = null) {
   if (!s) return;
   const sec = sectionId ? (s.sections || []).find((x) => x.id === sectionId) : null;
   if (sec?.image) await ensureImgKeysLoaded([sec.image]);
-  const presets = ["Manga", "Bản thường", "Boxset", "Limited", "Tái bản", "Bìa cứng", "Artbook", "Sách chữ"];
+  const presets = ["Truyện tranh", "Bản thường", "Boxset", "Limited", "Tái bản", "Bìa cứng", "Artbook", "Sách chữ"];
   let currentSecImg = resolveImg(sec?.image || "");
 
   const html = `
     <form id="sectionForm" class="form-grid">
       <div class="field">
         <label>Tên mục *</label>
-        <input name="name" id="secNameInput" required value="${esc(sec?.name || "")}" placeholder="VD: Manga, Boxset, Limited, Tái bản..." />
+        <input name="name" id="secNameInput" required value="${esc(sec?.name || "")}" placeholder="VD: Truyện tranh, Boxset, Limited, Tái bản..." />
         <div class="preset-chips">
           ${presets.map((p) => `<button type="button" class="preset-chip" data-preset="${esc(p)}">${esc(p)}</button>`).join("")}
         </div>
@@ -5301,9 +5514,6 @@ async function openSectionDetail(seriesId, sectionId) {
   const missing = isSpecialSection(sec) ? [] : findMissingVolumes(vols);
   const viewMode = state.volView || "cards";
   const secImg = resolveImg(sec.image);
-  const maxNum = vols.reduce((m, x) => Math.max(m, Math.floor(Number(x.number) || 0)), 0);
-  const nextQuickNum = maxNum + 1;
-  const lastVol = vols[vols.length - 1];
 
   const missingHtml = missing.length
     ? `<div class="missing-strip">
@@ -5822,17 +6032,12 @@ function openBatchDateModal(seriesId, sectionId = null) {
       const chosenDate = dateIn.value || todayISO();
       const tagTxt = (memTagIn.value || "").trim();
       const keepLegacy = Boolean(keepLegacyChk.checked);
-      const curYM = todayISO().slice(0, 7);
-      const isPastMonth = chosenDate.slice(0, 7) !== curYM;
-
       pushUndo(`chỉnh ngày mua ${targets.length} tập (${s.title})`);
       targets.forEach((v) => {
         v.date = chosenDate;
         v.dateCustom = true;
         if (tagTxt) v.memoryTag = tagTxt;
-        if (keepLegacy) v.isLegacy = true;
-        else if (isPastMonth) v.isLegacy = false;
-        else v.isLegacy = false;
+        v.isLegacy = keepLegacy;
       });
       saveState();
       renderBooks();
@@ -6261,17 +6466,21 @@ function openBulkVolumeForm(seriesId, sectionId) {
 
       <div class="form-row-2">
         <div class="field">
-          <label>Ngày mua</label>
-          <input name="date" type="date" value="${todayISO()}" />
+          <label>Ngày mua (đồng bộ Kỷ niệm)</label>
+          <input name="date" id="bulkDateInput" type="date" value="${todayISO()}" />
         </div>
         <div class="field">
-          <label>Ghi chú</label>
-          <input name="note" placeholder="VD: Box cứng + postcard..." />
+          <label>Nhãn kỷ niệm đợt mua (tuỳ chọn)</label>
+          <input name="memoryTag" placeholder="VD: Chốt boxset, Săn ở Fes..." />
         </div>
+      </div>
+      <div class="field">
+        <label>Ghi chú</label>
+        <input name="note" placeholder="VD: Box cứng + postcard..." />
       </div>
       <label class="check-inline">
         <input type="checkbox" id="bulkLegacyChk" />
-        <span>Mua từ trước (không tính vào hạn mức tháng này)</span>
+        <span>Mua từ trước (không trừ hạn mức tháng này — vẫn đồng bộ Kỷ niệm theo ngày mua)</span>
       </label>
 
       <div class="modal-actions" style="justify-content:space-between;">
@@ -6292,6 +6501,9 @@ function openBulkVolumeForm(seriesId, sectionId) {
     const imgPrev = body.querySelector("#bulkImgPreview");
     const clearImgBtn = body.querySelector("#clearBulkImgBtn");
     const bulkCkRow = body.querySelector("#bulkCkRow");
+    const bulkDateIn = body.querySelector("#bulkDateInput");
+    let bulkDateTouched = false;
+    if (bulkDateIn) bulkDateIn.addEventListener("change", () => { bulkDateTouched = true; });
 
     const updateUI = () => {
       const isTotal = modeSel.value === "total";
@@ -6414,6 +6626,8 @@ function openBulkVolumeForm(seriesId, sectionId) {
       }
       const isTotal = modeSel.value === "total";
       pushUndo(`thêm tập ${f}–${t} (${s.title})`);
+      const chosenBulkDate = form.date.value || todayISO();
+      const bulkIsLegacy = Boolean(body.querySelector("#bulkLegacyChk")?.checked);
       const count = addBatchVolumesToSection(sec, {
         from: f,
         to: t,
@@ -6421,8 +6635,10 @@ function openBulkVolumeForm(seriesId, sectionId) {
         coverInput: isTotal ? form.totalCover.value : form.unitCover.value,
         paidInput: form.totalPaid.value,
         discount: form.discount.value,
-        date: form.date.value || todayISO(),
-        isLegacy: Boolean(body.querySelector("#bulkLegacyChk")?.checked),
+        date: chosenBulkDate,
+        dateCustom: Boolean(bulkDateTouched || chosenBulkDate !== todayISO() || !bulkIsLegacy),
+        memoryTag: (form.memoryTag?.value || "").trim(),
+        isLegacy: bulkIsLegacy,
         image: sharedImg,
         note: form.note.value.trim(),
       });

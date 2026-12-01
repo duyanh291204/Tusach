@@ -1998,7 +1998,6 @@ async function initApp() {
   }
   applyTheme();
   applyFxLevel();
-  applySoundUI();
   applyCatVisibility();
   if (ok) {
     updateUndoBtnUI();
@@ -3121,8 +3120,8 @@ function updateBudgetVaultCat(ratio) {
   if (track) track.classList.toggle("no-cat", state.catEnabled === false);
   const barEl = document.getElementById("budgetBar");
   if (barEl) {
-    barEl.classList.toggle("warn", budgetCat.ratio >= 0.5 && budgetCat.ratio < 1.0);
-    barEl.classList.toggle("over", budgetCat.ratio >= 1.0);
+    barEl.classList.toggle("warn", budgetCat.ratio >= 0.5 && budgetCat.ratio <= 1.0);
+    barEl.classList.toggle("over", budgetCat.ratio > 1.0);
   }
   const wrap = document.getElementById("budgetCatWrap");
   if (wrap) {
@@ -3143,7 +3142,7 @@ function updateBudgetVaultCat(ratio) {
               playPaperBrush(1520, 0.055, 0.042, 0.34, 0x8812);
             }
             SFX.catCoin();
-          } else if (budgetCat.ratio < 1.0) {
+          } else if (budgetCat.ratio <= 1.0) {
             budgetCat.tapAction = "eatNoodle";
             budgetCat.tapDuration = 4.2;
             budgetCat.tapTimer = 4.2;
@@ -3174,7 +3173,7 @@ function updateBudgetVaultCat(ratio) {
         },
         onPetEnd: () => {
           budgetCat.isPetting = false;
-          budgetCat.bellyDuration = budgetCat.ratio < 0.5 ? 4.0 : budgetCat.ratio < 1.0 ? 3.8 : 3.6;
+          budgetCat.bellyDuration = budgetCat.ratio < 0.5 ? 4.0 : budgetCat.ratio <= 1.0 ? 3.8 : 3.6;
           budgetCat.bellyTimer = budgetCat.bellyDuration;
           if (budgetCat.ratio < 0.5) SFX.catCoin();
         },
@@ -3256,8 +3255,8 @@ function ensureBudgetCatLoop() {
       // Bên trong thanh hạn mức lớn:
       // - 50% đến trước lúc sát vách phải (rawEdgeX < cw - 48): Nori đứng bên phải mép thanh, ĐẨY thẳng 2 tay vào thành hạn mức về bên trái!
       // - Khi thanh đẩy sát người (rawEdgeX >= cw - 48, ~85%–99%): Nori đứng bên trái mép thanh, túm trực tiếp 2 tay vào mép thanh (không dây) & NGẢ NGƯỜI RA SAU kéo về!
-      const isPullMode = r >= 0.5 && r < 1.0 && rawEdgeX >= cw - 48;
-      const isPushMode = r >= 0.5 && r < 1.0 && !isPullMode;
+      const isPullMode = r >= 0.5 && r <= 1.0 && rawEdgeX >= cw - 48;
+      const isPushMode = r >= 0.5 && r <= 1.0 && !isPullMode;
       const isStrainMode = isPushMode || isPullMode;
 
       // Nhịp đẩy (50%–~84%)
@@ -3290,7 +3289,7 @@ function ensureBudgetCatLoop() {
       const strainFaceDir = isPullMode ? 0.78 : isPushMode ? -0.82 : 0;
       const strainIntensity = isPullMode ? pullHeave : isPushMode ? pushPulse : 0;
 
-      const baseIdleX = r >= 1.0
+      const baseIdleX = r > 1.0
         ? Math.max(44, cw - 28)
         : isPullMode
         ? Math.max(26, rawEdgeX - 19.6)
@@ -3305,7 +3304,7 @@ function ensureBudgetCatLoop() {
         targetX = Math.max(40, Math.min(cw - 26, baseIdleX));
       } else if (r < 0.5 && (budgetCat.isPetting || budgetCat.bellyTimer > 0)) {
         targetX = Math.max(36, Math.min(cw - 36, baseIdleX));
-      } else if (r < 1.0 && (budgetCat.isPetting || budgetCat.bellyTimer > 0)) {
+      } else if (r <= 1.0 && (budgetCat.isPetting || budgetCat.bellyTimer > 0)) {
         targetX = Math.max(32, Math.min(cw - 32, baseIdleX));
       } else if (budgetCat.bellyTimer > 0) {
         targetX = Math.max(28, Math.min(cw - 28, baseIdleX));
@@ -3567,11 +3566,11 @@ function ensureBudgetCatLoop() {
         const petSq = (-0.1 + Math.sin(budgetCat.clock * 3.0) * 0.022) * pm + strainSqVal * strainRem;
         const petTilt = Math.sin(budgetCat.clock * 6.8) * 0.055 * pm + strainTiltVal * strainRem;
         const petX = cx + strainShiftX * strainRem;
-        const bedLift = r < 0.5 ? 3.8 * pm : r < 1.0 ? 1.4 * pm : 0;
+        const bedLift = r < 0.5 ? 3.8 * pm : r <= 1.0 ? 1.4 * pm : 0;
         const petY = (baseGroundY - bedLift) * pm + strainGroundY * (1 - pm);
         if (r < 0.5) {
           drawMoneyPileBed(ctx, petX, 48.2, pm, propInk, budgetCat.clock, "back");
-        } else if (r < 1.0) {
+        } else if (r <= 1.0) {
           drawSparseBillsBed(ctx, petX, 48.2, pm, propInk, budgetCat.clock, "back");
         }
         drawExactNoriBase(ctx, {
@@ -3588,7 +3587,7 @@ function ensureBudgetCatLoop() {
         if (r < 0.5) {
           drawCashBundleMini(ctx, petX + Math.sin(petTilt) * 21.5, petY - Math.cos(petTilt) * 23.8 + pm * 2.1, petTilt * 0.95, propInk, 1.0, 1.0);
           drawMoneyPileBed(ctx, petX, 48.2, pm, propInk, budgetCat.clock, "front");
-        } else if (r < 1.0) {
+        } else if (r <= 1.0) {
           drawThinCashMini(ctx, petX + Math.sin(petTilt) * 21.5, petY - Math.cos(petTilt) * 22.8 + pm * 2.1, petTilt * 0.95, propInk, 1.0, 1.0, budgetCat.clock * 4.2);
           drawSparseBillsBed(ctx, petX, 48.2, pm, propInk, budgetCat.clock, "front");
         } else {
@@ -3614,7 +3613,7 @@ function ensureBudgetCatLoop() {
         const env = inEnv * outEnv;
         const isExitingBelly = rem < 0.48;
         const richPileMix = r < 0.5 ? Math.min(1, Math.max(smoothstep01(0, 0.20, elapsed), budgetCat.petMix)) * outEnv : 0;
-        const sparseBedMix = r >= 0.5 && r < 1.0 ? Math.min(1, Math.max(smoothstep01(0, 0.20, elapsed), budgetCat.petMix)) * outEnv : 0;
+        const sparseBedMix = r >= 0.5 && r <= 1.0 ? Math.min(1, Math.max(smoothstep01(0, 0.20, elapsed), budgetCat.petMix)) * outEnv : 0;
 
         const fallDir = cx > cw * 0.52 ? -1 : 1;
         const dropP = smoothstep01(0.02, 0.44, elapsed);
@@ -3628,7 +3627,7 @@ function ensureBudgetCatLoop() {
 
         if (r < 0.5 && richPileMix > 0.03) {
           drawMoneyPileBed(ctx, cx, 48.2, richPileMix, propInk, budgetCat.clock, "back");
-        } else if (r >= 0.5 && r < 1.0 && sparseBedMix > 0.03) {
+        } else if (r >= 0.5 && r <= 1.0 && sparseBedMix > 0.03) {
           drawSparseBillsBed(ctx, cx, 48.2, sparseBedMix, propInk, budgetCat.clock, "back");
         }
 
@@ -3636,7 +3635,7 @@ function ensureBudgetCatLoop() {
           const bellyRoll = smoothstep01(0.22, 0.58, env);
           drawExactBellyUpNori(ctx, {
             x: cx,
-            y: r < 0.5 ? 46.2 - 5.0 * richPileMix : r < 1.0 ? 46.2 - 1.6 * sparseBedMix : 46.2,
+            y: r < 0.5 ? 46.2 - 5.0 * richPileMix : r <= 1.0 ? 46.2 - 1.6 * sparseBedMix : 46.2,
             clock: budgetCat.clock,
             isPetting: r < 0.5,
             scaleX: 1.0 + (1 - bellyRoll) * 0.14,
@@ -3644,7 +3643,7 @@ function ensureBudgetCatLoop() {
           });
           ctx.save();
           ctx.globalAlpha = env;
-          drawPettingHeartsOverlay(ctx, cx, r < 0.5 ? 14 : r < 1.0 ? 17 : 19, budgetCat.clock);
+          drawPettingHeartsOverlay(ctx, cx, r < 0.5 ? 14 : r <= 1.0 ? 17 : 19, budgetCat.clock);
           ctx.restore();
         } else {
           // Chuyển mượt không khựng: lúc bắt đầu nằm giữ nguyên dáng lim dim hạ xuống; chỉ lúc đứng dậy mới hòa mượt về dáng đẩy/kéo!
@@ -3692,7 +3691,7 @@ function ensureBudgetCatLoop() {
           if (richPileMix > 0.03) {
             drawMoneyPileBed(ctx, cx, 48.2, richPileMix, propInk, budgetCat.clock, "front");
           }
-        } else if (r < 1.0) {
+        } else if (r <= 1.0) {
           const headStrainMix = isStrainMode && isExitingBelly ? (1 - propBesideMix) : 0;
           const headX = cx + strainShiftX * headStrainMix + Math.sin(strainTiltVal * headStrainMix) * 21.5;
           const headY = ((baseGroundY - 1.4 * sparseBedMix) * (1 - headStrainMix) + strainGroundY * headStrainMix) - Math.cos(strainTiltVal * headStrainMix) * 22.8;
@@ -4983,7 +4982,7 @@ async function openTimelapseModal(initialMode = null) {
       totalGiftSpentAll += Math.max(0, Number(it.price) || 0);
       if (it.status === "Đã có") totalGiftOwnedQty += q;
       const dStr = it.date && /^\d{4}-\d{2}-\d{2}/.test(it.date) ? it.date.slice(0, 10) : (g.createdAt || todayISO());
-      const inMem = !it.isLegacy;
+      const inMem = Boolean(it.dateCustom || !it.isLegacy);
       if (inMem && /^\d{4}-\d{2}/.test(dStr)) {
         monthKeysSet.add(dStr.slice(0, 7));
         yearKeysSet.add(dStr.slice(0, 4));
@@ -5099,7 +5098,7 @@ async function openTimelapseModal(initialMode = null) {
         mediaHtml: firstCover
           ? `<div class="mem-polaroid"><img src="${esc(firstCover)}" alt="" /><div class="mem-polaroid-cap mono">${esc(fmtDateVN(firstEntry.date))}</div></div>`
           : "",
-        pills: [fmtDateVN(firstEntry.date), firstEntry.series?.publisher || "Tủ Sách", firstEntry.series?.category || "Manga"],
+        pills: [fmtDateVN(firstEntry.date), firstEntry.series?.publisher || "Tủ Sách", firstEntry.series?.category || "Truyện tranh"],
       },
     ];
 
@@ -7650,7 +7649,6 @@ async function _openCloudSyncModalInner() {
         saveState();
         applyTheme();
         applyFxLevel();
-        applySoundUI();
         applyCatVisibility();
         renderAll();
         SFX.success();

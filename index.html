@@ -10,7 +10,7 @@
   <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
   <link rel="icon" type="image/png" href="./apple-touch-icon.png" />
   <link rel="manifest" href="./manifest.json" />
-  <title>Tủ Sách — Manga, Sách & Quà</title>
+  <title>Tủ Sách — Truyện tranh, Sách & Quà</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
@@ -310,12 +310,6 @@ a {
   opacity: 0.85;
 }
 
-.btn-accent {
-  background: var(--accent);
-  color: #FFFFFF;
-  border-color: var(--accent);
-}
-
 .btn-danger {
   color: var(--danger);
   border-color: var(--danger);
@@ -361,12 +355,6 @@ a {
   background: var(--active-bg);
   color: var(--active-ink);
   border-color: var(--active-border);
-}
-
-.chip.accent-active {
-  background: var(--accent);
-  color: #FFFFFF;
-  border-color: var(--accent);
 }
 
 /* Section header row */
@@ -934,13 +922,6 @@ a {
   font-weight: 600;
   line-height: 1.35;
   margin: 0 0 5px;
-}
-
-.news-summary {
-  font-size: 12.5px;
-  color: var(--muted);
-  margin: 0;
-  line-height: 1.45;
 }
 
 .news-thumb {
@@ -1823,17 +1804,6 @@ a {
   color: var(--ink);
 }
 
-.vol-card-badge {
-  position: absolute;
-  bottom: 4px;
-  right: 4px;
-  background: rgba(20, 19, 18, 0.85);
-  color: #F6F5F1;
-  font-size: 10px;
-  padding: 1px 5px;
-  border-radius: 1px;
-}
-
 .vol-card-body {
   padding: 5px 6px;
   width: 100%;
@@ -1901,27 +1871,6 @@ a {
   background: var(--surface-2);
 }
 
-.gift-group-thumb {
-  width: 44px;
-  height: 62px;
-  border: 1px solid var(--line);
-  background: var(--surface-2);
-  overflow: hidden;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 10px;
-  color: var(--muted);
-  flex-shrink: 0;
-}
-
-.gift-group-thumb img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-}
-
 .crumb-bar {
   display: flex;
   align-items: center;
@@ -1973,21 +1922,6 @@ a {
   color: var(--ink);
   font-size: 11.5px;
   outline: none;
-}
-
-.save-status {
-  font-size: 10.5px;
-  color: var(--muted);
-  white-space: nowrap;
-}
-
-.save-status.saving {
-  color: var(--amber);
-}
-
-.save-status.error {
-  color: var(--danger);
-  font-weight: 600;
 }
 
 .ck-row {
@@ -2170,8 +2104,7 @@ a {
   opacity: 0.86;
 }
 
-.btn-primary:active, .btn-primary.is-pressed,
-.btn-accent:active, .btn-accent.is-pressed {
+.btn-primary:active, .btn-primary.is-pressed {
   transform: scale(0.94);
   opacity: 0.84;
   box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.32);
@@ -2480,27 +2413,6 @@ body {
   100% { transform: scale(1) rotate(0deg); }
 }
 
-.save-flash {
-  animation: saveFlashPop 0.42s cubic-bezier(0.34, 1.56, 0.64, 1);
-  color: var(--forest) !important;
-}
-
-@keyframes saveFlashPop {
-  0% { transform: scale(0.88); opacity: 0.5; }
-  50% { transform: scale(1.12); opacity: 1; }
-  100% { transform: scale(1); opacity: 1; }
-}
-
-.status-pop {
-  animation: badgePop 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
-}
-
-@keyframes badgePop {
-  0% { transform: scale(0.78); }
-  60% { transform: scale(1.12); }
-  100% { transform: scale(1); }
-}
-
 /* Cropper smooth entrance */
 .crop-backdrop {
   -webkit-backdrop-filter: blur(6px);
@@ -2600,12 +2512,6 @@ body {
   to { opacity: 1; transform: scale(1); }
 }
 
-
-/* Sound toggle button on topbar */
-.icon-btn.sound-off {
-  color: var(--muted);
-  opacity: 0.72;
-}
 
 /* Quick Cover AI Modal Styles */
 .qc-grid {
@@ -2976,39 +2882,6 @@ body {
   contain: layout style;
 }
 
-/* Tầng 1: Thanh gỗ đỉnh kệ chứa tiêu đề TẦNG 1 */
-.shelf-bay-meta.is-top-bar {
-  position: relative;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 7px 12px;
-  margin-bottom: 0;
-  border-radius: 5px 5px 3px 3px;
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  background: linear-gradient(180deg, #E2C695 0%, #CCA972 52%, #B68F56 100%);
-  border: 1px solid rgba(140, 100, 48, 0.40);
-  color: #3E2A15;
-  box-shadow: 0 3px 10px rgba(84, 56, 22, 0.16), inset 0 1px 0 rgba(255, 248, 232, 0.55);
-}
-
-[data-theme="dark"] .shelf-bay-meta.is-top-bar {
-  background: linear-gradient(180deg, #34302C 0%, #262320 52%, #1C1A18 100%);
-  border-color: rgba(255, 244, 220, 0.10);
-  color: rgba(238, 232, 222, 0.88);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 244, 220, 0.10);
-}
-
-[data-theme="midnight"] .shelf-bay-meta.is-top-bar {
-  background: linear-gradient(180deg, #21324B 0%, #172539 52%, #111C2D 100%);
-  border-color: rgba(165, 200, 245, 0.18);
-  color: rgba(226, 238, 252, 0.90);
-  box-shadow: 0 4px 12px rgba(4, 10, 20, 0.48), inset 0 1px 0 rgba(210, 232, 255, 0.14);
-}
-
 /* Tiêu đề từng tầng đồng bộ kích thước 100% giữa Tầng 1, Tầng 2, Tầng 3... */
 .shelf-bay-meta.is-floating {
   display: flex;
@@ -3204,10 +3077,6 @@ body {
   border-color: rgba(255, 255, 255, 0.11);
 }
 
-.shelf-spine-main.sp-gold {
-  border-top: 2px solid #E5C16C;
-}
-
 /* Đầu gáy NXB phía trên cùng — đồng bộ màu giá sách + hiệu ứng kính lõm */
 .sp-top-cap {
   position: relative;
@@ -3246,12 +3115,6 @@ body {
     inset 0 0 9px rgba(255, 255, 255, 0.15),
     inset 0 1px 0 rgba(255, 255, 255, 0.30);
   color: #F4F9FF;
-}
-
-.sp-gold-dot {
-  color: #F2D07D;
-  font-size: 8px;
-  line-height: 1;
 }
 
 /* Ảnh bìa tràn toàn bộ thân gáy phía dưới nắp NXB */
@@ -3610,7 +3473,7 @@ body {
 }
 
 /* ============================
-   5. QUY ĐỔI VẬT LÝ + HOÁ ĐƠN HIỆU SÁCH
+   5. QUY ĐỔI VẬT LÝ KỆ SÁCH
    ============================ */
 .phys-grid {
   display: grid;
@@ -3634,24 +3497,6 @@ body {
   font-size: 10.5px;
   color: var(--muted);
   margin-top: 2px;
-}
-
-.receipt-preview-box {
-  background: var(--surface-2);
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  padding: 14px;
-  display: flex;
-  justify-content: center;
-  overflow: hidden;
-}
-
-.receipt-preview-box img {
-  max-width: 100%;
-  max-height: 58dvh;
-  object-fit: contain;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
-  border-radius: 1px;
 }
 
 .divider {
@@ -5648,8 +5493,8 @@ body {
 .search-input,
 .search-wrap .search-input,
 .icon-btn:not(.undo-ready),
-.btn:not(.btn-primary):not(.btn-accent):not(.btn-danger):not(.is-open):not(.has-active),
-.chip:not(.active):not(.accent-active),
+.btn:not(.btn-primary):not(.btn-danger):not(.is-open):not(.has-active),
+.chip:not(.active),
 .ck-btn:not(.active),
 .preset-chip,
 .check-inline,
@@ -5684,7 +5529,7 @@ body {
     inset 0 1px 0 rgba(255, 232, 228, 0.72);
 }
 
-.chip:not(.active):not(.accent-active),
+.chip:not(.active),
 .ck-btn:not(.active),
 .preset-chip,
 .seg {
@@ -5722,7 +5567,6 @@ body {
 }
 
 .chip.active,
-.chip.accent-active,
 .ck-btn.active {
   border-radius: 7px;
 }
@@ -5738,8 +5582,8 @@ body {
 [data-theme="dark"] .search-input,
 [data-theme="dark"] .search-wrap .search-input,
 [data-theme="dark"] .icon-btn:not(.undo-ready),
-[data-theme="dark"] .btn:not(.btn-primary):not(.btn-accent):not(.btn-danger):not(.is-open):not(.has-active),
-[data-theme="dark"] .chip:not(.active):not(.accent-active),
+[data-theme="dark"] .btn:not(.btn-primary):not(.btn-danger):not(.is-open):not(.has-active),
+[data-theme="dark"] .chip:not(.active),
 [data-theme="dark"] .ck-btn:not(.active),
 [data-theme="dark"] .preset-chip,
 [data-theme="dark"] .check-inline,
@@ -5799,8 +5643,8 @@ body {
 [data-theme="midnight"] .search-input,
 [data-theme="midnight"] .search-wrap .search-input,
 [data-theme="midnight"] .icon-btn:not(.undo-ready),
-[data-theme="midnight"] .btn:not(.btn-primary):not(.btn-accent):not(.btn-danger):not(.is-open):not(.has-active),
-[data-theme="midnight"] .chip:not(.active):not(.accent-active),
+[data-theme="midnight"] .btn:not(.btn-primary):not(.btn-danger):not(.is-open):not(.has-active),
+[data-theme="midnight"] .chip:not(.active),
 [data-theme="midnight"] .ck-btn:not(.active),
 [data-theme="midnight"] .preset-chip,
 [data-theme="midnight"] .check-inline,
@@ -6078,7 +5922,7 @@ body {
             <div class="filter-panel-sec-lbl">Thể loại</div>
             <div class="chip-row" id="bookCatChips">
               <button class="chip active" data-cat="Tất cả">Mọi loại</button>
-              <button class="chip" data-cat="Manga">Manga</button>
+              <button class="chip" data-cat="Truyện tranh">Truyện tranh</button>
               <button class="chip" data-cat="Light Novel">Light Novel</button>
               <button class="chip" data-cat="Artbook">Artbook</button>
               <button class="chip" data-cat="Sách">Sách chữ</button>
@@ -6330,8 +6174,8 @@ body {
 
   <div class="toast" id="toast"></div>
   <input type="file" id="importFileInput" accept=".json,application/json" style="display:none" />
-  <script src="./app-core.js?v=10"></script>
-  <script src="./app-tabs.js?v=18"></script>
-  <script src="./app-extras.js?v=26"></script>
+  <script src="./app-core.js?v=12"></script>
+  <script src="./app-tabs.js?v=20"></script>
+  <script src="./app-extras.js?v=27"></script>
 </body>
 </html>
