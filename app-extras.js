@@ -105,6 +105,7 @@ function getNoriColorKey() {
 }
 
 function isLateNightHour() {
+  if (typeof state !== "undefined" && state && state.catNoSleep === true) return false;
   const hr = new Date().getHours();
   return hr >= 23 || hr < 5;
 }
@@ -1648,7 +1649,7 @@ window.addEventListener("resize", () => {
     _shelfResizeTimer = setTimeout(() => {
       const c = document.getElementById("booksContainer");
       if (!c) return;
-      const w = Math.max(300, Math.min(928, (c.clientWidth || window.innerWidth - 32) - 8));
+      const w = Math.max(300, Math.min(1080, (c.clientWidth || window.innerWidth - 32) - 8));
       const nextCols = w < 500 ? 7 : Math.max(8, Math.floor((w + 6) / 57));
       if (nextCols !== window._lastShelfCols) renderBooks();
     }, 120);
@@ -6948,28 +6949,65 @@ async function openTimelapseModal(initialMode = null) {
     };
     document.addEventListener("visibilitychange", onMemVis);
 
-    card.addEventListener("pointerdown", () => {
+    let memDownAt = 0;
+    let memDownX = 0;
+    let memDownY = 0;
+    let memDownId = null;
+
+    card.addEventListener("pointerdown", (e) => {
+      memDownAt = performance.now();
+      memDownX = e.clientX;
+      memDownY = e.clientY;
+      memDownId = e.pointerId;
       paused = true;
       stopStoryTick();
     });
     card.addEventListener("pointerup", (e) => {
+      const heldMs = performance.now() - memDownAt;
+      const movedDist = Math.hypot(e.clientX - memDownX, e.clientY - memDownY);
+      const isQuickTap = e.pointerId === memDownId && heldMs < 250 && movedDist < 12;
+      memDownId = null;
       paused = false;
-      const rect = card.getBoundingClientRect();
-      const relX = (e.clientX - rect.left) / Math.max(1, rect.width);
-      if (relX < 0.34) {
-        SFX.filter();
-        renderSlide(curIdx > 0 ? curIdx - 1 : 0);
-      } else {
-        SFX.filter();
-        if (curIdx < slides.length - 1) renderSlide(curIdx + 1);
-        else renderSlide(0);
+      if (isQuickTap) {
+        const rect = card.getBoundingClientRect();
+        const relX = (e.clientX - rect.left) / Math.max(1, rect.width);
+        if (relX < 0.34) {
+          SFX.filter();
+          renderSlide(curIdx > 0 ? curIdx - 1 : 0);
+        } else {
+          SFX.filter();
+          if (curIdx < slides.length - 1) renderSlide(curIdx + 1);
+          else renderSlide(0);
+        }
       }
       ensureStoryTick();
     });
     card.addEventListener("pointercancel", () => {
+      memDownId = null;
       paused = false;
       ensureStoryTick();
     });
+
+    const onMemKey = (e) => {
+      if (!card.isConnected) return;
+      if (e.target && e.target.closest && e.target.closest("input, select, textarea")) return;
+      if (e.key === "ArrowLeft") {
+        e.preventDefault();
+        SFX.filter();
+        renderSlide(curIdx > 0 ? curIdx - 1 : 0);
+      } else if (e.key === "ArrowRight") {
+        e.preventDefault();
+        SFX.filter();
+        if (curIdx < slides.length - 1) renderSlide(curIdx + 1);
+        else renderSlide(0);
+      } else if (e.key === " ") {
+        e.preventDefault();
+        paused = !paused;
+        if (paused) stopStoryTick();
+        else ensureStoryTick();
+      }
+    };
+    document.addEventListener("keydown", onMemKey);
 
     modeSwitch.addEventListener("click", () => setTimeout(ensureStoryTick, 0));
     monthSel.addEventListener("change", () => setTimeout(ensureStoryTick, 0));
@@ -6977,7 +7015,10 @@ async function openTimelapseModal(initialMode = null) {
 
     loadCurrentDeck();
     ensureStoryTick();
+    card._cleanupMemKey = () => document.removeEventListener("keydown", onMemKey);
   }, () => {
+    const cEl = document.getElementById("memCard");
+    if (cEl && typeof cEl._cleanupMemKey === "function") cEl._cleanupMemKey();
     if (onMemVis) {
       document.removeEventListener("visibilitychange", onMemVis);
       onMemVis = null;
@@ -7088,6 +7129,7 @@ async function openVolumeBookFlip(seriesId, sectionId, volId) {
       </div>
     </div>`;
 
+  let cleanupFlipKey = null;
   openModal(`${s.title} — ${v.title || `Tập ${v.number}`}`, html, (body) => {
     const bookEl = body.querySelector("#flip3dBook");
     const hintEl = body.querySelector("#flip3dHint");
@@ -7142,6 +7184,26 @@ async function openVolumeBookFlip(seriesId, sectionId, volId) {
       openVolumeBookFlip(seriesId, sectionId, volId);
       showToast(`Đã cập nhật ảnh Tập ${v.number}!`, { undoable: true });
     });
+
+    const onFlipKey = (e) => {
+      if (!bookEl.isConnected) return;
+      const cropBd = document.getElementById("cropBackdrop");
+      if (cropBd && cropBd.classList.contains("open")) return;
+      if (e.key === "ArrowLeft" && prevVol) {
+        e.preventDefault();
+        openVolumeBookFlip(seriesId, sectionId, prevVol.id);
+      } else if (e.key === "ArrowRight" && nextVol) {
+        e.preventDefault();
+        openVolumeBookFlip(seriesId, sectionId, nextVol.id);
+      } else if (e.key === " ") {
+        e.preventDefault();
+        setFlipped(!bookEl.classList.contains("is-open"));
+      }
+    };
+    document.addEventListener("keydown", onFlipKey);
+    cleanupFlipKey = () => document.removeEventListener("keydown", onFlipKey);
+  }, () => {
+    if (typeof cleanupFlipKey === "function") cleanupFlipKey();
   });
 }
 
@@ -7806,3 +7868,65 @@ document.addEventListener("visibilitychange", () => {
 });
 
 document.getElementById("cloudSyncBtn")?.addEventListener("click", openCloudSyncModal);
+// ============================
+// TỐI ƯU PC & IPAD (PHÍM TẮT + CUỘN NGANG BẰNG CON LĂN CHUỘT)
+// ============================
+document.addEventListener("keydown", (e) => {
+  const tag = e.target && e.target.tagName ? e.target.tagName.toLowerCase() : "";
+  const isTyping = tag === "input" || tag === "textarea" || tag === "select" || e.target?.isContentEditable;
+  const cropBd = document.getElementById("cropBackdrop");
+  const isModalOpen = Boolean(
+    (modalBackdrop && modalBackdrop.classList.contains("open")) ||
+    (cropBd && cropBd.classList.contains("open"))
+  );
+
+  // Ctrl+Z / Cmd+Z hoàn tác nhanh trên PC & iPad (khi không đang gõ chữ và không mở modal)
+  if ((e.ctrlKey || e.metaKey) && !e.shiftKey && (e.key === "z" || e.key === "Z")) {
+    if (!isTyping && !isModalOpen && typeof undoStack !== "undefined" && undoStack.length > 0) {
+      e.preventDefault();
+      performUndo();
+    }
+    return;
+  }
+
+  if (isTyping || isModalOpen || e.ctrlKey || e.metaKey || e.altKey) return;
+
+  // Nhấn "/" để nhảy ngay vào ô tìm kiếm của tab hiện tại
+  if (e.key === "/") {
+    const activeView = document.querySelector(".view.active");
+    const searchEl = activeView && activeView.querySelector(".search-input");
+    if (searchEl) {
+      e.preventDefault();
+      searchEl.focus();
+      searchEl.select?.();
+    }
+    return;
+  }
+
+  // Nhấn 1-4 để chuyển nhanh giữa 4 tab chính
+  if (e.key >= "1" && e.key <= "4") {
+    const idx = Number(e.key) - 1;
+    const btn = tabButtons[idx];
+    if (btn) {
+      e.preventDefault();
+      btn.click();
+    }
+  }
+});
+
+// Hỗ trợ cuộn ngang mượt bằng con lăn chuột trên PC cho dải chip lọc & dải ảnh chọn bộ
+document.addEventListener(
+  "wheel",
+  (e) => {
+    if (Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
+    const scroller = e.target && e.target.closest ? e.target.closest(".pin-cover-strip, .chip-row") : null;
+    if (!scroller || scroller.scrollWidth <= scroller.clientWidth + 4) return;
+    const canLeft = scroller.scrollLeft > 0;
+    const canRight = scroller.scrollLeft + scroller.clientWidth < scroller.scrollWidth - 1;
+    if ((e.deltaY < 0 && canLeft) || (e.deltaY > 0 && canRight)) {
+      e.preventDefault();
+      scroller.scrollLeft += e.deltaY;
+    }
+  },
+  { passive: false }
+);

@@ -852,7 +852,16 @@ function openQuickCoverModal(initialTab = "single") {
         });
       }
 
-      body.querySelector("#qcOpenSettingsBtn").addEventListener("click", openSettingsModal);
+      const hasAnyPickedQc = () => Boolean(frontAiObj || backAiObj || shelfAiObj || multiFiles.length);
+      if (typeof setModalDirtyGuard === "function") {
+        setModalDirtyGuard(() =>
+          hasAnyPickedQc() ? "Đóng bảng sẽ bỏ các ảnh vừa nạp ở đây. Tiếp tục?" : ""
+        );
+      }
+      body.querySelector("#qcOpenSettingsBtn").addEventListener("click", () => {
+        if (hasAnyPickedQc() && !confirm("Mở Cài đặt sẽ mất các ảnh vừa nạp ở đây. Tiếp tục?")) return;
+        openSettingsModal();
+      });
 
       const onPickFront = async (e) => {
         const f = e.target.files?.[0];
@@ -941,6 +950,7 @@ function openQuickCoverModal(initialTab = "single") {
       });
 
       multiClearBtn.addEventListener("click", () => {
+        if (multiFiles.length && !confirm(`Xoá hết ${multiFiles.length} ảnh đã chọn?`)) return;
         revokeMultiUrls();
         renderMultiPreview();
         updateButtons();
@@ -1294,7 +1304,13 @@ function openMultiCoverConfirmModal(results, opts = {}) {
       });
     });
 
-    body.querySelector("#mcBackMultiBtn").addEventListener("click", () => openQuickCoverModal("multi"));
+    if (typeof setModalDirtyGuard === "function") {
+      setModalDirtyGuard(() => "Đóng bảng sẽ mất kết quả AI vừa đọc. Tiếp tục?");
+    }
+    body.querySelector("#mcBackMultiBtn").addEventListener("click", () => {
+      if (!confirm("Chọn thêm ảnh sẽ bỏ kết quả AI vừa đọc hiện tại. Tiếp tục?")) return;
+      openQuickCoverModal("multi");
+    });
 
     body.querySelector("#multiCoverConfirmForm").addEventListener("submit", (e) => {
       e.preventDefault();
@@ -1476,7 +1492,13 @@ function openShelfBatchConfirmModal(rawItems, modelName = "", elapsedSec = "") {
     </form>`;
 
   openModal(`Kết quả quét kệ (${items.length} bộ)`, html, (body) => {
-    body.querySelector("#sbRetakeBtn").addEventListener("click", () => openQuickCoverModal("shelf"));
+    if (typeof setModalDirtyGuard === "function") {
+      setModalDirtyGuard(() => "Đóng bảng sẽ mất kết quả quét kệ AI vừa đọc. Tiếp tục?");
+    }
+    body.querySelector("#sbRetakeBtn").addEventListener("click", () => {
+      if (!confirm("Chụp kệ khác sẽ bỏ kết quả AI vừa quét. Tiếp tục?")) return;
+      openQuickCoverModal("shelf");
+    });
     body.querySelector("#shelfBatchForm").addEventListener("submit", (e) => {
       e.preventDefault();
       const fd = new FormData(e.target);
@@ -1622,6 +1644,7 @@ function openQuickCoverConfirmModal(info, initialCoverData = "", initialCoverFil
           <input type="file" id="qcConfFileIn" accept="image/*" style="display:none;" />
         </label>
         <button type="button" class="btn btn-sm btn-danger" id="qcConfClearBtn" style="${currentCoverData ? "" : "display:none;"}">Bỏ ảnh</button>
+        <button type="button" class="btn btn-sm" id="qcConfUndoImgBtn" style="display:none;">Hoàn tác ảnh</button>
       </div>
 
       <div class="form-row-2">
@@ -1743,11 +1766,38 @@ function openQuickCoverConfirmModal(info, initialCoverData = "", initialCoverFil
       });
     }
 
+    if (typeof setModalDirtyGuard === "function") {
+      setModalDirtyGuard(() =>
+        info.aiSuccess
+          ? "Đóng bảng sẽ mất kết quả AI vừa đọc. Tiếp tục?"
+          : (typeof modalDirty !== "undefined" && modalDirty ? "Bạn đang nhập dở — đóng bảng sẽ mất thông tin chưa lưu. Tiếp tục?" : "")
+      );
+    }
+
+    const qcConfUndoImgBtn = body.querySelector("#qcConfUndoImgBtn");
+    let clearedQcCoverBackup = "";
+
     clearBtn.addEventListener("click", () => {
+      if (currentCoverData) clearedQcCoverBackup = currentCoverData;
       currentCoverData = "";
       coverBox.innerHTML = "Chưa có";
       clearBtn.style.display = "none";
+      if (qcConfUndoImgBtn && clearedQcCoverBackup) qcConfUndoImgBtn.style.display = "";
+      showToast("Đã bỏ ảnh bìa — bấm 'Hoàn tác ảnh' nếu lỡ tay.");
     });
+
+    if (qcConfUndoImgBtn) {
+      qcConfUndoImgBtn.addEventListener("click", () => {
+        if (!clearedQcCoverBackup) return;
+        currentCoverData = clearedQcCoverBackup;
+        clearedQcCoverBackup = "";
+        coverBox.innerHTML = `<img src="${esc(currentCoverData)}" alt="" />`;
+        clearBtn.style.display = "";
+        qcConfUndoImgBtn.style.display = "none";
+        SFX.pop();
+        showToast("Đã khôi phục ảnh bìa.");
+      });
+    }
 
     body.querySelector("#qcConfFileIn").addEventListener("change", async (e) => {
       const f = e.target.files?.[0];
@@ -1761,11 +1811,15 @@ function openQuickCoverConfirmModal(info, initialCoverData = "", initialCoverFil
         currentCoverData = cropped;
         coverBox.innerHTML = `<img src="${esc(cropped)}" alt="" />`;
         clearBtn.style.display = "";
+        if (qcConfUndoImgBtn) qcConfUndoImgBtn.style.display = "none";
         SFX.pop();
       }
     });
 
-    body.querySelector("#qcRetakeBtn").addEventListener("click", () => openQuickCoverModal("single"));
+    body.querySelector("#qcRetakeBtn").addEventListener("click", () => {
+      if ((info.aiSuccess || currentCoverData) && !confirm("Chụp lại sẽ bỏ kết quả hiện tại. Tiếp tục?")) return;
+      openQuickCoverModal("single");
+    });
 
     const commitSave = (snapNext) => {
       if (!form.reportValidity()) return;
@@ -4957,6 +5011,20 @@ function renderMerch() {
         cabCat.ptrActive = false;
       }
     });
+    stageEl.addEventListener(
+      "wheel",
+      (e) => {
+        if (!cabinetIsOpen) return;
+        e.preventDefault();
+        const dx = Math.abs(e.deltaX) > 0.5 ? e.deltaX : e.shiftKey ? e.deltaY : e.deltaY * 0.85;
+        const dy = Math.abs(e.deltaX) > 0.5 ? e.deltaY * 0.55 : 0;
+        cabinetVelY = Math.max(-5.5, Math.min(5.5, cabinetVelY + dx * 0.012));
+        cabinetVelX = Math.max(-4.5, Math.min(4.5, cabinetVelX - dy * 0.01));
+        cabinetNeedsLayout = true;
+        resumeCabinetOrbitIfVisible();
+      },
+      { passive: false }
+    );
 
     const itemEls = [...stageEl.querySelectorAll(".cabinet-item")];
     startCabinetOrbit(stageEl, itemEls);
@@ -5285,6 +5353,7 @@ function openGiftGroupForm(groupId = null) {
     });
 
     body.querySelector("#cancelGgBtn").addEventListener("click", () => {
+      if (typeof checkModalDiscardConfirmed === "function" && !checkModalDiscardConfirmed()) return;
       if (g) openGiftGroupDetail(g.id);
       else closeModal();
     });
@@ -5685,6 +5754,7 @@ async function openGiftItemForm(groupId, giftId = null) {
     const delBtn = body.querySelector("#delGiftItemBtn");
     if (delBtn) {
       delBtn.addEventListener("click", () => {
+        if (!confirm(`Xoá quà "${it.name}"?`)) return;
         pushUndo(`xoá quà "${it.name}"`);
         g.gifts = (g.gifts || []).filter((x) => x.id !== giftId);
         saveState();
@@ -5980,6 +6050,7 @@ function renderNews() {
     btn.addEventListener("click", () => {
       const item = state.pinned.find((x) => x.id === btn.dataset.delWish);
       if (!item) return;
+      if (!confirm(`Xoá kèo "${item.title}" khỏi Wishlist?`)) return;
       pushUndo(`xoá kèo "${item.title}"`);
       state.pinned = state.pinned.filter((x) => x.id !== item.id);
       saveState();
@@ -6230,7 +6301,7 @@ function openManualPinForm(editId = null) {
       }
     });
 
-    body.querySelector("#cancelPinBtn").addEventListener("click", closeModal);
+    body.querySelector("#cancelPinBtn").addEventListener("click", requestCloseModal);
     body.querySelector("#manualPinForm").addEventListener("submit", (e) => {
       e.preventDefault();
       const fd = new FormData(e.target);
@@ -6460,7 +6531,7 @@ function openQuickImportFromNews(item) {
         qiPaid.value = Math.round(cp * (1 - pct / 100));
       });
     });
-    body.querySelector("#qiCancel").addEventListener("click", closeModal);
+    body.querySelector("#qiCancel").addEventListener("click", requestCloseModal);
     body.querySelector("#quickImportForm").addEventListener("submit", (e) => {
       e.preventDefault();
       const fd = new FormData(e.target);
@@ -6926,6 +6997,7 @@ function renderSpending(animateSpending = false) {
     pinContainer.querySelectorAll("[data-unpin]").forEach((btn) => {
       btn.addEventListener("click", () => {
         const targetPin = state.pinned.find((x) => x.id === btn.dataset.unpin);
+        if (!confirm(`Bỏ "${targetPin ? targetPin.title : "mục này"}" khỏi dự chi?`)) return;
         pushUndo(`bỏ ghim "${targetPin ? targetPin.title : "dự chi"}"`);
         state.pinned = state.pinned.filter((x) => x.id !== btn.dataset.unpin);
         saveState();
@@ -6999,6 +7071,13 @@ function openMarkLegacyModal() {
 
   openModal("Gom tủ cũ → Mua từ trước", html, (body) => {
     const applyLegacy = (mode) => {
+      const msg =
+        mode === "month"
+          ? `Chuyển ${thisMonthCount} mục tháng ${currentYM.slice(5)}/${currentYM.slice(0, 4)} sang "Mua từ trước"?`
+          : mode === "all"
+          ? `Chuyển toàn bộ ${allNonLegacyCount} mục trong tủ sang "Mua từ trước"?`
+          : `Bỏ nhãn "Mua từ trước" của ${legacyCount} mục về lại theo ngày mua?`;
+      if (!confirm(msg)) return;
       let changed = 0;
       const label =
         mode === "month"
@@ -7092,8 +7171,9 @@ function openSettingsModal() {
 
       <div class="field">
         <label>Mèo béo Nori (trên thanh Tất cả / Truyện / Sách)</label>
-        <div class="scope-switch" id="catEnableSwitch" style="margin-bottom:0;">
-          <button type="button" class="${state.catEnabled !== false ? "active" : ""}" data-caten="on">Hiện Nori</button>
+        <div class="scope-switch-3" id="catEnableSwitch" style="margin-bottom:0;">
+          <button type="button" class="${state.catEnabled !== false && !state.catNoSleep ? "active" : ""}" data-caten="on">Hiện Nori</button>
+          <button type="button" class="${state.catEnabled !== false && state.catNoSleep ? "active" : ""}" data-caten="awake">Không ngủ</button>
           <button type="button" class="${state.catEnabled === false ? "active" : ""}" data-caten="off">Ẩn tạm</button>
         </div>
         <div class="cat-color-row" id="catColorRow">
@@ -7213,12 +7293,32 @@ function openSettingsModal() {
       catEnSw.addEventListener("click", (e) => {
         const btn = e.target.closest("button[data-caten]");
         if (!btn) return;
-        state.catEnabled = btn.dataset.caten === "on";
+        const mode = btn.dataset.caten;
+        if (mode === "off") {
+          state.catEnabled = false;
+        } else if (mode === "awake") {
+          state.catEnabled = true;
+          state.catNoSleep = true;
+          if (typeof nori !== "undefined" && nori.state === "sleep") {
+            nori.state = "idle";
+            nori.idleTimer = 0;
+            nori.exprCooldown = 1.2;
+          }
+        } else {
+          state.catEnabled = true;
+          state.catNoSleep = false;
+        }
         saveState();
         applyCatVisibility();
         catEnSw.querySelectorAll("button").forEach((b) => b.classList.toggle("active", b === btn));
         if (state.catEnabled) SFX.catWake();
-        showToast(state.catEnabled ? "Nori đã lên sân!" : "Đã tạm ẩn Nori.");
+        showToast(
+          mode === "awake"
+            ? "Đã bật Không ngủ — Nori thức xuyên đêm cùng bạn!"
+            : mode === "on"
+            ? "Nori đã lên sân (ngủ sau 23h)!"
+            : "Đã tạm ẩn Nori."
+        );
       });
     }
     const catColorRow = body.querySelector("#catColorRow");
@@ -7233,7 +7333,8 @@ function openSettingsModal() {
         applyCatVisibility();
         catColorRow.querySelectorAll("button").forEach((b) => b.classList.toggle("active", b === btn));
         if (catEnSw) {
-          catEnSw.querySelectorAll("button").forEach((b) => b.classList.toggle("active", b.dataset.caten === "on"));
+          const activeEnKey = state.catNoSleep ? "awake" : "on";
+          catEnSw.querySelectorAll("button").forEach((b) => b.classList.toggle("active", b.dataset.caten === activeEnKey));
         }
         triggerNoriExpression("love", 1.5);
         SFX.catMeow("happy");

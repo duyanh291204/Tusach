@@ -12,6 +12,7 @@ const DEFAULT_STATE = {
   theme: "light",
   fxLevel: "rich", // "rich" | "minimal"
   catEnabled: true,
+  catNoSleep: false,
   catSoundEnabled: true,
   catCoat: "blue", // "blue" | "yellow" | "gray" | "white" | "black"
   soundEnabled: true,
@@ -2703,6 +2704,51 @@ const modalBodyEl = document.getElementById("modalBody");
 
 let currentModalCleanup = null;
 let modalCloseTimer = null;
+let modalDirty = false;
+let modalDirtyGuardFn = null;
+
+function setModalDirtyGuard(fnOrMsg = null) {
+  if (typeof fnOrMsg === "function") {
+    modalDirtyGuardFn = fnOrMsg;
+  } else if (typeof fnOrMsg === "string" && fnOrMsg) {
+    modalDirtyGuardFn = () => fnOrMsg;
+  } else {
+    modalDirtyGuardFn = null;
+  }
+}
+
+function checkModalDiscardConfirmed() {
+  if (typeof modalDirtyGuardFn === "function") {
+    const res = modalDirtyGuardFn();
+    if (typeof res === "string" && res) {
+      return confirm(res);
+    }
+    if (res === true) {
+      return confirm("Bạn đang làm dở — đóng bảng sẽ mất thay đổi chưa lưu. Tiếp tục?");
+    }
+  }
+  if (modalDirty && modalBodyEl && modalBodyEl.querySelector("form")) {
+    return confirm("Bạn đang nhập dở — đóng bảng sẽ mất thông tin chưa lưu. Tiếp tục?");
+  }
+  return true;
+}
+
+function requestCloseModal() {
+  if (!modalBackdrop.classList.contains("open")) return;
+  if (!checkModalDiscardConfirmed()) return;
+  closeModal();
+}
+
+modalBodyEl.addEventListener("input", (e) => {
+  if (e.target && e.target.closest && e.target.closest("form")) {
+    modalDirty = true;
+  }
+});
+modalBodyEl.addEventListener("change", (e) => {
+  if (e.target && e.target.closest && e.target.closest("form")) {
+    modalDirty = true;
+  }
+});
 
 function openModal(title, html, onMount, onClose = null) {
   if (modalCloseTimer) {
@@ -2713,6 +2759,8 @@ function openModal(title, html, onMount, onClose = null) {
     try { currentModalCleanup(); } catch {}
     currentModalCleanup = null;
   }
+  modalDirty = false;
+  modalDirtyGuardFn = null;
   const wasAlreadyOpen = modalBackdrop.classList.contains("open") && !modalBackdrop.classList.contains("closing");
   modalBackdrop.classList.remove("closing");
   modalTitleEl.textContent = title;
@@ -2741,6 +2789,8 @@ function openModal(title, html, onMount, onClose = null) {
 }
 
 function closeModal() {
+  modalDirty = false;
+  modalDirtyGuardFn = null;
   if (modalBackdrop.classList.contains("open") && !modalBackdrop.classList.contains("closing")) SFX.close();
   if (typeof currentModalCleanup === "function") {
     try { currentModalCleanup(); } catch {}
@@ -2770,9 +2820,21 @@ function closeModal() {
   }, 200);
 }
 
-document.getElementById("modalCloseBtn").addEventListener("click", closeModal);
+document.getElementById("modalCloseBtn").addEventListener("click", requestCloseModal);
 document.addEventListener("keydown", (e) => {
-  if (e.key === "Escape" && modalBackdrop.classList.contains("open")) closeModal();
+  if (e.key !== "Escape") return;
+  const imgOv = document.querySelector(".form-img-overlay");
+  if (imgOv) {
+    e.preventDefault();
+    imgOv.remove();
+    return;
+  }
+  const cropBd = document.getElementById("cropBackdrop");
+  if (cropBd && cropBd.classList.contains("open")) return;
+  if (modalBackdrop.classList.contains("open")) {
+    e.preventDefault();
+    requestCloseModal();
+  }
 });
 
 // ============================
@@ -2915,6 +2977,38 @@ document.addEventListener("keydown", (e) => {
       e.preventDefault();
       clearDragVisuals();
     }
+  });
+
+  // Dán ảnh trực tiếp từ Clipboard (Ctrl+V / Cmd+V trên PC & iPad) vào form đang mở
+  document.addEventListener("paste", (e) => {
+    if (!modalBackdrop.classList.contains("open")) return;
+    const cropBd = document.getElementById("cropBackdrop");
+    if (cropBd && cropBd.classList.contains("open")) return;
+    const items = [...(e.clipboardData?.items || [])];
+    const imgFiles = items
+      .filter((it) => it.kind === "file" && it.type && it.type.startsWith("image/"))
+      .map((it) => it.getAsFile())
+      .filter(Boolean);
+    if (!imgFiles.length) return;
+    let targetInput = null;
+    if (modalBodyEl.querySelector("#baiModalRoot")) {
+      targetInput = modalBodyEl.querySelector("#baiFileInput");
+    } else {
+      const found = findTargetFileInput(document.activeElement);
+      targetInput = found ? found.input : null;
+    }
+    if (!targetInput) return;
+    e.preventDefault();
+    try {
+      const dt = new DataTransfer();
+      if (targetInput.multiple) {
+        imgFiles.forEach((f) => dt.items.add(f));
+      } else {
+        dt.items.add(imgFiles[0]);
+      }
+      targetInput.files = dt.files;
+      targetInput.dispatchEvent(new Event("change", { bubbles: true }));
+    } catch {}
   });
 })();
 
@@ -3269,11 +3363,41 @@ function openImageCropper(file, opts = {}) {
           drawStage();
         };
 
+        const onWheel = (e) => {
+          e.preventDefault();
+          const delta = e.deltaY < 0 ? 0.14 : -0.14;
+          zoom = Math.max(1, Math.min(3.5, zoom + delta));
+          drawStage();
+        };
+
+        const onCropResize = () => {
+          computeGeometry();
+          drawStage();
+        };
+
+        const onCropKeyDown = (e) => {
+          if (e.key === "Escape") {
+            e.preventDefault();
+            e.stopPropagation();
+            onCancel();
+          } else if (e.key === "Enter") {
+            e.preventDefault();
+            e.stopPropagation();
+            onConfirm();
+          } else if ((e.key === "r" || e.key === "R") && !e.ctrlKey && !e.metaKey) {
+            e.preventDefault();
+            onRotateClick();
+          }
+        };
+
         const cleanup = () => {
           canvas.removeEventListener("pointerdown", onPointerDown);
           canvas.removeEventListener("pointermove", onPointerMove);
           canvas.removeEventListener("pointerup", onPointerUp);
           canvas.removeEventListener("pointercancel", onPointerUp);
+          canvas.removeEventListener("wheel", onWheel);
+          window.removeEventListener("resize", onCropResize);
+          document.removeEventListener("keydown", onCropKeyDown, true);
           zoomSlider.removeEventListener("input", onZoomInput);
           ratioRow.removeEventListener("click", onRatioClick);
           rotateBtn.removeEventListener("click", onRotateClick);
@@ -3350,6 +3474,9 @@ function openImageCropper(file, opts = {}) {
         canvas.addEventListener("pointermove", onPointerMove);
         canvas.addEventListener("pointerup", onPointerUp);
         canvas.addEventListener("pointercancel", onPointerUp);
+        canvas.addEventListener("wheel", onWheel, { passive: false });
+        window.addEventListener("resize", onCropResize, { passive: true });
+        document.addEventListener("keydown", onCropKeyDown, true);
         zoomSlider.addEventListener("input", onZoomInput);
         ratioRow.addEventListener("click", onRatioClick);
         rotateBtn.addEventListener("click", onRotateClick);
@@ -3664,7 +3791,7 @@ function renderBooks() {
       })
       .join("")}</div>`;
   } else if (state.bookView === "shelf") {
-    const shelfAvailW = Math.max(300, Math.min(928, (container.clientWidth || window.innerWidth - 32) - 8));
+    const shelfAvailW = Math.max(300, Math.min(1080, (container.clientWidth || window.innerWidth - 32) - 8));
     const perShelf = shelfAvailW < 500 ? 7 : Math.max(8, Math.floor((shelfAvailW + 6) / 57));
     window._lastShelfCols = perShelf;
     if (!window._shelfThumbCache) window._shelfThumbCache = new Map();
@@ -4500,7 +4627,7 @@ function openSeriesForm(existingId = null, initialMode = "single") {
     const undoCoverBtn = body.querySelector("#undoCoverBtn");
     let clearedCoverBackup = "";
 
-    body.querySelector("#cancelSeriesBtn").addEventListener("click", closeModal);
+    body.querySelector("#cancelSeriesBtn").addEventListener("click", requestCloseModal);
     clearBtn.addEventListener("click", () => {
       if (currentCover) clearedCoverBackup = currentCover;
       setPreview("");
@@ -4751,7 +4878,7 @@ function openSeriesForm(existingId = null, initialMode = "single") {
       if (batchCustomPubIn) batchCustomPubIn.addEventListener("input", updateBatchPreview);
       updateBatchPreview();
 
-      body.querySelector("#cancelBatchBtn").addEventListener("click", closeModal);
+      body.querySelector("#cancelBatchBtn").addEventListener("click", requestCloseModal);
       batchForm.addEventListener("submit", (e) => {
         e.preventDefault();
         resolvePublisherSelectValue(bPub, "Khác");
@@ -5947,6 +6074,7 @@ async function openVolumeForm(seriesId, sectionId, volId = null, prefillVolNum =
     const delBtn = body.querySelector("#delVolBtn");
     if (delBtn) {
       delBtn.addEventListener("click", () => {
+        if (!confirm(`Xoá Tập ${v.number} (${s.title})?`)) return;
         pushUndo(`xoá tập ${v.number} (${s.title})`);
         sec.volumes = (sec.volumes || []).filter((x) => x.id !== volId);
         saveState();
@@ -6624,12 +6752,20 @@ function openBatchAttachImagesModal(seriesId, sectionId) {
         renderPreview();
       });
 
+      setModalDirtyGuard(() =>
+        pickedItems.length ? `Đóng bảng sẽ bỏ ${pickedItems.length} ảnh đã chọn. Tiếp tục?` : ""
+      );
+
       clearBtn.addEventListener("click", () => {
+        if (pickedItems.length && !confirm(`Xoá hết ${pickedItems.length} ảnh khỏi danh sách?`)) return;
         revokeAllUrls();
         renderPreview();
       });
 
-      body.querySelector("#baiBackBtn").addEventListener("click", () => openSectionDetail(seriesId, sectionId));
+      body.querySelector("#baiBackBtn").addEventListener("click", () => {
+        if (pickedItems.length && !confirm(`Quay lại sẽ bỏ ${pickedItems.length} ảnh vừa chọn. Tiếp tục?`)) return;
+        openSectionDetail(seriesId, sectionId);
+      });
 
       applyBtn.addEventListener("click", async () => {
         if (isBusy || !pickedItems.length) return;
@@ -6701,6 +6837,7 @@ function openBatchAttachImagesModal(seriesId, sectionId) {
 function openFormImgOverlay(imgSrc) {
   if (!imgSrc) return;
   const ov = document.createElement("div");
+  ov.className = "form-img-overlay";
   ov.style.cssText = "position:fixed;inset:0;z-index:85;background:rgba(12,11,10,0.88);display:flex;align-items:center;justify-content:center;padding:16px;cursor:zoom-out;";
   ov.innerHTML = `<img src="${esc(imgSrc)}" style="max-width:100%;max-height:85dvh;object-fit:contain;border-radius:4px;box-shadow:0 12px 32px rgba(0,0,0,0.5);" />`;
   ov.addEventListener("click", () => ov.remove());

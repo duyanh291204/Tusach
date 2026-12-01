@@ -5895,6 +5895,111 @@ body {
     0 2px 6px rgba(4, 10, 20, 0.46);
   text-shadow: none;
 }
+/* ============================
+   8. TỐI ƯU GIAO DIỆN PC & IPAD (RESPONSIVE BREAKPOINTS + HOVER + SCROLLBAR)
+   ============================ */
+@media (min-width: 640px) {
+  .modal {
+    max-width: 620px;
+    max-height: 86dvh;
+    border-radius: 10px;
+  }
+  .crop-modal {
+    max-width: 520px;
+    border-radius: 10px;
+  }
+  .crop-stage-wrap {
+    height: 380px;
+  }
+  .vol-card-grid {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+  .bai-grid {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 760px) {
+  #booksContainer > .book-list,
+  #merchContainer > .merch-list,
+  #newsContainer .news-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    align-items: start;
+  }
+  .topbar {
+    padding-left: 20px;
+    padding-right: 20px;
+  }
+  .main {
+    padding: 12px 20px 28px;
+  }
+}
+
+@media (min-width: 1040px) {
+  .app-shell,
+  .tabbar-inner {
+    max-width: 1120px;
+  }
+  .topbar {
+    padding-left: 24px;
+    padding-right: 24px;
+  }
+  .main {
+    padding: 12px 24px 30px;
+  }
+  .fab-wrap {
+    right: max(22px, calc(50% - 540px));
+  }
+  .book-grid {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 18px 15px;
+  }
+  .cabinet-stage {
+    height: 500px;
+  }
+  .modal {
+    max-width: 660px;
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .book-row:hover,
+  .gift-group-card:hover,
+  .section-card:hover,
+  .vol-card:hover,
+  .vol-compact-cell:hover,
+  .merch-card:hover {
+    border-color: var(--line-strong);
+    transform: translateY(-1px);
+  }
+  .btn:hover:not(:disabled),
+  .icon-btn:hover:not(:disabled),
+  .chip:hover,
+  .tab-btn:hover {
+    filter: brightness(0.97);
+  }
+  .modal-body::-webkit-scrollbar,
+  .qc-batch-list::-webkit-scrollbar,
+  .date-row-list::-webkit-scrollbar,
+  .date-pick-grid::-webkit-scrollbar {
+    width: 7px;
+  }
+  .modal-body::-webkit-scrollbar-thumb,
+  .qc-batch-list::-webkit-scrollbar-thumb,
+  .date-row-list::-webkit-scrollbar-thumb,
+  .date-pick-grid::-webkit-scrollbar-thumb {
+    background: var(--line-strong);
+    border-radius: 99px;
+  }
+  .modal-body::-webkit-scrollbar-track,
+  .qc-batch-list::-webkit-scrollbar-track,
+  .date-row-list::-webkit-scrollbar-track,
+  .date-pick-grid::-webkit-scrollbar-track {
+    background: transparent;
+  }
+}
 </style>
 </head>
 <body>
@@ -6225,8 +6330,8 @@ body {
 
   <div class="toast" id="toast"></div>
   <input type="file" id="importFileInput" accept=".json,application/json" style="display:none" />
-  <script src="./app-core.js?v=8"></script>
-  <script src="./app-tabs.js?v=16"></script>
-  <script src="./app-extras.js?v=25"></script>
+  <script src="./app-core.js?v=9"></script>
+  <script src="./app-tabs.js?v=17"></script>
+  <script src="./app-extras.js?v=26"></script>
 </body>
 </html>
