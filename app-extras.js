@@ -3044,6 +3044,11 @@ function updateBudgetVaultCat(ratio) {
   budgetCat.ratio = Math.max(0, Number(ratio) || 0);
   const track = document.getElementById("budgetStageTrack");
   if (track) track.classList.toggle("no-cat", state.catEnabled === false);
+  const barEl = document.getElementById("budgetBar");
+  if (barEl) {
+    barEl.classList.toggle("warn", budgetCat.ratio >= 0.5 && budgetCat.ratio < 1.0);
+    barEl.classList.toggle("over", budgetCat.ratio >= 1.0);
+  }
   const wrap = document.getElementById("budgetCatWrap");
   if (wrap) {
     wrap.style.display = state.catEnabled === false ? "none" : "block";
@@ -3146,7 +3151,7 @@ function ensureBudgetCatLoop() {
 
     const cw = Math.round(canvas.clientWidth || 0);
     if (cw >= 40) {
-      const ch = 64;
+      const ch = 50;
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       if (canvas.width !== Math.round(cw * dpr) || canvas.height !== Math.round(ch * dpr)) {
         canvas.width = Math.round(cw * dpr);
@@ -3198,9 +3203,9 @@ function ensureBudgetCatLoop() {
       const pullEarVal = 0.34 + pullHeave * 0.14;
       const pullShiftX = -pullHeave * 1.4 + pullShake;
 
-      const baseGroundY = 58.6;
-      const pushGroundY = 58.2;
-      const pullGroundY = 57.2;
+      const baseGroundY = 44.6;
+      const pushGroundY = 44.2;
+      const pullGroundY = 43.2;
 
       const strainTiltVal = isPullMode ? pullTiltVal : isPushMode ? pushTiltVal : 0;
       const strainSqVal = isPullMode ? pullSqVal : isPushMode ? pushSqVal : 0;
@@ -3234,7 +3239,7 @@ function ensureBudgetCatLoop() {
       }
       const cx = budgetCat.curX;
 
-      const wakeHop = budgetCat.hopTimer > 0 ? Math.sin((budgetCat.hopTimer / 0.24) * Math.PI) * 3.0 : 0;
+      const wakeHop = budgetCat.hopTimer > 0 ? Math.sin((budgetCat.hopTimer / 0.24) * Math.PI) * 2.4 : 0;
       const groundY = baseGroundY - wakeHop;
       const isNightSleep = typeof isLateNightHour === "function" && isLateNightHour() && budgetCat.wakeTimer <= 0;
       const { outlineCol: propInk } = getExactNoriPalette();
@@ -3505,7 +3510,7 @@ function ensureBudgetCatLoop() {
         if (pm > 0.15) {
           ctx.save();
           ctx.globalAlpha = pm;
-          drawPettingHeartsOverlay(ctx, cx, 21, budgetCat.clock);
+          drawPettingHeartsOverlay(ctx, cx, 15, budgetCat.clock);
           ctx.restore();
         }
       } else if (budgetCat.bellyTimer > 0) {
@@ -3529,13 +3534,13 @@ function ensureBudgetCatLoop() {
         if (env > 0.22) {
           drawExactBellyUpNori(ctx, {
             x: cx,
-            y: 59.8,
+            y: 46.2,
             clock: budgetCat.clock,
             isPetting: r < 0.5,
           });
           ctx.save();
           ctx.globalAlpha = env;
-          drawPettingHeartsOverlay(ctx, cx, 29, budgetCat.clock);
+          drawPettingHeartsOverlay(ctx, cx, 19, budgetCat.clock);
           ctx.restore();
         } else {
           const upStrainMix = isStrainMode ? Math.max(0, 1 - env / 0.22) : 0;
@@ -3563,7 +3568,7 @@ function ensureBudgetCatLoop() {
         if (r < 0.5) {
           const headY = baseGroundY - 23.8;
           const restX = Math.max(15, Math.min(cw - 15, cx + fallDir * 31));
-          const restY = 55.2;
+          const restY = 42.2;
           const px = cx + (restX - cx) * propBesideMix;
           const py = headY + (restY - headY) * propBesideMix - arcLift - landingBounce;
           const pRot = fallDir * 0.22 * propBesideMix;
@@ -3577,7 +3582,7 @@ function ensureBudgetCatLoop() {
           const headX = cx + strainShiftX * headStrainMix + Math.sin(strainTiltVal * headStrainMix) * 21.5;
           const headY = (baseGroundY * (1 - headStrainMix) + strainGroundY * headStrainMix) - Math.cos(strainTiltVal * headStrainMix) * 22.8;
           const restX = Math.max(14, Math.min(cw - 14, cx + fallDir * 30));
-          const restY = 56.6;
+          const restY = 43.4;
           const flutterDrop = Math.sin(propBesideMix * Math.PI * 2) * 2.2 * (1 - Math.abs(propBesideMix * 2 - 1));
           const bx = headX + (restX - headX) * propBesideMix + flutterDrop * fallDir;
           const by = headY + (restY - headY) * propBesideMix - arcLift * 0.88 - landingBounce * 0.7;
@@ -3586,7 +3591,7 @@ function ensureBudgetCatLoop() {
         } else {
           const headY = baseGroundY - 21.5;
           const restX = Math.max(16, Math.min(cw - 16, cx + fallDir * 32));
-          const restY = 55.0;
+          const restY = 42.0;
           const wx = cx + (restX - cx) * propBesideMix;
           const wy = headY + (restY - headY) * propBesideMix - arcLift - landingBounce;
           const wRot = fallDir * 0.24 * propBesideMix;
@@ -3647,8 +3652,8 @@ function ensureBudgetCatLoop() {
         const headX = cx;
         const headY = baseGroundY - 23.8;
         const handX = cx + 19;
-        const handY = 51.6 - bob * 0.4;
-        const arcLift = Math.sin(blend * Math.PI) * 9.5;
+        const handY = 39.2 - bob * 0.4;
+        const arcLift = Math.sin(blend * Math.PI) * 7.5;
         const bx = headX + (handX - headX) * blend;
         const by = headY + (handY - headY) * blend - arcLift;
         const bRot = (-0.12 + flick * 0.14) * blend;
@@ -3658,14 +3663,14 @@ function ensureBudgetCatLoop() {
           for (let k = 0; k < 3; k++) {
             const bp = ((elapsed * 1.15) + k * 0.33) % 1;
             const fx = handX + 2 + bp * (13 + k * 4) + Math.sin(bp * 8 + k) * 2.4;
-            const fy = handY - 5 - bp * 30;
+            const fy = handY - 4 - bp * 24;
             const brot = -0.35 + bp * 1.4 + Math.sin(bp * 10 + k) * 0.3;
             const ba = Math.sin(bp * Math.PI) * activeCount;
             if (ba > 0.05) drawCashBillMini(ctx, fx, fy, 12.2, 6.2, brot, propInk, ba);
           }
           const spA = (0.35 + 0.65 * Math.abs(Math.sin(elapsed * 7.5))) * activeCount;
-          drawNoriSparkle(ctx, cx - 17, 24 - bob, 3.6, spA);
-          drawNoriSparkle(ctx, cx + 9, 17 - bob, 3.0, activeCount * (1.0 - spA * 0.5));
+          drawNoriSparkle(ctx, cx - 17, 15 - bob, 3.4, spA);
+          drawNoriSparkle(ctx, cx + 9, 10 - bob, 2.8, activeCount * (1.0 - spA * 0.5));
         }
 
       } else if (budgetCat.tapTimer > 0 && budgetCat.tapAction === "eatNoodle") {
@@ -3833,7 +3838,7 @@ function ensureBudgetCatLoop() {
 
         if (blend > 0.03) {
           const cupX = Math.max(14, Math.min(cw - 14, cx + cupSide * (17.5 + 2.5 * blend)));
-          const cupY = 63.0 + (51.6 - 63.0) * blend - slurpLift * 0.9;
+          const cupY = 49.8 + (39.0 - 49.8) * blend - slurpLift * 0.9;
           const cupScale = 0.45 + 0.55 * blend;
           const cupRot = cupSide * (-0.06 + slurpLift * 0.08) * blend;
           drawNoodleCupMini(ctx, cupX, cupY, cupRot, propInk, cupScale, blend, budgetCat.clock, slurpLift, -cupSide);
@@ -3916,8 +3921,8 @@ function ensureBudgetCatLoop() {
         const idleWx = cx;
         const idleWy = baseGroundY - 21.5;
         const leftWx = cx - 24.5;
-        const leftWy = 42.2;
-        const arcUp = Math.sin(holdMix * Math.PI) * 5.2;
+        const leftWy = 30.8;
+        const arcUp = Math.sin(holdMix * Math.PI) * 4.2;
         const wx = idleWx + (leftWx - idleWx) * holdMix + shakeX;
         const wy = idleWy + (leftWy - idleWy) * holdMix - arcUp + shakeY;
         const wRot = -Math.PI * holdMix + shakeRot;
@@ -3941,7 +3946,7 @@ function ensureBudgetCatLoop() {
           for (let d = 0; d < dustSpread.length; d++) {
             const dp = ((elapsed * 1.95) + d * 0.25) % 1;
             const dx = wx + dustSpread[d] + Math.sin(dp * 5.0 + d * 1.9) * 0.75;
-            const dy = mouthBaseY + (0.35 * dp + 0.65 * dp * dp) * 11.8;
+            const dy = mouthBaseY + (0.35 * dp + 0.65 * dp * dp) * 10.6;
             const dAlpha = Math.sin(dp * Math.PI) * 0.76 * shakeEnv;
             ctx.fillStyle = `rgba(155, 148, 138, ${dAlpha.toFixed(2)})`;
             ctx.beginPath();
@@ -3954,7 +3959,7 @@ function ensureBudgetCatLoop() {
         // Sau 23h: Bé mèo nằm ngủ dẹt đội mũ ngủ ấm cúng ngay bên trong thanh hạn mức!
         drawExactSleepingNori(ctx, {
           x: cx,
-          y: 60.4,
+          y: 46.8,
           clock: budgetCat.clock,
           showShadow: false,
         });

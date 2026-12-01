@@ -1058,13 +1058,104 @@ a {
 }
 
 .bar-track {
-  height: 10px;
-  background: var(--surface-2);
+  position: relative;
+  height: 12px;
+  border-radius: 99px;
+  overflow: hidden;
+  background: linear-gradient(180deg, #E4CFA9 0%, #F2E4C6 52%, #FAF0D9 100%);
+  border: 1px solid rgba(168, 126, 68, 0.48);
+  box-shadow:
+    inset 0 2.5px 5px rgba(84, 54, 20, 0.16),
+    inset 0 -1.5px 3px rgba(255, 253, 246, 0.88);
+}
+
+.bar-track::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 2;
+  background: linear-gradient(
+    180deg,
+    rgba(84, 54, 20, 0.10) 0%,
+    rgba(255, 255, 255, 0) 36%,
+    rgba(255, 255, 255, 0) 68%,
+    rgba(255, 253, 246, 0.45) 100%
+  );
+  box-shadow:
+    inset 0 1px 2px rgba(72, 46, 16, 0.12),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.82);
 }
 
 .bar-fill {
+  position: relative;
+  z-index: 1;
   height: 100%;
-  background: var(--ink);
+  border-radius: 99px;
+  background: linear-gradient(90deg, rgba(140, 88, 42, 0.44) 0%, rgba(114, 62, 24, 0.80) 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 248, 232, 0.50),
+    inset 0 -1.5px 2px rgba(59, 40, 24, 0.28),
+    inset -2px 0 0 rgba(92, 48, 18, 0.82);
+}
+
+[data-theme="dark"] .bar-track {
+  background: linear-gradient(180deg, #0E0D0C 0%, #151413 52%, #1D1B19 100%);
+  border: 1px solid rgba(255, 244, 214, 0.21);
+  box-shadow:
+    inset 0 3px 6px rgba(0, 0, 0, 0.74),
+    inset 0 -2px 4px rgba(255, 240, 202, 0.13);
+}
+
+[data-theme="dark"] .bar-track::after {
+  background: linear-gradient(
+    180deg,
+    rgba(0, 0, 0, 0.30) 0%,
+    rgba(0, 0, 0, 0) 36%,
+    rgba(255, 244, 214, 0) 66%,
+    rgba(255, 244, 214, 0.13) 100%
+  );
+  box-shadow:
+    inset 0 1px 0 rgba(255, 248, 228, 0.18),
+    inset 0 -1px 0 rgba(255, 244, 214, 0.18);
+}
+
+[data-theme="dark"] .bar-fill {
+  background: linear-gradient(90deg, rgba(255, 252, 245, 0.28) 0%, rgba(255, 252, 245, 0.64) 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.52),
+    inset 0 -1.5px 2px rgba(0, 0, 0, 0.24),
+    inset -2px 0 0 rgba(255, 255, 255, 0.90);
+}
+
+[data-theme="midnight"] .bar-track {
+  background: linear-gradient(180deg, #090F1A 0%, #0F1929 52%, #16243A 100%);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  box-shadow:
+    inset 0 3px 6px rgba(3, 8, 16, 0.76),
+    inset 0 -2px 4px rgba(255, 255, 255, 0.13);
+}
+
+[data-theme="midnight"] .bar-track::after {
+  background: linear-gradient(
+    180deg,
+    rgba(3, 8, 16, 0.30) 0%,
+    rgba(3, 8, 16, 0) 36%,
+    rgba(255, 255, 255, 0) 66%,
+    rgba(255, 255, 255, 0.14) 100%
+  );
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.20),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.18);
+}
+
+[data-theme="midnight"] .bar-fill {
+  background: linear-gradient(90deg, rgba(226, 240, 255, 0.26) 0%, rgba(238, 246, 255, 0.64) 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.56),
+    inset 0 -1.5px 2px rgba(4, 12, 24, 0.26),
+    inset -2px 0 0 rgba(255, 255, 255, 0.92);
 }
 
 .bar-val {
@@ -2347,8 +2438,7 @@ body {
 }
 
 .progress-fill.over {
-  box-shadow: 0 0 10px rgba(166, 50, 41, 0.45);
-  animation: overBudgetPulse 2.2s ease-in-out infinite;
+  box-shadow: 0 0 10px rgba(166, 50, 41, 0.35);
 }
 
 @keyframes overBudgetPulse {
@@ -4571,24 +4661,24 @@ body {
 }
 
   
-/* Thanh hạn mức to bo cong hiệu ứng gương lõm + chứa Mèo Gác Két Nori bên trong (Tab Chi tiêu) */
+/* Thanh hạn mức bo cong hiệu ứng gương lõm + đổi màu Trắng (<50%) -> Vàng (50–99%) -> Đỏ (>=100%, không nhấp nháy) + chứa Nori bên trong */
 .budget-stage-track {
   position: relative;
   width: 100%;
-  height: 64px;
-  border-radius: 15px;
+  height: 50px;
+  border-radius: 13px;
   overflow: hidden;
   background: linear-gradient(180deg, #E6D2AE 0%, #F4E6C8 46%, #FBF1DB 100%);
   border: 1px solid rgba(168, 126, 68, 0.56);
   box-shadow:
-    inset 0 7px 14px rgba(84, 54, 20, 0.16),
-    inset 0 -5px 12px rgba(255, 253, 246, 0.88),
-    inset 0 0 12px rgba(255, 252, 244, 0.62);
+    inset 0 6px 12px rgba(84, 54, 20, 0.16),
+    inset 0 -4px 10px rgba(255, 253, 246, 0.88),
+    inset 0 0 10px rgba(255, 252, 244, 0.62);
   transition: height 0.22s ease, border-radius 0.22s ease;
 }
 
 .budget-stage-track.no-cat {
-  height: 16px;
+  height: 14px;
   border-radius: 99px;
 }
 
@@ -4610,11 +4700,12 @@ body {
     ),
     radial-gradient(ellipse 86% 42% at 50% 108%, rgba(255, 254, 248, 0.52) 0%, rgba(255, 254, 248, 0) 72%);
   box-shadow:
-    inset 0 2px 6px rgba(72, 46, 16, 0.12),
+    inset 0 2px 5px rgba(72, 46, 16, 0.12),
     inset 0 -1.5px 0 rgba(255, 255, 255, 0.86),
     inset 0 1px 0 rgba(255, 250, 238, 0.50);
 }
 
+/* < 50%: Trắng sạch */
 .budget-stage-fill {
   position: absolute;
   left: 0;
@@ -4622,31 +4713,40 @@ body {
   bottom: 0;
   width: 0%;
   z-index: 1;
-  border-radius: 14px 4px 4px 14px;
-  background: linear-gradient(90deg, rgba(156, 78, 36, 0.18) 0%, rgba(156, 78, 36, 0.36) 100%);
+  border-radius: 12px 4px 4px 12px;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.54) 0%, rgba(255, 254, 250, 0.88) 100%);
   box-shadow:
-    inset -2.5px 0 0 rgba(156, 78, 36, 0.78),
-    inset 0 1px 0 rgba(255, 252, 244, 0.55);
-  transition: width 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+    inset -2.5px 0 0 rgba(255, 255, 255, 0.96),
+    inset 0 1px 0 rgba(255, 255, 255, 0.92),
+    1px 0 6px rgba(124, 96, 70, 0.14);
+  transition: width 0.65s cubic-bezier(0.22, 1, 0.36, 1), background 0.35s ease, box-shadow 0.35s ease;
 }
 
+/* 50%–99%: Vàng ấm */
+.budget-stage-fill.warn {
+  background: linear-gradient(90deg, rgba(235, 178, 52, 0.28) 0%, rgba(232, 168, 36, 0.56) 100%);
+  box-shadow:
+    inset -2.5px 0 0 rgba(206, 138, 18, 0.92),
+    inset 0 1px 0 rgba(255, 246, 204, 0.68);
+}
+
+/* >= 100%: Đỏ ổn định (KHÔNG nhấp nháy) */
 .budget-stage-fill.over {
-  border-radius: 14px;
-  background: linear-gradient(90deg, rgba(168, 53, 40, 0.24) 0%, rgba(168, 53, 40, 0.46) 100%);
+  border-radius: 12px;
+  background: linear-gradient(90deg, rgba(204, 62, 52, 0.28) 0%, rgba(196, 52, 42, 0.56) 100%);
   box-shadow:
-    inset -2.5px 0 0 rgba(168, 53, 40, 0.88),
-    inset 0 0 16px rgba(168, 53, 40, 0.24);
-  animation: overBudgetPulse 2.2s ease-in-out infinite;
+    inset -2.5px 0 0 rgba(182, 42, 34, 0.92),
+    inset 0 0 14px rgba(182, 42, 34, 0.20);
 }
 
-/* Đèn bàn: gương lõm tối sâu với viền sáng ấm cực nhẹ */
+/* Đèn bàn: gương lõm tối sâu + Trắng -> Vàng -> Đỏ */
 [data-theme="dark"] .budget-stage-track {
   background: linear-gradient(180deg, #100F0E 0%, #171615 48%, #1E1C1A 100%);
   border: 1px solid rgba(255, 244, 214, 0.24);
   box-shadow:
-    inset 0 8px 16px rgba(0, 0, 0, 0.72),
-    inset 0 -6px 14px rgba(255, 240, 202, 0.13),
-    inset 0 0 12px rgba(255, 240, 202, 0.10);
+    inset 0 7px 14px rgba(0, 0, 0, 0.72),
+    inset 0 -5px 12px rgba(255, 240, 202, 0.13),
+    inset 0 0 10px rgba(255, 240, 202, 0.10);
 }
 
 [data-theme="dark"] .budget-stage-track::after {
@@ -4665,27 +4765,34 @@ body {
 }
 
 [data-theme="dark"] .budget-stage-fill {
-  background: linear-gradient(90deg, rgba(238, 224, 198, 0.10) 0%, rgba(238, 224, 198, 0.26) 100%);
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0.34) 100%);
   box-shadow:
-    inset -2.5px 0 0 rgba(255, 246, 224, 0.74),
-    inset 0 1px 0 rgba(255, 248, 228, 0.18);
+    inset -2.5px 0 0 rgba(255, 255, 255, 0.88),
+    inset 0 1px 0 rgba(255, 255, 255, 0.24);
+}
+
+[data-theme="dark"] .budget-stage-fill.warn {
+  background: linear-gradient(90deg, rgba(242, 192, 74, 0.18) 0%, rgba(242, 192, 74, 0.44) 100%);
+  box-shadow:
+    inset -2.5px 0 0 rgba(255, 214, 102, 0.92),
+    inset 0 1px 0 rgba(255, 234, 168, 0.26);
 }
 
 [data-theme="dark"] .budget-stage-fill.over {
-  background: linear-gradient(90deg, rgba(216, 98, 89, 0.22) 0%, rgba(216, 98, 89, 0.46) 100%);
+  background: linear-gradient(90deg, rgba(226, 86, 78, 0.22) 0%, rgba(226, 86, 78, 0.48) 100%);
   box-shadow:
-    inset -2.5px 0 0 rgba(242, 130, 120, 0.90),
-    inset 0 0 18px rgba(216, 98, 89, 0.28);
+    inset -2.5px 0 0 rgba(248, 120, 112, 0.92),
+    inset 0 0 16px rgba(226, 86, 78, 0.26);
 }
 
-/* Xanh đêm: gương lõm sâu với viền sáng trắng sạch */
+/* Xanh đêm: gương lõm sâu + Trắng -> Vàng -> Đỏ */
 [data-theme="midnight"] .budget-stage-track {
   background: linear-gradient(180deg, #0A101B 0%, #101A2A 48%, #16243A 100%);
   border: 1px solid rgba(255, 255, 255, 0.25);
   box-shadow:
-    inset 0 8px 16px rgba(3, 8, 16, 0.74),
-    inset 0 -6px 14px rgba(255, 255, 255, 0.13),
-    inset 0 0 12px rgba(255, 255, 255, 0.10);
+    inset 0 7px 14px rgba(3, 8, 16, 0.74),
+    inset 0 -5px 12px rgba(255, 255, 255, 0.13),
+    inset 0 0 10px rgba(255, 255, 255, 0.10);
 }
 
 [data-theme="midnight"] .budget-stage-track::after {
@@ -4704,17 +4811,24 @@ body {
 }
 
 [data-theme="midnight"] .budget-stage-fill {
-  background: linear-gradient(90deg, rgba(104, 168, 234, 0.14) 0%, rgba(104, 168, 234, 0.34) 100%);
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.15) 0%, rgba(255, 255, 255, 0.36) 100%);
   box-shadow:
-    inset -2.5px 0 0 rgba(218, 238, 255, 0.78),
-    inset 0 1px 0 rgba(220, 240, 255, 0.20);
+    inset -2.5px 0 0 rgba(255, 255, 255, 0.90),
+    inset 0 1px 0 rgba(255, 255, 255, 0.26);
+}
+
+[data-theme="midnight"] .budget-stage-fill.warn {
+  background: linear-gradient(90deg, rgba(242, 194, 80, 0.18) 0%, rgba(242, 194, 80, 0.44) 100%);
+  box-shadow:
+    inset -2.5px 0 0 rgba(255, 216, 110, 0.92),
+    inset 0 1px 0 rgba(255, 236, 176, 0.26);
 }
 
 [data-theme="midnight"] .budget-stage-fill.over {
-  background: linear-gradient(90deg, rgba(224, 107, 102, 0.22) 0%, rgba(224, 107, 102, 0.46) 100%);
+  background: linear-gradient(90deg, rgba(228, 92, 86, 0.22) 0%, rgba(228, 92, 86, 0.48) 100%);
   box-shadow:
-    inset -2.5px 0 0 rgba(245, 138, 132, 0.90),
-    inset 0 0 18px rgba(224, 107, 102, 0.28);
+    inset -2.5px 0 0 rgba(250, 126, 120, 0.92),
+    inset 0 0 16px rgba(228, 92, 86, 0.26);
 }
 
 .budget-cat-wrap {
@@ -6072,6 +6186,6 @@ body {
   <input type="file" id="importFileInput" accept=".json,application/json" style="display:none" />
   <script src="./app-core.js?v=6"></script>
   <script src="./app-tabs.js?v=9"></script>
-  <script src="./app-extras.js?v=16"></script>
+  <script src="./app-extras.js?v=17"></script>
 </body>
 </html>
