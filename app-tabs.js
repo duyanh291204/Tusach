@@ -2079,19 +2079,18 @@ function setDoorAngleDeg(angDeg) {
 }
 
 // Tính góc cửa khi mép cửa phải chạm chính xác mép phải tủ (W) có tính phối cảnh CSS perspective: 980px
-function getCabinetEdgeAngleDeg() {
-  const halfW = Math.max(1, cabCat.w * 0.5);
+function getCabinetEdgeAngleDeg(stageWOverride = 0) {
+  const w = stageWOverride || cabCat.w || cabinetStageW || 320;
+  const halfW = Math.max(1, w * 0.5);
   return (Math.atan2(980, halfW) * 180) / Math.PI;
 }
 
-// Khóa mép cánh cửa phải bám CHÍNH XÁC từng pixel theo tọa độ bàn tay mèo (handX) trên cả Mobile lẫn PC rộng!
-function setDoorAngleFromHand(handX) {
+// Khóa mép cánh cửa phải bám CHÍNH XÁC từng pixel theo tọa độ bàn tay (handX) trên cả Mobile lẫn PC rộng!
+function setDoorAngleFromHand(handX, stageWOverride = 0) {
   const P = 980;
-  const halfW = Math.max(1, cabCat.w * 0.5);
+  const w = stageWOverride || cabCat.w || cabinetStageW || 320;
+  const halfW = Math.max(1, w * 0.5);
   const u = Math.max(0, Math.min(1, (handX - halfW) / halfW));
-  // Nghiệm chính xác ngược phép chiếu phối cảnh CSS 3D:
-  // edgeX(theta) = halfW + halfW*(1 - cos(theta))*P / (P - halfW*sin(theta)) = handX
-  // => P*cos(theta) - (u*halfW)*sin(theta) = P*(1 - u)
   const A = P;
   const B = u * halfW;
   const C = P * (1 - u);
@@ -2100,6 +2099,7 @@ function setDoorAngleFromHand(handX) {
   const th = Math.acos(Math.max(-1, Math.min(1, C / R))) - phi;
   const angDeg = Math.max(0, (th * 180) / Math.PI);
   setDoorAngleDeg(angDeg);
+  return angDeg;
 }
 
 function fireCabCatCallbackOnce() {
@@ -3628,9 +3628,20 @@ function renderMerch() {
       })
       .join("");
 
+    const getCabinetHintText = () => {
+      if (cabinetIsOpen) {
+        return state.catEnabled === false
+          ? "Vuốt giữa để xoay 3D · Kéo mép cửa vào trong để đóng"
+          : "Vuốt để xoay quả cầu 3D · Chạm Butter để đóng";
+      }
+      return state.catEnabled === false
+        ? "Tủ đang đóng · Kéo cửa ra hoặc chạm vào tủ để mở"
+        : "Tủ đang đóng · Chạm Butter để mở";
+    };
+
     container.innerHTML = `
       <div class="cabinet-wrap">
-        <div class="cabinet-frame ${cabinetIsOpen ? "is-open" : ""}" id="giftCabinetFrame">
+        <div class="cabinet-frame ${cabinetIsOpen ? "is-open" : ""} ${state.catEnabled === false ? "no-cat" : ""}" id="giftCabinetFrame">
           <div class="cabinet-stage" id="giftCabinetStage">
             <img class="cabinet-static-bg" id="cabinetStaticBg" src="${buildCabinetStaticBgUrl(document.documentElement.getAttribute("data-theme") || state.theme || "light")}" alt="" decoding="async" />
             <canvas class="cabinet-dust-canvas" id="cabinetDustCanvas" aria-hidden="true"></canvas>
@@ -3639,18 +3650,14 @@ function renderMerch() {
               <div class="cabinet-door cabinet-door-left"><span class="cabinet-handle"></span></div>
               <div class="cabinet-door cabinet-door-right"><span class="cabinet-handle"></span></div>
             </div>
+            <div class="cabinet-edge-grip cabinet-edge-grip-left" data-edge-grip="left" aria-hidden="true"><span></span></div>
+            <div class="cabinet-edge-grip cabinet-edge-grip-right" data-edge-grip="right" aria-hidden="true"><span></span></div>
           </div>
           <canvas class="cabinet-cat-canvas" id="cabinetCatCanvas" aria-hidden="true"></canvas>
-          <button type="button" class="cabinet-cat-hit" id="cabinetCatHit" aria-label="Chạm Butter để mở hoặc đóng tủ kính"></button>
+          <button type="button" class="cabinet-cat-hit" id="cabinetCatHit" aria-label="Chạm Butter để mở hoặc đóng tủ kính" style="${state.catEnabled === false ? "display:none;" : ""}"></button>
         </div>
         <div class="cabinet-selected-line ${cabinetIsOpen ? "" : "is-hidden"}" id="cabinetSelectedLine"></div>
-        <div class="cabinet-sub-tip small-muted" id="cabinetStateHint">${
-          cabinetIsOpen
-            ? "Vuốt để xoay quả cầu 3D · Chạm Butter để đóng"
-            : state.catEnabled === false
-            ? "Tủ đang đóng · Chạm vào tủ để mở"
-            : "Tủ đang đóng · Chạm Butter để mở"
-        }</div>
+        <div class="cabinet-sub-tip small-muted" id="cabinetStateHint">${getCabinetHintText()}</div>
       </div>`;
 
     const frameEl = container.querySelector("#giftCabinetFrame");
@@ -3663,17 +3670,14 @@ function renderMerch() {
 
     const syncDoorUI = () => {
       frameEl.classList.toggle("is-open", cabinetIsOpen);
+      frameEl.classList.toggle("no-cat", state.catEnabled === false);
       if (!cabinetIsOpen) {
         cabinetDragging = false;
         cabinetVelY = 0;
         cabinetVelX = 0;
         stageEl.classList.remove("is-dragging");
       }
-      stateHint.textContent = cabinetIsOpen
-        ? "Vuốt để xoay quả cầu 3D · Chạm Butter để đóng"
-        : state.catEnabled === false
-        ? "Tủ đang đóng · Chạm vào tủ để mở"
-        : "Tủ đang đóng · Chạm Butter để mở";
+      stateHint.textContent = getCabinetHintText();
       cabinetLastSelKey = "";
       cabinetNeedsLayout = true;
       if (cabinetActiveSpecs.length) {
@@ -3739,7 +3743,7 @@ function renderMerch() {
       });
     }
 
-    // Kéo tay xoay khối cầu 3D (có quán tính) + phân biệt rõ kéo vs chạm mở tủ / chạm món quà
+    // Kéo tay xoay khối cầu 3D (có quán tính) + khi ẩn Butter cho phép kéo trực tiếp 2 cánh cửa kính đóng/mở bằng tay!
     let activePtrId = null;
     let startX = 0;
     let startY = 0;
@@ -3748,38 +3752,152 @@ function renderMerch() {
     let lastMoveTs = 0;
     let didDrag = false;
     let downTarget = null;
+    let doorDragMode = ""; // "" | "close" | "open"
+    let doorDragSide = ""; // "left" | "right"
+    let doorDragPendingSide = "";
+    let doorStageRect = null;
+    let doorCurAng = 0;
+    let doorLastVelX = 0;
+
+    const releaseManualDoor = (targetOpen) => {
+      // Gỡ class is-pulling-close trước khi xoá inline transform để Safari tự chạy transition đóng/mở mượt từ góc tay đang cầm!
+      if (cabCat.frameEl) {
+        cabCat.frameEl.classList.remove("is-pulling-close");
+        void cabCat.frameEl.offsetWidth;
+      }
+      if (cabCat.doorL) {
+        cabCat.doorL.style.transform = "";
+        cabCat.doorL.style.opacity = "";
+      }
+      if (cabCat.doorR) {
+        cabCat.doorR.style.transform = "";
+        cabCat.doorR.style.opacity = "";
+      }
+      const changed = cabinetIsOpen !== targetOpen;
+      cabinetIsOpen = targetOpen;
+      if (changed) {
+        if (targetOpen) SFX.openBook();
+        else SFX.close();
+      }
+      syncDoorUI();
+    };
 
     stageEl.addEventListener("pointerdown", (e) => {
+      if (activePtrId !== null) return;
+      const rect = stageEl.getBoundingClientRect();
+      const relX = e.clientX - rect.left;
+      const sw = Math.max(1, rect.width);
+
       if (!cabinetIsOpen) {
-        // Khi tủ đóng: khoá hoàn toàn tương tác từ bên ngoài (chỉ cho mở bằng tap khi người dùng đã tắt bé mèo)
+        // Khi tủ đóng: chỉ cho tương tác trực tiếp bằng tay khi đã ẩn Butter
         if (state.catEnabled !== false) return;
         activePtrId = e.pointerId;
         startX = lastX = e.clientX;
         startY = lastY = e.clientY;
+        lastMoveTs = performance.now();
         didDrag = false;
+        doorDragMode = "";
+        doorDragSide = relX < sw * 0.5 ? "left" : "right";
+        doorDragPendingSide = "";
+        doorStageRect = rect;
+        doorCurAng = 0;
+        doorLastVelX = 0;
         return;
       }
-      if (activePtrId !== null) return;
+
       activePtrId = e.pointerId;
       startX = lastX = e.clientX;
       startY = lastY = e.clientY;
       lastMoveTs = performance.now();
       didDrag = false;
       downTarget = e.target;
+      doorDragMode = "";
+      doorDragSide = "";
+      doorDragPendingSide = "";
+      doorStageRect = rect;
+      doorLastVelX = 0;
       cabinetVelY = 0;
       cabinetVelX = 0;
+
+      // Khi ẩn Butter & tủ đang mở: chạm mép trái/phải hoặc tay nắm mép cửa để kéo đóng tủ kính!
+      if (state.catEnabled === false) {
+        const gripEl = e.target && e.target.closest ? e.target.closest("[data-edge-grip]") : null;
+        if (gripEl) {
+          doorDragMode = "close";
+          doorDragSide = gripEl.dataset.edgeGrip === "left" ? "left" : "right";
+          doorCurAng = getCabinetEdgeAngleDeg(sw);
+          setDoorAngleDeg(doorCurAng);
+        } else if (relX <= 36) {
+          doorDragPendingSide = "left";
+        } else if (relX >= sw - 36) {
+          doorDragPendingSide = "right";
+        }
+      }
       stageEl.setPointerCapture?.(e.pointerId);
     });
 
     stageEl.addEventListener("pointermove", (e) => {
       if (e.pointerId !== activePtrId) return;
-      if (!cabinetIsOpen) {
-        if (Math.hypot(e.clientX - startX, e.clientY - startY) > 6) didDrag = true;
-        return;
-      }
+      const now = performance.now();
+      const dt = Math.max(0.008, (now - lastMoveTs) / 1000);
       const dx = e.clientX - lastX;
       const dy = e.clientY - lastY;
-      const totalDist = Math.hypot(e.clientX - startX, e.clientY - startY);
+      const totalDx = e.clientX - startX;
+      const totalDy = e.clientY - startY;
+      const totalDist = Math.hypot(totalDx, totalDy);
+
+      if (!cabinetIsOpen) {
+        if (!doorDragMode && totalDist > 8) {
+          if (Math.abs(totalDx) > Math.abs(totalDy) * 1.15) {
+            doorDragMode = "open";
+            doorDragSide = totalDx < 0 ? "left" : "right";
+            didDrag = true;
+            stageEl.setPointerCapture?.(e.pointerId);
+          } else {
+            // Vuốt dọc để cuộn trang bình thường
+            didDrag = true;
+            return;
+          }
+        }
+        if (doorDragMode === "open" && doorStageRect) {
+          e.preventDefault();
+          const sw = Math.max(1, doorStageRect.width);
+          const relX = e.clientX - doorStageRect.left;
+          const handX = doorDragSide === "right" ? relX : (sw - relX);
+          doorCurAng = setDoorAngleFromHand(handX, sw);
+          doorLastVelX = dx / dt;
+          lastMoveTs = now;
+          lastX = e.clientX;
+          lastY = e.clientY;
+        }
+        return;
+      }
+
+      // Kiểm tra nếu người dùng bắt đầu kéo từ sát mép trái/phải vào giữa để đóng cửa (khi ẩn Butter)
+      if (!didDrag && doorDragPendingSide && totalDist > 6) {
+        const inward = (doorDragPendingSide === "right" && totalDx < -4) || (doorDragPendingSide === "left" && totalDx > 4);
+        if (inward && Math.abs(totalDx) >= Math.abs(totalDy) * 0.85) {
+          doorDragMode = "close";
+          doorDragSide = doorDragPendingSide;
+          didDrag = true;
+        }
+        doorDragPendingSide = "";
+      }
+
+      if (doorDragMode === "close" && doorStageRect) {
+        e.preventDefault();
+        didDrag = true;
+        const sw = Math.max(1, doorStageRect.width);
+        const relX = e.clientX - doorStageRect.left;
+        const handX = doorDragSide === "right" ? relX : (sw - relX);
+        doorCurAng = setDoorAngleFromHand(handX, sw);
+        doorLastVelX = dx / dt;
+        lastMoveTs = now;
+        lastX = e.clientX;
+        lastY = e.clientY;
+        return;
+      }
+
       if (!didDrag && totalDist > 6) {
         didDrag = true;
         cabinetDragging = true;
@@ -3788,8 +3906,6 @@ function renderMerch() {
       if (!didDrag) return;
       e.preventDefault();
 
-      const now = performance.now();
-      const dt = Math.max(0.008, (now - lastMoveTs) / 1000);
       lastMoveTs = now;
       lastX = e.clientX;
       lastY = e.clientY;
@@ -3812,7 +3928,42 @@ function renderMerch() {
       if (performance.now() - lastMoveTs > 90) {
         cabinetVelY = 0;
         cabinetVelX = 0;
+        doorLastVelX = 0;
       }
+
+      if (doorDragMode === "close") {
+        const sw = (doorStageRect && doorStageRect.width) || cabinetStageW || 320;
+        const edgeAng = Math.max(20, getCabinetEdgeAngleDeg(sw));
+        const closedRatio = 1 - doorCurAng / edgeAng;
+        const inwardFlick = (doorDragSide === "right" && doorLastVelX < -240) || (doorDragSide === "left" && doorLastVelX > 240);
+        const shouldClose = !isCancel && (closedRatio >= 0.3 || (closedRatio > 0.1 && inwardFlick));
+        doorDragMode = "";
+        doorDragSide = "";
+        doorDragPendingSide = "";
+        doorStageRect = null;
+        downTarget = null;
+        releaseManualDoor(!shouldClose);
+        return;
+      }
+
+      if (doorDragMode === "open") {
+        const sw = (doorStageRect && doorStageRect.width) || cabinetStageW || 320;
+        const edgeAng = Math.max(20, getCabinetEdgeAngleDeg(sw));
+        const openRatio = doorCurAng / edgeAng;
+        const outwardFlick = (doorDragSide === "right" && doorLastVelX > 240) || (doorDragSide === "left" && doorLastVelX < -240);
+        const shouldOpen = !isCancel && (openRatio >= 0.28 || (openRatio > 0.08 && outwardFlick));
+        doorDragMode = "";
+        doorDragSide = "";
+        doorDragPendingSide = "";
+        doorStageRect = null;
+        downTarget = null;
+        releaseManualDoor(shouldOpen);
+        return;
+      }
+
+      doorDragPendingSide = "";
+      doorStageRect = null;
+
       if (!didDrag && !isCancel) {
         if (!cabinetIsOpen) {
           if (state.catEnabled === false) setCabinetOpen(true);

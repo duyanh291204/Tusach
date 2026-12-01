@@ -223,6 +223,15 @@ function applyCatVisibility() {
   if (hunterCvs) hunterCvs.style.display = on ? "block" : "none";
   const cabHit = document.getElementById("cabinetCatHit");
   if (cabHit) cabHit.style.display = on ? "" : "none";
+  const cabFrame = document.getElementById("giftCabinetFrame");
+  if (cabFrame) cabFrame.classList.toggle("no-cat", !on);
+  const cabHint = document.getElementById("cabinetStateHint");
+  if (cabHint) {
+    const isOpenNow = Boolean(cabFrame && cabFrame.classList.contains("is-open"));
+    cabHint.textContent = isOpenNow
+      ? (on ? "Vuốt để xoay quả cầu 3D · Chạm Butter để đóng" : "Vuốt giữa để xoay 3D · Kéo mép cửa vào trong để đóng")
+      : (on ? "Tủ đang đóng · Chạm Butter để mở" : "Tủ đang đóng · Kéo cửa ra hoặc chạm vào tủ để mở");
+  }
   if (!on && typeof stopModalCelebrateCat === "function") stopModalCelebrateCat();
   if (on) {
     if (typeof ensureCatLoop === "function") ensureCatLoop();
@@ -2727,20 +2736,23 @@ function drawGoldCoinMini(ctx, x, y, r, outlineCol, flatY = 0.82) {
 }
 
 function drawCashBillMini(ctx, x, y, w, h, rot, outlineCol, alpha = 1) {
+  if (alpha <= 0.02) return;
   ctx.save();
   ctx.globalAlpha = alpha;
   ctx.translate(x, y);
   ctx.rotate(rot);
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
   ctx.fillStyle = "#6FC97B";
   ctx.strokeStyle = outlineCol;
-  ctx.lineWidth = 1.25;
+  ctx.lineWidth = 1.05;
   ctx.beginPath();
   ctx.roundRect(-w * 0.5, -h * 0.5, w, h, 1.5);
   ctx.fill();
   ctx.stroke();
 
   ctx.fillStyle = "#DFF6DF";
-  ctx.fillRect(-w * 0.18, -h * 0.45, w * 0.36, h * 0.9);
+  ctx.fillRect(-w * 0.17, -h * 0.42, w * 0.34, h * 0.84);
   ctx.fillStyle = "#3E8E4E";
   ctx.beginPath();
   ctx.arc(0, 0, Math.min(w, h) * 0.2, 0, Math.PI * 2);
@@ -2806,44 +2818,53 @@ function drawCashBundleMini(ctx, x, y, rot, outlineCol, scale = 1, alpha = 1) {
 }
 
 function drawLeatherWalletMini(ctx, x, y, rot, outlineCol, scale = 1, alpha = 1) {
-  if (alpha <= 0.01) return;
+  if (alpha <= 0.02 || scale <= 0.05) return;
+  const effScale = Math.max(0.32, scale);
   ctx.save();
   ctx.globalAlpha = alpha;
   ctx.translate(x, y);
   ctx.rotate(rot);
-  ctx.scale(scale, scale);
+  ctx.scale(effScale, effScale);
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
 
   // Mặt sau ví mở hé lên trên
-  ctx.fillStyle = "#5C3522";
+  ctx.fillStyle = "#6E422A";
   ctx.strokeStyle = outlineCol;
-  ctx.lineWidth = 1.5;
+  ctx.lineWidth = 1.45;
   ctx.beginPath();
-  ctx.roundRect(-10.5, -8.5, 21, 9.5, 2);
+  ctx.roundRect(-10.5, -8.2, 21, 9.2, 2);
   ctx.fill();
   ctx.stroke();
 
-  // Khe ví rỗng tối bên trong
-  ctx.fillStyle = "#26140D";
-  ctx.fillRect(-9.0, -6.5, 18, 4.5);
+  // Lòng ví nâu trầm mềm (không dùng khối đen kịt gây vệt kẻ đen ngang ví)
+  ctx.fillStyle = "#4D2C1B";
+  ctx.beginPath();
+  ctx.roundRect(-8.8, -6.4, 17.6, 4.2, 1.2);
+  ctx.fill();
 
   // Mặt trước ví da nâu cổ điển
   const wGrad = ctx.createLinearGradient(-10, -4, 10, 4);
-  wGrad.addColorStop(0, "#A4643E");
-  wGrad.addColorStop(1, "#7B4527");
+  wGrad.addColorStop(0, "#A96942");
+  wGrad.addColorStop(1, "#7F492A");
   ctx.fillStyle = wGrad;
   ctx.strokeStyle = outlineCol;
-  ctx.lineWidth = 1.55;
+  ctx.lineWidth = 1.5;
   ctx.beginPath();
   ctx.roundRect(-10.5, -3.2, 21, 7.6, 2);
   ctx.fill();
   ctx.stroke();
 
-  // Chỉ khâu nét đứt
-  ctx.strokeStyle = "rgba(255, 232, 198, 0.55)";
-  ctx.lineWidth = 0.75;
-  ctx.setLineDash([2, 1.8]);
-  ctx.strokeRect(-8.8, -1.8, 17.6, 4.8);
-  ctx.setLineDash([]);
+  // Chỉ khâu nét đứt (chỉ vẽ khi đủ lớn để tránh lỗi tia dash trên Safari)
+  if (effScale >= 0.55) {
+    ctx.strokeStyle = "rgba(255, 234, 204, 0.52)";
+    ctx.lineWidth = 0.72;
+    ctx.setLineDash([2, 1.8]);
+    ctx.beginPath();
+    ctx.rect(-8.6, -1.7, 17.2, 4.6);
+    ctx.stroke();
+    ctx.setLineDash([]);
+  }
 
   // Khuy bấm kim loại
   ctx.fillStyle = "#E8C36A";
@@ -3004,22 +3025,23 @@ function ensureBudgetCatLoop() {
       const smooth = (cur, tgt, spd) => cur + (tgt - cur) * (1 - Math.exp(-spd * dt));
       budgetCat.petMix = smooth(budgetCat.petMix, budgetCat.isPetting ? 1 : 0, 12);
 
-      // Khi thanh hạn mức tiến sát mép người Butter ở vách phải (rawEdgeX >= cw - 44), Butter đổi từ đẩy sang KÉO thanh ngược về bên trái!
-      const isPullMode = r >= 0.5 && r < 1.0 && rawEdgeX >= cw - 44;
+      // Khi thanh hạn mức tiến sát mép người Butter ở vách phải (rawEdgeX >= cw - 46), Butter đổi từ đẩy chốt sang KÉO chốt ngược về bên trái!
+      const isPullMode = r >= 0.5 && r < 1.0 && rawEdgeX >= cw - 46;
+      const knobX = Math.max(8, Math.min(cw - 5.5, rawEdgeX));
 
       const baseIdleX = r >= 1.0
         ? Math.max(40, cw - 28)
         : isPullMode
-        ? Math.max(24, Math.min(cw - 30, rawEdgeX - 24))
+        ? Math.max(24, Math.min(cw - 26, knobX - 19.5))
         : r >= 0.5
-        ? Math.min(cw - 22, Math.max(24, rawEdgeX + 22))
+        ? Math.min(cw - 22, Math.max(24, knobX + 19.5))
         : Math.max(24, Math.min(cw - 24, rawEdgeX));
 
       let targetX = baseIdleX;
       if (budgetCat.tapTimer > 0 && budgetCat.tapAction === "countMoney") {
         targetX = Math.max(24, Math.min(cw - 38, baseIdleX));
       } else if (budgetCat.tapTimer > 0 && budgetCat.tapAction === "lowMoney") {
-        targetX = Math.max(28, Math.min(cw - 44, baseIdleX));
+        targetX = Math.max(28, Math.min(cw - 48, baseIdleX));
       } else if (budgetCat.bellyTimer > 0 && r < 0.5) {
         targetX = Math.max(30, Math.min(cw - 30, baseIdleX));
       }
@@ -3061,56 +3083,48 @@ function ensureBudgetCatLoop() {
         c.stroke();
       };
 
-      const drawPullRope = (pawX, pawY, anchorX, anchorY, tugAmt, alpha = 1) => {
+      // Kiểu 2: Nút chốt tay nắm nhỏ mọc liền lên từ mép đầu thanh hạn mức (dùng đồng bộ cho cả Đẩy & Kéo!)
+      const drawBarHandleKnob = (kx, strainAmt = 0, alpha = 1) => {
         if (alpha <= 0.02) return;
-        const ax = Math.max(pawX + 3, Math.min(cw - 1.5, anchorX));
-        const ay = anchorY;
-        const sag = (1 - tugAmt) * 2.2;
-        const midX = (pawX + ax) * 0.5;
-        const midY = (pawY + ay) * 0.5 + sag;
+        const themeId = state.theme || "light";
+        const bodyCol = themeId === "midnight" ? "#D6E5F7" : themeId === "dark" ? "#DDD7CC" : "#4A3422";
+        const hiCol = themeId === "midnight" ? "#F4F9FF" : themeId === "dark" ? "#FAF6EE" : "#8A6646";
+        const edgeCol = themeId === "midnight" ? "#1E2D45" : themeId === "dark" ? "#141312" : propInk;
+        const wobbleX = strainAmt ? Math.sin(budgetCat.clock * 40) * 0.35 * strainAmt : 0;
 
         ctx.save();
         ctx.globalAlpha = alpha;
+        ctx.translate(kx + wobbleX, 58);
         ctx.lineCap = "round";
         ctx.lineJoin = "round";
 
-        // Viền ngoài dây kéo
-        ctx.strokeStyle = propInk;
-        ctx.lineWidth = 3.5;
+        // Đế chốt gắn khít vào mép trên thanh hạn mức
+        ctx.fillStyle = bodyCol;
+        ctx.strokeStyle = edgeCol;
+        ctx.lineWidth = 1.45;
         ctx.beginPath();
-        ctx.moveTo(pawX, pawY);
-        ctx.quadraticCurveTo(midX, midY, ax, ay);
-        ctx.stroke();
-
-        // Lõi dây thừng vàng kem căng chặt
-        ctx.strokeStyle = "#E9C478";
-        ctx.lineWidth = 1.65;
-        ctx.beginPath();
-        ctx.moveTo(pawX, pawY);
-        ctx.quadraticCurveTo(midX, midY, ax, ay);
-        ctx.stroke();
-
-        // Nút buộc neo ngay mép đầu thanh hạn mức
-        ctx.fillStyle = "#E9C478";
-        ctx.strokeStyle = propInk;
-        ctx.lineWidth = 1.25;
-        ctx.beginPath();
-        ctx.arc(ax, ay - 0.8, 2.0, 0, Math.PI * 2);
+        ctx.roundRect(-3.6, -13.4, 7.2, 13.8, [3.4, 3.4, 1, 1]);
         ctx.fill();
         ctx.stroke();
 
-        // 2 vệt căng lực nhỏ phía trên dây lúc giật mạnh
-        if (tugAmt > 0.45) {
-          ctx.strokeStyle = propInk;
-          ctx.globalAlpha = alpha * (tugAmt - 0.35) * 0.7;
-          ctx.lineWidth = 1.1;
-          ctx.beginPath();
-          ctx.moveTo(midX - 2.2, midY - 4.2);
-          ctx.lineTo(midX - 0.6, midY - 6.8);
-          ctx.moveTo(midX + 1.8, midY - 3.6);
-          ctx.lineTo(midX + 3.4, midY - 6.2);
-          ctx.stroke();
-        }
+        // 2 rãnh bám nhỏ ở mặt chốt cho giống tay nắm thật
+        ctx.strokeStyle = hiCol;
+        ctx.globalAlpha = alpha * 0.72;
+        ctx.lineWidth = 1.1;
+        ctx.beginPath();
+        ctx.moveTo(-1.3, -9.8);
+        ctx.lineTo(-1.3, -4.6);
+        ctx.moveTo(1.3, -9.8);
+        ctx.lineTo(1.3, -4.6);
+        ctx.stroke();
+
+        // Đinh tròn sáng nhỏ trên đầu chốt
+        ctx.globalAlpha = alpha * 0.85;
+        ctx.fillStyle = hiCol;
+        ctx.beginPath();
+        ctx.arc(0, -11.4, 0.9, 0, Math.PI * 2);
+        ctx.fill();
+
         ctx.restore();
       };
 
@@ -3366,29 +3380,16 @@ function ensureBudgetCatLoop() {
 
         const tug = Math.pow(0.5 + 0.5 * Math.sin(budgetCat.clock * 7.2), 1.4);
         const idleShake = isPullMode
-          ? (-tug * 2.4 + Math.sin(budgetCat.clock * 40) * (0.45 + tug * 0.55)) * (1 - blend)
+          ? (-tug * 1.6 + Math.sin(budgetCat.clock * 40) * (0.4 + tug * 0.45)) * (1 - blend)
           : Math.sin(budgetCat.clock * 38) * 0.7 * (1 - blend);
         const panicShiver = Math.sin(elapsed * 42) * 0.9 * blend;
         const catXNow = cx + idleShake + panicShiver;
-        const catYNow = baseGroundY + (isPullMode ? tug * 0.6 * (1 - blend) : 0);
-        const curSq = (isPullMode ? (-0.04 - tug * 0.03) * (1 - blend) : 0) + (-0.06 + Math.sin(elapsed * 20) * 0.018) * blend;
-        const curTilt = (isPullMode ? (-0.22 - tug * 0.08) : -0.16) * (1 - blend) + (-0.04 + Math.sin(elapsed * 24) * 0.03) * blend;
+        const catYNow = baseGroundY + (isPullMode ? tug * 0.5 * (1 - blend) : 0);
+        const curSq = (isPullMode ? (-0.04 - tug * 0.025) * (1 - blend) : 0) + (-0.06 + Math.sin(elapsed * 20) * 0.018) * blend;
+        const curTilt = (isPullMode ? (-0.2 - tug * 0.06) : -0.16) * (1 - blend) + (-0.04 + Math.sin(elapsed * 24) * 0.03) * blend;
 
-        if (isPullMode && blend < 0.4) {
-          const ropeA = 1 - smoothstep01(0.05, 0.38, blend);
-          const lx = 18.2 * (1 - curSq * 0.72);
-          const ly = -6.4 * (1 + curSq);
-          const cosT = Math.cos(curTilt);
-          const sinT = Math.sin(curTilt);
-          drawPullRope(
-            catXNow + lx * cosT - ly * sinT,
-            catYNow + lx * sinT + ly * cosT,
-            rawEdgeX,
-            57.2,
-            tug * (1 - blend),
-            ropeA
-          );
-        }
+        // Nút chốt trên mép thanh luôn ở nguyên vị trí suốt lúc Butter buông tay mở ví rồi bám lại!
+        drawBarHandleKnob(knobX, (1 - blend) * (isPullMode ? tug : 0.7), 1 - blend * 0.25);
 
         drawExactCapooBase(ctx, {
           x: catXNow,
@@ -3401,8 +3402,8 @@ function ensureBudgetCatLoop() {
           moveMix: (isPullMode ? 0.32 + tug * 0.25 : 0.5) * (1 - blend),
           showShadow: false,
           extraPass: (mode, pal, outlineCol, rx, ry) => {
-            const drawPaw = (px, py, rot, rw, rh) => {
-              if (rw < 0.3 || rh < 0.3) return;
+            const drawPaw = (px, py, rot, rw, rh, lw = 4.2) => {
+              if (rw < 0.8 || rh < 1.2) return;
               ctx.save();
               ctx.translate(px, py);
               ctx.rotate(rot);
@@ -3411,7 +3412,7 @@ function ensureBudgetCatLoop() {
               if (mode === "outline") {
                 ctx.fillStyle = outlineCol;
                 ctx.strokeStyle = outlineCol;
-                ctx.lineWidth = 4.2;
+                ctx.lineWidth = lw;
                 ctx.stroke();
                 ctx.fill();
               } else {
@@ -3420,20 +3421,21 @@ function ensureBudgetCatLoop() {
               }
               ctx.restore();
             };
+            const secMix = smoothstep01(0.18, 0.52, blend);
             if (isPullMode) {
-              // Tay phải chuyển mượt từ kéo dây sang cầm ví mỏng; tay trái nâng dần lên ôm má
+              // Tay phải chuyển mượt từ bám chốt sang cầm ví mỏng; tay trái nâng dần lên ôm má
               drawPaw(
                 rx * (0.98 * (1 - blend) + 0.92 * blend),
-                -ry * (0.72 * (1 - blend) + 0.88 * blend),
-                1.38 * (1 - blend) + 1.15 * blend,
+                -ry * (0.76 * (1 - blend) + 0.88 * blend),
+                1.32 * (1 - blend) + 1.15 * blend,
                 2.35 * (1 - blend) + 2.2 * blend,
                 4.9 * (1 - blend) + 4.4 * blend
               );
-              if (blend > 0.08) {
-                drawPaw(-rx * 0.88, -ry * (0.7 + 0.58 * blend), -0.55 * blend, 2.2 * blend, 4.0 * blend);
+              if (secMix > 0.05) {
+                drawPaw(-rx * 0.88, -ry * (0.75 + 0.53 * secMix), -0.55 * secMix, 1.3 + 0.9 * secMix, 2.2 + 1.8 * secMix, 3.0 + 1.2 * secMix);
               }
             } else {
-              // Tay trái chuyển mượt từ đẩy thanh sang ôm má lo lắng
+              // Tay trái chuyển mượt từ đẩy chốt sang ôm má lo lắng
               drawPaw(
                 -rx * (0.96 * (1 - blend) + 0.88 * blend),
                 -ry * (0.85 * (1 - blend) + 1.28 * blend),
@@ -3441,9 +3443,9 @@ function ensureBudgetCatLoop() {
                 2.4 * (1 - blend) + 2.2 * blend,
                 5.0 * (1 - blend) + 4.0 * blend
               );
-              // Tay phải đưa ví mỏng ra mượt theo blend
-              if (blend > 0.08) {
-                drawPaw(rx * (0.55 + 0.37 * blend), -ry * 0.88, 1.15 * blend, 2.2 * blend, 4.4 * blend);
+              // Tay phải đưa ví mỏng ra mượt theo secMix
+              if (secMix > 0.05) {
+                drawPaw(rx * (0.64 + 0.28 * secMix), -ry * 0.88, 1.15 * secMix, 1.3 + 0.9 * secMix, 2.2 + 2.2 * secMix, 3.0 + 1.2 * secMix);
               }
             }
           },
@@ -3511,27 +3513,28 @@ function ensureBudgetCatLoop() {
           },
         });
 
-        // Ví mỏng lét + 1 đồng xu cuối cùng + tiền mờ bay vút đi (scale/alpha mượt theo blend!)
-        if (blend > 0.04) {
-          const wx = cx + 20 * blend + panicShiver * 0.6;
-          const wy = 46.8 + (1 - blend) * 5;
-          drawLeatherWalletMini(ctx, wx, wy, 0.14 * blend, propInk, 0.72 * blend, blend);
+        // Ví mỏng lét + 1 đồng xu cuối cùng + tiền mờ bay vút đi (scale tối thiểu 0.42 tránh lỗi tia stroke Safari!)
+        if (blend > 0.08) {
+          const wScale = 0.44 + 0.28 * blend;
+          const wx = Math.min(cw - 14, cx + 19.5 * blend + panicShiver * 0.55);
+          const wy = 46.8 + (1 - blend) * 4.5;
+          drawLeatherWalletMini(ctx, wx, wy, 0.14 * blend, propInk, wScale, blend);
           ctx.save();
           ctx.globalAlpha = blend;
-          drawGoldCoinMini(ctx, wx + 0.5, wy - 4.2 + Math.sin(elapsed * 16) * 0.55, 3.0 * blend, propInk, 0.85);
+          drawGoldCoinMini(ctx, wx + 0.5, wy - 4.2 + Math.sin(elapsed * 16) * 0.55, 2.2 + 0.9 * blend, propInk, 0.85);
           ctx.restore();
 
           for (let k = 0; k < 2; k++) {
             const fp = ((elapsed * 0.85) + k * 0.5) % 1;
-            const fx = wx + 2 + fp * (10 + k * 6);
-            const fy = wy - 9 - fp * 27;
-            const fa = Math.sin(fp * Math.PI) * 0.62 * blend;
-            if (fa > 0.04) {
+            const fx = Math.min(cw - 8, wx + 1 + fp * (8 + k * 5));
+            const fy = wy - 9 - fp * 26;
+            const fa = Math.sin(fp * Math.PI) * 0.68 * blend;
+            if (fa > 0.05) {
               if (k === 0) drawCashBillMini(ctx, fx, fy, 11, 5.6, -0.4 + fp * 0.7, propInk, fa);
               else {
                 ctx.save();
                 ctx.globalAlpha = fa;
-                drawGoldCoinMini(ctx, fx, fy, 3.1, propInk, 0.85);
+                drawGoldCoinMini(ctx, fx, fy, 3.0, propInk, 0.85);
                 ctx.restore();
               }
             }
@@ -3714,27 +3717,16 @@ function ensureBudgetCatLoop() {
         drawCashBundleMini(ctx, cx, catY - 23.8, 0, propInk, 1.0, 1);
 
       } else if (isPullMode) {
-        // 50%–99% (KHI THANH CHẠM MÉP NGƯỜI BUTTER Ở VÁCH PHẢI): Butter chuyển sang bám mép thanh & KÉO NGƯỢC về bên trái!
+        // 50%–99% (KHI THANH CHẠM MÉP NGƯỜI BUTTER Ở VÁCH PHẢI): Butter bám chốt tay nắm trên mép thanh & KÉO NGƯỢC về bên trái!
         const tug = Math.pow(0.5 + 0.5 * Math.sin(budgetCat.clock * 7.2), 1.4);
-        const pullShake = Math.sin(budgetCat.clock * 40) * (0.45 + tug * 0.55);
-        const catXNow = cx - tug * 2.4 + pullShake;
-        const catYNow = groundY + tug * 0.6;
-        const pullSq = -0.04 - tug * 0.03;
-        const pullTilt = -0.22 - tug * 0.08;
+        const pullShake = Math.sin(budgetCat.clock * 40) * (0.4 + tug * 0.45);
+        const catXNow = cx - tug * 1.6 + pullShake;
+        const catYNow = groundY + tug * 0.5;
+        const pullSq = -0.04 - tug * 0.025;
+        const pullTilt = -0.2 - tug * 0.06;
 
-        // Vẽ dây kéo căng nối khít từ bàn tay phải của Butter tới đúng đầu thanh hạn mức
-        const lx = 18.2 * (1 - pullSq * 0.72);
-        const ly = -6.4 * (1 + pullSq);
-        const cosT = Math.cos(pullTilt);
-        const sinT = Math.sin(pullTilt);
-        drawPullRope(
-          catXNow + lx * cosT - ly * sinT,
-          catYNow + lx * sinT + ly * cosT,
-          rawEdgeX,
-          57.2,
-          tug,
-          1
-        );
+        // Nút chốt mọc từ đầu thanh hạn mức (vẽ trước để bàn tay phải Butter nắm gọn lên mặt chốt!)
+        drawBarHandleKnob(knobX, tug, 1);
 
         drawExactCapooBase(ctx, {
           x: catXNow,
@@ -3747,10 +3739,10 @@ function ensureBudgetCatLoop() {
           tilt: pullTilt,
           squash: pullSq,
           extraPass: (mode, pal, outlineCol, rx, ry) => {
-            // Tay phải vươn căng sang phải nắm dây kéo ngược thanh hạn mức về trái
+            // Tay phải vươn căng bám chặt nút chốt trên đầu thanh hạn mức giật ngược về trái
             ctx.save();
-            ctx.translate(rx * 0.98, -ry * 0.72);
-            ctx.rotate(1.38);
+            ctx.translate(rx * 0.98, -ry * 0.76);
+            ctx.rotate(1.32);
             ctx.beginPath();
             ctx.ellipse(0, 0, 2.35, 4.9, 0, 0, Math.PI * 2);
             if (mode === "outline") {
@@ -3805,8 +3797,9 @@ function ensureBudgetCatLoop() {
           },
         });
       } else if (r < 1.0) {
-        // 50%–~85% (TĨNH): Đứng bên phải đẩy ngược vạch hạn mức!
+        // 50%–~85% (TĨNH): Đứng bên phải đẩy ngược nút chốt trên đầu vạch hạn mức!
         const shake = Math.sin(budgetCat.clock * 38) * 0.7;
+        drawBarHandleKnob(knobX, 0.75, 1);
         drawExactCapooBase(ctx, {
           x: cx + shake,
           y: groundY,

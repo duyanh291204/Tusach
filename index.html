@@ -4388,6 +4388,66 @@ body {
   transition: none !important;
 }
 
+.cabinet-frame.no-cat:not(.is-open) .cabinet-stage {
+  cursor: grab;
+}
+
+.cabinet-edge-grip {
+  position: absolute;
+  top: 16%;
+  bottom: 16%;
+  width: 34px;
+  z-index: 215;
+  display: none;
+  align-items: center;
+  cursor: grab;
+  touch-action: none;
+}
+
+.cabinet-edge-grip:active {
+  cursor: grabbing;
+}
+
+.cabinet-edge-grip-left {
+  left: 0;
+  justify-content: flex-start;
+  padding-left: 4px;
+}
+
+.cabinet-edge-grip-right {
+  right: 0;
+  justify-content: flex-end;
+  padding-right: 4px;
+}
+
+.cabinet-edge-grip span {
+  width: 4.5px;
+  height: 44px;
+  border-radius: 99px;
+  background: linear-gradient(180deg, rgba(242, 224, 186, 0.92) 0%, rgba(188, 152, 92, 0.88) 55%, rgba(132, 102, 54, 0.9) 100%);
+  box-shadow: 0 1px 6px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(255, 250, 236, 0.25);
+  transition: transform 0.16s ease, opacity 0.2s ease;
+  opacity: 0.82;
+}
+
+[data-theme="midnight"] .cabinet-edge-grip span {
+  background: linear-gradient(180deg, rgba(226, 240, 255, 0.88) 0%, rgba(146, 178, 218, 0.84) 55%, rgba(92, 124, 168, 0.88) 100%);
+}
+
+.cabinet-edge-grip:active span {
+  transform: scaleY(1.12);
+  opacity: 1;
+}
+
+.cabinet-frame.no-cat.is-open .cabinet-edge-grip {
+  display: flex;
+}
+
+.cabinet-frame.no-cat.is-pulling-close .cabinet-edge-grip {
+  opacity: 0;
+  pointer-events: none;
+}
+
 .cabinet-cat-canvas {
   position: absolute;
   left: 11px;
@@ -5886,7 +5946,7 @@ body {
   <div class="toast" id="toast"></div>
   <input type="file" id="importFileInput" accept=".json,application/json" style="display:none" />
   <script src="./app-core.js?v=4"></script>
-  <script src="./app-tabs.js?v=5"></script>
-  <script src="./app-extras.js?v=7"></script>
+  <script src="./app-tabs.js?v=6"></script>
+  <script src="./app-extras.js?v=8"></script>
 </body>
 </html>
