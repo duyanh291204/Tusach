@@ -2050,6 +2050,26 @@ const SFX = {
     playVoiceStrike("tactile", 1.44, 0.055, 0.55);
     playCatMeowVoice({ delay: 0.09, fStart: 620, fPeak: 1000, fEnd: 760, dur: 0.28, peakAt: 0.42, gain: 0.12 });
   },
+  catGlassSqueak() {
+    if (!isCatSoundOn()) return;
+    markSfx();
+    // Tiếng lau mặt kính cực nhẹ và trong
+    playPaperBrush(2350, 0.065, 0.02, 0, 0x5531);
+    playCleanChime(2180, 0.055, 0.016, 0.03, 1.5);
+  },
+  catKnock() {
+    if (!isCatSoundOn()) return;
+    markSfx();
+    // Gõ nhẹ 2 tiếng "cốc cốc" lên kính + tiếng Nori giật mình "mew?!"
+    playVoiceStrike("marble", 1.55, 0, 0.44);
+    playVoiceStrike("marble", 1.68, 0.085, 0.40);
+    playCatMeowVoice({ delay: 0.14, fStart: 640, fPeak: 1140, fEnd: 940, dur: 0.22, peakAt: 0.54, gain: 0.105 });
+  },
+  catDizzy() {
+    if (!isCatSoundOn()) return;
+    markSfx();
+    playCatMeowVoice({ fStart: 540, fPeak: 760, fEnd: 450, dur: 0.36, peakAt: 0.36, breathy: true, gain: 0.09 });
+  },
 };
 
 function applySoundUI() {}

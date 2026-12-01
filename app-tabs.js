@@ -1928,6 +1928,7 @@ let cabinetStageH = 376;
 let cabinetNeedsLayout = true;
 let cabinetSelectedEl = null;
 let cabinetLastSelKey = "";
+let cabinetCurrentSelectedSpec = null;
 
 function updateCabinetSelectedLine(bestSp) {
   const lineEl = cabinetSelectedEl || document.getElementById("cabinetSelectedLine");
@@ -2017,7 +2018,8 @@ function layoutCabinetItems(stageEl, specs) {
       specs[i].el.classList.toggle("is-selected", isSel);
     }
   }
-  updateCabinetSelectedLine(bestIdx >= 0 ? specs[bestIdx] : null);
+  cabinetCurrentSelectedSpec = bestIdx >= 0 ? specs[bestIdx] : null;
+  updateCabinetSelectedLine(cabinetCurrentSelectedSpec);
 }
 
 // Mèo Nori quản gia đi trên thanh gỗ đáy tủ kính
@@ -2048,9 +2050,107 @@ const cabCat = {
   acted: false,
   isPetting: false,
   bellyTimer: 0,
+  fxCD: 0,
+  dustCD: 0,
+  sweatCD: 0,
+  dizzyTimer: 0,
+  spinAccum: 0,
+  watchDir: 0,
+  watchUp: 0,
+  evalNod: 0,
+  lastEvalKey: "",
+  wipeCD: 8.0,
+  wipeTargetX: 0,
+  wipeDuration: 1.95,
+  wipeSqueakCount: 0,
+  pounceCD: 7.0,
+  pounceMoteSide: -1,
+  knockLookDir: 0,
+  particles: [],
   _lastHitX: -1,
   _safetyTimer: null,
 };
+
+function spawnCabCatParticle(kind, x, y, extra = {}) {
+  if (!Array.isArray(cabCat.particles)) cabCat.particles = [];
+  if (cabCat.particles.length > 22) cabCat.particles.shift();
+  cabCat.particles.push({
+    kind,
+    x,
+    y,
+    vx: extra.vx || 0,
+    vy: extra.vy || 0,
+    age: 0,
+    life: extra.life || 0.88,
+    size: extra.size || 4.2,
+    text: extra.text || "",
+    color: extra.color || "",
+  });
+}
+
+function drawCabCatParticles(ctx, outlineCol, onlyDust = false) {
+  const list = cabCat.particles || [];
+  if (!list.length) return;
+  const isDark = typeof isDarkTheme === "function" && isDarkTheme();
+  for (let i = 0; i < list.length; i++) {
+    const p = list[i];
+    if (onlyDust ? p.kind !== "dust" : p.kind === "dust") continue;
+    const a = Math.max(0, 1 - p.age / p.life);
+    if (a <= 0.02) continue;
+    if (p.kind === "dust") {
+      ctx.fillStyle = isDark
+        ? `rgba(225, 220, 212, ${(a * 0.34).toFixed(2)})`
+        : `rgba(140, 130, 118, ${(a * 0.34).toFixed(2)})`;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.size * (0.7 + (1 - a) * 0.7), 0, Math.PI * 2);
+      ctx.fill();
+    } else if (p.kind === "heart") {
+      if (typeof drawNoriHeart === "function") {
+        drawNoriHeart(ctx, p.x, p.y, p.size * (0.85 + (1 - a) * 0.25), outlineCol, a);
+      }
+    } else if (p.kind === "star") {
+      if (typeof drawNoriSparkle === "function") {
+        drawNoriSparkle(ctx, p.x, p.y, p.size * (0.72 + Math.sin(p.age * 14) * 0.25), a);
+      }
+    } else if (p.kind === "sweat") {
+      ctx.save();
+      ctx.globalAlpha = a;
+      ctx.fillStyle = "#9BE5FF";
+      ctx.strokeStyle = outlineCol;
+      ctx.lineWidth = 1.05;
+      ctx.beginPath();
+      ctx.moveTo(p.x, p.y - p.size * 1.3);
+      ctx.quadraticCurveTo(p.x + p.size, p.y, p.x, p.y + p.size);
+      ctx.quadraticCurveTo(p.x - p.size, p.y, p.x, p.y - p.size * 1.3);
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+    } else if (p.kind === "note" || p.kind === "exclaim") {
+      ctx.save();
+      ctx.globalAlpha = a;
+      ctx.fillStyle = p.color || "#FF7B89";
+      ctx.font = p.kind === "exclaim" ? '700 11px "Be Vietnam Pro", sans-serif' : '700 10.5px "Be Vietnam Pro", sans-serif';
+      ctx.textAlign = "center";
+      ctx.fillText(p.text || "♪", p.x, p.y);
+      ctx.restore();
+    } else if (p.kind === "glint") {
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.globalAlpha = Math.sin(Math.min(1, p.age / p.life) * Math.PI) * 0.95;
+      const gs = p.size * (0.7 + 0.5 * Math.sin((p.age / p.life) * Math.PI));
+      ctx.strokeStyle = "#FFFDF4";
+      ctx.lineWidth = 1.45;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(0, -gs);
+      ctx.lineTo(0, gs);
+      ctx.moveTo(-gs, 0);
+      ctx.lineTo(gs, 0);
+      ctx.stroke();
+      ctx.restore();
+    }
+  }
+}
 
 function clearDoorPullInline() {
   if (cabCat.frameEl) cabCat.frameEl.classList.remove("is-pulling-close");
@@ -2703,11 +2803,26 @@ function initCabinetCat(canvasEl, hitEl, frameEl) {
   cabCat.w = 0;
   cabCat.x = 0;
   cabCat.dir = -1;
+  cabCat.fxCD = 0.25;
+  cabCat.dustCD = 0;
+  cabCat.sweatCD = 0;
+  cabCat.dizzyTimer = 0;
+  cabCat.spinAccum = 0;
+  cabCat.watchDir = 0;
+  cabCat.watchUp = 0;
+  cabCat.evalNod = 0;
+  cabCat.lastEvalKey = "";
+  cabCat.wipeCD = 6.5 + Math.random() * 4.0;
+  cabCat.wipeTargetX = 0;
+  cabCat.wipeSqueakCount = 0;
+  cabCat.pounceCD = 6.0 + Math.random() * 4.0;
+  cabCat.knockLookDir = 0;
+  cabCat.particles = [];
   clearDoorPullInline();
   if (canvasEl) syncCabinetCatSize(true);
 }
 
-function triggerCabinetCatAction(actionType, onAct) {
+function triggerCabinetCatAction(actionType, onAct, extra = {}) {
   if (!cabCat.canvas || state.catEnabled === false) {
     if (typeof onAct === "function") onAct();
     return;
@@ -2717,9 +2832,19 @@ function triggerCabinetCatAction(actionType, onAct) {
     if (typeof onAct === "function") onAct();
     return;
   }
-  if (cabCat.phase !== "sit" && cabCat.phase !== "return") {
+  const interruptible =
+    cabCat.phase === "sit" ||
+    cabCat.phase === "return" ||
+    cabCat.phase === "toWipe" ||
+    cabCat.phase === "wiping" ||
+    cabCat.phase === "pounceDust";
+  if (!interruptible) {
     return;
   }
+  cabCat.isPetting = false;
+  cabCat.bellyTimer = 0;
+  cabCat.dizzyTimer = 0;
+  cabCat.spinAccum = 0;
   cabCat.timer = 0;
   cabCat.acted = false;
   cabCat.onActionCb = onAct;
@@ -2727,12 +2852,21 @@ function triggerCabinetCatAction(actionType, onAct) {
   if (actionType === "close") {
     // Đóng tủ: chạy sang sát mép phải lấy cánh cửa trước rồi mới kéo về giữa!
     cabCat.phase = "toRightEdge";
+    SFX.catStep(false);
+  } else if (actionType === "knockOpen") {
+    // Chạm mặt kính lúc tủ đóng -> giật mình quay phắt đầu rồi chạy ra mở tủ luôn!
+    const knockX = typeof extra.knockX === "number" ? extra.knockX : cabCat.w * 0.5;
+    cabCat.knockLookDir = knockX < cabCat.x - 4 ? -1 : knockX > cabCat.x + 4 ? 1 : -1;
+    cabCat.phase = "knockStartle";
+    spawnCabCatParticle("exclaim", cabCat.x, 11, { vx: 0, vy: -9, life: 0.65, text: "?!", color: "#FF6874" });
+    if (typeof SFX.catKnock === "function") SFX.catKnock();
+    else SFX.catMeow("question");
   } else {
     // Mở tủ: chạy ra giữa rồi quay lưng đẩy mở
     cabCat.phase = "toCenter";
+    SFX.catStep(false);
   }
 
-  SFX.catStep(false);
   resumeCabinetOrbitIfVisible();
   if (cabCat._safetyTimer) clearTimeout(cabCat._safetyTimer);
   cabCat._safetyTimer = setTimeout(() => {
@@ -2750,7 +2884,17 @@ function updateAndDrawCabinetCat(dt) {
   const ctx = cabCat.ctx;
   if (!canvas || !ctx || !canvas.isConnected) return;
   if (!syncCabinetCatSize(false)) return;
-  const isIdleSit = cabCat.phase === "sit" && !cabCat.isPetting && cabCat.bellyTimer <= 0 && (!cabCat.hearts || cabCat.hearts.length === 0);
+  const hasCabParticles = Array.isArray(cabCat.particles) && cabCat.particles.length > 0;
+  const isSpinActive = cabinetIsOpen && (cabinetDragging || Math.abs(cabinetVelY) > 0.08 || Math.abs(cabinetVelX) > 0.08);
+  const isIdleSit =
+    cabCat.phase === "sit" &&
+    !cabCat.isPetting &&
+    cabCat.bellyTimer <= 0 &&
+    cabCat.dizzyTimer <= 0 &&
+    cabCat.evalNod <= 0 &&
+    !isSpinActive &&
+    !hasCabParticles &&
+    cabCat.mood === "normal";
   if (isIdleSit) {
     cabCat._idleAcc = (cabCat._idleAcc || 0) + dt;
     if (cabCat._idleAcc < 0.04) return;
@@ -2776,18 +2920,187 @@ function updateAndDrawCabinetCat(dt) {
   }
   if (cabCat.blinkDur > 0) cabCat.blinkDur -= dt;
 
-  // Chu kỳ đổi biểu cảm tự nhiên khi ngồi canh tủ kính
-  if (cabCat.phase === "sit") {
-    cabCat.moodTimer -= dt;
-    if (cabCat.moodTimer <= 0) {
-      const moods = cabinetIsOpen
-        ? ["happy", "sparkle", "normal", "curious", "happy"]
-        : ["normal", "curious", "happy", "sleepy", "sparkle"];
-      let nextMood = moods[Math.floor(Math.random() * moods.length)];
-      if (nextMood === cabCat.mood) nextMood = "normal";
-      cabCat.mood = nextMood;
-      cabCat.lookDir = nextMood === "curious" ? (Math.random() < 0.5 ? -1 : 1) : 0;
-      cabCat.moodTimer = nextMood === "normal" ? 2.2 + Math.random() * 1.8 : 2.6 + Math.random() * 2.2;
+  // Cập nhật vật lý hạt sao / tim / nốt nhạc / bụi chạy / mồ hôi y hệt mèo kệ sách
+  if (Array.isArray(cabCat.particles)) {
+    for (let i = cabCat.particles.length - 1; i >= 0; i--) {
+      const p = cabCat.particles[i];
+      p.age += dt;
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      if (p.kind === "sweat") p.vy += 120 * dt;
+      if (p.kind === "dust") {
+        p.vx *= 0.91;
+        p.vy *= 0.91;
+      }
+      if (p.age >= p.life) cabCat.particles.splice(i, 1);
+    }
+  }
+
+  if (cabCat.evalNod > 0) cabCat.evalNod = Math.max(0, cabCat.evalNod - dt);
+  if (cabCat.dizzyTimer > 0) cabCat.dizzyTimer = Math.max(0, cabCat.dizzyTimer - dt);
+
+  const smoothCab = (cur, tgt, spd) => cur + (tgt - cur) * (1 - Math.exp(-spd * dt));
+
+  // Chu kỳ đổi biểu cảm, theo dõi xoay quả cầu 3D, đánh giá món đang chọn, lau kính & vồ bụi sáng!
+  const isNightCabSleep = cabCat.phase === "sit" && !cabCat.isPetting && cabCat.bellyTimer <= 0 && typeof isLateNightHour === "function" && isLateNightHour();
+  if (cabCat.phase === "sit" && !cabCat.isPetting && cabCat.bellyTimer <= 0 && !isNightCabSleep) {
+    // 1. Theo dõi hướng xoay quả cầu 3D + chóng mặt @_@ nếu xoay vù vù quá nhanh!
+    const spinSpeed = Math.abs(cabinetVelY) + Math.abs(cabinetVelX) * 0.45;
+    if (cabinetIsOpen && (cabinetDragging || spinSpeed > 0.35)) {
+      cabCat.watchUp = smoothCab(cabCat.watchUp, 1, 10);
+      const tgtWatchDir = Math.abs(cabinetVelY) > 0.2 ? Math.max(-1, Math.min(1, cabinetVelY * 0.42)) : -0.35;
+      cabCat.watchDir = smoothCab(cabCat.watchDir, tgtWatchDir, 10);
+      if (spinSpeed > 2.65) {
+        cabCat.spinAccum += (spinSpeed - 2.1) * dt;
+      } else {
+        cabCat.spinAccum = Math.max(0, cabCat.spinAccum - dt * 1.8);
+      }
+      if (cabCat.spinAccum >= 2.8 && cabCat.dizzyTimer <= 0) {
+        cabCat.dizzyTimer = 2.15;
+        cabCat.spinAccum = 0;
+        cabCat.mood = "normal";
+        cabCat.moodTimer = 2.5;
+        if (typeof SFX.catDizzy === "function") SFX.catDizzy();
+      }
+    } else {
+      cabCat.watchUp = smoothCab(cabCat.watchUp, cabCat.evalNod > 0 ? 0.65 : 0, 7);
+      cabCat.watchDir = smoothCab(cabCat.watchDir, cabCat.evalNod > 0 ? -0.55 : 0, 7);
+      cabCat.spinAccum = Math.max(0, cabCat.spinAccum - dt * 3.0);
+    }
+
+    // 2. Đánh giá món quà đang đứng trước mặt ngay khi dừng xoay quả cầu 3D
+    if (
+      cabinetIsOpen &&
+      cabCat.dizzyTimer <= 0 &&
+      !cabinetDragging &&
+      Math.abs(cabinetVelY) < 0.08 &&
+      Math.abs(cabinetVelX) < 0.08 &&
+      cabinetCurrentSelectedSpec &&
+      cabinetCurrentSelectedSpec.cabKey &&
+      cabinetCurrentSelectedSpec.cabKey !== cabCat.lastEvalKey
+    ) {
+      cabCat.lastEvalKey = cabinetCurrentSelectedSpec.cabKey;
+      const evPrice = Number(cabinetCurrentSelectedSpec.price) || 0;
+      const evQty = Number(cabinetCurrentSelectedSpec.qty) || 1;
+      const evStatus = cabinetCurrentSelectedSpec.status || "Đã có";
+      cabCat.evalNod = 0.34;
+      cabCat.fxCD = 0.5;
+      if (evStatus === "Đang săn") {
+        cabCat.mood = "curious";
+        cabCat.lookDir = -1;
+        cabCat.moodTimer = 2.4;
+      } else if (evPrice >= 200000 || evQty >= 3) {
+        cabCat.mood = "love";
+        cabCat.lookDir = -1;
+        cabCat.moodTimer = 2.7;
+        spawnCabCatParticle("heart", cabCat.x, 13, { vx: 0, vy: -15, life: 0.95, size: 4.8 });
+        spawnCabCatParticle("star", cabCat.x - 14, 15, { vx: -7, vy: -12, life: 0.85, size: 4.1 });
+        spawnCabCatParticle("star", cabCat.x + 14, 15, { vx: 7, vy: -12, life: 0.85, size: 4.1 });
+      } else if (evPrice >= 80000 || evQty >= 2) {
+        cabCat.mood = "sparkle";
+        cabCat.lookDir = -1;
+        cabCat.moodTimer = 2.5;
+        spawnCabCatParticle("star", cabCat.x - 15, 16, { vx: -6, vy: -12, life: 0.88, size: 4.2 });
+        spawnCabCatParticle("star", cabCat.x + 15, 15, { vx: 6, vy: -13, life: 0.9, size: 4.4 });
+      } else {
+        cabCat.mood = "happy";
+        cabCat.lookDir = -1;
+        cabCat.moodTimer = 2.1;
+        spawnCabCatParticle("note", cabCat.x - 13, 16, { vx: -6, vy: -12, life: 0.9, text: "♪", color: "#FF7B89" });
+        spawnCabCatParticle("star", cabCat.x + 14, 16, { vx: 5, vy: -11, life: 0.82, size: 3.6 });
+      }
+    }
+
+    // 3. Tự đi lau kính khi tủ đang đóng (quản gia chăm chỉ!)
+    if (!cabinetIsOpen && cabCat.w >= 140) {
+      cabCat.wipeCD -= dt;
+      if (cabCat.wipeCD <= 0) {
+        cabCat.wipeCD = 14 + Math.random() * 10;
+        cabCat.wipeTargetX = Math.max(46, Math.min(cabCat.w - 64, cabCat.w * (0.34 + Math.random() * 0.30)));
+        cabCat.phase = "toWipe";
+        cabCat.timer = 0;
+        cabCat.mood = "normal";
+      }
+    }
+
+    // 4. Đuổi bắt hạt bụi sáng rơi xuống gần đáy khi tủ đang mở!
+    if (cabinetIsOpen && cabCat.dizzyTimer <= 0 && !cabinetDragging && Math.abs(cabinetVelY) < 0.1 && cabCat.evalNod <= 0) {
+      cabCat.pounceCD -= dt;
+      if (cabCat.pounceCD <= 0) {
+        cabCat.pounceCD = 11 + Math.random() * 8;
+        cabCat.phase = "pounceDust";
+        cabCat.timer = 0;
+        cabCat.pounceMoteSide = cabCat.x > cabCat.w * 0.55 ? -1 : 1;
+        cabCat.mood = "normal";
+      }
+    }
+
+    if (cabCat.phase === "sit" && cabCat.dizzyTimer <= 0 && !isSpinActive) {
+      cabCat.moodTimer -= dt;
+      if (cabCat.moodTimer <= 0) {
+        const moods = cabinetIsOpen
+          ? ["love", "sparkle", "happy", "curious", "blep", "normal"]
+          : ["sparkle", "love", "happy", "curious", "blep", "sleepy", "normal"];
+        let nextMood = moods[Math.floor(Math.random() * moods.length)];
+        if (nextMood === cabCat.mood) nextMood = "normal";
+        cabCat.mood = nextMood;
+        cabCat.lookDir = nextMood === "curious" ? (Math.random() < 0.5 ? -1 : 1) : 0;
+        cabCat.moodTimer = nextMood === "normal" ? 1.9 + Math.random() * 1.5 : 2.5 + Math.random() * 1.9;
+        cabCat.fxCD = 0.45;
+        if (nextMood === "love") {
+          spawnCabCatParticle("heart", cabCat.x, 14, { vx: 0, vy: -14, life: 0.92, size: 4.8 });
+        } else if (nextMood === "sparkle") {
+          spawnCabCatParticle("star", cabCat.x - 15, 16, { vx: -6, vy: -11, life: 0.85, size: 3.9 });
+          spawnCabCatParticle("star", cabCat.x + 15, 15, { vx: 6, vy: -13, life: 0.9, size: 4.4 });
+        } else if (nextMood === "happy") {
+          spawnCabCatParticle("note", cabCat.x + 14, 17, { vx: 7, vy: -13, life: 0.95, text: "♪", color: "#FF7B89" });
+          spawnCabCatParticle("star", cabCat.x - 14, 16, { vx: -5, vy: -11, life: 0.82, size: 3.7 });
+        } else if (nextMood === "blep") {
+          spawnCabCatParticle("star", cabCat.x + 14, 16, { vx: 5, vy: -10, life: 0.8, size: 3.6 });
+        }
+      }
+      cabCat.fxCD -= dt;
+      if (cabCat.fxCD <= 0) {
+        if (cabCat.mood === "love") {
+          cabCat.fxCD = 0.55;
+          spawnCabCatParticle("heart", cabCat.x + (Math.random() - 0.5) * 18, 15, { vx: (Math.random() - 0.5) * 9, vy: -14, life: 0.85, size: 4.3 });
+        } else if (cabCat.mood === "sparkle") {
+          cabCat.fxCD = 0.52;
+          spawnCabCatParticle("star", cabCat.x + (Math.random() - 0.5) * 24, 17, { vx: (Math.random() - 0.5) * 8, vy: -11, life: 0.82, size: 3.9 });
+        } else if (cabCat.mood === "happy") {
+          cabCat.fxCD = 0.56;
+          if (Math.random() < 0.62) {
+            spawnCabCatParticle("note", cabCat.x + (Math.random() > 0.5 ? 14 : -14), 17, { vx: (Math.random() - 0.5) * 8, vy: -12, life: 0.88, text: "♪", color: "#FF7B89" });
+          } else {
+            spawnCabCatParticle("star", cabCat.x + (Math.random() - 0.5) * 22, 16, { vx: (Math.random() - 0.5) * 7, vy: -11, life: 0.82, size: 3.7 });
+          }
+        } else if (cabCat.mood === "proud") {
+          cabCat.fxCD = 0.48;
+          spawnCabCatParticle(Math.random() < 0.55 ? "star" : "heart", cabCat.x + (Math.random() - 0.5) * 20, 16, { vx: (Math.random() - 0.5) * 8, vy: -13, life: 0.85, size: 4.1 });
+        } else {
+          cabCat.fxCD = 0.4;
+        }
+      }
+    }
+  } else if (cabCat.phase === "sit" && (cabCat.isPetting || cabCat.bellyTimer > 0)) {
+    cabCat.fxCD -= dt;
+    if (cabCat.fxCD <= 0) {
+      if (cabCat.isPetting) {
+        cabCat.fxCD = 0.32;
+        spawnCabCatParticle(Math.random() < 0.72 ? "heart" : "star", cabCat.x + (Math.random() - 0.5) * 20, 15, {
+          vx: (Math.random() - 0.5) * 11,
+          vy: -14,
+          life: 0.86,
+          size: 4.4,
+        });
+      } else {
+        cabCat.fxCD = 0.46;
+        if (Math.random() < 0.65) {
+          spawnCabCatParticle("heart", cabCat.x + (Math.random() - 0.5) * 22, 16, { vx: (Math.random() - 0.5) * 10, vy: -14, life: 0.88, size: 4.3 });
+        } else {
+          spawnCabCatParticle("star", cabCat.x + (Math.random() - 0.5) * 24, 17, { vx: (Math.random() - 0.5) * 8, vy: -12, life: 0.82, size: 3.8 });
+        }
+      }
     }
   } else if (cabCat.phase === "closeRest") {
     cabCat.mood = "proud";
@@ -2813,7 +3126,68 @@ function updateAndDrawCabinetCat(dt) {
     }
   };
 
-  if (cabCat.phase === "toCenter") {
+  if (cabCat.phase === "sit" && !cabCat.isPetting && cabCat.bellyTimer <= 0 && Math.abs(cabCat.x - homeX) > 6) {
+    cabCat.phase = "return";
+    cabCat.timer = 0;
+  }
+
+  if (cabCat.phase === "knockStartle") {
+    cabCat.timer += dt;
+    if (cabCat.timer >= 0.36) {
+      cabCat.phase = "toCenter";
+      cabCat.timer = 0;
+      SFX.catStep(false);
+    }
+  } else if (cabCat.phase === "toWipe") {
+    const dx = cabCat.wipeTargetX - cabCat.x;
+    cabCat.dir = dx >= 0 ? 1 : -1;
+    const step = runSpeed * 0.72 * dt;
+    stepCabGait(dt * 14);
+    if (Math.abs(dx) <= step) {
+      cabCat.x = cabCat.wipeTargetX;
+      cabCat.phase = "wiping";
+      cabCat.timer = 0;
+      cabCat.wipeDuration = 1.95;
+      cabCat.wipeSqueakCount = 0;
+    } else {
+      cabCat.x += cabCat.dir * step;
+    }
+  } else if (cabCat.phase === "wiping") {
+    cabCat.timer += dt;
+    if (cabCat.wipeSqueakCount === 0 && cabCat.timer >= 0.34) {
+      cabCat.wipeSqueakCount = 1;
+      if (typeof SFX.catGlassSqueak === "function") SFX.catGlassSqueak();
+      spawnCabCatParticle("glint", cabCat.x + 12, 22, { vx: 0, vy: -3, life: 0.55, size: 4.5 });
+    } else if (cabCat.wipeSqueakCount === 1 && cabCat.timer >= 1.15) {
+      cabCat.wipeSqueakCount = 2;
+      if (typeof SFX.catGlassSqueak === "function") SFX.catGlassSqueak();
+      spawnCabCatParticle("glint", cabCat.x + 15, 27, { vx: 0, vy: -3, life: 0.55, size: 4.2 });
+    }
+    if (cabCat.timer >= cabCat.wipeDuration) {
+      spawnCabCatParticle("star", cabCat.x - 13, 15, { vx: -7, vy: -12, life: 0.85, size: 4.0 });
+      spawnCabCatParticle("star", cabCat.x + 15, 14, { vx: 7, vy: -13, life: 0.88, size: 4.3 });
+      cabCat.mood = "proud";
+      cabCat.moodTimer = 2.6;
+      cabCat.phase = "return";
+      cabCat.timer = 0;
+    }
+  } else if (cabCat.phase === "pounceDust") {
+    const prevT = cabCat.timer;
+    cabCat.timer += dt;
+    if (prevT < 0.44 && cabCat.timer >= 0.44) {
+      SFX.catStep(false);
+    }
+    if (prevT < 0.62 && cabCat.timer >= 0.62) {
+      const mSide = cabCat.pounceMoteSide || -1;
+      spawnCabCatParticle("star", cabCat.x + mSide * 16, 14, { vx: mSide * 14, vy: -16, life: 0.72, size: 3.5 });
+    }
+    if (cabCat.timer >= 1.55) {
+      cabCat.phase = "sit";
+      cabCat.timer = 0;
+      cabCat.mood = "blep";
+      cabCat.moodTimer = 1.6;
+    }
+  } else if (cabCat.phase === "toCenter") {
     const dx = midX - cabCat.x;
     cabCat.dir = dx >= 0 ? 1 : -1;
     const step = runSpeed * dt;
@@ -2829,6 +3203,9 @@ function updateAndDrawCabinetCat(dt) {
     cabCat.timer += dt;
     if (!cabCat.acted && cabCat.timer >= 0.16) {
       fireCabCatCallbackOnce();
+      spawnCabCatParticle("star", cabCat.x - 16, 15, { vx: -12, vy: -14, life: 0.9, size: 4.5 });
+      spawnCabCatParticle("star", cabCat.x + 16, 15, { vx: 12, vy: -14, life: 0.9, size: 4.5 });
+      spawnCabCatParticle("heart", cabCat.x, 12, { vx: 0, vy: -16, life: 0.95, size: 4.8 });
     }
     if (cabCat.timer >= 0.46) {
       cabCat.phase = "return";
@@ -2858,6 +3235,7 @@ function updateAndDrawCabinetCat(dt) {
       setDoorAngleDeg(edgeAng);
       cabCat.phase = "pullClose";
       cabCat.timer = 0;
+      cabCat.sweatCD = 0.15;
       SFX.catMeow("effort");
     }
   } else if (cabCat.phase === "pullClose") {
@@ -2867,6 +3245,11 @@ function updateAndDrawCabinetCat(dt) {
     const tugFactor = 0.72 + Math.abs(Math.sin(cabCat.timer * 7.5)) * 0.56;
     const step = pullSpeed * tugFactor * dt;
     stepCabGait(dt * 12, false);
+    cabCat.sweatCD -= dt;
+    if (cabCat.sweatCD <= 0) {
+      cabCat.sweatCD = 0.42;
+      spawnCabCatParticle("sweat", cabCat.x - 12, 22, { vx: -16, vy: -24, life: 0.58, size: 2.5 });
+    }
 
     if (cabCat.x - step <= pullEndX) {
       cabCat.x = pullEndX;
@@ -2874,6 +3257,8 @@ function updateAndDrawCabinetCat(dt) {
       fireCabCatCallbackOnce();
       cabCat.phase = "closeRest";
       cabCat.timer = 0;
+      spawnCabCatParticle("star", cabCat.x - 14, 15, { vx: -9, vy: -13, life: 0.88, size: 4.2 });
+      spawnCabCatParticle("heart", cabCat.x + 12, 13, { vx: 8, vy: -15, life: 0.92, size: 4.5 });
     } else {
       cabCat.x -= step;
       setDoorAngleFromHand(cabCat.x + pawReachX);
@@ -2904,7 +3289,36 @@ function updateAndDrawCabinetCat(dt) {
   ctx.setTransform(cabCat.dpr, 0, 0, cabCat.dpr, 0, 0);
   ctx.clearRect(0, 0, cabCat.w, cabCat.h);
 
-  // Đang xoa đầu -> bê nguyên nhịp lắc lư hưởng thụ của con kệ sách (tilt 7.5 * 0.075, squish -0.1, earDroop 0.22)
+  const palNow = (typeof CAT_COLORS !== "undefined" && typeof getNoriColorKey === "function" && CAT_COLORS[getNoriColorKey()]) || {
+    body: "#59CBF0",
+    belly: "#FFFFFF",
+    ink: "#363740",
+    eye: "#2C2D35",
+    eyeShine: "#FFFFFF",
+    mouthLine: "#2C2D35",
+    pink: "#FF7B89",
+    cheek: "#FF9AA6",
+    isBlack: false,
+  };
+  const outlineNow = (typeof isDarkTheme === "function" && isDarkTheme() && palNow.inkDark) ? palNow.inkDark : palNow.ink;
+
+  // Bụi chạy nhẹ phía sau khi Nori chạy mở/đóng tủ hoặc đi lau kính
+  if (cabCat.phase === "toCenter" || cabCat.phase === "toRightEdge" || cabCat.phase === "return" || cabCat.phase === "toWipe") {
+    cabCat.dustCD -= dt;
+    if (cabCat.dustCD <= 0) {
+      cabCat.dustCD = 0.14;
+      spawnCabCatParticle("dust", cabCat.x - cabCat.dir * 14, cabCat.h - 5, {
+        vx: -cabCat.dir * (18 + Math.random() * 10),
+        vy: -6 - Math.random() * 5,
+        life: 0.34,
+        size: 2.3 + Math.random() * 1.1,
+      });
+    }
+  }
+
+  drawCabCatParticles(ctx, outlineNow, true);
+
+  // Đang xoa đầu -> bê nguyên nhịp lắc lư hưởng thụ + tim/sao viền nét y hệt con kệ sách
   if (cabCat.phase === "sit" && cabCat.isPetting && typeof drawExactNoriBase === "function") {
     const petSq = -0.1 + Math.sin(cabCat.clock * 3.0) * 0.022;
     const petTilt = Math.sin(cabCat.clock * 6.8) * 0.055;
@@ -2918,7 +3332,7 @@ function updateAndDrawCabinetCat(dt) {
       showShadow: true,
       faceDraw: drawPettingHappyFace,
     });
-    drawPettingHeartsOverlay(ctx, cabCat.x, cabCat.h - 30, cabCat.clock);
+    drawCabCatParticles(ctx, outlineNow, false);
     return;
   }
   if (cabCat.phase === "sit" && cabCat.bellyTimer > 0 && typeof drawExactBellyUpNori === "function") {
@@ -2928,7 +3342,7 @@ function updateAndDrawCabinetCat(dt) {
       clock: cabCat.clock,
       isPetting: false,
     });
-    drawPettingHeartsOverlay(ctx, cabCat.x, cabCat.h - 28, cabCat.clock);
+    drawCabCatParticles(ctx, outlineNow, false);
     return;
   }
 
@@ -2949,34 +3363,68 @@ function updateAndDrawCabinetCat(dt) {
     return;
   }
 
-  const pal = (typeof CAT_COLORS !== "undefined" && typeof getNoriColorKey === "function" && CAT_COLORS[getNoriColorKey()]) || {
-    body: "#59CBF0",
-    belly: "#FFFFFF",
-    ink: "#363740",
-    eye: "#2C2D35",
-    eyeShine: "#FFFFFF",
-    mouthLine: "#2C2D35",
-    pink: "#FF7B89",
-    cheek: "#FF9AA6",
-    isBlack: false,
-  };
-  const outlineCol = (typeof isDarkTheme === "function" && isDarkTheme() && pal.inkDark) ? pal.inkDark : pal.ink;
+  const pal = palNow;
+  const outlineCol = outlineNow;
   const groundY = cabCat.h - 4;
-  const isRunning = cabCat.phase === "toCenter" || cabCat.phase === "toRightEdge" || cabCat.phase === "return";
+  const isRunning = cabCat.phase === "toCenter" || cabCat.phase === "toRightEdge" || cabCat.phase === "return" || cabCat.phase === "toWipe";
   const isOpening = cabCat.phase === "openAct";
   const isGrabbing = cabCat.phase === "grabPause";
   const isPulling = cabCat.phase === "pullClose";
+  const isWiping = cabCat.phase === "wiping";
+  const isPouncing = cabCat.phase === "pounceDust";
+  const isStartled = cabCat.phase === "knockStartle";
+  const isDizzy = cabCat.phase === "sit" && cabCat.dizzyTimer > 0;
+  const isDizzyShake = isDizzy && cabCat.dizzyTimer <= 0.36;
 
-  const pullShake = isPulling ? Math.sin(cabCat.timer * 44) * 0.65 : 0;
+  // Nhịp vồ bụi sáng (0..0.44 thu mình, 0.44..0.92 nhảy vồ, 0.92..1.55 đáp xuống tỉnh bơ)
+  const pT = isPouncing ? cabCat.timer : 0;
+  const pCrouch = isPouncing && pT < 0.44 ? Math.min(1, pT / 0.22) : 0;
+  const pJump = isPouncing && pT >= 0.44 && pT <= 0.92 ? Math.sin(((pT - 0.44) / 0.48) * Math.PI) : 0;
+  const pLand = isPouncing && pT > 0.92 && pT < 1.18 ? Math.sin(((pT - 0.92) / 0.26) * Math.PI) : 0;
+  const startleHop = isStartled ? Math.sin(Math.min(1, cabCat.timer / 0.30) * Math.PI) * 8.2 : 0;
+  const evalNodHop = cabCat.phase === "sit" && cabCat.evalNod > 0 ? Math.sin((cabCat.evalNod / 0.34) * Math.PI) * 2.2 : 0;
+
+  const pullShake = isPulling
+    ? Math.sin(cabCat.timer * 44) * 0.65
+    : isDizzyShake
+    ? Math.sin(cabCat.dizzyTimer * 56) * 2.1
+    : pCrouch > 0
+    ? Math.sin(pT * 30) * 0.9 * pCrouch
+    : 0;
   const bounce = isRunning
     ? Math.abs(Math.sin(cabCat.gait)) * 2.2
     : isOpening
     ? Math.sin(Math.min(1, cabCat.timer / 0.35) * Math.PI) * 2.2
     : isPulling
     ? Math.abs(Math.sin(cabCat.gait)) * 1.0
-    : Math.sin(cabCat.clock * 2.8) * 0.4;
+    : isStartled
+    ? startleHop
+    : isPouncing
+    ? pJump * 12.2
+    : isWiping
+    ? Math.abs(Math.sin(cabCat.timer * 9.5)) * 0.7
+    : evalNodHop + Math.sin(cabCat.clock * 2.8) * 0.4;
   const grabP = isGrabbing ? Math.min(1, cabCat.timer / 0.18) : 0;
-  const tilt = isRunning ? cabCat.dir * 0.07 : isPulling ? -0.18 : isGrabbing ? -0.18 * grabP : 0;
+  const tilt = isRunning
+    ? cabCat.dir * 0.07
+    : isPulling
+    ? -0.18
+    : isGrabbing
+    ? -0.18 * grabP
+    : isWiping
+    ? Math.sin(cabCat.timer * 9.5) * 0.075
+    : isPouncing
+    ? (pJump > 0 ? (cabCat.pounceMoteSide || -1) * 0.14 * pJump : 0)
+    : isDizzy && !isDizzyShake
+    ? Math.sin(cabCat.clock * 12) * 0.12
+    : cabCat.phase === "sit" && cabCat.watchUp > 0.05
+    ? cabCat.watchDir * 0.09 * cabCat.watchUp
+    : 0;
+  const cabSquash = isPouncing
+    ? -0.15 * pCrouch + 0.12 * pJump - 0.14 * pLand
+    : isStartled
+    ? Math.sin(Math.min(1, cabCat.timer / 0.30) * Math.PI) * 0.12
+    : 0;
 
   // Đo chính xác vị trí mép cánh cửa kính phải đang hiển thị thực tế để khóa bàn tay Nori bám khít 100% (không lệch trên mọi màn hình!)
   let realDoorEdgeX = cabCat.x + pawReachX;
@@ -2994,6 +3442,9 @@ function updateAndDrawCabinetCat(dt) {
   ctx.save();
   ctx.translate(cabCat.x + pullShake, groundY - bounce);
   ctx.rotate(tilt);
+  if (cabSquash !== 0) {
+    ctx.scale(1 - cabSquash * 0.72, 1 + cabSquash);
+  }
   ctx.lineCap = "round";
   ctx.lineJoin = "round";
 
@@ -3006,7 +3457,7 @@ function updateAndDrawCabinetCat(dt) {
   // TỶ LỆ, TAI, VÒNG LÔNG BỤNG & MẮT BÊ NGUYÊN 100% TỪ CON MÈO BÊN TỦ SÁCH!
   const rx = isRunning || isPulling ? 17.6 : 16.6;
   const ry = isOpening ? 10.2 : isPulling ? 9.5 : 9.7;
-  const earDroop = isPulling ? 0.35 : isRunning ? 0.18 : 0;
+  const earDroop = isPulling ? 0.35 : isDizzy ? 0.30 : isStartled ? -0.14 : isRunning ? 0.18 : 0;
 
   const traceBody = () => {
     ctx.beginPath();
@@ -3113,6 +3564,54 @@ function updateAndDrawCabinetCat(dt) {
         ctx.ellipse(frac * (rx * 0.62), 0.35, 2.25, 2.75, 0, 0, Math.PI * 2);
         apply();
       }
+      // Tay lau kính lúc tủ đóng
+      if (isWiping) {
+        const scrubX = rx * 0.76 + Math.cos(cabCat.timer * 10.5) * 4.2;
+        const scrubY = -ry * 1.15 + Math.sin(cabCat.timer * 10.5) * 3.0;
+        ctx.save();
+        ctx.translate(scrubX, scrubY);
+        ctx.rotate(0.65 + Math.cos(cabCat.timer * 10.5) * 0.32);
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 2.35, 4.3, 0, 0, Math.PI * 2);
+        apply();
+        ctx.restore();
+      }
+      // Hai tay giơ vồ hạt bụi sáng khi nhảy
+      if (isPouncing && pJump > 0.12) {
+        const mSide = cabCat.pounceMoteSide || -1;
+        const swat = Math.sin(pT * 32) * 1.8;
+        ctx.save();
+        ctx.translate(mSide * (rx * 0.88), -ry * 1.38 - pJump * 2.5 + swat);
+        ctx.rotate(mSide * 0.72);
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 2.3, 4.4, 0, 0, Math.PI * 2);
+        apply();
+        ctx.restore();
+        ctx.save();
+        ctx.translate(-mSide * (rx * 0.72), -ry * 1.12 - pJump * 1.8 - swat);
+        ctx.rotate(-mSide * 0.55);
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 2.15, 3.8, 0, 0, Math.PI * 2);
+        apply();
+        ctx.restore();
+      }
+      // Giơ 2 tay vẫy vui vẻ / tung tim y hệt mèo kệ sách!
+      if (cabCat.phase === "sit" && !isDizzy && cabCat.watchUp < 0.25 && (cabCat.mood === "love" || cabCat.mood === "happy")) {
+        const armWave = Math.sin(cabCat.clock * 16) * 1.6;
+        ctx.beginPath();
+        ctx.moveTo(-rx * 0.76, -ry * 0.46);
+        ctx.quadraticCurveTo(-rx * 1.24, -ry * 0.84 + armWave, -rx * 1.0, -ry * 1.12 + armWave);
+        ctx.quadraticCurveTo(-rx * 0.8, -ry * 0.96 + armWave, -rx * 0.66, -ry * 0.6);
+        ctx.closePath();
+        apply();
+
+        ctx.beginPath();
+        ctx.moveTo(rx * 0.76, -ry * 0.46);
+        ctx.quadraticCurveTo(rx * 1.24, -ry * 0.84 - armWave, rx * 1.0, -ry * 1.12 - armWave);
+        ctx.quadraticCurveTo(rx * 0.8, -ry * 0.96 - armWave, rx * 0.66, -ry * 0.6);
+        ctx.closePath();
+        apply();
+      }
     }
 
     traceBody();
@@ -3121,6 +3620,39 @@ function updateAndDrawCabinetCat(dt) {
 
   paintPass("outline");
   paintPass("fill");
+
+  // Khăn lau kính mềm xinh trên tay khi lau tủ lúc tủ đang đóng!
+  if (isWiping) {
+    const clothX = rx * 0.92 + Math.cos(cabCat.timer * 10.5) * 4.4;
+    const clothY = -ry * 1.36 + Math.sin(cabCat.timer * 10.5) * 3.1;
+    ctx.save();
+    ctx.translate(clothX, clothY);
+    ctx.rotate(Math.sin(cabCat.timer * 10.5) * 0.28);
+    ctx.fillStyle = "#FFF8E4";
+    ctx.strokeStyle = outlineCol;
+    ctx.lineWidth = 1.45;
+    ctx.beginPath();
+    ctx.roundRect(-4.8, -3.5, 9.6, 7.0, 2.2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.strokeStyle = "#E6B87A";
+    ctx.lineWidth = 0.9;
+    ctx.beginPath();
+    ctx.moveTo(-2.6, -1.2);
+    ctx.lineTo(2.6, -1.2);
+    ctx.moveTo(-2.0, 1.2);
+    ctx.lineTo(2.0, 1.2);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  // 2 trái tim nhỏ trên 2 tay khi tung tim ("love") y hệt mèo kệ sách!
+  if (cabCat.phase === "sit" && !isDizzy && cabCat.watchUp < 0.25 && cabCat.mood === "love" && typeof drawNoriHeart === "function") {
+    const armWave = Math.sin(cabCat.clock * 16) * 1.6;
+    const ha = Math.min(1, cabCat.moodTimer * 1.5);
+    drawNoriHeart(ctx, -rx * 1.15, -ry * 1.24 + armWave, 3.1, outlineCol, ha);
+    drawNoriHeart(ctx, rx * 1.15, -ry * 1.24 - armWave, 3.1, outlineCol, ha);
+  }
 
   if (isOpening) {
     const wag = Math.sin(cabCat.timer * 24) * 0.38;
@@ -3161,8 +3693,23 @@ function updateAndDrawCabinetCat(dt) {
       ? 3.0
       : isPulling
       ? -3.0
+      : isStartled
+      ? cabCat.knockLookDir * 3.2
+      : isWiping
+      ? 2.2 + Math.cos(cabCat.timer * 10.5) * 0.9
+      : isPouncing
+      ? (pT < 0.95 ? (cabCat.pounceMoteSide || -1) * 2.8 : 0)
+      : isSit && cabCat.watchUp > 0.08
+      ? cabCat.watchDir * 3.1
       : isSit && mood === "curious"
       ? cabCat.lookDir * 2.4
+      : 0;
+    const lookY = isPouncing && pT < 0.92
+      ? -1.6 - pJump * 0.8
+      : isSit && cabCat.watchUp > 0.08
+      ? -1.4 * cabCat.watchUp
+      : isWiping
+      ? -0.7
       : 0;
 
     // VÒNG LÔNG BỤNG KHÁC MÀU Y HỆT BÊN TỦ SÁCH (vòng cung gọn dưới bụng, y = 1.5)
@@ -3177,7 +3724,7 @@ function updateAndDrawCabinetCat(dt) {
 
     // KHUÔN MẶT Y HỆT BÊN TỦ SÁCH (faceY = -ry * 1.14)
     ctx.save();
-    ctx.translate(lookX, -ry * 1.14);
+    ctx.translate(lookX, -ry * 1.14 + lookY);
 
     // Má hồng ửng nhẹ
     ctx.fillStyle = pal.cheek;
@@ -3194,6 +3741,114 @@ function updateAndDrawCabinetCat(dt) {
 
     if (cabCat.isPetting) {
       drawPettingHappyFace(ctx, pal);
+    } else if (isStartled) {
+      // GIẬT MÌNH KHI NGƯỜI DÙNG GÕ KÍNH: mắt tròn mở to + miệng 'o' ngỡ ngàng!
+      [-5.8, 5.8].forEach((ex) => {
+        ctx.fillStyle = pal.isBlack ? "#FFFDF7" : pal.eye;
+        ctx.beginPath();
+        ctx.ellipse(ex, -0.4, 2.35, 2.65, 0, 0, Math.PI * 2);
+        ctx.fill();
+        if (pal.isBlack) {
+          ctx.fillStyle = "#1D1F28";
+          ctx.beginPath();
+          ctx.ellipse(ex + cabCat.knockLookDir * 0.35, -0.4, 1.45, 1.65, 0, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.fillStyle = "#FFFFFF";
+        ctx.beginPath();
+        ctx.arc(ex - 0.75, -1.25, 0.9, 0, Math.PI * 2);
+        ctx.fill();
+      });
+      ctx.fillStyle = pal.pink || "#FF7B89";
+      ctx.strokeStyle = pal.mouthLine;
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.ellipse(0, 2.0, 2.1, 2.5, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    } else if (isDizzy) {
+      // CHÓNG MẶT KHI XOAY QUẢ CẦU 3D QUÁ NHANH: mắt xoáy @_@ rồi lắc đầu > < tỉnh lại!
+      ctx.strokeStyle = pal.mouthLine;
+      if (isDizzyShake) {
+        ctx.lineWidth = 1.75;
+        ctx.beginPath();
+        ctx.moveTo(-7.4, -1.6); ctx.lineTo(-4.4, -0.1); ctx.lineTo(-7.4, 1.4);
+        ctx.moveTo(7.4, -1.6); ctx.lineTo(4.4, -0.1); ctx.lineTo(7.4, 1.4);
+        ctx.stroke();
+      } else {
+        const spinA = cabCat.clock * 12;
+        [-5.8, 5.8].forEach((ex, idx) => {
+          ctx.save();
+          ctx.translate(ex, -0.2);
+          ctx.rotate(idx === 0 ? spinA : -spinA);
+          ctx.lineWidth = 1.35;
+          ctx.beginPath();
+          for (let a = 0; a <= Math.PI * 3.1; a += 0.35) {
+            const rr = 0.28 + (a / (Math.PI * 3.1)) * 2.15;
+            const px = Math.cos(a) * rr;
+            const py = Math.sin(a) * rr;
+            if (a === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          }
+          ctx.stroke();
+          ctx.restore();
+        });
+      }
+      ctx.lineWidth = 1.45;
+      ctx.beginPath();
+      ctx.moveTo(-3.0, 2.1);
+      ctx.quadraticCurveTo(-1.5, 1.0, 0, 2.0);
+      ctx.quadraticCurveTo(1.5, 3.0, 3.0, 1.9);
+      ctx.stroke();
+    } else if (isWiping) {
+      // LAU KÍNH VUI VẺ: mắt cười cong ^ ^ + miệng ω phấn khởi
+      ctx.strokeStyle = pal.mouthLine;
+      ctx.lineWidth = 1.75;
+      ctx.beginPath();
+      ctx.arc(-5.6, 0.5, 2.15, Math.PI * 1.15, Math.PI * 1.85);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(5.6, 0.5, 2.15, Math.PI * 1.15, Math.PI * 1.85);
+      ctx.stroke();
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(-2.7, 0.7);
+      ctx.quadraticCurveTo(-1.35, 2.6, 0, 1.0);
+      ctx.quadraticCurveTo(1.35, 2.6, 2.7, 0.7);
+      ctx.stroke();
+    } else if (isPouncing && pT < 0.95) {
+      // SĂN HẠT BỤI SÁNG: mắt mở to long lanh tập trung + miệng w nhỏ
+      const mSide = cabCat.pounceMoteSide || -1;
+      [-5.8, 5.8].forEach((ex) => {
+        const ey = -0.35;
+        if (pal.isBlack) {
+          ctx.fillStyle = "#FFFDF7";
+          ctx.beginPath();
+          ctx.ellipse(ex, ey, 2.4, 2.65, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = "#1D1F28";
+          ctx.beginPath();
+          ctx.ellipse(ex + mSide * 0.45, ey - 0.3, 1.5, 1.68, 0, 0, Math.PI * 2);
+          ctx.fill();
+        } else {
+          ctx.fillStyle = pal.eye;
+          ctx.beginPath();
+          ctx.ellipse(ex, ey, 2.35, 2.6, 0, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.fillStyle = "#FFFFFF";
+        ctx.beginPath();
+        ctx.arc(ex - 0.7, ey - 0.9, 0.92, 0, Math.PI * 2);
+        ctx.arc(ex + 0.65, ey + 0.7, 0.45, 0, Math.PI * 2);
+        ctx.fill();
+      });
+      ctx.strokeStyle = pal.mouthLine;
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(-2.4, 0.8);
+      ctx.quadraticCurveTo(-1.2, 2.4, 0, 1.1);
+      ctx.quadraticCurveTo(1.2, 2.4, 2.4, 0.8);
+      ctx.stroke();
     } else if (isPulling) {
       // BIỂU CẢM GỒNG KÉO NẶNG RÕ NÉT
       ctx.beginPath();
@@ -3237,6 +3892,80 @@ function updateAndDrawCabinetCat(dt) {
       ctx.quadraticCurveTo(-1.425, 2.7, 0, 1.0);
       ctx.quadraticCurveTo(1.425, 2.7, 2.85, 0.6);
       ctx.stroke();
+    } else if (isSit && mood === "love") {
+      // TUNG TIM: mắt > < cười tít + miệng cười hồng rạng rỡ y hệt mèo kệ sách!
+      ctx.strokeStyle = pal.mouthLine;
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.moveTo(-7.6, -1.8);
+      ctx.lineTo(-4.8, -0.1);
+      ctx.lineTo(-7.6, 1.6);
+      ctx.moveTo(7.6, -1.8);
+      ctx.lineTo(4.8, -0.1);
+      ctx.lineTo(7.6, 1.6);
+      ctx.stroke();
+
+      ctx.fillStyle = pal.pink || "#FF7B89";
+      ctx.strokeStyle = pal.mouthLine;
+      ctx.lineWidth = 1.45;
+      ctx.beginPath();
+      ctx.moveTo(-3.0, 0.2);
+      ctx.quadraticCurveTo(-1.5, 2.0, 0, 0.3);
+      ctx.quadraticCurveTo(1.5, 2.0, 3.0, 0.2);
+      ctx.bezierCurveTo(2.8, 4.6, -2.8, 4.6, -3.0, 0.2);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+    } else if (isSit && mood === "blep") {
+      // LÈ LƯỠI NHÁY MẮT (> o) y hệt mèo kệ sách!
+      ctx.strokeStyle = pal.mouthLine;
+      ctx.lineWidth = 1.75;
+      ctx.beginPath();
+      ctx.moveTo(-7.4, -1.4);
+      ctx.lineTo(-4.7, -0.1);
+      ctx.lineTo(-7.4, 1.2);
+      ctx.stroke();
+
+      if (pal.isBlack) {
+        ctx.fillStyle = "#FFFDF7";
+        ctx.beginPath();
+        ctx.ellipse(5.8, -0.2, 2.15, 2.4, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#1D1F28";
+        ctx.beginPath();
+        ctx.ellipse(5.8, -0.2, 1.33, 1.56, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#FFFFFF";
+        ctx.beginPath();
+        ctx.arc(5.1, -0.98, 0.65, 0, Math.PI * 2);
+        ctx.fill();
+      } else {
+        ctx.fillStyle = pal.eye;
+        ctx.beginPath();
+        ctx.ellipse(5.8, -0.2, 2.05, 2.3, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = pal.eyeShine || "#FFFFFF";
+        ctx.beginPath();
+        ctx.arc(5.14, -0.98, 0.65, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      ctx.strokeStyle = pal.mouthLine;
+      ctx.lineWidth = 1.55;
+      ctx.beginPath();
+      ctx.moveTo(-2.8, 0.45);
+      ctx.quadraticCurveTo(-1.4, 2.55, 0, 0.85);
+      ctx.quadraticCurveTo(1.4, 2.55, 2.8, 0.45);
+      ctx.stroke();
+
+      const lick = Math.sin(cabCat.clock * 14) * 0.4;
+      ctx.fillStyle = pal.pink || "#FF7B89";
+      ctx.strokeStyle = pal.mouthLine;
+      ctx.lineWidth = 1.3;
+      ctx.beginPath();
+      ctx.ellipse(2.0 + lick, 2.5, 1.7, 2.0, 0.25, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
     } else if ((isSit || cabCat.phase === "closeRest") && (mood === "happy" || mood === "proud")) {
       // MẮT CƯỜI VUI VẺ / TỰ HÀO (^ ^) + MIỆNG CƯỜI HÁ NHẸ
       ctx.strokeStyle = pal.mouthLine;
@@ -3258,19 +3987,6 @@ function updateAndDrawCabinetCat(dt) {
       ctx.quadraticCurveTo(-1.425, 2.8, 0, 1.1);
       ctx.quadraticCurveTo(1.425, 2.8, 2.85, 0.8);
       ctx.stroke();
-
-      // Tia lấp lánh nhỏ vui vẻ bên đầu
-      if (mood === "proud" || Math.sin(cabCat.clock * 4) > 0) {
-        const spY = -8.5 - Math.abs(Math.sin(cabCat.clock * 3.4)) * 2.2;
-        ctx.strokeStyle = "#FFE8A3";
-        ctx.lineWidth = 1.3;
-        ctx.beginPath();
-        ctx.moveTo(11.5, spY - 2.6);
-        ctx.lineTo(11.5, spY + 2.6);
-        ctx.moveTo(8.9, spY);
-        ctx.lineTo(14.1, spY);
-        ctx.stroke();
-      }
     } else if (isSit && mood === "sleepy") {
       // MẮT LIM DIM + NGÁP NHẸ BUỒN NGỦ
       ctx.strokeStyle = pal.mouthLine;
@@ -3348,10 +4064,49 @@ function updateAndDrawCabinetCat(dt) {
     ctx.restore();
   }
 
-  if (cabCat.isPetting) {
-    drawPettingHeartsOverlay(ctx, 0, -25, cabCat.clock);
-  }
   ctx.restore();
+
+  // 2 ngôi sao vàng xoay vòng trên đầu lúc Nori chóng mặt @_@
+  if (isDizzy && !isDizzyShake && typeof drawNoriSparkle === "function") {
+    for (let s = 0; s < 2; s++) {
+      const ang = cabCat.clock * 7.5 + s * Math.PI;
+      const sx = cabCat.x + Math.cos(ang) * 14.5;
+      const sy = groundY - 29 + Math.sin(ang) * 3.4;
+      drawNoriSparkle(ctx, sx, sy, 3.5 + Math.sin(ang) * 0.6, 0.92);
+    }
+  }
+
+  // Hạt bụi sáng vàng lơ lửng trêu Nori trong lúc vồ bụi (pounceDust)
+  if (isPouncing && pT < 0.86) {
+    const mSide = cabCat.pounceMoteSide || -1;
+    let mx = cabCat.x + mSide * 15 + Math.sin(pT * 8) * 2.2;
+    let my = 6 + Math.min(1, pT / 0.45) * 14 + Math.cos(pT * 6) * 1.4;
+    let mAlpha = 0.95;
+    if (pT > 0.56) {
+      const escP = (pT - 0.56) / 0.30;
+      mx += mSide * escP * 24;
+      my -= escP * 18;
+      mAlpha = Math.max(0, 1 - escP);
+    }
+    if (mAlpha > 0.04) {
+      ctx.save();
+      ctx.globalAlpha = mAlpha;
+      const mg = ctx.createRadialGradient(mx, my, 0.5, mx, my, 7.5);
+      mg.addColorStop(0, "rgba(255, 255, 245, 0.98)");
+      mg.addColorStop(0.35, "rgba(255, 232, 145, 0.72)");
+      mg.addColorStop(1, "rgba(255, 220, 120, 0)");
+      ctx.fillStyle = mg;
+      ctx.beginPath();
+      ctx.arc(mx, my, 7.5, 0, Math.PI * 2);
+      ctx.fill();
+      if (typeof drawNoriSparkle === "function") {
+        drawNoriSparkle(ctx, mx, my, 3.0, mAlpha);
+      }
+      ctx.restore();
+    }
+  }
+
+  drawCabCatParticles(ctx, outlineCol, false);
 }
 
 function resumeCabinetOrbitIfVisible() {
@@ -3381,7 +4136,12 @@ function resumeCabinetOrbitIfVisible() {
       Math.abs(cabinetVelY) < 0.001 &&
       Math.abs(cabinetVelX) < 0.001 &&
       cabCat.phase === "sit" &&
-      !cabCat.isPetting;
+      !cabCat.isPetting &&
+      cabCat.bellyTimer <= 0 &&
+      cabCat.dizzyTimer <= 0 &&
+      cabCat.evalNod <= 0 &&
+      cabCat.mood === "normal" &&
+      (!cabCat.particles || cabCat.particles.length === 0);
     if (isIdleClosed && now - lastTs < 48) {
       cabinetAnimId = requestAnimationFrame(tick);
       return;
@@ -3446,6 +4206,9 @@ function startCabinetOrbit(stageEl, itemEls) {
       cabKey: el.dataset.cabItem || "",
       itemName: el.dataset.cabName || "",
       groupTitle: el.dataset.cabGroup || "",
+      price: Number(el.dataset.cabPrice) || 0,
+      qty: Math.max(1, Number(el.dataset.cabQty) || 1),
+      status: el.dataset.cabStatus || "Đã có",
       ux,
       uy,
       uz,
@@ -3664,7 +4427,7 @@ function renderMerch() {
         const imgSrc = resolveImg(it.image) || getGiftGroupCoverSrc(g);
         const qty = Math.max(1, Number(it.quantity) || 1);
         return `
-          <button type="button" class="cabinet-item" data-cab-item="${esc(g.id + "::" + it.id)}" data-cab-name="${esc(it.name)}" data-cab-group="${esc(g.title)}" title="${esc(it.name)} — ${esc(g.title)}">
+          <button type="button" class="cabinet-item" data-cab-item="${esc(g.id + "::" + it.id)}" data-cab-name="${esc(it.name)}" data-cab-group="${esc(g.title)}" data-cab-price="${Number(it.price) || 0}" data-cab-qty="${qty}" data-cab-status="${esc(it.status || "Đã có")}" title="${esc(it.name)} — ${esc(g.title)}">
             <span class="cabinet-item-media">
               ${
                 imgSrc
@@ -3685,7 +4448,7 @@ function renderMerch() {
       }
       return state.catEnabled === false
         ? "Tủ đang đóng · Kéo cửa ra hoặc chạm vào tủ để mở"
-        : "Tủ đang đóng · Chạm Nori để mở";
+        : "Tủ đang đóng · Chạm kính hoặc Nori để mở";
     };
 
     container.innerHTML = `
@@ -3751,18 +4514,29 @@ function renderMerch() {
     initCabinetDust(container.querySelector("#cabinetDustCanvas"));
     initCabinetCat(container.querySelector("#cabinetCatCanvas"), catHitEl, frameEl);
 
-    const setCabinetOpen = (openVal) => {
+    const setCabinetOpen = (openVal, opts = {}) => {
       if (cabinetIsOpen === openVal) return;
       if (openVal) {
-        triggerCabinetCatAction("open", () => {
-          cabinetIsOpen = true;
-          if (state.catEnabled !== false && isCatSoundOn()) SFX.catGlassOpen();
-          else SFX.openBook();
-          syncDoorUI();
-        });
+        const act = opts.fromKnock ? "knockOpen" : "open";
+        triggerCabinetCatAction(
+          act,
+          () => {
+            cabinetIsOpen = true;
+            cabCat.lastEvalKey = "";
+            cabCat.pounceCD = 6.5 + Math.random() * 4.0;
+            if (state.catEnabled !== false && isCatSoundOn()) SFX.catGlassOpen();
+            else SFX.openBook();
+            syncDoorUI();
+          },
+          opts
+        );
       } else {
         triggerCabinetCatAction("close", () => {
           cabinetIsOpen = false;
+          cabCat.lastEvalKey = "";
+          cabCat.dizzyTimer = 0;
+          cabCat.spinAccum = 0;
+          cabCat.wipeCD = 8.5 + Math.random() * 6.0;
           if (state.catEnabled !== false && isCatSoundOn()) SFX.catGlassClose();
           else SFX.close();
           syncDoorUI();
@@ -3781,13 +4555,24 @@ function renderMerch() {
           setCabinetOpen(!cabinetIsOpen);
         },
         onPetStart: () => {
+          if (cabCat.phase === "toWipe" || cabCat.phase === "wiping" || cabCat.phase === "pounceDust") {
+            cabCat.phase = "sit";
+            cabCat.timer = 0;
+          }
+          cabCat.dizzyTimer = 0;
           cabCat.isPetting = true;
           cabCat.bellyTimer = 0;
+          cabCat.fxCD = 0.06;
+          spawnCabCatParticle("heart", cabCat.x, 14, { vx: 0, vy: -15, life: 0.9, size: 4.8 });
           resumeCabinetOrbitIfVisible();
         },
         onPetEnd: () => {
           cabCat.isPetting = false;
           cabCat.bellyTimer = 3.4;
+          cabCat.fxCD = 0.25;
+          spawnCabCatParticle("heart", cabCat.x - 10, 16, { vx: -7, vy: -15, life: 0.95, size: 4.5 });
+          spawnCabCatParticle("heart", cabCat.x + 10, 14, { vx: 7, vy: -17, life: 1.0, size: 4.8 });
+          spawnCabCatParticle("star", cabCat.x, 12, { vx: 0, vy: -13, life: 0.88, size: 3.9 });
         },
       });
     }
@@ -3831,15 +4616,38 @@ function renderMerch() {
       syncDoorUI();
     };
 
+    let knockPtrId = null;
+    let knockStartX = 0;
+    let knockStartY = 0;
+    let knockRelX = 0;
+    let knockRelY = 0;
+
+    const spawnGlassKnockRing = (rx, ry) => {
+      const ring = document.createElement("span");
+      ring.className = "cabinet-knock-ring";
+      ring.style.left = `${Math.round(rx)}px`;
+      ring.style.top = `${Math.round(ry)}px`;
+      stageEl.appendChild(ring);
+      setTimeout(() => { try { ring.remove(); } catch {} }, 540);
+    };
+
     stageEl.addEventListener("pointerdown", (e) => {
       if (activePtrId !== null) return;
       const rect = stageEl.getBoundingClientRect();
       const relX = e.clientX - rect.left;
+      const relY = e.clientY - rect.top;
       const sw = Math.max(1, rect.width);
 
       if (!cabinetIsOpen) {
-        // Khi tủ đóng: chỉ cho tương tác trực tiếp bằng tay khi đã ẩn Nori
-        if (state.catEnabled !== false) return;
+        // Khi tủ đóng & có Nori: ghi nhận cú chạm nhẹ (gõ kính) mà vẫn giữ nguyên vuốt dọc cuộn trang!
+        if (state.catEnabled !== false) {
+          knockPtrId = e.pointerId;
+          knockStartX = e.clientX;
+          knockStartY = e.clientY;
+          knockRelX = relX;
+          knockRelY = relY;
+          return;
+        }
         activePtrId = e.pointerId;
         startX = lastX = e.clientX;
         startY = lastY = e.clientY;
@@ -4032,8 +4840,28 @@ function renderMerch() {
       downTarget = null;
     };
 
-    stageEl.addEventListener("pointerup", (e) => finishDrag(e, false));
-    stageEl.addEventListener("pointercancel", (e) => finishDrag(e, true));
+    stageEl.addEventListener("pointerup", (e) => {
+      if (knockPtrId !== null && e.pointerId === knockPtrId) {
+        knockPtrId = null;
+        if (!cabinetIsOpen && state.catEnabled !== false) {
+          const moved = Math.hypot(e.clientX - knockStartX, e.clientY - knockStartY);
+          if (moved < 10) {
+            ensureAudioCtx();
+            spawnGlassKnockRing(knockRelX, knockRelY);
+            setCabinetOpen(true, { fromKnock: true, knockX: knockRelX });
+          }
+        }
+        return;
+      }
+      finishDrag(e, false);
+    });
+    stageEl.addEventListener("pointercancel", (e) => {
+      if (knockPtrId !== null && e.pointerId === knockPtrId) {
+        knockPtrId = null;
+        return;
+      }
+      finishDrag(e, true);
+    });
 
     const itemEls = [...stageEl.querySelectorAll(".cabinet-item")];
     startCabinetOrbit(stageEl, itemEls);

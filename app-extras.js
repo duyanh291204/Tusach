@@ -232,7 +232,7 @@ function applyCatVisibility() {
     const isOpenNow = Boolean(cabFrame && cabFrame.classList.contains("is-open"));
     cabHint.textContent = isOpenNow
       ? (on ? "Vuốt để xoay quả cầu 3D · Chạm Nori để đóng" : "Vuốt giữa để xoay 3D · Kéo mép cửa vào trong để đóng")
-      : (on ? "Tủ đang đóng · Chạm Nori để mở" : "Tủ đang đóng · Kéo cửa ra hoặc chạm vào tủ để mở");
+      : (on ? "Tủ đang đóng · Chạm kính hoặc Nori để mở" : "Tủ đang đóng · Kéo cửa ra hoặc chạm vào tủ để mở");
   }
   if (!on && typeof stopModalCelebrateCat === "function") stopModalCelebrateCat();
   if (on) {
@@ -2469,6 +2469,8 @@ function drawExactBellyUpNori(ctx, opts = {}) {
   const y = opts.y ?? 44;
   const clock = opts.clock ?? 0;
   const isPetting = Boolean(opts.isPetting);
+  const scaleX = opts.scaleX ?? 1;
+  const scaleY = opts.scaleY ?? 1;
   const wiggleSpeed = isPetting ? 11.5 : 6.2;
   const rock = Math.sin(clock * wiggleSpeed) * 0.11;
   const brx = 17.2;
@@ -2477,6 +2479,7 @@ function drawExactBellyUpNori(ctx, opts = {}) {
   ctx.save();
   ctx.translate(x, y - 0.8);
   ctx.rotate(rock);
+  ctx.scale(scaleX, scaleY);
   ctx.lineCap = "round";
   ctx.lineJoin = "round";
 
@@ -2866,6 +2869,29 @@ function drawMoneyPileBed(ctx, cx, baseY, mix, outlineCol, clock = 0, layer = "b
   ctx.restore();
 }
 
+// 3 tờ tiền lẻ trải mỏng lót lưng (kèm tờ trên đầu rơi xuống là 4 tờ) cho mốc 50%–99% — ít ít nhưng vẫn còn chút tiền!
+function drawSparseBillsBed(ctx, cx, baseY, mix, outlineCol, clock = 0, layer = "back") {
+  if (mix <= 0.03) return;
+  const rise = (1 - mix) * 10.5;
+  const spread = 0.72 + 0.28 * mix;
+  const y0 = baseY + rise;
+  const fl1 = Math.sin(clock * 2.8) * 0.035;
+  const fl2 = Math.sin(clock * 2.8 + 1.7) * 0.035;
+  ctx.save();
+  ctx.globalAlpha = Math.min(1, mix * 1.15);
+
+  if (layer === "back") {
+    // 2 tờ tiền lẻ lót 2 bên dưới lưng (hơi nhô ra để thấy rõ chỉ trải mỏng vài tờ)
+    drawCashBillMini(ctx, cx - 15.2 * spread, y0 - 2.6, 12.8, 5.6, -0.22 + fl1, outlineCol, 0.96);
+    drawCashBillMini(ctx, cx + 15.4 * spread, y0 - 2.4, 12.8, 5.6, 0.20 + fl2, outlineCol, 0.96);
+  } else {
+    // 1 tờ tiền trải mỏng ngay mép trước ôm dưới lưng Nori (kết hợp tờ trên đầu rơi cạnh là tròn 4 tờ!)
+    drawCashBillMini(ctx, cx - 2.2 * spread, y0 - 1.2, 12.4, 5.3, -0.08 - fl2 * 0.7, outlineCol, 0.98);
+  }
+
+  ctx.restore();
+}
+
 function drawLeatherWalletMini(ctx, x, y, rot, outlineCol, scale = 1, alpha = 1) {
   if (alpha <= 0.02 || scale <= 0.05) return;
   const effScale = Math.max(0.32, scale);
@@ -3146,7 +3172,7 @@ function updateBudgetVaultCat(ratio) {
         },
         onPetEnd: () => {
           budgetCat.isPetting = false;
-          budgetCat.bellyDuration = budgetCat.ratio < 0.5 ? 4.0 : 3.6;
+          budgetCat.bellyDuration = budgetCat.ratio < 0.5 ? 4.0 : budgetCat.ratio < 1.0 ? 3.8 : 3.6;
           budgetCat.bellyTimer = budgetCat.bellyDuration;
           if (budgetCat.ratio < 0.5) SFX.catCoin();
         },
@@ -3277,6 +3303,8 @@ function ensureBudgetCatLoop() {
         targetX = Math.max(40, Math.min(cw - 26, baseIdleX));
       } else if (r < 0.5 && (budgetCat.isPetting || budgetCat.bellyTimer > 0)) {
         targetX = Math.max(36, Math.min(cw - 36, baseIdleX));
+      } else if (r < 1.0 && (budgetCat.isPetting || budgetCat.bellyTimer > 0)) {
+        targetX = Math.max(32, Math.min(cw - 32, baseIdleX));
       } else if (budgetCat.bellyTimer > 0) {
         targetX = Math.max(28, Math.min(cw - 28, baseIdleX));
       }
@@ -3529,16 +3557,20 @@ function ensureBudgetCatLoop() {
       };
 
       if (budgetCat.isPetting || (budgetCat.petMix > 0.04 && budgetCat.bellyTimer <= 0 && budgetCat.tapTimer <= 0)) {
-        // Đang xoa đầu: với mốc giàu (<50%) đống tiền & xu vàng trồi lên ngay dưới lưng để Nori nằm/ngồi phê trên đống tiền!
+        // Đang xoa đầu:
+        // - Dưới 50%: đống tiền & xu vàng trồi lên dưới lưng
+        // - 50%–99%: 3 tờ tiền lẻ lót mỏng trồi mượt lên dưới lưng (ít ít nhưng vẫn còn tiền!)
         const pm = budgetCat.petMix;
         const strainRem = isStrainMode ? (1 - pm) : 0;
         const petSq = (-0.1 + Math.sin(budgetCat.clock * 3.0) * 0.022) * pm + strainSqVal * strainRem;
         const petTilt = Math.sin(budgetCat.clock * 6.8) * 0.055 * pm + strainTiltVal * strainRem;
         const petX = cx + strainShiftX * strainRem;
-        const richLift = r < 0.5 ? 3.8 * pm : 0;
-        const petY = (baseGroundY - richLift) * pm + strainGroundY * (1 - pm);
+        const bedLift = r < 0.5 ? 3.8 * pm : r < 1.0 ? 1.4 * pm : 0;
+        const petY = (baseGroundY - bedLift) * pm + strainGroundY * (1 - pm);
         if (r < 0.5) {
           drawMoneyPileBed(ctx, petX, 48.2, pm, propInk, budgetCat.clock, "back");
+        } else if (r < 1.0) {
+          drawSparseBillsBed(ctx, petX, 48.2, pm, propInk, budgetCat.clock, "back");
         }
         drawExactNoriBase(ctx, {
           x: petX,
@@ -3556,6 +3588,7 @@ function ensureBudgetCatLoop() {
           drawMoneyPileBed(ctx, petX, 48.2, pm, propInk, budgetCat.clock, "front");
         } else if (r < 1.0) {
           drawThinCashMini(ctx, petX + Math.sin(petTilt) * 21.5, petY - Math.cos(petTilt) * 22.8 + pm * 2.1, petTilt * 0.95, propInk, 1.0, 1.0, budgetCat.clock * 4.2);
+          drawSparseBillsBed(ctx, petX, 48.2, pm, propInk, budgetCat.clock, "front");
         } else {
           const wx = petX + Math.sin(petTilt) * 20.5;
           const wy = petY - Math.cos(petTilt) * 21.5 + pm * 2.1;
@@ -3564,61 +3597,81 @@ function ensureBudgetCatLoop() {
         if (pm > 0.15) {
           ctx.save();
           ctx.globalAlpha = pm;
-          drawPettingHeartsOverlay(ctx, cx, r < 0.5 ? 12 : 15, budgetCat.clock);
+          drawPettingHeartsOverlay(ctx, cx, r < 0.5 ? 12 : 14, budgetCat.clock);
           ctx.restore();
         }
       } else if (budgetCat.bellyTimer > 0) {
-        // SAU KHI VUỐT XONG:
-        // - Dưới 50%: Nori nằm ngửa phê pha ngay TRÊN ĐỐNG TIỀN & XU VÀNG lấp lánh, sấp tiền trên đầu rơi nhẹ xuống nhập vào đống tiền rồi bật lại lên đầu lúc đứng dậy!
-        // - 50%–100%+: Nori lăn ngửa thả tim, tờ tiền mỏng / ví da rơi vòng cung sang bên cạnh rồi bật lại lên đầu!
+        // SAU KHI VUỐT XONG (animation liền mạch từ lúc xoa đầu -> lăn ngửa -> đứng dậy):
+        // - Dưới 50%: Nori nằm ngửa trên đống tiền & xu vàng lấp lánh
+        // - 50%–99%: Nori nằm ngửa trên 3 tờ tiền lót mỏng + tờ tiền trên đầu rơi nhẹ cạnh lưng (tròn 4 tờ ít ỏi!), đứng dậy liền mạch về dáng đẩy/kéo
+        // - >= 100%: Nori nằm ngửa không tiền, ví da rỗng rơi sang bên cạnh
         const elapsed = Math.max(0, budgetCat.bellyDuration - budgetCat.bellyTimer);
         const rem = budgetCat.bellyTimer;
-        const inEnv = smoothstep01(0, 0.34, elapsed);
-        const outEnv = smoothstep01(0, 0.45, rem);
+        const inEnv = smoothstep01(0, 0.30, elapsed);
+        const outEnv = smoothstep01(0, 0.48, rem);
         const env = inEnv * outEnv;
-        const richPileMix = r < 0.5 ? Math.min(1, Math.max(smoothstep01(0, 0.22, elapsed), budgetCat.petMix)) * outEnv : 0;
+        const isExitingBelly = rem < 0.48;
+        const richPileMix = r < 0.5 ? Math.min(1, Math.max(smoothstep01(0, 0.20, elapsed), budgetCat.petMix)) * outEnv : 0;
+        const sparseBedMix = r >= 0.5 && r < 1.0 ? Math.min(1, Math.max(smoothstep01(0, 0.20, elapsed), budgetCat.petMix)) * outEnv : 0;
 
         const fallDir = cx > cw * 0.52 ? -1 : 1;
         const dropP = smoothstep01(0.02, 0.44, elapsed);
-        const retP = 1 - smoothstep01(0.02, 0.46, rem);
+        const retP = 1 - smoothstep01(0.02, 0.48, rem);
         const propBesideMix = dropP * (1 - retP);
         const landingBounce =
           elapsed >= 0.4 && elapsed <= 0.68
-            ? Math.sin(((elapsed - 0.4) / 0.28) * Math.PI) * 2.6
+            ? Math.sin(((elapsed - 0.4) / 0.28) * Math.PI) * 2.4
             : 0;
-        const arcLift = Math.sin(propBesideMix * Math.PI) * 7.8;
+        const arcLift = Math.sin(propBesideMix * Math.PI) * 7.6;
 
         if (r < 0.5 && richPileMix > 0.03) {
           drawMoneyPileBed(ctx, cx, 48.2, richPileMix, propInk, budgetCat.clock, "back");
+        } else if (r >= 0.5 && r < 1.0 && sparseBedMix > 0.03) {
+          drawSparseBillsBed(ctx, cx, 48.2, sparseBedMix, propInk, budgetCat.clock, "back");
         }
 
         if (env > 0.22) {
+          const bellyRoll = smoothstep01(0.22, 0.58, env);
           drawExactBellyUpNori(ctx, {
             x: cx,
-            y: r < 0.5 ? 46.2 - 5.0 * richPileMix : 46.2,
+            y: r < 0.5 ? 46.2 - 5.0 * richPileMix : r < 1.0 ? 46.2 - 1.6 * sparseBedMix : 46.2,
             clock: budgetCat.clock,
             isPetting: r < 0.5,
+            scaleX: 1.0 + (1 - bellyRoll) * 0.14,
+            scaleY: 0.84 + bellyRoll * 0.16,
           });
           ctx.save();
           ctx.globalAlpha = env;
-          drawPettingHeartsOverlay(ctx, cx, r < 0.5 ? 14 : 19, budgetCat.clock);
+          drawPettingHeartsOverlay(ctx, cx, r < 0.5 ? 14 : r < 1.0 ? 17 : 19, budgetCat.clock);
           ctx.restore();
         } else {
-          const upStrainMix = isStrainMode ? Math.max(0, 1 - env / 0.22) : 0;
+          // Chuyển mượt không khựng: lúc bắt đầu nằm giữ nguyên dáng lim dim hạ xuống; chỉ lúc đứng dậy mới hòa mượt về dáng đẩy/kéo!
+          const exitP = isExitingBelly ? Math.max(0, 1 - env / 0.22) : 0;
+          const upStrainMix = isStrainMode && isExitingBelly ? exitP : 0;
           const standX = cx + strainShiftX * upStrainMix;
-          const standY = (baseGroundY - 3.8 * richPileMix) * (1 - upStrainMix) + strainGroundY * upStrainMix;
+          const standY = (baseGroundY - 3.8 * richPileMix - 1.4 * sparseBedMix) * (1 - upStrainMix) + strainGroundY * upStrainMix;
           const standTilt = strainTiltVal * upStrainMix;
-          const standSq = -0.06 * (1 - env / 0.22) * (1 - upStrainMix) + strainSqVal * upStrainMix;
+          const standSq = !isExitingBelly
+            ? -0.10 - (env / 0.22) * 0.06
+            : -0.12 * (1 - exitP) * (1 - upStrainMix) + strainSqVal * upStrainMix;
           drawExactNoriBase(ctx, {
             x: standX,
             y: standY,
             faceDir: strainFaceDir * upStrainMix,
             squash: standSq,
             tilt: standTilt,
-            earDroop: r < 0.5 ? 0.14 : isStrainMode ? (0.22 * (1 - upStrainMix) + strainEarVal * upStrainMix) : 0.4,
+            earDroop: !isExitingBelly
+              ? 0.22
+              : r < 0.5
+              ? 0.14
+              : isStrainMode
+              ? 0.22 * (1 - upStrainMix) + strainEarVal * upStrainMix
+              : 0.4,
             showShadow: false,
             extraPass: upStrainMix > 0.08 ? (mode, pal, outlineCol, rx, ry) => drawStrainPaws(mode, pal, outlineCol, rx, ry, upStrainMix) : null,
-            faceDraw: r < 0.5
+            faceDraw: !isExitingBelly
+              ? drawPettingHappyFace
+              : r < 0.5
               ? drawRichHappyFace
               : isStrainMode
               ? (c, pal) => drawStrainEffortFace(c, pal, isPullMode ? -1 : 1)
@@ -3638,16 +3691,19 @@ function ensureBudgetCatLoop() {
             drawMoneyPileBed(ctx, cx, 48.2, richPileMix, propInk, budgetCat.clock, "front");
           }
         } else if (r < 1.0) {
-          const headStrainMix = isStrainMode ? (1 - propBesideMix) : 0;
+          const headStrainMix = isStrainMode && isExitingBelly ? (1 - propBesideMix) : 0;
           const headX = cx + strainShiftX * headStrainMix + Math.sin(strainTiltVal * headStrainMix) * 21.5;
-          const headY = (baseGroundY * (1 - headStrainMix) + strainGroundY * headStrainMix) - Math.cos(strainTiltVal * headStrainMix) * 22.8;
-          const restX = Math.max(14, Math.min(cw - 14, cx + fallDir * 30));
-          const restY = 43.4;
-          const flutterDrop = Math.sin(propBesideMix * Math.PI * 2) * 2.2 * (1 - Math.abs(propBesideMix * 2 - 1));
+          const headY = ((baseGroundY - 1.4 * sparseBedMix) * (1 - headStrainMix) + strainGroundY * headStrainMix) - Math.cos(strainTiltVal * headStrainMix) * 22.8;
+          const restX = Math.max(14, Math.min(cw - 14, cx + fallDir * 22.5));
+          const restY = 44.3;
+          const flutterDrop = Math.sin(propBesideMix * Math.PI * 2) * 2.0 * (1 - Math.abs(propBesideMix * 2 - 1));
           const bx = headX + (restX - headX) * propBesideMix + flutterDrop * fallDir;
-          const by = headY + (restY - headY) * propBesideMix - arcLift * 0.88 - landingBounce * 0.7;
-          const bRot = strainTiltVal * 0.92 * headStrainMix + fallDir * 0.18 * propBesideMix + Math.sin(propBesideMix * Math.PI * 2) * 0.28 * (1 - Math.abs(propBesideMix * 2 - 1));
+          const by = headY + (restY - headY) * propBesideMix - arcLift * 0.85 - landingBounce * 0.65;
+          const bRot = strainTiltVal * 0.92 * headStrainMix + fallDir * 0.16 * propBesideMix + Math.sin(propBesideMix * Math.PI * 2) * 0.24 * (1 - Math.abs(propBesideMix * 2 - 1));
           drawThinCashMini(ctx, bx, by, bRot, propInk, 1.0, 1.0, budgetCat.clock * (propBesideMix > 0.85 ? 1.5 : 5.5));
+          if (sparseBedMix > 0.03) {
+            drawSparseBillsBed(ctx, cx, 48.2, sparseBedMix, propInk, budgetCat.clock, "front");
+          }
         } else {
           const headY = baseGroundY - 21.5;
           const restX = Math.max(16, Math.min(cw - 16, cx + fallDir * 32));

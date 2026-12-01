@@ -4350,8 +4350,28 @@ body {
 
 /* Khi tủ đóng: khoá tương tác từ bên ngoài + làm mờ kính rõ ràng (kể cả trên iOS Safari) */
 .cabinet-frame:not(.is-open) .cabinet-stage {
-  cursor: default;
+  cursor: pointer;
   touch-action: pan-y;
+}
+
+/* Vòng gợn kính tinh tế khi chạm gõ cửa tủ kính */
+.cabinet-knock-ring {
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  margin-left: -9px;
+  margin-top: -9px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 250, 236, 0.85);
+  box-shadow: 0 0 10px rgba(255, 240, 200, 0.5);
+  pointer-events: none;
+  z-index: 230;
+  animation: cabKnockRipple 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+}
+
+@keyframes cabKnockRipple {
+  0% { transform: scale(0.45); opacity: 0.95; }
+  100% { transform: scale(2.8); opacity: 0; }
 }
 
 .cabinet-frame:not(.is-open) .cabinet-item {
@@ -6184,8 +6204,8 @@ body {
 
   <div class="toast" id="toast"></div>
   <input type="file" id="importFileInput" accept=".json,application/json" style="display:none" />
-  <script src="./app-core.js?v=6"></script>
-  <script src="./app-tabs.js?v=12"></script>
-  <script src="./app-extras.js?v=22"></script>
+  <script src="./app-core.js?v=7"></script>
+  <script src="./app-tabs.js?v=14"></script>
+  <script src="./app-extras.js?v=24"></script>
 </body>
 </html>
