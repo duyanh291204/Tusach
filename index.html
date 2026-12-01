@@ -6224,10 +6224,38 @@ function hashStringFast(str) {
 const imgBlobUrlCache = new Map();
 const blobUrlToImgRef = new Map();
 
+function releaseCanvas(c) {
+  if (!c) return;
+  try {
+    c.width = 0;
+    c.height = 0;
+  } catch {}
+}
+
+function clearShelfThumbCache(origSrc = null) {
+  const cache = window._shelfThumbCache;
+  if (!(cache instanceof Map)) return;
+  if (origSrc !== null) {
+    const u = cache.get(origSrc);
+    if (u && typeof u === "string" && u.startsWith("blob:")) {
+      try { URL.revokeObjectURL(u); } catch {}
+    }
+    cache.delete(origSrc);
+    return;
+  }
+  cache.forEach((u) => {
+    if (u && typeof u === "string" && u.startsWith("blob:")) {
+      try { URL.revokeObjectURL(u); } catch {}
+    }
+  });
+  cache.clear();
+}
+
 function invalidateImgBlobCache(key = null) {
   if (key !== null) {
     const oldUrl = imgBlobUrlCache.get(key);
     if (oldUrl) {
+      clearShelfThumbCache(oldUrl);
       blobUrlToImgRef.delete(oldUrl);
       if (oldUrl.startsWith("blob:")) {
         try { URL.revokeObjectURL(oldUrl); } catch {}
@@ -6236,6 +6264,7 @@ function invalidateImgBlobCache(key = null) {
     }
     return;
   }
+  clearShelfThumbCache();
   imgBlobUrlCache.forEach((url) => {
     if (url && url.startsWith("blob:")) {
       try { URL.revokeObjectURL(url); } catch {}
@@ -7313,13 +7342,19 @@ function ensureAudioCtx() {
   }
 }
 
-// Mở khoá AudioContext chắc chắn trên iOS Safari ngay khi chạm lần đầu hoặc quay lại từ nền
+// Mở khoá AudioContext chắc chắn trên iOS Safari ngay khi chạm lần đầu và tự suspend() khi ẩn app để tiết kiệm pin
 ["touchstart", "touchend", "pointerdown", "click"].forEach((ev) => {
   document.addEventListener(ev, () => {
-    if (audioCtx && audioCtx.state !== "running" && isSoundOn()) {
+    if (audioCtx && audioCtx.state !== "running" && !document.hidden && isSoundOn()) {
       audioCtx.resume().catch(() => {});
     }
   }, { passive: true, capture: true });
+});
+
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden && audioCtx && audioCtx.state === "running") {
+    audioCtx.suspend().catch(() => {});
+  }
 });
 
 // Tạo buffer nhiễu CỐ ĐỊNH (seeded PRNG + chuẩn hoá biên độ) -> không bao giờ bị biến thiên random giữa các lần bấm!
@@ -7933,18 +7968,25 @@ function extractDominantColor(imgSrc, fallbackPub = "Khác") {
     const img = new Image();
     img.crossOrigin = "anonymous";
     const finish = (rgb) => {
+      if (dominantColorCache.size >= 400) {
+        const firstKey = dominantColorCache.keys().next().value;
+        if (firstKey !== undefined) dominantColorCache.delete(firstKey);
+      }
       dominantColorCache.set(cacheKey, rgb);
       dominantColorPending.delete(cacheKey);
       resolve(rgb);
     };
     img.onload = () => {
+      let c = null;
       try {
-        const c = document.createElement("canvas");
+        c = document.createElement("canvas");
         c.width = 16;
         c.height = 16;
         const ctx = c.getContext("2d", { willReadFrequently: true });
         ctx.drawImage(img, 0, 0, 16, 16);
         const data = ctx.getImageData(0, 0, 16, 16).data;
+        releaseCanvas(c);
+        c = null;
         let rSum = 0, gSum = 0, bSum = 0, wSum = 0;
         for (let i = 0; i < data.length; i += 4) {
           const r = data[i], g = data[i + 1], b = data[i + 2], a = data[i + 3];
@@ -7964,7 +8006,9 @@ function extractDominantColor(imgSrc, fallbackPub = "Khác") {
           finish([Math.round(rSum / wSum), Math.round(gSum / wSum), Math.round(bSum / wSum)]);
           return;
         }
-      } catch {}
+      } catch {
+        releaseCanvas(c);
+      }
       finish(fb);
     };
     img.onerror = () => finish(fb);
@@ -8343,6 +8387,8 @@ function closeModal() {
     if (typeof ensureCatLoop === "function") ensureCatLoop();
     if (typeof ensureBudgetCatLoop === "function") ensureBudgetCatLoop();
     if (typeof ensureHunterCatLoop === "function") ensureHunterCatLoop();
+    if (typeof resumeCabinetOrbitIfVisible === "function") resumeCabinetOrbitIfVisible();
+    if (typeof resumeSearchMagnifierCat === "function") resumeSearchMagnifierCat();
   };
   if (!isRichFx()) {
     modalBackdrop.classList.remove("open", "closing");
@@ -8526,6 +8572,7 @@ function canEncodeWebpCanvas() {
     c.width = 2;
     c.height = 2;
     _canEncodeWebpCache = c.toDataURL("image/webp", 0.5).startsWith("data:image/webp");
+    releaseCanvas(c);
   } catch {
     _canEncodeWebpCache = false;
   }
@@ -8564,7 +8611,9 @@ function compressImageFile(file, maxW = 760, maxH = 1140, quality = 0.85, forceJ
         ctx.fillStyle = "#FFFFFF";
         ctx.fillRect(0, 0, w, h);
         ctx.drawImage(img, 0, 0, w, h);
-        resolve(encodeCanvasOptimal(canvas, quality, forceJpeg));
+        const out = encodeCanvasOptimal(canvas, quality, forceJpeg);
+        releaseCanvas(canvas);
+        resolve(out);
       };
       img.onerror = reject;
       img.src = reader.result;
@@ -8864,6 +8913,7 @@ function openImageCropper(file, opts = {}) {
           octx.restore();
 
           const dataUrl = encodeCanvasOptimal(outCanvas, quality);
+          releaseCanvas(outCanvas);
           const cropMeta = {
             aspect,
             rotation,
@@ -8953,7 +9003,9 @@ function applyCropParamsToFile(file, meta) {
           img.height * totalScale
         );
         octx.restore();
-        resolve(encodeCanvasOptimal(outCanvas, quality));
+        const outData = encodeCanvasOptimal(outCanvas, quality);
+        releaseCanvas(outCanvas);
+        resolve(outData);
       };
       img.src = reader.result;
     };
@@ -9164,7 +9216,7 @@ function renderBooks() {
                <div class="typo-cat mono">${esc(s.category)}</div>
              </div>`;
         return `
-          <article class="book-card ${idx < 18 ? "fx-card-in" : ""}" ${idx < 18 ? `style="--stagger:${idx}"` : ""} data-id="${s.id}">
+          <article class="book-card ${idx < 18 ? "fx-card-in" : ""}" ${idx < 18 ? `style="--stagger:${idx}"` : ""} data-id="${esc(s.id)}">
             <div class="book-cover">
               ${coverHtml}
               ${isFull ? `<span class="hanko-full">FULL</span>` : ""}
@@ -9235,7 +9287,7 @@ function renderBooks() {
                           const cachedRgb = cKey && dominantColorCache.has(cKey) ? dominantColorCache.get(cKey) : null;
                           const pal = rgbToSpinePalette(cachedRgb || pubFallbackRGB(s.publisher));
                           return `
-                            <button type="button" class="shelf-book-group" style="--sp-bg:${pal.bg}; --sp-cap:${pal.cap}; --sp-accent:${pal.accent}; --sp-pill:${pal.pill};" data-shelf-id="${s.id}" title="${esc(s.title)} (${vCount} tập)">
+                            <button type="button" class="shelf-book-group" style="--sp-bg:${pal.bg}; --sp-cap:${pal.cap}; --sp-accent:${pal.accent}; --sp-pill:${pal.pill};" data-shelf-id="${esc(s.id)}" title="${esc(s.title)} (${vCount} tập)">
                               <span class="shelf-spine-main" style="height:${heightPx}px;">
                                 <span class="sp-top-cap mono">${esc(pubShort)}</span>
                                 ${
@@ -9351,8 +9403,15 @@ function renderBooks() {
               vGrad.addColorStop(1, "rgba(12,10,8,0.48)");
               c2.fillStyle = vGrad;
               c2.fillRect(0, 0, tw, th);
+              releaseCanvas(cvSrc);
+              releaseCanvas(cvH);
               cv.toBlob((blob) => {
+                releaseCanvas(cv);
                 if (!blob) return;
+                const prevUrl = window._shelfThumbCache.get(origSrc);
+                if (prevUrl && prevUrl.startsWith("blob:")) {
+                  try { URL.revokeObjectURL(prevUrl); } catch {}
+                }
                 const burl = URL.createObjectURL(blob);
                 window._shelfThumbCache.set(origSrc, burl);
                 if (imEl.isConnected) {
@@ -9389,15 +9448,6 @@ function renderBooks() {
           });
         }
       }
-      el.addEventListener("click", () => {
-        if (el.classList.contains("pulled")) return;
-        SFX.shelfPull();
-        el.classList.add("pulled");
-        setTimeout(() => {
-          openSeriesDetail(s.id);
-          setTimeout(() => el.classList.remove("pulled"), 140);
-        }, 120);
-      });
     });
 
     return;
@@ -9418,7 +9468,7 @@ function renderBooks() {
         const coverSrc = resolveImg(s.cover);
         const posY = getCoverPosY(s);
         const rowHtml = `
-          <div class="book-row ${idx < 18 ? "fx-card-in" : ""} ${coverSrc ? "has-bg-cover" : ""} ${editOn && coverSrc ? "is-pos-editing" : ""}" ${idx < 18 ? `style="--stagger:${idx}"` : ""} data-id="${s.id}">
+          <div class="book-row ${idx < 18 ? "fx-card-in" : ""} ${coverSrc ? "has-bg-cover" : ""} ${editOn && coverSrc ? "is-pos-editing" : ""}" ${idx < 18 ? `style="--stagger:${idx}"` : ""} data-id="${esc(s.id)}">
             ${coverSrc ? `<div class="row-bg-cover"><img src="${esc(coverSrc)}" style="object-position:center ${posY}%;" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" /></div>` : ""}
             <div style="min-width:0;">
               <div class="row-text-scrim">
@@ -9436,9 +9486,9 @@ function renderBooks() {
             <div class="row-pos-group">
               ${rowHtml}
               <div class="row-pos-ctrl" data-pos-ctrl="1">
-                <span class="row-pos-lbl mono" data-pos-val="${s.id}">${posY}%</span>
-                <input type="range" class="row-pos-slider" min="0" max="100" value="${posY}" data-pos-series="${s.id}" aria-label="Chỉnh góc ảnh ${esc(s.title)}" />
-                <button type="button" class="row-pos-reset" data-pos-reset="${s.id}" title="Về mặc định 25%">↺</button>
+                <span class="row-pos-lbl mono" data-pos-val="${esc(s.id)}">${posY}%</span>
+                <input type="range" class="row-pos-slider" min="0" max="100" value="${posY}" data-pos-series="${esc(s.id)}" aria-label="Chỉnh góc ảnh ${esc(s.title)}" />
+                <button type="button" class="row-pos-reset" data-pos-reset="${esc(s.id)}" title="Về mặc định 25%">↺</button>
               </div>
             </div>`;
         }
@@ -9504,14 +9554,34 @@ function renderBooks() {
     }
   }
 
-  container.querySelectorAll("[data-id]").forEach((el) => {
-    el.addEventListener("click", () => {
+}
+
+(function bindBooksContainerDelegation() {
+  const container = document.getElementById("booksContainer");
+  if (!container || container.dataset.delegated) return;
+  container.dataset.delegated = "1";
+  container.addEventListener("click", (e) => {
+    const shelfBtn = e.target.closest("[data-shelf-id]");
+    if (shelfBtn && container.contains(shelfBtn)) {
+      if (shelfBtn.classList.contains("pulled")) return;
+      const sid = shelfBtn.dataset.shelfId;
+      if (!sid) return;
+      SFX.shelfPull();
+      shelfBtn.classList.add("pulled");
+      setTimeout(() => {
+        openSeriesDetail(sid);
+        setTimeout(() => shelfBtn.classList.remove("pulled"), 140);
+      }, 120);
+      return;
+    }
+    const cardEl = e.target.closest("[data-id]");
+    if (cardEl && container.contains(cardEl)) {
       if (state.bookView === "list" && bookListCropEditMode) return;
       SFX.openBook();
-      openSeriesDetail(el.dataset.id);
-    });
+      openSeriesDetail(cardEl.dataset.id);
+    }
   });
-}
+})();
 
 // Helper đọc từng dòng khi Nhập nhanh nhiều bộ từ danh sách
 // Hỗ trợ linh hoạt:
@@ -10275,10 +10345,10 @@ function openSeriesDetail(seriesId) {
           const imgCount = vols.filter((v) => v.image).length;
           const secImg = resolveImg(sec.image);
           return `
-            <div class="section-card" data-open-sec="${sec.id}" style="cursor:pointer;">
+            <div class="section-card" data-open-sec="${esc(sec.id)}" style="cursor:pointer;">
               ${
                 secImg
-                  ? `<button type="button" class="sec-thumb" data-zoom-sec="${sec.id}" title="Xem ảnh mục">
+                  ? `<button type="button" class="sec-thumb" data-zoom-sec="${esc(sec.id)}" title="Xem ảnh mục">
                        <img src="${esc(secImg)}" alt="${esc(sec.name)}" loading="lazy" decoding="async" />
                      </button>`
                   : ""
@@ -10558,7 +10628,7 @@ function openSectionForm(seriesId, sectionId = null) {
 
 // Helper tìm các số tập bị thiếu ("lủng tập") trong 1 mục
 function findMissingVolumes(vols) {
-  const ints = [...new Set(vols.map((v) => Math.floor(Number(v.number))).filter((n) => n >= 1 && Number.isFinite(n)))].sort(
+  const ints = [...new Set(vols.map((v) => Number(v.number)).filter((n) => Number.isInteger(n) && n >= 1))].sort(
     (a, b) => a - b
   );
   if (ints.length < 2) return [];
@@ -10619,7 +10689,7 @@ function openSectionDetail(seriesId, sectionId) {
         const specialLbl = getSpecialBadgeLabel(sec, v);
         const cellCls = specialLbl === "BOXSET" ? "is-boxset-cell" : specialLbl === "LIMITED" ? "is-limited-cell" : "";
         return `
-          <button type="button" class="vol-compact-cell ${cellCls}" data-vol-id="${v.id}" title="${esc(volLbl)}">
+          <button type="button" class="vol-compact-cell ${cellCls}" data-vol-id="${esc(v.id)}" title="${esc(volLbl)}">
             <span class="vol-compact-num">${esc(volLbl)}</span>
             <span class="vol-compact-price mono">${kPrice}</span>
           </button>`;
@@ -10638,7 +10708,7 @@ function openSectionDetail(seriesId, sectionId) {
         const cardCls = specialLbl === "LIMITED" ? "is-limited-card" : specialLbl === "BOXSET" ? "is-boxset-card" : "";
         const pillCls = specialLbl === "BOXSET" ? "is-boxset-pill" : "";
         return `
-          <button type="button" class="vol-card ${idx < 18 ? "fx-card-in" : ""} ${cardCls}" ${idx < 18 ? `style="--stagger:${idx}"` : ""} data-vol-id="${v.id}">
+          <button type="button" class="vol-card ${idx < 18 ? "fx-card-in" : ""} ${cardCls}" ${idx < 18 ? `style="--stagger:${idx}"` : ""} data-vol-id="${esc(v.id)}">
             <div class="vol-card-media ${specialLbl === "LIMITED" ? "is-holo" : ""}">
               ${mediaHtml}
               ${specialLbl ? `<span class="holo-pill ${pillCls} mono">${specialLbl}</span>` : ""}
@@ -10924,7 +10994,7 @@ function openBatchDateModal(seriesId, sectionId = null) {
               .map(({ sec: sc, vol: v }) => {
                 const lbl = v.title ? v.title.slice(0, 10) : `T.${v.number}`;
                 const subTitle = sec ? lbl : `${sc.name.slice(0, 8)} · ${lbl}`;
-                return `<button type="button" class="date-vol-pill selected mono" data-pick-vid="${v.id}" title="${esc(subTitle)} · ${esc(fmtDateVNShort(v.date))}">${esc(lbl)}</button>`;
+                return `<button type="button" class="date-vol-pill selected mono" data-pick-vid="${esc(v.id)}" title="${esc(subTitle)} · ${esc(fmtDateVNShort(v.date))}">${esc(lbl)}</button>`;
               })
               .join("")}
           </div>
@@ -10977,7 +11047,7 @@ function openBatchDateModal(seriesId, sectionId = null) {
                     <div style="font-size:12.5px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${esc(vTitle)}</div>
                     <div class="small-muted mono" style="font-size:10.5px;">${fmtMoney(v.paidPrice)}${esc(extra)}${badge}</div>
                   </div>
-                  <input type="date" data-each-vid="${v.id}" data-orig-date="${esc(vDate)}" value="${esc(vDate)}" />
+                  <input type="date" data-each-vid="${esc(v.id)}" data-orig-date="${esc(vDate)}" value="${esc(vDate)}" />
                 </div>`;
             })
             .join("")}
@@ -12202,6 +12272,13 @@ let discoveredGeminiModelsCache = { keyHash: "", accurate: [], fast: [], at: 0 }
 const _geminiModelCooldowns = new Map(); // model -> timestamp hết phạt 429
 const _geminiNoThinkingModels = new Set(); // model không hỗ trợ thinkingConfig.thinkingBudget
 const _aiResultCache = new Map(); // cacheKey -> parsed result (0 API call nếu quét lại)
+function setAiResultCache(key, val) {
+  if (_aiResultCache.size >= 60) {
+    const oldest = _aiResultCache.keys().next().value;
+    if (oldest !== undefined) _aiResultCache.delete(oldest);
+  }
+  _aiResultCache.set(key, val);
+}
 
 function getAiPrecisionMode() {
   return state.aiPrecision === "fast" ? "fast" : "accurate";
@@ -12535,7 +12612,7 @@ Chỉ trả về JSON:
     timeoutMs: 15000,
   });
   const out = { ...(res.data || {}), _model: res.model, _elapsedSec: res.elapsedSec };
-  _aiResultCache.set(cacheKey, out);
+  setAiResultCache(cacheKey, out);
   return out;
 }
 
@@ -12579,7 +12656,7 @@ Trả về JSON:
   });
   const list = Array.isArray(res.data) ? res.data : Array.isArray(res.data?.items) ? res.data.items : [];
   const out = { items: list, model: res.model, elapsedSec: res.elapsedSec };
-  _aiResultCache.set(cacheKey, out);
+  setAiResultCache(cacheKey, out);
   return out;
 }
 
@@ -13290,7 +13367,7 @@ function openQuickCoverModal(initialTab = "single") {
                 needAi.forEach((entry, pos) => {
                   const hit = byIdx.get(pos + 1) || null;
                   if (hit) {
-                    _aiResultCache.set(entry.cKey, hit);
+                    setAiResultCache(entry.cKey, hit);
                     batchOutputs[entry.localIdx] = { info: hit, err: "" };
                   } else {
                     batchOutputs[entry.localIdx] = { info: null, err: "AI bỏ sót ảnh này" };
@@ -14084,6 +14161,7 @@ let cabinetActiveSpecs = [];
 
 function isCabinetViewActive() {
   if (document.hidden) return false;
+  if (typeof modalBackdrop !== "undefined" && modalBackdrop && modalBackdrop.classList.contains("open")) return false;
   const merchView = document.getElementById("view-merch");
   return Boolean(merchView && merchView.classList.contains("active"));
 }
@@ -14639,6 +14717,7 @@ function buildCabinetStaticBgUrl(themeId) {
   ctx.fillRect(0, h - 3, w, 3);
 
   const url = c.toDataURL("image/png");
+  releaseCanvas(c);
   _cabBgCache.set(key, url);
   return url;
 }
@@ -15497,7 +15576,19 @@ function resumeCabinetOrbitIfVisible() {
       cabinetAnimId = null;
       return;
     }
-    const dt = Math.min(0.033, Math.max(0.004, (now - lastTs) / 1000));
+    const isIdleClosed =
+      !cabinetIsOpen &&
+      !cabinetDragging &&
+      !cabinetNeedsLayout &&
+      Math.abs(cabinetVelY) < 0.001 &&
+      Math.abs(cabinetVelX) < 0.001 &&
+      cabCat.phase === "sit" &&
+      !cabCat.isPetting;
+    if (isIdleClosed && now - lastTs < 48) {
+      cabinetAnimId = requestAnimationFrame(tick);
+      return;
+    }
+    const dt = Math.min(0.055, Math.max(0.004, (now - lastTs) / 1000));
     lastTs = now;
 
     // Chỉ cập nhật 17 thẻ 3D khi đang kéo hoặc có quán tính -> siêu mượt 60fps trên iPhone!
@@ -15755,7 +15846,7 @@ function renderMerch() {
         const imgSrc = resolveImg(it.image) || getGiftGroupCoverSrc(g);
         const qty = Math.max(1, Number(it.quantity) || 1);
         return `
-          <button type="button" class="cabinet-item" data-cab-item="${g.id}::${it.id}" data-cab-name="${esc(it.name)}" data-cab-group="${esc(g.title)}" title="${esc(it.name)} — ${esc(g.title)}">
+          <button type="button" class="cabinet-item" data-cab-item="${esc(g.id + "::" + it.id)}" data-cab-name="${esc(it.name)}" data-cab-group="${esc(g.title)}" title="${esc(it.name)} — ${esc(g.title)}">
             <span class="cabinet-item-media">
               ${
                 imgSrc
@@ -15840,6 +15931,11 @@ function renderMerch() {
     if (!window._cabResizeBound) {
       window._cabResizeBound = true;
       window.addEventListener("resize", () => {
+        if (cabinetActiveStage && cabinetActiveStage.isConnected) {
+          cabinetStageW = cabinetActiveStage.clientWidth || 320;
+          cabinetStageH = cabinetActiveStage.clientHeight || 376;
+          cabinetNeedsLayout = true;
+        }
         syncCabinetCatSize(true);
         syncCabinetDustSize(true);
       }, { passive: true });
@@ -16004,7 +16100,7 @@ function renderMerch() {
       const thumbSrc = getGiftGroupCoverSrc(g);
       const posY = getGiftGroupCoverPosY(g);
       const cardHtml = `
-        <div class="gift-group-card ${idx < 18 ? "fx-card-in" : ""} ${thumbSrc ? "has-bg-cover" : ""} ${editGiftPos && thumbSrc ? "is-pos-editing" : ""}" ${idx < 18 ? `style="--stagger:${idx}"` : ""} data-open-group="${g.id}">
+        <div class="gift-group-card ${idx < 18 ? "fx-card-in" : ""} ${thumbSrc ? "has-bg-cover" : ""} ${editGiftPos && thumbSrc ? "is-pos-editing" : ""}" ${idx < 18 ? `style="--stagger:${idx}"` : ""} data-open-group="${esc(g.id)}">
           ${thumbSrc ? `<div class="row-bg-cover"><img src="${esc(thumbSrc)}" style="object-position:center ${posY}%;" alt="" loading="lazy" decoding="async" /></div>` : ""}
           <div style="flex:1; min-width:0;">
             <div class="row-text-scrim">
@@ -16022,9 +16118,9 @@ function renderMerch() {
           <div class="row-pos-group">
             ${cardHtml}
             <div class="row-pos-ctrl" data-mpos-ctrl="1">
-              <span class="row-pos-lbl mono" data-mpos-val="${g.id}">${posY}%</span>
-              <input type="range" class="row-pos-slider" min="0" max="100" value="${posY}" data-mpos-group="${g.id}" aria-label="Chỉnh góc ảnh ${esc(g.title)}" />
-              <button type="button" class="row-pos-reset" data-mpos-reset="${g.id}" title="Đồng bộ lại góc ảnh bộ truyện">↺</button>
+              <span class="row-pos-lbl mono" data-mpos-val="${esc(g.id)}">${posY}%</span>
+              <input type="range" class="row-pos-slider" min="0" max="100" value="${posY}" data-mpos-group="${esc(g.id)}" aria-label="Chỉnh góc ảnh ${esc(g.title)}" />
+              <button type="button" class="row-pos-reset" data-mpos-reset="${esc(g.id)}" title="Đồng bộ lại góc ảnh bộ truyện">↺</button>
             </div>
           </div>`;
       }
@@ -16121,7 +16217,7 @@ function openGiftGroupForm(groupId = null) {
                <label>Chọn nhanh từ Tủ sách của bạn</label>
                <div class="preset-chips">
                  ${shelfSuggestions
-                   .map((s) => `<button type="button" class="preset-chip" data-pick-shelf="${s.id}">${esc(s.title.slice(0, 26))}</button>`)
+                   .map((s) => `<button type="button" class="preset-chip" data-pick-shelf="${esc(s.id)}">${esc(s.title.slice(0, 26))}</button>`)
                    .join("")}
                </div>
              </div>`
@@ -16398,12 +16494,12 @@ function openGiftGroupDetail(groupId, filterStatus = "Tất cả") {
             <div class="merch-card">
               ${
                 resolveImg(it.image)
-                  ? `<button type="button" class="merch-thumb" data-zoom-gift="${it.id}" title="Xem ảnh lớn">
+                  ? `<button type="button" class="merch-thumb" data-zoom-gift="${esc(it.id)}" title="Xem ảnh lớn">
                        <img src="${esc(resolveImg(it.image))}" alt="${esc(it.name)}" loading="lazy" decoding="async" />
                      </button>`
                   : ""
               }
-              <div class="merch-main" data-edit-gift="${it.id}" style="cursor:pointer;">
+              <div class="merch-main" data-edit-gift="${esc(it.id)}" style="cursor:pointer;">
                 <div class="merch-title">
                   ${esc(it.name)}
                   ${qty > 1 ? `<span class="tag tag-accent mono" style="margin-left:4px;">x${qty}</span>` : ""}
@@ -16415,7 +16511,7 @@ function openGiftGroupDetail(groupId, filterStatus = "Tất cả") {
                 </div>
               </div>
               <div class="merch-right">
-                <button type="button" class="status-cycle" data-cycle-gift="${it.id}" data-status="${esc(it.status)}">${esc(it.status)}</button>
+                <button type="button" class="status-cycle" data-cycle-gift="${esc(it.id)}" data-status="${esc(it.status)}">${esc(it.status)}</button>
                 <div class="mono" style="font-size:13px; font-weight:600;">${fmtMoney(it.price)}</div>
               </div>
             </div>`;
@@ -16867,13 +16963,13 @@ function renderNews() {
                 <div class="news-head">
                   <span class="tag" style="border-left:2px solid ${pubColorVar(g.publisher)}">${esc(g.publisher)}</span>
                   <span class="tag tag-amber">Thiếu ${g.missing.length} tập</span>
-                  <button type="button" class="btn btn-sm" style="margin-left:auto; height:24px; font-size:11px;" data-open-gap-sec="${g.seriesId}::${g.sectionId}">Mở mục →</button>
+                  <button type="button" class="btn btn-sm" style="margin-left:auto; height:24px; font-size:11px;" data-open-gap-sec="${esc(g.seriesId + "::" + g.sectionId)}">Mở mục →</button>
                 </div>
                 <div style="font-size:14px; font-weight:600;">${esc(g.title)} <span class="small-muted" style="font-weight:400;">· ${esc(g.sectionName)}</span></div>
                 <div class="missing-chips" style="margin-top:8px;">
                   ${g.missing
                     .slice(0, 18)
-                    .map((n) => `<button type="button" class="missing-chip mono" data-fill-gap="${g.seriesId}::${g.sectionId}::${n}">+ Tập ${n}</button>`)
+                    .map((n) => `<button type="button" class="missing-chip mono" data-fill-gap="${esc(g.seriesId + "::" + g.sectionId + "::" + n)}">+ Tập ${n}</button>`)
                     .join("")}
                   ${g.missing.length > 18 ? `<span class="small-muted mono">...+${g.missing.length - 18} tập</span>` : ""}
                 </div>
@@ -17043,7 +17139,7 @@ function openManualPinForm(editId = null) {
               const cSrc = resolveImg(s.cover);
               const isAct = s.id === initSeriesId;
               return `
-                <button type="button" class="pin-cov-item ${isAct ? "active" : ""}" data-pinsid="${s.id}" title="${esc(s.title)}">
+                <button type="button" class="pin-cov-item ${isAct ? "active" : ""}" data-pinsid="${esc(s.id)}" title="${esc(s.title)}">
                   <span class="pin-cov-box">${
                     cSrc
                       ? `<img src="${esc(cSrc)}" alt="" loading="lazy" decoding="async" />`
@@ -17363,7 +17459,7 @@ function openQuickImportFromNews(item) {
               const cSrc = resolveImg(s.cover);
               const isAct = linkedSeries && s.id === linkedSeries.id;
               return `
-                <button type="button" class="pin-cov-item ${isAct ? "active" : ""}" data-qisid="${s.id}" title="${esc(s.title)}">
+                <button type="button" class="pin-cov-item ${isAct ? "active" : ""}" data-qisid="${esc(s.id)}" title="${esc(s.title)}">
                   <span class="pin-cov-box">${
                     cSrc
                       ? `<img src="${esc(cSrc)}" alt="" loading="lazy" decoding="async" />`
@@ -17498,6 +17594,15 @@ function openQuickImportFromNews(item) {
       if (!name) return;
       const coverPrice = Math.max(0, Number(fd.get("coverPrice")) || 0);
       const paidPrice = Math.max(0, Number(fd.get("paidPrice")) || 0);
+      if (fd.get("target") === "book") {
+        const chkFrom = Number(fd.get("volFrom")) || 1;
+        const chkTo = (fd.get("volTo") || "").trim();
+        if (chkTo && Number(chkTo) > chkFrom && Math.round(Number(chkTo)) - Math.round(chkFrom) > 150) {
+          SFX.error();
+          showToast("Khoảng tập quá lớn (tối đa 150 tập/lần nhập).");
+          return;
+        }
+      }
       const carriedImg = item.image && fd.get("carryPinImg") ? item.image : "";
       pushUndo(`nhập kho nhanh "${name}"`);
 
@@ -18278,13 +18383,15 @@ function openSettingsModal() {
         showToast(`Lỗi Key: ${err?.message || "Không hợp lệ"}`);
       }
     });
-              const healthEl = body.querySelector("#storageHealthBox");
-    if (healthEl) {
+    const refreshStorageHealthBox = () => {
+      const healthEl = body.querySelector("#storageHealthBox");
+      if (!healthEl || !healthEl.isConnected) return;
       const bytes = estimateStateBytes(state);
       const mb = (bytes / (1024 * 1024)).toFixed(2);
       const imgCount = Object.keys(state.images || {}).length;
       healthEl.textContent = `Kho lưu: ${storageEngine} · Đang dùng ${mb} MB (${imgCount} ảnh riêng biệt)`;
-    }
+    };
+    refreshStorageHealthBox();
     const setUndoBtn = body.querySelector("#settingsUndoBtn");
     if (setUndoBtn) {
       setUndoBtn.addEventListener("click", () => performUndo());
@@ -18352,27 +18459,44 @@ function openSettingsModal() {
       if (!confirm(`Tìm thấy bản dự phòng chữ (${shCount} bộ · ${shVols} tập, không gồm ảnh). Khôi phục bản này?`)) {
         return;
       }
-      state = migrateStateData(sh);
+      pushUndo("khôi phục bản dự phòng chữ khẩn cấp");
+      invalidateImgBlobCache();
+      savedIdbImgKeys.clear();
+      state = keepLocalSecrets(migrateStateData(sh));
       saveState();
+      applyTheme();
+      applyFxLevel();
+      applySoundUI();
+      applyCatVisibility();
       renderAll();
       closeModal();
-      showToast("Đã khôi phục bản dự phòng khẩn cấp.");
+      SFX.success();
+      showToast("Đã khôi phục bản dự phòng khẩn cấp.", { undoable: true });
     });
     body.querySelector("#optimizeImgsBtn")?.addEventListener("click", async (ev) => {
       const btn = ev.currentTarget;
       btn.disabled = true;
       const beforeMB = (estimateStateBytes(state) / (1024 * 1024)).toFixed(1);
       btn.textContent = "Đang nén...";
-      const res = await optimizeAllImagesInState(state, (cur, tot) => {
-        btn.textContent = `Nén ${cur}/${tot}...`;
-      });
-      saveState();
-      renderAll();
-      const afterMB = (estimateStateBytes(state) / (1024 * 1024)).toFixed(1);
-      btn.disabled = false;
-      btn.textContent = "Tối ưu ảnh";
-      SFX.success();
-      showToast(`Đã nén ${res.optimizedCount}/${res.total} ảnh: ${beforeMB} MB → ${afterMB} MB!`, { duration: 4500 });
+      try {
+        const res = await optimizeAllImagesInState(state, (cur, tot) => {
+          if (btn.isConnected) btn.textContent = `Nén ${cur}/${tot}...`;
+        });
+        saveState();
+        renderAll();
+        refreshStorageHealthBox();
+        const afterMB = (estimateStateBytes(state) / (1024 * 1024)).toFixed(1);
+        SFX.success();
+        showToast(`Đã nén ${res.optimizedCount}/${res.total} ảnh: ${beforeMB} MB → ${afterMB} MB!`, { duration: 4500 });
+      } catch (err) {
+        SFX.error();
+        showToast("Lỗi tối ưu ảnh: " + (err?.message || "Thử lại sau."));
+      } finally {
+        if (btn.isConnected) {
+          btn.disabled = false;
+          btn.textContent = "Tối ưu ảnh";
+        }
+      }
     });
     body.querySelector("#importJsonBtn").addEventListener("click", () => {
       document.getElementById("importFileInput").click();
@@ -18545,6 +18669,7 @@ function recompressDataUrl(dataUrl, maxW = 760, maxH = 1140, quality = 0.85) {
         ctx.fillRect(0, 0, w, h);
         ctx.drawImage(img, 0, 0, w, h);
         const out = encodeCanvasOptimal(c, quality);
+        releaseCanvas(c);
         resolve(out.length < dataUrl.length ? out : dataUrl);
       } catch {
         resolve(dataUrl);
@@ -19216,6 +19341,16 @@ if (catHitBox) {
     _capooPurrInterval = null;
     stopPetting(true);
   };
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) return;
+    if (_capooPurrInterval !== null || catPointerActive || capoo.isPetting) {
+      window.removeEventListener("pointerup", onCapooWinUp);
+      window.removeEventListener("pointercancel", onCapooWinCancel);
+      clearInterval(_capooPurrInterval);
+      _capooPurrInterval = null;
+      stopPetting(true);
+    }
+  });
 
   catHitBox.addEventListener("pointerdown", (e) => {
     e.preventDefault();
@@ -21072,10 +21207,17 @@ function bindUniversalCatPetting(el, opts = {}) {
     finishPet(true);
   };
 
+  const onVisHide = () => {
+    if (document.hidden && (ptrId !== null || isPetting || purrTimer !== null)) {
+      finishPet(true);
+    }
+  };
+
   const detachWin = () => {
     window.removeEventListener("pointermove", onWinMove);
     window.removeEventListener("pointerup", onWinUp);
     window.removeEventListener("pointercancel", onWinCancel);
+    document.removeEventListener("visibilitychange", onVisHide);
   };
 
   const finishPet = (wasCancel) => {
@@ -21113,6 +21255,7 @@ function bindUniversalCatPetting(el, opts = {}) {
     window.addEventListener("pointermove", onWinMove, { passive: true });
     window.addEventListener("pointerup", onWinUp);
     window.addEventListener("pointercancel", onWinCancel);
+    document.addEventListener("visibilitychange", onVisHide);
     clearTimeout(holdTimer);
     holdTimer = setTimeout(() => {
       if (ptrId !== null) beginPet();
@@ -21415,7 +21558,18 @@ function ensureBudgetCatLoop() {
       budgetCat.rafId = null;
       return;
     }
-    const dt = Math.min(0.033, Math.max(0.004, (now - budgetCat.lastTs) / 1000));
+    const isCalmBudget = !budgetCat.isPetting && budgetCat.hopTimer <= 0 && budgetCat.bellyTimer <= 0;
+    if (isCalmBudget && now - budgetCat.lastTs < 32) {
+      budgetCat.rafId = requestAnimationFrame(tick);
+      return;
+    }
+    const rect = canvas.getBoundingClientRect();
+    if (rect.bottom < -12 || rect.top > window.innerHeight + 12) {
+      budgetCat.lastTs = now;
+      budgetCat.rafId = requestAnimationFrame(tick);
+      return;
+    }
+    const dt = Math.min(0.05, Math.max(0.004, (now - budgetCat.lastTs) / 1000));
     budgetCat.lastTs = now;
     budgetCat.clock += dt;
 
@@ -21782,7 +21936,18 @@ function ensureHunterCatLoop() {
       hunterCat.rafId = null;
       return;
     }
-    const dt = Math.min(0.033, Math.max(0.004, (now - hunterCat.lastTs) / 1000));
+    const isCalmHunter = !hunterCat.isPetting && hunterCat.phase === "type";
+    if (isCalmHunter && now - hunterCat.lastTs < 32) {
+      hunterCat.rafId = requestAnimationFrame(tick);
+      return;
+    }
+    const rect = canvas.getBoundingClientRect();
+    if (rect.bottom < -12 || rect.top > window.innerHeight + 12) {
+      hunterCat.lastTs = now;
+      hunterCat.rafId = requestAnimationFrame(tick);
+      return;
+    }
+    const dt = Math.min(0.05, Math.max(0.004, (now - hunterCat.lastTs) / 1000));
     hunterCat.lastTs = now;
     hunterCat.clock += dt;
 
@@ -22083,8 +22248,9 @@ function startModalCelebrateCat() {
   let lastTs = performance.now();
 
   const tick = (now) => {
-    if (!cvs.classList.contains("show") || state.catEnabled === false || document.hidden) {
+    if (!cvs.classList.contains("show") || state.catEnabled === false || document.hidden || !(modalBackdrop && modalBackdrop.classList.contains("open"))) {
       modalCatRafId = null;
+      cvs.classList.remove("show");
       return;
     }
     const dt = Math.min(0.033, Math.max(0.004, (now - lastTs) / 1000));
@@ -22207,12 +22373,18 @@ function startModalCelebrateCat() {
    4. MÈO SOI KÍNH LÚP KHI TÌM KHÔNG THẤY SÁCH / QUÀ
    ============================================================ */
 let searchCatRafId = null;
+let _activeSearchCatResume = null;
+
+function resumeSearchMagnifierCat() {
+  if (typeof _activeSearchCatResume === "function") _activeSearchCatResume();
+}
 
 function mountSearchMagnifierCat(container) {
   if (searchCatRafId !== null) {
     cancelAnimationFrame(searchCatRafId);
     searchCatRafId = null;
   }
+  _activeSearchCatResume = null;
   if (state.catEnabled === false || !container) return;
   const canvas = container.querySelector("[data-search-cat]");
   if (!canvas) return;
@@ -22244,7 +22416,7 @@ function mountSearchMagnifierCat(container) {
   });
 
   const tick = (now) => {
-    if (!canvas.isConnected || state.catEnabled === false || document.hidden) {
+    if (!canvas.isConnected || state.catEnabled === false || document.hidden || (modalBackdrop && modalBackdrop.classList.contains("open"))) {
       searchCatRafId = null;
       return;
     }
@@ -22324,7 +22496,13 @@ function mountSearchMagnifierCat(container) {
 
     searchCatRafId = requestAnimationFrame(tick);
   };
-  searchCatRafId = requestAnimationFrame(tick);
+  _activeSearchCatResume = () => {
+    if (searchCatRafId !== null) return;
+    if (!canvas.isConnected || state.catEnabled === false || document.hidden || (modalBackdrop && modalBackdrop.classList.contains("open"))) return;
+    lastTs = performance.now();
+    searchCatRafId = requestAnimationFrame(tick);
+  };
+  _activeSearchCatResume();
 }
 
 // Tự đánh thức Mèo Gác Két / Mèo Thợ Săn khi chuyển tab hoặc quay lại từ nền iPhone
@@ -22343,6 +22521,7 @@ document.addEventListener("visibilitychange", () => {
     if (typeof ensureCatLoop === "function") ensureCatLoop();
     ensureBudgetCatLoop();
     ensureHunterCatLoop();
+    resumeSearchMagnifierCat();
   } else {
     if (typeof stopCatLoop === "function") stopCatLoop();
   }
@@ -23403,7 +23582,7 @@ function openTimelapseModal(initialMode = null) {
       synthStep = 0;
 
       const scheduleStep = () => {
-        if (!active || !synthMaster) return;
+        if (!active || !synthMaster || document.hidden || muted) return;
         if (ctx.state !== "running") ctx.resume().catch(() => {});
         const now = ctx.currentTime + 0.03;
         const stepInLoop = synthStep % melody.length;
@@ -23986,6 +24165,7 @@ function openTimelapseModal(initialMode = null) {
 
   let rafId = null;
   let bgmPlayer = null;
+  let onMemVis = null;
   let activeExportAbort = null;
   let readyVideoObj = null;
 
@@ -24140,6 +24320,7 @@ function openTimelapseModal(initialMode = null) {
           const ctx = cv.getContext("2d");
           drawMemorySlideFrame(ctx, 1080, 1920, sl, curIdx, slides.length, 1, imgMap, 1);
           const blob = await new Promise((res) => cv.toBlob(res, "image/png"));
+          releaseCanvas(cv);
           if (!blob) throw new Error("Không tạo được ảnh");
           const fname = `ky-niem-tu-sach-${activeMode}-${curIdx + 1}.png`;
           const outcome = await saveOrShareBlob(blob, fname, "image/png");
@@ -24268,6 +24449,7 @@ function openTimelapseModal(initialMode = null) {
           if (recRaf !== null) { cancelAnimationFrame(recRaf); recRaf = null; }
           if (bgmPlayer) bgmPlayer.detachRecorderDest();
           vStream.getTracks().forEach((t) => { try { t.stop(); } catch {} });
+          releaseCanvas(cv);
         };
 
         activeExportAbort = () => {
@@ -24358,14 +24540,21 @@ function openTimelapseModal(initialMode = null) {
       loadCurrentDeck();
     });
 
+    const stopStoryTick = () => {
+      if (rafId !== null) {
+        cancelAnimationFrame(rafId);
+        rafId = null;
+      }
+    };
+
     const tick = (now) => {
-      if (!card.isConnected) {
+      if (!card.isConnected || paused || document.hidden) {
         rafId = null;
         return;
       }
       const dt = Math.min(0.05, Math.max(0.004, (now - lastTs) / 1000));
       lastTs = now;
-      if (!paused && barFills[curIdx]) {
+      if (barFills[curIdx]) {
         slideProg += dt / SLIDE_DUR;
         if (slideProg >= 1) {
           if (curIdx < slides.length - 1) {
@@ -24374,6 +24563,8 @@ function openTimelapseModal(initialMode = null) {
             slideProg = 1;
             barFills[curIdx].style.width = "100%";
             paused = true;
+            rafId = null;
+            return;
           }
         } else {
           barFills[curIdx].style.width = `${(slideProg * 100).toFixed(1)}%`;
@@ -24382,10 +24573,24 @@ function openTimelapseModal(initialMode = null) {
       rafId = requestAnimationFrame(tick);
     };
 
-    card.addEventListener("pointerdown", () => { paused = true; });
+    const ensureStoryTick = () => {
+      if (rafId !== null || paused || document.hidden || !card.isConnected) return;
+      lastTs = performance.now();
+      rafId = requestAnimationFrame(tick);
+    };
+
+    onMemVis = () => {
+      if (document.hidden) stopStoryTick();
+      else ensureStoryTick();
+    };
+    document.addEventListener("visibilitychange", onMemVis);
+
+    card.addEventListener("pointerdown", () => {
+      paused = true;
+      stopStoryTick();
+    });
     card.addEventListener("pointerup", (e) => {
       paused = false;
-      lastTs = performance.now();
       const rect = card.getBoundingClientRect();
       const relX = (e.clientX - rect.left) / Math.max(1, rect.width);
       if (relX < 0.34) {
@@ -24396,14 +24601,29 @@ function openTimelapseModal(initialMode = null) {
         if (curIdx < slides.length - 1) renderSlide(curIdx + 1);
         else renderSlide(0);
       }
+      ensureStoryTick();
     });
-    card.addEventListener("pointercancel", () => { paused = false; });
+    card.addEventListener("pointercancel", () => {
+      paused = false;
+      ensureStoryTick();
+    });
+
+    modeSwitch.addEventListener("click", () => setTimeout(ensureStoryTick, 0));
+    monthSel.addEventListener("change", () => setTimeout(ensureStoryTick, 0));
+    yearSel.addEventListener("change", () => setTimeout(ensureStoryTick, 0));
 
     loadCurrentDeck();
-    rafId = requestAnimationFrame(tick);
+    ensureStoryTick();
   }, () => {
+    if (onMemVis) {
+      document.removeEventListener("visibilitychange", onMemVis);
+      onMemVis = null;
+    }
     if (typeof activeExportAbort === "function") activeExportAbort();
-    if (rafId !== null) cancelAnimationFrame(rafId);
+    if (rafId !== null) {
+      cancelAnimationFrame(rafId);
+      rafId = null;
+    }
     if (bgmPlayer) {
       bgmPlayer.stop();
       bgmPlayer = null;
@@ -24612,10 +24832,15 @@ function loadSupabaseSdk() {
     s.async = true;
     s.onload = () => {
       if (window.supabase && typeof window.supabase.createClient === "function") resolve(window.supabase);
-      else reject(new Error("Không nạp được Supabase SDK."));
+      else {
+        _sbSdkPromise = null;
+        try { s.remove(); } catch {}
+        reject(new Error("Không nạp được Supabase SDK."));
+      }
     };
     s.onerror = () => {
       _sbSdkPromise = null;
+      try { s.remove(); } catch {}
       reject(new Error("Lỗi mạng khi tải Supabase SDK."));
     };
     document.head.appendChild(s);
@@ -24697,6 +24922,7 @@ async function openCloudSyncModal() {
   if (hasCfg) {
     try {
       const sb = await getSupabaseClient();
+      if (!sb) throw new Error("URL hoặc Anon Key Supabase chưa hợp lệ.");
       const { data } = await sb.auth.getUser();
       currentUser = data?.user || null;
       if (currentUser) {
@@ -24919,11 +25145,24 @@ async function openCloudSyncModal() {
       progBox.textContent = msg;
     };
 
+    const pushBtn = body.querySelector("#cloudPushBtn");
+    const pullBtn = body.querySelector("#cloudPullBtn");
+    const restoreBakBtn = body.querySelector("#cloudRestoreBackupBtn");
+    let cloudOpBusy = false;
+    const setCloudBusy = (busy) => {
+      cloudOpBusy = busy;
+      if (pushBtn) pushBtn.disabled = busy;
+      if (pullBtn) pullBtn.disabled = busy;
+      if (restoreBakBtn) restoreBakBtn.disabled = busy;
+    };
+
     const pullStateFromPath = async (filePath, triggerBtn, confirmMsg, doneLabel) => {
+      if (cloudOpBusy) return;
       if (!confirm(confirmMsg)) return;
-      triggerBtn.disabled = true;
+      setCloudBusy(true);
       try {
         const sb = await getSupabaseClient();
+        if (!sb) throw new Error("URL hoặc Anon Key Supabase chưa hợp lệ.");
         const uidPrefix = currentUser.id;
         setProg("Đang tải dữ liệu từ Cloud...");
         const { data: metaBlob, error: dlErr } = await sb.storage.from(bucketName).download(`${uidPrefix}/${filePath}`);
@@ -24933,11 +25172,13 @@ async function openCloudSyncModal() {
 
         const neededKeys = [...collectReferencedImgKeys(migrated)];
         const localPool = state.images || {};
+        const embeddedPool = migrated.images && typeof migrated.images === "object" ? migrated.images : {};
         migrated.images = {};
 
         const todo = [];
         neededKeys.forEach((k) => {
           if (localPool[k]) migrated.images[k] = localPool[k];
+          else if (embeddedPool[k]) migrated.images[k] = embeddedPool[k];
           else todo.push(k);
         });
         let done = 0;
@@ -24975,16 +25216,17 @@ async function openCloudSyncModal() {
         SFX.error();
         setProg("Lỗi tải Cloud: " + (err?.message || "Chưa có bản sao lưu trên Cloud."));
       } finally {
-        triggerBtn.disabled = false;
+        setCloudBusy(false);
       }
     };
 
-    const pushBtn = body.querySelector("#cloudPushBtn");
     if (pushBtn && currentUser) {
       pushBtn.addEventListener("click", async () => {
-        pushBtn.disabled = true;
+        if (cloudOpBusy) return;
+        setCloudBusy(true);
         try {
           const sb = await getSupabaseClient();
+          if (!sb) throw new Error("URL hoặc Anon Key Supabase chưa hợp lệ.");
           const uidPrefix = currentUser.id;
           const nowCounts = summarizeStateCounts(state);
 
@@ -25105,12 +25347,11 @@ async function openCloudSyncModal() {
           SFX.error();
           setProg("Lỗi đẩy Cloud: " + (err?.message || "Kiểm tra lại bucket & policy tusach-cloud."));
         } finally {
-          pushBtn.disabled = false;
+          setCloudBusy(false);
         }
       });
     }
 
-    const pullBtn = body.querySelector("#cloudPullBtn");
     if (pullBtn && currentUser) {
       pullBtn.addEventListener("click", () => {
         const msg = remoteCounts
@@ -25119,8 +25360,6 @@ async function openCloudSyncModal() {
         pullStateFromPath("state.json", pullBtn, msg, "tải dữ liệu từ Cloud");
       });
     }
-
-    const restoreBakBtn = body.querySelector("#cloudRestoreBackupBtn");
     if (restoreBakBtn && currentUser && backupCounts) {
       restoreBakBtn.addEventListener("click", () => {
         const msg =
