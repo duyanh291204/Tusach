@@ -2119,11 +2119,22 @@ function fireCabCatCallbackOnce() {
 
 const _cabBgCache = new Map();
 
-function buildCabinetStaticBgUrl(themeId) {
+function getCabinetBgDims(stageW, stageH) {
+  const defW = typeof window !== "undefined" && window.innerWidth >= 720 ? 900 : 368;
+  const defH = typeof window !== "undefined" && window.innerWidth >= 720 ? 460 : 376;
+  const rawW = Number(stageW) >= 120 ? Number(stageW) : defW;
+  const rawH = Number(stageH) >= 120 ? Number(stageH) : defH;
+  const w = Math.max(320, Math.min(960, Math.round(rawW / 16) * 16));
+  const h = Math.max(340, Math.min(500, Math.round(rawH / 16) * 16));
+  return { w, h };
+}
+
+function buildCabinetStaticBgUrl(themeId, stageW, stageH) {
   const key = themeId || "light";
-  if (_cabBgCache.has(key)) return _cabBgCache.get(key);
-  const w = 640;
-  const h = 440;
+  const { w, h } = getCabinetBgDims(stageW, stageH);
+  const cacheKey = `${key}_${w}x${h}`;
+  if (_cabBgCache.has(cacheKey)) return _cabBgCache.get(cacheKey);
+  if (_cabBgCache.size > 12) _cabBgCache.clear();
   const c = document.createElement("canvas");
   c.width = w;
   c.height = h;
@@ -2167,7 +2178,7 @@ function buildCabinetStaticBgUrl(themeId) {
   }
 
   // 3. Vignette viền hốc tủ
-  const vig = ctx.createRadialGradient(w * 0.5, h * 0.46, 30, w * 0.5, h * 0.46, w * 0.62);
+  const vig = ctx.createRadialGradient(w * 0.5, h * 0.46, 30, w * 0.5, h * 0.46, Math.max(w * 0.58, h * 0.65));
   if (isDark) {
     vig.addColorStop(0, "rgba(255,250,242,0.06)");
     vig.addColorStop(0.58, "rgba(26,25,24,0.06)");
@@ -2186,7 +2197,8 @@ function buildCabinetStaticBgUrl(themeId) {
 
   // 4. Hốc vòm kính phía sau (để hở đáy, KHÔNG vẽ nét ngang phía dưới)
   ctx.save();
-  const ax = 20, ay = 16, aw = w - 40, ah = h - 24, ar = 165;
+  const ax = Math.max(16, Math.round(w * 0.03)), ay = 16, aw = w - ax * 2, ah = h - 24;
+  const ar = Math.min(165, Math.round(aw * 0.24), Math.round(ah * 0.42));
   ctx.beginPath();
   ctx.moveTo(ax, ay + ah);
   ctx.lineTo(ax, ay + ar);
@@ -2270,7 +2282,8 @@ function buildCabinetStaticBgUrl(themeId) {
   ctx.save();
   ctx.translate(w * 0.5, 4);
   ctx.scale(1.25, 0.34);
-  const midGlow = ctx.createRadialGradient(0, 0, 2, 0, 0, w * 0.44);
+  const midGlowR = Math.min(w * 0.44, 340);
+  const midGlow = ctx.createRadialGradient(0, 0, 2, 0, 0, midGlowR);
   if (isMid) {
     midGlow.addColorStop(0, "rgba(255,255,255,0.52)");
     midGlow.addColorStop(0.28, "rgba(238,248,255,0.28)");
@@ -2284,7 +2297,7 @@ function buildCabinetStaticBgUrl(themeId) {
   }
   ctx.fillStyle = midGlow;
   ctx.beginPath();
-  ctx.arc(0, 0, w * 0.44, 0, Math.PI * 2);
+  ctx.arc(0, 0, midGlowR, 0, Math.PI * 2);
   ctx.fill();
   ctx.restore();
 
@@ -2292,7 +2305,8 @@ function buildCabinetStaticBgUrl(themeId) {
   ctx.save();
   ctx.translate(w * 0.5, 3);
   ctx.scale(1.0, 0.055);
-  const coreGlow = ctx.createRadialGradient(0, 0, 4, 0, 0, w * 0.36);
+  const coreGlowR = Math.min(w * 0.36, 260);
+  const coreGlow = ctx.createRadialGradient(0, 0, 4, 0, 0, coreGlowR);
   if (isMid) {
     coreGlow.addColorStop(0, "rgba(255,255,255,0.92)");
     coreGlow.addColorStop(0.38, "rgba(244,250,255,0.68)");
@@ -2306,13 +2320,13 @@ function buildCabinetStaticBgUrl(themeId) {
   }
   ctx.fillStyle = coreGlow;
   ctx.beginPath();
-  ctx.arc(0, 0, w * 0.36, 0, Math.PI * 2);
+  ctx.arc(0, 0, coreGlowR, 0, Math.PI * 2);
   ctx.fill();
   ctx.restore();
 
   // 7. Đáy tủ kính kiểu SÀN BÓNG (gương sơn mài/kính bóng) + phản chiếu vách gỗ + phản quang đèn trần + đổ bóng mềm
-  const fy = h - 54;
-  const fh = h - fy;
+  const fh = Math.round(Math.max(54, Math.min(64, h * 0.135)));
+  const fy = h - fh;
 
   // 7a. Bóng tiếp giáp chân vách phía trên mép sàn bóng (tạo chiều sâu chân tường)
   const backAo = ctx.createLinearGradient(0, fy - 16, 0, fy);
@@ -2468,15 +2482,22 @@ function buildCabinetStaticBgUrl(themeId) {
 
   const url = c.toDataURL("image/png");
   releaseCanvas(c);
-  _cabBgCache.set(key, url);
+  _cabBgCache.set(cacheKey, url);
   return url;
 }
 
 function refreshCabinetStaticBg() {
   const img = document.getElementById("cabinetStaticBg");
   if (!img) return;
+  const stage = document.getElementById("giftCabinetStage");
+  const sw = stage ? stage.clientWidth : 0;
+  const sh = stage ? stage.clientHeight : 0;
   const themeId = document.documentElement.getAttribute("data-theme") || state.theme || "light";
-  img.src = buildCabinetStaticBgUrl(themeId);
+  const { w, h } = getCabinetBgDims(sw, sh);
+  const sig = `${themeId}_${w}x${h}`;
+  if (img.dataset.bgSig === sig && img.getAttribute("src")) return;
+  img.dataset.bgSig = sig;
+  img.src = buildCabinetStaticBgUrl(themeId, sw, sh);
 }
 
 function syncCabinetCatSize(force = false) {
@@ -3344,6 +3365,7 @@ function resumeCabinetOrbitIfVisible() {
   cabinetStageW = stageEl.clientWidth || 320;
   cabinetStageH = stageEl.clientHeight || 376;
   cabinetNeedsLayout = true;
+  refreshCabinetStaticBg();
   syncCabinetCatSize();
   let lastTs = performance.now();
 
@@ -3436,6 +3458,7 @@ function startCabinetOrbit(stageEl, itemEls) {
   cabinetActiveSpecs = specs;
   cabinetStageW = stageEl.clientWidth || 320;
   cabinetStageH = stageEl.clientHeight || 376;
+  refreshCabinetStaticBg();
   layoutCabinetItems(stageEl, specs);
   cabinetNeedsLayout = false;
   resumeCabinetOrbitIfVisible();
