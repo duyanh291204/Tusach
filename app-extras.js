@@ -2694,7 +2694,7 @@ const budgetCat = {
   petMix: 0,
   bellyTimer: 0,
   bellyDuration: 3.8,
-  tapAction: "", // "" | "countMoney" | "lowMoney" | "shakeWallet"
+  tapAction: "", // "" | "countMoney" | "eatNoodle" | "shakeWallet"
   tapTimer: 0,
   tapDuration: 0,
   curX: -1,
@@ -2877,6 +2877,167 @@ function drawLeatherWalletMini(ctx, x, y, rot, outlineCol, scale = 1, alpha = 1)
   ctx.restore();
 }
 
+// 1 tờ tiền lẻ mỏng dính hơi rũ mềm (mốc 50%–99% — ví mỏng dần)
+function drawThinCashMini(ctx, x, y, rot, outlineCol, scale = 1, alpha = 1, flutter = 0) {
+  if (alpha <= 0.02 || scale <= 0.05) return;
+  const effScale = Math.max(0.32, scale);
+  const flap = Math.sin(flutter) * 0.9;
+  ctx.save();
+  ctx.globalAlpha = alpha;
+  ctx.translate(x, y);
+  ctx.rotate(rot);
+  ctx.scale(effScale, effScale);
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
+
+  // Dáng 1 tờ tiền mỏng hơi cong rũ 2 đầu (không có độ dày sấp, không có đai giấy)
+  const g = ctx.createLinearGradient(-8, -3, 8, 3);
+  g.addColorStop(0, "#97DA9E");
+  g.addColorStop(0.5, "#B6E8B9");
+  g.addColorStop(1, "#79C182");
+  ctx.fillStyle = g;
+  ctx.strokeStyle = outlineCol;
+  ctx.lineWidth = 1.35;
+  ctx.beginPath();
+  ctx.moveTo(-8.2, -1.5 + flap * 0.7);
+  ctx.quadraticCurveTo(0, -3.5 - flap * 0.35, 8.2, -1.4 - flap * 0.7);
+  ctx.lineTo(7.8, 2.7 - flap * 0.6);
+  ctx.quadraticCurveTo(0, 0.8 - flap * 0.3, -7.8, 2.8 + flap * 0.6);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+
+  // Hoa văn tròn nhỏ giữa tờ tiền
+  ctx.fillStyle = "#E4F8E4";
+  ctx.beginPath();
+  ctx.ellipse(0, -0.35 - flap * 0.2, 2.1, 1.35, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = "#4A9456";
+  ctx.lineWidth = 0.7;
+  ctx.stroke();
+
+  ctx.restore();
+}
+
+// Ly mì tôm nóng hổi (ăn an ủi lúc 50%–99% khi chạm vào Nori)
+function drawNoodleCupMini(ctx, x, y, rot, outlineCol, scale = 1, alpha = 1, clock = 0, slurpLift = 0, noodleDir = 1) {
+  if (alpha <= 0.02 || scale <= 0.05) return;
+  const effScale = Math.max(0.32, scale);
+  ctx.save();
+  ctx.globalAlpha = alpha;
+  ctx.translate(x, y);
+  ctx.rotate(rot);
+  ctx.scale(effScale, effScale);
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
+
+  // 2 làn khói nóng mảnh bay thẳng lên từ ly mì
+  for (let s = 0; s < 2; s++) {
+    const sp = ((clock * 0.95) + s * 0.5) % 1;
+    const sx = (s === 0 ? -2.8 : 2.8) + Math.sin(sp * Math.PI * 2 + s) * 1.1;
+    const sy = -7.2 - sp * 9.5;
+    const sa = Math.sin(sp * Math.PI) * 0.68;
+    if (sa > 0.04) {
+      ctx.save();
+      ctx.strokeStyle = isDarkTheme()
+        ? `rgba(248, 244, 236, ${sa.toFixed(2)})`
+        : `rgba(125, 114, 102, ${sa.toFixed(2)})`;
+      ctx.lineWidth = 1.05;
+      ctx.beginPath();
+      ctx.moveTo(sx, sy + 3.2);
+      ctx.quadraticCurveTo(sx - 1.3, sy + 1.5, sx, sy);
+      ctx.quadraticCurveTo(sx + 1.3, sy - 1.5, sx, sy - 2.6);
+      ctx.stroke();
+      ctx.restore();
+    }
+  }
+
+  // Sợi mì vàng xoăn nhô lên trên miệng ly
+  ctx.fillStyle = "#FFD65C";
+  ctx.strokeStyle = outlineCol;
+  ctx.lineWidth = 1.15;
+  ctx.beginPath();
+  ctx.ellipse(0, -4.6, 5.8, 2.4, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+
+  // Sợi mì kéo vòng cung từ miệng ly lên thẳng miệng Nori khi đang húp (slurpLift > 0)
+  if (slurpLift > 0.06) {
+    const endX = noodleDir * (2.6 + slurpLift * 12.8);
+    const endY = -5.4 + slurpLift * 3.1;
+    const ctrlX = noodleDir * (1.8 + slurpLift * 6.2);
+    const ctrlY = -7.0 - slurpLift * 3.4;
+    ctx.strokeStyle = "#F5B82E";
+    ctx.lineWidth = 1.45;
+    [-1.3, 1.1].forEach((ox, idx) => {
+      ctx.beginPath();
+      ctx.moveTo(ox, -4.8);
+      ctx.quadraticCurveTo(
+        ctrlX + (idx === 0 ? -0.9 : 0.9),
+        ctrlY + (idx === 0 ? -0.5 : 0.7),
+        endX,
+        endY + (idx === 0 ? -0.4 : 0.5)
+      );
+      ctx.stroke();
+    });
+    // Đôi đũa gỗ mini gắp ngay đỉnh vòng cung sợi mì
+    const gripX = noodleDir * (2.4 + slurpLift * 5.2);
+    const gripY = -6.8 - slurpLift * 2.1;
+    ctx.strokeStyle = "#9A6232";
+    ctx.lineWidth = 1.05;
+    ctx.beginPath();
+    ctx.moveTo(gripX + noodleDir * 5.8, gripY - 3.0);
+    ctx.lineTo(gripX - noodleDir * 2.4, gripY + 0.6);
+    ctx.moveTo(gripX + noodleDir * 6.0, gripY - 1.2);
+    ctx.lineTo(gripX - noodleDir * 2.2, gripY + 1.3);
+    ctx.stroke();
+  }
+
+  // Thân ly mì hình thang cân trắng kem
+  ctx.fillStyle = "#FFF7E8";
+  ctx.strokeStyle = outlineCol;
+  ctx.lineWidth = 1.4;
+  ctx.beginPath();
+  ctx.moveTo(-6.7, -4.4);
+  ctx.lineTo(6.7, -4.4);
+  ctx.lineTo(4.9, 6.4);
+  ctx.quadraticCurveTo(0, 7.4, -4.9, 6.4);
+  ctx.closePath();
+  ctx.fill();
+
+  // Dải đỏ cam đặc trưng ly mì tôm ở giữa thân
+  ctx.save();
+  ctx.clip();
+  ctx.fillStyle = "#E45238";
+  ctx.fillRect(-7.5, -1.6, 15.0, 5.2);
+  ctx.fillStyle = "#FFD24C";
+  ctx.fillRect(-7.5, -2.2, 15.0, 1.0);
+  ctx.fillRect(-7.5, 3.3, 15.0, 0.9);
+  ctx.restore();
+
+  // Viền thân ly + miệng ly sắc nét
+  ctx.strokeStyle = outlineCol;
+  ctx.lineWidth = 1.4;
+  ctx.beginPath();
+  ctx.moveTo(-6.7, -4.4);
+  ctx.lineTo(6.7, -4.4);
+  ctx.lineTo(4.9, 6.4);
+  ctx.quadraticCurveTo(0, 7.4, -4.9, 6.4);
+  ctx.closePath();
+  ctx.stroke();
+
+  // Viền miệng ly trắng nổi
+  ctx.fillStyle = "#FFFFFF";
+  ctx.strokeStyle = outlineCol;
+  ctx.lineWidth = 1.25;
+  ctx.beginPath();
+  ctx.roundRect(-7.3, -5.5, 14.6, 2.0, 1.0);
+  ctx.fill();
+  ctx.stroke();
+
+  ctx.restore();
+}
+
 function updateBudgetVaultCat(ratio) {
   budgetCat.ratio = Math.max(0, Number(ratio) || 0);
   const wrap = document.getElementById("budgetCatWrap");
@@ -2899,10 +3060,14 @@ function updateBudgetVaultCat(ratio) {
             }
             SFX.catCoin();
           } else if (budgetCat.ratio < 1.0) {
-            budgetCat.tapAction = "lowMoney";
-            budgetCat.tapDuration = 3.5;
-            budgetCat.tapTimer = 3.5;
+            budgetCat.tapAction = "eatNoodle";
+            budgetCat.tapDuration = 4.2;
+            budgetCat.tapTimer = 4.2;
             SFX.catMeow("pout");
+            if (typeof playPaperBrush === "function" && isCatSoundOn()) {
+              playPaperBrush(1280, 0.09, 0.042, 0.42, 0x8831);
+              playPaperBrush(1120, 0.08, 0.036, 1.35, 0x8832);
+            }
           } else {
             budgetCat.tapAction = "shakeWallet";
             budgetCat.tapDuration = 3.8;
@@ -2925,7 +3090,7 @@ function updateBudgetVaultCat(ratio) {
         },
         onPetEnd: () => {
           budgetCat.isPetting = false;
-          budgetCat.bellyDuration = budgetCat.ratio < 0.5 ? 4.0 : 3.4;
+          budgetCat.bellyDuration = budgetCat.ratio < 0.5 ? 4.0 : 3.6;
           budgetCat.bellyTimer = budgetCat.bellyDuration;
           if (budgetCat.ratio < 0.5) SFX.catCoin();
         },
@@ -3002,24 +3167,17 @@ function ensureBudgetCatLoop() {
       const smooth = (cur, tgt, spd) => cur + (tgt - cur) * (1 - Math.exp(-spd * dt));
       budgetCat.petMix = smooth(budgetCat.petMix, budgetCat.isPetting ? 1 : 0, 12);
 
-      // Khi thanh hạn mức tiến sát vách phải (rawEdgeX >= cw - 46), Nori đổi sang Kiểu 4: Lấy thịt đè bẹp thanh, 4 chân ôm chặt đầu thanh không cho nhích thêm!
-      const isPinMode = r >= 0.5 && r < 1.0 && rawEdgeX >= cw - 46;
-      const pinCenterX = Math.max(28, Math.min(cw - 24, rawEdgeX - 8));
-
+      // Cả 3 mốc (<50%, 50–99%, >=100%) đều đứng gọn trên đầu thanh hạn mức, không đẩy/kéo/kẹt mép phải!
       const baseIdleX = r >= 1.0
         ? Math.max(40, cw - 28)
-        : isPinMode
-        ? pinCenterX
-        : r >= 0.5
-        ? Math.min(cw - 22, Math.max(24, rawEdgeX + 20.5))
         : Math.max(24, Math.min(cw - 24, rawEdgeX));
 
       let targetX = baseIdleX;
       if (budgetCat.tapTimer > 0 && budgetCat.tapAction === "countMoney") {
         targetX = Math.max(24, Math.min(cw - 38, baseIdleX));
-      } else if (budgetCat.tapTimer > 0 && budgetCat.tapAction === "lowMoney") {
-        targetX = Math.max(28, Math.min(cw - 48, baseIdleX));
-      } else if (budgetCat.bellyTimer > 0 && r < 0.5) {
+      } else if (budgetCat.tapTimer > 0 && budgetCat.tapAction === "eatNoodle") {
+        targetX = Math.max(38, Math.min(cw - 26, baseIdleX));
+      } else if (budgetCat.bellyTimer > 0) {
         targetX = Math.max(26, Math.min(cw - 26, baseIdleX));
       }
 
@@ -3060,160 +3218,65 @@ function ensureBudgetCatLoop() {
         c.stroke();
       };
 
-      // Kiểu 4: Lấy thịt đè thanh — Nori nằm bẹp dúm đè hẳn cân nặng lên đầu thanh hạn mức, 4 chân ôm chặt 2 bên rìa run bần bật lì lợm không cho thanh nhích thêm!
-      const drawBodyPinCat = (centerX, yBase, clock) => {
-        const { pal, outlineCol } = getExactNoriPalette();
-        const pressPulse = 0.5 + 0.5 * Math.sin(clock * 6.4);
-        const shakeX = Math.sin(clock * 46) * (0.45 + pressPulse * 0.4);
-        const shakeY = Math.cos(clock * 38) * 0.25;
-        // Bẹp rộng như cục bánh mochi nặng trịch đè chặt xuống thanh
-        const rx = 20.0 + pressPulse * 1.0;
-        const ry = 7.7 - pressPulse * 0.45;
-        const earDroop = 0.62 + pressPulse * 0.14;
-        const bodyY = yBase + 2.0 + shakeY;
+      // Khuôn mặt mốc 50%–99% (tờ tiền ít tẹo): hơi rén nhẹ, đổ giọt mồ hôi nhỏ, miệng gợn lo lắng đáng yêu
+      const drawFrugalFace = (c, pal) => {
+        c.fillStyle = pal.cheek;
+        c.globalAlpha = 0.62;
+        c.beginPath();
+        c.ellipse(-8.4, 1.7, 2.05, 1.2, 0, 0, Math.PI * 2);
+        c.ellipse(8.4, 1.7, 2.05, 1.2, 0, 0, Math.PI * 2);
+        c.fill();
+        c.globalAlpha = 1;
 
-        ctx.save();
-        ctx.translate(centerX + shakeX, bodyY);
-        ctx.lineCap = "round";
-        ctx.lineJoin = "round";
-
-        // Thân bánh bao bẹp dúm đè bẹt sát xuống mép trên thanh hạn mức
-        const traceSquashBody = () => {
-          ctx.beginPath();
-          ctx.moveTo(0, 0);
-          ctx.bezierCurveTo(rx * 0.94, 0, rx * 1.12, -ry * 0.16, rx * 1.04, -ry * 0.88);
-          ctx.bezierCurveTo(rx * 0.94, -ry * 1.66, rx * 0.56, -ry * 1.94, 0, -ry * 1.94);
-          ctx.bezierCurveTo(-rx * 0.56, -ry * 1.94, -rx * 0.94, -ry * 1.66, -rx * 1.04, -ry * 0.88);
-          ctx.bezierCurveTo(-rx * 1.12, -ry * 0.16, -rx * 0.94, 0, 0, 0);
-          ctx.closePath();
-        };
-
-        const traceSquashEar = (side) => {
-          const bx1 = side * rx * 0.22;
-          const bx2 = side * rx * 0.82;
-          const by1 = -ry * 1.66;
-          const by2 = -ry * 1.14;
-          const tx = side * rx * (0.7 + earDroop * 0.16);
-          const ty = -ry * 2.48 + earDroop * 3.9;
-          ctx.beginPath();
-          ctx.moveTo(bx1, by1);
-          ctx.quadraticCurveTo(side * rx * 0.44, ty - 0.4, tx, ty);
-          ctx.quadraticCurveTo(side * rx * 0.92, ty + 1.2, bx2, by2);
-          ctx.closePath();
-        };
-
-        // 4 chân ôm chặt 2 bên rìa & kẹp đầu thanh (2 chân sau bấu ghì bên trái, 2 tay trước ôm kẹp chặt đầu thanh bên phải)
-        const clawJiggle = Math.sin(clock * 32) * 0.1;
-        const hugPaws = [
-          { x: -rx * 0.88, y: -0.6, rw: 3.1, rh: 2.35, rot: -0.45 - clawJiggle },
-          { x: -rx * 0.46, y: 0.35, rw: 2.9, rh: 2.3, rot: -0.2 + clawJiggle },
-          { x: rx * 0.46, y: 0.35, rw: 2.9, rh: 2.3, rot: 0.2 - clawJiggle },
-          { x: rx * 0.88, y: -0.6, rw: 3.1, rh: 2.35, rot: 0.45 + clawJiggle },
-        ];
-
-        const paintPinPass = (mode) => {
-          const apply = () => {
-            if (mode === "outline") {
-              ctx.fillStyle = outlineCol;
-              ctx.strokeStyle = outlineCol;
-              ctx.lineWidth = 4.2;
-              ctx.stroke();
-              ctx.fill();
-            } else {
-              ctx.fillStyle = pal.body;
-              ctx.fill();
-            }
-          };
-
-          // 1. Tai ép dẹt lì lợm
-          traceSquashEar(-1); apply();
-          traceSquashEar(1); apply();
-
-          // 2. Thân bánh bao bẹp dúm đè nặng lên thanh
-          traceSquashBody(); apply();
-
-          // 3. 4 chân múp vòng ôm chặt 2 bên mép thanh hạn mức
-          hugPaws.forEach((p) => {
-            ctx.save();
-            ctx.translate(p.x, p.y);
-            ctx.rotate(p.rot);
-            ctx.beginPath();
-            ctx.ellipse(0, 0, p.rw, p.rh, 0, 0, Math.PI * 2);
-            apply();
-            ctx.restore();
-          });
-        };
-
-        paintPinPass("outline");
-        paintPinPass("fill");
-
-        // Viền cong nhỏ trên 2 bàn chân giữa ôm phía trước để nhìn rõ 4 chân đang kẹp chặt thanh!
-        ctx.strokeStyle = outlineCol;
-        ctx.lineWidth = 1.6;
-        [-1, 1].forEach((side) => {
-          ctx.beginPath();
-          ctx.arc(side * rx * 0.46, 0.2, 2.7, side < 0 ? 1.08 * Math.PI : 1.15 * Math.PI, side < 0 ? 1.85 * Math.PI : 1.92 * Math.PI);
-          ctx.stroke();
+        const rX = 2.0;
+        const rY = 2.2;
+        [-5.7, 5.7].forEach((ex) => {
+          const ey = -0.15;
+          if (pal.isBlack) {
+            c.fillStyle = "#FFFDF7";
+            c.beginPath();
+            c.ellipse(ex, ey, rX * 1.05, rY * 1.05, 0, 0, Math.PI * 2);
+            c.fill();
+            c.fillStyle = "#1D1F28";
+            c.beginPath();
+            c.ellipse(ex, ey + 0.15, rX * 0.64, rY * 0.66, 0, 0, Math.PI * 2);
+            c.fill();
+            c.fillStyle = "#FFFFFF";
+            c.beginPath();
+            c.arc(ex - rX * 0.34, ey - rY * 0.34, 0.65, 0, Math.PI * 2);
+            c.fill();
+          } else {
+            c.fillStyle = pal.eye;
+            c.beginPath();
+            c.ellipse(ex, ey, rX, rY, 0, 0, Math.PI * 2);
+            c.fill();
+            c.fillStyle = pal.eyeShine || "#FFFFFF";
+            c.beginPath();
+            c.arc(ex - rX * 0.32, ey - rY * 0.34, 0.65, 0, Math.PI * 2);
+            c.fill();
+          }
         });
 
-        // Mặt lì lợm gồng sức đè bẹp thanh (> < + má hồng phồng + miệng mím bướng + mồ hôi bay)
-        ctx.save();
-        ctx.translate(0, -ry * 1.06);
+        // Miệng lượn sóng nhỏ hơi rén
+        c.strokeStyle = pal.mouthLine;
+        c.lineWidth = 1.45;
+        c.beginPath();
+        c.moveTo(-2.7, 2.1);
+        c.quadraticCurveTo(-1.35, 1.2, 0, 2.0);
+        c.quadraticCurveTo(1.35, 2.8, 2.7, 1.9);
+        c.stroke();
 
-        ctx.fillStyle = pal.cheek;
-        ctx.globalAlpha = 0.86;
-        ctx.beginPath();
-        ctx.ellipse(-9.2, 1.5, 2.55, 1.35, 0, 0, Math.PI * 2);
-        ctx.ellipse(9.2, 1.5, 2.55, 1.35, 0, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.globalAlpha = 1;
-
-        // Mắt nhắm tít > < lì lợm
-        ctx.strokeStyle = pal.mouthLine;
-        ctx.lineWidth = 1.75;
-        ctx.beginPath();
-        ctx.moveTo(-7.6, -1.7); ctx.lineTo(-4.3, -0.1); ctx.lineTo(-7.6, 1.5);
-        ctx.moveTo(7.6, -1.7); ctx.lineTo(4.3, -0.1); ctx.lineTo(7.6, 1.5);
-        ctx.stroke();
-
-        // Miệng mím ngược bướng bỉnh ^
-        ctx.lineWidth = 1.6;
-        ctx.beginPath();
-        ctx.moveTo(-3.1, 2.5);
-        ctx.quadraticCurveTo(0, 0.3, 3.1, 2.5);
-        ctx.stroke();
-
-        // Giọt mồ hôi lăn bên thái dương trái
-        const swY = -4.2 + ((clock * 9.5) % 4.5);
-        ctx.fillStyle = "#6ED0FF";
-        ctx.strokeStyle = "#266899";
-        ctx.lineWidth = 1.0;
-        ctx.beginPath();
-        ctx.moveTo(-12.6, swY - 2.4);
-        ctx.quadraticCurveTo(-14.6, swY + 1.0, -12.6, swY + 2.1);
-        ctx.quadraticCurveTo(-10.6, swY + 1.0, -12.6, swY - 2.4);
-        ctx.fill();
-        ctx.stroke();
-
-        // Vạch rung áp lực hai bên hông kiểu hoạt hình đang gồng đè nặng hết cỡ
-        const strainA = 0.36 + pressPulse * 0.38;
-        ctx.strokeStyle = outlineCol;
-        ctx.globalAlpha = strainA;
-        ctx.lineWidth = 1.25;
-        ctx.beginPath();
-        ctx.moveTo(-rx - 2.6, -3.2); ctx.lineTo(-rx - 5.4, -4.8);
-        ctx.moveTo(-rx - 2.8, 0.4); ctx.lineTo(-rx - 5.6, 0.4);
-        ctx.moveTo(rx + 2.6, -3.2); ctx.lineTo(rx + 5.4, -4.8);
-        ctx.moveTo(rx + 2.8, 0.4); ctx.lineTo(rx + 5.6, 0.4);
-        ctx.stroke();
-        ctx.restore();
-
-        // Dấu gân bực mini nhấp nháy nhẹ trên đầu khi đang gồng cực đại
-        if (pressPulse > 0.32) {
-          drawAngerMark(ctx, rx * 0.72, -ry * 2.1, 3.1 + pressPulse * 0.5, (pressPulse - 0.32) * 1.25);
-        }
-
-        ctx.restore();
+        // Giọt mồ hôi nhỏ trôi nhẹ bên thái dương
+        const swY = -5.2 + ((budgetCat.clock * 4.2) % 3.6);
+        c.fillStyle = "#7AD8FF";
+        c.strokeStyle = "#266899";
+        c.lineWidth = 0.9;
+        c.beginPath();
+        c.moveTo(10.3, swY - 2.1);
+        c.quadraticCurveTo(12.0, swY + 0.8, 10.3, swY + 1.8);
+        c.quadraticCurveTo(8.6, swY + 0.8, 10.3, swY - 2.1);
+        c.fill();
+        c.stroke();
       };
 
       const drawTearyBrokeFace = (c, pal) => {
@@ -3272,7 +3335,9 @@ function ensureBudgetCatLoop() {
         });
         if (r < 0.5) {
           drawCashBundleMini(ctx, cx + petTilt * 14, baseGroundY - 23.8 + pm * 2.1, petTilt * 0.95, propInk, 1.0, 1.0);
-        } else if (r >= 1.0) {
+        } else if (r < 1.0) {
+          drawThinCashMini(ctx, cx + petTilt * 14, baseGroundY - 22.8 + pm * 2.1, petTilt * 0.95, propInk, 1.0, 1.0, budgetCat.clock * 4.2);
+        } else {
           const wx = cx + petTilt * 14;
           const wy = baseGroundY - 21.5 + pm * 2.1;
           drawLeatherWalletMini(ctx, wx, wy, petTilt * 0.95, propInk, 1.0, 1.0);
@@ -3319,9 +3384,9 @@ function ensureBudgetCatLoop() {
             y: baseGroundY,
             faceDir: 0,
             squash: -0.06 * (1 - env / 0.22),
-            earDroop: 0.28,
+            earDroop: r < 0.5 ? 0.14 : r < 1.0 ? 0.22 : 0.4,
             showShadow: false,
-            faceDraw: r < 0.5 ? drawRichHappyFace : r >= 1.0 ? drawTearyBrokeFace : drawPettingHappyFace,
+            faceDraw: r < 0.5 ? drawRichHappyFace : r < 1.0 ? drawFrugalFace : drawTearyBrokeFace,
           });
         }
 
@@ -3337,7 +3402,16 @@ function ensureBudgetCatLoop() {
             const spA = (0.35 + 0.65 * Math.abs(Math.sin(elapsed * 6.5))) * propBesideMix;
             drawNoriSparkle(ctx, restX + fallDir * 8, restY - 9, 2.8, spA);
           }
-        } else if (r >= 1.0) {
+        } else if (r < 1.0) {
+          const headY = baseGroundY - 22.8;
+          const restX = Math.max(13, Math.min(cw - 13, cx + fallDir * 30));
+          const restY = 53.2;
+          const flutterDrop = Math.sin(propBesideMix * Math.PI * 2) * 2.2 * (1 - Math.abs(propBesideMix * 2 - 1));
+          const bx = cx + (restX - cx) * propBesideMix + flutterDrop * fallDir;
+          const by = headY + (restY - headY) * propBesideMix - arcLift * 0.88 - landingBounce * 0.7;
+          const bRot = fallDir * 0.18 * propBesideMix + Math.sin(propBesideMix * Math.PI * 2) * 0.28 * (1 - Math.abs(propBesideMix * 2 - 1));
+          drawThinCashMini(ctx, bx, by, bRot, propInk, 1.0, 1.0, budgetCat.clock * (propBesideMix > 0.85 ? 1.5 : 5.5));
+        } else {
           const headY = baseGroundY - 21.5;
           const restX = Math.max(15, Math.min(cw - 15, cx + fallDir * 32));
           const restY = 51.6;
@@ -3425,34 +3499,38 @@ function ensureBudgetCatLoop() {
           drawNoriSparkle(ctx, cx + 9, 15 - bob, 3.0, activeCount * (1.0 - spA * 0.5));
         }
 
-      } else if (budgetCat.tapTimer > 0 && budgetCat.tapAction === "lowMoney") {
-        // TAP 50%–99%: Biến đổi mượt từ tư thế đẩy hoặc đè bẹp thanh hạn mức sang hốt hoảng sắp hết tiền rồi trả mượt lại!
+      } else if (budgetCat.tapTimer > 0 && budgetCat.tapAction === "eatNoodle") {
+        // TAP 50%–99%: Liền mạch từ tư thế đội tờ tiền mỏng -> hạ tờ tiền xuống bên cạnh (hoặc giữ trên đầu nghiêng theo nhịp) & ôm ly mì tôm nóng húp xì xụp, nhai phồng má rồi cất ly mì mượt mà về lại tĩnh!
         const elapsed = budgetCat.tapDuration - budgetCat.tapTimer;
         const rem = budgetCat.tapTimer;
-        const blend = smoothstep01(0, 0.34, elapsed) * smoothstep01(0, 0.48, rem);
+        const inP = smoothstep01(0, 0.42, elapsed);
+        const outP = smoothstep01(0, 0.48, rem);
+        const blend = inP * outP;
+        const eatActive = smoothstep01(0.28, 0.56, elapsed) * smoothstep01(0.36, 0.68, rem);
 
-        const idleShake = isPinMode
-          ? Math.sin(budgetCat.clock * 46) * 0.7 * (1 - blend)
-          : Math.sin(budgetCat.clock * 38) * 0.7 * (1 - blend);
-        const panicShiver = Math.sin(elapsed * 42) * 0.9 * blend;
-        const catXNow = cx + idleShake + panicShiver;
-        const catYNow = baseGroundY + (isPinMode ? 1.8 * (1 - blend) : 0);
-        const curSq = (isPinMode ? -0.22 * (1 - blend) : 0) + (-0.06 + Math.sin(elapsed * 20) * 0.018) * blend;
-        const curTilt = (isPinMode ? 0 : -0.16) * (1 - blend) + (-0.04 + Math.sin(elapsed * 24) * 0.03) * blend;
+        // Luôn đặt ly mì về phía rộng rãi hơn (mốc 50–99% là nửa phải -> ly mì ở bên trái để không bao giờ bị cắt mép phải!)
+        const cupSide = cx > cw * 0.45 ? -1 : 1;
+        const cycle = (elapsed * 1.15) % 1;
+        // Nửa đầu chu kỳ: húp sợi mì (slurpLift lên cao), nửa sau: nhai phồng má ngon lành!
+        const slurpLift = eatActive * Math.max(0, Math.sin(cycle * Math.PI * 2));
+        const chewWave = eatActive * (1 - slurpLift * 0.7) * Math.sin(elapsed * 18);
+        const chewBounce = Math.abs(chewWave) * 0.8;
+        const curTilt = cupSide * (0.05 + slurpLift * 0.06) * blend + chewWave * 0.025;
+        const curSq = (-0.02 + chewWave * 0.036 - slurpLift * 0.02) * blend;
+        const curEarDroop = 0.2 * (1 - blend) + (0.1 + Math.abs(chewWave) * 0.08) * blend;
 
         drawExactNoriBase(ctx, {
-          x: catXNow,
-          y: catYNow,
-          faceDir: (isPinMode ? 0 : -0.9) * (1 - blend) + 0.38 * blend,
+          x: cx,
+          y: baseGroundY - chewBounce,
+          faceDir: cupSide * 0.48 * blend,
           squash: curSq,
-          earDroop: (isPinMode ? 0.65 : 0.35) * (1 - blend) + 0.56 * blend,
+          earDroop: curEarDroop,
           tilt: curTilt,
-          gait: budgetCat.clock * 11,
-          moveMix: (isPinMode ? 0 : 0.5) * (1 - blend),
           showShadow: false,
           extraPass: (mode, pal, outlineCol, rx, ry) => {
-            const drawPaw = (px, py, rot, rw, rh, lw = 4.2) => {
-              if (rw < 0.8 || rh < 1.2) return;
+            if (blend < 0.04) return;
+            const drawPaw = (px, py, rot, rw, rh) => {
+              if (rw < 0.6 || rh < 1.0) return;
               ctx.save();
               ctx.translate(px, py);
               ctx.rotate(rot);
@@ -3461,7 +3539,7 @@ function ensureBudgetCatLoop() {
               if (mode === "outline") {
                 ctx.fillStyle = outlineCol;
                 ctx.strokeStyle = outlineCol;
-                ctx.lineWidth = lw;
+                ctx.lineWidth = 4.2;
                 ctx.stroke();
                 ctx.fill();
               } else {
@@ -3470,148 +3548,112 @@ function ensureBudgetCatLoop() {
               }
               ctx.restore();
             };
-            const secMix = smoothstep01(0.18, 0.52, blend);
-            if (isPinMode) {
-              // Từ tư thế đè bẹp thanh bật lên: tay trái ôm má lo lắng, tay phải đưa ví mỏng ra
-              if (secMix > 0.05) {
-                drawPaw(-rx * 0.88, -ry * (0.6 + 0.68 * secMix), -0.55 * secMix, 1.3 + 0.9 * secMix, 2.2 + 1.8 * secMix, 3.0 + 1.2 * secMix);
-                drawPaw(rx * (0.64 + 0.28 * secMix), -ry * 0.88, 1.15 * secMix, 1.3 + 0.9 * secMix, 2.2 + 2.2 * secMix, 3.0 + 1.2 * secMix);
-              }
-            } else {
-              // Tay trái chuyển mượt từ đẩy thanh sang ôm má lo lắng
-              drawPaw(
-                -rx * (0.96 * (1 - blend) + 0.88 * blend),
-                -ry * (0.85 * (1 - blend) + 1.28 * blend),
-                -1.25 * (1 - blend) + -0.55 * blend,
-                2.4 * (1 - blend) + 2.2 * blend,
-                5.0 * (1 - blend) + 4.0 * blend
-              );
-              // Tay phải đưa ví mỏng ra mượt theo secMix
-              if (secMix > 0.05) {
-                drawPaw(rx * (0.64 + 0.28 * secMix), -ry * 0.88, 1.15 * secMix, 1.3 + 0.9 * secMix, 2.2 + 2.2 * secMix, 3.0 + 1.2 * secMix);
-              }
-            }
+            // Tay gần nâng ly mì, tay xa cầm đũa gắp sợi mì đưa lên miệng nhịp nhàng theo slurpLift
+            drawPaw(
+              cupSide * rx * (0.52 + 0.38 * blend),
+              -ry * (0.55 + 0.22 * blend),
+              cupSide * 1.12 * blend,
+              2.15 * blend,
+              4.3 * blend
+            );
+            drawPaw(
+              cupSide * rx * (0.44 + 0.34 * blend),
+              -ry * (0.95 + 0.28 * blend) - slurpLift * 2.4,
+              cupSide * (0.95 - slurpLift * 0.35) * blend,
+              2.05 * blend,
+              4.0 * blend
+            );
           },
           faceDraw: (c, pal) => {
-            if (blend < 0.35) {
-              c.strokeStyle = pal.mouthLine;
-              c.lineWidth = 1.65;
+            if (blend < 0.25) {
+              drawFrugalFace(c, pal);
+              return;
+            }
+            const cheekBoost = 1 + Math.max(0, chewWave) * 0.24;
+            c.fillStyle = pal.cheek;
+            c.globalAlpha = 0.78;
+            c.beginPath();
+            c.ellipse(-8.2, 1.7, 2.35 * cheekBoost, 1.35 * cheekBoost, 0, 0, Math.PI * 2);
+            c.ellipse(8.2, 1.7, 2.35 * cheekBoost, 1.35 * cheekBoost, 0, 0, Math.PI * 2);
+            c.fill();
+            c.globalAlpha = 1;
+
+            c.strokeStyle = pal.mouthLine;
+            c.lineWidth = 1.7;
+            if (slurpLift > 0.32) {
+              // Mắt nhắm tít > < húp mì xì xụp!
               c.beginPath();
-              c.moveTo(-7.2, -1.8); c.lineTo(-4.2, -0.2); c.lineTo(-7.2, 1.4);
-              c.moveTo(7.2, -1.8); c.lineTo(4.2, -0.2); c.lineTo(7.2, 1.4);
+              c.moveTo(-7.1, -1.6); c.lineTo(-4.4, -0.1); c.lineTo(-7.1, 1.4);
+              c.moveTo(7.1, -1.6); c.lineTo(4.4, -0.1); c.lineTo(7.1, 1.4);
               c.stroke();
+              // Miệng chu tròn nhỏ húp mì
+              c.fillStyle = pal.pink || "#FF7B89";
               c.beginPath();
-              c.moveTo(-2.8, 2.0);
-              c.quadraticCurveTo(0, 0.5, 2.8, 2.0);
+              c.ellipse(cupSide * 0.6, 1.9, 1.65, 1.95, 0, 0, Math.PI * 2);
+              c.fill();
+              c.lineWidth = 1.35;
               c.stroke();
             } else {
-              // Vạch xanh sầu não trên trán
-              c.strokeStyle = "#4E8FE2";
-              c.lineWidth = 1.2;
-              c.globalAlpha = 0.72 * blend;
-              [-6.5, -4.0, -1.5].forEach((gx, gi) => {
-                c.beginPath();
-                c.moveTo(gx, -7.8);
-                c.lineTo(gx, -3.5 - (gi % 2) * 1.1);
-                c.stroke();
-              });
-              c.globalAlpha = 1;
-
-              // Mắt hoảng hốt rưng rưng nhìn đồng xu cuối
-              [-5.6, 5.6].forEach((ex) => {
-                c.fillStyle = "#FFFDF7";
-                c.strokeStyle = pal.mouthLine;
-                c.lineWidth = 1.25;
-                c.beginPath();
-                c.ellipse(ex, -0.1, 2.35, 2.55, 0, 0, Math.PI * 2);
-                c.fill();
-                c.stroke();
-                c.fillStyle = pal.isBlack ? "#1D1F28" : pal.eye;
-                c.beginPath();
-                c.arc(ex + 0.65, 0.1, 0.95, 0, Math.PI * 2);
-                c.fill();
-              });
-
-              // Miệng run cầm cập
-              c.strokeStyle = pal.mouthLine;
+              // Mắt lim dim ^ ^ vừa ăn mì vừa nhai phồng má an ủi tâm hồn
+              c.beginPath();
+              c.arc(-5.6, 0.5, 2.15, 1.15 * Math.PI, 1.85 * Math.PI);
+              c.stroke();
+              c.beginPath();
+              c.arc(5.6, 0.5, 2.15, 1.15 * Math.PI, 1.85 * Math.PI);
+              c.stroke();
+              const chY = chewWave * 0.65;
               c.lineWidth = 1.5;
               c.beginPath();
-              c.moveTo(-3.6, 2.8);
-              c.quadraticCurveTo(-1.8, 1.4, 0, 2.6);
-              c.quadraticCurveTo(1.8, 3.8, 3.6, 2.2);
-              c.stroke();
-
-              // Giọt mồ hôi hột trượt bên thái dương
-              const swY = -4.8 + ((elapsed * 10) % 5.5);
-              c.fillStyle = "#6ED0FF";
-              c.strokeStyle = "#266899";
-              c.lineWidth = 1.0;
-              c.beginPath();
-              c.moveTo(-10.8, swY - 3.0);
-              c.quadraticCurveTo(-13.2, swY + 1.2, -10.8, swY + 2.5);
-              c.quadraticCurveTo(-8.4, swY + 1.2, -10.8, swY - 3.0);
-              c.fill();
+              c.moveTo(-2.7, 0.9 + chY);
+              c.quadraticCurveTo(-1.35, 2.6 + chY, 0, 1.1 + chY);
+              c.quadraticCurveTo(1.35, 2.6 + chY, 2.7, 0.9 + chY);
               c.stroke();
             }
           },
         });
 
-        // Ví mỏng lét + 1 đồng xu cuối cùng + tiền mờ bay vút đi (scale tối thiểu 0.42 tránh lỗi tia stroke Safari!)
-        if (blend > 0.08) {
-          const wScale = 0.44 + 0.28 * blend;
-          const wx = Math.min(cw - 14, cx + 19.5 * blend + panicShiver * 0.55);
-          const wy = 46.8 + (1 - blend) * 4.5;
-          drawLeatherWalletMini(ctx, wx, wy, 0.14 * blend, propInk, wScale, blend);
-          ctx.save();
-          ctx.globalAlpha = blend;
-          drawGoldCoinMini(ctx, wx + 0.5, wy - 4.2 + Math.sin(elapsed * 16) * 0.55, 2.2 + 0.9 * blend, propInk, 0.85);
-          ctx.restore();
+        // Tờ tiền mỏng giữ liền mạch trên đầu Nori, nghiêng & nhún tự nhiên theo nhịp ăn mì!
+        const billX = cx + curTilt * 14;
+        const billY = baseGroundY - chewBounce - 22.8 - curSq * 14;
+        drawThinCashMini(ctx, billX, billY, curTilt * 0.9, propInk, 1.0, 1.0, budgetCat.clock * 4.5);
 
-          for (let k = 0; k < 2; k++) {
-            const fp = ((elapsed * 0.85) + k * 0.5) % 1;
-            const fx = Math.min(cw - 8, wx + 1 + fp * (8 + k * 5));
-            const fy = wy - 9 - fp * 26;
-            const fa = Math.sin(fp * Math.PI) * 0.68 * blend;
-            if (fa > 0.05) {
-              if (k === 0) drawCashBillMini(ctx, fx, fy, 11, 5.6, -0.4 + fp * 0.7, propInk, fa);
-              else {
-                ctx.save();
-                ctx.globalAlpha = fa;
-                drawGoldCoinMini(ctx, fx, fy, 3.0, propInk, 0.85);
-                ctx.restore();
-              }
-            }
-          }
+        // Ly mì tôm trồi lên mượt từ mép thanh rồi thu xuống gọn gàng (0 giật cục)
+        if (blend > 0.03) {
+          const cupX = Math.max(12, Math.min(cw - 12, cx + cupSide * (17.5 + 2.5 * blend)));
+          const cupY = 57.5 + (48.2 - 57.5) * blend - slurpLift * 0.9;
+          const cupScale = 0.45 + 0.55 * blend;
+          const cupRot = cupSide * (-0.06 + slurpLift * 0.08) * blend;
+          drawNoodleCupMini(ctx, cupX, cupY, cupRot, propInk, cupScale, blend, budgetCat.clock, slurpLift, -cupSide);
         }
 
       } else if (budgetCat.tapTimer > 0 && budgetCat.tapAction === "shakeWallet") {
-        // TAP >= 100%: Ví da từ trên đầu hạ mượt sang BÊN TRÁI, nghiêng úp ngược dốc mạnh sang trái -> rơi bụi trống rỗng, rồi đặt ví mượt lại lên đầu!
+        // TAP >= 100%: Ví da từ trên đầu hạ mượt sang BÊN TRÁI, úp ngược thẳng đứng miệng chúc xuống đất -> lắc lên xuống cho bụi rơi THẲNG ĐỨNG xuống, rồi đặt ví mượt lại lên đầu!
         const elapsed = budgetCat.tapDuration - budgetCat.tapTimer;
         const dur = Math.max(0.1, budgetCat.tapDuration);
-        const grabIn = smoothstep01(0, 0.38, elapsed);
+        const grabIn = smoothstep01(0, 0.4, elapsed);
         const grabOut = 1 - smoothstep01(dur - 0.55, dur, elapsed);
         const holdMix = grabIn * grabOut;
 
-        const shakeEnv = smoothstep01(0.32, 0.52, elapsed) * (1 - smoothstep01(2.05, 2.35, elapsed));
-        const shakeWave = Math.sin(elapsed * 30);
-        const shakeX = shakeWave * 3.4 * shakeEnv;
-        const shakeY = Math.cos(elapsed * 30) * 2.1 * shakeEnv;
-        const shakeRot = shakeWave * 0.34 * shakeEnv;
+        const shakeEnv = smoothstep01(0.36, 0.56, elapsed) * (1 - smoothstep01(2.2, 2.55, elapsed));
+        const shakeWave = Math.sin(elapsed * 28);
+        const shakeX = Math.cos(elapsed * 14) * 1.1 * shakeEnv;
+        const shakeY = shakeWave * 2.5 * shakeEnv;
+        const shakeRot = shakeWave * 0.14 * shakeEnv;
 
         drawExactNoriBase(ctx, {
-          x: cx + shakeX * 0.2,
+          x: cx + shakeX * 0.18,
           y: baseGroundY,
           faceDir: -0.82 * holdMix,
           earDroop: 0.45 + 0.14 * holdMix,
-          tilt: (-0.13 + shakeWave * 0.07 * shakeEnv) * holdMix,
-          squash: (-0.04 + Math.abs(shakeWave) * 0.035 * shakeEnv) * holdMix,
+          tilt: (-0.12 + shakeWave * 0.05 * shakeEnv) * holdMix,
+          squash: (-0.04 + Math.abs(shakeWave) * 0.03 * shakeEnv) * holdMix,
           showShadow: false,
           extraPass: (mode, pal, outlineCol, rx, ry) => {
             if (holdMix < 0.05) return;
-            // 2 tay vươn hẳn sang BÊN TRÁI cầm dốc cái ví da!
+            // 2 tay vươn hẳn sang BÊN TRÁI cầm dốc ngược ví da!
             const pawPairs = [
-              { ox: -rx * (0.55 + 0.42 * holdMix) + shakeX * 0.5, oy: -ry * 1.18 + shakeY * 0.45, rot: -1.18 + shakeRot * 0.4, rw: 2.15 * holdMix, rh: 4.5 * holdMix },
-              { ox: -rx * (0.48 + 0.36 * holdMix) + shakeX * 0.4, oy: -ry * 0.72 + shakeY * 0.35, rot: -1.32 + shakeRot * 0.35, rw: 2.05 * holdMix, rh: 4.1 * holdMix },
+              { ox: -rx * (0.55 + 0.42 * holdMix) + shakeX * 0.45, oy: -ry * 1.24 + shakeY * 0.5, rot: -1.14 + shakeRot * 0.35, rw: 2.15 * holdMix, rh: 4.5 * holdMix },
+              { ox: -rx * (0.48 + 0.36 * holdMix) + shakeX * 0.35, oy: -ry * 0.78 + shakeY * 0.4, rot: -1.28 + shakeRot * 0.3, rw: 2.05 * holdMix, rh: 4.1 * holdMix },
             ];
             pawPairs.forEach((p) => {
               ctx.save();
@@ -3634,7 +3676,7 @@ function ensureBudgetCatLoop() {
           },
           faceDraw: (c, pal) => {
             if (shakeEnv > 0.35) {
-              // Đang dốc ví mạnh sang trái: nhắm tít mắt > < ráng lắc!
+              // Đang dốc ví mạnh: nhắm tít mắt > < ráng lắc!
               c.fillStyle = pal.cheek;
               c.globalAlpha = 0.6;
               c.beginPath();
@@ -3660,38 +3702,41 @@ function ensureBudgetCatLoop() {
           },
         });
 
-        // Ví da di chuyển LIỀN MẠCH từ trên đầu (cx, 33.7, rot 0) -> sang bên trái dốc úp ngược (cx - 24.5, 41.2, rot -2.42) -> trả lại đỉnh đầu!
+        // Ví da di chuyển LIỀN MẠCH từ trên đầu (cx, 33.7, rot 0) -> sang bên trái úp ngược thẳng đứng (-Math.PI) -> trả lại đỉnh đầu!
         const idleWx = cx;
         const idleWy = baseGroundY - 21.5;
         const leftWx = cx - 24.5;
-        const leftWy = 41.2;
-        const arcUp = Math.sin(holdMix * Math.PI) * 5.0;
+        const leftWy = 39.2;
+        const arcUp = Math.sin(holdMix * Math.PI) * 5.2;
         const wx = idleWx + (leftWx - idleWx) * holdMix + shakeX;
         const wy = idleWy + (leftWy - idleWy) * holdMix - arcUp + shakeY;
-        const wRot = -2.42 * holdMix + shakeRot;
+        const wRot = -Math.PI * holdMix + shakeRot;
         drawLeatherWalletMini(ctx, wx, wy, wRot, propInk, 1.0, 1);
 
-        // Vệt rung + hạt bụi rơi lả tả từ miệng ví hướng sang trái
+        // Vệt rung nhẹ 2 bên ví + hạt bụi rơi THẲNG ĐỨNG theo trọng lực từ miệng ví úp ngược xuống đáy!
         if (shakeEnv > 0.12) {
           ctx.save();
           ctx.strokeStyle = propInk;
-          ctx.globalAlpha = 0.45 * shakeEnv;
-          ctx.lineWidth = 1.2;
+          ctx.globalAlpha = 0.42 * shakeEnv;
+          ctx.lineWidth = 1.15;
           ctx.beginPath();
-          ctx.arc(wx - 12.5, wy - 2, 4.4, 0.78 * Math.PI, 1.36 * Math.PI);
+          ctx.arc(wx - 12.6, wy, 4.2, 0.78 * Math.PI, 1.24 * Math.PI);
           ctx.stroke();
           ctx.beginPath();
-          ctx.arc(wx - 6, wy + 12.5, 4.0, 0.35 * Math.PI, 0.85 * Math.PI);
+          ctx.arc(wx, wy - 9.2, 4.6, 1.24 * Math.PI, 1.76 * Math.PI);
           ctx.stroke();
           ctx.restore();
 
-          for (let d = 0; d < 3; d++) {
-            const dp = ((elapsed * 2.2) + d * 0.33) % 1;
-            const dx = wx - 5.5 - dp * 11 + Math.sin(dp * 6 + d) * 1.6;
-            const dy = wy + 6.5 + dp * 9.5;
-            ctx.fillStyle = `rgba(145, 138, 128, ${(Math.sin(dp * Math.PI) * 0.72 * shakeEnv).toFixed(2)})`;
+          const dustSpread = [-5.0, -1.6, 1.8, 5.0];
+          const mouthBaseY = wy + 6.4;
+          for (let d = 0; d < dustSpread.length; d++) {
+            const dp = ((elapsed * 1.95) + d * 0.25) % 1;
+            const dx = wx + dustSpread[d] + Math.sin(dp * 5.0 + d * 1.9) * 0.75;
+            const dy = mouthBaseY + (0.35 * dp + 0.65 * dp * dp) * 11.2;
+            const dAlpha = Math.sin(dp * Math.PI) * 0.76 * shakeEnv;
+            ctx.fillStyle = `rgba(155, 148, 138, ${dAlpha.toFixed(2)})`;
             ctx.beginPath();
-            ctx.arc(dx, dy, 1.15, 0, Math.PI * 2);
+            ctx.arc(dx, dy, d % 2 === 0 ? 1.2 : 0.95, 0, Math.PI * 2);
             ctx.fill();
           }
         }
@@ -3717,66 +3762,18 @@ function ensureBudgetCatLoop() {
         });
         drawCashBundleMini(ctx, cx, catY - 23.8, 0, propInk, 1.0, 1);
 
-      } else if (isPinMode) {
-        // 50%–99% (KHI THANH TIẾN SÁT VÁCH PHẢI): Kiểu 4 — Lấy thịt đè bẹp thanh, 4 chân ôm chặt đầu thanh không cho nhích thêm!
-        drawBodyPinCat(cx, groundY, budgetCat.clock);
       } else if (r < 1.0) {
-        // 50%–~85% (TĨNH): Đứng bên phải đẩy ngược trực tiếp mép vạch hạn mức!
-        const shake = Math.sin(budgetCat.clock * 38) * 0.7;
+        // 50%–99% (TĨNH): Đứng gọn trên đầu thanh hạn mức, mặt hơi rén, đội 1 TỜ TIỀN LẺ MỎNG DÍNH trên đầu!
+        const catY = groundY;
         drawExactNoriBase(ctx, {
-          x: cx + shake,
-          y: groundY,
-          earDroop: 0.35,
+          x: cx,
+          y: catY,
+          faceDir: 0,
+          earDroop: 0.2,
           showShadow: false,
-          gait: budgetCat.clock * 11,
-          moveMix: 0.5,
-          faceDir: -0.9,
-          tilt: -0.16,
-          extraPass: (mode, pal, outlineCol, rx, ry) => {
-            ctx.save();
-            ctx.translate(-rx * 0.96, -ry * 0.85);
-            ctx.rotate(-1.25);
-            ctx.beginPath();
-            ctx.ellipse(0, 0, 2.4, 5.0, 0, 0, Math.PI * 2);
-            if (mode === "outline") {
-              ctx.fillStyle = outlineCol;
-              ctx.strokeStyle = outlineCol;
-              ctx.lineWidth = 4.2;
-              ctx.stroke();
-              ctx.fill();
-            } else {
-              ctx.fillStyle = pal.body;
-              ctx.fill();
-            }
-            ctx.restore();
-          },
-          faceDraw: (c, pal) => {
-            c.strokeStyle = pal.mouthLine;
-            c.lineWidth = 1.65;
-            c.beginPath();
-            c.moveTo(-7.2, -1.8);
-            c.lineTo(-4.2, -0.2);
-            c.lineTo(-7.2, 1.4);
-            c.moveTo(7.2, -1.8);
-            c.lineTo(4.2, -0.2);
-            c.lineTo(7.2, 1.4);
-            c.stroke();
-            c.beginPath();
-            c.moveTo(-2.8, 2.0);
-            c.quadraticCurveTo(0, 0.5, 2.8, 2.0);
-            c.stroke();
-            const swY = -5.5 + ((budgetCat.clock * 9) % 4.5);
-            c.fillStyle = "#6ED0FF";
-            c.strokeStyle = "#266899";
-            c.lineWidth = 1.0;
-            c.beginPath();
-            c.moveTo(10.5, swY - 2.6);
-            c.quadraticCurveTo(12.6, swY + 1.0, 10.5, swY + 2.2);
-            c.quadraticCurveTo(8.4, swY + 1.0, 10.5, swY - 2.6);
-            c.fill();
-            c.stroke();
-          },
+          faceDraw: drawFrugalFace,
         });
+        drawThinCashMini(ctx, cx, catY - 22.8, Math.sin(budgetCat.clock * 2.2) * 0.04, propInk, 1.0, 1, budgetCat.clock * 3.4);
       } else {
         // >= 100% (TĨNH): Đứng chắc trên vạch, đội ví da rỗng mắt rưng rưng
         drawExactNoriBase(ctx, {
