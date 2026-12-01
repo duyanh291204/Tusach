@@ -3591,6 +3591,25 @@ function renderMerch() {
       return;
     }
 
+    const missingCabRefs = [];
+    allCards.forEach(({ g, it }) => {
+      if (it.image && typeof it.image === "string" && it.image.startsWith("img:") && !resolveImg(it.image)) {
+        missingCabRefs.push(it.image);
+      }
+      if (g.cover && typeof g.cover === "string" && g.cover.startsWith("img:") && !resolveImg(g.cover)) {
+        missingCabRefs.push(g.cover);
+      }
+    });
+    if (missingCabRefs.length) {
+      window._cabImgLoadGen = (window._cabImgLoadGen || 0) + 1;
+      const myGen = window._cabImgLoadGen;
+      ensureImgKeysLoaded(missingCabRefs).then((loaded) => {
+        if (loaded > 0 && myGen === window._cabImgLoadGen && (state.merchView || "list") === "gallery") {
+          renderMerch();
+        }
+      });
+    }
+
     const itemsHtml = allCards
       .map(({ g, it }) => {
         const imgSrc = resolveImg(it.image) || getGiftGroupCoverSrc(g);
@@ -4194,11 +4213,18 @@ function openGiftGroupForm(groupId = null) {
 }
 
 // Chi tiết 1 Manga / Sách có quà: Thống kê số lượng quà + danh sách quà + thêm/sửa quà
-function openGiftGroupDetail(groupId, filterStatus = "Tất cả") {
+async function openGiftGroupDetail(groupId, filterStatus = "Tất cả") {
   const g = state.giftGroups.find((x) => x.id === groupId);
   if (!g) return;
-  const st = getGroupGiftStats(g);
   const linkedPinnedHunts = getPinnedGiftHuntsForGroup(g);
+  const linkedSeries = findLinkedSeriesForGiftGroup(g);
+  await ensureImgKeysLoaded([
+    g.cover,
+    linkedSeries?.cover,
+    ...(g.gifts || []).map((it) => it.image),
+    ...linkedPinnedHunts.map((p) => p.image),
+  ]);
+  const st = getGroupGiftStats(g);
   const totalGroupHunt = st.hunting + linkedPinnedHunts.length;
   const shownGifts = (g.gifts || []).filter((it) => filterStatus === "Tất cả" || it.status === filterStatus);
   const showPinnedHunts = (filterStatus === "Tất cả" || filterStatus === "Đang săn") ? linkedPinnedHunts : [];
@@ -4375,10 +4401,11 @@ function openGiftGroupDetail(groupId, filterStatus = "Tất cả") {
 }
 
 // Thêm / Sửa từng món quà trong Manga/Sách có quà
-function openGiftItemForm(groupId, giftId = null) {
+async function openGiftItemForm(groupId, giftId = null) {
   const g = state.giftGroups.find((x) => x.id === groupId);
   if (!g) return;
   const it = giftId ? (g.gifts || []).find((x) => x.id === giftId) : null;
+  await ensureImgKeysLoaded([it?.image, g.cover]);
   let currentImage = resolveImg(it?.image || "");
 
   const html = `
@@ -6154,13 +6181,14 @@ function openSettingsModal() {
         showToast(`Lỗi Key: ${err?.message || "Không hợp lệ"}`);
       }
     });
-    const refreshStorageHealthBox = () => {
+    const refreshStorageHealthBox = async () => {
       const healthEl = body.querySelector("#storageHealthBox");
       if (!healthEl || !healthEl.isConnected) return;
-      const bytes = estimateStateBytes(state);
+      const imgCount = collectReferencedImgKeys(state).size;
+      const bytes = await estimateStateBytesAsync(state);
+      if (!healthEl.isConnected) return;
       const mb = (bytes / (1024 * 1024)).toFixed(2);
-      const imgCount = Object.keys(state.images || {}).length;
-      healthEl.textContent = `Kho lưu: ${storageEngine} · Đang dùng ${mb} MB (${imgCount} ảnh riêng biệt)${_shadowWriteFailed ? " · ⚠ Bản chữ dự phòng bị đầy bộ nhớ đệm" : ""}`;
+      healthEl.textContent = `Kho lưu: ${storageEngine} · Đang dùng ${mb} MB (${imgCount} ảnh riêng biệt · RAM cache ${imgBlobUrlCache.size})${_shadowWriteFailed ? " · ⚠ Bản chữ dự phòng bị đầy bộ nhớ đệm" : ""}`;
     };
     refreshStorageHealthBox();
     const setUndoBtn = body.querySelector("#settingsUndoBtn");
@@ -6175,18 +6203,35 @@ function openSettingsModal() {
         : "Chưa xuất file sao lưu lần nào.";
     }
 
-    body.querySelector("#exportJsonBtn").addEventListener("click", async () => {
+    body.querySelector("#exportJsonBtn").addEventListener("click", async (ev) => {
+      const expBtn = ev.currentTarget;
+      expBtn.disabled = true;
+      const oldLabel = expBtn.textContent;
+      expBtn.textContent = "Đang đóng gói...";
+      try {
       compactImagesInState(state);
       const fileName = `tusach-backup-${todayISO()}.json`;
       const parts = [];
       const metaSnap = { ...state, images: {} };
       parts.push(JSON.stringify({ __tusach_ndjson: 1, meta: { ...metaSnap, geminiApiKey: "", cloudUrl: "", cloudAnonKey: "" } }) + "\n");
-      const imgPool = state.images || {};
-      const imgKeys = Object.keys(imgPool);
-      for (let i = 0; i < imgKeys.length; i++) {
-        const k = imgKeys[i];
-        if (imgPool[k]) {
-          parts.push(JSON.stringify({ __img: k, d: imgPool[k] }) + "\n");
+      const refKeys = [...collectReferencedImgKeys(state)];
+      const memPool = state.images || {};
+      const needIdb = [];
+      for (let i = 0; i < refKeys.length; i++) {
+        const k = refKeys[i];
+        if (memPool[k]) {
+          parts.push(JSON.stringify({ __img: k, d: memPool[k] }) + "\n");
+        } else {
+          needIdb.push(k);
+        }
+      }
+      for (let i = 0; i < needIdb.length; i += 20) {
+        const batch = needIdb.slice(i, i + 20);
+        if (expBtn.isConnected) expBtn.textContent = `Đóng gói ${Math.min(refKeys.length, i + batch.length)}/${refKeys.length}...`;
+        const fetched = await idbGetImagesBatch(batch);
+        for (let j = 0; j < batch.length; j++) {
+          const k = batch[j];
+          if (fetched[k]) parts.push(JSON.stringify({ __img: k, d: fetched[k] }) + "\n");
         }
       }
       const blob = new Blob(parts, { type: "application/json" });
@@ -6217,6 +6262,15 @@ function openSettingsModal() {
       a.remove();
       setTimeout(() => URL.revokeObjectURL(url), 15000);
       showToast("Đã xuất file sao lưu .json.");
+      } catch (err) {
+        SFX.error();
+        showToast("Lỗi xuất sao lưu: " + (err?.message || "Thử lại sau."));
+      } finally {
+        if (expBtn.isConnected) {
+          expBtn.disabled = false;
+          expBtn.textContent = oldLabel;
+        }
+      }
     });
 
     body.querySelector("#recoverShadowBtn").addEventListener("click", () => {
@@ -6247,7 +6301,7 @@ function openSettingsModal() {
     body.querySelector("#optimizeImgsBtn")?.addEventListener("click", async (ev) => {
       const btn = ev.currentTarget;
       btn.disabled = true;
-      const beforeMB = (estimateStateBytes(state) / (1024 * 1024)).toFixed(1);
+      const beforeMB = ((await estimateStateBytesAsync(state)) / (1024 * 1024)).toFixed(1);
       btn.textContent = "Đang nén...";
       try {
         const res = await optimizeAllImagesInState(state, (cur, tot) => {
@@ -6255,8 +6309,8 @@ function openSettingsModal() {
         });
         saveState();
         renderAll();
-        refreshStorageHealthBox();
-        const afterMB = (estimateStateBytes(state) / (1024 * 1024)).toFixed(1);
+        await refreshStorageHealthBox();
+        const afterMB = ((await estimateStateBytesAsync(state)) / (1024 * 1024)).toFixed(1);
         SFX.success();
         showToast(`Đã nén ${res.optimizedCount}/${res.total} ảnh: ${beforeMB} MB → ${afterMB} MB!`, { duration: 4500 });
       } catch (err) {
@@ -6452,27 +6506,44 @@ function recompressDataUrl(dataUrl, maxW = 760, maxH = 1140, quality = 0.85) {
 
 async function optimizeAllImagesInState(targetState, onProgress = null) {
   compactImagesInState(targetState);
-  const pool = targetState.images || {};
-  const keys = Object.keys(pool);
+  const pool = targetState.images || (targetState.images = {});
+  const keys = [...collectReferencedImgKeys(targetState)];
   const keyRemap = new Map();
   let optimizedCount = 0;
+  const isLiveState = targetState === state;
+
   for (let i = 0; i < keys.length; i++) {
     const k = keys[i];
-    const orig = pool[k];
     if (typeof onProgress === "function") onProgress(i + 1, keys.length);
+    const orig = pool[k] || (isLiveState ? await getImageDataUrlAsync(k) : "");
+    if (orig) imgByteSizeMap.set(k, orig.length);
     if (orig && orig.length >= 180000) {
       const nextUrl = await recompressDataUrl(orig, 760, 1140, 0.85);
       if (nextUrl.length < orig.length) {
         const newKey = hashStringFast(nextUrl);
-        pool[newKey] = nextUrl;
-        if (newKey !== k) {
-          keyRemap.set(k, newKey);
-          delete pool[k];
+        imgByteSizeMap.set(newKey, nextUrl.length);
+        if (isLiveState) {
+          try {
+            await idbSaveImagesOnly([[newKey, nextUrl]]);
+            savedIdbImgKeys.add(newKey);
+            delete pool[k];
+            delete pool[newKey];
+          } catch {
+            pool[newKey] = nextUrl;
+            savedIdbImgKeys.delete(newKey);
+          }
+        } else {
+          pool[newKey] = nextUrl;
+          if (newKey !== k) delete pool[k];
+          savedIdbImgKeys.delete(newKey);
         }
+        if (newKey !== k) keyRemap.set(k, newKey);
         optimizedCount++;
         savedIdbImgKeys.delete(k);
-        savedIdbImgKeys.delete(newKey);
         invalidateImgBlobCache(k);
+        if (isLiveState && collectTopLevelImgKeys(targetState).has(k)) {
+          cacheBlobUrlForKey(newKey, nextUrl);
+        }
       }
     }
   }
@@ -6501,16 +6572,40 @@ async function optimizeAllImagesInState(targetState, onProgress = null) {
   return { total: keys.length, optimizedCount };
 }
 
-// Đọc file sao lưu NDJSON theo từng khúc 4MB để không bao giờ tràn RAM iPhone
+// Đọc file sao lưu NDJSON theo từng khúc 4MB và ghi thẳng ảnh từng lô 25 tấm xuống IndexedDB (không ôm hết RAM!)
 async function parseNdjsonBackupStream(file, onProgress = null) {
   const CHUNK_SIZE = 4 * 1024 * 1024;
   const totalSize = file.size || 1;
   let offset = 0;
   let carry = "";
   let metaObj = null;
-  const imgPool = {};
+  const fallbackPool = {};
+  let pendingBatch = [];
+  let savedDirectToIdb = true;
   let imgCount = 0;
   const decoder = new TextDecoder("utf-8");
+
+  const flushBatch = async () => {
+    if (!pendingBatch.length) return;
+    const batch = pendingBatch;
+    pendingBatch = [];
+    if (savedDirectToIdb) {
+      try {
+        await idbSaveImagesOnly(batch);
+        batch.forEach(([k, d]) => {
+          savedIdbImgKeys.add(k);
+          imgByteSizeMap.set(k, d.length);
+        });
+        return;
+      } catch {
+        savedDirectToIdb = false;
+      }
+    }
+    batch.forEach(([k, d]) => {
+      fallbackPool[k] = d;
+      imgByteSizeMap.set(k, d.length);
+    });
+  };
 
   const processLine = (rawLine) => {
     const line = rawLine.trim();
@@ -6519,7 +6614,7 @@ async function parseNdjsonBackupStream(file, onProgress = null) {
     if (obj && obj.__tusach_ndjson && obj.meta) {
       metaObj = obj.meta;
     } else if (obj && obj.__img && typeof obj.d === "string") {
-      imgPool[obj.__img] = obj.d;
+      pendingBatch.push([obj.__img, obj.d]);
       imgCount++;
     }
   };
@@ -6531,19 +6626,19 @@ async function parseNdjsonBackupStream(file, onProgress = null) {
     carry += text;
 
     let nlIdx;
-    let processedInChunk = 0;
     while ((nlIdx = carry.indexOf("\n")) !== -1) {
       const line = carry.slice(0, nlIdx);
       carry = carry.slice(nlIdx + 1);
       processLine(line);
-      processedInChunk++;
-      if (processedInChunk % 25 === 0) {
+      if (pendingBatch.length >= 25) {
+        await flushBatch();
         if (typeof onProgress === "function") {
           onProgress(Math.min(99, Math.round((offset / totalSize) * 100)), imgCount);
         }
         await new Promise((r) => setTimeout(r, 0));
       }
     }
+    await flushBatch();
     if (typeof onProgress === "function") {
       onProgress(Math.min(99, Math.round((offset / totalSize) * 100)), imgCount);
     }
@@ -6552,11 +6647,12 @@ async function parseNdjsonBackupStream(file, onProgress = null) {
 
   carry += decoder.decode();
   if (carry.trim()) processLine(carry);
+  await flushBatch();
   if (!metaObj || !Array.isArray(metaObj.series)) {
     throw new Error("File sao lưu NDJSON thiếu dữ liệu tủ sách.");
   }
-  metaObj.images = imgPool;
-  return { parsed: metaObj, imgCount };
+  metaObj.images = fallbackPool;
+  return { parsed: metaObj, imgCount, savedDirectToIdb };
 }
 
 document.getElementById("importFileInput").addEventListener("change", async (e) => {
@@ -6571,16 +6667,17 @@ document.getElementById("importFileInput").addEventListener("change", async (e) 
 
     if (isNdjson) {
       showToast(`Đang nạp sao lưu từng dòng (${sizeMB.toFixed(1)} MB)...`, { duration: 15000 });
-      const { parsed, imgCount } = await parseNdjsonBackupStream(file, (pct, cnt) => {
+      const { parsed, imgCount, savedDirectToIdb } = await parseNdjsonBackupStream(file, (pct, cnt) => {
         showToast(`Đang nạp sao lưu ${pct}% (${cnt} ảnh)...`, { duration: 8000 });
       });
       pushUndo("nhập file sao lưu");
       const migrated = keepLocalSecrets(migrateStateData(parsed));
       compactImagesInState(migrated);
       invalidateImgBlobCache();
-      savedIdbImgKeys.clear();
+      if (!savedDirectToIdb) savedIdbImgKeys.clear();
       state = migrated;
       pruneUndoImageBank();
+      await ensureImgKeysLoaded(collectTopLevelImgKeys(state));
       saveState();
       applyTheme();
       applyFxLevel();

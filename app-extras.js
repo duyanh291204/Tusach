@@ -1990,6 +1990,9 @@ async function initApp() {
     updateUndoBtnUI();
     renderAll();
     setTimeout(pruneOrphanIdbImages, 8000);
+    setTimeout(() => {
+      if (typeof checkCloudFreshnessQuiet === "function") checkCloudFreshnessQuiet();
+    }, 3500);
   } else {
     showStorageBlocker("Chưa đọc được kho dữ liệu nên app tạm khoá để không ghi đè dữ liệu của bạn. Hãy tắt hẳn app rồi mở lại.");
   }
@@ -2679,13 +2682,21 @@ const budgetCat = {
   wakeTimer: 0,
   hopTimer: 0,
   isPetting: false,
+  petMix: 0,
   bellyTimer: 0,
-  tapAction: "", // "" | "countMoney" | "coinBed" | "lowMoney" | "shakeWallet"
+  bellyDuration: 3.8,
+  tapAction: "", // "" | "countMoney" | "lowMoney" | "shakeWallet"
   tapTimer: 0,
   tapDuration: 0,
-  richToggle: 0,
+  curX: -1,
   clickBound: false,
 };
+
+function smoothstep01(edge0, edge1, x) {
+  if (edge1 <= edge0) return x >= edge1 ? 1 : 0;
+  const t = Math.max(0, Math.min(1, (x - edge0) / (edge1 - edge0)));
+  return t * t * (3 - 2 * t);
+}
 
 function drawGoldCoinMini(ctx, x, y, r, outlineCol, flatY = 0.82) {
   ctx.save();
@@ -2737,13 +2748,72 @@ function drawCashBillMini(ctx, x, y, w, h, rot, outlineCol, alpha = 1) {
   ctx.restore();
 }
 
-function drawLeatherWalletMini(ctx, x, y, rot, outlineCol, scale = 1) {
+// Sấp tiền xanh cột đai giấy vàng kem (dùng trên đầu bé mèo 0–50% & khi cầm đếm tiền)
+function drawCashBundleMini(ctx, x, y, rot, outlineCol, scale = 1, alpha = 1) {
+  if (alpha <= 0.01) return;
   ctx.save();
+  ctx.globalAlpha = alpha;
   ctx.translate(x, y);
   ctx.rotate(rot);
   ctx.scale(scale, scale);
 
-  // Mặt sau ví mở hé lên trên (khi xoay PI thì dốc miệng xuống dưới)
+  // Phần thân dày các tờ tiền xếp chồng ở dưới
+  ctx.fillStyle = "#489858";
+  ctx.strokeStyle = outlineCol;
+  ctx.lineWidth = 1.45;
+  ctx.beginPath();
+  ctx.roundRect(-9.2, -1.6, 18.4, 6.2, 1.8);
+  ctx.fill();
+  ctx.stroke();
+
+  // Đường kẻ phân lớp sấp tiền
+  ctx.strokeStyle = "rgba(225, 252, 225, 0.55)";
+  ctx.lineWidth = 0.75;
+  ctx.beginPath();
+  ctx.moveTo(-7.8, 1.2);
+  ctx.lineTo(7.8, 1.2);
+  ctx.moveTo(-7.8, 2.9);
+  ctx.lineTo(7.8, 2.9);
+  ctx.stroke();
+
+  // Tờ tiền mặt trên cùng sáng tươi
+  const topGrad = ctx.createLinearGradient(-9, -6, 9, 1);
+  topGrad.addColorStop(0, "#8CE096");
+  topGrad.addColorStop(1, "#5DB86B");
+  ctx.fillStyle = topGrad;
+  ctx.strokeStyle = outlineCol;
+  ctx.lineWidth = 1.45;
+  ctx.beginPath();
+  ctx.roundRect(-9.2, -5.8, 18.4, 6.0, 1.8);
+  ctx.fill();
+  ctx.stroke();
+
+  // Viền trang trí mặt tờ tiền
+  ctx.strokeStyle = "rgba(235, 255, 235, 0.5)";
+  ctx.lineWidth = 0.75;
+  ctx.strokeRect(-7.2, -4.4, 14.4, 3.2);
+
+  // Đai giấy vàng kem buộc giữa sấp tiền
+  ctx.fillStyle = "#FFF0B8";
+  ctx.strokeStyle = outlineCol;
+  ctx.lineWidth = 1.15;
+  ctx.beginPath();
+  ctx.rect(-2.7, -5.9, 5.4, 10.6);
+  ctx.fill();
+  ctx.stroke();
+
+  ctx.restore();
+}
+
+function drawLeatherWalletMini(ctx, x, y, rot, outlineCol, scale = 1, alpha = 1) {
+  if (alpha <= 0.01) return;
+  ctx.save();
+  ctx.globalAlpha = alpha;
+  ctx.translate(x, y);
+  ctx.rotate(rot);
+  ctx.scale(scale, scale);
+
+  // Mặt sau ví mở hé lên trên
   ctx.fillStyle = "#5C3522";
   ctx.strokeStyle = outlineCol;
   ctx.lineWidth = 1.5;
@@ -2787,6 +2857,7 @@ function drawLeatherWalletMini(ctx, x, y, rot, outlineCol, scale = 1) {
 }
 
 function drawTinyFlyMini(ctx, fx, fy, clock, alpha = 1) {
+  if (alpha <= 0.01) return;
   ctx.save();
   ctx.globalAlpha = alpha;
   ctx.fillStyle = "#2C2D35";
@@ -2819,21 +2890,14 @@ function updateBudgetVaultCat(ratio) {
         onTap: () => {
           budgetCat.wakeTimer = 8.5;
           budgetCat.bellyTimer = 0;
-          budgetCat.hopTimer = 0.28;
+          budgetCat.hopTimer = 0.24;
           if (budgetCat.ratio < 0.5) {
-            budgetCat.richToggle = (budgetCat.richToggle + 1) % 2;
-            if (budgetCat.richToggle === 1) {
-              budgetCat.tapAction = "countMoney";
-              budgetCat.tapDuration = 3.6;
-              budgetCat.tapTimer = 3.6;
-              if (typeof playPaperBrush === "function" && isCatSoundOn()) {
-                playPaperBrush(1680, 0.055, 0.048, 0.06, 0x8811);
-                playPaperBrush(1520, 0.055, 0.042, 0.22, 0x8812);
-              }
-            } else {
-              budgetCat.tapAction = "coinBed";
-              budgetCat.tapDuration = 3.8;
-              budgetCat.tapTimer = 3.8;
+            budgetCat.tapAction = "countMoney";
+            budgetCat.tapDuration = 3.6;
+            budgetCat.tapTimer = 3.6;
+            if (typeof playPaperBrush === "function" && isCatSoundOn()) {
+              playPaperBrush(1680, 0.055, 0.048, 0.14, 0x8811);
+              playPaperBrush(1520, 0.055, 0.042, 0.34, 0x8812);
             }
             SFX.catCoin();
           } else if (budgetCat.ratio < 1.0) {
@@ -2843,12 +2907,12 @@ function updateBudgetVaultCat(ratio) {
             SFX.catMeow("pout");
           } else {
             budgetCat.tapAction = "shakeWallet";
-            budgetCat.tapDuration = 3.7;
-            budgetCat.tapTimer = 3.7;
+            budgetCat.tapDuration = 3.8;
+            budgetCat.tapTimer = 3.8;
             SFX.catMeow("sad");
             if (typeof playPaperBrush === "function" && isCatSoundOn()) {
-              playPaperBrush(880, 0.08, 0.05, 0.08, 0x8821);
-              playPaperBrush(960, 0.08, 0.05, 0.28, 0x8822);
+              playPaperBrush(880, 0.08, 0.05, 0.25, 0x8821);
+              playPaperBrush(960, 0.08, 0.05, 0.48, 0x8822);
             }
           }
           ensureBudgetCatLoop();
@@ -2863,7 +2927,9 @@ function updateBudgetVaultCat(ratio) {
         },
         onPetEnd: () => {
           budgetCat.isPetting = false;
-          budgetCat.bellyTimer = 3.4;
+          budgetCat.bellyDuration = budgetCat.ratio < 0.5 ? 4.0 : 3.4;
+          budgetCat.bellyTimer = budgetCat.bellyDuration;
+          if (budgetCat.ratio < 0.5) SFX.catCoin();
         },
       });
     }
@@ -2902,7 +2968,7 @@ function ensureBudgetCatLoop() {
       budgetCat.rafId = null;
       return;
     }
-    const isCalmBudget = !budgetCat.isPetting && budgetCat.hopTimer <= 0 && budgetCat.bellyTimer <= 0 && budgetCat.tapTimer <= 0;
+    const isCalmBudget = !budgetCat.isPetting && budgetCat.petMix < 0.01 && budgetCat.hopTimer <= 0 && budgetCat.bellyTimer <= 0 && budgetCat.tapTimer <= 0;
     if (isCalmBudget && now - budgetCat.lastTs < 32) {
       budgetCat.rafId = requestAnimationFrame(tick);
       return;
@@ -2935,56 +3001,253 @@ function ensureBudgetCatLoop() {
         budgetCat.tapTimer = Math.max(0, budgetCat.tapTimer - dt);
         if (budgetCat.tapTimer <= 0) budgetCat.tapAction = "";
       }
-      const wakeHop = budgetCat.hopTimer > 0 ? Math.sin((budgetCat.hopTimer / 0.28) * Math.PI) * 4.5 : 0;
-      const groundY = 55.2 - wakeHop; // Đáy 4 chân chạm khít mép trên thanh hạn mức
+      const smooth = (cur, tgt, spd) => cur + (tgt - cur) * (1 - Math.exp(-spd * dt));
+      budgetCat.petMix = smooth(budgetCat.petMix, budgetCat.isPetting ? 1 : 0, 12);
+
+      const baseIdleX = r >= 1.0
+        ? Math.max(40, cw - 28)
+        : r >= 0.5
+        ? Math.min(cw - 22, Math.max(24, rawEdgeX + 22))
+        : Math.max(24, Math.min(cw - 24, rawEdgeX));
+
+      let targetX = baseIdleX;
+      if (budgetCat.tapTimer > 0 && budgetCat.tapAction === "countMoney") {
+        targetX = Math.max(24, Math.min(cw - 38, baseIdleX));
+      } else if (budgetCat.tapTimer > 0 && budgetCat.tapAction === "lowMoney") {
+        targetX = Math.max(28, Math.min(cw - 38, baseIdleX));
+      } else if (budgetCat.bellyTimer > 0 && r < 0.5) {
+        targetX = Math.max(30, Math.min(cw - 30, baseIdleX));
+      }
+
+      if (budgetCat.curX < 0 || Math.abs(budgetCat.curX - targetX) > cw * 0.65) {
+        budgetCat.curX = targetX;
+      } else {
+        budgetCat.curX = smooth(budgetCat.curX, targetX, 11);
+      }
+      const cx = budgetCat.curX;
+
+      const wakeHop = budgetCat.hopTimer > 0 ? Math.sin((budgetCat.hopTimer / 0.24) * Math.PI) * 3.0 : 0;
+      const baseGroundY = 55.2;
+      const groundY = baseGroundY - wakeHop;
       const isNightSleep = typeof isLateNightHour === "function" && isLateNightHour() && budgetCat.wakeTimer <= 0;
       const { outlineCol: propInk } = getExactCapooPalette();
 
-      if (budgetCat.isPetting) {
-        const cx = r >= 1.0 ? Math.max(30, cw - 28) : Math.max(24, Math.min(cw - 24, rawEdgeX));
-        const petSq = -0.1 + Math.sin(budgetCat.clock * 3.0) * 0.022;
-        const petTilt = Math.sin(budgetCat.clock * 6.8) * 0.055;
+      const drawRichHappyFace = (c, pal) => {
+        c.fillStyle = pal.cheek;
+        c.globalAlpha = 0.82;
+        c.beginPath();
+        c.ellipse(-8.4, 1.6, 2.25, 1.3, 0, 0, Math.PI * 2);
+        c.ellipse(8.4, 1.6, 2.25, 1.3, 0, 0, Math.PI * 2);
+        c.fill();
+        c.globalAlpha = 1;
+        c.strokeStyle = pal.mouthLine;
+        c.lineWidth = 1.75;
+        c.beginPath();
+        c.arc(-5.6, 0.5, 2.2, 1.15 * Math.PI, 1.85 * Math.PI);
+        c.stroke();
+        c.beginPath();
+        c.arc(5.6, 0.5, 2.2, 1.15 * Math.PI, 1.85 * Math.PI);
+        c.stroke();
+        c.lineWidth = 1.55;
+        c.beginPath();
+        c.moveTo(-2.85, 0.8);
+        c.quadraticCurveTo(-1.425, 2.8, 0, 1.1);
+        c.quadraticCurveTo(1.425, 2.8, 2.85, 0.8);
+        c.stroke();
+      };
+
+      const drawTearyBrokeFace = (c, pal) => {
+        c.fillStyle = pal.cheek;
+        c.globalAlpha = 0.55;
+        c.beginPath();
+        c.ellipse(-8.4, 1.8, 2.0, 1.2, 0, 0, Math.PI * 2);
+        c.ellipse(8.4, 1.8, 2.0, 1.2, 0, 0, Math.PI * 2);
+        c.fill();
+        c.globalAlpha = 1;
+        c.fillStyle = pal.isBlack ? "#FFFDF7" : pal.eye;
+        c.beginPath();
+        c.ellipse(-5.6, -0.3, 2.0, 2.2, 0, 0, Math.PI * 2);
+        c.ellipse(5.6, -0.3, 2.0, 2.2, 0, 0, Math.PI * 2);
+        c.fill();
+        if (pal.isBlack) {
+          c.fillStyle = "#1D1F28";
+          c.beginPath();
+          c.ellipse(-5.8, -0.3, 1.2, 1.35, 0, 0, Math.PI * 2);
+          c.ellipse(5.4, -0.3, 1.2, 1.35, 0, 0, Math.PI * 2);
+          c.fill();
+        }
+        c.fillStyle = "#7AD8FF";
+        c.beginPath();
+        c.arc(-6.3, 0.85, 1.2, 0, Math.PI * 2);
+        c.arc(4.9, 0.85, 1.2, 0, Math.PI * 2);
+        c.fill();
+        c.fillStyle = "#FFFFFF";
+        c.beginPath();
+        c.arc(-6.2, -1.1, 0.65, 0, Math.PI * 2);
+        c.arc(5.0, -1.1, 0.65, 0, Math.PI * 2);
+        c.fill();
+        c.strokeStyle = pal.mouthLine;
+        c.lineWidth = 1.45;
+        c.beginPath();
+        c.moveTo(-3.2, 2.6);
+        c.quadraticCurveTo(-1.6, 1.4, 0, 2.2);
+        c.quadraticCurveTo(1.6, 1.4, 3.2, 2.6);
+        c.stroke();
+      };
+
+      if (budgetCat.isPetting || (budgetCat.petMix > 0.04 && budgetCat.bellyTimer <= 0 && budgetCat.tapTimer <= 0)) {
+        // Đang xoa đầu: nhún dẹt êm mượt theo petMix, sấp tiền/ví trên đầu hạ nhẹ nhàng theo
+        const pm = budgetCat.petMix;
+        const petSq = (-0.1 + Math.sin(budgetCat.clock * 3.0) * 0.022) * pm;
+        const petTilt = Math.sin(budgetCat.clock * 6.8) * 0.055 * pm;
         drawExactCapooBase(ctx, {
           x: cx,
-          y: 55.2,
+          y: baseGroundY,
           faceDir: 0,
           squash: petSq,
           tilt: petTilt,
-          earDroop: 0.22,
+          earDroop: 0.22 * pm,
           showShadow: false,
           faceDraw: drawPettingHappyFace,
         });
-        drawPettingHeartsOverlay(ctx, cx, 25, budgetCat.clock);
+        if (r < 0.5) {
+          drawCashBundleMini(ctx, cx, baseGroundY - 23.8 + pm * 2.4, petTilt * 0.9, propInk, 1 - pm * 0.08, 1 - pm * 0.35);
+        }
+        if (pm > 0.15) {
+          ctx.save();
+          ctx.globalAlpha = pm;
+          drawPettingHeartsOverlay(ctx, cx, 23, budgetCat.clock);
+          ctx.restore();
+        }
       } else if (budgetCat.bellyTimer > 0) {
-        const cx = r >= 1.0 ? Math.max(30, cw - 28) : Math.max(24, Math.min(cw - 24, rawEdgeX));
-        drawExactBellyUpCapoo(ctx, {
-          x: cx,
-          y: 56.8,
-          clock: budgetCat.clock,
-          isPetting: false,
-        });
-        drawPettingHeartsOverlay(ctx, cx, 28, budgetCat.clock);
+        // SAU KHI VUỐT XONG:
+        // - Dưới 50%: nằm ngửa khoái chí trên ĐỐNG TIỀN (xu vàng + tờ tiền xanh) với hiệu ứng trồi lên / hạ xuống liền mạch!
+        // - Từ 50% trở lên: lăn ngửa thả tim mượt rồi quay lại tư thế đứng tĩnh!
+        const elapsed = Math.max(0, budgetCat.bellyDuration - budgetCat.bellyTimer);
+        const rem = budgetCat.bellyTimer;
+        const inEnv = smoothstep01(0, 0.34, elapsed);
+        const outEnv = smoothstep01(0, 0.45, rem);
+        const env = inEnv * outEnv;
+
+        if (r < 0.5) {
+          // Đống tiền trồi mượt từ thanh hạn mức lên đỡ lưng bé mèo, cuối giờ hạ gọn trả lại sấp tiền trên đầu!
+          const pileLift = (1 - env) * 7.5;
+          if (env > 0.03) {
+            ctx.save();
+            ctx.globalAlpha = env;
+            const backCoins = [
+              [-22, 53.6, 4.4], [-14, 51.0, 4.9], [-6, 48.6, 5.1],
+              [2, 48.2, 5.1], [10, 49.2, 4.9], [18, 51.2, 4.6], [24, 53.6, 4.3],
+            ];
+            for (let i = 0; i < backCoins.length; i++) {
+              drawGoldCoinMini(ctx, cx + backCoins[i][0], backCoins[i][1] + pileLift, backCoins[i][2], propInk, 0.72);
+            }
+            // Vài tờ tiền xanh xen trong đống xu
+            drawCashBillMini(ctx, cx - 17, 51.6 + pileLift, 13, 6.4, -0.32, propInk, 1);
+            drawCashBillMini(ctx, cx + 17, 51.4 + pileLift, 13, 6.4, 0.3, propInk, 1);
+            ctx.restore();
+          }
+
+          if (env > 0.22) {
+            const catBellyY = baseGroundY - env * 3.8;
+            drawExactBellyUpCapoo(ctx, {
+              x: cx,
+              y: catBellyY,
+              clock: budgetCat.clock,
+              isPetting: true,
+            });
+          } else {
+            // Khúc chuyển giao liền mạch lúc vừa lật người hoặc vừa đứng dậy về tư thế tĩnh
+            const sq = (0.22 - env) * 0.45 - 0.08;
+            drawExactCapooBase(ctx, {
+              x: cx,
+              y: baseGroundY,
+              faceDir: 0,
+              squash: sq,
+              earDroop: env * 0.6,
+              showShadow: false,
+              faceDraw: drawRichHappyFace,
+            });
+            drawCashBundleMini(ctx, cx, baseGroundY - 23.8 - env * 6, 0, propInk, 1, 1 - env / 0.22);
+          }
+
+          if (env > 0.03) {
+            ctx.save();
+            ctx.globalAlpha = env;
+            const frontCoins = [
+              [-19, 55.2, 4.2], [-9, 55.0, 4.5], [1, 55.3, 4.7],
+              [11, 55.0, 4.5], [20, 55.2, 4.2],
+            ];
+            for (let i = 0; i < frontCoins.length; i++) {
+              drawGoldCoinMini(ctx, cx + frontCoins[i][0], frontCoins[i][1] + pileLift, frontCoins[i][2], propInk, 0.68);
+            }
+            drawCashBillMini(ctx, cx - 2, 54.6 + pileLift, 13.5, 6.2, -0.08, propInk, 1);
+            for (let k = 0; k < 3; k++) {
+              const sp = ((elapsed * 0.95) + k * 0.33) % 1;
+              const sx = cx + (k - 1) * 19 + Math.sin(sp * 6 + k) * 3;
+              const sy = 36 - sp * 19;
+              const sa = Math.sin(sp * Math.PI) * env;
+              if (sa > 0.05) drawCapooSparkle(ctx, sx, sy, 3.2 + sa * 1.3, sa);
+            }
+            ctx.restore();
+          }
+          if (env > 0.15) {
+            ctx.save();
+            ctx.globalAlpha = env * 0.9;
+            drawPettingHeartsOverlay(ctx, cx, 25, budgetCat.clock);
+            ctx.restore();
+          }
+        } else {
+          if (env > 0.22) {
+            drawExactBellyUpCapoo(ctx, {
+              x: cx,
+              y: 56.6,
+              clock: budgetCat.clock,
+              isPetting: false,
+            });
+            ctx.save();
+            ctx.globalAlpha = env;
+            drawPettingHeartsOverlay(ctx, cx, 28, budgetCat.clock);
+            ctx.restore();
+          } else {
+            drawExactCapooBase(ctx, {
+              x: cx,
+              y: baseGroundY,
+              faceDir: 0,
+              squash: -0.05 * (1 - env / 0.22),
+              earDroop: 0.3,
+              showShadow: false,
+              faceDraw: drawPettingHappyFace,
+            });
+          }
+        }
       } else if (budgetCat.tapTimer > 0 && budgetCat.tapAction === "countMoney") {
-        // TAP DƯỚI 50% (1/2): Đếm sấp tiền xoèn xoẹt, tờ tiền bay lất phất + sao lấp lánh!
-        const cx = Math.max(28, Math.min(cw - 42, rawEdgeX));
+        // TAP DƯỚI 50%: Sấp tiền từ trên đầu hạ mượt xuống tay -> đếm tiền bay lất phất -> đặt mượt lại lên đầu!
         const elapsed = budgetCat.tapDuration - budgetCat.tapTimer;
-        const flick = Math.sin(elapsed * 16);
-        const bob = Math.abs(Math.sin(elapsed * 8)) * 1.1;
+        const rem = budgetCat.tapTimer;
+        const inP = smoothstep01(0, 0.34, elapsed);
+        const outP = smoothstep01(0, 0.44, rem);
+        const blend = inP * outP;
+        const activeCount = smoothstep01(0.22, 0.42, elapsed) * smoothstep01(0.28, 0.56, rem);
+
+        const flick = Math.sin(elapsed * 16) * activeCount;
+        const bob = Math.abs(Math.sin(elapsed * 8)) * 1.0 * activeCount;
 
         drawExactCapooBase(ctx, {
           x: cx,
-          y: 55.2 - bob,
-          faceDir: 0.35,
-          squash: Math.sin(elapsed * 16) * 0.035,
+          y: baseGroundY - bob,
+          faceDir: 0.36 * blend,
+          squash: Math.sin(elapsed * 16) * 0.03 * activeCount,
           earDroop: 0,
           showShadow: false,
           extraPass: (mode, pal, outlineCol, rx, ry) => {
-            // Tay phải vẩy đếm tiền liên tục
+            if (blend < 0.04) return;
+            // Tay phải vươn ra vẩy đếm tiền mượt theo blend
             ctx.save();
-            ctx.translate(rx * 0.84, -ry * 0.85 + flick * 2.1);
-            ctx.rotate(1.05 - flick * 0.35);
+            ctx.translate(rx * (0.48 + 0.36 * blend), -ry * (0.55 + 0.3 * blend) + flick * 2.0);
+            ctx.rotate(1.05 * blend - flick * 0.35);
             ctx.beginPath();
-            ctx.ellipse(0, 0, 2.2, 4.4, 0, 0, Math.PI * 2);
+            ctx.ellipse(0, 0, 2.2 * blend, 4.4 * blend, 0, 0, Math.PI * 2);
             if (mode === "outline") {
               ctx.fillStyle = outlineCol;
               ctx.strokeStyle = outlineCol;
@@ -2998,115 +3261,67 @@ function ensureBudgetCatLoop() {
             ctx.restore();
           },
           faceDraw: (c, pal) => {
-            c.fillStyle = pal.cheek;
-            c.globalAlpha = 0.85;
-            c.beginPath();
-            c.ellipse(-8.4, 1.6, 2.3, 1.35, 0, 0, Math.PI * 2);
-            c.ellipse(8.4, 1.6, 2.3, 1.35, 0, 0, Math.PI * 2);
-            c.fill();
-            c.globalAlpha = 1;
-            // Mắt cười khoái chí ^ ^
-            c.strokeStyle = pal.mouthLine;
-            c.lineWidth = 1.85;
-            c.beginPath();
-            c.arc(-5.6, 0.5, 2.25, 1.12 * Math.PI, 1.88 * Math.PI);
-            c.stroke();
-            c.beginPath();
-            c.arc(5.6, 0.5, 2.25, 1.12 * Math.PI, 1.88 * Math.PI);
-            c.stroke();
-            // Miệng cười hớn hở
-            c.fillStyle = pal.pink || "#FF7B89";
-            c.beginPath();
-            c.arc(0, 1.3, 2.1, 0, Math.PI);
-            c.fill();
-            c.lineWidth = 1.5;
-            c.beginPath();
-            c.moveTo(-2.8, 0.9);
-            c.quadraticCurveTo(-1.4, 2.7, 0, 1.1);
-            c.quadraticCurveTo(1.4, 2.7, 2.8, 0.9);
-            c.stroke();
+            drawRichHappyFace(c, pal);
+            if (activeCount > 0.25) {
+              c.save();
+              c.globalAlpha = activeCount;
+              c.fillStyle = pal.pink || "#FF7B89";
+              c.beginPath();
+              c.arc(0, 1.4, 2.0, 0, Math.PI);
+              c.fill();
+              c.restore();
+            }
           },
         });
 
-        // Cọc tiền xanh đặt ngay trước tay bé mèo
-        const sx = cx + 19;
-        const sy = 48.5 - bob * 0.5;
-        drawCashBillMini(ctx, sx, sy + 2.4, 15, 7.6, -0.06, propInk, 1);
-        drawCashBillMini(ctx, sx + 0.5, sy, 15, 7.6, 0.04, propInk, 1);
-        drawCashBillMini(ctx, sx + 1.0, sy - 2.3 + flick * 0.8, 15, 7.6, -0.14 + flick * 0.14, propInk, 1);
+        // Đường cong mượt đưa sấp tiền từ đỉnh đầu (cx, 31.4) xuống trước tay (cx + 19, 48.2) rồi quay lại đỉnh đầu!
+        const headX = cx;
+        const headY = baseGroundY - 23.8;
+        const handX = cx + 19;
+        const handY = 48.2 - bob * 0.4;
+        const arcLift = Math.sin(blend * Math.PI) * 9.5;
+        const bx = headX + (handX - headX) * blend;
+        const by = headY + (handY - headY) * blend - arcLift;
+        const bRot = (-0.12 + flick * 0.14) * blend;
+        drawCashBundleMini(ctx, bx, by, bRot, propInk, 1 - 0.1 * blend, 1);
 
-        // 3 tờ tiền vừa được đếm bay vọt lên lất phất
-        for (let k = 0; k < 3; k++) {
-          const bp = ((elapsed * 1.15) + k * 0.33) % 1;
-          const bx = sx + 3 + bp * (14 + k * 4) + Math.sin(bp * 8 + k) * 2.5;
-          const by = sy - 5 - bp * 31;
-          const brot = -0.35 + bp * 1.4 + Math.sin(bp * 10 + k) * 0.3;
-          const ba = Math.sin(bp * Math.PI);
-          if (ba > 0.05) drawCashBillMini(ctx, bx, by, 12.5, 6.4, brot, propInk, ba);
-        }
-
-        // Tia sao vàng lấp lánh bên đầu
-        const spA = 0.35 + 0.65 * Math.abs(Math.sin(elapsed * 7.5));
-        drawCapooSparkle(ctx, cx - 18, 22 - bob, 3.8, spA);
-        drawCapooSparkle(ctx, cx + 10, 15 - bob, 3.2, 1.1 - spA * 0.6);
-
-      } else if (budgetCat.tapTimer > 0 && budgetCat.tapAction === "coinBed") {
-        // TAP DƯỚI 50% (2/2): Nằm ngửa quẫy chân khoái chí trên ĐỐNG XU VÀNG!
-        const cx = Math.max(38, Math.min(cw - 38, rawEdgeX));
-        const elapsed = budgetCat.tapDuration - budgetCat.tapTimer;
-
-        // Lớp xu vàng phía sau tạo thành gò núi xu trên thanh hạn mức
-        const backCoins = [
-          [-23, 53.5, 4.6], [-15, 51.0, 5.0], [-7, 48.5, 5.2],
-          [1, 48.0, 5.2], [9, 49.0, 5.0], [17, 51.2, 4.8], [24, 53.6, 4.5],
-        ];
-        for (let i = 0; i < backCoins.length; i++) {
-          drawGoldCoinMini(ctx, cx + backCoins[i][0], backCoins[i][1], backCoins[i][2], propInk, 0.72);
-        }
-
-        // Bé mèo nằm ngửa trên đỉnh đống xu vàng, 4 chân quẫy tít!
-        drawExactBellyUpCapoo(ctx, {
-          x: cx,
-          y: 51.4,
-          clock: budgetCat.clock,
-          isPetting: true,
-        });
-
-        // Lớp xu vàng phía trước ôm lấy lưng mèo
-        const frontCoins = [
-          [-20, 55.2, 4.3], [-10, 55.0, 4.6], [0, 55.3, 4.8],
-          [11, 55.0, 4.6], [21, 55.2, 4.3],
-        ];
-        for (let i = 0; i < frontCoins.length; i++) {
-          drawGoldCoinMini(ctx, cx + frontCoins[i][0], frontCoins[i][1], frontCoins[i][2], propInk, 0.68);
-        }
-
-        // Lấp lánh vàng bay lên quanh đống xu
-        for (let k = 0; k < 3; k++) {
-          const sp = ((elapsed * 0.95) + k * 0.33) % 1;
-          const sx = cx + (k - 1) * 19 + Math.sin(sp * 6 + k) * 3;
-          const sy = 36 - sp * 20;
-          const sa = Math.sin(sp * Math.PI);
-          if (sa > 0.05) drawCapooSparkle(ctx, sx, sy, 3.3 + sa * 1.4, sa);
+        // 3 tờ tiền vừa được đếm bay vọt lên lất phất (mờ dần ở đầu/cuối)
+        if (activeCount > 0.04) {
+          for (let k = 0; k < 3; k++) {
+            const bp = ((elapsed * 1.15) + k * 0.33) % 1;
+            const fx = handX + 2 + bp * (13 + k * 4) + Math.sin(bp * 8 + k) * 2.4;
+            const fy = handY - 5 - bp * 30;
+            const brot = -0.35 + bp * 1.4 + Math.sin(bp * 10 + k) * 0.3;
+            const ba = Math.sin(bp * Math.PI) * activeCount;
+            if (ba > 0.05) drawCashBillMini(ctx, fx, fy, 12.2, 6.2, brot, propInk, ba);
+          }
+          const spA = (0.35 + 0.65 * Math.abs(Math.sin(elapsed * 7.5))) * activeCount;
+          drawCapooSparkle(ctx, cx - 17, 22 - bob, 3.6, spA);
+          drawCapooSparkle(ctx, cx + 9, 15 - bob, 3.0, activeCount * (1.0 - spA * 0.5));
         }
 
       } else if (budgetCat.tapTimer > 0 && budgetCat.tapAction === "lowMoney") {
-        // TAP 50%–99%: Hốt hoảng sắp hết tiền — run cầm cập nhìn đồng xu cuối cùng còn sót trong ví mỏng!
-        const cx = Math.max(34, Math.min(cw - 40, rawEdgeX + 18));
+        // TAP 50%–99%: Biến đổi mượt từ tư thế đẩy thanh hạn mức sang hốt hoảng sắp hết tiền rồi trả mượt về đẩy thanh!
         const elapsed = budgetCat.tapDuration - budgetCat.tapTimer;
-        const shiver = Math.sin(elapsed * 42) * 0.95;
+        const rem = budgetCat.tapTimer;
+        const blend = smoothstep01(0, 0.34, elapsed) * smoothstep01(0, 0.48, rem);
+
+        const pushShake = Math.sin(budgetCat.clock * 38) * 0.7 * (1 - blend);
+        const panicShiver = Math.sin(elapsed * 42) * 0.9 * blend;
 
         drawExactCapooBase(ctx, {
-          x: cx + shiver,
-          y: 55.2,
-          faceDir: 0.4,
-          squash: -0.06 + Math.sin(elapsed * 20) * 0.018,
-          earDroop: 0.56,
-          tilt: -0.05 + Math.sin(elapsed * 24) * 0.03,
+          x: cx + pushShake + panicShiver,
+          y: baseGroundY,
+          faceDir: -0.9 * (1 - blend) + 0.38 * blend,
+          squash: (-0.06 + Math.sin(elapsed * 20) * 0.018) * blend,
+          earDroop: 0.35 * (1 - blend) + 0.56 * blend,
+          tilt: -0.16 * (1 - blend) + (-0.04 + Math.sin(elapsed * 24) * 0.03) * blend,
+          gait: budgetCat.clock * 11,
+          moveMix: 0.5 * (1 - blend),
           showShadow: false,
           extraPass: (mode, pal, outlineCol, rx, ry) => {
-            // Tay trái ôm má/đầu lo lắng, tay phải cầm cái ví mỏng lét
             const drawPaw = (px, py, rot, rw, rh) => {
+              if (rw < 0.3 || rh < 0.3) return;
               ctx.save();
               ctx.translate(px, py);
               ctx.rotate(rot);
@@ -3124,112 +3339,145 @@ function ensureBudgetCatLoop() {
               }
               ctx.restore();
             };
-            drawPaw(-rx * 0.88, -ry * 1.28, -0.55, 2.2, 4.0);
-            drawPaw(rx * 0.92, -ry * 0.88, 1.15, 2.2, 4.4);
+            // Tay trái chuyển mượt từ đẩy thanh sang ôm má lo lắng
+            drawPaw(
+              -rx * (0.96 * (1 - blend) + 0.88 * blend),
+              -ry * (0.85 * (1 - blend) + 1.28 * blend),
+              -1.25 * (1 - blend) + -0.55 * blend,
+              2.4 * (1 - blend) + 2.2 * blend,
+              5.0 * (1 - blend) + 4.0 * blend
+            );
+            // Tay phải đưa ví mỏng ra mượt theo blend
+            if (blend > 0.08) {
+              drawPaw(rx * (0.55 + 0.37 * blend), -ry * 0.88, 1.15 * blend, 2.2 * blend, 4.4 * blend);
+            }
           },
           faceDraw: (c, pal) => {
-            // Vạch xanh sầu não đổ xuống trán kiểu anime hốt hoảng sắp cạn ví
-            c.strokeStyle = "#4E8FE2";
-            c.lineWidth = 1.2;
-            c.globalAlpha = 0.72;
-            [-6.5, -4.0, -1.5].forEach((gx, gi) => {
-              c.beginPath();
-              c.moveTo(gx, -7.8);
-              c.lineTo(gx, -3.5 - (gi % 2) * 1.1);
-              c.stroke();
-            });
-            c.globalAlpha = 1;
-
-            // Đôi mắt hoảng hốt rưng rưng nhìn sang đồng xu cuối
-            [-5.6, 5.6].forEach((ex) => {
-              c.fillStyle = "#FFFDF7";
+            if (blend < 0.35) {
               c.strokeStyle = pal.mouthLine;
-              c.lineWidth = 1.25;
+              c.lineWidth = 1.65;
               c.beginPath();
-              c.ellipse(ex, -0.1, 2.35, 2.55, 0, 0, Math.PI * 2);
+              c.moveTo(-7.2, -1.8); c.lineTo(-4.2, -0.2); c.lineTo(-7.2, 1.4);
+              c.moveTo(7.2, -1.8); c.lineTo(4.2, -0.2); c.lineTo(7.2, 1.4);
+              c.stroke();
+              c.beginPath();
+              c.moveTo(-2.8, 2.0);
+              c.quadraticCurveTo(0, 0.5, 2.8, 2.0);
+              c.stroke();
+            } else {
+              // Vạch xanh sầu não trên trán
+              c.strokeStyle = "#4E8FE2";
+              c.lineWidth = 1.2;
+              c.globalAlpha = 0.72 * blend;
+              [-6.5, -4.0, -1.5].forEach((gx, gi) => {
+                c.beginPath();
+                c.moveTo(gx, -7.8);
+                c.lineTo(gx, -3.5 - (gi % 2) * 1.1);
+                c.stroke();
+              });
+              c.globalAlpha = 1;
+
+              // Mắt hoảng hốt rưng rưng nhìn đồng xu cuối
+              [-5.6, 5.6].forEach((ex) => {
+                c.fillStyle = "#FFFDF7";
+                c.strokeStyle = pal.mouthLine;
+                c.lineWidth = 1.25;
+                c.beginPath();
+                c.ellipse(ex, -0.1, 2.35, 2.55, 0, 0, Math.PI * 2);
+                c.fill();
+                c.stroke();
+                c.fillStyle = pal.isBlack ? "#1D1F28" : pal.eye;
+                c.beginPath();
+                c.arc(ex + 0.65, 0.1, 0.95, 0, Math.PI * 2);
+                c.fill();
+              });
+
+              // Miệng run cầm cập
+              c.strokeStyle = pal.mouthLine;
+              c.lineWidth = 1.5;
+              c.beginPath();
+              c.moveTo(-3.6, 2.8);
+              c.quadraticCurveTo(-1.8, 1.4, 0, 2.6);
+              c.quadraticCurveTo(1.8, 3.8, 3.6, 2.2);
+              c.stroke();
+
+              // Giọt mồ hôi hột trượt bên thái dương
+              const swY = -4.8 + ((elapsed * 10) % 5.5);
+              c.fillStyle = "#6ED0FF";
+              c.strokeStyle = "#266899";
+              c.lineWidth = 1.0;
+              c.beginPath();
+              c.moveTo(-10.8, swY - 3.0);
+              c.quadraticCurveTo(-13.2, swY + 1.2, -10.8, swY + 2.5);
+              c.quadraticCurveTo(-8.4, swY + 1.2, -10.8, swY - 3.0);
               c.fill();
               c.stroke();
-              c.fillStyle = pal.isBlack ? "#1D1F28" : pal.eye;
-              c.beginPath();
-              c.arc(ex + 0.65, 0.1, 0.95, 0, Math.PI * 2);
-              c.fill();
-            });
-
-            // Miệng run cầm cập lượn sóng
-            c.strokeStyle = pal.mouthLine;
-            c.lineWidth = 1.5;
-            c.beginPath();
-            c.moveTo(-3.6, 2.8);
-            c.quadraticCurveTo(-1.8, 1.4, 0, 2.6);
-            c.quadraticCurveTo(1.8, 3.8, 3.6, 2.2);
-            c.stroke();
-
-            // Giọt mồ hôi hột lớn trượt bên thái dương
-            const swY = -4.8 + ((elapsed * 10) % 5.5);
-            c.fillStyle = "#6ED0FF";
-            c.strokeStyle = "#266899";
-            c.lineWidth = 1.0;
-            c.beginPath();
-            c.moveTo(-10.8, swY - 3.0);
-            c.quadraticCurveTo(-13.2, swY + 1.2, -10.8, swY + 2.5);
-            c.quadraticCurveTo(-8.4, swY + 1.2, -10.8, swY - 3.0);
-            c.fill();
-            c.stroke();
+            }
           },
         });
 
-        // Cái ví mỏng lét đang mở + đúng 1 đồng xu nhỏ xíu cuối cùng còn sót
-        const wx = cx + 21 + shiver * 0.6;
-        const wy = 46.5;
-        drawLeatherWalletMini(ctx, wx, wy, 0.14, propInk, 0.72);
-        drawGoldCoinMini(ctx, wx + 0.5, wy - 4.2 + Math.sin(elapsed * 16) * 0.6, 3.1, propInk, 0.85);
+        // Ví mỏng lét + 1 đồng xu cuối cùng + tiền mờ bay vút đi (scale/alpha mượt theo blend!)
+        if (blend > 0.04) {
+          const wx = cx + 20 * blend + panicShiver * 0.6;
+          const wy = 46.8 + (1 - blend) * 5;
+          drawLeatherWalletMini(ctx, wx, wy, 0.14 * blend, propInk, 0.72 * blend, blend);
+          ctx.save();
+          ctx.globalAlpha = blend;
+          drawGoldCoinMini(ctx, wx + 0.5, wy - 4.2 + Math.sin(elapsed * 16) * 0.55, 3.0 * blend, propInk, 0.85);
+          ctx.restore();
 
-        // 2 đồng xu / tờ tiền mờ ảo bay vút lên rời khỏi ví (tiền sắp bay hết!)
-        for (let k = 0; k < 2; k++) {
-          const fp = ((elapsed * 0.85) + k * 0.5) % 1;
-          const fx = wx + 2 + fp * (10 + k * 6);
-          const fy = wy - 9 - fp * 28;
-          const fa = Math.sin(fp * Math.PI) * 0.62;
-          if (fa > 0.04) {
-            if (k === 0) drawCashBillMini(ctx, fx, fy, 11, 5.6, -0.4 + fp * 0.7, propInk, fa);
-            else {
-              ctx.save();
-              ctx.globalAlpha = fa;
-              drawGoldCoinMini(ctx, fx, fy, 3.2, propInk, 0.85);
-              ctx.restore();
+          for (let k = 0; k < 2; k++) {
+            const fp = ((elapsed * 0.85) + k * 0.5) % 1;
+            const fx = wx + 2 + fp * (10 + k * 6);
+            const fy = wy - 9 - fp * 27;
+            const fa = Math.sin(fp * Math.PI) * 0.62 * blend;
+            if (fa > 0.04) {
+              if (k === 0) drawCashBillMini(ctx, fx, fy, 11, 5.6, -0.4 + fp * 0.7, propInk, fa);
+              else {
+                ctx.save();
+                ctx.globalAlpha = fa;
+                drawGoldCoinMini(ctx, fx, fy, 3.1, propInk, 0.85);
+                ctx.restore();
+              }
             }
           }
         }
 
       } else if (budgetCat.tapTimer > 0 && budgetCat.tapAction === "shakeWallet") {
-        // TAP >= 100%: Giơ 2 tay dốc ngược cái ví da lắc mạnh cạch cạch -> rơi bụi & bay ra CON RUỒI!
-        const cx = Math.max(40, cw - 36);
+        // TAP >= 100%: Ví da từ trên đầu hạ mượt sang BÊN TRÁI, nghiêng úp ngược dốc mạnh sang trái -> rơi bụi & CON RUỒI bay vèo sang trái, rồi đặt ví mượt lại lên đầu!
         const elapsed = budgetCat.tapDuration - budgetCat.tapTimer;
-        const p = Math.min(1, elapsed / Math.max(0.1, budgetCat.tapDuration));
-        const isShaking = p < 0.58;
-        const shakeAmp = isShaking ? Math.sin(Math.min(1, p / 0.58) * Math.PI * 0.85 + 0.15) : 0;
+        const dur = Math.max(0.1, budgetCat.tapDuration);
+        const grabIn = smoothstep01(0, 0.38, elapsed);
+        const grabOut = 1 - smoothstep01(dur - 0.55, dur, elapsed);
+        const holdMix = grabIn * grabOut;
+
+        const shakeEnv = smoothstep01(0.32, 0.52, elapsed) * (1 - smoothstep01(2.05, 2.35, elapsed));
         const shakeWave = Math.sin(elapsed * 30);
-        const shakeX = isShaking ? shakeWave * 3.8 * shakeAmp : 0;
-        const shakeY = isShaking ? Math.abs(Math.cos(elapsed * 30)) * 2.2 * shakeAmp : 0;
-        const shakeRot = isShaking ? shakeWave * 0.36 * shakeAmp : 0.08;
+        const shakeX = shakeWave * 3.4 * shakeEnv;
+        const shakeY = Math.cos(elapsed * 30) * 2.1 * shakeEnv;
+        const shakeRot = shakeWave * 0.34 * shakeEnv;
 
         drawExactCapooBase(ctx, {
-          x: cx + shakeX * 0.25,
-          y: 55.2,
-          faceDir: p >= 0.28 ? -0.45 : 0,
-          earDroop: 0.55,
-          tilt: isShaking ? shakeWave * 0.08 * shakeAmp : -0.04,
-          squash: isShaking ? -0.04 + Math.abs(shakeWave) * 0.04 : -0.05,
+          x: cx + shakeX * 0.2,
+          y: baseGroundY,
+          faceDir: -0.82 * holdMix,
+          earDroop: 0.45 + 0.14 * holdMix,
+          tilt: (-0.13 + shakeWave * 0.07 * shakeEnv) * holdMix,
+          squash: (-0.04 + Math.abs(shakeWave) * 0.035 * shakeEnv) * holdMix,
           showShadow: false,
           extraPass: (mode, pal, outlineCol, rx, ry) => {
-            // 2 tay giơ thẳng lên cầm ngược 2 mép cái ví da lắc lắc!
-            const armLift = isShaking ? -ry * 1.92 - shakeY * 0.45 : -ry * 1.72;
-            [-1, 1].forEach((side) => {
+            if (holdMix < 0.05) return;
+            // 2 tay vươn hẳn sang BÊN TRÁI cầm dốc cái ví da!
+            const pawPairs = [
+              { ox: -rx * (0.55 + 0.42 * holdMix) + shakeX * 0.5, oy: -ry * 1.18 + shakeY * 0.45, rot: -1.18 + shakeRot * 0.4, rw: 2.15 * holdMix, rh: 4.5 * holdMix },
+              { ox: -rx * (0.48 + 0.36 * holdMix) + shakeX * 0.4, oy: -ry * 0.72 + shakeY * 0.35, rot: -1.32 + shakeRot * 0.35, rw: 2.05 * holdMix, rh: 4.1 * holdMix },
+            ];
+            pawPairs.forEach((p) => {
               ctx.save();
-              ctx.translate(side * (rx * 0.62) + shakeX * 0.65, armLift);
-              ctx.rotate(side * (-0.28) + shakeRot * 0.4);
+              ctx.translate(p.ox, p.oy);
+              ctx.rotate(p.rot);
               ctx.beginPath();
-              ctx.ellipse(0, 0, 2.25, 4.8, 0, 0, Math.PI * 2);
+              ctx.ellipse(0, 0, p.rw, p.rh, 0, 0, Math.PI * 2);
               if (mode === "outline") {
                 ctx.fillStyle = outlineCol;
                 ctx.strokeStyle = outlineCol;
@@ -3244,306 +3492,201 @@ function ensureBudgetCatLoop() {
             });
           },
           faceDraw: (c, pal) => {
-            c.fillStyle = pal.cheek;
-            c.globalAlpha = 0.55;
-            c.beginPath();
-            c.ellipse(-8.4, 1.8, 2.0, 1.2, 0, 0, Math.PI * 2);
-            c.ellipse(8.4, 1.8, 2.0, 1.2, 0, 0, Math.PI * 2);
-            c.fill();
-            c.globalAlpha = 1;
-
-            if (isShaking) {
-              // Đang dốc ví: nhắm tít mắt > < ráng lắc coi còn đồng nào rơi ra không!
+            if (shakeEnv > 0.35) {
+              // Đang dốc ví mạnh sang trái: nhắm tít mắt > < ráng lắc!
+              c.fillStyle = pal.cheek;
+              c.globalAlpha = 0.6;
+              c.beginPath();
+              c.ellipse(-8.4, 1.8, 2.0, 1.2, 0, 0, Math.PI * 2);
+              c.ellipse(8.4, 1.8, 2.0, 1.2, 0, 0, Math.PI * 2);
+              c.fill();
+              c.globalAlpha = 1;
               c.strokeStyle = pal.mouthLine;
               c.lineWidth = 1.7;
               c.beginPath();
-              c.moveTo(-7.2, -1.7);
-              c.lineTo(-4.2, -0.2);
-              c.lineTo(-7.2, 1.3);
-              c.moveTo(7.2, -1.7);
-              c.lineTo(4.2, -0.2);
-              c.lineTo(7.2, 1.3);
+              c.moveTo(-7.2, -1.7); c.lineTo(-4.2, -0.2); c.lineTo(-7.2, 1.3);
+              c.moveTo(7.2, -1.7); c.lineTo(4.2, -0.2); c.lineTo(7.2, 1.3);
+              c.stroke();
+              c.lineWidth = 1.45;
+              c.beginPath();
+              c.moveTo(-3.2, 2.7);
+              c.quadraticCurveTo(-1.6, 1.4, 0, 2.2);
+              c.quadraticCurveTo(1.6, 1.4, 3.2, 2.7);
               c.stroke();
             } else {
-              // Lắc xong chỉ ra con ruồi -> mắt rưng rưng nước mắt nhìn theo con ruồi bất lực!
-              c.fillStyle = pal.isBlack ? "#FFFDF7" : pal.eye;
-              c.beginPath();
-              c.ellipse(-5.6, -0.3, 2.05, 2.25, 0, 0, Math.PI * 2);
-              c.ellipse(5.6, -0.3, 2.05, 2.25, 0, 0, Math.PI * 2);
-              c.fill();
-              if (pal.isBlack) {
-                c.fillStyle = "#1D1F28";
-                c.beginPath();
-                c.ellipse(-5.9, -0.4, 1.2, 1.35, 0, 0, Math.PI * 2);
-                c.ellipse(5.3, -0.4, 1.2, 1.35, 0, 0, Math.PI * 2);
-                c.fill();
-              }
-              c.fillStyle = "#7AD8FF";
-              c.beginPath();
-              c.arc(-6.3, 0.9, 1.25, 0, Math.PI * 2);
-              c.arc(4.9, 0.9, 1.25, 0, Math.PI * 2);
-              c.fill();
-              c.fillStyle = "#FFFFFF";
-              c.beginPath();
-              c.arc(-6.2, -1.1, 0.65, 0, Math.PI * 2);
-              c.arc(5.0, -1.1, 0.65, 0, Math.PI * 2);
-              c.fill();
+              drawTearyBrokeFace(c, pal);
             }
-
-            // Miệng mếu máo
-            c.strokeStyle = pal.mouthLine;
-            c.lineWidth = 1.45;
-            c.beginPath();
-            c.moveTo(-3.2, 2.7);
-            c.quadraticCurveTo(-1.6, 1.4, 0, 2.2);
-            c.quadraticCurveTo(1.6, 1.4, 3.2, 2.7);
-            c.stroke();
           },
         });
 
-        // Cái ví da úp ngược (rotate Math.PI) phía trên đầu bé mèo, rung lắc mạnh!
-        const wx = cx + shakeX;
-        const wy = (isShaking ? 23.0 : 25.5) - shakeY;
-        drawLeatherWalletMini(ctx, wx, wy, Math.PI + shakeRot, propInk, 1.0);
+        // Ví da di chuyển LIỀN MẠCH từ trên đầu (cx, 33.7, rot 0) -> sang bên trái dốc úp ngược (cx - 24.5, 41.2, rot -2.42) -> trả lại đỉnh đầu!
+        const idleWx = cx;
+        const idleWy = baseGroundY - 21.5;
+        const leftWx = cx - 24.5;
+        const leftWy = 41.2;
+        const arcUp = Math.sin(holdMix * Math.PI) * 5.0;
+        const wx = idleWx + (leftWx - idleWx) * holdMix + shakeX;
+        const wy = idleWy + (leftWy - idleWy) * holdMix - arcUp + shakeY;
+        const wRot = -2.42 * holdMix + shakeRot;
+        drawLeatherWalletMini(ctx, wx, wy, wRot, propInk, 1.0, 1);
 
-        // Vệt rung 2 bên ví + vài hạt bụi rơi lả tả lúc đang dốc mạnh
-        if (isShaking) {
+        // Vệt rung + hạt bụi rơi lả tả từ miệng ví hướng sang trái
+        if (shakeEnv > 0.12) {
           ctx.save();
           ctx.strokeStyle = propInk;
-          ctx.globalAlpha = 0.45 * shakeAmp;
+          ctx.globalAlpha = 0.45 * shakeEnv;
           ctx.lineWidth = 1.2;
           ctx.beginPath();
-          ctx.arc(wx - 14.5, wy, 4.2, 0.72 * Math.PI, 1.28 * Math.PI);
+          ctx.arc(wx - 12.5, wy - 2, 4.4, 0.78 * Math.PI, 1.36 * Math.PI);
           ctx.stroke();
           ctx.beginPath();
-          ctx.arc(wx + 14.5, wy, 4.2, -0.28 * Math.PI, 0.28 * Math.PI);
+          ctx.arc(wx - 6, wy + 12.5, 4.0, 0.35 * Math.PI, 0.85 * Math.PI);
           ctx.stroke();
           ctx.restore();
 
           for (let d = 0; d < 3; d++) {
             const dp = ((elapsed * 2.2) + d * 0.33) % 1;
-            const dx = wx + (d - 1) * 5.2 + Math.sin(dp * 6 + d) * 1.4;
-            const dy = wy + 7.5 + dp * 11;
-            ctx.fillStyle = `rgba(145, 138, 128, ${(Math.sin(dp * Math.PI) * 0.72).toFixed(2)})`;
+            const dx = wx - 5.5 - dp * 11 + Math.sin(dp * 6 + d) * 1.6;
+            const dy = wy + 6.5 + dp * 9.5;
+            ctx.fillStyle = `rgba(145, 138, 128, ${(Math.sin(dp * Math.PI) * 0.72 * shakeEnv).toFixed(2)})`;
             ctx.beginPath();
             ctx.arc(dx, dy, 1.15, 0, Math.PI * 2);
             ctx.fill();
           }
         }
 
-        // Con ruồi chui từ miệng ví úp ngược bay vèo ra ngoài lượn vòng vòng!
-        if (p >= 0.18) {
-          const fp = Math.min(1, (p - 0.18) / 0.82);
-          const startX = wx;
-          const startY = wy + 6.5;
-          const flyX = startX - fp * 31 + Math.sin(fp * Math.PI * 3.2) * 7.5;
-          const flyY = startY + Math.sin(fp * Math.PI) * 6.0 - fp * 17.5 + Math.cos(fp * Math.PI * 4.5) * 3.2;
+        // Con ruồi bay mượt từ quỹ đạo tĩnh -> chui vèo ra từ miệng ví bên trái -> lượn rộng sang trái -> quay mượt về quỹ đạo tĩnh!
+        const idleFlyX = idleWx + Math.cos(budgetCat.clock * 4.4) * 9.5;
+        const idleFlyY = idleWy - 12.0 + Math.sin(budgetCat.clock * 8.8) * 2.5;
+        const mouthX = leftWx - 5.5;
+        const mouthY = leftWy + 5.0;
 
-          // Đường bay nét đứt từ miệng ví theo sau con ruồi
-          ctx.save();
-          ctx.strokeStyle = isDarkTheme() ? "rgba(220, 226, 236, 0.48)" : "rgba(85, 72, 60, 0.42)";
-          ctx.lineWidth = 1.05;
-          ctx.setLineDash([2.2, 2.6]);
-          ctx.beginPath();
-          const steps = 12;
-          for (let sIdx = 0; sIdx <= steps; sIdx++) {
-            const sp = (sIdx / steps) * fp;
-            const px = startX - sp * 31 + Math.sin(sp * Math.PI * 3.2) * 7.5;
-            const py = startY + Math.sin(sp * Math.PI) * 6.0 - sp * 17.5 + Math.cos(sp * Math.PI * 4.5) * 3.2;
-            if (sIdx === 0) ctx.moveTo(px, py);
-            else ctx.lineTo(px, py);
+        if (elapsed < 0.58) {
+          // Lúc mới cầm ví đưa sang trái: con ruồi ẩn nhẹ vào trong ví
+          const hideA = 1 - smoothstep01(0.1, 0.48, elapsed);
+          drawTinyFlyMini(ctx, idleFlyX + (mouthX - idleFlyX) * (1 - hideA), idleFlyY + (mouthY - idleFlyY) * (1 - hideA), budgetCat.clock, hideA);
+        } else {
+          const flyProgress = Math.min(1, (elapsed - 0.58) / (dur - 1.15));
+          const returnP = smoothstep01(dur - 0.65, dur, elapsed);
+          const burstX = mouthX - flyProgress * 42 + Math.sin(flyProgress * Math.PI * 3.0) * 7.0;
+          const burstY = mouthY - flyProgress * 24 + Math.cos(flyProgress * Math.PI * 4.2) * 4.0;
+          const curFlyX = burstX + (idleFlyX - burstX) * returnP;
+          const curFlyY = Math.max(5.0, burstY + (idleFlyY - burstY) * returnP);
+
+          // Đường bay nét đứt từ miệng ví bên trái theo sau con ruồi (mờ dần khi quay về tĩnh)
+          const trailA = (1 - returnP) * 0.48;
+          if (trailA > 0.04) {
+            ctx.save();
+            ctx.strokeStyle = isDarkTheme() ? `rgba(220, 226, 236, ${trailA.toFixed(2)})` : `rgba(85, 72, 60, ${trailA.toFixed(2)})`;
+            ctx.lineWidth = 1.05;
+            ctx.setLineDash([2.2, 2.6]);
+            ctx.beginPath();
+            const steps = 14;
+            for (let sIdx = 0; sIdx <= steps; sIdx++) {
+              const sp = (sIdx / steps) * flyProgress;
+              const px = mouthX - sp * 42 + Math.sin(sp * Math.PI * 3.0) * 7.0;
+              const py = Math.max(5.0, mouthY - sp * 24 + Math.cos(sp * Math.PI * 4.2) * 4.0);
+              if (sIdx === 0) ctx.moveTo(px, py);
+              else ctx.lineTo(px, py);
+            }
+            ctx.stroke();
+            ctx.setLineDash([]);
+            ctx.restore();
           }
-          ctx.stroke();
-          ctx.setLineDash([]);
-          ctx.restore();
 
-          drawTinyFlyMini(ctx, flyX, Math.max(4.5, flyY), budgetCat.clock, Math.min(1, (1 - fp) * 5 + 0.35));
+          drawTinyFlyMini(ctx, curFlyX, curFlyY, budgetCat.clock, 1);
         }
 
       } else if (isNightSleep) {
         // Sau 23h: Bé mèo nằm ngủ dẹt đội mũ ngủ y hệt tab Tủ sách ngay trên thanh hạn mức!
-        const cx = r >= 1.0 ? Math.max(30, cw - 28) : Math.max(24, Math.min(cw - 24, rawEdgeX));
         drawExactSleepingCapoo(ctx, {
           x: cx,
-          y: 57.4, // Bụng áp sát khít mép trên thanh hạn mức (ch = 58)
+          y: 57.4,
           clock: budgetCat.clock,
           showShadow: false,
         });
       } else if (r < 0.5) {
-        // DƯỚI 50%: Đứng yên chắc 4 chân trên vạch hạn mức, đội đồng xu vàng (không bay!)
-        const cx = Math.max(22, Math.min(cw - 22, rawEdgeX));
+        // DƯỚI 50% (TĨNH): Đứng chắc 4 chân trên vạch hạn mức, đội SẤP TIỀN xanh cột đai kem gọn gàng trên đầu!
         const catY = groundY;
-
         drawExactCapooBase(ctx, {
           x: cx,
           y: catY,
           faceDir: 0,
           earDroop: 0,
           showShadow: false,
-          faceDraw: (c, pal) => {
-                c.fillStyle = pal.cheek;
-                c.globalAlpha = 0.78;
-                c.beginPath();
-                c.ellipse(-8.4, 1.6, 2.2, 1.3, 0, 0, Math.PI * 2);
-                c.ellipse(8.4, 1.6, 2.2, 1.3, 0, 0, Math.PI * 2);
-                c.fill();
-                c.globalAlpha = 1;
-                c.strokeStyle = pal.mouthLine;
-                c.lineWidth = 1.75;
-                c.beginPath();
-                c.arc(-5.6, 0.5, 2.2, 1.15 * Math.PI, 1.85 * Math.PI);
-                c.stroke();
-                c.beginPath();
-                c.arc(5.6, 0.5, 2.2, 1.15 * Math.PI, 1.85 * Math.PI);
-                c.stroke();
-                c.lineWidth = 1.55;
-                c.beginPath();
-                c.moveTo(-2.85, 0.8);
-                c.quadraticCurveTo(-1.425, 2.8, 0, 1.1);
-                c.quadraticCurveTo(1.425, 2.8, 2.85, 0.8);
-                c.stroke();
-              },
+          faceDraw: drawRichHappyFace,
         });
-
-        // Đồng xu vàng đặt gọn trên đỉnh đầu
-        const coinY = catY - 26.5;
-        ctx.save();
-        ctx.translate(cx, coinY);
-
-        ctx.fillStyle = "#C78A1A";
-        ctx.strokeStyle = propInk;
-        ctx.lineWidth = 1.9;
-        ctx.beginPath();
-        ctx.ellipse(0, 1.3, 7.2, 6.8, 0, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.stroke();
-
-        const cGrad = ctx.createLinearGradient(-6, -6, 6, 6);
-        cGrad.addColorStop(0, "#FFF2A6");
-        cGrad.addColorStop(0.42, "#FFD24C");
-        cGrad.addColorStop(1, "#E59D1E");
-        ctx.fillStyle = cGrad;
-        ctx.beginPath();
-        ctx.arc(0, 0, 6.8, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.stroke();
-
-        ctx.fillStyle = "#FFFBE0";
-        ctx.beginPath();
-        ctx.moveTo(0, -3.4);
-        ctx.quadraticCurveTo(0.8, -0.8, 3.4, 0);
-        ctx.quadraticCurveTo(0.8, 0.8, 0, 3.4);
-        ctx.quadraticCurveTo(-0.8, 0.8, -3.4, 0);
-        ctx.quadraticCurveTo(-0.8, -0.8, 0, -3.4);
-        ctx.closePath();
-        ctx.fill();
-        ctx.restore();
+        drawCashBundleMini(ctx, cx, catY - 23.8, 0, propInk, 1.0, 1);
 
       } else if (r < 1.0) {
-        // 50%–99%: Ban ngày đẩy ngược vạch hạn mức!
-        {
-          const shake = Math.sin(budgetCat.clock * 38) * 0.7;
-          const cx = Math.min(cw - 22, Math.max(24, rawEdgeX + 22));
-          drawExactCapooBase(ctx, {
-            x: cx + shake,
-            y: groundY,
-            earDroop: 0.35,
-            showShadow: false,
-            gait: budgetCat.clock * 11,
-            moveMix: 0.5,
-            faceDir: -0.9,
-            tilt: -0.16,
-            extraPass: (mode, pal, outlineCol, rx, ry) => {
-              ctx.save();
-              ctx.translate(-rx * 0.96, -ry * 0.85);
-              ctx.rotate(-1.25);
-              ctx.beginPath();
-              ctx.ellipse(0, 0, 2.4, 5.0, 0, 0, Math.PI * 2);
-              if (mode === "outline") {
-                ctx.fillStyle = outlineCol;
-                ctx.strokeStyle = outlineCol;
-                ctx.lineWidth = 4.2;
-                ctx.stroke();
-                ctx.fill();
-              } else {
-                ctx.fillStyle = pal.body;
-                ctx.fill();
-              }
-              ctx.restore();
-            },
-            faceDraw: (c, pal) => {
-              c.strokeStyle = pal.mouthLine;
-              c.lineWidth = 1.65;
-              c.beginPath();
-              c.moveTo(-7.2, -1.8);
-              c.lineTo(-4.2, -0.2);
-              c.lineTo(-7.2, 1.4);
-              c.moveTo(7.2, -1.8);
-              c.lineTo(4.2, -0.2);
-              c.lineTo(7.2, 1.4);
-              c.stroke();
-              c.beginPath();
-              c.moveTo(-2.8, 2.0);
-              c.quadraticCurveTo(0, 0.5, 2.8, 2.0);
-              c.stroke();
-              const swY = -5.5 + ((budgetCat.clock * 9) % 4.5);
-              c.fillStyle = "#6ED0FF";
-              c.strokeStyle = "#266899";
-              c.lineWidth = 1.0;
-              c.beginPath();
-              c.moveTo(10.5, swY - 2.6);
-              c.quadraticCurveTo(12.6, swY + 1.0, 10.5, swY + 2.2);
-              c.quadraticCurveTo(8.4, swY + 1.0, 10.5, swY - 2.6);
-              c.fill();
-              c.stroke();
-            },
-          });
-        }
+        // 50%–99% (TĨNH): Đẩy ngược vạch hạn mức!
+        const shake = Math.sin(budgetCat.clock * 38) * 0.7;
+        drawExactCapooBase(ctx, {
+          x: cx + shake,
+          y: groundY,
+          earDroop: 0.35,
+          showShadow: false,
+          gait: budgetCat.clock * 11,
+          moveMix: 0.5,
+          faceDir: -0.9,
+          tilt: -0.16,
+          extraPass: (mode, pal, outlineCol, rx, ry) => {
+            ctx.save();
+            ctx.translate(-rx * 0.96, -ry * 0.85);
+            ctx.rotate(-1.25);
+            ctx.beginPath();
+            ctx.ellipse(0, 0, 2.4, 5.0, 0, 0, Math.PI * 2);
+            if (mode === "outline") {
+              ctx.fillStyle = outlineCol;
+              ctx.strokeStyle = outlineCol;
+              ctx.lineWidth = 4.2;
+              ctx.stroke();
+              ctx.fill();
+            } else {
+              ctx.fillStyle = pal.body;
+              ctx.fill();
+            }
+            ctx.restore();
+          },
+          faceDraw: (c, pal) => {
+            c.strokeStyle = pal.mouthLine;
+            c.lineWidth = 1.65;
+            c.beginPath();
+            c.moveTo(-7.2, -1.8);
+            c.lineTo(-4.2, -0.2);
+            c.lineTo(-7.2, 1.4);
+            c.moveTo(7.2, -1.8);
+            c.lineTo(4.2, -0.2);
+            c.lineTo(7.2, 1.4);
+            c.stroke();
+            c.beginPath();
+            c.moveTo(-2.8, 2.0);
+            c.quadraticCurveTo(0, 0.5, 2.8, 2.0);
+            c.stroke();
+            const swY = -5.5 + ((budgetCat.clock * 9) % 4.5);
+            c.fillStyle = "#6ED0FF";
+            c.strokeStyle = "#266899";
+            c.lineWidth = 1.0;
+            c.beginPath();
+            c.moveTo(10.5, swY - 2.6);
+            c.quadraticCurveTo(12.6, swY + 1.0, 10.5, swY + 2.2);
+            c.quadraticCurveTo(8.4, swY + 1.0, 10.5, swY - 2.6);
+            c.fill();
+            c.stroke();
+          },
+        });
       } else {
-        // >= 100% (FULL HẠN MỨC): Đứng yên chắc trên vạch, đội ví da rỗng + con ruồi bay
-        const cx = Math.max(30, cw - 28);
+        // >= 100% (TĨNH): Đứng chắc trên vạch, đội ví da rỗng + con ruồi bay vòng vòng
         drawExactCapooBase(ctx, {
           x: cx,
           y: groundY,
           earDroop: 0.45,
           showShadow: false,
-          faceDraw: (c, pal) => {
-                c.fillStyle = pal.cheek;
-                c.globalAlpha = 0.55;
-                c.beginPath();
-                c.ellipse(-8.4, 1.8, 2.0, 1.2, 0, 0, Math.PI * 2);
-                c.ellipse(8.4, 1.8, 2.0, 1.2, 0, 0, Math.PI * 2);
-                c.fill();
-                c.globalAlpha = 1;
-                c.fillStyle = pal.eye;
-                c.beginPath();
-                c.ellipse(-5.6, -0.3, 2.0, 2.2, 0, 0, Math.PI * 2);
-                c.ellipse(5.6, -0.3, 2.0, 2.2, 0, 0, Math.PI * 2);
-                c.fill();
-                c.fillStyle = "#7AD8FF";
-                c.beginPath();
-                c.arc(-6.3, 0.8, 1.15, 0, Math.PI * 2);
-                c.arc(4.9, 0.8, 1.15, 0, Math.PI * 2);
-                c.fill();
-                c.fillStyle = "#FFFFFF";
-                c.beginPath();
-                c.arc(-6.2, -1.1, 0.65, 0, Math.PI * 2);
-                c.arc(5.0, -1.1, 0.65, 0, Math.PI * 2);
-                c.fill();
-                c.strokeStyle = pal.mouthLine;
-                c.lineWidth = 1.45;
-                c.beginPath();
-                c.moveTo(-3.2, 2.6);
-                c.quadraticCurveTo(-1.6, 1.4, 0, 2.2);
-                c.quadraticCurveTo(1.6, 1.4, 3.2, 2.6);
-                c.stroke();
-              },
+          faceDraw: drawTearyBrokeFace,
         });
-
-        // Ví da mở ngửa đặt trên đầu + con ruồi bay vòng vòng
         const wx = cx;
         const wy = groundY - 21.5;
-        drawLeatherWalletMini(ctx, wx, wy, 0, propInk, 1.0);
+        drawLeatherWalletMini(ctx, wx, wy, 0, propInk, 1.0, 1);
         const fx = wx + Math.cos(budgetCat.clock * 4.4) * 9.5;
         const fy = wy - 12.0 + Math.sin(budgetCat.clock * 8.8) * 2.5;
         drawTinyFlyMini(ctx, fx, fy, budgetCat.clock, 1);
@@ -4261,11 +4404,35 @@ function updateTimelapseBtnLabel() {
   }
 }
 
-function openTimelapseModal(initialMode = null) {
+async function openTimelapseModal(initialMode = null) {
   if (!state.series.length) {
     showToast("Tủ sách chưa có bộ nào để xem kỷ niệm!");
     return;
   }
+
+  // Nạp nhanh ảnh bìa & ảnh tiêu biểu từ IndexedDB trước khi dựng slide Kỷ niệm
+  const memPreloadRefs = new Set();
+  (state.series || []).forEach((s) => {
+    if (s.cover) memPreloadRefs.add(s.cover);
+    (s.sections || []).forEach((sec) => {
+      if (sec.image) memPreloadRefs.add(sec.image);
+      const vs = sec.volumes || [];
+      if (vs[0]?.image) memPreloadRefs.add(vs[0].image);
+      if (vs.length > 1 && vs[vs.length - 1]?.image) memPreloadRefs.add(vs[vs.length - 1].image);
+      for (let i = 0; i < vs.length && memPreloadRefs.size < 160; i++) {
+        if (vs[i].image && (vs[i].dateCustom || !vs[i].isLegacy || isSpecialSection(sec))) {
+          memPreloadRefs.add(vs[i].image);
+        }
+      }
+    });
+  });
+  (state.giftGroups || []).forEach((g) => {
+    if (g.cover) memPreloadRefs.add(g.cover);
+    for (const it of g.gifts || []) {
+      if (it.image && memPreloadRefs.size < 200) memPreloadRefs.add(it.image);
+    }
+  });
+  await ensureImgKeysLoaded(memPreloadRefs);
 
   const season = getRecapSeasonInfo();
   let activeMode = initialMode || (season.isEndOfYear ? "year" : season.isEndOfMonth ? "month" : "all");
@@ -6372,7 +6539,7 @@ function openTimelapseModal(initialMode = null) {
 /* ============================================================
    2. LẬT BÌA 3D NHƯ CẦM SÁCH THẬT (CHỐNG NHÁY 100% TRÊN IOS SAFARI)
    ============================================================ */
-function openVolumeBookFlip(seriesId, sectionId, volId) {
+async function openVolumeBookFlip(seriesId, sectionId, volId) {
   const s = state.series.find((x) => x.id === seriesId);
   const sec = s ? (s.sections || []).find((x) => x.id === sectionId) : null;
   if (!s || !sec) return;
@@ -6384,6 +6551,7 @@ function openVolumeBookFlip(seriesId, sectionId, volId) {
 
   const prevVol = curIdx > 0 ? sortedVols[curIdx - 1] : null;
   const nextVol = curIdx < sortedVols.length - 1 ? sortedVols[curIdx + 1] : null;
+  await ensureImgKeysLoaded([v.image, s.cover, prevVol?.image, nextVol?.image]);
 
   const coverImg = resolveImg(v.image) || resolveImg(s.cover);
   const specialLbl = getSpecialBadgeLabel(sec, v);
@@ -6924,34 +7092,65 @@ async function _openCloudSyncModalInner() {
 
         const neededKeys = [...collectReferencedImgKeys(migrated)];
         const localPool = state.images || {};
+        const localIdbKeys = await getAllIdbImgKeysSet();
         const embeddedPool = migrated.images && typeof migrated.images === "object" ? migrated.images : {};
         migrated.images = {};
 
         const todo = [];
+        const directToIdb = [];
         neededKeys.forEach((k) => {
-          if (localPool[k]) migrated.images[k] = localPool[k];
-          else if (embeddedPool[k]) migrated.images[k] = embeddedPool[k];
+          if (localIdbKeys.has(k)) return; // Đã nằm sẵn dưới IndexedDB máy -> không cần tải lại!
+          if (localPool[k]) directToIdb.push([k, localPool[k]]);
+          else if (embeddedPool[k]) directToIdb.push([k, embeddedPool[k]]);
           else todo.push(k);
         });
+
         let done = 0;
         let cursor = 0;
+        let dlBuf = [];
+        const flushDlBuf = async () => {
+          if (!dlBuf.length) return;
+          const batch = dlBuf;
+          dlBuf = [];
+          await idbSaveImagesOnly(batch);
+          batch.forEach(([k, d]) => {
+            savedIdbImgKeys.add(k);
+            imgByteSizeMap.set(k, d.length);
+          });
+        };
+
+        if (directToIdb.length) {
+          for (let i = 0; i < directToIdb.length; i += 20) {
+            const slice = directToIdb.slice(i, i + 20);
+            await idbSaveImagesOnly(slice);
+            slice.forEach(([k, d]) => {
+              savedIdbImgKeys.add(k);
+              imgByteSizeMap.set(k, d.length);
+            });
+          }
+        }
+
         const worker = async () => {
           while (cursor < todo.length) {
             const k = todo[cursor++];
             const { data: imgBlob, error: imgErr } = await sb.storage.from(bucketName).download(`${uidPrefix}/images/${k}`);
             if (imgErr || !imgBlob) throw new Error("Thiếu ảnh trên Cloud — đã huỷ để không mất bìa trên máy.");
-            migrated.images[k] = await blobToDataUrl(imgBlob);
+            const dataUrl = await blobToDataUrl(imgBlob);
+            dlBuf.push([k, dataUrl]);
+            if (dlBuf.length >= 12) await flushDlBuf();
             setProg(`Đang tải ảnh từ Cloud (${++done}/${todo.length})...`);
           }
         };
         await Promise.all(Array.from({ length: Math.min(4, todo.length) }, worker));
+        await flushDlBuf();
 
         pushUndo(doneLabel);
         invalidateImgBlobCache();
-        savedIdbImgKeys.clear();
         state = migrated;
         state.cloudLastSyncAt = parsed.cloudLastSyncAt || new Date().toISOString();
+        setCloudUpdateDot(false);
         pruneUndoImageBank();
+        await ensureImgKeysLoaded(collectTopLevelImgKeys(state));
         saveState();
         applyTheme();
         applyFxLevel();
@@ -7036,7 +7235,7 @@ async function _openCloudSyncModalInner() {
           }
 
           compactImagesInState(state);
-          const imgEntries = Object.entries(state.images || {});
+          const allImgKeys = [...collectReferencedImgKeys(state)];
 
           // 3. TẢI TOÀN BỘ ẢNH MỚI LÊN CLOUD TRƯỚC (nếu rớt mạng giữa chừng thì bản backup cũ vẫn nguyên vẹn!)
           setProg("Đang kiểm tra ảnh trên Cloud...");
@@ -7053,10 +7252,12 @@ async function _openCloudSyncModalInner() {
             offset += 1000;
           }
 
-          const toUpload = imgEntries.filter(([k]) => !existingSet.has(k));
+          const toUpload = allImgKeys.filter((k) => !existingSet.has(k));
           for (let i = 0; i < toUpload.length; i++) {
-            const [k, dataUrl] = toUpload[i];
+            const k = toUpload[i];
             setProg(`Đang tải ảnh mới lên Cloud (${i + 1}/${toUpload.length})...`);
+            const dataUrl = await getImageDataUrlAsync(k);
+            if (!dataUrl) continue;
             const blob = await dataUrlToBlob(dataUrl);
             const { error: upErr } = await sb.storage
               .from(bucketName)
@@ -7092,6 +7293,7 @@ async function _openCloudSyncModalInner() {
           if (metaErr) throw metaErr;
 
           state.cloudLastSyncAt = metaOnly.cloudLastSyncAt;
+          setCloudUpdateDot(false);
           saveState();
           SFX.success();
           setProg(`✓ Đã đẩy xong (${toUpload.length} ảnh mới + ${fmtCountsBrief(nowCounts)} · đã tự lưu Backup cũ).`);
@@ -7126,5 +7328,47 @@ async function _openCloudSyncModalInner() {
     }
   });
 }
+
+let _lastCloudQuietCheckAt = 0;
+let _cloudQuietToastShownFor = "";
+
+function setCloudUpdateDot(show) {
+  const dot = document.getElementById("cloudUpdateDot");
+  if (dot) dot.classList.toggle("show", Boolean(show));
+}
+
+async function checkCloudFreshnessQuiet(force = false) {
+  try {
+    const hasCfg = Boolean((state.cloudUrl || "").trim() && (state.cloudAnonKey || "").trim());
+    if (!hasCfg || document.hidden || !navigator.onLine) return;
+    const now = Date.now();
+    if (!force && now - _lastCloudQuietCheckAt < 5 * 60 * 1000) return;
+    _lastCloudQuietCheckAt = now;
+
+    const sb = await getSupabaseClient();
+    if (!sb) return;
+    const { data } = await sb.auth.getSession();
+    const user = data?.session?.user;
+    if (!user) {
+      setCloudUpdateDot(false);
+      return;
+    }
+    const res = await fetchCloudJsonSafe(sb, "tusach-cloud", `${user.id}/state.json`);
+    const remoteAt = (res.ok && res.parsed && res.parsed.cloudLastSyncAt) || "";
+    const localAt = state.cloudLastSyncAt || "";
+    const hasNewer = Boolean(remoteAt && remoteAt > localAt);
+    setCloudUpdateDot(hasNewer);
+    if (hasNewer && _cloudQuietToastShownFor !== remoteAt && !modalBackdrop.classList.contains("open")) {
+      _cloudQuietToastShownFor = remoteAt;
+      showToast("Trên Cloud có bản mới hơn — bấm icon Đám mây để tải về!", { duration: 4200 });
+    }
+  } catch {}
+}
+
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "visible" && appReady) {
+    setTimeout(() => checkCloudFreshnessQuiet(false), 1800);
+  }
+});
 
 document.getElementById("cloudSyncBtn")?.addEventListener("click", openCloudSyncModal);

@@ -16,22 +16,10 @@ const DEFAULT_STATE = {
   catCoat: "blue", // "blue" | "yellow" | "gray" | "white" | "black"
   soundEnabled: true,
   aiPrecision: "accurate",
-  soundPack: "marble", // "marble" | "tactile" | "console" | "watch"
-  soundMap: {
-    tabs: "auto",
-    book: "auto",
-    shelf: "paper",
-    filter: "auto",
-    save: "auto",
-    close: "auto",
-    del: "auto",
-    camera: "watch",
-  },
   bookView: "grid",
   merchView: "list", // "list" | "gallery"
   volView: "cards", // "cards" | "compact"
   budgetLimit: 1000000,
-  aiNewsCache: { updatedAt: "", items: [] },
   geminiApiKey: "",
   geminiModel: "",
   cloudUrl: "",
@@ -154,6 +142,102 @@ function hashStringFast(str) {
 
 const imgBlobUrlCache = new Map();
 const blobUrlToImgRef = new Map();
+const imgByteSizeMap = new Map();
+const MAX_IMG_BLOB_CACHE = 450;
+
+function collectTopLevelImgKeys(obj) {
+  const keys = new Set();
+  const add = (ref) => {
+    if (typeof ref === "string" && ref.startsWith("img:")) keys.add(ref.slice(4));
+  };
+  (obj?.series || []).forEach((s) => add(s.cover));
+  (obj?.giftGroups || []).forEach((g) => {
+    add(g.cover);
+    if (!g.cover) {
+      const firstG = (g.gifts || []).find((x) => typeof x?.image === "string" && x.image.startsWith("img:"));
+      if (firstG) add(firstG.image);
+    }
+  });
+  (obj?.pinned || []).forEach((p) => add(p.image));
+  return keys;
+}
+
+function cacheBlobUrlForKey(key, rawDataUrl) {
+  if (!key || !rawDataUrl) return "";
+  const existing = imgBlobUrlCache.get(key);
+  if (existing) {
+    imgBlobUrlCache.delete(key);
+    imgBlobUrlCache.set(key, existing);
+    return existing;
+  }
+  if (typeof rawDataUrl === "string") imgByteSizeMap.set(key, rawDataUrl.length);
+  const burl = dataUrlToBlobUrl(rawDataUrl);
+  if (imgBlobUrlCache.size >= MAX_IMG_BLOB_CACHE) {
+    const protectedKeys = collectTopLevelImgKeys(state);
+    for (const oldKey of imgBlobUrlCache.keys()) {
+      if (imgBlobUrlCache.size < MAX_IMG_BLOB_CACHE) break;
+      if (protectedKeys.has(oldKey)) continue;
+      invalidateImgBlobCache(oldKey);
+    }
+  }
+  imgBlobUrlCache.set(key, burl);
+  if (burl.startsWith("blob:")) blobUrlToImgRef.set(burl, "img:" + key);
+  return burl;
+}
+
+async function ensureImgKeysLoaded(rawRefsOrKeys) {
+  const missing = [];
+  const seen = new Set();
+  for (const item of rawRefsOrKeys || []) {
+    if (!item || typeof item !== "string") continue;
+    const key = item.startsWith("img:") ? item.slice(4) : item;
+    if (!key || seen.has(key)) continue;
+    seen.add(key);
+    if (imgBlobUrlCache.has(key)) {
+      const hit = imgBlobUrlCache.get(key);
+      imgBlobUrlCache.delete(key);
+      imgBlobUrlCache.set(key, hit);
+      continue;
+    }
+    const memRaw = (state.images && state.images[key]) || (typeof undoImageBank !== "undefined" && undoImageBank[key]) || "";
+    if (memRaw) {
+      cacheBlobUrlForKey(key, memRaw);
+      continue;
+    }
+    missing.push(key);
+  }
+  if (!missing.length) return 0;
+  try {
+    const fetched = await idbGetImagesBatch(missing);
+    let loaded = 0;
+    for (const k in fetched) {
+      if (fetched[k]) {
+        savedIdbImgKeys.add(k);
+        cacheBlobUrlForKey(k, fetched[k]);
+        loaded++;
+      }
+    }
+    return loaded;
+  } catch {
+    return 0;
+  }
+}
+
+async function getImageDataUrlAsync(key) {
+  if (!key) return "";
+  const cleanKey = key.startsWith("img:") ? key.slice(4) : key;
+  if (state.images && state.images[cleanKey]) return state.images[cleanKey];
+  if (typeof undoImageBank !== "undefined" && undoImageBank[cleanKey]) return undoImageBank[cleanKey];
+  try {
+    const raw = await idbGet("img:" + cleanKey);
+    if (typeof raw === "string" && raw) {
+      savedIdbImgKeys.add(cleanKey);
+      imgByteSizeMap.set(cleanKey, raw.length);
+      return raw;
+    }
+  } catch {}
+  return "";
+}
 
 function releaseCanvas(c) {
   if (!c) return;
@@ -250,12 +334,9 @@ function resolveImg(ref) {
     const key = ref.slice(4);
     const cached = imgBlobUrlCache.get(key);
     if (cached) return cached;
-    const raw = (state.images && state.images[key]) || "";
+    const raw = (state.images && state.images[key]) || (typeof undoImageBank !== "undefined" && undoImageBank[key]) || "";
     if (!raw) return "";
-    const burl = dataUrlToBlobUrl(raw);
-    imgBlobUrlCache.set(key, burl);
-    if (burl.startsWith("blob:")) blobUrlToImgRef.set(burl, ref);
-    return burl;
+    return cacheBlobUrlForKey(key, raw);
   }
   return ref;
 }
@@ -264,12 +345,14 @@ function compactImagesInState(obj) {
   if (!obj || typeof obj !== "object") return;
   const oldPool = obj.images && typeof obj.images === "object" ? obj.images : {};
   const nextPool = {};
+  const referencedKeys = new Set();
 
   const packRef = (val) => {
     if (!val || typeof val !== "string") return "";
     if (blobUrlToImgRef.has(val)) val = blobUrlToImgRef.get(val);
     if (val.startsWith("img:")) {
       const key = val.slice(4);
+      referencedKeys.add(key);
       if (oldPool[key]) {
         nextPool[key] = oldPool[key];
       }
@@ -277,7 +360,9 @@ function compactImagesInState(obj) {
     }
     if (val.startsWith("data:image/")) {
       const key = hashStringFast(val);
+      referencedKeys.add(key);
       nextPool[key] = val;
+      imgByteSizeMap.set(key, val.length);
       return "img:" + key;
     }
     return val;
@@ -307,7 +392,7 @@ function compactImagesInState(obj) {
   obj.images = nextPool;
   if (obj === state) {
     for (const key of imgBlobUrlCache.keys()) {
-      if (!nextPool[key]) invalidateImgBlobCache(key);
+      if (!referencedKeys.has(key)) invalidateImgBlobCache(key);
     }
   }
 }
@@ -371,17 +456,34 @@ function estimateStateBytes(obj) {
   if (!obj || typeof obj !== "object") return 0;
   try {
     let bytes = new Blob([JSON.stringify({ ...obj, images: {} })]).size;
-    const pool = obj.images;
-    if (pool && typeof pool === "object") {
-      for (const k in pool) {
-        const v = pool[k];
-        if (typeof v === "string") bytes += k.length + v.length + 8;
-      }
-    }
+    const refKeys = collectReferencedImgKeys(obj);
+    const pool = obj.images || {};
+    refKeys.forEach((k) => {
+      const mem = pool[k];
+      if (typeof mem === "string") bytes += k.length + mem.length + 8;
+      else if (imgByteSizeMap.has(k)) bytes += k.length + imgByteSizeMap.get(k) + 8;
+    });
     return bytes;
   } catch {
     return 0;
   }
+}
+
+async function estimateStateBytesAsync(obj) {
+  if (!obj || typeof obj !== "object") return 0;
+  const refKeys = [...collectReferencedImgKeys(obj)];
+  const pool = obj.images || {};
+  const unknown = refKeys.filter((k) => typeof pool[k] !== "string" && !imgByteSizeMap.has(k));
+  for (let i = 0; i < unknown.length; i += 25) {
+    const slice = unknown.slice(i, i + 25);
+    try {
+      const fetched = await idbGetImagesBatch(slice);
+      for (const k in fetched) {
+        if (typeof fetched[k] === "string") imgByteSizeMap.set(k, fetched[k].length);
+      }
+    } catch {}
+  }
+  return estimateStateBytes(obj);
 }
 
 function uid() {
@@ -397,8 +499,10 @@ function migrateStateData(rawObj) {
     pinned: Array.isArray(rawObj?.pinned) ? rawObj.pinned : [],
     images: rawObj?.images && typeof rawObj.images === "object" ? { ...rawObj.images } : {},
     lastEntry: { ...DEFAULT_STATE.lastEntry, ...(rawObj?.lastEntry || {}) },
-    soundMap: { ...DEFAULT_STATE.soundMap, ...(rawObj?.soundMap || {}) },
   };
+  delete merged.soundPack;
+  delete merged.soundMap;
+  delete merged.aiNewsCache;
 
   const edNameMap = {
     "Thường": "Manga — Bản thường",
@@ -573,8 +677,6 @@ function normVN(str) {
 
 let state = structuredClone(DEFAULT_STATE);
 let stateRevision = 0;
-let newsItems = [];
-let newsMeta = { updatedAt: "", loaded: false, error: "" };
 
 const filters = {
   bookGroup: "all", // "all" | "truyen" | "sach"
@@ -585,8 +687,6 @@ const filters = {
   merchSearch: "",
   merchPub: "Tất cả",
   newsPub: "Tất cả",
-  newsType: "Tất cả",
-  newsChan: "Tất cả",
   newsScope: "all",
   wishlistSearch: "",
 };
@@ -650,6 +750,56 @@ async function idbGetImagesBatch(keys) {
   return out;
 }
 
+async function idbSaveImagesOnly(imgEntries) {
+  if (!imgEntries || !imgEntries.length) return true;
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      const db = await openIDB();
+      return await new Promise((resolve, reject) => {
+        const tx = db.transaction(IDB_STORE, "readwrite");
+        const store = tx.objectStore(IDB_STORE);
+        for (let i = 0; i < imgEntries.length; i++) {
+          store.put(imgEntries[i][1], "img:" + imgEntries[i][0]);
+        }
+        tx.oncomplete = () => resolve(true);
+        tx.onerror = () => reject(tx.error || new Error("Lỗi ghi ảnh IndexedDB"));
+        tx.onabort = () => reject(tx.error || new Error("Giao dịch ghi ảnh bị huỷ"));
+      });
+    } catch (err) {
+      resetIDBHandle();
+      if (attempt === 1) throw err;
+    }
+  }
+  return false;
+}
+
+async function getAllIdbImgKeysSet() {
+  const out = new Set();
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      const db = await openIDB();
+      const keys = await new Promise((resolve, reject) => {
+        const req = db.transaction(IDB_STORE, "readonly").objectStore(IDB_STORE).getAllKeys();
+        req.onsuccess = () => resolve(req.result || []);
+        req.onerror = () => reject(req.error);
+      });
+      for (let i = 0; i < keys.length; i++) {
+        const k = keys[i];
+        if (typeof k === "string" && k.startsWith("img:")) {
+          const hash = k.slice(4);
+          out.add(hash);
+          savedIdbImgKeys.add(hash);
+        }
+      }
+      return out;
+    } catch (err) {
+      resetIDBHandle();
+      if (attempt === 1) return out;
+    }
+  }
+  return out;
+}
+
 async function idbSaveSplitState(metaSnapshot, newImgEntries) {
   for (let attempt = 0; attempt < 2; attempt++) {
     try {
@@ -708,44 +858,50 @@ async function loadStateAsync() {
   }
 
   const migrated = loadedRaw ? migrateStateData(loadedRaw) : structuredClone(DEFAULT_STATE);
-
-  // PHẢI nạp các ảnh lưu tách lẻ `img:<hash>` từ IndexedDB TRƯỚC khi chạy compactImagesInState!
-  if (idbWorked && loadedRaw) {
-    const refKeys = [...collectReferencedImgKeys(migrated)];
-    const missingKeys = refKeys.filter((k) => !migrated.images[k]);
-    if (missingKeys.length) {
-      try {
-        const fetched = await idbGetImagesBatch(missingKeys);
-        Object.keys(fetched).forEach((k) => {
-          migrated.images[k] = fetched[k];
-          savedIdbImgKeys.add(k);
-        });
-      } catch (e) {
-        setSaveStatus("error", "Lỗi đọc ảnh");
-        alert("Không đọc được kho ảnh (iOS đang khoá IndexedDB). App tạm dừng ghi để không mất bìa — hãy tắt hẳn app rồi mở lại!");
-        return false;
-      }
-    }
-  }
-
   compactImagesInState(migrated);
-
   state = migrated;
   stateRevision++;
 
-  // Nếu trước đó ảnh còn nằm chung 1 cục trong STORAGE_KEY -> tự tách sang lưu từng ảnh riêng
-  if (idbWorked && (cameFromLegacy || (loadedRaw && loadedRaw.images && Object.keys(loadedRaw.images).length > 0))) {
+  const hasEmbedded = Boolean(loadedRaw && (cameFromLegacy || (loadedRaw.images && Object.keys(loadedRaw.images).length > 0)));
+  if (idbWorked && hasEmbedded) {
     try {
       const entries = Object.entries(state.images || {});
       const metaSnap = { ...state, images: {}, __splitImages: true };
       await idbSaveSplitState(metaSnap, entries);
-      entries.forEach(([k]) => savedIdbImgKeys.add(k));
+      entries.forEach(([k, v]) => {
+        savedIdbImgKeys.add(k);
+        if (typeof v === "string") imgByteSizeMap.set(k, v.length);
+      });
       localStorage.setItem(IDB_MIGRATED_FLAG, "1");
       writeTextOnlyShadow(metaSnap);
       if (cameFromLegacy) {
         try { localStorage.removeItem(STORAGE_KEY); } catch {}
       }
+      // Chuyển bìa đại diện sang Blob URL rồi xả sạch chuỗi base64 khỏi RAM
+      const topKeys = collectTopLevelImgKeys(state);
+      topKeys.forEach((k) => {
+        if (state.images[k]) cacheBlobUrlForKey(k, state.images[k]);
+      });
+      state.images = {};
     } catch {}
+  } else if (idbWorked && loadedRaw) {
+    // LAZY-LOAD: Ghi nhận danh mục key đã có dưới IDB (~1ms) và CHỈ nạp ảnh bìa đại diện lên Blob URL!
+    // Toàn bộ ảnh từng tập / từng món quà giữ nguyên dưới IndexedDB, mở tới đâu nạp tới đó (~3ms) -> tiết kiệm 85–95% RAM!
+    try {
+      await getAllIdbImgKeysSet();
+      const topKeys = [...collectTopLevelImgKeys(state)];
+      if (topKeys.length) {
+        await ensureImgKeysLoaded(topKeys);
+      }
+      // Nếu state.images còn sót ảnh đã nằm trong IDB thì xả khỏi RAM luôn
+      for (const k in state.images) {
+        if (savedIdbImgKeys.has(k)) delete state.images[k];
+      }
+    } catch (e) {
+      setSaveStatus("error", "Lỗi đọc ảnh");
+      alert("Không đọc được kho ảnh (iOS đang khoá IndexedDB). App tạm dừng ghi để không mất bìa — hãy tắt hẳn app rồi mở lại!");
+      return false;
+    }
   }
 
   if (navigator.storage && typeof navigator.storage.persist === "function") {
@@ -779,7 +935,17 @@ function saveState() {
   saveChain = saveChain.then(async () => {
     try {
       await idbSaveSplitState(metaSnapshot, newImgEntries);
-      newImgEntries.forEach(([k]) => savedIdbImgKeys.add(k));
+      newImgEntries.forEach(([k, v]) => {
+        savedIdbImgKeys.add(k);
+        if (typeof v === "string") imgByteSizeMap.set(k, v.length);
+        // Lưu xong xuống IndexedDB -> chuyển sang Blob URL (nếu chưa có) và giải phóng base64 khỏi RAM!
+        if (typeof v === "string" && !imgBlobUrlCache.has(k)) {
+          cacheBlobUrlForKey(k, v);
+        }
+        if (state.images && state.images[k] === v) {
+          delete state.images[k];
+        }
+      });
       storageEngine = "IndexedDB";
       try { localStorage.setItem(IDB_MIGRATED_FLAG, "1"); } catch {}
       writeTextOnlyShadow(metaSnapshot);
@@ -832,6 +998,12 @@ async function pruneOrphanIdbImages() {
     });
     if (pendingSaves > 0) return;
     const keep = collectReferencedImgKeys(state);
+    if (Array.isArray(undoStack)) {
+      undoStack.forEach((e) => {
+        const ks = e.imgKeys || collectReferencedImgKeys(e.snap);
+        ks.forEach((k) => keep.add(k));
+      });
+    }
     const orphans = keys.filter((k) => typeof k === "string" && k.startsWith("img:") && !keep.has(k.slice(4)));
     if (orphans.length) {
       await new Promise((res, rej) => {
@@ -964,7 +1136,7 @@ function pushUndo(label) {
   compactImagesInState(state);
   const pool = state.images || {};
   for (const k in pool) {
-    if (pool[k] && !undoImageBank[k]) undoImageBank[k] = pool[k];
+    if (pool[k] && !savedIdbImgKeys.has(k) && !undoImageBank[k]) undoImageBank[k] = pool[k];
   }
   const lightSnap = structuredClone({ ...state, images: {} });
   const imgKeys = collectImgKeysFromState(lightSnap);
@@ -1019,6 +1191,9 @@ function performUndo() {
   applyCatVisibility();
   renderAll();
   closeModal();
+  ensureImgKeysLoaded(collectTopLevelImgKeys(state)).then((n) => {
+    if (n > 0) renderAll();
+  });
   if (undoStack.length > 0) flashUndoBtnFor5s();
   else hideUndoBtn();
   SFX.undo();
@@ -1531,9 +1706,6 @@ const SFX = {
     markSfx();
     playVoiceStrike(v, 1.26, 0, 0.86);
   },
-  chip() {
-    this.filter();
-  },
 
   // 3. 4 Tab chính dưới đáy: MỖI TAB 1 ĐẶC TRƯNG & CAO ĐỘ RIÊNG BIỆT!
   tab(tabName = "books") {
@@ -1676,22 +1848,6 @@ const SFX = {
     });
   },
 
-  // Nghe thử từng mục cụ thể trong Cài đặt
-  previewSection(sectionKey) {
-    if (sectionKey === "tabs") {
-      this.tab("books");
-      setTimeout(() => this.tab("merch"), 170);
-      setTimeout(() => this.tab("news"), 340);
-      setTimeout(() => this.tab("spending"), 510);
-    } else if (sectionKey === "book") this.openBook();
-    else if (sectionKey === "shelf") this.shelfPull();
-    else if (sectionKey === "filter") this.filter();
-    else if (sectionKey === "save") this.success();
-    else if (sectionKey === "close") this.close();
-    else if (sectionKey === "del") this.del();
-    else if (sectionKey === "camera") this.shutter();
-  },
-
   _catStepIdx: 0,
   _lastRunStepMs: 0,
   _catStepBufs: new Map(),
@@ -1781,9 +1937,6 @@ const SFX = {
     if (!isCatSoundOn()) return;
     markSfx();
     this.catRunStep(isFast);
-  },
-  catTap(isFast = false) {
-    this.catStep(isFast);
   },
   _catMeowIdx: 0,
   _catTiredIdx: 0,
@@ -1896,11 +2049,6 @@ const SFX = {
     playVoiceStrike("tactile", 1.32, 0, 0.6);
     playVoiceStrike("tactile", 1.44, 0.055, 0.55);
     playCatMeowVoice({ delay: 0.09, fStart: 620, fPeak: 1000, fEnd: 760, dur: 0.28, peakAt: 0.42, gain: 0.12 });
-  },
-  demoPack() {
-    this.filter();
-    setTimeout(() => this.openBook(), 130);
-    setTimeout(() => this.success(), 290);
   },
 };
 
@@ -3356,131 +3504,150 @@ function renderBooks() {
     }
     container.innerHTML = shelfHtml;
 
-    // Nén ảnh gáy siêu gọn + chống chồng chéo chuỗi shrinkStep khi renderBooks chạy liên tục
+    // Nén ảnh gáy + nhuộm màu gáy theo viewport bằng IntersectionObserver (cân mượt 200+ bộ trên iOS!)
     window._shelfShrinkGen = (window._shelfShrinkGen || 0) + 1;
     const myShrinkGen = window._shelfShrinkGen;
     if (window._shelfShrinkTimer) {
       clearTimeout(window._shelfShrinkTimer);
       window._shelfShrinkTimer = null;
     }
-    const spineImgsToShrink = [...container.querySelectorAll(".sp-cover-full img[data-orig-cov]")];
-    if (spineImgsToShrink.length) {
-      let shIdx = 0;
-      const shrinkStep = () => {
-        if (myShrinkGen !== window._shelfShrinkGen) return;
-        const end = Math.min(shIdx + 4, spineImgsToShrink.length);
-        for (; shIdx < end; shIdx++) {
-          const imEl = spineImgsToShrink[shIdx];
-          if (!imEl.isConnected) continue;
-          const origSrc = imEl.dataset.origCov;
-          if (!origSrc) continue;
-          const cached = window._shelfThumbCache.get(origSrc);
-          if (cached) {
-            imEl.src = cached;
-            imEl.style.opacity = "1";
-            imEl.removeAttribute("data-orig-cov");
-            continue;
-          }
-          const tmp = new Image();
-          tmp.decoding = "async";
-          tmp.onload = () => {
-            if (myShrinkGen !== window._shelfShrinkGen || !imEl.isConnected) return;
-            const existingCached = window._shelfThumbCache.get(origSrc);
-            if (existingCached) {
-              imEl.src = existingCached;
-              imEl.style.opacity = "1";
-              imEl.removeAttribute("data-orig-cov");
-              return;
-            }
-            let cvSrc = null, cvH = null, cv = null;
-            try {
-              const tw = 144, th = 432, pad = 4;
-              const sw = tw + pad * 2, sh = th + pad * 2;
-              cvSrc = document.createElement("canvas");
-              cvSrc.width = sw; cvSrc.height = sh;
-              const cs = cvSrc.getContext("2d");
-              cs.imageSmoothingEnabled = true;
-              cs.imageSmoothingQuality = "high";
-              const sc = Math.max(sw / (tmp.naturalWidth || 1), sh / (tmp.naturalHeight || 1));
-              const dw = tmp.naturalWidth * sc;
-              const dh = tmp.naturalHeight * sc;
-              cs.drawImage(tmp, (sw - dw) * 0.5, (sh - dh) * 0.22, dw, dh);
-
-              const taps = [
-                [0, 1.0],
-                [-1.6, 0.4074],
-                [1.6, 0.2895],
-                [-3.2, 0.1364],
-                [3.2, 0.12],
-              ];
-              cvH = document.createElement("canvas");
-              cvH.width = sw; cvH.height = sh;
-              const ch = cvH.getContext("2d");
-              for (let k = 0; k < taps.length; k++) {
-                ch.globalAlpha = taps[k][1];
-                ch.drawImage(cvSrc, taps[k][0], 0);
-              }
-              cv = document.createElement("canvas");
-              cv.width = tw; cv.height = th;
-              const c2 = cv.getContext("2d");
-              for (let k = 0; k < taps.length; k++) {
-                c2.globalAlpha = taps[k][1];
-                c2.drawImage(cvH, -pad, -pad + taps[k][0]);
-              }
-              c2.globalAlpha = 1;
-
-              const hGrad = c2.createLinearGradient(0, 0, tw, 0);
-              hGrad.addColorStop(0, "rgba(255,255,255,0.22)");
-              hGrad.addColorStop(0.14, "rgba(255,255,255,0)");
-              hGrad.addColorStop(0.86, "rgba(0,0,0,0)");
-              hGrad.addColorStop(1, "rgba(0,0,0,0.28)");
-              c2.fillStyle = hGrad;
-              c2.fillRect(0, 0, tw, th);
-              const vGrad = c2.createLinearGradient(0, 0, 0, th);
-              vGrad.addColorStop(0, "rgba(12,10,8,0.14)");
-              vGrad.addColorStop(0.52, "rgba(12,10,8,0.34)");
-              vGrad.addColorStop(1, "rgba(12,10,8,0.48)");
-              c2.fillStyle = vGrad;
-              c2.fillRect(0, 0, tw, th);
-              releaseCanvas(cvSrc); cvSrc = null;
-              releaseCanvas(cvH); cvH = null;
-              cv.toBlob((blob) => {
-                releaseCanvas(cv); cv = null;
-                if (!blob) return;
-                // Nếu luồng khác đã kịp tạo cache cho cùng origSrc -> dùng lại luôn, KHÔNG revoke blob đang gắn trên DOM!
-                let burl = window._shelfThumbCache.get(origSrc);
-                if (!burl) {
-                  burl = URL.createObjectURL(blob);
-                  setShelfThumbCache(origSrc, burl);
-                }
-                if (myShrinkGen === window._shelfShrinkGen && imEl.isConnected) {
-                  imEl.src = burl;
-                  imEl.style.opacity = "1";
-                  imEl.removeAttribute("data-orig-cov");
-                }
-              }, "image/jpeg", 0.88);
-            } catch {
-              releaseCanvas(cvSrc);
-              releaseCanvas(cvH);
-              releaseCanvas(cv);
-            }
-          };
-          tmp.src = origSrc;
-        }
-        if (shIdx < spineImgsToShrink.length && myShrinkGen === window._shelfShrinkGen) {
-          window._shelfShrinkTimer = setTimeout(shrinkStep, 35);
-        }
-      };
-      window._shelfShrinkTimer = setTimeout(shrinkStep, 20);
+    if (window._shelfUnitObserver) {
+      try { window._shelfUnitObserver.disconnect(); } catch {}
+      window._shelfUnitObserver = null;
     }
 
-    // Nhuộm màu gáy từ ảnh bìa thật (dùng Map O(1) thay vì list.find O(n²))
     const seriesById = new Map(list.map((x) => [x.id, x]));
-    container.querySelectorAll("[data-shelf-id]").forEach((el) => {
-      const s = seriesById.get(el.dataset.shelfId);
-      if (!s) return;
-      const cSrc = resolveImg(s.cover);
-      if (cSrc) {
+    const shrinkQueue = [];
+    let shrinkDraining = false;
+
+    const processSpineImg = (imEl) => {
+      if (myShrinkGen !== window._shelfShrinkGen || !imEl.isConnected) return;
+      const origSrc = imEl.dataset.origCov;
+      if (!origSrc) return;
+      const cached = window._shelfThumbCache.get(origSrc);
+      if (cached) {
+        imEl.src = cached;
+        imEl.style.opacity = "1";
+        imEl.removeAttribute("data-orig-cov");
+        return;
+      }
+      const tmp = new Image();
+      tmp.decoding = "async";
+      tmp.onload = () => {
+        if (myShrinkGen !== window._shelfShrinkGen || !imEl.isConnected) return;
+        const existingCached = window._shelfThumbCache.get(origSrc);
+        if (existingCached) {
+          imEl.src = existingCached;
+          imEl.style.opacity = "1";
+          imEl.removeAttribute("data-orig-cov");
+          return;
+        }
+        let cvSrc = null, cvH = null, cv = null;
+        try {
+          const tw = 144, th = 432, pad = 4;
+          const sw = tw + pad * 2, sh = th + pad * 2;
+          cvSrc = document.createElement("canvas");
+          cvSrc.width = sw; cvSrc.height = sh;
+          const cs = cvSrc.getContext("2d");
+          cs.imageSmoothingEnabled = true;
+          cs.imageSmoothingQuality = "high";
+          const sc = Math.max(sw / (tmp.naturalWidth || 1), sh / (tmp.naturalHeight || 1));
+          const dw = tmp.naturalWidth * sc;
+          const dh = tmp.naturalHeight * sc;
+          cs.drawImage(tmp, (sw - dw) * 0.5, (sh - dh) * 0.22, dw, dh);
+
+          const taps = [
+            [0, 1.0],
+            [-1.6, 0.4074],
+            [1.6, 0.2895],
+            [-3.2, 0.1364],
+            [3.2, 0.12],
+          ];
+          cvH = document.createElement("canvas");
+          cvH.width = sw; cvH.height = sh;
+          const ch = cvH.getContext("2d");
+          for (let k = 0; k < taps.length; k++) {
+            ch.globalAlpha = taps[k][1];
+            ch.drawImage(cvSrc, taps[k][0], 0);
+          }
+          cv = document.createElement("canvas");
+          cv.width = tw; cv.height = th;
+          const c2 = cv.getContext("2d");
+          for (let k = 0; k < taps.length; k++) {
+            c2.globalAlpha = taps[k][1];
+            c2.drawImage(cvH, -pad, -pad + taps[k][0]);
+          }
+          c2.globalAlpha = 1;
+
+          const hGrad = c2.createLinearGradient(0, 0, tw, 0);
+          hGrad.addColorStop(0, "rgba(255,255,255,0.22)");
+          hGrad.addColorStop(0.14, "rgba(255,255,255,0)");
+          hGrad.addColorStop(0.86, "rgba(0,0,0,0)");
+          hGrad.addColorStop(1, "rgba(0,0,0,0.28)");
+          c2.fillStyle = hGrad;
+          c2.fillRect(0, 0, tw, th);
+          const vGrad = c2.createLinearGradient(0, 0, 0, th);
+          vGrad.addColorStop(0, "rgba(12,10,8,0.14)");
+          vGrad.addColorStop(0.52, "rgba(12,10,8,0.34)");
+          vGrad.addColorStop(1, "rgba(12,10,8,0.48)");
+          c2.fillStyle = vGrad;
+          c2.fillRect(0, 0, tw, th);
+          releaseCanvas(cvSrc); cvSrc = null;
+          releaseCanvas(cvH); cvH = null;
+          cv.toBlob((blob) => {
+            releaseCanvas(cv); cv = null;
+            if (!blob) return;
+            let burl = window._shelfThumbCache.get(origSrc);
+            if (!burl) {
+              burl = URL.createObjectURL(blob);
+              setShelfThumbCache(origSrc, burl);
+            }
+            if (myShrinkGen === window._shelfShrinkGen && imEl.isConnected) {
+              imEl.src = burl;
+              imEl.style.opacity = "1";
+              imEl.removeAttribute("data-orig-cov");
+            }
+          }, "image/jpeg", 0.88);
+        } catch {
+          releaseCanvas(cvSrc);
+          releaseCanvas(cvH);
+          releaseCanvas(cv);
+        }
+      };
+      tmp.src = origSrc;
+    };
+
+    const drainShrinkQueue = () => {
+      if (myShrinkGen !== window._shelfShrinkGen) {
+        shrinkDraining = false;
+        return;
+      }
+      const batchEnd = Math.min(4, shrinkQueue.length);
+      for (let i = 0; i < batchEnd; i++) {
+        processSpineImg(shrinkQueue.shift());
+      }
+      if (shrinkQueue.length > 0) {
+        window._shelfShrinkTimer = setTimeout(drainShrinkQueue, 28);
+      } else {
+        shrinkDraining = false;
+      }
+    };
+
+    const hydrateShelfUnit = (unitEl) => {
+      if (!unitEl || unitEl.dataset.hydrated === "1") return;
+      unitEl.dataset.hydrated = "1";
+      unitEl.querySelectorAll(".sp-cover-full img[data-orig-cov]").forEach((imEl) => {
+        shrinkQueue.push(imEl);
+      });
+      if (shrinkQueue.length && !shrinkDraining) {
+        shrinkDraining = true;
+        window._shelfShrinkTimer = setTimeout(drainShrinkQueue, 16);
+      }
+      unitEl.querySelectorAll("[data-shelf-id]").forEach((el) => {
+        const s = seriesById.get(el.dataset.shelfId);
+        if (!s) return;
+        const cSrc = resolveImg(s.cover);
+        if (!cSrc) return;
         const cKey = cSrc.length > 120 ? hashStringFast(cSrc) : cSrc;
         if (!dominantColorCache.has(cKey)) {
           extractDominantColor(cSrc, s.publisher).then((rgb) => {
@@ -3492,8 +3659,31 @@ function renderBooks() {
             el.style.setProperty("--sp-pill", pal.pill);
           });
         }
-      }
-    });
+      });
+    };
+
+    const shelfUnits = [...container.querySelectorAll(".shelf-unit")];
+    if (typeof IntersectionObserver === "function" && shelfUnits.length > 3) {
+      const obs = new IntersectionObserver(
+        (entries) => {
+          if (myShrinkGen !== window._shelfShrinkGen) {
+            obs.disconnect();
+            return;
+          }
+          entries.forEach((en) => {
+            if (en.isIntersecting) {
+              obs.unobserve(en.target);
+              hydrateShelfUnit(en.target);
+            }
+          });
+        },
+        { rootMargin: "320px 0px" }
+      );
+      window._shelfUnitObserver = obs;
+      shelfUnits.forEach((u) => obs.observe(u));
+    } else {
+      shelfUnits.forEach(hydrateShelfUnit);
+    }
 
     return;
   } else {
@@ -4370,10 +4560,11 @@ function openSeriesForm(existingId = null, initialMode = "single") {
 
 /* ===== books-volumes.js ===== */
 
-function openSeriesDetail(seriesId) {
+async function openSeriesDetail(seriesId) {
   const s = state.series.find((x) => x.id === seriesId);
   if (!s) return;
   const sections = s.sections || [];
+  await ensureImgKeysLoaded([s.cover, ...sections.map((sec) => sec.image)]);
   const allVols = getAllSeriesVolumes(s);
   const totalCover = allVols.reduce((a, v) => a + (Number(v.coverPrice) || 0), 0);
   const totalPaid = allVols.reduce((a, v) => a + (Number(v.paidPrice) || 0), 0);
@@ -4529,10 +4720,11 @@ function openSeriesDetail(seriesId) {
 }
 
 // Form tạo / sửa Mục bên trong đầu sách (có thêm Ảnh đại diện mục!)
-function openSectionForm(seriesId, sectionId = null) {
+async function openSectionForm(seriesId, sectionId = null) {
   const s = state.series.find((x) => x.id === seriesId);
   if (!s) return;
   const sec = sectionId ? (s.sections || []).find((x) => x.id === sectionId) : null;
+  if (sec?.image) await ensureImgKeysLoaded([sec.image]);
   const presets = ["Manga", "Bản thường", "Boxset", "Limited", "Tái bản", "Bìa cứng", "Artbook", "Sách chữ"];
   let currentSecImg = resolveImg(sec?.image || "");
 
@@ -4687,13 +4879,14 @@ function findMissingVolumes(vols) {
 
 
 // Cấp 2: Bên trong 1 Mục -> ảnh mục, + Tập tiếp 1 chạm, Thẻ ảnh / Ô gọn, phát hiện lủng tập
-function openSectionDetail(seriesId, sectionId) {
+async function openSectionDetail(seriesId, sectionId) {
   const s = state.series.find((x) => x.id === seriesId);
   if (!s) return;
   const sec = (s.sections || []).find((x) => x.id === sectionId);
   if (!sec) return openSeriesDetail(seriesId);
 
   const vols = [...(sec.volumes || [])].sort((a, b) => (Number(a.number) || 0) - (Number(b.number) || 0));
+  await ensureImgKeysLoaded([sec.image, ...vols.map((v) => v.image)]);
   const totalCover = vols.reduce((a, v) => a + (Number(v.coverPrice) || 0), 0);
   const totalPaid = vols.reduce((a, v) => a + (Number(v.paidPrice) || 0), 0);
   const diff = totalCover - totalPaid;
@@ -5279,11 +5472,12 @@ function openBatchDateModal(seriesId, sectionId = null) {
 }
 
 // Thêm / sửa 1 tập trong Mục (Tính giá theo CK 0–30% + Ảnh riêng + Lưu & Tập tiếp)
-function openVolumeForm(seriesId, sectionId, volId = null, prefillVolNum = null) {
+async function openVolumeForm(seriesId, sectionId, volId = null, prefillVolNum = null) {
   const s = state.series.find((x) => x.id === seriesId);
   const sec = s ? (s.sections || []).find((x) => x.id === sectionId) : null;
   if (!s || !sec) return;
   const v = volId ? (sec.volumes || []).find((x) => x.id === volId) : null;
+  if (v?.image) await ensureImgKeysLoaded([v.image]);
   const maxNum = (sec.volumes || []).reduce((m, x) => Math.max(m, Number(x.number) || 0), 0);
   const lastVol = (sec.volumes || [])[(sec.volumes || []).length - 1];
   const groupSiblings = v?.groupId

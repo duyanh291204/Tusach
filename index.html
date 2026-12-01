@@ -215,6 +215,23 @@ a {
   stroke-width: 1.6;
 }
 
+.cloud-dot {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 1.5px var(--surface);
+  display: none;
+  pointer-events: none;
+}
+
+.cloud-dot.show {
+  display: block;
+}
+
 /* Main Content */
 .main {
   padding: 8px 16px 24px;
@@ -5559,6 +5576,7 @@ body {
         </button>
         <button class="icon-btn" id="cloudSyncBtn" title="Đăng nhập & Đồng bộ Cloud" style="padding:0 8px;">
           <svg viewBox="0 0 24 24"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/></svg>
+          <span class="cloud-dot" id="cloudUpdateDot" aria-hidden="true"></span>
         </button>
         <button class="icon-btn" id="settingsBtn" title="Cài đặt & Sao lưu">
           <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
@@ -5867,8 +5885,8 @@ body {
 
   <div class="toast" id="toast"></div>
   <input type="file" id="importFileInput" accept=".json,application/json" style="display:none" />
-  <script src="./app-core.js?v=3"></script>
-  <script src="./app-tabs.js?v=3"></script>
-  <script src="./app-extras.js?v=5"></script>
+  <script src="./app-core.js?v=4"></script>
+  <script src="./app-tabs.js?v=4"></script>
+  <script src="./app-extras.js?v=6"></script>
 </body>
 </html>
