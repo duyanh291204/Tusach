@@ -414,6 +414,8 @@ a {
   display: flex;
   flex-direction: column;
   cursor: pointer;
+  content-visibility: auto;
+  contain-intrinsic-size: 120px 210px;
 }
 
 .book-cover {
@@ -769,64 +771,6 @@ a {
   background: var(--amber-soft);
 }
 
-/* Volume Matrix */
-.vol-matrix {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(46px, 1fr));
-  gap: 6px;
-  margin: 12px 0;
-}
-
-.vol-cell {
-  position: relative;
-  height: 44px;
-  border: 1px solid var(--line-strong);
-  border-radius: var(--radius);
-  background: var(--surface);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  font-size: 13px;
-  font-weight: 600;
-}
-
-.vol-cell:active {
-  background: var(--surface-2);
-}
-
-.vol-cell .vol-sub {
-  font-size: 9px;
-  font-weight: 400;
-  color: var(--muted);
-  line-height: 1;
-  margin-top: 2px;
-}
-
-.vol-cell.ed-special::after {
-  content: "";
-  position: absolute;
-  top: 0;
-  right: 0;
-  border-top: 9px solid var(--accent);
-  border-left: 9px solid transparent;
-}
-
-.vol-cell.ed-reprint::after {
-  content: "";
-  position: absolute;
-  top: 4px;
-  right: 4px;
-  width: 5px;
-  height: 5px;
-  background: var(--forest);
-}
-
-.vol-cell.ed-boxset {
-  border-color: var(--ink);
-  border-width: 1.5px;
-}
-
 /* Merch Cards */
 .merch-list {
   display: flex;
@@ -900,19 +844,6 @@ a {
 }
 
 /* News Feed */
-.news-status-bar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 9px 11px;
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  margin-bottom: 10px;
-  font-size: 12px;
-}
-
 .scope-switch {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -1301,16 +1232,20 @@ a {
   }
 }
 
+@keyframes modalSheetInDesktop {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
 @media (min-width: 640px) {
-  @keyframes modalSheetIn {
-    from {
-      opacity: 0;
-      transform: translateY(14px) scale(0.95);
-    }
-    to {
-      opacity: 1;
-      transform: translateY(0) scale(1);
-    }
+  .modal {
+    animation-name: modalSheetInDesktop;
   }
   .modal-backdrop.closing .modal {
     transform: scale(0.96);
@@ -1984,29 +1919,6 @@ a {
   font-weight: 600;
 }
 
-.vol-flag {
-  position: absolute;
-  top: 4px;
-  left: 4px;
-  background: rgba(20, 19, 18, 0.84);
-  color: #F6F5F1;
-  font-size: 9px;
-  padding: 1px 4px;
-  border-radius: 1px;
-  max-width: calc(100% - 8px);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.vol-flag.seal {
-  background: var(--forest);
-}
-
-.vol-flag.lent {
-  background: var(--accent);
-}
-
 .vol-compact-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(68px, 1fr));
@@ -2062,15 +1974,6 @@ a {
 .vol-compact-cell.is-limited-cell .vol-compact-price {
   color: #4D3B16;
   font-weight: 500;
-}
-
-.vol-compact-cell.is-lent {
-  border-color: var(--accent);
-  background: var(--accent-soft);
-}
-
-.vol-compact-cell.is-seal {
-  border-color: var(--forest);
 }
 
 .vol-compact-num {
@@ -2432,8 +2335,8 @@ body {
 }
 
 @keyframes overBudgetPulse {
-  0%, 100% { filter: brightness(1); }
-  50% { filter: brightness(1.18); }
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.72; }
 }
 
 /* Micro-interactions: Undo wiggle, Save flash, Status flip */
@@ -2675,14 +2578,6 @@ body {
 
 @keyframes qcSpin {
   to { transform: rotate(360deg); }
-}
-
-.btn-ai-cam svg {
-  width: 15px;
-  height: 15px;
-  stroke: currentColor;
-  fill: none;
-  stroke-width: 1.75;
 }
 
 
@@ -2945,6 +2840,8 @@ body {
 .shelf-unit {
   position: relative;
   contain: layout style;
+  content-visibility: auto;
+  contain-intrinsic-size: auto 244px;
 }
 
 #booksContainer {
@@ -3095,10 +2992,6 @@ body {
       rgba(168, 198, 236, 0.024) 86%,
       rgba(150, 184, 226, 0) 100%
     );
-}
-
-.shelf-led-bar {
-  display: none;
 }
 
 .shelf-row {
@@ -3344,97 +3237,6 @@ body {
     0 2px 6px rgba(4, 10, 20, 0.46);
   color: #F4F9FF;
 }
-/* Sound pack selector pills in Settings */
-.sound-pack-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 6px;
-  margin-top: 6px;
-}
-
-.sound-pack-btn {
-  padding: 8px 9px;
-  border: 1px solid var(--line-strong);
-  border-radius: var(--radius);
-  background: var(--surface);
-  text-align: left;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.sound-pack-btn.active {
-  background: var(--active-bg);
-  color: var(--active-ink);
-  border-color: var(--active-border);
-}
-
-.sound-pack-btn .sp-name {
-  font-size: 12px;
-  font-weight: 600;
-}
-
-.sound-pack-btn .sp-desc {
-  font-size: 10px;
-  opacity: 0.72;
-}
-
-.sound-map-list {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  margin-top: 8px;
-  padding: 8px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  background: var(--surface-2);
-}
-
-.sound-map-row {
-  display: grid;
-  grid-template-columns: 1fr auto 32px;
-  gap: 6px;
-  align-items: center;
-}
-
-.sound-map-lbl {
-  font-size: 11.5px;
-  font-weight: 500;
-  color: var(--ink);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.sound-map-sel {
-  height: 28px;
-  padding: 0 6px !important;
-  font-size: 11.5px !important;
-  border: 1px solid var(--line-strong);
-  border-radius: var(--radius);
-  background: var(--surface);
-  width: auto !important;
-  min-width: 112px;
-}
-
-.sound-map-play {
-  height: 28px;
-  width: 32px;
-  border: 1px solid var(--line-strong);
-  border-radius: var(--radius);
-  background: var(--surface);
-  color: var(--ink);
-  font-size: 11px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.sound-map-play:active {
-  background: var(--ink);
-  color: var(--bg);
-}
-
 
 /* Universal Image Drag & Drop Highlight */
 .modal-body.is-img-dragover {
@@ -4448,15 +4250,11 @@ body {
 
 .cabinet-frame:not(.is-open) .cabinet-item {
   pointer-events: none;
-  filter: blur(4px) brightness(0.84) saturate(0.78);
-}
-
-.cabinet-frame.is-open .cabinet-item {
-  filter: none;
+  opacity: 0.72;
 }
 
 .cabinet-item {
-  transition: border-color 0.22s ease, box-shadow 0.22s ease, filter 0.45s ease;
+  transition: border-color 0.22s ease, box-shadow 0.22s ease;
 }
 
 .cabinet-item.is-selected {
@@ -4977,24 +4775,26 @@ body {
 .mem-bgm-eq i {
   display: block;
   width: 2px;
-  height: 4px;
+  height: 10px;
   border-radius: 1px;
   background: #FFE5B4;
+  transform-origin: bottom center;
+  transform: scaleY(0.4);
   animation: memEqBar 0.78s ease-in-out infinite alternate;
 }
 
-.mem-bgm-eq i:nth-child(2) { animation-delay: 0.22s; height: 9px; }
-.mem-bgm-eq i:nth-child(3) { animation-delay: 0.44s; height: 6px; }
+.mem-bgm-eq i:nth-child(2) { animation-delay: 0.22s; transform: scaleY(0.9); }
+.mem-bgm-eq i:nth-child(3) { animation-delay: 0.44s; transform: scaleY(0.6); }
 
 .mem-bgm-btn.is-muted .mem-bgm-eq i {
   animation: none;
-  height: 2px;
+  transform: scaleY(0.2);
   opacity: 0.5;
 }
 
 @keyframes memEqBar {
-  from { height: 2.5px; }
-  to { height: 10px; }
+  from { transform: scaleY(0.25); }
+  to { transform: scaleY(1); }
 }
 
 .mem-bgm-upload {
@@ -6232,6 +6032,29 @@ function releaseCanvas(c) {
   } catch {}
 }
 
+const MAX_SHELF_THUMB_CACHE = 160;
+function setShelfThumbCache(origSrc, burl) {
+  if (!(window._shelfThumbCache instanceof Map)) window._shelfThumbCache = new Map();
+  const cache = window._shelfThumbCache;
+  if (cache.has(origSrc)) {
+    const prev = cache.get(origSrc);
+    if (prev && prev !== burl && prev.startsWith("blob:")) {
+      try { URL.revokeObjectURL(prev); } catch {}
+    }
+    cache.delete(origSrc);
+  }
+  while (cache.size >= MAX_SHELF_THUMB_CACHE) {
+    const oldestKey = cache.keys().next().value;
+    if (oldestKey === undefined) break;
+    const oldUrl = cache.get(oldestKey);
+    if (oldUrl && typeof oldUrl === "string" && oldUrl.startsWith("blob:")) {
+      try { URL.revokeObjectURL(oldUrl); } catch {}
+    }
+    cache.delete(oldestKey);
+  }
+  cache.set(origSrc, burl);
+}
+
 function clearShelfThumbCache(origSrc = null) {
   const cache = window._shelfThumbCache;
   if (!(cache instanceof Map)) return;
@@ -6358,7 +6181,8 @@ function compactImagesInState(obj) {
   }
 }
 
-// Tạo bản sao chỉ gồm chữ & số (bỏ ảnh) siêu nhẹ để cất dự phòng khẩn cấp vào localStorage
+let _shadowWriteFailed = false;
+// Tạo bản sao chỉ gồm chữ & số (bỏ ảnh & khoá bí mật) siêu nhẹ để cất dự phòng khẩn cấp vào localStorage
 function writeTextOnlyShadow(snapshot) {
   try {
     if (!(snapshot.series || []).length) {
@@ -6367,6 +6191,9 @@ function writeTextOnlyShadow(snapshot) {
     }
     const shadow = {
       ...snapshot,
+      geminiApiKey: "",
+      cloudUrl: "",
+      cloudAnonKey: "",
       images: {},
       series: (snapshot.series || []).map((s) => ({
         ...s,
@@ -6386,7 +6213,18 @@ function writeTextOnlyShadow(snapshot) {
       shadowSavedAt: new Date().toISOString(),
     };
     localStorage.setItem(TEXT_SHADOW_KEY, JSON.stringify(shadow));
-  } catch {}
+    _shadowWriteFailed = false;
+  } catch (err) {
+    _shadowWriteFailed = true;
+    console.warn("Shadow backup failed:", err);
+  }
+}
+
+function getMonthlyBudgetLimit() {
+  const raw = state?.budgetLimit;
+  if (raw === "" || raw === null || raw === undefined) return 1000000;
+  const n = Number(raw);
+  return Number.isFinite(n) && n >= 0 ? Math.round(n) : 1000000;
 }
 
 function readTextOnlyShadow() {
@@ -6453,8 +6291,6 @@ function migrateStateData(rawObj) {
           date: v.date || todayISO(),
           isLegacy: Boolean(v.isLegacy),
           image: v.image || "",
-          readState: v.readState || "Chưa đọc",
-          lentTo: v.lentTo || "",
           note: v.note || "",
           groupId: v.boxsetId || v.groupId || "",
           groupLabel: v.boxsetLabel || v.groupLabel || "",
@@ -6485,8 +6321,6 @@ function migrateStateData(rawObj) {
               memoryTag: v.memoryTag || "",
               isLegacy: Boolean(v.isLegacy),
               image: v.image || "",
-              readState: v.readState || "Chưa đọc",
-              lentTo: v.lentTo || "",
               note: v.note || "",
               groupId: v.groupId || v.boxsetId || "",
               groupLabel: v.groupLabel || v.boxsetLabel || "",
@@ -6984,6 +6818,19 @@ function updateUndoBtnUI() {
   if (undoStack.length === 0) hideUndoBtn();
 }
 
+function pruneUndoImageBank(keepCurrentOnly = false) {
+  const keepImg = collectImgKeysFromState(state);
+  if (!keepCurrentOnly) {
+    undoStack.forEach((e) => {
+      const ks = e.imgKeys || collectImgKeysFromState(e.snap);
+      ks.forEach((k) => keepImg.add(k));
+    });
+  }
+  Object.keys(undoImageBank).forEach((k) => {
+    if (!keepImg.has(k)) delete undoImageBank[k];
+  });
+}
+
 function pushUndo(label) {
   if (!appReady) return;
   compactImagesInState(state);
@@ -6992,11 +6839,10 @@ function pushUndo(label) {
     if (pool[k] && !undoImageBank[k]) undoImageBank[k] = pool[k];
   }
   const lightSnap = structuredClone({ ...state, images: {} });
-  undoStack.push({ label: label || "thao tác vừa rồi", snap: lightSnap });
+  const imgKeys = collectImgKeysFromState(lightSnap);
+  undoStack.push({ label: label || "thao tác vừa rồi", snap: lightSnap, imgKeys });
   if (undoStack.length > MAX_UNDO_STEPS) undoStack.shift();
-  const keepImg = collectImgKeysFromState(state);
-  undoStack.forEach((e) => collectImgKeysFromState(e.snap).forEach((k) => keepImg.add(k)));
-  Object.keys(undoImageBank).forEach((k) => { if (!keepImg.has(k)) delete undoImageBank[k]; });
+  pruneUndoImageBank();
   flashUndoBtnFor5s();
 }
 
@@ -7035,7 +6881,8 @@ function performUndo() {
     else if (state.images && state.images[k]) rebuiltPool[k] = state.images[k];
   });
   restored.images = rebuiltPool;
-  state = migrateStateData(restored);
+  state = keepLocalSecrets(migrateStateData(restored));
+  pruneUndoImageBank();
   stateRevision++;
   saveState();
   applyTheme();
@@ -8032,13 +7879,6 @@ function getSpecialBadgeLabel(sec, vol = null) {
   return "";
 }
 
-function isSpecialSeries(s) {
-  if (!s) return false;
-  if (s.category === "Artbook") return true;
-  if (HOLO_REGEX.test(`${s.title || ""} ${s.note || ""}`)) return true;
-  return (s.sections || []).some((sec) => isSpecialSection(sec));
-}
-
 function isSeriesFull(s) {
   if (!s) return false;
   if (s.status === "Đã full") return true;
@@ -8363,6 +8203,10 @@ function openModal(title, html, onMount, onClose = null) {
   if (!wasAlreadyOpen) SFX.open();
   modalBackdrop.classList.add("open");
   if (typeof stopCatLoop === "function") stopCatLoop();
+  if (typeof stopBudgetCatLoop === "function") stopBudgetCatLoop();
+  if (typeof stopHunterCatLoop === "function") stopHunterCatLoop();
+  if (typeof stopSearchMagnifierCat === "function") stopSearchMagnifierCat();
+  if (typeof stopCabinetOrbit === "function") stopCabinetOrbit();
 
   if (wasAlreadyOpen && isRichFx()) {
     modalBodyEl.classList.remove("step-in");
@@ -8392,6 +8236,7 @@ function closeModal() {
   };
   if (!isRichFx()) {
     modalBackdrop.classList.remove("open", "closing");
+    modalBodyEl.innerHTML = "";
     resumeVisibleCats();
     return;
   }
@@ -8399,6 +8244,7 @@ function closeModal() {
   clearTimeout(modalCloseTimer);
   modalCloseTimer = setTimeout(() => {
     modalBackdrop.classList.remove("open", "closing");
+    modalBodyEl.innerHTML = "";
     modalCloseTimer = null;
     resumeVisibleCats();
   }, 200);
@@ -8588,38 +8434,61 @@ function encodeCanvasOptimal(canvas, quality = 0.88, forceJpeg = false) {
   return canvas.toDataURL("image/jpeg", q);
 }
 
-// Đọc & nén ảnh chuẩn nét căng Retina (1080x1620 · WebP/JPEG 88%)
+// Đọc & nén ảnh chuẩn nét căng Retina (dùng ObjectURL tiết kiệm RAM + try/catch chống treo Promise)
 function compressImageFile(file, maxW = 760, maxH = 1140, quality = 0.85, forceJpeg = false) {
   return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => {
-      if (quality >= 1 && (!maxW || !maxH)) {
-        resolve(reader.result);
-        return;
+    if (!file) return reject(new Error("Thiếu file ảnh"));
+    if (quality >= 1 && (!maxW || !maxH)) {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result);
+      reader.onerror = reject;
+      reader.readAsDataURL(file);
+      return;
+    }
+    let objUrl = "";
+    try {
+      objUrl = URL.createObjectURL(file);
+    } catch (err) {
+      return reject(err);
+    }
+    const revoke = () => {
+      if (objUrl) {
+        try { URL.revokeObjectURL(objUrl); } catch {}
+        objUrl = "";
       }
-      const img = new Image();
-      img.onload = () => {
-        let w = img.width;
-        let h = img.height;
+    };
+    const img = new Image();
+    img.onload = () => {
+      let canvas = null;
+      try {
+        let w = img.naturalWidth || img.width;
+        let h = img.naturalHeight || img.height;
         const ratio = maxW && maxH ? Math.min(maxW / w, maxH / h, 1) : 1;
         w = Math.max(1, Math.round(w * ratio));
         h = Math.max(1, Math.round(h * ratio));
-        const canvas = document.createElement("canvas");
+        canvas = document.createElement("canvas");
         canvas.width = w;
         canvas.height = h;
         const ctx = canvas.getContext("2d");
+        if (!ctx) throw new Error("Không khởi tạo được canvas 2D");
         ctx.fillStyle = "#FFFFFF";
         ctx.fillRect(0, 0, w, h);
         ctx.drawImage(img, 0, 0, w, h);
         const out = encodeCanvasOptimal(canvas, quality, forceJpeg);
         releaseCanvas(canvas);
+        revoke();
         resolve(out);
-      };
-      img.onerror = reject;
-      img.src = reader.result;
+      } catch (err) {
+        releaseCanvas(canvas);
+        revoke();
+        reject(err);
+      }
     };
-    reader.onerror = reject;
-    reader.readAsDataURL(file);
+    img.onerror = (err) => {
+      revoke();
+      reject(err || new Error("Không đọc được ảnh"));
+    };
+    img.src = objUrl;
   });
 }
 
@@ -8954,16 +8823,32 @@ function openImageCropper(file, opts = {}) {
 function applyCropParamsToFile(file, meta) {
   return new Promise((resolve) => {
     if (!file || !meta) return resolve(null);
-    const reader = new FileReader();
-    reader.onerror = () => resolve(null);
-    reader.onload = () => {
-      const img = new Image();
-      img.onerror = () => resolve(null);
-      img.onload = () => {
+    let objUrl = "";
+    try {
+      objUrl = URL.createObjectURL(file);
+    } catch {
+      return resolve(null);
+    }
+    const revoke = () => {
+      if (objUrl) {
+        try { URL.revokeObjectURL(objUrl); } catch {}
+        objUrl = "";
+      }
+    };
+    const img = new Image();
+    img.onerror = () => {
+      revoke();
+      resolve(null);
+    };
+    img.onload = () => {
+      let outCanvas = null;
+      try {
+        const iw = img.naturalWidth || img.width;
+        const ih = img.naturalHeight || img.height;
         const rotation = meta.rotation || 0;
         const swapped = rotation % 180 !== 0;
-        const rw = swapped ? img.height : img.width;
-        const rh = swapped ? img.width : img.height;
+        const rw = swapped ? ih : iw;
+        const rh = swapped ? iw : ih;
         const effAspect = meta.aspect > 0 ? meta.aspect : rw / rh;
         const maxW = meta.maxW || 760;
         const maxH = meta.maxH || 1140;
@@ -8975,10 +8860,11 @@ function applyCropParamsToFile(file, meta) {
           outH = maxH;
           outW = Math.round(outH * effAspect);
         }
-        const outCanvas = document.createElement("canvas");
+        outCanvas = document.createElement("canvas");
         outCanvas.width = Math.max(1, outW);
         outCanvas.height = Math.max(1, outH);
         const octx = outCanvas.getContext("2d");
+        if (!octx) throw new Error("No 2D context");
         octx.fillStyle = "#FFFFFF";
         octx.fillRect(0, 0, outCanvas.width, outCanvas.height);
 
@@ -8997,19 +8883,23 @@ function applyCropParamsToFile(file, meta) {
         octx.rotate((rotation * Math.PI) / 180);
         octx.drawImage(
           img,
-          (-img.width * totalScale) / 2,
-          (-img.height * totalScale) / 2,
-          img.width * totalScale,
-          img.height * totalScale
+          (-iw * totalScale) / 2,
+          (-ih * totalScale) / 2,
+          iw * totalScale,
+          ih * totalScale
         );
         octx.restore();
         const outData = encodeCanvasOptimal(outCanvas, quality);
         releaseCanvas(outCanvas);
+        revoke();
         resolve(outData);
-      };
-      img.src = reader.result;
+      } catch {
+        releaseCanvas(outCanvas);
+        revoke();
+        resolve(null);
+      }
     };
-    reader.readAsDataURL(file);
+    img.src = objUrl;
   });
 }
 
@@ -9051,8 +8941,6 @@ function addBatchVolumesToSection(section, { from, to, priceMode, coverInput, pa
       memoryTag: memoryTag || "",
       isLegacy: Boolean(isLegacy),
       image: image || "",
-      readState: "Chưa đọc",
-      lentTo: "",
       note: note || "",
       groupId,
       groupLabel,
@@ -9157,14 +9045,17 @@ function renderBooks() {
     return true;
   });
 
-  // Sắp xếp danh sách
+  // Sắp xếp danh sách (tính sẵn Map 1 lần tránh gọi getAllSeriesVolumes lặp trong comparator)
   if (filters.bookSort === "name") {
     list = [...list].sort((a, b) => VI_COLLATOR.compare(a.title || "", b.title || ""));
   } else if (filters.bookSort === "vols") {
-    list = [...list].sort((a, b) => getAllSeriesVolumes(b).length - getAllSeriesVolumes(a).length);
+    const cntMap = new Map(list.map((x) => [x.id, getAllSeriesVolumes(x).length]));
+    list = [...list].sort((a, b) => (cntMap.get(b.id) || 0) - (cntMap.get(a.id) || 0));
   } else if (filters.bookSort === "spent") {
-    const sumS = (x) => getAllSeriesVolumes(x).reduce((acc, v) => acc + (Number(v.paidPrice) || 0), 0);
-    list = [...list].sort((a, b) => sumS(b) - sumS(a));
+    const spentMap = new Map(
+      list.map((x) => [x.id, getAllSeriesVolumes(x).reduce((acc, v) => acc + (Number(v.paidPrice) || 0), 0)])
+    );
+    list = [...list].sort((a, b) => (spentMap.get(b.id) || 0) - (spentMap.get(a.id) || 0));
   }
 
   const totalVols = list.reduce((a, s) => a + getAllSeriesVolumes(s).length, 0);
@@ -9330,32 +9221,47 @@ function renderBooks() {
     }
     container.innerHTML = shelfHtml;
 
-    // Nén ảnh gáy siêu gọn 64x192 (vừa đủ nét rõ cho gáy bé 48x170px, nhẹ hơn ảnh gốc ~70 lần) + vẽ gộp luôn lớp bóng gáy vào ảnh -> 0 lớp gradient đè trên GPU!
+    // Nén ảnh gáy siêu gọn + chống chồng chéo chuỗi shrinkStep khi renderBooks chạy liên tục
+    window._shelfShrinkGen = (window._shelfShrinkGen || 0) + 1;
+    const myShrinkGen = window._shelfShrinkGen;
+    if (window._shelfShrinkTimer) {
+      clearTimeout(window._shelfShrinkTimer);
+      window._shelfShrinkTimer = null;
+    }
     const spineImgsToShrink = [...container.querySelectorAll(".sp-cover-full img[data-orig-cov]")];
     if (spineImgsToShrink.length) {
       let shIdx = 0;
       const shrinkStep = () => {
+        if (myShrinkGen !== window._shelfShrinkGen) return;
         const end = Math.min(shIdx + 4, spineImgsToShrink.length);
         for (; shIdx < end; shIdx++) {
           const imEl = spineImgsToShrink[shIdx];
+          if (!imEl.isConnected) continue;
           const origSrc = imEl.dataset.origCov;
           if (!origSrc) continue;
           const cached = window._shelfThumbCache.get(origSrc);
           if (cached) {
-            if (imEl.isConnected) {
-              imEl.src = cached;
-              imEl.style.opacity = "1";
-              imEl.removeAttribute("data-orig-cov");
-            }
+            imEl.src = cached;
+            imEl.style.opacity = "1";
+            imEl.removeAttribute("data-orig-cov");
             continue;
           }
           const tmp = new Image();
           tmp.decoding = "async";
           tmp.onload = () => {
+            if (myShrinkGen !== window._shelfShrinkGen || !imEl.isConnected) return;
+            const existingCached = window._shelfThumbCache.get(origSrc);
+            if (existingCached) {
+              imEl.src = existingCached;
+              imEl.style.opacity = "1";
+              imEl.removeAttribute("data-orig-cov");
+              return;
+            }
+            let cvSrc = null, cvH = null, cv = null;
             try {
               const tw = 144, th = 432, pad = 4;
               const sw = tw + pad * 2, sh = th + pad * 2;
-              const cvSrc = document.createElement("canvas");
+              cvSrc = document.createElement("canvas");
               cvSrc.width = sw; cvSrc.height = sh;
               const cs = cvSrc.getContext("2d");
               cs.imageSmoothingEnabled = true;
@@ -9365,7 +9271,6 @@ function renderBooks() {
               const dh = tmp.naturalHeight * sc;
               cs.drawImage(tmp, (sw - dw) * 0.5, (sh - dh) * 0.22, dw, dh);
 
-              // Xoá phông cực nhẹ 2 pha (Gaussian đối xứng chuẩn trên mọi trình duyệt iOS/PC, 0% lag GPU lúc chạy)
               const taps = [
                 [0, 1.0],
                 [-1.6, 0.4074],
@@ -9373,14 +9278,14 @@ function renderBooks() {
                 [-3.2, 0.1364],
                 [3.2, 0.12],
               ];
-              const cvH = document.createElement("canvas");
+              cvH = document.createElement("canvas");
               cvH.width = sw; cvH.height = sh;
               const ch = cvH.getContext("2d");
               for (let k = 0; k < taps.length; k++) {
                 ch.globalAlpha = taps[k][1];
                 ch.drawImage(cvSrc, taps[k][0], 0);
               }
-              const cv = document.createElement("canvas");
+              cv = document.createElement("canvas");
               cv.width = tw; cv.height = th;
               const c2 = cv.getContext("2d");
               for (let k = 0; k < taps.length; k++) {
@@ -9389,7 +9294,6 @@ function renderBooks() {
               }
               c2.globalAlpha = 1;
 
-              // Vẽ gộp luôn bóng trụ ngang + lớp dịu nền dọc vào thẳng ảnh -> chữ trắng nổi rõ không cần đóng khung đen!
               const hGrad = c2.createLinearGradient(0, 0, tw, 0);
               hGrad.addColorStop(0, "rgba(255,255,255,0.22)");
               hGrad.addColorStop(0.14, "rgba(255,255,255,0)");
@@ -9403,30 +9307,36 @@ function renderBooks() {
               vGrad.addColorStop(1, "rgba(12,10,8,0.48)");
               c2.fillStyle = vGrad;
               c2.fillRect(0, 0, tw, th);
-              releaseCanvas(cvSrc);
-              releaseCanvas(cvH);
+              releaseCanvas(cvSrc); cvSrc = null;
+              releaseCanvas(cvH); cvH = null;
               cv.toBlob((blob) => {
-                releaseCanvas(cv);
+                releaseCanvas(cv); cv = null;
                 if (!blob) return;
-                const prevUrl = window._shelfThumbCache.get(origSrc);
-                if (prevUrl && prevUrl.startsWith("blob:")) {
-                  try { URL.revokeObjectURL(prevUrl); } catch {}
+                // Nếu luồng khác đã kịp tạo cache cho cùng origSrc -> dùng lại luôn, KHÔNG revoke blob đang gắn trên DOM!
+                let burl = window._shelfThumbCache.get(origSrc);
+                if (!burl) {
+                  burl = URL.createObjectURL(blob);
+                  setShelfThumbCache(origSrc, burl);
                 }
-                const burl = URL.createObjectURL(blob);
-                window._shelfThumbCache.set(origSrc, burl);
-                if (imEl.isConnected) {
+                if (myShrinkGen === window._shelfShrinkGen && imEl.isConnected) {
                   imEl.src = burl;
                   imEl.style.opacity = "1";
                   imEl.removeAttribute("data-orig-cov");
                 }
               }, "image/jpeg", 0.88);
-            } catch {}
+            } catch {
+              releaseCanvas(cvSrc);
+              releaseCanvas(cvH);
+              releaseCanvas(cv);
+            }
           };
           tmp.src = origSrc;
         }
-        if (shIdx < spineImgsToShrink.length) setTimeout(shrinkStep, 35);
+        if (shIdx < spineImgsToShrink.length && myShrinkGen === window._shelfShrinkGen) {
+          window._shelfShrinkTimer = setTimeout(shrinkStep, 35);
+        }
       };
-      setTimeout(shrinkStep, 20);
+      window._shelfShrinkTimer = setTimeout(shrinkStep, 20);
     }
 
     // Nhuộm màu gáy từ ảnh bìa thật (dùng Map O(1) thay vì list.find O(n²))
@@ -11078,8 +10988,12 @@ function openBatchDateModal(seriesId, sectionId = null) {
     const getBatchTargets = () => {
       if (batchScope === "all") return entries.map((e) => e.vol);
       if (batchScope === "range") {
-        const f = Number(fromIn.value);
-        const t = Number(toIn.value);
+        const rawF = String(fromIn.value ?? "").trim();
+        const rawT = String(toIn.value ?? "").trim();
+        if (rawF === "" && rawT === "") return [];
+        const f = rawF === "" ? Number(rawT) : Number(rawF);
+        const t = rawT === "" ? f : Number(rawT);
+        if (!Number.isFinite(f) || !Number.isFinite(t)) return [];
         const lo = Math.min(f, t);
         const hi = Math.max(f, t);
         return entries.filter((e) => {
@@ -11486,17 +11400,19 @@ function openVolumeForm(seriesId, sectionId, volId = null, prefillVolNum = null)
         memoryTag: (fd.get("memoryTag") || "").trim(),
         isLegacy: Boolean(volLegacyChk && volLegacyChk.checked),
         image: currentImg,
-        readState: v?.readState || "",
-        lentTo: v?.lentTo || "",
         note: (fd.get("note") || "").trim(),
         groupId: v?.groupId || "",
         groupLabel: v?.groupLabel || "",
       };
       sec.volumes = sec.volumes || [];
+      if (!v && sec.volumes.some((x) => Number(x.number) === rec.number)) {
+        if (!confirm(`Mục "${sec.name}" đã có Tập ${rec.number}. Bạn vẫn muốn thêm 1 cuốn Tập ${rec.number} nữa?`)) return;
+      }
       if (v) {
         pushUndo(`sửa tập ${v.number} (${s.title})`);
         const idx = sec.volumes.findIndex((x) => x.id === volId);
-        sec.volumes[idx] = rec;
+        if (idx >= 0) sec.volumes[idx] = rec;
+        else sec.volumes.push(rec);
       } else {
         pushUndo(`thêm tập ${rec.number} (${s.title})`);
         sec.volumes.push(rec);
@@ -11745,9 +11661,18 @@ function openBulkVolumeForm(seriesId, sectionId) {
       e.preventDefault();
       const f = Math.round(Number(form.from.value));
       const t = Math.round(Number(form.to.value));
-      if (t < f || t - f > 150) {
+      if (!Number.isFinite(f) || !Number.isFinite(t) || t < f || t - f > 150) {
         showToast("Khoảng tập không hợp lệ (tối đa 150 tập/lần).");
         return;
+      }
+      const dupNums = [];
+      const existSet = new Set((sec.volumes || []).map((x) => Number(x.number)));
+      for (let n = f; n <= t; n++) {
+        if (existSet.has(n)) dupNums.push(n);
+      }
+      if (dupNums.length) {
+        const previewDup = dupNums.slice(0, 6).join(", ") + (dupNums.length > 6 ? `… (+${dupNums.length - 6})` : "");
+        if (!confirm(`Mục "${sec.name}" đã có sẵn Tập ${previewDup}. Vẫn muốn thêm trùng?`)) return;
       }
       const isTotal = modeSel.value === "total";
       pushUndo(`thêm tập ${f}–${t} (${s.title})`);
@@ -12156,8 +12081,6 @@ function openBatchAttachImagesModal(seriesId, sectionId) {
                 date: todayISO(),
                 isLegacy: false,
                 image: dataUrl,
-                readState: "",
-                lentTo: "",
                 note: "",
                 groupId: "",
                 groupLabel: "",
@@ -13622,8 +13545,6 @@ function openMultiCoverConfirmModal(results, opts = {}) {
             date: todayISO(),
             isLegacy: false,
             image: r.coverData,
-            readState: "Chưa đọc",
-            lentTo: "",
             note: "",
             groupId: "",
             groupLabel: "",
@@ -14096,8 +14017,6 @@ function openQuickCoverConfirmModal(info, initialCoverData = "", initialCoverFil
           date: todayISO(),
           isLegacy,
           image: currentCoverData,
-          readState: "Chưa đọc",
-          lentTo: "",
           note,
           groupId: "",
           groupLabel: "",
@@ -16844,11 +16763,6 @@ function openGiftItemForm(groupId, giftId = null) {
 /* ===== news.js (Tab 3: Săn kèo / Wishlist & Lấp lỗ) ===== */
 "use strict";
 
-function fetchNews() {
-  // Đã chuyển Tab 3 sang Săn kèo / Wishlist (không tốn API)
-  renderNews();
-}
-
 function countdownText(dateStr) {
   if (!dateStr) return "";
   const target = new Date(dateStr + "T00:00:00");
@@ -17594,19 +17508,52 @@ function openQuickImportFromNews(item) {
       if (!name) return;
       const coverPrice = Math.max(0, Number(fd.get("coverPrice")) || 0);
       const paidPrice = Math.max(0, Number(fd.get("paidPrice")) || 0);
-      if (fd.get("target") === "book") {
-        const chkFrom = Number(fd.get("volFrom")) || 1;
-        const chkTo = (fd.get("volTo") || "").trim();
-        if (chkTo && Number(chkTo) > chkFrom && Math.round(Number(chkTo)) - Math.round(chkFrom) > 150) {
+      const isBookTarget = fd.get("target") === "book";
+      const rawFromStr = String(fd.get("volFrom") ?? "").trim();
+      const rawToStr = String(fd.get("volTo") ?? "").trim();
+      const parsedFrom = rawFromStr === "" ? 1 : Number(rawFromStr);
+      const parsedTo = rawToStr === "" ? null : Number(rawToStr);
+      if (isBookTarget) {
+        if (!Number.isFinite(parsedFrom)) {
           SFX.error();
-          showToast("Khoảng tập quá lớn (tối đa 150 tập/lần nhập).");
+          showToast("Số tập bắt đầu không hợp lệ.");
           return;
+        }
+        if (parsedTo !== null) {
+          if (!Number.isFinite(parsedTo) || parsedTo < parsedFrom) {
+            SFX.error();
+            showToast("Đến tập phải lớn hơn hoặc bằng Từ tập.");
+            return;
+          }
+          if (Math.round(parsedTo) - Math.round(parsedFrom) > 150) {
+            SFX.error();
+            showToast("Khoảng tập quá lớn (tối đa 150 tập/lần nhập).");
+            return;
+          }
+        }
+        const preSeries = pickedSeries || state.series.find((s) => normVN(s.title) === normVN(name));
+        const preSecName = (fd.get("sectionName") || "Bản thường").trim();
+        const preSec = preSeries ? (preSeries.sections || []).find((x) => normVN(x.name) === normVN(preSecName)) : null;
+        if (preSec && (preSec.volumes || []).length) {
+          const exSet = new Set(preSec.volumes.map((x) => Number(x.number)));
+          const dupList = [];
+          if (parsedTo !== null && parsedTo > parsedFrom) {
+            for (let n = Math.round(parsedFrom); n <= Math.round(parsedTo); n++) {
+              if (exSet.has(n)) dupList.push(n);
+            }
+          } else if (exSet.has(parsedFrom)) {
+            dupList.push(parsedFrom);
+          }
+          if (dupList.length) {
+            const dupTxt = dupList.slice(0, 6).join(", ") + (dupList.length > 6 ? `… (+${dupList.length - 6})` : "");
+            if (!confirm(`Mục "${preSecName}" đã có sẵn Tập ${dupTxt}. Vẫn muốn nhập thêm?`)) return;
+          }
         }
       }
       const carriedImg = item.image && fd.get("carryPinImg") ? item.image : "";
       pushUndo(`nhập kho nhanh "${name}"`);
 
-      if (fd.get("target") === "book") {
+      if (isBookTarget) {
         let existing = pickedSeries || state.series.find((s) => normVN(s.title) === normVN(name));
         if (!existing) {
           existing = {
@@ -17632,9 +17579,9 @@ function openQuickImportFromNews(item) {
           sec = { id: uid(), name: secName, image: "", note: "", volumes: [] };
           existing.sections.push(sec);
         }
-        const f = Number(fd.get("volFrom")) || 1;
-        const rawTo = (fd.get("volTo") || "").trim();
-        if (rawTo && Number(rawTo) > f) {
+        const f = parsedFrom;
+        const rawTo = rawToStr;
+        if (parsedTo !== null && parsedTo > f) {
           addBatchVolumesToSection(sec, {
             from: f,
             to: Number(rawTo),
@@ -17789,6 +17736,8 @@ function computePhysicalStats() {
 function renderSpending(animateSpending = false) {
   let bookPaid = 0;
   let bookCover = 0;
+  let saleCover = 0;
+  let salePaid = 0;
   let merchPaid = 0;
   const pubTotals = { Trẻ: 0, "Kim Đồng": 0, IPM: 0, "Nhã Nam": 0, Khác: 0 };
   const catTotals = { Manga: 0, "Light Novel": 0, Sách: 0, Artbook: 0, "Quà & Đồ": 0 };
@@ -17816,6 +17765,10 @@ function renderSpending(animateSpending = false) {
       const c = Number(v.coverPrice) || 0;
       bookPaid += p;
       bookCover += c;
+      if (c > 0 && p > 0) {
+        saleCover += c;
+        salePaid += p;
+      }
       pubTotals[pubKey] += p;
       catTotals[catKey] += p;
       if (v.isLegacy) {
@@ -17846,7 +17799,7 @@ function renderSpending(animateSpending = false) {
   });
 
   const totalPaid = bookPaid + merchPaid;
-  const savedDiff = bookCover - bookPaid;
+  const savedDiff = saleCover - salePaid;
   const pinnedTotal = state.pinned.reduce((a, p) => a + (Number(p.estPrice) || 0), 0);
 
   const kpiWrap = document.getElementById("spendingKpis");
@@ -17912,10 +17865,10 @@ function renderSpending(animateSpending = false) {
       : "Thêm truyện hoặc sách để xem tủ của bạn dài bao nhiêu mét và nặng mấy ký giấy!";
   }
 
-  // Budget month
+  // Budget month (hỗ trợ cả hạn mức 0đ)
   const thisMonthSpent = monthTotals[currentYM] || 0;
-  const limit = Number(state.budgetLimit) || 1000000;
-  const pct = Math.min(100, Math.round((thisMonthSpent / Math.max(1, limit)) * 100));
+  const limit = getMonthlyBudgetLimit();
+  const pct = limit === 0 ? (thisMonthSpent > 0 ? 100 : 0) : Math.min(100, Math.round((thisMonthSpent / limit) * 100));
   document.getElementById("budgetMonthTitle").textContent = `Hạn mức tháng ${currentYM.slice(5)}/${currentYM.slice(0, 4)}`;
   document.getElementById("budgetSpentText").textContent = fmtMoney(thisMonthSpent);
   document.getElementById("budgetLimitText").textContent = `/ ${fmtMoney(limit)}`;
@@ -17931,7 +17884,8 @@ function renderSpending(animateSpending = false) {
     legacyVols || legacyGifts
       ? ` · Đã tách ${legacyVols} tập${legacyGifts ? ` & ${legacyGifts} quà` : ""} mua từ trước (${fmtMoney(legacyPaid)}).`
       : "";
-  if (typeof updateBudgetVaultCat === "function") updateBudgetVaultCat(thisMonthSpent / Math.max(1, limit));
+  const catRatio = limit === 0 ? (thisMonthSpent > 0 ? 1.2 : 0) : thisMonthSpent / limit;
+  if (typeof updateBudgetVaultCat === "function") updateBudgetVaultCat(catRatio);
   document.getElementById("budgetNote").textContent =
     (thisMonthSpent > limit
       ? `Đã vượt hạn mức tháng ${fmtMoney(thisMonthSpent - limit)}.`
@@ -18389,7 +18343,7 @@ function openSettingsModal() {
       const bytes = estimateStateBytes(state);
       const mb = (bytes / (1024 * 1024)).toFixed(2);
       const imgCount = Object.keys(state.images || {}).length;
-      healthEl.textContent = `Kho lưu: ${storageEngine} · Đang dùng ${mb} MB (${imgCount} ảnh riêng biệt)`;
+      healthEl.textContent = `Kho lưu: ${storageEngine} · Đang dùng ${mb} MB (${imgCount} ảnh riêng biệt)${_shadowWriteFailed ? " · ⚠ Bản chữ dự phòng bị đầy bộ nhớ đệm" : ""}`;
     };
     refreshStorageHealthBox();
     const setUndoBtn = body.querySelector("#settingsUndoBtn");
@@ -18683,19 +18637,49 @@ async function optimizeAllImagesInState(targetState, onProgress = null) {
   compactImagesInState(targetState);
   const pool = targetState.images || {};
   const keys = Object.keys(pool);
+  const keyRemap = new Map();
   let optimizedCount = 0;
   for (let i = 0; i < keys.length; i++) {
     const k = keys[i];
     const orig = pool[k];
     if (typeof onProgress === "function") onProgress(i + 1, keys.length);
     if (orig && orig.length >= 180000) {
-      pool[k] = await recompressDataUrl(orig, 760, 1140, 0.85);
-      if (pool[k].length < orig.length) {
+      const nextUrl = await recompressDataUrl(orig, 760, 1140, 0.85);
+      if (nextUrl.length < orig.length) {
+        const newKey = hashStringFast(nextUrl);
+        pool[newKey] = nextUrl;
+        if (newKey !== k) {
+          keyRemap.set(k, newKey);
+          delete pool[k];
+        }
         optimizedCount++;
         savedIdbImgKeys.delete(k);
+        savedIdbImgKeys.delete(newKey);
         invalidateImgBlobCache(k);
       }
     }
+  }
+  if (keyRemap.size > 0) {
+    const remapRef = (ref) => {
+      if (typeof ref === "string" && ref.startsWith("img:")) {
+        const mapped = keyRemap.get(ref.slice(4));
+        if (mapped) return "img:" + mapped;
+      }
+      return ref;
+    };
+    (targetState.series || []).forEach((s) => {
+      s.cover = remapRef(s.cover);
+      (s.sections || []).forEach((sec) => {
+        sec.image = remapRef(sec.image);
+        (sec.volumes || []).forEach((v) => { v.image = remapRef(v.image); });
+      });
+    });
+    (targetState.giftGroups || []).forEach((g) => {
+      g.cover = remapRef(g.cover);
+      (g.gifts || []).forEach((it) => { it.image = remapRef(it.image); });
+    });
+    (targetState.pinned || []).forEach((p) => { p.image = remapRef(p.image); });
+    compactImagesInState(targetState);
   }
   return { total: keys.length, optimizedCount };
 }
@@ -18779,6 +18763,7 @@ document.getElementById("importFileInput").addEventListener("change", async (e) 
       invalidateImgBlobCache();
       savedIdbImgKeys.clear();
       state = migrated;
+      pruneUndoImageBank();
       saveState();
       applyTheme();
       applyFxLevel();
@@ -18811,6 +18796,7 @@ document.getElementById("importFileInput").addEventListener("change", async (e) 
       invalidateImgBlobCache();
       savedIdbImgKeys.clear();
       state = migrated;
+      pruneUndoImageBank();
       saveState();
       applyTheme();
       applyFxLevel();
@@ -18825,6 +18811,7 @@ document.getElementById("importFileInput").addEventListener("change", async (e) 
       invalidateImgBlobCache();
       savedIdbImgKeys.clear();
       state = migrated;
+      pruneUndoImageBank();
       saveState();
       applyTheme();
       applyFxLevel();
@@ -18956,7 +18943,7 @@ let _budgetOverCache = { ym: "", rev: -1, limit: -1, val: false };
 function isOverMonthlyBudget() {
   const now = new Date();
   const ym = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
-  const limit = Number(state.budgetLimit) || 1000000;
+  const limit = getMonthlyBudgetLimit();
   if (_budgetOverCache.rev === stateRevision && _budgetOverCache.ym === ym && _budgetOverCache.limit === limit) {
     return _budgetOverCache.val;
   }
@@ -20515,9 +20502,19 @@ tabButtons.forEach((btn, idx) => {
     updateTabIndicator(idx);
     document.querySelectorAll(".view").forEach((v) => v.classList.toggle("active", v.id === `view-${tab}`));
     window.scrollTo({ top: 0, behavior: isRichFx() ? "smooth" : "auto" });
-    if (tab === "spending") renderSpending(true);
-    if (tab === "news") renderNews();
+    if (tab === "spending") {
+      _dirtyTabs.spending = false;
+      renderSpending(true);
+    }
+    if (tab === "news") {
+      _dirtyTabs.news = false;
+      renderNews();
+    }
     if (tab === "books") {
+      if (_dirtyTabs.books) {
+        _dirtyTabs.books = false;
+        renderBooks();
+      }
       resizeCatCanvas();
       ensureCatLoop();
       checkCapooBudgetMood();
@@ -20532,8 +20529,12 @@ tabButtons.forEach((btn, idx) => {
       document.getElementById("booksFabBtn")?.setAttribute("aria-expanded", "false");
     }
     if (tab === "merch") {
-      if ((state.merchView || "list") !== "gallery") renderMerch();
-      else resumeCabinetOrbitIfVisible();
+      if ((state.merchView || "list") !== "gallery" || _dirtyTabs.merch) {
+        _dirtyTabs.merch = false;
+        renderMerch();
+      } else {
+        resumeCabinetOrbitIfVisible();
+      }
     } else stopCabinetOrbit();
   });
 });
@@ -20646,10 +20647,12 @@ document.getElementById("addGiftGroupBtn").addEventListener("click", () => openG
 document.getElementById("manualPinBtn").addEventListener("click", () => openManualPinForm());
 
 document.getElementById("editBudgetBtn").addEventListener("click", () => {
-  const val = prompt("Nhập hạn mức chi tiêu tháng (VNĐ):", String(state.budgetLimit || 1000000));
+  const val = prompt("Nhập hạn mức chi tiêu tháng (VNĐ, có thể đặt 0):", String(getMonthlyBudgetLimit()));
   if (val === null) return;
-  const num = Number(val.replace(/[^\d]/g, ""));
-  if (num > 0) {
+  const digits = val.replace(/[^\d]/g, "");
+  if (!digits) return;
+  const num = Number(digits);
+  if (Number.isFinite(num) && num >= 0) {
     state.budgetLimit = num;
     saveState();
     renderSpending();
@@ -20774,15 +20777,18 @@ document.getElementById("newsScopeSwitch").addEventListener("click", (e) => {
   renderNews();
 });
 
+const _dirtyTabs = { books: false, merch: false, news: false, spending: false };
+
 function renderAll() {
   updateHeaderSummary();
   document.querySelectorAll("#bookViewSeg button").forEach((b) =>
     b.classList.toggle("active", b.dataset.mode === state.bookView)
   );
-  renderBooks();
-  renderMerch();
-  renderNews();
-  renderSpending();
+  const activeView = document.querySelector(".view.active")?.id || "view-books";
+  if (activeView === "view-books") { _dirtyTabs.books = false; renderBooks(); } else _dirtyTabs.books = true;
+  if (activeView === "view-merch" || (state.merchView || "list") === "gallery") { _dirtyTabs.merch = false; renderMerch(); } else _dirtyTabs.merch = true;
+  if (activeView === "view-news") { _dirtyTabs.news = false; renderNews(); } else _dirtyTabs.news = true;
+  if (activeView === "view-spending") { _dirtyTabs.spending = false; renderSpending(); } else _dirtyTabs.spending = true;
 }
 
 function showStorageBlocker(msg) {
@@ -21545,8 +21551,26 @@ function updateBudgetVaultCat(ratio) {
   ensureBudgetCatLoop();
 }
 
+let _budgetCatInView = true;
+let _budgetCatObs = null;
+function stopBudgetCatLoop() {
+  if (budgetCat.rafId !== null) {
+    cancelAnimationFrame(budgetCat.rafId);
+    budgetCat.rafId = null;
+  }
+}
+
 function ensureBudgetCatLoop() {
-  if (budgetCat.rafId !== null) return;
+  const wrapEl = document.getElementById("budgetCatWrap");
+  if (wrapEl && !_budgetCatObs && typeof IntersectionObserver === "function") {
+    _budgetCatObs = new IntersectionObserver((entries) => {
+      _budgetCatInView = Boolean(entries[0]?.isIntersecting);
+      if (_budgetCatInView) ensureBudgetCatLoop();
+      else stopBudgetCatLoop();
+    }, { rootMargin: "20px 0px" });
+    _budgetCatObs.observe(wrapEl);
+  }
+  if (budgetCat.rafId !== null || !_budgetCatInView) return;
   const view = document.getElementById("view-spending");
   if (!view || !view.classList.contains("active") || state.catEnabled === false || document.hidden || (modalBackdrop && modalBackdrop.classList.contains("open"))) return;
   budgetCat.lastTs = performance.now();
@@ -21554,18 +21578,12 @@ function ensureBudgetCatLoop() {
   const tick = (now) => {
     const spView = document.getElementById("view-spending");
     const canvas = document.getElementById("budgetCatCanvas");
-    if (!spView || !spView.classList.contains("active") || !canvas || state.catEnabled === false || document.hidden || (modalBackdrop && modalBackdrop.classList.contains("open"))) {
+    if (!spView || !spView.classList.contains("active") || !canvas || !_budgetCatInView || state.catEnabled === false || document.hidden || (modalBackdrop && modalBackdrop.classList.contains("open"))) {
       budgetCat.rafId = null;
       return;
     }
     const isCalmBudget = !budgetCat.isPetting && budgetCat.hopTimer <= 0 && budgetCat.bellyTimer <= 0;
     if (isCalmBudget && now - budgetCat.lastTs < 32) {
-      budgetCat.rafId = requestAnimationFrame(tick);
-      return;
-    }
-    const rect = canvas.getBoundingClientRect();
-    if (rect.bottom < -12 || rect.top > window.innerHeight + 12) {
-      budgetCat.lastTs = now;
       budgetCat.rafId = requestAnimationFrame(tick);
       return;
     }
@@ -21903,6 +21921,13 @@ function triggerHunterTired() {
   ensureHunterCatLoop();
 }
 
+function stopHunterCatLoop() {
+  if (hunterCat.rafId !== null) {
+    cancelAnimationFrame(hunterCat.rafId);
+    hunterCat.rafId = null;
+  }
+}
+
 function ensureHunterCatLoop() {
   const stage = document.getElementById("hunterCatStage");
   if (stage) stage.style.paddingTop = state.catEnabled === false ? "0" : "34px";
@@ -21924,7 +21949,16 @@ function ensureHunterCatLoop() {
       },
     });
   }
-  if (hunterCat.rafId !== null) return;
+  if (stage && !hunterCat._io && typeof IntersectionObserver === "function") {
+    hunterCat._inView = true;
+    hunterCat._io = new IntersectionObserver((entries) => {
+      hunterCat._inView = Boolean(entries[0]?.isIntersecting);
+      if (hunterCat._inView) ensureHunterCatLoop();
+      else stopHunterCatLoop();
+    }, { rootMargin: "20px 0px" });
+    hunterCat._io.observe(stage);
+  }
+  if (hunterCat.rafId !== null || hunterCat._inView === false) return;
   const view = document.getElementById("view-news");
   if (!view || !view.classList.contains("active") || state.catEnabled === false || document.hidden || (modalBackdrop && modalBackdrop.classList.contains("open"))) return;
   hunterCat.lastTs = performance.now();
@@ -21932,18 +21966,12 @@ function ensureHunterCatLoop() {
   const tick = (now) => {
     const nView = document.getElementById("view-news");
     const canvas = document.getElementById("hunterCatCanvas");
-    if (!nView || !nView.classList.contains("active") || !canvas || state.catEnabled === false || document.hidden || (modalBackdrop && modalBackdrop.classList.contains("open"))) {
+    if (!nView || !nView.classList.contains("active") || !canvas || hunterCat._inView === false || state.catEnabled === false || document.hidden || (modalBackdrop && modalBackdrop.classList.contains("open"))) {
       hunterCat.rafId = null;
       return;
     }
     const isCalmHunter = !hunterCat.isPetting && hunterCat.phase === "type";
     if (isCalmHunter && now - hunterCat.lastTs < 32) {
-      hunterCat.rafId = requestAnimationFrame(tick);
-      return;
-    }
-    const rect = canvas.getBoundingClientRect();
-    if (rect.bottom < -12 || rect.top > window.innerHeight + 12) {
-      hunterCat.lastTs = now;
       hunterCat.rafId = requestAnimationFrame(tick);
       return;
     }
@@ -22375,6 +22403,13 @@ function startModalCelebrateCat() {
 let searchCatRafId = null;
 let _activeSearchCatResume = null;
 
+function stopSearchMagnifierCat() {
+  if (searchCatRafId !== null) {
+    cancelAnimationFrame(searchCatRafId);
+    searchCatRafId = null;
+  }
+}
+
 function resumeSearchMagnifierCat() {
   if (typeof _activeSearchCatResume === "function") _activeSearchCatResume();
 }
@@ -22524,6 +22559,9 @@ document.addEventListener("visibilitychange", () => {
     resumeSearchMagnifierCat();
   } else {
     if (typeof stopCatLoop === "function") stopCatLoop();
+    stopBudgetCatLoop();
+    stopHunterCatLoop();
+    stopSearchMagnifierCat();
   }
 });
   </script>
@@ -23699,7 +23737,11 @@ function openTimelapseModal(initialMode = null) {
         syncBusMute();
         startSynth();
       },
+      isMuted() {
+        return muted;
+      },
       attachRecorderDest() {
+        if (muted) return null;
         const ctx = ensureAudioCtx();
         if (!ctx || typeof ctx.createMediaStreamDestination !== "function") return null;
         const bus = ensureBus(ctx);
@@ -23707,12 +23749,6 @@ function openTimelapseModal(initialMode = null) {
           recordDest = ctx.createMediaStreamDestination();
         }
         try { bus.connect(recordDest); } catch {}
-        // Đảm bảo có tiếng phát ra khi xuất video
-        if (muted) {
-          muted = false;
-          syncBusMute();
-          notify();
-        }
         if (mode === "buffer" && decodedBuf) {
           playDecodedBuffer(decodedBuf, sourceLabel, 0);
         } else {
@@ -24072,13 +24108,17 @@ function openTimelapseModal(initialMode = null) {
       if (m.src) urls.add(m.src);
       if (Array.isArray(m.srcs)) m.srcs.forEach((u) => urls.add(u));
     });
+    const list = [...urls];
     const map = new Map();
-    await Promise.all(
-      [...urls].map(async (u) => {
+    let idx = 0;
+    const worker = async () => {
+      while (idx < list.length) {
+        const u = list[idx++];
         const im = await loadCanvasImgSafe(u);
         if (im) map.set(u, im);
-      })
-    );
+      }
+    };
+    await Promise.all(Array.from({ length: Math.min(4, list.length) }, worker));
     return map;
   };
 
@@ -24206,6 +24246,9 @@ function openTimelapseModal(initialMode = null) {
       bgmToggleBtn.classList.toggle("is-muted", muted);
       if (bgmLabelEl) bgmLabelEl.textContent = muted ? "Đã tắt nhạc · Demons" : label;
       if (bgmResetBtn) bgmResetBtn.style.display = isCustom ? "" : "none";
+      if (dlVidBtn && !activeExportAbort) {
+        dlVidBtn.textContent = muted ? "Tải Video (im lặng)" : "Tải Video (có nhạc)";
+      }
     });
 
     if (bgmToggleBtn) {
@@ -24342,7 +24385,7 @@ function openTimelapseModal(initialMode = null) {
       activeExportAbort = null;
       if (dlVidBtn) {
         dlVidBtn.disabled = false;
-        dlVidBtn.textContent = "Tải Video (có nhạc)";
+        dlVidBtn.textContent = bgmPlayer && bgmPlayer.isMuted() ? "Tải Video (im lặng)" : "Tải Video (có nhạc)";
       }
       if (dlImgBtn) dlImgBtn.disabled = false;
     };
@@ -24445,7 +24488,23 @@ function openTimelapseModal(initialMode = null) {
           if (ev.data && ev.data.size > 0) chunks.push(ev.data);
         };
 
+        let recHiddenAt = 0;
+        let recPausedMs = 0;
+        const onRecVis = () => {
+          if (aborted) return;
+          if (document.hidden) {
+            recHiddenAt = performance.now();
+            try { if (recorder && recorder.state === "recording" && typeof recorder.pause === "function") recorder.pause(); } catch {}
+          } else if (recHiddenAt > 0) {
+            recPausedMs += performance.now() - recHiddenAt;
+            recHiddenAt = 0;
+            try { if (recorder && recorder.state === "paused" && typeof recorder.resume === "function") recorder.resume(); } catch {}
+          }
+        };
+        document.addEventListener("visibilitychange", onRecVis);
+
         const cleanupTracks = () => {
+          document.removeEventListener("visibilitychange", onRecVis);
           if (recRaf !== null) { cancelAnimationFrame(recRaf); recRaf = null; }
           if (bgmPlayer) bgmPlayer.detachRecorderDest();
           vStream.getTracks().forEach((t) => { try { t.stop(); } catch {} });
@@ -24497,7 +24556,11 @@ function openTimelapseModal(initialMode = null) {
             if (!aborted && activeExportAbort) activeExportAbort();
             return;
           }
-          const elapsed = now - tStart;
+          if (document.hidden) {
+            recRaf = requestAnimationFrame(stepRec);
+            return;
+          }
+          const elapsed = Math.max(0, now - tStart - recPausedMs);
           const idx = Math.min(deckSnap.length - 1, Math.floor(elapsed / perSlideMs));
           const localMs = elapsed - idx * perSlideMs;
           const prog = Math.max(0, Math.min(1, localMs / perSlideMs));
@@ -24829,6 +24892,7 @@ function loadSupabaseSdk() {
   _sbSdkPromise = new Promise((resolve, reject) => {
     const s = document.createElement("script");
     s.src = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js";
+    s.crossOrigin = "anonymous";
     s.async = true;
     s.onload = () => {
       if (window.supabase && typeof window.supabase.createClient === "function") resolve(window.supabase);
@@ -24855,6 +24919,9 @@ async function getSupabaseClient() {
   const sig = url + "|" + key;
   if (_sbClient && _sbClientKey === sig) return _sbClient;
   const sdk = await loadSupabaseSdk();
+  if (_sbClient && _sbClient.auth && typeof _sbClient.auth.stopAutoRefresh === "function") {
+    try { _sbClient.auth.stopAutoRefresh(); } catch {}
+  }
   _sbClient = sdk.createClient(url, key, {
     auth: { persistSession: true, autoRefreshToken: true },
   });
@@ -25199,6 +25266,7 @@ async function openCloudSyncModal() {
         savedIdbImgKeys.clear();
         state = migrated;
         state.cloudLastSyncAt = parsed.cloudLastSyncAt || new Date().toISOString();
+        pruneUndoImageBank();
         saveState();
         applyTheme();
         applyFxLevel();
@@ -25282,29 +25350,10 @@ async function openCloudSyncModal() {
             return;
           }
 
-          // 3. TỰ ĐỘNG BACKUP BẢN CŨ TRÊN SUPABASE (state.backup.json) TRƯỚC KHI GHI ĐÈ
-          if (liveRemote.ok && liveRemote.parsed && liveRemoteCounts && !liveRemoteCounts.isEmpty) {
-            setProg("Đang tự động lưu bản dự phòng Cloud (state.backup.json)...");
-            const backupPayload = {
-              ...liveRemote.parsed,
-              cloudBackupAt: new Date().toISOString(),
-            };
-            try {
-              const bk = sb.storage.from(bucketName);
-              await bk.remove([`${uidPrefix}/state.backup2.json`]);
-              await bk.copy(`${uidPrefix}/state.backup.json`, `${uidPrefix}/state.backup2.json`);
-            } catch {}
-            const backupBlob = new Blob([JSON.stringify(backupPayload)], { type: "application/json" });
-            const { error: bakErr } = await sb.storage
-              .from(bucketName)
-              .upload(`${uidPrefix}/state.backup.json`, backupBlob, { upsert: true, contentType: "application/json" });
-            if (bakErr) throw new Error("Không tạo được bản backup Cloud: " + bakErr.message);
-          }
-
           compactImagesInState(state);
           const imgEntries = Object.entries(state.images || {});
 
-          // Kiểm tra danh sách ảnh đã có trên Cloud (phân trang để hỗ trợ >1000 ảnh)
+          // 3. TẢI TOÀN BỘ ẢNH MỚI LÊN CLOUD TRƯỚC (nếu rớt mạng giữa chừng thì bản backup cũ vẫn nguyên vẹn!)
           setProg("Đang kiểm tra ảnh trên Cloud...");
           const existingSet = new Set();
           let offset = 0;
@@ -25328,6 +25377,25 @@ async function openCloudSyncModal() {
               .from(bucketName)
               .upload(`${uidPrefix}/images/${k}`, blob, { upsert: true, contentType: blob.type || "image/jpeg" });
             if (upErr) throw upErr;
+          }
+
+          // 4. XOAY BACKUP (backup -> backup2, liveRemote -> backup) NGAY TRƯỚC KHI GHI ĐÈ state.json
+          if (liveRemote.ok && liveRemote.parsed && liveRemoteCounts && !liveRemoteCounts.isEmpty) {
+            setProg("Đang lưu bản dự phòng Cloud (state.backup.json)...");
+            const backupPayload = {
+              ...liveRemote.parsed,
+              cloudBackupAt: new Date().toISOString(),
+            };
+            try {
+              const bk = sb.storage.from(bucketName);
+              await bk.remove([`${uidPrefix}/state.backup2.json`]);
+              await bk.copy(`${uidPrefix}/state.backup.json`, `${uidPrefix}/state.backup2.json`);
+            } catch {}
+            const backupBlob = new Blob([JSON.stringify(backupPayload)], { type: "application/json" });
+            const { error: bakErr } = await sb.storage
+              .from(bucketName)
+              .upload(`${uidPrefix}/state.backup.json`, backupBlob, { upsert: true, contentType: "application/json" });
+            if (bakErr) throw new Error("Không tạo được bản backup Cloud: " + bakErr.message);
           }
 
           setProg("Đang lưu dữ liệu tủ sách lên Cloud...");
