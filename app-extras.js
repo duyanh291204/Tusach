@@ -1,10 +1,10 @@
-/* app-extras.js — Capoo, App Init, Memories & Cloud Sync */
+/* app-extras.js — Nori, App Init, Memories & Cloud Sync */
 "use strict";
 
-/* ===== capoo.js ===== */
+/* ===== nori.js ===== */
 
 // ============================
-// MÈO BÉO CAPOO v3 (CHÂN TRƯỚC / CHÂN SAU RÕ RÀNG · ĐẦU SẠCH ĐỐM · KHUNG GỌN · NỐI CẢM XÚC SỰ KIỆN)
+// MÈO BÉO NORI v3 (CHÂN TRƯỚC / CHÂN SAU RÕ RÀNG · ĐẦU SẠCH ĐỐM · KHUNG GỌN · NỐI CẢM XÚC SỰ KIỆN)
 // - Ngồi: 2 chân trước tròn hơi dài đặt phía trước + thân bánh bao mũm mĩm (hết kiểu 4 chân bạch tuộc!)
 // - Chạy/Đi: tách rõ cặp chân trước & cặp chân sau có khoảng hở bụng ở giữa, chạy lăn tăn siêu mượt
 // - Nối cảm xúc: thêm sách -> ăn mừng tung tim; vượt hạn mức -> dỗi đổ mồ hôi; khuya 23h-5h -> đội mũ ngủ; giữ tay -> xoa đầu lim dim!
@@ -95,7 +95,7 @@ const CAT_COLOR_LIST = [
   CAT_COLORS.black,
 ];
 
-function getCapooColorKey() {
+function getNoriColorKey() {
   const raw = state.catCoat || "blue";
   if (CAT_COLORS[raw]) return raw;
   if (raw === "ginger") return "yellow";
@@ -142,9 +142,9 @@ function isOverMonthlyBudget() {
   return val;
 }
 
-const CAPOO_IDLE_EXPRS = ["sparkle", "question", "blep", "happy", "love", "happy", "chew", "bellyup", "bellyup"];
+const NORI_IDLE_EXPRS = ["sparkle", "question", "blep", "happy", "love", "happy", "chew", "bellyup", "bellyup"];
 
-const capoo = {
+const nori = {
   w: 340,
   h: 41,
   dpr: 1,
@@ -197,7 +197,7 @@ const capoo = {
 };
 
 function getGroupCenterX(groupName) {
-  const w = capoo.w || 340;
+  const w = nori.w || 340;
   if (groupName === "truyen") return w * 0.5;
   if (groupName === "sach") return w * (5 / 6);
   return w * (1 / 6);
@@ -209,9 +209,9 @@ function applyCatVisibility() {
     catStage.classList.toggle("no-cat", !on);
     if (on) {
       resizeCatCanvas();
-      capoo.targetX = getGroupCenterX(capoo.activeGroup);
-      if (capoo.state === "idle" || capoo.state === "sleep") {
-        capoo.x = capoo.targetX;
+      nori.targetX = getGroupCenterX(nori.activeGroup);
+      if (nori.state === "idle" || nori.state === "sleep") {
+        nori.x = nori.targetX;
       }
     }
   }
@@ -229,8 +229,8 @@ function applyCatVisibility() {
   if (cabHint) {
     const isOpenNow = Boolean(cabFrame && cabFrame.classList.contains("is-open"));
     cabHint.textContent = isOpenNow
-      ? (on ? "Vuốt để xoay quả cầu 3D · Chạm Butter để đóng" : "Vuốt giữa để xoay 3D · Kéo mép cửa vào trong để đóng")
-      : (on ? "Tủ đang đóng · Chạm Butter để mở" : "Tủ đang đóng · Kéo cửa ra hoặc chạm vào tủ để mở");
+      ? (on ? "Vuốt để xoay quả cầu 3D · Chạm Nori để đóng" : "Vuốt giữa để xoay 3D · Kéo mép cửa vào trong để đóng")
+      : (on ? "Tủ đang đóng · Chạm Nori để mở" : "Tủ đang đóng · Kéo cửa ra hoặc chạm vào tủ để mở");
   }
   if (!on && typeof stopModalCelebrateCat === "function") stopModalCelebrateCat();
   if (on) {
@@ -253,26 +253,26 @@ function resizeCatCanvas() {
   const nextDpr = Math.min(window.devicePixelRatio || 1, 2);
   const pxW = Math.round(nextW * nextDpr);
   const pxH = Math.round(nextH * nextDpr);
-  if (catCanvas.width === pxW && catCanvas.height === pxH && capoo.w === nextW && capoo.dpr === nextDpr) {
+  if (catCanvas.width === pxW && catCanvas.height === pxH && nori.w === nextW && nori.dpr === nextDpr) {
     return;
   }
-  const prevW = capoo.w || nextW;
-  capoo.w = nextW;
-  capoo.h = nextH;
-  capoo.dpr = nextDpr;
+  const prevW = nori.w || nextW;
+  nori.w = nextW;
+  nori.h = nextH;
+  nori.dpr = nextDpr;
   catCanvas.width = pxW;
   catCanvas.height = pxH;
-  capoo.targetX = getGroupCenterX(capoo.activeGroup);
+  nori.targetX = getGroupCenterX(nori.activeGroup);
   if (prevW > 40) {
-    capoo.x = Math.max(22, Math.min(capoo.w - 22, (capoo.x / prevW) * capoo.w));
+    nori.x = Math.max(22, Math.min(nori.w - 22, (nori.x / prevW) * nori.w));
   } else {
-    capoo.x = capoo.targetX;
+    nori.x = nori.targetX;
   }
 }
 
-function spawnCapooParticle(kind, x, y, extra = {}) {
-  if (capoo.particles.length > 26) capoo.particles.shift();
-  capoo.particles.push({
+function spawnNoriParticle(kind, x, y, extra = {}) {
+  if (nori.particles.length > 26) nori.particles.shift();
+  nori.particles.push({
     kind,
     x,
     y,
@@ -286,101 +286,101 @@ function spawnCapooParticle(kind, x, y, extra = {}) {
   });
 }
 
-function pickRandomCapooExpr() {
-  const pool = CAPOO_IDLE_EXPRS.filter((e) => e !== capoo.lastExpr);
+function pickRandomNoriExpr() {
+  const pool = NORI_IDLE_EXPRS.filter((e) => e !== nori.lastExpr);
   return pool[Math.floor(Math.random() * pool.length)] || "love";
 }
 
-function triggerCapooExpression(kind = "", duration = 1.9, withHop = false) {
-  const chosen = kind || pickRandomCapooExpr();
-  capoo.expr = chosen;
-  capoo.lastExpr = chosen;
-  capoo.exprTimer = duration;
-  capoo.fxCD = 0.05;
+function triggerNoriExpression(kind = "", duration = 1.9, withHop = false) {
+  const chosen = kind || pickRandomNoriExpr();
+  nori.expr = chosen;
+  nori.lastExpr = chosen;
+  nori.exprTimer = duration;
+  nori.fxCD = 0.05;
   if (withHop) {
-    capoo.hopV = -114;
-    capoo.squashV = 5.2;
+    nori.hopV = -114;
+    nori.squashV = 5.2;
   } else {
-    capoo.squashV = chosen === "pout" || chosen === "gasp" ? -3.0 : 2.5;
+    nori.squashV = chosen === "pout" || chosen === "gasp" ? -3.0 : 2.5;
   }
 
   if (chosen === "love") {
-    spawnCapooParticle("heart", capoo.x, 9, { vx: 0, vy: -16, life: 0.9, size: 5.0 });
+    spawnNoriParticle("heart", nori.x, 9, { vx: 0, vy: -16, life: 0.9, size: 5.0 });
   } else if (chosen === "sparkle") {
-    spawnCapooParticle("star", capoo.x - 15, 11, { vx: -6, vy: -12, life: 0.85, size: 4.0 });
-    spawnCapooParticle("star", capoo.x + 15, 10, { vx: 6, vy: -14, life: 0.9, size: 4.5 });
+    spawnNoriParticle("star", nori.x - 15, 11, { vx: -6, vy: -12, life: 0.85, size: 4.0 });
+    spawnNoriParticle("star", nori.x + 15, 10, { vx: 6, vy: -14, life: 0.9, size: 4.5 });
   } else if (chosen === "happy") {
-    spawnCapooParticle("note", capoo.x + 14, 12, { vx: 7, vy: -14, life: 0.95, text: "♪", color: "#FF7B89" });
+    spawnNoriParticle("note", nori.x + 14, 12, { vx: 7, vy: -14, life: 0.95, text: "♪", color: "#FF7B89" });
   } else if (chosen === "gasp") {
-    spawnCapooParticle("exclaim", capoo.x, 9, { vx: 0, vy: -8, life: 0.8, text: "?!", color: "#FF6874" });
+    spawnNoriParticle("exclaim", nori.x, 9, { vx: 0, vy: -8, life: 0.8, text: "?!", color: "#FF6874" });
   } else if (chosen === "pout") {
-    spawnCapooParticle("sweat", capoo.x + 13, 14, { vx: 16, vy: -26, life: 0.65, size: 2.7 });
+    spawnNoriParticle("sweat", nori.x + 13, 14, { vx: 16, vy: -26, life: 0.65, size: 2.7 });
   } else if (chosen === "bellyup") {
     // Nằm ngửa ra làm nũng: lật người nhảy nhẹ + tung tim & sao lấp lánh
-    capoo.exprTimer = Math.max(duration, 3.2);
+    nori.exprTimer = Math.max(duration, 3.2);
     if (!withHop) {
-      capoo.hopV = -74;
-      capoo.squashV = 3.8;
+      nori.hopV = -74;
+      nori.squashV = 3.8;
     }
-    spawnCapooParticle("heart", capoo.x - 10, 12, { vx: -7, vy: -15, life: 0.95, size: 4.4 });
-    spawnCapooParticle("heart", capoo.x + 10, 10, { vx: 7, vy: -17, life: 1.0, size: 4.8 });
-    spawnCapooParticle("star", capoo.x, 8, { vx: 0, vy: -13, life: 0.85, size: 3.8 });
+    spawnNoriParticle("heart", nori.x - 10, 12, { vx: -7, vy: -15, life: 0.95, size: 4.4 });
+    spawnNoriParticle("heart", nori.x + 10, 10, { vx: 7, vy: -17, life: 1.0, size: 4.8 });
+    spawnNoriParticle("star", nori.x, 8, { vx: 0, vy: -13, life: 0.85, size: 3.8 });
   }
 }
 
-// Nối cảm xúc Capoo với sự kiện thật của app!
-function notifyCapooEvent(evName) {
+// Nối cảm xúc Nori với sự kiện thật của app!
+function notifyNoriEvent(evName) {
   if (state.catEnabled === false) return;
-  if (capoo.state === "sleep") capoo.state = "idle";
-  capoo.idleTimer = 0;
+  if (nori.state === "sleep") nori.state = "idle";
+  nori.idleTimer = 0;
   if (evName === "added") {
     const over = isOverMonthlyBudget();
     if (over && Math.random() < 0.25) {
-      triggerCapooExpression("pout", 1.8, false);
+      triggerNoriExpression("pout", 1.8, false);
     } else {
       const celebrate = Math.random() < 0.55 ? "love" : "happy";
-      triggerCapooExpression(celebrate, 2.2, true);
-      spawnCapooParticle("star", capoo.x - 14, 11, { vx: -10, vy: -16, life: 0.85, size: 4.2 });
-      spawnCapooParticle("heart", capoo.x + 14, 10, { vx: 10, vy: -18, life: 0.95, size: 4.8 });
+      triggerNoriExpression(celebrate, 2.2, true);
+      spawnNoriParticle("star", nori.x - 14, 11, { vx: -10, vy: -16, life: 0.85, size: 4.2 });
+      spawnNoriParticle("heart", nori.x + 14, 10, { vx: 10, vy: -18, life: 0.95, size: 4.8 });
       setTimeout(() => SFX.catMeow("happy"), 180);
     }
   } else if (evName === "deleted") {
-    triggerCapooExpression("pout", 1.6, false);
+    triggerNoriExpression("pout", 1.6, false);
     setTimeout(() => SFX.catMeow("pout"), 160);
   }
 }
 
-function checkCapooBudgetMood() {
+function checkNoriBudgetMood() {
   if (state.catEnabled === false) return;
-  if (isOverMonthlyBudget() && capoo.state === "idle" && capoo.expr === "none" && Math.random() < 0.15) {
-    triggerCapooExpression("question", 1.8, false);
+  if (isOverMonthlyBudget() && nori.state === "idle" && nori.expr === "none" && Math.random() < 0.15) {
+    triggerNoriExpression("question", 1.8, false);
   }
 }
 
-function onCapooTabSwitch(groupName) {
+function onNoriTabSwitch(groupName) {
   if (state.catEnabled === false) return;
   if (typeof ensureCatLoop === "function") ensureCatLoop();
   // Reset mốc thời gian khung hình để frame đầu tiên lúc xuất phát luôn chuẩn 16ms, không bị nhảy dt=40ms từ chế độ ngồi nghỉ!
   lastCatFrame = performance.now() - 16;
   lastCatDraw = 0;
   const now = performance.now();
-  const prevAt = capoo.lastSwitchAt;
-  const prevGroup = capoo.activeGroup;
-  capoo.activeGroup = groupName;
-  capoo.targetX = getGroupCenterX(groupName);
-  capoo.idleTimer = 0;
+  const prevAt = nori.lastSwitchAt;
+  const prevGroup = nori.activeGroup;
+  nori.activeGroup = groupName;
+  nori.targetX = getGroupCenterX(groupName);
+  nori.idleTimer = 0;
 
-  capoo.switchTimes.push(now);
-  while (capoo.switchTimes.length && now - capoo.switchTimes[0] > 2600) {
-    capoo.switchTimes.shift();
+  nori.switchTimes.push(now);
+  while (nori.switchTimes.length && now - nori.switchTimes[0] > 2600) {
+    nori.switchTimes.shift();
   }
-  capoo.lastSwitchAt = now;
+  nori.lastSwitchAt = now;
 
-  if (capoo.state === "tired") {
-    capoo.wobble = 1.0;
-    capoo.squashV = -4.0;
-    spawnCapooParticle("sweat", capoo.x + capoo.dir * 12, 16, {
-      vx: capoo.dir * 24,
+  if (nori.state === "tired") {
+    nori.wobble = 1.0;
+    nori.squashV = -4.0;
+    spawnNoriParticle("sweat", nori.x + nori.dir * 12, 16, {
+      vx: nori.dir * 24,
       vy: -32,
       life: 0.62,
       size: 2.8,
@@ -389,60 +389,60 @@ function onCapooTabSwitch(groupName) {
     return;
   }
 
-  const wokeFromSleep = capoo.state === "sleep";
+  const wokeFromSleep = nori.state === "sleep";
   if (wokeFromSleep) {
-    capoo.hopV = -108;
-    capoo.squashV = 4.8;
-    capoo.expr = "gasp";
-    capoo.exprTimer = 0.55;
+    nori.hopV = -108;
+    nori.squashV = 4.8;
+    nori.expr = "gasp";
+    nori.exprTimer = 0.55;
     SFX.catMeow("sleepy");
   }
 
-  if (prevGroup === groupName && Math.abs(capoo.x - capoo.targetX) < 6) {
-    capoo.state = "idle";
-    triggerCapooExpression("", 1.85, true);
+  if (prevGroup === groupName && Math.abs(nori.x - nori.targetX) < 6) {
+    nori.state = "idle";
+    triggerNoriExpression("", 1.85, true);
     if (!wokeFromSleep) SFX.catMeow("normal");
     return;
   }
 
   const gap = prevAt ? now - prevAt : 9999;
-  const recentCount = capoo.switchTimes.length;
+  const recentCount = nori.switchTimes.length;
   const isFast = (gap < 430 && recentCount >= 2) || recentCount >= 3;
 
-  if (capoo.targetX !== capoo.x) {
-    capoo.dir = capoo.targetX > capoo.x ? 1 : -1;
+  if (nori.targetX !== nori.x) {
+    nori.dir = nori.targetX > nori.x ? 1 : -1;
   }
 
-  capoo.expr = "none";
-  capoo.exprTimer = 0;
-  capoo.exprCooldown = 1.3 + Math.random() * 1.0;
+  nori.expr = "none";
+  nori.exprTimer = 0;
+  nori.exprCooldown = 1.3 + Math.random() * 1.0;
 
   if (isFast) {
-    capoo.state = "run";
-    capoo.squashV = 3.6;
-    capoo.stamina = Math.max(0, capoo.stamina - 15.5);
-    spawnCapooParticle("dust", capoo.x - capoo.dir * 14, 36, {
-      vx: -capoo.dir * 24,
+    nori.state = "run";
+    nori.squashV = 3.6;
+    nori.stamina = Math.max(0, nori.stamina - 15.5);
+    spawnNoriParticle("dust", nori.x - nori.dir * 14, 36, {
+      vx: -nori.dir * 24,
       vy: -9,
       life: 0.4,
       size: 3.1,
     });
-    if (capoo.stamina <= 0) {
-      capoo.state = "tired";
-      capoo.tiredTimer = 3.6;
-      capoo.wobble = 1.0;
-      capoo.squashV = -5.6;
+    if (nori.stamina <= 0) {
+      nori.state = "tired";
+      nori.tiredTimer = 3.6;
+      nori.wobble = 1.0;
+      nori.squashV = -5.6;
       SFX.catTired();
-      spawnCapooParticle("sweat", capoo.x + capoo.dir * 12, 16, {
-        vx: capoo.dir * 22,
+      spawnNoriParticle("sweat", nori.x + nori.dir * 12, 16, {
+        vx: nori.dir * 22,
         vy: -34,
         life: 0.68,
         size: 2.9,
       });
     }
   } else {
-    capoo.state = "walk";
-    capoo.squashV = 2.2;
+    nori.state = "walk";
+    nori.squashV = 2.2;
   }
 }
 
@@ -452,68 +452,68 @@ if (catHitBox) {
   let activePointerId = null;
 
   const stopPetting = (wasCancel = false) => {
-    if (!catPointerActive && !capoo.petPressTimer && !capoo.petHoldActive) return;
+    if (!catPointerActive && !nori.petPressTimer && !nori.petHoldActive) return;
     catPointerActive = false;
     activePointerId = null;
-    clearTimeout(capoo.petPressTimer);
-    capoo.petPressTimer = null;
-    if (capoo.petHoldActive) {
-      capoo.petHoldActive = false;
-      capoo.isPetting = false;
+    clearTimeout(nori.petPressTimer);
+    nori.petPressTimer = null;
+    if (nori.petHoldActive) {
+      nori.petHoldActive = false;
+      nori.isPetting = false;
       // Xoa đầu xong khoái quá lăn ngửa ra làm nũng!
-      triggerCapooExpression("bellyup", 3.4, false);
+      triggerNoriExpression("bellyup", 3.4, false);
       SFX.catPurr(0.34);
       return;
     }
     if (wasCancel || state.catEnabled === false) return;
     // Chạm nhanh — luôn kêu rõ ràng kể cả chạm liên tiếp
-    if (capoo.state === "tired") {
-      capoo.wobble = 1.0;
-      spawnCapooParticle("sweat", capoo.x + 11, 16, { vx: 20, vy: -30, life: 0.58, size: 2.8 });
+    if (nori.state === "tired") {
+      nori.wobble = 1.0;
+      spawnNoriParticle("sweat", nori.x + 11, 16, { vx: 20, vy: -30, life: 0.58, size: 2.8 });
       SFX.catTired();
       return;
     }
-    const wasAsleep = capoo.state === "sleep";
-    capoo.idleTimer = 0;
-    if (wasAsleep) capoo.state = "idle";
-    if (capoo.expr === "bellyup") {
+    const wasAsleep = nori.state === "sleep";
+    nori.idleTimer = 0;
+    if (wasAsleep) nori.state = "idle";
+    if (nori.expr === "bellyup") {
       // Chạm bụng lúc đang nằm ngửa -> quẫy chân thích thú kêu "prrr-mew~" bắn tim!
       SFX.catPurr(0.36);
-      capoo.exprTimer = 3.2;
-      capoo.squashV = 4.2;
-      spawnCapooParticle("heart", capoo.x - 11, 11, { vx: -10, vy: -18, life: 0.9, size: 4.8 });
-      spawnCapooParticle("heart", capoo.x + 11, 11, { vx: 10, vy: -18, life: 0.9, size: 4.8 });
-      spawnCapooParticle("star", capoo.x, 8, { vx: 0, vy: -15, life: 0.85, size: 4.2 });
+      nori.exprTimer = 3.2;
+      nori.squashV = 4.2;
+      spawnNoriParticle("heart", nori.x - 11, 11, { vx: -10, vy: -18, life: 0.9, size: 4.8 });
+      spawnNoriParticle("heart", nori.x + 11, 11, { vx: 10, vy: -18, life: 0.9, size: 4.8 });
+      spawnNoriParticle("star", nori.x, 8, { vx: 0, vy: -15, life: 0.85, size: 4.2 });
     } else {
       SFX.catMeow(wasAsleep ? "sleepy" : "normal");
-      triggerCapooExpression("", 2.2, true);
+      triggerNoriExpression("", 2.2, true);
     }
   };
 
-  let _capooPurrInterval = null;
-  const onCapooWinUp = (e) => {
+  let _noriPurrInterval = null;
+  const onNoriWinUp = (e) => {
     if (activePointerId !== null && e.pointerId !== activePointerId) return;
-    window.removeEventListener("pointerup", onCapooWinUp);
-    window.removeEventListener("pointercancel", onCapooWinCancel);
-    clearInterval(_capooPurrInterval);
-    _capooPurrInterval = null;
+    window.removeEventListener("pointerup", onNoriWinUp);
+    window.removeEventListener("pointercancel", onNoriWinCancel);
+    clearInterval(_noriPurrInterval);
+    _noriPurrInterval = null;
     stopPetting(false);
   };
-  const onCapooWinCancel = (e) => {
+  const onNoriWinCancel = (e) => {
     if (activePointerId !== null && e.pointerId !== activePointerId) return;
-    window.removeEventListener("pointerup", onCapooWinUp);
-    window.removeEventListener("pointercancel", onCapooWinCancel);
-    clearInterval(_capooPurrInterval);
-    _capooPurrInterval = null;
+    window.removeEventListener("pointerup", onNoriWinUp);
+    window.removeEventListener("pointercancel", onNoriWinCancel);
+    clearInterval(_noriPurrInterval);
+    _noriPurrInterval = null;
     stopPetting(true);
   };
   document.addEventListener("visibilitychange", () => {
     if (!document.hidden) return;
-    if (_capooPurrInterval !== null || catPointerActive || capoo.isPetting) {
-      window.removeEventListener("pointerup", onCapooWinUp);
-      window.removeEventListener("pointercancel", onCapooWinCancel);
-      clearInterval(_capooPurrInterval);
-      _capooPurrInterval = null;
+    if (_noriPurrInterval !== null || catPointerActive || nori.isPetting) {
+      window.removeEventListener("pointerup", onNoriWinUp);
+      window.removeEventListener("pointercancel", onNoriWinCancel);
+      clearInterval(_noriPurrInterval);
+      _noriPurrInterval = null;
       stopPetting(true);
     }
   });
@@ -525,228 +525,228 @@ if (catHitBox) {
     catPointerActive = true;
     activePointerId = e.pointerId;
     try { catHitBox.setPointerCapture(e.pointerId); } catch {}
-    window.addEventListener("pointerup", onCapooWinUp);
-    window.addEventListener("pointercancel", onCapooWinCancel);
+    window.addEventListener("pointerup", onNoriWinUp);
+    window.addEventListener("pointercancel", onNoriWinCancel);
     ensureAudioCtx();
-    capoo.petHoldActive = false;
-    clearTimeout(capoo.petPressTimer);
-    capoo.petPressTimer = setTimeout(() => {
+    nori.petHoldActive = false;
+    clearTimeout(nori.petPressTimer);
+    nori.petPressTimer = setTimeout(() => {
       if (!catPointerActive) return;
-      capoo.petHoldActive = true;
-      capoo.isPetting = true;
-      capoo.idleTimer = 0;
-      if (capoo.state === "sleep") capoo.state = "idle";
-      capoo.expr = "pet";
-      capoo.exprTimer = 99;
-      capoo.squashV = -2.4;
+      nori.petHoldActive = true;
+      nori.isPetting = true;
+      nori.idleTimer = 0;
+      if (nori.state === "sleep") nori.state = "idle";
+      nori.expr = "pet";
+      nori.exprTimer = 99;
+      nori.squashV = -2.4;
       SFX.catPurr(0.65);
-      clearInterval(_capooPurrInterval);
-      _capooPurrInterval = setInterval(() => {
-        if (capoo.isPetting) SFX.catPurr(0.62);
+      clearInterval(_noriPurrInterval);
+      _noriPurrInterval = setInterval(() => {
+        if (nori.isPetting) SFX.catPurr(0.62);
       }, 640);
-      spawnCapooParticle("heart", capoo.x, 9, { vx: 0, vy: -15, life: 0.9, size: 4.8 });
+      spawnNoriParticle("heart", nori.x, 9, { vx: 0, vy: -15, life: 0.9, size: 4.8 });
     }, 240);
   });
 }
 
-function updateCapooPhysics(dt) {
-  capoo.clock += dt;
+function updateNoriPhysics(dt) {
+  nori.clock += dt;
   const smooth = (cur, target, speed) => cur + (target - cur) * (1 - Math.exp(-speed * dt));
 
   // Nháy mắt tự nhiên
-  if (capoo.blinkDur > 0) {
-    capoo.blinkDur = Math.max(0, capoo.blinkDur - dt);
+  if (nori.blinkDur > 0) {
+    nori.blinkDur = Math.max(0, nori.blinkDur - dt);
   } else {
-    capoo.blinkTimer -= dt;
-    if (capoo.blinkTimer <= 0) {
-      capoo.blinkDur = 0.125;
-      capoo.blinkTimer = 2.0 + Math.random() * 2.5;
+    nori.blinkTimer -= dt;
+    if (nori.blinkTimer <= 0) {
+      nori.blinkDur = 0.125;
+      nori.blinkTimer = 2.0 + Math.random() * 2.5;
     }
   }
 
-  capoo.wobble = Math.max(0, capoo.wobble - dt * 3.8);
+  nori.wobble = Math.max(0, nori.wobble - dt * 3.8);
 
   // Lò xo mochi siêu mượt
-  const aSq = -175 * capoo.squash - 13.5 * capoo.squashV;
-  capoo.squashV += aSq * dt;
-  capoo.squash += capoo.squashV * dt;
-  capoo.squash = Math.max(-0.34, Math.min(0.34, capoo.squash));
+  const aSq = -175 * nori.squash - 13.5 * nori.squashV;
+  nori.squashV += aSq * dt;
+  nori.squash += nori.squashV * dt;
+  nori.squash = Math.max(-0.34, Math.min(0.34, nori.squash));
 
   // Nhảy & tiếp đất mềm
-  if (capoo.hopY < 0 || capoo.hopV !== 0) {
-    capoo.hopY += capoo.hopV * dt;
-    capoo.hopV += 640 * dt;
-    if (capoo.hopY >= 0) {
-      capoo.hopY = 0;
-      if (Math.abs(capoo.hopV) > 40) capoo.squashV = -4.8;
-      capoo.hopV = 0;
+  if (nori.hopY < 0 || nori.hopV !== 0) {
+    nori.hopY += nori.hopV * dt;
+    nori.hopV += 640 * dt;
+    if (nori.hopY >= 0) {
+      nori.hopY = 0;
+      if (Math.abs(nori.hopV) > 40) nori.squashV = -4.8;
+      nori.hopV = 0;
     }
   }
 
   const now = performance.now();
-  while (capoo.switchTimes.length && now - capoo.switchTimes[0] > 2600) {
-    capoo.switchTimes.shift();
+  while (nori.switchTimes.length && now - nori.switchTimes[0] > 2600) {
+    nori.switchTimes.shift();
   }
 
-  const dx = capoo.targetX - capoo.x;
+  const dx = nori.targetX - nori.x;
   const dist = Math.abs(dx);
   const lateNight = isLateNightHour();
   const sleepDelay = 4.2; // Chỉ đi ngủ sau 23h (23:00–05:00)
 
-  if (capoo.isPetting) {
-    capoo.idleTimer = 0;
-    capoo.fxCD -= dt;
-    if (capoo.fxCD <= 0) {
-      capoo.fxCD = 0.34;
-      spawnCapooParticle("heart", capoo.x + (Math.random() - 0.5) * 20, 10, {
+  if (nori.isPetting) {
+    nori.idleTimer = 0;
+    nori.fxCD -= dt;
+    if (nori.fxCD <= 0) {
+      nori.fxCD = 0.34;
+      spawnNoriParticle("heart", nori.x + (Math.random() - 0.5) * 20, 10, {
         vx: (Math.random() - 0.5) * 12,
         vy: -16,
         life: 0.85,
         size: 4.5,
       });
     }
-  } else if (capoo.state === "tired") {
-    capoo.vx = smooth(capoo.vx, 0, 10);
-    capoo.x += capoo.vx * dt;
-    capoo.tiredTimer -= dt;
-    capoo.stamina = Math.min(100, capoo.stamina + dt * 25);
-    capoo.sweatCD -= dt;
-    if (capoo.sweatCD <= 0) {
-      capoo.sweatCD = 0.58;
-      spawnCapooParticle("sweat", capoo.x + capoo.dir * 11, 17, {
-        vx: capoo.dir * 16,
+  } else if (nori.state === "tired") {
+    nori.vx = smooth(nori.vx, 0, 10);
+    nori.x += nori.vx * dt;
+    nori.tiredTimer -= dt;
+    nori.stamina = Math.min(100, nori.stamina + dt * 25);
+    nori.sweatCD -= dt;
+    if (nori.sweatCD <= 0) {
+      nori.sweatCD = 0.58;
+      spawnNoriParticle("sweat", nori.x + nori.dir * 11, 17, {
+        vx: nori.dir * 16,
         vy: -26,
         life: 0.62,
         size: 2.6,
       });
     }
-    if (capoo.tiredTimer <= 0 && capoo.stamina >= 60) {
-      capoo.state = dist > 2 ? "walk" : "idle";
-      capoo.idleTimer = 0;
-      capoo.squashV = 3.0;
+    if (nori.tiredTimer <= 0 && nori.stamina >= 60) {
+      nori.state = dist > 2 ? "walk" : "idle";
+      nori.idleTimer = 0;
+      nori.squashV = 3.0;
     }
-  } else if (capoo.state === "walk" || capoo.state === "run") {
-    if (dist <= 1.8 && Math.abs(capoo.vx) < 95) {
-      const wasRunning = capoo.state === "run";
-      capoo.x = capoo.targetX;
-      capoo.vx = 0;
-      capoo.state = "idle";
-      capoo.idleTimer = 0;
-      capoo.squashV = wasRunning ? -4.8 : -2.5;
+  } else if (nori.state === "walk" || nori.state === "run") {
+    if (dist <= 1.8 && Math.abs(nori.vx) < 95) {
+      const wasRunning = nori.state === "run";
+      nori.x = nori.targetX;
+      nori.vx = 0;
+      nori.state = "idle";
+      nori.idleTimer = 0;
+      nori.squashV = wasRunning ? -4.8 : -2.5;
       if (wasRunning) {
-        triggerCapooExpression("love", 1.15, false);
+        triggerNoriExpression("love", 1.15, false);
       } else if (isOverMonthlyBudget() && Math.random() < 0.45) {
-        triggerCapooExpression("pout", 1.6, false);
+        triggerNoriExpression("pout", 1.6, false);
       } else if (Math.random() < 0.35) {
-        triggerCapooExpression("", 1.5, false);
+        triggerNoriExpression("", 1.5, false);
       }
-      if (typeof flushAfterCapooMove === "function") setTimeout(flushAfterCapooMove, 0);
+      if (typeof flushAfterNoriMove === "function") setTimeout(flushAfterNoriMove, 0);
     } else {
-      capoo.dir = dx >= 0 ? 1 : -1;
-      const boost = Math.min(1, Math.max(0, (capoo.switchTimes.length - 2) / 4));
-      const maxSpd = capoo.state === "run" ? 340 + boost * 150 : 225;
+      nori.dir = dx >= 0 ? 1 : -1;
+      const boost = Math.min(1, Math.max(0, (nori.switchTimes.length - 2) / 4));
+      const maxSpd = nori.state === "run" ? 340 + boost * 150 : 225;
       const arriveFactor = Math.min(1, Math.max(0.28, Math.pow(dist / 52, 0.74)));
-      const desiredVx = capoo.dir * maxSpd * arriveFactor;
-      capoo.vx = smooth(capoo.vx, desiredVx, 13);
-      const stepX = capoo.vx * dt;
+      const desiredVx = nori.dir * maxSpd * arriveFactor;
+      nori.vx = smooth(nori.vx, desiredVx, 13);
+      const stepX = nori.vx * dt;
       if (Math.abs(stepX) >= dist) {
-        capoo.x = capoo.targetX;
-        capoo.vx *= 0.25;
+        nori.x = nori.targetX;
+        nori.vx *= 0.25;
       } else {
-        capoo.x += stepX;
+        nori.x += stepX;
       }
-      const prevStepTick = Math.floor(capoo.gait / 2.6);
-      capoo.gait += dt * (capoo.state === "run" ? 21 : 18);
-      const nextStepTick = Math.floor(capoo.gait / 2.6);
-      if (nextStepTick > prevStepTick && Math.abs(capoo.vx) > 35) {
-        SFX.catRunStep(capoo.state === "run");
+      const prevStepTick = Math.floor(nori.gait / 2.6);
+      nori.gait += dt * (nori.state === "run" ? 21 : 18);
+      const nextStepTick = Math.floor(nori.gait / 2.6);
+      if (nextStepTick > prevStepTick && Math.abs(nori.vx) > 35) {
+        SFX.catRunStep(nori.state === "run");
       }
 
-      if (capoo.state === "run") {
-        capoo.stamina = Math.max(0, capoo.stamina - dt * 12);
-        capoo.dustCD -= dt;
-        if (capoo.dustCD <= 0 && Math.abs(capoo.vx) > 155) {
-          capoo.dustCD = 0.11;
-          spawnCapooParticle("dust", capoo.x - capoo.dir * 16, 36, {
-            vx: -capoo.dir * (22 + Math.random() * 12),
+      if (nori.state === "run") {
+        nori.stamina = Math.max(0, nori.stamina - dt * 12);
+        nori.dustCD -= dt;
+        if (nori.dustCD <= 0 && Math.abs(nori.vx) > 155) {
+          nori.dustCD = 0.11;
+          spawnNoriParticle("dust", nori.x - nori.dir * 16, 36, {
+            vx: -nori.dir * (22 + Math.random() * 12),
             vy: -7 - Math.random() * 6,
             life: 0.34,
             size: 2.5 + Math.random() * 1.3,
           });
         }
-        if (capoo.stamina <= 0) {
-          capoo.state = "tired";
-          capoo.tiredTimer = 3.6;
-          capoo.wobble = 1.0;
-          capoo.squashV = -5.6;
+        if (nori.stamina <= 0) {
+          nori.state = "tired";
+          nori.tiredTimer = 3.6;
+          nori.wobble = 1.0;
+          nori.squashV = -5.6;
           SFX.catTired();
-          if (typeof flushAfterCapooMove === "function") setTimeout(flushAfterCapooMove, 0);
+          if (typeof flushAfterNoriMove === "function") setTimeout(flushAfterNoriMove, 0);
         }
       } else {
-        capoo.stamina = Math.min(100, capoo.stamina + dt * 14);
+        nori.stamina = Math.min(100, nori.stamina + dt * 14);
       }
     }
-  } else if (capoo.state === "idle") {
-    capoo.vx = smooth(capoo.vx, 0, 14);
-    capoo.x = smooth(capoo.x, capoo.targetX, 12);
-    capoo.stamina = Math.min(100, capoo.stamina + dt * 22);
-    capoo.idleTimer += dt;
+  } else if (nori.state === "idle") {
+    nori.vx = smooth(nori.vx, 0, 14);
+    nori.x = smooth(nori.x, nori.targetX, 12);
+    nori.stamina = Math.min(100, nori.stamina + dt * 22);
+    nori.idleTimer += dt;
 
-    if (capoo.exprTimer > 0) {
-      capoo.exprTimer = Math.max(0, capoo.exprTimer - dt);
-      capoo.fxCD -= dt;
-      if (capoo.fxCD <= 0) {
-        capoo.fxCD = 0.55;
-        if (capoo.expr === "love") {
-          spawnCapooParticle("heart", capoo.x + (Math.random() - 0.5) * 18, 10, { vx: (Math.random() - 0.5) * 9, vy: -15, life: 0.8, size: 4.3 });
-        } else if (capoo.expr === "sparkle") {
-          spawnCapooParticle("star", capoo.x + (Math.random() - 0.5) * 24, 12, { vx: (Math.random() - 0.5) * 8, vy: -12, life: 0.78, size: 3.9 });
-        } else if (capoo.expr === "happy") {
-          spawnCapooParticle("note", capoo.x + (Math.random() > 0.5 ? 14 : -14), 13, { vx: (Math.random() - 0.5) * 9, vy: -13, life: 0.85, text: "♪", color: "#FF7B89" });
-        } else if (capoo.expr === "bellyup") {
+    if (nori.exprTimer > 0) {
+      nori.exprTimer = Math.max(0, nori.exprTimer - dt);
+      nori.fxCD -= dt;
+      if (nori.fxCD <= 0) {
+        nori.fxCD = 0.55;
+        if (nori.expr === "love") {
+          spawnNoriParticle("heart", nori.x + (Math.random() - 0.5) * 18, 10, { vx: (Math.random() - 0.5) * 9, vy: -15, life: 0.8, size: 4.3 });
+        } else if (nori.expr === "sparkle") {
+          spawnNoriParticle("star", nori.x + (Math.random() - 0.5) * 24, 12, { vx: (Math.random() - 0.5) * 8, vy: -12, life: 0.78, size: 3.9 });
+        } else if (nori.expr === "happy") {
+          spawnNoriParticle("note", nori.x + (Math.random() > 0.5 ? 14 : -14), 13, { vx: (Math.random() - 0.5) * 9, vy: -13, life: 0.85, text: "♪", color: "#FF7B89" });
+        } else if (nori.expr === "bellyup") {
           if (Math.random() < 0.65) {
-            spawnCapooParticle("heart", capoo.x + (Math.random() - 0.5) * 24, 11, { vx: (Math.random() - 0.5) * 10, vy: -15, life: 0.88, size: 4.3 });
+            spawnNoriParticle("heart", nori.x + (Math.random() - 0.5) * 24, 11, { vx: (Math.random() - 0.5) * 10, vy: -15, life: 0.88, size: 4.3 });
           } else {
-            spawnCapooParticle("star", capoo.x + (Math.random() - 0.5) * 26, 12, { vx: (Math.random() - 0.5) * 8, vy: -12, life: 0.8, size: 3.7 });
+            spawnNoriParticle("star", nori.x + (Math.random() - 0.5) * 26, 12, { vx: (Math.random() - 0.5) * 8, vy: -12, life: 0.8, size: 3.7 });
           }
         }
       }
-      if (capoo.exprTimer <= 0) {
-        capoo.expr = "none";
-        capoo.exprCooldown = lateNight ? 2.0 + Math.random() * 1.2 : 2.6 + Math.random() * 2.2;
+      if (nori.exprTimer <= 0) {
+        nori.expr = "none";
+        nori.exprCooldown = lateNight ? 2.0 + Math.random() * 1.2 : 2.6 + Math.random() * 2.2;
       }
-    } else if (!lateNight || capoo.idleTimer < sleepDelay - 1.0) {
-      capoo.exprCooldown -= dt;
-      if (capoo.exprCooldown <= 0) {
+    } else if (!lateNight || nori.idleTimer < sleepDelay - 1.0) {
+      nori.exprCooldown -= dt;
+      if (nori.exprCooldown <= 0) {
         if (isOverMonthlyBudget() && Math.random() < 0.35) {
-          triggerCapooExpression("pout", 1.8, false);
+          triggerNoriExpression("pout", 1.8, false);
         } else {
-          triggerCapooExpression("", 1.85, false);
+          triggerNoriExpression("", 1.85, false);
         }
       }
     }
 
     // Chỉ đi ngủ sau 23h đêm (23:00–05:00); giờ bình thường chỉ dừng nghỉ & làm biểu cảm
-    if (lateNight && capoo.idleTimer >= sleepDelay) {
-      capoo.state = "sleep";
-      capoo.expr = "none";
-      capoo.exprTimer = 0;
-      capoo.zzzCD = 0.45;
+    if (lateNight && nori.idleTimer >= sleepDelay) {
+      nori.state = "sleep";
+      nori.expr = "none";
+      nori.exprTimer = 0;
+      nori.zzzCD = 0.45;
     }
-  } else if (capoo.state === "sleep") {
+  } else if (nori.state === "sleep") {
     if (!lateNight) {
-      capoo.state = "idle";
-      capoo.idleTimer = 0;
-      capoo.exprCooldown = 1.6;
+      nori.state = "idle";
+      nori.idleTimer = 0;
+      nori.exprCooldown = 1.6;
     }
-    capoo.vx = 0;
-    capoo.x = smooth(capoo.x, capoo.targetX, 10);
-    capoo.stamina = Math.min(100, capoo.stamina + dt * 28);
-    capoo.zzzCD -= dt;
-    if (capoo.zzzCD <= 0) {
-      capoo.zzzCD = 1.25;
-      const ch = Math.floor(capoo.clock) % 2 === 0 ? "z" : "Z";
-      spawnCapooParticle("zzz", capoo.x + 13, 14, {
+    nori.vx = 0;
+    nori.x = smooth(nori.x, nori.targetX, 10);
+    nori.stamina = Math.min(100, nori.stamina + dt * 28);
+    nori.zzzCD -= dt;
+    if (nori.zzzCD <= 0) {
+      nori.zzzCD = 1.25;
+      const ch = Math.floor(nori.clock) % 2 === 0 ? "z" : "Z";
+      spawnNoriParticle("zzz", nori.x + 13, 14, {
         vx: 4.5,
         vy: -11,
         life: 1.4,
@@ -755,33 +755,33 @@ function updateCapooPhysics(dt) {
     }
   }
 
-  const isMoving = capoo.state === "walk" || capoo.state === "run";
-  const isBellyUp = capoo.expr === "bellyup" && capoo.state === "idle";
-  capoo.moveMix = smooth(capoo.moveMix, isMoving ? 1 : 0, 11);
-  capoo.runMix = smooth(capoo.runMix, capoo.state === "run" ? 1 : 0, 10);
-  capoo.sleepMix = smooth(capoo.sleepMix, capoo.state === "sleep" ? 1 : 0, 5.2);
-  capoo.tiredMix = smooth(capoo.tiredMix, capoo.state === "tired" ? 1 : 0, 8.5);
-  capoo.bellyMix = smooth(capoo.bellyMix, isBellyUp ? 1 : 0, 10.5);
-  capoo.faceDir = smooth(capoo.faceDir, isMoving ? capoo.dir : 0, 9.5);
+  const isMoving = nori.state === "walk" || nori.state === "run";
+  const isBellyUp = nori.expr === "bellyup" && nori.state === "idle";
+  nori.moveMix = smooth(nori.moveMix, isMoving ? 1 : 0, 11);
+  nori.runMix = smooth(nori.runMix, nori.state === "run" ? 1 : 0, 10);
+  nori.sleepMix = smooth(nori.sleepMix, nori.state === "sleep" ? 1 : 0, 5.2);
+  nori.tiredMix = smooth(nori.tiredMix, nori.state === "tired" ? 1 : 0, 8.5);
+  nori.bellyMix = smooth(nori.bellyMix, isBellyUp ? 1 : 0, 10.5);
+  nori.faceDir = smooth(nori.faceDir, isMoving ? nori.dir : 0, 9.5);
 
   let targetTilt = 0;
-  if (isMoving) targetTilt = capoo.dir * 0.07;
-  else if (capoo.expr === "question") targetTilt = 0.14;
-  else if (capoo.expr === "happy" || capoo.expr === "pet") targetTilt = Math.sin(capoo.clock * 7.5) * 0.075;
-  else if (capoo.expr === "pout") targetTilt = Math.sin(capoo.clock * 24) * 0.03;
-  capoo.tilt = smooth(capoo.tilt, targetTilt, 12);
+  if (isMoving) targetTilt = nori.dir * 0.07;
+  else if (nori.expr === "question") targetTilt = 0.14;
+  else if (nori.expr === "happy" || nori.expr === "pet") targetTilt = Math.sin(nori.clock * 7.5) * 0.075;
+  else if (nori.expr === "pout") targetTilt = Math.sin(nori.clock * 24) * 0.03;
+  nori.tilt = smooth(nori.tilt, targetTilt, 12);
 
   // Chỉ cập nhật DOM hitBox khi mèo đứng yên -> 0 thao tác DOM trên toàn trang suốt lúc mèo chạy!
   if (catHitBox && !isMoving) {
-    const hx = Math.max(0, Math.round(capoo.x - 27));
-    if (capoo._lastHitX !== hx) {
-      capoo._lastHitX = hx;
+    const hx = Math.max(0, Math.round(nori.x - 27));
+    if (nori._lastHitX !== hx) {
+      nori._lastHitX = hx;
       catHitBox.style.transform = `translate3d(${hx}px, 0, 0)`;
     }
   }
 
-  for (let i = capoo.particles.length - 1; i >= 0; i--) {
-    const p = capoo.particles[i];
+  for (let i = nori.particles.length - 1; i >= 0; i--) {
+    const p = nori.particles[i];
     p.age += dt;
     p.x += p.vx * dt;
     p.y += p.vy * dt;
@@ -790,11 +790,11 @@ function updateCapooPhysics(dt) {
       p.vx *= 0.91;
       p.vy *= 0.91;
     }
-    if (p.age >= p.life) capoo.particles.splice(i, 1);
+    if (p.age >= p.life) nori.particles.splice(i, 1);
   }
 }
 
-function drawCapooHeart(ctx, x, y, s, inkCol, alpha = 1) {
+function drawNoriHeart(ctx, x, y, s, inkCol, alpha = 1) {
   ctx.save();
   ctx.translate(x, y);
   ctx.globalAlpha = alpha;
@@ -812,7 +812,7 @@ function drawCapooHeart(ctx, x, y, s, inkCol, alpha = 1) {
   ctx.restore();
 }
 
-function drawCapooSparkle(ctx, x, y, s, alpha = 1) {
+function drawNoriSparkle(ctx, x, y, s, alpha = 1) {
   ctx.save();
   ctx.translate(x, y);
   ctx.globalAlpha = alpha;
@@ -850,8 +850,8 @@ function drawAngerMark(ctx, x, y, s, alpha = 1) {
   ctx.restore();
 }
 
-// Thân bánh bao mochi Capoo
-function traceCapooLoaf(ctx, rx, ry) {
+// Thân bánh bao mochi Nori
+function traceNoriLoaf(ctx, rx, ry) {
   ctx.beginPath();
   ctx.moveTo(0, 0);
   ctx.bezierCurveTo(rx * 0.9, 0, rx * 1.12, -ry * 0.24, rx * 1.02, -ry * 0.96);
@@ -861,7 +861,7 @@ function traceCapooLoaf(ctx, rx, ry) {
   ctx.closePath();
 }
 
-function traceCapooEar(ctx, side, rx, ry, droop) {
+function traceNoriEar(ctx, side, rx, ry, droop) {
   const bx1 = side * rx * 0.2;
   const bx2 = side * rx * 0.86;
   const by1 = -ry * 1.64;
@@ -876,15 +876,15 @@ function traceCapooEar(ctx, side, rx, ry, droop) {
 }
 
 // Nằm ngửa ra làm nũng (lăn lộn lộ bụng trắng + 4 chân quẫy lên trời + mắt long lanh)
-function drawCapooBellyUp(ctx, pal, outlineCol, groundY, wobbleX, scaleX, scaleY) {
-  const wiggleSpeed = capoo.isPetting ? 11.5 : 6.2;
-  const rock = Math.sin(capoo.clock * wiggleSpeed) * 0.11;
+function drawNoriBellyUp(ctx, pal, outlineCol, groundY, wobbleX, scaleX, scaleY) {
+  const wiggleSpeed = nori.isPetting ? 11.5 : 6.2;
+  const rock = Math.sin(nori.clock * wiggleSpeed) * 0.11;
   // Giữ dáng tròn múp tự nhiên (không bị bẹp dí)
   const brx = 17.2;
   const bry = 9.5;
 
   ctx.save();
-  ctx.translate(capoo.x + wobbleX, groundY - 0.8 + capoo.hopY);
+  ctx.translate(nori.x + wobbleX, groundY - 0.8 + nori.hopY);
   ctx.rotate(rock);
   ctx.scale(scaleX, scaleY);
   ctx.lineCap = "round";
@@ -915,7 +915,7 @@ function drawCapooBellyUp(ctx, pal, outlineCol, groundY, wobbleX, scaleX, scaleY
     const bx2 = side * brx * 0.94;
     const by2 = -bry * 0.68;
     const tx = side * (brx * 1.16);
-    const ty = -bry * 0.06 + Math.sin(capoo.clock * wiggleSpeed + side) * 0.65;
+    const ty = -bry * 0.06 + Math.sin(nori.clock * wiggleSpeed + side) * 0.65;
     ctx.beginPath();
     ctx.moveTo(bx1, by1);
     ctx.quadraticCurveTo(side * brx * 0.98, ty + 1.1, tx, ty);
@@ -945,7 +945,7 @@ function drawCapooBellyUp(ctx, pal, outlineCol, groundY, wobbleX, scaleX, scaleY
 
     // 4 chân quẫy lên trời
     pawDefs.forEach((p) => {
-      const kick = Math.sin(capoo.clock * 13.0 + p.phase);
+      const kick = Math.sin(nori.clock * 13.0 + p.phase);
       const lift = kick * 1.45;
       const rot = p.baseRot + kick * 0.32;
       ctx.save();
@@ -968,7 +968,7 @@ function drawCapooBellyUp(ctx, pal, outlineCol, groundY, wobbleX, scaleX, scaleY
 
   // Đệm thịt hồng siêu nhỏ trên đầu 4 bàn chân giơ lên trời
   pawDefs.forEach((p) => {
-    const kick = Math.sin(capoo.clock * 13.0 + p.phase);
+    const kick = Math.sin(nori.clock * 13.0 + p.phase);
     const lift = kick * 1.45;
     const rot = p.baseRot + kick * 0.32;
     ctx.save();
@@ -986,7 +986,7 @@ function drawCapooBellyUp(ctx, pal, outlineCol, groundY, wobbleX, scaleX, scaleY
   ctx.save();
   traceBellyBody();
   ctx.clip();
-  const bellyPulse = Math.sin(capoo.clock * 5.0) * 0.45;
+  const bellyPulse = Math.sin(nori.clock * 5.0) * 0.45;
   ctx.fillStyle = pal.belly || "#FFFFFF";
   ctx.beginPath();
   ctx.ellipse(0, -bry * 1.48, brx * 0.56, bry * 0.62 + bellyPulse * 0.35, 0, 0, Math.PI * 2);
@@ -1010,7 +1010,7 @@ function drawCapooBellyUp(ctx, pal, outlineCol, groundY, wobbleX, scaleX, scaleY
   // Mắt cười > < hoặc mắt long lanh (vẽ trong hệ tọa độ đã lật ngược)
   ctx.strokeStyle = pal.mouthLine;
   ctx.lineWidth = 1.7;
-  if (Math.sin(capoo.clock * 3.2) > -0.35) {
+  if (Math.sin(nori.clock * 3.2) > -0.35) {
     ctx.beginPath();
     ctx.moveTo(-7.2, -1.8);
     ctx.lineTo(-4.5, -0.3);
@@ -1057,7 +1057,7 @@ function drawCapooBellyUp(ctx, pal, outlineCol, groundY, wobbleX, scaleX, scaleY
   ctx.restore(); // end upside-down face
 
   // Vệt rung nhẹ hai bên hông
-  const wAlpha = 0.3 + Math.abs(Math.sin(capoo.clock * wiggleSpeed)) * 0.35;
+  const wAlpha = 0.3 + Math.abs(Math.sin(nori.clock * wiggleSpeed)) * 0.35;
   ctx.strokeStyle = pal.pink;
   ctx.globalAlpha = wAlpha;
   ctx.lineWidth = 1.25;
@@ -1072,7 +1072,7 @@ function drawCapooBellyUp(ctx, pal, outlineCol, groundY, wobbleX, scaleX, scaleY
 }
 
 // 2-Pass Silhouette Union: tai + thân + chân trước/sau RÕ RÀNG (không bao giờ giống bạch tuộc!)
-function paintCapooUnifiedSilhouette(ctx, geom, mode, pal, outlineCol) {
+function paintNoriUnifiedSilhouette(ctx, geom, mode, pal, outlineCol) {
   const { rx, ry, earDroop, legVis, showArms, armWave, paws } = geom;
 
   const drawShape = () => {
@@ -1091,9 +1091,9 @@ function paintCapooUnifiedSilhouette(ctx, geom, mode, pal, outlineCol) {
   };
 
   // 1. Hai tai bầu dính liền đầu
-  traceCapooEar(ctx, -1, rx, ry, earDroop);
+  traceNoriEar(ctx, -1, rx, ry, earDroop);
   drawShape();
-  traceCapooEar(ctx, 1, rx, ry, earDroop);
+  traceNoriEar(ctx, 1, rx, ry, earDroop);
   drawShape();
 
   // 2. Chân trước / chân sau rõ ràng (dính liền thân 100%)
@@ -1127,27 +1127,27 @@ function paintCapooUnifiedSilhouette(ctx, geom, mode, pal, outlineCol) {
   }
 
   // 4. Thân bánh bao mochi chính
-  traceCapooLoaf(ctx, rx, ry);
+  traceNoriLoaf(ctx, rx, ry);
   drawShape();
 }
 
 let _catCtx = null;
-function drawCapooScene() {
+function drawNoriScene() {
   if (!catCanvas) return;
   const ctx = _catCtx || (_catCtx = catCanvas.getContext("2d", { alpha: true }));
-  const w = capoo.w;
-  const h = capoo.h;
+  const w = nori.w;
+  const h = nori.h;
   const isDark = state.theme === "dark" || state.theme === "midnight";
-  const pal = CAT_COLORS[getCapooColorKey()] || CAT_COLORS.blue;
+  const pal = CAT_COLORS[getNoriColorKey()] || CAT_COLORS.blue;
   const outlineCol = isDark ? pal.inkDark : pal.ink;
   const groundY = 37.5; // khung gọn sát ngay mép trên thanh Tất cả / Truyện / Sách
 
   ctx.save();
-  ctx.setTransform(capoo.dpr, 0, 0, capoo.dpr, 0, 0);
+  ctx.setTransform(nori.dpr, 0, 0, nori.dpr, 0, 0);
   ctx.clearRect(0, 0, w, h);
 
   // 1. Bụi chạy phía sau
-  capoo.particles.forEach((p) => {
+  nori.particles.forEach((p) => {
     if (p.kind !== "dust") return;
     const a = Math.max(0, 1 - p.age / p.life);
     ctx.fillStyle = isDark
@@ -1159,47 +1159,47 @@ function drawCapooScene() {
   });
 
   // 2. Bóng mềm bám sát viền trên thanh tab
-  const shadowRx = 16.2 + capoo.moveMix * 2.5 + capoo.sleepMix * 3.0 + capoo.tiredMix * 3.5 + capoo.bellyMix * 3.2 - Math.abs(capoo.hopY) * 0.2;
+  const shadowRx = 16.2 + nori.moveMix * 2.5 + nori.sleepMix * 3.0 + nori.tiredMix * 3.5 + nori.bellyMix * 3.2 - Math.abs(nori.hopY) * 0.2;
   ctx.fillStyle = isDark ? "rgba(0, 0, 0, 0.5)" : "rgba(28, 25, 22, 0.14)";
   ctx.beginPath();
-  ctx.ellipse(capoo.x, groundY + 0.5, Math.max(6, shadowRx), 1.8, 0, 0, Math.PI * 2);
+  ctx.ellipse(nori.x, groundY + 0.5, Math.max(6, shadowRx), 1.8, 0, 0, Math.PI * 2);
   ctx.fill();
 
   // 3. Co giãn mochi + nhún bước chạy y hệt dáng chạy mèo tủ kính (nảy đều 2.2px, không bị dẹt người)
-  const moveBob = Math.abs(Math.sin(capoo.gait)) * 2.2 * capoo.moveMix;
-  const chewPulse = capoo.expr === "chew" ? Math.sin(capoo.clock * 14) * 0.045 : 0;
-  const petSquish = capoo.isPetting ? -0.1 : 0;
+  const moveBob = Math.abs(Math.sin(nori.gait)) * 2.2 * nori.moveMix;
+  const chewPulse = nori.expr === "chew" ? Math.sin(nori.clock * 14) * 0.045 : 0;
+  const petSquish = nori.isPetting ? -0.1 : 0;
   const breath =
-    capoo.sleepMix > 0.2
-      ? Math.sin(capoo.clock * 2.4) * 0.06 * capoo.sleepMix
-      : capoo.tiredMix > 0.2
-      ? Math.sin(capoo.clock * 12) * 0.075 * capoo.tiredMix
-      : Math.sin(capoo.clock * 3.0) * 0.022 * (1 - capoo.moveMix * 0.7);
-  const wobbleX = capoo.wobble > 0 ? Math.sin(capoo.clock * 46) * capoo.wobble * 2.0 : 0;
+    nori.sleepMix > 0.2
+      ? Math.sin(nori.clock * 2.4) * 0.06 * nori.sleepMix
+      : nori.tiredMix > 0.2
+      ? Math.sin(nori.clock * 12) * 0.075 * nori.tiredMix
+      : Math.sin(nori.clock * 3.0) * 0.022 * (1 - nori.moveMix * 0.7);
+  const wobbleX = nori.wobble > 0 ? Math.sin(nori.clock * 46) * nori.wobble * 2.0 : 0;
 
-  const scaleY = 1 + capoo.squash + breath + petSquish - capoo.sleepMix * 0.26 - capoo.tiredMix * 0.32;
-  const scaleX = 1 - capoo.squash * 0.72 - breath * 0.4 - petSquish * 0.8 + chewPulse + capoo.sleepMix * 0.2 + capoo.tiredMix * 0.24;
+  const scaleY = 1 + nori.squash + breath + petSquish - nori.sleepMix * 0.26 - nori.tiredMix * 0.32;
+  const scaleX = 1 - nori.squash * 0.72 - breath * 0.4 - petSquish * 0.8 + chewPulse + nori.sleepMix * 0.2 + nori.tiredMix * 0.24;
 
-  if (capoo.bellyMix > 0.45) {
-    drawCapooBellyUp(ctx, pal, outlineCol, groundY, wobbleX, scaleX, scaleY);
+  if (nori.bellyMix > 0.45) {
+    drawNoriBellyUp(ctx, pal, outlineCol, groundY, wobbleX, scaleX, scaleY);
   } else {
   ctx.save();
-  const legVis = Math.max(0, 1 - capoo.sleepMix * 1.25 - capoo.tiredMix * 1.05);
+  const legVis = Math.max(0, 1 - nori.sleepMix * 1.25 - nori.tiredMix * 1.05);
   const legLiftOff = 2.2 * legVis;
-  ctx.translate(capoo.x + wobbleX, groundY - legLiftOff + capoo.hopY - moveBob);
-  ctx.rotate(capoo.tilt);
+  ctx.translate(nori.x + wobbleX, groundY - legLiftOff + nori.hopY - moveBob);
+  ctx.rotate(nori.tilt);
   ctx.scale(scaleX, scaleY);
   ctx.lineCap = "round";
   ctx.lineJoin = "round";
 
   // Kích thước & cụp tai lúc chạy y hệt con mèo tủ kính (rx 16.6 -> 17.6, earDroop +0.18)
-  const rx = 16.6 + capoo.moveMix * 1.0;
+  const rx = 16.6 + nori.moveMix * 1.0;
   const ry = 9.7;
-  const earDroop = capoo.sleepMix * 0.45 + capoo.tiredMix * 0.72 + capoo.moveMix * 0.18 + (capoo.expr === "pout" ? 0.16 : 0) + (capoo.isPetting ? 0.22 : 0);
+  const earDroop = nori.sleepMix * 0.45 + nori.tiredMix * 0.72 + nori.moveMix * 0.18 + (nori.expr === "pout" ? 0.16 : 0) + (nori.isPetting ? 0.22 : 0);
 
   // 4 mấu chân chạy nhịp cặp so le y hệt mèo tủ kính (s1/s2 mượt & cực cute)
-  const s1 = Math.sin(capoo.gait) * 2.2;
-  const s2 = Math.sin(capoo.gait + Math.PI) * 2.2;
+  const s1 = Math.sin(nori.gait) * 2.2;
+  const s2 = Math.sin(nori.gait + Math.PI) * 2.2;
   const runXs = [-9.2, -4.4, 4.4, 9.2];
   const runS = [s1, s2, s1, s2];
   const paws = [];
@@ -1209,30 +1209,30 @@ function drawCapooScene() {
     const runX = runXs[k] + runS[k] * 0.55;
     const runY = -0.9 - Math.max(0, runS[k]) * 0.8;
     paws.push({
-      x: idleX + (runX - idleX) * capoo.moveMix,
-      y: 0.35 + (runY - 0.35) * capoo.moveMix,
-      rw: 2.25 - 0.05 * capoo.moveMix,
-      rh: 2.75 - 0.05 * capoo.moveMix,
+      x: idleX + (runX - idleX) * nori.moveMix,
+      y: 0.35 + (runY - 0.35) * nori.moveMix,
+      rw: 2.25 - 0.05 * nori.moveMix,
+      rh: 2.75 - 0.05 * nori.moveMix,
       rot: 0,
     });
   }
 
   const showArms =
-    (capoo.expr === "love" || capoo.expr === "gasp" || capoo.expr === "happy") &&
-    capoo.tiredMix < 0.25 &&
-    capoo.sleepMix < 0.25 &&
-    capoo.moveMix < 0.3;
-  const armWave = Math.sin(capoo.clock * 18) * 1.7;
+    (nori.expr === "love" || nori.expr === "gasp" || nori.expr === "happy") &&
+    nori.tiredMix < 0.25 &&
+    nori.sleepMix < 0.25 &&
+    nori.moveMix < 0.3;
+  const armWave = Math.sin(nori.clock * 18) * 1.7;
   const geom = { rx, ry, earDroop, legVis, showArms, armWave, paws };
 
   // PASS 1: VIỀN NGOÀI LIỀN MẠCH TOÀN KHỐI
-  paintCapooUnifiedSilhouette(ctx, geom, "outline", pal, outlineCol);
+  paintNoriUnifiedSilhouette(ctx, geom, "outline", pal, outlineCol);
 
   // PASS 2: TÔ MÀU LÔNG ĐÈ SẠCH ĐƯỜNG GIAO CẮT (KHÔNG SỌC/ĐỐM TRÊN ĐẦU!)
-  paintCapooUnifiedSilhouette(ctx, geom, "fill", pal, outlineCol);
+  paintNoriUnifiedSilhouette(ctx, geom, "fill", pal, outlineCol);
 
   // PASS 3: BỤNG TRẮNG MÚP (vẽ trực tiếp nửa elip gọn sạch, bỏ ctx.clip() tránh cấp phát stencil GPU mỗi frame!)
-  const faceShift = capoo.faceDir * 3.4;
+  const faceShift = nori.faceDir * 3.4;
   ctx.fillStyle = pal.belly;
   ctx.beginPath();
   ctx.ellipse(faceShift * 0.55, 0, rx * 0.45, ry * 0.55, 0, Math.PI, 0);
@@ -1240,14 +1240,14 @@ function drawCapooScene() {
   ctx.fill();
 
   // 2 trái tim trên tay khi tung tim ("love")
-  if (showArms && capoo.expr === "love") {
-    const ha = Math.min(1, capoo.exprTimer * 1.5);
-    drawCapooHeart(ctx, -rx * 1.15, -ry * 1.24 + armWave, 3.2, outlineCol, ha);
-    drawCapooHeart(ctx, rx * 1.15, -ry * 1.24 - armWave, 3.2, outlineCol, ha);
+  if (showArms && nori.expr === "love") {
+    const ha = Math.min(1, nori.exprTimer * 1.5);
+    drawNoriHeart(ctx, -rx * 1.15, -ry * 1.24 + armWave, 3.2, outlineCol, ha);
+    drawNoriHeart(ctx, rx * 1.15, -ry * 1.24 - armWave, 3.2, outlineCol, ha);
   }
 
   // Mũ ngủ nhỏ siêu cute khi ngủ vào ban đêm khuya (23h–5h)!
-  if (capoo.sleepMix > 0.55 && isLateNightHour()) {
+  if (nori.sleepMix > 0.55 && isLateNightHour()) {
     ctx.save();
     ctx.translate(-1.5, -ry * 1.85);
     ctx.rotate(-0.18);
@@ -1270,22 +1270,22 @@ function drawCapooScene() {
     ctx.restore();
   }
 
-  // PASS 4: KHUÔN MẶT CAPOO BIỂU CẢM
-  const faceY = -ry * 1.14 + capoo.sleepMix * 1.8 + capoo.tiredMix * 2.0;
+  // PASS 4: KHUÔN MẶT NORI BIỂU CẢM
+  const faceY = -ry * 1.14 + nori.sleepMix * 1.8 + nori.tiredMix * 2.0;
   ctx.save();
   ctx.translate(faceShift, faceY);
   ctx.strokeStyle = pal.mouthLine;
   ctx.fillStyle = pal.eye;
 
   // Má hồng ửng cute
-  if (capoo.sleepMix < 0.7) {
+  if (nori.sleepMix < 0.7) {
     ctx.fillStyle = pal.cheek;
     const blushA =
-      capoo.expr === "pout" || capoo.expr === "love" || capoo.expr === "sparkle" || capoo.expr === "chew" || capoo.expr === "pet"
+      nori.expr === "pout" || nori.expr === "love" || nori.expr === "sparkle" || nori.expr === "chew" || nori.expr === "pet"
         ? 0.76
-        : 0.44 + capoo.runMix * 0.24;
+        : 0.44 + nori.runMix * 0.24;
     ctx.globalAlpha = blushA;
-    const cheekR = capoo.expr === "chew" ? 2.7 + Math.abs(Math.sin(capoo.clock * 14)) * 0.7 : 2.15;
+    const cheekR = nori.expr === "chew" ? 2.7 + Math.abs(Math.sin(nori.clock * 14)) * 0.7 : 2.15;
     ctx.beginPath();
     ctx.ellipse(-7.8, 1.9, cheekR, 1.3, 0, 0, Math.PI * 2);
     ctx.ellipse(7.8, 1.9, cheekR, 1.3, 0, 0, Math.PI * 2);
@@ -1293,7 +1293,7 @@ function drawCapooScene() {
     ctx.globalAlpha = 1;
   }
 
-  const drawCapooEye = (ex, ey, rX = 2.05, rY = 2.3, sparkly = false) => {
+  const drawNoriEye = (ex, ey, rX = 2.05, rY = 2.3, sparkly = false) => {
     if (pal.isBlack) {
       ctx.fillStyle = "#FFFDF7";
       ctx.beginPath();
@@ -1301,7 +1301,7 @@ function drawCapooScene() {
       ctx.fill();
       ctx.fillStyle = "#1D1F28";
       ctx.beginPath();
-      ctx.ellipse(ex + capoo.faceDir * 0.3, ey, rX * 0.65, rY * 0.68, 0, 0, Math.PI * 2);
+      ctx.ellipse(ex + nori.faceDir * 0.3, ey, rX * 0.65, rY * 0.68, 0, 0, Math.PI * 2);
       ctx.fill();
       ctx.fillStyle = "#FFFFFF";
       ctx.beginPath();
@@ -1324,7 +1324,7 @@ function drawCapooScene() {
     }
   };
 
-  const drawCapooMouthW = (my = 0.6, spread = 2.9) => {
+  const drawNoriMouthW = (my = 0.6, spread = 2.9) => {
     ctx.strokeStyle = pal.mouthLine;
     ctx.lineWidth = 1.55;
     ctx.beginPath();
@@ -1334,7 +1334,7 @@ function drawCapooScene() {
     ctx.stroke();
   };
 
-  if (capoo.expr === "pet") {
+  if (nori.expr === "pet") {
     // ĐƯỢC XOA ĐẦU: mắt nhắm lim dim ︶ ω ︶ cực phê!
     ctx.strokeStyle = pal.mouthLine;
     ctx.lineWidth = 1.75;
@@ -1344,8 +1344,8 @@ function drawCapooScene() {
     ctx.beginPath();
     ctx.arc(5.6, 0.4, 2.2, 0.15 * Math.PI, 0.85 * Math.PI);
     ctx.stroke();
-    drawCapooMouthW(0.9, 2.8);
-  } else if (capoo.sleepMix > 0.55) {
+    drawNoriMouthW(0.9, 2.8);
+  } else if (nori.sleepMix > 0.55) {
     // NGỦ: mắt nhắm + bong bóng mũi phồng xẹp
     ctx.strokeStyle = pal.mouthLine;
     ctx.lineWidth = 1.65;
@@ -1355,9 +1355,9 @@ function drawCapooScene() {
     ctx.beginPath();
     ctx.arc(5.4, 0.5, 2.1, 0.15 * Math.PI, 0.85 * Math.PI);
     ctx.stroke();
-    drawCapooMouthW(1.0, 2.1);
+    drawNoriMouthW(1.0, 2.1);
 
-    const bubR = 1.8 + (Math.sin(capoo.clock * 2.4) * 0.5 + 0.5) * 2.0;
+    const bubR = 1.8 + (Math.sin(nori.clock * 2.4) * 0.5 + 0.5) * 2.0;
     ctx.fillStyle = "rgba(180, 232, 255, 0.55)";
     ctx.strokeStyle = pal.mouthLine;
     ctx.lineWidth = 1.0;
@@ -1369,7 +1369,7 @@ function drawCapooScene() {
     ctx.beginPath();
     ctx.arc(3.8 - bubR * 0.3, 1.2 - bubR * 0.3, bubR * 0.28, 0, Math.PI * 2);
     ctx.fill();
-  } else if (capoo.tiredMix > 0.5) {
+  } else if (nori.tiredMix > 0.5) {
     ctx.strokeStyle = pal.mouthLine;
     ctx.lineWidth = 1.65;
     ctx.beginPath();
@@ -1383,7 +1383,7 @@ function drawCapooScene() {
     ctx.lineTo(4.0, 1.3);
     ctx.stroke();
 
-    const pant = Math.abs(Math.sin(capoo.clock * 12));
+    const pant = Math.abs(Math.sin(nori.clock * 12));
     ctx.fillStyle = pal.pink;
     ctx.strokeStyle = pal.mouthLine;
     ctx.lineWidth = 1.4;
@@ -1391,7 +1391,7 @@ function drawCapooScene() {
     ctx.ellipse(0, 2.7 + pant * 0.9, 2.3, 2.0 + pant * 1.0, 0, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
-  } else if (capoo.expr === "love") {
+  } else if (nori.expr === "love") {
     ctx.strokeStyle = pal.mouthLine;
     ctx.lineWidth = 1.8;
     ctx.beginPath();
@@ -1414,7 +1414,7 @@ function drawCapooScene() {
     ctx.closePath();
     ctx.fill();
     ctx.stroke();
-  } else if (capoo.expr === "happy") {
+  } else if (nori.expr === "happy") {
     ctx.strokeStyle = pal.mouthLine;
     ctx.lineWidth = 1.75;
     ctx.beginPath();
@@ -1423,16 +1423,16 @@ function drawCapooScene() {
     ctx.beginPath();
     ctx.arc(5.8, 0.9, 2.1, 1.15 * Math.PI, 1.85 * Math.PI);
     ctx.stroke();
-    drawCapooMouthW(0.5, 2.8);
-  } else if (capoo.expr === "sparkle") {
-    drawCapooEye(-5.8, -0.25, 2.45, 2.7, true);
-    drawCapooEye(5.8, -0.25, 2.45, 2.7, true);
-    drawCapooMouthW(0.7, 2.8);
-  } else if (capoo.expr === "question") {
-    drawCapooEye(-5.8, -0.25, 2.2, 2.5, false);
-    drawCapooEye(5.8, -0.1, 1.65, 1.85, false);
-    drawCapooMouthW(0.8, 2.4);
-  } else if (capoo.expr === "blep") {
+    drawNoriMouthW(0.5, 2.8);
+  } else if (nori.expr === "sparkle") {
+    drawNoriEye(-5.8, -0.25, 2.45, 2.7, true);
+    drawNoriEye(5.8, -0.25, 2.45, 2.7, true);
+    drawNoriMouthW(0.7, 2.8);
+  } else if (nori.expr === "question") {
+    drawNoriEye(-5.8, -0.25, 2.2, 2.5, false);
+    drawNoriEye(5.8, -0.1, 1.65, 1.85, false);
+    drawNoriMouthW(0.8, 2.4);
+  } else if (nori.expr === "blep") {
     ctx.strokeStyle = pal.mouthLine;
     ctx.lineWidth = 1.75;
     ctx.beginPath();
@@ -1440,9 +1440,9 @@ function drawCapooScene() {
     ctx.lineTo(-4.7, -0.1);
     ctx.lineTo(-7.4, 1.2);
     ctx.stroke();
-    drawCapooEye(5.8, -0.2, 2.05, 2.3, false);
-    drawCapooMouthW(0.45, 2.8);
-    const lick = Math.sin(capoo.clock * 14) * 0.4;
+    drawNoriEye(5.8, -0.2, 2.05, 2.3, false);
+    drawNoriMouthW(0.45, 2.8);
+    const lick = Math.sin(nori.clock * 14) * 0.4;
     ctx.fillStyle = pal.pink;
     ctx.strokeStyle = pal.mouthLine;
     ctx.lineWidth = 1.3;
@@ -1450,9 +1450,9 @@ function drawCapooScene() {
     ctx.ellipse(2.0 + lick, 2.5, 1.7, 2.0, 0.25, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
-  } else if (capoo.expr === "pout") {
-    drawCapooEye(-5.6, 0.0, 1.9, 2.1, false);
-    drawCapooEye(5.6, 0.0, 1.9, 2.1, false);
+  } else if (nori.expr === "pout") {
+    drawNoriEye(-5.6, 0.0, 1.9, 2.1, false);
+    drawNoriEye(5.6, 0.0, 1.9, 2.1, false);
     ctx.strokeStyle = pal.mouthLine;
     ctx.lineWidth = 1.65;
     ctx.beginPath();
@@ -1463,9 +1463,9 @@ function drawCapooScene() {
     ctx.moveTo(-2.2, 2.0);
     ctx.quadraticCurveTo(0, 0.3, 2.2, 2.0);
     ctx.stroke();
-  } else if (capoo.expr === "gasp") {
-    drawCapooEye(-6.0, -0.35, 2.1, 2.4, true);
-    drawCapooEye(6.0, -0.35, 2.1, 2.4, true);
+  } else if (nori.expr === "gasp") {
+    drawNoriEye(-6.0, -0.35, 2.1, 2.4, true);
+    drawNoriEye(6.0, -0.35, 2.1, 2.4, true);
     ctx.fillStyle = pal.pink;
     ctx.strokeStyle = pal.mouthLine;
     ctx.lineWidth = 1.45;
@@ -1473,13 +1473,13 @@ function drawCapooScene() {
     ctx.ellipse(0, 2.0, 2.4, 2.9, 0, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
-  } else if (capoo.expr === "chew") {
-    drawCapooEye(-6.1, -0.25, 2.0, 2.2, false);
-    drawCapooEye(6.1, -0.25, 2.0, 2.2, false);
-    const chY = Math.sin(capoo.clock * 14) * 0.65;
-    drawCapooMouthW(0.6 + chY, 2.5);
+  } else if (nori.expr === "chew") {
+    drawNoriEye(-6.1, -0.25, 2.0, 2.2, false);
+    drawNoriEye(6.1, -0.25, 2.0, 2.2, false);
+    const chY = Math.sin(nori.clock * 14) * 0.65;
+    drawNoriMouthW(0.6 + chY, 2.5);
   } else {
-    if (capoo.blinkDur > 0) {
+    if (nori.blinkDur > 0) {
       ctx.strokeStyle = pal.mouthLine;
       ctx.lineWidth = 1.7;
       ctx.beginPath();
@@ -1489,38 +1489,38 @@ function drawCapooScene() {
       ctx.lineTo(7.4, 0);
       ctx.stroke();
     } else {
-      drawCapooEye(-5.8, -0.2, 2.05, 2.3, false);
-      drawCapooEye(5.8, -0.2, 2.05, 2.3, false);
+      drawNoriEye(-5.8, -0.2, 2.05, 2.3, false);
+      drawNoriEye(5.8, -0.2, 2.05, 2.3, false);
     }
-    drawCapooMouthW(0.6, 2.85);
+    drawNoriMouthW(0.6, 2.85);
   }
 
   ctx.restore(); // end face
 
-  if (capoo.expr === "question" && capoo.exprTimer > 0) {
+  if (nori.expr === "question" && nori.exprTimer > 0) {
     ctx.save();
-    ctx.translate(0, -ry * 2.45 + Math.sin(capoo.clock * 9) * 1.2);
+    ctx.translate(0, -ry * 2.45 + Math.sin(nori.clock * 9) * 1.2);
     ctx.fillStyle = "#FF5A67";
     ctx.font = '700 11px "Be Vietnam Pro", sans-serif';
     ctx.textAlign = "center";
     ctx.fillText("?", 0, 0);
     ctx.restore();
-  } else if (capoo.expr === "pout" && capoo.exprTimer > 0) {
-    const pulse = 1 + Math.sin(capoo.clock * 16) * 0.12;
-    drawAngerMark(ctx, rx * 0.92, -ry * 1.88, 3.8 * pulse, Math.min(1, capoo.exprTimer * 2));
+  } else if (nori.expr === "pout" && nori.exprTimer > 0) {
+    const pulse = 1 + Math.sin(nori.clock * 16) * 0.12;
+    drawAngerMark(ctx, rx * 0.92, -ry * 1.88, 3.8 * pulse, Math.min(1, nori.exprTimer * 2));
   }
 
-  ctx.restore(); // end capoo transform
+  ctx.restore(); // end nori transform
   } // end upright vs bellyup
 
   // 4. Particles phía trước
-  capoo.particles.forEach((p) => {
+  nori.particles.forEach((p) => {
     if (p.kind === "dust") return;
     const a = Math.max(0, 1 - p.age / p.life);
     if (p.kind === "heart") {
-      drawCapooHeart(ctx, p.x, p.y, p.size * (0.85 + (1 - a) * 0.25), outlineCol, a);
+      drawNoriHeart(ctx, p.x, p.y, p.size * (0.85 + (1 - a) * 0.25), outlineCol, a);
     } else if (p.kind === "star") {
-      drawCapooSparkle(ctx, p.x, p.y, p.size * (0.7 + Math.sin(p.age * 14) * 0.25), a);
+      drawNoriSparkle(ctx, p.x, p.y, p.size * (0.7 + Math.sin(p.age * 14) * 0.25), a);
     } else if (p.kind === "sweat") {
       ctx.save();
       ctx.globalAlpha = a;
@@ -1559,27 +1559,27 @@ function drawCapooScene() {
 let lastCatFrame = 0;
 let lastCatDraw = 0;
 let catRafId = null;
-let _pendingAfterCapooMove = null;
-let _pendingAfterCapooTimer = 0;
+let _pendingAfterNoriMove = null;
+let _pendingAfterNoriTimer = 0;
 
-function flushAfterCapooMove() {
-  clearTimeout(_pendingAfterCapooTimer);
-  _pendingAfterCapooTimer = 0;
-  const cb = _pendingAfterCapooMove;
-  _pendingAfterCapooMove = null;
+function flushAfterNoriMove() {
+  clearTimeout(_pendingAfterNoriTimer);
+  _pendingAfterNoriTimer = 0;
+  const cb = _pendingAfterNoriMove;
+  _pendingAfterNoriMove = null;
   if (typeof cb === "function") cb();
 }
 
-function scheduleAfterCapooMove(fn, maxWaitMs = 560) {
-  clearTimeout(_pendingAfterCapooTimer);
-  _pendingAfterCapooTimer = 0;
-  _pendingAfterCapooMove = null;
-  if (state.catEnabled === false || (capoo.state !== "walk" && capoo.state !== "run")) {
-    _pendingAfterCapooTimer = setTimeout(fn, 16);
+function scheduleAfterNoriMove(fn, maxWaitMs = 560) {
+  clearTimeout(_pendingAfterNoriTimer);
+  _pendingAfterNoriTimer = 0;
+  _pendingAfterNoriMove = null;
+  if (state.catEnabled === false || (nori.state !== "walk" && nori.state !== "run")) {
+    _pendingAfterNoriTimer = setTimeout(fn, 16);
     return;
   }
-  _pendingAfterCapooMove = fn;
-  _pendingAfterCapooTimer = setTimeout(flushAfterCapooMove, maxWaitMs);
+  _pendingAfterNoriMove = fn;
+  _pendingAfterNoriTimer = setTimeout(flushAfterNoriMove, maxWaitMs);
 }
 
 function shouldRunCatLoop() {
@@ -1587,7 +1587,7 @@ function shouldRunCatLoop() {
   if (!catLoop._booksView) catLoop._booksView = document.getElementById("view-books");
   if (catLoop._booksView && !catLoop._booksView.classList.contains("active")) return false;
   if (modalBackdrop && modalBackdrop.classList.contains("open")) return false;
-  if (window.scrollY > 130 && capoo.state !== "walk" && capoo.state !== "run") return false;
+  if (window.scrollY > 130 && nori.state !== "walk" && nori.state !== "run") return false;
   return true;
 }
 
@@ -1613,15 +1613,15 @@ function catLoop(ts) {
     return;
   }
   catRafId = requestAnimationFrame(catLoop);
-  const isActiveAnim = capoo.state !== "idle" || capoo.expr !== "none" || capoo.particles.length > 0 || Math.abs(capoo.hopY) > 0.2 || capoo.isPetting || Math.abs(capoo.squash) > 0.008 || Math.abs(capoo.squashV) > 0.08 || capoo.moveMix > 0.02 || Math.abs(capoo.tilt) > 0.008;
+  const isActiveAnim = nori.state !== "idle" || nori.expr !== "none" || nori.particles.length > 0 || Math.abs(nori.hopY) > 0.2 || nori.isPetting || Math.abs(nori.squash) > 0.008 || Math.abs(nori.squashV) > 0.08 || nori.moveMix > 0.02 || Math.abs(nori.tilt) > 0.008;
   // Khi ngồi nghỉ yên giảm vẽ xuống ~20fps để 0% tranh GPU với kệ sách; khi chạy/chạm giữ trọn 60fps mượt tuyệt đối
   if (!isActiveAnim && ts - lastCatDraw < 48) return;
   const maxDt = isActiveAnim ? 0.025 : 0.04;
   const dt = lastCatFrame ? Math.min(maxDt, Math.max(0.004, (ts - lastCatFrame) / 1000)) : 0.016;
   lastCatFrame = ts;
   lastCatDraw = ts;
-  updateCapooPhysics(dt);
-  drawCapooScene();
+  updateNoriPhysics(dt);
+  drawNoriScene();
 }
 
 window.addEventListener("scroll", () => {
@@ -1652,8 +1652,8 @@ window.addEventListener("resize", () => {
   }
 }, { passive: true });
 resizeCatCanvas();
-capoo.x = getGroupCenterX(filters.bookGroup || "all");
-capoo.targetX = capoo.x;
+nori.x = getGroupCenterX(filters.bookGroup || "all");
+nori.targetX = nori.x;
 ensureCatLoop();
 
 /* ===== app.js ===== */
@@ -1693,7 +1693,7 @@ tabButtons.forEach((btn, idx) => {
       }
       resizeCatCanvas();
       ensureCatLoop();
-      checkCapooBudgetMood();
+      checkNoriBudgetMood();
     } else {
       stopCatLoop();
     }
@@ -1843,7 +1843,7 @@ document.getElementById("bookGroupSwitch").addEventListener("click", (e) => {
   const grp = btn.dataset.group;
   const idx = grp === "all" ? 0 : grp === "truyen" ? 1 : 2;
   SFX.groupSwitch(idx);
-  onCapooTabSwitch(grp);
+  onNoriTabSwitch(grp);
   if (filters.bookGroup === grp) return;
   filters.bookGroup = grp;
   if (filters.bookGroup === "truyen" && filters.bookCat === "Sách") {
@@ -1853,7 +1853,7 @@ document.getElementById("bookGroupSwitch").addEventListener("click", (e) => {
   document.querySelectorAll("#bookGroupSwitch button").forEach((b) => b.classList.toggle("active", b === btn));
   syncBookFilterBadge();
   clearTimeout(_groupRenderRaf);
-  scheduleAfterCapooMove(() => renderBooks(), 1500);
+  scheduleAfterNoriMove(() => renderBooks(), 1500);
 });
 
 document.getElementById("bookSortSel").addEventListener("change", (e) => {
@@ -2023,10 +2023,10 @@ if ("serviceWorker" in navigator && location.protocol.indexOf("http") === 0) {
   });
 }
 
-/* ===== capoo-universe.js (Mèo Gác Két · Mèo Trốn Tìm · Mèo Thợ Săn · Mèo Soi Kính Lúp) ===== */
+/* ===== nori-universe.js (Mèo Gác Két · Mèo Trốn Tìm · Mèo Thợ Săn · Mèo Soi Kính Lúp) ===== */
 
-function getExactCapooPalette() {
-  const pal = (typeof CAT_COLORS !== "undefined" && typeof getCapooColorKey === "function" && CAT_COLORS[getCapooColorKey()]) || {
+function getExactNoriPalette() {
+  const pal = (typeof CAT_COLORS !== "undefined" && typeof getNoriColorKey === "function" && CAT_COLORS[getNoriColorKey()]) || {
     body: "#59CBF0",
     belly: "#FFFFFF",
     ink: "#363740",
@@ -2042,8 +2042,8 @@ function getExactCapooPalette() {
   return { pal, outlineCol };
 }
 
-// Vẽ con mèo Capoo chuẩn 1:1 theo capoo.js (tỷ lệ rx=16.6, ry=9.7, nét 4.2, đứng đủ 4 chân!)
-function drawExactCapooBase(ctx, opts) {
+// Vẽ con mèo Nori chuẩn 1:1 theo nori.js (tỷ lệ rx=16.6, ry=9.7, nét 4.2, đứng đủ 4 chân!)
+function drawExactNoriBase(ctx, opts) {
   const {
     x = 0,
     y = 0,
@@ -2062,7 +2062,7 @@ function drawExactCapooBase(ctx, opts) {
     faceDraw = null,
   } = opts || {};
 
-  const { pal, outlineCol } = getExactCapooPalette();
+  const { pal, outlineCol } = getExactNoriPalette();
   const effScaleX = scaleX * (1 - squash * 0.72);
   const effScaleY = scaleY * (1 + squash);
 
@@ -2080,7 +2080,7 @@ function drawExactCapooBase(ctx, opts) {
     ctx.fill();
   }
 
-  // 4 chân ngắn tũn y hệt capoo.js
+  // 4 chân ngắn tũn y hệt nori.js
   const paws = [];
   for (let k = 0; k < 4; k++) {
     const frac = (k / 3) * 2 - 1;
@@ -2098,15 +2098,15 @@ function drawExactCapooBase(ctx, opts) {
   }
 
   const geom = { rx, ry, earDroop, legVis: 1, showArms: false, armWave: 0, paws };
-  paintCapooUnifiedSilhouette(ctx, geom, "outline", pal, outlineCol);
+  paintNoriUnifiedSilhouette(ctx, geom, "outline", pal, outlineCol);
   if (typeof extraPass === "function") extraPass("outline", pal, outlineCol, rx, ry);
-  paintCapooUnifiedSilhouette(ctx, geom, "fill", pal, outlineCol);
+  paintNoriUnifiedSilhouette(ctx, geom, "fill", pal, outlineCol);
   if (typeof extraPass === "function") extraPass("fill", pal, outlineCol, rx, ry);
 
-  // Vòng lông bụng khác màu y hệt capoo.js
+  // Vòng lông bụng khác màu y hệt nori.js
   const faceShift = faceDir * 3.4;
   ctx.save();
-  traceCapooLoaf(ctx, rx, ry);
+  traceNoriLoaf(ctx, rx, ry);
   ctx.clip();
   ctx.fillStyle = pal.belly;
   ctx.beginPath();
@@ -2114,20 +2114,20 @@ function drawExactCapooBase(ctx, opts) {
   ctx.fill();
   ctx.restore();
 
-  // Khuôn mặt y hệt capoo.js
+  // Khuôn mặt y hệt nori.js
   ctx.save();
   ctx.translate(faceShift, -ry * 1.14);
   if (typeof faceDraw === "function") {
     faceDraw(ctx, pal, outlineCol);
   } else {
-    drawExactCapooDefaultFace(ctx, pal, faceDir, false);
+    drawExactNoriDefaultFace(ctx, pal, faceDir, false);
   }
   ctx.restore();
 
   ctx.restore();
 }
 
-function drawExactCapooDefaultFace(ctx, pal, faceDir = 0, blink = false) {
+function drawExactNoriDefaultFace(ctx, pal, faceDir = 0, blink = false) {
   ctx.fillStyle = pal.cheek;
   ctx.globalAlpha = 0.48;
   ctx.beginPath();
@@ -2185,8 +2185,8 @@ function drawExactCapooDefaultFace(ctx, pal, faceDir = 0, blink = false) {
   ctx.stroke();
 }
 
-// Vẽ bé mèo Capoo ngủ Y HỆT 100% con ở Tủ sách (nằm dẹt giấu chân, tai cụp, mũ ngủ xanh cục bông trắng, mắt nhắm, miệng w, bong bóng mũi phồng xẹp + chữ z bay)
-function drawExactSleepingCapoo(ctx, opts) {
+// Vẽ bé mèo Nori ngủ Y HỆT 100% con ở Tủ sách (nằm dẹt giấu chân, tai cụp, mũ ngủ xanh cục bông trắng, mắt nhắm, miệng w, bong bóng mũi phồng xẹp + chữ z bay)
+function drawExactSleepingNori(ctx, opts) {
   const {
     x = 0,
     y = 0,
@@ -2195,7 +2195,7 @@ function drawExactSleepingCapoo(ctx, opts) {
     zColor = null,
   } = opts || {};
 
-  const { pal, outlineCol } = getExactCapooPalette();
+  const { pal, outlineCol } = getExactNoriPalette();
   const rx = 16.6;
   const ry = 9.7;
   const earDroop = 0.45;
@@ -2455,8 +2455,8 @@ function bindUniversalCatPetting(el, opts = {}) {
 }
 
 // Tư thế nằm ngửa khoái chí y hệt Mèo Kệ Sách (dùng chung cho Mèo Tủ Kính & Mèo Hạn Mức)
-function drawExactBellyUpCapoo(ctx, opts = {}) {
-  const { pal, outlineCol } = getExactCapooPalette();
+function drawExactBellyUpNori(ctx, opts = {}) {
+  const { pal, outlineCol } = getExactNoriPalette();
   const x = opts.x ?? 40;
   const y = opts.y ?? 44;
   const clock = opts.clock ?? 0;
@@ -2877,29 +2877,6 @@ function drawLeatherWalletMini(ctx, x, y, rot, outlineCol, scale = 1, alpha = 1)
   ctx.restore();
 }
 
-function drawTinyFlyMini(ctx, fx, fy, clock, alpha = 1) {
-  if (alpha <= 0.01) return;
-  ctx.save();
-  ctx.globalAlpha = alpha;
-  ctx.fillStyle = "#2C2D35";
-  ctx.beginPath();
-  ctx.arc(fx, fy, 1.6, 0, Math.PI * 2);
-  ctx.fill();
-  const wingFlap = Math.sin(clock * 48) * 1.15;
-  ctx.fillStyle = "rgba(220, 238, 255, 0.88)";
-  ctx.strokeStyle = "rgba(90, 110, 140, 0.45)";
-  ctx.lineWidth = 0.5;
-  ctx.beginPath();
-  ctx.ellipse(fx - 1.5, fy - 1.3 + wingFlap * 0.45, 1.65, 0.85, -0.5, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.stroke();
-  ctx.beginPath();
-  ctx.ellipse(fx + 1.5, fy - 1.3 - wingFlap * 0.45, 1.65, 0.85, 0.5, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.stroke();
-  ctx.restore();
-}
-
 function updateBudgetVaultCat(ratio) {
   budgetCat.ratio = Math.max(0, Number(ratio) || 0);
   const wrap = document.getElementById("budgetCatWrap");
@@ -3025,14 +3002,14 @@ function ensureBudgetCatLoop() {
       const smooth = (cur, tgt, spd) => cur + (tgt - cur) * (1 - Math.exp(-spd * dt));
       budgetCat.petMix = smooth(budgetCat.petMix, budgetCat.isPetting ? 1 : 0, 12);
 
-      // Khi thanh hạn mức tiến sát mép người Butter ở vách phải (rawEdgeX >= cw - 46), Butter đổi sang Kiểu 2: ngồi bệt kéo dãn mochi ngược về bên trái!
-      const isPullMode = r >= 0.5 && r < 1.0 && rawEdgeX >= cw - 46;
-      const pullAnchorX = Math.max(46, Math.min(cw - 2.5, rawEdgeX));
+      // Khi thanh hạn mức tiến sát vách phải (rawEdgeX >= cw - 46), Nori đổi sang Kiểu 4: Lấy thịt đè bẹp thanh, 4 chân ôm chặt đầu thanh không cho nhích thêm!
+      const isPinMode = r >= 0.5 && r < 1.0 && rawEdgeX >= cw - 46;
+      const pinCenterX = Math.max(28, Math.min(cw - 24, rawEdgeX - 8));
 
       const baseIdleX = r >= 1.0
         ? Math.max(40, cw - 28)
-        : isPullMode
-        ? Math.max(28, Math.min(cw - 26, pullAnchorX - 20.5))
+        : isPinMode
+        ? pinCenterX
         : r >= 0.5
         ? Math.min(cw - 22, Math.max(24, rawEdgeX + 20.5))
         : Math.max(24, Math.min(cw - 24, rawEdgeX));
@@ -3057,7 +3034,7 @@ function ensureBudgetCatLoop() {
       const baseGroundY = 55.2;
       const groundY = baseGroundY - wakeHop;
       const isNightSleep = typeof isLateNightHour === "function" && isLateNightHour() && budgetCat.wakeTimer <= 0;
-      const { outlineCol: propInk } = getExactCapooPalette();
+      const { outlineCol: propInk } = getExactNoriPalette();
 
       const drawRichHappyFace = (c, pal) => {
         c.fillStyle = pal.cheek;
@@ -3083,53 +3060,58 @@ function ensureBudgetCatLoop() {
         c.stroke();
       };
 
-      // Kiểu 2: Butter ngồi bệt mông & kéo dãn thân đàn hồi kiểu mochi — 2 tay trước khóa chặt đúng mép thanh hạn mức (0 chốt thừa, 0 hở tay!)
-      const drawMochiPullCat = (anchorX, yBase, tugAmt, shakeX = 0) => {
-        const { pal, outlineCol } = getExactCapooPalette();
-        const stretch = tugAmt * 5.6;
-        const rxL = 16.4 + stretch * 0.82; // Nửa trái (mông + đầu) kéo dãn lùi về trái kiểu mochi
-        const rxR = 14.2 + stretch * 0.14; // Nửa phải giữ sát tay bám mép thanh
-        const ry = 9.9 - tugAmt * 1.15;    // Co nhẹ chiều cao khi dãn ngang (bảo toàn khối mochi!)
-        const bodyY = yBase + 1.3;
-        const gripX = anchorX - 1.4;
-        const bodyX = gripX - rxR - 3.6 + shakeX * 0.55;
-        const localGripX = gripX - bodyX;
-        const earDroop = 0.28 + tugAmt * 0.22;
-        const headOffsetX = -stretch * 0.24; // Đầu kéo hơi ngả lùi sang trái lúc gồng mạnh
+      // Kiểu 4: Lấy thịt đè thanh — Nori nằm bẹp dúm đè hẳn cân nặng lên đầu thanh hạn mức, 4 chân ôm chặt 2 bên rìa run bần bật lì lợm không cho thanh nhích thêm!
+      const drawBodyPinCat = (centerX, yBase, clock) => {
+        const { pal, outlineCol } = getExactNoriPalette();
+        const pressPulse = 0.5 + 0.5 * Math.sin(clock * 6.4);
+        const shakeX = Math.sin(clock * 46) * (0.45 + pressPulse * 0.4);
+        const shakeY = Math.cos(clock * 38) * 0.25;
+        // Bẹp rộng như cục bánh mochi nặng trịch đè chặt xuống thanh
+        const rx = 20.0 + pressPulse * 1.0;
+        const ry = 7.7 - pressPulse * 0.45;
+        const earDroop = 0.62 + pressPulse * 0.14;
+        const bodyY = yBase + 2.0 + shakeY;
 
         ctx.save();
-        ctx.translate(bodyX, bodyY);
+        ctx.translate(centerX + shakeX, bodyY);
         ctx.lineCap = "round";
         ctx.lineJoin = "round";
 
-        // Vẽ thân mochi bất đối xứng (mông tròn ngồi bệt bên trái, eo dãn căng về 2 tay bên phải)
-        const traceMochiBody = () => {
+        // Thân bánh bao bẹp dúm đè bẹt sát xuống mép trên thanh hạn mức
+        const traceSquashBody = () => {
           ctx.beginPath();
           ctx.moveTo(0, 0);
-          ctx.bezierCurveTo(rxR * 0.82, 0, rxR * 1.06, -ry * 0.24, rxR * 0.98, -ry * 0.92);
-          ctx.bezierCurveTo(rxR * 0.88, -ry * 1.62, rxR * 0.45 + headOffsetX * 0.4, -ry * 1.9, headOffsetX, -ry * 1.9);
-          ctx.bezierCurveTo(-rxL * 0.56, -ry * 1.9, -rxL * 0.96, -ry * 1.56, -rxL * 1.04, -ry * 0.86);
-          ctx.bezierCurveTo(-rxL * 1.14, -ry * 0.2, -rxL * 0.9, 0, 0, 0);
+          ctx.bezierCurveTo(rx * 0.94, 0, rx * 1.12, -ry * 0.16, rx * 1.04, -ry * 0.88);
+          ctx.bezierCurveTo(rx * 0.94, -ry * 1.66, rx * 0.56, -ry * 1.94, 0, -ry * 1.94);
+          ctx.bezierCurveTo(-rx * 0.56, -ry * 1.94, -rx * 0.94, -ry * 1.66, -rx * 1.04, -ry * 0.88);
+          ctx.bezierCurveTo(-rx * 1.12, -ry * 0.16, -rx * 0.94, 0, 0, 0);
           ctx.closePath();
         };
 
-        const traceMochiEar = (side) => {
-          const cxE = headOffsetX;
-          const bx1 = cxE + side * 3.3;
-          const bx2 = cxE + side * 13.6;
-          const by1 = -ry * 1.62;
+        const traceSquashEar = (side) => {
+          const bx1 = side * rx * 0.22;
+          const bx2 = side * rx * 0.82;
+          const by1 = -ry * 1.66;
           const by2 = -ry * 1.14;
-          const leanBack = -tugAmt * 1.6;
-          const tx = cxE + side * (10.4 + earDroop * 1.8) + leanBack;
-          const ty = -ry * 2.38 + earDroop * 3.8;
+          const tx = side * rx * (0.7 + earDroop * 0.16);
+          const ty = -ry * 2.48 + earDroop * 3.9;
           ctx.beginPath();
           ctx.moveTo(bx1, by1);
-          ctx.quadraticCurveTo(cxE + side * 6.8 + leanBack * 0.5, ty - 0.4, tx, ty);
-          ctx.quadraticCurveTo(cxE + side * 14.8 + leanBack * 0.4, ty + 1.3, bx2, by2);
+          ctx.quadraticCurveTo(side * rx * 0.44, ty - 0.4, tx, ty);
+          ctx.quadraticCurveTo(side * rx * 0.92, ty + 1.2, bx2, by2);
           ctx.closePath();
         };
 
-        const paintMochiPass = (mode) => {
+        // 4 chân ôm chặt 2 bên rìa & kẹp đầu thanh (2 chân sau bấu ghì bên trái, 2 tay trước ôm kẹp chặt đầu thanh bên phải)
+        const clawJiggle = Math.sin(clock * 32) * 0.1;
+        const hugPaws = [
+          { x: -rx * 0.88, y: -0.6, rw: 3.1, rh: 2.35, rot: -0.45 - clawJiggle },
+          { x: -rx * 0.46, y: 0.35, rw: 2.9, rh: 2.3, rot: -0.2 + clawJiggle },
+          { x: rx * 0.46, y: 0.35, rw: 2.9, rh: 2.3, rot: 0.2 - clawJiggle },
+          { x: rx * 0.88, y: -0.6, rw: 3.1, rh: 2.35, rot: 0.45 + clawJiggle },
+        ];
+
+        const paintPinPass = (mode) => {
           const apply = () => {
             if (mode === "outline") {
               ctx.fillStyle = outlineCol;
@@ -3143,128 +3125,92 @@ function ensureBudgetCatLoop() {
             }
           };
 
-          // 1. Hai tai cụp nhẹ kéo lùi
-          traceMochiEar(-1); apply();
-          traceMochiEar(1); apply();
+          // 1. Tai ép dẹt lì lợm
+          traceSquashEar(-1); apply();
+          traceSquashEar(1); apply();
 
-          // 2. Hai chân sau ngồi bệt chống chéo ghì xuống mặt thanh hạn mức
-          const brace = tugAmt * 1.3;
-          ctx.save();
-          ctx.translate(-rxL * 0.58, 0.25);
-          ctx.rotate(-0.32 - tugAmt * 0.14);
-          ctx.beginPath();
-          ctx.ellipse(0, 0, 3.3, 2.25, 0, 0, Math.PI * 2);
-          apply();
-          ctx.restore();
+          // 2. Thân bánh bao bẹp dúm đè nặng lên thanh
+          traceSquashBody(); apply();
 
-          ctx.save();
-          ctx.translate(rxR * 0.18 + brace, 0.3);
-          ctx.rotate(0.45 + tugAmt * 0.18);
-          ctx.beginPath();
-          ctx.ellipse(0, 0, 3.4, 2.2, 0, 0, Math.PI * 2);
-          apply();
-          ctx.restore();
-
-          // 3. Hai tay trước bấu chặt KHÓA CỨNG tại localGripX (đúng mép thanh hạn mức, kéo căng theo độ dãn thân!)
-          const armBaseX = rxR * 0.56;
-          const drawLockedArm = (baseY, tipX, tipY, thick) => {
-            const midX = (armBaseX + tipX) * 0.5;
-            const midY = (baseY + tipY) * 0.5;
-            const len = Math.max(4.5, Math.hypot(tipX - armBaseX, tipY - baseY));
-            const ang = Math.atan2(tipY - baseY, tipX - armBaseX);
+          // 3. 4 chân múp vòng ôm chặt 2 bên mép thanh hạn mức
+          hugPaws.forEach((p) => {
             ctx.save();
-            ctx.translate(midX, midY);
-            ctx.rotate(ang);
+            ctx.translate(p.x, p.y);
+            ctx.rotate(p.rot);
             ctx.beginPath();
-            ctx.ellipse(0, 0, len * 0.56, thick, 0, 0, Math.PI * 2);
+            ctx.ellipse(0, 0, p.rw, p.rh, 0, 0, Math.PI * 2);
             apply();
             ctx.restore();
-          };
-          // Tay xa (trên) + tay gần (dưới) cùng ôm sát mép thanh
-          drawLockedArm(-ry * 1.02, localGripX - 0.8, -7.8, 2.15);
-          drawLockedArm(-ry * 0.62, localGripX, -3.8, 2.35);
-
-          // 4. Thân bánh bao mochi kéo dãn
-          traceMochiBody();
-          apply();
+          });
         };
 
-        paintMochiPass("outline");
-        paintMochiPass("fill");
+        paintPinPass("outline");
+        paintPinPass("fill");
 
-        // Bụng trắng múp phía trước
-        ctx.save();
-        traceMochiBody();
-        ctx.clip();
-        ctx.fillStyle = pal.belly;
-        ctx.beginPath();
-        ctx.ellipse(2.6, 1.6, rxR * 0.52, ry * 0.66, 0, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.restore();
+        // Viền cong nhỏ trên 2 bàn chân giữa ôm phía trước để nhìn rõ 4 chân đang kẹp chặt thanh!
+        ctx.strokeStyle = outlineCol;
+        ctx.lineWidth = 1.6;
+        [-1, 1].forEach((side) => {
+          ctx.beginPath();
+          ctx.arc(side * rx * 0.46, 0.2, 2.7, side < 0 ? 1.08 * Math.PI : 1.15 * Math.PI, side < 0 ? 1.85 * Math.PI : 1.92 * Math.PI);
+          ctx.stroke();
+        });
 
-        // Khuôn mặt quay nhìn về mép thanh bên phải, nhắm tít > < gồng sức kéo!
+        // Mặt lì lợm gồng sức đè bẹp thanh (> < + má hồng phồng + miệng mím bướng + mồ hôi bay)
         ctx.save();
-        ctx.translate(headOffsetX + 2.8, -ry * 1.12);
+        ctx.translate(0, -ry * 1.06);
+
         ctx.fillStyle = pal.cheek;
-        ctx.globalAlpha = 0.78;
+        ctx.globalAlpha = 0.86;
         ctx.beginPath();
-        ctx.ellipse(-7.8, 1.6, 2.2, 1.25, 0, 0, Math.PI * 2);
-        ctx.ellipse(7.8, 1.6, 2.2, 1.25, 0, 0, Math.PI * 2);
+        ctx.ellipse(-9.2, 1.5, 2.55, 1.35, 0, 0, Math.PI * 2);
+        ctx.ellipse(9.2, 1.5, 2.55, 1.35, 0, 0, Math.PI * 2);
         ctx.fill();
         ctx.globalAlpha = 1;
 
+        // Mắt nhắm tít > < lì lợm
         ctx.strokeStyle = pal.mouthLine;
-        ctx.lineWidth = 1.65;
+        ctx.lineWidth = 1.75;
         ctx.beginPath();
-        ctx.moveTo(-6.9, -1.7); ctx.lineTo(-4.0, -0.2); ctx.lineTo(-6.9, 1.3);
-        ctx.moveTo(6.9, -1.7); ctx.lineTo(4.0, -0.2); ctx.lineTo(6.9, 1.3);
+        ctx.moveTo(-7.6, -1.7); ctx.lineTo(-4.3, -0.1); ctx.lineTo(-7.6, 1.5);
+        ctx.moveTo(7.6, -1.7); ctx.lineTo(4.3, -0.1); ctx.lineTo(7.6, 1.5);
         ctx.stroke();
 
-        // Miệng mím gồng lượn sóng
-        ctx.lineWidth = 1.5;
+        // Miệng mím ngược bướng bỉnh ^
+        ctx.lineWidth = 1.6;
         ctx.beginPath();
-        ctx.moveTo(-2.9, 2.1);
-        ctx.quadraticCurveTo(-1.4, 0.8, 0, 1.9);
-        ctx.quadraticCurveTo(1.4, 3.0, 2.9, 1.7);
+        ctx.moveTo(-3.1, 2.5);
+        ctx.quadraticCurveTo(0, 0.3, 3.1, 2.5);
         ctx.stroke();
 
-        // Giọt mồ hôi rơi bên thái dương trái
-        const swY = -5.4 + ((budgetCat.clock * 9.5) % 4.8);
+        // Giọt mồ hôi lăn bên thái dương trái
+        const swY = -4.2 + ((clock * 9.5) % 4.5);
         ctx.fillStyle = "#6ED0FF";
         ctx.strokeStyle = "#266899";
         ctx.lineWidth = 1.0;
         ctx.beginPath();
-        ctx.moveTo(-10.6, swY - 2.6);
-        ctx.quadraticCurveTo(-12.7, swY + 1.0, -10.6, swY + 2.2);
-        ctx.quadraticCurveTo(-8.5, swY + 1.0, -10.6, swY - 2.6);
+        ctx.moveTo(-12.6, swY - 2.4);
+        ctx.quadraticCurveTo(-14.6, swY + 1.0, -12.6, swY + 2.1);
+        ctx.quadraticCurveTo(-10.6, swY + 1.0, -12.6, swY - 2.4);
         ctx.fill();
+        ctx.stroke();
+
+        // Vạch rung áp lực hai bên hông kiểu hoạt hình đang gồng đè nặng hết cỡ
+        const strainA = 0.36 + pressPulse * 0.38;
+        ctx.strokeStyle = outlineCol;
+        ctx.globalAlpha = strainA;
+        ctx.lineWidth = 1.25;
+        ctx.beginPath();
+        ctx.moveTo(-rx - 2.6, -3.2); ctx.lineTo(-rx - 5.4, -4.8);
+        ctx.moveTo(-rx - 2.8, 0.4); ctx.lineTo(-rx - 5.6, 0.4);
+        ctx.moveTo(rx + 2.6, -3.2); ctx.lineTo(rx + 5.4, -4.8);
+        ctx.moveTo(rx + 2.8, 0.4); ctx.lineTo(rx + 5.6, 0.4);
         ctx.stroke();
         ctx.restore();
 
-        // 2 vệt căng lực nhỏ sau lưng + đám bụi tí hon lúc kéo căng nhất
-        if (tugAmt > 0.35) {
-          const effA = Math.min(0.62, (tugAmt - 0.32) * 0.9);
-          ctx.save();
-          ctx.strokeStyle = outlineCol;
-          ctx.globalAlpha = effA;
-          ctx.lineWidth = 1.2;
-          ctx.beginPath();
-          ctx.arc(-rxL - 3.6, -ry * 0.9, 4.2, 0.78 * Math.PI, 1.24 * Math.PI);
-          ctx.stroke();
-          ctx.beginPath();
-          ctx.arc(-rxL - 6.4, -ry * 0.9, 5.0, 0.84 * Math.PI, 1.18 * Math.PI);
-          ctx.stroke();
-          ctx.restore();
-        }
-        if (tugAmt > 0.5) {
-          const dp = (budgetCat.clock * 2.2) % 1;
-          const dA = Math.sin(dp * Math.PI) * 0.35 * tugAmt;
-          ctx.fillStyle = isDarkTheme()
-            ? `rgba(225, 220, 212, ${dA.toFixed(2)})`
-            : `rgba(140, 130, 118, ${dA.toFixed(2)})`;
-          ctx.beginPath();
-          ctx.arc(-rxL - 4 - dp * 7, -1.6 - dp * 3.5, 1.8 + dp * 1.4, 0, Math.PI * 2);
-          ctx.fill();
+        // Dấu gân bực mini nhấp nháy nhẹ trên đầu khi đang gồng cực đại
+        if (pressPulse > 0.32) {
+          drawAngerMark(ctx, rx * 0.72, -ry * 2.1, 3.1 + pressPulse * 0.5, (pressPulse - 0.32) * 1.25);
         }
 
         ctx.restore();
@@ -3314,7 +3260,7 @@ function ensureBudgetCatLoop() {
         const pm = budgetCat.petMix;
         const petSq = (-0.1 + Math.sin(budgetCat.clock * 3.0) * 0.022) * pm;
         const petTilt = Math.sin(budgetCat.clock * 6.8) * 0.055 * pm;
-        drawExactCapooBase(ctx, {
+        drawExactNoriBase(ctx, {
           x: cx,
           y: baseGroundY,
           faceDir: 0,
@@ -3330,9 +3276,6 @@ function ensureBudgetCatLoop() {
           const wx = cx + petTilt * 14;
           const wy = baseGroundY - 21.5 + pm * 2.1;
           drawLeatherWalletMini(ctx, wx, wy, petTilt * 0.95, propInk, 1.0, 1.0);
-          const fx = wx + Math.cos(budgetCat.clock * 4.4) * 9.5;
-          const fy = wy - 12.0 + Math.sin(budgetCat.clock * 8.8) * 2.5;
-          drawTinyFlyMini(ctx, fx, fy, budgetCat.clock, 1.0);
         }
         if (pm > 0.15) {
           ctx.save();
@@ -3341,7 +3284,7 @@ function ensureBudgetCatLoop() {
           ctx.restore();
         }
       } else if (budgetCat.bellyTimer > 0) {
-        // SAU KHI VUỐT XONG: Butter lăn ngửa thả tim, đồ vật trên đầu (sấp tiền / ví rỗng) rơi vòng cung xuống nằm gọn ngay BÊN CẠNH (không biến mất!), rồi bật lại lên đầu khi Butter đứng dậy!
+        // SAU KHI VUỐT XONG: Nori lăn ngửa thả tim, đồ vật trên đầu (sấp tiền / ví rỗng) rơi vòng cung xuống nằm gọn ngay BÊN CẠNH (không biến mất!), rồi bật lại lên đầu khi Nori đứng dậy!
         const elapsed = Math.max(0, budgetCat.bellyDuration - budgetCat.bellyTimer);
         const rem = budgetCat.bellyTimer;
         const inEnv = smoothstep01(0, 0.34, elapsed);
@@ -3360,7 +3303,7 @@ function ensureBudgetCatLoop() {
         const arcLift = Math.sin(propBesideMix * Math.PI) * 7.8;
 
         if (env > 0.22) {
-          drawExactBellyUpCapoo(ctx, {
+          drawExactBellyUpNori(ctx, {
             x: cx,
             y: 56.4,
             clock: budgetCat.clock,
@@ -3371,7 +3314,7 @@ function ensureBudgetCatLoop() {
           drawPettingHeartsOverlay(ctx, cx, 26, budgetCat.clock);
           ctx.restore();
         } else {
-          drawExactCapooBase(ctx, {
+          drawExactNoriBase(ctx, {
             x: cx,
             y: baseGroundY,
             faceDir: 0,
@@ -3392,7 +3335,7 @@ function ensureBudgetCatLoop() {
           drawCashBundleMini(ctx, px, py, pRot, propInk, 1.0, 1.0);
           if (propBesideMix > 0.7) {
             const spA = (0.35 + 0.65 * Math.abs(Math.sin(elapsed * 6.5))) * propBesideMix;
-            drawCapooSparkle(ctx, restX + fallDir * 8, restY - 9, 2.8, spA);
+            drawNoriSparkle(ctx, restX + fallDir * 8, restY - 9, 2.8, spA);
           }
         } else if (r >= 1.0) {
           const headY = baseGroundY - 21.5;
@@ -3402,9 +3345,6 @@ function ensureBudgetCatLoop() {
           const wy = headY + (restY - headY) * propBesideMix - arcLift - landingBounce;
           const wRot = fallDir * 0.24 * propBesideMix;
           drawLeatherWalletMini(ctx, wx, wy, wRot, propInk, 1.0, 1.0);
-          const fx = wx + Math.cos(budgetCat.clock * 4.4) * 9.0;
-          const fy = wy - 11.5 + Math.sin(budgetCat.clock * 8.8) * 2.4;
-          drawTinyFlyMini(ctx, fx, fy, budgetCat.clock, 1.0);
         }
       } else if (budgetCat.tapTimer > 0 && budgetCat.tapAction === "countMoney") {
         // TAP DƯỚI 50%: Sấp tiền từ trên đầu hạ mượt xuống tay -> đếm tiền bay lất phất -> đặt mượt lại lên đầu!
@@ -3418,7 +3358,7 @@ function ensureBudgetCatLoop() {
         const flick = Math.sin(elapsed * 16) * activeCount;
         const bob = Math.abs(Math.sin(elapsed * 8)) * 1.0 * activeCount;
 
-        drawExactCapooBase(ctx, {
+        drawExactNoriBase(ctx, {
           x: cx,
           y: baseGroundY - bob,
           faceDir: 0.36 * blend,
@@ -3481,35 +3421,34 @@ function ensureBudgetCatLoop() {
             if (ba > 0.05) drawCashBillMini(ctx, fx, fy, 12.2, 6.2, brot, propInk, ba);
           }
           const spA = (0.35 + 0.65 * Math.abs(Math.sin(elapsed * 7.5))) * activeCount;
-          drawCapooSparkle(ctx, cx - 17, 22 - bob, 3.6, spA);
-          drawCapooSparkle(ctx, cx + 9, 15 - bob, 3.0, activeCount * (1.0 - spA * 0.5));
+          drawNoriSparkle(ctx, cx - 17, 22 - bob, 3.6, spA);
+          drawNoriSparkle(ctx, cx + 9, 15 - bob, 3.0, activeCount * (1.0 - spA * 0.5));
         }
 
       } else if (budgetCat.tapTimer > 0 && budgetCat.tapAction === "lowMoney") {
-        // TAP 50%–99%: Biến đổi mượt từ tư thế đẩy hoặc kéo thanh hạn mức sang hốt hoảng sắp hết tiền rồi trả mượt lại!
+        // TAP 50%–99%: Biến đổi mượt từ tư thế đẩy hoặc đè bẹp thanh hạn mức sang hốt hoảng sắp hết tiền rồi trả mượt lại!
         const elapsed = budgetCat.tapDuration - budgetCat.tapTimer;
         const rem = budgetCat.tapTimer;
         const blend = smoothstep01(0, 0.34, elapsed) * smoothstep01(0, 0.48, rem);
 
-        const tug = Math.pow(0.5 + 0.5 * Math.sin(budgetCat.clock * 5.6), 1.5);
-        const idleShake = isPullMode
-          ? (-tug * 1.2 + Math.sin(budgetCat.clock * 40) * (0.35 + tug * 0.45)) * (1 - blend)
+        const idleShake = isPinMode
+          ? Math.sin(budgetCat.clock * 46) * 0.7 * (1 - blend)
           : Math.sin(budgetCat.clock * 38) * 0.7 * (1 - blend);
         const panicShiver = Math.sin(elapsed * 42) * 0.9 * blend;
         const catXNow = cx + idleShake + panicShiver;
-        const catYNow = baseGroundY + (isPullMode ? (1.1 + tug * 0.2) * (1 - blend) : 0);
-        const curSq = (isPullMode ? (-0.05 - tug * 0.04) * (1 - blend) : 0) + (-0.06 + Math.sin(elapsed * 20) * 0.018) * blend;
-        const curTilt = (isPullMode ? (-0.08 - tug * 0.05) : -0.16) * (1 - blend) + (-0.04 + Math.sin(elapsed * 24) * 0.03) * blend;
+        const catYNow = baseGroundY + (isPinMode ? 1.8 * (1 - blend) : 0);
+        const curSq = (isPinMode ? -0.22 * (1 - blend) : 0) + (-0.06 + Math.sin(elapsed * 20) * 0.018) * blend;
+        const curTilt = (isPinMode ? 0 : -0.16) * (1 - blend) + (-0.04 + Math.sin(elapsed * 24) * 0.03) * blend;
 
-        drawExactCapooBase(ctx, {
+        drawExactNoriBase(ctx, {
           x: catXNow,
           y: catYNow,
-          faceDir: (isPullMode ? -0.6 : -0.9) * (1 - blend) + 0.38 * blend,
+          faceDir: (isPinMode ? 0 : -0.9) * (1 - blend) + 0.38 * blend,
           squash: curSq,
-          earDroop: (isPullMode ? 0.42 + tug * 0.14 : 0.35) * (1 - blend) + 0.56 * blend,
+          earDroop: (isPinMode ? 0.65 : 0.35) * (1 - blend) + 0.56 * blend,
           tilt: curTilt,
-          gait: budgetCat.clock * (isPullMode ? 9 : 11),
-          moveMix: (isPullMode ? 0.32 + tug * 0.25 : 0.5) * (1 - blend),
+          gait: budgetCat.clock * 11,
+          moveMix: (isPinMode ? 0 : 0.5) * (1 - blend),
           showShadow: false,
           extraPass: (mode, pal, outlineCol, rx, ry) => {
             const drawPaw = (px, py, rot, rw, rh, lw = 4.2) => {
@@ -3532,20 +3471,14 @@ function ensureBudgetCatLoop() {
               ctx.restore();
             };
             const secMix = smoothstep01(0.18, 0.52, blend);
-            if (isPullMode) {
-              // Tay phải chuyển mượt từ bám chốt sang cầm ví mỏng; tay trái nâng dần lên ôm má
-              drawPaw(
-                rx * (0.98 * (1 - blend) + 0.92 * blend),
-                -ry * (0.76 * (1 - blend) + 0.88 * blend),
-                1.32 * (1 - blend) + 1.15 * blend,
-                2.35 * (1 - blend) + 2.2 * blend,
-                4.9 * (1 - blend) + 4.4 * blend
-              );
+            if (isPinMode) {
+              // Từ tư thế đè bẹp thanh bật lên: tay trái ôm má lo lắng, tay phải đưa ví mỏng ra
               if (secMix > 0.05) {
-                drawPaw(-rx * 0.88, -ry * (0.75 + 0.53 * secMix), -0.55 * secMix, 1.3 + 0.9 * secMix, 2.2 + 1.8 * secMix, 3.0 + 1.2 * secMix);
+                drawPaw(-rx * 0.88, -ry * (0.6 + 0.68 * secMix), -0.55 * secMix, 1.3 + 0.9 * secMix, 2.2 + 1.8 * secMix, 3.0 + 1.2 * secMix);
+                drawPaw(rx * (0.64 + 0.28 * secMix), -ry * 0.88, 1.15 * secMix, 1.3 + 0.9 * secMix, 2.2 + 2.2 * secMix, 3.0 + 1.2 * secMix);
               }
             } else {
-              // Tay trái chuyển mượt từ đẩy chốt sang ôm má lo lắng
+              // Tay trái chuyển mượt từ đẩy thanh sang ôm má lo lắng
               drawPaw(
                 -rx * (0.96 * (1 - blend) + 0.88 * blend),
                 -ry * (0.85 * (1 - blend) + 1.28 * blend),
@@ -3652,7 +3585,7 @@ function ensureBudgetCatLoop() {
         }
 
       } else if (budgetCat.tapTimer > 0 && budgetCat.tapAction === "shakeWallet") {
-        // TAP >= 100%: Ví da từ trên đầu hạ mượt sang BÊN TRÁI, nghiêng úp ngược dốc mạnh sang trái -> rơi bụi & CON RUỒI bay vèo sang trái, rồi đặt ví mượt lại lên đầu!
+        // TAP >= 100%: Ví da từ trên đầu hạ mượt sang BÊN TRÁI, nghiêng úp ngược dốc mạnh sang trái -> rơi bụi trống rỗng, rồi đặt ví mượt lại lên đầu!
         const elapsed = budgetCat.tapDuration - budgetCat.tapTimer;
         const dur = Math.max(0.1, budgetCat.tapDuration);
         const grabIn = smoothstep01(0, 0.38, elapsed);
@@ -3665,7 +3598,7 @@ function ensureBudgetCatLoop() {
         const shakeY = Math.cos(elapsed * 30) * 2.1 * shakeEnv;
         const shakeRot = shakeWave * 0.34 * shakeEnv;
 
-        drawExactCapooBase(ctx, {
+        drawExactNoriBase(ctx, {
           x: cx + shakeX * 0.2,
           y: baseGroundY,
           faceDir: -0.82 * holdMix,
@@ -3763,51 +3696,9 @@ function ensureBudgetCatLoop() {
           }
         }
 
-        // Con ruồi bay mượt từ quỹ đạo tĩnh -> chui vèo ra từ miệng ví bên trái -> lượn rộng sang trái -> quay mượt về quỹ đạo tĩnh!
-        const idleFlyX = idleWx + Math.cos(budgetCat.clock * 4.4) * 9.5;
-        const idleFlyY = idleWy - 12.0 + Math.sin(budgetCat.clock * 8.8) * 2.5;
-        const mouthX = leftWx - 5.5;
-        const mouthY = leftWy + 5.0;
-
-        if (elapsed < 0.58) {
-          // Lúc mới cầm ví đưa sang trái: con ruồi ẩn nhẹ vào trong ví
-          const hideA = 1 - smoothstep01(0.1, 0.48, elapsed);
-          drawTinyFlyMini(ctx, idleFlyX + (mouthX - idleFlyX) * (1 - hideA), idleFlyY + (mouthY - idleFlyY) * (1 - hideA), budgetCat.clock, hideA);
-        } else {
-          const flyProgress = Math.min(1, (elapsed - 0.58) / (dur - 1.15));
-          const returnP = smoothstep01(dur - 0.65, dur, elapsed);
-          const burstX = mouthX - flyProgress * 42 + Math.sin(flyProgress * Math.PI * 3.0) * 7.0;
-          const burstY = mouthY - flyProgress * 24 + Math.cos(flyProgress * Math.PI * 4.2) * 4.0;
-          const curFlyX = burstX + (idleFlyX - burstX) * returnP;
-          const curFlyY = Math.max(5.0, burstY + (idleFlyY - burstY) * returnP);
-
-          // Đường bay nét đứt từ miệng ví bên trái theo sau con ruồi (mờ dần khi quay về tĩnh)
-          const trailA = (1 - returnP) * 0.48;
-          if (trailA > 0.04) {
-            ctx.save();
-            ctx.strokeStyle = isDarkTheme() ? `rgba(220, 226, 236, ${trailA.toFixed(2)})` : `rgba(85, 72, 60, ${trailA.toFixed(2)})`;
-            ctx.lineWidth = 1.05;
-            ctx.setLineDash([2.2, 2.6]);
-            ctx.beginPath();
-            const steps = 14;
-            for (let sIdx = 0; sIdx <= steps; sIdx++) {
-              const sp = (sIdx / steps) * flyProgress;
-              const px = mouthX - sp * 42 + Math.sin(sp * Math.PI * 3.0) * 7.0;
-              const py = Math.max(5.0, mouthY - sp * 24 + Math.cos(sp * Math.PI * 4.2) * 4.0);
-              if (sIdx === 0) ctx.moveTo(px, py);
-              else ctx.lineTo(px, py);
-            }
-            ctx.stroke();
-            ctx.setLineDash([]);
-            ctx.restore();
-          }
-
-          drawTinyFlyMini(ctx, curFlyX, curFlyY, budgetCat.clock, 1);
-        }
-
       } else if (isNightSleep) {
         // Sau 23h: Bé mèo nằm ngủ dẹt đội mũ ngủ y hệt tab Tủ sách ngay trên thanh hạn mức!
-        drawExactSleepingCapoo(ctx, {
+        drawExactSleepingNori(ctx, {
           x: cx,
           y: 57.4,
           clock: budgetCat.clock,
@@ -3816,7 +3707,7 @@ function ensureBudgetCatLoop() {
       } else if (r < 0.5) {
         // DƯỚI 50% (TĨNH): Đứng chắc 4 chân trên vạch hạn mức, đội SẤP TIỀN xanh cột đai kem gọn gàng trên đầu!
         const catY = groundY;
-        drawExactCapooBase(ctx, {
+        drawExactNoriBase(ctx, {
           x: cx,
           y: catY,
           faceDir: 0,
@@ -3826,15 +3717,13 @@ function ensureBudgetCatLoop() {
         });
         drawCashBundleMini(ctx, cx, catY - 23.8, 0, propInk, 1.0, 1);
 
-      } else if (isPullMode) {
-        // 50%–99% (KHI THANH CHẠM MÉP NGƯỜI BUTTER Ở VÁCH PHẢI): Kiểu 2 — ngồi bệt mông & kéo dãn thân đàn hồi kiểu mochi!
-        const tug = Math.pow(0.5 + 0.5 * Math.sin(budgetCat.clock * 5.6), 1.5);
-        const pullShake = Math.sin(budgetCat.clock * 40) * (0.35 + tug * 0.55);
-        drawMochiPullCat(pullAnchorX, groundY, tug, pullShake);
+      } else if (isPinMode) {
+        // 50%–99% (KHI THANH TIẾN SÁT VÁCH PHẢI): Kiểu 4 — Lấy thịt đè bẹp thanh, 4 chân ôm chặt đầu thanh không cho nhích thêm!
+        drawBodyPinCat(cx, groundY, budgetCat.clock);
       } else if (r < 1.0) {
         // 50%–~85% (TĨNH): Đứng bên phải đẩy ngược trực tiếp mép vạch hạn mức!
         const shake = Math.sin(budgetCat.clock * 38) * 0.7;
-        drawExactCapooBase(ctx, {
+        drawExactNoriBase(ctx, {
           x: cx + shake,
           y: groundY,
           earDroop: 0.35,
@@ -3889,8 +3778,8 @@ function ensureBudgetCatLoop() {
           },
         });
       } else {
-        // >= 100% (TĨNH): Đứng chắc trên vạch, đội ví da rỗng + con ruồi bay vòng vòng
-        drawExactCapooBase(ctx, {
+        // >= 100% (TĨNH): Đứng chắc trên vạch, đội ví da rỗng mắt rưng rưng
+        drawExactNoriBase(ctx, {
           x: cx,
           y: groundY,
           earDroop: 0.45,
@@ -3900,9 +3789,6 @@ function ensureBudgetCatLoop() {
         const wx = cx;
         const wy = groundY - 21.5;
         drawLeatherWalletMini(ctx, wx, wy, 0, propInk, 1.0, 1);
-        const fx = wx + Math.cos(budgetCat.clock * 4.4) * 9.5;
-        const fy = wy - 12.0 + Math.sin(budgetCat.clock * 8.8) * 2.5;
-        drawTinyFlyMini(ctx, fx, fy, budgetCat.clock, 1);
       }
     }
 
@@ -4043,7 +3929,7 @@ function ensureHunterCatLoop() {
         ? -0.4 + yawnOpen * 0.8
         : Math.abs(Math.sin(tapCycle * 0.5)) * 0.6;
 
-      drawExactCapooBase(ctx, {
+      drawExactNoriBase(ctx, {
         x: cx,
         y: groundY - hopY,
         faceDir: isPet || isCeleb ? 0 : 0.65,
@@ -4180,7 +4066,7 @@ function ensureHunterCatLoop() {
             c.stroke();
           } else {
             // Mắt tập trung sáng rực canh 0h
-            drawExactCapooDefaultFace(c, pal, 0.75, false);
+            drawExactNoriDefaultFace(c, pal, 0.75, false);
           }
         },
       });
@@ -4308,7 +4194,7 @@ function startModalCelebrateCat() {
     const groundY = 39.2;
     const catX = 56;
 
-    drawExactCapooBase(ctx, {
+    drawExactNoriBase(ctx, {
       x: catX,
       y: groundY - hop,
       faceDir: 0,
@@ -4499,7 +4385,7 @@ function mountSearchMagnifierCat(container) {
     ctx.clearRect(0, 0, 220, 54);
 
     const bounce = moveMix ? Math.abs(Math.sin(gait)) * 1.8 : 0;
-    drawExactCapooBase(ctx, {
+    drawExactNoriBase(ctx, {
       x,
       y: 48 - bounce,
       gait,

@@ -2255,7 +2255,7 @@ a {
 
 
 /* ===== effects.css ===== */
-/* Tủ Sách — Visual FX, Shelf, 3D Cabinet & Capoo Styles */
+/* Tủ Sách — Visual FX, Shelf, 3D Cabinet & Nori Styles */
 
 /* ============================
    HIỆU ỨNG PHONG PHÚ (STAGGER, SHEEN, PARTICLES, THEME WAVE, COUNTERS)
@@ -3555,7 +3555,7 @@ body {
 }
 
 /* ============================
-   6. MÈO BÉO CAPOO NGỒI & CHẠY NGAY TRÊN VIỀN Ô TẤT CẢ / TRUYỆN / SÁCH
+   6. MÈO BÉO NORI NGỒI & CHẠY NGAY TRÊN VIỀN Ô TẤT CẢ / TRUYỆN / SÁCH
    ============================ */
 .group-switch-stage {
   position: relative;
@@ -3925,7 +3925,7 @@ body {
   opacity: 0.92;
 }
 
-.capoo-canvas {
+.nori-canvas {
   position: absolute;
   top: 0;
   left: 0;
@@ -3939,11 +3939,11 @@ body {
   will-change: transform;
 }
 
-.group-switch-stage.no-cat .capoo-canvas {
+.group-switch-stage.no-cat .nori-canvas {
   display: none;
 }
 
-.capoo-hit {
+.nori-hit {
   position: absolute;
   will-change: transform;
   top: 1px;
@@ -4065,7 +4065,6 @@ body {
   height: 376px;
   border-radius: 8px;
   overflow: hidden;
-  perspective: 980px;
   touch-action: none;
   cursor: grab;
   background: linear-gradient(180deg, #D9B67C 0%, #C7A063 58%, #B2894C 100%);
@@ -4295,7 +4294,10 @@ body {
   inset: 0;
   z-index: 200;
   display: flex;
-  transform-style: preserve-3d;
+  perspective: 980px;
+  -webkit-perspective: 980px;
+  perspective-origin: 50% 50%;
+  -webkit-perspective-origin: 50% 50%;
   pointer-events: none;
 }
 
@@ -4383,7 +4385,7 @@ body {
 .cabinet-door-left .cabinet-handle { right: 8px; }
 .cabinet-door-right .cabinet-handle { left: 8px; }
 
-/* Mèo Capoo quản gia đứng & đi ngay trên thanh gỗ đáy tủ kính */
+/* Mèo Nori quản gia đứng & đi ngay trên thanh gỗ đáy tủ kính */
 .cabinet-frame.is-pulling-close .cabinet-door {
   transition: none !important;
 }
@@ -4527,7 +4529,7 @@ body {
   flex-shrink: 0;
 }
 
-.group-switch-stage.no-cat .capoo-hit {
+.group-switch-stage.no-cat .nori-hit {
   display: none;
 }
 
@@ -5648,8 +5650,8 @@ body {
       <!-- TAB 1: TỦ SÁCH -->
       <section class="view active" id="view-books">
         <div class="group-switch-stage" id="bookGroupStage">
-          <canvas class="capoo-canvas" id="catCanvas" aria-hidden="true"></canvas>
-          <div class="capoo-hit" id="catHitBox" aria-label="Mèo béo Butter"></div>
+          <canvas class="nori-canvas" id="catCanvas" aria-hidden="true"></canvas>
+          <div class="nori-hit" id="catHitBox" aria-label="Mèo béo Nori"></div>
           <div class="scope-switch-3" id="bookGroupSwitch">
             <button class="active" data-group="all">Tất cả <span class="mono" id="cntAllBooks">(0)</span></button>
             <button data-group="truyen">Truyện <span class="mono" id="cntTruyen">(0)</span></button>
@@ -5945,8 +5947,8 @@ body {
 
   <div class="toast" id="toast"></div>
   <input type="file" id="importFileInput" accept=".json,application/json" style="display:none" />
-  <script src="./app-core.js?v=4"></script>
-  <script src="./app-tabs.js?v=6"></script>
-  <script src="./app-extras.js?v=9"></script>
+  <script src="./app-core.js?v=6"></script>
+  <script src="./app-tabs.js?v=9"></script>
+  <script src="./app-extras.js?v=12"></script>
 </body>
 </html>

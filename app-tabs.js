@@ -1395,7 +1395,7 @@ function openMultiCoverConfirmModal(results, opts = {}) {
       closeModal();
       SFX.success();
       spawnCelebration(undefined, undefined, 22);
-      notifyCapooEvent("added");
+      notifyNoriEvent("added");
       showToast(
         `Đã gắn ${attached} ảnh bìa` +
           (createdSeries ? ` (tạo ${createdSeries} bộ mới)` : "") +
@@ -1548,7 +1548,7 @@ function openShelfBatchConfirmModal(rawItems, modelName = "", elapsedSec = "") {
       closeModal();
       SFX.success();
       spawnCelebration(undefined, undefined, 22);
-      notifyCapooEvent("added");
+      notifyNoriEvent("added");
       showToast(`Đã nhập ${picked.length} bộ (${totalVolsAdded} tập) từ ảnh kệ!`, { undoable: true });
     });
   });
@@ -1877,7 +1877,7 @@ function openQuickCoverConfirmModal(info, initialCoverData = "", initialCoverFil
         openQuickCoverModal("single");
       } else {
         openSeriesDetail(targetSeries.id);
-        notifyCapooEvent("added");
+        notifyNoriEvent("added");
         showToast(`Đã lưu "${title}" (${volCount} tập).`, { undoable: true });
       }
     };
@@ -2020,7 +2020,7 @@ function layoutCabinetItems(stageEl, specs) {
   updateCabinetSelectedLine(bestIdx >= 0 ? specs[bestIdx] : null);
 }
 
-// Mèo Capoo quản gia đi trên thanh gỗ đáy tủ kính
+// Mèo Nori quản gia đi trên thanh gỗ đáy tủ kính
 // - Mở tủ: chạy ra giữa, quay lưng vẫy đuôi đẩy 2 cánh cửa mở rồi quay về chỗ ngồi
 // - Đóng tủ: chạy sang mép phải nắm lấy cánh cửa kính, rồi dùng 1 tay kéo lê dần về giữa (cánh cửa bám khít đúng tay mèo theo công thức arccos!)
 const cabCat = {
@@ -2828,11 +2828,11 @@ function updateAndDrawCabinetCat(dt) {
       cabCat.x += cabCat.dir * step;
     }
   } else if (cabCat.phase === "grabPause") {
-    // BƯỚC 2: Vươn tay nắm lấy cánh cửa đang mở (khép từ 104° về đúng góc mép cửa chạm tay theo phối cảnh 3D)
+    // BƯỚC 2: Vươn tay bám khít đúng mép cánh cửa kính ở vách phải rồi bắt đầu kéo
     cabCat.timer += dt;
     const p = Math.min(1, cabCat.timer / 0.18);
     const edgeAng = getCabinetEdgeAngleDeg();
-    setDoorAngleDeg(104 - (104 - edgeAng) * p);
+    setDoorAngleDeg(edgeAng + 4 * (1 - p));
     if (cabCat.timer >= 0.18) {
       setDoorAngleDeg(edgeAng);
       cabCat.phase = "pullClose";
@@ -2884,10 +2884,10 @@ function updateAndDrawCabinetCat(dt) {
   ctx.clearRect(0, 0, cabCat.w, cabCat.h);
 
   // Đang xoa đầu -> bê nguyên nhịp lắc lư hưởng thụ của con kệ sách (tilt 7.5 * 0.075, squish -0.1, earDroop 0.22)
-  if (cabCat.phase === "sit" && cabCat.isPetting && typeof drawExactCapooBase === "function") {
+  if (cabCat.phase === "sit" && cabCat.isPetting && typeof drawExactNoriBase === "function") {
     const petSq = -0.1 + Math.sin(cabCat.clock * 3.0) * 0.022;
     const petTilt = Math.sin(cabCat.clock * 6.8) * 0.055;
-    drawExactCapooBase(ctx, {
+    drawExactNoriBase(ctx, {
       x: cabCat.x,
       y: cabCat.h - 4,
       faceDir: 0,
@@ -2900,8 +2900,8 @@ function updateAndDrawCabinetCat(dt) {
     drawPettingHeartsOverlay(ctx, cabCat.x, cabCat.h - 30, cabCat.clock);
     return;
   }
-  if (cabCat.phase === "sit" && cabCat.bellyTimer > 0 && typeof drawExactBellyUpCapoo === "function") {
-    drawExactBellyUpCapoo(ctx, {
+  if (cabCat.phase === "sit" && cabCat.bellyTimer > 0 && typeof drawExactBellyUpNori === "function") {
+    drawExactBellyUpNori(ctx, {
       x: cabCat.x,
       y: cabCat.h - 4,
       clock: cabCat.clock,
@@ -2916,9 +2916,9 @@ function updateAndDrawCabinetCat(dt) {
     cabCat.phase === "sit" &&
     typeof isLateNightHour === "function" &&
     isLateNightHour() &&
-    typeof drawExactSleepingCapoo === "function"
+    typeof drawExactSleepingNori === "function"
   ) {
-    drawExactSleepingCapoo(ctx, {
+    drawExactSleepingNori(ctx, {
       x: cabCat.x,
       y: cabCat.h - 4,
       clock: cabCat.clock,
@@ -2928,7 +2928,7 @@ function updateAndDrawCabinetCat(dt) {
     return;
   }
 
-  const pal = (typeof CAT_COLORS !== "undefined" && typeof getCapooColorKey === "function" && CAT_COLORS[getCapooColorKey()]) || {
+  const pal = (typeof CAT_COLORS !== "undefined" && typeof getNoriColorKey === "function" && CAT_COLORS[getNoriColorKey()]) || {
     body: "#59CBF0",
     belly: "#FFFFFF",
     ink: "#363740",
@@ -2946,15 +2946,29 @@ function updateAndDrawCabinetCat(dt) {
   const isGrabbing = cabCat.phase === "grabPause";
   const isPulling = cabCat.phase === "pullClose";
 
-  const pullShake = isPulling ? Math.sin(cabCat.timer * 44) * 0.85 : 0;
+  const pullShake = isPulling ? Math.sin(cabCat.timer * 44) * 0.65 : 0;
   const bounce = isRunning
     ? Math.abs(Math.sin(cabCat.gait)) * 2.2
     : isOpening
     ? Math.sin(Math.min(1, cabCat.timer / 0.35) * Math.PI) * 2.2
     : isPulling
-    ? Math.abs(Math.sin(cabCat.gait)) * 1.1
+    ? Math.abs(Math.sin(cabCat.gait)) * 1.0
     : Math.sin(cabCat.clock * 2.8) * 0.4;
-  const tilt = isRunning ? cabCat.dir * 0.07 : isPulling ? -0.18 : isGrabbing ? 0.1 : 0;
+  const grabP = isGrabbing ? Math.min(1, cabCat.timer / 0.18) : 0;
+  const tilt = isRunning ? cabCat.dir * 0.07 : isPulling ? -0.18 : isGrabbing ? -0.18 * grabP : 0;
+
+  // Đo chính xác vị trí mép cánh cửa kính phải đang hiển thị thực tế để khóa bàn tay Nori bám khít 100% (không lệch trên mọi màn hình!)
+  let realDoorEdgeX = cabCat.x + pawReachX;
+  if ((isGrabbing || isPulling) && cabCat.doorR && cabCat.canvas) {
+    const cRect = cabCat.canvas.getBoundingClientRect();
+    const dRect = cabCat.doorR.getBoundingClientRect();
+    if (cRect.width > 40 && dRect.width > 0.5) {
+      const measured = dRect.left - cRect.left;
+      if (measured >= cabCat.w * 0.45 && measured <= cabCat.w + 4) {
+        realDoorEdgeX = Math.max(cabCat.w * 0.5, Math.min(cabCat.w - 0.5, measured));
+      }
+    }
+  }
 
   ctx.save();
   ctx.translate(cabCat.x + pullShake, groundY - bounce);
@@ -3041,12 +3055,24 @@ function updateAndDrawCabinetCat(dt) {
         ctx.restore();
       });
     } else if (isGrabbing || isPulling) {
-      // 1 TAY PHẢI VƯƠN RA ĐÚNG pawReachX (=18px) NẮM CHẶT MÉP CÁNH CỬA KÍNH!
+      // Bàn tay phải khóa chặt đúng tọa độ mép cánh cửa kính thực tế (realDoorEdgeX), tự quy đổi qua góc nghiêng thân!
+      const relWx = realDoorEdgeX - (cabCat.x + pullShake);
+      const relWy = -12.4;
+      const cosNT = Math.cos(-tilt);
+      const sinNT = Math.sin(-tilt);
+      const localTipX = Math.max(12.0, Math.min(26.5, relWx * cosNT - relWy * sinNT));
+      const localTipY = relWx * sinNT + relWy * cosNT;
+      const armBaseX = rx * 0.62;
+      const armBaseY = -ry * 0.96;
+      const armMidX = (armBaseX + localTipX) * 0.5;
+      const armMidY = (armBaseY + localTipY) * 0.5;
+      const armLen = Math.max(6.2, Math.hypot(localTipX - armBaseX, localTipY - armBaseY));
+      const armAng = Math.atan2(localTipY - armBaseY, localTipX - armBaseX);
       ctx.save();
-      ctx.translate(16.5, -ry * 1.12);
-      ctx.rotate(1.22);
+      ctx.translate(armMidX, armMidY);
+      ctx.rotate(armAng);
       ctx.beginPath();
-      ctx.ellipse(0, 0, 2.6, 5.4, 0, 0, Math.PI * 2);
+      ctx.ellipse(0, 0, Math.max(3.4, armLen * 0.5 - 1.5), 2.55, 0, 0, Math.PI * 2);
       apply();
       ctx.restore();
       // Đủ 4 chân bước ghì nặng y hệt con mèo gốc
@@ -3632,11 +3658,11 @@ function renderMerch() {
       if (cabinetIsOpen) {
         return state.catEnabled === false
           ? "Vuốt giữa để xoay 3D · Kéo mép cửa vào trong để đóng"
-          : "Vuốt để xoay quả cầu 3D · Chạm Butter để đóng";
+          : "Vuốt để xoay quả cầu 3D · Chạm Nori để đóng";
       }
       return state.catEnabled === false
         ? "Tủ đang đóng · Kéo cửa ra hoặc chạm vào tủ để mở"
-        : "Tủ đang đóng · Chạm Butter để mở";
+        : "Tủ đang đóng · Chạm Nori để mở";
     };
 
     container.innerHTML = `
@@ -3654,7 +3680,7 @@ function renderMerch() {
             <div class="cabinet-edge-grip cabinet-edge-grip-right" data-edge-grip="right" aria-hidden="true"><span></span></div>
           </div>
           <canvas class="cabinet-cat-canvas" id="cabinetCatCanvas" aria-hidden="true"></canvas>
-          <button type="button" class="cabinet-cat-hit" id="cabinetCatHit" aria-label="Chạm Butter để mở hoặc đóng tủ kính" style="${state.catEnabled === false ? "display:none;" : ""}"></button>
+          <button type="button" class="cabinet-cat-hit" id="cabinetCatHit" aria-label="Chạm Nori để mở hoặc đóng tủ kính" style="${state.catEnabled === false ? "display:none;" : ""}"></button>
         </div>
         <div class="cabinet-selected-line ${cabinetIsOpen ? "" : "is-hidden"}" id="cabinetSelectedLine"></div>
         <div class="cabinet-sub-tip small-muted" id="cabinetStateHint">${getCabinetHintText()}</div>
@@ -3743,7 +3769,7 @@ function renderMerch() {
       });
     }
 
-    // Kéo tay xoay khối cầu 3D (có quán tính) + khi ẩn Butter cho phép kéo trực tiếp 2 cánh cửa kính đóng/mở bằng tay!
+    // Kéo tay xoay khối cầu 3D (có quán tính) + khi ẩn Nori cho phép kéo trực tiếp 2 cánh cửa kính đóng/mở bằng tay!
     let activePtrId = null;
     let startX = 0;
     let startY = 0;
@@ -3789,7 +3815,7 @@ function renderMerch() {
       const sw = Math.max(1, rect.width);
 
       if (!cabinetIsOpen) {
-        // Khi tủ đóng: chỉ cho tương tác trực tiếp bằng tay khi đã ẩn Butter
+        // Khi tủ đóng: chỉ cho tương tác trực tiếp bằng tay khi đã ẩn Nori
         if (state.catEnabled !== false) return;
         activePtrId = e.pointerId;
         startX = lastX = e.clientX;
@@ -3819,7 +3845,7 @@ function renderMerch() {
       cabinetVelY = 0;
       cabinetVelX = 0;
 
-      // Khi ẩn Butter & tủ đang mở: chạm mép trái/phải hoặc tay nắm mép cửa để kéo đóng tủ kính!
+      // Khi ẩn Nori & tủ đang mở: chạm mép trái/phải hoặc tay nắm mép cửa để kéo đóng tủ kính!
       if (state.catEnabled === false) {
         const gripEl = e.target && e.target.closest ? e.target.closest("[data-edge-grip]") : null;
         if (gripEl) {
@@ -3873,7 +3899,7 @@ function renderMerch() {
         return;
       }
 
-      // Kiểm tra nếu người dùng bắt đầu kéo từ sát mép trái/phải vào giữa để đóng cửa (khi ẩn Butter)
+      // Kiểm tra nếu người dùng bắt đầu kéo từ sát mép trái/phải vào giữa để đóng cửa (khi ẩn Nori)
       if (!didDrag && doorDragPendingSide && totalDist > 6) {
         const inward = (doorDragPendingSide === "right" && totalDx < -4) || (doorDragPendingSide === "left" && totalDx > 4);
         if (inward && Math.abs(totalDx) >= Math.abs(totalDy) * 0.85) {
@@ -6126,14 +6152,14 @@ function openSettingsModal() {
       </div>
 
       <div class="field">
-        <label>Mèo béo Butter (trên thanh Tất cả / Truyện / Sách)</label>
+        <label>Mèo béo Nori (trên thanh Tất cả / Truyện / Sách)</label>
         <div class="scope-switch" id="catEnableSwitch" style="margin-bottom:0;">
-          <button type="button" class="${state.catEnabled !== false ? "active" : ""}" data-caten="on">Hiện Butter</button>
+          <button type="button" class="${state.catEnabled !== false ? "active" : ""}" data-caten="on">Hiện Nori</button>
           <button type="button" class="${state.catEnabled === false ? "active" : ""}" data-caten="off">Ẩn tạm</button>
         </div>
         <div class="cat-color-row" id="catColorRow">
           ${CAT_COLOR_LIST.map((c) => {
-            const cur = getCapooColorKey();
+            const cur = getNoriColorKey();
             return `
               <button type="button" class="cat-color-btn ${cur === c.id ? "active" : ""}" data-catcolor="${c.id}">
                 <span class="cat-swatch-dot" style="background:${c.body}; border-color:${c.ink};"></span>
@@ -6142,7 +6168,7 @@ function openSettingsModal() {
           }).join("")}
         </div>
         <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-top:8px; padding:6px 9px; border:1px solid var(--line); border-radius:2px; background:var(--surface);">
-          <span class="small-muted" style="font-size:11.5px;">Tiếng kêu của Butter:</span>
+          <span class="small-muted" style="font-size:11.5px;">Tiếng kêu của Nori:</span>
           <div style="display:flex; align-items:center; gap:6px;">
             <div class="seg" id="catSoundSeg">
               <button type="button" class="${state.catSoundEnabled !== false ? "active" : ""}" data-catsnd="on">Bật</button>
@@ -6243,7 +6269,7 @@ function openSettingsModal() {
         applyCatVisibility();
         catEnSw.querySelectorAll("button").forEach((b) => b.classList.toggle("active", b === btn));
         if (state.catEnabled) SFX.catWake();
-        showToast(state.catEnabled ? "Butter đã lên sân!" : "Đã tạm ẩn Butter.");
+        showToast(state.catEnabled ? "Nori đã lên sân!" : "Đã tạm ẩn Nori.");
       });
     }
     const catColorRow = body.querySelector("#catColorRow");
@@ -6260,10 +6286,10 @@ function openSettingsModal() {
         if (catEnSw) {
           catEnSw.querySelectorAll("button").forEach((b) => b.classList.toggle("active", b.dataset.caten === "on"));
         }
-        triggerCapooExpression("love", 1.5);
+        triggerNoriExpression("love", 1.5);
         SFX.catMeow("happy");
         const info = CAT_COLORS[colId];
-        showToast(`Đã đổi màu Butter: ${info ? info.label : colId}!`);
+        showToast(`Đã đổi màu Nori: ${info ? info.label : colId}!`);
       });
     }
     const catSndSeg = body.querySelector("#catSoundSeg");
@@ -6275,13 +6301,13 @@ function openSettingsModal() {
         saveState();
         catSndSeg.querySelectorAll("button").forEach((b) => b.classList.toggle("active", b === btn));
         if (state.catSoundEnabled) {
-          if (!isSoundOn()) showToast("Đang tắt âm thanh chung — bật lại ở trên để nghe tiếng Butter nhé.");
+          if (!isSoundOn()) showToast("Đang tắt âm thanh chung — bật lại ở trên để nghe tiếng Nori nhé.");
           else {
             SFX.catMeow("happy");
-            showToast("Đã bật tiếng kêu của dàn Butter!");
+            showToast("Đã bật tiếng kêu của dàn Nori!");
           }
         } else {
-          showToast("Đã tắt riêng tiếng Butter.");
+          showToast("Đã tắt riêng tiếng Nori.");
         }
       });
     }
@@ -6289,7 +6315,7 @@ function openSettingsModal() {
     if (testCatSndBtn) {
       testCatSndBtn.addEventListener("click", () => {
         if (!isSoundOn() || state.catSoundEnabled === false) {
-          showToast("Hãy bật âm thanh & tiếng Butter trước để nghe thử nhé.");
+          showToast("Hãy bật âm thanh & tiếng Nori trước để nghe thử nhé.");
           return;
         }
         SFX.catMeow("happy");

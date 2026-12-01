@@ -1961,7 +1961,7 @@ const SFX = {
     } else if (mood === "proud") {
       playCatMeowVoice({ fStart: 620, fPeak: 1020, fEnd: 780, dur: 0.34, peakAt: 0.4, gain: 0.125 });
     } else {
-      // 10 kiểu âm thanh Capoo siêu đa dạng xoay vòng (mew~, gr gr, mew-mew!, mew?, mi-mi-mew!, rung lưỡi, nũng nịu...)
+      // 10 kiểu âm thanh Nori siêu đa dạng xoay vòng (mew~, gr gr, mew-mew!, mew?, mi-mi-mew!, rung lưỡi, nũng nịu...)
       const idx = this._catMeowIdx++ % 10;
       if (idx === 0) {
         // 1. "Mew~" mềm ngọt chuẩn chibi
@@ -4424,7 +4424,7 @@ function openSeriesForm(existingId = null, initialMode = "single") {
         }, 30);
       } else {
         openSeriesDetail(newS.id);
-        notifyCapooEvent("added");
+        notifyNoriEvent("added");
         showToast(`Đã thêm "${title}"${addedVols ? ` (${addedVols} tập)` : ""}.`);
       }
     };
@@ -4549,7 +4549,7 @@ function openSeriesForm(existingId = null, initialMode = "single") {
         closeModal();
         SFX.success();
         spawnCelebration(undefined, undefined, 22);
-        notifyCapooEvent("added");
+        notifyNoriEvent("added");
         showToast(`Đã nhập nhanh ${items.length} bộ (${totalCreatedVols} tập)!`);
       });
     }
@@ -4700,7 +4700,7 @@ async function openSeriesDetail(seriesId) {
       renderSpending();
       closeModal();
       SFX.del();
-      notifyCapooEvent("deleted");
+      notifyNoriEvent("deleted");
       showToast(`Đã xoá "${s.title}".`, { undoable: true });
     });
     body.querySelectorAll("[data-zoom-sec]").forEach((btn) => {
