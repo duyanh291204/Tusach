@@ -3063,7 +3063,7 @@ function updateBudgetVaultCat(ratio) {
             budgetCat.tapAction = "eatNoodle";
             budgetCat.tapDuration = 4.2;
             budgetCat.tapTimer = 4.2;
-            SFX.catMeow("pout");
+            SFX.catMeow("sad");
             if (typeof playPaperBrush === "function" && isCatSoundOn()) {
               playPaperBrush(1280, 0.09, 0.042, 0.42, 0x8831);
               playPaperBrush(1120, 0.08, 0.036, 1.35, 0x8832);
@@ -3500,7 +3500,7 @@ function ensureBudgetCatLoop() {
         }
 
       } else if (budgetCat.tapTimer > 0 && budgetCat.tapAction === "eatNoodle") {
-        // TAP 50%–99%: Liền mạch từ tư thế đội tờ tiền mỏng -> hạ tờ tiền xuống bên cạnh (hoặc giữ trên đầu nghiêng theo nhịp) & ôm ly mì tôm nóng húp xì xụp, nhai phồng má rồi cất ly mì mượt mà về lại tĩnh!
+        // TAP 50%–99%: Nghèo gần cháy túi -> cụp tai buồn rười rượi, mắt rưng rưng nước mắt lặng lẽ húp & nhai mì tôm cầm hơi!
         const elapsed = budgetCat.tapDuration - budgetCat.tapTimer;
         const rem = budgetCat.tapTimer;
         const inP = smoothstep01(0, 0.42, elapsed);
@@ -3510,14 +3510,14 @@ function ensureBudgetCatLoop() {
 
         // Luôn đặt ly mì về phía rộng rãi hơn (mốc 50–99% là nửa phải -> ly mì ở bên trái để không bao giờ bị cắt mép phải!)
         const cupSide = cx > cw * 0.45 ? -1 : 1;
-        const cycle = (elapsed * 1.15) % 1;
-        // Nửa đầu chu kỳ: húp sợi mì (slurpLift lên cao), nửa sau: nhai phồng má ngon lành!
+        const cycle = (elapsed * 0.92) % 1;
+        // Nửa đầu chu kỳ: lặng lẽ húp sợi mì, nửa sau: trầm ngâm nhai mì trong nỗi buồn cuối tháng
         const slurpLift = eatActive * Math.max(0, Math.sin(cycle * Math.PI * 2));
-        const chewWave = eatActive * (1 - slurpLift * 0.7) * Math.sin(elapsed * 18);
-        const chewBounce = Math.abs(chewWave) * 0.8;
-        const curTilt = cupSide * (0.05 + slurpLift * 0.06) * blend + chewWave * 0.025;
-        const curSq = (-0.02 + chewWave * 0.036 - slurpLift * 0.02) * blend;
-        const curEarDroop = 0.2 * (1 - blend) + (0.1 + Math.abs(chewWave) * 0.08) * blend;
+        const chewWave = eatActive * (1 - slurpLift * 0.72) * Math.sin(elapsed * 12.5);
+        const chewBounce = Math.abs(chewWave) * 0.32;
+        const curTilt = cupSide * (0.09 + slurpLift * 0.05) * blend + chewWave * 0.012;
+        const curSq = (-0.055 + chewWave * 0.022 - slurpLift * 0.015) * blend;
+        const curEarDroop = 0.2 * (1 - blend) + (0.54 + slurpLift * 0.08) * blend;
 
         drawExactNoriBase(ctx, {
           x: cx,
@@ -3548,7 +3548,7 @@ function ensureBudgetCatLoop() {
               }
               ctx.restore();
             };
-            // Tay gần nâng ly mì, tay xa cầm đũa gắp sợi mì đưa lên miệng nhịp nhàng theo slurpLift
+            // Tay gần bưng ly mì, tay xa cầm đũa gắp mì chậm rãi
             drawPaw(
               cupSide * rx * (0.52 + 0.38 * blend),
               -ry * (0.55 + 0.22 * blend),
@@ -3569,44 +3569,103 @@ function ensureBudgetCatLoop() {
               drawFrugalFace(c, pal);
               return;
             }
-            const cheekBoost = 1 + Math.max(0, chewWave) * 0.24;
+            // Vạch xanh sầu não trên trán kiểu anime hết tiền cuối tháng
+            c.strokeStyle = "#4E8FE2";
+            c.lineWidth = 1.15;
+            c.globalAlpha = 0.68 * blend;
+            const gloomBase = -cupSide * 4.5;
+            [-2.2, 0, 2.2].forEach((gx, gi) => {
+              c.beginPath();
+              c.moveTo(gloomBase + gx, -7.6);
+              c.lineTo(gloomBase + gx, -4.0 - (gi % 2) * 0.9);
+              c.stroke();
+            });
+            c.globalAlpha = 1;
+
+            // Má hồng nhạt trầm lắng (hơi phồng nhẹ lúc nhai)
+            const cheekBoost = 1 + Math.max(0, chewWave) * 0.14;
             c.fillStyle = pal.cheek;
-            c.globalAlpha = 0.78;
+            c.globalAlpha = 0.44;
             c.beginPath();
-            c.ellipse(-8.2, 1.7, 2.35 * cheekBoost, 1.35 * cheekBoost, 0, 0, Math.PI * 2);
-            c.ellipse(8.2, 1.7, 2.35 * cheekBoost, 1.35 * cheekBoost, 0, 0, Math.PI * 2);
+            c.ellipse(-8.3, 1.85, 2.0 * cheekBoost, 1.15 * cheekBoost, 0, 0, Math.PI * 2);
+            c.ellipse(8.3, 1.85, 2.0 * cheekBoost, 1.15 * cheekBoost, 0, 0, Math.PI * 2);
             c.fill();
             c.globalAlpha = 1;
 
+            // Lông mày xệ buồn / \ đúng vibe tủi thân ăn mì tôm
             c.strokeStyle = pal.mouthLine;
-            c.lineWidth = 1.7;
+            c.lineWidth = 1.3;
+            c.beginPath();
+            c.moveTo(-7.6, -2.1); c.lineTo(-4.1, -3.4);
+            c.moveTo(7.6, -2.1); c.lineTo(4.1, -3.4);
+            c.stroke();
+
             if (slurpLift > 0.32) {
-              // Mắt nhắm tít > < húp mì xì xụp!
+              // Đang húp mì: mắt nhắm rầu rĩ ︶ ︶ + giọt nước mắt đọng bên khóe mắt
+              c.strokeStyle = pal.mouthLine;
+              c.lineWidth = 1.6;
               c.beginPath();
-              c.moveTo(-7.1, -1.6); c.lineTo(-4.4, -0.1); c.lineTo(-7.1, 1.4);
-              c.moveTo(7.1, -1.6); c.lineTo(4.4, -0.1); c.lineTo(7.1, 1.4);
+              c.arc(-5.6, -0.1, 2.05, 0.15 * Math.PI, 0.85 * Math.PI);
               c.stroke();
-              // Miệng chu tròn nhỏ húp mì
-              c.fillStyle = pal.pink || "#FF7B89";
               c.beginPath();
-              c.ellipse(cupSide * 0.6, 1.9, 1.65, 1.95, 0, 0, Math.PI * 2);
+              c.arc(5.6, -0.1, 2.05, 0.15 * Math.PI, 0.85 * Math.PI);
+              c.stroke();
+
+              // Giọt lệ nhỏ rớm bên khóe mắt
+              c.fillStyle = "#7AD8FF";
+              c.beginPath();
+              c.arc(-7.5, 1.1, 1.05, 0, Math.PI * 2);
+              c.arc(7.5, 1.1, 1.05, 0, Math.PI * 2);
               c.fill();
-              c.lineWidth = 1.35;
+
+              // Miệng chu nhỏ húp sợi mì lặng lẽ
+              c.fillStyle = pal.pink || "#FF7B89";
+              c.strokeStyle = pal.mouthLine;
+              c.lineWidth = 1.3;
+              c.beginPath();
+              c.ellipse(cupSide * 0.6, 2.0, 1.45, 1.75, 0, 0, Math.PI * 2);
+              c.fill();
               c.stroke();
             } else {
-              // Mắt lim dim ^ ^ vừa ăn mì vừa nhai phồng má an ủi tâm hồn
+              // Đang nhai mì: mắt to rưng rưng đọng nước mắt long lanh + giọt lệ lăn nhẹ trên má
+              [-5.6, 5.6].forEach((ex) => {
+                c.fillStyle = pal.isBlack ? "#FFFDF7" : pal.eye;
+                c.beginPath();
+                c.ellipse(ex, -0.2, 2.0, 2.2, 0, 0, Math.PI * 2);
+                c.fill();
+                if (pal.isBlack) {
+                  c.fillStyle = "#1D1F28";
+                  c.beginPath();
+                  c.ellipse(ex + cupSide * 0.2, -0.2, 1.2, 1.35, 0, 0, Math.PI * 2);
+                  c.fill();
+                }
+                // Ngấn nước mắt xanh lơ long lanh dưới mí mắt
+                c.fillStyle = "#7AD8FF";
+                c.beginPath();
+                c.arc(ex - 0.55, 0.9, 1.2, 0, Math.PI * 2);
+                c.fill();
+                c.fillStyle = "#FFFFFF";
+                c.beginPath();
+                c.arc(ex - 0.6, -1.0, 0.65, 0, Math.PI * 2);
+                c.fill();
+              });
+
+              // Giọt nước mắt nhỏ lăn chầm chậm bên má
+              const tearP = (elapsed * 0.95) % 1;
+              const tearY = 1.1 + tearP * 3.0;
+              c.fillStyle = `rgba(122, 216, 255, ${(Math.sin(tearP * Math.PI) * 0.9).toFixed(2)})`;
               c.beginPath();
-              c.arc(-5.6, 0.5, 2.15, 1.15 * Math.PI, 1.85 * Math.PI);
-              c.stroke();
+              c.arc(cupSide * 7.6, tearY, 1.0, 0, Math.PI * 2);
+              c.fill();
+
+              // Miệng mếu buồn nhấp nhô chậm theo nhịp nhai mì
+              const chY = chewWave * 0.52;
+              c.strokeStyle = pal.mouthLine;
+              c.lineWidth = 1.45;
               c.beginPath();
-              c.arc(5.6, 0.5, 2.15, 1.15 * Math.PI, 1.85 * Math.PI);
-              c.stroke();
-              const chY = chewWave * 0.65;
-              c.lineWidth = 1.5;
-              c.beginPath();
-              c.moveTo(-2.7, 0.9 + chY);
-              c.quadraticCurveTo(-1.35, 2.6 + chY, 0, 1.1 + chY);
-              c.quadraticCurveTo(1.35, 2.6 + chY, 2.7, 0.9 + chY);
+              c.moveTo(-2.7, 2.55 + chY * 0.4);
+              c.quadraticCurveTo(-1.35, 1.55 + chY, 0, 2.15 + chY);
+              c.quadraticCurveTo(1.35, 1.55 + chY, 2.7, 2.55 + chY * 0.4);
               c.stroke();
             }
           },
