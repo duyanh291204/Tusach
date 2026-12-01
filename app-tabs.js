@@ -3641,15 +3641,15 @@ function renderMerch() {
             </div>
           </div>
           <canvas class="cabinet-cat-canvas" id="cabinetCatCanvas" aria-hidden="true"></canvas>
-          <button type="button" class="cabinet-cat-hit" id="cabinetCatHit" aria-label="Chạm mèo để mở hoặc đóng tủ kính"></button>
+          <button type="button" class="cabinet-cat-hit" id="cabinetCatHit" aria-label="Chạm Butter để mở hoặc đóng tủ kính"></button>
         </div>
         <div class="cabinet-selected-line ${cabinetIsOpen ? "" : "is-hidden"}" id="cabinetSelectedLine"></div>
         <div class="cabinet-sub-tip small-muted" id="cabinetStateHint">${
           cabinetIsOpen
-            ? "Vuốt để xoay quả cầu 3D · Chạm bé mèo để đóng"
+            ? "Vuốt để xoay quả cầu 3D · Chạm Butter để đóng"
             : state.catEnabled === false
             ? "Tủ đang đóng · Chạm vào tủ để mở"
-            : "Tủ đang đóng · Chạm bé mèo để mở"
+            : "Tủ đang đóng · Chạm Butter để mở"
         }</div>
       </div>`;
 
@@ -3670,10 +3670,10 @@ function renderMerch() {
         stageEl.classList.remove("is-dragging");
       }
       stateHint.textContent = cabinetIsOpen
-        ? "Vuốt để xoay quả cầu 3D · Chạm bé mèo để đóng"
+        ? "Vuốt để xoay quả cầu 3D · Chạm Butter để đóng"
         : state.catEnabled === false
         ? "Tủ đang đóng · Chạm vào tủ để mở"
-        : "Tủ đang đóng · Chạm bé mèo để mở";
+        : "Tủ đang đóng · Chạm Butter để mở";
       cabinetLastSelKey = "";
       cabinetNeedsLayout = true;
       if (cabinetActiveSpecs.length) {
@@ -5975,9 +5975,9 @@ function openSettingsModal() {
       </div>
 
       <div class="field">
-        <label>Mèo béo Capoo (trên thanh Tất cả / Truyện / Sách)</label>
+        <label>Mèo béo Butter (trên thanh Tất cả / Truyện / Sách)</label>
         <div class="scope-switch" id="catEnableSwitch" style="margin-bottom:0;">
-          <button type="button" class="${state.catEnabled !== false ? "active" : ""}" data-caten="on">Hiện mèo béo</button>
+          <button type="button" class="${state.catEnabled !== false ? "active" : ""}" data-caten="on">Hiện Butter</button>
           <button type="button" class="${state.catEnabled === false ? "active" : ""}" data-caten="off">Ẩn tạm</button>
         </div>
         <div class="cat-color-row" id="catColorRow">
@@ -5991,7 +5991,7 @@ function openSettingsModal() {
           }).join("")}
         </div>
         <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-top:8px; padding:6px 9px; border:1px solid var(--line); border-radius:2px; background:var(--surface);">
-          <span class="small-muted" style="font-size:11.5px;">Tiếng kêu của mèo:</span>
+          <span class="small-muted" style="font-size:11.5px;">Tiếng kêu của Butter:</span>
           <div style="display:flex; align-items:center; gap:6px;">
             <div class="seg" id="catSoundSeg">
               <button type="button" class="${state.catSoundEnabled !== false ? "active" : ""}" data-catsnd="on">Bật</button>
@@ -6092,7 +6092,7 @@ function openSettingsModal() {
         applyCatVisibility();
         catEnSw.querySelectorAll("button").forEach((b) => b.classList.toggle("active", b === btn));
         if (state.catEnabled) SFX.catWake();
-        showToast(state.catEnabled ? "Boss mèo đã lên sân!" : "Đã tạm ẩn mèo béo.");
+        showToast(state.catEnabled ? "Butter đã lên sân!" : "Đã tạm ẩn Butter.");
       });
     }
     const catColorRow = body.querySelector("#catColorRow");
@@ -6112,7 +6112,7 @@ function openSettingsModal() {
         triggerCapooExpression("love", 1.5);
         SFX.catMeow("happy");
         const info = CAT_COLORS[colId];
-        showToast(`Đã đổi màu mèo: ${info ? info.label : colId}!`);
+        showToast(`Đã đổi màu Butter: ${info ? info.label : colId}!`);
       });
     }
     const catSndSeg = body.querySelector("#catSoundSeg");
@@ -6124,13 +6124,13 @@ function openSettingsModal() {
         saveState();
         catSndSeg.querySelectorAll("button").forEach((b) => b.classList.toggle("active", b === btn));
         if (state.catSoundEnabled) {
-          if (!isSoundOn()) showToast("Đang tắt âm thanh chung — bật lại ở trên để nghe tiếng mèo nhé.");
+          if (!isSoundOn()) showToast("Đang tắt âm thanh chung — bật lại ở trên để nghe tiếng Butter nhé.");
           else {
             SFX.catMeow("happy");
-            showToast("Đã bật tiếng kêu của dàn mèo!");
+            showToast("Đã bật tiếng kêu của dàn Butter!");
           }
         } else {
-          showToast("Đã tắt riêng tiếng mèo.");
+          showToast("Đã tắt riêng tiếng Butter.");
         }
       });
     }
@@ -6138,7 +6138,7 @@ function openSettingsModal() {
     if (testCatSndBtn) {
       testCatSndBtn.addEventListener("click", () => {
         if (!isSoundOn() || state.catSoundEnabled === false) {
-          showToast("Hãy bật âm thanh & tiếng mèo trước để nghe thử nhé.");
+          showToast("Hãy bật âm thanh & tiếng Butter trước để nghe thử nhé.");
           return;
         }
         SFX.catMeow("happy");

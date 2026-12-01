@@ -3004,8 +3004,13 @@ function ensureBudgetCatLoop() {
       const smooth = (cur, tgt, spd) => cur + (tgt - cur) * (1 - Math.exp(-spd * dt));
       budgetCat.petMix = smooth(budgetCat.petMix, budgetCat.isPetting ? 1 : 0, 12);
 
+      // Khi thanh hạn mức tiến sát mép người Butter ở vách phải (rawEdgeX >= cw - 44), Butter đổi từ đẩy sang KÉO thanh ngược về bên trái!
+      const isPullMode = r >= 0.5 && r < 1.0 && rawEdgeX >= cw - 44;
+
       const baseIdleX = r >= 1.0
         ? Math.max(40, cw - 28)
+        : isPullMode
+        ? Math.max(24, Math.min(cw - 30, rawEdgeX - 24))
         : r >= 0.5
         ? Math.min(cw - 22, Math.max(24, rawEdgeX + 22))
         : Math.max(24, Math.min(cw - 24, rawEdgeX));
@@ -3014,7 +3019,7 @@ function ensureBudgetCatLoop() {
       if (budgetCat.tapTimer > 0 && budgetCat.tapAction === "countMoney") {
         targetX = Math.max(24, Math.min(cw - 38, baseIdleX));
       } else if (budgetCat.tapTimer > 0 && budgetCat.tapAction === "lowMoney") {
-        targetX = Math.max(28, Math.min(cw - 38, baseIdleX));
+        targetX = Math.max(28, Math.min(cw - 44, baseIdleX));
       } else if (budgetCat.bellyTimer > 0 && r < 0.5) {
         targetX = Math.max(30, Math.min(cw - 30, baseIdleX));
       }
@@ -3054,6 +3059,59 @@ function ensureBudgetCatLoop() {
         c.quadraticCurveTo(-1.425, 2.8, 0, 1.1);
         c.quadraticCurveTo(1.425, 2.8, 2.85, 0.8);
         c.stroke();
+      };
+
+      const drawPullRope = (pawX, pawY, anchorX, anchorY, tugAmt, alpha = 1) => {
+        if (alpha <= 0.02) return;
+        const ax = Math.max(pawX + 3, Math.min(cw - 1.5, anchorX));
+        const ay = anchorY;
+        const sag = (1 - tugAmt) * 2.2;
+        const midX = (pawX + ax) * 0.5;
+        const midY = (pawY + ay) * 0.5 + sag;
+
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.lineCap = "round";
+        ctx.lineJoin = "round";
+
+        // Viền ngoài dây kéo
+        ctx.strokeStyle = propInk;
+        ctx.lineWidth = 3.5;
+        ctx.beginPath();
+        ctx.moveTo(pawX, pawY);
+        ctx.quadraticCurveTo(midX, midY, ax, ay);
+        ctx.stroke();
+
+        // Lõi dây thừng vàng kem căng chặt
+        ctx.strokeStyle = "#E9C478";
+        ctx.lineWidth = 1.65;
+        ctx.beginPath();
+        ctx.moveTo(pawX, pawY);
+        ctx.quadraticCurveTo(midX, midY, ax, ay);
+        ctx.stroke();
+
+        // Nút buộc neo ngay mép đầu thanh hạn mức
+        ctx.fillStyle = "#E9C478";
+        ctx.strokeStyle = propInk;
+        ctx.lineWidth = 1.25;
+        ctx.beginPath();
+        ctx.arc(ax, ay - 0.8, 2.0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        // 2 vệt căng lực nhỏ phía trên dây lúc giật mạnh
+        if (tugAmt > 0.45) {
+          ctx.strokeStyle = propInk;
+          ctx.globalAlpha = alpha * (tugAmt - 0.35) * 0.7;
+          ctx.lineWidth = 1.1;
+          ctx.beginPath();
+          ctx.moveTo(midX - 2.2, midY - 4.2);
+          ctx.lineTo(midX - 0.6, midY - 6.8);
+          ctx.moveTo(midX + 1.8, midY - 3.6);
+          ctx.lineTo(midX + 3.4, midY - 6.2);
+          ctx.stroke();
+        }
+        ctx.restore();
       };
 
       const drawTearyBrokeFace = (c, pal) => {
@@ -3301,23 +3359,46 @@ function ensureBudgetCatLoop() {
         }
 
       } else if (budgetCat.tapTimer > 0 && budgetCat.tapAction === "lowMoney") {
-        // TAP 50%–99%: Biến đổi mượt từ tư thế đẩy thanh hạn mức sang hốt hoảng sắp hết tiền rồi trả mượt về đẩy thanh!
+        // TAP 50%–99%: Biến đổi mượt từ tư thế đẩy hoặc kéo thanh hạn mức sang hốt hoảng sắp hết tiền rồi trả mượt lại!
         const elapsed = budgetCat.tapDuration - budgetCat.tapTimer;
         const rem = budgetCat.tapTimer;
         const blend = smoothstep01(0, 0.34, elapsed) * smoothstep01(0, 0.48, rem);
 
-        const pushShake = Math.sin(budgetCat.clock * 38) * 0.7 * (1 - blend);
+        const tug = Math.pow(0.5 + 0.5 * Math.sin(budgetCat.clock * 7.2), 1.4);
+        const idleShake = isPullMode
+          ? (-tug * 2.4 + Math.sin(budgetCat.clock * 40) * (0.45 + tug * 0.55)) * (1 - blend)
+          : Math.sin(budgetCat.clock * 38) * 0.7 * (1 - blend);
         const panicShiver = Math.sin(elapsed * 42) * 0.9 * blend;
+        const catXNow = cx + idleShake + panicShiver;
+        const catYNow = baseGroundY + (isPullMode ? tug * 0.6 * (1 - blend) : 0);
+        const curSq = (isPullMode ? (-0.04 - tug * 0.03) * (1 - blend) : 0) + (-0.06 + Math.sin(elapsed * 20) * 0.018) * blend;
+        const curTilt = (isPullMode ? (-0.22 - tug * 0.08) : -0.16) * (1 - blend) + (-0.04 + Math.sin(elapsed * 24) * 0.03) * blend;
+
+        if (isPullMode && blend < 0.4) {
+          const ropeA = 1 - smoothstep01(0.05, 0.38, blend);
+          const lx = 18.2 * (1 - curSq * 0.72);
+          const ly = -6.4 * (1 + curSq);
+          const cosT = Math.cos(curTilt);
+          const sinT = Math.sin(curTilt);
+          drawPullRope(
+            catXNow + lx * cosT - ly * sinT,
+            catYNow + lx * sinT + ly * cosT,
+            rawEdgeX,
+            57.2,
+            tug * (1 - blend),
+            ropeA
+          );
+        }
 
         drawExactCapooBase(ctx, {
-          x: cx + pushShake + panicShiver,
-          y: baseGroundY,
-          faceDir: -0.9 * (1 - blend) + 0.38 * blend,
-          squash: (-0.06 + Math.sin(elapsed * 20) * 0.018) * blend,
-          earDroop: 0.35 * (1 - blend) + 0.56 * blend,
-          tilt: -0.16 * (1 - blend) + (-0.04 + Math.sin(elapsed * 24) * 0.03) * blend,
-          gait: budgetCat.clock * 11,
-          moveMix: 0.5 * (1 - blend),
+          x: catXNow,
+          y: catYNow,
+          faceDir: (isPullMode ? -0.6 : -0.9) * (1 - blend) + 0.38 * blend,
+          squash: curSq,
+          earDroop: (isPullMode ? 0.42 + tug * 0.14 : 0.35) * (1 - blend) + 0.56 * blend,
+          tilt: curTilt,
+          gait: budgetCat.clock * (isPullMode ? 9 : 11),
+          moveMix: (isPullMode ? 0.32 + tug * 0.25 : 0.5) * (1 - blend),
           showShadow: false,
           extraPass: (mode, pal, outlineCol, rx, ry) => {
             const drawPaw = (px, py, rot, rw, rh) => {
@@ -3339,17 +3420,31 @@ function ensureBudgetCatLoop() {
               }
               ctx.restore();
             };
-            // Tay trái chuyển mượt từ đẩy thanh sang ôm má lo lắng
-            drawPaw(
-              -rx * (0.96 * (1 - blend) + 0.88 * blend),
-              -ry * (0.85 * (1 - blend) + 1.28 * blend),
-              -1.25 * (1 - blend) + -0.55 * blend,
-              2.4 * (1 - blend) + 2.2 * blend,
-              5.0 * (1 - blend) + 4.0 * blend
-            );
-            // Tay phải đưa ví mỏng ra mượt theo blend
-            if (blend > 0.08) {
-              drawPaw(rx * (0.55 + 0.37 * blend), -ry * 0.88, 1.15 * blend, 2.2 * blend, 4.4 * blend);
+            if (isPullMode) {
+              // Tay phải chuyển mượt từ kéo dây sang cầm ví mỏng; tay trái nâng dần lên ôm má
+              drawPaw(
+                rx * (0.98 * (1 - blend) + 0.92 * blend),
+                -ry * (0.72 * (1 - blend) + 0.88 * blend),
+                1.38 * (1 - blend) + 1.15 * blend,
+                2.35 * (1 - blend) + 2.2 * blend,
+                4.9 * (1 - blend) + 4.4 * blend
+              );
+              if (blend > 0.08) {
+                drawPaw(-rx * 0.88, -ry * (0.7 + 0.58 * blend), -0.55 * blend, 2.2 * blend, 4.0 * blend);
+              }
+            } else {
+              // Tay trái chuyển mượt từ đẩy thanh sang ôm má lo lắng
+              drawPaw(
+                -rx * (0.96 * (1 - blend) + 0.88 * blend),
+                -ry * (0.85 * (1 - blend) + 1.28 * blend),
+                -1.25 * (1 - blend) + -0.55 * blend,
+                2.4 * (1 - blend) + 2.2 * blend,
+                5.0 * (1 - blend) + 4.0 * blend
+              );
+              // Tay phải đưa ví mỏng ra mượt theo blend
+              if (blend > 0.08) {
+                drawPaw(rx * (0.55 + 0.37 * blend), -ry * 0.88, 1.15 * blend, 2.2 * blend, 4.4 * blend);
+              }
             }
           },
           faceDraw: (c, pal) => {
@@ -3618,8 +3713,99 @@ function ensureBudgetCatLoop() {
         });
         drawCashBundleMini(ctx, cx, catY - 23.8, 0, propInk, 1.0, 1);
 
+      } else if (isPullMode) {
+        // 50%–99% (KHI THANH CHẠM MÉP NGƯỜI BUTTER Ở VÁCH PHẢI): Butter chuyển sang bám mép thanh & KÉO NGƯỢC về bên trái!
+        const tug = Math.pow(0.5 + 0.5 * Math.sin(budgetCat.clock * 7.2), 1.4);
+        const pullShake = Math.sin(budgetCat.clock * 40) * (0.45 + tug * 0.55);
+        const catXNow = cx - tug * 2.4 + pullShake;
+        const catYNow = groundY + tug * 0.6;
+        const pullSq = -0.04 - tug * 0.03;
+        const pullTilt = -0.22 - tug * 0.08;
+
+        // Vẽ dây kéo căng nối khít từ bàn tay phải của Butter tới đúng đầu thanh hạn mức
+        const lx = 18.2 * (1 - pullSq * 0.72);
+        const ly = -6.4 * (1 + pullSq);
+        const cosT = Math.cos(pullTilt);
+        const sinT = Math.sin(pullTilt);
+        drawPullRope(
+          catXNow + lx * cosT - ly * sinT,
+          catYNow + lx * sinT + ly * cosT,
+          rawEdgeX,
+          57.2,
+          tug,
+          1
+        );
+
+        drawExactCapooBase(ctx, {
+          x: catXNow,
+          y: catYNow,
+          earDroop: 0.42 + tug * 0.14,
+          showShadow: false,
+          gait: budgetCat.clock * 9,
+          moveMix: 0.32 + tug * 0.25,
+          faceDir: -0.6,
+          tilt: pullTilt,
+          squash: pullSq,
+          extraPass: (mode, pal, outlineCol, rx, ry) => {
+            // Tay phải vươn căng sang phải nắm dây kéo ngược thanh hạn mức về trái
+            ctx.save();
+            ctx.translate(rx * 0.98, -ry * 0.72);
+            ctx.rotate(1.38);
+            ctx.beginPath();
+            ctx.ellipse(0, 0, 2.35, 4.9, 0, 0, Math.PI * 2);
+            if (mode === "outline") {
+              ctx.fillStyle = outlineCol;
+              ctx.strokeStyle = outlineCol;
+              ctx.lineWidth = 4.2;
+              ctx.stroke();
+              ctx.fill();
+            } else {
+              ctx.fillStyle = pal.body;
+              ctx.fill();
+            }
+            ctx.restore();
+          },
+          faceDraw: (c, pal) => {
+            c.fillStyle = pal.cheek;
+            c.globalAlpha = 0.72;
+            c.beginPath();
+            c.ellipse(-8.4, 1.6, 2.2, 1.25, 0, 0, Math.PI * 2);
+            c.ellipse(8.4, 1.6, 2.2, 1.25, 0, 0, Math.PI * 2);
+            c.fill();
+            c.globalAlpha = 1;
+            // Mắt nhắm tít > < gồng sức kéo
+            c.strokeStyle = pal.mouthLine;
+            c.lineWidth = 1.65;
+            c.beginPath();
+            c.moveTo(-7.2, -1.8);
+            c.lineTo(-4.2, -0.2);
+            c.lineTo(-7.2, 1.4);
+            c.moveTo(7.2, -1.8);
+            c.lineTo(4.2, -0.2);
+            c.lineTo(7.2, 1.4);
+            c.stroke();
+            // Miệng mím gồng lượn sóng
+            c.lineWidth = 1.5;
+            c.beginPath();
+            c.moveTo(-3.1, 2.1);
+            c.quadraticCurveTo(-1.5, 0.8, 0, 1.9);
+            c.quadraticCurveTo(1.5, 3.0, 3.1, 1.7);
+            c.stroke();
+            // Giọt mồ hôi rơi bên thái dương trái theo đà nghiêng kéo về trái
+            const swY = -5.5 + ((budgetCat.clock * 9.5) % 4.8);
+            c.fillStyle = "#6ED0FF";
+            c.strokeStyle = "#266899";
+            c.lineWidth = 1.0;
+            c.beginPath();
+            c.moveTo(-10.8, swY - 2.6);
+            c.quadraticCurveTo(-13.0, swY + 1.0, -10.8, swY + 2.2);
+            c.quadraticCurveTo(-8.6, swY + 1.0, -10.8, swY - 2.6);
+            c.fill();
+            c.stroke();
+          },
+        });
       } else if (r < 1.0) {
-        // 50%–99% (TĨNH): Đẩy ngược vạch hạn mức!
+        // 50%–~85% (TĨNH): Đứng bên phải đẩy ngược vạch hạn mức!
         const shake = Math.sin(budgetCat.clock * 38) * 0.7;
         drawExactCapooBase(ctx, {
           x: cx + shake,
