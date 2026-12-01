@@ -3297,27 +3297,33 @@ function updateAndDrawCabinetCat(dt) {
       const fDir = isRunning ? cabCat.dir : isGrabbing ? 1 : (isSit && mood === "curious" ? cabCat.lookDir : 0);
       [-5.8, 5.8].forEach((ex) => {
         const ey = -0.2;
-        ctx.fillStyle = "#FFFDF7";
-        ctx.beginPath();
-        ctx.ellipse(ex, ey, rX * 1.05, rY * 1.05, 0, 0, Math.PI * 2);
-        ctx.fill();
-        if (pal.id === "white") {
-          ctx.strokeStyle = "rgba(62, 60, 68, 0.26)";
-          ctx.lineWidth = 0.65;
-          ctx.stroke();
-        }
-        ctx.fillStyle = pal.isBlack ? "#1D1F28" : pal.eye;
-        ctx.beginPath();
-        ctx.ellipse(ex + fDir * 0.35, ey, rX * 0.65, rY * 0.68, 0, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = pal.eyeShine || "#FFFFFF";
-        ctx.beginPath();
-        ctx.arc(ex - rX * 0.34, ey - rY * 0.34, isSparkle ? 0.85 : 0.65, 0, Math.PI * 2);
-        ctx.fill();
-        if (isSparkle) {
+        if (pal.isBlack) {
+          ctx.fillStyle = "#FFFDF7";
           ctx.beginPath();
-          ctx.arc(ex + rX * 0.28, ey + rY * 0.32, 0.45, 0, Math.PI * 2);
+          ctx.ellipse(ex, ey, rX * 1.05, rY * 1.05, 0, 0, Math.PI * 2);
           ctx.fill();
+          ctx.fillStyle = "#1D1F28";
+          ctx.beginPath();
+          ctx.ellipse(ex + fDir * 0.35, ey, rX * 0.65, rY * 0.68, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = "#FFFFFF";
+          ctx.beginPath();
+          ctx.arc(ex - rX * 0.34, ey - rY * 0.34, isSparkle ? 0.85 : 0.65, 0, Math.PI * 2);
+          ctx.fill();
+        } else {
+          ctx.fillStyle = pal.eye;
+          ctx.beginPath();
+          ctx.ellipse(ex, ey, rX, rY, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = pal.eyeShine || "#FFFFFF";
+          ctx.beginPath();
+          ctx.arc(ex - rX * 0.32 + fDir * 0.25, ey - rY * 0.34, isSparkle ? 0.85 : 0.65, 0, Math.PI * 2);
+          ctx.fill();
+          if (isSparkle) {
+            ctx.beginPath();
+            ctx.arc(ex + rX * 0.28, ey + rY * 0.32, 0.45, 0, Math.PI * 2);
+            ctx.fill();
+          }
         }
       });
 
