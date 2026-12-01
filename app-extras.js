@@ -1023,16 +1023,19 @@ function drawNoriBellyUp(ctx, pal, outlineCol, groundY, wobbleX, scaleX, scaleY)
     ctx.stroke();
   } else {
     const drawPleadEye = (ex) => {
-      ctx.fillStyle = pal.isBlack ? "#FFFDF7" : pal.eye;
+      ctx.fillStyle = "#FFFDF7";
       ctx.beginPath();
       ctx.ellipse(ex, -0.3, 2.15, 2.35, 0, 0, Math.PI * 2);
       ctx.fill();
-      if (pal.isBlack) {
-        ctx.fillStyle = "#1D1F28";
-        ctx.beginPath();
-        ctx.ellipse(ex, -0.3, 1.35, 1.45, 0, 0, Math.PI * 2);
-        ctx.fill();
+      if (pal.id === "white") {
+        ctx.strokeStyle = "rgba(62, 60, 68, 0.26)";
+        ctx.lineWidth = 0.65;
+        ctx.stroke();
       }
+      ctx.fillStyle = pal.isBlack ? "#1D1F28" : pal.eye;
+      ctx.beginPath();
+      ctx.ellipse(ex, -0.3, 1.35, 1.45, 0, 0, Math.PI * 2);
+      ctx.fill();
       ctx.fillStyle = "#FFFFFF";
       ctx.beginPath();
       ctx.arc(ex - 0.7, -1.0, 0.85, 0, Math.PI * 2);
@@ -1296,33 +1299,27 @@ function drawNoriScene() {
   }
 
   const drawNoriEye = (ex, ey, rX = 2.05, rY = 2.3, sparkly = false) => {
-    if (pal.isBlack) {
-      ctx.fillStyle = "#FFFDF7";
+    ctx.fillStyle = "#FFFDF7";
+    ctx.beginPath();
+    ctx.ellipse(ex, ey, rX * 1.05, rY * 1.05, 0, 0, Math.PI * 2);
+    ctx.fill();
+    if (pal.id === "white") {
+      ctx.strokeStyle = "rgba(62, 60, 68, 0.26)";
+      ctx.lineWidth = 0.65;
+      ctx.stroke();
+    }
+    ctx.fillStyle = pal.isBlack ? "#1D1F28" : pal.eye;
+    ctx.beginPath();
+    ctx.ellipse(ex + nori.faceDir * 0.3, ey, rX * 0.65, rY * 0.68, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = pal.eyeShine || "#FFFFFF";
+    ctx.beginPath();
+    ctx.arc(ex - rX * 0.34, ey - rY * 0.34, sparkly ? 0.95 : 0.65, 0, Math.PI * 2);
+    ctx.fill();
+    if (sparkly) {
       ctx.beginPath();
-      ctx.ellipse(ex, ey, rX * 1.05, rY * 1.05, 0, 0, Math.PI * 2);
+      ctx.arc(ex + rX * 0.28, ey + rY * 0.30, 0.45, 0, Math.PI * 2);
       ctx.fill();
-      ctx.fillStyle = "#1D1F28";
-      ctx.beginPath();
-      ctx.ellipse(ex + nori.faceDir * 0.3, ey, rX * 0.65, rY * 0.68, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = "#FFFFFF";
-      ctx.beginPath();
-      ctx.arc(ex - rX * 0.34, ey - rY * 0.34, sparkly ? 0.95 : 0.65, 0, Math.PI * 2);
-      ctx.fill();
-    } else {
-      ctx.fillStyle = pal.eye;
-      ctx.beginPath();
-      ctx.ellipse(ex, ey, rX, rY, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = pal.eyeShine;
-      ctx.beginPath();
-      ctx.arc(ex - rX * 0.32, ey - rY * 0.34, sparkly ? 0.98 : 0.65, 0, Math.PI * 2);
-      ctx.fill();
-      if (sparkly) {
-        ctx.beginPath();
-        ctx.arc(ex + rX * 0.3, ey + rY * 0.32, 0.52, 0, Math.PI * 2);
-        ctx.fill();
-      }
     }
   };
 
@@ -2153,29 +2150,23 @@ function drawExactNoriDefaultFace(ctx, pal, faceDir = 0, blink = false, eyeOverr
     const rY = 2.3;
     [-5.8, 5.8].forEach((ex) => {
       const ey = -0.2;
-      if (pal.isBlack) {
-        ctx.fillStyle = "#FFFDF7";
-        ctx.beginPath();
-        ctx.ellipse(ex, ey, rX * 1.05, rY * 1.05, 0, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = eyeOverride || "#1D1F28";
-        ctx.beginPath();
-        ctx.ellipse(ex + faceDir * 0.3, ey, rX * 0.65, rY * 0.68, 0, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = "#FFFFFF";
-        ctx.beginPath();
-        ctx.arc(ex - rX * 0.34, ey - rY * 0.34, 0.65, 0, Math.PI * 2);
-        ctx.fill();
-      } else {
-        ctx.fillStyle = eyeOverride || pal.eye;
-        ctx.beginPath();
-        ctx.ellipse(ex, ey, rX, rY, 0, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = pal.eyeShine || "#FFFFFF";
-        ctx.beginPath();
-        ctx.arc(ex - rX * 0.32, ey - rY * 0.34, 0.65, 0, Math.PI * 2);
-        ctx.fill();
+      ctx.fillStyle = "#FFFDF7";
+      ctx.beginPath();
+      ctx.ellipse(ex, ey, rX * 1.05, rY * 1.05, 0, 0, Math.PI * 2);
+      ctx.fill();
+      if (pal.id === "white") {
+        ctx.strokeStyle = "rgba(62, 60, 68, 0.26)";
+        ctx.lineWidth = 0.65;
+        ctx.stroke();
       }
+      ctx.fillStyle = eyeOverride || (pal.isBlack ? "#1D1F28" : pal.eye);
+      ctx.beginPath();
+      ctx.ellipse(ex + faceDir * 0.3, ey, rX * 0.65, rY * 0.68, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = pal.eyeShine || "#FFFFFF";
+      ctx.beginPath();
+      ctx.arc(ex - rX * 0.34, ey - rY * 0.34, 0.65, 0, Math.PI * 2);
+      ctx.fill();
     });
   }
 
@@ -2590,16 +2581,19 @@ function drawExactBellyUpNori(ctx, opts = {}) {
     ctx.stroke();
   } else {
     const drawPleadEye = (ex) => {
-      ctx.fillStyle = pal.isBlack ? "#FFFDF7" : pal.eye;
+      ctx.fillStyle = "#FFFDF7";
       ctx.beginPath();
       ctx.ellipse(ex, -0.3, 2.15, 2.35, 0, 0, Math.PI * 2);
       ctx.fill();
-      if (pal.isBlack) {
-        ctx.fillStyle = "#1D1F28";
-        ctx.beginPath();
-        ctx.ellipse(ex, -0.3, 1.35, 1.45, 0, 0, Math.PI * 2);
-        ctx.fill();
+      if (pal.id === "white") {
+        ctx.strokeStyle = "rgba(62, 60, 68, 0.26)";
+        ctx.lineWidth = 0.65;
+        ctx.stroke();
       }
+      ctx.fillStyle = pal.isBlack ? "#1D1F28" : pal.eye;
+      ctx.beginPath();
+      ctx.ellipse(ex, -0.3, 1.35, 1.45, 0, 0, Math.PI * 2);
+      ctx.fill();
       ctx.fillStyle = "#FFFFFF";
       ctx.beginPath();
       ctx.arc(ex - 0.7, -1.0, 0.85, 0, Math.PI * 2);
@@ -3326,29 +3320,23 @@ function ensureBudgetCatLoop() {
         const rY = 2.2;
         [-5.7, 5.7].forEach((ex) => {
           const ey = -0.15;
-          if (pal.isBlack) {
-            c.fillStyle = "#FFFDF7";
-            c.beginPath();
-            c.ellipse(ex, ey, rX * 1.05, rY * 1.05, 0, 0, Math.PI * 2);
-            c.fill();
-            c.fillStyle = "#1D1F28";
-            c.beginPath();
-            c.ellipse(ex, ey + 0.15, rX * 0.64, rY * 0.66, 0, 0, Math.PI * 2);
-            c.fill();
-            c.fillStyle = "#FFFFFF";
-            c.beginPath();
-            c.arc(ex - rX * 0.34, ey - rY * 0.34, 0.65, 0, Math.PI * 2);
-            c.fill();
-          } else {
-            c.fillStyle = pal.eye;
-            c.beginPath();
-            c.ellipse(ex, ey, rX, rY, 0, 0, Math.PI * 2);
-            c.fill();
-            c.fillStyle = pal.eyeShine || "#FFFFFF";
-            c.beginPath();
-            c.arc(ex - rX * 0.32, ey - rY * 0.34, 0.65, 0, Math.PI * 2);
-            c.fill();
+          c.fillStyle = "#FFFDF7";
+          c.beginPath();
+          c.ellipse(ex, ey, rX * 1.05, rY * 1.05, 0, 0, Math.PI * 2);
+          c.fill();
+          if (pal.id === "white") {
+            c.strokeStyle = "rgba(62, 60, 68, 0.26)";
+            c.lineWidth = 0.65;
+            c.stroke();
           }
+          c.fillStyle = pal.isBlack ? "#1D1F28" : pal.eye;
+          c.beginPath();
+          c.ellipse(ex, ey + 0.15, rX * 0.64, rY * 0.66, 0, 0, Math.PI * 2);
+          c.fill();
+          c.fillStyle = pal.eyeShine || "#FFFFFF";
+          c.beginPath();
+          c.arc(ex - rX * 0.34, ey - rY * 0.34, 0.65, 0, Math.PI * 2);
+          c.fill();
         });
 
         c.strokeStyle = pal.mouthLine;
@@ -3379,18 +3367,21 @@ function ensureBudgetCatLoop() {
         c.ellipse(8.4, 1.8, 2.0, 1.2, 0, 0, Math.PI * 2);
         c.fill();
         c.globalAlpha = 1;
-        c.fillStyle = pal.isBlack ? "#FFFDF7" : pal.eye;
+        c.fillStyle = "#FFFDF7";
         c.beginPath();
         c.ellipse(-5.6, -0.3, 2.0, 2.2, 0, 0, Math.PI * 2);
         c.ellipse(5.6, -0.3, 2.0, 2.2, 0, 0, Math.PI * 2);
         c.fill();
-        if (pal.isBlack) {
-          c.fillStyle = "#1D1F28";
-          c.beginPath();
-          c.ellipse(-5.8, -0.3, 1.2, 1.35, 0, 0, Math.PI * 2);
-          c.ellipse(5.4, -0.3, 1.2, 1.35, 0, 0, Math.PI * 2);
-          c.fill();
+        if (pal.id === "white") {
+          c.strokeStyle = "rgba(62, 60, 68, 0.26)";
+          c.lineWidth = 0.65;
+          c.stroke();
         }
+        c.fillStyle = pal.isBlack ? "#1D1F28" : pal.eye;
+        c.beginPath();
+        c.ellipse(-5.8, -0.3, 1.2, 1.35, 0, 0, Math.PI * 2);
+        c.ellipse(5.4, -0.3, 1.2, 1.35, 0, 0, Math.PI * 2);
+        c.fill();
         c.fillStyle = "#7AD8FF";
         c.beginPath();
         c.arc(-6.3, 0.85, 1.2, 0, Math.PI * 2);
@@ -3848,16 +3839,19 @@ function ensureBudgetCatLoop() {
               c.stroke();
             } else {
               [-5.6, 5.6].forEach((ex) => {
-                c.fillStyle = pal.isBlack ? "#FFFDF7" : pal.eye;
+                c.fillStyle = "#FFFDF7";
                 c.beginPath();
                 c.ellipse(ex, -0.2, 2.0, 2.2, 0, 0, Math.PI * 2);
                 c.fill();
-                if (pal.isBlack) {
-                  c.fillStyle = "#1D1F28";
-                  c.beginPath();
-                  c.ellipse(ex + cupSide * 0.2, -0.2, 1.2, 1.35, 0, 0, Math.PI * 2);
-                  c.fill();
+                if (pal.id === "white") {
+                  c.strokeStyle = "rgba(62, 60, 68, 0.26)";
+                  c.lineWidth = 0.65;
+                  c.stroke();
                 }
+                c.fillStyle = pal.isBlack ? "#1D1F28" : pal.eye;
+                c.beginPath();
+                c.ellipse(ex + cupSide * 0.2, -0.2, 1.2, 1.35, 0, 0, Math.PI * 2);
+                c.fill();
                 c.fillStyle = "#7AD8FF";
                 c.beginPath();
                 c.arc(ex - 0.55, 0.9, 1.2, 0, Math.PI * 2);
