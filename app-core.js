@@ -4382,6 +4382,10 @@ function openSeriesForm(existingId = null, initialMode = "single") {
            <div class="ck-row" id="quickCkRow">
              ${CK_PRESETS.map((pct) => `<button type="button" class="ck-btn mono" data-sck="${pct}">-${pct}%</button>`).join("")}
            </div>
+           <div class="field">
+             <label>Ngày mua (đồng bộ Kỷ niệm)</label>
+             <input name="quickDate" id="quickDateIn" type="date" value="${todayISO()}" />
+           </div>
            <label class="check-inline">
              <input type="checkbox" id="quickLegacyChk" />
              <span>Mua từ trước (không tính vào hạn mức tháng này)</span>
@@ -4535,6 +4539,10 @@ function openSeriesForm(existingId = null, initialMode = "single") {
          <div class="ck-row" id="batchCkRow">
            ${CK_PRESETS.map((pct) => `<button type="button" class="ck-btn mono" data-batchck="${pct}">-${pct}%</button>`).join("")}
          </div>
+         <div class="field">
+           <label>Ngày mua mặc định (đồng bộ Kỷ niệm)</label>
+           <input id="batchDateIn" type="date" value="${todayISO()}" />
+         </div>
          <label class="check-inline">
            <input type="checkbox" id="batchLegacyChk" checked />
            <span>Mua từ trước (không tính vào hạn mức tháng này)</span>
@@ -4665,7 +4673,10 @@ function openSeriesForm(existingId = null, initialMode = "single") {
     const qPriceIn = body.querySelector("#quickCoverPriceIn");
     const qDiscIn = body.querySelector("#quickDiscountIn");
     const qCkRow = body.querySelector("#quickCkRow");
+    const qDateIn = body.querySelector("#quickDateIn");
     const qSummary = body.querySelector("#quickVolSummary");
+    let quickDateTouched = false;
+    if (qDateIn) qDateIn.addEventListener("change", () => { quickDateTouched = true; });
 
     const updateQuickVolPreview = () => {
       if (!qEnable || !qFields) return;
@@ -4735,6 +4746,8 @@ function openSeriesForm(existingId = null, initialMode = "single") {
         return;
       }
 
+      const chosenQuickDate = (qDateIn?.value || "").trim() || todayISO();
+      const quickIsLegacy = Boolean(body.querySelector("#quickLegacyChk")?.checked);
       const newS = {
         id: uid(),
         title,
@@ -4748,7 +4761,7 @@ function openSeriesForm(existingId = null, initialMode = "single") {
         cover: currentCover,
         coverPosY: currentCoverPosY,
         sections: [],
-        createdAt: todayISO(),
+        createdAt: chosenQuickDate,
       };
 
       let addedVols = 0;
@@ -4767,8 +4780,9 @@ function openSeriesForm(existingId = null, initialMode = "single") {
             coverInput: cp,
             paidInput: 0,
             discount: disc,
-            date: todayISO(),
-            isLegacy: Boolean(body.querySelector("#quickLegacyChk")?.checked),
+            date: chosenQuickDate,
+            dateCustom: Boolean(quickDateTouched || chosenQuickDate !== todayISO() || !quickIsLegacy),
+            isLegacy: quickIsLegacy,
             image: "",
             note: "",
           });
@@ -4828,7 +4842,10 @@ function openSeriesForm(existingId = null, initialMode = "single") {
       const bDefPrice = body.querySelector("#batchDefPrice");
       const bDefCk = body.querySelector("#batchDefCk");
       const bCkRow = body.querySelector("#batchCkRow");
+      const bDateIn = body.querySelector("#batchDateIn");
       const bSummary = body.querySelector("#batchPreviewSummary");
+      let batchDateTouched = false;
+      if (bDateIn) bDateIn.addEventListener("change", () => { batchDateTouched = true; });
 
       const getBatchDefaults = () => {
         const dv = Math.max(0, Math.round(Number(bDefVols.value) || 0));
@@ -4890,6 +4907,8 @@ function openSeriesForm(existingId = null, initialMode = "single") {
         }
         pushUndo(`nhập nhanh ${items.length} bộ`);
         let totalCreatedVols = 0;
+        const chosenBatchDate = (bDateIn?.value || "").trim() || todayISO();
+        const batchIsLegacy = Boolean(body.querySelector("#batchLegacyChk")?.checked);
         // Duyệt ngược để thứ tự đầu danh sách vẫn đứng trên cùng
         for (let i = items.length - 1; i >= 0; i--) {
           const it = items[i];
@@ -4903,7 +4922,7 @@ function openSeriesForm(existingId = null, initialMode = "single") {
             note: "",
             cover: "",
             sections: [],
-            createdAt: todayISO(),
+            createdAt: chosenBatchDate,
           };
           if (it.volCount > 0) {
             const sec = { id: uid(), name: defs.sectionName, image: "", note: "", volumes: [] };
@@ -4914,8 +4933,9 @@ function openSeriesForm(existingId = null, initialMode = "single") {
               coverInput: it.coverPrice,
               paidInput: 0,
               discount: it.discount,
-              date: todayISO(),
-              isLegacy: Boolean(body.querySelector("#batchLegacyChk")?.checked),
+              date: chosenBatchDate,
+              dateCustom: Boolean(batchDateTouched || chosenBatchDate !== todayISO() || !batchIsLegacy),
+              isLegacy: batchIsLegacy,
               image: "",
               note: "",
             });

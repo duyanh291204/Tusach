@@ -1669,11 +1669,17 @@ function openQuickCoverConfirmModal(info, initialCoverData = "", initialCoverFil
         </div>
       </div>
 
-      <div class="field">
-        <label>Danh mục</label>
-        <select name="category">
-          ${validCats.map((c) => `<option value="${c}" ${defCat === c ? "selected" : ""}>${c}</option>`).join("")}
-        </select>
+      <div class="form-row-2">
+        <div class="field">
+          <label>Danh mục</label>
+          <select name="category">
+            ${validCats.map((c) => `<option value="${c}" ${defCat === c ? "selected" : ""}>${c}</option>`).join("")}
+          </select>
+        </div>
+        <div class="field">
+          <label>Ngày mua</label>
+          <input name="date" type="date" value="${todayISO()}" />
+        </div>
       </div>
 
       <div class="field">
@@ -1838,6 +1844,8 @@ function openQuickCoverConfirmModal(info, initialCoverData = "", initialCoverFil
       const note = (fd.get("note") || "").trim();
       const aliases = (fd.get("aliases") || "").trim();
       const isLegacy = Boolean(body.querySelector("#qcConfLegacyChk")?.checked);
+      const chosenDate = String(fd.get("date") || "").trim() || todayISO();
+      const dateCustomVal = Boolean(chosenDate !== todayISO() || !isLegacy);
       const disc = coverPrice > 0 ? Math.max(0, Math.min(100, Math.round((1 - paidPrice / coverPrice) * 100))) : 0;
 
       const volCount = volTo > volFrom ? volTo - Math.round(volFrom) + 1 : 1;
@@ -1855,7 +1863,7 @@ function openQuickCoverConfirmModal(info, initialCoverData = "", initialCoverFil
           aliases,
           note: "",
           cover: currentCoverData,
-          createdAt: todayISO(),
+          createdAt: chosenDate,
           sections: [],
         };
         state.series.unshift(targetSeries);
@@ -1885,7 +1893,8 @@ function openQuickCoverConfirmModal(info, initialCoverData = "", initialCoverFil
           coverInput: coverPrice,
           paidInput: 0,
           discount: disc,
-          date: todayISO(),
+          date: chosenDate,
+          dateCustom: dateCustomVal,
           isLegacy,
           image: "",
           note,
@@ -1899,7 +1908,8 @@ function openQuickCoverConfirmModal(info, initialCoverData = "", initialCoverFil
           number: volFrom,
           coverPrice,
           paidPrice,
-          date: todayISO(),
+          date: chosenDate,
+          dateCustom: dateCustomVal,
           isLegacy,
           image: currentCoverData,
           note,
@@ -5151,10 +5161,12 @@ function openGiftGroupForm(groupId = null) {
   let isCustomCover = Boolean(g?.customCover);
   let isCustomPosY = Boolean(g?.customPosY);
 
-  // Gợi ý nhanh các đầu sách đang có trong Tủ sách (chưa tạo bên tab Quà)
+  // Chọn nhanh bằng ảnh bìa truyện giống bên Săn kèo (ưu tiên bộ chưa có bên tab Quà)
   const existingTitles = new Set(state.giftGroups.map((x) => normVN(x.title)));
   const shelfSuggestions = !g
-    ? state.series.filter((s) => !existingTitles.has(normVN(s.title))).slice(0, 8)
+    ? [...(state.series || [])]
+        .filter((s) => !existingTitles.has(normVN(s.title)))
+        .sort((a, b) => VI_COLLATOR.compare(a.title || "", b.title || ""))
     : [];
 
   const html = `
@@ -5162,10 +5174,25 @@ function openGiftGroupForm(groupId = null) {
       ${
         shelfSuggestions.length
           ? `<div class="field">
-               <label>Chọn nhanh từ Tủ sách của bạn</label>
-               <div class="preset-chips">
+               <label>Chọn ảnh bộ truyện có sẵn (hoặc Bộ mới)</label>
+               <div class="pin-cover-strip" id="ggCoverStrip">
+                 <button type="button" class="pin-cov-item active" data-pick-shelf="__new__">
+                   <span class="pin-cov-box">+</span>
+                   <span class="pin-cov-lbl">Bộ mới</span>
+                 </button>
                  ${shelfSuggestions
-                   .map((s) => `<button type="button" class="preset-chip" data-pick-shelf="${esc(s.id)}">${esc(s.title.slice(0, 26))}</button>`)
+                   .map((s) => {
+                     const cSrc = resolveImg(s.cover);
+                     return `
+                       <button type="button" class="pin-cov-item" data-pick-shelf="${esc(s.id)}" title="${esc(s.title)}">
+                         <span class="pin-cov-box">${
+                           cSrc
+                             ? `<img src="${esc(cSrc)}" alt="" loading="lazy" decoding="async" />`
+                             : `<span class="mono">${esc((s.title || "?").slice(0, 2).toUpperCase())}</span>`
+                         }</span>
+                         <span class="pin-cov-lbl">${esc(s.title)}</span>
+                       </button>`;
+                   })
                    .join("")}
                </div>
              </div>`
@@ -5175,9 +5202,15 @@ function openGiftGroupForm(groupId = null) {
         <label>Tên manga / sách có quà *</label>
         <input name="title" id="ggTitleInput" required value="${esc(g?.title || "")}" placeholder="VD: Dungeon Meshi, Chainsaw Man, Rừng Na Uy..." />
       </div>
-      <div class="field">
-        <label>Nhà xuất bản</label>
-        ${renderPublisherSelectFieldHtml({ name: "publisher", id: "ggPubSelect", selected: g?.publisher || state.lastEntry?.publisher || "Kim Đồng" })}
+      <div class="form-row-2">
+        <div class="field">
+          <label>Nhà xuất bản</label>
+          ${renderPublisherSelectFieldHtml({ name: "publisher", id: "ggPubSelect", selected: g?.publisher || state.lastEntry?.publisher || "Kim Đồng" })}
+        </div>
+        <div class="field">
+          <label>Ngày mua / nhận</label>
+          <input name="date" id="ggDateInput" type="date" value="${esc(g?.createdAt || todayISO())}" />
+        </div>
       </div>
       <div class="field">
         <label>Ảnh đại diện bộ (tuỳ chọn)</label>
@@ -5296,22 +5329,46 @@ function openGiftGroupForm(groupId = null) {
       if (ggPosImg) ggPosImg.src = currentCover || "";
     };
 
-    body.querySelectorAll("[data-pick-shelf]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const s = state.series.find((x) => x.id === btn.dataset.pickShelf);
+    const ggCoverStrip = body.querySelector("#ggCoverStrip");
+    if (titleInput) {
+      titleInput.addEventListener("input", () => {
+        delete titleInput.dataset.autoFilled;
+      });
+    }
+    if (ggCoverStrip) {
+      ggCoverStrip.addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-pick-shelf]");
+        if (!btn) return;
+        SFX.filter();
+        ggCoverStrip.querySelectorAll(".pin-cov-item").forEach((el) => el.classList.toggle("active", el === btn));
+        const sid = btn.dataset.pickShelf;
+        if (sid === "__new__") {
+          if (titleInput.dataset.autoFilled === "1") {
+            titleInput.value = "";
+            delete titleInput.dataset.autoFilled;
+            if (ggPosTitleEl) ggPosTitleEl.textContent = "Tên bộ có quà";
+          }
+          if (!isCustomCover) setGgPreview("");
+          titleInput.focus();
+          return;
+        }
+        const s = state.series.find((x) => x.id === sid);
         if (!s) return;
         titleInput.value = s.title;
+        titleInput.dataset.autoFilled = "1";
         if (ggPosTitleEl) ggPosTitleEl.textContent = s.title;
         setPublisherSelectValue(pubSel, s.publisher || "Khác");
+        isCustomCover = false;
+        isCustomPosY = false;
         if (s.cover) {
-          isCustomCover = false;
-          isCustomPosY = false;
           syncGgPosUI(getCoverPosY(s));
           setGgPreview(resolveImg(s.cover));
+        } else {
+          setGgPreview("");
         }
-        showToast(`Đã điền từ Tủ sách: ${s.title}`);
+        showToast(`Đã chọn từ Tủ sách: ${s.title}`);
       });
-    });
+    }
 
     const undoGgCoverBtn = body.querySelector("#undoGgCoverBtn");
     let clearedGgBackup = "";
@@ -5364,11 +5421,13 @@ function openGiftGroupForm(groupId = null) {
       const title = fd.get("title").trim();
       if (!title) return;
       const resolvedPub = resolvePublisherSelectValue(pubSel, "Khác");
+      const chosenGgDate = String(fd.get("date") || "").trim() || todayISO();
       if (g) {
         pushUndo(`sửa bộ quà "${g.title}"`);
         g.title = title;
         g.publisher = resolvedPub;
         g.note = fd.get("note").trim();
+        g.createdAt = chosenGgDate;
         g.cover = isCustomCover ? currentCover : "";
         g.customCover = isCustomCover && Boolean(currentCover);
         g.coverPosY = currentCoverPosY;
@@ -5389,7 +5448,7 @@ function openGiftGroupForm(groupId = null) {
           coverPosY: currentCoverPosY,
           customPosY: isCustomPosY,
           note: fd.get("note").trim(),
-          createdAt: todayISO(),
+          createdAt: chosenGgDate,
           gifts: [],
         };
         state.giftGroups.unshift(newG);
@@ -5655,7 +5714,7 @@ async function openGiftItemForm(groupId, giftId = null) {
 
       <div class="field">
         <label>Ngày mua / nhận</label>
-        <input name="date" id="giftDateInput" type="date" value="${esc(it?.date || todayISO())}" />
+        <input name="date" id="giftDateInput" type="date" value="${esc(it?.date || (!(g.gifts || []).length && g.createdAt ? g.createdAt : todayISO()))}" />
       </div>
       <label class="check-inline">
         <input type="checkbox" id="giftLegacyChk" ${it?.isLegacy ? "checked" : ""} />
@@ -6386,12 +6445,18 @@ function openQuickImportFromNews(item) {
              </div>`
           : ""
       }
-      <div class="field">
-        <label>Nhập vào kho</label>
-        <select name="target" id="qiTarget">
-          <option value="book" ${defaultTarget === "book" ? "selected" : ""}>Tủ sách (Thêm tập vào bộ)</option>
-          <option value="merch" ${defaultTarget === "merch" ? "selected" : ""}>Quà & Đồ (Thêm quà vào bộ)</option>
-        </select>
+      <div class="form-row-2">
+        <div class="field">
+          <label>Nhập vào kho</label>
+          <select name="target" id="qiTarget">
+            <option value="book" ${defaultTarget === "book" ? "selected" : ""}>Tủ sách (Thêm tập vào bộ)</option>
+            <option value="merch" ${defaultTarget === "merch" ? "selected" : ""}>Quà & Đồ (Thêm quà vào bộ)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Ngày mua</label>
+          <input name="date" type="date" value="${todayISO()}" />
+        </div>
       </div>
       <div class="field">
         <label>Chọn ảnh bộ có sẵn hoặc tạo mới</label>
@@ -6583,6 +6648,7 @@ function openQuickImportFromNews(item) {
           }
         }
       }
+      const chosenQiDate = String(fd.get("date") || "").trim() || todayISO();
       const carriedImg = item.image && fd.get("carryPinImg") ? item.image : "";
       pushUndo(`nhập kho nhanh "${name}"`);
 
@@ -6599,7 +6665,7 @@ function openQuickImportFromNews(item) {
             note: "",
             cover: carriedImg,
             sections: [],
-            createdAt: todayISO(),
+            createdAt: chosenQiDate,
           };
           state.series.unshift(existing);
         } else if (!existing.cover && carriedImg) {
@@ -6622,7 +6688,8 @@ function openQuickImportFromNews(item) {
             coverInput: coverPrice,
             paidInput: paidPrice,
             discount: 0,
-            date: todayISO(),
+            date: chosenQiDate,
+            dateCustom: true,
             image: carriedImg,
             note: item.gift ? `Quà: ${item.gift}` : "",
           });
@@ -6632,7 +6699,8 @@ function openQuickImportFromNews(item) {
             number: f,
             coverPrice,
             paidPrice,
-            date: todayISO(),
+            date: chosenQiDate,
+            dateCustom: true,
             image: carriedImg,
             note: item.gift ? `Quà: ${item.gift}` : "",
           });
@@ -6649,7 +6717,7 @@ function openQuickImportFromNews(item) {
                 publisher: existing.publisher || item.publisher || "Khác",
                 cover: existing.cover || "",
                 note: "",
-                createdAt: todayISO(),
+                createdAt: chosenQiDate,
                 gifts: [],
               };
               state.giftGroups.unshift(group);
@@ -6661,7 +6729,7 @@ function openQuickImportFromNews(item) {
               price: 0,
               source: "Kèm bản ĐB",
               status: "Đã có",
-              date: todayISO(),
+              date: chosenQiDate,
               image: "",
               note: `Kèm Tập ${f}`,
             });
@@ -6678,7 +6746,7 @@ function openQuickImportFromNews(item) {
             publisher: item.publisher || matchedS?.publisher || "Khác",
             cover: matchedS?.cover || "",
             note: "",
-            createdAt: todayISO(),
+            createdAt: chosenQiDate,
             gifts: [],
           };
           state.giftGroups.unshift(group);
@@ -6691,7 +6759,7 @@ function openQuickImportFromNews(item) {
           price: paidPrice,
           source: item.type === "fes" ? "Săn tại Fes" : "Kèm bản ĐB",
           status: "Đã có",
-          date: todayISO(),
+          date: chosenQiDate,
           image: carriedImg,
           note: "",
         });
