@@ -29,7 +29,7 @@ const DEFAULT_STATE = {
   lastBackupAt: "",
   lastEntry: {
     publisher: "Kim Đồng",
-    category: "Truyện tranh",
+    category: "Truyện",
     sectionName: "Bản thường",
     coverPrice: 35000,
     discount: 15,
@@ -512,19 +512,27 @@ function migrateStateData(rawObj) {
   delete merged.soundMap;
   delete merged.aiNewsCache;
 
-  if (merged.lastEntry && merged.lastEntry.category === "Manga") {
-    merged.lastEntry.category = "Truyện tranh";
+  const migrateBookCat = (rawCat) => {
+    const c = String(rawCat || "").trim();
+    if (c === "Truyện" || c === "Văn học" || c === "Kiến thức") return c;
+    if (c === "Sách") return "Văn học";
+    if (c === "Kỹ năng") return "Kiến thức";
+    return "Truyện";
+  };
+
+  if (merged.lastEntry) {
+    merged.lastEntry.category = migrateBookCat(merged.lastEntry.category);
   }
 
   const edNameMap = {
-    "Thường": "Truyện tranh — Bản thường",
+    "Thường": "Bản thường",
     "ĐB / Limited": "Limited",
     "Tái bản": "Tái bản",
     "Boxset": "Boxset",
   };
   merged.series = merged.series.map((s) => {
     const copy = { author: "", distributor: "", ...s };
-    if (copy.category === "Manga") copy.category = "Truyện tranh";
+    copy.category = migrateBookCat(copy.category);
     if (!Array.isArray(copy.sections)) {
       const legacyVols = Array.isArray(copy.volumes) ? copy.volumes : [];
       const byEd = new Map();
@@ -639,6 +647,19 @@ function migrateStateData(rawObj) {
     }));
   }
   delete merged.merch;
+  // Dọn NXB cũ đã xoá còn kẹt trong lastEntry.publisher
+  if (merged.lastEntry && merged.lastEntry.publisher) {
+    const lp = normVN(merged.lastEntry.publisher);
+    const validNow = new Set(DEFAULT_PUBLISHERS.map((p) => normVN(p)));
+    validNow.add(normVN("Khác"));
+    (merged.customPublishers || []).forEach((p) => validNow.add(normVN(p)));
+    (merged.series || []).forEach((s) => { if (s?.publisher) validNow.add(normVN(s.publisher)); });
+    (merged.giftGroups || []).forEach((g) => { if (g?.publisher) validNow.add(normVN(g.publisher)); });
+    (merged.pinned || []).forEach((p) => { if (p?.publisher) validNow.add(normVN(p.publisher)); });
+    if (lp && !validNow.has(lp)) {
+      merged.lastEntry.publisher = "Kim Đồng";
+    }
+  }
   return merged;
 }
 
@@ -650,10 +671,6 @@ function getCoverPosY(obj) {
 
 function getAllSeriesVolumes(s) {
   return (s.sections || []).flatMap((sec) => sec.volumes || []);
-}
-
-function isBookItem(s) {
-  return s.category === "Sách";
 }
 
 function getGroupGiftStats(g) {
@@ -693,9 +710,8 @@ let state = structuredClone(DEFAULT_STATE);
 let stateRevision = 0;
 
 const filters = {
-  bookGroup: "all", // "all" | "truyen" | "sach"
+  bookGroup: "all", // "all" | "truyen" | "vanhoc" | "kienthuc"
   bookSearch: "",
-  bookCat: "Tất cả",
   bookPub: "Tất cả",
   bookSort: "recent", // "recent" | "name" | "vols" | "spent"
   merchSearch: "",
@@ -1112,12 +1128,47 @@ function registerCustomPublisher(raw) {
   return clean;
 }
 
-function removeCustomPublisher(name) {
+function countCustomPublisherUsage(name) {
   const k = normVN(name);
-  if (!k) return;
+  if (!k) return 0;
+  let cnt = 0;
+  (state?.series || []).forEach((s) => { if (normVN(s?.publisher) === k) cnt++; });
+  (state?.giftGroups || []).forEach((g) => { if (normVN(g?.publisher) === k) cnt++; });
+  (state?.pinned || []).forEach((p) => { if (normVN(p?.publisher) === k) cnt++; });
+  return cnt;
+}
+
+function removeCustomPublisher(name, reassignToFallback = true) {
+  const k = normVN(name);
+  if (!k) return 0;
   state.customPublishers = (Array.isArray(state.customPublishers) ? state.customPublishers : []).filter(
     (p) => normVN(p) !== k
   );
+  let reassigned = 0;
+  if (reassignToFallback) {
+    (state?.series || []).forEach((s) => {
+      if (normVN(s?.publisher) === k) { s.publisher = "Khác"; reassigned++; }
+    });
+    (state?.giftGroups || []).forEach((g) => {
+      if (normVN(g?.publisher) === k) { g.publisher = "Khác"; reassigned++; }
+    });
+    (state?.pinned || []).forEach((p) => {
+      if (normVN(p?.publisher) === k) { p.publisher = "Khác"; reassigned++; }
+    });
+  }
+  if (state?.lastEntry && normVN(state.lastEntry.publisher) === k) {
+    state.lastEntry.publisher = "Kim Đồng";
+  }
+  if (normVN(filters.bookPub) === k) filters.bookPub = "Tất cả";
+  if (normVN(filters.merchPub) === k) filters.merchPub = "Tất cả";
+  if (normVN(filters.newsPub) === k) filters.newsPub = "Tất cả";
+  return reassigned;
+}
+
+function getSafeDefaultPublisher() {
+  const lp = state?.lastEntry?.publisher || "Kim Đồng";
+  const all = getAllPublishers();
+  return all.find((p) => normVN(p) === normVN(lp)) || "Kim Đồng";
 }
 
 function matchPublisherFilter(itemPub, activeFilterPub) {
@@ -1339,6 +1390,29 @@ function registerCustomDistributor(raw) {
   if (exHit) return exHit;
   state.customDistributors.push(clean);
   return clean;
+}
+
+function countCustomDistributorUsage(name) {
+  const k = normVN(name);
+  if (!k) return 0;
+  let cnt = 0;
+  (state?.series || []).forEach((s) => { if (normVN(s?.distributor) === k) cnt++; });
+  return cnt;
+}
+
+function removeCustomDistributor(name, clearOnSeries = true) {
+  const k = normVN(name);
+  if (!k) return 0;
+  state.customDistributors = (Array.isArray(state.customDistributors) ? state.customDistributors : []).filter(
+    (d) => normVN(d) !== k
+  );
+  let cleared = 0;
+  if (clearOnSeries) {
+    (state?.series || []).forEach((s) => {
+      if (normVN(s?.distributor) === k) { s.distributor = ""; cleared++; }
+    });
+  }
+  return cleared;
 }
 
 function buildDistributorOptionsHtml(selectedDist = "", includeCustomOpt = true) {
@@ -1626,9 +1700,9 @@ function showToast(msg, opts = {}) {
 // HIỆU ỨNG BẤM NÚT RÕ RÀNG TRÊN IPHONE (PRESS + RIPPLE)
 // ============================
 const PRESS_SELECTOR =
-  ".btn, .icon-btn, .chip, .preset-chip, .ck-btn, .missing-chip, .status-cycle, .tab-btn, .seg button, .scope-switch button, .scope-switch-3 button, .section-card, .book-card, .book-row, .vol-card, .vol-compact-cell, .gift-group-card";
+  ".btn, .icon-btn, .chip, .preset-chip, .ck-btn, .missing-chip, .status-cycle, .tab-btn, .seg button, .scope-switch button, .scope-switch-3 button, .scope-switch-4 button, .section-card, .book-card, .book-row, .vol-card, .vol-compact-cell, .gift-group-card";
 const RIPPLE_SELECTOR =
-  ".btn, .icon-btn, .chip, .preset-chip, .ck-btn, .missing-chip, .status-cycle, .seg button, .scope-switch button, .scope-switch-3 button";
+  ".btn, .icon-btn, .chip, .preset-chip, .ck-btn, .missing-chip, .status-cycle, .seg button, .scope-switch button, .scope-switch-3 button, .scope-switch-4 button";
 let activePressedEl = null;
 
 function releasePressedEl() {
@@ -1685,7 +1759,7 @@ document.addEventListener("pointerup", releasePressedEl, { passive: true });
 
 // Phát tiếng trên sự kiện CLICK thật (đảm bảo cuộn trang 100% im lặng + không chồng 2 tiếng!)
 const FILTER_CLICK_SEL =
-  ".chip, .preset-chip, .ck-btn, .missing-chip, .seg button, .scope-switch button, .scope-switch-3 button";
+  ".chip, .preset-chip, .ck-btn, .missing-chip, .seg button, .scope-switch button, .scope-switch-3 button, .scope-switch-4 button";
 const BACK_CLICK_SEL =
   "#backToSeriesBtn, #backFromSecFormBtn, #backSecBtn, #backBulkBtn, #lbDoneBtn, #backGiftGroupBtn";
 const SILENT_FALLBACK_SEL =
@@ -2088,11 +2162,12 @@ const SFX = {
     playVoiceStrike(v, 1.0, 0, 0.92);
   },
 
-  // Thanh chuyển Tất cả / Truyện / Sách (cố định Switch Snap 3 bậc êm mượt)
+  // Thanh chuyển 4 mục (Tất cả / Truyện / Văn học / Kiến thức — 4 bậc êm mượt)
   groupSwitch(idx = 0) {
     if (!isSoundOn()) return;
     markSfx();
-    const pitch = idx === 0 ? 0.96 : idx === 1 ? 1.08 : 1.2;
+    const pitches = [0.94, 1.04, 1.14, 1.24];
+    const pitch = pitches[idx] ?? 1.04;
     playVoiceStrike("console", pitch, 0, 0.92);
   },
 
@@ -3858,32 +3933,10 @@ function renderBooks() {
   const container = document.getElementById("booksContainer");
   const q = normVN(filters.bookSearch);
 
-  // Đếm riêng Truyện vs Sách trên thanh switch trên cùng
-  const allCount = state.series.length;
-  const sachCount = state.series.filter((s) => isBookItem(s)).length;
-  const truyenCount = allCount - sachCount;
-  const elAll = document.getElementById("cntAllBooks");
-  const elTr = document.getElementById("cntTruyen");
-  const elSa = document.getElementById("cntSach");
-  if (elAll) elAll.textContent = `(${allCount})`;
-  if (elTr) elTr.textContent = `(${truyenCount})`;
-  if (elSa) elSa.textContent = `(${sachCount})`;
-
-  // Ẩn mục lọc thể loại khi đang xem riêng Sách chữ
-  const catSec = document.getElementById("bookCatSection");
-  const catRow = document.getElementById("bookCatChips");
-  if (catSec) catSec.style.display = filters.bookGroup === "sach" ? "none" : "";
-  if (catRow) {
-    const sachChip = catRow.querySelector('[data-cat="Sách"]');
-    if (sachChip) sachChip.style.display = filters.bookGroup === "truyen" ? "none" : "";
-  }
-
   let list = state.series.filter((s) => {
-    if (filters.bookGroup === "truyen" && isBookItem(s)) return false;
-    if (filters.bookGroup === "sach" && !isBookItem(s)) return false;
-    if (filters.bookGroup !== "sach" && filters.bookCat !== "Tất cả" && s.category !== filters.bookCat) {
-      return false;
-    }
+    if (filters.bookGroup === "truyen" && s.category !== "Truyện") return false;
+    if (filters.bookGroup === "vanhoc" && s.category !== "Văn học") return false;
+    if (filters.bookGroup === "kienthuc" && s.category !== "Kiến thức") return false;
     if (filters.bookPub !== "Tất cả") {
       const pubHit = matchPublisherFilter(s.publisher, filters.bookPub);
       const distHit = filters.bookPub !== "Khác" && Boolean(s.distributor) && matchPublisherFilter(s.distributor, filters.bookPub);
@@ -3911,28 +3964,43 @@ function renderBooks() {
   }
 
   const totalVols = list.reduce((a, s) => a + getAllSeriesVolumes(s).length, 0);
-  const unitLabel = filters.bookGroup === "truyen" ? "bộ truyện" : filters.bookGroup === "sach" ? "đầu sách" : "bộ";
+  const unitLabel =
+    filters.bookGroup === "truyen"
+      ? "bộ truyện"
+      : filters.bookGroup === "vanhoc"
+      ? "đầu sách văn học"
+      : filters.bookGroup === "kienthuc"
+      ? "đầu sách kiến thức"
+      : "đầu sách";
   document.getElementById("bookCountLabel").textContent = `${list.length} ${unitLabel} · ${totalVols} tập`;
 
   if (!list.length) {
     const emptyHeading =
       filters.bookGroup === "truyen"
         ? "Chưa có bộ truyện nào"
-        : filters.bookGroup === "sach"
-        ? "Chưa có đầu sách chữ nào"
+        : filters.bookGroup === "vanhoc"
+        ? "Chưa có sách văn học nào"
+        : filters.bookGroup === "kienthuc"
+        ? "Chưa có sách kiến thức nào"
         : state.series.length
         ? "Không tìm thấy kết quả khớp bộ lọc"
         : "Tủ sách đang trống";
+    const addLbl =
+      filters.bookGroup === "vanhoc"
+        ? "sách văn học"
+        : filters.bookGroup === "kienthuc"
+        ? "sách kiến thức"
+        : "bộ truyện";
     container.innerHTML = `
       <div class="empty">
         ${state.series.length ? '<canvas class="search-cat-canvas" data-search-cat="1" aria-hidden="true"></canvas>' : ""}
         <div class="empty-title">${emptyHeading}</div>
         <div class="empty-desc">${
           state.series.length
-            ? "Bấm + Thêm bộ để bổ sung hoặc chuyển tab Truyện / Sách phía trên."
-            : "Bấm + Thêm bộ để tạo đầu truyện hoặc sách, sau đó tạo các mục (bản thường, boxset, limit, tái bản...) bên trong."
+            ? "Bấm + Thêm bộ để bổ sung hoặc chuyển mục Truyện / Văn học / Kiến thức phía trên."
+            : "Bấm + Thêm bộ để tạo đầu truyện hoặc sách, sau đó tạo các mục (bản thường, Light Novel, boxset, limited...) bên trong."
         }</div>
-        <button class="btn btn-primary" id="emptyAddBookBtn">+ Thêm ${filters.bookGroup === "sach" ? "sách" : "bộ truyện"}</button>
+        <button class="btn btn-primary" id="emptyAddBookBtn">+ Thêm ${addLbl}</button>
       </div>`;
     const btn = document.getElementById("emptyAddBookBtn");
     if (btn) btn.addEventListener("click", () => openSeriesForm());
@@ -4060,18 +4128,19 @@ function renderBooks() {
         </div>`;
     };
 
-    const mangaList = list.filter((s) => !isBookItem(s));
-    const bookList = list.filter((s) => isBookItem(s));
-    let shelfHtml = "";
-    if (mangaList.length && bookList.length) {
-      shelfHtml =
-        renderBookcaseGroup("Kệ Truyện tranh", mangaList, 0) +
-        renderBookcaseGroup("Kệ Sách chữ", bookList, mangaList.length);
-    } else if (mangaList.length) {
-      shelfHtml = renderBookcaseGroup("Kệ Truyện tranh", mangaList, 0);
-    } else {
-      shelfHtml = renderBookcaseGroup("Kệ Sách chữ", bookList, 0);
-    }
+    const shelfGroups = [
+      { title: "Kệ Truyện", items: list.filter((s) => s.category === "Truyện") },
+      { title: "Kệ Văn học", items: list.filter((s) => s.category === "Văn học") },
+      { title: "Kệ Kiến thức", items: list.filter((s) => s.category === "Kiến thức") },
+    ].filter((g) => g.items.length > 0);
+    let offsetAcc = 0;
+    const shelfHtml = shelfGroups
+      .map((g) => {
+        const out = renderBookcaseGroup(g.title, g.items, offsetAcc);
+        offsetAcc += g.items.length;
+        return out;
+      })
+      .join("");
     container.innerHTML = shelfHtml;
 
     // Nén ảnh gáy + nhuộm màu gáy theo viewport bằng IntersectionObserver (cân mượt 200+ bộ trên iOS!)
@@ -4515,10 +4584,18 @@ function openSeriesForm(existingId = null, initialMode = "single") {
   let currentCover = resolveImg(s?.cover || "");
   let currentCoverPosY = getCoverPosY(s);
   const last = { ...DEFAULT_STATE.lastEntry, ...(state.lastEntry || {}) };
-  const defCat = s ? s.category : filters.bookGroup === "sach" ? "Sách" : last.category || "Truyện tranh";
-  const defPub = s ? s.publisher : last.publisher || "Kim Đồng";
+  const defCat = s
+    ? s.category
+    : filters.bookGroup === "vanhoc"
+    ? "Văn học"
+    : filters.bookGroup === "kienthuc"
+    ? "Kiến thức"
+    : filters.bookGroup === "truyen"
+    ? "Truyện"
+    : last.category || "Truyện";
+  const defPub = s ? s.publisher : getSafeDefaultPublisher();
   const defDist = s ? (s.distributor || "") : "";
-  const defSecName = defCat === "Sách" ? "Sách chữ" : last.sectionName || "Bản thường";
+  const defSecName = last.sectionName || "Bản thường";
   const isCreate = !s;
 
   const modeSwitchHtml = isCreate
@@ -4542,7 +4619,7 @@ function openSeriesForm(existingId = null, initialMode = "single") {
              <label>Tên mục</label>
              <input name="quickSecName" id="quickSecNameInput" value="${esc(defSecName)}" placeholder="VD: Bản thường, Boxset, Limited..." />
              <div class="preset-chips" id="quickSecPresets">
-               ${["Bản thường", "Boxset", "Limited", "Tái bản", "Bìa cứng"]
+               ${["Bản thường", "Light Novel", "Limited", "Boxset", "Artbook", "Bìa cứng"]
                  .map((p) => `<button type="button" class="preset-chip" data-qsec="${esc(p)}">${esc(p)}</button>`)
                  .join("")}
              </div>
@@ -4597,7 +4674,7 @@ function openSeriesForm(existingId = null, initialMode = "single") {
         <div class="field">
           <label>Danh mục</label>
           <select name="category" id="seriesCatSel">
-            ${["Truyện tranh", "Light Novel", "Sách", "Artbook"]
+            ${["Truyện", "Văn học", "Kiến thức"]
               .map((c) => `<option value="${c}" ${defCat === c ? "selected" : ""}>${c}</option>`)
               .join("")}
           </select>
@@ -4706,7 +4783,7 @@ function openSeriesForm(existingId = null, initialMode = "single") {
            <div class="field">
              <label>Danh mục mặc định</label>
              <select id="batchCatSel">
-               ${["Truyện tranh", "Light Novel", "Sách", "Artbook"]
+               ${["Truyện", "Văn học", "Kiến thức"]
                  .map((c) => `<option value="${c}" ${defCat === c ? "selected" : ""}>${c}</option>`)
                  .join("")}
              </select>
@@ -4863,17 +4940,6 @@ function openSeriesForm(existingId = null, initialMode = "single") {
     const qEnable = body.querySelector("#quickVolEnable");
     const qFields = body.querySelector("#quickVolFields");
     const qSecIn = body.querySelector("#quickSecNameInput");
-    const catSelEl = body.querySelector("#seriesCatSel");
-    let qSecTouched = false;
-    if (qSecIn) qSecIn.addEventListener("input", () => { qSecTouched = true; });
-    if (catSelEl && qSecIn) {
-      catSelEl.addEventListener("change", () => {
-        if (qSecTouched) return;
-        const nextDef = catSelEl.value === "Sách" ? "Sách chữ" : (last.sectionName || "Bản thường");
-        qSecIn.value = nextDef;
-        if (typeof updateQuickVolPreview === "function") updateQuickVolPreview();
-      });
-    }
     const qFromIn = body.querySelector("#quickFromIn");
     const qToIn = body.querySelector("#quickToIn");
     const qPriceIn = body.querySelector("#quickCoverPriceIn");
@@ -5346,7 +5412,7 @@ async function openSectionForm(seriesId, sectionId = null) {
   if (!s) return;
   const sec = sectionId ? (s.sections || []).find((x) => x.id === sectionId) : null;
   if (sec?.image) await ensureImgKeysLoaded([sec.image]);
-  const presets = ["Truyện tranh", "Bản thường", "Boxset", "Limited", "Tái bản", "Bìa cứng", "Artbook", "Sách chữ"];
+  const presets = ["Bản thường", "Truyện tranh", "Light Novel", "Boxset", "Limited", "Tái bản", "Bìa cứng", "Artbook"];
   let currentSecImg = resolveImg(sec?.image || "");
 
   const html = `

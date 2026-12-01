@@ -330,17 +330,16 @@ async function callGeminiFastJson(apiKey, parts, opts = {}) {
   throw finalErr;
 }
 
-const VALID_BOOK_CATS = ["Truyện tranh", "Light Novel", "Sách", "Artbook"];
+const VALID_BOOK_CATS = ["Truyện", "Văn học", "Kiến thức"];
 
-function normalizeBookCategory(raw, fallback = "Truyện tranh") {
+function normalizeBookCategory(raw, fallback = "Truyện") {
   const s = String(raw || "").trim();
   if (VALID_BOOK_CATS.includes(s)) return s;
   const low = normVN(s);
-  if (/manga|manhwa|manhua|comic|truyen tranh/.test(low)) return "Truyện tranh";
-  if (/light novel|ln/.test(low)) return "Light Novel";
-  if (/artbook/.test(low)) return "Artbook";
-  if (/sach|tieu thuyet|novel/.test(low)) return "Sách";
-  return VALID_BOOK_CATS.includes(fallback) ? fallback : "Truyện tranh";
+  if (/manga|manhwa|manhua|comic|truyen|light novel|artbook/.test(low)) return "Truyện";
+  if (/kien thuc|ky nang|khoa hoc|tam ly|lich su|tai chinh|kinh te|self help|hoc thuat|chuyen nganh|triet hoc|tu duy/.test(low)) return "Kiến thức";
+  if (/van hoc|tieu thuyet|sach|novel|truyen ngan|tho/.test(low)) return "Văn học";
+  return VALID_BOOK_CATS.includes(fallback) ? fallback : "Truyện";
 }
 
 async function callGeminiReadCovers(apiKey, imagesList) {
@@ -362,12 +361,12 @@ QUY TRÌNH KIỂM TRA 5 BƯỚC (suy nghĩ kỹ trước khi xuất kết quả)
 - Bước 1 (Tên bộ): Đọc tên chính trên bìa, loại bỏ số tập/chữ "Tập X"/"Bản đặc biệt"/"Tái bản". So sánh kỹ với danh sách tủ sẵn có bên dưới — nếu là cùng một bộ (kể cả tên Việt vs tên Anh/Nhật) thì BẮT BUỘC trả ĐÚNG Y HỆT tên trong tủ.
 - Bước 2 (Số tập): Soi kỹ mọi góc bìa, vòng tròn, dưới tên truyện, trên gáy/obi để đọc đúng volumeNumber (đổi số La Mã I=1, II=2, III=3...; giữ .5 hoặc 0 nếu là ngoại truyện/tập 0). Kiểm tra chéo để KHÔNG nhầm số "Phần/Part", năm xuất bản hay độ tuổi (16+, 18+) thành số tập. Nếu sách 1 tập không đánh số thì trả 1.
 - Bước 3 (Tác giả, NXB & Nhà phát hành): Đọc tên tác giả in trên bìa. Nhận diện Nhà xuất bản (publisher, ưu tiên khớp: ${getAllPublishers().map((p) => `"${p}"`).join(" | ")} hoặc tên NXB in trên bìa như NXB Hà Nội, NXB Dân Trí, NXB Thế Giới...) theo logo + chữ NXB + đầu mã vạch: Kim Đồng (logo KĐ, 8935244/8935251/978-604-2), Trẻ (logo mặt trời/chữ Trẻ, 8934974), IPM (logo IPM, 8935250), Nhã Nam (logo con cá/Nhã Nam, 8935235). Đồng thời nhận diện Nhà phát hành / công ty sách (distributor: VD IPM, Nhã Nam, Amak, Hikari, Tsuki, Skybooks, Wings Books, Uranix, AZ Việt Nam, Thái Hà, First News, Quảng Văn...); nếu NXB tự phát hành (như Kim Đồng, Trẻ) hoặc không rõ thì để distributor là "".
-- Bước 4 (Giá bìa & Danh mục): Đọc chính xác từng chữ số ở dòng "Giá:" / "Giá bìa:" (VD: "45.000đ" -> 45000, "95.000 VNĐ" -> 95000, "35K" -> 35000). Nếu KHÔNG nhìn rõ chữ giá in trên ảnh thì trả 0, TUYỆT ĐỐI không tự đoán bừa. Chọn category: "Truyện tranh" | "Light Novel" | "Sách" | "Artbook".
-- Bước 5 (Phiên bản & Ghi chú): Xác định editionHint ("Bản thường" | "Limited" | "Boxset" | "Tái bản" | "Bìa cứng") và note (quà kèm/obi nếu thấy, không có để "").
+- Bước 4 (Giá bìa & Danh mục): Đọc chính xác từng chữ số ở dòng "Giá:" / "Giá bìa:" (VD: "45.000đ" -> 45000, "95.000 VNĐ" -> 95000, "35K" -> 35000). Nếu KHÔNG nhìn rõ chữ giá in trên ảnh thì trả 0, TUYỆT ĐỐI không tự đoán bừa. Chọn category: "Truyện" (gồm truyện tranh, manga, light novel, artbook) | "Văn học" (tiểu thuyết, văn học, truyện chữ) | "Kiến thức" (kỹ năng, khoa học, lịch sử, tâm lý, tài chính, học thuật).
+- Bước 5 (Phiên bản & Ghi chú): Xác định editionHint ("Bản thường" | "Light Novel" | "Artbook" | "Limited" | "Boxset" | "Tái bản" | "Bìa cứng") và note (quà kèm/obi nếu thấy, không có để "").
 ${libHintBlock}
 
 Chỉ trả về JSON:
-{"seriesTitle":"","volumeNumber":1,"author":"","publisher":"Kim Đồng","distributor":"","category":"Truyện tranh","coverPrice":0,"editionHint":"Bản thường","note":""}`;
+{"seriesTitle":"","volumeNumber":1,"author":"","publisher":"Kim Đồng","distributor":"","category":"Truyện","coverPrice":0,"editionHint":"Bản thường","note":""}`;
 
   const parts = [{ text: promptText }];
   imagesList.forEach((imgObj, idx) => {
@@ -407,12 +406,12 @@ QUY TRÌNH QUÉT TỪNG GÁY SÁCH:
    - Nếu chữ số bị mờ nhưng đếm chắc chắn được N cuốn cùng bộ đứng cạnh nhau -> đặt fromVol=1, toVol=N.
    - Chú ý nhận diện hộp Boxset / bản dày (đọc số tập ghi trên hộp nếu có).
 3. Khớp tên bộ với DANH SÁCH TỦ SẴN CÓ bên dưới: nếu cùng bộ thì BẮT BUỘC trả đúng tên trong tủ.
-4. Nhận diện chuẩn publisher (ưu tiên: ${getAllPublishers().map((p) => `"${p}"`).join(" | ")}, hoặc tên NXB/đơn vị phát hành in trên gáy) và category ("Truyện tranh" | "Light Novel" | "Sách" | "Artbook").
+4. Nhận diện chuẩn publisher (ưu tiên: ${getAllPublishers().map((p) => `"${p}"`).join(" | ")}, hoặc tên NXB/đơn vị phát hành in trên gáy) và category ("Truyện" | "Văn học" | "Kiến thức").
 5. Rà soát lại một lượt toàn ảnh từ trái qua phải xem còn sót cuốn lẻ nào không trước khi xuất JSON.
 ${libHintBlock}
 
 Trả về JSON:
-{"items":[{"seriesTitle":"Tên bộ","fromVol":1,"toVol":10,"publisher":"Kim Đồng","category":"Truyện tranh","coverPrice":0}]}`;
+{"items":[{"seriesTitle":"Tên bộ","fromVol":1,"toVol":10,"publisher":"Kim Đồng","category":"Truyện","coverPrice":0}]}`;
 
   const parts = [
     { text: promptText },
@@ -487,12 +486,12 @@ QUY TẮC:
 - seriesTitle: Tên bộ truyện/sách (bỏ số tập, bỏ "Bản đặc biệt/Tái bản"). Ưu tiên khớp đúng tên trong tủ bên dưới nếu cùng bộ.
 - volumeNumber: Số tập chính xác nhìn thấy trên bìa (số Ả Rập hoặc đổi từ số La Mã I=1, II=2...; nếu không có số tập trả 1). Đừng nhầm năm phát hành hay số phần (Part) với số tập.
 - publisher: ưu tiên ${getAllPublishers().map((p) => `"${p}"`).join(" | ")} (hoặc tên NXB ngắn gọn in trên bìa).
-- category: "Truyện tranh" | "Light Novel" | "Sách" | "Artbook".
+- category: "Truyện" | "Văn học" | "Kiến thức".
 - coverPrice: Giá bìa số nguyên VNĐ nếu nhìn thấy trên bìa (không thấy trả 0, không bịa).
 ${listStr}
 
 Trả về JSON:
-{"items":[{"index":1,"seriesTitle":"","volumeNumber":1,"publisher":"Kim Đồng","category":"Truyện tranh","coverPrice":0}]}`;
+{"items":[{"index":1,"seriesTitle":"","volumeNumber":1,"publisher":"Kim Đồng","category":"Truyện","coverPrice":0}]}`;
 
   const parts = [{ text: promptText }];
   batchAiObjs.forEach((imgObj, i) => {
@@ -999,8 +998,8 @@ function openQuickCoverModal(initialTab = "single") {
         openQuickCoverConfirmModal(
           {
             seriesTitle: "", volumeNumber: 1, author: "",
-            publisher: state.lastEntry?.publisher || "Kim Đồng",
-            category: state.lastEntry?.category || "Truyện tranh",
+            publisher: getSafeDefaultPublisher(),
+            category: normalizeBookCategory(state.lastEntry?.category, "Truyện"),
             coverPrice: state.lastEntry?.coverPrice || 35000,
             editionHint: "Bản thường", aliases: "", note: "", aiSuccess: false,
           },
@@ -1049,7 +1048,7 @@ function openQuickCoverModal(initialTab = "single") {
               matchedSeriesId: matchedS ? matchedS.id : "",
               volumeNumber: volNum,
               publisher: info?.publisher || matchedS?.publisher || "Khác",
-              category: normalizeBookCategory(info?.category, matchedS?.category || "Truyện tranh"),
+              category: normalizeBookCategory(info?.category, matchedS?.category || "Truyện"),
               coverPrice: Math.max(0, Math.round(Number(info?.coverPrice) || 0)),
               ok: Boolean(!errMsg && (matchedS || seriesTitle)),
               errMsg,
@@ -1379,7 +1378,7 @@ function openMultiCoverConfirmModal(results, opts = {}) {
             author: "",
             publisher: registerCustomPublisher(r.publisher || last.publisher || "Khác"),
             distributor: "",
-            category: normalizeBookCategory(r.category, "Truyện tranh"),
+            category: normalizeBookCategory(r.category, "Truyện"),
             status: "Đang theo",
             aliases: "",
             note: "",
@@ -1461,9 +1460,9 @@ function openShelfBatchConfirmModal(rawItems, modelName = "", elapsedSec = "") {
     const title = String(it.seriesTitle || it.title || "").trim();
     const fromV = Math.max(1, Math.round(Number(it.fromVol) || 1));
     const toV = Math.max(fromV, Math.round(Number(it.toVol) || fromV));
-    const pub = findCanonicalPublisher(it.publisher || last.publisher || "Kim Đồng");
+    const pub = findCanonicalPublisher(it.publisher || getSafeDefaultPublisher());
     if (pub && !validPubs.some((p) => normVN(p) === normVN(pub))) validPubs.splice(validPubs.length - 1, 0, pub);
-    const cat = normalizeBookCategory(it.category, "Truyện tranh");
+    const cat = normalizeBookCategory(it.category, "Truyện");
     const cp = Math.max(0, Math.round(Number(it.coverPrice) || 0)) || last.coverPrice || 35000;
     const existing = findMatchingSeriesByTitle(title);
     return { idx, title, fromV, toV, pub, cat, cp, existing };
@@ -1628,9 +1627,9 @@ function openQuickCoverConfirmModal(info, initialCoverData = "", initialCoverFil
   let currentFile = initialCoverFile || null;
 
   const validCats = VALID_BOOK_CATS;
-  const defPub = findCanonicalPublisher(info.publisher || last.publisher || "Kim Đồng");
+  const defPub = findCanonicalPublisher(info.publisher || getSafeDefaultPublisher());
   const defDist = findCanonicalDistributor(info.distributor || matchedExisting?.distributor || "");
-  const defCat = normalizeBookCategory(info.category, last.category || "Truyện tranh");
+  const defCat = normalizeBookCategory(info.category, last.category || "Truyện");
   const defSec = (info.editionHint || "").trim() || last.sectionName || "Bản thường";
   const parsedPrice = Math.max(0, Math.round(Number(info.coverPrice) || 0));
   const defCoverPrice = parsedPrice > 0 ? parsedPrice : last.coverPrice || 35000;
@@ -3779,15 +3778,12 @@ function updateAndDrawCabinetCat(dt) {
     apply();
   };
 
-  paintPass("outline");
-  paintPass("fill");
-
-  // Khăn lau kính mềm xinh trên tay khi lau tủ lúc tủ đang đóng!
+  // Khăn lau kính nằm phía trước mặt Nori (áp sát mặt kính tủ) -> vẽ TRƯỚC thân để Nori quay lưng lại lau siêu tự nhiên!
   if (isWiping) {
     const ws = cabCat.wipeSide || 1;
     const wyOff = cabCat.wipeYOff || 0;
-    const clothX = ws * (rx * 0.92 + Math.cos(cabCat.timer * 10.5) * 4.4);
-    const clothY = -ry * 1.32 + wyOff + Math.sin(cabCat.timer * 10.5) * 3.0;
+    const clothX = ws * (rx * 0.98 + Math.cos(cabCat.timer * 10.5) * 4.4);
+    const clothY = -ry * 1.36 + wyOff + Math.sin(cabCat.timer * 10.5) * 3.0;
     ctx.save();
     ctx.translate(clothX, clothY);
     ctx.rotate(ws * Math.sin(cabCat.timer * 10.5) * 0.28);
@@ -3795,19 +3791,22 @@ function updateAndDrawCabinetCat(dt) {
     ctx.strokeStyle = outlineCol;
     ctx.lineWidth = 1.45;
     ctx.beginPath();
-    ctx.roundRect(-4.8, -3.5, 9.6, 7.0, 2.2);
+    ctx.roundRect(-5.0, -3.6, 10.0, 7.2, 2.2);
     ctx.fill();
     ctx.stroke();
     ctx.strokeStyle = "#E6B87A";
     ctx.lineWidth = 0.9;
     ctx.beginPath();
-    ctx.moveTo(-2.6, -1.2);
-    ctx.lineTo(2.6, -1.2);
-    ctx.moveTo(-2.0, 1.2);
-    ctx.lineTo(2.0, 1.2);
+    ctx.moveTo(-2.7, -1.2);
+    ctx.lineTo(2.7, -1.2);
+    ctx.moveTo(-2.1, 1.2);
+    ctx.lineTo(2.1, 1.2);
     ctx.stroke();
     ctx.restore();
   }
+
+  paintPass("outline");
+  paintPass("fill");
 
   // 2 trái tim nhỏ trên 2 tay khi tung tim ("love") y hệt mèo kệ sách!
   if (cabCat.phase === "sit" && !isDizzy && cabCat.watchMix < 0.18 && cabCat.mood === "love" && typeof drawNoriHeart === "function") {
@@ -3817,8 +3816,11 @@ function updateAndDrawCabinetCat(dt) {
     drawNoriHeart(ctx, rx * 1.15, -ry * 1.24 - armWave, 3.1, outlineCol, ha);
   }
 
-  if (isOpening) {
-    const wag = Math.sin(cabCat.timer * 24) * 0.38;
+  if (isOpening || isWiping) {
+    // Quay lưng về phía màn hình (đối diện cửa kính) + đuôi nhỏ ngoe nguẩy nhịp nhàng!
+    const wag = isOpening
+      ? Math.sin(cabCat.timer * 24) * 0.38
+      : Math.sin(cabCat.timer * 10.5) * 0.32;
     ctx.save();
     ctx.translate(0, -3.2);
     ctx.rotate(wag);
@@ -3831,7 +3833,7 @@ function updateAndDrawCabinetCat(dt) {
     ctx.stroke();
     ctx.restore();
 
-    if (cabCat.acted) {
+    if (isOpening && cabCat.acted) {
       const a = Math.max(0, 1 - (cabCat.timer - 0.16) / 0.3);
       ctx.strokeStyle = "#FFE8A3";
       ctx.globalAlpha = a;
@@ -3859,8 +3861,6 @@ function updateAndDrawCabinetCat(dt) {
       ? -3.0
       : isStartled
       ? cabCat.knockLookDir * 3.2
-      : isWiping
-      ? (cabCat.wipeSide || 1) * (2.2 + Math.cos(cabCat.timer * 10.5) * 0.9)
       : isPouncing
       ? (pT < 0.95 ? (cabCat.pounceMoteSide || -1) * 2.8 : 0)
       : isSit && cabCat.watchMix > 0.05
@@ -3872,8 +3872,6 @@ function updateAndDrawCabinetCat(dt) {
       ? -1.6 - pJump * 0.8
       : isSit && cabCat.watchMix > 0.05
       ? cabCat.watchY * 2.6 * cabCat.watchMix
-      : isWiping
-      ? Math.max(-1.6, Math.min(1.4, (cabCat.wipeYOff || 0) * 0.45))
       : 0;
 
     // VÒNG LÔNG BỤNG KHÁC MÀU Y HỆT BÊN TỦ SÁCH (vòng cung gọn dưới bụng, y = 1.5)
@@ -3963,22 +3961,6 @@ function updateAndDrawCabinetCat(dt) {
       ctx.moveTo(-3.0, 2.1);
       ctx.quadraticCurveTo(-1.5, 1.0, 0, 2.0);
       ctx.quadraticCurveTo(1.5, 3.0, 3.0, 1.9);
-      ctx.stroke();
-    } else if (isWiping) {
-      // LAU KÍNH VUI VẺ: mắt cười cong ^ ^ + miệng ω phấn khởi
-      ctx.strokeStyle = pal.mouthLine;
-      ctx.lineWidth = 1.75;
-      ctx.beginPath();
-      ctx.arc(-5.6, 0.5, 2.15, Math.PI * 1.15, Math.PI * 1.85);
-      ctx.stroke();
-      ctx.beginPath();
-      ctx.arc(5.6, 0.5, 2.15, Math.PI * 1.15, Math.PI * 1.85);
-      ctx.stroke();
-      ctx.lineWidth = 1.5;
-      ctx.beginPath();
-      ctx.moveTo(-2.7, 0.7);
-      ctx.quadraticCurveTo(-1.35, 2.6, 0, 1.0);
-      ctx.quadraticCurveTo(1.35, 2.6, 2.7, 0.7);
       ctx.stroke();
     } else if (isPouncing && pT < 0.95) {
       // SĂN HẠT BỤI SÁNG: mắt mở to long lanh tập trung + miệng w nhỏ
@@ -5249,7 +5231,7 @@ function openGiftGroupForm(groupId = null) {
       <div class="form-row-2">
         <div class="field">
           <label>Nhà xuất bản</label>
-          ${renderPublisherSelectFieldHtml({ name: "publisher", id: "ggPubSelect", selected: g?.publisher || state.lastEntry?.publisher || "Kim Đồng" })}
+          ${renderPublisherSelectFieldHtml({ name: "publisher", id: "ggPubSelect", selected: g?.publisher || getSafeDefaultPublisher() })}
         </div>
         <div class="field">
           <label>Ngày mua / nhận</label>
@@ -6723,7 +6705,7 @@ function openQuickImportFromNews(item) {
             title: name,
             publisher: item.publisher || "Khác",
             distributor: "",
-            category: "Truyện tranh",
+            category: "Truyện",
             status: "Đang theo",
             aliases: "",
             note: "",
@@ -6866,16 +6848,27 @@ function computePhysicalStats() {
   let totalGiftQty = 0;
 
   state.series.forEach((s) => {
-    const vols = getAllSeriesVolumes(s);
-    const cnt = vols.length;
-    totalVols += cnt;
     if (isSeriesFull(s)) fullSeriesCount++;
-    const cmPerVol =
-      s.category === "Sách" ? 2.3 : s.category === "Light Novel" ? 2.0 : s.category === "Artbook" ? 1.8 : 1.5;
-    const gPerVol =
-      s.category === "Sách" ? 420 : s.category === "Light Novel" ? 310 : s.category === "Artbook" ? 560 : 205;
-    totalLengthCm += cnt * cmPerVol;
-    totalWeightG += cnt * gPerVol;
+    const isTextBook = s.category === "Văn học" || s.category === "Kiến thức";
+    (s.sections || []).forEach((sec) => {
+      const cnt = (sec.volumes || []).length;
+      if (!cnt) return;
+      totalVols += cnt;
+      let cmPerVol = 1.5;
+      let gPerVol = 205;
+      if (isTextBook) {
+        cmPerVol = 2.3;
+        gPerVol = 420;
+      } else if (/artbook/i.test(sec.name || "")) {
+        cmPerVol = 1.8;
+        gPerVol = 560;
+      } else if (/light novel|ln/i.test(sec.name || "")) {
+        cmPerVol = 2.0;
+        gPerVol = 310;
+      }
+      totalLengthCm += cnt * cmPerVol;
+      totalWeightG += cnt * gPerVol;
+    });
   });
 
   state.giftGroups.forEach((g) => {
@@ -6910,7 +6903,7 @@ function renderSpending(animateSpending = false) {
   let merchPaid = 0;
   const pubTotals = {};
   getAllPublishers().forEach((p) => { pubTotals[p] = 0; });
-  const catTotals = { "Truyện tranh": 0, "Light Novel": 0, Sách: 0, Artbook: 0, "Quà & Đồ": 0 };
+  const catTotals = { "Truyện": 0, "Văn học": 0, "Kiến thức": 0, "Quà & Đồ": 0 };
   const monthTotals = {};
 
   const now = new Date();
@@ -6930,7 +6923,7 @@ function renderSpending(animateSpending = false) {
   state.series.forEach((s) => {
     const pubKey = findCanonicalPublisher(s.publisher);
     if (!pubTotals.hasOwnProperty(pubKey)) pubTotals[pubKey] = 0;
-    const catKey = catTotals.hasOwnProperty(s.category) ? s.category : "Sách";
+    const catKey = catTotals.hasOwnProperty(s.category) ? s.category : "Truyện";
     getAllSeriesVolumes(s).forEach((v) => {
       const p = Number(v.paidPrice) || 0;
       const c = Number(v.coverPrice) || 0;
@@ -7308,7 +7301,7 @@ function openSettingsModal() {
       </div>
 
       <div class="field">
-        <label>Mèo béo Nori (trên thanh Tất cả / Truyện / Sách)</label>
+        <label>Mèo béo Nori (trên thanh Tất cả / Truyện / Văn học / Kiến thức)</label>
         <div class="scope-switch-3" id="catEnableSwitch" style="margin-bottom:0;">
           <button type="button" class="${state.catEnabled !== false && !state.catNoSleep ? "active" : ""}" data-caten="on">Hiện Nori</button>
           <button type="button" class="${state.catEnabled !== false && state.catNoSleep ? "active" : ""}" data-caten="awake">Không ngủ</button>
@@ -7340,10 +7333,19 @@ function openSettingsModal() {
       <div class="field">
         <label>Nhà xuất bản tự thêm (chọn được ở mọi mục & thanh lọc)</label>
         <div style="display:flex; gap:6px;">
-          <input id="setCustomPubIn" type="text" placeholder="VD: Skybooks, Amak, Tsuki, Wings..." style="flex:1;" />
+          <input id="setCustomPubIn" type="text" placeholder="VD: NXB Hà Nội, NXB Thế Giới, Dân Trí..." style="flex:1;" />
           <button type="button" class="btn btn-sm btn-primary" id="setAddCustomPubBtn">+ Thêm NXB</button>
         </div>
         <div class="preset-chips" id="setCustomPubList" style="margin-top:7px;"></div>
+      </div>
+
+      <div class="field">
+        <label>Nhà phát hành tự thêm</label>
+        <div style="display:flex; gap:6px;">
+          <input id="setCustomDistIn" type="text" placeholder="VD: Mori, Tao Đàn, Nhã Nam..." style="flex:1;" />
+          <button type="button" class="btn btn-sm btn-primary" id="setAddCustomDistBtn">+ Thêm NPH</button>
+        </div>
+        <div class="preset-chips" id="setCustomDistList" style="margin-top:7px;"></div>
       </div>
 
       <div class="divider"></div>
@@ -7516,32 +7518,97 @@ function openSettingsModal() {
     const renderSettingsCustomPubs = () => {
       if (!setCustomPubList) return;
       const customList = getCustomPublishers();
-      const explicitSet = new Set((state.customPublishers || []).map((p) => normVN(p)));
       if (!customList.length) {
         setCustomPubList.innerHTML = `<span class="small-muted">Chưa có NXB tự thêm (mặc định: Trẻ, Kim Đồng, IPM, Nhã Nam, Khác).</span>`;
         return;
       }
       setCustomPubList.innerHTML = customList
         .map((p) => {
-          const canDel = explicitSet.has(normVN(p));
+          const used = countCustomPublisherUsage(p);
           return `<span class="tag" style="gap:5px; height:26px; padding:0 8px; font-size:11.5px;">
-            <span>${esc(p)}</span>
-            ${canDel ? `<button type="button" data-del-cpub="${esc(p)}" style="font-weight:700; color:var(--danger); line-height:1; padding:0 2px;" title="Xoá khỏi danh sách NXB tự thêm">×</button>` : ""}
+            <span>${esc(p)}${used > 0 ? ` <span class="mono" style="opacity:0.7;">(${used})</span>` : ""}</span>
+            <button type="button" data-del-cpub="${esc(p)}" style="font-weight:700; color:var(--danger); line-height:1; padding:0 2px;" title="Xoá NXB này">×</button>
           </span>`;
         })
         .join("");
       setCustomPubList.querySelectorAll("[data-del-cpub]").forEach((btn) => {
         btn.addEventListener("click", () => {
           const name = btn.dataset.delCpub;
-          removeCustomPublisher(name);
+          const used = countCustomPublisherUsage(name);
+          if (used > 0 && !confirm(`NXB "${name}" đang gắn trên ${used} mục. Xoá sẽ chuyển các mục đó về "Khác". Tiếp tục?`)) {
+            return;
+          }
+          pushUndo(`xoá NXB "${name}"`);
+          removeCustomPublisher(name, true);
           saveState();
-          renderPublisherFilterChips();
+          renderAll();
           renderSettingsCustomPubs();
           SFX.del();
-          showToast(`Đã bỏ NXB "${name}" khỏi danh sách tự thêm.`);
+          showToast(used > 0 ? `Đã xoá NXB "${name}" và chuyển ${used} mục về "Khác".` : `Đã xoá NXB "${name}".`, { undoable: true });
         });
       });
     };
+
+    const setCustomDistIn = body.querySelector("#setCustomDistIn");
+    const setAddCustomDistBtn = body.querySelector("#setAddCustomDistBtn");
+    const setCustomDistList = body.querySelector("#setCustomDistList");
+    const renderSettingsCustomDists = () => {
+      if (!setCustomDistList) return;
+      const customList = getCustomDistributors();
+      if (!customList.length) {
+        setCustomDistList.innerHTML = `<span class="small-muted">Chưa có nhà phát hành tự thêm.</span>`;
+        return;
+      }
+      setCustomDistList.innerHTML = customList
+        .map((d) => {
+          const used = countCustomDistributorUsage(d);
+          return `<span class="tag" style="gap:5px; height:26px; padding:0 8px; font-size:11.5px;">
+            <span>${esc(d)}${used > 0 ? ` <span class="mono" style="opacity:0.7;">(${used})</span>` : ""}</span>
+            <button type="button" data-del-cdist="${esc(d)}" style="font-weight:700; color:var(--danger); line-height:1; padding:0 2px;" title="Xoá nhà phát hành này">×</button>
+          </span>`;
+        })
+        .join("");
+      setCustomDistList.querySelectorAll("[data-del-cdist]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const name = btn.dataset.delCdist;
+          const used = countCustomDistributorUsage(name);
+          if (used > 0 && !confirm(`Nhà phát hành "${name}" đang gắn trên ${used} đầu sách. Xoá sẽ bỏ nhãn NPH ở các bộ đó. Tiếp tục?`)) {
+            return;
+          }
+          pushUndo(`xoá NPH "${name}"`);
+          removeCustomDistributor(name, true);
+          saveState();
+          renderBooks();
+          renderSettingsCustomDists();
+          SFX.del();
+          showToast(`Đã xoá nhà phát hành "${name}".`, { undoable: true });
+        });
+      });
+    };
+    const commitSettingsCustomDist = () => {
+      const raw = (setCustomDistIn?.value || "").trim().replace(/\s+/g, " ");
+      if (!raw) {
+        SFX.error();
+        showToast("Hãy nhập tên nhà phát hành trước nhé.");
+        return;
+      }
+      const saved = registerCustomDistributor(raw);
+      setCustomDistIn.value = "";
+      saveState();
+      renderSettingsCustomDists();
+      SFX.pop();
+      showToast(`Đã thêm nhà phát hành "${saved}"!`);
+    };
+    if (setAddCustomDistBtn) setAddCustomDistBtn.addEventListener("click", commitSettingsCustomDist);
+    if (setCustomDistIn) {
+      setCustomDistIn.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          commitSettingsCustomDist();
+        }
+      });
+    }
+    renderSettingsCustomDists();
     const commitSettingsCustomPub = () => {
       const raw = (setCustomPubIn?.value || "").trim().replace(/\s+/g, " ");
       if (!raw) {
@@ -7756,7 +7823,8 @@ function openSettingsModal() {
           id: uid(),
           title: "Dungeon Meshi — Mỹ Vị Hầm Ngục",
           publisher: "Kim Đồng",
-          category: "Truyện tranh",
+          distributor: "",
+          category: "Truyện",
           status: "Đã full",
           aliases: "Dungeon Meshi, Mỹ Vị Hầm Ngục",
           note: "Bản in có áo bọc",
@@ -7791,7 +7859,8 @@ function openSettingsModal() {
           id: uid(),
           title: "JoJo's Bizarre Adventure — Phần 1",
           publisher: "Kim Đồng",
-          category: "Truyện tranh",
+          distributor: "",
+          category: "Truyện",
           status: "Đang theo",
           aliases: "JoJo, Phantom Blood",
           note: "Bìa cứng",
@@ -7818,7 +7887,8 @@ function openSettingsModal() {
           id: uid(),
           title: "Rừng Na Uy",
           publisher: "Nhã Nam",
-          category: "Sách",
+          distributor: "Nhã Nam",
+          category: "Văn học",
           status: "Đã full",
           aliases: "Norwegian Wood",
           note: "",

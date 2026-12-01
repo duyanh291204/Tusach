@@ -199,9 +199,10 @@ const nori = {
 
 function getGroupCenterX(groupName) {
   const w = nori.w || 340;
-  if (groupName === "truyen") return w * 0.5;
-  if (groupName === "sach") return w * (5 / 6);
-  return w * (1 / 6);
+  if (groupName === "truyen") return w * (3 / 8);
+  if (groupName === "vanhoc") return w * (5 / 8);
+  if (groupName === "kienthuc") return w * (7 / 8);
+  return w * (1 / 8);
 }
 
 function applyCatVisibility() {
@@ -1772,7 +1773,7 @@ const bookViewToggleBtn = document.getElementById("bookViewToggleBtn");
 const bookViewPop = document.getElementById("bookViewSeg");
 
 function syncBookFilterBadge() {
-  const hasFilter = filters.bookCat !== "Tất cả" || filters.bookPub !== "Tất cả" || filters.bookSort !== "recent";
+  const hasFilter = filters.bookPub !== "Tất cả" || filters.bookSort !== "recent";
   if (bookFilterDot) bookFilterDot.classList.toggle("show", hasFilter);
   if (bookFilterToggleBtn) bookFilterToggleBtn.classList.toggle("has-active", hasFilter);
   if (bookFilterResetBtn) bookFilterResetBtn.style.display = hasFilter ? "" : "none";
@@ -1794,10 +1795,8 @@ if (bookFilterToggleBtn && bookFilterPanel) {
 
 if (bookFilterResetBtn) {
   bookFilterResetBtn.addEventListener("click", () => {
-    filters.bookCat = "Tất cả";
     filters.bookPub = "Tất cả";
     filters.bookSort = "recent";
-    document.querySelectorAll("#bookCatChips .chip").forEach((c) => c.classList.toggle("active", c.dataset.cat === "Tất cả"));
     document.querySelectorAll("#bookPubChips .chip").forEach((c) => c.classList.toggle("active", c.dataset.pub === "Tất cả"));
     const sortEl = document.getElementById("bookSortSel");
     if (sortEl) sortEl.value = "recent";
@@ -1845,15 +1844,11 @@ document.getElementById("bookGroupSwitch").addEventListener("click", (e) => {
   const btn = e.target.closest("button[data-group]");
   if (!btn) return;
   const grp = btn.dataset.group;
-  const idx = grp === "all" ? 0 : grp === "truyen" ? 1 : 2;
+  const idx = grp === "all" ? 0 : grp === "truyen" ? 1 : grp === "vanhoc" ? 2 : 3;
   SFX.groupSwitch(idx);
   onNoriTabSwitch(grp);
   if (filters.bookGroup === grp) return;
   filters.bookGroup = grp;
-  if (filters.bookGroup === "truyen" && filters.bookCat === "Sách") {
-    filters.bookCat = "Tất cả";
-    document.querySelectorAll("#bookCatChips .chip").forEach((c) => c.classList.toggle("active", c.dataset.cat === "Tất cả"));
-  }
   document.querySelectorAll("#bookGroupSwitch button").forEach((b) => b.classList.toggle("active", b === btn));
   syncBookFilterBadge();
   clearTimeout(_groupRenderRaf);
@@ -1871,15 +1866,6 @@ document.getElementById("bookSearch").addEventListener("input", (e) => {
   filters.bookSearch = e.target.value;
   clearTimeout(_bookSearchTimer);
   _bookSearchTimer = setTimeout(() => renderBooks(), 110);
-});
-
-document.getElementById("bookCatChips").addEventListener("click", (e) => {
-  const btn = e.target.closest(".chip");
-  if (!btn) return;
-  filters.bookCat = btn.dataset.cat;
-  document.querySelectorAll("#bookCatChips .chip").forEach((c) => c.classList.toggle("active", c === btn));
-  syncBookFilterBadge();
-  renderBooks();
 });
 
 document.getElementById("bookPubChips").addEventListener("click", (e) => {
@@ -5098,7 +5084,7 @@ async function openTimelapseModal(initialMode = null) {
         mediaHtml: firstCover
           ? `<div class="mem-polaroid"><img src="${esc(firstCover)}" alt="" /><div class="mem-polaroid-cap mono">${esc(fmtDateVN(firstEntry.date))}</div></div>`
           : "",
-        pills: [fmtDateVN(firstEntry.date), firstEntry.series?.publisher || "Tủ Sách", firstEntry.series?.category || "Truyện tranh"],
+        pills: [fmtDateVN(firstEntry.date), firstEntry.series?.publisher || "Tủ Sách", firstEntry.series?.category || "Truyện"],
       },
     ];
 
