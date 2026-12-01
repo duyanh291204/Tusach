@@ -215,6 +215,8 @@ function applyCatVisibility() {
       }
     }
   }
+  const budgetTrack = document.getElementById("budgetStageTrack");
+  if (budgetTrack) budgetTrack.classList.toggle("no-cat", !on);
   const budgetWrap = document.getElementById("budgetCatWrap");
   if (budgetWrap) budgetWrap.style.display = on ? "block" : "none";
   const hunterStage = document.getElementById("hunterCatStage");
@@ -3040,6 +3042,8 @@ function drawNoodleCupMini(ctx, x, y, rot, outlineCol, scale = 1, alpha = 1, clo
 
 function updateBudgetVaultCat(ratio) {
   budgetCat.ratio = Math.max(0, Number(ratio) || 0);
+  const track = document.getElementById("budgetStageTrack");
+  if (track) track.classList.toggle("no-cat", state.catEnabled === false);
   const wrap = document.getElementById("budgetCatWrap");
   if (wrap) {
     wrap.style.display = state.catEnabled === false ? "none" : "block";
@@ -3142,7 +3146,7 @@ function ensureBudgetCatLoop() {
 
     const cw = Math.round(canvas.clientWidth || 0);
     if (cw >= 40) {
-      const ch = 58;
+      const ch = 64;
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       if (canvas.width !== Math.round(cw * dpr) || canvas.height !== Math.round(ch * dpr)) {
         canvas.width = Math.round(cw * dpr);
@@ -3154,7 +3158,9 @@ function ensureBudgetCatLoop() {
 
       const r = budgetCat.ratio;
       const pctClamped = Math.min(1, r);
-      const rawEdgeX = cw * pctClamped;
+      const pctInt = r >= 1.0 ? 100 : Math.min(100, Math.round(r * 100));
+      const rawEdgeX = pctInt === 0 && r > 0 ? cw * pctClamped : cw * (pctInt / 100);
+
       if (budgetCat.wakeTimer > 0) budgetCat.wakeTimer = Math.max(0, budgetCat.wakeTimer - dt);
       if (budgetCat.hopTimer > 0) budgetCat.hopTimer = Math.max(0, budgetCat.hopTimer - dt);
       if (budgetCat.bellyTimer > 0 && !budgetCat.isPetting) {
@@ -3167,32 +3173,58 @@ function ensureBudgetCatLoop() {
       const smooth = (cur, tgt, spd) => cur + (tgt - cur) * (1 - Math.exp(-spd * dt));
       budgetCat.petMix = smooth(budgetCat.petMix, budgetCat.isPetting ? 1 : 0, 12);
 
-      // Khi hạn mức tiến sát (75%–99%): Nori đứng ngay bên trái mép thanh, lấy 2 tay kéo hạn mức về & ngả người ra sau, trên đầu vẫn đội tờ tiền mỏng!
-      const isPullMode = r >= 0.75 && r < 1.0;
-      const gripX = Math.min(cw - 3, Math.max(48, rawEdgeX));
-      const gripY = 57.5;
+      // Bên trong thanh hạn mức lớn:
+      // - 50% đến trước lúc sát vách phải (rawEdgeX < cw - 48): Nori đứng bên phải mép thanh, ĐẨY thẳng 2 tay vào thành hạn mức về bên trái!
+      // - Khi thanh đẩy sát người (rawEdgeX >= cw - 48, ~85%–99%): Nori đứng bên trái mép thanh, túm trực tiếp 2 tay vào mép thanh (không dây) & NGẢ NGƯỜI RA SAU kéo về!
+      const isPullMode = r >= 0.5 && r < 1.0 && rawEdgeX >= cw - 48;
+      const isPushMode = r >= 0.5 && r < 1.0 && !isPullMode;
+      const isStrainMode = isPushMode || isPullMode;
+
+      // Nhịp đẩy (50%–~84%)
+      const pushCycle = 0.5 + 0.5 * Math.sin(budgetCat.clock * 4.8);
+      const pushPulse = Math.pow(pushCycle, 1.35);
+      const pushShake = Math.sin(budgetCat.clock * 32) * 0.45 * pushPulse;
+      const pushTiltVal = -0.14 - pushPulse * 0.05;
+      const pushSqVal = -0.02 - pushPulse * 0.025;
+      const pushEarVal = 0.30 + pushPulse * 0.12;
+      const pushShiftX = -pushPulse * 0.6 + pushShake;
+
+      // Nhịp kéo 2 tay ngả người ra sau (~85%–99%, sát người)
       const pullCycle = 0.5 + 0.5 * Math.sin(budgetCat.clock * 4.2);
       const pullHeave = Math.pow(pullCycle, 1.45);
       const pullShake = Math.sin(budgetCat.clock * 26) * 0.42 * pullHeave;
       const pullTiltVal = -0.22 - pullHeave * 0.11;
       const pullSqVal = -0.02 + pullHeave * 0.03;
       const pullEarVal = 0.34 + pullHeave * 0.14;
-      const pullShiftX = -pullHeave * 2.2 + pullShake;
-      const pullGroundY = 53.8;
+      const pullShiftX = -pullHeave * 1.4 + pullShake;
+
+      const baseGroundY = 58.6;
+      const pushGroundY = 58.2;
+      const pullGroundY = 57.2;
+
+      const strainTiltVal = isPullMode ? pullTiltVal : isPushMode ? pushTiltVal : 0;
+      const strainSqVal = isPullMode ? pullSqVal : isPushMode ? pushSqVal : 0;
+      const strainEarVal = isPullMode ? pullEarVal : isPushMode ? pushEarVal : 0.2;
+      const strainShiftX = isPullMode ? pullShiftX : isPushMode ? pushShiftX : 0;
+      const strainGroundY = isPullMode ? pullGroundY : isPushMode ? pushGroundY : baseGroundY;
+      const strainFaceDir = isPullMode ? 0.78 : isPushMode ? -0.82 : 0;
+      const strainIntensity = isPullMode ? pullHeave : isPushMode ? pushPulse : 0;
 
       const baseIdleX = r >= 1.0
-        ? Math.max(40, cw - 28)
+        ? Math.max(44, cw - 28)
         : isPullMode
-        ? Math.max(26, gripX - 21.5)
-        : Math.max(24, Math.min(cw - 24, rawEdgeX));
+        ? Math.max(26, rawEdgeX - 19.6)
+        : isPushMode
+        ? Math.min(cw - 24, Math.max(26, rawEdgeX + 21.4))
+        : Math.max(26, Math.min(cw - 26, rawEdgeX + (rawEdgeX > 12 ? 20 : 0)));
 
       let targetX = baseIdleX;
       if (budgetCat.tapTimer > 0 && budgetCat.tapAction === "countMoney") {
-        targetX = Math.max(24, Math.min(cw - 38, baseIdleX));
+        targetX = Math.max(26, Math.min(cw - 40, baseIdleX));
       } else if (budgetCat.tapTimer > 0 && budgetCat.tapAction === "eatNoodle") {
-        targetX = Math.max(38, Math.min(cw - 26, baseIdleX));
+        targetX = Math.max(40, Math.min(cw - 26, baseIdleX));
       } else if (budgetCat.bellyTimer > 0) {
-        targetX = Math.max(26, Math.min(cw - 26, baseIdleX));
+        targetX = Math.max(28, Math.min(cw - 28, baseIdleX));
       }
 
       if (budgetCat.curX < 0 || Math.abs(budgetCat.curX - targetX) > cw * 0.65) {
@@ -3203,7 +3235,6 @@ function ensureBudgetCatLoop() {
       const cx = budgetCat.curX;
 
       const wakeHop = budgetCat.hopTimer > 0 ? Math.sin((budgetCat.hopTimer / 0.24) * Math.PI) * 3.0 : 0;
-      const baseGroundY = 55.2;
       const groundY = baseGroundY - wakeHop;
       const isNightSleep = typeof isLateNightHour === "function" && isLateNightHour() && budgetCat.wakeTimer <= 0;
       const { outlineCol: propInk } = getExactNoriPalette();
@@ -3232,7 +3263,7 @@ function ensureBudgetCatLoop() {
         c.stroke();
       };
 
-      // Khuôn mặt mốc 50%–99% (tờ tiền ít tẹo): hơi rén nhẹ, đổ giọt mồ hôi nhỏ, miệng gợn lo lắng đáng yêu
+      // Khuôn mặt mốc 50%–99% khi không gồng: hơi rén nhẹ, đổ giọt mồ hôi nhỏ
       const drawFrugalFace = (c, pal) => {
         c.fillStyle = pal.cheek;
         c.globalAlpha = 0.62;
@@ -3271,7 +3302,6 @@ function ensureBudgetCatLoop() {
           }
         });
 
-        // Miệng lượn sóng nhỏ hơi rén
         c.strokeStyle = pal.mouthLine;
         c.lineWidth = 1.45;
         c.beginPath();
@@ -3280,7 +3310,6 @@ function ensureBudgetCatLoop() {
         c.quadraticCurveTo(1.35, 2.8, 2.7, 1.9);
         c.stroke();
 
-        // Giọt mồ hôi nhỏ trôi nhẹ bên thái dương
         const swY = -5.2 + ((budgetCat.clock * 4.2) % 3.6);
         c.fillStyle = "#7AD8FF";
         c.strokeStyle = "#266899";
@@ -3332,8 +3361,8 @@ function ensureBudgetCatLoop() {
         c.stroke();
       };
 
-      // Mặt gồng kéo hạn mức về (> < nhắm tít + má hồng + miệng mím gắng sức + giọt mồ hôi, KHÔNG vẽ lông mày)
-      const drawPullEffortFace = (c, pal) => {
+      // Mặt gồng đẩy / kéo hạn mức (> < nhắm tít + má hồng + miệng mím ^ gắng sức + giọt mồ hôi, KHÔNG lông mày)
+      const drawStrainEffortFace = (c, pal, sweatSide = -1) => {
         c.fillStyle = pal.cheek;
         c.globalAlpha = 0.78;
         c.beginPath();
@@ -3349,97 +3378,83 @@ function ensureBudgetCatLoop() {
         c.moveTo(7.2, -1.6); c.lineTo(4.3, -0.1); c.lineTo(7.2, 1.4);
         c.stroke();
 
-        // Miệng mím bướng bỉnh ^ gồng kéo
         c.lineWidth = 1.55;
         c.beginPath();
         c.moveTo(-2.7, 2.35);
         c.quadraticCurveTo(0, 0.45, 2.7, 2.35);
         c.stroke();
 
-        // Giọt mồ hôi lăn bên thái dương trái
+        const swX = sweatSide * 10.6;
         const swY = -5.0 + ((budgetCat.clock * 7.5) % 4.2);
         c.fillStyle = "#7AD8FF";
         c.strokeStyle = "#266899";
         c.lineWidth = 0.9;
         c.beginPath();
-        c.moveTo(-10.8, swY - 2.1);
-        c.quadraticCurveTo(-12.5, swY + 0.8, -10.8, swY + 1.8);
-        c.quadraticCurveTo(-9.1, swY + 0.8, -10.8, swY - 2.1);
+        c.moveTo(swX, swY - 2.1);
+        c.quadraticCurveTo(swX - 1.7, swY + 0.8, swX, swY + 1.8);
+        c.quadraticCurveTo(swX + 1.7, swY + 0.8, swX, swY - 2.1);
         c.fill();
         c.stroke();
       };
 
-      // Dây kéo mảnh căng từ đầu thanh hạn mức lên 2 bàn tay Nori (tạo cảm giác đang túm chặt kéo thanh về sau!)
-      const drawPullTether = (catXPos, catYPos, curTilt, curSq, alphaMix = 1) => {
-        if (alphaMix <= 0.04) return;
-        const effSx = 1 - curSq * 0.72;
-        const effSy = 1 + curSq;
-        const toW = (lx, ly) => {
-          const x = lx * effSx;
-          const y = ly * effSy;
-          return [
-            catXPos + x * Math.cos(curTilt) - y * Math.sin(curTilt),
-            catYPos + x * Math.sin(curTilt) + y * Math.cos(curTilt),
-          ];
-        };
-        const [h1x, h1y] = toW(18.6, -2.6);
-        const [h2x, h2y] = toW(18.2, 1.2);
-        const midHx = (h1x + h2x) * 0.5;
-        const midHy = (h1y + h2y) * 0.5;
-        const anchorX = gripX - pullHeave * 1.1 * alphaMix;
-
+      // Vạch gồng sức nhỏ sau lưng khi đẩy hoặc kéo cực đại (KHÔNG có dây!)
+      const drawStrainMarks = (catXPos, catYPos, backDir, intensity, alphaMix = 1) => {
+        if (alphaMix <= 0.04 || intensity <= 0.42) return;
+        const stA = ((intensity - 0.42) / 0.58) * 0.62 * alphaMix;
         ctx.save();
-        ctx.globalAlpha = alphaMix;
+        ctx.strokeStyle = propInk;
+        ctx.globalAlpha = stA;
         ctx.lineCap = "round";
-        ctx.lineJoin = "round";
-
-        // Viền ngoài dây kéo cho nổi rõ cả trên nền sáng lẫn tối
-        ctx.strokeStyle = propInk;
-        ctx.lineWidth = 3.2;
+        ctx.lineWidth = 1.25;
         ctx.beginPath();
-        ctx.moveTo(anchorX, gripY);
-        ctx.lineTo(midHx, midHy);
+        ctx.moveTo(catXPos + backDir * 20.5, catYPos - 15.5);
+        ctx.lineTo(catXPos + backDir * 24.0, catYPos - 17.5);
+        ctx.moveTo(catXPos + backDir * 21.5, catYPos - 10.5);
+        ctx.lineTo(catXPos + backDir * 25.0, catYPos - 11.2);
         ctx.stroke();
-
-        // Lõi dây màu kem ấm (hoặc vàng nhạt) căng thẳng tắp
-        ctx.strokeStyle = "#F5DFB0";
-        ctx.lineWidth = 1.5;
-        ctx.beginPath();
-        ctx.moveTo(anchorX, gripY);
-        ctx.lineTo(midHx, midHy);
-        ctx.stroke();
-
-        // Móc bám nhỏ ngay đầu mép thanh hạn mức
-        ctx.fillStyle = "#F5DFB0";
-        ctx.strokeStyle = propInk;
-        ctx.lineWidth = 1.15;
-        ctx.beginPath();
-        ctx.arc(anchorX, gripY - 0.5, 1.75, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.stroke();
-
-        // 2 vạch gồng sức mini phía sau lưng khi đang giật mạnh về sau
-        if (pullHeave > 0.42) {
-          const stA = ((pullHeave - 0.42) / 0.58) * 0.62 * alphaMix;
-          ctx.strokeStyle = propInk;
-          ctx.globalAlpha = stA;
-          ctx.lineWidth = 1.25;
-          ctx.beginPath();
-          ctx.moveTo(catXPos - 20.5, catYPos - 15.5); ctx.lineTo(catXPos - 24.0, catYPos - 17.5);
-          ctx.moveTo(catXPos - 21.5, catYPos - 10.5); ctx.lineTo(catXPos - 25.0, catYPos - 11.2);
-          ctx.stroke();
-        }
         ctx.restore();
       };
 
-      // Helper vẽ 2 tay vươn ra phía trước (bên phải) túm chặt kéo hạn mức về
-      const drawPullPaws = (mode, pal, outlineCol, rx, ry, mix = 1) => {
+      // 2 tay trực tiếp ĐẨY (bên trái) hoặc KÉO (bên phải) ngay mép thành hạn mức (không dây!)
+      const drawStrainPaws = (mode, pal, outlineCol, rx, ry, mix = 1) => {
         if (mix <= 0.04) return;
-        const pawsPull = [
-          { px: rx * (0.62 + 0.32 * mix), py: -ry * 0.52, rot: -0.78, rw: 2.2 * mix, rh: 4.7 * mix },
-          { px: rx * (0.58 + 0.32 * mix), py: -ry * 0.08, rot: -0.88, rw: 2.15 * mix, rh: 4.4 * mix },
-        ];
-        pawsPull.forEach((p) => {
+        const pawList = isPullMode
+          ? [
+              // 2 tay vươn thẳng sang phải túm trực tiếp vào mép thành hạn mức, giãn căng theo pullHeave khi ngả người ra sau!
+              {
+                px: rx * (0.64 + 0.34 * mix) + pullHeave * 2.2 * mix,
+                py: -ry * 0.88 + pullHeave * 0.8 * mix,
+                rot: -1.36 - pullTiltVal * 0.85,
+                rw: 2.2 * mix,
+                rh: (5.2 + pullHeave * 1.2) * mix,
+              },
+              {
+                px: rx * (0.62 + 0.33 * mix) + pullHeave * 2.2 * mix,
+                py: -ry * 0.41 + pullHeave * 0.8 * mix,
+                rot: -1.44 - pullTiltVal * 0.85,
+                rw: 2.15 * mix,
+                rh: (5.0 + pullHeave * 1.2) * mix,
+              },
+            ]
+          : [
+              // 2 tay tì trực tiếp sang trái ép thẳng vào thành hạn mức đẩy ngược về!
+              {
+                px: -rx * (0.62 + 0.31 * mix),
+                py: -ry * 1.11,
+                rot: 1.48,
+                rw: 2.2 * mix,
+                rh: 4.6 * mix,
+              },
+              {
+                px: -rx * (0.60 + 0.30 * mix),
+                py: -ry * 0.64,
+                rot: 1.56,
+                rw: 2.15 * mix,
+                rh: 4.4 * mix,
+              },
+            ];
+
+        pawList.forEach((p) => {
           ctx.save();
           ctx.translate(p.px, p.py);
           ctx.rotate(p.rot);
@@ -3460,26 +3475,23 @@ function ensureBudgetCatLoop() {
       };
 
       if (budgetCat.isPetting || (budgetCat.petMix > 0.04 && budgetCat.bellyTimer <= 0 && budgetCat.tapTimer <= 0)) {
-        // Đang xoa đầu: nhún dẹt êm mượt theo petMix (nếu đang kéo hạn mức cũng chuyển thẳng người mượt mà!); đồ vật trên đầu giữ rõ nét 100%!
+        // Đang xoa đầu: nhún dẹt êm mượt theo petMix; nếu đang đẩy/kéo thì chuyển thẳng người mượt mà!
         const pm = budgetCat.petMix;
-        const pullRem = isPullMode ? (1 - pm) : 0;
-        const petSq = (-0.1 + Math.sin(budgetCat.clock * 3.0) * 0.022) * pm + pullSqVal * pullRem;
-        const petTilt = Math.sin(budgetCat.clock * 6.8) * 0.055 * pm + pullTiltVal * pullRem;
-        const petX = cx + pullShiftX * pullRem;
-        const petY = baseGroundY * pm + (isPullMode ? pullGroundY : baseGroundY) * (1 - pm);
-        if (pullRem > 0.05) {
-          drawPullTether(petX, petY, petTilt, petSq, pullRem);
-        }
+        const strainRem = isStrainMode ? (1 - pm) : 0;
+        const petSq = (-0.1 + Math.sin(budgetCat.clock * 3.0) * 0.022) * pm + strainSqVal * strainRem;
+        const petTilt = Math.sin(budgetCat.clock * 6.8) * 0.055 * pm + strainTiltVal * strainRem;
+        const petX = cx + strainShiftX * strainRem;
+        const petY = baseGroundY * pm + strainGroundY * (1 - pm);
         drawExactNoriBase(ctx, {
           x: petX,
           y: petY,
-          faceDir: 0.72 * pullRem,
+          faceDir: strainFaceDir * strainRem,
           squash: petSq,
           tilt: petTilt,
-          earDroop: 0.22 * pm + (isPullMode ? pullEarVal : 0.2) * (1 - pm),
+          earDroop: 0.22 * pm + strainEarVal * (1 - pm),
           showShadow: false,
-          extraPass: pullRem > 0.05 ? (mode, pal, outlineCol, rx, ry) => drawPullPaws(mode, pal, outlineCol, rx, ry, pullRem) : null,
-          faceDraw: pm > 0.25 ? drawPettingHappyFace : (isPullMode ? drawPullEffortFace : drawFrugalFace),
+          extraPass: strainRem > 0.05 ? (mode, pal, outlineCol, rx, ry) => drawStrainPaws(mode, pal, outlineCol, rx, ry, strainRem) : null,
+          faceDraw: pm > 0.25 ? drawPettingHappyFace : (c, pal) => (isStrainMode ? drawStrainEffortFace(c, pal, isPullMode ? -1 : 1) : drawFrugalFace(c, pal)),
         });
         if (r < 0.5) {
           drawCashBundleMini(ctx, petX + Math.sin(petTilt) * 21.5, petY - Math.cos(petTilt) * 23.8 + pm * 2.1, petTilt * 0.95, propInk, 1.0, 1.0);
@@ -3493,18 +3505,17 @@ function ensureBudgetCatLoop() {
         if (pm > 0.15) {
           ctx.save();
           ctx.globalAlpha = pm;
-          drawPettingHeartsOverlay(ctx, cx, 18, budgetCat.clock);
+          drawPettingHeartsOverlay(ctx, cx, 21, budgetCat.clock);
           ctx.restore();
         }
       } else if (budgetCat.bellyTimer > 0) {
-        // SAU KHI VUỐT XONG: Nori lăn ngửa thả tim, đồ vật trên đầu (sấp tiền / ví rỗng) rơi vòng cung xuống nằm gọn ngay BÊN CẠNH (không biến mất!), rồi bật lại lên đầu khi Nori đứng dậy!
+        // SAU KHI VUỐT XONG: Nori lăn ngửa thả tim ngay trong khoang hạn mức, đồ trên đầu rơi vòng cung xuống nằm bên cạnh rồi bật mượt lại lên đầu!
         const elapsed = Math.max(0, budgetCat.bellyDuration - budgetCat.bellyTimer);
         const rem = budgetCat.bellyTimer;
         const inEnv = smoothstep01(0, 0.34, elapsed);
         const outEnv = smoothstep01(0, 0.45, rem);
         const env = inEnv * outEnv;
 
-        // Tính tọa độ đồ vật trượt rơi sang bên cạnh (tránh sát mép canvas)
         const fallDir = cx > cw * 0.52 ? -1 : 1;
         const dropP = smoothstep01(0.02, 0.44, elapsed);
         const retP = 1 - smoothstep01(0.02, 0.46, rem);
@@ -3518,40 +3529,41 @@ function ensureBudgetCatLoop() {
         if (env > 0.22) {
           drawExactBellyUpNori(ctx, {
             x: cx,
-            y: 56.4,
+            y: 59.8,
             clock: budgetCat.clock,
             isPetting: r < 0.5,
           });
           ctx.save();
           ctx.globalAlpha = env;
-          drawPettingHeartsOverlay(ctx, cx, 26, budgetCat.clock);
+          drawPettingHeartsOverlay(ctx, cx, 29, budgetCat.clock);
           ctx.restore();
         } else {
-          const upPullMix = isPullMode ? Math.max(0, 1 - env / 0.22) : 0;
-          const standX = cx + pullShiftX * upPullMix;
-          const standY = baseGroundY * (1 - upPullMix) + pullGroundY * upPullMix;
-          const standTilt = pullTiltVal * upPullMix;
-          const standSq = -0.06 * (1 - env / 0.22) * (1 - upPullMix) + pullSqVal * upPullMix;
-          if (upPullMix > 0.08) {
-            drawPullTether(standX, standY, standTilt, standSq, upPullMix);
-          }
+          const upStrainMix = isStrainMode ? Math.max(0, 1 - env / 0.22) : 0;
+          const standX = cx + strainShiftX * upStrainMix;
+          const standY = baseGroundY * (1 - upStrainMix) + strainGroundY * upStrainMix;
+          const standTilt = strainTiltVal * upStrainMix;
+          const standSq = -0.06 * (1 - env / 0.22) * (1 - upStrainMix) + strainSqVal * upStrainMix;
           drawExactNoriBase(ctx, {
             x: standX,
             y: standY,
-            faceDir: 0.72 * upPullMix,
+            faceDir: strainFaceDir * upStrainMix,
             squash: standSq,
             tilt: standTilt,
-            earDroop: r < 0.5 ? 0.14 : isPullMode ? (0.22 * (1 - upPullMix) + pullEarVal * upPullMix) : r < 1.0 ? 0.22 : 0.4,
+            earDroop: r < 0.5 ? 0.14 : isStrainMode ? (0.22 * (1 - upStrainMix) + strainEarVal * upStrainMix) : 0.4,
             showShadow: false,
-            extraPass: upPullMix > 0.08 ? (mode, pal, outlineCol, rx, ry) => drawPullPaws(mode, pal, outlineCol, rx, ry, upPullMix) : null,
-            faceDraw: r < 0.5 ? drawRichHappyFace : isPullMode ? drawPullEffortFace : r < 1.0 ? drawFrugalFace : drawTearyBrokeFace,
+            extraPass: upStrainMix > 0.08 ? (mode, pal, outlineCol, rx, ry) => drawStrainPaws(mode, pal, outlineCol, rx, ry, upStrainMix) : null,
+            faceDraw: r < 0.5
+              ? drawRichHappyFace
+              : isStrainMode
+              ? (c, pal) => drawStrainEffortFace(c, pal, isPullMode ? -1 : 1)
+              : drawTearyBrokeFace,
           });
         }
 
         if (r < 0.5) {
           const headY = baseGroundY - 23.8;
-          const restX = Math.max(14, Math.min(cw - 14, cx + fallDir * 31));
-          const restY = 51.8;
+          const restX = Math.max(15, Math.min(cw - 15, cx + fallDir * 31));
+          const restY = 55.2;
           const px = cx + (restX - cx) * propBesideMix;
           const py = headY + (restY - headY) * propBesideMix - arcLift - landingBounce;
           const pRot = fallDir * 0.22 * propBesideMix;
@@ -3561,20 +3573,20 @@ function ensureBudgetCatLoop() {
             drawNoriSparkle(ctx, restX + fallDir * 8, restY - 9, 2.8, spA);
           }
         } else if (r < 1.0) {
-          const headPullMix = isPullMode ? (1 - propBesideMix) : 0;
-          const headX = cx + pullShiftX * headPullMix + Math.sin(pullTiltVal * headPullMix) * 21.5;
-          const headY = (baseGroundY * (1 - headPullMix) + pullGroundY * headPullMix) - Math.cos(pullTiltVal * headPullMix) * 22.8;
-          const restX = Math.max(13, Math.min(cw - 13, cx + fallDir * 30));
-          const restY = 53.2;
+          const headStrainMix = isStrainMode ? (1 - propBesideMix) : 0;
+          const headX = cx + strainShiftX * headStrainMix + Math.sin(strainTiltVal * headStrainMix) * 21.5;
+          const headY = (baseGroundY * (1 - headStrainMix) + strainGroundY * headStrainMix) - Math.cos(strainTiltVal * headStrainMix) * 22.8;
+          const restX = Math.max(14, Math.min(cw - 14, cx + fallDir * 30));
+          const restY = 56.6;
           const flutterDrop = Math.sin(propBesideMix * Math.PI * 2) * 2.2 * (1 - Math.abs(propBesideMix * 2 - 1));
           const bx = headX + (restX - headX) * propBesideMix + flutterDrop * fallDir;
           const by = headY + (restY - headY) * propBesideMix - arcLift * 0.88 - landingBounce * 0.7;
-          const bRot = pullTiltVal * 0.92 * headPullMix + fallDir * 0.18 * propBesideMix + Math.sin(propBesideMix * Math.PI * 2) * 0.28 * (1 - Math.abs(propBesideMix * 2 - 1));
+          const bRot = strainTiltVal * 0.92 * headStrainMix + fallDir * 0.18 * propBesideMix + Math.sin(propBesideMix * Math.PI * 2) * 0.28 * (1 - Math.abs(propBesideMix * 2 - 1));
           drawThinCashMini(ctx, bx, by, bRot, propInk, 1.0, 1.0, budgetCat.clock * (propBesideMix > 0.85 ? 1.5 : 5.5));
         } else {
           const headY = baseGroundY - 21.5;
-          const restX = Math.max(15, Math.min(cw - 15, cx + fallDir * 32));
-          const restY = 51.6;
+          const restX = Math.max(16, Math.min(cw - 16, cx + fallDir * 32));
+          const restY = 55.0;
           const wx = cx + (restX - cx) * propBesideMix;
           const wy = headY + (restY - headY) * propBesideMix - arcLift - landingBounce;
           const wRot = fallDir * 0.24 * propBesideMix;
@@ -3601,7 +3613,6 @@ function ensureBudgetCatLoop() {
           showShadow: false,
           extraPass: (mode, pal, outlineCol, rx, ry) => {
             if (blend < 0.04) return;
-            // Tay phải vươn ra vẩy đếm tiền mượt theo blend
             ctx.save();
             ctx.translate(rx * (0.48 + 0.36 * blend), -ry * (0.55 + 0.3 * blend) + flick * 2.0);
             ctx.rotate(1.05 * blend - flick * 0.35);
@@ -3633,18 +3644,16 @@ function ensureBudgetCatLoop() {
           },
         });
 
-        // Đường cong mượt đưa sấp tiền từ đỉnh đầu (cx, 31.4) xuống trước tay (cx + 19, 48.2) rồi quay lại đỉnh đầu!
         const headX = cx;
         const headY = baseGroundY - 23.8;
         const handX = cx + 19;
-        const handY = 48.2 - bob * 0.4;
+        const handY = 51.6 - bob * 0.4;
         const arcLift = Math.sin(blend * Math.PI) * 9.5;
         const bx = headX + (handX - headX) * blend;
         const by = headY + (handY - headY) * blend - arcLift;
         const bRot = (-0.12 + flick * 0.14) * blend;
         drawCashBundleMini(ctx, bx, by, bRot, propInk, 1 - 0.1 * blend, 1);
 
-        // 3 tờ tiền vừa được đếm bay vọt lên lất phất (mờ dần ở đầu/cuối)
         if (activeCount > 0.04) {
           for (let k = 0; k < 3; k++) {
             const bp = ((elapsed * 1.15) + k * 0.33) % 1;
@@ -3655,48 +3664,42 @@ function ensureBudgetCatLoop() {
             if (ba > 0.05) drawCashBillMini(ctx, fx, fy, 12.2, 6.2, brot, propInk, ba);
           }
           const spA = (0.35 + 0.65 * Math.abs(Math.sin(elapsed * 7.5))) * activeCount;
-          drawNoriSparkle(ctx, cx - 17, 22 - bob, 3.6, spA);
-          drawNoriSparkle(ctx, cx + 9, 15 - bob, 3.0, activeCount * (1.0 - spA * 0.5));
+          drawNoriSparkle(ctx, cx - 17, 24 - bob, 3.6, spA);
+          drawNoriSparkle(ctx, cx + 9, 17 - bob, 3.0, activeCount * (1.0 - spA * 0.5));
         }
 
       } else if (budgetCat.tapTimer > 0 && budgetCat.tapAction === "eatNoodle") {
-        // TAP 50%–99%: Nghèo gần cháy túi -> chuyển mượt từ dáng kéo hạn mức/đứng tĩnh sang cụp tai rưng rưng lặng lẽ ăn mì tôm (KHÔNG lông mày!), ăn xong chuyển mượt về lại!
+        // TAP 50%–99%: Chuyển mượt từ dáng đẩy/kéo hạn mức sang cụp tai rưng rưng lặng lẽ ăn mì tôm (KHÔNG lông mày!), ăn xong mượt về lại đẩy/kéo!
         const elapsed = budgetCat.tapDuration - budgetCat.tapTimer;
         const rem = budgetCat.tapTimer;
         const inP = smoothstep01(0, 0.42, elapsed);
         const outP = smoothstep01(0, 0.48, rem);
         const blend = inP * outP;
-        const pullRem = isPullMode ? (1 - blend) : 0;
+        const strainRem = isStrainMode ? (1 - blend) : 0;
         const eatActive = smoothstep01(0.28, 0.56, elapsed) * smoothstep01(0.36, 0.68, rem);
 
-        // Luôn đặt ly mì về phía rộng rãi hơn (mốc 50–99% là nửa phải -> ly mì ở bên trái để không bao giờ bị cắt mép phải!)
         const cupSide = cx > cw * 0.45 ? -1 : 1;
         const cycle = (elapsed * 0.92) % 1;
-        // Nửa đầu chu kỳ: lặng lẽ húp sợi mì, nửa sau: trầm ngâm nhai mì trong nỗi buồn cuối tháng
         const slurpLift = eatActive * Math.max(0, Math.sin(cycle * Math.PI * 2));
         const chewWave = eatActive * (1 - slurpLift * 0.72) * Math.sin(elapsed * 12.5);
         const chewBounce = Math.abs(chewWave) * 0.32;
-        const curX = cx + pullShiftX * pullRem;
-        const curY = (baseGroundY - chewBounce) * (1 - pullRem) + pullGroundY * pullRem;
-        const curTilt = (cupSide * (0.09 + slurpLift * 0.05) * blend + chewWave * 0.012) + pullTiltVal * pullRem;
-        const curSq = (-0.055 + chewWave * 0.022 - slurpLift * 0.015) * blend + pullSqVal * pullRem;
-        const curEarDroop = (isPullMode ? pullEarVal : 0.2) * (1 - blend) + (0.54 + slurpLift * 0.08) * blend;
-
-        if (pullRem > 0.05) {
-          drawPullTether(curX, curY, curTilt, curSq, pullRem);
-        }
+        const curX = cx + strainShiftX * strainRem;
+        const curY = (baseGroundY - chewBounce) * (1 - strainRem) + strainGroundY * strainRem;
+        const curTilt = (cupSide * (0.09 + slurpLift * 0.05) * blend + chewWave * 0.012) + strainTiltVal * strainRem;
+        const curSq = (-0.055 + chewWave * 0.022 - slurpLift * 0.015) * blend + strainSqVal * strainRem;
+        const curEarDroop = strainEarVal * (1 - blend) + (0.54 + slurpLift * 0.08) * blend;
 
         drawExactNoriBase(ctx, {
           x: curX,
           y: curY,
-          faceDir: 0.72 * pullRem + cupSide * 0.48 * blend,
+          faceDir: strainFaceDir * strainRem + cupSide * 0.48 * blend,
           squash: curSq,
           earDroop: curEarDroop,
           tilt: curTilt,
           showShadow: false,
           extraPass: (mode, pal, outlineCol, rx, ry) => {
-            if (pullRem > 0.05) {
-              drawPullPaws(mode, pal, outlineCol, rx, ry, pullRem);
+            if (strainRem > 0.05) {
+              drawStrainPaws(mode, pal, outlineCol, rx, ry, strainRem);
             }
             if (blend < 0.04) return;
             const drawPaw = (px, py, rot, rw, rh) => {
@@ -3718,7 +3721,6 @@ function ensureBudgetCatLoop() {
               }
               ctx.restore();
             };
-            // Tay gần bưng ly mì, tay xa cầm đũa gắp mì chậm rãi
             drawPaw(
               cupSide * rx * (0.52 + 0.38 * blend),
               -ry * (0.55 + 0.22 * blend),
@@ -3736,11 +3738,10 @@ function ensureBudgetCatLoop() {
           },
           faceDraw: (c, pal) => {
             if (blend < 0.25) {
-              if (isPullMode) drawPullEffortFace(c, pal);
+              if (isStrainMode) drawStrainEffortFace(c, pal, isPullMode ? -1 : 1);
               else drawFrugalFace(c, pal);
               return;
             }
-            // Vạch xanh sầu não trên trán kiểu anime hết tiền cuối tháng
             c.strokeStyle = "#4E8FE2";
             c.lineWidth = 1.15;
             c.globalAlpha = 0.68 * blend;
@@ -3753,7 +3754,6 @@ function ensureBudgetCatLoop() {
             });
             c.globalAlpha = 1;
 
-            // Má hồng nhạt trầm lắng (hơi phồng nhẹ lúc nhai)
             const cheekBoost = 1 + Math.max(0, chewWave) * 0.14;
             c.fillStyle = pal.cheek;
             c.globalAlpha = 0.44;
@@ -3764,7 +3764,6 @@ function ensureBudgetCatLoop() {
             c.globalAlpha = 1;
 
             if (slurpLift > 0.32) {
-              // Đang húp mì: mắt nhắm rầu rĩ ︶ ︶ + giọt nước mắt đọng bên khóe mắt
               c.strokeStyle = pal.mouthLine;
               c.lineWidth = 1.6;
               c.beginPath();
@@ -3774,14 +3773,12 @@ function ensureBudgetCatLoop() {
               c.arc(5.6, -0.1, 2.05, 0.15 * Math.PI, 0.85 * Math.PI);
               c.stroke();
 
-              // Giọt lệ nhỏ rớm bên khóe mắt
               c.fillStyle = "#7AD8FF";
               c.beginPath();
               c.arc(-7.5, 1.1, 1.05, 0, Math.PI * 2);
               c.arc(7.5, 1.1, 1.05, 0, Math.PI * 2);
               c.fill();
 
-              // Miệng chu nhỏ húp sợi mì lặng lẽ
               c.fillStyle = pal.pink || "#FF7B89";
               c.strokeStyle = pal.mouthLine;
               c.lineWidth = 1.3;
@@ -3790,7 +3787,6 @@ function ensureBudgetCatLoop() {
               c.fill();
               c.stroke();
             } else {
-              // Đang nhai mì: mắt to rưng rưng đọng nước mắt long lanh + giọt lệ lăn nhẹ trên má
               [-5.6, 5.6].forEach((ex) => {
                 c.fillStyle = pal.isBlack ? "#FFFDF7" : pal.eye;
                 c.beginPath();
@@ -3802,7 +3798,6 @@ function ensureBudgetCatLoop() {
                   c.ellipse(ex + cupSide * 0.2, -0.2, 1.2, 1.35, 0, 0, Math.PI * 2);
                   c.fill();
                 }
-                // Ngấn nước mắt xanh lơ long lanh dưới mí mắt
                 c.fillStyle = "#7AD8FF";
                 c.beginPath();
                 c.arc(ex - 0.55, 0.9, 1.2, 0, Math.PI * 2);
@@ -3813,7 +3808,6 @@ function ensureBudgetCatLoop() {
                 c.fill();
               });
 
-              // Giọt nước mắt nhỏ lăn chầm chậm bên má
               const tearP = (elapsed * 0.95) % 1;
               const tearY = 1.1 + tearP * 3.0;
               c.fillStyle = `rgba(122, 216, 255, ${(Math.sin(tearP * Math.PI) * 0.9).toFixed(2)})`;
@@ -3821,7 +3815,6 @@ function ensureBudgetCatLoop() {
               c.arc(cupSide * 7.6, tearY, 1.0, 0, Math.PI * 2);
               c.fill();
 
-              // Miệng mếu buồn nhấp nhô chậm theo nhịp nhai mì
               const chY = chewWave * 0.52;
               c.strokeStyle = pal.mouthLine;
               c.lineWidth = 1.45;
@@ -3834,22 +3827,20 @@ function ensureBudgetCatLoop() {
           },
         });
 
-        // Tờ tiền mỏng giữ liền mạch trên đầu Nori, nghiêng & nhún tự nhiên theo góc đầu!
         const billX = curX + Math.sin(curTilt) * 21.5;
         const billY = curY - Math.cos(curTilt) * 22.8 - curSq * 12;
         drawThinCashMini(ctx, billX, billY, curTilt * 0.92, propInk, 1.0, 1.0, budgetCat.clock * 4.5);
 
-        // Ly mì tôm trồi lên mượt từ mép thanh rồi thu xuống gọn gàng (0 giật cục)
         if (blend > 0.03) {
-          const cupX = Math.max(12, Math.min(cw - 12, cx + cupSide * (17.5 + 2.5 * blend)));
-          const cupY = 57.5 + (48.2 - 57.5) * blend - slurpLift * 0.9;
+          const cupX = Math.max(14, Math.min(cw - 14, cx + cupSide * (17.5 + 2.5 * blend)));
+          const cupY = 63.0 + (51.6 - 63.0) * blend - slurpLift * 0.9;
           const cupScale = 0.45 + 0.55 * blend;
           const cupRot = cupSide * (-0.06 + slurpLift * 0.08) * blend;
           drawNoodleCupMini(ctx, cupX, cupY, cupRot, propInk, cupScale, blend, budgetCat.clock, slurpLift, -cupSide);
         }
 
       } else if (budgetCat.tapTimer > 0 && budgetCat.tapAction === "shakeWallet") {
-        // TAP >= 100%: Ví da từ trên đầu hạ mượt sang BÊN TRÁI, úp ngược thẳng đứng miệng chúc xuống đất -> lắc lên xuống cho bụi rơi THẲNG ĐỨNG xuống, rồi đặt ví mượt lại lên đầu!
+        // TAP >= 100%: Ví da từ trên đầu hạ mượt sang BÊN TRÁI, úp ngược thẳng đứng miệng chúc xuống đất -> lắc cho bụi rơi THẲNG ĐỨNG xuống, rồi đặt lại lên đầu!
         const elapsed = budgetCat.tapDuration - budgetCat.tapTimer;
         const dur = Math.max(0.1, budgetCat.tapDuration);
         const grabIn = smoothstep01(0, 0.4, elapsed);
@@ -3872,7 +3863,6 @@ function ensureBudgetCatLoop() {
           showShadow: false,
           extraPass: (mode, pal, outlineCol, rx, ry) => {
             if (holdMix < 0.05) return;
-            // 2 tay vươn hẳn sang BÊN TRÁI cầm dốc ngược ví da!
             const pawPairs = [
               { ox: -rx * (0.55 + 0.42 * holdMix) + shakeX * 0.45, oy: -ry * 1.24 + shakeY * 0.5, rot: -1.14 + shakeRot * 0.35, rw: 2.15 * holdMix, rh: 4.5 * holdMix },
               { ox: -rx * (0.48 + 0.36 * holdMix) + shakeX * 0.35, oy: -ry * 0.78 + shakeY * 0.4, rot: -1.28 + shakeRot * 0.3, rw: 2.05 * holdMix, rh: 4.1 * holdMix },
@@ -3898,7 +3888,6 @@ function ensureBudgetCatLoop() {
           },
           faceDraw: (c, pal) => {
             if (shakeEnv > 0.35) {
-              // Đang dốc ví mạnh: nhắm tít mắt > < ráng lắc!
               c.fillStyle = pal.cheek;
               c.globalAlpha = 0.6;
               c.beginPath();
@@ -3924,18 +3913,16 @@ function ensureBudgetCatLoop() {
           },
         });
 
-        // Ví da di chuyển LIỀN MẠCH từ trên đầu (cx, 33.7, rot 0) -> sang bên trái úp ngược thẳng đứng (-Math.PI) -> trả lại đỉnh đầu!
         const idleWx = cx;
         const idleWy = baseGroundY - 21.5;
         const leftWx = cx - 24.5;
-        const leftWy = 39.2;
+        const leftWy = 42.2;
         const arcUp = Math.sin(holdMix * Math.PI) * 5.2;
         const wx = idleWx + (leftWx - idleWx) * holdMix + shakeX;
         const wy = idleWy + (leftWy - idleWy) * holdMix - arcUp + shakeY;
         const wRot = -Math.PI * holdMix + shakeRot;
         drawLeatherWalletMini(ctx, wx, wy, wRot, propInk, 1.0, 1);
 
-        // Vệt rung nhẹ 2 bên ví + hạt bụi rơi THẲNG ĐỨNG theo trọng lực từ miệng ví úp ngược xuống đáy!
         if (shakeEnv > 0.12) {
           ctx.save();
           ctx.strokeStyle = propInk;
@@ -3954,7 +3941,7 @@ function ensureBudgetCatLoop() {
           for (let d = 0; d < dustSpread.length; d++) {
             const dp = ((elapsed * 1.95) + d * 0.25) % 1;
             const dx = wx + dustSpread[d] + Math.sin(dp * 5.0 + d * 1.9) * 0.75;
-            const dy = mouthBaseY + (0.35 * dp + 0.65 * dp * dp) * 11.2;
+            const dy = mouthBaseY + (0.35 * dp + 0.65 * dp * dp) * 11.8;
             const dAlpha = Math.sin(dp * Math.PI) * 0.76 * shakeEnv;
             ctx.fillStyle = `rgba(155, 148, 138, ${dAlpha.toFixed(2)})`;
             ctx.beginPath();
@@ -3964,15 +3951,15 @@ function ensureBudgetCatLoop() {
         }
 
       } else if (isNightSleep) {
-        // Sau 23h: Bé mèo nằm ngủ dẹt đội mũ ngủ y hệt tab Tủ sách ngay trên thanh hạn mức!
+        // Sau 23h: Bé mèo nằm ngủ dẹt đội mũ ngủ ấm cúng ngay bên trong thanh hạn mức!
         drawExactSleepingNori(ctx, {
           x: cx,
-          y: 57.4,
+          y: 60.4,
           clock: budgetCat.clock,
           showShadow: false,
         });
       } else if (r < 0.5) {
-        // DƯỚI 50% (TĨNH): Đứng chắc 4 chân trên vạch hạn mức, đội SẤP TIỀN xanh cột đai kem gọn gàng trên đầu!
+        // DƯỚI 50% (TĨNH): Đứng chắc 4 chân bên trong khoang hạn mức, đội SẤP TIỀN xanh cột đai kem gọn gàng trên đầu!
         const catY = groundY;
         drawExactNoriBase(ctx, {
           x: cx,
@@ -3985,38 +3972,47 @@ function ensureBudgetCatLoop() {
         drawCashBundleMini(ctx, cx, catY - 23.8, 0, propInk, 1.0, 1);
 
       } else if (isPullMode) {
-        // 75%–99% (SÁT HẠN MỨC): Nori lấy 2 tay kéo hạn mức về sau, ngả người ra sau gắng sức, trên đầu vẫn đội tờ tiền mỏng dính!
+        // ~85%–99% (THANH SÁT NGƯỜI): Nori túm trực tiếp 2 tay vào mép thanh hạn mức (không dây), ngả người ra sau kéo về, trên đầu vẫn đội tờ tiền mỏng!
         const catX = cx + pullShiftX;
         const catY = pullGroundY - wakeHop;
-        drawPullTether(catX, catY, pullTiltVal, pullSqVal, 1.0);
+        drawStrainMarks(catX, catY, -1, pullHeave, 1.0);
         drawExactNoriBase(ctx, {
           x: catX,
           y: catY,
-          faceDir: 0.72,
+          faceDir: 0.78,
           squash: pullSqVal,
           earDroop: pullEarVal,
           tilt: pullTiltVal,
           showShadow: false,
-          extraPass: (mode, pal, outlineCol, rx, ry) => drawPullPaws(mode, pal, outlineCol, rx, ry, 1.0),
-          faceDraw: drawPullEffortFace,
+          extraPass: (mode, pal, outlineCol, rx, ry) => drawStrainPaws(mode, pal, outlineCol, rx, ry, 1.0),
+          faceDraw: (c, pal) => drawStrainEffortFace(c, pal, -1),
         });
         const billX = catX + Math.sin(pullTiltVal) * 21.5;
         const billY = catY - Math.cos(pullTiltVal) * 22.8 - pullSqVal * 12;
         drawThinCashMini(ctx, billX, billY, pullTiltVal * 0.92 + pullHeave * 0.05, propInk, 1.0, 1.0, budgetCat.clock * 5.2);
-      } else if (r < 1.0) {
-        // 50%–74% (TĨNH): Đứng gọn trên đầu thanh hạn mức, mặt hơi rén, đội 1 TỜ TIỀN LẺ MỎNG DÍNH trên đầu!
-        const catY = groundY;
+      } else if (isPushMode) {
+        // 50%–~84%: Nori đứng ngay bên phải mép thanh hạn mức, tì cả 2 tay thẳng vào thành thanh đẩy ngược về bên trái, trên đầu vẫn đội tờ tiền mỏng!
+        const catX = cx + pushShiftX;
+        const catY = pushGroundY - wakeHop;
+        drawStrainMarks(catX, catY, 1, pushPulse, 1.0);
         drawExactNoriBase(ctx, {
-          x: cx,
+          x: catX,
           y: catY,
-          faceDir: 0,
-          earDroop: 0.2,
+          faceDir: -0.82,
+          squash: pushSqVal,
+          earDroop: pushEarVal,
+          tilt: pushTiltVal,
+          gait: budgetCat.clock * 10,
+          moveMix: 0.35 * pushPulse,
           showShadow: false,
-          faceDraw: drawFrugalFace,
+          extraPass: (mode, pal, outlineCol, rx, ry) => drawStrainPaws(mode, pal, outlineCol, rx, ry, 1.0),
+          faceDraw: (c, pal) => drawStrainEffortFace(c, pal, 1),
         });
-        drawThinCashMini(ctx, cx, catY - 22.8, Math.sin(budgetCat.clock * 2.2) * 0.04, propInk, 1.0, 1, budgetCat.clock * 3.4);
+        const billX = catX + Math.sin(pushTiltVal) * 21.5;
+        const billY = catY - Math.cos(pushTiltVal) * 22.8 - pushSqVal * 12;
+        drawThinCashMini(ctx, billX, billY, pushTiltVal * 0.92 - pushPulse * 0.04, propInk, 1.0, 1.0, budgetCat.clock * 4.8);
       } else {
-        // >= 100% (TĨNH): Đứng chắc trên vạch, đội ví da rỗng mắt rưng rưng
+        // >= 100% (TĨNH): Đứng bên trong khoang hạn mức đỏ, đội ví da rỗng mắt rưng rưng
         drawExactNoriBase(ctx, {
           x: cx,
           y: groundY,
@@ -6955,12 +6951,6 @@ async function openVolumeBookFlip(seriesId, sectionId, volId) {
       <div class="flip3d-hint" id="flip3dHint">Chạm vào bìa sách để lật mở 3D ↻</div>
     </div>
 
-    <div class="flip-quick-date">
-      <span class="small-muted" style="font-size:11.5px; font-weight:600; white-space:nowrap;">Ngày mua:</span>
-      <input type="date" id="flipQuickDateIn" value="${esc(v.date && /^\d{4}-\d{2}-\d{2}/.test(v.date) ? v.date.slice(0, 10) : todayISO())}" />
-      <button type="button" class="btn btn-sm btn-primary" id="flipQuickDateSaveBtn" style="height:30px; padding:0 10px;">Lưu ngày</button>
-    </div>
-
     <div class="modal-actions" style="justify-content:space-between; flex-wrap:wrap;">
       <label class="btn btn-sm" style="margin:0;">
         ${v.image ? "Sửa ảnh" : "Thêm ảnh"}
@@ -7005,25 +6995,6 @@ async function openVolumeBookFlip(seriesId, sectionId, volId) {
       body.querySelector("#flipNextBtn").addEventListener("click", () => openVolumeBookFlip(seriesId, sectionId, nextVol.id));
     }
     body.querySelector("#flipEditBtn").addEventListener("click", () => openVolumeForm(seriesId, sectionId, volId));
-    const qDateIn = body.querySelector("#flipQuickDateIn");
-    const qDateSaveBtn = body.querySelector("#flipQuickDateSaveBtn");
-    const colDateEl = body.querySelector("#flipColophonDate");
-    if (qDateIn && qDateSaveBtn) {
-      qDateSaveBtn.addEventListener("click", () => {
-        const chosen = qDateIn.value;
-        if (!chosen) return;
-        pushUndo(`đổi ngày mua Tập ${v.number} (${s.title})`);
-        v.date = chosen;
-        v.dateCustom = true;
-        if (chosen.slice(0, 7) !== todayISO().slice(0, 7)) v.isLegacy = false;
-        saveState();
-        renderSpending();
-        if (colDateEl) colDateEl.textContent = fmtDateVNShort(chosen);
-        SFX.success();
-        showToast(`Đã lưu ngày ${fmtDateVNShort(chosen)} cho Tập ${v.number} & đồng bộ Kỷ niệm!`, { undoable: true });
-      });
-    }
-
     body.querySelector("#flipPhotoInput").addEventListener("change", async (e) => {
       const file = e.target.files?.[0];
       e.target.value = "";

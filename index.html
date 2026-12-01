@@ -4571,11 +4571,158 @@ body {
 }
 
   
-/* Mèo Gác Két trên thanh hạn mức tháng (Tab Chi tiêu) */
-.budget-cat-wrap {
+/* Thanh hạn mức to bo cong hiệu ứng gương lõm + chứa Mèo Gác Két Nori bên trong (Tab Chi tiêu) */
+.budget-stage-track {
   position: relative;
   width: 100%;
-  height: 58px;
+  height: 64px;
+  border-radius: 15px;
+  overflow: hidden;
+  background: linear-gradient(180deg, #E6D2AE 0%, #F4E6C8 46%, #FBF1DB 100%);
+  border: 1px solid rgba(168, 126, 68, 0.56);
+  box-shadow:
+    inset 0 7px 14px rgba(84, 54, 20, 0.16),
+    inset 0 -5px 12px rgba(255, 253, 246, 0.88),
+    inset 0 0 12px rgba(255, 252, 244, 0.62);
+  transition: height 0.22s ease, border-radius 0.22s ease;
+}
+
+.budget-stage-track.no-cat {
+  height: 16px;
+  border-radius: 99px;
+}
+
+/* Lớp phủ gương lõm cong nhẹ phủ qua toàn bộ khoang hạn mức */
+.budget-stage-track::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 4;
+  background:
+    linear-gradient(
+      180deg,
+      rgba(96, 64, 24, 0.10) 0%,
+      rgba(255, 255, 255, 0) 24%,
+      rgba(255, 255, 255, 0) 74%,
+      rgba(255, 253, 246, 0.42) 100%
+    ),
+    radial-gradient(ellipse 86% 42% at 50% 108%, rgba(255, 254, 248, 0.52) 0%, rgba(255, 254, 248, 0) 72%);
+  box-shadow:
+    inset 0 2px 6px rgba(72, 46, 16, 0.12),
+    inset 0 -1.5px 0 rgba(255, 255, 255, 0.86),
+    inset 0 1px 0 rgba(255, 250, 238, 0.50);
+}
+
+.budget-stage-fill {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 0%;
+  z-index: 1;
+  border-radius: 14px 4px 4px 14px;
+  background: linear-gradient(90deg, rgba(156, 78, 36, 0.18) 0%, rgba(156, 78, 36, 0.36) 100%);
+  box-shadow:
+    inset -2.5px 0 0 rgba(156, 78, 36, 0.78),
+    inset 0 1px 0 rgba(255, 252, 244, 0.55);
+  transition: width 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.budget-stage-fill.over {
+  border-radius: 14px;
+  background: linear-gradient(90deg, rgba(168, 53, 40, 0.24) 0%, rgba(168, 53, 40, 0.46) 100%);
+  box-shadow:
+    inset -2.5px 0 0 rgba(168, 53, 40, 0.88),
+    inset 0 0 16px rgba(168, 53, 40, 0.24);
+  animation: overBudgetPulse 2.2s ease-in-out infinite;
+}
+
+/* Đèn bàn: gương lõm tối sâu với viền sáng ấm cực nhẹ */
+[data-theme="dark"] .budget-stage-track {
+  background: linear-gradient(180deg, #100F0E 0%, #171615 48%, #1E1C1A 100%);
+  border: 1px solid rgba(255, 244, 214, 0.24);
+  box-shadow:
+    inset 0 8px 16px rgba(0, 0, 0, 0.72),
+    inset 0 -6px 14px rgba(255, 240, 202, 0.13),
+    inset 0 0 12px rgba(255, 240, 202, 0.10);
+}
+
+[data-theme="dark"] .budget-stage-track::after {
+  background:
+    linear-gradient(
+      180deg,
+      rgba(0, 0, 0, 0.28) 0%,
+      rgba(0, 0, 0, 0) 26%,
+      rgba(255, 244, 214, 0) 72%,
+      rgba(255, 244, 214, 0.11) 100%
+    ),
+    radial-gradient(ellipse 84% 40% at 50% 108%, rgba(255, 244, 214, 0.16) 0%, rgba(255, 244, 214, 0) 72%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 248, 228, 0.22),
+    inset 0 -1px 0 rgba(255, 244, 214, 0.18);
+}
+
+[data-theme="dark"] .budget-stage-fill {
+  background: linear-gradient(90deg, rgba(238, 224, 198, 0.10) 0%, rgba(238, 224, 198, 0.26) 100%);
+  box-shadow:
+    inset -2.5px 0 0 rgba(255, 246, 224, 0.74),
+    inset 0 1px 0 rgba(255, 248, 228, 0.18);
+}
+
+[data-theme="dark"] .budget-stage-fill.over {
+  background: linear-gradient(90deg, rgba(216, 98, 89, 0.22) 0%, rgba(216, 98, 89, 0.46) 100%);
+  box-shadow:
+    inset -2.5px 0 0 rgba(242, 130, 120, 0.90),
+    inset 0 0 18px rgba(216, 98, 89, 0.28);
+}
+
+/* Xanh đêm: gương lõm sâu với viền sáng trắng sạch */
+[data-theme="midnight"] .budget-stage-track {
+  background: linear-gradient(180deg, #0A101B 0%, #101A2A 48%, #16243A 100%);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  box-shadow:
+    inset 0 8px 16px rgba(3, 8, 16, 0.74),
+    inset 0 -6px 14px rgba(255, 255, 255, 0.13),
+    inset 0 0 12px rgba(255, 255, 255, 0.10);
+}
+
+[data-theme="midnight"] .budget-stage-track::after {
+  background:
+    linear-gradient(
+      180deg,
+      rgba(3, 8, 16, 0.28) 0%,
+      rgba(3, 8, 16, 0) 26%,
+      rgba(255, 255, 255, 0) 72%,
+      rgba(255, 255, 255, 0.12) 100%
+    ),
+    radial-gradient(ellipse 84% 40% at 50% 108%, rgba(230, 244, 255, 0.18) 0%, rgba(230, 244, 255, 0) 72%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.24),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.18);
+}
+
+[data-theme="midnight"] .budget-stage-fill {
+  background: linear-gradient(90deg, rgba(104, 168, 234, 0.14) 0%, rgba(104, 168, 234, 0.34) 100%);
+  box-shadow:
+    inset -2.5px 0 0 rgba(218, 238, 255, 0.78),
+    inset 0 1px 0 rgba(220, 240, 255, 0.20);
+}
+
+[data-theme="midnight"] .budget-stage-fill.over {
+  background: linear-gradient(90deg, rgba(224, 107, 102, 0.22) 0%, rgba(224, 107, 102, 0.46) 100%);
+  box-shadow:
+    inset -2.5px 0 0 rgba(245, 138, 132, 0.90),
+    inset 0 0 18px rgba(224, 107, 102, 0.28);
+}
+
+.budget-cat-wrap {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
   margin-bottom: 0;
   pointer-events: auto;
   cursor: pointer;
@@ -4585,7 +4732,7 @@ body {
 }
 .budget-cat-canvas {
   width: 100%;
-  height: 58px;
+  height: 100%;
   display: block;
 }
 
@@ -5342,27 +5489,6 @@ body {
   background: var(--bg);
 }
 
-.flip-quick-date {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 8px 10px;
-  margin-top: 4px;
-  border-radius: 9px;
-}
-
-.flip-quick-date input[type="date"] {
-  flex: 1;
-  min-width: 0;
-  height: 30px;
-  padding: 2px 8px;
-  font-size: 13px;
-  border-radius: 6px;
-  border: 1px solid var(--line-strong);
-  background: var(--bg);
-}
-
 /* B. Ô tìm kiếm, nút bấm trong & ngoài modal, ô tập gọn, thẻ tập, chip lọc, thanh chuyển mục (đồng bộ hiệu ứng kính lõm) */
 .search-input,
 .search-wrap .search-input,
@@ -5377,7 +5503,6 @@ body {
 .vol-card:not(.is-boxset-card):not(.is-limited-card),
 .date-vol-pill:not(.selected),
 .date-row-item,
-.flip-quick-date,
 .books-filter-btn:not(.is-open):not(.has-active),
 .books-view-btn:not(.is-open),
 .view-pop,
@@ -5468,7 +5593,6 @@ body {
 [data-theme="dark"] .vol-card:not(.is-boxset-card):not(.is-limited-card),
 [data-theme="dark"] .date-vol-pill:not(.selected),
 [data-theme="dark"] .date-row-item,
-[data-theme="dark"] .flip-quick-date,
 [data-theme="dark"] .books-filter-btn:not(.is-open):not(.has-active),
 [data-theme="dark"] .books-view-btn:not(.is-open),
 [data-theme="dark"] .view-pop,
@@ -5530,7 +5654,6 @@ body {
 [data-theme="midnight"] .vol-card:not(.is-boxset-card):not(.is-limited-card),
 [data-theme="midnight"] .date-vol-pill:not(.selected),
 [data-theme="midnight"] .date-row-item,
-[data-theme="midnight"] .flip-quick-date,
 [data-theme="midnight"] .books-filter-btn:not(.is-open):not(.has-active),
 [data-theme="midnight"] .books-view-btn:not(.is-open),
 [data-theme="midnight"] .view-pop,
@@ -5816,11 +5939,11 @@ body {
             <span class="mono" id="budgetSpentText" style="font-weight:700;">0đ</span>
             <span class="mono small-muted" id="budgetLimitText">/ 1.000.000đ</span>
           </div>
-          <div class="budget-cat-wrap" id="budgetCatWrap">
-            <canvas class="budget-cat-canvas" id="budgetCatCanvas" aria-hidden="true"></canvas>
-          </div>
-          <div class="progress-track">
-            <div class="progress-fill" id="budgetBar" style="width:0%"></div>
+          <div class="budget-stage-track" id="budgetStageTrack">
+            <div class="budget-stage-fill" id="budgetBar" style="width:0%"></div>
+            <div class="budget-cat-wrap" id="budgetCatWrap">
+              <canvas class="budget-cat-canvas" id="budgetCatCanvas" aria-hidden="true"></canvas>
+            </div>
           </div>
           <div class="small-muted" id="budgetNote" style="margin-top:6px;"></div>
         </div>
@@ -5949,6 +6072,6 @@ body {
   <input type="file" id="importFileInput" accept=".json,application/json" style="display:none" />
   <script src="./app-core.js?v=6"></script>
   <script src="./app-tabs.js?v=9"></script>
-  <script src="./app-extras.js?v=15"></script>
+  <script src="./app-extras.js?v=16"></script>
 </body>
 </html>
