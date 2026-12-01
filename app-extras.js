@@ -1960,6 +1960,7 @@ const _dirtyTabs = { books: false, merch: false, news: false, spending: false };
 
 function renderAll() {
   updateHeaderSummary();
+  if (typeof renderPublisherFilterChips === "function") renderPublisherFilterChips();
   document.querySelectorAll("#bookViewSeg button").forEach((b) =>
     b.classList.toggle("active", b.dataset.mode === state.bookView)
   );

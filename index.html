@@ -1457,6 +1457,27 @@ a {
   resize: vertical;
 }
 
+.form-row-2 > .field.is-pub-expanding {
+  grid-column: 1 / -1;
+}
+
+.pub-custom-row {
+  margin-top: 6px;
+  gap: 6px;
+  align-items: center;
+}
+
+.pub-custom-row .pub-custom-input {
+  flex: 1;
+  min-width: 0;
+}
+
+.pub-custom-row .pub-custom-add-btn {
+  height: 36px;
+  padding: 0 12px;
+  flex-shrink: 0;
+}
+
 .modal-actions {
   display: flex;
   justify-content: flex-end;
@@ -6204,8 +6225,8 @@ body {
 
   <div class="toast" id="toast"></div>
   <input type="file" id="importFileInput" accept=".json,application/json" style="display:none" />
-  <script src="./app-core.js?v=7"></script>
-  <script src="./app-tabs.js?v=14"></script>
-  <script src="./app-extras.js?v=24"></script>
+  <script src="./app-core.js?v=8"></script>
+  <script src="./app-tabs.js?v=16"></script>
+  <script src="./app-extras.js?v=25"></script>
 </body>
 </html>

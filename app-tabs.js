@@ -348,7 +348,7 @@ async function callGeminiReadCovers(apiKey, imagesList) {
 QUY TRÌNH KIỂM TRA 5 BƯỚC (suy nghĩ kỹ trước khi xuất kết quả):
 - Bước 1 (Tên bộ): Đọc tên chính trên bìa, loại bỏ số tập/chữ "Tập X"/"Bản đặc biệt"/"Tái bản". So sánh kỹ với danh sách tủ sẵn có bên dưới — nếu là cùng một bộ (kể cả tên Việt vs tên Anh/Nhật) thì BẮT BUỘC trả ĐÚNG Y HỆT tên trong tủ.
 - Bước 2 (Số tập): Soi kỹ mọi góc bìa, vòng tròn, dưới tên truyện, trên gáy/obi để đọc đúng volumeNumber (đổi số La Mã I=1, II=2, III=3...; giữ .5 hoặc 0 nếu là ngoại truyện/tập 0). Kiểm tra chéo để KHÔNG nhầm số "Phần/Part", năm xuất bản hay độ tuổi (16+, 18+) thành số tập. Nếu sách 1 tập không đánh số thì trả 1.
-- Bước 3 (Tác giả & NXB): Đọc tên tác giả in trên bìa. Chọn publisher ĐÚNG 1 trong 5 giá trị: "Kim Đồng" | "Trẻ" | "IPM" | "Nhã Nam" | "Khác". Nhận diện theo logo + tên NXB + đầu mã vạch: Kim Đồng (logo KĐ, 8935244/8935251/978-604-2), Trẻ (logo mặt trời/chữ Trẻ, 8934974), IPM (logo IPM, 8935250), Nhã Nam (logo con cá/Nhã Nam, 8935235). Các NXB/đơn vị khác (Skybooks, Amak, Tsuki, Hikari, Wings, Uranix, Quảng Văn...) trả "Khác".
+- Bước 3 (Tác giả & NXB): Đọc tên tác giả in trên bìa. Ưu tiên khớp 1 trong các NXB đã có trong tủ (${getAllPublishers().map((p) => `"${p}"`).join(" | ")}). Nhận diện theo logo + tên NXB + đầu mã vạch: Kim Đồng (logo KĐ, 8935244/8935251/978-604-2), Trẻ (logo mặt trời/chữ Trẻ, 8934974), IPM (logo IPM, 8935250), Nhã Nam (logo con cá/Nhã Nam, 8935235). Nếu là đơn vị phát hành rõ ràng khác (Skybooks, Amak, Tsuki, Hikari, Wings, Uranix, Quảng Văn...) thì trả đúng tên ngắn gọn của đơn vị đó, không rõ mới trả "Khác".
 - Bước 4 (Giá bìa & Danh mục): Đọc chính xác từng chữ số ở dòng "Giá:" / "Giá bìa:" (VD: "45.000đ" -> 45000, "95.000 VNĐ" -> 95000, "35K" -> 35000). Nếu KHÔNG nhìn rõ chữ giá in trên ảnh thì trả 0, TUYỆT ĐỐI không tự đoán bừa. Chọn category: "Manga" | "Light Novel" | "Sách" | "Artbook".
 - Bước 5 (Phiên bản & Ghi chú): Xác định editionHint ("Bản thường" | "Limited" | "Boxset" | "Tái bản" | "Bìa cứng"), aliases (tên gốc/tiếng Anh nếu có) và note (quà kèm/obi nếu thấy, không có để "").
 ${libHintBlock}
@@ -394,7 +394,7 @@ QUY TRÌNH QUÉT TỪNG GÁY SÁCH:
    - Nếu chữ số bị mờ nhưng đếm chắc chắn được N cuốn cùng bộ đứng cạnh nhau -> đặt fromVol=1, toVol=N.
    - Chú ý nhận diện hộp Boxset / bản dày (đọc số tập ghi trên hộp nếu có).
 3. Khớp tên bộ với DANH SÁCH TỦ SẴN CÓ bên dưới: nếu cùng bộ thì BẮT BUỘC trả đúng tên trong tủ.
-4. Nhận diện chuẩn publisher ("Kim Đồng" | "Trẻ" | "IPM" | "Nhã Nam" | "Khác") dựa vào logo đặc trưng trên gáy (chữ KĐ/khung đỏ-xanh, mặt trời/Trẻ, chữ IPM, con cá/Nhã Nam) và category ("Manga" | "Light Novel" | "Sách" | "Artbook").
+4. Nhận diện chuẩn publisher (ưu tiên: ${getAllPublishers().map((p) => `"${p}"`).join(" | ")}, hoặc tên NXB/đơn vị phát hành in trên gáy) và category ("Manga" | "Light Novel" | "Sách" | "Artbook").
 5. Rà soát lại một lượt toàn ảnh từ trái qua phải xem còn sót cuốn lẻ nào không trước khi xuất JSON.
 ${libHintBlock}
 
@@ -473,7 +473,7 @@ QUY TẮC:
 - index: đúng số thứ tự ảnh (1..${batchAiObjs.length}).
 - seriesTitle: Tên bộ truyện/sách (bỏ số tập, bỏ "Bản đặc biệt/Tái bản"). Ưu tiên khớp đúng tên trong tủ bên dưới nếu cùng bộ.
 - volumeNumber: Số tập chính xác nhìn thấy trên bìa (số Ả Rập hoặc đổi từ số La Mã I=1, II=2...; nếu không có số tập trả 1). Đừng nhầm năm phát hành hay số phần (Part) với số tập.
-- publisher: "Kim Đồng" | "Trẻ" | "IPM" | "Nhã Nam" | "Khác".
+- publisher: ưu tiên ${getAllPublishers().map((p) => `"${p}"`).join(" | ")} (hoặc tên NXB ngắn gọn in trên bìa).
 - category: "Manga" | "Light Novel" | "Sách" | "Artbook".
 - coverPrice: Giá bìa số nguyên VNĐ nếu nhìn thấy trên bìa (không thấy trả 0, không bịa).
 ${listStr}
@@ -1228,8 +1228,6 @@ function openMultiCoverConfirmModal(results, opts = {}) {
   const setSeriesCover = opts.setSeriesCover !== false;
   const createMissing = opts.createMissing !== false;
   const last = { ...DEFAULT_STATE.lastEntry, ...(state.lastEntry || {}) };
-  const validPubs = ["Trẻ", "Kim Đồng", "IPM", "Nhã Nam", "Khác"];
-
   const matchedCount = results.filter((r) => r.matchedSeriesId).length;
   const newCount = results.filter((r) => !r.matchedSeriesId && r.seriesTitle).length;
 
@@ -1333,7 +1331,7 @@ function openMultiCoverConfirmModal(results, opts = {}) {
             id: uid(),
             title,
             author: "",
-            publisher: validPubs.includes(r.publisher) ? r.publisher : last.publisher || "Khác",
+            publisher: registerCustomPublisher(r.publisher || last.publisher || "Khác"),
             category: ["Manga", "Light Novel", "Sách", "Artbook"].includes(r.category) ? r.category : "Manga",
             status: "Đang theo",
             aliases: "",
@@ -1410,13 +1408,14 @@ function openMultiCoverConfirmModal(results, opts = {}) {
 // Xác nhận & nhập hàng loạt các bộ AI đọc được từ 1 tấm ảnh chụp cả tầng kệ
 function openShelfBatchConfirmModal(rawItems, modelName = "", elapsedSec = "") {
   const last = { ...DEFAULT_STATE.lastEntry, ...(state.lastEntry || {}) };
-  const validPubs = ["Trẻ", "Kim Đồng", "IPM", "Nhã Nam", "Khác"];
+  const validPubs = getAllPublishers();
   const validCats = ["Manga", "Light Novel", "Sách", "Artbook"];
   const items = rawItems.map((it, idx) => {
     const title = String(it.seriesTitle || it.title || "").trim();
     const fromV = Math.max(1, Math.round(Number(it.fromVol) || 1));
     const toV = Math.max(fromV, Math.round(Number(it.toVol) || fromV));
-    const pub = validPubs.includes(it.publisher) ? it.publisher : last.publisher || "Kim Đồng";
+    const pub = findCanonicalPublisher(it.publisher || last.publisher || "Kim Đồng");
+    if (pub && !validPubs.some((p) => normVN(p) === normVN(pub))) validPubs.splice(validPubs.length - 1, 0, pub);
     const cat = validCats.includes(it.category) ? it.category : "Manga";
     const cp = Math.max(0, Math.round(Number(it.coverPrice) || 0)) || last.coverPrice || 35000;
     const existing = findMatchingSeriesByTitle(title);
@@ -1492,7 +1491,7 @@ function openShelfBatchConfirmModal(rawItems, modelName = "", elapsedSec = "") {
         if (!title) continue;
         const from = Math.max(1, Math.round(Number(fd.get(`from_${i}`)) || 1));
         const to = Math.max(from, Math.min(from + 150, Math.round(Number(fd.get(`to_${i}`)) || from)));
-        const pub = String(fd.get(`pub_${i}`) || "Khác");
+        const pub = registerCustomPublisher(String(fd.get(`pub_${i}`) || "Khác"));
         const cp = Math.max(0, Math.round(Number(fd.get(`price_${i}`)) || 0));
         picked.push({ title, from, to, pub, cat: items[i].cat, cp });
       }
@@ -1562,9 +1561,8 @@ function openQuickCoverConfirmModal(info, initialCoverData = "", initialCoverFil
   let currentCoverData = initialCoverData || "";
   let currentFile = initialCoverFile || null;
 
-  const validPubs = ["Trẻ", "Kim Đồng", "IPM", "Nhã Nam", "Khác"];
   const validCats = ["Manga", "Light Novel", "Sách", "Artbook"];
-  const defPub = validPubs.includes(info.publisher) ? info.publisher : last.publisher || "Kim Đồng";
+  const defPub = findCanonicalPublisher(info.publisher || last.publisher || "Kim Đồng");
   const defCat = validCats.includes(info.category) ? info.category : last.category || "Manga";
   const defSec = (info.editionHint || "").trim() || last.sectionName || "Bản thường";
   const parsedPrice = Math.max(0, Math.round(Number(info.coverPrice) || 0));
@@ -1644,9 +1642,7 @@ function openQuickCoverConfirmModal(info, initialCoverData = "", initialCoverFil
         </div>
         <div class="field">
           <label>Nhà xuất bản</label>
-          <select name="publisher">
-            ${validPubs.map((p) => `<option value="${p}" ${defPub === p ? "selected" : ""}>${p}</option>`).join("")}
-          </select>
+          ${renderPublisherSelectFieldHtml({ name: "publisher", id: "qcConfPubSel", selected: defPub })}
         </div>
       </div>
 
@@ -1705,6 +1701,7 @@ function openQuickCoverConfirmModal(info, initialCoverData = "", initialCoverFil
 
   openModal("Xác nhận thông tin từ bìa", html, (body) => {
     const form = body.querySelector("#qcConfirmForm");
+    wirePublisherSelectField(form);
     const coverBox = body.querySelector("#qcConfCoverBox");
     const clearBtn = body.querySelector("#qcConfClearBtn");
     const cpIn = body.querySelector("#qcConfCoverPrice");
@@ -1776,7 +1773,7 @@ function openQuickCoverConfirmModal(info, initialCoverData = "", initialCoverFil
       const title = fd.get("seriesTitle").trim();
       if (!title) return;
       const author = (fd.get("author") || "").trim();
-      const publisher = fd.get("publisher");
+      const publisher = resolvePublisherSelectValue(body.querySelector("#qcConfPubSel"), "Khác");
       const category = fd.get("category");
       const secName = (fd.get("secName") || "Bản thường").trim();
       const volFrom = Number(fd.get("volFrom")) || 1;
@@ -2044,7 +2041,7 @@ const cabCat = {
   blinkT: 2.4,
   blinkDur: 0,
   mood: "normal", // "normal" | "happy" | "curious" | "sparkle" | "sleepy" | "proud"
-  moodTimer: 2.6,
+  moodTimer: 5.5,
   lookDir: 0,
   onActionCb: null,
   acted: false,
@@ -2056,11 +2053,18 @@ const cabCat = {
   dizzyTimer: 0,
   spinAccum: 0,
   watchDir: 0,
-  watchUp: 0,
+  watchY: 0,
+  watchMix: 0,
+  ptrActive: false,
+  ptrNormX: 0,
+  ptrNormY: 0,
   evalNod: 0,
+  evalCD: 0,
   lastEvalKey: "",
   wipeCD: 8.0,
   wipeTargetX: 0,
+  wipeSide: 1,
+  wipeYOff: 0,
   wipeDuration: 1.95,
   wipeSqueakCount: 0,
   pounceCD: 7.0,
@@ -2795,7 +2799,7 @@ function initCabinetCat(canvasEl, hitEl, frameEl) {
   cabCat.phase = "sit";
   cabCat.timer = 0;
   cabCat.mood = "normal";
-  cabCat.moodTimer = 2.4;
+  cabCat.moodTimer = 5.5 + Math.random() * 3.0;
   cabCat.lookDir = 0;
   cabCat.acted = false;
   cabCat.onActionCb = null;
@@ -2809,11 +2813,18 @@ function initCabinetCat(canvasEl, hitEl, frameEl) {
   cabCat.dizzyTimer = 0;
   cabCat.spinAccum = 0;
   cabCat.watchDir = 0;
-  cabCat.watchUp = 0;
+  cabCat.watchY = 0;
+  cabCat.watchMix = 0;
+  cabCat.ptrActive = false;
+  cabCat.ptrNormX = 0;
+  cabCat.ptrNormY = 0;
   cabCat.evalNod = 0;
+  cabCat.evalCD = 0;
   cabCat.lastEvalKey = "";
   cabCat.wipeCD = 6.5 + Math.random() * 4.0;
   cabCat.wipeTargetX = 0;
+  cabCat.wipeSide = 1;
+  cabCat.wipeYOff = 0;
   cabCat.wipeSqueakCount = 0;
   cabCat.pounceCD = 6.0 + Math.random() * 4.0;
   cabCat.knockLookDir = 0;
@@ -2892,6 +2903,8 @@ function updateAndDrawCabinetCat(dt) {
     cabCat.bellyTimer <= 0 &&
     cabCat.dizzyTimer <= 0 &&
     cabCat.evalNod <= 0 &&
+    !cabCat.ptrActive &&
+    cabCat.watchMix < 0.02 &&
     !isSpinActive &&
     !hasCabParticles &&
     cabCat.mood === "normal";
@@ -2937,19 +2950,37 @@ function updateAndDrawCabinetCat(dt) {
   }
 
   if (cabCat.evalNod > 0) cabCat.evalNod = Math.max(0, cabCat.evalNod - dt);
+  if (cabCat.evalCD > 0) cabCat.evalCD = Math.max(0, cabCat.evalCD - dt);
   if (cabCat.dizzyTimer > 0) cabCat.dizzyTimer = Math.max(0, cabCat.dizzyTimer - dt);
 
   const smoothCab = (cur, tgt, spd) => cur + (tgt - cur) * (1 - Math.exp(-spd * dt));
 
-  // Chu kỳ đổi biểu cảm, theo dõi xoay quả cầu 3D, đánh giá món đang chọn, lau kính & vồ bụi sáng!
+  // Chu kỳ đổi biểu cảm dịu nhẹ, đồng bộ mắt theo tay lên/xuống/trái/phải, đánh giá món, lau kính random & vồ bụi sáng!
   const isNightCabSleep = cabCat.phase === "sit" && !cabCat.isPetting && cabCat.bellyTimer <= 0 && typeof isLateNightHour === "function" && isLateNightHour();
   if (cabCat.phase === "sit" && !cabCat.isPetting && cabCat.bellyTimer <= 0 && !isNightCabSleep) {
-    // 1. Theo dõi hướng xoay quả cầu 3D + chóng mặt @_@ nếu xoay vù vù quá nhanh!
+    // 1. Theo dõi chính xác vị trí tay/con trỏ (cả lên cao lẫn xuống thấp!) + chóng mặt @_@ nếu xoay quá nhanh!
     const spinSpeed = Math.abs(cabinetVelY) + Math.abs(cabinetVelX) * 0.45;
-    if (cabinetIsOpen && (cabinetDragging || spinSpeed > 0.35)) {
-      cabCat.watchUp = smoothCab(cabCat.watchUp, 1, 10);
-      const tgtWatchDir = Math.abs(cabinetVelY) > 0.2 ? Math.max(-1, Math.min(1, cabinetVelY * 0.42)) : -0.35;
+    if (cabCat.ptrActive) {
+      cabCat.watchMix = smoothCab(cabCat.watchMix, 1, 14);
+      cabCat.watchDir = smoothCab(cabCat.watchDir, cabCat.ptrNormX, 16);
+      cabCat.watchY = smoothCab(cabCat.watchY, cabCat.ptrNormY, 16);
+    } else if (cabinetIsOpen && spinSpeed > 0.35) {
+      cabCat.watchMix = smoothCab(cabCat.watchMix, 1, 10);
+      const tgtWatchDir = Math.abs(cabinetVelY) > 0.15 ? Math.max(-1, Math.min(1, cabinetVelY * 0.42)) : cabCat.watchDir * 0.92;
+      const tgtWatchY = Math.abs(cabinetVelX) > 0.15 ? Math.max(-1, Math.min(1, -cabinetVelX * 0.48)) : cabCat.watchY * 0.92;
       cabCat.watchDir = smoothCab(cabCat.watchDir, tgtWatchDir, 10);
+      cabCat.watchY = smoothCab(cabCat.watchY, tgtWatchY, 10);
+    } else if (cabCat.evalNod > 0) {
+      cabCat.watchMix = smoothCab(cabCat.watchMix, 0.72, 9);
+      cabCat.watchDir = smoothCab(cabCat.watchDir, -0.45, 9);
+      cabCat.watchY = smoothCab(cabCat.watchY, -0.62, 9);
+    } else {
+      cabCat.watchMix = smoothCab(cabCat.watchMix, 0, 7);
+      cabCat.watchDir = smoothCab(cabCat.watchDir, 0, 7);
+      cabCat.watchY = smoothCab(cabCat.watchY, 0, 7);
+    }
+
+    if (cabinetIsOpen && (cabinetDragging || spinSpeed > 0.35)) {
       if (spinSpeed > 2.65) {
         cabCat.spinAccum += (spinSpeed - 2.1) * dt;
       } else {
@@ -2959,19 +2990,18 @@ function updateAndDrawCabinetCat(dt) {
         cabCat.dizzyTimer = 2.15;
         cabCat.spinAccum = 0;
         cabCat.mood = "normal";
-        cabCat.moodTimer = 2.5;
+        cabCat.moodTimer = 5.5;
         if (typeof SFX.catDizzy === "function") SFX.catDizzy();
       }
     } else {
-      cabCat.watchUp = smoothCab(cabCat.watchUp, cabCat.evalNod > 0 ? 0.65 : 0, 7);
-      cabCat.watchDir = smoothCab(cabCat.watchDir, cabCat.evalNod > 0 ? -0.55 : 0, 7);
       cabCat.spinAccum = Math.max(0, cabCat.spinAccum - dt * 3.0);
     }
 
-    // 2. Đánh giá món quà đang đứng trước mặt ngay khi dừng xoay quả cầu 3D
+    // 2. Đánh giá món quà đang đứng trước mặt khi dừng xoay quả cầu 3D (có nhịp nghỉ để không spam)
     if (
       cabinetIsOpen &&
       cabCat.dizzyTimer <= 0 &&
+      cabCat.evalCD <= 0 &&
       !cabinetDragging &&
       Math.abs(cabinetVelY) < 0.08 &&
       Math.abs(cabinetVelX) < 0.08 &&
@@ -2980,6 +3010,7 @@ function updateAndDrawCabinetCat(dt) {
       cabinetCurrentSelectedSpec.cabKey !== cabCat.lastEvalKey
     ) {
       cabCat.lastEvalKey = cabinetCurrentSelectedSpec.cabKey;
+      cabCat.evalCD = 2.4;
       const evPrice = Number(cabinetCurrentSelectedSpec.price) || 0;
       const evQty = Number(cabinetCurrentSelectedSpec.qty) || 1;
       const evStatus = cabinetCurrentSelectedSpec.status || "Đã có";
@@ -3011,12 +3042,21 @@ function updateAndDrawCabinetCat(dt) {
       }
     }
 
-    // 3. Tự đi lau kính khi tủ đang đóng (quản gia chăm chỉ!)
-    if (!cabinetIsOpen && cabCat.w >= 140) {
+    // 3. Tự đi lau kính ở 1 vị trí NGẪU NHIÊN trong tầm với (khắp chiều ngang tủ, cao/thấp ngẫu nhiên)
+    if (!cabinetIsOpen && !cabCat.ptrActive && cabCat.w >= 110) {
       cabCat.wipeCD -= dt;
       if (cabCat.wipeCD <= 0) {
         cabCat.wipeCD = 14 + Math.random() * 10;
-        cabCat.wipeTargetX = Math.max(46, Math.min(cabCat.w - 64, cabCat.w * (0.34 + Math.random() * 0.30)));
+        const minWX = 28;
+        const maxWX = Math.max(minWX, cabCat.w - 28);
+        let pickX = minWX + Math.random() * (maxWX - minWX);
+        for (let tries = 0; tries < 6 && maxWX - minWX > 70; tries++) {
+          if (Math.abs(pickX - cabCat.x) >= 34) break;
+          pickX = minWX + Math.random() * (maxWX - minWX);
+        }
+        cabCat.wipeTargetX = pickX;
+        cabCat.wipeSide = pickX < 54 ? 1 : pickX > cabCat.w - 54 ? -1 : (Math.random() < 0.5 ? -1 : 1);
+        cabCat.wipeYOff = -3.2 + Math.random() * 5.2;
         cabCat.phase = "toWipe";
         cabCat.timer = 0;
         cabCat.mood = "normal";
@@ -3024,7 +3064,7 @@ function updateAndDrawCabinetCat(dt) {
     }
 
     // 4. Đuổi bắt hạt bụi sáng rơi xuống gần đáy khi tủ đang mở!
-    if (cabinetIsOpen && cabCat.dizzyTimer <= 0 && !cabinetDragging && Math.abs(cabinetVelY) < 0.1 && cabCat.evalNod <= 0) {
+    if (cabinetIsOpen && cabCat.dizzyTimer <= 0 && !cabCat.ptrActive && !cabinetDragging && Math.abs(cabinetVelY) < 0.1 && cabCat.evalNod <= 0) {
       cabCat.pounceCD -= dt;
       if (cabCat.pounceCD <= 0) {
         cabCat.pounceCD = 11 + Math.random() * 8;
@@ -3035,28 +3075,34 @@ function updateAndDrawCabinetCat(dt) {
       }
     }
 
-    if (cabCat.phase === "sit" && cabCat.dizzyTimer <= 0 && !isSpinActive) {
+    // 5. Biểu cảm rảnh: giữ nghỉ "normal" lâu hơn giữa mỗi lần đổi biểu cảm, giữ nguyên số lượng hạt tim & sao!
+    if (cabCat.phase === "sit" && cabCat.dizzyTimer <= 0 && !isSpinActive && !cabCat.ptrActive) {
       cabCat.moodTimer -= dt;
       if (cabCat.moodTimer <= 0) {
-        const moods = cabinetIsOpen
-          ? ["love", "sparkle", "happy", "curious", "blep", "normal"]
-          : ["sparkle", "love", "happy", "curious", "blep", "sleepy", "normal"];
-        let nextMood = moods[Math.floor(Math.random() * moods.length)];
-        if (nextMood === cabCat.mood) nextMood = "normal";
-        cabCat.mood = nextMood;
-        cabCat.lookDir = nextMood === "curious" ? (Math.random() < 0.5 ? -1 : 1) : 0;
-        cabCat.moodTimer = nextMood === "normal" ? 1.9 + Math.random() * 1.5 : 2.5 + Math.random() * 1.9;
-        cabCat.fxCD = 0.45;
-        if (nextMood === "love") {
-          spawnCabCatParticle("heart", cabCat.x, 14, { vx: 0, vy: -14, life: 0.92, size: 4.8 });
-        } else if (nextMood === "sparkle") {
-          spawnCabCatParticle("star", cabCat.x - 15, 16, { vx: -6, vy: -11, life: 0.85, size: 3.9 });
-          spawnCabCatParticle("star", cabCat.x + 15, 15, { vx: 6, vy: -13, life: 0.9, size: 4.4 });
-        } else if (nextMood === "happy") {
-          spawnCabCatParticle("note", cabCat.x + 14, 17, { vx: 7, vy: -13, life: 0.95, text: "♪", color: "#FF7B89" });
-          spawnCabCatParticle("star", cabCat.x - 14, 16, { vx: -5, vy: -11, life: 0.82, size: 3.7 });
-        } else if (nextMood === "blep") {
-          spawnCabCatParticle("star", cabCat.x + 14, 16, { vx: 5, vy: -10, life: 0.8, size: 3.6 });
+        if (cabCat.mood !== "normal") {
+          cabCat.mood = "normal";
+          cabCat.lookDir = 0;
+          cabCat.moodTimer = 5.5 + Math.random() * 4.5;
+        } else {
+          const moods = cabinetIsOpen
+            ? ["love", "sparkle", "happy", "curious", "blep"]
+            : ["sparkle", "love", "happy", "curious", "blep", "sleepy"];
+          const nextMood = moods[Math.floor(Math.random() * moods.length)];
+          cabCat.mood = nextMood;
+          cabCat.lookDir = nextMood === "curious" ? (Math.random() < 0.5 ? -1 : 1) : 0;
+          cabCat.moodTimer = 2.5 + Math.random() * 1.9;
+          cabCat.fxCD = 0.45;
+          if (nextMood === "love") {
+            spawnCabCatParticle("heart", cabCat.x, 14, { vx: 0, vy: -14, life: 0.92, size: 4.8 });
+          } else if (nextMood === "sparkle") {
+            spawnCabCatParticle("star", cabCat.x - 15, 16, { vx: -6, vy: -11, life: 0.85, size: 3.9 });
+            spawnCabCatParticle("star", cabCat.x + 15, 15, { vx: 6, vy: -13, life: 0.9, size: 4.4 });
+          } else if (nextMood === "happy") {
+            spawnCabCatParticle("note", cabCat.x + 14, 17, { vx: 7, vy: -13, life: 0.95, text: "♪", color: "#FF7B89" });
+            spawnCabCatParticle("star", cabCat.x - 14, 16, { vx: -5, vy: -11, life: 0.82, size: 3.7 });
+          } else if (nextMood === "blep") {
+            spawnCabCatParticle("star", cabCat.x + 14, 16, { vx: 5, vy: -10, life: 0.8, size: 3.6 });
+          }
         }
       }
       cabCat.fxCD -= dt;
@@ -3154,14 +3200,16 @@ function updateAndDrawCabinetCat(dt) {
     }
   } else if (cabCat.phase === "wiping") {
     cabCat.timer += dt;
+    const ws = cabCat.wipeSide || 1;
+    const wyOff = cabCat.wipeYOff || 0;
     if (cabCat.wipeSqueakCount === 0 && cabCat.timer >= 0.34) {
       cabCat.wipeSqueakCount = 1;
       if (typeof SFX.catGlassSqueak === "function") SFX.catGlassSqueak();
-      spawnCabCatParticle("glint", cabCat.x + 12, 22, { vx: 0, vy: -3, life: 0.55, size: 4.5 });
+      spawnCabCatParticle("glint", cabCat.x + ws * 13, 25 + wyOff, { vx: 0, vy: -3, life: 0.55, size: 4.5 });
     } else if (cabCat.wipeSqueakCount === 1 && cabCat.timer >= 1.15) {
       cabCat.wipeSqueakCount = 2;
       if (typeof SFX.catGlassSqueak === "function") SFX.catGlassSqueak();
-      spawnCabCatParticle("glint", cabCat.x + 15, 27, { vx: 0, vy: -3, life: 0.55, size: 4.2 });
+      spawnCabCatParticle("glint", cabCat.x + ws * 16, 29 + wyOff, { vx: 0, vy: -3, life: 0.55, size: 4.2 });
     }
     if (cabCat.timer >= cabCat.wipeDuration) {
       spawnCabCatParticle("star", cabCat.x - 13, 15, { vx: -7, vy: -12, life: 0.85, size: 4.0 });
@@ -3417,8 +3465,8 @@ function updateAndDrawCabinetCat(dt) {
     ? (pJump > 0 ? (cabCat.pounceMoteSide || -1) * 0.14 * pJump : 0)
     : isDizzy && !isDizzyShake
     ? Math.sin(cabCat.clock * 12) * 0.12
-    : cabCat.phase === "sit" && cabCat.watchUp > 0.05
-    ? cabCat.watchDir * 0.09 * cabCat.watchUp
+    : cabCat.phase === "sit" && cabCat.watchMix > 0.05
+    ? cabCat.watchDir * 0.09 * cabCat.watchMix
     : 0;
   const cabSquash = isPouncing
     ? -0.15 * pCrouch + 0.12 * pJump - 0.14 * pLand
@@ -3457,7 +3505,10 @@ function updateAndDrawCabinetCat(dt) {
   // TỶ LỆ, TAI, VÒNG LÔNG BỤNG & MẮT BÊ NGUYÊN 100% TỪ CON MÈO BÊN TỦ SÁCH!
   const rx = isRunning || isPulling ? 17.6 : 16.6;
   const ry = isOpening ? 10.2 : isPulling ? 9.5 : 9.7;
-  const earDroop = isPulling ? 0.35 : isDizzy ? 0.30 : isStartled ? -0.14 : isRunning ? 0.18 : 0;
+  const watchEar = cabCat.phase === "sit" && !isDizzy && cabCat.watchMix > 0.05
+    ? (cabCat.watchY > 0 ? cabCat.watchY * 0.14 : cabCat.watchY * 0.05) * cabCat.watchMix
+    : 0;
+  const earDroop = isPulling ? 0.35 : isDizzy ? 0.30 : isStartled ? -0.14 : isRunning ? 0.18 : watchEar;
 
   const traceBody = () => {
     ctx.beginPath();
@@ -3564,13 +3615,15 @@ function updateAndDrawCabinetCat(dt) {
         ctx.ellipse(frac * (rx * 0.62), 0.35, 2.25, 2.75, 0, 0, Math.PI * 2);
         apply();
       }
-      // Tay lau kính lúc tủ đóng
+      // Tay lau kính lúc tủ đóng (tự xoay trái/phải & tầm cao/thấp theo vị trí ngẫu nhiên)
       if (isWiping) {
-        const scrubX = rx * 0.76 + Math.cos(cabCat.timer * 10.5) * 4.2;
-        const scrubY = -ry * 1.15 + Math.sin(cabCat.timer * 10.5) * 3.0;
+        const ws = cabCat.wipeSide || 1;
+        const wyOff = cabCat.wipeYOff || 0;
+        const scrubX = ws * (rx * 0.76 + Math.cos(cabCat.timer * 10.5) * 4.2);
+        const scrubY = -ry * 1.12 + wyOff + Math.sin(cabCat.timer * 10.5) * 2.9;
         ctx.save();
         ctx.translate(scrubX, scrubY);
-        ctx.rotate(0.65 + Math.cos(cabCat.timer * 10.5) * 0.32);
+        ctx.rotate(ws * (0.65 + Math.cos(cabCat.timer * 10.5) * 0.32));
         ctx.beginPath();
         ctx.ellipse(0, 0, 2.35, 4.3, 0, 0, Math.PI * 2);
         apply();
@@ -3596,7 +3649,7 @@ function updateAndDrawCabinetCat(dt) {
         ctx.restore();
       }
       // Giơ 2 tay vẫy vui vẻ / tung tim y hệt mèo kệ sách!
-      if (cabCat.phase === "sit" && !isDizzy && cabCat.watchUp < 0.25 && (cabCat.mood === "love" || cabCat.mood === "happy")) {
+      if (cabCat.phase === "sit" && !isDizzy && cabCat.watchMix < 0.18 && (cabCat.mood === "love" || cabCat.mood === "happy")) {
         const armWave = Math.sin(cabCat.clock * 16) * 1.6;
         ctx.beginPath();
         ctx.moveTo(-rx * 0.76, -ry * 0.46);
@@ -3623,11 +3676,13 @@ function updateAndDrawCabinetCat(dt) {
 
   // Khăn lau kính mềm xinh trên tay khi lau tủ lúc tủ đang đóng!
   if (isWiping) {
-    const clothX = rx * 0.92 + Math.cos(cabCat.timer * 10.5) * 4.4;
-    const clothY = -ry * 1.36 + Math.sin(cabCat.timer * 10.5) * 3.1;
+    const ws = cabCat.wipeSide || 1;
+    const wyOff = cabCat.wipeYOff || 0;
+    const clothX = ws * (rx * 0.92 + Math.cos(cabCat.timer * 10.5) * 4.4);
+    const clothY = -ry * 1.32 + wyOff + Math.sin(cabCat.timer * 10.5) * 3.0;
     ctx.save();
     ctx.translate(clothX, clothY);
-    ctx.rotate(Math.sin(cabCat.timer * 10.5) * 0.28);
+    ctx.rotate(ws * Math.sin(cabCat.timer * 10.5) * 0.28);
     ctx.fillStyle = "#FFF8E4";
     ctx.strokeStyle = outlineCol;
     ctx.lineWidth = 1.45;
@@ -3647,7 +3702,7 @@ function updateAndDrawCabinetCat(dt) {
   }
 
   // 2 trái tim nhỏ trên 2 tay khi tung tim ("love") y hệt mèo kệ sách!
-  if (cabCat.phase === "sit" && !isDizzy && cabCat.watchUp < 0.25 && cabCat.mood === "love" && typeof drawNoriHeart === "function") {
+  if (cabCat.phase === "sit" && !isDizzy && cabCat.watchMix < 0.18 && cabCat.mood === "love" && typeof drawNoriHeart === "function") {
     const armWave = Math.sin(cabCat.clock * 16) * 1.6;
     const ha = Math.min(1, cabCat.moodTimer * 1.5);
     drawNoriHeart(ctx, -rx * 1.15, -ry * 1.24 + armWave, 3.1, outlineCol, ha);
@@ -3687,6 +3742,7 @@ function updateAndDrawCabinetCat(dt) {
   } else {
     const isSit = cabCat.phase === "sit";
     const mood = cabCat.mood || "normal";
+    const isWatching = isSit && !isDizzy && cabCat.watchMix > 0.14;
     const lookX = isRunning
       ? cabCat.dir * 3.4
       : isGrabbing
@@ -3696,20 +3752,20 @@ function updateAndDrawCabinetCat(dt) {
       : isStartled
       ? cabCat.knockLookDir * 3.2
       : isWiping
-      ? 2.2 + Math.cos(cabCat.timer * 10.5) * 0.9
+      ? (cabCat.wipeSide || 1) * (2.2 + Math.cos(cabCat.timer * 10.5) * 0.9)
       : isPouncing
       ? (pT < 0.95 ? (cabCat.pounceMoteSide || -1) * 2.8 : 0)
-      : isSit && cabCat.watchUp > 0.08
-      ? cabCat.watchDir * 3.1
+      : isSit && cabCat.watchMix > 0.05
+      ? cabCat.watchDir * 3.5 * cabCat.watchMix
       : isSit && mood === "curious"
       ? cabCat.lookDir * 2.4
       : 0;
     const lookY = isPouncing && pT < 0.92
       ? -1.6 - pJump * 0.8
-      : isSit && cabCat.watchUp > 0.08
-      ? -1.4 * cabCat.watchUp
+      : isSit && cabCat.watchMix > 0.05
+      ? cabCat.watchY * 2.6 * cabCat.watchMix
       : isWiping
-      ? -0.7
+      ? Math.max(-1.6, Math.min(1.4, (cabCat.wipeYOff || 0) * 0.45))
       : 0;
 
     // VÒNG LÔNG BỤNG KHÁC MÀU Y HỆT BÊN TỦ SÁCH (vòng cung gọn dưới bụng, y = 1.5)
@@ -3892,7 +3948,7 @@ function updateAndDrawCabinetCat(dt) {
       ctx.quadraticCurveTo(-1.425, 2.7, 0, 1.0);
       ctx.quadraticCurveTo(1.425, 2.7, 2.85, 0.6);
       ctx.stroke();
-    } else if (isSit && mood === "love") {
+    } else if (isSit && !isWatching && mood === "love") {
       // TUNG TIM: mắt > < cười tít + miệng cười hồng rạng rỡ y hệt mèo kệ sách!
       ctx.strokeStyle = pal.mouthLine;
       ctx.lineWidth = 1.8;
@@ -3916,7 +3972,7 @@ function updateAndDrawCabinetCat(dt) {
       ctx.closePath();
       ctx.fill();
       ctx.stroke();
-    } else if (isSit && mood === "blep") {
+    } else if (isSit && !isWatching && mood === "blep") {
       // LÈ LƯỠI NHÁY MẮT (> o) y hệt mèo kệ sách!
       ctx.strokeStyle = pal.mouthLine;
       ctx.lineWidth = 1.75;
@@ -3966,7 +4022,7 @@ function updateAndDrawCabinetCat(dt) {
       ctx.ellipse(2.0 + lick, 2.5, 1.7, 2.0, 0.25, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
-    } else if ((isSit || cabCat.phase === "closeRest") && (mood === "happy" || mood === "proud")) {
+    } else if (((isSit && !isWatching) || cabCat.phase === "closeRest") && (mood === "happy" || mood === "proud")) {
       // MẮT CƯỜI VUI VẺ / TỰ HÀO (^ ^) + MIỆNG CƯỜI HÁ NHẸ
       ctx.strokeStyle = pal.mouthLine;
       ctx.lineWidth = 1.85;
@@ -3987,7 +4043,7 @@ function updateAndDrawCabinetCat(dt) {
       ctx.quadraticCurveTo(-1.425, 2.8, 0, 1.1);
       ctx.quadraticCurveTo(1.425, 2.8, 2.85, 0.8);
       ctx.stroke();
-    } else if (isSit && mood === "sleepy") {
+    } else if (isSit && !isWatching && mood === "sleepy") {
       // MẮT LIM DIM + NGÁP NHẸ BUỒN NGỦ
       ctx.strokeStyle = pal.mouthLine;
       ctx.lineWidth = 1.7;
@@ -4006,11 +4062,18 @@ function updateAndDrawCabinetCat(dt) {
       ctx.lineWidth = 1.3;
       ctx.stroke();
     } else {
-      // MẮT TRÒN (thêm hiệu ứng lấp lánh sao khi mood === "sparkle", hoặc liếc tò mò khi "curious")
-      const isSparkle = (isSit && mood === "sparkle") || isRunning;
+      // MẮT TRÒN (đồng bộ di chuyển 2D lên/xuống/trái/phải theo tay người dùng!)
+      const isSparkle = (isSit && !isWatching && mood === "sparkle") || isRunning;
       const rX = isSparkle ? 2.2 : 2.05;
       const rY = isSparkle ? 2.45 : 2.3;
-      const fDir = isRunning ? cabCat.dir : isGrabbing ? 1 : (isSit && mood === "curious" ? cabCat.lookDir : 0);
+      const fDir = isRunning
+        ? cabCat.dir
+        : isGrabbing
+        ? 1
+        : isWatching
+        ? cabCat.watchDir * cabCat.watchMix
+        : (isSit && mood === "curious" ? cabCat.lookDir : 0);
+      const fDirY = isWatching ? cabCat.watchY * cabCat.watchMix : 0;
       [-5.8, 5.8].forEach((ex) => {
         const ey = -0.2;
         if (pal.isBlack) {
@@ -4020,24 +4083,26 @@ function updateAndDrawCabinetCat(dt) {
           ctx.fill();
           ctx.fillStyle = "#1D1F28";
           ctx.beginPath();
-          ctx.ellipse(ex + fDir * 0.35, ey, rX * 0.65, rY * 0.68, 0, 0, Math.PI * 2);
+          ctx.ellipse(ex + fDir * 0.58, ey + fDirY * 0.68, rX * 0.65, rY * 0.68, 0, 0, Math.PI * 2);
           ctx.fill();
           ctx.fillStyle = "#FFFFFF";
           ctx.beginPath();
-          ctx.arc(ex - rX * 0.34, ey - rY * 0.34, isSparkle ? 0.85 : 0.65, 0, Math.PI * 2);
+          ctx.arc(ex - rX * 0.28 + fDir * 0.42, ey - rY * 0.28 + fDirY * 0.52, isSparkle ? 0.85 : 0.65, 0, Math.PI * 2);
           ctx.fill();
         } else {
+          const eShiftX = fDir * 0.48;
+          const eShiftY = fDirY * 0.65;
           ctx.fillStyle = pal.eye;
           ctx.beginPath();
-          ctx.ellipse(ex, ey, rX, rY, 0, 0, Math.PI * 2);
+          ctx.ellipse(ex + eShiftX, ey + eShiftY, rX, rY, 0, 0, Math.PI * 2);
           ctx.fill();
           ctx.fillStyle = pal.eyeShine || "#FFFFFF";
           ctx.beginPath();
-          ctx.arc(ex - rX * 0.32 + fDir * 0.25, ey - rY * 0.34, isSparkle ? 0.85 : 0.65, 0, Math.PI * 2);
+          ctx.arc(ex + eShiftX - rX * 0.28 + fDir * 0.28, ey + eShiftY - rY * 0.28 + fDirY * 0.34, isSparkle ? 0.85 : 0.65, 0, Math.PI * 2);
           ctx.fill();
           if (isSparkle) {
             ctx.beginPath();
-            ctx.arc(ex + rX * 0.28, ey + rY * 0.32, 0.45, 0, Math.PI * 2);
+            ctx.arc(ex + eShiftX + rX * 0.28, ey + eShiftY + rY * 0.32, 0.45, 0, Math.PI * 2);
             ctx.fill();
           }
         }
@@ -4045,7 +4110,7 @@ function updateAndDrawCabinetCat(dt) {
 
       ctx.strokeStyle = pal.mouthLine;
       ctx.lineWidth = 1.55;
-      if (isSit && mood === "curious") {
+      if (isSit && !isWatching && mood === "curious") {
         // Miệng "o" nhỏ ngơ ngác + dấu ? nhỏ
         ctx.beginPath();
         ctx.arc(0, 1.8, 1.35, 0, Math.PI * 2);
@@ -4140,6 +4205,8 @@ function resumeCabinetOrbitIfVisible() {
       cabCat.bellyTimer <= 0 &&
       cabCat.dizzyTimer <= 0 &&
       cabCat.evalNod <= 0 &&
+      !cabCat.ptrActive &&
+      cabCat.watchMix < 0.02 &&
       cabCat.mood === "normal" &&
       (!cabCat.particles || cabCat.particles.length === 0);
     if (isIdleClosed && now - lastTs < 48) {
@@ -4332,13 +4399,8 @@ function renderMerch() {
     `Đã có ${totalOwnedAll} · Săn ${totalHuntAll}`;
 
   const list = state.giftGroups.filter((g) => {
-    if (filters.merchPub !== "Tất cả") {
-      const known = ["Trẻ", "Kim Đồng", "IPM", "Nhã Nam"];
-      if (filters.merchPub === "Khác") {
-        if (known.includes(g.publisher)) return false;
-      } else if (g.publisher !== filters.merchPub) {
-        return false;
-      }
+    if (filters.merchPub !== "Tất cả" && !matchPublisherFilter(g.publisher, filters.merchPub)) {
+      return false;
     }
     if (q) {
       const giftNames = (g.gifts || []).map((it) => `${it.name} ${it.note || ""}`).join(" ");
@@ -4536,6 +4598,7 @@ function renderMerch() {
           cabCat.lastEvalKey = "";
           cabCat.dizzyTimer = 0;
           cabCat.spinAccum = 0;
+          cabCat.ptrActive = false;
           cabCat.wipeCD = 8.5 + Math.random() * 6.0;
           if (state.catEnabled !== false && isCatSoundOn()) SFX.catGlassClose();
           else SFX.close();
@@ -4631,12 +4694,32 @@ function renderMerch() {
       setTimeout(() => { try { ring.remove(); } catch {} }, 540);
     };
 
+    const syncCabCatPointer = (clientX, clientY, rectOverride = null) => {
+      if (state.catEnabled === false) return;
+      const rect = rectOverride || doorStageRect || stageEl.getBoundingClientRect();
+      const sw = Math.max(1, rect.width);
+      const sh = Math.max(1, rect.height);
+      const relX = clientX - rect.left;
+      const relY = clientY - rect.top;
+      const catX = cabCat.w >= 40 ? cabCat.x : sw - 44;
+      const midY = sh * 0.50;
+      const rawY = relY < midY
+        ? (relY - midY) / Math.max(60, midY)
+        : (relY - midY) / Math.max(50, sh * 0.40);
+      cabCat.ptrActive = true;
+      cabCat.ptrNormX = Math.max(-1, Math.min(1, (relX - catX) / Math.max(85, sw * 0.35)));
+      cabCat.ptrNormY = Math.max(-1, Math.min(1, rawY));
+    };
+
     stageEl.addEventListener("pointerdown", (e) => {
       if (activePtrId !== null) return;
       const rect = stageEl.getBoundingClientRect();
       const relX = e.clientX - rect.left;
       const relY = e.clientY - rect.top;
       const sw = Math.max(1, rect.width);
+      if (state.catEnabled !== false) {
+        syncCabCatPointer(e.clientX, e.clientY, rect);
+      }
 
       if (!cabinetIsOpen) {
         // Khi tủ đóng & có Nori: ghi nhận cú chạm nhẹ (gõ kính) mà vẫn giữ nguyên vuốt dọc cuộn trang!
@@ -4694,6 +4777,11 @@ function renderMerch() {
     });
 
     stageEl.addEventListener("pointermove", (e) => {
+      if (state.catEnabled !== false) {
+        if (e.pointerId === activePtrId || e.pointerId === knockPtrId || e.pointerType === "mouse") {
+          syncCabCatPointer(e.clientX, e.clientY, e.pointerId === activePtrId ? doorStageRect : null);
+        }
+      }
       if (e.pointerId !== activePtrId) return;
       const now = performance.now();
       const dt = Math.max(0.008, (now - lastMoveTs) / 1000);
@@ -4841,6 +4929,7 @@ function renderMerch() {
     };
 
     stageEl.addEventListener("pointerup", (e) => {
+      if (e.pointerType !== "mouse") cabCat.ptrActive = false;
       if (knockPtrId !== null && e.pointerId === knockPtrId) {
         knockPtrId = null;
         if (!cabinetIsOpen && state.catEnabled !== false) {
@@ -4856,11 +4945,17 @@ function renderMerch() {
       finishDrag(e, false);
     });
     stageEl.addEventListener("pointercancel", (e) => {
+      cabCat.ptrActive = false;
       if (knockPtrId !== null && e.pointerId === knockPtrId) {
         knockPtrId = null;
         return;
       }
       finishDrag(e, true);
+    });
+    stageEl.addEventListener("pointerleave", (e) => {
+      if (activePtrId === null && knockPtrId === null) {
+        cabCat.ptrActive = false;
+      }
     });
 
     const itemEls = [...stageEl.querySelectorAll(".cabinet-item")];
@@ -5014,11 +5109,7 @@ function openGiftGroupForm(groupId = null) {
       </div>
       <div class="field">
         <label>Nhà xuất bản</label>
-        <select name="publisher" id="ggPubSelect">
-          ${["Trẻ", "Kim Đồng", "IPM", "Nhã Nam", "Khác"]
-            .map((p) => `<option value="${p}" ${g?.publisher === p ? "selected" : ""}>${p}</option>`)
-            .join("")}
-        </select>
+        ${renderPublisherSelectFieldHtml({ name: "publisher", id: "ggPubSelect", selected: g?.publisher || state.lastEntry?.publisher || "Kim Đồng" })}
       </div>
       <div class="field">
         <label>Ảnh đại diện bộ (tuỳ chọn)</label>
@@ -5071,6 +5162,7 @@ function openGiftGroupForm(groupId = null) {
   openModal(g ? "Sửa truyện/sách có quà" : "Tạo manga / sách có quà", html, (body) => {
     const titleInput = body.querySelector("#ggTitleInput");
     const pubSel = body.querySelector("#ggPubSelect");
+    wirePublisherSelectField(body);
     const previewEl = body.querySelector("#ggCoverPreview");
     const clearBtn = body.querySelector("#clearGgCoverBtn");
 
@@ -5142,7 +5234,7 @@ function openGiftGroupForm(groupId = null) {
         if (!s) return;
         titleInput.value = s.title;
         if (ggPosTitleEl) ggPosTitleEl.textContent = s.title;
-        pubSel.value = s.publisher || "Khác";
+        setPublisherSelectValue(pubSel, s.publisher || "Khác");
         if (s.cover) {
           isCustomCover = false;
           isCustomPosY = false;
@@ -5202,10 +5294,11 @@ function openGiftGroupForm(groupId = null) {
       const fd = new FormData(e.target);
       const title = fd.get("title").trim();
       if (!title) return;
+      const resolvedPub = resolvePublisherSelectValue(pubSel, "Khác");
       if (g) {
         pushUndo(`sửa bộ quà "${g.title}"`);
         g.title = title;
-        g.publisher = fd.get("publisher");
+        g.publisher = resolvedPub;
         g.note = fd.get("note").trim();
         g.cover = isCustomCover ? currentCover : "";
         g.customCover = isCustomCover && Boolean(currentCover);
@@ -5221,7 +5314,7 @@ function openGiftGroupForm(groupId = null) {
         const newG = {
           id: uid(),
           title,
-          publisher: fd.get("publisher"),
+          publisher: resolvedPub,
           cover: isCustomCover ? currentCover : "",
           customCover: isCustomCover && Boolean(currentCover),
           coverPosY: currentCoverPosY,
@@ -5719,12 +5812,7 @@ function renderNews() {
   const dot = document.getElementById("newsDot");
   if (dot) dot.classList.toggle("show", totalMissingVols > 0 || allWishlist.length > 0);
 
-  const matchPub = (pub) => {
-    if (filters.newsPub === "Tất cả") return true;
-    const known = ["Trẻ", "Kim Đồng", "IPM", "Nhã Nam"];
-    if (filters.newsPub === "Khác") return !known.includes(pub);
-    return pub === filters.newsPub;
-  };
+  const matchPub = (pub) => matchPublisherFilter(pub, filters.newsPub);
 
   const filteredGaps = allGaps.filter((g) => {
     if (!matchPub(g.publisher)) return false;
@@ -5949,11 +6037,7 @@ function openManualPinForm(editId = null) {
       <div class="form-row-2">
         <div class="field">
           <label>Nhà xuất bản</label>
-          <select name="publisher" id="pinPubSel">
-            ${["Kim Đồng", "Trẻ", "IPM", "Nhã Nam", "Khác"]
-              .map((p) => `<option value="${p}" ${(existing?.publisher || matchedInit?.publisher || "Kim Đồng") === p ? "selected" : ""}>${p}</option>`)
-              .join("")}
-          </select>
+          ${renderPublisherSelectFieldHtml({ name: "publisher", id: "pinPubSel", selected: existing?.publisher || matchedInit?.publisher || "Kim Đồng" })}
         </div>
         <div class="field">
           <label>Loại kèo</label>
@@ -6038,6 +6122,7 @@ function openManualPinForm(editId = null) {
     const titleIn = body.querySelector("#pinTitleInput");
     const titleLbl = body.querySelector("#pinTitleLabel");
     const pubSel = body.querySelector("#pinPubSel");
+    wirePublisherSelectField(body);
     const typeSel = body.querySelector("#pinTypeSel");
     const secSel = body.querySelector("#pinSecSel");
     const volIn = body.querySelector("#pinTargetVolIn");
@@ -6051,7 +6136,7 @@ function openManualPinForm(editId = null) {
 
       if (sObj) {
         if (fromUserChange) {
-          pubSel.value = ["Kim Đồng", "Trẻ", "IPM", "Nhã Nam", "Khác"].includes(sObj.publisher) ? sObj.publisher : "Khác";
+          setPublisherSelectValue(pubSel, sObj.publisher || "Khác");
           if (!titleIn.value.trim() || titleIn.dataset.autoFilled === "1") {
             titleIn.value = sObj.title;
             titleIn.dataset.autoFilled = "1";
@@ -6163,7 +6248,7 @@ function openManualPinForm(editId = null) {
         linkedSeriesTitle: sObj ? sObj.title : "",
         linkedSectionName: String(fd.get("linkedSectionName") || "Bản thường").trim(),
         targetVol,
-        publisher: fd.get("publisher"),
+        publisher: resolvePublisherSelectValue(pubSel, "Khác"),
         type: fd.get("type"),
         channel: "Wishlist",
         releaseDate: fd.get("releaseDate") || "",
@@ -6614,7 +6699,8 @@ function renderSpending(animateSpending = false) {
   let saleCover = 0;
   let salePaid = 0;
   let merchPaid = 0;
-  const pubTotals = { Trẻ: 0, "Kim Đồng": 0, IPM: 0, "Nhã Nam": 0, Khác: 0 };
+  const pubTotals = {};
+  getAllPublishers().forEach((p) => { pubTotals[p] = 0; });
   const catTotals = { Manga: 0, "Light Novel": 0, Sách: 0, Artbook: 0, "Quà & Đồ": 0 };
   const monthTotals = {};
 
@@ -6633,7 +6719,8 @@ function renderSpending(animateSpending = false) {
   let legacyPaid = 0;
 
   state.series.forEach((s) => {
-    const pubKey = pubTotals.hasOwnProperty(s.publisher) ? s.publisher : "Khác";
+    const pubKey = findCanonicalPublisher(s.publisher);
+    if (!pubTotals.hasOwnProperty(pubKey)) pubTotals[pubKey] = 0;
     const catKey = catTotals.hasOwnProperty(s.category) ? s.category : "Sách";
     getAllSeriesVolumes(s).forEach((v) => {
       const p = Number(v.paidPrice) || 0;
@@ -6657,7 +6744,8 @@ function renderSpending(animateSpending = false) {
   });
 
   state.giftGroups.forEach((g) => {
-    const pubKey = pubTotals.hasOwnProperty(g.publisher) ? g.publisher : "Khác";
+    const pubKey = findCanonicalPublisher(g.publisher);
+    if (!pubTotals.hasOwnProperty(pubKey)) pubTotals[pubKey] = 0;
     (g.gifts || []).forEach((m) => {
       const p = Number(m.price) || 0;
       merchPaid += p;
@@ -7032,6 +7120,16 @@ function openSettingsModal() {
 
       <div class="divider"></div>
       <div class="field">
+        <label>Nhà xuất bản tự thêm (chọn được ở mọi mục & thanh lọc)</label>
+        <div style="display:flex; gap:6px;">
+          <input id="setCustomPubIn" type="text" placeholder="VD: Skybooks, Amak, Tsuki, Wings..." style="flex:1;" />
+          <button type="button" class="btn btn-sm btn-primary" id="setAddCustomPubBtn">+ Thêm NXB</button>
+        </div>
+        <div class="preset-chips" id="setCustomPubList" style="margin-top:7px;"></div>
+      </div>
+
+      <div class="divider"></div>
+      <div class="field">
         <label>Gemini API Key (miễn phí — dùng cho tính năng Tạo bìa AI)</label>
         <input id="setGeminiKey" type="password" autocomplete="off" value="${esc(state.geminiApiKey || "")}" placeholder="AIzaSy..." />
         <div class="small-muted" style="margin-top:4px;">
@@ -7173,6 +7271,64 @@ function openSettingsModal() {
         setTimeout(() => SFX.catPurr(0.45), 340);
       });
     }
+
+    const setCustomPubIn = body.querySelector("#setCustomPubIn");
+    const setAddCustomPubBtn = body.querySelector("#setAddCustomPubBtn");
+    const setCustomPubList = body.querySelector("#setCustomPubList");
+    const renderSettingsCustomPubs = () => {
+      if (!setCustomPubList) return;
+      const customList = getCustomPublishers();
+      const explicitSet = new Set((state.customPublishers || []).map((p) => normVN(p)));
+      if (!customList.length) {
+        setCustomPubList.innerHTML = `<span class="small-muted">Chưa có NXB tự thêm (mặc định: Trẻ, Kim Đồng, IPM, Nhã Nam, Khác).</span>`;
+        return;
+      }
+      setCustomPubList.innerHTML = customList
+        .map((p) => {
+          const canDel = explicitSet.has(normVN(p));
+          return `<span class="tag" style="gap:5px; height:26px; padding:0 8px; font-size:11.5px;">
+            <span>${esc(p)}</span>
+            ${canDel ? `<button type="button" data-del-cpub="${esc(p)}" style="font-weight:700; color:var(--danger); line-height:1; padding:0 2px;" title="Xoá khỏi danh sách NXB tự thêm">×</button>` : ""}
+          </span>`;
+        })
+        .join("");
+      setCustomPubList.querySelectorAll("[data-del-cpub]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const name = btn.dataset.delCpub;
+          removeCustomPublisher(name);
+          saveState();
+          renderPublisherFilterChips();
+          renderSettingsCustomPubs();
+          SFX.del();
+          showToast(`Đã bỏ NXB "${name}" khỏi danh sách tự thêm.`);
+        });
+      });
+    };
+    const commitSettingsCustomPub = () => {
+      const raw = (setCustomPubIn?.value || "").trim().replace(/\s+/g, " ");
+      if (!raw) {
+        SFX.error();
+        showToast("Hãy nhập tên NXB trước nhé.");
+        return;
+      }
+      const saved = registerCustomPublisher(raw);
+      setCustomPubIn.value = "";
+      saveState();
+      renderPublisherFilterChips();
+      renderSettingsCustomPubs();
+      SFX.pop();
+      showToast(`Đã thêm NXB "${saved}" — chọn được ở mọi mục!`);
+    };
+    if (setAddCustomPubBtn) setAddCustomPubBtn.addEventListener("click", commitSettingsCustomPub);
+    if (setCustomPubIn) {
+      setCustomPubIn.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          commitSettingsCustomPub();
+        }
+      });
+    }
+    renderSettingsCustomPubs();
 
     const keyIn = body.querySelector("#setGeminiKey");
     body.querySelector("#toggleGeminiKeyBtn").addEventListener("click", (e) => {
