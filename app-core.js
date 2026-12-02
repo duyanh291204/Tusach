@@ -16,13 +16,10 @@ const DEFAULT_STATE = {
   catSoundEnabled: true,
   catCoat: "blue", // "blue" | "yellow" | "gray" | "white" | "black"
   soundEnabled: true,
-  aiPrecision: "accurate",
   bookView: "grid",
   merchView: "list", // "list" | "gallery"
   volView: "cards", // "cards" | "compact"
   budgetLimit: 1000000,
-  geminiApiKey: "",
-  geminiModel: "",
   cloudUrl: "",
   cloudAnonKey: "",
   cloudLastSyncAt: "",
@@ -410,7 +407,6 @@ function writeTextOnlyShadow(snapshot) {
     }
     const shadow = {
       ...snapshot,
-      geminiApiKey: "",
       cloudUrl: "",
       cloudAnonKey: "",
       images: {},
@@ -1086,7 +1082,7 @@ function fetchWithTimeout(url, opts = {}, ms = 15000) {
 }
 
 function keepLocalSecrets(next) {
-  ["cloudUrl", "cloudAnonKey", "geminiApiKey", "geminiModel"].forEach((k) => {
+  ["cloudUrl", "cloudAnonKey"].forEach((k) => {
     next[k] = state[k] || next[k] || "";
   });
   return next;
@@ -3392,34 +3388,24 @@ document.addEventListener("keydown", (e) => {
   const findTargetFileInput = (targetEl) => {
     if (!modalBodyEl || modalBodyEl.querySelector("#baiModalRoot")) return null;
 
-    // 1. Nếu thả đúng vào 1 slot cụ thể trong Tạo bìa AI (Bìa trước / Bìa sau / Cả kệ)
-    const qcSlot = targetEl?.closest?.(".qc-slot");
-    if (qcSlot) {
-      const libIn = qcSlot.querySelector('input[type="file"]:not([capture])') || qcSlot.querySelector('input[type="file"]');
-      if (libIn) return { input: libIn, highlight: qcSlot.querySelector(".qc-preview") || qcSlot };
-    }
-
-    // 2. Nếu thả vào khung cover-preview-wrap (Sửa bộ, Sửa mục, Sửa tập, Thêm nhiều tập, Sửa bộ quà, Sửa món quà)
+    // 1. Nếu thả vào khung cover-preview-wrap (Sửa bộ, Sửa mục, Sửa tập, Thêm nhiều tập, Sửa bộ quà, Sửa món quà)
     const covWrap = targetEl?.closest?.(".cover-preview-wrap");
     if (covWrap) {
       const inp = covWrap.querySelector('input[type="file"][accept*="image"]');
       if (inp) return { input: inp, highlight: covWrap.querySelector(".cover-preview, .merch-preview") || covWrap };
     }
 
-    // 3. Fallback: tìm input ảnh đang hiển thị đầu tiên trong modal (VD: flipPhotoInput ở màn hình Lật bìa 3D, hoặc bất kỳ form sửa nào)
+    // 2. Fallback: tìm input ảnh đang hiển thị đầu tiên trong modal (VD: flipPhotoInput ở màn hình Lật bìa 3D, hoặc bất kỳ form sửa nào)
     const allInputs = [...modalBodyEl.querySelectorAll('input[type="file"][accept*="image"]')];
     const visibleInput =
       allInputs.find((inp) => {
-        const pane = inp.closest("#qcSinglePane, #qcShelfPane, #qcMultiPane, #seriesForm, #batchSeriesForm");
+        const pane = inp.closest("#seriesForm, #batchSeriesForm");
         if (pane && pane.style.display === "none") return false;
         return !inp.hasAttribute("capture");
       }) || allInputs[0];
 
     if (!visibleInput) return null;
-    const hl =
-      modalBodyEl.querySelector(".flip3d-stage, .cover-preview, .merch-preview") ||
-      visibleInput.closest(".qc-slot")?.querySelector(".qc-preview") ||
-      null;
+    const hl = modalBodyEl.querySelector(".flip3d-stage, .cover-preview, .merch-preview") || null;
     return { input: visibleInput, highlight: hl };
   };
 

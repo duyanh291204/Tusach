@@ -1,335 +1,10 @@
 "use strict";
 
-/* ===== ai-cover.js ===== */
+/* ===== ai-paste.js ===== */
 
 // ============================
-// TẠO BÌA AI CHUẨN XÁC & TIẾT KIỆM API
-// - Ưu tiên model Flash đầy đủ + bật thinking vừa đủ để đọc kỹ chữ Việt, số tập, giá bìa & gáy sách
-// - Tự gom 5 ảnh / 1 lượt gọi API ở chế độ Nhiều ảnh AI (tiết kiệm 5× lượt API)
-// - Tự đổi model dự phòng khi chạm giới hạn 429 + cache kết quả theo mã ảnh (quét lại tốn 0 API)
+// NHẬP SÁCH TỪ AI CHAT (GEMINI / CHATGPT) — KHÔNG CẦN API KEY, 0 LỖI 429, ĐỌC FULL THÔNG TIN
 // ============================
-const GEMINI_FALLBACK_ACCURATE = [
-  "gemini-2.5-flash",
-  "gemini-flash-latest",
-  "gemini-3-flash-preview",
-  "gemini-3.0-flash",
-  "gemini-2.5-flash-lite",
-  "gemini-flash-lite-latest",
-];
-const GEMINI_FALLBACK_FAST = [
-  "gemini-2.5-flash-lite",
-  "gemini-flash-lite-latest",
-  "gemini-2.5-flash",
-  "gemini-flash-latest",
-  "gemini-3-flash-preview",
-];
-const MULTI_AI_BATCH_SIZE = 5;
-
-let discoveredGeminiModelsCache = { keyHash: "", accurate: [], fast: [], at: 0 };
-const _geminiModelCooldowns = new Map(); // model -> timestamp hết phạt 429
-const _geminiNoThinkingModels = new Set(); // model không hỗ trợ thinkingConfig.thinkingBudget
-const _aiResultCache = new Map(); // cacheKey -> parsed result (0 API call nếu quét lại)
-function setAiResultCache(key, val) {
-  if (_aiResultCache.size >= 60) {
-    const oldest = _aiResultCache.keys().next().value;
-    if (oldest !== undefined) _aiResultCache.delete(oldest);
-  }
-  _aiResultCache.set(key, val);
-}
-
-function getAiPrecisionMode() {
-  return state.aiPrecision === "fast" ? "fast" : "accurate";
-}
-
-function rankGeminiModelName(name, preferAccurate = true) {
-  const low = name.toLowerCase();
-  if (
-    /embedding|aqa|imagen|veo|tts|audio|robotics|computer-use|deep-research|lyria|gemma|learnlm|vision-001|gemini-1\.|gemini-2\.0-flash(?:-001|-exp)?$/i.test(
-      low
-    )
-  ) {
-    return -1;
-  }
-  if (!low.startsWith("gemini-")) return -1;
-  let score = 100;
-  if (preferAccurate) {
-    // Ưu tiên Full Flash (đọc ảnh cực nét, ít ảo giác) -> Flash-Lite làm dự phòng khi Flash hết quota -> Pro
-    if (low.includes("flash") && !low.includes("lite")) score += 740;
-    else if (low.includes("flash-lite")) score += 420;
-    else if (low.includes("pro")) score += 360;
-  } else {
-    if (low.includes("flash-lite")) score += 720;
-    else if (low.includes("flash")) score += 520;
-    else if (low.includes("pro")) score += 120;
-  }
-
-  if (low.includes("latest")) score += 60;
-  const verMatch = low.match(/gemini-(\d+)(?:\.(\d+))?/);
-  if (verMatch) {
-    const maj = Number(verMatch[1]) || 0;
-    const min = Number(verMatch[2]) || 0;
-    score += maj * 55 + min * 10;
-  }
-  if (low.includes("preview") || low.includes("exp")) score -= 35;
-  if (low.includes("thinking")) score -= 180;
-  return score;
-}
-
-async function discoverActiveGeminiModels(apiKey, forceRefresh = false, preferAccurate = true) {
-  const key = String(apiKey || "").trim();
-  const kHash = hashStringFast(key);
-  const now = Date.now();
-  const modeKey = preferAccurate ? "accurate" : "fast";
-
-  if (
-    !forceRefresh &&
-    discoveredGeminiModelsCache.keyHash === kHash &&
-    discoveredGeminiModelsCache[modeKey].length &&
-    now - discoveredGeminiModelsCache.at < 1000 * 60 * 360
-  ) {
-    return discoveredGeminiModelsCache[modeKey];
-  }
-
-  const fallbacks = preferAccurate ? GEMINI_FALLBACK_ACCURATE : GEMINI_FALLBACK_FAST;
-  const savedModel = String(state.geminiModel || "").trim();
-  const savedMatchesMode =
-    savedModel &&
-    rankGeminiModelName(savedModel, preferAccurate) > 0 &&
-    (!preferAccurate || !savedModel.toLowerCase().includes("lite"));
-
-  if (!forceRefresh && savedMatchesMode) {
-    const list = [savedModel, ...fallbacks.filter((m) => m !== savedModel)].slice(0, 6);
-    discoveredGeminiModelsCache = {
-      ...discoveredGeminiModelsCache,
-      keyHash: kHash,
-      [modeKey]: list,
-      at: now,
-    };
-    return list;
-  }
-
-  const foundAcc = [];
-  const foundFast = [];
-  try {
-    const res = await fetchWithTimeout(
-      `https://generativelanguage.googleapis.com/v1beta/models?pageSize=100`,
-      { cache: "no-store", headers: { "x-goog-api-key": key } },
-      10000
-    );
-    const data = await res.json().catch(() => ({}));
-    if (!res.ok) {
-      const msg = data?.error?.message || `HTTP ${res.status}`;
-      if (/API_KEY_INVALID|API key not valid|invalid api key/i.test(msg)) {
-        throw new Error("API Key không hợp lệ — kiểm tra lại Key đã dán trong Cài đặt.");
-      }
-    } else if (Array.isArray(data.models)) {
-      const scoredAcc = [];
-      const scoredFast = [];
-      for (const m of data.models) {
-        const methods = Array.isArray(m.supportedGenerationMethods) ? m.supportedGenerationMethods : [];
-        if (!methods.includes("generateContent")) continue;
-        const shortName = String(m.name || "").replace(/^models\//, "").trim();
-        const scA = rankGeminiModelName(shortName, true);
-        const scF = rankGeminiModelName(shortName, false);
-        if (scA > 0) scoredAcc.push({ name: shortName, score: scA });
-        if (scF > 0) scoredFast.push({ name: shortName, score: scF });
-      }
-      scoredAcc.sort((a, b) => b.score - a.score);
-      scoredFast.sort((a, b) => b.score - a.score);
-      scoredAcc.forEach((x) => { if (!foundAcc.includes(x.name)) foundAcc.push(x.name); });
-      scoredFast.forEach((x) => { if (!foundFast.includes(x.name)) foundFast.push(x.name); });
-    }
-  } catch (err) {
-    if (/API Key không hợp lệ/i.test(err?.message || "")) throw err;
-  }
-
-  const buildList = (found, fb) => {
-    const out = [];
-    found.forEach((m) => { if (!out.includes(m)) out.push(m); });
-    fb.forEach((m) => { if (!out.includes(m)) out.push(m); });
-    return out.slice(0, 6);
-  };
-
-  const accList = buildList(foundAcc, GEMINI_FALLBACK_ACCURATE);
-  const fastList = buildList(foundFast, GEMINI_FALLBACK_FAST);
-  discoveredGeminiModelsCache = { keyHash: kHash, accurate: accList, fast: fastList, at: now };
-  return preferAccurate ? accList : fastList;
-}
-
-function extractJsonFromText(rawText) {
-  const cleaned = String(rawText || "")
-    .replace(/^```(?:json)?\s*/i, "")
-    .replace(/\s*```$/i, "")
-    .trim();
-  try {
-    return JSON.parse(cleaned);
-  } catch {}
-  const firstBrace = cleaned.indexOf("{");
-  const firstBracket = cleaned.indexOf("[");
-  let start = -1;
-  let end = -1;
-  if (firstBracket !== -1 && (firstBrace === -1 || firstBracket < firstBrace)) {
-    start = firstBracket;
-    end = cleaned.lastIndexOf("]");
-  } else if (firstBrace !== -1) {
-    start = firstBrace;
-    end = cleaned.lastIndexOf("}");
-  }
-  if (start !== -1 && end > start) {
-    return JSON.parse(cleaned.slice(start, end + 1));
-  }
-  throw new Error("AI trả về sai định dạng JSON.");
-}
-
-// Nén ảnh nét cao cho AI đọc rõ chữ giá bìa, mã vạch NXB và gáy truyện
-async function prepareImageForAI(file, maxDim = 1400, quality = 0.88) {
-  const dataUrl = await compressImageFile(file, maxDim, maxDim, quality, true);
-  const commaIdx = dataUrl.indexOf(",");
-  const base64 = commaIdx !== -1 ? dataUrl.slice(commaIdx + 1) : dataUrl;
-  return {
-    dataUrl,
-    base64,
-    hash: hashStringFast(base64),
-    mimeType: "image/jpeg",
-  };
-}
-
-function getLibraryHintsForAI(limit = 150) {
-  return (state.series || []).slice(0, limit).map((s) => {
-    const al = (s.aliases || "").trim();
-    return al ? `${s.title} (${al})` : s.title;
-  });
-}
-
-// Gọi Gemini thông minh: bật thinking vừa đủ để đọc chuẩn xác + tự xoay vòng model dự phòng khi gặp 429
-async function callGeminiFastJson(apiKey, parts, opts = {}) {
-  const key = String(apiKey || "").trim();
-  if (!key) throw new Error("Chưa nhập Gemini API Key.");
-
-  const options = typeof opts === "number" ? { maxTokens: opts } : opts || {};
-  const preferAccurate = options.accurate !== undefined ? options.accurate : getAiPrecisionMode() === "accurate";
-  const thinkingBudget = preferAccurate ? (options.thinkingBudget ?? 512) : 0;
-  const maxTokens = options.maxTokens || (preferAccurate ? 1600 : 700);
-  const responseSchema = options.responseSchema || null;
-  const timeoutMs = options.timeoutMs || 15000;
-
-  const t0 = performance.now();
-  let modelsToTry = await discoverActiveGeminiModels(key, false, preferAccurate);
-
-  // Đẩy các model đang bị phạt 429 xuống cuối danh sách để ưu tiên model còn hạn mức
-  const now = Date.now();
-  const sortReadyFirst = (list) => [
-    ...list.filter((m) => (_geminiModelCooldowns.get(m) || 0) <= now),
-    ...list.filter((m) => (_geminiModelCooldowns.get(m) || 0) > now),
-  ];
-  modelsToTry = sortReadyFirst(modelsToTry);
-
-  let firstMeaningfulErr = "";
-  let lastErr = "Không kết nối được Gemini API.";
-  let triedFreshDiscovery = false;
-  let allRateLimited = true;
-
-  for (let i = 0; i < modelsToTry.length; i++) {
-    const model = modelsToTry[i];
-    const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
-
-    const genCfgs = [];
-    const baseCfg = {
-      temperature: 0.0,
-      maxOutputTokens: maxTokens,
-      responseMimeType: "application/json",
-    };
-    if (responseSchema) baseCfg.responseSchema = responseSchema;
-
-    if (/gemini-(?:2\.5|3)/i.test(model) && !_geminiNoThinkingModels.has(model)) {
-      genCfgs.push({ ...baseCfg, thinkingConfig: { thinkingBudget } });
-    }
-    genCfgs.push(baseCfg);
-
-    let retriedWithoutSchema = false;
-    for (let ci = 0; ci < genCfgs.length; ci++) {
-      const gCfg = genCfgs[ci];
-      try {
-        const res = await fetchWithTimeout(url, {
-          method: "POST",
-          headers: { "Content-Type": "application/json", "x-goog-api-key": key },
-          body: JSON.stringify({
-            contents: [{ parts }],
-            generationConfig: gCfg,
-          }),
-        }, timeoutMs);
-        const data = await res.json().catch(() => ({}));
-        if (!res.ok) {
-          const msg = data?.error?.message || `HTTP ${res.status}`;
-          lastErr = `[${model}] ${msg}`;
-          if (/API_KEY_INVALID|API key not valid|invalid api key/i.test(msg)) {
-            throw new Error("API Key không hợp lệ — kiểm tra lại Key trong Cài đặt.");
-          }
-          if (res.status === 400 && /thinking|unknown name|responseSchema|schema/i.test(msg)) {
-            if (/thinking/i.test(msg) && gCfg.thinkingConfig) {
-              _geminiNoThinkingModels.add(model);
-              continue;
-            }
-            if (gCfg.responseSchema && !retriedWithoutSchema) {
-              retriedWithoutSchema = true;
-              genCfgs.forEach((c) => { if (c.responseSchema) delete c.responseSchema; });
-              ci--;
-              continue;
-            }
-          }
-          if (res.status === 429) {
-            // Đánh dấu model này tạm nghỉ 65s và nhảy ngay sang model dự phòng tiếp theo!
-            _geminiModelCooldowns.set(model, Date.now() + 65000);
-            if (!firstMeaningfulErr) {
-              firstMeaningfulErr = "API Key chạm giới hạn lượt/phút (429) — đợi ~25 giây thử lại.";
-            }
-            break;
-          }
-          allRateLimited = false;
-          if (!firstMeaningfulErr && !/no longer available|not found|not supported/i.test(msg)) {
-            firstMeaningfulErr = lastErr;
-          }
-          if (!triedFreshDiscovery && i === 0 && /no longer available|not found/i.test(msg)) {
-            triedFreshDiscovery = true;
-            state.geminiModel = "";
-            modelsToTry = sortReadyFirst(await discoverActiveGeminiModels(key, true, preferAccurate));
-            i = -1;
-          }
-          break;
-        }
-
-        allRateLimited = false;
-        const respParts = data?.candidates?.[0]?.content?.parts || [];
-        const textParts = respParts.filter((p) => !p.thought && typeof p.text === "string");
-        const rawText = (textParts.length ? textParts : respParts)
-          .map((p) => p.text || "")
-          .join("\n")
-          .trim();
-        if (!rawText) {
-          lastErr = `[${model}] AI không trả về dữ liệu.`;
-          break;
-        }
-        const parsed = extractJsonFromText(rawText);
-        // Chỉ lưu làm model mặc định nếu khớp đúng chế độ đang chọn
-        if (preferAccurate && !model.toLowerCase().includes("lite") && state.geminiModel !== model) {
-          state.geminiModel = model;
-          saveState();
-        }
-        const elapsedSec = ((performance.now() - t0) / 1000).toFixed(1);
-        return { data: parsed, model, elapsedSec };
-      } catch (err) {
-        allRateLimited = false;
-        lastErr = err?.message || String(err);
-        if (err?.isTimeout || /API Key không hợp lệ/i.test(lastErr)) throw err;
-        break;
-      }
-    }
-  }
-  const finalErr = new Error(firstMeaningfulErr || lastErr);
-  if (allRateLimited) finalErr.isRateLimit = true;
-  throw finalErr;
-}
-
 function normalizeBookCategory(raw, fallback = null) {
   const cats = getBookCategories();
   const s = String(raw || "").trim();
@@ -359,178 +34,6 @@ function normalizeBookCategory(raw, fallback = null) {
   return findCanonicalBookCategory(fallback, cats[0]);
 }
 
-async function callGeminiReadCovers(apiKey, imagesList) {
-  if (!imagesList || !imagesList.length) throw new Error("Chưa có ảnh bìa nào để đọc.");
-  const precise = getAiPrecisionMode() === "accurate";
-  const cacheKey = `single_${precise ? "acc" : "fast"}_${imagesList.map((x) => x.hash || "").join("_")}`;
-  if (_aiResultCache.has(cacheKey)) {
-    return { ..._aiResultCache.get(cacheKey), _elapsedSec: "0.0", _cached: true };
-  }
-
-  const libHints = getLibraryHintsForAI(150);
-  const libHintBlock = libHints.length
-    ? `\nDANH SÁCH BỘ TRUYỆN/SÁCH ĐANG CÓ TRONG TỦ NGƯỜI DÙNG (nếu bìa thuộc bộ nào dưới đây, BẮT BUỘC dùng ĐÚNG tên bộ đó trong trường seriesTitle):\n- ${libHints.join("\n- ")}`
-    : "";
-
-  const promptText = `Bạn là chuyên gia kiểm định truyện tranh (manga/manhwa/manhua/comic), light novel và sách phát hành tại Việt Nam. Hãy dành thời gian SUY LUẬN THẬT KỸ từng chi tiết chữ, logo, số tập và giá trên ảnh bìa trước (và bìa sau nếu có) trước khi chốt JSON cuối cùng.
-
-QUY TRÌNH KIỂM TRA 5 BƯỚC (suy nghĩ kỹ trước khi xuất kết quả):
-- Bước 1 (Tên bộ): Đọc tên chính trên bìa, loại bỏ số tập/chữ "Tập X"/"Bản đặc biệt"/"Tái bản". So sánh kỹ với danh sách tủ sẵn có bên dưới — nếu là cùng một bộ (kể cả tên Việt vs tên Anh/Nhật) thì BẮT BUỘC trả ĐÚNG Y HỆT tên trong tủ.
-- Bước 2 (Số tập): Soi kỹ mọi góc bìa, vòng tròn, dưới tên truyện, trên gáy/obi để đọc đúng volumeNumber (đổi số La Mã I=1, II=2, III=3...; giữ .5 hoặc 0 nếu là ngoại truyện/tập 0). Kiểm tra chéo để KHÔNG nhầm số "Phần/Part", năm xuất bản hay độ tuổi (16+, 18+) thành số tập. Nếu sách 1 tập không đánh số thì trả 1.
-- Bước 3 (Tác giả, NXB & Nhà phát hành): Đọc tên tác giả in trên bìa. Nhận diện Nhà xuất bản (publisher, ưu tiên khớp: ${getAllPublishers().map((p) => `"${p}"`).join(" | ")} hoặc tên NXB in trên bìa như NXB Hà Nội, NXB Dân Trí, NXB Thế Giới...) theo logo + chữ NXB + đầu mã vạch: Kim Đồng (logo KĐ, 8935244/8935251/978-604-2), Trẻ (logo mặt trời/chữ Trẻ, 8934974), IPM (logo IPM, 8935250), Nhã Nam (logo con cá/Nhã Nam, 8935235). Đồng thời nhận diện Nhà phát hành / công ty sách (distributor: VD IPM, Nhã Nam, Amak, Hikari, Tsuki, Skybooks, Wings Books, Uranix, AZ Việt Nam, Thái Hà, First News, Quảng Văn...); nếu NXB tự phát hành (như Kim Đồng, Trẻ) hoặc không rõ thì để distributor là "".
-- Bước 4 (Giá bìa & Danh mục): Đọc chính xác từng chữ số ở dòng "Giá:" / "Giá bìa:" (VD: "45.000đ" -> 45000, "95.000 VNĐ" -> 95000, "35K" -> 35000). Nếu KHÔNG nhìn rõ chữ giá in trên ảnh thì trả 0, TUYỆT ĐỐI không tự đoán bừa. Chọn category khớp CHÍNH XÁC 1 trong các ngăn kệ của người dùng: ${getBookCategories().map((c) => `"${c}"`).join(" | ")}.
-- Bước 5 (Phiên bản & Ghi chú): Xác định editionHint ("Bản thường" | "Light Novel" | "Artbook" | "Limited" | "Boxset" | "Tái bản" | "Bìa cứng") và note (quà kèm/obi nếu thấy, không có để "").
-${libHintBlock}
-
-Chỉ trả về JSON:
-{"seriesTitle":"","volumeNumber":1,"author":"","publisher":"Kim Đồng","distributor":"","category":"${getBookCategories()[0]}","coverPrice":0,"editionHint":"Bản thường","note":""}`;
-
-  const parts = [{ text: promptText }];
-  imagesList.forEach((imgObj, idx) => {
-    parts.push({ text: idx === 0 ? "[Ảnh bìa 1]" : "[Ảnh bìa 2 (bìa sau)]" });
-    parts.push({ inline_data: { mime_type: imgObj.mimeType || "image/jpeg", data: imgObj.base64 } });
-  });
-
-  const res = await callGeminiFastJson(apiKey, parts, {
-    accurate: precise,
-    thinkingBudget: 512,
-    maxTokens: precise ? 1400 : 700,
-    timeoutMs: precise ? 35000 : 20000,
-  });
-  const out = { ...(res.data || {}), _model: res.model, _elapsedSec: res.elapsedSec };
-  setAiResultCache(cacheKey, out);
-  return out;
-}
-
-async function callGeminiReadShelfBatch(apiKey, imgObj) {
-  const precise = getAiPrecisionMode() === "accurate";
-  const cacheKey = `shelf_${precise ? "acc" : "fast"}_${imgObj.hash || ""}`;
-  if (_aiResultCache.has(cacheKey)) {
-    return { ..._aiResultCache.get(cacheKey), elapsedSec: "0.0", cached: true };
-  }
-
-  const libHints = getLibraryHintsForAI(150);
-  const libHintBlock = libHints.length
-    ? `\nCÁC BỘ ĐANG CÓ SẴN TRONG TỦ (ưu tiên khớp đúng tên nếu thấy trên gáy):\n- ${libHints.join("\n- ")}`
-    : "";
-
-  const promptText = `Bạn là chuyên gia kiểm kê kệ sách truyện tranh/light novel Việt Nam. Hãy dành thời gian SUY LUẬN SÂU, quét tuần tự TỪNG CUỐN MỘT từ trái sang phải (và từ tầng trên xuống tầng dưới nếu có nhiều tầng) để nhận diện chính xác 100%, không sót, không bịa.
-
-QUY TRÌNH QUÉT TỪNG GÁY SÁCH:
-1. Đếm và đọc từng gáy sách một theo đúng thứ tự vật lý trên kệ. Ghi nhận tên truyện in dọc/ngang trên gáy, số tập in ở trên/dưới gáy và logo NXB ở đầu/đáy gáy.
-2. Gom các cuốn liền kề cùng một bộ thành 1 mục trong "items":
-   - Xác định chuẩn xác fromVol (số tập nhỏ nhất nhìn thấy) và toVol (số tập lớn nhất nhìn thấy).
-   - Nếu chữ số bị mờ nhưng đếm chắc chắn được N cuốn cùng bộ đứng cạnh nhau -> đặt fromVol=1, toVol=N.
-   - Chú ý nhận diện hộp Boxset / bản dày (đọc số tập ghi trên hộp nếu có).
-3. Khớp tên bộ với DANH SÁCH TỦ SẴN CÓ bên dưới: nếu cùng bộ thì BẮT BUỘC trả đúng tên trong tủ.
-4. Nhận diện chuẩn publisher (ưu tiên: ${getAllPublishers().map((p) => `"${p}"`).join(" | ")}, hoặc tên NXB/đơn vị phát hành in trên gáy) và category khớp 1 trong các ngăn kệ: ${getBookCategories().map((c) => `"${c}"`).join(" | ")}.
-5. Rà soát lại một lượt toàn ảnh từ trái qua phải xem còn sót cuốn lẻ nào không trước khi xuất JSON.
-${libHintBlock}
-
-Trả về JSON:
-{"items":[{"seriesTitle":"Tên bộ","fromVol":1,"toVol":10,"publisher":"Kim Đồng","category":"${getBookCategories()[0]}","coverPrice":0}]}`;
-
-  const parts = [
-    { text: promptText },
-    { inline_data: { mime_type: imgObj.mimeType || "image/jpeg", data: imgObj.base64 } },
-  ];
-  const res = await callGeminiFastJson(apiKey, parts, {
-    accurate: precise,
-    thinkingBudget: 1536,
-    maxTokens: precise ? 4096 : 2500,
-    timeoutMs: 45000,
-  });
-  const list = Array.isArray(res.data) ? res.data : Array.isArray(res.data?.items) ? res.data.items : [];
-  const out = { items: list, model: res.model, elapsedSec: res.elapsedSec };
-  setAiResultCache(cacheKey, out);
-  return out;
-}
-
-async function testGeminiApiKey(apiKey) {
-  const key = String(apiKey || "").trim();
-  if (!key) throw new Error("Hãy dán API Key trước.");
-  const preferAccurate = getAiPrecisionMode() === "accurate";
-  const modelsToTry = await discoverActiveGeminiModels(key, true, preferAccurate);
-  let firstMeaningfulErr = "";
-  let lastErr = "Không kết nối được.";
-  for (const model of modelsToTry) {
-    try {
-      const res = await fetchWithTimeout(
-        `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json", "x-goog-api-key": key },
-          body: JSON.stringify({
-            contents: [{ parts: [{ text: "OK" }] }],
-            generationConfig: { maxOutputTokens: 8 },
-          }),
-        },
-        12000
-      );
-      const data = await res.json().catch(() => ({}));
-      if (res.ok) {
-        state.geminiModel = model;
-        return { ok: true, model };
-      }
-      const msg = data?.error?.message || `HTTP ${res.status}`;
-      lastErr = `[${model}] ${msg}`;
-      if (/API_KEY_INVALID|API key not valid|invalid api key/i.test(msg)) {
-        throw new Error("API Key không đúng.");
-      }
-      if (res.status === 429 && !firstMeaningfulErr) {
-        firstMeaningfulErr = "Key đúng nhưng đang chạm giới hạn miễn phí (429) — chờ 30s thử lại.";
-      }
-    } catch (e) {
-      lastErr = e?.message || String(e);
-      if (e?.isTimeout || /API Key không đúng/i.test(lastErr)) throw e;
-    }
-  }
-  throw new Error(firstMeaningfulErr || lastErr);
-}
-
-// Gom tối đa 5 ảnh bìa vào CÙNG 1 request API -> vừa chính xác cao vừa tiết kiệm 5× lượt API!
-async function callGeminiIdentifyCoversBatch(apiKey, batchAiObjs, existingTitlesList) {
-  const precise = getAiPrecisionMode() === "accurate";
-  const listStr = existingTitlesList.length
-    ? `\nDANH SÁCH BỘ TRUYỆN/SÁCH ĐANG CÓ TRONG TỦ (nếu ảnh khớp bộ nào dưới đây, BẮT BUỘC trả về ĐÚNG tên bộ trong tủ):\n- ${existingTitlesList.join("\n- ")}`
-    : "";
-
-  const promptText = `Bạn được gửi ${batchAiObjs.length} ảnh bìa truyện tranh/sách Việt Nam được đánh số từ Ảnh #1 đến Ảnh #${batchAiObjs.length}.
-Hãy đọc thật chính xác TỪNG ẢNH theo đúng số thứ tự index (1..${batchAiObjs.length}) và trả về mảng JSON "items" gồm ĐÚNG ${batchAiObjs.length} phần tử:
-
-QUY TẮC:
-- index: đúng số thứ tự ảnh (1..${batchAiObjs.length}).
-- seriesTitle: Tên bộ truyện/sách (bỏ số tập, bỏ "Bản đặc biệt/Tái bản"). Ưu tiên khớp đúng tên trong tủ bên dưới nếu cùng bộ.
-- volumeNumber: Số tập chính xác nhìn thấy trên bìa (số Ả Rập hoặc đổi từ số La Mã I=1, II=2...; nếu không có số tập trả 1). Đừng nhầm năm phát hành hay số phần (Part) với số tập.
-- publisher: ưu tiên ${getAllPublishers().map((p) => `"${p}"`).join(" | ")} (hoặc tên NXB ngắn gọn in trên bìa).
-- category: khớp 1 trong các ngăn kệ ${getBookCategories().map((c) => `"${c}"`).join(" | ")}.
-- coverPrice: Giá bìa số nguyên VNĐ nếu nhìn thấy trên bìa (không thấy trả 0, không bịa).
-${listStr}
-
-Trả về JSON:
-{"items":[{"index":1,"seriesTitle":"","volumeNumber":1,"publisher":"Kim Đồng","category":"${getBookCategories()[0]}","coverPrice":0}]}`;
-
-  const parts = [{ text: promptText }];
-  batchAiObjs.forEach((imgObj, i) => {
-    parts.push({ text: `[Ảnh #${i + 1}]` });
-    parts.push({ inline_data: { mime_type: imgObj.mimeType || "image/jpeg", data: imgObj.base64 } });
-  });
-
-  const res = await callGeminiFastJson(apiKey, parts, {
-    accurate: precise,
-    thinkingBudget: Math.min(1536, 320 * batchAiObjs.length),
-    maxTokens: precise ? 2800 : 1800,
-    timeoutMs: 45000,
-  });
-
-  const items = Array.isArray(res.data)
-    ? res.data
-    : Array.isArray(res.data?.items)
-    ? res.data.items
-    : [];
-  return { items, model: res.model, elapsedSec: res.elapsedSec };
-}
-
 function findMatchingSeriesByTitle(rawTitle) {
   const clean = normVN(rawTitle || "");
   if (!clean) return null;
@@ -550,7 +53,7 @@ function findMatchingSeriesByTitle(rawTitle) {
   });
   if (hit) return hit;
 
-  // 3. Khớp gần đúng (chứa nhau hoặc bỏ 's' cuối như "Gravity Falls" <-> "GRAVITY FALL")
+  // 3. Khớp gần đúng (chứa nhau hoặc bỏ 's' cuối)
   if (cleanCompact.length >= 4) {
     hit = state.series.find((s) => {
       const st = normVN(s.title);
@@ -566,1111 +69,618 @@ function findMatchingSeriesByTitle(rawTitle) {
   return null;
 }
 
-function openQuickCoverModal(initialTab = "single") {
-  let mode = initialTab === "shelf" ? "shelf" : initialTab === "multi" ? "multi" : "single"; // "single" | "shelf" | "multi"
-  let frontFile = null;
-  let frontCoverData = "";
-  let frontAiObj = null;
-  let backAiObj = null;
-  let backThumbData = "";
-  let shelfAiObj = null;
-  let shelfThumbData = "";
-  let multiFiles = []; // [{ file, url }]
-  let isReading = false;
-  let cancelMultiScan = false;
-  let cleanupProgTimers = null;
+function buildAiChatPrompt(includeLibrary = true) {
+  const cats = getBookCategories();
+  const pubs = getAllPublishers();
+  const dists = getAllDistributors();
+  const libTitles = includeLibrary
+    ? (state.series || []).map((s) => {
+        const al = (s.aliases || "").trim();
+        return al ? `${s.title} (${al})` : s.title;
+      })
+    : [];
 
-  const revokeMultiUrls = () => {
-    multiFiles.forEach((x) => {
-      try { URL.revokeObjectURL(x.url); } catch {}
-    });
-    multiFiles = [];
+  const libBlock = libTitles.length
+    ? `\nDANH SÁCH CÁC BỘ ĐANG CÓ SẴN TRONG TỦ CỦA TÔI (nếu sách/truyện trong ảnh thuộc bộ nào dưới đây, BẮT BUỘC ghi ĐÚNG Y HỆT tên bộ đó vào trường "title"):\n- ${libTitles.join("\n- ")}\n`
+    : "";
+
+  return `Bạn là trợ lý nhập liệu cho ứng dụng quản lý Tủ Sách cá nhân tại Việt Nam.
+Hãy đọc toàn bộ truyện tranh (manga/manhwa/manhua/comic), light novel và sách có trong ảnh tôi gửi (kể cả ảnh chụp cả tầng kệ đứng, chồng sách xếp ngang, chữ bị lộn ngược 180°, bìa trước/sau, ảnh chụp đơn hàng hoặc danh sách văn bản) và trích xuất ĐẦY ĐỦ thông tin chuẩn xác nhất.
+
+QUY TẮC ĐỌC & BỔ SUNG THÔNG TIN:
+1. "title": Tên bộ truyện / tên sách chuẩn tiếng Việt (loại bỏ số tập, chữ "Tập X", "Bản đặc biệt", "Tái bản"). Nếu trùng bộ đang có trong tủ bên dưới thì BẮT BUỘC giữ nguyên tên trong tủ.
+2. "author": Tên tác giả. Nếu ảnh bị mờ/che nhưng bạn biết chắc chắn tác giả của tác phẩm đó, hãy tự điền chuẩn xác.
+3. "publisher": Nhà xuất bản — ưu tiên khớp: ${pubs.join(" | ")} (nhận diện theo logo: KĐ = Kim Đồng, mặt trời/chữ Trẻ = Trẻ, IPM = IPM, con cá = Nhã Nam, hoặc tên NXB in trên sách như NXB Văn Học, NXB Hội Nhà Văn, NXB Hà Nội...).
+4. "distributor": Nhà phát hành / công ty sách (ưu tiên: ${dists.join(" | ")} hoặc tên công ty sách như Nhã Nam, IPM, Skybooks, Wings Books, Amak, Hikari, Tsuki, First News, Thái Hà, AZ Việt Nam...). Nếu NXB tự phát hành (Kim Đồng, Trẻ) hoặc không rõ thì để "".
+5. "category": BẮT BUỘC chọn CHÍNH XÁC 1 ngăn kệ trong danh sách: ${cats.join(" | ")}.
+6. "status": "Đang theo" | "Đã full" | "Tạm ngưng" (sách lẻ 1 tập hoặc bộ đã gom trọn bộ thì để "Đã full").
+7. "totalVolumes": Tổng số tập trọn bộ nếu biết (sách lẻ 1 tập để 1; chưa rõ hoặc đang phát hành dài kỳ để 0).
+8. "section": Phiên bản / Mục trong bộ: "Bản thường" | "Limited" | "Boxset" | "Light Novel" | "Artbook" | "Bìa cứng" | "Tái bản".
+9. "volumes": Các tập có trong ảnh/danh sách.
+   - Gom các cuốn cùng 1 bộ + cùng phiên bản thành 1 phần tử.
+   - Ghi dạng chuỗi gọn: "1" (1 tập), "1-12" (liên tiếp), hoặc "1-5, 7, 9-11" (nếu thiếu tập giữa / có tập 0 hoặc .5).
+   - Nếu từng tập trong cùng bộ có giá/tiêu đề/ghi chú riêng biệt, có thể ghi mảng object: [{"number":1,"title":"","coverPrice":45000,"paidPrice":38000,"note":""}].
+10. "coverPrice": Giá bìa / 1 tập (VNĐ, số nguyên VD 45000). Nếu không thấy và không chắc thì để 0.
+11. "paidPrice": Thực chi / 1 tập (VNĐ, số nguyên) nếu tôi có nhắn giá mua / chụp đơn hàng; không có thì để 0.
+12. "date": Ngày mua dạng "YYYY-MM-DD" nếu có thông tin; không có để "".
+13. "note": Ghi chú ngắn gọn nếu thấy (obi, bọc sách, bản in đặc biệt, tình trạng...); không có để "".
+14. "gifts": Mảng tên quà kèm nếu thấy (VD: ["Standee acrylic", "Bookmark PVC"]); không có để [].
+${libBlock}
+CHỈ TRẢ VỀ ĐÚNG 1 KHỐI MÃ JSON DUY NHẤT (nằm trong \`\`\`json ... \`\`\`), KHÔNG giải thích dài dòng:
+\`\`\`json
+{
+  "items": [
+    {
+      "title": "Tên bộ truyện hoặc tên sách",
+      "author": "Tên tác giả",
+      "publisher": "Kim Đồng",
+      "distributor": "",
+      "category": "${cats[0]}",
+      "status": "Đang theo",
+      "totalVolumes": 0,
+      "section": "Bản thường",
+      "volumes": "1-3",
+      "coverPrice": 45000,
+      "paidPrice": 0,
+      "date": "",
+      "note": "",
+      "gifts": []
+    }
+  ]
+}
+\`\`\``;
+}
+
+function cleanJsonString(str) {
+  return String(str || "")
+    .replace(/^\uFEFF/, "")
+    .replace(/,\s*([}\]])/g, "$1")
+    .trim();
+}
+
+function extractJsonFromText(rawText) {
+  const src = String(rawText || "").trim();
+  if (!src) throw new Error("Chưa có dữ liệu JSON để đọc.");
+
+  // 1. Ưu tiên lấy các khối ```json ... ``` hoặc ``` ... ``` (lấy khối hợp lệ cuối cùng nếu AI có giải thích ví dụ ở trên)
+  const fenceMatches = [...src.matchAll(/```(?:json)?\s*([\s\S]*?)```/gi)];
+  for (let i = fenceMatches.length - 1; i >= 0; i--) {
+    try {
+      return JSON.parse(cleanJsonString(fenceMatches[i][1]));
+    } catch {}
+  }
+
+  // 2. Thử parse trực tiếp toàn bộ chuỗi
+  const cleaned = cleanJsonString(src.replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/i, ""));
+  try {
+    return JSON.parse(cleaned);
+  } catch {}
+
+  // 3. Cắt từ dấu { hoặc [ đầu tiên tới dấu } hoặc ] cuối cùng
+  const firstBrace = cleaned.indexOf("{");
+  const firstBracket = cleaned.indexOf("[");
+  let start = -1;
+  let end = -1;
+  if (firstBracket !== -1 && (firstBrace === -1 || firstBracket < firstBrace)) {
+    start = firstBracket;
+    end = cleaned.lastIndexOf("]");
+  } else if (firstBrace !== -1) {
+    start = firstBrace;
+    end = cleaned.lastIndexOf("}");
+  }
+  if (start !== -1 && end > start) {
+    try {
+      return JSON.parse(cleanJsonString(cleaned.slice(start, end + 1)));
+    } catch {}
+  }
+
+  // 4. Cứu hộ mảng JSON bị cắt cụt ở cuối
+  const arrIdx = cleaned.indexOf("[");
+  if (arrIdx !== -1) {
+    const recovered = [];
+    let depth = 0;
+    let inStr = false;
+    let escNext = false;
+    let objStart = -1;
+    for (let i = arrIdx + 1; i < cleaned.length; i++) {
+      const ch = cleaned[i];
+      if (inStr) {
+        if (escNext) escNext = false;
+        else if (ch === "\\") escNext = true;
+        else if (ch === '"') inStr = false;
+        continue;
+      }
+      if (ch === '"') { inStr = true; continue; }
+      if (ch === "{") {
+        if (depth === 0) objStart = i;
+        depth++;
+      } else if (ch === "}") {
+        depth--;
+        if (depth === 0 && objStart !== -1) {
+          try {
+            recovered.push(JSON.parse(cleanJsonString(cleaned.slice(objStart, i + 1))));
+          } catch {}
+          objStart = -1;
+        }
+      }
+    }
+    if (recovered.length) return { items: recovered };
+  }
+
+  throw new Error("Không tìm thấy khối JSON hợp lệ. Hãy copy đúng đoạn JSON từ AI chat nhé.");
+}
+
+function parseVolumesSpec(spec) {
+  const nums = [];
+  const seen = new Set();
+  const pushNum = (val) => {
+    const n = Number(val);
+    if (!Number.isFinite(n) || n < 0 || n > 9999) return;
+    if (seen.has(n) || nums.length >= 200) return;
+    seen.add(n);
+    nums.push(n);
   };
 
-  const hasKey = Boolean((state.geminiApiKey || "").trim());
-  const curPrec = getAiPrecisionMode();
+  if (Array.isArray(spec)) {
+    spec.forEach((el) => {
+      if (typeof el === "number" || typeof el === "string") {
+        parseVolumesSpec(String(el)).forEach(pushNum);
+      } else if (el && typeof el === "object") {
+        pushNum(el.number ?? el.vol ?? el.volumeNumber ?? 1);
+      }
+    });
+  } else if (typeof spec === "number") {
+    pushNum(spec);
+  } else if (typeof spec === "string") {
+    const tokens = spec
+      .replace(/tập|tap|vol\.?|#|quyển/gi, " ")
+      .split(/[,;|\n]+/)
+      .map((s) => s.trim())
+      .filter(Boolean);
+    for (const tk of tokens) {
+      const rangeM = tk.match(/^(\d+(?:\.\d+)?)\s*[-–~→đến]+\s*(\d+(?:\.\d+)?)$/i);
+      if (rangeM) {
+        const a = Number(rangeM[1]);
+        const b = Number(rangeM[2]);
+        if (Number.isFinite(a) && Number.isFinite(b) && b >= a && b - a <= 200) {
+          if (Number.isInteger(a) && Number.isInteger(b)) {
+            for (let n = a; n <= b; n++) pushNum(n);
+          } else {
+            pushNum(a);
+            pushNum(b);
+          }
+        }
+      } else {
+        const singleM = tk.match(/(\d+(?:\.\d+)?)/);
+        if (singleM) pushNum(Number(singleM[1]));
+      }
+    }
+  }
+
+  nums.sort((a, b) => a - b);
+  return nums.length ? nums : [1];
+}
+
+function formatVolumesSpec(nums) {
+  const arr = [...new Set((nums || []).map(Number).filter((n) => Number.isFinite(n)))].sort((a, b) => a - b);
+  if (!arr.length) return "1";
+  const parts = [];
+  let i = 0;
+  while (i < arr.length) {
+    let j = i;
+    while (
+      j + 1 < arr.length &&
+      Number.isInteger(arr[j]) &&
+      Number.isInteger(arr[j + 1]) &&
+      arr[j + 1] === arr[j] + 1
+    ) {
+      j++;
+    }
+    if (j - i >= 2) {
+      parts.push(`${arr[i]}-${arr[j]}`);
+    } else if (j - i === 1) {
+      parts.push(`${arr[i]}, ${arr[j]}`);
+    } else {
+      parts.push(String(arr[i]));
+    }
+    i = j + 1;
+  }
+  return parts.join(", ");
+}
+
+function parseMoneyVal(v) {
+  if (typeof v === "number" && Number.isFinite(v)) return Math.max(0, Math.round(v));
+  const raw = String(v || "").trim().toLowerCase();
+  if (!raw) return 0;
+  const kMatch = raw.match(/^(\d+(?:[.,]\d+)?)\s*k$/);
+  if (kMatch) return Math.round(Number(kMatch[1].replace(",", ".")) * 1000);
+  const digits = raw.replace(/[^\d]/g, "");
+  return digits ? Math.max(0, Number(digits)) : 0;
+}
+
+function normalizeStatusVal(raw) {
+  const low = normVN(raw || "");
+  if (/full|hoan thanh|het|du bo|complete/.test(low)) return "Đã full";
+  if (/ngung|drop|tam/.test(low)) return "Tạm ngưng";
+  return "Đang theo";
+}
+
+function parseAiChatPayload(rawText) {
+  const data = extractJsonFromText(rawText);
+  let rawList = [];
+  if (Array.isArray(data)) rawList = data;
+  else if (Array.isArray(data?.items)) rawList = data.items;
+  else if (Array.isArray(data?.books)) rawList = data.books;
+  else if (Array.isArray(data?.series)) rawList = data.series;
+  else if (Array.isArray(data?.data)) rawList = data.data;
+  else if (data && typeof data === "object" && (data.title || data.seriesTitle || data.name)) rawList = [data];
+
+  if (!rawList.length) {
+    throw new Error("Khối JSON chưa có cuốn sách/truyện nào trong mảng items.");
+  }
+
+  const parsed = [];
+  for (const it of rawList) {
+    if (!it || typeof it !== "object") continue;
+    const rawTitle = String(it.title || it.seriesTitle || it.name || "").trim();
+    if (!rawTitle) continue;
+
+    const matchedS = findMatchingSeriesByTitle(rawTitle);
+    const title = matchedS ? matchedS.title : rawTitle;
+    const author = String(it.author || matchedS?.author || "").trim();
+    const publisher = findCanonicalPublisher(it.publisher || matchedS?.publisher || getSafeDefaultPublisher());
+    const distributor = findCanonicalDistributor(it.distributor || matchedS?.distributor || "");
+    const category = normalizeBookCategory(it.category, matchedS?.category || "Truyện");
+    const section = String(it.section || it.editionHint || it.edition || "Bản thường").trim() || "Bản thường";
+    const coverPrice = parseMoneyVal(it.coverPrice ?? it.price ?? 0);
+    const paidPrice = parseMoneyVal(it.paidPrice ?? 0);
+    const totalVolumes = Math.max(0, Math.round(Number(it.totalVolumes) || 0));
+    const dateStr = /^\d{4}-\d{2}-\d{2}$/.test(String(it.date || "").trim()) ? String(it.date).trim() : "";
+    const note = String(it.note || "").trim();
+
+    // Tách danh sách tập + chi tiết từng tập nếu AI trả mảng object
+    const volDetails = new Map();
+    let volNums = [];
+    if (Array.isArray(it.volumes) && it.volumes.length && typeof it.volumes[0] === "object") {
+      it.volumes.forEach((vObj) => {
+        const n = Number(vObj?.number ?? vObj?.vol ?? vObj?.volumeNumber);
+        if (!Number.isFinite(n)) return;
+        volNums.push(n);
+        volDetails.set(n, {
+          title: String(vObj.title || "").trim(),
+          coverPrice: parseMoneyVal(vObj.coverPrice ?? vObj.price ?? 0),
+          paidPrice: parseMoneyVal(vObj.paidPrice ?? 0),
+          date: /^\d{4}-\d{2}-\d{2}$/.test(String(vObj.date || "").trim()) ? String(vObj.date).trim() : "",
+          note: String(vObj.note || "").trim(),
+        });
+      });
+      volNums = [...new Set(volNums)].sort((a, b) => a - b);
+    } else if (it.volumes !== undefined && it.volumes !== null && String(it.volumes).trim() !== "") {
+      volNums = parseVolumesSpec(it.volumes);
+    } else if (it.fromVol !== undefined || it.toVol !== undefined) {
+      const f = Math.max(0, Number(it.fromVol) || 1);
+      const t = Math.max(f, Number(it.toVol) || f);
+      volNums = parseVolumesSpec(f === t ? String(f) : `${f}-${t}`);
+    } else if (it.volumeNumber !== undefined) {
+      volNums = parseVolumesSpec(it.volumeNumber);
+    } else {
+      volNums = [1];
+    }
+
+    const status = it.status
+      ? normalizeStatusVal(it.status)
+      : matchedS?.status || (totalVolumes === 1 && volNums.length === 1 ? "Đã full" : "Đang theo");
+
+    const gifts = Array.isArray(it.gifts)
+      ? it.gifts.map((g) => String(g || "").trim()).filter(Boolean)
+      : typeof it.gifts === "string" && it.gifts.trim()
+      ? it.gifts.split(/[,;]+/).map((g) => g.trim()).filter(Boolean)
+      : [];
+
+    parsed.push({
+      title,
+      author,
+      publisher,
+      distributor,
+      category,
+      status,
+      totalVolumes: totalVolumes || matchedS?.totalVolumes || 0,
+      section,
+      volNums,
+      volSpec: formatVolumesSpec(volNums),
+      volDetails,
+      coverPrice,
+      paidPrice,
+      date: dateStr,
+      note,
+      gifts,
+      matchedSeriesId: matchedS ? matchedS.id : "",
+    });
+  }
+
+  if (!parsed.length) {
+    throw new Error("Không tìm thấy đầu sách/truyện hợp lệ nào trong JSON.");
+  }
+  return parsed;
+}
+
+function copyTextToClipboard(text) {
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    return navigator.clipboard.writeText(text).catch(() => fallbackCopyText(text));
+  }
+  return Promise.resolve(fallbackCopyText(text));
+}
+
+function fallbackCopyText(text) {
+  const ta = document.createElement("textarea");
+  ta.value = text;
+  ta.style.position = "fixed";
+  ta.style.opacity = "0";
+  document.body.appendChild(ta);
+  ta.focus();
+  ta.select();
+  try { document.execCommand("copy"); } catch {}
+  ta.remove();
+}
+
+function openAiPasteModal(initialText = "") {
+  const libCount = (state.series || []).length;
 
   const html = `
     <div class="form-grid">
-      ${
-        !hasKey
-          ? `<div class="missing-strip" id="qcNoKeyBox">
-               <strong>Cần 1 Gemini API Key miễn phí để AI đọc ảnh bìa</strong>
-               <div class="small-muted" style="margin-top:4px;">
-                 Lấy miễn phí trong 30 giây tại
-                 <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" style="text-decoration:underline; font-weight:600;">aistudio.google.com/apikey</a>
-                 rồi dán vào đây:
-               </div>
-               <div style="display:flex; gap:6px; margin-top:7px;">
-                 <input type="text" id="qcQuickKeyInput" placeholder="Dán AIzaSy..." style="flex:1; padding:6px 8px; border:1px solid var(--line-strong); border-radius:2px; background:var(--surface);" />
-                 <button type="button" class="btn btn-sm btn-primary" id="qcQuickSaveKeyBtn">Lưu Key</button>
-               </div>
-             </div>`
-          : ""
-      }
-
-      <div class="scope-switch-3" id="qcModeSwitch" style="margin-bottom:0;">
-        <button type="button" class="${mode === "single" ? "active" : ""}" data-qcm="single">1 cuốn</button>
-        <button type="button" class="${mode === "shelf" ? "active" : ""}" data-qcm="shelf">Cả kệ</button>
-        <button type="button" class="${mode === "multi" ? "active" : ""}" data-qcm="multi">Nhiều ảnh AI</button>
+      <div class="quick-box">
+        <div class="quick-box-head">
+          <span class="quick-box-title">Bước 1 · Copy Prompt gửi cho AI Chat</span>
+        </div>
+        <div class="small-muted" style="margin-bottom:8px;">
+          Gửi Prompt này kèm ảnh kệ, ảnh bìa hoặc danh sách cho <strong>Gemini / ChatGPT</strong> → AI đọc đầy đủ tên bộ, tác giả, NXB, nhà phát hành, ngăn kệ, số tập, giá bìa & quà kèm.
+        </div>
+        ${
+          libCount
+            ? `<label class="check-inline" style="margin-bottom:8px;">
+                 <input type="checkbox" id="aiPromptIncLibChk" checked />
+                 <span>Kèm danh sách ${libCount} bộ đang có trong tủ để AI tự khớp đúng tên</span>
+               </label>`
+            : ""
+        }
+        <button type="button" class="btn btn-primary" id="aiCopyPromptBtn" style="width:100%;">
+          Copy Prompt chuẩn cho AI
+        </button>
+        <details style="margin-top:8px;">
+          <summary class="small-muted" style="cursor:pointer; font-size:11.5px;">Xem trước nội dung Prompt</summary>
+          <pre class="ai-prompt-pre mono" id="aiPromptPreview"></pre>
+        </details>
       </div>
 
-      <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; padding:6px 9px; border:1px solid var(--line); border-radius:2px; background:var(--surface);">
-        <span class="small-muted" style="font-size:11.5px;">Chế độ đọc AI:</span>
-        <div class="seg" id="qcPrecisionSeg">
-          <button type="button" class="${curPrec === "accurate" ? "active" : ""}" data-qcp="accurate">Chuẩn xác (~4s)</button>
-          <button type="button" class="${curPrec === "fast" ? "active" : ""}" data-qcp="fast">Nhanh (2s)</button>
+      <div class="quick-box">
+        <div class="quick-box-head">
+          <span class="quick-box-title">Bước 2 · Dán kết quả JSON từ AI</span>
+          <div style="display:flex; gap:5px;">
+            <button type="button" class="btn btn-sm" id="aiPasteClipBtn" style="height:26px; font-size:11.5px;">Dán nhanh</button>
+            <button type="button" class="btn btn-sm" id="aiClearTextBtn" style="height:26px; font-size:11.5px;">Xoá</button>
+          </div>
         </div>
+        <textarea id="aiJsonInput" class="bulk-textarea" placeholder='Dán toàn bộ tin nhắn hoặc khối JSON mà Gemini / ChatGPT vừa trả về vào đây...' style="min-height:150px;">${esc(initialText)}</textarea>
       </div>
 
-      <!-- MODE 1: SINGLE BOOK -->
-      <div id="qcSinglePane" class="form-grid" style="${mode === "single" ? "" : "display:none;"}">
-        <div class="small-muted">
-          Chụp <strong>Bìa trước</strong> (ảnh nét cao, tự khớp tên bộ trong tủ). Cần lấy đúng <strong>giá bìa & NXB</strong> thì chụp thêm <strong>Bìa sau</strong> (vẫn chỉ tốn đúng 1 lượt API).
-        </div>
-        <div class="qc-grid">
-          <div class="qc-slot">
-            <div class="qc-slot-label">
-              <span>1. Bìa trước</span>
-              <button type="button" class="small-muted" id="qcCropFrontBtn" style="display:none; text-decoration:underline;">Cắt lại</button>
-            </div>
-            <div class="qc-preview" id="qcFrontPrev">
-              <span>Chưa có bìa trước</span>
-              <span style="font-size:10px; margin-top:4px;">(Lưu làm ảnh bìa tủ)</span>
-            </div>
-            <div class="qc-slot-btns">
-              <label class="btn btn-sm btn-primary" style="margin:0;">
-                Chụp cam
-                <input type="file" id="qcFrontCamIn" accept="image/*" capture="environment" style="display:none;" />
-              </label>
-              <label class="btn btn-sm" style="margin:0;">
-                Chọn ảnh
-                <input type="file" id="qcFrontLibIn" accept="image/*" style="display:none;" />
-              </label>
-            </div>
-          </div>
+      <div class="qc-status-box" id="aiPasteStatusBox" style="display:none;"></div>
 
-          <div class="qc-slot">
-            <div class="qc-slot-label">
-              <span>2. Bìa sau</span>
-              <span class="small-muted" style="font-weight:400; text-transform:none;">tuỳ chọn</span>
-            </div>
-            <div class="qc-preview" id="qcBackPrev">
-              <span>Chưa có bìa sau</span>
-              <span style="font-size:10px; margin-top:4px;">(Lấy giá bìa & NXB)</span>
-            </div>
-            <div class="qc-slot-btns">
-              <label class="btn btn-sm" style="margin:0;">
-                Chụp sau
-                <input type="file" id="qcBackCamIn" accept="image/*" capture="environment" style="display:none;" />
-              </label>
-              <label class="btn btn-sm" style="margin:0;">
-                Chọn ảnh
-                <input type="file" id="qcBackLibIn" accept="image/*" style="display:none;" />
-              </label>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- MODE 2: SHELF BATCH SCAN -->
-      <div id="qcShelfPane" class="form-grid" style="${mode === "shelf" ? "" : "display:none;"}">
-        <div class="small-muted">
-          Chụp <strong>1 tấm cả tầng kệ</strong> (ảnh siêu nét 2048px + AI suy luận sâu ~20–30s) → quét kỹ từng gáy sách chỉ trong <strong>1 lượt gọi API</strong>.
-        </div>
-        <div class="qc-slot">
-          <div class="qc-preview" id="qcShelfPrev" style="aspect-ratio:4/3;">
-            <span>Chụp ngang 1 tầng kệ (rõ chữ gáy hoặc bìa)</span>
-            <span style="font-size:10px; margin-top:4px;">Nên chụp mỗi lần 1 tầng ~10–20 cuốn đủ sáng để AI đọc chuẩn nhất</span>
-          </div>
-          <div class="qc-slot-btns">
-            <label class="btn btn-sm btn-primary" style="margin:0;">
-              Chụp tầng kệ
-              <input type="file" id="qcShelfCamIn" accept="image/*" capture="environment" style="display:none;" />
-            </label>
-            <label class="btn btn-sm" style="margin:0;">
-              Chọn ảnh kệ
-              <input type="file" id="qcShelfLibIn" accept="image/*" style="display:none;" />
-            </label>
-          </div>
-        </div>
-      </div>
-
-      <!-- MODE 3: MULTI COVERS AI AUTO-MATCH -->
-      <div id="qcMultiPane" class="form-grid" style="${mode === "multi" ? "" : "display:none;"}">
-        <div class="small-muted">
-          Chọn nhiều ảnh bìa lộn xộn cùng lúc → app tự <strong>gom 5 ảnh / 1 lượt API</strong> (tiết kiệm 5× hạn mức, không sợ báo 429) rồi tự khớp vào đúng bộ & tập trong tủ!
-        </div>
-        <label class="bai-dropzone" style="display:block; margin:0;">
-          <div style="font-weight:600; color:var(--ink); margin-bottom:2px;">Kéo & thả nhiều ảnh bìa vào đây</div>
-          <div style="font-size:11px;">Hoặc chạm vào khung để chọn nhiều ảnh từ máy</div>
-          <input type="file" id="qcMultiLibIn" accept="image/*" multiple style="display:none;" />
-        </label>
-        <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center; justify-content:space-between;">
-          <span class="small-muted mono" id="qcMultiCountLbl">Chưa chọn ảnh nào</span>
-          <button type="button" class="btn btn-sm btn-danger" id="qcMultiClearBtn" style="display:none;">Xoá danh sách</button>
-        </div>
-        <div class="bai-grid" id="qcMultiPreviewGrid" style="display:none; max-height:28dvh;"></div>
-        <label class="check-inline">
-          <input type="checkbox" id="qcMultiSetSeriesCoverChk" checked />
-          <span>Tự đặt làm ảnh bìa đại diện bộ nếu bộ đó chưa có ảnh</span>
-        </label>
-        <label class="check-inline">
-          <input type="checkbox" id="qcMultiCreateMissingChk" checked />
-          <span>Tự tạo bộ / tập mới nếu chưa có trong tủ</span>
-        </label>
-        <div id="qcMultiProgWrap" class="qc-status-box is-progress" style="display:none;">
-          <div class="qc-prog-head" style="margin-bottom:6px;">
-            <span class="qc-prog-label" id="qcMultiProgText">Đang chuẩn bị...</span>
-            <span class="qc-prog-pct mono" id="qcMultiProgPct">0%</span>
-          </div>
-          <div class="qc-prog-track">
-            <div class="qc-prog-fill is-running" id="qcMultiProgBar" style="width:0%"></div>
-          </div>
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-top:7px; gap:8px;">
-            <span class="small-muted mono" id="qcMultiProgSub" style="font-size:11px;">0/0 ảnh</span>
-            <button type="button" class="btn btn-sm btn-danger" id="qcMultiStopBtn" style="height:24px; font-size:11px;">Dừng & Xem kết quả</button>
-          </div>
-        </div>
-      </div>
-
-      <div class="qc-status-box" id="qcStatusBox" style="display:none;"></div>
-
-      <div class="modal-actions" style="justify-content:space-between; flex-wrap:wrap; margin-top:4px;">
-        <button type="button" class="btn btn-sm" id="qcOpenSettingsBtn">Cài đặt API Key</button>
-        <div style="display:flex; gap:6px;">
-          <button type="button" class="btn btn-sm" id="qcSkipAiBtn" style="display:none;">Tự điền</button>
-          <button type="button" class="btn btn-sm btn-primary" id="qcAnalyzeBtn" disabled>Đọc bằng AI</button>
-        </div>
+      <div class="modal-actions" style="justify-content:space-between;">
+        <button type="button" class="btn btn-sm" id="aiPasteCloseBtn">Đóng</button>
+        <button type="button" class="btn btn-sm btn-primary" id="aiParseNextBtn" disabled>Xem trước & Nhập vào Tủ →</button>
       </div>
     </div>`;
 
-  openModal(
-    "Tạo bìa bằng AI",
-    html,
-    (body) => {
-      const singlePane = body.querySelector("#qcSinglePane");
-      const shelfPane = body.querySelector("#qcShelfPane");
-      const multiPane = body.querySelector("#qcMultiPane");
-      const frontPrev = body.querySelector("#qcFrontPrev");
-      const backPrev = body.querySelector("#qcBackPrev");
-      const shelfPrev = body.querySelector("#qcShelfPrev");
-      const cropFrontBtn = body.querySelector("#qcCropFrontBtn");
-      const statusBox = body.querySelector("#qcStatusBox");
-      const analyzeBtn = body.querySelector("#qcAnalyzeBtn");
-      const skipAiBtn = body.querySelector("#qcSkipAiBtn");
+  openModal("Dán từ AI Chat", html, (body) => {
+    const incLibChk = body.querySelector("#aiPromptIncLibChk");
+    const promptPre = body.querySelector("#aiPromptPreview");
+    const copyBtn = body.querySelector("#aiCopyPromptBtn");
+    const jsonIn = body.querySelector("#aiJsonInput");
+    const statusBox = body.querySelector("#aiPasteStatusBox");
+    const nextBtn = body.querySelector("#aiParseNextBtn");
 
-      const multiGrid = body.querySelector("#qcMultiPreviewGrid");
-      const multiClearBtn = body.querySelector("#qcMultiClearBtn");
-      const multiCountLbl = body.querySelector("#qcMultiCountLbl");
-      const multiProgWrap = body.querySelector("#qcMultiProgWrap");
-      const multiProgText = body.querySelector("#qcMultiProgText");
-      const multiProgPct = body.querySelector("#qcMultiProgPct");
-      const multiProgSub = body.querySelector("#qcMultiProgSub");
-      const multiProgBar = body.querySelector("#qcMultiProgBar");
-      const multiStopBtn = body.querySelector("#qcMultiStopBtn");
+    let latestParsed = null;
 
-      let qcProgTimer = null;
-      let qcCurPct = 0;
+    const getCurPrompt = () => buildAiChatPrompt(Boolean(!incLibChk || incLibChk.checked));
+    const syncPromptPreview = () => {
+      if (promptPre) promptPre.textContent = getCurPrompt();
+    };
+    syncPromptPreview();
+    if (incLibChk) incLibChk.addEventListener("change", syncPromptPreview);
 
-      const stopQcProgress = () => {
-        if (qcProgTimer) {
-          clearInterval(qcProgTimer);
-          qcProgTimer = null;
-        }
-      };
-
-      const renderQcProgress = (pct, label, isRunning = true) => {
-        const clamped = Math.max(0, Math.min(100, Math.round(pct)));
-        qcCurPct = clamped;
-        const already = statusBox.classList.contains("is-progress") && statusBox.querySelector(".qc-prog-fill");
-        if (!already) {
-          statusBox.className = "qc-status-box is-progress";
-          statusBox.innerHTML = `
-            <div class="qc-prog-head">
-              <span class="qc-prog-label"></span>
-              <span class="qc-prog-pct mono"></span>
-            </div>
-            <div class="qc-prog-track">
-              <div class="qc-prog-fill"></div>
-            </div>`;
-        }
-        const lblEl = statusBox.querySelector(".qc-prog-label");
-        const pctEl = statusBox.querySelector(".qc-prog-pct");
-        const fillEl = statusBox.querySelector(".qc-prog-fill");
-        if (lblEl) lblEl.textContent = label || "Đang xử lý...";
-        if (pctEl) pctEl.textContent = `${clamped}%`;
-        if (fillEl) {
-          fillEl.style.width = `${clamped}%`;
-          fillEl.classList.toggle("is-running", isRunning && clamped < 100);
-          fillEl.classList.toggle("is-done", !isRunning && clamped >= 100);
-        }
-        statusBox.style.display = "block";
-      };
-
-      const startQcProgress = ({ expectedSec = 10, stages = [], startPct = 6, maxPct = 96 } = {}) => {
-        stopQcProgress();
-        const t0 = performance.now();
-        const tau = Math.max(0.35, expectedSec * 0.48);
-        const pickLabel = (p) => {
-          for (let i = 0; i < stages.length; i++) {
-            if (p <= stages[i].upTo) return stages[i].text;
-          }
-          return stages.length ? stages[stages.length - 1].text : "Đang phân tích bằng AI...";
-        };
-        renderQcProgress(startPct, pickLabel(startPct), true);
-        qcProgTimer = setInterval(() => {
-          if (!statusBox.isConnected) {
-            stopQcProgress();
-            return;
-          }
-          const elapsed = (performance.now() - t0) / 1000;
-          const p = startPct + (maxPct - startPct) * (1 - Math.exp(-elapsed / tau));
-          renderQcProgress(p, pickLabel(p), true);
-        }, 80);
-      };
-
-      const finishQcProgress = async (label = "Hoàn tất!") => {
-        stopQcProgress();
-        renderQcProgress(100, label, false);
-        await new Promise((r) => setTimeout(r, 180));
-      };
-
-      let multiSubTimer = null;
-      const stopMultiSubProg = () => {
-        if (multiSubTimer) {
-          clearInterval(multiSubTimer);
-          multiSubTimer = null;
-        }
-      };
-
-      cleanupProgTimers = () => {
-        stopQcProgress();
-        stopMultiSubProg();
-      };
-
-      const setMultiProgress = (pct, label, subText = "", isRunning = true) => {
-        const clamped = Math.max(0, Math.min(100, Math.round(pct)));
-        if (multiProgText && label !== null) multiProgText.textContent = label;
-        if (multiProgPct) multiProgPct.textContent = `${clamped}%`;
-        if (multiProgSub && subText !== null) multiProgSub.textContent = subText;
-        if (multiProgBar) {
-          multiProgBar.style.width = `${clamped}%`;
-          multiProgBar.classList.toggle("is-running", isRunning && clamped < 100);
-          multiProgBar.classList.toggle("is-done", !isRunning && clamped >= 100);
-        }
-      };
-
-      const startMultiSubProg = (fromPct, toPct, expectedSec, label, subText) => {
-        stopMultiSubProg();
-        const t0 = performance.now();
-        const tau = Math.max(0.5, expectedSec * 0.5);
-        setMultiProgress(fromPct, label, subText, true);
-        multiSubTimer = setInterval(() => {
-          if (!multiProgWrap.isConnected) {
-            stopMultiSubProg();
-            return;
-          }
-          const elapsed = (performance.now() - t0) / 1000;
-          const p = fromPct + (toPct - fromPct) * (1 - Math.exp(-elapsed / tau));
-          setMultiProgress(p, null, null, true);
-        }, 90);
-      };
-
-      const setStatus = (msg, cls = "", loading = false) => {
-        stopQcProgress();
-        if (!msg) {
-          statusBox.style.display = "none";
-          return;
-        }
-        if (loading) {
-          startQcProgress({
-            expectedSec: 0.9,
-            stages: [{ upTo: 100, text: String(msg).replace(/<[^>]+>/g, "") }],
-            startPct: 14,
-            maxPct: 92,
-          });
-          return;
-        }
-        statusBox.className = "qc-status-box" + (cls ? " " + cls : "");
-        statusBox.innerHTML = msg;
-        statusBox.style.display = "block";
-      };
-
-      body.querySelector("#qcPrecisionSeg").addEventListener("click", (e) => {
-        if (isReading) return;
-        const btn = e.target.closest("button[data-qcp]");
-        if (!btn) return;
-        SFX.filter();
-        state.aiPrecision = btn.dataset.qcp;
-        saveState();
-        body.querySelectorAll("#qcPrecisionSeg button").forEach((b) => b.classList.toggle("active", b === btn));
-        showToast(
-          state.aiPrecision === "accurate"
-            ? "Đã bật Suy luận sâu (1 cuốn ~10–15s · cả kệ ~20–30s, chuẩn tối đa)."
-            : "Đã bật chế độ Nhanh (Flash-Lite ~2s)."
-        );
-      });
-
-      const renderMultiPreview = () => {
-        const n = multiFiles.length;
-        const calls = n ? Math.ceil(n / MULTI_AI_BATCH_SIZE) : 0;
-        multiCountLbl.textContent = n
-          ? `${n} ảnh → gộp còn ${calls} lượt API`
-          : "Chưa chọn ảnh nào";
-        multiClearBtn.style.display = n && !isReading ? "" : "none";
-        if (!n) {
-          multiGrid.style.display = "none";
-          multiGrid.innerHTML = "";
-        } else {
-          multiGrid.style.display = "grid";
-          multiGrid.innerHTML = multiFiles
-            .map(
-              (it, idx) => `
-              <div class="bai-item">
-                <img class="bai-thumb" src="${esc(it.url)}" alt="" />
-                ${!isReading ? `<button type="button" class="bai-rm" data-qcm-rm="${idx}">×</button>` : ""}
-                <div class="bai-tag mono">#${idx + 1}</div>
-              </div>`
-            )
-            .join("");
-          multiGrid.querySelectorAll("[data-qcm-rm]").forEach((btn) => {
-            btn.addEventListener("click", () => {
-              const idx = Number(btn.dataset.qcmRm);
-              const rm = multiFiles.splice(idx, 1);
-              if (rm[0]) {
-                try { URL.revokeObjectURL(rm[0].url); } catch {}
-              }
-              renderMultiPreview();
-              updateButtons();
-            });
-          });
-        }
-      };
-
-      const updateButtons = () => {
-        if (mode === "shelf") {
-          analyzeBtn.disabled = !shelfAiObj || isReading;
-          analyzeBtn.textContent = "Quét kỹ cả kệ (1 API)";
-          skipAiBtn.style.display = "none";
-          return;
-        }
-        if (mode === "multi") {
-          const calls = multiFiles.length ? Math.ceil(multiFiles.length / MULTI_AI_BATCH_SIZE) : 0;
-          analyzeBtn.disabled = !multiFiles.length || isReading;
-          analyzeBtn.textContent = multiFiles.length
-            ? `Đọc ${multiFiles.length} ảnh (${calls} lượt API)`
-            : "Đọc nhiều ảnh bằng AI";
-          skipAiBtn.style.display = "none";
-          return;
-        }
-        const hasAnyImg = Boolean(frontAiObj || backAiObj);
-        analyzeBtn.disabled = !hasAnyImg || isReading;
-        skipAiBtn.style.display = frontCoverData ? "" : "none";
-        if (frontAiObj && backAiObj) analyzeBtn.textContent = "Đọc kỹ 2 bìa (1 API)";
-        else if (frontAiObj) analyzeBtn.textContent = "Đọc kỹ bìa trước";
-        else if (backAiObj) analyzeBtn.textContent = "Đọc kỹ bìa sau";
-        else analyzeBtn.textContent = "Đọc bằng AI";
-      };
-
-      body.querySelector("#qcModeSwitch").addEventListener("click", (e) => {
-        if (isReading) return;
-        const btn = e.target.closest("button[data-qcm]");
-        if (!btn) return;
-        mode = btn.dataset.qcm;
-        body.querySelectorAll("#qcModeSwitch button").forEach((b) => b.classList.toggle("active", b === btn));
-        singlePane.style.display = mode === "single" ? "grid" : "none";
-        shelfPane.style.display = mode === "shelf" ? "grid" : "none";
-        multiPane.style.display = mode === "multi" ? "grid" : "none";
-        setStatus("");
-        updateButtons();
-      });
-
-      const saveKeyBtn = body.querySelector("#qcQuickSaveKeyBtn");
-      if (saveKeyBtn) {
-        saveKeyBtn.addEventListener("click", () => {
-          const val = (body.querySelector("#qcQuickKeyInput")?.value || "").trim();
-          if (!val) {
-            SFX.error();
-            showToast("Hãy dán API Key vào ô trống trước nhé.");
-            return;
-          }
-          state.geminiApiKey = val;
-          state.geminiModel = "";
-          saveState();
-          SFX.success();
-          const noKeyBox = body.querySelector("#qcNoKeyBox");
-          if (noKeyBox) noKeyBox.style.display = "none";
-          showToast("Đã lưu Gemini API Key!");
-        });
-      }
-
-      const hasAnyPickedQc = () => Boolean(frontAiObj || backAiObj || shelfAiObj || multiFiles.length);
-      if (typeof setModalDirtyGuard === "function") {
-        setModalDirtyGuard(() =>
-          hasAnyPickedQc() ? "Đóng bảng sẽ bỏ các ảnh vừa nạp ở đây. Tiếp tục?" : ""
-        );
-      }
-      body.querySelector("#qcOpenSettingsBtn").addEventListener("click", () => {
-        if (hasAnyPickedQc() && !confirm("Mở Cài đặt sẽ mất các ảnh vừa nạp ở đây. Tiếp tục?")) return;
-        openSettingsModal();
-      });
-
-      const onPickFront = async (e) => {
-        const f = e.target.files?.[0];
-        e.target.value = "";
-        if (!f) return;
-        SFX.shutter();
-        frontFile = f;
-        setStatus("Đang xử lý ảnh nét cao...", "", true);
-        try {
-          const [coverUrl, aiObj] = await Promise.all([
-            compressImageFile(f, 760, 1140, 0.85),
-            prepareImageForAI(f, 1400, 0.88),
-          ]);
-          frontCoverData = coverUrl;
-          frontAiObj = aiObj;
-          frontPrev.classList.add("has-img");
-          frontPrev.innerHTML = `<img src="${esc(frontCoverData)}" alt="Bìa trước" />`;
-          cropFrontBtn.style.display = "";
-          setStatus("Đã nạp <strong>bìa trước nét cao</strong> — chụp thêm bìa sau (để lấy đúng giá) hoặc bấm <strong>Đọc kỹ</strong>!", "ok");
-          updateButtons();
-        } catch {
-          SFX.error();
-          setStatus("Không đọc được tệp ảnh này, thử chọn lại nhé.", "err");
-        }
-      };
-
-      const onPickBack = async (e) => {
-        const f = e.target.files?.[0];
-        e.target.value = "";
-        if (!f) return;
-        SFX.shutter();
-        setStatus("Đang xử lý ảnh bìa sau nét cao...", "", true);
-        try {
-          const [thumbUrl, aiObj] = await Promise.all([
-            compressImageFile(f, 300, 450, 0.68),
-            prepareImageForAI(f, 1400, 0.88),
-          ]);
-          backThumbData = thumbUrl;
-          backAiObj = aiObj;
-          backPrev.classList.add("has-img");
-          backPrev.innerHTML = `<img src="${esc(backThumbData)}" alt="Bìa sau" />`;
-          setStatus("Đã nạp <strong>bìa sau nét cao</strong> — bấm <strong>Đọc kỹ 2 bìa</strong> (chỉ tốn 1 lượt API)!", "ok");
-          updateButtons();
-        } catch {
-          SFX.error();
-          setStatus("Không đọc được tệp ảnh bìa sau.", "err");
-        }
-      };
-
-      const onPickShelf = async (e) => {
-        const f = e.target.files?.[0];
-        e.target.value = "";
-        if (!f) return;
-        SFX.shutter();
-        setStatus("Đang xử lý ảnh tầng kệ siêu nét (2048px)...", "", true);
-        try {
-          const [thumbUrl, aiObj] = await Promise.all([
-            compressImageFile(f, 520, 400, 0.72),
-            prepareImageForAI(f, 2048, 0.9),
-          ]);
-          shelfThumbData = thumbUrl;
-          shelfAiObj = aiObj;
-          shelfPrev.classList.add("has-img");
-          shelfPrev.innerHTML = `<img src="${esc(shelfThumbData)}" alt="Ảnh tầng kệ" />`;
-          setStatus("Đã nạp ảnh tầng kệ nét cao — bấm <strong>Quét kỹ cả kệ</strong>!", "ok");
-          updateButtons();
-        } catch {
-          SFX.error();
-          setStatus("Không đọc được tệp ảnh kệ.", "err");
-        }
-      };
-
-      body.querySelector("#qcMultiLibIn").addEventListener("change", (e) => {
-        const files = [...(e.target.files || [])];
-        e.target.value = "";
-        if (!files.length) return;
-        files.forEach((f) => multiFiles.push({ file: f, url: URL.createObjectURL(f) }));
-        SFX.pop();
-        renderMultiPreview();
-        updateButtons();
-        const calls = Math.ceil(multiFiles.length / MULTI_AI_BATCH_SIZE);
-        setStatus(
-          `Đã chọn <strong>${multiFiles.length} ảnh</strong> → gộp còn <strong>${calls} lượt gọi API</strong> (tiết kiệm ${Math.min(MULTI_AI_BATCH_SIZE, multiFiles.length)}×)!`,
-          "ok"
-        );
-      });
-
-      multiClearBtn.addEventListener("click", () => {
-        if (multiFiles.length && !confirm(`Xoá hết ${multiFiles.length} ảnh đã chọn?`)) return;
-        revokeMultiUrls();
-        renderMultiPreview();
-        updateButtons();
-        setStatus("");
-      });
-
-      multiStopBtn.addEventListener("click", () => {
-        cancelMultiScan = true;
-        multiStopBtn.disabled = true;
-        multiStopBtn.textContent = "Đang dừng...";
-      });
-
-      body.querySelector("#qcFrontCamIn").addEventListener("change", onPickFront);
-      body.querySelector("#qcFrontLibIn").addEventListener("change", onPickFront);
-      body.querySelector("#qcBackCamIn").addEventListener("change", onPickBack);
-      body.querySelector("#qcBackLibIn").addEventListener("change", onPickBack);
-      body.querySelector("#qcShelfCamIn").addEventListener("change", onPickShelf);
-      body.querySelector("#qcShelfLibIn").addEventListener("change", onPickShelf);
-
-      cropFrontBtn.addEventListener("click", async () => {
-        if (!frontFile) return;
-        const cropped = await openImageCropper(frontFile, {
-          ratio: 2 / 3, maxW: 760, maxH: 1140, quality: 0.85, title: "Cắt ảnh bìa lưu vào Tủ",
-        });
-        if (cropped) {
-          frontCoverData = cropped;
-          frontPrev.innerHTML = `<img src="${esc(frontCoverData)}" alt="Bìa trước" />`;
-          SFX.pop();
-        }
-      });
-
-      skipAiBtn.addEventListener("click", () => {
-        openQuickCoverConfirmModal(
-          {
-            seriesTitle: "", volumeNumber: 1, author: "",
-            publisher: getSafeDefaultPublisher(),
-            category: normalizeBookCategory(state.lastEntry?.category, "Truyện"),
-            coverPrice: state.lastEntry?.coverPrice || 35000,
-            editionHint: "Bản thường", aliases: "", note: "", aiSuccess: false,
-          },
-          frontCoverData, frontFile
-        );
-      });
-
-      analyzeBtn.addEventListener("click", async () => {
-        if (isReading) return;
-        const key = (state.geminiApiKey || "").trim();
-        if (!key) {
-          SFX.error();
-          setStatus('Chưa có Gemini API Key. Dán Key miễn phí ở trên hoặc vào <strong>Cài đặt API Key</strong>.', "err");
-          return;
-        }
-        isReading = true;
-        updateButtons();
-
-        if (mode === "multi") {
-          cancelMultiScan = false;
-          const total = multiFiles.length;
-          const totalBatches = Math.ceil(total / MULTI_AI_BATCH_SIZE);
-          const setSeriesCover = Boolean(body.querySelector("#qcMultiSetSeriesCoverChk")?.checked);
-          const createMissing = Boolean(body.querySelector("#qcMultiCreateMissingChk")?.checked);
-          const existingTitles = getLibraryHintsForAI(150);
-          const precTag = getAiPrecisionMode();
-
-          multiClearBtn.style.display = "none";
-          multiProgWrap.style.display = "block";
-          multiStopBtn.disabled = false;
-          multiStopBtn.textContent = "Dừng & Xem kết quả";
-          renderMultiPreview();
-
-          const results = [];
-          let matchedOk = 0;
-          let apiCallsUsed = 0;
-
-          const pushNormalizedResult = (coverData, info, errMsg = "") => {
-            const seriesTitle = String(info?.seriesTitle || "").trim();
-            const volNum = Number(info?.volumeNumber) > 0 ? Number(info.volumeNumber) : 1;
-            const matchedS = findMatchingSeriesByTitle(seriesTitle);
-            if (matchedS || seriesTitle) matchedOk++;
-            results.push({
-              coverData,
-              seriesTitle: matchedS ? matchedS.title : seriesTitle,
-              matchedSeriesId: matchedS ? matchedS.id : "",
-              volumeNumber: volNum,
-              publisher: info?.publisher || matchedS?.publisher || "Khác",
-              category: normalizeBookCategory(info?.category, matchedS?.category || "Truyện"),
-              coverPrice: Math.max(0, Math.round(Number(info?.coverPrice) || 0)),
-              ok: Boolean(!errMsg && (matchedS || seriesTitle)),
-              errMsg,
-            });
-          };
-
-          for (let bStart = 0; bStart < total; bStart += MULTI_AI_BATCH_SIZE) {
-            if (cancelMultiScan) break;
-            const batchIdx = Math.floor(bStart / MULTI_AI_BATCH_SIZE) + 1;
-            const slice = multiFiles.slice(bStart, bStart + MULTI_AI_BATCH_SIZE);
-
-            const batchStartPct = (bStart / total) * 100;
-            const batchEndPct = (Math.min(total, bStart + slice.length) / total) * 100;
-            const batchSub = `Đợt ${batchIdx}/${totalBatches} · Ảnh ${bStart + 1}–${bStart + slice.length}/${total} · Khớp ${matchedOk}`;
-            setStatus("");
-            startMultiSubProg(batchStartPct, batchStartPct + (batchEndPct - batchStartPct) * 0.22, 1.0, `Đang nén nét cao (${slice.length} ảnh)...`, batchSub);
-
-            const prepared = await Promise.all(
-              slice.map(async (fObj) => {
-                try {
-                  const [coverData, aiObj] = await Promise.all([
-                    compressImageFile(fObj.file, 760, 1140, 0.85),
-                    prepareImageForAI(fObj.file, 1024, 0.84),
-                  ]);
-                  return { coverData, aiObj, err: "" };
-                } catch {
-                  return { coverData: "", aiObj: null, err: "Lỗi đọc tệp ảnh" };
-                }
-              })
-            );
-
-            // Tách ảnh đã có sẵn trong cache (0 API call) và ảnh cần gửi Gemini
-            const needAi = [];
-            const batchOutputs = new Array(slice.length).fill(null);
-
-            prepared.forEach((p, localIdx) => {
-              if (!p.aiObj) {
-                batchOutputs[localIdx] = { info: null, err: p.err || "Lỗi ảnh" };
-                return;
-              }
-              const cKey = `multi_${precTag}_${p.aiObj.hash}`;
-              if (_aiResultCache.has(cKey)) {
-                batchOutputs[localIdx] = { info: _aiResultCache.get(cKey), err: "" };
-              } else {
-                needAi.push({ localIdx, aiObj: p.aiObj, cKey });
-              }
-            });
-
-            let stopAll = false;
-            if (needAi.length > 0 && !cancelMultiScan) {
-              const aiFromPct = batchStartPct + (batchEndPct - batchStartPct) * 0.22;
-              const aiToPct = batchStartPct + (batchEndPct - batchStartPct) * 0.94;
-              const estBatchSec = precTag === "accurate" ? 6 + needAi.length * 1.4 : 2.5 + needAi.length * 0.4;
-              startMultiSubProg(aiFromPct, aiToPct, estBatchSec, `AI đang đọc ${needAi.length} ảnh (Đợt ${batchIdx}/${totalBatches})...`, batchSub);
-
-              let batchRes = null;
-              let batchErr = "";
-
-              for (let attempt = 0; attempt < 2; attempt++) {
-                try {
-                  apiCallsUsed++;
-                  batchRes = await callGeminiIdentifyCoversBatch(
-                    key,
-                    needAi.map((x) => x.aiObj),
-                    existingTitles
-                  );
-                  batchErr = "";
-                  break;
-                } catch (err) {
-                  batchErr = err?.message || "Lỗi đọc ảnh";
-                  if (/API Key không hợp lệ/i.test(batchErr)) {
-                    stopAll = true;
-                    break;
-                  }
-                  if (attempt === 0 && (err?.isRateLimit || /429|giới hạn/i.test(batchErr))) {
-                    stopMultiSubProg();
-                    for (let sec = 18; sec > 0 && !cancelMultiScan; sec--) {
-                      setMultiProgress(aiFromPct, `Chạm giới hạn 429 — tự đọc tiếp sau ${sec}s...`, batchSub, true);
-                      await new Promise((r) => setTimeout(r, 1000));
-                    }
-                    if (!cancelMultiScan) {
-                      startMultiSubProg(aiFromPct, aiToPct, estBatchSec, `AI đang đọc lại đợt ${batchIdx}/${totalBatches}...`, batchSub);
-                      continue;
-                    }
-                  }
-                  break;
-                }
-              }
-              stopMultiSubProg();
-
-              if (batchRes && Array.isArray(batchRes.items)) {
-                const byIdx = new Map();
-                batchRes.items.forEach((it, pos) => {
-                  const idxNum = Math.round(Number(it?.index));
-                  if (idxNum >= 1 && idxNum <= needAi.length && !byIdx.has(idxNum)) {
-                    byIdx.set(idxNum, it);
-                  } else if (!byIdx.has(pos + 1)) {
-                    byIdx.set(pos + 1, it);
-                  }
-                });
-                needAi.forEach((entry, pos) => {
-                  const hit = byIdx.get(pos + 1) || null;
-                  if (hit) {
-                    setAiResultCache(entry.cKey, hit);
-                    batchOutputs[entry.localIdx] = { info: hit, err: "" };
-                  } else {
-                    batchOutputs[entry.localIdx] = { info: null, err: "AI bỏ sót ảnh này" };
-                  }
-                });
-              } else {
-                needAi.forEach((entry) => {
-                  batchOutputs[entry.localIdx] = { info: null, err: batchErr || "Lỗi đọc đợt ảnh" };
-                });
-              }
-            }
-
-            prepared.forEach((p, localIdx) => {
-              const out = batchOutputs[localIdx] || { info: null, err: "Không có kết quả" };
-              pushNormalizedResult(p.coverData, out.info, out.err);
-            });
-
-            stopMultiSubProg();
-            setMultiProgress(batchEndPct, `Xong đợt ${batchIdx}/${totalBatches}`, `Đã đọc ${results.length}/${total} ảnh · Khớp ${matchedOk}`, true);
-            if (stopAll) break;
-
-            // Nghỉ 2.8s giữa các đợt để tôn trọng RPM free-tier & không bị 429
-            if (bStart + MULTI_AI_BATCH_SIZE < total && needAi.length > 0 && !cancelMultiScan) {
-              setMultiProgress(batchEndPct, `Đợi 3s tránh giới hạn trước đợt ${batchIdx + 1}...`, `Đã dùng ${apiCallsUsed} lượt API · Khớp ${matchedOk}`, true);
-              await new Promise((r) => setTimeout(r, 2800));
-            }
-          }
-
-          stopMultiSubProg();
-          setMultiProgress(100, `Hoàn tất ${results.length} ảnh!`, `Đã dùng ${apiCallsUsed} lượt API · Khớp ${matchedOk}`, false);
-          await new Promise((r) => setTimeout(r, 180));
-          isReading = false;
-          if (!results.length) {
-            updateButtons();
-            setStatus("Chưa đọc được ảnh nào.", "err");
-            return;
-          }
-          SFX.success();
-          showToast(`Đọc xong ${results.length} ảnh chỉ với ${apiCallsUsed} lượt gọi API!`);
-          openMultiCoverConfirmModal(results, { setSeriesCover, createMissing });
-          return;
-        }
-
-        if (mode === "shelf") {
-          const isAcc = getAiPrecisionMode() === "accurate";
-          startQcProgress({
-            expectedSec: isAcc ? 20 : 6,
-            startPct: 6,
-            maxPct: 96,
-            stages: isAcc
-              ? [
-                  { upTo: 22, text: "Đang gửi ảnh kệ lên AI..." },
-                  { upTo: 54, text: "Đang quét từng gáy sách..." },
-                  { upTo: 82, text: "Đang đếm tập & nhận diện NXB..." },
-                  { upTo: 100, text: "Đang đối chiếu tủ sách..." },
-                ]
-              : [
-                  { upTo: 35, text: "Đang gửi ảnh kệ..." },
-                  { upTo: 80, text: "Đang quét nhanh các gáy sách..." },
-                  { upTo: 100, text: "Đang tổng hợp kết quả..." },
-                ],
-          });
-          try {
-            const res = await callGeminiReadShelfBatch(key, shelfAiObj);
-            isReading = false;
-            if (!res.items.length) {
-              SFX.error();
-              updateButtons();
-              setStatus("Chưa đọc rõ chữ trên gáy sách — thử chụp gần và đủ sáng hơn một chút nhé.", "err");
-              return;
-            }
-            await finishQcProgress(`Đã quét xong ${res.items.length} bộ!`);
-            SFX.success();
-            openShelfBatchConfirmModal(res.items, res.model, res.elapsedSec);
-          } catch (err) {
-            isReading = false;
-            updateButtons();
-            SFX.error();
-            setStatus(`Lỗi quét kệ: ${esc(err?.message || "Thử lại sau vài giây.")}`, "err");
-          }
-          return;
-        }
-
-        const imgs = [];
-        if (frontAiObj) imgs.push(frontAiObj);
-        if (backAiObj) imgs.push(backAiObj);
-        if (!imgs.length) return;
-        const isAccSingle = getAiPrecisionMode() === "accurate";
-        startQcProgress({
-          expectedSec: isAccSingle ? 10 : 3,
-          startPct: 8,
-          maxPct: 96,
-          stages: isAccSingle
-            ? [
-                { upTo: 24, text: "Đang gửi ảnh bìa lên AI..." },
-                { upTo: 58, text: "Đang đọc tên bộ, tác giả & số tập..." },
-                { upTo: 84, text: "Đang soi NXB & giá bìa..." },
-                { upTo: 100, text: "Đang khớp với tủ sách..." },
-              ]
-            : [
-                { upTo: 40, text: "Đang gửi ảnh bìa..." },
-                { upTo: 100, text: "Đang đọc nhanh thông tin bìa..." },
-              ],
-        });
-        try {
-          const info = await callGeminiReadCovers(key, imgs);
-          isReading = false;
-          await finishQcProgress("Đã đọc xong bìa!");
-          SFX.success();
-          openQuickCoverConfirmModal({ ...info, aiSuccess: true }, frontCoverData, frontFile);
-        } catch (err) {
-          isReading = false;
-          updateButtons();
-          SFX.error();
-          setStatus(`Lỗi đọc ảnh: ${esc(err?.message || "Thử lại sau vài giây.")}`, "err");
-        }
-      });
-    },
-    () => {
-      cancelMultiScan = true;
-      if (typeof cleanupProgTimers === "function") cleanupProgTimers();
-      revokeMultiUrls();
-    }
-  );
-}
-
-// Bảng duyệt & gắn hàng loạt kết quả từ chế độ Nhiều ảnh AI
-function openMultiCoverConfirmModal(results, opts = {}) {
-  const setSeriesCover = opts.setSeriesCover !== false;
-  const createMissing = opts.createMissing !== false;
-  const last = { ...DEFAULT_STATE.lastEntry, ...(state.lastEntry || {}) };
-  const matchedCount = results.filter((r) => r.matchedSeriesId).length;
-  const newCount = results.filter((r) => !r.matchedSeriesId && r.seriesTitle).length;
-
-  const seriesOptsHtml = (selectedId) =>
-    `<option value="__new__" ${!selectedId ? "selected" : ""}>+ Tạo bộ mới (theo tên bên dưới)</option>` +
-    state.series
-      .map((s) => `<option value="${s.id}" ${s.id === selectedId ? "selected" : ""}>${esc(s.title)}</option>`)
-      .join("");
-
-  const html = `
-    <form id="multiCoverConfirmForm" class="form-grid">
-      <div class="qc-status-box ok">
-        Đọc xong <strong>${results.length} ảnh</strong> · Khớp sẵn <strong>${matchedCount}</strong> ảnh với tủ${newCount ? ` · Đề xuất tạo mới <strong>${newCount}</strong>` : ""}. Kiểm tra nhanh rồi bấm gắn 1 phát:
-      </div>
-
-      <div class="qc-batch-list">
-        ${results
-          .map((r, i) => {
-            const shouldCheck = Boolean(r.coverData && (r.matchedSeriesId || (createMissing && r.seriesTitle)));
-            const badge = r.matchedSeriesId
-              ? `<span class="tag tag-forest">Khớp bộ sẵn</span>`
-              : r.seriesTitle
-              ? `<span class="tag tag-amber">Bộ mới</span>`
-              : `<span class="tag">${esc(r.errMsg ? "Lỗi đọc" : "Chưa rõ")}</span>`;
-            return `
-              <div class="qc-multi-row">
-                <input type="checkbox" name="mpick_${i}" ${shouldCheck ? "checked" : ""} />
-                <img class="qc-multi-thumb" src="${esc(r.coverData)}" alt="" />
-                <div style="min-width:0; display:flex; flex-direction:column; gap:4px;">
-                  <div style="display:flex; gap:5px; align-items:center;">
-                    <select name="mser_${i}" data-mser-idx="${i}" style="flex:1; min-width:0; padding:3px 5px; border:1px solid var(--line); border-radius:2px; background:var(--surface-2); font-size:12px;">
-                      ${seriesOptsHtml(r.matchedSeriesId)}
-                    </select>
-                    ${badge}
-                  </div>
-                  <div style="display:flex; gap:5px; align-items:center;">
-                    <input type="text" name="mtitle_${i}" id="mtitle_${i}" value="${esc(r.seriesTitle)}" placeholder="Tên bộ mới..." style="flex:1; min-width:0; padding:3px 5px; border:1px solid var(--line); border-radius:2px; background:var(--surface); font-size:12px; ${r.matchedSeriesId ? "display:none;" : ""}" />
-                    <span class="small-muted" style="font-size:11px;">Tập</span>
-                    <input type="number" step="0.5" name="mvol_${i}" value="${esc(r.volumeNumber)}" style="width:56px; padding:3px 5px; border:1px solid var(--line); border-radius:2px; font-size:12px;" class="mono" />
-                  </div>
-                </div>
-              </div>`;
-          })
-          .join("")}
-      </div>
-
-      <div class="field">
-        <label>Ngày mua (đồng bộ Kỷ niệm)</label>
-        <input name="date" id="mcDateIn" type="date" value="${todayISO()}" />
-      </div>
-
-      <label class="check-inline">
-        <input type="checkbox" id="mcLegacyChk" />
-        <span>Mua từ trước (không trừ hạn mức tháng này — vẫn đồng bộ Kỷ niệm theo ngày mua)</span>
-      </label>
-
-      <label class="check-inline">
-        <input type="checkbox" id="mcSetCoverChk" ${setSeriesCover ? "checked" : ""} />
-        <span>Tự đặt làm ảnh bìa đại diện bộ nếu bộ đó chưa có bìa</span>
-      </label>
-
-      <div class="modal-actions" style="justify-content:space-between;">
-        <button type="button" class="btn btn-sm" id="mcBackMultiBtn">Chọn thêm ảnh</button>
-        <button type="submit" class="btn btn-sm btn-primary">Gắn tất cả vào Tủ</button>
-      </div>
-    </form>`;
-
-  openModal(`Kết quả đọc ${results.length} ảnh bìa`, html, (body) => {
-    body.querySelectorAll("[data-mser-idx]").forEach((sel) => {
-      sel.addEventListener("change", () => {
-        const idx = sel.dataset.mserIdx;
-        const inp = body.querySelector(`#mtitle_${idx}`);
-        if (inp) inp.style.display = sel.value === "__new__" ? "" : "none";
-      });
+    copyBtn.addEventListener("click", async () => {
+      await copyTextToClipboard(getCurPrompt());
+      SFX.success();
+      const oldTxt = copyBtn.textContent;
+      copyBtn.textContent = "✓ Đã copy Prompt — dán vào Gemini / ChatGPT!";
+      showToast("Đã copy Prompt chuẩn! Gửi kèm ảnh sách cho AI nhé.");
+      setTimeout(() => {
+        if (copyBtn.isConnected) copyBtn.textContent = oldTxt;
+      }, 2200);
     });
 
-    if (typeof setModalDirtyGuard === "function") {
-      setModalDirtyGuard(() => "Đóng bảng sẽ mất kết quả AI vừa đọc. Tiếp tục?");
-    }
-    body.querySelector("#mcBackMultiBtn").addEventListener("click", () => {
-      if (!confirm("Chọn thêm ảnh sẽ bỏ kết quả AI vừa đọc hiện tại. Tiếp tục?")) return;
-      openQuickCoverModal("multi");
-    });
-
-    const mcDateEl = body.querySelector("#mcDateIn");
-    let mcDateTouched = false;
-    if (mcDateEl) mcDateEl.addEventListener("change", () => { mcDateTouched = true; });
-
-    body.querySelector("#multiCoverConfirmForm").addEventListener("submit", (e) => {
-      e.preventDefault();
-      const fd = new FormData(e.target);
-      const doSetCover = Boolean(body.querySelector("#mcSetCoverChk")?.checked);
-      const mcChosenDate = String(fd.get("date") || "").trim() || todayISO();
-      const mcIsLegacy = Boolean(body.querySelector("#mcLegacyChk")?.checked);
-      const mcDateCustom = Boolean(mcDateTouched || mcChosenDate !== todayISO() || !mcIsLegacy);
-
-      const picked = [];
-      for (let i = 0; i < results.length; i++) {
-        if (!fd.get(`mpick_${i}`)) continue;
-        const r = results[i];
-        if (!r.coverData) continue;
-        const serId = String(fd.get(`mser_${i}`) || "__new__");
-        const title = String(fd.get(`mtitle_${i}`) || r.seriesTitle || "").trim();
-        const volNum = Number(fd.get(`mvol_${i}`)) || 1;
-        if (serId === "__new__" && !title) continue;
-        picked.push({ r, serId, title, volNum });
-      }
-
-      if (!picked.length) {
-        SFX.error();
-        showToast("Chọn ít nhất 1 ảnh hợp lệ để gắn vào Tủ nhé.");
+    const validateLive = () => {
+      const raw = (jsonIn.value || "").trim();
+      if (!raw) {
+        latestParsed = null;
+        statusBox.style.display = "none";
+        nextBtn.disabled = true;
         return;
       }
+      try {
+        const items = parseAiChatPayload(raw);
+        latestParsed = items;
+        const totalVols = items.reduce((acc, it) => acc + it.volNums.length, 0);
+        const matched = items.filter((it) => it.matchedSeriesId).length;
+        statusBox.className = "qc-status-box ok";
+        statusBox.innerHTML = `Nhận diện chuẩn <strong>${items.length} bộ</strong> (${totalVols} tập)${
+          matched ? ` · Khớp sẵn <strong>${matched}</strong> bộ trong tủ` : ""
+        }. Bấm <strong>Xem trước & Nhập</strong> để kiểm tra!`;
+        statusBox.style.display = "block";
+        nextBtn.disabled = false;
+      } catch (err) {
+        latestParsed = null;
+        statusBox.className = "qc-status-box err";
+        statusBox.textContent = err?.message || "JSON chưa hợp lệ.";
+        statusBox.style.display = "block";
+        nextBtn.disabled = true;
+      }
+    };
 
-      pushUndo(`gắn ${picked.length} ảnh bìa bằng AI`);
-      let attached = 0;
-      let createdSeries = 0;
-      let createdVols = 0;
+    jsonIn.addEventListener("input", validateLive);
+    if (initialText) validateLive();
 
-      picked.forEach(({ r, serId, title, volNum }) => {
-        let s = serId !== "__new__" ? state.series.find((x) => x.id === serId) : findMatchingSeriesByTitle(title);
-        if (!s) {
-          s = {
-            id: uid(),
-            title,
-            author: "",
-            publisher: registerCustomPublisher(r.publisher || last.publisher || "Khác"),
-            distributor: "",
-            category: normalizeBookCategory(r.category, "Truyện"),
-            status: "Đang theo",
-            aliases: "",
-            note: "",
-            cover: r.coverData,
-            createdAt: mcChosenDate,
-            sections: [],
-          };
-          state.series.unshift(s);
-          createdSeries++;
-        } else if (doSetCover && !s.cover) {
-          s.cover = r.coverData;
+    body.querySelector("#aiPasteClipBtn").addEventListener("click", async () => {
+      try {
+        if (!navigator.clipboard || !navigator.clipboard.readText) {
+          showToast("Hãy nhấn giữ vào ô bên dưới rồi chọn Dán (Paste) nhé.");
+          jsonIn.focus();
+          return;
         }
-
-        s.sections = s.sections || [];
-        // Tìm tập trùng số trong bất kỳ mục nào của bộ này trước
-        let foundVol = null;
-        for (const sec of s.sections) {
-          const hit = (sec.volumes || []).find((v) => Number(v.number) === volNum);
-          if (hit) {
-            foundVol = hit;
-            break;
-          }
+        const clip = await navigator.clipboard.readText();
+        if (!clip || !clip.trim()) {
+          SFX.error();
+          showToast("Khay nhớ tạm đang trống.");
+          return;
         }
+        jsonIn.value = clip;
+        validateLive();
+        if (latestParsed) SFX.pop();
+        else SFX.error();
+      } catch {
+        showToast("Trình duyệt chặn đọc tự động — nhấn giữ vào ô rồi chọn Dán nhé.");
+        jsonIn.focus();
+      }
+    });
 
-        if (foundVol) {
-          foundVol.image = r.coverData;
-        } else {
-          let sec = s.sections[0];
-          if (!sec) {
-            sec = { id: uid(), name: "Bản thường", image: "", note: "", volumes: [] };
-            s.sections.push(sec);
-          }
-          const cp = r.coverPrice > 0 ? r.coverPrice : last.coverPrice || 35000;
-          const pp = Math.round(cp * (1 - (Number(last.discount) || 0) / 100));
-          sec.volumes = sec.volumes || [];
-          sec.volumes.push({
-            id: uid(),
-            number: volNum,
-            title: "",
-            coverPrice: cp,
-            paidPrice: pp,
-            date: mcChosenDate,
-            dateCustom: mcDateCustom,
-            isLegacy: mcIsLegacy,
-            image: r.coverData,
-            note: "",
-            groupId: "",
-            groupLabel: "",
-          });
-          createdVols++;
-        }
-        attached++;
-      });
+    body.querySelector("#aiClearTextBtn").addEventListener("click", () => {
+      jsonIn.value = "";
+      validateLive();
+      jsonIn.focus();
+    });
 
-      saveState();
-      renderBooks();
-      renderNews();
-      renderSpending();
-      closeModal();
-      SFX.success();
-      spawnCelebration(undefined, undefined, 22);
-      notifyNoriEvent("added");
-      showToast(
-        `Đã gắn ${attached} ảnh bìa` +
-          (createdSeries ? ` (tạo ${createdSeries} bộ mới)` : "") +
-          (createdVols ? ` (+${createdVols} tập mới)` : "") +
-          "!",
-        { undoable: true }
-      );
+    body.querySelector("#aiPasteCloseBtn").addEventListener("click", requestCloseModal);
+
+    nextBtn.addEventListener("click", () => {
+      validateLive();
+      if (!latestParsed || !latestParsed.length) {
+        SFX.error();
+        return;
+      }
+      SFX.openBook();
+      openAiPasteConfirmModal(latestParsed, jsonIn.value);
     });
   });
 }
 
-// Xác nhận & nhập hàng loạt các bộ AI đọc được từ 1 tấm ảnh chụp cả tầng kệ
-function openShelfBatchConfirmModal(rawItems, modelName = "", elapsedSec = "") {
+// Alias giữ tương thích nếu có chỗ nào gọi tên cũ
+function openQuickCoverModal() {
+  openAiPasteModal();
+}
+
+function openAiPasteConfirmModal(items, rawSourceText = "") {
   const last = { ...DEFAULT_STATE.lastEntry, ...(state.lastEntry || {}) };
   const validPubs = getAllPublishers();
-  const items = rawItems.map((it, idx) => {
-    const title = String(it.seriesTitle || it.title || "").trim();
-    const fromV = Math.max(1, Math.round(Number(it.fromVol) || 1));
-    const toV = Math.max(fromV, Math.round(Number(it.toVol) || fromV));
-    const pub = findCanonicalPublisher(it.publisher || getSafeDefaultPublisher());
-    if (pub && !validPubs.some((p) => normVN(p) === normVN(pub))) validPubs.splice(validPubs.length - 1, 0, pub);
-    const cat = normalizeBookCategory(it.category, "Truyện");
-    const cp = Math.max(0, Math.round(Number(it.coverPrice) || 0)) || last.coverPrice || 35000;
-    const existing = findMatchingSeriesByTitle(title);
-    return { idx, title, fromV, toV, pub, cat, cp, existing };
-  }).filter((x) => x.title);
+  const validDists = getAllDistributors();
+  const validCats = getBookCategories();
+
+  items.forEach((it) => {
+    if (it.publisher && !validPubs.some((p) => normVN(p) === normVN(it.publisher))) {
+      validPubs.splice(validPubs.length - 1, 0, it.publisher);
+    }
+    if (it.distributor && !validDists.some((d) => normVN(d) === normVN(it.distributor))) {
+      validDists.push(it.distributor);
+    }
+  });
+
+  const matchedCount = items.filter((x) => x.matchedSeriesId).length;
+  const newCount = items.length - matchedCount;
+  const totalVolsEst = items.reduce((a, x) => a + x.volNums.length, 0);
+  const totalGiftsFound = items.reduce((a, x) => a + (x.gifts?.length || 0), 0);
+
+  const seriesOptsHtml = (selectedId) =>
+    `<option value="__new__" ${!selectedId ? "selected" : ""}>+ Tạo bộ mới</option>` +
+    state.series
+      .map((s) => `<option value="${esc(s.id)}" ${s.id === selectedId ? "selected" : ""}>Khớp: ${esc(s.title)}</option>`)
+      .join("");
 
   const html = `
-    <form id="shelfBatchForm" class="form-grid">
+    <form id="aiPasteConfirmForm" class="form-grid">
       <div class="qc-status-box ok">
-        Quét xong <strong>${items.length} bộ</strong> trong <strong>${esc(elapsedSec || "?")}s</strong>${modelName ? ` (${esc(modelName)})` : ""}! Chỉnh nhanh số tập nếu cần rồi bấm nhập 1 phát:
+        Sẵn sàng nhập <strong>${items.length} bộ</strong> (${totalVolsEst} tập) · Khớp tủ <strong>${matchedCount}</strong> · Bộ mới <strong>${newCount}</strong>${
+          totalGiftsFound ? ` · Kèm <strong>${totalGiftsFound}</strong> quà` : ""
+        }. Chỉnh nhanh thông tin bên dưới nếu cần:
       </div>
 
       <div class="qc-batch-list">
         ${items
-          .map(
-            (it, i) => `
-            <div class="qc-batch-row">
-              <input type="checkbox" name="pick_${i}" checked />
-              <div style="min-width:0;">
-                <input type="text" name="title_${i}" value="${esc(it.title)}" style="width:100%; padding:4px 6px; border:1px solid var(--line); border-radius:2px; background:var(--surface-2); font-size:13px; font-weight:600;" />
-                <div style="display:flex; gap:5px; margin-top:4px; align-items:center; flex-wrap:wrap;">
-                  <select name="pub_${i}" style="padding:2px 4px; border:1px solid var(--line); border-radius:2px; background:var(--surface); font-size:11.5px;">
-                    ${validPubs.map((p) => `<option value="${p}" ${it.pub === p ? "selected" : ""}>${p}</option>`).join("")}
-                  </select>
-                  <span class="small-muted">Tập</span>
-                  <input type="number" name="from_${i}" min="1" value="${it.fromV}" style="width:48px; padding:2px 4px; border:1px solid var(--line); border-radius:2px; font-size:12px;" />
-                  <span class="small-muted">–</span>
-                  <input type="number" name="to_${i}" min="1" value="${it.toV}" style="width:52px; padding:2px 4px; border:1px solid var(--line); border-radius:2px; font-size:12px;" />
-                  ${it.existing ? `<span class="tag tag-forest">Đã có trong tủ</span>` : ""}
+          .map((it, i) => {
+            const badge = it.matchedSeriesId
+              ? `<span class="tag tag-forest">Khớp tủ</span>`
+              : `<span class="tag tag-amber">Bộ mới</span>`;
+            const defPrice = it.coverPrice > 0 ? it.coverPrice : "";
+            const defPaid = it.paidPrice > 0 ? it.paidPrice : "";
+            return `
+              <div class="qc-batch-row">
+                <input type="checkbox" name="pick_${i}" checked style="margin-top:4px;" />
+                <div style="min-width:0; display:flex; flex-direction:column; gap:5px;">
+                  <div style="display:flex; gap:5px; align-items:center;">
+                    <select name="ser_${i}" data-aiser-idx="${i}" class="qc-mini-in" style="flex:1;">
+                      ${seriesOptsHtml(it.matchedSeriesId)}
+                    </select>
+                    ${badge}
+                  </div>
+                  <input type="text" name="title_${i}" id="aititle_${i}" value="${esc(it.title)}" placeholder="Tên bộ truyện / đầu sách *" class="qc-mini-in" style="font-weight:600; background:var(--surface) !important;" />
+                  <div class="qc-mini-grid">
+                    <input type="text" name="author_${i}" id="aiauthor_${i}" value="${esc(it.author)}" placeholder="Tác giả..." class="qc-mini-in" />
+                    <input type="text" name="sec_${i}" id="aisec_${i}" value="${esc(it.section)}" placeholder="Mục (Bản thường...)" class="qc-mini-in" />
+                  </div>
+                  <div class="qc-mini-grid">
+                    <select name="pub_${i}" id="aipub_${i}" class="qc-mini-in">
+                      ${validPubs.map((p) => `<option value="${esc(p)}" ${it.publisher === p ? "selected" : ""}>${esc(p)}</option>`).join("")}
+                    </select>
+                    <select name="dist_${i}" id="aidist_${i}" class="qc-mini-in">
+                      <option value="">NPH: Không / Tự PH</option>
+                      ${validDists.map((d) => `<option value="${esc(d)}" ${it.distributor === d ? "selected" : ""}>NPH: ${esc(d)}</option>`).join("")}
+                    </select>
+                  </div>
+                  <div class="qc-mini-grid">
+                    <select name="cat_${i}" id="aicat_${i}" class="qc-mini-in">
+                      ${validCats.map((c) => `<option value="${esc(c)}" ${it.category === c ? "selected" : ""}>${esc(c)}</option>`).join("")}
+                    </select>
+                    <select name="status_${i}" id="aistatus_${i}" class="qc-mini-in">
+                      ${["Đang theo", "Đã full", "Tạm ngưng"].map((st) => `<option value="${st}" ${it.status === st ? "selected" : ""}>${st}</option>`).join("")}
+                    </select>
+                  </div>
+                  <div class="qc-mini-grid">
+                    <div style="display:flex; align-items:center; gap:4px;">
+                      <span class="small-muted" style="font-size:11px; white-space:nowrap;">Tập</span>
+                      <input type="text" name="vols_${i}" value="${esc(it.volSpec)}" placeholder="1 hoặc 1-10" class="qc-mini-in mono" />
+                    </div>
+                    <div style="display:flex; align-items:center; gap:4px;">
+                      <span class="small-muted" style="font-size:11px; white-space:nowrap;">Tổng</span>
+                      <input type="number" min="0" name="tot_${i}" value="${it.totalVolumes || ""}" placeholder="Trọn bộ" class="qc-mini-in mono" />
+                    </div>
+                  </div>
+                  <div class="qc-mini-grid">
+                    <div style="display:flex; align-items:center; gap:4px;">
+                      <span class="small-muted" style="font-size:11px; white-space:nowrap;">Bìa</span>
+                      <input type="number" min="0" name="cprice_${i}" value="${defPrice}" placeholder="${last.coverPrice || 35000}" class="qc-mini-in mono" style="text-align:right;" />
+                    </div>
+                    <div style="display:flex; align-items:center; gap:4px;">
+                      <span class="small-muted" style="font-size:11px; white-space:nowrap;">Chi</span>
+                      <input type="number" min="0" name="pprice_${i}" value="${defPaid}" placeholder="Tự tính CK" class="qc-mini-in mono" style="text-align:right;" />
+                    </div>
+                  </div>
+                  <input type="text" name="note_${i}" value="${esc(it.note)}" placeholder="Ghi chú (obi, bản in, tình trạng...)" class="qc-mini-in" />
+                  ${
+                    it.gifts && it.gifts.length
+                      ? `<div class="small-muted" style="font-size:11px; color:var(--accent);">Quà kèm: ${esc(it.gifts.join(", "))}</div>`
+                      : ""
+                  }
                 </div>
-              </div>
-              <input type="number" name="price_${i}" min="0" value="${it.cp}" title="Giá bìa/tập" style="width:74px; padding:4px 5px; border:1px solid var(--line); border-radius:2px; font-size:12px; text-align:right;" class="mono" />
-            </div>`
-          )
+              </div>`;
+          })
           .join("")}
       </div>
 
@@ -1680,491 +690,259 @@ function openShelfBatchConfirmModal(rawItems, modelName = "", elapsedSec = "") {
           <input name="discount" type="number" min="0" max="100" value="${last.discount ?? 15}" />
         </div>
         <div class="field">
-          <label>Mục mặc định</label>
-          <input name="secName" value="Bản thường" />
+          <label>Ngày mua mặc định</label>
+          <input name="date" id="aiDateIn" type="date" value="${todayISO()}" />
         </div>
       </div>
 
-      <div class="field">
-        <label>Ngày mua (đồng bộ Kỷ niệm)</label>
-        <input name="date" id="sbDateIn" type="date" value="${todayISO()}" />
-      </div>
+      <label class="check-inline">
+        <input type="checkbox" id="aiSkipDupChk" checked />
+        <span>Bỏ qua tập đã có sẵn trong mục (chống trùng tập)</span>
+      </label>
 
       <label class="check-inline">
-        <input type="checkbox" id="shelfBatchLegacyChk" checked />
-        <span>Mua từ trước (không trừ hạn mức tháng này — vẫn đồng bộ Kỷ niệm nếu đổi ngày)</span>
+        <input type="checkbox" id="aiUpdateMetaChk" checked />
+        <span>Bổ sung tác giả, NPH, tổng tập nếu bộ đã có còn trống</span>
+      </label>
+
+      ${
+        totalGiftsFound
+          ? `<label class="check-inline">
+               <input type="checkbox" id="aiImportGiftsChk" checked />
+               <span>Tự thêm ${totalGiftsFound} quà kèm vào tab Quà & Đồ</span>
+             </label>`
+          : ""
+      }
+
+      <label class="check-inline">
+        <input type="checkbox" id="aiLegacyChk" />
+        <span>Mua từ trước (không trừ hạn mức tháng này — vẫn đồng bộ Kỷ niệm)</span>
       </label>
 
       <div class="modal-actions" style="justify-content:space-between;">
-        <button type="button" class="btn btn-sm" id="sbRetakeBtn">Chụp kệ khác</button>
-        <button type="submit" class="btn btn-sm btn-primary">Nhập tất cả đã chọn</button>
+        <button type="button" class="btn btn-sm" id="aiBackPasteBtn">← Dán lại</button>
+        <button type="submit" class="btn btn-sm btn-primary">Nhập tất cả vào Tủ</button>
       </div>
     </form>`;
 
-  openModal(`Kết quả quét kệ (${items.length} bộ)`, html, (body) => {
-    if (typeof setModalDirtyGuard === "function") {
-      setModalDirtyGuard(() => "Đóng bảng sẽ mất kết quả quét kệ AI vừa đọc. Tiếp tục?");
-    }
-    body.querySelector("#sbRetakeBtn").addEventListener("click", () => {
-      if (!confirm("Chụp kệ khác sẽ bỏ kết quả AI vừa quét. Tiếp tục?")) return;
-      openQuickCoverModal("shelf");
+  openModal(`Xem trước nhập ${items.length} bộ từ AI`, html, (body) => {
+    body.querySelectorAll("[data-aiser-idx]").forEach((sel) => {
+      sel.addEventListener("change", () => {
+        const idx = sel.dataset.aiserIdx;
+        const sObj = sel.value !== "__new__" ? state.series.find((x) => x.id === sel.value) : null;
+        if (!sObj) return;
+        const tIn = body.querySelector(`#aititle_${idx}`);
+        const aIn = body.querySelector(`#aiauthor_${idx}`);
+        const pSel = body.querySelector(`#aipub_${idx}`);
+        const dSel = body.querySelector(`#aidist_${idx}`);
+        const cSel = body.querySelector(`#aicat_${idx}`);
+        if (tIn) tIn.value = sObj.title || "";
+        if (aIn && !aIn.value.trim() && sObj.author) aIn.value = sObj.author;
+        if (pSel && sObj.publisher) pSel.value = findCanonicalPublisher(sObj.publisher);
+        if (dSel && sObj.distributor) dSel.value = findCanonicalDistributor(sObj.distributor);
+        if (cSel && sObj.category) cSel.value = normalizeBookCategory(sObj.category, "Truyện");
+      });
     });
-    const sbDateEl = body.querySelector("#sbDateIn");
-    let sbDateTouched = false;
-    if (sbDateEl) sbDateEl.addEventListener("change", () => { sbDateTouched = true; });
 
-    body.querySelector("#shelfBatchForm").addEventListener("submit", (e) => {
+    if (typeof setModalDirtyGuard === "function") {
+      setModalDirtyGuard(() => "Đóng bảng sẽ bỏ danh sách vừa dán. Tiếp tục?");
+    }
+
+    body.querySelector("#aiBackPasteBtn").addEventListener("click", () => {
+      openAiPasteModal(rawSourceText);
+    });
+
+    const aiDateEl = body.querySelector("#aiDateIn");
+    let aiDateTouched = false;
+    if (aiDateEl) aiDateEl.addEventListener("change", () => { aiDateTouched = true; });
+
+    body.querySelector("#aiPasteConfirmForm").addEventListener("submit", (e) => {
       e.preventDefault();
       const fd = new FormData(e.target);
       const disc = Math.min(100, Math.max(0, Number(fd.get("discount")) || 0));
-      const secName = (fd.get("secName") || "Bản thường").trim();
-      const isLegacy = Boolean(body.querySelector("#shelfBatchLegacyChk")?.checked);
-      const sbChosenDate = String(fd.get("date") || "").trim() || todayISO();
-      const sbDateCustom = Boolean(sbDateTouched || sbChosenDate !== todayISO() || !isLegacy);
+      const defDate = String(fd.get("date") || "").trim() || todayISO();
+      const isLegacy = Boolean(body.querySelector("#aiLegacyChk")?.checked);
+      const skipDup = Boolean(body.querySelector("#aiSkipDupChk")?.checked);
+      const updateMeta = Boolean(body.querySelector("#aiUpdateMetaChk")?.checked);
+      const importGifts = Boolean(body.querySelector("#aiImportGiftsChk")?.checked);
+      const defDateCustom = Boolean(aiDateTouched || defDate !== todayISO() || !isLegacy);
 
       const picked = [];
       for (let i = 0; i < items.length; i++) {
         if (!fd.get(`pick_${i}`)) continue;
+        const orig = items[i];
+        const serId = String(fd.get(`ser_${i}`) || "__new__");
         const title = String(fd.get(`title_${i}`) || "").trim();
-        if (!title) continue;
-        const from = Math.max(1, Math.round(Number(fd.get(`from_${i}`)) || 1));
-        const to = Math.max(from, Math.min(from + 150, Math.round(Number(fd.get(`to_${i}`)) || from)));
-        const pub = registerCustomPublisher(String(fd.get(`pub_${i}`) || "Khác"));
-        const cp = Math.max(0, Math.round(Number(fd.get(`price_${i}`)) || 0));
-        picked.push({ title, from, to, pub, cat: items[i].cat, cp });
+        if (serId === "__new__" && !title) continue;
+        const author = String(fd.get(`author_${i}`) || "").trim();
+        const secName = String(fd.get(`sec_${i}`) || "Bản thường").trim() || "Bản thường";
+        const publisher = registerCustomPublisher(String(fd.get(`pub_${i}`) || "Khác"));
+        const rawDist = String(fd.get(`dist_${i}`) || "").trim();
+        const distributor = rawDist ? registerCustomDistributor(rawDist) : "";
+        const category = normalizeBookCategory(String(fd.get(`cat_${i}`) || orig.category || "Truyện"));
+        const status = normalizeStatusVal(String(fd.get(`status_${i}`) || orig.status || "Đang theo"));
+        const totalVolumes = Math.max(0, Math.round(Number(fd.get(`tot_${i}`)) || 0));
+        const volNums = parseVolumesSpec(String(fd.get(`vols_${i}`) || orig.volSpec || "1"));
+        const rawCp = String(fd.get(`cprice_${i}`) || "").trim();
+        const coverPrice = rawCp !== "" ? Math.max(0, Math.round(Number(rawCp) || 0)) : (last.coverPrice || 35000);
+        const rawPp = String(fd.get(`pprice_${i}`) || "").trim();
+        const paidPrice = rawPp !== "" && Number(rawPp) > 0
+          ? Math.round(Number(rawPp))
+          : Math.round(coverPrice * (1 - disc / 100));
+        const note = String(fd.get(`note_${i}`) || "").trim();
+        picked.push({
+          orig,
+          serId,
+          title,
+          author,
+          secName,
+          publisher,
+          distributor,
+          category,
+          status,
+          totalVolumes,
+          volNums,
+          coverPrice,
+          paidPrice,
+          note,
+        });
       }
+
       if (!picked.length) {
         SFX.error();
-        showToast("Chọn ít nhất 1 bộ để nhập nhé.");
+        showToast("Chọn ít nhất 1 bộ hợp lệ để nhập vào Tủ nhé.");
         return;
       }
-      pushUndo(`quét kệ nhập ${picked.length} bộ`);
-      let totalVolsAdded = 0;
+
+      pushUndo(`nhập ${picked.length} bộ từ AI Chat`);
+      let createdSeries = 0;
+      let addedVols = 0;
+      let skippedVols = 0;
+      let addedGifts = 0;
+
       picked.forEach((it) => {
-        let s = findMatchingSeriesByTitle(it.title);
+        const itemDate = it.orig.date || defDate;
+        const itemDateCustom = Boolean(it.orig.date || defDateCustom);
+        let s = it.serId !== "__new__"
+          ? state.series.find((x) => x.id === it.serId)
+          : findMatchingSeriesByTitle(it.title);
+
         if (!s) {
           s = {
             id: uid(),
             title: it.title,
-            author: "",
-            publisher: it.pub,
-            distributor: "",
-            category: it.cat,
-            status: "Đang theo",
+            author: it.author,
+            publisher: it.publisher,
+            distributor: it.distributor,
+            category: it.category,
+            status: it.status,
+            totalVolumes: it.totalVolumes || 0,
             aliases: "",
-            note: "",
+            note: it.note,
             cover: "",
-            createdAt: sbChosenDate,
+            createdAt: itemDate,
             sections: [],
           };
           state.series.unshift(s);
+          createdSeries++;
+        } else if (updateMeta) {
+          if (it.author && !s.author) s.author = it.author;
+          if (it.distributor && !s.distributor) s.distributor = it.distributor;
+          if (it.totalVolumes && !s.totalVolumes) s.totalVolumes = it.totalVolumes;
+          if (it.status === "Đã full" && s.status !== "Đã full") s.status = "Đã full";
+          if (it.note && !s.note) s.note = it.note;
         }
+
         s.sections = s.sections || [];
-        let sec = s.sections.find((x) => normVN(x.name) === normVN(secName));
+        let sec = s.sections.find((x) => normVN(x.name) === normVN(it.secName));
         if (!sec) {
-          sec = { id: uid(), name: secName, image: "", note: "", volumes: [] };
+          sec = { id: uid(), name: it.secName, image: "", note: "", volumes: [] };
           s.sections.push(sec);
         }
-        totalVolsAdded += addBatchVolumesToSection(sec, {
-          from: it.from,
-          to: it.to,
-          priceMode: "unit",
-          coverInput: it.cp,
-          paidInput: 0,
-          discount: disc,
-          date: sbChosenDate,
-          dateCustom: sbDateCustom,
-          isLegacy,
-          image: "",
-          note: "",
+        sec.volumes = sec.volumes || [];
+        const existingSet = new Set(sec.volumes.map((v) => Number(v.number)));
+
+        it.volNums.forEach((num) => {
+          if (skipDup && existingSet.has(num)) {
+            skippedVols++;
+            return;
+          }
+          const det = it.orig.volDetails?.get(num);
+          const vCp = det && det.coverPrice > 0 ? det.coverPrice : it.coverPrice;
+          const vPp =
+            det && det.paidPrice > 0
+              ? det.paidPrice
+              : det && det.coverPrice > 0
+              ? Math.round(det.coverPrice * (1 - disc / 100))
+              : it.paidPrice;
+          const vDate = (det && det.date) || itemDate;
+          sec.volumes.push({
+            id: uid(),
+            number: num,
+            title: (det && det.title) || "",
+            coverPrice: vCp,
+            paidPrice: vPp,
+            date: vDate,
+            dateCustom: Boolean((det && det.date) || itemDateCustom),
+            isLegacy,
+            image: "",
+            note: (det && det.note) || (it.volNums.length === 1 ? it.note : ""),
+            groupId: "",
+            groupLabel: "",
+          });
+          existingSet.add(num);
+          addedVols++;
         });
-      });
 
-      saveState();
-      renderBooks();
-      renderNews();
-      renderSpending();
-      closeModal();
-      SFX.success();
-      spawnCelebration(undefined, undefined, 22);
-      notifyNoriEvent("added");
-      showToast(`Đã nhập ${picked.length} bộ (${totalVolsAdded} tập) từ ảnh kệ!`, { undoable: true });
-    });
-  });
-}
-
-function openQuickCoverConfirmModal(info, initialCoverData = "", initialCoverFile = null) {
-  const last = { ...DEFAULT_STATE.lastEntry, ...(state.lastEntry || {}) };
-  const cleanTitle = String(info.seriesTitle || "").trim();
-  const matchedExisting = cleanTitle ? findMatchingSeriesByTitle(cleanTitle) : null;
-
-  let currentCoverData = initialCoverData || "";
-  let currentFile = initialCoverFile || null;
-
-  const defPub = findCanonicalPublisher(info.publisher || getSafeDefaultPublisher());
-  const defDist = findCanonicalDistributor(info.distributor || matchedExisting?.distributor || "");
-  const defCat = normalizeBookCategory(info.category, matchedExisting?.category || last.category);
-  const defSec = (info.editionHint || "").trim() || last.sectionName || "Bản thường";
-  const parsedPrice = Math.max(0, Math.round(Number(info.coverPrice) || 0));
-  const defCoverPrice = parsedPrice > 0 ? parsedPrice : last.coverPrice || 35000;
-  const defCk = last.discount ?? 15;
-  const defPaid = Math.round(defCoverPrice * (1 - defCk / 100));
-  const defVol = Number(info.volumeNumber) > 0 ? Number(info.volumeNumber) : 1;
-
-  const bannerHtml = info.aiSuccess
-    ? `<div class="qc-status-box ok">
-         Đọc xong trong <strong>${esc(info._elapsedSec || "?")}s</strong>${info._cached ? " (từ cache · 0 API)" : info._model ? ` · <code>${esc(info._model)}</code>` : ""}${parsedPrice > 0 ? ` · Bắt được giá <strong>${fmtMoney(parsedPrice)}</strong>` : " · Kiểm tra lại giá bìa bên dưới nhé"}!
-       </div>`
-    : "";
-
-  const existingMatchHtml = matchedExisting
-    ? `<div class="quick-box" style="border-color:var(--forest); background:var(--forest-soft);">
-         <div style="font-size:12.5px; font-weight:600; color:var(--forest);">
-           Trùng với bộ đang có: "${esc(matchedExisting.title)}"
-         </div>
-         <div class="field" style="margin-top:7px;">
-           <label>Thêm vào mục:</label>
-           <select id="qcExistingSecSel">
-             ${(matchedExisting.sections || [])
-               .map((sec) => `<option value="${sec.id}">${esc(sec.name)} (${(sec.volumes || []).length} tập)</option>`)
-               .join("")}
-             <option value="__new__">+ Tạo mục mới ("${esc(defSec)}")</option>
-           </select>
-         </div>
-       </div>`
-    : "";
-
-  const html = `
-    <form id="qcConfirmForm" class="form-grid">
-      ${bannerHtml}
-      ${existingMatchHtml}
-
-      <div style="display:flex; gap:12px; align-items:flex-start;">
-        <div class="cover-preview" id="qcConfCoverBox" style="width:72px; height:108px;">
-          ${currentCoverData ? `<img src="${esc(currentCoverData)}" alt="" />` : "Chưa có"}
-        </div>
-        <div style="flex:1; min-width:0; display:flex; flex-direction:column; gap:7px;">
-          <div class="field">
-            <label>Tên bộ truyện / sách *</label>
-            <input name="seriesTitle" required value="${esc(cleanTitle)}" placeholder="Nhập tên bộ..." />
-          </div>
-          <div class="field">
-            <label>Tác giả</label>
-            <input name="author" value="${esc(info.author || "")}" placeholder="Tác giả..." />
-          </div>
-        </div>
-      </div>
-
-      <div style="display:flex; flex-wrap:wrap; gap:6px;">
-        ${currentFile ? `<button type="button" class="btn btn-sm" id="qcConfCropBtn">Cắt lại bìa</button>` : ""}
-        <label class="btn btn-sm" style="margin:0;">
-          Đổi ảnh khác
-          <input type="file" id="qcConfFileIn" accept="image/*" style="display:none;" />
-        </label>
-        <button type="button" class="btn btn-sm btn-danger" id="qcConfClearBtn" style="${currentCoverData ? "" : "display:none;"}">Bỏ ảnh</button>
-        <button type="button" class="btn btn-sm" id="qcConfUndoImgBtn" style="display:none;">Hoàn tác ảnh</button>
-      </div>
-
-      <div class="form-row-2">
-        <div class="field">
-          <label>Từ tập</label>
-          <input name="volFrom" type="number" step="0.5" value="${esc(defVol)}" />
-        </div>
-        <div class="field">
-          <label>Đến tập (nhập nhiều tập luôn)</label>
-          <input name="volTo" type="number" min="1" placeholder="1 tập thì để trống" />
-        </div>
-      </div>
-
-      <div class="form-row-2">
-        <div class="field">
-          <label>Nhà xuất bản</label>
-          ${renderPublisherSelectFieldHtml({ name: "publisher", id: "qcConfPubSel", selected: defPub })}
-        </div>
-        <div class="field">
-          <label>Nhà phát hành (tuỳ chọn)</label>
-          ${renderDistributorSelectFieldHtml({ name: "distributor", id: "qcConfDistSel", selected: defDist })}
-        </div>
-      </div>
-
-      <div class="form-row-2">
-        <div class="field">
-          <label>Mục (Bản thường / ĐB...)</label>
-          <input name="secName" value="${esc(defSec)}" />
-        </div>
-        <div class="field">
-          <label>Danh mục / Ngăn kệ</label>
-          ${renderBookCategorySelectFieldHtml({ name: "category", id: "qcConfCatSel", selected: defCat })}
-        </div>
-      </div>
-
-      <div class="field">
-        <label>Ngày mua</label>
-        <input name="date" type="date" value="${todayISO()}" />
-      </div>
-
-      <div class="field">
-        <div class="form-row-2">
-          <div>
-            <label>Giá bìa / tập (VNĐ)</label>
-            <input name="coverPrice" id="qcConfCoverPrice" type="number" min="0" value="${defCoverPrice}" />
-          </div>
-          <div>
-            <label>Thực chi / tập (VNĐ)</label>
-            <input name="paidPrice" id="qcConfPaidPrice" type="number" min="0" value="${defPaid}" />
-          </div>
-        </div>
-        <div class="ck-row" id="qcConfCkRow">
-          ${CK_PRESETS.map((pct) => `<button type="button" class="ck-btn mono" data-qcck="${pct}">-${pct}%</button>`).join("")}
-        </div>
-      </div>
-
-      <div class="field">
-        <label>Ghi chú</label>
-        <input name="note" value="${esc(info.note || "")}" placeholder="Quà kèm, obi, bản in..." />
-      </div>
-
-      <label class="check-inline">
-        <input type="checkbox" id="qcConfLegacyChk" />
-        <span>Mua từ trước (không tính vào hạn mức tháng này)</span>
-      </label>
-
-      <div class="modal-actions" style="justify-content:space-between; flex-wrap:wrap;">
-        <button type="button" class="btn btn-sm" id="qcSaveAndNextBtn">Lưu & Chụp tiếp</button>
-        <div style="display:flex; gap:6px;">
-          <button type="button" class="btn btn-sm" id="qcRetakeBtn">Chụp lại</button>
-          <button type="submit" class="btn btn-sm btn-primary">${
-            matchedExisting ? "+ Thêm vào bộ này" : "Lưu vào Tủ"
-          }</button>
-        </div>
-      </div>
-    </form>`;
-
-  openModal("Xác nhận thông tin từ bìa", html, (body) => {
-    const form = body.querySelector("#qcConfirmForm");
-    wirePublisherSelectField(form);
-    wireDistributorSelectField(form);
-    wireBookCategorySelectField(form);
-    const coverBox = body.querySelector("#qcConfCoverBox");
-    const clearBtn = body.querySelector("#qcConfClearBtn");
-    const cpIn = body.querySelector("#qcConfCoverPrice");
-    const ppIn = body.querySelector("#qcConfPaidPrice");
-    const ckRow = body.querySelector("#qcConfCkRow");
-
-    const syncCk = () => {
-      const cp = Math.max(0, Number(cpIn.value) || 0);
-      const pp = Math.max(0, Number(ppIn.value) || 0);
-      ckRow.querySelectorAll(".ck-btn").forEach((b) => {
-        const p = Number(b.dataset.qcck);
-        b.classList.toggle("active", cp > 0 && pp === Math.round(cp * (1 - p / 100)));
-      });
-    };
-    ckRow.querySelectorAll(".ck-btn").forEach((b) => {
-      b.addEventListener("click", () => {
-        const p = Number(b.dataset.qcck);
-        const cp = Math.max(0, Number(cpIn.value) || 0);
-        ppIn.value = Math.round(cp * (1 - p / 100));
-        syncCk();
-      });
-    });
-    cpIn.addEventListener("input", syncCk);
-    ppIn.addEventListener("input", syncCk);
-    syncCk();
-
-    const cropBtn = body.querySelector("#qcConfCropBtn");
-    if (cropBtn && currentFile) {
-      cropBtn.addEventListener("click", async () => {
-        const cropped = await openImageCropper(currentFile, {
-          ratio: 2 / 3, maxW: 760, maxH: 1140, quality: 0.85, title: "Cắt ảnh bìa",
-        });
-        if (cropped) {
-          currentCoverData = cropped;
-          coverBox.innerHTML = `<img src="${esc(cropped)}" alt="" />`;
-          clearBtn.style.display = "";
-          SFX.pop();
+        if (importGifts && it.orig.gifts && it.orig.gifts.length) {
+          let group = state.giftGroups.find((g) => normVN(g.title) === normVN(s.title));
+          if (!group) {
+            group = {
+              id: uid(),
+              title: s.title,
+              publisher: s.publisher || it.publisher || "Khác",
+              cover: s.cover || "",
+              note: "",
+              createdAt: itemDate,
+              gifts: [],
+            };
+            state.giftGroups.unshift(group);
+          }
+          group.gifts = group.gifts || [];
+          it.orig.gifts.forEach((gName) => {
+            group.gifts.unshift({
+              id: uid(),
+              name: gName,
+              quantity: 1,
+              price: 0,
+              source: "Kèm bản ĐB",
+              status: "Đã có",
+              date: itemDate,
+              dateCustom: itemDateCustom,
+              isLegacy,
+              image: "",
+              note: `Kèm ${s.title}`,
+            });
+            addedGifts++;
+          });
         }
       });
-    }
-
-    if (typeof setModalDirtyGuard === "function") {
-      setModalDirtyGuard(() =>
-        info.aiSuccess
-          ? "Đóng bảng sẽ mất kết quả AI vừa đọc. Tiếp tục?"
-          : (typeof modalDirty !== "undefined" && modalDirty ? "Bạn đang nhập dở — đóng bảng sẽ mất thông tin chưa lưu. Tiếp tục?" : "")
-      );
-    }
-
-    const qcConfUndoImgBtn = body.querySelector("#qcConfUndoImgBtn");
-    let clearedQcCoverBackup = "";
-
-    clearBtn.addEventListener("click", () => {
-      if (currentCoverData) clearedQcCoverBackup = currentCoverData;
-      currentCoverData = "";
-      coverBox.innerHTML = "Chưa có";
-      clearBtn.style.display = "none";
-      if (qcConfUndoImgBtn && clearedQcCoverBackup) qcConfUndoImgBtn.style.display = "";
-      showToast("Đã bỏ ảnh bìa — bấm 'Hoàn tác ảnh' nếu lỡ tay.");
-    });
-
-    if (qcConfUndoImgBtn) {
-      qcConfUndoImgBtn.addEventListener("click", () => {
-        if (!clearedQcCoverBackup) return;
-        currentCoverData = clearedQcCoverBackup;
-        clearedQcCoverBackup = "";
-        coverBox.innerHTML = `<img src="${esc(currentCoverData)}" alt="" />`;
-        clearBtn.style.display = "";
-        qcConfUndoImgBtn.style.display = "none";
-        SFX.pop();
-        showToast("Đã khôi phục ảnh bìa.");
-      });
-    }
-
-    body.querySelector("#qcConfFileIn").addEventListener("change", async (e) => {
-      const f = e.target.files?.[0];
-      e.target.value = "";
-      if (!f) return;
-      currentFile = f;
-      const cropped = await openImageCropper(f, {
-        ratio: 2 / 3, maxW: 760, maxH: 1140, quality: 0.85, title: "Cắt ảnh bìa",
-      });
-      if (cropped) {
-        currentCoverData = cropped;
-        coverBox.innerHTML = `<img src="${esc(cropped)}" alt="" />`;
-        clearBtn.style.display = "";
-        if (qcConfUndoImgBtn) qcConfUndoImgBtn.style.display = "none";
-        SFX.pop();
-      }
-    });
-
-    body.querySelector("#qcRetakeBtn").addEventListener("click", () => {
-      if ((info.aiSuccess || currentCoverData) && !confirm("Chụp lại sẽ bỏ kết quả hiện tại. Tiếp tục?")) return;
-      openQuickCoverModal("single");
-    });
-
-    const commitSave = (snapNext) => {
-      if (!form.reportValidity()) return;
-      const fd = new FormData(form);
-      const title = fd.get("seriesTitle").trim();
-      if (!title) return;
-      const author = (fd.get("author") || "").trim();
-      const publisher = resolvePublisherSelectValue(body.querySelector("#qcConfPubSel"), "Khác");
-      const distributor = resolveDistributorSelectValue(body.querySelector("#qcConfDistSel"));
-      const category = resolveBookCategorySelectValue(body.querySelector("#qcConfCatSel"));
-      const secName = (fd.get("secName") || "Bản thường").trim();
-      const volFrom = Number(fd.get("volFrom")) || 1;
-      const rawTo = String(fd.get("volTo") || "").trim();
-      const volTo = rawTo && Number(rawTo) > volFrom ? Math.min(volFrom + 150, Math.round(Number(rawTo))) : volFrom;
-      const coverPrice = Math.max(0, Number(fd.get("coverPrice")) || 0);
-      const paidPrice = Math.max(0, Number(fd.get("paidPrice")) || 0);
-      const note = (fd.get("note") || "").trim();
-      const isLegacy = Boolean(body.querySelector("#qcConfLegacyChk")?.checked);
-      const chosenDate = String(fd.get("date") || "").trim() || todayISO();
-      const dateCustomVal = Boolean(chosenDate !== todayISO() || !isLegacy);
-      const disc = coverPrice > 0 ? Math.max(0, Math.min(100, Math.round((1 - paidPrice / coverPrice) * 100))) : 0;
-
-      const volCount = volTo > volFrom ? volTo - Math.round(volFrom) + 1 : 1;
-      pushUndo(`tạo nhanh "${title}" (${volCount} tập)`);
-
-      let targetSeries = matchedExisting;
-      if (!targetSeries) {
-        targetSeries = {
-          id: uid(),
-          title,
-          author,
-          publisher,
-          distributor,
-          category,
-          status: "Đang theo",
-          aliases: "",
-          note: "",
-          cover: currentCoverData,
-          createdAt: chosenDate,
-          sections: [],
-        };
-        state.series.unshift(targetSeries);
-      } else {
-        if (author && !targetSeries.author) targetSeries.author = author;
-        if (distributor && !targetSeries.distributor) targetSeries.distributor = distributor;
-        if (currentCoverData && !targetSeries.cover) targetSeries.cover = currentCoverData;
-      }
-
-      const existingSecSel = body.querySelector("#qcExistingSecSel");
-      const pickedSecId = existingSecSel ? existingSecSel.value : "__new__";
-      targetSeries.sections = targetSeries.sections || [];
-      let sec =
-        pickedSecId !== "__new__"
-          ? targetSeries.sections.find((x) => x.id === pickedSecId)
-          : targetSeries.sections.find((x) => normVN(x.name) === normVN(secName));
-      if (!sec) {
-        sec = { id: uid(), name: secName, image: "", note: "", volumes: [] };
-        targetSeries.sections.push(sec);
-      }
-      sec.volumes = sec.volumes || [];
-
-      if (volTo > volFrom) {
-        const added = addBatchVolumesToSection(sec, {
-          from: Math.round(volFrom),
-          to: volTo,
-          priceMode: "unit",
-          coverInput: coverPrice,
-          paidInput: 0,
-          discount: disc,
-          date: chosenDate,
-          dateCustom: dateCustomVal,
-          isLegacy,
-          image: "",
-          note,
-        });
-        // Gắn ảnh bìa chụp cho tập đầu tiên trong loạt
-        const firstAdded = sec.volumes[sec.volumes.length - added];
-        if (firstAdded && currentCoverData) firstAdded.image = currentCoverData;
-      } else {
-        sec.volumes.push({
-          id: uid(),
-          number: volFrom,
-          coverPrice,
-          paidPrice,
-          date: chosenDate,
-          dateCustom: dateCustomVal,
-          isLegacy,
-          image: currentCoverData,
-          note,
-          groupId: "",
-          groupLabel: "",
-        });
-      }
-
-      state.lastEntry = {
-        publisher,
-        category,
-        sectionName: secName,
-        coverPrice,
-        discount: coverPrice > 0 ? disc : last.discount,
-      };
 
       saveState();
-      renderBooks();
-      renderNews();
-      renderSpending();
+      renderAll();
+      closeModal();
       SFX.success();
-      spawnCelebration(undefined, undefined, 16);
-
-      if (snapNext) {
-        showToast(`Đã lưu "${title}" (${volCount} tập) — chụp tiếp!`, { undoable: true });
-        openQuickCoverModal("single");
-      } else {
-        openSeriesDetail(targetSeries.id);
-        notifyNoriEvent("added");
-        showToast(`Đã lưu "${title}" (${volCount} tập).`, { undoable: true });
-      }
-    };
-
-    form.addEventListener("submit", (e) => {
-      e.preventDefault();
-      commitSave(false);
+      spawnCelebration(undefined, undefined, 24);
+      notifyNoriEvent("added");
+      showToast(
+        `Đã nhập ${addedVols} tập` +
+          (createdSeries ? ` (${createdSeries} bộ mới)` : "") +
+          (addedGifts ? ` · +${addedGifts} quà` : "") +
+          (skippedVols ? ` · bỏ qua ${skippedVols} tập trùng` : "") +
+          "!",
+        { undoable: true, duration: 4200 }
+      );
     });
-
-    body.querySelector("#qcSaveAndNextBtn").addEventListener("click", () => commitSave(true));
   });
 }
 
@@ -7603,20 +6381,6 @@ function openSettingsModal() {
       </div>
 
       <div class="divider"></div>
-      <div class="field">
-        <label>Gemini API Key (miễn phí — dùng cho tính năng Tạo bìa AI)</label>
-        <input id="setGeminiKey" type="password" autocomplete="off" value="${esc(state.geminiApiKey || "")}" placeholder="AIzaSy..." />
-        <div class="small-muted" style="margin-top:4px;">
-          Lấy miễn phí tại <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" style="text-decoration:underline;">aistudio.google.com/apikey</a>. Key chỉ lưu trên máy bạn để AI đọc ảnh bìa sách.
-        </div>
-      </div>
-      <div style="display:flex; gap:8px; flex-wrap:wrap;">
-        <button type="button" class="btn btn-sm btn-primary" id="saveGeminiKeyBtn">Lưu Key</button>
-        <button type="button" class="btn btn-sm" id="testGeminiKeyBtn">Kiểm tra Key</button>
-        <button type="button" class="btn btn-sm" id="toggleGeminiKeyBtn">Hiện Key</button>
-      </div>
-
-      <div class="divider"></div>
       <div class="panel-title">Bộ nhớ & Sao lưu iPhone</div>
       <div class="boxset-hint mono" id="storageHealthBox">Đang kiểm tra dung lượng...</div>
       <div class="small-muted">Dữ liệu đã được lưu trên <strong>IndexedDB</strong> (dung lượng lớn, chống tràn 5MB của Safari) và tự chống trùng lặp ảnh. Nên xuất 1 file sao lưu vào iCloud Drive mỗi tháng.</div>
@@ -8031,41 +6795,6 @@ function openSettingsModal() {
     }
     renderSettingsCustomPubs();
 
-    const keyIn = body.querySelector("#setGeminiKey");
-    body.querySelector("#toggleGeminiKeyBtn").addEventListener("click", (e) => {
-      const isHidden = keyIn.type === "password";
-      keyIn.type = isHidden ? "text" : "password";
-      e.currentTarget.textContent = isHidden ? "Ẩn Key" : "Hiện Key";
-    });
-
-    body.querySelector("#saveGeminiKeyBtn").addEventListener("click", () => {
-      const val = keyIn.value.trim();
-      state.geminiApiKey = val;
-      state.geminiModel = "";
-      saveState();
-      SFX.success();
-      showToast(val ? "Đã lưu Gemini API Key." : "Đã xoá Gemini API Key.");
-    });
-
-    body.querySelector("#testGeminiKeyBtn").addEventListener("click", async () => {
-      const val = keyIn.value.trim();
-      if (!val) {
-        SFX.error();
-        showToast("Hãy dán Gemini API Key trước nhé.");
-        return;
-      }
-      showToast("Đang kiểm tra API Key...");
-      try {
-        const res = await testGeminiApiKey(val);
-        state.geminiApiKey = val;
-        saveState();
-        SFX.success();
-        showToast(`Key hoạt động ngon lành (${res.model})! Đã tự lưu.`);
-      } catch (err) {
-        SFX.error();
-        showToast(`Lỗi Key: ${err?.message || "Không hợp lệ"}`);
-      }
-    });
     const refreshStorageHealthBox = async () => {
       const healthEl = body.querySelector("#storageHealthBox");
       if (!healthEl || !healthEl.isConnected) return;
@@ -8098,7 +6827,7 @@ function openSettingsModal() {
       const fileName = `tusach-backup-${todayISO()}.json`;
       const parts = [];
       const metaSnap = { ...state, images: {} };
-      parts.push(JSON.stringify({ __tusach_ndjson: 1, meta: { ...metaSnap, geminiApiKey: "", cloudUrl: "", cloudAnonKey: "" } }) + "\n");
+      parts.push(JSON.stringify({ __tusach_ndjson: 1, meta: { ...metaSnap, cloudUrl: "", cloudAnonKey: "" } }) + "\n");
       const refKeys = [...collectReferencedImgKeys(state)];
       const memPool = state.images || {};
       const needIdb = [];

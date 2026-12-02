@@ -2513,72 +2513,7 @@ body {
 }
 
 
-/* Quick Cover AI Modal Styles */
-.qc-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 10px;
-}
-
-.qc-slot {
-  padding: 8px;
-  display: flex;
-  flex-direction: column;
-  gap: 7px;
-}
-
-.qc-slot-label {
-  font-size: 11px;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 4px;
-}
-
-.qc-preview {
-  position: relative;
-  width: 100%;
-  aspect-ratio: 2 / 3;
-  border: 1px dashed var(--line-strong);
-  border-radius: var(--radius);
-  background: var(--surface-2);
-  overflow: hidden;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-  padding: 10px;
-  color: var(--muted);
-  font-size: 11.5px;
-}
-
-.qc-preview.has-img {
-  border-style: solid;
-  padding: 0;
-}
-
-.qc-preview img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-}
-
-.qc-slot-btns {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 5px;
-}
-
-.qc-slot-btns .btn-sm {
-  padding: 0 5px;
-  font-size: 11.5px;
-}
-
+/* AI Chat Paste Import Modal Styles */
 .qc-status-box {
   padding: 9px 10px;
   border: 1px solid var(--line);
@@ -2598,121 +2533,19 @@ body {
   border-left-color: var(--danger);
 }
 
-.qc-status-box.is-progress {
-  border-left: 1px solid var(--line);
-  padding: 10px 11px;
-}
-
-.qc-prog-head {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 8px;
-  margin-bottom: 7px;
-  font-size: 12px;
-}
-
-.qc-prog-label {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-weight: 500;
-  color: var(--ink);
-}
-
-.qc-prog-pct {
-  flex-shrink: 0;
-  font-size: 12px;
-  font-weight: 700;
-  color: var(--accent);
-}
-
-.qc-prog-track {
-  position: relative;
-  height: 10px;
-  border-radius: 99px;
-  overflow: hidden;
-  background: linear-gradient(180deg, #E4CFA9 0%, #F2E4C6 52%, #FAF0D9 100%);
-  border: 1px solid rgba(168, 126, 68, 0.48);
-  box-shadow:
-    inset 0 2px 4px rgba(84, 54, 20, 0.16),
-    inset 0 -1px 2px rgba(255, 253, 246, 0.88);
-}
-
-.qc-prog-fill {
-  position: relative;
-  height: 100%;
-  width: 0%;
-  border-radius: 99px;
-  background: linear-gradient(90deg, rgba(156, 78, 36, 0.72) 0%, var(--accent) 100%);
-  box-shadow: inset 0 1px 0 rgba(255, 248, 232, 0.48);
-  transition: width 0.18s ease-out;
-  overflow: hidden;
-}
-
-.qc-prog-fill.is-done {
-  background: linear-gradient(90deg, rgba(53, 99, 82, 0.78) 0%, var(--forest) 100%);
-}
-
-.qc-prog-fill.is-running::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    110deg,
-    transparent 20%,
-    rgba(255, 255, 255, 0.34) 48%,
-    transparent 76%
-  );
-  animation: qcProgSweep 1.25s linear infinite;
-}
-
-@keyframes qcProgSweep {
-  0% { transform: translateX(-100%); }
-  100% { transform: translateX(160%); }
-}
-
-[data-theme="dark"] .qc-prog-track {
-  background: linear-gradient(180deg, #0E0D0C 0%, #151413 52%, #1D1B19 100%);
-  border-color: rgba(255, 244, 214, 0.22);
-  box-shadow:
-    inset 0 2.5px 5px rgba(0, 0, 0, 0.74),
-    inset 0 -1.5px 3px rgba(255, 240, 202, 0.12);
-}
-
-[data-theme="dark"] .qc-prog-fill {
-  background: linear-gradient(90deg, rgba(206, 110, 78, 0.65) 0%, #E08262 100%);
-  box-shadow: inset 0 1px 0 rgba(255, 245, 235, 0.35);
-}
-
-[data-theme="midnight"] .qc-prog-track {
-  background: linear-gradient(180deg, #090F1A 0%, #0F1929 52%, #16243A 100%);
-  border-color: rgba(255, 255, 255, 0.22);
-  box-shadow:
-    inset 0 2.5px 5px rgba(3, 8, 16, 0.76),
-    inset 0 -1.5px 3px rgba(255, 255, 255, 0.12);
-}
-
-[data-theme="midnight"] .qc-prog-fill {
-  background: linear-gradient(90deg, rgba(104, 168, 234, 0.62) 0%, #82BCFA 100%);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45);
-}
-
-.qc-spinner {
-  display: inline-block;
-  width: 12px;
-  height: 12px;
-  border: 2px solid var(--line-strong);
-  border-top-color: var(--accent);
-  border-radius: 50%;
-  animation: qcSpin 0.7s linear infinite;
-  vertical-align: -2px;
-  margin-right: 6px;
-}
-
-@keyframes qcSpin {
-  to { transform: rotate(360deg); }
+.ai-prompt-pre {
+  margin: 8px 0 0;
+  padding: 8px 9px;
+  max-height: 180px;
+  overflow-y: auto;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  background: var(--bg);
+  font-size: 11px;
+  line-height: 1.45;
+  white-space: pre-wrap;
+  word-break: break-word;
+  color: var(--muted);
 }
 
 
@@ -3338,7 +3171,6 @@ body {
 }
 .cover-preview.is-img-dragover,
 .merch-preview.is-img-dragover,
-.qc-preview.is-img-dragover,
 .flip3d-stage.is-img-dragover {
   outline: 2.5px dashed var(--accent);
   outline-offset: 2px;
@@ -3517,52 +3349,47 @@ body {
   justify-content: center;
 }
 
-.qc-multi-row {
+.qc-mini-grid {
   display: grid;
-  grid-template-columns: 18px 40px 1fr;
-  gap: 8px;
-  align-items: center;
-  padding: 7px 8px;
-  border: 1px solid var(--line-strong);
-  border-radius: var(--radius);
-  background: var(--surface);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 5px;
 }
 
-.qc-multi-row input[type="checkbox"] {
-  width: 16px;
-  height: 16px;
-  margin: 0;
-  accent-color: var(--accent);
+.qc-mini-in {
+  width: 100%;
+  min-width: 0;
+  padding: 4px 6px !important;
+  border: 1px solid var(--line) !important;
+  border-radius: 4px !important;
+  background: var(--surface-2) !important;
+  font-size: 12px !important;
+  line-height: 1.3;
 }
 
-.qc-multi-thumb {
-  width: 40px;
-  height: 58px;
-  border-radius: 3px;
-  object-fit: cover;
-  border: 1px solid var(--line);
-  background: var(--surface-2);
-  display: block;
+.qc-mini-err {
+  font-size: 11px;
+  color: var(--danger);
+  line-height: 1.3;
 }
 
 /* Batch shelf scan checklist */
 .qc-batch-list {
   display: flex;
   flex-direction: column;
-  gap: 7px;
-  max-height: 46dvh;
+  gap: 8px;
+  max-height: 50dvh;
   overflow-y: auto;
   padding-right: 2px;
 }
 
 .qc-batch-row {
   display: grid;
-  grid-template-columns: 20px 1fr auto;
+  grid-template-columns: 20px minmax(0, 1fr);
   gap: 8px;
-  align-items: center;
-  padding: 8px 9px;
+  align-items: start;
+  padding: 9px 9px;
   border: 1px solid var(--line-strong);
-  border-radius: var(--radius);
+  border-radius: 7px;
   background: var(--surface);
 }
 
@@ -5500,8 +5327,7 @@ body {
 .section-card,
 .quick-box,
 .books-filter-panel,
-.empty,
-.qc-slot {
+.empty {
   position: relative;
   overflow: hidden;
   border-radius: 10px;
@@ -5525,8 +5351,7 @@ body {
 .section-card > *,
 .quick-box > *,
 .books-filter-panel > *,
-.empty > *,
-.qc-slot > * {
+.empty > * {
   position: relative;
   z-index: 1;
 }
@@ -5541,8 +5366,7 @@ body {
 [data-theme="dark"] .section-card,
 [data-theme="dark"] .quick-box,
 [data-theme="dark"] .books-filter-panel,
-[data-theme="dark"] .empty,
-[data-theme="dark"] .qc-slot {
+[data-theme="dark"] .empty {
   background: #1A1918;
   border: 1px solid rgba(255, 244, 214, 0.21);
   box-shadow:
@@ -5566,8 +5390,7 @@ body {
 [data-theme="midnight"] .section-card,
 [data-theme="midnight"] .quick-box,
 [data-theme="midnight"] .books-filter-panel,
-[data-theme="midnight"] .empty,
-[data-theme="midnight"] .qc-slot {
+[data-theme="midnight"] .empty {
   background: #121C2C;
   border: 1px solid rgba(255, 255, 255, 0.22);
   box-shadow:
@@ -6251,20 +6074,20 @@ body {
       </section>
     </main>
 
-    <!-- Floating Action Button (+ Thêm bộ & Tạo bìa AI) cho Tab Tủ sách -->
+    <!-- Floating Action Button (+ Thêm bộ & Dán từ AI Chat) cho Tab Tủ sách -->
     <div class="fab-backdrop" id="booksFabBackdrop"></div>
     <div class="fab-wrap" id="booksFabWrap">
       <div class="fab-menu" id="booksFabMenu">
         <button type="button" class="fab-action" id="quickCoverBtn">
-          <svg viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
-          <span>Tạo bìa bằng AI</span>
+          <svg viewBox="0 0 24 24"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M9 14l2 2 4-4"/></svg>
+          <span>Dán từ AI Chat</span>
         </button>
         <button type="button" class="fab-action" id="addSeriesBtn">
           <svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
           <span>Thêm bộ mới</span>
         </button>
       </div>
-      <button type="button" class="fab-main" id="booksFabBtn" aria-label="Thêm bộ hoặc Tạo bìa AI" aria-expanded="false">
+      <button type="button" class="fab-main" id="booksFabBtn" aria-label="Thêm bộ hoặc Dán từ AI Chat" aria-expanded="false">
         <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
       </button>
     </div>
@@ -6342,8 +6165,8 @@ body {
 
   <div class="toast" id="toast"></div>
   <input type="file" id="importFileInput" accept=".json,application/json" style="display:none" />
-  <script src="./app-core.js?v=14"></script>
-  <script src="./app-tabs.js?v=24"></script>
-  <script src="./app-extras.js?v=29"></script>
+  <script src="./app-core.js?v=15"></script>
+  <script src="./app-tabs.js?v=26"></script>
+  <script src="./app-extras.js?v=30"></script>
 </body>
 </html>

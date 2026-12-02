@@ -1770,7 +1770,7 @@ if (booksFabBackdrop) booksFabBackdrop.addEventListener("click", closeBooksFab);
 
 document.getElementById("quickCoverBtn").addEventListener("click", () => {
   closeBooksFab();
-  openQuickCoverModal("single");
+  openAiPasteModal();
 });
 document.getElementById("addSeriesBtn").addEventListener("click", () => {
   closeBooksFab();
@@ -7781,7 +7781,7 @@ async function _openCloudSyncModalInner() {
           }
 
           setProg("Đang lưu dữ liệu tủ sách lên Cloud...");
-          const metaOnly = { ...state, images: {}, geminiApiKey: "", cloudUrl: "", cloudAnonKey: "", cloudLastSyncAt: new Date().toISOString() };
+          const metaOnly = { ...state, images: {}, cloudUrl: "", cloudAnonKey: "", cloudLastSyncAt: new Date().toISOString() };
           const jsonBlob = new Blob([JSON.stringify(metaOnly)], { type: "application/json" });
           const { error: metaErr } = await sb.storage
             .from(bucketName)
