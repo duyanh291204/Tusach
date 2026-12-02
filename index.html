@@ -419,8 +419,6 @@ a {
   display: flex;
   flex-direction: column;
   cursor: pointer;
-  content-visibility: auto;
-  contain-intrinsic-size: 120px 210px;
 }
 
 .book-cover {
@@ -2807,13 +2805,6 @@ body {
 
 .shelf-unit {
   position: relative;
-  contain: layout style;
-  content-visibility: auto;
-  contain-intrinsic-size: auto 244px;
-}
-
-#booksContainer {
-  contain: layout style;
 }
 
 /* Tiêu đề từng tầng đồng bộ kích thước 100% giữa Tầng 1, Tầng 2, Tầng 3... */
@@ -2980,8 +2971,10 @@ body {
   transition: transform 0.15s ease-out;
 }
 
-.shelf-book-group:hover {
-  transform: translateY(-4px);
+@media (hover: hover) and (pointer: fine) {
+  .shelf-book-group:hover {
+    transform: translateY(-4px);
+  }
 }
 
 .shelf-book-group.pulled {
@@ -2991,6 +2984,7 @@ body {
 /* Gáy sách phẳng nhẹ GPU (bỏ 5 lớp stacking context & pseudo-element chồng chéo từng gây lag mèo trên iOS Safari) */
 .shelf-spine-main {
   position: relative;
+  isolation: isolate;
   width: 100%;
   border-radius: 4px 4px 1px 1px;
   overflow: hidden;
@@ -3014,6 +3008,7 @@ body {
 /* Đầu gáy NXB phía trên cùng — đồng bộ màu giá sách + hiệu ứng kính lõm */
 .sp-top-cap {
   position: relative;
+  z-index: 2;
   width: 100%;
   height: 22px;
   display: flex;
@@ -3058,6 +3053,8 @@ body {
   left: 0;
   right: 0;
   bottom: 0;
+  z-index: 0;
+  pointer-events: none;
   overflow: hidden;
   background: var(--sp-bg, #F2E4CC);
 }
@@ -3070,19 +3067,18 @@ body {
   display: block;
 }
 
-/* Bóng gáy + lớp dịu nền đã được vẽ gộp sẵn vào ảnh thu nhỏ 64x192 -> bỏ hẳn lớp phủ ::after để GPU iPhone không phải blend 28 lớp gradient! */
-
-/* Chữ gáy dọc trong suốt không đóng khung — nổi sắc nét nhờ ảnh nền gáy xoá phông cực nhẹ + bóng chữ gọn */
+/* Chữ gáy dọc luôn nằm trên ảnh nền (z-index:2) và khoá chiều cao cố định 142px để iOS Safari không bóp mất chữ vertical-rl */
 .sp-title-vert {
   position: relative;
+  z-index: 2;
   display: flex;
   align-items: center;
   justify-content: center;
   width: 100%;
+  height: 142px;
   margin: 0;
   padding: 6px 2px;
-  flex: 1 1 auto;
-  min-height: 0;
+  flex: 0 0 142px;
 }
 
 .sp-title-scrim {
@@ -3091,8 +3087,8 @@ body {
   align-items: center;
   justify-content: center;
   gap: 2px;
-  max-width: 100%;
-  max-height: 100%;
+  width: 100%;
+  height: 100%;
 }
 
 .sp-title-vert .sp-line {
@@ -3103,7 +3099,7 @@ body {
   font-size: 10.8px;
   font-weight: 600;
   line-height: 1.16;
-  max-height: 124px;
+  max-height: 128px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -3117,12 +3113,13 @@ body {
 .sp-title-vert.is-two-line .sp-line {
   font-size: 9.3px;
   font-weight: 600;
-  max-height: 124px;
+  max-height: 128px;
 }
 
 /* Nút tròn số tập dưới đáy gáy — cùng màu theme + hiệu ứng kính lõm */
 .sp-vol-box {
   position: relative;
+  z-index: 2;
   margin-bottom: 8px;
   font-size: 10.5px;
   font-weight: 700;
@@ -6183,7 +6180,7 @@ body {
 
   <div class="toast" id="toast"></div>
   <input type="file" id="importFileInput" accept=".json,application/json" style="display:none" />
-  <script src="./app-core.js?v=19"></script>
+  <script src="./app-core.js?v=20"></script>
   <script src="./app-tabs.js?v=30"></script>
   <script src="./app-extras.js?v=32"></script>
 </body>

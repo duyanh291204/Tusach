@@ -4420,7 +4420,7 @@ function renderBooks() {
                                         const thUrl = getShelfThumb(coverSrc);
                                         return thUrl
                                           ? `<span class="sp-cover-full"><img src="${esc(thUrl)}" alt="" decoding="async" /></span>`
-                                          : `<span class="sp-cover-full"><img data-orig-cov="${esc(coverSrc)}" alt="" decoding="async" style="opacity:0; transition:opacity 0.14s ease;" /></span>`;
+                                          : `<span class="sp-cover-full"><img data-orig-cov="${esc(coverSrc)}" alt="" decoding="async" style="visibility:hidden;" /></span>`;
                                       })()
                                     : ""
                                 }
@@ -4486,7 +4486,7 @@ function renderBooks() {
       const cached = window._shelfThumbCache.get(origSrc);
       if (cached) {
         imEl.src = cached;
-        imEl.style.opacity = "1";
+        imEl.style.visibility = "";
         imEl.removeAttribute("data-orig-cov");
         return;
       }
@@ -4497,7 +4497,7 @@ function renderBooks() {
         const existingCached = window._shelfThumbCache.get(origSrc);
         if (existingCached) {
           imEl.src = existingCached;
-          imEl.style.opacity = "1";
+          imEl.style.visibility = "";
           imEl.removeAttribute("data-orig-cov");
           return;
         }
@@ -4563,7 +4563,7 @@ function renderBooks() {
             }
             if (myShrinkGen === window._shelfShrinkGen && imEl.isConnected) {
               imEl.src = burl;
-              imEl.style.opacity = "1";
+              imEl.style.visibility = "";
               imEl.removeAttribute("data-orig-cov");
             }
           }, "image/jpeg", 0.88);
@@ -4636,7 +4636,7 @@ function renderBooks() {
             }
           });
         },
-        { rootMargin: "320px 0px" }
+        { rootMargin: "700px 0px" }
       );
       window._shelfUnitObserver = obs;
       shelfUnits.forEach((u) => obs.observe(u));
