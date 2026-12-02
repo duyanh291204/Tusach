@@ -33,6 +33,7 @@ const DEFAULT_STATE = {
   },
   bookCategories: ["Truyện", "Văn học", "Kiến thức"], // Ngăn kệ / Danh mục tự đặt tên bởi người dùng
   customPublishers: [], // NXB tự viết thêm bởi người dùng
+  hiddenDefaultPublishers: [], // NXB mặc định đã bị người dùng ẩn/xoá
   customDistributors: [], // Nhà phát hành tự viết thêm bởi người dùng
   series: [],     // { id, title, publisher, distributor, category, status, aliases, note, cover, createdAt, sections: [{ id, name, note, volumes: [...] }] }
   giftGroups: [], // { id, title, publisher, cover, note, createdAt, gifts: [{ id, name, quantity, price, source, status, date, image, note }] }
@@ -499,6 +500,9 @@ function migrateStateData(rawObj) {
     customPublishers: Array.isArray(rawObj?.customPublishers)
       ? rawObj.customPublishers.map((x) => String(x || "").trim().replace(/\s+/g, " ")).filter(Boolean)
       : [],
+    hiddenDefaultPublishers: Array.isArray(rawObj?.hiddenDefaultPublishers)
+      ? rawObj.hiddenDefaultPublishers.map((x) => String(x || "").trim().replace(/\s+/g, " ")).filter(Boolean)
+      : [],
     customDistributors: Array.isArray(rawObj?.customDistributors)
       ? rawObj.customDistributors.map((x) => String(x || "").trim().replace(/\s+/g, " ")).filter(Boolean)
       : [],
@@ -554,7 +558,8 @@ function migrateStateData(rawObj) {
     "Boxset": "Boxset",
   };
   merged.series = merged.series.map((s) => {
-    const copy = { author: "", distributor: "", ...s };
+    const copy = { author: "", distributor: "", spineLabelMode: "pub", ...s };
+    copy.spineLabelMode = copy.spineLabelMode === "dist" ? "dist" : "pub";
     copy.category = migrateBookCat(copy.category, true);
     if (!Array.isArray(copy.sections)) {
       const legacyVols = Array.isArray(copy.volumes) ? copy.volumes : [];
@@ -673,14 +678,16 @@ function migrateStateData(rawObj) {
   // Dọn NXB cũ đã xoá còn kẹt trong lastEntry.publisher
   if (merged.lastEntry && merged.lastEntry.publisher) {
     const lp = normVN(merged.lastEntry.publisher);
-    const validNow = new Set(DEFAULT_PUBLISHERS.map((p) => normVN(p)));
+    const hiddenPubs = new Set((merged.hiddenDefaultPublishers || []).map((p) => normVN(p)));
+    const validNow = new Set(DEFAULT_PUBLISHERS.filter((p) => !hiddenPubs.has(normVN(p))).map((p) => normVN(p)));
     validNow.add(normVN("Khác"));
     (merged.customPublishers || []).forEach((p) => validNow.add(normVN(p)));
     (merged.series || []).forEach((s) => { if (s?.publisher) validNow.add(normVN(s.publisher)); });
     (merged.giftGroups || []).forEach((g) => { if (g?.publisher) validNow.add(normVN(g.publisher)); });
     (merged.pinned || []).forEach((p) => { if (p?.publisher) validNow.add(normVN(p.publisher)); });
     if (lp && !validNow.has(lp)) {
-      merged.lastEntry.publisher = "Kim Đồng";
+      merged.lastEntry.publisher =
+        DEFAULT_PUBLISHERS.find((p) => !hiddenPubs.has(normVN(p))) || merged.customPublishers[0] || "Khác";
     }
   }
   return merged;
@@ -1102,11 +1109,24 @@ function esc(str) {
     .replace(/'/g, "&#39;");
 }
 
-const DEFAULT_PUBLISHERS = ["Trẻ", "Kim Đồng", "IPM", "Nhã Nam"];
+const DEFAULT_PUBLISHERS = ["Trẻ", "Kim Đồng", "IPM", "Nhã Nam", "Tự xuất bản"];
+
+function getHiddenDefaultPublisherKeys() {
+  return new Set(
+    (Array.isArray(state?.hiddenDefaultPublishers) ? state.hiddenDefaultPublishers : [])
+      .map((p) => normVN(p))
+      .filter(Boolean)
+  );
+}
+
+function getActiveDefaultPublishers() {
+  const hidden = getHiddenDefaultPublisherKeys();
+  return DEFAULT_PUBLISHERS.filter((p) => !hidden.has(normVN(p)));
+}
 
 function getCustomPublishers() {
   const out = [];
-  const seen = new Set(DEFAULT_PUBLISHERS.map((p) => normVN(p)));
+  const seen = new Set(getActiveDefaultPublishers().map((p) => normVN(p)));
   seen.add(normVN("Khác"));
   const add = (raw) => {
     const clean = String(raw || "").trim().replace(/\s+/g, " ");
@@ -1124,7 +1144,11 @@ function getCustomPublishers() {
 }
 
 function getAllPublishers() {
-  return [...DEFAULT_PUBLISHERS, ...getCustomPublishers(), "Khác"];
+  const activeDefs = getActiveDefaultPublishers();
+  const selfPubKey = normVN("Tự xuất bản");
+  const mainDefs = activeDefs.filter((p) => normVN(p) !== selfPubKey);
+  const hasSelfPub = activeDefs.some((p) => normVN(p) === selfPubKey);
+  return [...mainDefs, ...getCustomPublishers(), ...(hasSelfPub ? ["Tự xuất bản"] : []), "Khác"];
 }
 
 function findCanonicalPublisher(raw) {
@@ -1143,7 +1167,12 @@ function registerCustomPublisher(raw) {
   const k = normVN(clean);
   if (!k || k === normVN("Khác")) return "Khác";
   const defHit = DEFAULT_PUBLISHERS.find((p) => normVN(p) === k);
-  if (defHit) return defHit;
+  if (defHit) {
+    state.hiddenDefaultPublishers = (Array.isArray(state.hiddenDefaultPublishers) ? state.hiddenDefaultPublishers : []).filter(
+      (p) => normVN(p) !== k
+    );
+    return defHit;
+  }
   state.customPublishers = Array.isArray(state.customPublishers) ? state.customPublishers : [];
   const exHit = state.customPublishers.find((p) => normVN(p) === k);
   if (exHit) return exHit;
@@ -1163,10 +1192,17 @@ function countCustomPublisherUsage(name) {
 
 function removeCustomPublisher(name, reassignToFallback = true) {
   const k = normVN(name);
-  if (!k) return 0;
+  if (!k || k === normVN("Khác")) return 0;
   state.customPublishers = (Array.isArray(state.customPublishers) ? state.customPublishers : []).filter(
     (p) => normVN(p) !== k
   );
+  const defHit = DEFAULT_PUBLISHERS.find((p) => normVN(p) === k);
+  if (defHit) {
+    state.hiddenDefaultPublishers = Array.isArray(state.hiddenDefaultPublishers) ? state.hiddenDefaultPublishers : [];
+    if (!state.hiddenDefaultPublishers.some((p) => normVN(p) === k)) {
+      state.hiddenDefaultPublishers.push(defHit);
+    }
+  }
   let reassigned = 0;
   if (reassignToFallback) {
     (state?.series || []).forEach((s) => {
@@ -1180,7 +1216,7 @@ function removeCustomPublisher(name, reassignToFallback = true) {
     });
   }
   if (state?.lastEntry && normVN(state.lastEntry.publisher) === k) {
-    state.lastEntry.publisher = "Kim Đồng";
+    state.lastEntry.publisher = getSafeDefaultPublisher();
   }
   if (normVN(filters.bookPub) === k) filters.bookPub = "Tất cả";
   if (normVN(filters.merchPub) === k) filters.merchPub = "Tất cả";
@@ -1189,15 +1225,21 @@ function removeCustomPublisher(name, reassignToFallback = true) {
 }
 
 function getSafeDefaultPublisher() {
-  const lp = state?.lastEntry?.publisher || "Kim Đồng";
+  const lp = state?.lastEntry?.publisher || "";
   const all = getAllPublishers();
-  return all.find((p) => normVN(p) === normVN(lp)) || "Kim Đồng";
+  if (lp) {
+    const hit = all.find((p) => normVN(p) === normVN(lp));
+    if (hit) return hit;
+  }
+  return all.find((p) => normVN(p) === normVN("Kim Đồng")) || all[0] || "Khác";
 }
 
 function matchPublisherFilter(itemPub, activeFilterPub) {
   if (!activeFilterPub || activeFilterPub === "Tất cả") return true;
   const cleanItem = String(itemPub || "").trim();
-  const known = [...DEFAULT_PUBLISHERS, ...getCustomPublishers()].map((p) => normVN(p));
+  const known = getAllPublishers()
+    .filter((p) => normVN(p) !== normVN("Khác"))
+    .map((p) => normVN(p));
   if (activeFilterPub === "Khác") {
     return !cleanItem || normVN(cleanItem) === normVN("Khác") || !known.includes(normVN(cleanItem));
   }
@@ -4155,6 +4197,33 @@ function addBatchVolumesToSection(section, { from, to, priceMode, coverInput, pa
 // TAB 1: TỦ SÁCH (Đầu sách -> Các mục -> Tập + Ảnh + Giá)
 // ============================
 let bookListCropEditMode = false;
+function getPublisherSpineAbbr(rawPub) {
+  const raw = String(rawPub || "").trim().replace(/\s+/g, " ");
+  if (!raw || normVN(raw) === normVN("Khác")) return "Khác";
+  if (normVN(raw) === normVN("Tự xuất bản")) return "TXB";
+  const stripped = raw.replace(/^(?:nhà\s+xuất\s+bản|nha\s+xuat\s+ban|nxb)\.?\s+/i, "").trim() || raw;
+  const words = stripped.split(/[\s\-_/]+/).filter(Boolean);
+  if (words.length >= 2) {
+    const pickInitial = (w) => {
+      const m = w.match(/[\p{L}\p{N}]/u);
+      const ch = m ? m[0] : w[0] || "";
+      return ch
+        .normalize("NFD")
+        .replace(/[\u0300\u0301\u0303\u0309\u0323]/g, "")
+        .normalize("NFC")
+        .toLocaleUpperCase("vi");
+    };
+    return pickInitial(words[0]) + pickInitial(words[1]);
+  }
+  return stripped.slice(0, 3);
+}
+
+function getSeriesSpineLabel(s) {
+  if (!s) return "Khác";
+  const useDist = s.spineLabelMode === "dist" && String(s.distributor || "").trim();
+  return getPublisherSpineAbbr(useDist ? s.distributor : s.publisher);
+}
+
 function formatSpineTitleHtml(rawTitle, hasThumb) {
   const title = String(rawTitle || "").trim();
   const calcVisualLen = (str) => {
@@ -4336,14 +4405,7 @@ function renderBooks() {
                           const vCount = vols.length;
                           const coverSrc = resolveImg(s.cover);
                           const heightPx = 192;
-                          const pubShort =
-                            s.publisher === "Kim Đồng"
-                              ? "KĐ"
-                              : s.publisher === "Nhã Nam"
-                              ? "NN"
-                              : s.publisher === "Khác"
-                              ? "Khác"
-                              : String(s.publisher || "Khác").slice(0, 3);
+                          const pubShort = getSeriesSpineLabel(s);
                           const cKey = coverSrc ? (coverSrc.length > 120 ? hashStringFast(coverSrc) : coverSrc) : "";
                           const cachedRgb = cKey && dominantColorCache.has(cKey) ? dominantColorCache.get(cKey) : null;
                           const pal = rgbToSpinePalette(cachedRgb || pubFallbackRGB(s.publisher));
@@ -4939,6 +5001,14 @@ function openSeriesForm(existingId = null, initialMode = "single") {
           ${renderDistributorSelectFieldHtml({ name: "distributor", id: "seriesDistSel", selected: defDist })}
         </div>
       </div>
+      <div class="field">
+        <label>Nhãn trên gáy sách (chế độ Kệ)</label>
+        <input type="hidden" name="spineLabelMode" id="seriesSpineModeIn" value="${s?.spineLabelMode === "dist" ? "dist" : "pub"}" />
+        <div class="scope-switch" id="seriesSpineModeSwitch" style="margin-bottom:0;">
+          <button type="button" class="${s?.spineLabelMode !== "dist" ? "active" : ""}" data-spmode="pub" id="seriesSpPubBtn">Hiện NXB</button>
+          <button type="button" class="${s?.spineLabelMode === "dist" ? "active" : ""}" data-spmode="dist" id="seriesSpDistBtn">Hiện NPH</button>
+        </div>
+      </div>
       <div class="form-row-2">
         <div class="field">
           <label>Trạng thái theo dõi</label>
@@ -5074,9 +5144,50 @@ function openSeriesForm(existingId = null, initialMode = "single") {
   openModal(s ? "Sửa đầu sách" : "Thêm đầu sách", modeSwitchHtml + singleFormHtml + batchFormHtml, (body) => {
     const singleForm = body.querySelector("#seriesForm");
     const batchForm = body.querySelector("#batchSeriesForm");
-    wirePublisherSelectField(singleForm);
-    wireDistributorSelectField(singleForm);
+    const spModeIn = body.querySelector("#seriesSpineModeIn");
+    const spModeSwitch = body.querySelector("#seriesSpineModeSwitch");
+    const spPubBtn = body.querySelector("#seriesSpPubBtn");
+    const spDistBtn = body.querySelector("#seriesSpDistBtn");
+    const sPubSelEl = body.querySelector("#seriesPubSel");
+    const sDistSelEl = body.querySelector("#seriesDistSel");
+
+    const syncSpineSwitchLabels = () => {
+      if (!spPubBtn || !spDistBtn || !sPubSelEl || !sDistSelEl) return;
+      let curPub = sPubSelEl.value;
+      if (curPub === "__custom__") {
+        const ci = sPubSelEl.closest("[data-pub-wrap]")?.querySelector("[data-pub-custom-input]");
+        curPub = (ci?.value || "").trim() || "Khác";
+      }
+      let curDist = sDistSelEl.value;
+      if (curDist === "__custom__") {
+        const ci = sDistSelEl.closest("[data-dist-wrap]")?.querySelector("[data-dist-custom-input]");
+        curDist = (ci?.value || "").trim();
+      }
+      spPubBtn.textContent = `Hiện NXB (${getPublisherSpineAbbr(curPub)})`;
+      spDistBtn.textContent = curDist ? `Hiện NPH (${getPublisherSpineAbbr(curDist)})` : "Hiện NPH (chưa chọn)";
+    };
+
+    wirePublisherSelectField(singleForm, syncSpineSwitchLabels);
+    wireDistributorSelectField(singleForm, syncSpineSwitchLabels);
     wireBookCategorySelectField(singleForm);
+    const sPubCustomIn = sPubSelEl?.closest("[data-pub-wrap]")?.querySelector("[data-pub-custom-input]");
+    if (sPubCustomIn) sPubCustomIn.addEventListener("input", syncSpineSwitchLabels);
+    const sDistCustomIn = sDistSelEl?.closest("[data-dist-wrap]")?.querySelector("[data-dist-custom-input]");
+    if (sDistCustomIn) sDistCustomIn.addEventListener("input", syncSpineSwitchLabels);
+    if (spModeSwitch && spModeIn) {
+      spModeSwitch.addEventListener("click", (e) => {
+        const btn = e.target.closest("button[data-spmode]");
+        if (!btn) return;
+        const mode = btn.dataset.spmode === "dist" ? "dist" : "pub";
+        spModeIn.value = mode;
+        spModeSwitch.querySelectorAll("button").forEach((b) => b.classList.toggle("active", b === btn));
+        SFX.filter();
+        if (mode === "dist" && sDistSelEl && !sDistSelEl.value) {
+          showToast("Chọn thêm Nhà phát hành ở trên để hiện lên gáy sách nhé.");
+        }
+      });
+    }
+    syncSpineSwitchLabels();
     const previewBox = body.querySelector("#coverPreviewBox");
     const clearBtn = body.querySelector("#clearCoverBtn");
 
@@ -5249,6 +5360,7 @@ function openSeriesForm(existingId = null, initialMode = "single") {
         s.author = (fd.get("author") || "").trim();
         s.publisher = publisher;
         s.distributor = distributor;
+        s.spineLabelMode = fd.get("spineLabelMode") === "dist" ? "dist" : "pub";
         s.category = category;
         s.status = fd.get("status");
         s.totalVolumes = Math.max(0, Math.round(Number(fd.get("totalVolumes")) || 0));
@@ -5273,6 +5385,7 @@ function openSeriesForm(existingId = null, initialMode = "single") {
         author: (fd.get("author") || "").trim(),
         publisher,
         distributor,
+        spineLabelMode: fd.get("spineLabelMode") === "dist" ? "dist" : "pub",
         category,
         status: fd.get("status"),
         totalVolumes: Math.max(0, Math.round(Number(fd.get("totalVolumes")) || 0)),
@@ -5560,6 +5673,15 @@ async function openSeriesDetail(seriesId) {
           <div style="display:flex; flex-wrap:wrap; gap:5px; margin-top:6px;">
             <span class="tag">${esc(s.publisher)}</span>
             ${s.distributor ? `<span class="tag">NPH: ${esc(s.distributor)}</span>` : ""}
+            ${
+              s.distributor
+                ? `<button type="button" class="tag tag-accent" id="toggleSpineCapBtn" style="cursor:pointer;" title="Chạm để đổi nhãn trên gáy sách giữa NXB và NPH">Gáy: ${
+                    s.spineLabelMode === "dist"
+                      ? `NPH (${esc(getPublisherSpineAbbr(s.distributor))})`
+                      : `NXB (${esc(getPublisherSpineAbbr(s.publisher))})`
+                  } ⇄</button>`
+                : ""
+            }
             <span class="tag">${esc(s.category)}</span>
             <span class="tag">${esc(s.status || "Đang theo")}</span>
           </div>
@@ -5627,6 +5749,19 @@ async function openSeriesDetail(seriesId) {
     body.querySelector("#addSectionBtn").addEventListener("click", () => openSectionForm(seriesId));
     const emptyBtn = body.querySelector("#emptyCreateSecBtn");
     if (emptyBtn) emptyBtn.addEventListener("click", () => openSectionForm(seriesId));
+    const spineCapBtn = body.querySelector("#toggleSpineCapBtn");
+    if (spineCapBtn && s.distributor) {
+      spineCapBtn.addEventListener("click", () => {
+        s.spineLabelMode = s.spineLabelMode === "dist" ? "pub" : "dist";
+        saveState();
+        renderBooks();
+        const isDist = s.spineLabelMode === "dist";
+        const abbr = getPublisherSpineAbbr(isDist ? s.distributor : s.publisher);
+        spineCapBtn.textContent = `Gáy: ${isDist ? "NPH" : "NXB"} (${abbr}) ⇄`;
+        SFX.filter();
+        showToast(`Gáy sách trên kệ sẽ hiển thị ${isDist ? "NPH" : "NXB"}: ${abbr}`);
+      });
+    }
     body.querySelector("#editSeriesBtn").addEventListener("click", () => openSeriesForm(seriesId));
     const sDateBtn = body.querySelector("#seriesBatchDateBtn");
     if (sDateBtn) sDateBtn.addEventListener("click", () => openBatchDateModal(seriesId, null));
@@ -5826,7 +5961,7 @@ async function openSectionDetail(seriesId, sectionId) {
   if (!sec) return openSeriesDetail(seriesId);
 
   const vols = [...(sec.volumes || [])].sort((a, b) => (Number(a.number) || 0) - (Number(b.number) || 0));
-  await ensureImgKeysLoaded([sec.image, ...vols.map((v) => v.image)]);
+  await ensureImgKeysLoaded([s.cover, sec.image, ...vols.map((v) => v.image)]);
   const totalCover = vols.reduce((a, v) => a + (Number(v.coverPrice) || 0), 0);
   const totalPaid = vols.reduce((a, v) => a + (Number(v.paidPrice) || 0), 0);
   const diff = totalCover - totalPaid;
@@ -5871,7 +6006,7 @@ async function openSectionDetail(seriesId, sectionId) {
     volsHtml = `<div class="vol-card-grid">${vols
       .map((v, idx) => {
         const numStr = String(v.number).padStart(2, "0");
-        const volImg = resolveImg(v.image);
+        const volImg = resolveImg(v.image) || resolveImg(s.cover);
         const specialLbl = getSpecialBadgeLabel(sec, v);
         const mediaHtml = volImg
           ? `<img src="${esc(volImg)}" alt="Tập ${esc(v.number)}" loading="lazy" decoding="async" />`

@@ -3372,6 +3372,39 @@ body {
   line-height: 1.3;
 }
 
+.ai-ck-strip {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.ai-ck-in {
+  width: 50px !important;
+  flex-shrink: 0;
+  text-align: center;
+}
+
+.ai-ck-chips {
+  display: flex;
+  gap: 4px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  flex: 1;
+  min-width: 0;
+  padding: 1px 0;
+}
+
+.ai-ck-chips::-webkit-scrollbar {
+  display: none;
+}
+
+.ai-ck-chip {
+  height: 24px !important;
+  padding: 0 6px !important;
+  font-size: 10.5px !important;
+  flex-shrink: 0;
+}
+
 /* Batch shelf scan checklist */
 .qc-batch-list {
   display: flex;
@@ -6165,8 +6198,8 @@ body {
 
   <div class="toast" id="toast"></div>
   <input type="file" id="importFileInput" accept=".json,application/json" style="display:none" />
-  <script src="./app-core.js?v=15"></script>
-  <script src="./app-tabs.js?v=26"></script>
-  <script src="./app-extras.js?v=30"></script>
+  <script src="./app-core.js?v=17"></script>
+  <script src="./app-tabs.js?v=28"></script>
+  <script src="./app-extras.js?v=31"></script>
 </body>
 </html>

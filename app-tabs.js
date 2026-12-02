@@ -69,9 +69,23 @@ function findMatchingSeriesByTitle(rawTitle) {
   return null;
 }
 
+function stripPublisherPrefix(raw) {
+  const clean = String(raw || "").trim().replace(/\s+/g, " ");
+  if (!clean) return "";
+  return clean.replace(/^(?:nhà\s+xuất\s+bản|nha\s+xuat\s+ban|nxb)\.?\s+/i, "").trim() || clean;
+}
+
 function buildAiChatPrompt(includeLibrary = true) {
   const cats = getBookCategories();
-  const pubs = getAllPublishers();
+  const pubs = [];
+  const seenPubs = new Set();
+  getAllPublishers().forEach((p) => {
+    const cleanP = stripPublisherPrefix(p) || p;
+    const k = normVN(cleanP);
+    if (!k || seenPubs.has(k)) return;
+    seenPubs.add(k);
+    pubs.push(cleanP);
+  });
   const dists = getAllDistributors();
   const libTitles = includeLibrary
     ? (state.series || []).map((s) => {
@@ -90,7 +104,7 @@ Hãy đọc toàn bộ truyện tranh (manga/manhwa/manhua/comic), light novel v
 QUY TẮC ĐỌC & BỔ SUNG THÔNG TIN:
 1. "title": Tên bộ truyện / tên sách chuẩn tiếng Việt (loại bỏ số tập, chữ "Tập X", "Bản đặc biệt", "Tái bản"). Nếu trùng bộ đang có trong tủ bên dưới thì BẮT BUỘC giữ nguyên tên trong tủ.
 2. "author": Tên tác giả. Nếu ảnh bị mờ/che nhưng bạn biết chắc chắn tác giả của tác phẩm đó, hãy tự điền chuẩn xác.
-3. "publisher": Nhà xuất bản — ưu tiên khớp: ${pubs.join(" | ")} (nhận diện theo logo: KĐ = Kim Đồng, mặt trời/chữ Trẻ = Trẻ, IPM = IPM, con cá = Nhã Nam, hoặc tên NXB in trên sách như NXB Văn Học, NXB Hội Nhà Văn, NXB Hà Nội...).
+3. "publisher": Nhà xuất bản — TUYỆT ĐỐI KHÔNG ghi tiền tố "NXB" hay "Nhà xuất bản", chỉ ghi tên ngắn gọn (VD: "Hội Nhà Văn", "Văn Học", "Hà Nội", "Thế Giới", "Dân Trí", "Thanh Niên", "Lao Động", "Kim Đồng", "Trẻ", "Tự xuất bản"). Lưu ý: Nhã Nam, IPM, Skybooks, Amak, First News, Thái Hà... là nhà phát hành (ghi vào "distributor"), không phải NXB. Ưu tiên khớp: ${pubs.join(" | ")} (logo KĐ = Kim Đồng, mặt trời/Trẻ = Trẻ).
 4. "distributor": Nhà phát hành / công ty sách (ưu tiên: ${dists.join(" | ")} hoặc tên công ty sách như Nhã Nam, IPM, Skybooks, Wings Books, Amak, Hikari, Tsuki, First News, Thái Hà, AZ Việt Nam...). Nếu NXB tự phát hành (Kim Đồng, Trẻ) hoặc không rõ thì để "".
 5. "category": BẮT BUỘC chọn CHÍNH XÁC 1 ngăn kệ trong danh sách: ${cats.join(" | ")}.
 6. "status": "Đang theo" | "Đã full" | "Tạm ngưng" (sách lẻ 1 tập hoặc bộ đã gom trọn bộ thì để "Đã full").
@@ -328,7 +342,8 @@ function parseAiChatPayload(rawText) {
     const matchedS = findMatchingSeriesByTitle(rawTitle);
     const title = matchedS ? matchedS.title : rawTitle;
     const author = String(it.author || matchedS?.author || "").trim();
-    const publisher = findCanonicalPublisher(it.publisher || matchedS?.publisher || getSafeDefaultPublisher());
+    const cleanPub = stripPublisherPrefix(it.publisher);
+    const publisher = findCanonicalPublisher(cleanPub || matchedS?.publisher || getSafeDefaultPublisher());
     const distributor = findCanonicalDistributor(it.distributor || matchedS?.distributor || "");
     const category = normalizeBookCategory(it.category, matchedS?.category || "Truyện");
     const section = String(it.section || it.editionHint || it.edition || "Bản thường").trim() || "Bản thường";
@@ -665,11 +680,18 @@ function openAiPasteConfirmModal(items, rawSourceText = "") {
                   <div class="qc-mini-grid">
                     <div style="display:flex; align-items:center; gap:4px;">
                       <span class="small-muted" style="font-size:11px; white-space:nowrap;">Bìa</span>
-                      <input type="number" min="0" name="cprice_${i}" value="${defPrice}" placeholder="${last.coverPrice || 35000}" class="qc-mini-in mono" style="text-align:right;" />
+                      <input type="number" min="0" name="cprice_${i}" id="aicp_${i}" data-aicp-idx="${i}" value="${defPrice}" placeholder="${last.coverPrice || 35000}" class="qc-mini-in mono" style="text-align:right;" />
                     </div>
                     <div style="display:flex; align-items:center; gap:4px;">
                       <span class="small-muted" style="font-size:11px; white-space:nowrap;">Chi</span>
-                      <input type="number" min="0" name="pprice_${i}" value="${defPaid}" placeholder="Tự tính CK" class="qc-mini-in mono" style="text-align:right;" />
+                      <input type="number" min="0" name="pprice_${i}" id="aipp_${i}" data-aipp-idx="${i}" value="${defPaid}" placeholder="Tự tính CK" class="qc-mini-in mono" style="text-align:right;" />
+                    </div>
+                  </div>
+                  <div class="ai-ck-strip" data-aick-row="${i}">
+                    <span class="small-muted" style="font-size:10.5px; white-space:nowrap;">CK</span>
+                    <input type="number" min="0" max="100" step="0.5" name="ck_${i}" id="aick_${i}" data-aick-idx="${i}" value="" placeholder="${last.discount ?? 15}%" class="qc-mini-in mono ai-ck-in" />
+                    <div class="ai-ck-chips">
+                      ${CK_PRESETS.map((pct) => `<button type="button" class="ck-btn mono ai-ck-chip" data-aick-btn="${i}" data-aick-pct="${pct}">-${pct}%</button>`).join("")}
                     </div>
                   </div>
                   <input type="text" name="note_${i}" value="${esc(it.note)}" placeholder="Ghi chú (obi, bản in, tình trạng...)" class="qc-mini-in" />
@@ -687,7 +709,7 @@ function openAiPasteConfirmModal(items, rawSourceText = "") {
       <div class="form-row-2">
         <div class="field">
           <label>Chiết khấu chung (%)</label>
-          <input name="discount" type="number" min="0" max="100" value="${last.discount ?? 15}" />
+          <input name="discount" id="aiGlobalDiscIn" type="number" min="0" max="100" value="${last.discount ?? 15}" />
         </div>
         <div class="field">
           <label>Ngày mua mặc định</label>
@@ -752,6 +774,111 @@ function openAiPasteConfirmModal(items, rawSourceText = "") {
       openAiPasteModal(rawSourceText);
     });
 
+    const globalDiscEl = body.querySelector("#aiGlobalDiscIn");
+    const getGlobalDisc = () => Math.min(100, Math.max(0, Number(globalDiscEl?.value) || 0));
+
+    const syncItemCkUI = (idx) => {
+      const cpEl = body.querySelector(`#aicp_${idx}`);
+      const ppEl = body.querySelector(`#aipp_${idx}`);
+      const ckEl = body.querySelector(`#aick_${idx}`);
+      const rowEl = body.querySelector(`[data-aick-row="${idx}"]`);
+      if (!cpEl || !ppEl || !ckEl || !rowEl) return;
+
+      const rawCp = String(cpEl.value || "").trim();
+      const cp = rawCp !== "" ? Math.max(0, Math.round(Number(rawCp) || 0)) : (last.coverPrice || 35000);
+      const gDisc = getGlobalDisc();
+      ckEl.placeholder = `${gDisc}%`;
+      if (cp > 0) {
+        ppEl.placeholder = `=${Math.round(cp * (1 - gDisc / 100)).toLocaleString("vi-VN")}đ`;
+      } else {
+        ppEl.placeholder = "Tự tính CK";
+      }
+
+      const rawPp = String(ppEl.value || "").trim();
+      const pp = rawPp !== "" ? Math.max(0, Math.round(Number(rawPp) || 0)) : null;
+      const rawCk = String(ckEl.value || "").trim();
+      const ckNum = rawCk !== "" ? Number(rawCk) : null;
+      rowEl.querySelectorAll("[data-aick-pct]").forEach((btn) => {
+        const p = Number(btn.dataset.aickPct);
+        const matchByCk = ckNum !== null && Math.abs(ckNum - p) < 0.05;
+        const matchByPp = ckNum === null && pp !== null && cp > 0 && pp === Math.round(cp * (1 - p / 100));
+        btn.classList.toggle("active", Boolean(matchByCk || matchByPp));
+      });
+    };
+
+    for (let i = 0; i < items.length; i++) {
+      const cpEl = body.querySelector(`#aicp_${i}`);
+      const ppEl = body.querySelector(`#aipp_${i}`);
+      const ckEl = body.querySelector(`#aick_${i}`);
+      const rowEl = body.querySelector(`[data-aick-row="${i}"]`);
+      if (!cpEl || !ppEl || !ckEl || !rowEl) continue;
+
+      // Nếu AI đã trả cả giá bìa + thực chi thì tự suy ngược % CK hiển thị sẵn
+      const initCp = Math.max(0, Math.round(Number(cpEl.value) || 0));
+      const initPp = String(ppEl.value || "").trim() !== "" ? Math.max(0, Math.round(Number(ppEl.value) || 0)) : null;
+      if (initCp > 0 && initPp !== null && initPp <= initCp) {
+        const pct = Math.round(((initCp - initPp) / initCp) * 1000) / 10;
+        ckEl.value = String(pct);
+      }
+
+      rowEl.querySelectorAll("[data-aick-pct]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const pct = Number(btn.dataset.aickPct);
+          const cp = String(cpEl.value || "").trim() !== "" ? Math.max(0, Math.round(Number(cpEl.value) || 0)) : (last.coverPrice || 35000);
+          ckEl.value = String(pct);
+          ppEl.value = String(Math.round(cp * (1 - pct / 100)));
+          SFX.filter();
+          syncItemCkUI(i);
+        });
+      });
+
+      ckEl.addEventListener("input", () => {
+        const raw = String(ckEl.value || "").trim();
+        if (raw === "") {
+          ppEl.value = "";
+        } else {
+          const pct = Math.min(100, Math.max(0, Number(raw) || 0));
+          const cp = String(cpEl.value || "").trim() !== "" ? Math.max(0, Math.round(Number(cpEl.value) || 0)) : (last.coverPrice || 35000);
+          ppEl.value = String(Math.round(cp * (1 - pct / 100)));
+        }
+        syncItemCkUI(i);
+      });
+
+      cpEl.addEventListener("input", () => {
+        const rawCk = String(ckEl.value || "").trim();
+        if (rawCk !== "") {
+          const pct = Math.min(100, Math.max(0, Number(rawCk) || 0));
+          const cp = String(cpEl.value || "").trim() !== "" ? Math.max(0, Math.round(Number(cpEl.value) || 0)) : (last.coverPrice || 35000);
+          ppEl.value = String(Math.round(cp * (1 - pct / 100)));
+        }
+        syncItemCkUI(i);
+      });
+
+      ppEl.addEventListener("input", () => {
+        const rawPp = String(ppEl.value || "").trim();
+        const cp = String(cpEl.value || "").trim() !== "" ? Math.max(0, Math.round(Number(cpEl.value) || 0)) : (last.coverPrice || 35000);
+        if (rawPp === "") {
+          ckEl.value = "";
+        } else if (cp > 0) {
+          const pp = Math.max(0, Math.round(Number(rawPp) || 0));
+          if (pp <= cp) {
+            ckEl.value = String(Math.round(((cp - pp) / cp) * 1000) / 10);
+          } else {
+            ckEl.value = "";
+          }
+        }
+        syncItemCkUI(i);
+      });
+
+      syncItemCkUI(i);
+    }
+
+    if (globalDiscEl) {
+      globalDiscEl.addEventListener("input", () => {
+        for (let i = 0; i < items.length; i++) syncItemCkUI(i);
+      });
+    }
+
     const aiDateEl = body.querySelector("#aiDateIn");
     let aiDateTouched = false;
     if (aiDateEl) aiDateEl.addEventListener("change", () => { aiDateTouched = true; });
@@ -785,10 +912,12 @@ function openAiPasteConfirmModal(items, rawSourceText = "") {
         const volNums = parseVolumesSpec(String(fd.get(`vols_${i}`) || orig.volSpec || "1"));
         const rawCp = String(fd.get(`cprice_${i}`) || "").trim();
         const coverPrice = rawCp !== "" ? Math.max(0, Math.round(Number(rawCp) || 0)) : (last.coverPrice || 35000);
+        const rawCk = String(fd.get(`ck_${i}`) || "").trim();
+        const itemDisc = rawCk !== "" ? Math.min(100, Math.max(0, Number(rawCk) || 0)) : disc;
         const rawPp = String(fd.get(`pprice_${i}`) || "").trim();
-        const paidPrice = rawPp !== "" && Number(rawPp) > 0
+        const paidPrice = rawPp !== "" && Number.isFinite(Number(rawPp)) && Number(rawPp) >= 0
           ? Math.round(Number(rawPp))
-          : Math.round(coverPrice * (1 - disc / 100));
+          : Math.round(coverPrice * (1 - itemDisc / 100));
         const note = String(fd.get(`note_${i}`) || "").trim();
         picked.push({
           orig,
@@ -804,6 +933,7 @@ function openAiPasteConfirmModal(items, rawSourceText = "") {
           volNums,
           coverPrice,
           paidPrice,
+          itemDisc,
           note,
         });
       }
@@ -873,7 +1003,7 @@ function openAiPasteConfirmModal(items, rawSourceText = "") {
             det && det.paidPrice > 0
               ? det.paidPrice
               : det && det.coverPrice > 0
-              ? Math.round(det.coverPrice * (1 - disc / 100))
+              ? Math.round(det.coverPrice * (1 - (it.itemDisc ?? disc) / 100))
               : it.paidPrice;
           const vDate = (det && det.date) || itemDate;
           sec.volumes.push({
@@ -6363,9 +6493,12 @@ function openSettingsModal() {
 
       <div class="divider"></div>
       <div class="field">
-        <label>Nhà xuất bản tự thêm (chọn được ở mọi mục & thanh lọc)</label>
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:4px;">
+          <label style="margin:0;">Danh sách Nhà xuất bản (chọn được ở mọi mục & thanh lọc)</label>
+          <button type="button" class="btn btn-sm" id="setResetPubsBtn" style="height:24px; font-size:11px; padding:0 7px;">↺ Mặc định</button>
+        </div>
         <div style="display:flex; gap:6px;">
-          <input id="setCustomPubIn" type="text" placeholder="VD: NXB Hà Nội, NXB Thế Giới, Dân Trí..." style="flex:1;" />
+          <input id="setCustomPubIn" type="text" placeholder="VD: Hội Nhà Văn, Hà Nội, Thế Giới, Dân Trí..." style="flex:1;" />
           <button type="button" class="btn btn-sm btn-primary" id="setAddCustomPubBtn">+ Thêm NXB</button>
         </div>
         <div class="preset-chips" id="setCustomPubList" style="margin-top:7px;"></div>
@@ -6674,15 +6807,16 @@ function openSettingsModal() {
 
     const setCustomPubIn = body.querySelector("#setCustomPubIn");
     const setAddCustomPubBtn = body.querySelector("#setAddCustomPubBtn");
+    const setResetPubsBtn = body.querySelector("#setResetPubsBtn");
     const setCustomPubList = body.querySelector("#setCustomPubList");
     const renderSettingsCustomPubs = () => {
       if (!setCustomPubList) return;
-      const customList = getCustomPublishers();
-      if (!customList.length) {
-        setCustomPubList.innerHTML = `<span class="small-muted">Chưa có NXB tự thêm (mặc định: Trẻ, Kim Đồng, IPM, Nhã Nam, Khác).</span>`;
+      const allManagedPubs = getAllPublishers().filter((p) => normVN(p) !== normVN("Khác"));
+      if (!allManagedPubs.length) {
+        setCustomPubList.innerHTML = `<span class="small-muted">Chỉ còn mục "Khác". Bấm "+ Thêm NXB" hoặc "↺ Mặc định" để khôi phục.</span>`;
         return;
       }
-      setCustomPubList.innerHTML = customList
+      setCustomPubList.innerHTML = allManagedPubs
         .map((p) => {
           const used = countCustomPublisherUsage(p);
           return `<span class="tag" style="gap:5px; height:26px; padding:0 8px; font-size:11.5px;">
@@ -6708,6 +6842,18 @@ function openSettingsModal() {
         });
       });
     };
+    if (setResetPubsBtn) {
+      setResetPubsBtn.addEventListener("click", () => {
+        if (!confirm("Khôi phục lại các NXB mặc định đã xoá? (Các NXB tự thêm vẫn giữ nguyên)")) return;
+        pushUndo("khôi phục NXB mặc định");
+        state.hiddenDefaultPublishers = [];
+        saveState();
+        renderAll();
+        renderSettingsCustomPubs();
+        SFX.pop();
+        showToast("Đã khôi phục các NXB mặc định.", { undoable: true });
+      });
+    }
 
     const setCustomDistIn = body.querySelector("#setCustomDistIn");
     const setAddCustomDistBtn = body.querySelector("#setAddCustomDistBtn");

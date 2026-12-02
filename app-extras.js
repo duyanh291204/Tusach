@@ -7065,11 +7065,12 @@ async function openVolumeBookFlip(seriesId, sectionId, volId) {
     ? `<img src="${esc(coverImg)}" alt="Tập ${esc(v.number)}" />
        ${specialLbl ? `<span class="holo-pill ${specialLbl === "BOXSET" ? "is-boxset-pill" : ""} mono">${specialLbl}</span>` : ""}`
     : `<div class="typo-cover" style="border-left-color:${pubColorVar(s.publisher)}; height:100%;">
-         <div class="typo-pub mono">${esc(s.publisher)}</div>
+         <div class="typo-pub mono">${esc(s.publisher)}${s.distributor ? ` · ${esc(s.distributor)}` : ""}</div>
          <div class="typo-title" style="font-size:15px;">${esc(s.title)}<br/><span class="mono" style="font-size:13px; color:var(--accent);">Tập ${esc(v.number)}</span></div>
          <div class="typo-cat mono">${esc(sec.name)}</div>
        </div>`;
 
+  const stampName = s.spineLabelMode === "dist" && s.distributor ? s.distributor : (s.publisher || "TỦ SÁCH");
   const html = `
     <div class="crumb-bar">
       <button type="button" class="btn btn-sm" id="flipBackSecBtn">← ${esc(sec.name.slice(0, 22))}</button>
@@ -7088,6 +7089,14 @@ async function openVolumeBookFlip(seriesId, sectionId, volId) {
               <div class="flip3d-colophon-title">${esc(s.title)} — ${esc(v.title || `Tập ${v.number}`)}</div>
             </div>
             <div class="flip3d-colophon-rows">
+              ${
+                s.distributor
+                  ? `<div class="flip3d-row">
+                       <span>Phát hành</span>
+                       <strong>${esc(s.distributor)}</strong>
+                     </div>`
+                  : ""
+              }
               <div class="flip3d-row">
                 <span>Ngày mua</span>
                 <strong class="mono" id="flipColophonDate">${v.dateCustom || !v.isLegacy ? esc(fmtDateVNShort(v.date)) : "Mua từ trước"}</strong>
@@ -7103,7 +7112,7 @@ async function openVolumeBookFlip(seriesId, sectionId, volId) {
             </div>
             ${v.note ? `<div class="flip3d-note-box">${esc(v.note)}</div>` : ""}
           </div>
-          <div class="flip3d-stamp mono">${esc((s.publisher || "TỦ SÁCH").toUpperCase())}</div>
+          <div class="flip3d-stamp mono">${esc(stampName.toUpperCase())}</div>
         </div>
 
         <div class="flip3d-cover">
@@ -7113,6 +7122,7 @@ async function openVolumeBookFlip(seriesId, sectionId, volId) {
             <div style="font-size:13px; font-weight:700; margin:6px 0;">Tủ Sách</div>
             <div style="font-size:11px; opacity:0.85;">${esc(s.title)}</div>
             <div class="mono" style="font-size:10.5px; margin-top:6px; opacity:0.75;">Tập ${esc(v.number)} · ${esc(s.publisher)}</div>
+            ${s.distributor ? `<div class="mono" style="font-size:10px; margin-top:3px; opacity:0.72;">NPH: ${esc(s.distributor)}</div>` : ""}
           </div>
         </div>
       </div>
