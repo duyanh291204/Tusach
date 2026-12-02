@@ -105,7 +105,7 @@ QUY TẮC ĐỌC & BỔ SUNG THÔNG TIN:
 1. "title": Tên bộ truyện / tên sách chuẩn tiếng Việt (loại bỏ số tập, chữ "Tập X", "Bản đặc biệt", "Tái bản"). Nếu trùng bộ đang có trong tủ bên dưới thì BẮT BUỘC giữ nguyên tên trong tủ.
 2. "author": Tên tác giả. Nếu ảnh bị mờ/che nhưng bạn biết chắc chắn tác giả của tác phẩm đó, hãy tự điền chuẩn xác.
 3. "publisher": Nhà xuất bản — TUYỆT ĐỐI KHÔNG ghi tiền tố "NXB" hay "Nhà xuất bản", chỉ ghi tên ngắn gọn (VD: "Hội Nhà Văn", "Văn Học", "Hà Nội", "Thế Giới", "Dân Trí", "Thanh Niên", "Lao Động", "Kim Đồng", "Trẻ", "Tự xuất bản"). Lưu ý: Nhã Nam, IPM, Skybooks, Amak, First News, Thái Hà... là nhà phát hành (ghi vào "distributor"), không phải NXB. Ưu tiên khớp: ${pubs.join(" | ")} (logo KĐ = Kim Đồng, mặt trời/Trẻ = Trẻ).
-4. "distributor": Nhà phát hành / công ty sách (ưu tiên: ${dists.join(" | ")} hoặc tên công ty sách như Nhã Nam, IPM, Skybooks, Wings Books, Amak, Hikari, Tsuki, First News, Thái Hà, AZ Việt Nam...). Nếu NXB tự phát hành (Kim Đồng, Trẻ) hoặc không rõ thì để "".
+4. "distributor": Nhà phát hành / công ty sách (${dists.length ? `ưu tiên khớp: ${dists.join(" | ")} hoặc ` : ""}tên công ty sách như Nhã Nam, IPM, Skybooks, Wings Books, Amak, Hikari, Tsuki, First News, Thái Hà, AZ Việt Nam...). Nếu NXB tự phát hành (Kim Đồng, Trẻ) hoặc không rõ thì để "".
 5. "category": BẮT BUỘC chọn CHÍNH XÁC 1 ngăn kệ trong danh sách: ${cats.join(" | ")}.
 6. "status": "Đang theo" | "Đã full" | "Tạm ngưng" (sách lẻ 1 tập hoặc bộ đã gom trọn bộ thì để "Đã full").
 7. "totalVolumes": Tổng số tập trọn bộ nếu biết (sách lẻ 1 tập để 1; chưa rõ hoặc đang phát hành dài kỳ để 0).
@@ -652,16 +652,16 @@ function openAiPasteConfirmModal(items, rawSourceText = "") {
                   </div>
                   <div class="qc-mini-grid">
                     <select name="pub_${i}" id="aipub_${i}" class="qc-mini-in">
-                      ${validPubs.map((p) => `<option value="${esc(p)}" ${it.publisher === p ? "selected" : ""}>${esc(p)}</option>`).join("")}
+                      ${validPubs.map((p) => `<option value="${esc(p)}" ${normVN(it.publisher) === normVN(p) ? "selected" : ""}>${esc(p)}</option>`).join("")}
                     </select>
                     <select name="dist_${i}" id="aidist_${i}" class="qc-mini-in">
                       <option value="">NPH: Không / Tự PH</option>
-                      ${validDists.map((d) => `<option value="${esc(d)}" ${it.distributor === d ? "selected" : ""}>NPH: ${esc(d)}</option>`).join("")}
+                      ${validDists.map((d) => `<option value="${esc(d)}" ${it.distributor && normVN(it.distributor) === normVN(d) ? "selected" : ""}>NPH: ${esc(d)}</option>`).join("")}
                     </select>
                   </div>
                   <div class="qc-mini-grid">
                     <select name="cat_${i}" id="aicat_${i}" class="qc-mini-in">
-                      ${validCats.map((c) => `<option value="${esc(c)}" ${it.category === c ? "selected" : ""}>${esc(c)}</option>`).join("")}
+                      ${validCats.map((c) => `<option value="${esc(c)}" ${normVN(it.category) === normVN(c) ? "selected" : ""}>${esc(c)}</option>`).join("")}
                     </select>
                     <select name="status_${i}" id="aistatus_${i}" class="qc-mini-in">
                       ${["Đang theo", "Đã full", "Tạm ngưng"].map((st) => `<option value="${st}" ${it.status === st ? "selected" : ""}>${st}</option>`).join("")}
@@ -964,6 +964,7 @@ function openAiPasteConfirmModal(items, rawSourceText = "") {
             author: it.author,
             publisher: it.publisher,
             distributor: it.distributor,
+            spineLabelMode: "pub",
             category: it.category,
             status: it.status,
             totalVolumes: it.totalVolumes || 0,
@@ -4324,8 +4325,14 @@ function renderMerch() {
 }
 
 // Tạo / Sửa đầu Truyện tranh / Sách có quà
-function openGiftGroupForm(groupId = null) {
+async function openGiftGroupForm(groupId = null) {
+  const modalTok = claimModalOpenToken();
   const g = groupId ? state.giftGroups.find((x) => x.id === groupId) : null;
+  if (g) {
+    const linked = findLinkedSeriesForGiftGroup(g);
+    await ensureImgKeysLoaded([g.cover, linked?.cover]);
+    if (!isModalOpenTokenCurrent(modalTok)) return;
+  }
   let currentCover = g ? getGiftGroupCoverSrc(g) : "";
   let currentCoverPosY = g ? getGiftGroupCoverPosY(g) : 25;
   let isCustomCover = Boolean(g?.customCover);
@@ -4633,6 +4640,7 @@ function openGiftGroupForm(groupId = null) {
 
 // Chi tiết 1 Truyện tranh / Sách có quà: Thống kê số lượng quà + danh sách quà + thêm/sửa quà
 async function openGiftGroupDetail(groupId, filterStatus = "Tất cả") {
+  const modalTok = claimModalOpenToken();
   const g = state.giftGroups.find((x) => x.id === groupId);
   if (!g) return;
   const linkedPinnedHunts = getPinnedGiftHuntsForGroup(g);
@@ -4643,6 +4651,7 @@ async function openGiftGroupDetail(groupId, filterStatus = "Tất cả") {
     ...(g.gifts || []).map((it) => it.image),
     ...linkedPinnedHunts.map((p) => p.image),
   ]);
+  if (!isModalOpenTokenCurrent(modalTok)) return;
   const st = getGroupGiftStats(g);
   const totalGroupHunt = st.hunting + linkedPinnedHunts.length;
   const shownGifts = (g.gifts || []).filter((it) => filterStatus === "Tất cả" || it.status === filterStatus);
@@ -4821,10 +4830,12 @@ async function openGiftGroupDetail(groupId, filterStatus = "Tất cả") {
 
 // Thêm / Sửa từng món quà trong Truyện tranh/Sách có quà
 async function openGiftItemForm(groupId, giftId = null) {
+  const modalTok = claimModalOpenToken();
   const g = state.giftGroups.find((x) => x.id === groupId);
   if (!g) return;
   const it = giftId ? (g.gifts || []).find((x) => x.id === giftId) : null;
   await ensureImgKeysLoaded([it?.image, g.cover]);
+  if (!isModalOpenTokenCurrent(modalTok)) return;
   let currentImage = resolveImg(it?.image || "");
 
   const html = `
@@ -5293,8 +5304,13 @@ function renderNews() {
   });
 }
 
-function openManualPinForm(editId = null) {
+async function openManualPinForm(editId = null) {
+  const modalTok = claimModalOpenToken();
   const existing = editId ? state.pinned.find((x) => x.id === editId) : null;
+  if (existing?.image) {
+    await ensureImgKeysLoaded([existing.image]);
+    if (!isModalOpenTokenCurrent(modalTok)) return;
+  }
   const allSeries = [...(state.series || [])].sort((a, b) => VI_COLLATOR.compare(a.title || "", b.title || ""));
   const matchedInit = existing?.linkedSeriesId
     ? allSeries.find((s) => s.id === existing.linkedSeriesId)
@@ -5338,7 +5354,7 @@ function openManualPinForm(editId = null) {
       <div class="form-row-2">
         <div class="field">
           <label>Nhà xuất bản</label>
-          ${renderPublisherSelectFieldHtml({ name: "publisher", id: "pinPubSel", selected: existing?.publisher || matchedInit?.publisher || "Kim Đồng" })}
+          ${renderPublisherSelectFieldHtml({ name: "publisher", id: "pinPubSel", selected: existing?.publisher || matchedInit?.publisher || getSafeDefaultPublisher() })}
         </div>
         <div class="field">
           <label>Loại kèo</label>
@@ -5849,6 +5865,7 @@ function openQuickImportFromNews(item) {
             title: name,
             publisher: item.publisher || "Khác",
             distributor: "",
+            spineLabelMode: "pub",
             category: findCanonicalBookCategory("Truyện"),
             status: "Đang theo",
             aliases: "",
@@ -6280,6 +6297,7 @@ function renderSpending(animateSpending = false) {
         pushUndo(`bỏ ghim "${targetPin ? targetPin.title : "dự chi"}"`);
         state.pinned = state.pinned.filter((x) => x.id !== btn.dataset.unpin);
         saveState();
+        renderMerch();
         renderNews();
         renderSpending();
         SFX.del();
@@ -6505,9 +6523,9 @@ function openSettingsModal() {
       </div>
 
       <div class="field">
-        <label>Nhà phát hành tự thêm</label>
+        <label>Danh sách Nhà phát hành (chỉ hiện các NPH bạn thêm)</label>
         <div style="display:flex; gap:6px;">
-          <input id="setCustomDistIn" type="text" placeholder="VD: Mori, Tao Đàn, Nhã Nam..." style="flex:1;" />
+          <input id="setCustomDistIn" type="text" placeholder="VD: Nhã Nam, IPM, Skybooks, Amak..." style="flex:1;" />
           <button type="button" class="btn btn-sm btn-primary" id="setAddCustomDistBtn">+ Thêm NPH</button>
         </div>
         <div class="preset-chips" id="setCustomDistList" style="margin-top:7px;"></div>
@@ -6862,7 +6880,7 @@ function openSettingsModal() {
       if (!setCustomDistList) return;
       const customList = getCustomDistributors();
       if (!customList.length) {
-        setCustomDistList.innerHTML = `<span class="small-muted">Chưa có nhà phát hành tự thêm.</span>`;
+        setCustomDistList.innerHTML = `<span class="small-muted">Chưa có nhà phát hành nào — thêm ở trên để hiện trong mục chọn NPH.</span>`;
         return;
       }
       setCustomDistList.innerHTML = customList
@@ -6925,7 +6943,7 @@ function openSettingsModal() {
       const saved = registerCustomPublisher(raw);
       setCustomPubIn.value = "";
       saveState();
-      renderPublisherFilterChips();
+      renderAll();
       renderSettingsCustomPubs();
       SFX.pop();
       showToast(`Đã thêm NXB "${saved}" — chọn được ở mọi mục!`);
@@ -7157,8 +7175,9 @@ function openSettingsModal() {
         {
           id: uid(),
           title: "Rừng Na Uy",
-          publisher: "Nhã Nam",
+          publisher: "Hội Nhà Văn",
           distributor: "Nhã Nam",
+          spineLabelMode: "dist",
           category: normalizeBookCategory("Văn học"),
           status: "Đã full",
           aliases: "Norwegian Wood",

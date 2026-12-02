@@ -1272,9 +1272,9 @@ function renderPublisherFilterChips() {
   });
 }
 
-function buildPublisherOptionsHtml(selectedPub = "Kim Đồng", includeCustomOpt = true) {
+function buildPublisherOptionsHtml(selectedPub = null, includeCustomOpt = true) {
   const pubs = getAllPublishers();
-  const canon = findCanonicalPublisher(selectedPub);
+  const canon = findCanonicalPublisher(selectedPub ?? getSafeDefaultPublisher());
   const list = pubs.some((p) => normVN(p) === normVN(canon)) ? pubs : [...pubs.slice(0, -1), canon, "Khác"];
   return (
     list
@@ -1284,7 +1284,7 @@ function buildPublisherOptionsHtml(selectedPub = "Kim Đồng", includeCustomOpt
   );
 }
 
-function renderPublisherSelectFieldHtml({ name = "publisher", id = "", selected = "Kim Đồng" } = {}) {
+function renderPublisherSelectFieldHtml({ name = "publisher", id = "", selected = null } = {}) {
   const idAttr = id ? ` id="${esc(id)}"` : "";
   const nameAttr = name ? ` name="${esc(name)}"` : "";
   return `
@@ -1399,24 +1399,11 @@ function resolvePublisherSelectValue(selOrWrap, fallback = "Khác") {
   return saved;
 }
 
-const DEFAULT_DISTRIBUTORS = [
-  "IPM",
-  "Nhã Nam",
-  "Amak",
-  "Hikari",
-  "Tsuki",
-  "Skybooks",
-  "Wings Books",
-  "Uranix",
-  "AZ Việt Nam",
-  "Thái Hà",
-  "First News",
-  "Quảng Văn",
-];
+const DEFAULT_DISTRIBUTORS = [];
 
 function getCustomDistributors() {
   const out = [];
-  const seen = new Set(DEFAULT_DISTRIBUTORS.map((d) => normVN(d)));
+  const seen = new Set();
   const add = (raw) => {
     const clean = String(raw || "").trim().replace(/\s+/g, " ");
     if (!clean) return;
@@ -1431,7 +1418,7 @@ function getCustomDistributors() {
 }
 
 function getAllDistributors() {
-  return [...DEFAULT_DISTRIBUTORS, ...getCustomDistributors()];
+  return getCustomDistributors();
 }
 
 function findCanonicalDistributor(raw) {
@@ -1448,8 +1435,6 @@ function registerCustomDistributor(raw) {
   if (!clean) return "";
   const k = normVN(clean);
   if (!k) return "";
-  const defHit = DEFAULT_DISTRIBUTORS.find((d) => normVN(d) === k);
-  if (defHit) return defHit;
   state.customDistributors = Array.isArray(state.customDistributors) ? state.customDistributors : [];
   const exHit = state.customDistributors.find((d) => normVN(d) === k);
   if (exHit) return exHit;
@@ -1474,7 +1459,11 @@ function removeCustomDistributor(name, clearOnSeries = true) {
   let cleared = 0;
   if (clearOnSeries) {
     (state?.series || []).forEach((s) => {
-      if (normVN(s?.distributor) === k) { s.distributor = ""; cleared++; }
+      if (normVN(s?.distributor) === k) {
+        s.distributor = "";
+        if (s.spineLabelMode === "dist") s.spineLabelMode = "pub";
+        cleared++;
+      }
     });
   }
   return cleared;
@@ -1956,11 +1945,11 @@ function collectImgKeysFromState(obj) {
   return keys;
 }
 
-function performUndo() {
+function performUndo(opts = {}) {
   if (!undoStack.length) {
     hideUndoBtn();
     showToast("Không còn bước nào để hoàn tác.");
-    return;
+    return false;
   }
   const entry = undoStack.pop();
   const restored = structuredClone(entry.snap);
@@ -1979,7 +1968,7 @@ function performUndo() {
   applyFxLevel();
   applyCatVisibility();
   renderAll();
-  closeModal();
+  if (!opts || !opts.skipClose) closeModal();
   ensureImgKeysLoaded(collectTopLevelImgKeys(state)).then((n) => {
     if (n > 0) renderAll();
   });
@@ -1987,6 +1976,7 @@ function performUndo() {
   else hideUndoBtn();
   SFX.undo();
   showToast(`Đã hoàn tác: ${entry.label}`);
+  return true;
 }
 
 // Toast thông minh: nút "Hoàn tác" hiện đúng 5 giây cùng nhịp với nút trên header
@@ -3284,6 +3274,15 @@ let currentModalCleanup = null;
 let modalCloseTimer = null;
 let modalDirty = false;
 let modalDirtyGuardFn = null;
+let modalOpenSeq = 0;
+
+function claimModalOpenToken() {
+  return ++modalOpenSeq;
+}
+
+function isModalOpenTokenCurrent(tok) {
+  return tok === modalOpenSeq;
+}
 
 function setModalDirtyGuard(fnOrMsg = null) {
   if (typeof fnOrMsg === "function") {
@@ -3329,6 +3328,7 @@ modalBodyEl.addEventListener("change", (e) => {
 });
 
 function openModal(title, html, onMount, onClose = null) {
+  modalOpenSeq++;
   if (modalCloseTimer) {
     clearTimeout(modalCloseTimer);
     modalCloseTimer = null;
@@ -3367,6 +3367,7 @@ function openModal(title, html, onMount, onClose = null) {
 }
 
 function closeModal() {
+  modalOpenSeq++;
   modalDirty = false;
   modalDirtyGuardFn = null;
   if (modalBackdrop.classList.contains("open") && !modalBackdrop.classList.contains("closing")) SFX.close();
@@ -4784,18 +4785,16 @@ function renderBooks() {
 //   "Chainsaw Man | Kim Đồng | 1-16 | 45000 | 15"
 function parseBatchSeriesLines(rawText, defaults) {
   const lines = (rawText || "").split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
-  const pubMap = {
-    tre: "Trẻ",
-    "nxb tre": "Trẻ",
-    kim: "Kim Đồng",
-    "kim dong": "Kim Đồng",
-    "nxb kim dong": "Kim Đồng",
-    ipm: "IPM",
-    "nha nam": "Nhã Nam",
-    nn: "Nhã Nam",
-  };
-  getCustomPublishers().forEach((cp) => {
-    pubMap[normVN(cp)] = cp;
+  const pubMap = {};
+  const activePubs = getAllPublishers().filter((p) => normVN(p) !== normVN("Khác"));
+  activePubs.forEach((p) => {
+    const k = normVN(p);
+    if (!k) return;
+    pubMap[k] = p;
+    pubMap["nxb " + k] = p;
+    if (k === "kim dong") pubMap["kim"] = p;
+    else if (k === "nha nam") pubMap["nn"] = p;
+    else if (k === "tu xuat ban") pubMap["txb"] = p;
   });
   const parsePub = (str) => {
     const k = normVN(str);
@@ -4898,8 +4897,13 @@ function parseBatchSeriesLines(rawText, defaults) {
   return parsed;
 }
 
-function openSeriesForm(existingId = null, initialMode = "single") {
+async function openSeriesForm(existingId = null, initialMode = "single") {
+  const modalTok = claimModalOpenToken();
   const s = existingId ? state.series.find((x) => x.id === existingId) : null;
+  if (s?.cover) {
+    await ensureImgKeysLoaded([s.cover]);
+    if (!isModalOpenTokenCurrent(modalTok)) return;
+  }
   let currentCover = resolveImg(s?.cover || "");
   let currentCoverPosY = getCoverPosY(s);
   const last = { ...DEFAULT_STATE.lastEntry, ...(state.lastEntry || {}) };
@@ -5264,7 +5268,11 @@ function openSeriesForm(existingId = null, initialMode = "single") {
     const undoCoverBtn = body.querySelector("#undoCoverBtn");
     let clearedCoverBackup = "";
 
-    body.querySelector("#cancelSeriesBtn").addEventListener("click", requestCloseModal);
+    body.querySelector("#cancelSeriesBtn").addEventListener("click", () => {
+      if (!checkModalDiscardConfirmed()) return;
+      if (s) openSeriesDetail(s.id);
+      else closeModal();
+    });
     clearBtn.addEventListener("click", () => {
       if (currentCover) clearedCoverBackup = currentCover;
       setPreview("");
@@ -5354,13 +5362,15 @@ function openSeriesForm(existingId = null, initialMode = "single") {
       const distributor = resolveDistributorSelectValue(body.querySelector("#seriesDistSel"));
       const category = resolveBookCategorySelectValue(body.querySelector("#seriesCatSel"));
 
+      const spineLabelMode = fd.get("spineLabelMode") === "dist" && distributor ? "dist" : "pub";
+
       if (s) {
         pushUndo(`sửa "${s.title}"`);
         s.title = title;
         s.author = (fd.get("author") || "").trim();
         s.publisher = publisher;
         s.distributor = distributor;
-        s.spineLabelMode = fd.get("spineLabelMode") === "dist" ? "dist" : "pub";
+        s.spineLabelMode = spineLabelMode;
         s.category = category;
         s.status = fd.get("status");
         s.totalVolumes = Math.max(0, Math.round(Number(fd.get("totalVolumes")) || 0));
@@ -5377,6 +5387,25 @@ function openSeriesForm(existingId = null, initialMode = "single") {
         return;
       }
 
+      let quickF = 1;
+      let quickT = 1;
+      if (qEnable && qEnable.checked) {
+        quickF = Math.round(Number(qFromIn.value));
+        quickT = Math.round(Number(qToIn.value));
+        if (!Number.isFinite(quickF) || !Number.isFinite(quickT) || quickF < 1 || quickT < quickF) {
+          SFX.error();
+          showToast("Đến tập phải lớn hơn hoặc bằng Từ tập.");
+          qToIn?.focus();
+          return;
+        }
+        if (quickT - quickF > 150) {
+          SFX.error();
+          showToast("Thêm nhanh tối đa 150 tập mỗi lần (hoặc bỏ tích Thêm tập ngay rồi nhập thành nhiều đợt).");
+          qToIn?.focus();
+          return;
+        }
+      }
+
       const chosenQuickDate = (qDateIn?.value || "").trim() || todayISO();
       const quickIsLegacy = Boolean(body.querySelector("#quickLegacyChk")?.checked);
       const newS = {
@@ -5385,7 +5414,7 @@ function openSeriesForm(existingId = null, initialMode = "single") {
         author: (fd.get("author") || "").trim(),
         publisher,
         distributor,
-        spineLabelMode: fd.get("spineLabelMode") === "dist" ? "dist" : "pub",
+        spineLabelMode,
         category,
         status: fd.get("status"),
         totalVolumes: Math.max(0, Math.round(Number(fd.get("totalVolumes")) || 0)),
@@ -5399,8 +5428,8 @@ function openSeriesForm(existingId = null, initialMode = "single") {
 
       let addedVols = 0;
       if (qEnable && qEnable.checked) {
-        const f = Math.round(Number(qFromIn.value) || 1);
-        const t = Math.round(Number(qToIn.value) || f);
+        const f = quickF;
+        const t = quickT;
         if (t >= f && t - f <= 150) {
           const secName = (qSecIn.value || "Bản thường").trim();
           const cp = Math.max(0, Number(qPriceIn.value) || 0);
@@ -5560,6 +5589,7 @@ function openSeriesForm(existingId = null, initialMode = "single") {
             title: it.title,
             publisher: it.publisher,
             distributor: batchDistributor,
+            spineLabelMode: "pub",
             category: defs.category,
             status: "Đang theo",
             aliases: "",
@@ -5613,10 +5643,12 @@ function openSeriesForm(existingId = null, initialMode = "single") {
 /* ===== books-volumes.js ===== */
 
 async function openSeriesDetail(seriesId) {
+  const modalTok = claimModalOpenToken();
   const s = state.series.find((x) => x.id === seriesId);
   if (!s) return;
   const sections = s.sections || [];
   await ensureImgKeysLoaded([s.cover, ...sections.map((sec) => sec.image)]);
+  if (!isModalOpenTokenCurrent(modalTok)) return;
   const allVols = getAllSeriesVolumes(s);
   const totalCover = allVols.reduce((a, v) => a + (Number(v.coverPrice) || 0), 0);
   const totalPaid = allVols.reduce((a, v) => a + (Number(v.paidPrice) || 0), 0);
@@ -5771,6 +5803,7 @@ async function openSeriesDetail(seriesId) {
       state.series = state.series.filter((x) => x.id !== seriesId);
       saveState();
       renderBooks();
+      renderMerch();
       renderNews();
       renderSpending();
       closeModal();
@@ -5796,10 +5829,14 @@ async function openSeriesDetail(seriesId) {
 
 // Form tạo / sửa Mục bên trong đầu sách (có thêm Ảnh đại diện mục!)
 async function openSectionForm(seriesId, sectionId = null) {
+  const modalTok = claimModalOpenToken();
   const s = state.series.find((x) => x.id === seriesId);
   if (!s) return;
   const sec = sectionId ? (s.sections || []).find((x) => x.id === sectionId) : null;
-  if (sec?.image) await ensureImgKeysLoaded([sec.image]);
+  if (sec?.image) {
+    await ensureImgKeysLoaded([sec.image]);
+    if (!isModalOpenTokenCurrent(modalTok)) return;
+  }
   const presets = ["Bản thường", "Truyện tranh", "Light Novel", "Boxset", "Limited", "Tái bản", "Bìa cứng", "Artbook"];
   let currentSecImg = resolveImg(sec?.image || "");
 
@@ -5914,6 +5951,7 @@ async function openSectionForm(seriesId, sectionId = null) {
         sec.note = fd.get("note").trim();
         saveState();
         renderBooks();
+        renderNews();
         openSectionDetail(seriesId, sec.id);
         showToast("Đã cập nhật mục.");
       } else {
@@ -5928,6 +5966,7 @@ async function openSectionForm(seriesId, sectionId = null) {
         s.sections.push(newSec);
         saveState();
         renderBooks();
+        renderNews();
         openSectionDetail(seriesId, newSec.id);
         showToast(`Đã tạo mục "${name}".`, { undoable: true });
       }
@@ -5955,6 +5994,7 @@ function findMissingVolumes(vols) {
 
 // Cấp 2: Bên trong 1 Mục -> ảnh mục, + Tập tiếp 1 chạm, Thẻ ảnh / Ô gọn, phát hiện lủng tập
 async function openSectionDetail(seriesId, sectionId) {
+  const modalTok = claimModalOpenToken();
   const s = state.series.find((x) => x.id === seriesId);
   if (!s) return;
   const sec = (s.sections || []).find((x) => x.id === sectionId);
@@ -5962,6 +6002,7 @@ async function openSectionDetail(seriesId, sectionId) {
 
   const vols = [...(sec.volumes || [])].sort((a, b) => (Number(a.number) || 0) - (Number(b.number) || 0));
   await ensureImgKeysLoaded([s.cover, sec.image, ...vols.map((v) => v.image)]);
+  if (!isModalOpenTokenCurrent(modalTok)) return;
   const totalCover = vols.reduce((a, v) => a + (Number(v.coverPrice) || 0), 0);
   const totalPaid = vols.reduce((a, v) => a + (Number(v.paidPrice) || 0), 0);
   const diff = totalCover - totalPaid;
@@ -6148,6 +6189,7 @@ async function openSectionDetail(seriesId, sectionId) {
       s.sections = (s.sections || []).filter((x) => x.id !== sectionId);
       saveState();
       renderBooks();
+      renderNews();
       renderSpending();
       openSeriesDetail(seriesId);
       SFX.del();
@@ -6167,11 +6209,12 @@ async function openSectionDetail(seriesId, sectionId) {
     const secUndoBtn = body.querySelector("#secUndoBtn");
     if (secUndoBtn) {
       secUndoBtn.addEventListener("click", () => {
-        performUndo();
+        if (!performUndo({ skipClose: true })) return;
         const stillS = state.series.find((x) => x.id === seriesId);
         const stillSec = stillS && (stillS.sections || []).find((x) => x.id === sectionId);
         if (stillSec) openSectionDetail(seriesId, sectionId);
         else if (stillS) openSeriesDetail(seriesId);
+        else closeModal();
       });
     }
     const bdBtn = body.querySelector("#batchDateBtn");
@@ -6540,11 +6583,15 @@ function openBatchDateModal(seriesId, sectionId = null) {
 
 // Thêm / sửa 1 tập trong Mục (Tính giá theo CK 0–30% + Ảnh riêng + Lưu & Tập tiếp)
 async function openVolumeForm(seriesId, sectionId, volId = null, prefillVolNum = null) {
+  const modalTok = claimModalOpenToken();
   const s = state.series.find((x) => x.id === seriesId);
   const sec = s ? (s.sections || []).find((x) => x.id === sectionId) : null;
   if (!s || !sec) return;
   const v = volId ? (sec.volumes || []).find((x) => x.id === volId) : null;
-  if (v?.image) await ensureImgKeysLoaded([v.image]);
+  if (v?.image) {
+    await ensureImgKeysLoaded([v.image]);
+    if (!isModalOpenTokenCurrent(modalTok)) return;
+  }
   const maxNum = (sec.volumes || []).reduce((m, x) => Math.max(m, Number(x.number) || 0), 0);
   const lastVol = (sec.volumes || [])[(sec.volumes || []).length - 1];
   const groupSiblings = v?.groupId
@@ -6758,10 +6805,11 @@ async function openVolumeForm(seriesId, sectionId, volId = null, prefillVolNum =
         sec.volumes = (sec.volumes || []).filter((x) => x.id !== volId);
         saveState();
         renderBooks();
+        renderNews();
         renderSpending();
         openSectionDetail(seriesId, sectionId);
         SFX.del();
-      showToast(`Đã xoá tập ${v.number}.`, { undoable: true });
+        showToast(`Đã xoá tập ${v.number}.`, { undoable: true });
       });
     }
 
@@ -6773,10 +6821,11 @@ async function openVolumeForm(seriesId, sectionId, volId = null, prefillVolNum =
         sec.volumes = (sec.volumes || []).filter((x) => x.groupId !== v.groupId);
         saveState();
         renderBooks();
+        renderNews();
         renderSpending();
         openSectionDetail(seriesId, sectionId);
         SFX.del();
-      showToast(`Đã xoá ${groupSiblings.length} tập.`, { undoable: true });
+        showToast(`Đã xoá ${groupSiblings.length} tập.`, { undoable: true });
       });
     }
 
@@ -6816,6 +6865,7 @@ async function openVolumeForm(seriesId, sectionId, volId = null, prefillVolNum =
       }
       saveState();
       renderBooks();
+      renderNews();
       renderSpending();
       if (addAnother) {
         const nextN = Math.floor(rec.number) + 1;
@@ -7054,9 +7104,12 @@ function openBulkVolumeForm(seriesId, sectionId) {
     const undoBulkBtn = body.querySelector("#undoBulkActionBtn");
     if (undoBulkBtn) {
       undoBulkBtn.addEventListener("click", () => {
-        if (typeof performUndo === "function") {
-          performUndo();
-          openSectionDetail(seriesId, sectionId);
+        if (typeof performUndo === "function" && performUndo({ skipClose: true })) {
+          const stillS = state.series.find((x) => x.id === seriesId);
+          const stillSec = stillS && (stillS.sections || []).find((x) => x.id === sectionId);
+          if (stillSec) openSectionDetail(seriesId, sectionId);
+          else if (stillS) openSeriesDetail(seriesId);
+          else closeModal();
         }
       });
     }
@@ -7098,6 +7151,7 @@ function openBulkVolumeForm(seriesId, sectionId) {
       });
       saveState();
       renderBooks();
+      renderNews();
       renderSpending();
       openSectionDetail(seriesId, sectionId);
       showToast(`Đã thêm ${count} tập vào "${sec.name}".`, { undoable: true });
@@ -7510,6 +7564,7 @@ function openBatchAttachImagesModal(seriesId, sectionId) {
         isBusy = false;
         saveState();
         renderBooks();
+        renderNews();
         renderSpending();
         openSectionDetail(seriesId, sectionId);
         SFX.success();

@@ -1964,6 +1964,7 @@ function renderAll() {
   updateHeaderSummary();
   if (typeof renderBookGroupSwitch === "function") renderBookGroupSwitch();
   if (typeof renderPublisherFilterChips === "function") renderPublisherFilterChips();
+  if (typeof syncBookFilterBadge === "function") syncBookFilterBadge();
   document.querySelectorAll("#bookViewSeg button").forEach((b) =>
     b.classList.toggle("active", b.dataset.mode === state.bookView)
   );
@@ -4870,6 +4871,7 @@ async function openTimelapseModal(initialMode = null) {
     showToast("Tủ sách chưa có bộ nào để xem kỷ niệm!");
     return;
   }
+  const modalTok = claimModalOpenToken();
 
   // Nạp nhanh ảnh bìa & ảnh tiêu biểu từ IndexedDB trước khi dựng slide Kỷ niệm
   const memPreloadRefs = new Set();
@@ -4894,6 +4896,7 @@ async function openTimelapseModal(initialMode = null) {
     }
   });
   await ensureImgKeysLoaded(memPreloadRefs);
+  if (!isModalOpenTokenCurrent(modalTok)) return;
 
   const season = getRecapSeasonInfo();
   let activeMode = initialMode || (season.isEndOfYear ? "year" : season.isEndOfMonth ? "month" : "all");
@@ -7041,6 +7044,7 @@ async function openTimelapseModal(initialMode = null) {
    2. LẬT BÌA 3D NHƯ CẦM SÁCH THẬT (CHỐNG NHÁY 100% TRÊN IOS SAFARI)
    ============================================================ */
 async function openVolumeBookFlip(seriesId, sectionId, volId) {
+  const modalTok = claimModalOpenToken();
   const s = state.series.find((x) => x.id === seriesId);
   const sec = s ? (s.sections || []).find((x) => x.id === sectionId) : null;
   if (!s || !sec) return;
@@ -7053,6 +7057,7 @@ async function openVolumeBookFlip(seriesId, sectionId, volId) {
   const prevVol = curIdx > 0 ? sortedVols[curIdx - 1] : null;
   const nextVol = curIdx < sortedVols.length - 1 ? sortedVols[curIdx + 1] : null;
   await ensureImgKeysLoaded([v.image, s.cover, prevVol?.image, nextVol?.image]);
+  if (!isModalOpenTokenCurrent(modalTok)) return;
 
   const coverImg = resolveImg(v.image) || resolveImg(s.cover);
   const specialLbl = getSpecialBadgeLabel(sec, v);
@@ -7333,6 +7338,7 @@ async function openCloudSyncModal() {
 }
 
 async function _openCloudSyncModalInner() {
+  const modalTok = claimModalOpenToken();
   const hasCfg = Boolean((state.cloudUrl || "").trim() && (state.cloudAnonKey || "").trim());
   if (hasCfg && !modalBackdrop.classList.contains("open")) {
     showToast("Đang kết nối Cloud...", { duration: 4000 });
@@ -7495,6 +7501,7 @@ async function _openCloudSyncModalInner() {
       </details>
     </div>`;
 
+  if (!isModalOpenTokenCurrent(modalTok)) return;
   openModal("Đăng nhập & Đồng bộ Cloud", html, (body) => {
     const saveCfgBtn = body.querySelector("#saveCloudCfgBtn");
     if (saveCfgBtn) {
