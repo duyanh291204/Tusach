@@ -578,6 +578,7 @@ function openQuickCoverModal(initialTab = "single") {
   let multiFiles = []; // [{ file, url }]
   let isReading = false;
   let cancelMultiScan = false;
+  let cleanupProgTimers = null;
 
   const revokeMultiUrls = () => {
     multiFiles.forEach((x) => {
@@ -718,13 +719,17 @@ function openQuickCoverModal(initialTab = "single") {
           <input type="checkbox" id="qcMultiCreateMissingChk" checked />
           <span>Tự tạo bộ / tập mới nếu chưa có trong tủ</span>
         </label>
-        <div id="qcMultiProgWrap" style="display:none;">
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:5px; font-size:12px;">
-            <span class="mono" id="qcMultiProgText">Đang đọc 0/0...</span>
-            <button type="button" class="btn btn-sm btn-danger" id="qcMultiStopBtn" style="height:24px; font-size:11px;">Dừng & Xem kết quả</button>
+        <div id="qcMultiProgWrap" class="qc-status-box is-progress" style="display:none;">
+          <div class="qc-prog-head" style="margin-bottom:6px;">
+            <span class="qc-prog-label" id="qcMultiProgText">Đang chuẩn bị...</span>
+            <span class="qc-prog-pct mono" id="qcMultiProgPct">0%</span>
           </div>
-          <div class="progress-track">
-            <div class="progress-fill" id="qcMultiProgBar" style="width:0%"></div>
+          <div class="qc-prog-track">
+            <div class="qc-prog-fill is-running" id="qcMultiProgBar" style="width:0%"></div>
+          </div>
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-top:7px; gap:8px;">
+            <span class="small-muted mono" id="qcMultiProgSub" style="font-size:11px;">0/0 ảnh</span>
+            <button type="button" class="btn btn-sm btn-danger" id="qcMultiStopBtn" style="height:24px; font-size:11px;">Dừng & Xem kết quả</button>
           </div>
         </div>
       </div>
@@ -760,16 +765,135 @@ function openQuickCoverModal(initialTab = "single") {
       const multiCountLbl = body.querySelector("#qcMultiCountLbl");
       const multiProgWrap = body.querySelector("#qcMultiProgWrap");
       const multiProgText = body.querySelector("#qcMultiProgText");
+      const multiProgPct = body.querySelector("#qcMultiProgPct");
+      const multiProgSub = body.querySelector("#qcMultiProgSub");
       const multiProgBar = body.querySelector("#qcMultiProgBar");
       const multiStopBtn = body.querySelector("#qcMultiStopBtn");
 
+      let qcProgTimer = null;
+      let qcCurPct = 0;
+
+      const stopQcProgress = () => {
+        if (qcProgTimer) {
+          clearInterval(qcProgTimer);
+          qcProgTimer = null;
+        }
+      };
+
+      const renderQcProgress = (pct, label, isRunning = true) => {
+        const clamped = Math.max(0, Math.min(100, Math.round(pct)));
+        qcCurPct = clamped;
+        const already = statusBox.classList.contains("is-progress") && statusBox.querySelector(".qc-prog-fill");
+        if (!already) {
+          statusBox.className = "qc-status-box is-progress";
+          statusBox.innerHTML = `
+            <div class="qc-prog-head">
+              <span class="qc-prog-label"></span>
+              <span class="qc-prog-pct mono"></span>
+            </div>
+            <div class="qc-prog-track">
+              <div class="qc-prog-fill"></div>
+            </div>`;
+        }
+        const lblEl = statusBox.querySelector(".qc-prog-label");
+        const pctEl = statusBox.querySelector(".qc-prog-pct");
+        const fillEl = statusBox.querySelector(".qc-prog-fill");
+        if (lblEl) lblEl.textContent = label || "Đang xử lý...";
+        if (pctEl) pctEl.textContent = `${clamped}%`;
+        if (fillEl) {
+          fillEl.style.width = `${clamped}%`;
+          fillEl.classList.toggle("is-running", isRunning && clamped < 100);
+          fillEl.classList.toggle("is-done", !isRunning && clamped >= 100);
+        }
+        statusBox.style.display = "block";
+      };
+
+      const startQcProgress = ({ expectedSec = 10, stages = [], startPct = 6, maxPct = 96 } = {}) => {
+        stopQcProgress();
+        const t0 = performance.now();
+        const tau = Math.max(0.35, expectedSec * 0.48);
+        const pickLabel = (p) => {
+          for (let i = 0; i < stages.length; i++) {
+            if (p <= stages[i].upTo) return stages[i].text;
+          }
+          return stages.length ? stages[stages.length - 1].text : "Đang phân tích bằng AI...";
+        };
+        renderQcProgress(startPct, pickLabel(startPct), true);
+        qcProgTimer = setInterval(() => {
+          if (!statusBox.isConnected) {
+            stopQcProgress();
+            return;
+          }
+          const elapsed = (performance.now() - t0) / 1000;
+          const p = startPct + (maxPct - startPct) * (1 - Math.exp(-elapsed / tau));
+          renderQcProgress(p, pickLabel(p), true);
+        }, 80);
+      };
+
+      const finishQcProgress = async (label = "Hoàn tất!") => {
+        stopQcProgress();
+        renderQcProgress(100, label, false);
+        await new Promise((r) => setTimeout(r, 180));
+      };
+
+      let multiSubTimer = null;
+      const stopMultiSubProg = () => {
+        if (multiSubTimer) {
+          clearInterval(multiSubTimer);
+          multiSubTimer = null;
+        }
+      };
+
+      cleanupProgTimers = () => {
+        stopQcProgress();
+        stopMultiSubProg();
+      };
+
+      const setMultiProgress = (pct, label, subText = "", isRunning = true) => {
+        const clamped = Math.max(0, Math.min(100, Math.round(pct)));
+        if (multiProgText && label !== null) multiProgText.textContent = label;
+        if (multiProgPct) multiProgPct.textContent = `${clamped}%`;
+        if (multiProgSub && subText !== null) multiProgSub.textContent = subText;
+        if (multiProgBar) {
+          multiProgBar.style.width = `${clamped}%`;
+          multiProgBar.classList.toggle("is-running", isRunning && clamped < 100);
+          multiProgBar.classList.toggle("is-done", !isRunning && clamped >= 100);
+        }
+      };
+
+      const startMultiSubProg = (fromPct, toPct, expectedSec, label, subText) => {
+        stopMultiSubProg();
+        const t0 = performance.now();
+        const tau = Math.max(0.5, expectedSec * 0.5);
+        setMultiProgress(fromPct, label, subText, true);
+        multiSubTimer = setInterval(() => {
+          if (!multiProgWrap.isConnected) {
+            stopMultiSubProg();
+            return;
+          }
+          const elapsed = (performance.now() - t0) / 1000;
+          const p = fromPct + (toPct - fromPct) * (1 - Math.exp(-elapsed / tau));
+          setMultiProgress(p, null, null, true);
+        }, 90);
+      };
+
       const setStatus = (msg, cls = "", loading = false) => {
+        stopQcProgress();
         if (!msg) {
           statusBox.style.display = "none";
           return;
         }
+        if (loading) {
+          startQcProgress({
+            expectedSec: 0.9,
+            stages: [{ upTo: 100, text: String(msg).replace(/<[^>]+>/g, "") }],
+            startPct: 14,
+            maxPct: 92,
+          });
+          return;
+        }
         statusBox.className = "qc-status-box" + (cls ? " " + cls : "");
-        statusBox.innerHTML = (loading ? '<span class="qc-spinner"></span>' : "") + msg;
+        statusBox.innerHTML = msg;
         statusBox.style.display = "block";
       };
 
@@ -1077,9 +1201,11 @@ function openQuickCoverModal(initialTab = "single") {
             const batchIdx = Math.floor(bStart / MULTI_AI_BATCH_SIZE) + 1;
             const slice = multiFiles.slice(bStart, bStart + MULTI_AI_BATCH_SIZE);
 
-            multiProgText.textContent = `Đợt ${batchIdx}/${totalBatches} (ảnh ${bStart + 1}–${bStart + slice.length}/${total}) · khớp ${matchedOk}`;
-            multiProgBar.style.width = `${Math.round((bStart / total) * 100)}%`;
-            setStatus(`Đang nén nét cao đợt ${batchIdx}/${totalBatches} (${slice.length} ảnh)...`, "", true);
+            const batchStartPct = (bStart / total) * 100;
+            const batchEndPct = (Math.min(total, bStart + slice.length) / total) * 100;
+            const batchSub = `Đợt ${batchIdx}/${totalBatches} · Ảnh ${bStart + 1}–${bStart + slice.length}/${total} · Khớp ${matchedOk}`;
+            setStatus("");
+            startMultiSubProg(batchStartPct, batchStartPct + (batchEndPct - batchStartPct) * 0.22, 1.0, `Đang nén nét cao (${slice.length} ảnh)...`, batchSub);
 
             const prepared = await Promise.all(
               slice.map(async (fObj) => {
@@ -1114,11 +1240,10 @@ function openQuickCoverModal(initialTab = "single") {
 
             let stopAll = false;
             if (needAi.length > 0 && !cancelMultiScan) {
-              setStatus(
-                `AI đang đọc kỹ ${needAi.length} ảnh trong 1 lượt gọi (Đợt ${batchIdx}/${totalBatches})...`,
-                "",
-                true
-              );
+              const aiFromPct = batchStartPct + (batchEndPct - batchStartPct) * 0.22;
+              const aiToPct = batchStartPct + (batchEndPct - batchStartPct) * 0.94;
+              const estBatchSec = precTag === "accurate" ? 6 + needAi.length * 1.4 : 2.5 + needAi.length * 0.4;
+              startMultiSubProg(aiFromPct, aiToPct, estBatchSec, `AI đang đọc ${needAi.length} ảnh (Đợt ${batchIdx}/${totalBatches})...`, batchSub);
 
               let batchRes = null;
               let batchErr = "";
@@ -1140,15 +1265,20 @@ function openQuickCoverModal(initialTab = "single") {
                     break;
                   }
                   if (attempt === 0 && (err?.isRateLimit || /429|giới hạn/i.test(batchErr))) {
+                    stopMultiSubProg();
                     for (let sec = 18; sec > 0 && !cancelMultiScan; sec--) {
-                      setStatus(`Chạm giới hạn phút (429), tự chờ ${sec}s rồi đọc tiếp đợt ${batchIdx}...`, "", true);
+                      setMultiProgress(aiFromPct, `Chạm giới hạn 429 — tự đọc tiếp sau ${sec}s...`, batchSub, true);
                       await new Promise((r) => setTimeout(r, 1000));
                     }
-                    if (!cancelMultiScan) continue;
+                    if (!cancelMultiScan) {
+                      startMultiSubProg(aiFromPct, aiToPct, estBatchSec, `AI đang đọc lại đợt ${batchIdx}/${totalBatches}...`, batchSub);
+                      continue;
+                    }
                   }
                   break;
                 }
               }
+              stopMultiSubProg();
 
               if (batchRes && Array.isArray(batchRes.items)) {
                 const byIdx = new Map();
@@ -1181,16 +1311,20 @@ function openQuickCoverModal(initialTab = "single") {
               pushNormalizedResult(p.coverData, out.info, out.err);
             });
 
+            stopMultiSubProg();
+            setMultiProgress(batchEndPct, `Xong đợt ${batchIdx}/${totalBatches}`, `Đã đọc ${results.length}/${total} ảnh · Khớp ${matchedOk}`, true);
             if (stopAll) break;
 
             // Nghỉ 2.8s giữa các đợt để tôn trọng RPM free-tier & không bị 429
             if (bStart + MULTI_AI_BATCH_SIZE < total && needAi.length > 0 && !cancelMultiScan) {
-              setStatus(`Xong đợt ${batchIdx}/${totalBatches} (đã dùng ${apiCallsUsed} API). Nghỉ 3s tránh giới hạn...`, "ok");
+              setMultiProgress(batchEndPct, `Đợi 3s tránh giới hạn trước đợt ${batchIdx + 1}...`, `Đã dùng ${apiCallsUsed} lượt API · Khớp ${matchedOk}`, true);
               await new Promise((r) => setTimeout(r, 2800));
             }
           }
 
-          multiProgBar.style.width = "100%";
+          stopMultiSubProg();
+          setMultiProgress(100, `Hoàn tất ${results.length} ảnh!`, `Đã dùng ${apiCallsUsed} lượt API · Khớp ${matchedOk}`, false);
+          await new Promise((r) => setTimeout(r, 180));
           isReading = false;
           if (!results.length) {
             updateButtons();
@@ -1204,13 +1338,24 @@ function openQuickCoverModal(initialTab = "single") {
         }
 
         if (mode === "shelf") {
-          setStatus(
-            getAiPrecisionMode() === "accurate"
-              ? "AI đang suy luận sâu từng gáy sách từ trái sang phải (khoảng 15–30s cho chuẩn)..."
-              : "Đang quét nhanh kệ sách...",
-            "",
-            true
-          );
+          const isAcc = getAiPrecisionMode() === "accurate";
+          startQcProgress({
+            expectedSec: isAcc ? 20 : 6,
+            startPct: 6,
+            maxPct: 96,
+            stages: isAcc
+              ? [
+                  { upTo: 22, text: "Đang gửi ảnh kệ lên AI..." },
+                  { upTo: 54, text: "Đang quét từng gáy sách..." },
+                  { upTo: 82, text: "Đang đếm tập & nhận diện NXB..." },
+                  { upTo: 100, text: "Đang đối chiếu tủ sách..." },
+                ]
+              : [
+                  { upTo: 35, text: "Đang gửi ảnh kệ..." },
+                  { upTo: 80, text: "Đang quét nhanh các gáy sách..." },
+                  { upTo: 100, text: "Đang tổng hợp kết quả..." },
+                ],
+          });
           try {
             const res = await callGeminiReadShelfBatch(key, shelfAiObj);
             isReading = false;
@@ -1220,6 +1365,7 @@ function openQuickCoverModal(initialTab = "single") {
               setStatus("Chưa đọc rõ chữ trên gáy sách — thử chụp gần và đủ sáng hơn một chút nhé.", "err");
               return;
             }
+            await finishQcProgress(`Đã quét xong ${res.items.length} bộ!`);
             SFX.success();
             openShelfBatchConfirmModal(res.items, res.model, res.elapsedSec);
           } catch (err) {
@@ -1235,16 +1381,27 @@ function openQuickCoverModal(initialTab = "single") {
         if (frontAiObj) imgs.push(frontAiObj);
         if (backAiObj) imgs.push(backAiObj);
         if (!imgs.length) return;
-        setStatus(
-          getAiPrecisionMode() === "accurate"
-            ? "AI đang suy luận sâu tên bộ, số tập, NXB & giá bìa (khoảng 8–15s)..."
-            : "Đang đọc nhanh...",
-          "",
-          true
-        );
+        const isAccSingle = getAiPrecisionMode() === "accurate";
+        startQcProgress({
+          expectedSec: isAccSingle ? 10 : 3,
+          startPct: 8,
+          maxPct: 96,
+          stages: isAccSingle
+            ? [
+                { upTo: 24, text: "Đang gửi ảnh bìa lên AI..." },
+                { upTo: 58, text: "Đang đọc tên bộ, tác giả & số tập..." },
+                { upTo: 84, text: "Đang soi NXB & giá bìa..." },
+                { upTo: 100, text: "Đang khớp với tủ sách..." },
+              ]
+            : [
+                { upTo: 40, text: "Đang gửi ảnh bìa..." },
+                { upTo: 100, text: "Đang đọc nhanh thông tin bìa..." },
+              ],
+        });
         try {
           const info = await callGeminiReadCovers(key, imgs);
           isReading = false;
+          await finishQcProgress("Đã đọc xong bìa!");
           SFX.success();
           openQuickCoverConfirmModal({ ...info, aiSuccess: true }, frontCoverData, frontFile);
         } catch (err) {
@@ -1257,6 +1414,7 @@ function openQuickCoverModal(initialTab = "single") {
     },
     () => {
       cancelMultiScan = true;
+      if (typeof cleanupProgTimers === "function") cleanupProgTimers();
       revokeMultiUrls();
     }
   );
@@ -2189,8 +2347,11 @@ const cabCat = {
   wipeYOff: 0,
   wipeDuration: 1.95,
   wipeSqueakCount: 0,
-  pounceCD: 7.0,
+  pounceCD: 2.6,
+  pounceTargetX: 0,
   pounceMoteSide: -1,
+  pounceBackView: false,
+  pounceRunTime: 0,
   knockLookDir: 0,
   particles: [],
   _lastHitX: -1,
@@ -2948,7 +3109,11 @@ function initCabinetCat(canvasEl, hitEl, frameEl) {
   cabCat.wipeSide = 1;
   cabCat.wipeYOff = 0;
   cabCat.wipeSqueakCount = 0;
-  cabCat.pounceCD = 6.0 + Math.random() * 4.0;
+  cabCat.pounceCD = 2.2 + Math.random() * 2.3;
+  cabCat.pounceTargetX = 0;
+  cabCat.pounceMoteSide = -1;
+  cabCat.pounceBackView = false;
+  cabCat.pounceRunTime = 0;
   cabCat.knockLookDir = 0;
   cabCat.particles = [];
   clearDoorPullInline();
@@ -2970,6 +3135,7 @@ function triggerCabinetCatAction(actionType, onAct, extra = {}) {
     cabCat.phase === "return" ||
     cabCat.phase === "toWipe" ||
     cabCat.phase === "wiping" ||
+    cabCat.phase === "toPounce" ||
     cabCat.phase === "pounceDust";
   if (!interruptible) {
     return;
@@ -3103,12 +3269,12 @@ function updateAndDrawCabinetCat(dt) {
     }
 
     if (cabinetIsOpen && (cabinetDragging || spinSpeed > 0.35)) {
-      if (spinSpeed > 2.65) {
-        cabCat.spinAccum += (spinSpeed - 2.1) * dt;
+      if (spinSpeed > 3.6) {
+        cabCat.spinAccum += (spinSpeed - 3.2) * dt;
       } else {
-        cabCat.spinAccum = Math.max(0, cabCat.spinAccum - dt * 1.8);
+        cabCat.spinAccum = Math.max(0, cabCat.spinAccum - dt * 2.4);
       }
-      if (cabCat.spinAccum >= 2.8 && cabCat.dizzyTimer <= 0) {
+      if (cabCat.spinAccum >= 7.5 && cabCat.dizzyTimer <= 0) {
         cabCat.dizzyTimer = 2.15;
         cabCat.spinAccum = 0;
         cabCat.mood = "normal";
@@ -3116,7 +3282,7 @@ function updateAndDrawCabinetCat(dt) {
         if (typeof SFX.catDizzy === "function") SFX.catDizzy();
       }
     } else {
-      cabCat.spinAccum = Math.max(0, cabCat.spinAccum - dt * 3.0);
+      cabCat.spinAccum = Math.max(0, cabCat.spinAccum - dt * 3.8);
     }
 
     // 2. Đánh giá món quà đang đứng trước mặt khi dừng xoay quả cầu 3D (có nhịp nghỉ để không spam)
@@ -3185,15 +3351,39 @@ function updateAndDrawCabinetCat(dt) {
       }
     }
 
-    // 4. Đuổi bắt hạt bụi sáng rơi xuống gần đáy khi tủ đang mở!
-    if (cabinetIsOpen && cabCat.dizzyTimer <= 0 && !cabCat.ptrActive && !cabinetDragging && Math.abs(cabinetVelY) < 0.1 && cabCat.evalNod <= 0) {
+    // 4. Đuổi bắt sao sáng ngẫu nhiên trong tầm với khi tủ đang mở (tần suất cao, random quay mặt/lưng, không nhìn theo tay!)
+    if (cabinetIsOpen && cabCat.dizzyTimer <= 0 && !cabinetDragging && Math.abs(cabinetVelY) < 0.35 && Math.abs(cabinetVelX) < 0.35 && cabCat.evalNod <= 0) {
       cabCat.pounceCD -= dt;
       if (cabCat.pounceCD <= 0) {
-        cabCat.pounceCD = 11 + Math.random() * 8;
-        cabCat.phase = "pounceDust";
+        cabCat.pounceCD = 3.2 + Math.random() * 3.6;
+        const minPX = 34;
+        const maxPX = Math.max(minPX, cabCat.w - 34);
+        let pickX = cabCat.x;
+        if (maxPX - minPX > 24 && Math.random() < 0.82) {
+          pickX = minPX + Math.random() * (maxPX - minPX);
+          for (let tries = 0; tries < 6 && maxPX - minPX > 70; tries++) {
+            if (Math.abs(pickX - cabCat.x) >= 32) break;
+            pickX = minPX + Math.random() * (maxPX - minPX);
+          }
+        }
+        cabCat.pounceTargetX = Math.max(minPX, Math.min(maxPX, pickX));
+        cabCat.pounceMoteSide =
+          cabCat.pounceTargetX < 56
+            ? 1
+            : cabCat.pounceTargetX > cabCat.w - 56
+            ? -1
+            : Math.random() < 0.5
+            ? -1
+            : 1;
+        cabCat.pounceBackView = Math.random() < 0.5;
+        cabCat.pounceRunTime = 0;
+        cabCat.ptrActive = false;
+        cabCat.watchMix = 0;
+        cabCat.watchDir = 0;
+        cabCat.watchY = 0;
         cabCat.timer = 0;
-        cabCat.pounceMoteSide = cabCat.x > cabCat.w * 0.55 ? -1 : 1;
         cabCat.mood = "normal";
+        cabCat.phase = Math.abs(cabCat.pounceTargetX - cabCat.x) > 10 ? "toPounce" : "pounceDust";
       }
     }
 
@@ -3341,7 +3531,26 @@ function updateAndDrawCabinetCat(dt) {
       cabCat.phase = "return";
       cabCat.timer = 0;
     }
+  } else if (cabCat.phase === "toPounce") {
+    cabCat.watchMix = 0;
+    cabCat.watchDir = 0;
+    cabCat.watchY = 0;
+    cabCat.pounceRunTime += dt;
+    const dx = cabCat.pounceTargetX - cabCat.x;
+    cabCat.dir = dx >= 0 ? 1 : -1;
+    const step = runSpeed * 0.92 * dt;
+    stepCabGait(dt * 17);
+    if (Math.abs(dx) <= step) {
+      cabCat.x = cabCat.pounceTargetX;
+      cabCat.phase = "pounceDust";
+      cabCat.timer = 0;
+    } else {
+      cabCat.x += cabCat.dir * step;
+    }
   } else if (cabCat.phase === "pounceDust") {
+    cabCat.watchMix = 0;
+    cabCat.watchDir = 0;
+    cabCat.watchY = 0;
     const prevT = cabCat.timer;
     cabCat.timer += dt;
     if (prevT < 0.44 && cabCat.timer >= 0.44) {
@@ -3352,10 +3561,10 @@ function updateAndDrawCabinetCat(dt) {
       spawnCabCatParticle("star", cabCat.x + mSide * 16, 14, { vx: mSide * 14, vy: -16, life: 0.72, size: 3.5 });
     }
     if (cabCat.timer >= 1.55) {
-      cabCat.phase = "sit";
       cabCat.timer = 0;
       cabCat.mood = "blep";
       cabCat.moodTimer = 1.6;
+      cabCat.phase = Math.abs(cabCat.x - homeX) > 10 ? "return" : "sit";
     }
   } else if (cabCat.phase === "toCenter") {
     const dx = midX - cabCat.x;
@@ -3473,7 +3682,7 @@ function updateAndDrawCabinetCat(dt) {
   const outlineNow = (typeof isDarkTheme === "function" && isDarkTheme() && palNow.inkDark) ? palNow.inkDark : palNow.ink;
 
   // Bụi chạy nhẹ phía sau khi Nori chạy mở/đóng tủ hoặc đi lau kính
-  if (cabCat.phase === "toCenter" || cabCat.phase === "toRightEdge" || cabCat.phase === "return" || cabCat.phase === "toWipe") {
+  if (cabCat.phase === "toCenter" || cabCat.phase === "toRightEdge" || cabCat.phase === "return" || cabCat.phase === "toWipe" || cabCat.phase === "toPounce") {
     cabCat.dustCD -= dt;
     if (cabCat.dustCD <= 0) {
       cabCat.dustCD = 0.14;
@@ -3536,12 +3745,13 @@ function updateAndDrawCabinetCat(dt) {
   const pal = palNow;
   const outlineCol = outlineNow;
   const groundY = cabCat.h - 4;
-  const isRunning = cabCat.phase === "toCenter" || cabCat.phase === "toRightEdge" || cabCat.phase === "return" || cabCat.phase === "toWipe";
+  const isRunning = cabCat.phase === "toCenter" || cabCat.phase === "toRightEdge" || cabCat.phase === "return" || cabCat.phase === "toWipe" || cabCat.phase === "toPounce";
   const isOpening = cabCat.phase === "openAct";
   const isGrabbing = cabCat.phase === "grabPause";
   const isPulling = cabCat.phase === "pullClose";
   const isWiping = cabCat.phase === "wiping";
   const isPouncing = cabCat.phase === "pounceDust";
+  const isPounceBack = isPouncing && Boolean(cabCat.pounceBackView);
   const isStartled = cabCat.phase === "knockStartle";
   const isDizzy = cabCat.phase === "sit" && cabCat.dizzyTimer > 0;
   const isDizzyShake = isDizzy && cabCat.dizzyTimer <= 0.36;
@@ -3831,10 +4041,12 @@ function updateAndDrawCabinetCat(dt) {
     drawNoriHeart(ctx, rx * 1.15, -ry * 1.24 - armWave, 3.1, outlineCol, ha);
   }
 
-  if (isOpening || isWiping) {
-    // Quay lưng về phía màn hình (đối diện cửa kính) + đuôi nhỏ ngoe nguẩy nhịp nhàng!
+  if (isOpening || isWiping || isPounceBack) {
+    // Quay lưng về phía màn hình (đối diện cửa kính / rình bắt sao) + đuôi nhỏ ngoe nguẩy nhịp nhàng!
     const wag = isOpening
       ? Math.sin(cabCat.timer * 24) * 0.38
+      : isPounceBack
+      ? (pCrouch > 0 ? Math.sin(pT * 28) * 0.48 : Math.sin(pT * 16) * 0.32)
       : Math.sin(cabCat.timer * 10.5) * 0.32;
     ctx.save();
     ctx.translate(0, -3.2);
@@ -4246,13 +4458,21 @@ function updateAndDrawCabinetCat(dt) {
     }
   }
 
-  // Hạt bụi sáng vàng lơ lửng trêu Nori trong lúc vồ bụi (pounceDust)
-  if (isPouncing && pT < 0.86) {
+  // Hạt sao sáng vàng lơ lửng trêu Nori khi chạy tới (toPounce) & lúc vồ sao (pounceDust)
+  const isToPounce = cabCat.phase === "toPounce";
+  if (isToPounce || (isPouncing && pT < 0.86)) {
     const mSide = cabCat.pounceMoteSide || -1;
-    let mx = cabCat.x + mSide * 15 + Math.sin(pT * 8) * 2.2;
-    let my = 6 + Math.min(1, pT / 0.45) * 14 + Math.cos(pT * 6) * 1.4;
-    let mAlpha = 0.95;
-    if (pT > 0.56) {
+    const anchorX = isToPounce ? cabCat.pounceTargetX : cabCat.x;
+    let mx = anchorX + mSide * 15 + Math.sin(cabCat.clock * 8) * 2.2;
+    let my = isToPounce
+      ? 7 + Math.min(1, cabCat.pounceRunTime / 0.55) * 6 + Math.cos(cabCat.clock * 6) * 1.4
+      : 13 + Math.min(1, pT / 0.45) * 7 + Math.cos(cabCat.clock * 6) * 1.4;
+    let mAlpha = isToPounce
+      ? Math.min(0.95, 0.25 + cabCat.pounceRunTime * 2.4)
+      : cabCat.pounceRunTime > 0
+      ? 0.95
+      : Math.min(0.95, 0.25 + pT * 5);
+    if (isPouncing && pT > 0.56) {
       const escP = (pT - 0.56) / 0.30;
       mx += mSide * escP * 24;
       my -= escP * 18;
@@ -4690,7 +4910,7 @@ function renderMerch() {
           () => {
             cabinetIsOpen = true;
             cabCat.lastEvalKey = "";
-            cabCat.pounceCD = 6.5 + Math.random() * 4.0;
+            cabCat.pounceCD = 1.8 + Math.random() * 2.2;
             if (state.catEnabled !== false && isCatSoundOn()) SFX.catGlassOpen();
             else SFX.openBook();
             syncDoorUI();
@@ -4723,7 +4943,7 @@ function renderMerch() {
           setCabinetOpen(!cabinetIsOpen);
         },
         onPetStart: () => {
-          if (cabCat.phase === "toWipe" || cabCat.phase === "wiping" || cabCat.phase === "pounceDust") {
+          if (cabCat.phase === "toWipe" || cabCat.phase === "wiping" || cabCat.phase === "toPounce" || cabCat.phase === "pounceDust") {
             cabCat.phase = "sit";
             cabCat.timer = 0;
           }
@@ -4801,6 +5021,7 @@ function renderMerch() {
 
     const syncCabCatPointer = (clientX, clientY, rectOverride = null) => {
       if (state.catEnabled === false) return;
+      if (cabCat.phase === "toPounce" || cabCat.phase === "pounceDust") return;
       const rect = rectOverride || doorStageRect || stageEl.getBoundingClientRect();
       const sw = Math.max(1, rect.width);
       const sh = Math.max(1, rect.height);

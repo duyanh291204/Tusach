@@ -2598,6 +2598,107 @@ body {
   border-left-color: var(--danger);
 }
 
+.qc-status-box.is-progress {
+  border-left: 1px solid var(--line);
+  padding: 10px 11px;
+}
+
+.qc-prog-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 7px;
+  font-size: 12px;
+}
+
+.qc-prog-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 500;
+  color: var(--ink);
+}
+
+.qc-prog-pct {
+  flex-shrink: 0;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.qc-prog-track {
+  position: relative;
+  height: 10px;
+  border-radius: 99px;
+  overflow: hidden;
+  background: linear-gradient(180deg, #E4CFA9 0%, #F2E4C6 52%, #FAF0D9 100%);
+  border: 1px solid rgba(168, 126, 68, 0.48);
+  box-shadow:
+    inset 0 2px 4px rgba(84, 54, 20, 0.16),
+    inset 0 -1px 2px rgba(255, 253, 246, 0.88);
+}
+
+.qc-prog-fill {
+  position: relative;
+  height: 100%;
+  width: 0%;
+  border-radius: 99px;
+  background: linear-gradient(90deg, rgba(156, 78, 36, 0.72) 0%, var(--accent) 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 248, 232, 0.48);
+  transition: width 0.18s ease-out;
+  overflow: hidden;
+}
+
+.qc-prog-fill.is-done {
+  background: linear-gradient(90deg, rgba(53, 99, 82, 0.78) 0%, var(--forest) 100%);
+}
+
+.qc-prog-fill.is-running::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    110deg,
+    transparent 20%,
+    rgba(255, 255, 255, 0.34) 48%,
+    transparent 76%
+  );
+  animation: qcProgSweep 1.25s linear infinite;
+}
+
+@keyframes qcProgSweep {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(160%); }
+}
+
+[data-theme="dark"] .qc-prog-track {
+  background: linear-gradient(180deg, #0E0D0C 0%, #151413 52%, #1D1B19 100%);
+  border-color: rgba(255, 244, 214, 0.22);
+  box-shadow:
+    inset 0 2.5px 5px rgba(0, 0, 0, 0.74),
+    inset 0 -1.5px 3px rgba(255, 240, 202, 0.12);
+}
+
+[data-theme="dark"] .qc-prog-fill {
+  background: linear-gradient(90deg, rgba(206, 110, 78, 0.65) 0%, #E08262 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 245, 235, 0.35);
+}
+
+[data-theme="midnight"] .qc-prog-track {
+  background: linear-gradient(180deg, #090F1A 0%, #0F1929 52%, #16243A 100%);
+  border-color: rgba(255, 255, 255, 0.22);
+  box-shadow:
+    inset 0 2.5px 5px rgba(3, 8, 16, 0.76),
+    inset 0 -1.5px 3px rgba(255, 255, 255, 0.12);
+}
+
+[data-theme="midnight"] .qc-prog-fill {
+  background: linear-gradient(90deg, rgba(104, 168, 234, 0.62) 0%, #82BCFA 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45);
+}
+
 .qc-spinner {
   display: inline-block;
   width: 12px;
@@ -6242,7 +6343,7 @@ body {
   <div class="toast" id="toast"></div>
   <input type="file" id="importFileInput" accept=".json,application/json" style="display:none" />
   <script src="./app-core.js?v=14"></script>
-  <script src="./app-tabs.js?v=22"></script>
+  <script src="./app-tabs.js?v=24"></script>
   <script src="./app-extras.js?v=29"></script>
 </body>
 </html>
