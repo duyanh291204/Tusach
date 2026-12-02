@@ -3872,10 +3872,84 @@ body {
   margin-bottom: 0;
 }
 
+#bookGroupSwitch {
+  grid-template-columns: repeat(var(--grp-cols, 4), minmax(0, 1fr));
+}
+
 #bookGroupSwitch button {
   height: 34px;
+  min-width: 0;
+  padding: 0 5px;
   font-size: 12.5px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   transition: none !important;
+}
+
+#bookGroupSwitch.is-compact button {
+  font-size: 11.5px;
+  padding: 0 3px;
+}
+
+.cat-mgr-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 7px;
+}
+
+.cat-mgr-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 6px 8px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--surface);
+}
+
+.cat-mgr-name {
+  flex: 1;
+  min-width: 0;
+  font-size: 12.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cat-mgr-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.cat-mgr-btn {
+  height: 24px;
+  min-width: 24px;
+  padding: 0 6px;
+  border: 1px solid var(--line-strong);
+  border-radius: 5px;
+  background: var(--surface-2);
+  color: var(--ink);
+  font-size: 11.5px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.cat-mgr-btn:disabled {
+  opacity: 0.35;
+  pointer-events: none;
+}
+
+.cat-mgr-btn.is-del {
+  color: var(--danger);
+  border-color: rgba(168, 53, 40, 0.45);
 }
 
 #bookGroupSwitch button:active,
@@ -5882,11 +5956,11 @@ body {
         <div class="group-switch-stage" id="bookGroupStage">
           <canvas class="nori-canvas" id="catCanvas" aria-hidden="true"></canvas>
           <div class="nori-hit" id="catHitBox" aria-label="Mèo béo Nori"></div>
-          <div class="scope-switch-4" id="bookGroupSwitch">
+          <div class="scope-switch-4" id="bookGroupSwitch" style="--grp-cols:4;">
             <button class="active" data-group="all">Tất cả</button>
-            <button data-group="truyen">Truyện</button>
-            <button data-group="vanhoc">Văn học</button>
-            <button data-group="kienthuc">Kiến thức</button>
+            <button data-group="Truyện">Truyện</button>
+            <button data-group="Văn học">Văn học</button>
+            <button data-group="Kiến thức">Kiến thức</button>
           </div>
         </div>
 
@@ -6167,8 +6241,8 @@ body {
 
   <div class="toast" id="toast"></div>
   <input type="file" id="importFileInput" accept=".json,application/json" style="display:none" />
-  <script src="./app-core.js?v=13"></script>
-  <script src="./app-tabs.js?v=21"></script>
-  <script src="./app-extras.js?v=28"></script>
+  <script src="./app-core.js?v=14"></script>
+  <script src="./app-tabs.js?v=22"></script>
+  <script src="./app-extras.js?v=29"></script>
 </body>
 </html>

@@ -34,6 +34,7 @@ const DEFAULT_STATE = {
     coverPrice: 35000,
     discount: 15,
   },
+  bookCategories: ["Truyện", "Văn học", "Kiến thức"], // Ngăn kệ / Danh mục tự đặt tên bởi người dùng
   customPublishers: [], // NXB tự viết thêm bởi người dùng
   customDistributors: [], // Nhà phát hành tự viết thêm bởi người dùng
   series: [],     // { id, title, publisher, distributor, category, status, aliases, note, cover, createdAt, sections: [{ id, name, note, volumes: [...] }] }
@@ -496,6 +497,9 @@ function migrateStateData(rawObj) {
   const merged = {
     ...structuredClone(DEFAULT_STATE),
     ...(rawObj || {}),
+    bookCategories: Array.isArray(rawObj?.bookCategories) && rawObj.bookCategories.length
+      ? rawObj.bookCategories.map((x) => String(x || "").trim().replace(/\s+/g, " ")).filter(Boolean)
+      : ["Truyện", "Văn học", "Kiến thức"],
     customPublishers: Array.isArray(rawObj?.customPublishers)
       ? rawObj.customPublishers.map((x) => String(x || "").trim().replace(/\s+/g, " ")).filter(Boolean)
       : [],
@@ -512,16 +516,39 @@ function migrateStateData(rawObj) {
   delete merged.soundMap;
   delete merged.aiNewsCache;
 
-  const migrateBookCat = (rawCat) => {
-    const c = String(rawCat || "").trim();
-    if (c === "Truyện" || c === "Văn học" || c === "Kiến thức") return c;
-    if (c === "Sách") return "Văn học";
-    if (c === "Kỹ năng") return "Kiến thức";
-    return "Truyện";
+  const hasSavedCats = Array.isArray(rawObj?.bookCategories) && rawObj.bookCategories.length > 0;
+  const cleanCats = [];
+  const seenCatKeys = new Set();
+  (merged.bookCategories || []).forEach((rawC) => {
+    const clean = String(rawC || "").trim().replace(/\s+/g, " ");
+    const k = normVN(clean);
+    if (!clean || !k || k === normVN("Tất cả") || k === "all" || seenCatKeys.has(k)) return;
+    seenCatKeys.add(k);
+    cleanCats.push(clean);
+  });
+  merged.bookCategories = cleanCats.length ? cleanCats : ["Truyện", "Văn học", "Kiến thức"];
+
+  const migrateBookCat = (rawCat, allowAppend = true) => {
+    let c = String(rawCat || "").trim().replace(/\s+/g, " ");
+    if (!hasSavedCats) {
+      const low = normVN(c);
+      if (!c || low === "manga" || low === "truyen tranh" || low === "light novel" || low === "artbook") c = "Truyện";
+      else if (low === "sach") c = "Văn học";
+      else if (low === "ky nang") c = "Kiến thức";
+    }
+    if (!c) return merged.bookCategories[0];
+    const k = normVN(c);
+    const hit = merged.bookCategories.find((x) => normVN(x) === k);
+    if (hit) return hit;
+    if (allowAppend && k && k !== normVN("Tất cả") && k !== "all") {
+      merged.bookCategories.push(c);
+      return c;
+    }
+    return merged.bookCategories[0];
   };
 
   if (merged.lastEntry) {
-    merged.lastEntry.category = migrateBookCat(merged.lastEntry.category);
+    merged.lastEntry.category = migrateBookCat(merged.lastEntry.category, false);
   }
 
   const edNameMap = {
@@ -532,7 +559,7 @@ function migrateStateData(rawObj) {
   };
   merged.series = merged.series.map((s) => {
     const copy = { author: "", distributor: "", ...s };
-    copy.category = migrateBookCat(copy.category);
+    copy.category = migrateBookCat(copy.category, true);
     if (!Array.isArray(copy.sections)) {
       const legacyVols = Array.isArray(copy.volumes) ? copy.volumes : [];
       const byEd = new Map();
@@ -710,7 +737,7 @@ let state = structuredClone(DEFAULT_STATE);
 let stateRevision = 0;
 
 const filters = {
-  bookGroup: "all", // "all" | "truyen" | "vanhoc" | "kienthuc"
+  bookGroup: "all", // "all" hoặc tên danh mục tự đặt trong state.bookCategories
   bookSearch: "",
   bookPub: "Tất cả",
   bookSort: "recent", // "recent" | "name" | "vols" | "spent"
@@ -1527,6 +1554,259 @@ function resolveDistributorSelectValue(selOrWrap) {
   return registerCustomDistributor(chosen);
 }
 
+const DEFAULT_BOOK_CATEGORIES = ["Truyện", "Văn học", "Kiến thức"];
+
+function getBookCategories() {
+  const out = [];
+  const seen = new Set();
+  const src = Array.isArray(state?.bookCategories) && state.bookCategories.length
+    ? state.bookCategories
+    : DEFAULT_BOOK_CATEGORIES;
+  src.forEach((raw) => {
+    const clean = String(raw || "").trim().replace(/\s+/g, " ");
+    const k = normVN(clean);
+    if (!clean || !k || k === normVN("Tất cả") || k === "all" || seen.has(k)) return;
+    seen.add(k);
+    out.push(clean);
+  });
+  return out.length ? out : [...DEFAULT_BOOK_CATEGORIES];
+}
+
+function findCanonicalBookCategory(raw, fallback = null) {
+  const cats = getBookCategories();
+  const clean = String(raw || "").trim().replace(/\s+/g, " ");
+  if (clean) {
+    const k = normVN(clean);
+    const hit = cats.find((c) => normVN(c) === k);
+    if (hit) return hit;
+  }
+  if (fallback) {
+    const fk = normVN(fallback);
+    const fhit = cats.find((c) => normVN(c) === fk);
+    if (fhit) return fhit;
+  }
+  return cats[0] || "Truyện";
+}
+
+function registerCustomBookCategory(raw) {
+  const clean = String(raw || "").trim().replace(/\s+/g, " ");
+  const k = normVN(clean);
+  if (!clean || !k || k === normVN("Tất cả") || k === "all") return getBookCategories()[0];
+  state.bookCategories = getBookCategories();
+  const hit = state.bookCategories.find((c) => normVN(c) === k);
+  if (hit) return hit;
+  state.bookCategories.push(clean);
+  renderBookGroupSwitch();
+  return clean;
+}
+
+function countBookCategoryUsage(name) {
+  const k = normVN(name);
+  if (!k) return 0;
+  let cnt = 0;
+  (state?.series || []).forEach((s) => { if (normVN(s?.category) === k) cnt++; });
+  return cnt;
+}
+
+function renameBookCategory(oldName, rawNewName) {
+  const cleanNew = String(rawNewName || "").trim().replace(/\s+/g, " ");
+  const oldK = normVN(oldName);
+  const newK = normVN(cleanNew);
+  if (!cleanNew || !newK || newK === normVN("Tất cả") || newK === "all") return { ok: false, reason: "Tên danh mục không hợp lệ." };
+  state.bookCategories = getBookCategories();
+  const oldIdx = state.bookCategories.findIndex((c) => normVN(c) === oldK);
+  if (oldIdx === -1) return { ok: false, reason: "Không tìm thấy danh mục cũ." };
+  const existingIdx = state.bookCategories.findIndex((c, i) => i !== oldIdx && normVN(c) === newK);
+  const targetName = existingIdx >= 0 ? state.bookCategories[existingIdx] : cleanNew;
+  if (existingIdx >= 0) {
+    state.bookCategories.splice(oldIdx, 1);
+  } else {
+    state.bookCategories[oldIdx] = cleanNew;
+  }
+  (state.series || []).forEach((s) => {
+    if (normVN(s?.category) === oldK) s.category = targetName;
+  });
+  if (state.lastEntry && normVN(state.lastEntry.category) === oldK) {
+    state.lastEntry.category = targetName;
+  }
+  if (filters.bookGroup !== "all" && normVN(filters.bookGroup) === oldK) {
+    filters.bookGroup = targetName;
+  }
+  renderBookGroupSwitch();
+  return { ok: true, targetName, merged: existingIdx >= 0 };
+}
+
+function removeBookCategory(name) {
+  state.bookCategories = getBookCategories();
+  if (state.bookCategories.length <= 1) return { ok: false, reassigned: 0 };
+  const k = normVN(name);
+  const nextCats = state.bookCategories.filter((c) => normVN(c) !== k);
+  if (nextCats.length === state.bookCategories.length) return { ok: false, reassigned: 0 };
+  const fallback = nextCats[0];
+  state.bookCategories = nextCats;
+  let reassigned = 0;
+  (state.series || []).forEach((s) => {
+    if (normVN(s?.category) === k) { s.category = fallback; reassigned++; }
+  });
+  if (state.lastEntry && normVN(state.lastEntry.category) === k) {
+    state.lastEntry.category = fallback;
+  }
+  if (filters.bookGroup !== "all" && normVN(filters.bookGroup) === k) {
+    filters.bookGroup = "all";
+  }
+  renderBookGroupSwitch();
+  return { ok: true, reassigned, fallback };
+}
+
+function moveBookCategory(idx, delta) {
+  state.bookCategories = getBookCategories();
+  const to = idx + delta;
+  if (idx < 0 || idx >= state.bookCategories.length || to < 0 || to >= state.bookCategories.length) return false;
+  const tmp = state.bookCategories[idx];
+  state.bookCategories[idx] = state.bookCategories[to];
+  state.bookCategories[to] = tmp;
+  renderBookGroupSwitch();
+  return true;
+}
+
+function renderBookGroupSwitch() {
+  const sw = document.getElementById("bookGroupSwitch");
+  if (!sw) return;
+  const cats = getBookCategories();
+  if (filters.bookGroup !== "all") {
+    const hit = cats.find((c) => normVN(c) === normVN(filters.bookGroup));
+    filters.bookGroup = hit || "all";
+  }
+  const totalCols = cats.length + 1;
+  sw.style.setProperty("--grp-cols", String(totalCols));
+  sw.classList.toggle("is-compact", totalCols >= 5);
+  sw.innerHTML =
+    `<button type="button" class="${filters.bookGroup === "all" ? "active" : ""}" data-group="all">Tất cả</button>` +
+    cats
+      .map(
+        (c) =>
+          `<button type="button" class="${normVN(filters.bookGroup) === normVN(c) ? "active" : ""}" data-group="${esc(c)}" title="${esc(c)}">${esc(c)}</button>`
+      )
+      .join("");
+  if (typeof nori !== "undefined" && typeof getGroupCenterX === "function") {
+    nori.activeGroup = filters.bookGroup;
+    nori.targetX = getGroupCenterX(filters.bookGroup);
+    if (nori.state === "idle" || nori.state === "sleep") {
+      nori.x = nori.targetX;
+    }
+  }
+}
+
+function buildBookCategoryOptionsHtml(selectedCat = "", includeCustomOpt = true) {
+  const cats = getBookCategories();
+  const canon = findCanonicalBookCategory(selectedCat);
+  return (
+    cats
+      .map((c) => `<option value="${esc(c)}" ${normVN(c) === normVN(canon) ? "selected" : ""}>${esc(c)}</option>`)
+      .join("") +
+    (includeCustomOpt ? `<option value="__custom__">+ Tự nhập danh mục mới...</option>` : "")
+  );
+}
+
+function renderBookCategorySelectFieldHtml({ name = "category", id = "", selected = "" } = {}) {
+  const idAttr = id ? ` id="${esc(id)}"` : "";
+  const nameAttr = name ? ` name="${esc(name)}"` : "";
+  return `
+    <div class="pub-select-wrap" data-cat-wrap>
+      <select${nameAttr}${idAttr} data-cat-select>
+        ${buildBookCategoryOptionsHtml(selected, true)}
+      </select>
+      <div class="pub-custom-row" data-cat-custom-row style="display:none;">
+        <input type="text" class="pub-custom-input" data-cat-custom-input placeholder="Tên ngăn (VD: Fiction, Light Novel, Tâm lý...)" />
+        <button type="button" class="btn btn-sm btn-primary pub-custom-add-btn" data-cat-custom-add>Thêm</button>
+      </div>
+    </div>`;
+}
+
+function wireBookCategorySelectField(rootEl, onChangeCb = null) {
+  if (!rootEl) return;
+  const wraps = rootEl.matches?.("[data-cat-wrap]") ? [rootEl] : [...rootEl.querySelectorAll("[data-cat-wrap]")];
+  wraps.forEach((wrap) => {
+    const sel = wrap.querySelector("[data-cat-select]");
+    const row = wrap.querySelector("[data-cat-custom-row]");
+    const inp = wrap.querySelector("[data-cat-custom-input]");
+    const addBtn = wrap.querySelector("[data-cat-custom-add]");
+    const parentField = wrap.closest(".field");
+    if (!sel || !row || !inp) return;
+
+    const setExpanded = (on) => {
+      row.style.display = on ? "flex" : "none";
+      if (parentField) parentField.classList.toggle("is-pub-expanding", on);
+    };
+
+    const commitNewCat = (showNotice = true) => {
+      const raw = (inp.value || "").trim().replace(/\s+/g, " ");
+      const k = normVN(raw);
+      if (!raw || !k || k === normVN("Tất cả") || k === "all") {
+        if (showNotice) {
+          SFX.error();
+          showToast("Hãy nhập tên danh mục hợp lệ trước nhé.");
+          inp.focus();
+        }
+        return null;
+      }
+      const saved = registerCustomBookCategory(raw);
+      inp.value = "";
+      sel.innerHTML = buildBookCategoryOptionsHtml(saved, true);
+      sel.value = saved;
+      setExpanded(false);
+      saveState();
+      if (showNotice) {
+        SFX.pop();
+        showToast(`Đã thêm ngăn "${saved}" lên thanh đầu trang!`);
+      }
+      if (typeof onChangeCb === "function") onChangeCb(saved);
+      return saved;
+    };
+
+    sel.addEventListener("change", () => {
+      if (sel.value === "__custom__") {
+        setExpanded(true);
+        setTimeout(() => inp.focus(), 20);
+      } else {
+        setExpanded(false);
+        if (typeof onChangeCb === "function") onChangeCb(sel.value);
+      }
+    });
+
+    if (addBtn) {
+      addBtn.addEventListener("click", () => commitNewCat(true));
+    }
+    inp.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        commitNewCat(true);
+      }
+    });
+  });
+}
+
+function resolveBookCategorySelectValue(selOrWrap) {
+  const wrap = selOrWrap?.matches?.("[data-cat-wrap]") ? selOrWrap : selOrWrap?.closest?.("[data-cat-wrap]");
+  const sel = wrap ? wrap.querySelector("[data-cat-select]") : selOrWrap;
+  if (!sel) return getBookCategories()[0];
+  if (sel.value === "__custom__") {
+    const inp = wrap?.querySelector("[data-cat-custom-input]");
+    const raw = (inp?.value || "").trim().replace(/\s+/g, " ");
+    const k = normVN(raw);
+    if (!raw || !k || k === normVN("Tất cả") || k === "all") return getBookCategories()[0];
+    const saved = registerCustomBookCategory(raw);
+    sel.innerHTML = buildBookCategoryOptionsHtml(saved, true);
+    sel.value = saved;
+    const row = wrap?.querySelector("[data-cat-custom-row]");
+    const parentField = wrap?.closest(".field");
+    if (row) row.style.display = "none";
+    if (parentField) parentField.classList.remove("is-pub-expanding");
+    return saved;
+  }
+  return findCanonicalBookCategory(sel.value);
+}
+
 function pubColorVar(pub) {
   if (pub === "Trẻ") return "var(--pub-tre)";
   if (pub === "Kim Đồng") return "var(--pub-kim)";
@@ -2162,12 +2442,13 @@ const SFX = {
     playVoiceStrike(v, 1.0, 0, 0.92);
   },
 
-  // Thanh chuyển 4 mục (Tất cả / Truyện / Văn học / Kiến thức — 4 bậc êm mượt)
-  groupSwitch(idx = 0) {
+  // Thanh chuyển ngăn kệ đầu trang (tự chia bậc âm theo số ngăn hiện có)
+  groupSwitch(idx = 0, total = 4) {
     if (!isSoundOn()) return;
     markSfx();
-    const pitches = [0.94, 1.04, 1.14, 1.24];
-    const pitch = pitches[idx] ?? 1.04;
+    const t = Math.max(2, Number(total) || 4);
+    const ratio = Math.max(0, Math.min(1, idx / (t - 1)));
+    const pitch = 0.94 + ratio * 0.30;
     playVoiceStrike("console", pitch, 0, 0.92);
   },
 
@@ -3934,9 +4215,7 @@ function renderBooks() {
   const q = normVN(filters.bookSearch);
 
   let list = state.series.filter((s) => {
-    if (filters.bookGroup === "truyen" && s.category !== "Truyện") return false;
-    if (filters.bookGroup === "vanhoc" && s.category !== "Văn học") return false;
-    if (filters.bookGroup === "kienthuc" && s.category !== "Kiến thức") return false;
+    if (filters.bookGroup !== "all" && normVN(s.category) !== normVN(filters.bookGroup)) return false;
     if (filters.bookPub !== "Tất cả") {
       const pubHit = matchPublisherFilter(s.publisher, filters.bookPub);
       const distHit = filters.bookPub !== "Khác" && Boolean(s.distributor) && matchPublisherFilter(s.distributor, filters.bookPub);
@@ -3964,41 +4243,25 @@ function renderBooks() {
   }
 
   const totalVols = list.reduce((a, s) => a + getAllSeriesVolumes(s).length, 0);
-  const unitLabel =
-    filters.bookGroup === "truyen"
-      ? "bộ truyện"
-      : filters.bookGroup === "vanhoc"
-      ? "đầu sách văn học"
-      : filters.bookGroup === "kienthuc"
-      ? "đầu sách kiến thức"
-      : "đầu sách";
+  const unitLabel = filters.bookGroup === "all" ? "đầu sách" : `bộ (${filters.bookGroup})`;
   document.getElementById("bookCountLabel").textContent = `${list.length} ${unitLabel} · ${totalVols} tập`;
 
   if (!list.length) {
     const emptyHeading =
-      filters.bookGroup === "truyen"
-        ? "Chưa có bộ truyện nào"
-        : filters.bookGroup === "vanhoc"
-        ? "Chưa có sách văn học nào"
-        : filters.bookGroup === "kienthuc"
-        ? "Chưa có sách kiến thức nào"
+      filters.bookGroup !== "all"
+        ? `Chưa có mục nào trong "${esc(filters.bookGroup)}"`
         : state.series.length
         ? "Không tìm thấy kết quả khớp bộ lọc"
         : "Tủ sách đang trống";
-    const addLbl =
-      filters.bookGroup === "vanhoc"
-        ? "sách văn học"
-        : filters.bookGroup === "kienthuc"
-        ? "sách kiến thức"
-        : "bộ truyện";
+    const addLbl = filters.bookGroup !== "all" ? `vào "${esc(filters.bookGroup)}"` : "bộ mới";
     container.innerHTML = `
       <div class="empty">
         ${state.series.length ? '<canvas class="search-cat-canvas" data-search-cat="1" aria-hidden="true"></canvas>' : ""}
         <div class="empty-title">${emptyHeading}</div>
         <div class="empty-desc">${
           state.series.length
-            ? "Bấm + Thêm bộ để bổ sung hoặc chuyển mục Truyện / Văn học / Kiến thức phía trên."
-            : "Bấm + Thêm bộ để tạo đầu truyện hoặc sách, sau đó tạo các mục (bản thường, Light Novel, boxset, limited...) bên trong."
+            ? "Bấm nút bên dưới để thêm mới, hoặc chuyển ngăn kệ khác ở thanh trên cùng."
+            : "Bấm + Thêm bộ mới để tạo đầu truyện hoặc sách, sau đó tạo các mục (bản thường, Light Novel, boxset, limited...) bên trong."
         }</div>
         <button class="btn btn-primary" id="emptyAddBookBtn">+ Thêm ${addLbl}</button>
       </div>`;
@@ -4128,11 +4391,19 @@ function renderBooks() {
         </div>`;
     };
 
-    const shelfGroups = [
-      { title: "Kệ Truyện", items: list.filter((s) => s.category === "Truyện") },
-      { title: "Kệ Văn học", items: list.filter((s) => s.category === "Văn học") },
-      { title: "Kệ Kiến thức", items: list.filter((s) => s.category === "Kiến thức") },
-    ].filter((g) => g.items.length > 0);
+    const orderedCats = getBookCategories();
+    const seenInShelf = new Set();
+    const shelfGroups = orderedCats
+      .map((cat) => {
+        const items = list.filter((s) => normVN(s.category) === normVN(cat));
+        items.forEach((s) => seenInShelf.add(s.id));
+        return { title: `Kệ ${cat}`, items };
+      })
+      .filter((g) => g.items.length > 0);
+    const leftoverItems = list.filter((s) => !seenInShelf.has(s.id));
+    if (leftoverItems.length) {
+      shelfGroups.push({ title: "Kệ Khác", items: leftoverItems });
+    }
     let offsetAcc = 0;
     const shelfHtml = shelfGroups
       .map((g) => {
@@ -4585,14 +4856,10 @@ function openSeriesForm(existingId = null, initialMode = "single") {
   let currentCoverPosY = getCoverPosY(s);
   const last = { ...DEFAULT_STATE.lastEntry, ...(state.lastEntry || {}) };
   const defCat = s
-    ? s.category
-    : filters.bookGroup === "vanhoc"
-    ? "Văn học"
-    : filters.bookGroup === "kienthuc"
-    ? "Kiến thức"
-    : filters.bookGroup === "truyen"
-    ? "Truyện"
-    : last.category || "Truyện";
+    ? findCanonicalBookCategory(s.category)
+    : filters.bookGroup !== "all"
+    ? findCanonicalBookCategory(filters.bookGroup)
+    : findCanonicalBookCategory(last.category);
   const defPub = s ? s.publisher : getSafeDefaultPublisher();
   const defDist = s ? (s.distributor || "") : "";
   const defSecName = last.sectionName || "Bản thường";
@@ -4672,12 +4939,8 @@ function openSeriesForm(existingId = null, initialMode = "single") {
           <input name="author" id="seriesAuthorInput" value="${esc(s?.author || "")}" placeholder="VD: Tatsuki Fujimoto..." />
         </div>
         <div class="field">
-          <label>Danh mục</label>
-          <select name="category" id="seriesCatSel">
-            ${["Truyện", "Văn học", "Kiến thức"]
-              .map((c) => `<option value="${c}" ${defCat === c ? "selected" : ""}>${c}</option>`)
-              .join("")}
-          </select>
+          <label>Danh mục / Ngăn kệ</label>
+          ${renderBookCategorySelectFieldHtml({ name: "category", id: "seriesCatSel", selected: defCat })}
         </div>
       </div>
       <div class="form-row-2">
@@ -4782,11 +5045,7 @@ function openSeriesForm(existingId = null, initialMode = "single") {
          <div class="form-row-2">
            <div class="field">
              <label>Danh mục mặc định</label>
-             <select id="batchCatSel">
-               ${["Truyện", "Văn học", "Kiến thức"]
-                 .map((c) => `<option value="${c}" ${defCat === c ? "selected" : ""}>${c}</option>`)
-                 .join("")}
-             </select>
+             ${renderBookCategorySelectFieldHtml({ name: "", id: "batchCatSel", selected: defCat })}
            </div>
            <div class="field">
              <label>Tên mục mặc định</label>
@@ -4831,6 +5090,7 @@ function openSeriesForm(existingId = null, initialMode = "single") {
     const batchForm = body.querySelector("#batchSeriesForm");
     wirePublisherSelectField(singleForm);
     wireDistributorSelectField(singleForm);
+    wireBookCategorySelectField(singleForm);
     const previewBox = body.querySelector("#coverPreviewBox");
     const clearBtn = body.querySelector("#clearCoverBtn");
 
@@ -4995,7 +5255,7 @@ function openSeriesForm(existingId = null, initialMode = "single") {
       if (!title) return;
       const publisher = resolvePublisherSelectValue(body.querySelector("#seriesPubSel"), "Khác");
       const distributor = resolveDistributorSelectValue(body.querySelector("#seriesDistSel"));
-      const category = fd.get("category");
+      const category = resolveBookCategorySelectValue(body.querySelector("#seriesCatSel"));
 
       if (s) {
         pushUndo(`sửa "${s.title}"`);
@@ -5129,9 +5389,14 @@ function openSeriesForm(existingId = null, initialMode = "single") {
           const ci = bPub.closest("[data-pub-wrap]")?.querySelector("[data-pub-custom-input]");
           bPubVal = (ci?.value || "").trim().replace(/\s+/g, " ") || "Khác";
         }
+        let bCatVal = bCat.value;
+        if (bCatVal === "__custom__") {
+          const ci = bCat.closest("[data-cat-wrap]")?.querySelector("[data-cat-custom-input]");
+          bCatVal = (ci?.value || "").trim().replace(/\s+/g, " ") || getBookCategories()[0];
+        }
         return {
           publisher: bPubVal,
-          category: bCat.value,
+          category: bCatVal,
           sectionName: (bSec.value || "Bản thường").trim(),
           defaultFrom: dv >= 1 ? 1 : 0,
           defaultTo: dv >= 1 ? dv : 0,
@@ -5164,6 +5429,7 @@ function openSeriesForm(existingId = null, initialMode = "single") {
 
       wirePublisherSelectField(batchForm, () => updateBatchPreview());
       wireDistributorSelectField(batchForm);
+      wireBookCategorySelectField(batchForm, () => updateBatchPreview());
       [linesIn, bPub, bCat, bSec, bDefVols, bDefPrice, bDefCk].forEach((el) =>
         el.addEventListener("input", updateBatchPreview)
       );
@@ -5176,6 +5442,7 @@ function openSeriesForm(existingId = null, initialMode = "single") {
         e.preventDefault();
         resolvePublisherSelectValue(bPub, "Khác");
         const batchDistributor = resolveDistributorSelectValue(bDist);
+        resolveBookCategorySelectValue(bCat);
         const defs = getBatchDefaults();
         const items = parseBatchSeriesLines(linesIn.value, defs);
         if (!items.length) {

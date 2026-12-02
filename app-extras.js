@@ -199,10 +199,23 @@ const nori = {
 
 function getGroupCenterX(groupName) {
   const w = nori.w || 340;
-  if (groupName === "truyen") return w * (3 / 8);
-  if (groupName === "vanhoc") return w * (5 / 8);
-  if (groupName === "kienthuc") return w * (7 / 8);
-  return w * (1 / 8);
+  if (bookGroupSwitchEl) {
+    const btns = [...bookGroupSwitchEl.querySelectorAll("button[data-group]")];
+    const targetKey = groupName === "all" ? "all" : normVN(groupName);
+    const idx = btns.findIndex((b) =>
+      targetKey === "all" ? b.dataset.group === "all" : normVN(b.dataset.group) === targetKey
+    );
+    const hit = idx >= 0 ? btns[idx] : btns[0];
+    if (hit && hit.offsetWidth > 0) {
+      return hit.offsetLeft + hit.offsetWidth * 0.5;
+    }
+    if (btns.length > 0) {
+      const safeIdx = idx >= 0 ? idx : 0;
+      return ((safeIdx + 0.5) / btns.length) * w;
+    }
+  }
+  const totalCols = (typeof getBookCategories === "function" ? getBookCategories().length : 3) + 1;
+  return (0.5 / Math.max(1, totalCols)) * w;
 }
 
 function applyCatVisibility() {
@@ -1843,13 +1856,15 @@ let _groupRenderRaf = 0;
 document.getElementById("bookGroupSwitch").addEventListener("click", (e) => {
   const btn = e.target.closest("button[data-group]");
   if (!btn) return;
+  const sw = e.currentTarget;
+  const btns = [...sw.querySelectorAll("button[data-group]")];
   const grp = btn.dataset.group;
-  const idx = grp === "all" ? 0 : grp === "truyen" ? 1 : grp === "vanhoc" ? 2 : 3;
-  SFX.groupSwitch(idx);
+  const idx = Math.max(0, btns.indexOf(btn));
+  SFX.groupSwitch(idx, btns.length);
   onNoriTabSwitch(grp);
   if (filters.bookGroup === grp) return;
   filters.bookGroup = grp;
-  document.querySelectorAll("#bookGroupSwitch button").forEach((b) => b.classList.toggle("active", b === btn));
+  btns.forEach((b) => b.classList.toggle("active", b === btn));
   syncBookFilterBadge();
   clearTimeout(_groupRenderRaf);
   scheduleAfterNoriMove(() => renderBooks(), 1500);
@@ -1947,6 +1962,7 @@ const _dirtyTabs = { books: false, merch: false, news: false, spending: false };
 
 function renderAll() {
   updateHeaderSummary();
+  if (typeof renderBookGroupSwitch === "function") renderBookGroupSwitch();
   if (typeof renderPublisherFilterChips === "function") renderPublisherFilterChips();
   document.querySelectorAll("#bookViewSeg button").forEach((b) =>
     b.classList.toggle("active", b.dataset.mode === state.bookView)
@@ -5084,7 +5100,7 @@ async function openTimelapseModal(initialMode = null) {
         mediaHtml: firstCover
           ? `<div class="mem-polaroid"><img src="${esc(firstCover)}" alt="" /><div class="mem-polaroid-cap mono">${esc(fmtDateVN(firstEntry.date))}</div></div>`
           : "",
-        pills: [fmtDateVN(firstEntry.date), firstEntry.series?.publisher || "Tủ Sách", firstEntry.series?.category || "Truyện"],
+        pills: [fmtDateVN(firstEntry.date), firstEntry.series?.publisher || "Tủ Sách", firstEntry.series?.category || getBookCategories()[0]],
       },
     ];
 
