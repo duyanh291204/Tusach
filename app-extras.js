@@ -826,7 +826,7 @@ function updateNoriPhysics(dt) {
   nori.tiredMix = smooth(nori.tiredMix, nori.state === "tired" ? 1 : 0, 8.5);
   nori.bellyMix = smooth(nori.bellyMix, isBellyUp ? 1 : 0, 10.5);
   nori.faceDir = smooth(nori.faceDir, isMoving ? nori.dir : 0, 9.5);
-  const shouldDropGear = nori.state === "sleep" || (isBellyUp && nori.exprTimer > 0.28);
+  const shouldDropGear = nori.state === "sleep" || (isBellyUp && nori.exprTimer > 0.28) || (isDarthVaderNori() && nori.isPetting);
   if (typeof stepNoriGearDrop === "function") {
     stepNoriGearDrop(nori.gearDrop, shouldDropGear, dt, nori.x, nori.w);
   }
@@ -1215,15 +1215,21 @@ function drawNoriScene() {
   ctx.setTransform(nori.dpr, 0, 0, nori.dpr, 0, 0);
   ctx.clearRect(0, 0, w, h);
 
-  // 1. Bụi chạy phía sau (bụi sao phép thuật ở Phù thủy · tàn lửa Mordor / đom đóm Shire / ánh sao Rivendell ở Trung Địa)
+  // 1. Bụi chạy phía sau (tia plasma ở Star Wars · bụi sao ở Phù thủy · tàn lửa/đom đóm ở Trung Địa)
+  const isSfNori = isSciFiSurface();
   const isWzNori = isWizardSurface();
   const isLtNori = isLotrSurface();
+  const sfDustRgb = isSfNori ? getSciFiPropPalette().saberRgb : "";
   const wzDustRgb = isWzNori ? getWizardPropPalette().magicRgb : "";
   const ltDustRgb = isLtNori ? getLotrPropPalette().emberRgb : "";
   nori.particles.forEach((p) => {
     if (p.kind !== "dust") return;
     const a = Math.max(0, 1 - p.age / p.life);
-    if (isLtNori) {
+    if (isSfNori) {
+      ctx.fillStyle = `rgba(${sfDustRgb}, ${(a * 0.72).toFixed(2)})`;
+      const sz = p.size * (0.55 + (1 - a) * 0.4);
+      ctx.fillRect(p.x - sz * 0.5, p.y - sz * 0.5, sz, sz);
+    } else if (isLtNori) {
       ctx.fillStyle = `rgba(${ltDustRgb}, ${(a * 0.72).toFixed(2)})`;
       ctx.beginPath();
       ctx.arc(p.x, p.y, p.size * (0.52 + (1 - a) * 0.44), 0, Math.PI * 2);
@@ -1335,11 +1341,13 @@ function drawNoriScene() {
   ctx.closePath();
   ctx.fill();
 
-  // Khăn choàng Hogwarts (Phù thủy) hoặc Áo choàng & Trâm lá Lórien (Trung Địa)
+  // Khăn choàng Hogwarts (Phù thủy) · Áo choàng Lórien (Trung Địa) · Áo choàng & Chest Box Darth Vader (Star Wars: Death Star)
   if (isWizardSurface()) {
     drawNoriWizardScarf(ctx, rx, ry, faceShift, outlineCol, nori.clock, false);
   } else if (isLotrSurface()) {
     drawNoriLotrCloak(ctx, rx, ry, faceShift, outlineCol, nori.clock, false);
+  } else if (isDarthVaderNori()) {
+    drawNoriDarthVaderSuit(ctx, rx, ry, faceShift, outlineCol, nori.clock, false);
   }
 
   // 2 trái tim trên tay khi tung tim ("love")
@@ -1619,6 +1627,33 @@ function drawNoriScene() {
   }
 
   ctx.restore(); // end face
+
+  // Đội mũ Darth Vader (chỉ ở theme Death Star, khi thức & không đang bị xoa đầu)
+  if (isDarthVaderNori() && !gearDetached && nori.sleepMix < 0.55 && !nori.isPetting) {
+    drawNoriDarthVaderHelmet(ctx, faceShift, ry, nori.clock, false);
+  }
+
+  // Kiếm Laser Lightsaber cùng màu với theme Star Wars!
+  if (isSciFiSurface() && nori.sleepMix < 0.55 && !nori.isPetting) {
+    const saberSide = nori.moveMix > 0.15 ? nori.dir : 1;
+    const excitedSwing =
+      nori.expr === "happy" || nori.expr === "love" || nori.expr === "sparkle"
+        ? Math.sin(nori.clock * 16) * 0.32
+        : nori.hopY < -1
+        ? -saberSide * 0.26
+        : 0;
+    drawNoriLightsaber(ctx, {
+      rx,
+      ry,
+      side: saberSide,
+      clock: nori.clock,
+      swing: excitedSwing,
+      length: 16.5,
+      moveMix: nori.moveMix,
+      pawColor: pal.body,
+      outlineCol,
+    });
+  }
 
   if (nori.expr === "question" && nori.exprTimer > 0) {
     ctx.save();
@@ -2353,20 +2388,29 @@ function isSciFiSurface() {
   return _ensureNoriSurfCache().surf === "scifi";
 }
 
+function isDarthVaderNori() {
+  return isSciFiSurface() && (_ensureNoriSurfCache().theme || "light") === "dark";
+}
+
 function getSciFiPropPalette() {
   const c = _ensureNoriSurfCache();
   if (c.scifiPal) return c.scifiPal;
   const th = c.theme || "light";
   const isMid = th === "midnight";  // Rebel Base (Jedi Cyan)
-  const isDark = th === "dark";     // Death Star (Sith Crimson)
+  const isDark = th === "dark";     // Death Star (Sith Crimson · Darth Vader)
   const isSand = th === "sand";     // Tatooine (Binary Sun Amber)
   c.scifiPal = {
     isMid,
     isDark,
     isSand,
+    isVader: isDark,
     led: isMid ? "#38BDF8" : isDark ? "#FF2E3A" : isSand ? "#EA7C14" : "#D92626",
     ledRgb: isMid ? "56, 189, 248" : isDark ? "255, 46, 58" : isSand ? "234, 124, 20" : "217, 38, 38",
+    saber: isMid ? "#38BDF8" : isDark ? "#FF2636" : isSand ? "#F59E0B" : "#E02424",
+    saberRgb: isMid ? "56, 189, 248" : isDark ? "255, 38, 54" : isSand ? "245, 158, 11" : "224, 36, 36",
+    saberCore: isMid ? "#F0FBFF" : isDark ? "#FFF2F3" : isSand ? "#FFFCE6" : "#FFF2F2",
     core: isMid ? "#E6F8FF" : isDark ? "#FFE0E2" : isSand ? "#FFF3D4" : "#FFD8D8",
+    coreRgb: isMid ? "230, 248, 255" : isDark ? "255, 224, 226" : isSand ? "255, 243, 212" : "255, 216, 216",
     energy: isMid ? "#38E8C6" : isDark ? "#38D68C" : isSand ? "#2E9E66" : "#149664",
     energyHi: isMid ? "#C8FFF4" : isDark ? "#C6FFE6" : isSand ? "#D8FBE8" : "#C8FCE4",
     energyRgb: isMid ? "56, 232, 198" : isDark ? "56, 214, 140" : isSand ? "46, 158, 102" : "20, 150, 100",
@@ -2497,6 +2541,7 @@ function drawSciFiHoloTerminal(ctx, lx, ly, clock, leftSlap = 0, rightSlap = 0, 
 
 function drawNoriSciFiVisor(ctx, clock = 0, opts = null) {
   if (!isSciFiSurface()) return;
+  if (isDarthVaderNori() && !(opts && opts.forceVisor)) return;
   const standby = Boolean(opts && opts.standby);
   const sp = getSciFiPropPalette();
   const ledCol = sp.led;
@@ -2557,6 +2602,334 @@ function drawNoriSciFiVisor(ctx, clock = 0, opts = null) {
   // Đèn chấm tín hiệu vuông ở gọng phải
   ctx.fillStyle = ledCol;
   ctx.fillRect(8.8, -2.4, 1.9, 1.9);
+  ctx.restore();
+}
+
+
+// =========================================================================
+// DARTH VADER NORI (CHỈ BIẾN HÌNH KHI Ở PHE DEATH STAR) & KIẾM LASER LIGHTSABER CÙNG MÀU THEME
+// =========================================================================
+
+// Áo choàng đen Sith + Hộp điều khiển sự sống trên ngực Darth Vader
+function drawNoriDarthVaderSuit(ctx, rx, ry, faceShift, outlineCol, clock = 0, backView = false) {
+  if (!isDarthVaderNori()) return;
+  const yNeck = -ry * 0.56;
+  const xHalf = rx * 1.02;
+  const shift = backView ? 0 : faceShift * 0.5;
+  const sway = Math.sin(clock * 4.2) * 0.65;
+
+  ctx.save();
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
+
+  if (backView) {
+    // Góc quay lưng: Tấm áo choàng đen Sith rủ rộng phủ kín lưng + ánh bóng gợn vải
+    ctx.fillStyle = "#11131A";
+    ctx.strokeStyle = "#485266";
+    ctx.lineWidth = 1.25;
+    ctx.beginPath();
+    ctx.moveTo(-xHalf * 0.90, yNeck - 1.5);
+    ctx.quadraticCurveTo(0, yNeck + 1.5, xHalf * 0.90, yNeck - 1.5);
+    ctx.quadraticCurveTo(xHalf * 1.08 + sway * 0.5, yNeck + 4.2, xHalf * 0.88 + sway * 0.6, yNeck + 8.0);
+    ctx.quadraticCurveTo(0, yNeck + 9.2, -xHalf * 0.88 + sway * 0.4, yNeck + 8.0);
+    ctx.quadraticCurveTo(-xHalf * 1.08 + sway * 0.3, yNeck + 4.2, -xHalf * 0.90, yNeck - 1.5);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Đường gấp sáng mảnh trên áo choàng đen
+    ctx.strokeStyle = "rgba(180, 198, 224, 0.22)";
+    ctx.lineWidth = 0.9;
+    ctx.beginPath();
+    ctx.moveTo(-xHalf * 0.38, yNeck + 1.2);
+    ctx.quadraticCurveTo(-xHalf * 0.44, yNeck + 5.0, -xHalf * 0.32, yNeck + 7.2);
+    ctx.moveTo(xHalf * 0.34, yNeck + 1.2);
+    ctx.quadraticCurveTo(xHalf * 0.40, yNeck + 5.0, xHalf * 0.28, yNeck + 7.2);
+    ctx.stroke();
+    ctx.restore();
+    return;
+  }
+
+  // Hai vạt áo choàng đen bóng ôm 2 bên vai & sườn Nori
+  ctx.fillStyle = "#12151D";
+  ctx.strokeStyle = "#4A5468";
+  ctx.lineWidth = 1.15;
+  ctx.beginPath();
+  ctx.moveTo(-xHalf * 0.94, yNeck - 1.6);
+  ctx.quadraticCurveTo(-xHalf * 0.42 + shift * 0.4, yNeck + 1.2, shift, yNeck + 1.8);
+  ctx.quadraticCurveTo(xHalf * 0.42 + shift * 0.4, yNeck + 1.2, xHalf * 0.94, yNeck - 1.6);
+  ctx.quadraticCurveTo(xHalf * 1.04, yNeck + 3.4, xHalf * 0.86, yNeck + 6.4);
+  ctx.quadraticCurveTo(xHalf * 0.52, yNeck + 4.8, shift + 4.4, yNeck + 2.6);
+  ctx.lineTo(shift - 4.4, yNeck + 2.6);
+  ctx.quadraticCurveTo(-xHalf * 0.52, yNeck + 4.8, -xHalf * 0.86, yNeck + 6.4);
+  ctx.quadraticCurveTo(-xHalf * 1.04, yNeck + 3.4, -xHalf * 0.94, yNeck - 1.6);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+
+  // Dây xích bạc khóa cổ áo choàng Sith
+  ctx.strokeStyle = "#9BA8BE";
+  ctx.lineWidth = 1.1;
+  ctx.beginPath();
+  ctx.moveTo(shift - 4.4, yNeck + 1.6);
+  ctx.quadraticCurveTo(shift, yNeck + 2.8, shift + 4.4, yNeck + 1.6);
+  ctx.stroke();
+
+  // Hộp điều khiển sự sống (Chest Box) đặc trưng Darth Vader ngay giữa ngực/bụng!
+  const bx = shift;
+  const by = -3.4;
+  ctx.fillStyle = "#171B24";
+  ctx.strokeStyle = "#6C788E";
+  ctx.lineWidth = 0.95;
+  ctx.beginPath();
+  ctx.roundRect(bx - 4.2, by - 2.6, 8.4, 5.2, 1.1);
+  ctx.fill();
+  ctx.stroke();
+
+  // 3 nút LED đặc trưng (Đỏ - Xanh lam - Xanh lục) + 2 thanh bạc
+  const blink = 0.72 + 0.28 * Math.sin(clock * 6.5);
+  ctx.globalAlpha = blink;
+  ctx.fillStyle = "#FF2E3A";
+  ctx.fillRect(bx - 3.0, by - 1.6, 1.8, 1.5);
+  ctx.fillStyle = "#38BDF8";
+  ctx.fillRect(bx - 0.8, by - 1.6, 1.8, 1.5);
+  ctx.fillStyle = "#34D399";
+  ctx.fillRect(bx + 1.4, by - 1.6, 1.6, 1.5);
+  ctx.globalAlpha = 1;
+  ctx.fillStyle = "#A4B2C8";
+  ctx.fillRect(bx - 2.8, by + 0.7, 2.2, 1.0);
+  ctx.fillRect(bx + 0.6, by + 0.7, 2.2, 1.0);
+
+  ctx.restore();
+}
+
+// Hình dáng chiếc Mũ & Mặt nạ Darth Vader (tâm (0,0) ở giữa mặt) — dùng cả khi đội lẫn khi văng ra lúc ngủ/lăn bụng!
+function drawNoriDarthVaderHelmetShape(ctx, clock = 0, opts = null) {
+  const backView = Boolean(opts && opts.backView);
+  const standby = Boolean(opts && opts.standby);
+
+  ctx.save();
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
+
+  // 1. Vòm mũ đen bóng & hai cánh mũ loe chữ A kinh điển của Darth Vader
+  const domeG = ctx.createLinearGradient(-11, -11, 11, 6);
+  domeG.addColorStop(0, "#2C3240");
+  domeG.addColorStop(0.38, "#151922");
+  domeG.addColorStop(0.78, "#0C0E14");
+  domeG.addColorStop(1, "#1C212C");
+
+  ctx.fillStyle = domeG;
+  ctx.strokeStyle = "#626E84";
+  ctx.lineWidth = 1.25;
+  ctx.beginPath();
+  ctx.moveTo(0, -11.4);
+  ctx.bezierCurveTo(6.8, -11.4, 9.8, -7.8, 10.2, -3.4);
+  ctx.lineTo(13.6, 4.4);
+  ctx.quadraticCurveTo(13.8, 5.8, 11.4, 5.8);
+  ctx.lineTo(6.8, 5.2);
+  ctx.lineTo(0, 6.2);
+  ctx.lineTo(-6.8, 5.2);
+  ctx.lineTo(-11.4, 5.8);
+  ctx.quadraticCurveTo(-13.8, 5.8, -13.6, 4.4);
+  ctx.lineTo(-10.2, -3.4);
+  ctx.bezierCurveTo(-9.8, -7.8, -6.8, -11.4, 0, -11.4);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+
+  // Ánh bóng phản chiếu cong trên đỉnh vòm mũ đen bóng
+  ctx.strokeStyle = "rgba(255, 255, 255, 0.28)";
+  ctx.lineWidth = 1.3;
+  ctx.beginPath();
+  ctx.arc(-1.8, -5.2, 5.4, Math.PI * 1.12, Math.PI * 1.56);
+  ctx.stroke();
+
+  // Sống mũ chạy dọc chính giữa đỉnh mũ
+  ctx.strokeStyle = "rgba(176, 194, 220, 0.42)";
+  ctx.lineWidth = 1.05;
+  ctx.beginPath();
+  ctx.moveTo(0, -11.2);
+  ctx.lineTo(0, backView ? 5.6 : -2.2);
+  ctx.stroke();
+
+  // Gờ vành mũ ngang chạy vòng sang 2 cánh mũ
+  ctx.strokeStyle = "#525D72";
+  ctx.lineWidth = 1.0;
+  ctx.beginPath();
+  ctx.moveTo(-10.0, -3.0);
+  ctx.quadraticCurveTo(0, backView ? -1.4 : -1.0, 10.0, -3.0);
+  ctx.stroke();
+
+  if (backView) {
+    // Gờ bảo vệ gáy phía sau mũ Darth Vader
+    ctx.strokeStyle = "rgba(180, 198, 224, 0.24)";
+    ctx.lineWidth = 0.9;
+    ctx.beginPath();
+    ctx.moveTo(-11.4, 3.6);
+    ctx.quadraticCurveTo(0, 5.0, 11.4, 3.6);
+    ctx.stroke();
+    ctx.restore();
+    return;
+  }
+
+  // 2. Mảng mặt nạ giữa (Cheek plates)
+  ctx.fillStyle = "#10131A";
+  ctx.beginPath();
+  ctx.moveTo(-8.6, -2.6);
+  ctx.lineTo(8.6, -2.6);
+  ctx.lineTo(7.4, 4.8);
+  ctx.lineTo(0, 5.8);
+  ctx.lineTo(-7.4, 4.8);
+  ctx.closePath();
+  ctx.fill();
+
+  // 3. Cặp kính mắt nghiêng ánh đỏ thẫm đặc trưng Darth Vader (có ánh glint sắc)
+  const eyePulse = standby ? 0.35 : 0.72 + 0.28 * Math.sin(clock * 3.2);
+  [-1, 1].forEach((side) => {
+    ctx.fillStyle = "#2E090E";
+    ctx.strokeStyle = `rgba(255, 62, 74, ${(0.58 * eyePulse).toFixed(2)})`;
+    ctx.lineWidth = 0.85;
+    ctx.beginPath();
+    ctx.moveTo(side * 1.4, -0.6);
+    ctx.lineTo(side * 7.4, -2.0);
+    ctx.quadraticCurveTo(side * 8.1, 0.3, side * 6.0, 1.2);
+    ctx.lineTo(side * 1.7, 0.8);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Chấm sáng đỏ-trắng nhỏ trên tròng kính
+    if (!standby) {
+      ctx.fillStyle = "rgba(255, 190, 196, 0.76)";
+      ctx.beginPath();
+      ctx.arc(side * 4.8, -0.7, 0.75, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  });
+
+  // 4. Lưới thở hình tam giác (Triangular Respirator Grille) + 3 thanh bạc + 2 ống má
+  ctx.fillStyle = "#1D222E";
+  ctx.strokeStyle = "#8C9AB0";
+  ctx.lineWidth = 0.95;
+  ctx.beginPath();
+  ctx.moveTo(0, 0.2);
+  ctx.lineTo(5.2, 4.8);
+  ctx.lineTo(-5.2, 4.8);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+
+  // 3 thanh thông gió bạc bên trong lưới thở tam giác
+  ctx.strokeStyle = "#D4DFEE";
+  ctx.lineWidth = 0.8;
+  ctx.beginPath();
+  ctx.moveTo(0, 1.3); ctx.lineTo(0, 4.5);
+  ctx.moveTo(-2.1, 2.5); ctx.lineTo(-2.1, 4.5);
+  ctx.moveTo(2.1, 2.5); ctx.lineTo(2.1, 4.5);
+  ctx.stroke();
+
+  // 2 chốt bạc 2 bên cằm + nút cằm
+  ctx.fillStyle = "#B8C6DA";
+  ctx.beginPath();
+  ctx.arc(-5.2, 4.4, 1.0, 0, Math.PI * 2);
+  ctx.arc(5.2, 4.4, 1.0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = "#5B677C";
+  ctx.fillRect(-1.5, 5.0, 3.0, 1.1);
+
+  ctx.restore();
+}
+
+// Đội mũ Darth Vader lên đầu Nori (chỉ khi ở theme Death Star!)
+function drawNoriDarthVaderHelmet(ctx, faceShift, ry, clock = 0, backView = false) {
+  if (!isDarthVaderNori()) return;
+  ctx.save();
+  ctx.translate(backView ? 0 : faceShift * 0.85, -ry * 1.24);
+  drawNoriDarthVaderHelmetShape(ctx, clock, { backView });
+  ctx.restore();
+}
+
+// Kiếm Laser (Lightsaber) cùng màu với theme Star Wars — Nori cầm tay cực ngầu!
+function drawNoriLightsaber(ctx, opts = null) {
+  if (!isSciFiSurface()) return;
+  const sp = getSciFiPropPalette();
+  const {
+    rx = 16.6,
+    ry = 9.7,
+    side = 1,
+    clock = 0,
+    swing = 0,
+    length = 17.2,
+    moveMix = 0,
+    pawColor = null,
+    outlineCol = "#1C202B",
+  } = opts || {};
+
+  const hum = Math.sin(clock * 26) * 0.28;
+  const idleSway = Math.sin(clock * 3.4) * 0.045;
+  const baseAng = side * (0.44 + moveMix * 0.22) + idleSway + swing;
+  const hx = side * (rx * 0.90);
+  const hy = -ry * 0.62;
+
+  ctx.save();
+  ctx.translate(hx, hy);
+  ctx.rotate(baseAng);
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
+
+  // 1. Lưỡi kiếm Lightsaber 3 lớp phát sáng rực rỡ cùng màu theme (hướng thẳng lên -Y trong tọa độ kiếm)
+  const bladeStart = -4.2;
+  const bladeEnd = bladeStart - length;
+
+  // Lớp hào quang mềm bên ngoài
+  ctx.strokeStyle = `rgba(${sp.saberRgb}, 0.36)`;
+  ctx.lineWidth = 6.2 + hum;
+  ctx.beginPath();
+  ctx.moveTo(0, bladeStart);
+  ctx.lineTo(0, bladeEnd);
+  ctx.stroke();
+
+  // Lớp plasma màu chủ đạo của theme
+  ctx.strokeStyle = sp.saber;
+  ctx.lineWidth = 3.1 + hum * 0.4;
+  ctx.beginPath();
+  ctx.moveTo(0, bladeStart);
+  ctx.lineTo(0, bladeEnd);
+  ctx.stroke();
+
+  // Lõi trắng rực nóng ở tâm lưỡi kiếm
+  ctx.strokeStyle = sp.saberCore;
+  ctx.lineWidth = 1.3;
+  ctx.beginPath();
+  ctx.moveTo(0, bladeStart - 0.5);
+  ctx.lineTo(0, bladeEnd + 0.4);
+  ctx.stroke();
+
+  // 2. Chuôi kiếm Lightsaber hợp kim đen-bạc chi tiết
+  ctx.fillStyle = "#181C24";
+  ctx.strokeStyle = "#8C9AB0";
+  ctx.lineWidth = 0.85;
+  ctx.beginPath();
+  ctx.roundRect(-1.6, -4.4, 3.2, 6.8, 0.9);
+  ctx.fill();
+  ctx.stroke();
+
+  // Cổ phát tia bạc ở đầu chuôi & nút kích hoạt phát sáng theo màu kiếm
+  ctx.fillStyle = "#B8C6DA";
+  ctx.fillRect(-1.9, -4.6, 3.8, 1.3);
+  ctx.fillStyle = sp.saber;
+  ctx.fillRect(-0.7, -2.0, 1.4, 1.5);
+
+  // 3. Bàn tay bé xíu của Nori nắm chặt chuôi kiếm (găng đen nếu là Darth Vader, màu lông Nori ở các phe khác)
+  ctx.fillStyle = isDarthVaderNori() ? "#181C24" : (pawColor || "#59CBF0");
+  ctx.strokeStyle = isDarthVaderNori() ? "#5A657A" : outlineCol;
+  ctx.lineWidth = 1.3;
+  ctx.beginPath();
+  ctx.ellipse(-side * 0.4, -0.4, 2.4, 2.0, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+
   ctx.restore();
 }
 
@@ -2819,9 +3192,14 @@ function drawNoriDroppedGear(ctx, opts) {
     }
 
     ctx.save();
-    ctx.translate(px, py);
+    ctx.translate(px, isDarthVaderNori() ? py - 3.2 : py);
     ctx.rotate(rot);
-    drawNoriSciFiVisor(ctx, clock, { standby: !returning && t > 0.72 });
+    if (isDarthVaderNori()) {
+      ctx.scale(0.86, 0.86);
+      drawNoriDarthVaderHelmetShape(ctx, clock, { standby: !returning && t > 0.72 });
+    } else {
+      drawNoriSciFiVisor(ctx, clock, { standby: !returning && t > 0.72 });
+    }
     ctx.restore();
     return;
   }
@@ -3459,6 +3837,9 @@ function drawExactNoriBase(ctx, opts) {
     showShadow = true,
     skipHat = false,
     skipVisor = false,
+    showSaber = false,
+    saberSide = 1,
+    saberSwing = 0,
     extraPass = null,
     faceDraw = null,
   } = opts || {};
@@ -3513,13 +3894,15 @@ function drawExactNoriBase(ctx, opts) {
   ctx.closePath();
   ctx.fill();
 
-  // Khăn choàng & Mũ phù thủy (Phù thủy) hoặc Áo choàng Lórien & Nhẫn Chúa đội đầu (Trung Địa)
+  // Khăn choàng & Mũ phù thủy · Áo choàng Lórien & Nhẫn Chúa · Giáp & Mũ Darth Vader (Death Star)
   if (isWizardSurface()) {
     drawNoriWizardScarf(ctx, rx, ry, faceShift, outlineCol, clkNow, false);
     if (!skipHat) drawNoriWizardHat(ctx, rx, ry, outlineCol, clkNow, 0);
   } else if (isLotrSurface()) {
     drawNoriLotrCloak(ctx, rx, ry, faceShift, outlineCol, clkNow, false);
     if (!skipHat) drawNoriLotrRing(ctx, rx, ry, outlineCol, clkNow, 0);
+  } else if (isDarthVaderNori()) {
+    drawNoriDarthVaderSuit(ctx, rx, ry, faceShift, outlineCol, clkNow, false);
   }
 
   // Khuôn mặt y hệt nori.js
@@ -3533,6 +3916,24 @@ function drawExactNoriBase(ctx, opts) {
   if (!skipVisor) drawNoriSciFiVisor(ctx, clkNow);
   drawNoriWizardFaceGear(ctx, pal, clkNow);
   ctx.restore();
+
+  if (isDarthVaderNori() && !skipHat && !skipVisor) {
+    drawNoriDarthVaderHelmet(ctx, faceShift, ry, clkNow, false);
+  }
+
+  if (showSaber && isSciFiSurface()) {
+    drawNoriLightsaber(ctx, {
+      rx,
+      ry,
+      side: saberSide,
+      clock: clkNow,
+      swing: saberSwing,
+      length: 15.8,
+      moveMix,
+      pawColor: pal.body,
+      outlineCol,
+    });
+  }
 
   ctx.restore();
 }
@@ -3685,6 +4086,8 @@ function drawExactSleepingNori(ctx, opts) {
     drawNoriWizardScarf(ctx, rx, ry, 0, outlineCol, clock, false);
   } else if (isLotrSurface()) {
     drawNoriLotrCloak(ctx, rx, ry, 0, outlineCol, clock, false);
+  } else if (isDarthVaderNori()) {
+    drawNoriDarthVaderSuit(ctx, rx, ry, 0, outlineCol, clock, false);
   }
 
   // Mũ ngủ xanh kèm cục bông trắng (hoặc mũ ngủ phù thủy / mũ ngủ xanh rêu Trung Địa)
@@ -5949,6 +6352,8 @@ function ensureBudgetCatLoop() {
           squash: petSq,
           tilt: petTilt,
           earDroop: 0.22 * pm + strainEarVal * (1 - pm),
+          skipHat: pm > 0.35,
+          skipVisor: pm > 0.35,
           showShadow: false,
           extraPass: strainRem > 0.05 ? (mode, pal, outlineCol, rx, ry) => drawStrainPaws(mode, pal, outlineCol, rx, ry, strainRem) : null,
           faceDraw: pm > 0.25 ? drawPettingHappyFace : (c, pal) => (isStrainMode ? drawStrainEffortFace(c, pal, isPullMode ? -1 : 1) : drawFrugalFace(c, pal)),
@@ -6485,6 +6890,8 @@ function ensureBudgetCatLoop() {
           faceDir: 0,
           earDroop: 0,
           showShadow: false,
+          showSaber: true,
+          saberSide: 1,
           faceDraw: drawRichHappyFace,
         });
         drawCashBundleMini(ctx, cx, catY - 23.8, 0, propInk, 1.0, 1);
@@ -6536,6 +6943,8 @@ function ensureBudgetCatLoop() {
           y: groundY,
           earDroop: 0.45,
           showShadow: false,
+          showSaber: true,
+          saberSide: -1,
           faceDraw: drawTearyBrokeFace,
         });
         const wx = cx;
@@ -6685,6 +7094,11 @@ function ensureHunterCatLoop() {
         x: cx,
         y: groundY - hopY,
         faceDir: isPet || isCeleb ? 0 : 0.65,
+        skipHat: isPet,
+        skipVisor: isPet,
+        showSaber: isCeleb,
+        saberSide: -1,
+        saberSwing: Math.sin(hunterCat.timer * 18) * 0.32,
         squash: isPet ? -0.1 + Math.sin(hunterCat.clock * 3.0) * 0.022 : isTired ? yawnOpen * 0.08 : 0,
         earDroop: isPet ? 0.22 : isTired ? 0.28 + yawnOpen * 0.22 : 0,
         tilt: isPet ? Math.sin(hunterCat.clock * 6.8) * 0.055 : isTired ? -0.05 * yawnOpen : 0,
@@ -6959,6 +7373,9 @@ function startModalCelebrateCat() {
       y: groundY - hop,
       faceDir: 0,
       showShadow: false,
+      showSaber: true,
+      saberSide: -1,
+      saberSwing: Math.sin(clock * 14) * 0.30,
       extraPass: (mode, pal, outlineCol, rx, ry) => {
         const wave = Math.sin(clock * 15) * 0.28;
         [-1, 1].forEach((side) => {
@@ -7161,6 +7578,10 @@ function mountSearchMagnifierCat(container) {
       gait,
       moveMix,
       faceDir: lookDir,
+      skipVisor: isPetting,
+      skipHat: isPetting,
+      showSaber: !isPetting,
+      saberSide: pauseT > 0 ? -1 : -dir,
       squash: isPetting ? -0.1 + Math.sin(clock * 3.0) * 0.022 : 0,
       earDroop: isPetting ? 0.22 : 0,
       tilt: isPetting ? Math.sin(clock * 6.8) * 0.055 : moveMix ? dir * 0.05 : 0,
@@ -10576,4 +10997,4 @@ document.addEventListener(
   },
   { passive: false }
 );
-/* tusach-extras-v54 */
+/* tusach-extras-v55 */

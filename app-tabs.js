@@ -1299,34 +1299,11 @@ function drawCabCatParticles(ctx, outlineCol, onlyDust = false) {
     if (a <= 0.02) continue;
     if (p.kind === "dust") {
       if (typeof isSciFiSurface === "function" && isSciFiSurface()) {
-      // Kiếm ánh sáng Lightsaber mini phát sáng theo màu phe Star Wars!
-      const sp = getSciFiPropPalette();
-      ctx.rotate(ws * (0.48 + Math.sin(cabCat.timer * 10.5) * 0.34));
-      // Chuôi kiếm kim loại Beskar / chrome
-      ctx.strokeStyle = sp.metalDark;
-      ctx.lineWidth = 2.6;
-      ctx.beginPath();
-      ctx.moveTo(-ws * 4.4, 3.6);
-      ctx.lineTo(-ws * 1.4, 1.2);
-      ctx.stroke();
-      ctx.strokeStyle = sp.rim;
-      ctx.lineWidth = 1.4;
-      ctx.stroke();
-      // Hào quang lưỡi Lightsaber
-      ctx.strokeStyle = `rgba(${sp.ledRgb}, 0.55)`;
-      ctx.lineWidth = 4.6;
-      ctx.beginPath();
-      ctx.moveTo(-ws * 1.2, 1.0);
-      ctx.lineTo(ws * 6.8, -5.6);
-      ctx.stroke();
-      // Lưỡi laser chính + lõi trắng rực
-      ctx.strokeStyle = sp.led;
-      ctx.lineWidth = 2.4;
-      ctx.stroke();
-      ctx.strokeStyle = "#FFFFFF";
-      ctx.lineWidth = 1.05;
-      ctx.stroke();
-    } else if (typeof isLotrSurface === "function" && isLotrSurface()) {
+        const sp = getSciFiPropPalette();
+        const sz = p.size * (0.58 + (1 - a) * 0.42);
+        ctx.fillStyle = `rgba(${sp.saberRgb || sp.ledRgb}, ${(a * 0.72).toFixed(2)})`;
+        ctx.fillRect(p.x - sz * 0.5, p.y - sz * 0.5, sz, sz);
+      } else if (typeof isLotrSurface === "function" && isLotrSurface()) {
         const lp = getLotrPropPalette();
         ctx.fillStyle = `rgba(${lp.emberRgb}, ${(a * 0.72).toFixed(2)})`;
         ctx.beginPath();
@@ -4600,7 +4577,9 @@ function updateAndDrawCabinetCat(dt) {
   // Chu kỳ đổi biểu cảm dịu nhẹ, đồng bộ mắt theo tay lên/xuống/trái/phải, đánh giá món, lau kính random & vồ bụi sáng!
   const isNightCabSleep = cabCat.phase === "sit" && !cabCat.isPetting && cabCat.bellyTimer <= 0 && typeof isLateNightHour === "function" && isLateNightHour();
   const shouldCabDropGear =
-    (cabCat.phase === "sit" && !cabCat.isPetting && cabCat.bellyTimer > 0.28) || isNightCabSleep;
+    (cabCat.phase === "sit" && !cabCat.isPetting && cabCat.bellyTimer > 0.28) ||
+    isNightCabSleep ||
+    (cabCat.phase === "sit" && cabCat.isPetting && typeof isDarthVaderNori === "function" && isDarthVaderNori());
   if (typeof stepNoriGearDrop === "function") {
     stepNoriGearDrop(cabCat.gearDrop, shouldCabDropGear, dt, cabCat.x, cabCat.w);
   }
@@ -5388,7 +5367,32 @@ function updateAndDrawCabinetCat(dt) {
     const clothY = -ry * 1.36 + wyOff + Math.sin(cabCat.timer * 10.5) * 3.0;
     ctx.save();
     ctx.translate(clothX, clothY);
-    if (typeof isLotrSurface === "function" && isLotrSurface()) {
+    if (typeof isSciFiSurface === "function" && isSciFiSurface()) {
+      // Quẹt kiếm Laser Lightsaber phát sáng cùng màu theme Star Wars!
+      const sp = getSciFiPropPalette();
+      ctx.rotate(ws * (0.48 + Math.sin(cabCat.timer * 10.5) * 0.34));
+      ctx.strokeStyle = sp.metalDark;
+      ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      ctx.moveTo(-ws * 4.4, 3.6);
+      ctx.lineTo(-ws * 1.4, 1.2);
+      ctx.stroke();
+      ctx.strokeStyle = sp.rim;
+      ctx.lineWidth = 1.4;
+      ctx.stroke();
+      ctx.strokeStyle = `rgba(${sp.saberRgb || sp.ledRgb}, 0.50)`;
+      ctx.lineWidth = 5.0;
+      ctx.beginPath();
+      ctx.moveTo(-ws * 1.2, 1.0);
+      ctx.lineTo(ws * 7.4, -6.0);
+      ctx.stroke();
+      ctx.strokeStyle = sp.saber || sp.led;
+      ctx.lineWidth = 2.6;
+      ctx.stroke();
+      ctx.strokeStyle = "#FFFFFF";
+      ctx.lineWidth = 1.1;
+      ctx.stroke();
+    } else if (typeof isLotrSurface === "function" && isLotrSurface()) {
       // Lọ ánh sáng Galadriel (Phial of Galadriel) phát sáng xanh bạc quét kính!
       ctx.rotate(ws * (0.35 + Math.sin(cabCat.timer * 10.5) * 0.25));
       ctx.fillStyle = "#D8F2FF";
@@ -5465,11 +5469,17 @@ function updateAndDrawCabinetCat(dt) {
     if (typeof drawNoriLotrCloak === "function") {
       drawNoriLotrCloak(ctx, rx, ry, 0, outlineCol, cabCat.clock, true);
     }
+    if (typeof drawNoriDarthVaderSuit === "function") {
+      drawNoriDarthVaderSuit(ctx, rx, ry, 0, outlineCol, cabCat.clock, true);
+    }
     if (!cabGearDetached && typeof drawNoriWizardHat === "function") {
       drawNoriWizardHat(ctx, rx, ry, outlineCol, cabCat.clock, 0);
     }
     if (!cabGearDetached && typeof drawNoriLotrRing === "function") {
       drawNoriLotrRing(ctx, rx, ry, outlineCol, cabCat.clock, 0);
+    }
+    if (!cabGearDetached && typeof drawNoriDarthVaderHelmet === "function") {
+      drawNoriDarthVaderHelmet(ctx, 0, ry, cabCat.clock, true);
     }
     // Quay lưng về phía màn hình (đẩy mở cửa / lau kính) + đuôi nhỏ ngoe nguẩy nhịp nhàng!
     const wag = isOpening
@@ -5540,6 +5550,9 @@ function updateAndDrawCabinetCat(dt) {
     }
     if (typeof drawNoriLotrCloak === "function") {
       drawNoriLotrCloak(ctx, rx, ry, lookX, outlineCol, cabCat.clock, false);
+    }
+    if (typeof drawNoriDarthVaderSuit === "function") {
+      drawNoriDarthVaderSuit(ctx, rx, ry, lookX, outlineCol, cabCat.clock, false);
     }
     if (!cabGearDetached && typeof drawNoriWizardHat === "function") {
       drawNoriWizardHat(ctx, rx, ry, outlineCol, cabCat.clock, 0);
@@ -5887,6 +5900,40 @@ function updateAndDrawCabinetCat(dt) {
       drawNoriWizardFaceGear(ctx, pal, cabCat.clock);
     }
     ctx.restore();
+
+    if (!cabGearDetached && typeof drawNoriDarthVaderHelmet === "function") {
+      drawNoriDarthVaderHelmet(ctx, lookX, ry, cabCat.clock, false);
+    }
+
+    // Kiếm Laser Lightsaber cùng màu theme Star Wars trên tay Nori Tủ Kính!
+    if (typeof drawNoriLightsaber === "function" && typeof isSciFiSurface === "function" && isSciFiSurface()) {
+      // Khi đang nắm mép cửa kính bên phải để kéo đóng -> chuyển kiếm sang tay trái (-1) để khỏi đụng cửa!
+      const sSide =
+        isGrabbing || isPulling
+          ? -1
+          : isPouncing
+          ? (cabCat.pounceMoteSide || -1)
+          : isRunning
+          ? cabCat.dir
+          : -1;
+      const sSwing =
+        isPouncing && pJump > 0.1
+          ? sSide * (-0.42 + Math.sin(pT * 28) * 0.25)
+          : isSit && (mood === "love" || mood === "happy" || mood === "proud")
+          ? Math.sin(cabCat.clock * 14) * 0.26
+          : 0;
+      drawNoriLightsaber(ctx, {
+        rx,
+        ry,
+        side: sSide,
+        clock: cabCat.clock,
+        swing: sSwing,
+        length: 17.0,
+        moveMix: isRunning ? 1 : 0,
+        pawColor: pal.body,
+        outlineCol,
+      });
+    }
   }
 
   ctx.restore();
@@ -5928,7 +5975,7 @@ function updateAndDrawCabinetCat(dt) {
         // Quả cầu tập huấn Jedi Training Remote (Marksman-H) bay lơ lửng trêu Nori!
         const sp = getSciFiPropPalette();
         const mg = ctx.createRadialGradient(mx, my, 0.5, mx, my, 9.0);
-        mg.addColorStop(0, `rgba(${sp.coreRgb}, 0.85)`);
+        mg.addColorStop(0, `rgba(${sp.coreRgb || "255, 255, 255"}, 0.85)`);
         mg.addColorStop(0.45, `rgba(${sp.ledRgb}, 0.36)`);
         mg.addColorStop(1, `rgba(${sp.ledRgb}, 0)`);
         ctx.fillStyle = mg;
@@ -10747,4 +10794,4 @@ document.getElementById("importFileInput").addEventListener("change", async (e) 
     showToast("File sao lưu không hợp lệ hoặc quá nặng với RAM trình duyệt.");
   }
 });
-/* tusach-tabs-v63 */
+/* tusach-tabs-v64 */
