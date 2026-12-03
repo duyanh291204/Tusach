@@ -9456,12 +9456,16 @@ html[data-surface="glass"],
   --sf-cell-gap: #05070B;
 }
 
-/* 1. Nền bê-tông / thép đúc đặc lì + ma trận chấm kỹ thuật cực chìm */
+/* 1. Nền công nghiệp kỹ thuật: lưới tọa độ bản vẽ (64px) + ma trận chấm phụ (16px) + vạch sọc kỹ thuật chìm */
 html[data-surface="scifi"],
 [data-surface="scifi"] body {
   background-color: var(--sf-page);
-  background-image: radial-gradient(var(--sf-dot) 1px, transparent 1px);
-  background-size: 16px 16px;
+  background-image:
+    linear-gradient(var(--sf-dot) 1px, transparent 1px),
+    linear-gradient(90deg, var(--sf-dot) 1px, transparent 1px),
+    radial-gradient(var(--sf-dot) 1.2px, transparent 1.2px);
+  background-size: 64px 64px, 64px 64px, 16px 16px;
+  background-position: -1px -1px, -1px -1px, 0 0;
   color: var(--sf-ink);
 }
 
@@ -9570,13 +9574,32 @@ html[data-surface="scifi"],
   box-shadow: 0 3px 0 var(--sf-sh);
 }
 
-/* Thẻ KPI & Quy đổi kệ: vát chéo 45° thực thụ ở góc dưới phải + thanh nẹp đỏ/cam dày trên đỉnh */
+/* Thẻ KPI & Quy đổi kệ: vát chéo 45° thực thụ ở góc dưới phải + vẽ bù nét viền 1.5px đúng cạnh chéo */
 [data-surface="scifi"] .kpi-card,
 [data-surface="scifi"] .gift-kpi,
 [data-surface="scifi"] .phys-stat {
   border-top: 3.5px solid var(--sf-acc);
   clip-path: polygon(0 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%);
   box-shadow: none;
+}
+
+[data-surface="scifi"] .kpi-card::after,
+[data-surface="scifi"] .gift-kpi::after,
+[data-surface="scifi"] .phys-stat::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 12px;
+  height: 12px;
+  pointer-events: none;
+  z-index: 2;
+  background: linear-gradient(
+    -45deg,
+    var(--sf-border) 0px,
+    var(--sf-border) 9px,
+    transparent 9.5px
+  );
 }
 
 [data-surface="scifi"] .kpi-label,
@@ -9867,8 +9890,17 @@ html[data-surface="scifi"],
   border-bottom: none;
   background-color: var(--sf-bay);
   background-image:
-    linear-gradient(180deg, rgba(0, 0, 0, 0.22) 0%, transparent 18%),
-    repeating-linear-gradient(90deg, transparent 0px, transparent 39px, var(--sf-border-soft) 39px, var(--sf-border-soft) 40px);
+    linear-gradient(180deg, rgba(0, 0, 0, 0.24) 0%, transparent 20%),
+    repeating-linear-gradient(
+      -45deg,
+      transparent 0px,
+      transparent 10px,
+      var(--sf-dot) 10px,
+      var(--sf-dot) 11px
+    ),
+    linear-gradient(var(--sf-border-soft) 1px, transparent 1px),
+    linear-gradient(90deg, var(--sf-border-soft) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 36px 36px, 36px 36px;
   box-shadow: inset 0 8px 18px rgba(0, 0, 0, 0.28);
 }
 
@@ -10505,8 +10537,8 @@ html[data-surface="scifi"],
   <div class="toast" id="toast"></div>
   <input type="file" id="importFileInput" accept=".json,application/json" style="display:none" />
   <script src="./app-core.js?v=33"></script>
-  <script src="./app-tabs.js?v=44"></script>
+  <script src="./app-tabs.js?v=45"></script>
   <script src="./app-extras.js?v=40"></script>
 </body>
 </html>
-<!-- tusach-build-40 -->
+<!-- tusach-build-41 -->

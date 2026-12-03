@@ -1432,12 +1432,20 @@ function drawGlossyCabinetFloor(ctx, w, h, fy, fh, isDark, isMid, opts = {}) {
   const slatStep = opts.slatStep || 0;
   const glossyBoost = opts.glossyBoost || 1.0;
 
-  // 1. Bóng tối chân tường tách rõ vách đứng và mặt sàn gương nằm ngang
-  const backAo = ctx.createLinearGradient(0, fy - 16, 0, fy);
+  // 1. Chuyển tiếp chân tường mềm mại (hòa vách đứng vào mặt sàn gương giống bản Đèn bàn)
+  const backAoH = isDark || isMid ? 18 : 34;
+  const backAo = ctx.createLinearGradient(0, fy - backAoH, 0, fy);
   backAo.addColorStop(0, "rgba(0,0,0,0)");
-  backAo.addColorStop(1, isDark ? "rgba(0,0,0,0.62)" : isMid ? "rgba(2,6,14,0.64)" : "rgba(68,42,14,0.38)");
+  if (isDark) {
+    backAo.addColorStop(1, "rgba(0,0,0,0.62)");
+  } else if (isMid) {
+    backAo.addColorStop(1, "rgba(2,6,14,0.64)");
+  } else {
+    backAo.addColorStop(0.55, "rgba(138,104,60,0.10)");
+    backAo.addColorStop(1, "rgba(122,88,46,0.28)");
+  }
   ctx.fillStyle = backAo;
-  ctx.fillRect(0, fy - 16, w, 16);
+  ctx.fillRect(0, fy - backAoH, w, backAoH);
 
   ctx.save();
   ctx.beginPath();
@@ -1951,11 +1959,11 @@ function buildCabinetStaticBgUrl(themeId, stageW, stageH, surfaceId) {
     drawGlossyCabinetFloor(ctx, w, h, fy, fh, isDark, isMid, {
       slatStep: 0,
       glossyBoost: 1.05,
-      lightTop: "#9B7542",
-      lightMid1: "#BF9860",
-      lightMid2: "#D2AE76",
-      lightMid3: "#B28A52",
-      lightBot: "#8E6937",
+      lightTop: "#C6AE87",
+      lightMid1: "#D5BF9A",
+      lightMid2: "#DFCBA8",
+      lightMid3: "#CEB68E",
+      lightBot: "#B99E74",
     });
 
     const url = c.toDataURL("image/png");
@@ -2037,11 +2045,11 @@ function buildCabinetStaticBgUrl(themeId, stageW, stageH, surfaceId) {
     drawGlossyCabinetFloor(ctx, w, h, fy, fh, isDark, isMid, {
       slatStep: 0,
       glossyBoost: 1.15,
-      lightTop: "#926B39",
-      lightMid1: "#B78F56",
-      lightMid2: "#CBA56D",
-      lightMid3: "#AA8149",
-      lightBot: "#855E2F",
+      lightTop: "#C8B08A",
+      lightMid1: "#D9C39F",
+      lightMid2: "#E5D2B2",
+      lightMid3: "#D1B992",
+      lightBot: "#BA9F76",
     });
 
     const url = c.toDataURL("image/png");
@@ -8743,4 +8751,4 @@ document.getElementById("importFileInput").addEventListener("change", async (e) 
     showToast("File sao lưu không hợp lệ hoặc quá nặng với RAM trình duyệt.");
   }
 });
-/* tusach-tabs-v44 */
+/* tusach-tabs-v45 */
