@@ -161,17 +161,46 @@ a {
 
 .brand {
   display: flex;
-  align-items: baseline;
-  gap: 10px;
+  align-items: center;
+  gap: 8px;
   min-width: 0;
 }
 
 .brand-title {
-  font-size: 15px;
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 9px;
+  border-radius: 7px;
+  background: #FAF2DF;
+  border: 1px solid rgba(186, 146, 88, 0.56);
+  box-shadow:
+    inset 0 0 9px rgba(255, 253, 246, 0.90),
+    inset 0 1px 0 rgba(255, 255, 255, 0.96);
+  font-size: 13.5px;
   font-weight: 700;
   letter-spacing: 0.1em;
+  line-height: 1.25;
   text-transform: uppercase;
   white-space: nowrap;
+  color: var(--ink);
+}
+
+[data-theme="dark"] .brand-title {
+  background: #1A1918;
+  border-color: rgba(255, 244, 214, 0.28);
+  box-shadow:
+    inset 0 0 9px rgba(255, 240, 202, 0.15),
+    inset 0 1px 0 rgba(255, 248, 228, 0.28);
+  color: #F4EFE4;
+}
+
+[data-theme="midnight"] .brand-title {
+  background: #121C2C;
+  border-color: rgba(255, 255, 255, 0.28);
+  box-shadow:
+    inset 0 0 9px rgba(255, 255, 255, 0.15),
+    inset 0 1px 0 rgba(255, 255, 255, 0.30);
+  color: #F4F9FF;
 }
 
 .brand-meta {
@@ -6028,7 +6057,11 @@ body {
     padding-right: 12px;
   }
   .brand {
-    gap: 7px;
+    gap: 6px;
+  }
+  .brand-title {
+    padding: 2.5px 7px;
+    font-size: 12.5px;
   }
   #themeBtn {
     padding: 0 7px;
@@ -6761,11 +6794,6 @@ body {
   --em-bar-over: #B53E32;
   --em-txt-emboss: 0 1px 0 rgba(255, 253, 248, 0.88);
   --em-frame-bg: #F6ECD9;
-  --em-led-bar: linear-gradient(90deg, rgba(255, 250, 232, 0.25) 0%, rgba(255, 252, 240, 0.96) 22%, #FFFDF8 50%, rgba(255, 252, 240, 0.96) 78%, rgba(255, 250, 232, 0.25) 100%);
-  --em-led-glow: rgba(255, 250, 230, 0.86);
-  --em-led-mid: rgba(252, 232, 180, 0.44);
-  --em-led-wash: rgba(244, 212, 144, 0.16);
-  --em-led-shadow: 0 2px 10px rgba(255, 242, 198, 0.78);
 }
 
 [data-theme="dark"][data-surface="emboss"] {
@@ -6795,11 +6823,6 @@ body {
   --em-bar-over: #C95248;
   --em-txt-emboss: 0 -1px 0 rgba(0, 0, 0, 0.85);
   --em-frame-bg: #201E1B;
-  --em-led-bar: linear-gradient(90deg, rgba(255, 220, 150, 0.14) 0%, rgba(255, 238, 198, 0.88) 22%, #FFF7E0 50%, rgba(255, 238, 198, 0.88) 78%, rgba(255, 220, 150, 0.14) 100%);
-  --em-led-glow: rgba(255, 236, 188, 0.44);
-  --em-led-mid: rgba(240, 196, 114, 0.20);
-  --em-led-wash: rgba(214, 162, 78, 0.068);
-  --em-led-shadow: 0 2px 12px rgba(255, 214, 134, 0.46);
 }
 
 [data-theme="midnight"][data-surface="emboss"] {
@@ -6829,11 +6852,6 @@ body {
   --em-bar-over: #CF5A54;
   --em-txt-emboss: 0 -1px 0 rgba(2, 6, 14, 0.88);
   --em-frame-bg: #162235;
-  --em-led-bar: linear-gradient(90deg, rgba(186, 220, 255, 0.14) 0%, rgba(228, 244, 255, 0.90) 22%, #F5FAFF 50%, rgba(228, 244, 255, 0.90) 78%, rgba(186, 220, 255, 0.14) 100%);
-  --em-led-glow: rgba(226, 242, 255, 0.42);
-  --em-led-mid: rgba(176, 214, 252, 0.19);
-  --em-led-wash: rgba(138, 186, 240, 0.065);
-  --em-led-shadow: 0 2px 12px rgba(184, 222, 255, 0.44);
 }
 
 /* 1. Nền giấy cotton dệt chéo siêu mịn (pure CSS, 0 SVG filter) */
@@ -6867,11 +6885,19 @@ html[data-surface="emboss"],
 }
 
 [data-surface="emboss"] .brand-title {
-  letter-spacing: 0.14em;
+  padding: 3px 9px 3px 8px;
+  border-radius: 8px;
+  background: var(--em-btn);
+  border: 1px solid var(--em-border);
+  border-left: 3px solid var(--em-accent-dot);
+  box-shadow:
+    2.5px 3px 6px var(--em-lo),
+    -2px -2px 5px var(--em-hi),
+    inset 1px 1px 0 var(--em-hi);
+  letter-spacing: 0.12em;
   font-weight: 700;
+  color: var(--ink);
   text-shadow: var(--em-txt-emboss);
-  padding-left: 8px;
-  border-left: 2.5px solid var(--em-accent-dot);
 }
 
 [data-surface="emboss"] .brand-meta {
@@ -7429,9 +7455,6 @@ html[data-surface="emboss"],
 
 [data-surface="emboss"] .shelf-bay-cavity {
   background-color: var(--em-shelf-cav);
-  background-image:
-    radial-gradient(ellipse 46% 18px at 50% 0%, var(--em-led-glow) 0%, var(--em-led-mid) 52%, transparent 100%),
-    radial-gradient(ellipse 56% 155px at 50% 0%, var(--em-led-mid) 0%, var(--em-led-wash) 48%, transparent 100%);
   border-radius: 10px 10px 0 0;
   border: 1px solid var(--em-border);
   border-bottom: none;
@@ -7441,23 +7464,8 @@ html[data-surface="emboss"],
     inset -2px 0 6px var(--em-hi);
 }
 
-/* Khe đèn LED hắt âm trần kiểu phòng trưng bày (mềm dịu, đồng bộ khối dập chìm) */
-[data-surface="emboss"] .shelf-bay-cavity::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: 8%;
-  right: 8%;
-  height: 3.5px;
-  border-radius: 0 0 99px 99px;
-  background: var(--em-led-bar);
-  box-shadow: var(--em-led-shadow);
-  pointer-events: none;
-  z-index: 1;
-}
-
 [data-surface="emboss"] .shelf-bay-meta.is-floating {
-  padding: 10px 9px 4px;
+  padding: 8px 9px 4px;
 }
 
 [data-surface="emboss"] .shelf-bay-meta.is-floating span:first-child {
@@ -8393,13 +8401,13 @@ html[data-surface="manga"],
   border-right: 2px solid var(--mg-ink);
 }
 
-/* Thanh đèn LED viền mực cứng + chùm sáng spotlight hình thang đồ họa chuẩn Comic */
+/* Thanh đèn LED viền mực cứng dài hơn + chùm sáng spotlight hình thang đồ họa chuẩn Comic */
 [data-surface="manga"] .shelf-bay-cavity::before {
   content: "";
   position: absolute;
   top: 0;
-  left: 16%;
-  right: 16%;
+  left: 5%;
+  right: 5%;
   height: 6px;
   background: var(--mg-led-bar);
   border: 2px solid var(--mg-ink);
@@ -8414,7 +8422,7 @@ html[data-surface="manga"],
   content: "";
   position: absolute;
   inset: 0;
-  clip-path: polygon(16% 0%, 84% 0%, 98% 100%, 2% 100%);
+  clip-path: polygon(5% 0%, 95% 0%, 100% 100%, 0% 100%);
   background:
     linear-gradient(112deg, transparent 22%, var(--mg-led-streak) 22%, var(--mg-led-streak) 28%, transparent 28%, transparent 33%, var(--mg-led-streak) 33%, var(--mg-led-streak) 35.5%, transparent 35.5%),
     linear-gradient(180deg, var(--mg-led-beam) 0%, var(--mg-led-beam-end) 88%, transparent 100%);
@@ -8823,8 +8831,14 @@ html[data-surface="glass"],
 }
 
 [data-surface="glass"] .brand-title {
-  letter-spacing: 0.13em;
+  padding: 3px 10px;
+  border-radius: 10px;
+  background: var(--gl-btn-bg);
+  border: 1px solid var(--gl-pill-border);
+  box-shadow: var(--gl-btn-shadow);
+  letter-spacing: 0.12em;
   font-weight: 700;
+  color: var(--ink);
 }
 
 [data-surface="glass"] .brand-meta {
@@ -9639,18 +9653,24 @@ html[data-surface="scifi"],
 [data-surface="scifi"] .brand-title {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
+  gap: 6px;
+  padding: 3px 9px 3px 7px;
+  border-radius: 2px;
+  background: var(--sf-slab-2);
+  border: 1.5px solid var(--sf-border);
+  border-left: 3px solid var(--sf-acc);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 2px 0 var(--sf-sh);
   font-family: "IBM Plex Mono", "Be Vietnam Pro", monospace;
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 700;
-  letter-spacing: 0.16em;
+  letter-spacing: 0.14em;
   color: var(--sf-ink);
 }
 
 [data-surface="scifi"] .brand-title::before {
   content: "";
-  width: 8px;
-  height: 8px;
+  width: 6px;
+  height: 6px;
   border-radius: 1px;
   background: var(--sf-acc);
   flex-shrink: 0;
@@ -10745,8 +10765,8 @@ html[data-surface="scifi"],
   <div class="toast" id="toast"></div>
   <input type="file" id="importFileInput" accept=".json,application/json" style="display:none" />
   <script src="./app-core.js?v=35"></script>
-  <script src="./app-tabs.js?v=46"></script>
+  <script src="./app-tabs.js?v=47"></script>
   <script src="./app-extras.js?v=42"></script>
 </body>
 </html>
-<!-- tusach-build-43 -->
+<!-- tusach-build-44 -->
