@@ -9570,11 +9570,11 @@ html[data-surface="glass"],
   --sf-bay-mid: #0B1528;
   --sf-bay-bot: #060C18;
   --sf-plank-grad: linear-gradient(180deg, #253B5E 0%, #16253E 48%, #0B1424 100%);
-  --sf-led-core: #E6F6FF;
-  --sf-led-halo: rgba(102, 204, 255, 0.64);
-  --sf-led-acc-halo: rgba(255, 46, 84, 0.36);
-  --sf-led-beam-a: rgba(110, 206, 255, 0.24);
-  --sf-led-beam-b: rgba(56, 148, 255, 0.09);
+  --sf-led-core: #FFE6EC;
+  --sf-led-halo: rgba(255, 46, 84, 0.78);
+  --sf-led-acc-halo: rgba(255, 46, 84, 0.50);
+  --sf-led-beam-a: rgba(255, 46, 84, 0.32);
+  --sf-led-beam-b: rgba(196, 26, 68, 0.13);
   --sf-cell-green: #22C292;
   --sf-cell-warn: #F0A82E;
   --sf-cell-over: #FF2E54;
@@ -10081,39 +10081,54 @@ html[data-surface="scifi"],
     inset -14px 0 22px rgba(0, 0, 0, 0.30);
 }
 
-/* Thanh đèn LED âm trần khoang tàu siêu mảnh, sáng mượt & sang trọng */
+/* Thanh đèn LED âm trần khoang tàu trải rộng toàn khoang, sáng mượt & sang trọng */
 [data-surface="scifi"] .shelf-bay-cavity::before {
   content: "";
   position: absolute;
   top: 0;
   left: 50%;
   transform: translateX(-50%);
-  width: min(62%, 340px);
+  width: 92%;
   height: 3.5px;
   border-radius: 0 0 4px 4px;
   background: linear-gradient(
     90deg,
     transparent 0%,
-    var(--sf-acc) 8%,
-    var(--sf-led-core) 24%,
-    var(--sf-led-core) 76%,
-    var(--sf-acc) 92%,
+    var(--sf-acc) 6%,
+    var(--sf-led-core) 18%,
+    var(--sf-led-core) 82%,
+    var(--sf-acc) 94%,
     transparent 100%
   );
   box-shadow:
-    0 2px 12px var(--sf-led-halo),
-    0 5px 24px var(--sf-led-acc-halo);
+    0 2px 14px var(--sf-led-halo),
+    0 6px 28px var(--sf-led-acc-halo);
   pointer-events: none;
   z-index: 3;
 }
 
-/* Luồng ánh sáng tỏa mềm tròn đều từ đèn trần xuống các gáy truyện (KHÔNG cắt góc tam giác cứng!) */
+/* Riêng Xanh đêm: blend dải đèn đỏ crimson mượt trên thanh LED */
+[data-theme="midnight"][data-surface="scifi"] .shelf-bay-cavity::before {
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 46, 84, 0.72) 5%,
+    #FF2E54 15%,
+    #FFD6DF 34%,
+    #FFD6DF 66%,
+    #FF2E54 85%,
+    rgba(255, 46, 84, 0.72) 95%,
+    transparent 100%
+  );
+}
+
+/* Luồng ánh sáng tỏa rộng & mềm đều xuống toàn bộ các gáy truyện */
 [data-surface="scifi"] .shelf-bay-cavity::after {
   content: "";
   position: absolute;
   inset: 0;
   background:
-    radial-gradient(ellipse 68% 125px at 50% 0%, var(--sf-led-beam-a) 0%, var(--sf-led-beam-b) 48%, transparent 86%);
+    radial-gradient(ellipse 94% 145px at 50% 0%, var(--sf-led-beam-a) 0%, var(--sf-led-beam-b) 50%, transparent 88%);
   pointer-events: none;
   z-index: 0;
 }
@@ -10411,47 +10426,53 @@ html[data-surface="scifi"],
 
 
 /* ----------------------------------------------------------------------------
-   12E. KIỂU 5 — PHÙ THỦY HOGWARTS (MINALIMA EDITION · NẾN BAY · DẤU SÁP TRÒN)
-   - Giấy ấm  -> Bản đồ Đạo tặc & Nhật báo Tiên tri (Giấy da cổ + Viền đồng đôi + Đỏ rượu Gryffindor)
-   - Đèn bàn  -> Phòng Sinh hoạt chung Gryffindor / Thư viện Cấm (Gỗ sồi cháy + Bìa da tối + Hổ phách)
-   - Xanh đêm -> Tháp Thiên văn / Đại Sảnh Đường Đêm (Đêm sao xanh mực + Đồng ánh kim + Bùa Lumos)
-   - Kệ sách: Lòng kệ gỗ sồi tối sâu + Nến bay phủ đều 100% chiều rộng + Gáy bọc da cổ mạ chữ vàng
-   - Dấu FULL: Con dấu sáp tròn Hogwarts dập nổi 3D (Wax Seal) kèm viền chỉ vàng đứt nét
-   - Chi tiêu: 4 thẻ KPI điểm xuyết 4 Nhà Hogwarts + Số thẳng hàng (lining-nums) + Ống Độc Dược Pha Lê
+   12E. KIỂU 5 — PHÙ THỦY HOGWARTS (MARAUDER'S MAP · DEATHLY HALLOWS · 4 NHÀ)
+   - Giấy ấm  -> Bản đồ Đạo tặc (Giấy da cổ có dấu chân bước đi, Bảo bối Tử thần, Snitch & Tia chớp ⚡)
+   - Đèn bàn  -> Phòng Sinh hoạt chung Gryffindor / Thư viện Cấm (Gỗ sồi tối + Hổ phách lò sưởi)
+   - Xanh đêm -> Tháp Thiên văn & Đại Sảnh Đường Đêm (Đêm sao xanh mực + Blend ánh sáng Lumos)
+   - Bỏ toàn bộ nến rối mắt -> Thay bằng Blend ánh sáng phép thuật mượt trên Kệ sách & Tủ kính 3D
+   - Đậm chất Harry Potter: Biểu tượng Bảo bối Tử thần trên Logo, Tiêu đề, Ván kệ, & Con dấu tách đôi 2 cánh Cửa Tủ kính!
+   - Dấu FULL tròn kiểu con dấu sáp đỏ Hogwarts (Wax Seal) + 4 huy hiệu Nhà Hogwarts (G · H · S · R) ở Chi tiêu
    ---------------------------------------------------------------------------- */
 
 [data-surface="wizard"] {
   --wz-serif: "Cormorant Garamond", Georgia, "Times New Roman", serif;
-  --wz-page: #EAE0C8;
-  --wz-bg-svg: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22360%22%20height%3D%22360%22%20viewBox%3D%220%200%20360%20360%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22rgba%28128%2C88%2C36%2C0.095%29%22%20stroke-width%3D%220.9%22%3E%3Ccircle%20cx%3D%22180%22%20cy%3D%22180%22%20r%3D%22118%22%2F%3E%3Ccircle%20cx%3D%22180%22%20cy%3D%22180%22%20r%3D%22112%22%20stroke-dasharray%3D%223%206%22%2F%3E%3Ccircle%20cx%3D%22180%22%20cy%3D%22180%22%20r%3D%2256%22%2F%3E%3Cpath%20d%3D%22M180%2042%20V72%20M180%20288%20V318%20M42%20180%20H72%20M288%20180%20H318%22%2F%3E%3Cpath%20d%3D%22M96%2096%20L116%20116%20M244%20244%20L264%20264%20M264%2096%20L244%20116%20M116%20244%20L96%20264%22%2F%3E%3Cpath%20d%3D%22M0%200%20L28%2028%20M360%200%20L332%2028%20M0%20360%20L28%20332%20M360%20360%20L332%20332%22%2F%3E%3Ccircle%20cx%3D%220%22%20cy%3D%220%22%20r%3D%2246%22%20stroke-dasharray%3D%222%207%22%2F%3E%3Ccircle%20cx%3D%22360%22%20cy%3D%220%22%20r%3D%2246%22%20stroke-dasharray%3D%222%207%22%2F%3E%3Ccircle%20cx%3D%220%22%20cy%3D%22360%22%20r%3D%2246%22%20stroke-dasharray%3D%222%207%22%2F%3E%3Ccircle%20cx%3D%22360%22%20cy%3D%22360%22%20r%3D%2246%22%20stroke-dasharray%3D%222%207%22%2F%3E%3C%2Fg%3E%3Cg%20fill%3D%22rgba%28150%2C104%2C38%2C0.16%29%22%3E%3Cpath%20d%3D%22M180%20171%20L182%20178%20L189%20180%20L182%20182%20L180%20189%20L178%20182%20L171%20180%20L178%20178%20Z%22%2F%3E%3Cpath%20d%3D%22M64%2060%20L65.2%2063.8%20L69%2065%20L65.2%2066.2%20L64%2070%20L62.8%2066.2%20L59%2065%20L62.8%2063.8%20Z%22%2F%3E%3Cpath%20d%3D%22M296%20290%20L297.2%20293.8%20L301%20295%20L297.2%20296.2%20L296%20300%20L294.8%20296.2%20L291%20295%20L294.8%20293.8%20Z%22%2F%3E%3Ccircle%20cx%3D%22298%22%20cy%3D%2268%22%20r%3D%221.4%22%2F%3E%3Ccircle%20cx%3D%2262%22%20cy%3D%22292%22%20r%3D%221.4%22%2F%3E%3Ccircle%20cx%3D%22180%22%20cy%3D%2230%22%20r%3D%221.6%22%2F%3E%3Ccircle%20cx%3D%22180%22%20cy%3D%22330%22%20r%3D%221.6%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E");
-  --wz-edge-vig: rgba(102, 68, 28, 0.16);
-  --wz-top-glow: rgba(255, 248, 224, 0.65);
+  --wz-page: #EAE0C6;
+  --wz-bg-svg: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22320%22%20height%3D%22320%22%20viewBox%3D%220%200%20320%20320%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22rgba%2898%2C60%2C24%2C0.135%29%22%20stroke-width%3D%221.25%22%20stroke-linejoin%3D%22round%22%20stroke-linecap%3D%22round%22%3E%3Cpolygon%20points%3D%2284%2C48%2052%2C104%20116%2C104%22%2F%3E%3Ccircle%20cx%3D%2284%22%20cy%3D%2285.5%22%20r%3D%2218.2%22%2F%3E%3Cline%20x1%3D%2284%22%20y1%3D%2248%22%20x2%3D%2284%22%20y2%3D%22104%22%2F%3E%3Ccircle%20cx%3D%2284%22%20cy%3D%2282%22%20r%3D%2242%22%20stroke%3D%22rgba%2898%2C60%2C24%2C0.135%29%22%20stroke-width%3D%220.7%22%20stroke-dasharray%3D%222%206%22%20opacity%3D%220.72%22%2F%3E%3C%2Fg%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22rgba%2898%2C60%2C24%2C0.135%29%22%20stroke-width%3D%221.15%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Ccircle%20cx%3D%22236%22%20cy%3D%22226%22%20r%3D%228.5%22%2F%3E%3Cpath%20d%3D%22M230%20223%20Q236%20226%20242%20223%20M230%20229%20Q236%20226%20242%20229%22%20stroke-width%3D%220.8%22%2F%3E%3Cpath%20d%3D%22M227%20224%20Q206%20208%20188%20214%20Q200%20222%20212%20224%20Q198%20225%20192%20230%20Q208%20231%20227%20228%22%2F%3E%3Cpath%20d%3D%22M245%20224%20Q266%20208%20284%20214%20Q272%20222%20260%20224%20Q274%20225%20280%20230%20Q264%20231%20245%20228%22%2F%3E%3C%2Fg%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22rgba%28138%2C34%2C34%2C0.16%29%22%20stroke-width%3D%221.3%22%20stroke-linejoin%3D%22round%22%20stroke-linecap%3D%22round%22%3E%3Cpolyline%20points%3D%22252%2C54%20240%2C72%20249%2C72%20237%2C92%22%2F%3E%3Cpolyline%20points%3D%2274%2C226%2064%2C242%2072%2C242%2062%2C258%22%20opacity%3D%220.85%22%2F%3E%3C%2Fg%3E%3Cg%20fill%3D%22rgba%2898%2C60%2C24%2C0.135%29%22%3E%3Cg%20transform%3D%22translate%28148%2C150%29%20rotate%28-26%29%22%3E%3Cellipse%20cx%3D%220%22%20cy%3D%220%22%20rx%3D%224.2%22%20ry%3D%221.8%22%2F%3E%3Ccircle%20cx%3D%22-5.5%22%20cy%3D%220%22%20r%3D%221.4%22%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%22translate%28166%2C149%29%20rotate%28-22%29%22%3E%3Cellipse%20cx%3D%220%22%20cy%3D%220%22%20rx%3D%224.2%22%20ry%3D%221.8%22%2F%3E%3Ccircle%20cx%3D%22-5.5%22%20cy%3D%220%22%20r%3D%221.4%22%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%22translate%28178%2C133%29%20rotate%28-28%29%22%3E%3Cellipse%20cx%3D%220%22%20cy%3D%220%22%20rx%3D%224.2%22%20ry%3D%221.8%22%2F%3E%3Ccircle%20cx%3D%22-5.5%22%20cy%3D%220%22%20r%3D%221.4%22%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%22translate%28197%2C131%29%20rotate%28-24%29%22%3E%3Cellipse%20cx%3D%220%22%20cy%3D%220%22%20rx%3D%224.2%22%20ry%3D%221.8%22%2F%3E%3Ccircle%20cx%3D%22-5.5%22%20cy%3D%220%22%20r%3D%221.4%22%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%22translate%28209%2C115%29%20rotate%28-30%29%22%3E%3Cellipse%20cx%3D%220%22%20cy%3D%220%22%20rx%3D%224.2%22%20ry%3D%221.8%22%2F%3E%3Ccircle%20cx%3D%22-5.5%22%20cy%3D%220%22%20r%3D%221.4%22%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%22translate%28114%2C274%29%20rotate%2818%29%22%3E%3Cellipse%20cx%3D%220%22%20cy%3D%220%22%20rx%3D%224.0%22%20ry%3D%221.7%22%2F%3E%3Ccircle%20cx%3D%22-5.2%22%20cy%3D%220%22%20r%3D%221.3%22%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%22translate%28131%2C286%29%20rotate%2822%29%22%3E%3Cellipse%20cx%3D%220%22%20cy%3D%220%22%20rx%3D%224.0%22%20ry%3D%221.7%22%2F%3E%3Ccircle%20cx%3D%22-5.2%22%20cy%3D%220%22%20r%3D%221.3%22%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%22translate%28146%2C282%29%20rotate%2814%29%22%3E%3Cellipse%20cx%3D%220%22%20cy%3D%220%22%20rx%3D%224.0%22%20ry%3D%221.7%22%2F%3E%3Ccircle%20cx%3D%22-5.2%22%20cy%3D%220%22%20r%3D%221.3%22%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%22translate%28163%2C294%29%20rotate%2818%29%22%3E%3Cellipse%20cx%3D%220%22%20cy%3D%220%22%20rx%3D%224.0%22%20ry%3D%221.7%22%2F%3E%3Ccircle%20cx%3D%22-5.2%22%20cy%3D%220%22%20r%3D%221.3%22%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%22translate%2822%2C172%29%20rotate%2848%29%22%3E%3Cellipse%20cx%3D%220%22%20cy%3D%220%22%20rx%3D%223.8%22%20ry%3D%221.6%22%2F%3E%3Ccircle%20cx%3D%22-5.0%22%20cy%3D%220%22%20r%3D%221.2%22%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%22translate%2836%2C192%29%20rotate%2852%29%22%3E%3Cellipse%20cx%3D%220%22%20cy%3D%220%22%20rx%3D%223.8%22%20ry%3D%221.6%22%2F%3E%3Ccircle%20cx%3D%22-5.0%22%20cy%3D%220%22%20r%3D%221.2%22%2F%3E%3C%2Fg%3E%3C%2Fg%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22rgba%2898%2C60%2C24%2C0.135%29%22%20stroke-width%3D%220.75%22%20stroke-dasharray%3D%222%205%22%20opacity%3D%220.65%22%3E%3Cpath%20d%3D%22M138%20158%20Q174%20136%20220%20110%22%2F%3E%3Cpath%20d%3D%22M104%20270%20Q138%20286%20174%20296%22%2F%3E%3C%2Fg%3E%3Cg%20fill%3D%22rgba%28162%2C108%2C28%2C0.22%29%22%3E%3Cpath%20d%3D%22M164%2042%20L165.4%2046.6%20L170%2048%20L165.4%2049.4%20L164%2054%20L162.6%2049.4%20L158%2048%20L162.6%2046.6%20Z%22%2F%3E%3Cpath%20d%3D%22M286%20154%20L287.3%20158.7%20L292%20160%20L287.3%20161.3%20L286%20166%20L284.7%20161.3%20L280%20160%20L284.7%20158.7%20Z%22%2F%3E%3Cpath%20d%3D%22M36%20286%20L37.2%20289.8%20L41%20291%20L37.2%20292.2%20L36%20296%20L34.8%20292.2%20L31%20291%20L34.8%20289.8%20Z%22%2F%3E%3Ccircle%20cx%3D%22196%22%20cy%3D%2276%22%20r%3D%221.3%22%2F%3E%3Ccircle%20cx%3D%22132%22%20cy%3D%22212%22%20r%3D%221.4%22%2F%3E%3Ccircle%20cx%3D%22294%22%20cy%3D%2234%22%20r%3D%221.2%22%2F%3E%3Ccircle%20cx%3D%2224%22%20cy%3D%2236%22%20r%3D%221.2%22%2F%3E%3Ccircle%20cx%3D%22296%22%20cy%3D%22296%22%20r%3D%221.3%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E");
+  --wz-hallows-hi: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20width%3D%2224%22%20height%3D%2224%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23F4D484%22%20stroke-width%3D%222.1%22%20stroke-linejoin%3D%22round%22%20stroke-linecap%3D%22round%22%3E%3Cpolygon%20points%3D%2212%2C2.5%202.5%2C20.5%2021.5%2C20.5%22%2F%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2214.5%22%20r%3D%225.6%22%2F%3E%3Cline%20x1%3D%2212%22%20y1%3D%222.5%22%20x2%3D%2212%22%20y2%3D%2220.5%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E");
+  --wz-hallows-gold: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20width%3D%2224%22%20height%3D%2224%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23C8953A%22%20stroke-width%3D%222.1%22%20stroke-linejoin%3D%22round%22%20stroke-linecap%3D%22round%22%3E%3Cpolygon%20points%3D%2212%2C2.5%202.5%2C20.5%2021.5%2C20.5%22%2F%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2214.5%22%20r%3D%225.6%22%2F%3E%3Cline%20x1%3D%2212%22%20y1%3D%222.5%22%20x2%3D%2212%22%20y2%3D%2220.5%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E");
+  --wz-door-seal: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20112%20112%22%20width%3D%22112%22%20height%3D%22112%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22rgba%28224%2C178%2C86%2C0.42%29%22%20stroke-width%3D%221.3%22%3E%3Ccircle%20cx%3D%2256%22%20cy%3D%2256%22%20r%3D%2250%22%2F%3E%3Ccircle%20cx%3D%2256%22%20cy%3D%2256%22%20r%3D%2244%22%20stroke-dasharray%3D%223%205%22%2F%3E%3Cpath%20d%3D%22M56%203%20V11%20M56%20101%20V109%20M3%2056%20H11%20M101%2056%20H109%22%2F%3E%3C%2Fg%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22rgba%28242%2C202%2C114%2C0.72%29%22%20stroke-width%3D%222.3%22%20stroke-linejoin%3D%22round%22%20stroke-linecap%3D%22round%22%3E%3Cpolygon%20points%3D%2256%2C19%2024%2C78%2088%2C78%22%2F%3E%3Ccircle%20cx%3D%2256%22%20cy%3D%2258.5%22%20r%3D%2218.8%22%2F%3E%3Cline%20x1%3D%2256%22%20y1%3D%2219%22%20x2%3D%2256%22%20y2%3D%2278%22%2F%3E%3C%2Fg%3E%3Cg%20fill%3D%22rgba%28242%2C202%2C114%2C0.72%29%22%3E%3Cpath%20d%3D%22M56%2010%20L57.2%2013.8%20L61%2015%20L57.2%2016.2%20L56%2020%20L54.8%2016.2%20L51%2015%20L54.8%2013.8%20Z%22%2F%3E%3Ccircle%20cx%3D%2218%22%20cy%3D%2256%22%20r%3D%221.8%22%2F%3E%3Ccircle%20cx%3D%2294%22%20cy%3D%2256%22%20r%3D%221.8%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E");
+  --wz-edge-vig: rgba(92, 56, 20, 0.22);
+  --wz-top-glow: rgba(255, 246, 214, 0.72);
   --wz-card: linear-gradient(180deg, #FCF5E4 0%, #EFE2C4 100%);
   --wz-card-solid: #F5E9CE;
   --wz-well: #DFCFA9;
   --wz-ink: #2A190F;
   --wz-muted: #694D34;
   --wz-gold: #B8862E;
-  --wz-gold-hi: #E8C574;
+  --wz-gold-hi: #F0CE78;
   --wz-gold-soft: rgba(168, 118, 40, 0.44);
-  --wz-ink-border: rgba(62, 38, 18, 0.34);
+  --wz-ink-border: rgba(62, 38, 18, 0.36);
   --wz-wax: #761A1E;
   --wz-wax-hi: #A8282D;
   --wz-wax-deep: #4A0D10;
   --wz-wax-ink: #FFF5DC;
   --wz-chrome: rgba(235, 224, 198, 0.92);
-  --wz-sh: rgba(58, 36, 14, 0.18);
-  /* Lòng kệ luôn tối gỗ óc chó để dàn nến bay & bìa sách rực sáng kể cả khi bật Giấy ấm! */
-  --wz-bay-top: #1B100A;
-  --wz-bay-mid: #28180E;
-  --wz-bay-bot: #190F09;
+  --wz-sh: rgba(58, 36, 14, 0.20);
+  /* Lòng kệ gỗ sồi cổ tối sâu + Blend ánh sáng vàng hổ phách mượt (KHÔNG còn nến!) */
+  --wz-bay-top: #180E08;
+  --wz-bay-mid: #27170E;
+  --wz-bay-bot: #160D07;
   --wz-bay-slat: rgba(255, 230, 182, 0.045);
+  --wz-light-core: #FFF2C6;
+  --wz-light-edge: #D99528;
+  --wz-light-halo: rgba(255, 208, 102, 0.68);
+  --wz-light-a: rgba(255, 218, 128, 0.40);
+  --wz-light-b: rgba(222, 152, 54, 0.17);
   --wz-candle-glow: rgba(255, 214, 118, 0.44);
-  --wz-candle-beam: rgba(255, 192, 86, 0.16);
-  --wz-candles-svg: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22240%22%20height%3D%2248%22%20viewBox%3D%220%200%20240%2048%22%3E%3Cdefs%3E%3CradialGradient%20id%3D%22h%22%20cx%3D%2250%25%22%20cy%3D%2250%25%22%20r%3D%2250%25%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23FFD56B%22%20stop-opacity%3D%220.88%22%2F%3E%3Cstop%20offset%3D%2242%25%22%20stop-color%3D%22%23FFD56B%22%20stop-opacity%3D%220.30%22%2F%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23FFD56B%22%20stop-opacity%3D%220%22%2F%3E%3C%2FradialGradient%3E%3C%2Fdefs%3E%3Ccircle%20cx%3D%2224%22%20cy%3D%2212.5%22%20r%3D%2214%22%20fill%3D%22url%28%23h%29%22%2F%3E%3Crect%20x%3D%2221.7%22%20y%3D%2217%22%20width%3D%224.6%22%20height%3D%2217%22%20rx%3D%221.2%22%20fill%3D%22%23FFF5DC%22%2F%3E%3Crect%20x%3D%2224.4%22%20y%3D%2217%22%20width%3D%221.9%22%20height%3D%2217%22%20rx%3D%220.7%22%20fill%3D%22%23C2995A%22%20opacity%3D%220.45%22%2F%3E%3Cpath%20d%3D%22M21.7%2019%20Q22.7%2023.2%2023.5%2019.6%22%20fill%3D%22%23FFF5DC%22%2F%3E%3Cpath%20d%3D%22M24%207.8%20Q27.2%2013.6%2024%2016.2%20Q20.8%2013.6%2024%207.8Z%22%20fill%3D%22%23FFB32C%22%2F%3E%3Cellipse%20cx%3D%2224%22%20cy%3D%2213.5%22%20rx%3D%221.05%22%20ry%3D%222.3%22%20fill%3D%22%23FFFFFF%22%2F%3E%3Ccircle%20cx%3D%2272%22%20cy%3D%226.5%22%20r%3D%2214%22%20fill%3D%22url%28%23h%29%22%2F%3E%3Crect%20x%3D%2269.7%22%20y%3D%2211%22%20width%3D%224.6%22%20height%3D%2221%22%20rx%3D%221.2%22%20fill%3D%22%23FFF5DC%22%2F%3E%3Crect%20x%3D%2272.4%22%20y%3D%2211%22%20width%3D%221.9%22%20height%3D%2221%22%20rx%3D%220.7%22%20fill%3D%22%23C2995A%22%20opacity%3D%220.45%22%2F%3E%3Cpath%20d%3D%22M69.7%2013%20Q70.7%2017.2%2071.5%2013.6%22%20fill%3D%22%23FFF5DC%22%2F%3E%3Cpath%20d%3D%22M72%201.8%20Q75.2%207.6%2072%2010.2%20Q68.8%207.6%2072%201.8Z%22%20fill%3D%22%23FFB32C%22%2F%3E%3Cellipse%20cx%3D%2272%22%20cy%3D%227.5%22%20rx%3D%221.05%22%20ry%3D%222.3%22%20fill%3D%22%23FFFFFF%22%2F%3E%3Ccircle%20cx%3D%22120%22%20cy%3D%2210.5%22%20r%3D%2214%22%20fill%3D%22url%28%23h%29%22%2F%3E%3Crect%20x%3D%22117.7%22%20y%3D%2215%22%20width%3D%224.6%22%20height%3D%2218%22%20rx%3D%221.2%22%20fill%3D%22%23FFF5DC%22%2F%3E%3Crect%20x%3D%22120.4%22%20y%3D%2215%22%20width%3D%221.9%22%20height%3D%2218%22%20rx%3D%220.7%22%20fill%3D%22%23C2995A%22%20opacity%3D%220.45%22%2F%3E%3Cpath%20d%3D%22M117.7%2017%20Q118.7%2021.2%20119.5%2017.6%22%20fill%3D%22%23FFF5DC%22%2F%3E%3Cpath%20d%3D%22M120%205.8%20Q123.2%2011.6%20120%2014.2%20Q116.8%2011.6%20120%205.8Z%22%20fill%3D%22%23FFB32C%22%2F%3E%3Cellipse%20cx%3D%22120%22%20cy%3D%2211.5%22%20rx%3D%221.05%22%20ry%3D%222.3%22%20fill%3D%22%23FFFFFF%22%2F%3E%3Ccircle%20cx%3D%22168%22%20cy%3D%225.5%22%20r%3D%2214%22%20fill%3D%22url%28%23h%29%22%2F%3E%3Crect%20x%3D%22165.7%22%20y%3D%2210%22%20width%3D%224.6%22%20height%3D%2222%22%20rx%3D%221.2%22%20fill%3D%22%23FFF5DC%22%2F%3E%3Crect%20x%3D%22168.4%22%20y%3D%2210%22%20width%3D%221.9%22%20height%3D%2222%22%20rx%3D%220.7%22%20fill%3D%22%23C2995A%22%20opacity%3D%220.45%22%2F%3E%3Cpath%20d%3D%22M165.7%2012%20Q166.7%2016.2%20167.5%2012.6%22%20fill%3D%22%23FFF5DC%22%2F%3E%3Cpath%20d%3D%22M168%200.8%20Q171.2%206.6%20168%209.2%20Q164.8%206.6%20168%200.8Z%22%20fill%3D%22%23FFB32C%22%2F%3E%3Cellipse%20cx%3D%22168%22%20cy%3D%226.5%22%20rx%3D%221.05%22%20ry%3D%222.3%22%20fill%3D%22%23FFFFFF%22%2F%3E%3Ccircle%20cx%3D%22216%22%20cy%3D%2211.5%22%20r%3D%2214%22%20fill%3D%22url%28%23h%29%22%2F%3E%3Crect%20x%3D%22213.7%22%20y%3D%2216%22%20width%3D%224.6%22%20height%3D%2217%22%20rx%3D%221.2%22%20fill%3D%22%23FFF5DC%22%2F%3E%3Crect%20x%3D%22216.4%22%20y%3D%2216%22%20width%3D%221.9%22%20height%3D%2217%22%20rx%3D%220.7%22%20fill%3D%22%23C2995A%22%20opacity%3D%220.45%22%2F%3E%3Cpath%20d%3D%22M213.7%2018%20Q214.7%2022.2%20215.5%2018.6%22%20fill%3D%22%23FFF5DC%22%2F%3E%3Cpath%20d%3D%22M216%206.8%20Q219.2%2012.6%20216%2015.2%20Q212.8%2012.6%20216%206.8Z%22%20fill%3D%22%23FFB32C%22%2F%3E%3Cellipse%20cx%3D%22216%22%20cy%3D%2212.5%22%20rx%3D%221.05%22%20ry%3D%222.3%22%20fill%3D%22%23FFFFFF%22%2F%3E%3C%2Fsvg%3E");
   --wz-plank: linear-gradient(180deg, #623E20 0%, #432813 54%, #2B180B 100%);
   --wz-brass: linear-gradient(180deg, #F0CE7E 0%, #B88530 56%, #7A5418 100%);
-  /* Đầu gáy & nhãn tầng bọc da sô-cô-la cổ mạ chữ vàng (hết đỏ chói!) */
+  /* Đầu gáy & nhãn tầng bọc da sô-cô-la cổ mạ chữ vàng */
   --wz-cap-bg: linear-gradient(180deg, #342016 0%, #20130C 100%);
   --wz-cap-ink: #F4D896;
   --wz-plaque-bg: linear-gradient(180deg, #2D1B12 0%, #1D110B 100%);
@@ -10461,17 +10482,20 @@ html[data-surface="scifi"],
   --wz-potion-warn: linear-gradient(90deg, #C28216 0%, #F0BD46 100%);
   --wz-potion-over: linear-gradient(90deg, #7A181C 0%, #C43236 100%);
   --wz-bar-gold: linear-gradient(90deg, #986B22 0%, #D9A948 56%, #F0CA74 100%);
-  --wz-h-gryff: #861F24;
-  --wz-h-huff: #C48E24;
-  --wz-h-slyth: #1D6E4E;
-  --wz-h-raven: #234D8C;
+  --wz-h-gryff: #821B20;
+  --wz-h-huff: #C68F1E;
+  --wz-h-slyth: #1B6949;
+  --wz-h-raven: #1F4986;
 }
 
 [data-theme="dark"][data-surface="wizard"] {
-  --wz-page: #130D0A;
-  --wz-bg-svg: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22360%22%20height%3D%22360%22%20viewBox%3D%220%200%20360%20360%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22rgba%28222%2C174%2C84%2C0.065%29%22%20stroke-width%3D%220.9%22%3E%3Ccircle%20cx%3D%22180%22%20cy%3D%22180%22%20r%3D%22118%22%2F%3E%3Ccircle%20cx%3D%22180%22%20cy%3D%22180%22%20r%3D%22112%22%20stroke-dasharray%3D%223%206%22%2F%3E%3Ccircle%20cx%3D%22180%22%20cy%3D%22180%22%20r%3D%2256%22%2F%3E%3Cpath%20d%3D%22M180%2042%20V72%20M180%20288%20V318%20M42%20180%20H72%20M288%20180%20H318%22%2F%3E%3Cpath%20d%3D%22M96%2096%20L116%20116%20M244%20244%20L264%20264%20M264%2096%20L244%20116%20M116%20244%20L96%20264%22%2F%3E%3Cpath%20d%3D%22M0%200%20L28%2028%20M360%200%20L332%2028%20M0%20360%20L28%20332%20M360%20360%20L332%20332%22%2F%3E%3Ccircle%20cx%3D%220%22%20cy%3D%220%22%20r%3D%2246%22%20stroke-dasharray%3D%222%207%22%2F%3E%3Ccircle%20cx%3D%22360%22%20cy%3D%220%22%20r%3D%2246%22%20stroke-dasharray%3D%222%207%22%2F%3E%3Ccircle%20cx%3D%220%22%20cy%3D%22360%22%20r%3D%2246%22%20stroke-dasharray%3D%222%207%22%2F%3E%3Ccircle%20cx%3D%22360%22%20cy%3D%22360%22%20r%3D%2246%22%20stroke-dasharray%3D%222%207%22%2F%3E%3C%2Fg%3E%3Cg%20fill%3D%22rgba%28232%2C186%2C96%2C0.13%29%22%3E%3Cpath%20d%3D%22M180%20171%20L182%20178%20L189%20180%20L182%20182%20L180%20189%20L178%20182%20L171%20180%20L178%20178%20Z%22%2F%3E%3Cpath%20d%3D%22M64%2060%20L65.2%2063.8%20L69%2065%20L65.2%2066.2%20L64%2070%20L62.8%2066.2%20L59%2065%20L62.8%2063.8%20Z%22%2F%3E%3Cpath%20d%3D%22M296%20290%20L297.2%20293.8%20L301%20295%20L297.2%20296.2%20L296%20300%20L294.8%20296.2%20L291%20295%20L294.8%20293.8%20Z%22%2F%3E%3Ccircle%20cx%3D%22298%22%20cy%3D%2268%22%20r%3D%221.4%22%2F%3E%3Ccircle%20cx%3D%2262%22%20cy%3D%22292%22%20r%3D%221.4%22%2F%3E%3Ccircle%20cx%3D%22180%22%20cy%3D%2230%22%20r%3D%221.6%22%2F%3E%3Ccircle%20cx%3D%22180%22%20cy%3D%22330%22%20r%3D%221.6%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E");
-  --wz-edge-vig: rgba(0, 0, 0, 0.56);
-  --wz-top-glow: rgba(255, 186, 86, 0.10);
+  --wz-page: #130C09;
+  --wz-bg-svg: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22320%22%20height%3D%22320%22%20viewBox%3D%220%200%20320%20320%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22rgba%28222%2C172%2C78%2C0.095%29%22%20stroke-width%3D%221.25%22%20stroke-linejoin%3D%22round%22%20stroke-linecap%3D%22round%22%3E%3Cpolygon%20points%3D%2284%2C48%2052%2C104%20116%2C104%22%2F%3E%3Ccircle%20cx%3D%2284%22%20cy%3D%2285.5%22%20r%3D%2218.2%22%2F%3E%3Cline%20x1%3D%2284%22%20y1%3D%2248%22%20x2%3D%2284%22%20y2%3D%22104%22%2F%3E%3Ccircle%20cx%3D%2284%22%20cy%3D%2282%22%20r%3D%2242%22%20stroke%3D%22rgba%28222%2C172%2C78%2C0.095%29%22%20stroke-width%3D%220.7%22%20stroke-dasharray%3D%222%206%22%20opacity%3D%220.72%22%2F%3E%3C%2Fg%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22rgba%28222%2C172%2C78%2C0.095%29%22%20stroke-width%3D%221.15%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Ccircle%20cx%3D%22236%22%20cy%3D%22226%22%20r%3D%228.5%22%2F%3E%3Cpath%20d%3D%22M230%20223%20Q236%20226%20242%20223%20M230%20229%20Q236%20226%20242%20229%22%20stroke-width%3D%220.8%22%2F%3E%3Cpath%20d%3D%22M227%20224%20Q206%20208%20188%20214%20Q200%20222%20212%20224%20Q198%20225%20192%20230%20Q208%20231%20227%20228%22%2F%3E%3Cpath%20d%3D%22M245%20224%20Q266%20208%20284%20214%20Q272%20222%20260%20224%20Q274%20225%20280%20230%20Q264%20231%20245%20228%22%2F%3E%3C%2Fg%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22rgba%28235%2C146%2C56%2C0.13%29%22%20stroke-width%3D%221.3%22%20stroke-linejoin%3D%22round%22%20stroke-linecap%3D%22round%22%3E%3Cpolyline%20points%3D%22252%2C54%20240%2C72%20249%2C72%20237%2C92%22%2F%3E%3Cpolyline%20points%3D%2274%2C226%2064%2C242%2072%2C242%2062%2C258%22%20opacity%3D%220.85%22%2F%3E%3C%2Fg%3E%3Cg%20fill%3D%22rgba%28222%2C172%2C78%2C0.095%29%22%3E%3Cg%20transform%3D%22translate%28148%2C150%29%20rotate%28-26%29%22%3E%3Cellipse%20cx%3D%220%22%20cy%3D%220%22%20rx%3D%224.2%22%20ry%3D%221.8%22%2F%3E%3Ccircle%20cx%3D%22-5.5%22%20cy%3D%220%22%20r%3D%221.4%22%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%22translate%28166%2C149%29%20rotate%28-22%29%22%3E%3Cellipse%20cx%3D%220%22%20cy%3D%220%22%20rx%3D%224.2%22%20ry%3D%221.8%22%2F%3E%3Ccircle%20cx%3D%22-5.5%22%20cy%3D%220%22%20r%3D%221.4%22%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%22translate%28178%2C133%29%20rotate%28-28%29%22%3E%3Cellipse%20cx%3D%220%22%20cy%3D%220%22%20rx%3D%224.2%22%20ry%3D%221.8%22%2F%3E%3Ccircle%20cx%3D%22-5.5%22%20cy%3D%220%22%20r%3D%221.4%22%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%22translate%28197%2C131%29%20rotate%28-24%29%22%3E%3Cellipse%20cx%3D%220%22%20cy%3D%220%22%20rx%3D%224.2%22%20ry%3D%221.8%22%2F%3E%3Ccircle%20cx%3D%22-5.5%22%20cy%3D%220%22%20r%3D%221.4%22%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%22translate%28209%2C115%29%20rotate%28-30%29%22%3E%3Cellipse%20cx%3D%220%22%20cy%3D%220%22%20rx%3D%224.2%22%20ry%3D%221.8%22%2F%3E%3Ccircle%20cx%3D%22-5.5%22%20cy%3D%220%22%20r%3D%221.4%22%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%22translate%28114%2C274%29%20rotate%2818%29%22%3E%3Cellipse%20cx%3D%220%22%20cy%3D%220%22%20rx%3D%224.0%22%20ry%3D%221.7%22%2F%3E%3Ccircle%20cx%3D%22-5.2%22%20cy%3D%220%22%20r%3D%221.3%22%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%22translate%28131%2C286%29%20rotate%2822%29%22%3E%3Cellipse%20cx%3D%220%22%20cy%3D%220%22%20rx%3D%224.0%22%20ry%3D%221.7%22%2F%3E%3Ccircle%20cx%3D%22-5.2%22%20cy%3D%220%22%20r%3D%221.3%22%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%22translate%28146%2C282%29%20rotate%2814%29%22%3E%3Cellipse%20cx%3D%220%22%20cy%3D%220%22%20rx%3D%224.0%22%20ry%3D%221.7%22%2F%3E%3Ccircle%20cx%3D%22-5.2%22%20cy%3D%220%22%20r%3D%221.3%22%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%22translate%28163%2C294%29%20rotate%2818%29%22%3E%3Cellipse%20cx%3D%220%22%20cy%3D%220%22%20rx%3D%224.0%22%20ry%3D%221.7%22%2F%3E%3Ccircle%20cx%3D%22-5.2%22%20cy%3D%220%22%20r%3D%221.3%22%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%22translate%2822%2C172%29%20rotate%2848%29%22%3E%3Cellipse%20cx%3D%220%22%20cy%3D%220%22%20rx%3D%223.8%22%20ry%3D%221.6%22%2F%3E%3Ccircle%20cx%3D%22-5.0%22%20cy%3D%220%22%20r%3D%221.2%22%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%22translate%2836%2C192%29%20rotate%2852%29%22%3E%3Cellipse%20cx%3D%220%22%20cy%3D%220%22%20rx%3D%223.8%22%20ry%3D%221.6%22%2F%3E%3Ccircle%20cx%3D%22-5.0%22%20cy%3D%220%22%20r%3D%221.2%22%2F%3E%3C%2Fg%3E%3C%2Fg%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22rgba%28222%2C172%2C78%2C0.095%29%22%20stroke-width%3D%220.75%22%20stroke-dasharray%3D%222%205%22%20opacity%3D%220.65%22%3E%3Cpath%20d%3D%22M138%20158%20Q174%20136%20220%20110%22%2F%3E%3Cpath%20d%3D%22M104%20270%20Q138%20286%20174%20296%22%2F%3E%3C%2Fg%3E%3Cg%20fill%3D%22rgba%28244%2C202%2C106%2C0.18%29%22%3E%3Cpath%20d%3D%22M164%2042%20L165.4%2046.6%20L170%2048%20L165.4%2049.4%20L164%2054%20L162.6%2049.4%20L158%2048%20L162.6%2046.6%20Z%22%2F%3E%3Cpath%20d%3D%22M286%20154%20L287.3%20158.7%20L292%20160%20L287.3%20161.3%20L286%20166%20L284.7%20161.3%20L280%20160%20L284.7%20158.7%20Z%22%2F%3E%3Cpath%20d%3D%22M36%20286%20L37.2%20289.8%20L41%20291%20L37.2%20292.2%20L36%20296%20L34.8%20292.2%20L31%20291%20L34.8%20289.8%20Z%22%2F%3E%3Ccircle%20cx%3D%22196%22%20cy%3D%2276%22%20r%3D%221.3%22%2F%3E%3Ccircle%20cx%3D%22132%22%20cy%3D%22212%22%20r%3D%221.4%22%2F%3E%3Ccircle%20cx%3D%22294%22%20cy%3D%2234%22%20r%3D%221.2%22%2F%3E%3Ccircle%20cx%3D%2224%22%20cy%3D%2236%22%20r%3D%221.2%22%2F%3E%3Ccircle%20cx%3D%22296%22%20cy%3D%22296%22%20r%3D%221.3%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E");
+  --wz-hallows-hi: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20width%3D%2224%22%20height%3D%2224%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23F4D484%22%20stroke-width%3D%222.1%22%20stroke-linejoin%3D%22round%22%20stroke-linecap%3D%22round%22%3E%3Cpolygon%20points%3D%2212%2C2.5%202.5%2C20.5%2021.5%2C20.5%22%2F%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2214.5%22%20r%3D%225.6%22%2F%3E%3Cline%20x1%3D%2212%22%20y1%3D%222.5%22%20x2%3D%2212%22%20y2%3D%2220.5%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E");
+  --wz-hallows-gold: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20width%3D%2224%22%20height%3D%2224%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23F4D484%22%20stroke-width%3D%222.1%22%20stroke-linejoin%3D%22round%22%20stroke-linecap%3D%22round%22%3E%3Cpolygon%20points%3D%2212%2C2.5%202.5%2C20.5%2021.5%2C20.5%22%2F%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2214.5%22%20r%3D%225.6%22%2F%3E%3Cline%20x1%3D%2212%22%20y1%3D%222.5%22%20x2%3D%2212%22%20y2%3D%2220.5%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E");
+  --wz-door-seal: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20112%20112%22%20width%3D%22112%22%20height%3D%22112%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22rgba%28224%2C178%2C86%2C0.42%29%22%20stroke-width%3D%221.3%22%3E%3Ccircle%20cx%3D%2256%22%20cy%3D%2256%22%20r%3D%2250%22%2F%3E%3Ccircle%20cx%3D%2256%22%20cy%3D%2256%22%20r%3D%2244%22%20stroke-dasharray%3D%223%205%22%2F%3E%3Cpath%20d%3D%22M56%203%20V11%20M56%20101%20V109%20M3%2056%20H11%20M101%2056%20H109%22%2F%3E%3C%2Fg%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22rgba%28242%2C202%2C114%2C0.72%29%22%20stroke-width%3D%222.3%22%20stroke-linejoin%3D%22round%22%20stroke-linecap%3D%22round%22%3E%3Cpolygon%20points%3D%2256%2C19%2024%2C78%2088%2C78%22%2F%3E%3Ccircle%20cx%3D%2256%22%20cy%3D%2258.5%22%20r%3D%2218.8%22%2F%3E%3Cline%20x1%3D%2256%22%20y1%3D%2219%22%20x2%3D%2256%22%20y2%3D%2278%22%2F%3E%3C%2Fg%3E%3Cg%20fill%3D%22rgba%28242%2C202%2C114%2C0.72%29%22%3E%3Cpath%20d%3D%22M56%2010%20L57.2%2013.8%20L61%2015%20L57.2%2016.2%20L56%2020%20L54.8%2016.2%20L51%2015%20L54.8%2013.8%20Z%22%2F%3E%3Ccircle%20cx%3D%2218%22%20cy%3D%2256%22%20r%3D%221.8%22%2F%3E%3Ccircle%20cx%3D%2294%22%20cy%3D%2256%22%20r%3D%221.8%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E");
+  --wz-edge-vig: rgba(0, 0, 0, 0.58);
+  --wz-top-glow: rgba(255, 182, 76, 0.12);
   --wz-card: linear-gradient(180deg, #221812 0%, #17100C 100%);
   --wz-card-solid: #1D140F;
   --wz-well: #0D0806;
@@ -10487,13 +10511,16 @@ html[data-surface="scifi"],
   --wz-wax-ink: #FFF7E4;
   --wz-chrome: rgba(18, 12, 9, 0.88);
   --wz-sh: rgba(0, 0, 0, 0.62);
-  --wz-bay-top: #100906;
-  --wz-bay-mid: #1A110C;
-  --wz-bay-bot: #0F0906;
+  --wz-bay-top: #0E0805;
+  --wz-bay-mid: #1A100A;
+  --wz-bay-bot: #0D0705;
   --wz-bay-slat: rgba(255, 224, 168, 0.036);
+  --wz-light-core: #FFEBC0;
+  --wz-light-edge: #D48A28;
+  --wz-light-halo: rgba(255, 194, 88, 0.64);
+  --wz-light-a: rgba(255, 198, 96, 0.36);
+  --wz-light-b: rgba(208, 128, 42, 0.15);
   --wz-candle-glow: rgba(255, 206, 110, 0.42);
-  --wz-candle-beam: rgba(255, 178, 72, 0.14);
-  --wz-candles-svg: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22240%22%20height%3D%2248%22%20viewBox%3D%220%200%20240%2048%22%3E%3Cdefs%3E%3CradialGradient%20id%3D%22h%22%20cx%3D%2250%25%22%20cy%3D%2250%25%22%20r%3D%2250%25%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23FFD56B%22%20stop-opacity%3D%220.88%22%2F%3E%3Cstop%20offset%3D%2242%25%22%20stop-color%3D%22%23FFD56B%22%20stop-opacity%3D%220.30%22%2F%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23FFD56B%22%20stop-opacity%3D%220%22%2F%3E%3C%2FradialGradient%3E%3C%2Fdefs%3E%3Ccircle%20cx%3D%2224%22%20cy%3D%2212.5%22%20r%3D%2214%22%20fill%3D%22url%28%23h%29%22%2F%3E%3Crect%20x%3D%2221.7%22%20y%3D%2217%22%20width%3D%224.6%22%20height%3D%2217%22%20rx%3D%221.2%22%20fill%3D%22%23FFF5DC%22%2F%3E%3Crect%20x%3D%2224.4%22%20y%3D%2217%22%20width%3D%221.9%22%20height%3D%2217%22%20rx%3D%220.7%22%20fill%3D%22%23C2995A%22%20opacity%3D%220.45%22%2F%3E%3Cpath%20d%3D%22M21.7%2019%20Q22.7%2023.2%2023.5%2019.6%22%20fill%3D%22%23FFF5DC%22%2F%3E%3Cpath%20d%3D%22M24%207.8%20Q27.2%2013.6%2024%2016.2%20Q20.8%2013.6%2024%207.8Z%22%20fill%3D%22%23FFB32C%22%2F%3E%3Cellipse%20cx%3D%2224%22%20cy%3D%2213.5%22%20rx%3D%221.05%22%20ry%3D%222.3%22%20fill%3D%22%23FFFFFF%22%2F%3E%3Ccircle%20cx%3D%2272%22%20cy%3D%226.5%22%20r%3D%2214%22%20fill%3D%22url%28%23h%29%22%2F%3E%3Crect%20x%3D%2269.7%22%20y%3D%2211%22%20width%3D%224.6%22%20height%3D%2221%22%20rx%3D%221.2%22%20fill%3D%22%23FFF5DC%22%2F%3E%3Crect%20x%3D%2272.4%22%20y%3D%2211%22%20width%3D%221.9%22%20height%3D%2221%22%20rx%3D%220.7%22%20fill%3D%22%23C2995A%22%20opacity%3D%220.45%22%2F%3E%3Cpath%20d%3D%22M69.7%2013%20Q70.7%2017.2%2071.5%2013.6%22%20fill%3D%22%23FFF5DC%22%2F%3E%3Cpath%20d%3D%22M72%201.8%20Q75.2%207.6%2072%2010.2%20Q68.8%207.6%2072%201.8Z%22%20fill%3D%22%23FFB32C%22%2F%3E%3Cellipse%20cx%3D%2272%22%20cy%3D%227.5%22%20rx%3D%221.05%22%20ry%3D%222.3%22%20fill%3D%22%23FFFFFF%22%2F%3E%3Ccircle%20cx%3D%22120%22%20cy%3D%2210.5%22%20r%3D%2214%22%20fill%3D%22url%28%23h%29%22%2F%3E%3Crect%20x%3D%22117.7%22%20y%3D%2215%22%20width%3D%224.6%22%20height%3D%2218%22%20rx%3D%221.2%22%20fill%3D%22%23FFF5DC%22%2F%3E%3Crect%20x%3D%22120.4%22%20y%3D%2215%22%20width%3D%221.9%22%20height%3D%2218%22%20rx%3D%220.7%22%20fill%3D%22%23C2995A%22%20opacity%3D%220.45%22%2F%3E%3Cpath%20d%3D%22M117.7%2017%20Q118.7%2021.2%20119.5%2017.6%22%20fill%3D%22%23FFF5DC%22%2F%3E%3Cpath%20d%3D%22M120%205.8%20Q123.2%2011.6%20120%2014.2%20Q116.8%2011.6%20120%205.8Z%22%20fill%3D%22%23FFB32C%22%2F%3E%3Cellipse%20cx%3D%22120%22%20cy%3D%2211.5%22%20rx%3D%221.05%22%20ry%3D%222.3%22%20fill%3D%22%23FFFFFF%22%2F%3E%3Ccircle%20cx%3D%22168%22%20cy%3D%225.5%22%20r%3D%2214%22%20fill%3D%22url%28%23h%29%22%2F%3E%3Crect%20x%3D%22165.7%22%20y%3D%2210%22%20width%3D%224.6%22%20height%3D%2222%22%20rx%3D%221.2%22%20fill%3D%22%23FFF5DC%22%2F%3E%3Crect%20x%3D%22168.4%22%20y%3D%2210%22%20width%3D%221.9%22%20height%3D%2222%22%20rx%3D%220.7%22%20fill%3D%22%23C2995A%22%20opacity%3D%220.45%22%2F%3E%3Cpath%20d%3D%22M165.7%2012%20Q166.7%2016.2%20167.5%2012.6%22%20fill%3D%22%23FFF5DC%22%2F%3E%3Cpath%20d%3D%22M168%200.8%20Q171.2%206.6%20168%209.2%20Q164.8%206.6%20168%200.8Z%22%20fill%3D%22%23FFB32C%22%2F%3E%3Cellipse%20cx%3D%22168%22%20cy%3D%226.5%22%20rx%3D%221.05%22%20ry%3D%222.3%22%20fill%3D%22%23FFFFFF%22%2F%3E%3Ccircle%20cx%3D%22216%22%20cy%3D%2211.5%22%20r%3D%2214%22%20fill%3D%22url%28%23h%29%22%2F%3E%3Crect%20x%3D%22213.7%22%20y%3D%2216%22%20width%3D%224.6%22%20height%3D%2217%22%20rx%3D%221.2%22%20fill%3D%22%23FFF5DC%22%2F%3E%3Crect%20x%3D%22216.4%22%20y%3D%2216%22%20width%3D%221.9%22%20height%3D%2217%22%20rx%3D%220.7%22%20fill%3D%22%23C2995A%22%20opacity%3D%220.45%22%2F%3E%3Cpath%20d%3D%22M213.7%2018%20Q214.7%2022.2%20215.5%2018.6%22%20fill%3D%22%23FFF5DC%22%2F%3E%3Cpath%20d%3D%22M216%206.8%20Q219.2%2012.6%20216%2015.2%20Q212.8%2012.6%20216%206.8Z%22%20fill%3D%22%23FFB32C%22%2F%3E%3Cellipse%20cx%3D%22216%22%20cy%3D%2212.5%22%20rx%3D%221.05%22%20ry%3D%222.3%22%20fill%3D%22%23FFFFFF%22%2F%3E%3C%2Fsvg%3E");
   --wz-plank: linear-gradient(180deg, #3D2718 0%, #26170E 54%, #150C07 100%);
   --wz-brass: linear-gradient(180deg, #ECC470 0%, #B48230 56%, #704E18 100%);
   --wz-cap-bg: linear-gradient(180deg, #2C1C14 0%, #190F0A 100%);
@@ -10511,10 +10538,13 @@ html[data-surface="scifi"],
 }
 
 [data-theme="midnight"][data-surface="wizard"] {
-  --wz-page: #070D1A;
-  --wz-bg-svg: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22360%22%20height%3D%22360%22%20viewBox%3D%220%200%20360%20360%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22rgba%28164%2C206%2C255%2C0.075%29%22%20stroke-width%3D%220.9%22%3E%3Ccircle%20cx%3D%22180%22%20cy%3D%22180%22%20r%3D%22118%22%2F%3E%3Ccircle%20cx%3D%22180%22%20cy%3D%22180%22%20r%3D%22112%22%20stroke-dasharray%3D%223%206%22%2F%3E%3Ccircle%20cx%3D%22180%22%20cy%3D%22180%22%20r%3D%2256%22%2F%3E%3Cpath%20d%3D%22M180%2042%20V72%20M180%20288%20V318%20M42%20180%20H72%20M288%20180%20H318%22%2F%3E%3Cpath%20d%3D%22M96%2096%20L116%20116%20M244%20244%20L264%20264%20M264%2096%20L244%20116%20M116%20244%20L96%20264%22%2F%3E%3Cpath%20d%3D%22M0%200%20L28%2028%20M360%200%20L332%2028%20M0%20360%20L28%20332%20M360%20360%20L332%20332%22%2F%3E%3Ccircle%20cx%3D%220%22%20cy%3D%220%22%20r%3D%2246%22%20stroke-dasharray%3D%222%207%22%2F%3E%3Ccircle%20cx%3D%22360%22%20cy%3D%220%22%20r%3D%2246%22%20stroke-dasharray%3D%222%207%22%2F%3E%3Ccircle%20cx%3D%220%22%20cy%3D%22360%22%20r%3D%2246%22%20stroke-dasharray%3D%222%207%22%2F%3E%3Ccircle%20cx%3D%22360%22%20cy%3D%22360%22%20r%3D%2246%22%20stroke-dasharray%3D%222%207%22%2F%3E%3C%2Fg%3E%3Cg%20fill%3D%22rgba%28204%2C230%2C255%2C0.16%29%22%3E%3Cpath%20d%3D%22M180%20171%20L182%20178%20L189%20180%20L182%20182%20L180%20189%20L178%20182%20L171%20180%20L178%20178%20Z%22%2F%3E%3Cpath%20d%3D%22M64%2060%20L65.2%2063.8%20L69%2065%20L65.2%2066.2%20L64%2070%20L62.8%2066.2%20L59%2065%20L62.8%2063.8%20Z%22%2F%3E%3Cpath%20d%3D%22M296%20290%20L297.2%20293.8%20L301%20295%20L297.2%20296.2%20L296%20300%20L294.8%20296.2%20L291%20295%20L294.8%20293.8%20Z%22%2F%3E%3Ccircle%20cx%3D%22298%22%20cy%3D%2268%22%20r%3D%221.4%22%2F%3E%3Ccircle%20cx%3D%2262%22%20cy%3D%22292%22%20r%3D%221.4%22%2F%3E%3Ccircle%20cx%3D%22180%22%20cy%3D%2230%22%20r%3D%221.6%22%2F%3E%3Ccircle%20cx%3D%22180%22%20cy%3D%22330%22%20r%3D%221.6%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E");
-  --wz-edge-vig: rgba(2, 5, 12, 0.66);
-  --wz-top-glow: rgba(154, 208, 255, 0.11);
+  --wz-page: #070D1B;
+  --wz-bg-svg: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22320%22%20height%3D%22320%22%20viewBox%3D%220%200%20320%20320%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22rgba%28164%2C208%2C255%2C0.10%29%22%20stroke-width%3D%221.25%22%20stroke-linejoin%3D%22round%22%20stroke-linecap%3D%22round%22%3E%3Cpolygon%20points%3D%2284%2C48%2052%2C104%20116%2C104%22%2F%3E%3Ccircle%20cx%3D%2284%22%20cy%3D%2285.5%22%20r%3D%2218.2%22%2F%3E%3Cline%20x1%3D%2284%22%20y1%3D%2248%22%20x2%3D%2284%22%20y2%3D%22104%22%2F%3E%3Ccircle%20cx%3D%2284%22%20cy%3D%2282%22%20r%3D%2242%22%20stroke%3D%22rgba%28164%2C208%2C255%2C0.10%29%22%20stroke-width%3D%220.7%22%20stroke-dasharray%3D%222%206%22%20opacity%3D%220.72%22%2F%3E%3C%2Fg%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22rgba%28164%2C208%2C255%2C0.10%29%22%20stroke-width%3D%221.15%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Ccircle%20cx%3D%22236%22%20cy%3D%22226%22%20r%3D%228.5%22%2F%3E%3Cpath%20d%3D%22M230%20223%20Q236%20226%20242%20223%20M230%20229%20Q236%20226%20242%20229%22%20stroke-width%3D%220.8%22%2F%3E%3Cpath%20d%3D%22M227%20224%20Q206%20208%20188%20214%20Q200%20222%20212%20224%20Q198%20225%20192%20230%20Q208%20231%20227%20228%22%2F%3E%3Cpath%20d%3D%22M245%20224%20Q266%20208%20284%20214%20Q272%20222%20260%20224%20Q274%20225%20280%20230%20Q264%20231%20245%20228%22%2F%3E%3C%2Fg%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22rgba%28214%2C170%2C88%2C0.14%29%22%20stroke-width%3D%221.3%22%20stroke-linejoin%3D%22round%22%20stroke-linecap%3D%22round%22%3E%3Cpolyline%20points%3D%22252%2C54%20240%2C72%20249%2C72%20237%2C92%22%2F%3E%3Cpolyline%20points%3D%2274%2C226%2064%2C242%2072%2C242%2062%2C258%22%20opacity%3D%220.85%22%2F%3E%3C%2Fg%3E%3Cg%20fill%3D%22rgba%28164%2C208%2C255%2C0.10%29%22%3E%3Cg%20transform%3D%22translate%28148%2C150%29%20rotate%28-26%29%22%3E%3Cellipse%20cx%3D%220%22%20cy%3D%220%22%20rx%3D%224.2%22%20ry%3D%221.8%22%2F%3E%3Ccircle%20cx%3D%22-5.5%22%20cy%3D%220%22%20r%3D%221.4%22%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%22translate%28166%2C149%29%20rotate%28-22%29%22%3E%3Cellipse%20cx%3D%220%22%20cy%3D%220%22%20rx%3D%224.2%22%20ry%3D%221.8%22%2F%3E%3Ccircle%20cx%3D%22-5.5%22%20cy%3D%220%22%20r%3D%221.4%22%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%22translate%28178%2C133%29%20rotate%28-28%29%22%3E%3Cellipse%20cx%3D%220%22%20cy%3D%220%22%20rx%3D%224.2%22%20ry%3D%221.8%22%2F%3E%3Ccircle%20cx%3D%22-5.5%22%20cy%3D%220%22%20r%3D%221.4%22%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%22translate%28197%2C131%29%20rotate%28-24%29%22%3E%3Cellipse%20cx%3D%220%22%20cy%3D%220%22%20rx%3D%224.2%22%20ry%3D%221.8%22%2F%3E%3Ccircle%20cx%3D%22-5.5%22%20cy%3D%220%22%20r%3D%221.4%22%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%22translate%28209%2C115%29%20rotate%28-30%29%22%3E%3Cellipse%20cx%3D%220%22%20cy%3D%220%22%20rx%3D%224.2%22%20ry%3D%221.8%22%2F%3E%3Ccircle%20cx%3D%22-5.5%22%20cy%3D%220%22%20r%3D%221.4%22%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%22translate%28114%2C274%29%20rotate%2818%29%22%3E%3Cellipse%20cx%3D%220%22%20cy%3D%220%22%20rx%3D%224.0%22%20ry%3D%221.7%22%2F%3E%3Ccircle%20cx%3D%22-5.2%22%20cy%3D%220%22%20r%3D%221.3%22%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%22translate%28131%2C286%29%20rotate%2822%29%22%3E%3Cellipse%20cx%3D%220%22%20cy%3D%220%22%20rx%3D%224.0%22%20ry%3D%221.7%22%2F%3E%3Ccircle%20cx%3D%22-5.2%22%20cy%3D%220%22%20r%3D%221.3%22%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%22translate%28146%2C282%29%20rotate%2814%29%22%3E%3Cellipse%20cx%3D%220%22%20cy%3D%220%22%20rx%3D%224.0%22%20ry%3D%221.7%22%2F%3E%3Ccircle%20cx%3D%22-5.2%22%20cy%3D%220%22%20r%3D%221.3%22%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%22translate%28163%2C294%29%20rotate%2818%29%22%3E%3Cellipse%20cx%3D%220%22%20cy%3D%220%22%20rx%3D%224.0%22%20ry%3D%221.7%22%2F%3E%3Ccircle%20cx%3D%22-5.2%22%20cy%3D%220%22%20r%3D%221.3%22%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%22translate%2822%2C172%29%20rotate%2848%29%22%3E%3Cellipse%20cx%3D%220%22%20cy%3D%220%22%20rx%3D%223.8%22%20ry%3D%221.6%22%2F%3E%3Ccircle%20cx%3D%22-5.0%22%20cy%3D%220%22%20r%3D%221.2%22%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%22translate%2836%2C192%29%20rotate%2852%29%22%3E%3Cellipse%20cx%3D%220%22%20cy%3D%220%22%20rx%3D%223.8%22%20ry%3D%221.6%22%2F%3E%3Ccircle%20cx%3D%22-5.0%22%20cy%3D%220%22%20r%3D%221.2%22%2F%3E%3C%2Fg%3E%3C%2Fg%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22rgba%28164%2C208%2C255%2C0.10%29%22%20stroke-width%3D%220.75%22%20stroke-dasharray%3D%222%205%22%20opacity%3D%220.65%22%3E%3Cpath%20d%3D%22M138%20158%20Q174%20136%20220%20110%22%2F%3E%3Cpath%20d%3D%22M104%20270%20Q138%20286%20174%20296%22%2F%3E%3C%2Fg%3E%3Cg%20fill%3D%22rgba%28216%2C236%2C255%2C0.22%29%22%3E%3Cpath%20d%3D%22M164%2042%20L165.4%2046.6%20L170%2048%20L165.4%2049.4%20L164%2054%20L162.6%2049.4%20L158%2048%20L162.6%2046.6%20Z%22%2F%3E%3Cpath%20d%3D%22M286%20154%20L287.3%20158.7%20L292%20160%20L287.3%20161.3%20L286%20166%20L284.7%20161.3%20L280%20160%20L284.7%20158.7%20Z%22%2F%3E%3Cpath%20d%3D%22M36%20286%20L37.2%20289.8%20L41%20291%20L37.2%20292.2%20L36%20296%20L34.8%20292.2%20L31%20291%20L34.8%20289.8%20Z%22%2F%3E%3Ccircle%20cx%3D%22196%22%20cy%3D%2276%22%20r%3D%221.3%22%2F%3E%3Ccircle%20cx%3D%22132%22%20cy%3D%22212%22%20r%3D%221.4%22%2F%3E%3Ccircle%20cx%3D%22294%22%20cy%3D%2234%22%20r%3D%221.2%22%2F%3E%3Ccircle%20cx%3D%2224%22%20cy%3D%2236%22%20r%3D%221.2%22%2F%3E%3Ccircle%20cx%3D%22296%22%20cy%3D%22296%22%20r%3D%221.3%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E");
+  --wz-hallows-hi: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20width%3D%2224%22%20height%3D%2224%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23F4D484%22%20stroke-width%3D%222.1%22%20stroke-linejoin%3D%22round%22%20stroke-linecap%3D%22round%22%3E%3Cpolygon%20points%3D%2212%2C2.5%202.5%2C20.5%2021.5%2C20.5%22%2F%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2214.5%22%20r%3D%225.6%22%2F%3E%3Cline%20x1%3D%2212%22%20y1%3D%222.5%22%20x2%3D%2212%22%20y2%3D%2220.5%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E");
+  --wz-hallows-gold: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20width%3D%2224%22%20height%3D%2224%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23F4D484%22%20stroke-width%3D%222.1%22%20stroke-linejoin%3D%22round%22%20stroke-linecap%3D%22round%22%3E%3Cpolygon%20points%3D%2212%2C2.5%202.5%2C20.5%2021.5%2C20.5%22%2F%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2214.5%22%20r%3D%225.6%22%2F%3E%3Cline%20x1%3D%2212%22%20y1%3D%222.5%22%20x2%3D%2212%22%20y2%3D%2220.5%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E");
+  --wz-door-seal: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20112%20112%22%20width%3D%22112%22%20height%3D%22112%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22rgba%28212%2C168%2C88%2C0.44%29%22%20stroke-width%3D%221.3%22%3E%3Ccircle%20cx%3D%2256%22%20cy%3D%2256%22%20r%3D%2250%22%2F%3E%3Ccircle%20cx%3D%2256%22%20cy%3D%2256%22%20r%3D%2244%22%20stroke-dasharray%3D%223%205%22%2F%3E%3Cpath%20d%3D%22M56%203%20V11%20M56%20101%20V109%20M3%2056%20H11%20M101%2056%20H109%22%2F%3E%3C%2Fg%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22rgba%28200%2C228%2C255%2C0.72%29%22%20stroke-width%3D%222.3%22%20stroke-linejoin%3D%22round%22%20stroke-linecap%3D%22round%22%3E%3Cpolygon%20points%3D%2256%2C19%2024%2C78%2088%2C78%22%2F%3E%3Ccircle%20cx%3D%2256%22%20cy%3D%2258.5%22%20r%3D%2218.8%22%2F%3E%3Cline%20x1%3D%2256%22%20y1%3D%2219%22%20x2%3D%2256%22%20y2%3D%2278%22%2F%3E%3C%2Fg%3E%3Cg%20fill%3D%22rgba%28200%2C228%2C255%2C0.72%29%22%3E%3Cpath%20d%3D%22M56%2010%20L57.2%2013.8%20L61%2015%20L57.2%2016.2%20L56%2020%20L54.8%2016.2%20L51%2015%20L54.8%2013.8%20Z%22%2F%3E%3Ccircle%20cx%3D%2218%22%20cy%3D%2256%22%20r%3D%221.8%22%2F%3E%3Ccircle%20cx%3D%2294%22%20cy%3D%2256%22%20r%3D%221.8%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E");
+  --wz-edge-vig: rgba(2, 5, 12, 0.68);
+  --wz-top-glow: rgba(146, 206, 255, 0.13);
   --wz-card: linear-gradient(180deg, #121E34 0%, #0B1324 100%);
   --wz-card-solid: #0F1A2E;
   --wz-well: #050A14;
@@ -10530,13 +10560,16 @@ html[data-surface="scifi"],
   --wz-wax-ink: #F4F9FF;
   --wz-chrome: rgba(8, 14, 28, 0.88);
   --wz-sh: rgba(2, 5, 14, 0.68);
-  --wz-bay-top: #050B18;
-  --wz-bay-mid: #0B152A;
-  --wz-bay-bot: #060C19;
+  --wz-bay-top: #040915;
+  --wz-bay-mid: #0A152B;
+  --wz-bay-bot: #050B18;
   --wz-bay-slat: rgba(180, 218, 255, 0.042);
+  --wz-light-core: #E6F4FF;
+  --wz-light-edge: #68B4FF;
+  --wz-light-halo: rgba(154, 214, 255, 0.66);
+  --wz-light-a: rgba(154, 214, 255, 0.34);
+  --wz-light-b: rgba(74, 144, 226, 0.14);
   --wz-candle-glow: rgba(176, 222, 255, 0.42);
-  --wz-candle-beam: rgba(132, 194, 255, 0.14);
-  --wz-candles-svg: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22240%22%20height%3D%2248%22%20viewBox%3D%220%200%20240%2048%22%3E%3Cdefs%3E%3CradialGradient%20id%3D%22h%22%20cx%3D%2250%25%22%20cy%3D%2250%25%22%20r%3D%2250%25%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23BAE2FF%22%20stop-opacity%3D%220.88%22%2F%3E%3Cstop%20offset%3D%2242%25%22%20stop-color%3D%22%23BAE2FF%22%20stop-opacity%3D%220.30%22%2F%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23BAE2FF%22%20stop-opacity%3D%220%22%2F%3E%3C%2FradialGradient%3E%3C%2Fdefs%3E%3Ccircle%20cx%3D%2224%22%20cy%3D%2212.5%22%20r%3D%2214%22%20fill%3D%22url%28%23h%29%22%2F%3E%3Crect%20x%3D%2221.7%22%20y%3D%2217%22%20width%3D%224.6%22%20height%3D%2217%22%20rx%3D%221.2%22%20fill%3D%22%23E2EEFA%22%2F%3E%3Crect%20x%3D%2224.4%22%20y%3D%2217%22%20width%3D%221.9%22%20height%3D%2217%22%20rx%3D%220.7%22%20fill%3D%22%237D9BC2%22%20opacity%3D%220.45%22%2F%3E%3Cpath%20d%3D%22M21.7%2019%20Q22.7%2023.2%2023.5%2019.6%22%20fill%3D%22%23E2EEFA%22%2F%3E%3Cpath%20d%3D%22M24%207.8%20Q27.2%2013.6%2024%2016.2%20Q20.8%2013.6%2024%207.8Z%22%20fill%3D%22%239AD6FF%22%2F%3E%3Cellipse%20cx%3D%2224%22%20cy%3D%2213.5%22%20rx%3D%221.05%22%20ry%3D%222.3%22%20fill%3D%22%23FFFFFF%22%2F%3E%3Ccircle%20cx%3D%2272%22%20cy%3D%226.5%22%20r%3D%2214%22%20fill%3D%22url%28%23h%29%22%2F%3E%3Crect%20x%3D%2269.7%22%20y%3D%2211%22%20width%3D%224.6%22%20height%3D%2221%22%20rx%3D%221.2%22%20fill%3D%22%23E2EEFA%22%2F%3E%3Crect%20x%3D%2272.4%22%20y%3D%2211%22%20width%3D%221.9%22%20height%3D%2221%22%20rx%3D%220.7%22%20fill%3D%22%237D9BC2%22%20opacity%3D%220.45%22%2F%3E%3Cpath%20d%3D%22M69.7%2013%20Q70.7%2017.2%2071.5%2013.6%22%20fill%3D%22%23E2EEFA%22%2F%3E%3Cpath%20d%3D%22M72%201.8%20Q75.2%207.6%2072%2010.2%20Q68.8%207.6%2072%201.8Z%22%20fill%3D%22%239AD6FF%22%2F%3E%3Cellipse%20cx%3D%2272%22%20cy%3D%227.5%22%20rx%3D%221.05%22%20ry%3D%222.3%22%20fill%3D%22%23FFFFFF%22%2F%3E%3Ccircle%20cx%3D%22120%22%20cy%3D%2210.5%22%20r%3D%2214%22%20fill%3D%22url%28%23h%29%22%2F%3E%3Crect%20x%3D%22117.7%22%20y%3D%2215%22%20width%3D%224.6%22%20height%3D%2218%22%20rx%3D%221.2%22%20fill%3D%22%23E2EEFA%22%2F%3E%3Crect%20x%3D%22120.4%22%20y%3D%2215%22%20width%3D%221.9%22%20height%3D%2218%22%20rx%3D%220.7%22%20fill%3D%22%237D9BC2%22%20opacity%3D%220.45%22%2F%3E%3Cpath%20d%3D%22M117.7%2017%20Q118.7%2021.2%20119.5%2017.6%22%20fill%3D%22%23E2EEFA%22%2F%3E%3Cpath%20d%3D%22M120%205.8%20Q123.2%2011.6%20120%2014.2%20Q116.8%2011.6%20120%205.8Z%22%20fill%3D%22%239AD6FF%22%2F%3E%3Cellipse%20cx%3D%22120%22%20cy%3D%2211.5%22%20rx%3D%221.05%22%20ry%3D%222.3%22%20fill%3D%22%23FFFFFF%22%2F%3E%3Ccircle%20cx%3D%22168%22%20cy%3D%225.5%22%20r%3D%2214%22%20fill%3D%22url%28%23h%29%22%2F%3E%3Crect%20x%3D%22165.7%22%20y%3D%2210%22%20width%3D%224.6%22%20height%3D%2222%22%20rx%3D%221.2%22%20fill%3D%22%23E2EEFA%22%2F%3E%3Crect%20x%3D%22168.4%22%20y%3D%2210%22%20width%3D%221.9%22%20height%3D%2222%22%20rx%3D%220.7%22%20fill%3D%22%237D9BC2%22%20opacity%3D%220.45%22%2F%3E%3Cpath%20d%3D%22M165.7%2012%20Q166.7%2016.2%20167.5%2012.6%22%20fill%3D%22%23E2EEFA%22%2F%3E%3Cpath%20d%3D%22M168%200.8%20Q171.2%206.6%20168%209.2%20Q164.8%206.6%20168%200.8Z%22%20fill%3D%22%239AD6FF%22%2F%3E%3Cellipse%20cx%3D%22168%22%20cy%3D%226.5%22%20rx%3D%221.05%22%20ry%3D%222.3%22%20fill%3D%22%23FFFFFF%22%2F%3E%3Ccircle%20cx%3D%22216%22%20cy%3D%2211.5%22%20r%3D%2214%22%20fill%3D%22url%28%23h%29%22%2F%3E%3Crect%20x%3D%22213.7%22%20y%3D%2216%22%20width%3D%224.6%22%20height%3D%2217%22%20rx%3D%221.2%22%20fill%3D%22%23E2EEFA%22%2F%3E%3Crect%20x%3D%22216.4%22%20y%3D%2216%22%20width%3D%221.9%22%20height%3D%2217%22%20rx%3D%220.7%22%20fill%3D%22%237D9BC2%22%20opacity%3D%220.45%22%2F%3E%3Cpath%20d%3D%22M213.7%2018%20Q214.7%2022.2%20215.5%2018.6%22%20fill%3D%22%23E2EEFA%22%2F%3E%3Cpath%20d%3D%22M216%206.8%20Q219.2%2012.6%20216%2015.2%20Q212.8%2012.6%20216%206.8Z%22%20fill%3D%22%239AD6FF%22%2F%3E%3Cellipse%20cx%3D%22216%22%20cy%3D%2212.5%22%20rx%3D%221.05%22%20ry%3D%222.3%22%20fill%3D%22%23FFFFFF%22%2F%3E%3C%2Fsvg%3E");
   --wz-plank: linear-gradient(180deg, #22324E 0%, #152138 54%, #0B1322 100%);
   --wz-brass: linear-gradient(180deg, #EBC478 0%, #B08238 56%, #6B4D1E 100%);
   --wz-cap-bg: linear-gradient(180deg, #182844 0%, #0E182B 100%);
@@ -10553,20 +10586,20 @@ html[data-surface="scifi"],
   --wz-h-raven: #4A88DB;
 }
 
-/* 1. Nền giấy da cổ / bản đồ thiên văn MinaLima (bỏ hẳn kẻ ô ly 8px!) */
+/* 1. Nền Bản đồ Đạo tặc & Bảo bối Tử thần (Dấu chân bước đi · Deathly Hallows · Snitch · Tia chớp ⚡) */
 html[data-surface="wizard"],
 [data-surface="wizard"] body {
   background-color: var(--wz-page);
   background-image:
-    radial-gradient(ellipse 88% 42% at 50% 0%, var(--wz-top-glow) 0%, transparent 66%),
-    linear-gradient(90deg, var(--wz-edge-vig) 0%, transparent 14%, transparent 86%, var(--wz-edge-vig) 100%),
+    radial-gradient(ellipse 88% 44% at 50% 0%, var(--wz-top-glow) 0%, transparent 68%),
+    linear-gradient(90deg, var(--wz-edge-vig) 0%, transparent 15%, transparent 85%, var(--wz-edge-vig) 100%),
     var(--wz-bg-svg);
-  background-size: 100% 100%, 100% 100%, 360px 360px;
+  background-size: 100% 100%, 100% 100%, 320px 320px;
   background-repeat: no-repeat, no-repeat, repeat;
   color: var(--wz-ink);
 }
 
-/* 2. Topbar & Bảng đồng TỦ SÁCH khắc nổi (Hogwarts Brass Nameplate) */
+/* 2. Topbar & Bảng đồng TỦ SÁCH kèm Huy hiệu Bảo bối Tử thần + Tia chớp ⚡ */
 [data-surface="wizard"] .topbar {
   background: var(--wz-chrome);
   -webkit-backdrop-filter: blur(14px);
@@ -10584,7 +10617,7 @@ html[data-surface="wizard"],
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 3px 11px;
+  padding: 3px 10px 3px 8px;
   border-radius: 4px;
   background: linear-gradient(180deg, var(--wz-wax-hi) 0%, var(--wz-wax) 65%, var(--wz-wax-deep) 100%);
   border: 1.5px solid var(--wz-gold);
@@ -10594,14 +10627,25 @@ html[data-surface="wizard"],
   font-family: var(--wz-serif);
   font-size: 15.5px;
   font-weight: 700;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.11em;
   color: var(--wz-wax-ink);
 }
 
-[data-surface="wizard"] .brand-title::before,
+[data-surface="wizard"] .brand-title::before {
+  content: "";
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  background-image: var(--wz-hallows-hi);
+  background-size: contain;
+  background-repeat: no-repeat;
+  background-position: center;
+  flex-shrink: 0;
+}
+
 [data-surface="wizard"] .brand-title::after {
-  content: "✦";
-  font-size: 8.5px;
+  content: "⚡";
+  font-size: 9.5px;
   color: var(--wz-gold-hi);
   line-height: 1;
 }
@@ -10639,7 +10683,7 @@ html[data-surface="wizard"],
   width: 52%;
   border-radius: 0 0 3px 3px;
   background: var(--wz-gold);
-  box-shadow: 0 1px 8px var(--wz-candle-glow);
+  box-shadow: 0 1px 8px var(--wz-light-halo);
 }
 
 [data-surface="wizard"] .tab-btn {
@@ -10656,7 +10700,7 @@ html[data-surface="wizard"],
   font-weight: 600;
 }
 
-/* 4. Khung Thẻ & Panel MinaLima (viền ngoài đậm + khung chỉ vàng đôi bên trong) */
+/* 4. Khung Thẻ & Panel MinaLima + 4 Huy hiệu Nhà Hogwarts (G · H · S · R) ở Tab Chi tiêu */
 [data-surface="wizard"] .kpi-card,
 [data-surface="wizard"] .gift-kpi,
 [data-surface="wizard"] .panel,
@@ -10679,22 +10723,66 @@ html[data-surface="wizard"],
   background: var(--wz-card);
   border: 1.5px solid var(--wz-ink-border);
   box-shadow:
-    inset 0 0 0 2px transparent,
     inset 0 1px 0 rgba(255, 250, 232, 0.32),
     0 5px 14px var(--wz-sh);
 }
 
-/* Khung đôi cổ điển + 4 điểm nhấn màu 4 Nhà Hogwarts trên 4 thẻ KPI Chi tiêu! */
 [data-surface="wizard"] .kpi-card,
 [data-surface="wizard"] .gift-kpi,
 [data-surface="wizard"] .phys-stat {
   border-top: 3px solid var(--wz-gold);
 }
 
+/* Huy hiệu khiên 4 Nhà Hogwarts (G · H · S · R) góc trên phải của 4 thẻ KPI Chi tiêu! */
+[data-surface="wizard"] #spendingKpis .kpi-card::before {
+  position: absolute;
+  top: 7px;
+  right: 8px;
+  width: 17px;
+  height: 19px;
+  border-radius: 2px 2px 9px 9px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--wz-serif);
+  font-size: 10.5px;
+  font-weight: 700;
+  line-height: 1;
+  border: 1px solid rgba(246, 214, 134, 0.72);
+  box-shadow: 0 1.5px 4px rgba(0, 0, 0, 0.28);
+  pointer-events: none;
+  z-index: 2;
+}
+
 [data-surface="wizard"] #spendingKpis .kpi-card:nth-child(1) { border-top-color: var(--wz-h-gryff); }
+[data-surface="wizard"] #spendingKpis .kpi-card:nth-child(1)::before {
+  content: "G";
+  background: var(--wz-h-gryff);
+  color: #FCE292;
+}
+
 [data-surface="wizard"] #spendingKpis .kpi-card:nth-child(2) { border-top-color: var(--wz-h-huff); }
+[data-surface="wizard"] #spendingKpis .kpi-card:nth-child(2)::before {
+  content: "H";
+  background: var(--wz-h-huff);
+  color: #1F170E;
+  border-color: #2A1E12;
+}
+
 [data-surface="wizard"] #spendingKpis .kpi-card:nth-child(3) { border-top-color: var(--wz-h-slyth); }
+[data-surface="wizard"] #spendingKpis .kpi-card:nth-child(3)::before {
+  content: "S";
+  background: var(--wz-h-slyth);
+  color: #E2EDF2;
+  border-color: rgba(212, 226, 236, 0.72);
+}
+
 [data-surface="wizard"] #spendingKpis .kpi-card:nth-child(4) { border-top-color: var(--wz-h-raven); }
+[data-surface="wizard"] #spendingKpis .kpi-card:nth-child(4)::before {
+  content: "R";
+  background: var(--wz-h-raven);
+  color: #E8C684;
+}
 
 [data-surface="wizard"] .kpi-card::after,
 [data-surface="wizard"] .gift-kpi::after,
@@ -10708,7 +10796,7 @@ html[data-surface="wizard"],
   z-index: 0;
 }
 
-/* Số liệu thẳng tắp lining-nums & tabular-nums (SỬA TRIỆT ĐỂ lỗi số nhảy cao thấp!) */
+/* Số liệu thẳng tắp lining-nums & tabular-nums */
 [data-surface="wizard"] .kpi-val,
 [data-surface="wizard"] .gift-kpi-val,
 [data-surface="wizard"] .phys-val {
@@ -10733,7 +10821,11 @@ html[data-surface="wizard"],
   border-bottom: 1px solid var(--wz-gold-soft);
 }
 
+/* Tiêu đề Panel & Kệ gắn huy hiệu Bảo bối Tử thần vàng đồng! */
 [data-surface="wizard"] .panel-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   font-family: var(--wz-serif);
   font-size: 16px;
   font-weight: 700;
@@ -10742,9 +10834,15 @@ html[data-surface="wizard"],
 }
 
 [data-surface="wizard"] .panel-title::before {
-  content: "✦ ";
-  color: var(--wz-gold);
-  font-size: 11px;
+  content: "";
+  display: inline-block;
+  width: 13px;
+  height: 13px;
+  background-image: var(--wz-hallows-gold);
+  background-size: contain;
+  background-repeat: no-repeat;
+  background-position: center;
+  flex-shrink: 0;
 }
 
 [data-surface="wizard"] .subbar {
@@ -10841,7 +10939,7 @@ html[data-surface="wizard"],
   border-left-color: transparent;
 }
 
-/* Trạng thái ĐANG CHỌN & Nút chính: Ruy-băng nhung đỏ rượu trầm / xanh Ravenclaw + chỉ vàng mảnh bên trong */
+/* Trạng thái ĐANG CHỌN & Nút chính: Ruy-băng nhung đỏ rượu trầm / xanh Ravenclaw + chỉ vàng mảnh */
 [data-surface="wizard"] .scope-switch-4 button.active,
 [data-surface="wizard"] .scope-switch-3 button.active,
 [data-surface="wizard"] .scope-switch button.active,
@@ -10919,7 +11017,7 @@ html[data-surface="wizard"],
   border-left: 3.5px solid var(--wz-gold);
 }
 
-/* 6. CHẾ ĐỘ LƯỚI & DÒNG — CON DẤU SÁP TRÒN HOGWARTS CHO NHÃN FULL! */
+/* 6. CHẾ ĐỘ LƯỚI & DÒNG — CON DẤU SÁP TRÒN HOGWARTS CHO NHÃN FULL */
 [data-surface="wizard"] .book-cover {
   border-radius: 6px;
   border: 1.5px solid var(--wz-gold-soft);
@@ -10946,7 +11044,7 @@ html[data-surface="wizard"],
   transform: rotate(-11deg);
   background: radial-gradient(circle at 32% 28%, var(--wz-wax-hi) 0%, var(--wz-wax) 58%, var(--wz-wax-deep) 100%);
   color: #FCE6AD;
-  border: 1.5px solid rgba(232, 192, 102, 0.85);
+  border: 1.5px solid rgba(232, 192, 102, 0.88);
   box-shadow:
     inset 0 1.5px 2.5px rgba(255, 222, 180, 0.34),
     inset 0 -2px 3.5px rgba(24, 3, 5, 0.68),
@@ -10964,11 +11062,11 @@ html[data-surface="wizard"],
   position: absolute;
   inset: 2.5px;
   border-radius: 50%;
-  border: 1px dashed rgba(246, 214, 134, 0.62);
+  border: 1px dashed rgba(246, 214, 134, 0.64);
   pointer-events: none;
 }
 
-/* Con dấu sáp tròn mini khi hiển thị trên dòng danh sách (.hanko-inline) */
+/* Con dấu sáp tròn mini trên dòng danh sách (.hanko-inline) */
 [data-surface="wizard"] .hanko-inline {
   position: relative;
   width: 24px;
@@ -10981,7 +11079,7 @@ html[data-surface="wizard"],
   transform: rotate(-8deg);
   background: radial-gradient(circle at 32% 28%, var(--wz-wax-hi) 0%, var(--wz-wax) 60%, var(--wz-wax-deep) 100%);
   color: #FCE6AD;
-  border: 1px solid rgba(232, 192, 102, 0.85);
+  border: 1px solid rgba(232, 192, 102, 0.88);
   box-shadow:
     inset 0 1px 2px rgba(255, 222, 180, 0.32),
     inset 0 -1.5px 2.5px rgba(24, 3, 5, 0.62),
@@ -11020,7 +11118,7 @@ html[data-surface="wizard"],
   box-shadow: 0 4px 12px var(--wz-sh);
 }
 
-/* 7. CHẾ ĐỘ KỆ SÁCH — LÒNG KỆ GỖ SỒI TỐI SÂU + NẾN BAY TOÀN CHIỀU RỘNG + GÁY BỌC DA CHỮ VÀNG */
+/* 7. CHẾ ĐỘ KỆ SÁCH — LÒNG KỆ GỖ SỒI TỐI SÂU + BLEND ÁNH SÁNG MƯỢT (BỎ HẲN NẾN!) + VÁN GỖ KHẮC BẢO BỐI TỬ THẦN */
 [data-surface="wizard"] .shelf-section-title {
   font-family: var(--wz-serif);
   font-size: 17px;
@@ -11030,6 +11128,19 @@ html[data-surface="wizard"],
   border-bottom: 1.5px solid var(--wz-gold-soft);
 }
 
+[data-surface="wizard"] .shelf-section-title > span:first-child::before {
+  content: "";
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  margin-right: 6px;
+  vertical-align: -2px;
+  background-image: var(--wz-hallows-gold);
+  background-size: contain;
+  background-repeat: no-repeat;
+  background-position: center;
+}
+
 [data-surface="wizard"] .shelf-bay-cavity {
   border-radius: 6px 6px 0 0;
   border: 1.5px solid var(--wz-gold-soft);
@@ -11037,52 +11148,47 @@ html[data-surface="wizard"],
   background-color: var(--wz-bay-mid);
   background-image:
     repeating-linear-gradient(90deg, transparent 0px, transparent 22px, var(--wz-bay-slat) 22px, var(--wz-bay-slat) 24px),
-    linear-gradient(180deg, var(--wz-bay-top) 0%, var(--wz-bay-mid) 52%, var(--wz-bay-bot) 100%);
+    linear-gradient(180deg, var(--wz-bay-top) 0%, var(--wz-bay-mid) 54%, var(--wz-bay-bot) 100%);
   box-shadow:
-    inset 0 14px 24px rgba(0, 0, 0, 0.56),
+    inset 0 14px 24px rgba(0, 0, 0, 0.54),
     inset 14px 0 22px rgba(0, 0, 0, 0.42),
     inset -14px 0 22px rgba(0, 0, 0, 0.42);
 }
 
-/* Dàn nến bay phủ ĐỀU TOÀN BỘ CHIỀU RỘNG KỆ (repeat-x trên mọi màn hình PC/iPad/iPhone) */
-@keyframes wzCandleFloat {
-  0%, 100% { transform: translateY(0px); opacity: 0.96; }
-  50% { transform: translateY(-2px); opacity: 1; }
-}
-
+/* Thanh ánh sáng phép thuật âm trần rộng 90% (thay toàn bộ nến rối mắt bằng dải sáng mịn sang trọng) */
 [data-surface="wizard"] .shelf-bay-cavity::before {
   content: "";
   position: absolute;
   top: 0;
-  left: 0;
-  right: 0;
-  height: 44px;
-  background-image: var(--wz-candles-svg);
-  background-repeat: repeat-x;
-  background-position: center top;
-  background-size: 240px 46px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 90%;
+  height: 3px;
+  border-radius: 0 0 4px 4px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    var(--wz-light-edge) 8%,
+    var(--wz-light-core) 24%,
+    var(--wz-light-core) 76%,
+    var(--wz-light-edge) 92%,
+    transparent 100%
+  );
+  box-shadow:
+    0 2px 14px var(--wz-light-halo),
+    0 5px 28px var(--wz-light-a);
   pointer-events: none;
   z-index: 3;
-  animation: wzCandleFloat 3.6s ease-in-out infinite;
 }
 
-[data-fx="minimal"][data-surface="wizard"] .shelf-bay-cavity::before {
-  animation: none !important;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  [data-surface="wizard"] .shelf-bay-cavity::before {
-    animation: none !important;
-  }
-}
-
-/* Luồng ánh nến vàng ấm / Lumos tỏa đều khắp chiều ngang trần kệ xuống gáy sách */
+/* Blend ánh sáng 2 lớp mịn tỏa đều từ đỉnh khoang kệ xuống các gáy truyện */
 [data-surface="wizard"] .shelf-bay-cavity::after {
   content: "";
   position: absolute;
   inset: 0;
   background:
-    linear-gradient(180deg, var(--wz-candle-glow) 0%, var(--wz-candle-beam) 38%, transparent 82%);
+    radial-gradient(ellipse 64% 62px at 50% 0%, var(--wz-light-a) 0%, transparent 80%),
+    radial-gradient(ellipse 96% 165px at 50% 0%, var(--wz-light-a) 0%, var(--wz-light-b) 46%, transparent 88%);
   pointer-events: none;
   z-index: 0;
 }
@@ -11106,11 +11212,14 @@ html[data-surface="wizard"],
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
 }
 
-/* Ván gỗ sồi cổ dày + 2 ke góc đồng chạm nổi 2 đầu */
+/* Ván gỗ sồi cổ dày + 2 ke góc đồng chạm nổi + Huy hiệu Bảo bối Tử thần dập giữa mặt ván */
 [data-surface="wizard"] .shelf-plank {
   height: 14px;
   border-radius: 3px;
-  background: var(--wz-plank);
+  background-image: var(--wz-hallows-hi), var(--wz-plank);
+  background-size: 11px 11px, 100% 100%;
+  background-position: center center, center center;
+  background-repeat: no-repeat, no-repeat;
   border-top: 1.5px solid var(--wz-gold-soft);
   border-bottom: 1.5px solid rgba(0, 0, 0, 0.65);
   box-shadow: 0 6px 16px var(--wz-sh), inset 0 1px 0 rgba(255, 232, 180, 0.22);
@@ -11143,7 +11252,6 @@ html[data-surface="wizard"],
   box-shadow: 0 4px 10px rgba(0, 0, 0, 0.46);
 }
 
-/* Gáy sách cổ: 2 vạch chỉ vàng mảnh ở mép trên & dưới thân gáy (giữ ảnh bìa sắc nét 100%) */
 [data-surface="wizard"] .shelf-spine-main::after {
   background:
     linear-gradient(180deg, rgba(232, 192, 108, 0.50) 0px, rgba(232, 192, 108, 0.50) 1.5px, transparent 1.5px, transparent calc(100% - 28px), rgba(232, 192, 108, 0.40) calc(100% - 28px), rgba(232, 192, 108, 0.40) calc(100% - 26.5px), transparent calc(100% - 26.5px)),
@@ -11151,7 +11259,7 @@ html[data-surface="wizard"],
   box-shadow: none;
 }
 
-/* Đầu gáy NXB bọc da sô-cô-la cổ + chữ vàng nhũ kim sang trọng (hết đỏ chói!) */
+/* Đầu gáy NXB bọc da sô-cô-la cổ + chữ vàng nhũ kim sang trọng */
 [data-surface="wizard"] .sp-top-cap {
   background: var(--wz-cap-bg);
   color: var(--wz-cap-ink);
@@ -11173,7 +11281,7 @@ html[data-surface="wizard"],
   font-variant-numeric: lining-nums tabular-nums;
 }
 
-/* 8. TỦ KÍNH 3D — KHUNG ĐẠI SẢNH ĐƯỜNG + CỬA KÍNH LƯỚI HÌNH THOI CHÌ */
+/* 8. TỦ KÍNH 3D — CỬA KÍNH LƯỚI CHÌ + CON DẤU BẢO BỐI TỬ THẦN TÁCH ĐÔI KHI MỞ CỬA! */
 [data-surface="wizard"] .cabinet-frame {
   border-radius: 10px;
   background: var(--wz-plank);
@@ -11190,11 +11298,37 @@ html[data-surface="wizard"],
 }
 
 [data-surface="wizard"] .cabinet-door {
+  overflow: hidden;
   background-image:
-    repeating-linear-gradient(45deg, transparent 0px, transparent 21px, rgba(218, 172, 82, 0.28) 21px, rgba(218, 172, 82, 0.28) 22.5px),
-    repeating-linear-gradient(-45deg, transparent 0px, transparent 21px, rgba(218, 172, 82, 0.28) 21px, rgba(218, 172, 82, 0.28) 22.5px),
+    repeating-linear-gradient(45deg, transparent 0px, transparent 21px, rgba(218, 172, 82, 0.24) 21px, rgba(218, 172, 82, 0.24) 22.5px),
+    repeating-linear-gradient(-45deg, transparent 0px, transparent 21px, rgba(218, 172, 82, 0.24) 21px, rgba(218, 172, 82, 0.24) 22.5px),
     linear-gradient(145deg, rgba(255, 246, 222, 0.18) 0%, rgba(22, 14, 10, 0.50) 55%, rgba(255, 240, 206, 0.14) 100%);
   border-color: var(--wz-gold-soft);
+}
+
+/* Vòng tròn Con dấu Bảo bối Tử thần ghép khít giữa 2 cánh cửa khi đóng, tách đôi khi mở tủ! */
+[data-surface="wizard"] .cabinet-door-left::after,
+[data-surface="wizard"] .cabinet-door-right::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  width: 112px;
+  height: 112px;
+  margin-top: -56px;
+  background-image: var(--wz-door-seal);
+  background-size: 112px 112px;
+  background-repeat: no-repeat;
+  pointer-events: none;
+  opacity: 0.92;
+  filter: drop-shadow(0 0 8px var(--wz-light-a));
+}
+
+[data-surface="wizard"] .cabinet-door-left::after {
+  right: -56px;
+}
+
+[data-surface="wizard"] .cabinet-door-right::after {
+  left: -56px;
 }
 
 [data-surface="wizard"] .cabinet-handle {
@@ -11775,8 +11909,8 @@ html[data-surface="wizard"],
   <div class="toast" id="toast"></div>
   <input type="file" id="importFileInput" accept=".json,application/json" style="display:none" />
   <script src="./app-core.js?v=36"></script>
-  <script src="./app-tabs.js?v=52"></script>
-  <script src="./app-extras.js?v=46"></script>
+  <script src="./app-tabs.js?v=53"></script>
+  <script src="./app-extras.js?v=47"></script>
 </body>
 </html>
-<!-- tusach-build-50 -->
+<!-- tusach-build-51 -->

@@ -1805,7 +1805,7 @@ document.getElementById("themeBtn").addEventListener("click", (e) => {
 
 document.getElementById("undoBtn").addEventListener("click", performUndo);
 document.getElementById("markLegacyBtn").addEventListener("click", openMarkLegacyModal);
-document.getElementById("settingsBtn").addEventListener("click", openSettingsModal);
+document.getElementById("settingsBtn").addEventListener("click", () => openSettingsModal("ui"));
 const booksFabWrap = document.getElementById("booksFabWrap");
 const booksFabBtn = document.getElementById("booksFabBtn");
 const booksFabBackdrop = document.getElementById("booksFabBackdrop");
@@ -9612,4 +9612,4 @@ document.addEventListener(
   },
   { passive: false }
 );
-/* tusach-extras-v46 */
+/* tusach-extras-v47 */
