@@ -1865,13 +1865,13 @@ tabButtons.forEach((btn, idx) => {
 
 document.getElementById("themeBtn").addEventListener("click", (e) => {
   const curIdx = THEME_LIST.findIndex((t) => t.id === state.theme);
-  const nextTheme = THEME_LIST[(curIdx + 1) % THEME_LIST.length];
+  const nextTheme = getThemeInfo(THEME_LIST[(curIdx + 1) % THEME_LIST.length].id);
   SFX.lamp(nextTheme.dark);
   triggerThemeWash(e.currentTarget, nextTheme.dark);
   state.theme = nextTheme.id;
   saveState();
   applyTheme();
-  showToast(`Bảng màu: ${nextTheme.label}`);
+  showToast(typeof getThemeToastText === "function" ? getThemeToastText(nextTheme.id) : `Bảng màu: ${nextTheme.label}`);
 });
 
 
@@ -10567,4 +10567,4 @@ document.addEventListener(
   },
   { passive: false }
 );
-/* tusach-extras-v51 */
+/* tusach-extras-v52 */

@@ -2442,28 +2442,41 @@ function buildCabinetStaticBgUrl(themeId, stageW, stageH, surfaceId) {
       ctx.stroke();
       ctx.globalAlpha = 1;
 
-      // 3G. Vách đá tiền cảnh đen tuyền cắt chéo ở góc ngoài (tạo khung chiều sâu y như poster gốc!)
+      // 3G. Tay phải tượng trái chống đốc vũ khí trên vách đá + vách núi 2 bên hẻm sông chuẩn phim LOTR
       if (hasForeCliff) {
+        // Tay phải vươn nhẹ sang trái nắm đốc vũ khí cắm trên vách đá (giống cảnh Cổng Argonath trong phim!)
+        ctx.fillStyle = pal.vMid;
+        ctx.beginPath();
+        ctx.moveTo(-34, -150);
+        ctx.lineTo(-54, -122);
+        ctx.lineTo(-52, -110);
+        ctx.lineTo(-30, -126);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = pal.vHi;
+        ctx.beginPath();
+        ctx.arc(-53, -116, 4.2, 0, Math.PI * 2);
+        ctx.fill();
         ctx.fillStyle = pal.vInk;
         ctx.beginPath();
-        ctx.moveTo(-90, 12);
-        ctx.lineTo(-90, -116);
-        ctx.lineTo(-42, -110);
-        ctx.lineTo(-24, -84);
-        ctx.lineTo(-14, -52);
-        ctx.lineTo(-22, -24);
-        ctx.lineTo(-4, 12);
+        ctx.moveTo(-110, 12);
+        ctx.lineTo(-110, -116);
+        ctx.lineTo(-56, -112);
+        ctx.lineTo(-34, -88);
+        ctx.lineTo(-22, -52);
+        ctx.lineTo(-28, -22);
+        ctx.lineTo(-12, 12);
         ctx.closePath();
         ctx.fill();
       } else {
-        // Sườn đá tối ôm phía sau bên ngoài tượng phải
+        // Vách núi hẻm sông ôm phía ngoài tượng phải
         ctx.fillStyle = pal.vInk;
         ctx.beginPath();
-        ctx.moveTo(34, -124);
-        ctx.lineTo(95, -138);
-        ctx.lineTo(95, 12);
-        ctx.lineTo(24, 12);
-        ctx.lineTo(32, -46);
+        ctx.moveTo(32, -122);
+        ctx.lineTo(115, -142);
+        ctx.lineTo(115, 12);
+        ctx.lineTo(22, 12);
+        ctx.lineTo(30, -48);
         ctx.closePath();
         ctx.fill();
       }
@@ -2471,17 +2484,15 @@ function buildCabinetStaticBgUrl(themeId, stageW, stageH, surfaceId) {
       ctx.restore();
     };
 
-    // Tính tỷ lệ tự động ăn khớp hoàn hảo trên cả Mobile (368x376) lẫn PC màn rộng (900x460)!
-    const leftScale = Math.min(w / 320, fy / 260, 1.48);
-    const rightScale = leftScale * 0.85;
-    const leftX = Math.max(54, Math.min(w * 0.185, 165));
-    const rightX = w - Math.max(66, Math.min(w * 0.195, 175));
+    // Hai tượng Vua Argonath (Isildur & Anárion) CAO BẰNG NHAU TUYỆT ĐỐI, đối xứng hai bên hẻm sông Anduin!
+    const statScale = Math.min(w / 320, fy / 260, 1.44);
+    const leftX = Math.max(60, Math.min(w * 0.21, 185));
+    const rightX = w - Math.max(68, Math.min(w * 0.21, 185));
 
-    // Vẽ tượng phải (xa hơn nhẹ) trước, tượng trái (gần & uy nghi hơn) sau
     drawFrontArgonathKing({
       x: rightX,
-      baseY: fy - 2,
-      sc: rightScale,
+      baseY: fy + 2,
+      sc: statScale,
       isBearded: true,
       hasSword: true,
       hasForeCliff: false,
@@ -2491,7 +2502,7 @@ function buildCabinetStaticBgUrl(themeId, stageW, stageH, surfaceId) {
     drawFrontArgonathKing({
       x: leftX,
       baseY: fy + 2,
-      sc: leftScale,
+      sc: statScale,
       isBearded: false,
       hasSword: false,
       hasForeCliff: true,
@@ -2602,8 +2613,9 @@ function buildCabinetStaticBgUrl(themeId, stageW, stageH, surfaceId) {
       ctx.stroke();
       ctx.restore();
     };
-    drawBoat(cx - 22, fy + fh * 0.44, 1.25);
-    drawBoat(cx + 12, fy + fh * 0.22, 0.80);
+    drawBoat(cx - 24, fy + fh * 0.36, 0.96);
+    drawBoat(cx + 2, fy + fh * 0.42, 1.05);
+    drawBoat(cx + 27, fy + fh * 0.34, 0.90);
     ctx.restore();
 
     // Đường mép nước chân hẻm núi
@@ -8740,21 +8752,33 @@ function openSettingsModal(initialTab = null) {
       <!-- TAB 1: GIAO DIỆN & NORI -->
       <div class="form-grid" data-spane="ui" style="${tab === "ui" ? "" : "display:none;"}">
         <div class="field">
-          <label>Bảng màu giấy (giao diện)</label>
+          <label id="themePickerLabel">${esc(typeof getThemeGroupLabel === "function" ? getThemeGroupLabel() : "Bảng màu giấy (giao diện)")}</label>
           <div class="cat-color-row" id="themePickerRow" style="margin-top:4px; grid-template-columns:repeat(3, minmax(0, 1fr));">
-            ${THEME_LIST.map((t) => `
+            ${(typeof getThemeListForSurface === "function" ? getThemeListForSurface() : THEME_LIST).map((t) => `
               <button type="button" class="cat-color-btn ${state.theme === t.id ? "active" : ""}" data-themeid="${t.id}">
                 <span class="cat-swatch-dot" style="background:${t.bg}; border-color:${t.ink};"></span>
-                <span>${t.label}</span>
+                <span>${esc(t.label)}</span>
               </button>`).join("")}
           </div>
         </div>
 
         <div class="field">
-          <label>Chất liệu bề mặt</label>
-          <div class="surface-picker-grid" id="surfaceSwitch">
-            ${SURFACE_LIST.map((sf) => `
-              <button type="button" class="chip ${getUiSurfaceId() === sf.id ? "active" : ""}" data-surf="${sf.id}">${sf.label}</button>`).join("")}
+          <label>Chủ đề</label>
+          <div class="surface-cols" id="surfaceSwitch">
+            <div class="surface-col">
+              <div class="surface-col-head">Phong cách</div>
+              <div class="surface-col-list">
+                ${SURFACE_LIST.filter((sf) => sf.group !== "movie").map((sf) => `
+                  <button type="button" class="chip ${getUiSurfaceId() === sf.id ? "active" : ""}" data-surf="${sf.id}">${sf.label}</button>`).join("")}
+              </div>
+            </div>
+            <div class="surface-col">
+              <div class="surface-col-head">Phim ảnh</div>
+              <div class="surface-col-list">
+                ${SURFACE_LIST.filter((sf) => sf.group === "movie").map((sf) => `
+                  <button type="button" class="chip ${getUiSurfaceId() === sf.id ? "active" : ""}" data-surf="${sf.id}">${sf.label}</button>`).join("")}
+              </div>
+            </div>
           </div>
         </div>
 
@@ -8902,7 +8926,25 @@ function openSettingsModal(initialTab = null) {
         showToast(state.shelfShowTitleOnCover ? "Đã bật chữ dọc trên gáy có ảnh bìa." : "Đã ẩn chữ dọc trên gáy có ảnh bìa.");
       });
     }
+    const themePickerLabel = body.querySelector("#themePickerLabel");
     const themePickerRow = body.querySelector("#themePickerRow");
+    const refreshSettingsThemePicker = () => {
+      if (themePickerLabel && typeof getThemeGroupLabel === "function") {
+        themePickerLabel.textContent = getThemeGroupLabel();
+      }
+      if (!themePickerRow) return;
+      const list = typeof getThemeListForSurface === "function" ? getThemeListForSurface() : THEME_LIST;
+      themePickerRow.innerHTML = list
+        .map(
+          (t) => `
+            <button type="button" class="cat-color-btn ${state.theme === t.id ? "active" : ""}" data-themeid="${t.id}">
+              <span class="cat-swatch-dot" style="background:${t.bg}; border-color:${t.ink};"></span>
+              <span>${esc(t.label)}</span>
+            </button>`
+        )
+        .join("");
+    };
+
     if (themePickerRow) {
       themePickerRow.addEventListener("click", (e) => {
         const btn = e.target.closest("button[data-themeid]");
@@ -8914,7 +8956,7 @@ function openSettingsModal(initialTab = null) {
         applyTheme();
         saveState();
         themePickerRow.querySelectorAll("button").forEach((b) => b.classList.toggle("active", b === btn));
-        showToast(`Đã đổi bảng màu: ${info.label}`);
+        showToast(typeof getThemeToastText === "function" ? getThemeToastText(info.id) : `Đã đổi bảng màu: ${info.label}`);
       });
     }
 
@@ -8928,10 +8970,11 @@ function openSettingsModal(initialTab = null) {
         state.uiSurfaceExplicit = true;
         applyUiSurface();
         saveState();
-        surfaceSw.querySelectorAll("button").forEach((b) => b.classList.toggle("active", b === btn));
+        surfaceSw.querySelectorAll("button[data-surf]").forEach((b) => b.classList.toggle("active", b === btn));
+        refreshSettingsThemePicker();
         SFX.filter();
         const label = SURFACE_LIST.find((x) => x.id === nextSurf)?.label || nextSurf;
-        showToast(`Chất liệu: ${label}`);
+        showToast(`Chủ đề: ${label}`);
       });
     }
 
@@ -9942,4 +9985,4 @@ document.getElementById("importFileInput").addEventListener("change", async (e) 
     showToast("File sao lưu không hợp lệ hoặc quá nặng với RAM trình duyệt.");
   }
 });
-/* tusach-tabs-v60 */
+/* tusach-tabs-v61 */

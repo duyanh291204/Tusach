@@ -3407,55 +3407,101 @@ window.addEventListener(
   { passive: true }
 );
 
-// 3 Bảng màu giấy (Giấy ấm, Đèn bàn, Xanh đêm)
+// 3 Bảng màu gốc (Giấy ấm, Đèn bàn, Xanh đêm) + Tên vùng / khung cảnh riêng theo từng Chủ đề phim
 const THEME_LIST = [
   { id: "light", label: "Giấy ấm", bg: "#FBF4E2", dot: "#F2D7A4", ink: "#3B2818", dark: false },
   { id: "dark", label: "Đèn bàn", bg: "#141312", dot: "#2A2622", ink: "#EDEAE3", dark: true },
   { id: "midnight", label: "Xanh đêm", bg: "#0E1521", dot: "#1E304D", ink: "#E8F0FA", dark: true },
 ];
 
-function getThemeInfo(id = state.theme) {
-  return THEME_LIST.find((t) => t.id === id) || THEME_LIST[0];
+const SURFACE_LIST = [
+  { id: "classic", label: "Ban đầu", group: "style" },
+  { id: "glass", label: "Kính lõm", group: "style" },
+  { id: "emboss", label: "Dập nổi", group: "style" },
+  { id: "manga", label: "Bóng cứng", group: "style" },
+  { id: "scifi", label: "Phi thuyền", group: "movie" },
+  { id: "wizard", label: "Phù thủy", group: "movie" },
+  { id: "lotr", label: "Trung Địa", group: "movie" },
+];
+
+const SURFACE_THEME_PALETTES = {
+  lotr: {
+    groupLabel: "Vùng đất (Trung Địa)",
+    light: { label: "The Shire", bg: "#ECE6D4", dot: "#2C6E44", ink: "#1E2820" },
+    dark: { label: "Mordor", bg: "#0D0A09", dot: "#E47A26", ink: "#FFCB6B" },
+    midnight: { label: "Rivendell", bg: "#060D1A", dot: "#8BC2F5", ink: "#ECF4FD" },
+  },
+  wizard: {
+    groupLabel: "Khung cảnh (Phù thủy)",
+    light: { label: "Đạo tặc", bg: "#EAE0C6", dot: "#B8862E", ink: "#2A190F" },
+    dark: { label: "Gryffindor", bg: "#130C09", dot: "#A8282D", ink: "#F4D284" },
+    midnight: { label: "Thiên văn", bg: "#070D1B", dot: "#3B6DB8", ink: "#ECF3FC" },
+  },
+  scifi: {
+    groupLabel: "Khoang tàu (Phi thuyền)",
+    light: { label: "Quỹ đạo", bg: "#DAE2EC", dot: "#D92626", ink: "#121A26" },
+    dark: { label: "Chiến hạm", bg: "#0B0E14", dot: "#FF6B24", ink: "#ECF1F8" },
+    midnight: { label: "Tinh vân", bg: "#050A14", dot: "#FF2E54", ink: "#EAF3FF" },
+  },
+};
+
+function getUiSurfaceId(raw = state?.uiSurface) {
+  return SURFACE_LIST.some((s) => s.id === raw) ? raw : "classic";
+}
+
+function getThemeInfo(id = state.theme, surfaceId = null) {
+  const base = THEME_LIST.find((t) => t.id === id) || THEME_LIST[0];
+  const sf = getUiSurfaceId(surfaceId || state?.uiSurface);
+  const custom = SURFACE_THEME_PALETTES[sf]?.[base.id];
+  return custom ? { ...base, ...custom } : base;
+}
+
+function getThemeListForSurface(surfaceId = null) {
+  const sf = getUiSurfaceId(surfaceId || state?.uiSurface);
+  return THEME_LIST.map((t) => getThemeInfo(t.id, sf));
+}
+
+function getThemeGroupLabel(surfaceId = null) {
+  const sf = getUiSurfaceId(surfaceId || state?.uiSurface);
+  return SURFACE_THEME_PALETTES[sf]?.groupLabel || "Bảng màu giấy (giao diện)";
+}
+
+function getThemeToastText(themeId = state.theme, surfaceId = null) {
+  const sf = getUiSurfaceId(surfaceId || state?.uiSurface);
+  const info = getThemeInfo(themeId, sf);
+  const surfObj = SURFACE_LIST.find((s) => s.id === sf);
+  if (SURFACE_THEME_PALETTES[sf] && surfObj) {
+    return `${surfObj.label}: ${info.label}`;
+  }
+  return `Bảng màu: ${info.label}`;
 }
 
 function isDarkTheme() {
   return getThemeInfo().dark;
 }
 
-const SURFACE_LIST = [
-  { id: "classic", label: "Ban đầu" },
-  { id: "glass", label: "Kính lõm" },
-  { id: "emboss", label: "Dập nổi" },
-  { id: "manga", label: "Bóng cứng" },
-  { id: "scifi", label: "Phi thuyền" },
-  { id: "wizard", label: "Phù thủy" },
-  { id: "lotr", label: "Trung Địa" },
-];
-
-function getUiSurfaceId(raw = state?.uiSurface) {
-  return SURFACE_LIST.some((s) => s.id === raw) ? raw : "classic";
-}
-
 function syncMetaThemeColor() {
   const meta = document.getElementById("metaThemeColor");
   if (!meta) return;
   const info = getThemeInfo();
-  const sf = getUiSurfaceId();
-  let col = info.bg;
-  if (sf === "lotr") {
-    col = info.id === "dark" ? "#0D0A09" : info.id === "midnight" ? "#060D1A" : "#ECE6D4";
-  } else if (sf === "wizard") {
-    col = info.id === "dark" ? "#130C09" : info.id === "midnight" ? "#070D1B" : "#EAE0C6";
-  } else if (sf === "scifi") {
-    col = info.id === "dark" ? "#0B0E14" : info.id === "midnight" ? "#050A14" : "#DAE2EC";
-  }
-  meta.setAttribute("content", col);
+  meta.setAttribute("content", info.bg);
+}
+
+function syncThemeButtonUI() {
+  const info = getThemeInfo();
+  const lbl = document.getElementById("themeLabel");
+  if (lbl) lbl.textContent = info.label;
+  const dot = document.getElementById("themeDotMini");
+  if (dot) dot.style.background = info.dot;
+  const btn = document.getElementById("themeBtn");
+  if (btn) btn.title = `Đổi ${getThemeGroupLabel().toLowerCase()}`;
 }
 
 function applyUiSurface() {
   const sf = getUiSurfaceId();
   document.documentElement.setAttribute("data-surface", sf);
   window._cachedSurface = sf;
+  syncThemeButtonUI();
   syncMetaThemeColor();
   if (typeof window._syncNoriSurfaceCache === "function") window._syncNoriSurfaceCache();
   if (appReady && typeof refreshCabinetStaticBg === "function") {
@@ -3468,10 +3514,7 @@ function applyTheme() {
   document.documentElement.setAttribute("data-theme", info.id);
   window._cachedTheme = info.id;
   applyUiSurface();
-  const lbl = document.getElementById("themeLabel");
-  if (lbl) lbl.textContent = info.label;
-  const dot = document.getElementById("themeDotMini");
-  if (dot) dot.style.background = info.dot;
+  syncThemeButtonUI();
   syncMetaThemeColor();
   if (appReady && state.bookView === "shelf" && typeof renderBooks === "function") {
     renderBooks();
@@ -8668,4 +8711,4 @@ function openImageLightbox(imgSrc, caption, onBack = null, opts = null) {
     }
   });
 }
-/* tusach-core-v40 */
+/* tusach-core-v41 */
