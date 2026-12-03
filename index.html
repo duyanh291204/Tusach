@@ -2937,10 +2937,10 @@ body {
   height: 12px;
   margin: 0;
   border-radius: 3px;
-  background: linear-gradient(180deg, #D2AE78 0%, #B48B54 46%, #946D3B 100%);
-  border-top: 1px solid rgba(255, 248, 232, 0.58);
-  border-bottom: 1px solid rgba(92, 62, 26, 0.48);
-  box-shadow: 0 5px 12px rgba(84, 56, 22, 0.22);
+  background: linear-gradient(180deg, #F5DFB5 0%, #E7C68E 52%, #D4AC6E 100%);
+  border-top: 1px solid rgba(255, 250, 238, 0.78);
+  border-bottom: 1px solid #C99F5E;
+  box-shadow: 0 5px 12px rgba(124, 96, 70, 0.22);
 }
 
 [data-theme="dark"] .shelf-plank {
@@ -3093,12 +3093,13 @@ body {
     inset 0 -1.5px 0 rgba(255, 255, 255, 0.24);
 }
 
-/* Đầu gáy NXB phía trên cùng — đồng bộ màu giá sách + hiệu ứng kính lõm */
+/* Đầu gáy NXB / NPH phía trên cùng — trong suốt hoàn toàn, để ảnh bìa tràn kín lên đỉnh gáy */
 .sp-top-cap {
   position: relative;
   z-index: 2;
   width: 100%;
-  height: 22px;
+  height: 24px;
+  padding-top: 3px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -3107,37 +3108,20 @@ body {
   font-weight: 700;
   letter-spacing: 0.05em;
   text-transform: uppercase;
-  background: linear-gradient(180deg, #CCA56B 0%, #B48B54 100%);
-  border-bottom: 1px solid rgba(108, 72, 28, 0.42);
-  box-shadow:
-    inset 0 0 8px rgba(255, 250, 236, 0.68),
-    inset 0 1px 0 rgba(255, 253, 246, 0.85);
-  color: #3B2818;
+  background: transparent;
+  border-bottom: none;
+  box-shadow: none;
+  color: #FFFFFF;
+  text-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.96),
+    0 0 5px rgba(0, 0, 0, 0.84);
   flex-shrink: 0;
 }
 
-[data-theme="dark"] .sp-top-cap {
-  background: linear-gradient(180deg, #2D2926 0%, #221F1D 100%);
-  border-bottom: 1px solid rgba(255, 244, 214, 0.22);
-  box-shadow:
-    inset 0 0 9px rgba(255, 240, 202, 0.14),
-    inset 0 1px 0 rgba(255, 248, 228, 0.28);
-  color: #F4EFE4;
-}
-
-[data-theme="midnight"] .sp-top-cap {
-  background: linear-gradient(180deg, #21324B 0%, #172539 100%);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.24);
-  box-shadow:
-    inset 0 0 9px rgba(255, 255, 255, 0.15),
-    inset 0 1px 0 rgba(255, 255, 255, 0.30);
-  color: #F4F9FF;
-}
-
-/* Ảnh bìa tràn toàn bộ thân gáy phía dưới nắp NXB */
+/* Ảnh bìa tràn kín 100% toàn bộ thân gáy từ đỉnh xuống đáy */
 .sp-cover-full {
   position: absolute;
-  top: 22px;
+  top: 0;
   left: 0;
   right: 0;
   bottom: 0;
@@ -3163,10 +3147,10 @@ body {
   align-items: center;
   justify-content: center;
   width: 100%;
-  height: 142px;
+  height: 140px;
   margin: 0;
   padding: 6px 2px;
-  flex: 0 0 142px;
+  flex: 0 0 140px;
 }
 
 .sp-title-scrim {
@@ -6889,4 +6873,4 @@ body {
   <script src="./app-extras.js?v=35"></script>
 </body>
 </html>
-<!-- tusach-build-25 -->
+<!-- tusach-build-26 -->
