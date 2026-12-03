@@ -2357,22 +2357,26 @@ function getSciFiPropPalette() {
   const c = _ensureNoriSurfCache();
   if (c.scifiPal) return c.scifiPal;
   const th = c.theme || "light";
-  const isMid = th === "midnight";
-  const isDark = th === "dark";
+  const isMid = th === "midnight";  // Rebel Base (Jedi Cyan)
+  const isDark = th === "dark";     // Death Star (Sith Crimson)
+  const isSand = th === "sand";     // Tatooine (Binary Sun Amber)
   c.scifiPal = {
-    led: isMid ? "#FF2E54" : isDark ? "#FF6B24" : "#D92626",
-    ledRgb: isMid ? "255, 46, 84" : isDark ? "255, 107, 36" : "217, 38, 38",
-    core: isMid ? "#FFDCE4" : isDark ? "#FFE6D4" : "#FFD8D8",
-    energy: isMid ? "#38E8C6" : isDark ? "#24B87E" : "#149664",
-    energyHi: isMid ? "#C8FFF4" : isDark ? "#C6FFE6" : "#C8FCE4",
-    energyRgb: isMid ? "56, 232, 198" : isDark ? "36, 184, 126" : "20, 150, 100",
-    warn: isMid ? "#F0A82E" : isDark ? "#F0A124" : "#D98A12",
-    metal: isMid ? "#16253E" : isDark ? "#1C2330" : "#243144",
-    metalLight: isMid ? "#2F4C78" : isDark ? "#354154" : "#4A5A70",
-    metalDark: isMid ? "#081020" : isDark ? "#0A0E14" : "#121A26",
-    rim: isMid ? "#6E92BF" : isDark ? "#6E7D94" : "#7D8EA6",
-    frameCol: isMid ? "#152338" : isDark ? "#1A202B" : "#1E293B",
-    visorRim: isMid ? "#496996" : isDark ? "#46546B" : "#56677F",
+    isMid,
+    isDark,
+    isSand,
+    led: isMid ? "#38BDF8" : isDark ? "#FF2E3A" : isSand ? "#EA7C14" : "#D92626",
+    ledRgb: isMid ? "56, 189, 248" : isDark ? "255, 46, 58" : isSand ? "234, 124, 20" : "217, 38, 38",
+    core: isMid ? "#E6F8FF" : isDark ? "#FFE0E2" : isSand ? "#FFF3D4" : "#FFD8D8",
+    energy: isMid ? "#38E8C6" : isDark ? "#38D68C" : isSand ? "#2E9E66" : "#149664",
+    energyHi: isMid ? "#C8FFF4" : isDark ? "#C6FFE6" : isSand ? "#D8FBE8" : "#C8FCE4",
+    energyRgb: isMid ? "56, 232, 198" : isDark ? "56, 214, 140" : isSand ? "46, 158, 102" : "20, 150, 100",
+    warn: isMid ? "#F5B841" : isDark ? "#F59E0B" : isSand ? "#D97706" : "#D98A12",
+    metal: isMid ? "#14243D" : isDark ? "#181C24" : isSand ? "#4D3B28" : "#243144",
+    metalLight: isMid ? "#2B4A76" : isDark ? "#323A4A" : isSand ? "#7A6044" : "#4A5A70",
+    metalDark: isMid ? "#071020" : isDark ? "#080A0F" : isSand ? "#2A1F14" : "#121A26",
+    rim: isMid ? "#78A8DC" : isDark ? "#6C788C" : isSand ? "#B89468" : "#7D8EA6",
+    frameCol: isMid ? "#122138" : isDark ? "#161A22" : isSand ? "#3A2C1D" : "#1E293B",
+    visorRim: isMid ? "#4F82BC" : isDark ? "#465062" : isSand ? "#9C7A52" : "#56677F",
   };
   return c.scifiPal;
 }
@@ -10572,4 +10576,4 @@ document.addEventListener(
   },
   { passive: false }
 );
-/* tusach-extras-v53 */
+/* tusach-extras-v54 */

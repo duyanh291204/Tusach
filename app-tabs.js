@@ -1298,7 +1298,35 @@ function drawCabCatParticles(ctx, outlineCol, onlyDust = false) {
     const a = Math.max(0, 1 - p.age / p.life);
     if (a <= 0.02) continue;
     if (p.kind === "dust") {
-      if (typeof isLotrSurface === "function" && isLotrSurface()) {
+      if (typeof isSciFiSurface === "function" && isSciFiSurface()) {
+      // Kiếm ánh sáng Lightsaber mini phát sáng theo màu phe Star Wars!
+      const sp = getSciFiPropPalette();
+      ctx.rotate(ws * (0.48 + Math.sin(cabCat.timer * 10.5) * 0.34));
+      // Chuôi kiếm kim loại Beskar / chrome
+      ctx.strokeStyle = sp.metalDark;
+      ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      ctx.moveTo(-ws * 4.4, 3.6);
+      ctx.lineTo(-ws * 1.4, 1.2);
+      ctx.stroke();
+      ctx.strokeStyle = sp.rim;
+      ctx.lineWidth = 1.4;
+      ctx.stroke();
+      // Hào quang lưỡi Lightsaber
+      ctx.strokeStyle = `rgba(${sp.ledRgb}, 0.55)`;
+      ctx.lineWidth = 4.6;
+      ctx.beginPath();
+      ctx.moveTo(-ws * 1.2, 1.0);
+      ctx.lineTo(ws * 6.8, -5.6);
+      ctx.stroke();
+      // Lưỡi laser chính + lõi trắng rực
+      ctx.strokeStyle = sp.led;
+      ctx.lineWidth = 2.4;
+      ctx.stroke();
+      ctx.strokeStyle = "#FFFFFF";
+      ctx.lineWidth = 1.05;
+      ctx.stroke();
+    } else if (typeof isLotrSurface === "function" && isLotrSurface()) {
         const lp = getLotrPropPalette();
         ctx.fillStyle = `rgba(${lp.emberRgb}, ${(a * 0.72).toFixed(2)})`;
         ctx.beginPath();
@@ -1556,33 +1584,71 @@ function buildCabinetStaticBgUrl(themeId, stageW, stageH, surfaceId) {
   //    Tường mảng khối kiến trúc đặc ruột + đèn máng công nghiệp + bệ thép vạch cảnh báo
   // =========================================================================
   if (surf === "scifi") {
-    const wallTop = isDark ? "#080B10" : isMid ? "#040812" : "#CAD5E4";
-    const wallMid = isDark ? "#0F141D" : isMid ? "#0A1426" : "#DCE4EF";
-    const wallBot = isDark ? "#090D14" : isMid ? "#060D1B" : "#C4D0E0";
-    const panelFill = isDark ? "#151B26" : isMid ? "#0F1C33" : "#E8EEF6";
-    const seamCol = isDark ? "#283244" : isMid ? "#22395E" : "#96A7BC";
-    const hiCol = isDark ? "rgba(255,255,255,0.08)" : isMid ? "rgba(180,220,255,0.12)" : "rgba(255,255,255,0.72)";
-    const accHex = isDark ? "#FF6B24" : isMid ? "#FF2E54" : "#D92626";
-    const accRgb = isDark ? "255,107,36" : isMid ? "255,46,84" : "217,38,38";
-    const coreLightRgb = isDark ? "255,222,190" : isMid ? "215,240,255" : "255,244,244";
+    // Nội thất 4 Chiến tuyến STAR WARS: Death Star (dark) · Rebel Base (midnight) · Stormtrooper (light) · Tatooine (sand)
+    const isSand = key === "sand";
+    const swMode = isDark ? "deathstar" : isMid ? "rebel" : isSand ? "tatooine" : "stormtrooper";
+    const sw =
+      swMode === "deathstar"
+        ? {
+            tagL: "DEATH STAR // SECTOR-04", tagR: "IMPERIAL",
+            wallTop: "#06080D", wallMid: "#0E121B", wallBot: "#07090F",
+            panelFill: "#141923", seamCol: "#283242", hiCol: "rgba(255,255,255,0.09)",
+            accHex: "#FF2E3A", accRgb: "255,46,58", coreRgb: "255,220,224",
+            win0: "#020308", win1: "#090D18", win2: "#160B12",
+            fl0: "#080A10", fl1: "#131823", fl2: "#05070B",
+            padFill: "#1A202D", padInner: "#080B10",
+            txtCol: "rgba(220,230,245,0.52)",
+          }
+        : swMode === "rebel"
+        ? {
+            tagL: "REBEL BASE // YAVIN-4", tagR: "ALLIANCE",
+            wallTop: "#040915", wallMid: "#0B162C", wallBot: "#050B18",
+            panelFill: "#10203C", seamCol: "#233E68", hiCol: "rgba(170,225,255,0.14)",
+            accHex: "#38BDF8", accRgb: "56,189,248", coreRgb: "224,248,255",
+            win0: "#020612", win1: "#08152E", win2: "#10284A",
+            fl0: "#050B18", fl1: "#0F1E38", fl2: "#030710",
+            padFill: "#152848", padInner: "#060F20",
+            txtCol: "rgba(192,232,255,0.56)",
+          }
+        : swMode === "tatooine"
+        ? {
+            tagL: "TATOOINE // MOS EISLEY", tagR: "OUTER RIM",
+            wallTop: "#3B2D1E", wallMid: "#523F2B", wallBot: "#36281A",
+            panelFill: "#644D35", seamCol: "#8C6F4E", hiCol: "rgba(255,232,190,0.22)",
+            accHex: "#F59E0B", accRgb: "245,158,11", coreRgb: "255,244,206",
+            win0: "#6E4226", win1: "#C47A3C", win2: "#F2C078",
+            fl0: "#34271A", fl1: "#4C3A27", fl2: "#261C12",
+            padFill: "#5C4732", padInner: "#281D13",
+            txtCol: "rgba(255,236,198,0.68)",
+          }
+        : {
+            tagL: "TANTIVE IV // DECK-01", tagR: "STORMTROOPER",
+            wallTop: "#CFD8E4", wallMid: "#E4EBF4", wallBot: "#C6D1DF",
+            panelFill: "#F2F6FB", seamCol: "#8A9BB0", hiCol: "rgba(255,255,255,0.85)",
+            accHex: "#D92626", accRgb: "217,38,38", coreRgb: "255,242,242",
+            win0: "#141D2B", win1: "#1E2B3E", win2: "#2C3D54",
+            fl0: "#AEBCCE", fl1: "#C9D5E4", fl2: "#99A9BE",
+            padFill: "#222E40", padInner: "#101722",
+            txtCol: "rgba(24,36,54,0.60)",
+          };
 
-    // 1. Nền khoang titan vát sâu
+    // 1. Nền khoang tàu Star Wars
     const wg = ctx.createLinearGradient(0, 0, 0, fy);
-    wg.addColorStop(0, wallTop);
-    wg.addColorStop(0.55, wallMid);
-    wg.addColorStop(1, wallBot);
+    wg.addColorStop(0, sw.wallTop);
+    wg.addColorStop(0.55, sw.wallMid);
+    wg.addColorStop(1, sw.wallBot);
     ctx.fillStyle = wg;
     ctx.fillRect(0, 0, w, fy);
 
-    // 2. Vách giáp vát góc 45° đối xứng kiểu buồng tàu vũ trụ (chamfered bulkhead arch)
-    const sideW = Math.round(w * 0.14);
+    // 2. Hai vách hành lang vát góc 45° kiểu Star Wars + dải đèn sọc Death Star / Tantive IV!
+    const sideW = Math.round(w * 0.145);
     const ch = 22;
-    ctx.fillStyle = panelFill;
+    ctx.fillStyle = sw.panelFill;
     ctx.beginPath();
     ctx.moveTo(0, 0); ctx.lineTo(sideW + ch, 0); ctx.lineTo(sideW, ch); ctx.lineTo(sideW, fy - ch); ctx.lineTo(sideW + ch, fy); ctx.lineTo(0, fy);
     ctx.closePath();
     ctx.fill();
-    ctx.strokeStyle = seamCol; ctx.lineWidth = 1.25; ctx.stroke();
+    ctx.strokeStyle = sw.seamCol; ctx.lineWidth = 1.25; ctx.stroke();
 
     ctx.beginPath();
     ctx.moveTo(w, 0); ctx.lineTo(w - sideW - ch, 0); ctx.lineTo(w - sideW, ch); ctx.lineTo(w - sideW, fy - ch); ctx.lineTo(w - sideW - ch, fy); ctx.lineTo(w, fy);
@@ -1590,39 +1656,293 @@ function buildCabinetStaticBgUrl(themeId, stageW, stageH, surfaceId) {
     ctx.fill();
     ctx.stroke();
 
-    // Khung vòm lục giác kỹ thuật ở lưng buồng
-    const bx1 = sideW + 14, bx2 = w - sideW - 14, by1 = 18, by2 = fy - 12, bch = 16;
-    ctx.beginPath();
-    ctx.moveTo(bx1 + bch, by1); ctx.lineTo(bx2 - bch, by1);
-    ctx.lineTo(bx2, by1 + bch); ctx.lineTo(bx2, by2);
-    ctx.lineTo(bx1, by2); ctx.lineTo(bx1, by1 + bch);
-    ctx.closePath();
-    ctx.fillStyle = isDark ? "rgba(6,9,14,0.52)" : isMid ? "rgba(3,7,16,0.58)" : "rgba(182,196,214,0.34)";
+    // Ô đèn sọc hành lang Death Star / Imperial đặc trưng trên 2 vách bên
+    const drawWallLightSlits = (sx) => {
+      const slitW = Math.max(8, Math.round(sideW * 0.42));
+      const slitH = 7;
+      const startY = 34;
+      const endY = fy - 28;
+      for (let yy = startY; yy < endY; yy += 16) {
+        ctx.fillStyle = swMode === "stormtrooper" ? "rgba(30,44,64,0.22)" : "rgba(0,0,0,0.45)";
+        ctx.fillRect(sx - slitW * 0.5, yy, slitW, slitH);
+        ctx.fillStyle = swMode === "tatooine" ? "rgba(255,212,130,0.42)" : swMode === "rebel" ? "rgba(120,210,255,0.42)" : swMode === "deathstar" ? "rgba(255,244,244,0.42)" : "rgba(255,255,255,0.88)";
+        ctx.fillRect(sx - slitW * 0.5 + 1.5, yy + 1.5, slitW - 3, slitH - 3);
+      }
+    };
+    drawWallLightSlits(sideW * 0.48);
+    drawWallLightSlits(w - sideW * 0.48);
+
+    // 3. Cửa sổ quan sát hình thang vát góc ở giữa khoang tàu (Viewport)
+    const bx1 = sideW + 14, bx2 = w - sideW - 14, by1 = 20, by2 = fy - 12, bch = 18;
+    const traceViewport = () => {
+      ctx.beginPath();
+      ctx.moveTo(bx1 + bch, by1); ctx.lineTo(bx2 - bch, by1);
+      ctx.lineTo(bx2, by1 + bch); ctx.lineTo(bx2, by2);
+      ctx.lineTo(bx1, by2); ctx.lineTo(bx1, by1 + bch);
+      ctx.closePath();
+    };
+    ctx.save();
+    traceViewport();
+    const winG = ctx.createLinearGradient(0, by1, 0, by2);
+    winG.addColorStop(0, sw.win0);
+    winG.addColorStop(0.55, sw.win1);
+    winG.addColorStop(1, sw.win2);
+    ctx.fillStyle = winG;
     ctx.fill();
-    ctx.strokeStyle = seamCol; ctx.lineWidth = 1.2; ctx.stroke();
+    ctx.clip();
 
-    // Vạch sáng phản chiếu mảnh ở đỉnh khung vòm
-    ctx.strokeStyle = hiCol; ctx.lineWidth = 1;
-    ctx.beginPath();
-    ctx.moveTo(bx1 + bch + 2, by1 + 1.2); ctx.lineTo(bx2 - bch - 2, by1 + 1.2);
-    ctx.stroke();
+    const vw = bx2 - bx1;
+    const vh = by2 - by1;
+    const vcx = (bx1 + bx2) * 0.5;
+    const vcy = (by1 + by2) * 0.5;
 
-    // Đường nối cấu trúc ngang + rãnh kỹ thuật + đinh tán titan 2 vách bên cực nét
-    const midY = Math.round(fy * 0.50) + 0.5;
-    ctx.strokeStyle = seamCol; ctx.globalAlpha = 0.62; ctx.lineWidth = 1;
+    if (swMode === "tatooine") {
+      // HAI MẶT TRỜI LẶN TATOOINE (BINARY SUNS) + CỒN CÁT + BÓNG TÀU MILLENNIUM FALCON!
+      const sun1X = vcx - vw * 0.14, sun1Y = by1 + vh * 0.34, sun1R = Math.min(vw * 0.12, 26);
+      const sun2X = vcx + vw * 0.16, sun2Y = by1 + vh * 0.50, sun2R = Math.min(vw * 0.085, 19);
+      [[sun1X, sun1Y, sun1R, "#FFF4CE", "#F59E0B"], [sun2X, sun2Y, sun2R, "#FFE8B8", "#EA580C"]].forEach(([sx, sy, sr, c0, c1]) => {
+        const sg = ctx.createRadialGradient(sx, sy, sr * 0.2, sx, sy, sr * 2.4);
+        sg.addColorStop(0, c0);
+        sg.addColorStop(0.4, c1);
+        sg.addColorStop(1, "rgba(245,158,11,0)");
+        ctx.fillStyle = sg;
+        ctx.beginPath(); ctx.arc(sx, sy, sr * 2.4, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = c0;
+        ctx.beginPath(); ctx.arc(sx, sy, sr, 0, Math.PI * 2); ctx.fill();
+      });
+
+      // Cồn cát sa mạc Tatooine 2 lớp
+      ctx.fillStyle = "rgba(128, 72, 30, 0.72)";
+      ctx.beginPath();
+      ctx.moveTo(bx1, by2);
+      ctx.quadraticCurveTo(bx1 + vw * 0.28, by2 - vh * 0.32, bx1 + vw * 0.58, by2 - vh * 0.18);
+      ctx.quadraticCurveTo(bx1 + vw * 0.82, by2 - vh * 0.28, bx2, by2 - vh * 0.16);
+      ctx.lineTo(bx2, by2); ctx.closePath(); ctx.fill();
+
+      ctx.fillStyle = "rgba(74, 42, 18, 0.88)";
+      ctx.beginPath();
+      ctx.moveTo(bx1, by2);
+      ctx.quadraticCurveTo(bx1 + vw * 0.35, by2 - vh * 0.18, bx1 + vw * 0.70, by2 - vh * 0.10);
+      ctx.quadraticCurveTo(bx1 + vw * 0.88, by2 - vh * 0.16, bx2, by2 - vh * 0.08);
+      ctx.lineTo(bx2, by2); ctx.closePath(); ctx.fill();
+
+      // Bóng tàu Millennium Falcon bay nghiêng ngang bầu trời sa mạc!
+      const fx = vcx + vw * 0.18, fyM = by1 + vh * 0.25;
+      ctx.save();
+      ctx.translate(fx, fyM);
+      ctx.rotate(-0.22);
+      ctx.fillStyle = "rgba(42, 22, 10, 0.82)";
+      ctx.beginPath();
+      ctx.arc(0, 0, 12, 0.35, Math.PI * 2 - 0.35);
+      ctx.lineTo(18, -3.5); ctx.lineTo(18, -1.2); ctx.lineTo(9, -0.8);
+      ctx.lineTo(9, 0.8); ctx.lineTo(18, 1.2); ctx.lineTo(18, 3.5);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = "#7CE8FF";
+      ctx.fillRect(-13.5, -3.5, 2.5, 7);
+      ctx.restore();
+    } else {
+      // Không gian vũ trụ đầy sao sắc nét
+      let seed = 0x53544152 ^ swMode.charCodeAt(0);
+      for (let i = 0; i < 66; i++) {
+        seed = (seed * 1664525 + 1013904223) >>> 0;
+        const sx = bx1 + ((seed % 1000) / 1000) * vw;
+        seed = (seed * 1664525 + 1013904223) >>> 0;
+        const sy = by1 + ((seed % 1000) / 1000) * vh;
+        const sr = i % 8 === 0 ? 1.45 : i % 3 === 0 ? 0.95 : 0.6;
+        ctx.fillStyle = i % 7 === 0 ? `rgba(${sw.coreRgb},0.88)` : "rgba(225,238,255,0.68)";
+        ctx.beginPath(); ctx.arc(sx, sy, sr, 0, Math.PI * 2); ctx.fill();
+      }
+
+      if (swMode === "deathstar" || swMode === "stormtrooper") {
+        // TRẠM CHIẾN ĐẤU DEATH STAR Ở GÓC TRÊN PHẢI + 2 TÀU TIE FIGHTER!
+        const dsR = Math.min(vw * 0.22, vh * 0.28, 52);
+        const dsX = bx2 - dsR * 1.15;
+        const dsY = by1 + dsR * 1.05;
+        const dsG = ctx.createRadialGradient(dsX - dsR * 0.35, dsY - dsR * 0.35, dsR * 0.1, dsX, dsY, dsR);
+        dsG.addColorStop(0, swMode === "stormtrooper" ? "#9EB0C6" : "#4A566B");
+        dsG.addColorStop(0.65, swMode === "stormtrooper" ? "#5A6C82" : "#222A38");
+        dsG.addColorStop(1, "#0C1018");
+        ctx.fillStyle = dsG;
+        ctx.beginPath(); ctx.arc(dsX, dsY, dsR, 0, Math.PI * 2); ctx.fill();
+        // Rãnh xích đạo Death Star
+        ctx.strokeStyle = "rgba(0,0,0,0.68)";
+        ctx.lineWidth = 2.4;
+        ctx.beginPath(); ctx.moveTo(dsX - dsR, dsY + 1); ctx.lineTo(dsX + dsR, dsY + 1); ctx.stroke();
+        // Chảo bắn Superlaser lõm đặc trưng của Death Star!
+        const dishX = dsX - dsR * 0.32, dishY = dsY - dsR * 0.34, dishR = dsR * 0.28;
+        ctx.fillStyle = "rgba(8,12,20,0.58)";
+        ctx.strokeStyle = "rgba(180,200,224,0.42)";
+        ctx.lineWidth = 1.0;
+        ctx.beginPath(); ctx.arc(dishX, dishY, dishR, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.arc(dishX, dishY, dishR * 0.42, 0, Math.PI * 2); ctx.stroke();
+
+        // 2 phi cơ TIE Fighter cánh lục giác bay tuần tra
+        const drawTie = (tx, ty, ts) => {
+          ctx.save(); ctx.translate(tx, ty); ctx.scale(ts, ts);
+          ctx.strokeStyle = swMode === "stormtrooper" ? "#DCE6F2" : "#9AA8BE";
+          ctx.fillStyle = "#141A24";
+          ctx.lineWidth = 1.4;
+          ctx.beginPath(); ctx.moveTo(-10, 0); ctx.lineTo(10, 0); ctx.stroke();
+          ctx.beginPath(); ctx.arc(0, 0, 3.6, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          [-10, 10].forEach((wx) => {
+            ctx.beginPath();
+            ctx.moveTo(wx, -9); ctx.lineTo(wx + (wx < 0 ? -2.2 : 2.2), -5);
+            ctx.lineTo(wx + (wx < 0 ? -2.2 : 2.2), 5); ctx.lineTo(wx, 9);
+            ctx.stroke();
+          });
+          ctx.restore();
+        };
+        drawTie(bx1 + vw * 0.22, by1 + vh * 0.28, 1.05);
+        drawTie(bx1 + vw * 0.36, by1 + vh * 0.19, 0.72);
+      } else {
+        // REBEL BASE: HÀNH TINH KHÍ KHỔNG LỒ YAVIN PRIME + 2 CHIẾN ĐẤU CƠ X-WING!
+        const yvR = Math.min(vw * 0.26, vh * 0.32, 62);
+        const yvX = bx1 + yvR * 0.92;
+        const yvY = by1 + yvR * 0.95;
+        const yvG = ctx.createRadialGradient(yvX - yvR * 0.3, yvY - yvR * 0.3, 4, yvX, yvY, yvR);
+        yvG.addColorStop(0, "#E07B48");
+        yvG.addColorStop(0.55, "#8C3222");
+        yvG.addColorStop(1, "#1C0C14");
+        ctx.fillStyle = yvG;
+        ctx.beginPath(); ctx.arc(yvX, yvY, yvR, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = "rgba(255,204,160,0.22)";
+        ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.arc(yvX, yvY, yvR, 0, Math.PI * 2); ctx.stroke();
+
+        // 2 phi cơ X-Wing sải cánh chữ X + động cơ ánh hồng cam
+        const drawXWing = (xx, xy, xs) => {
+          ctx.save(); ctx.translate(xx, xy); ctx.scale(xs, xs);
+          ctx.strokeStyle = "#CBE8FF";
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.moveTo(-12, -6); ctx.lineTo(12, 6);
+          ctx.moveTo(-12, 6); ctx.lineTo(12, -6);
+          ctx.stroke();
+          ctx.fillStyle = "#E8F6FF";
+          ctx.beginPath(); ctx.ellipse(0, 0, 2.8, 3.6, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = "#FF6B54";
+          [[-4, -2], [4, -2], [-4, 2], [4, 2]].forEach(([ex, ey]) => {
+            ctx.beginPath(); ctx.arc(ex, ey, 1.3, 0, Math.PI * 2); ctx.fill();
+          });
+          ctx.restore();
+        };
+        drawXWing(bx2 - vw * 0.24, by1 + vh * 0.28, 1.1);
+        drawXWing(bx2 - vw * 0.38, by1 + vh * 0.20, 0.78);
+      }
+    }
+
+    // 4. HÌNH CHIẾU HOLOGRAM HUY HIỆU PHE STAR WARS NGAY GIỮA CỬA SỔ TỦ KÍNH!
+    const embR = Math.min(vw * 0.24, vh * 0.30, 56);
+    ctx.save();
+    ctx.translate(vcx, vcy + 6);
+    const eGlow = ctx.createRadialGradient(0, 0, 4, 0, 0, embR * 1.45);
+    eGlow.addColorStop(0, `rgba(${sw.accRgb}, 0.26)`);
+    eGlow.addColorStop(0.6, `rgba(${sw.accRgb}, 0.08)`);
+    eGlow.addColorStop(1, "rgba(0,0,0,0)");
+    ctx.fillStyle = eGlow;
+    ctx.beginPath(); ctx.arc(0, 0, embR * 1.45, 0, Math.PI * 2); ctx.fill();
+
+    ctx.strokeStyle = `rgba(${sw.accRgb}, 0.62)`;
+    ctx.fillStyle = `rgba(${sw.accRgb}, 0.24)`;
+    if (swMode === "deathstar" || swMode === "stormtrooper") {
+      // HUY HIỆU BÁNH RĂNG ĐẾ CHẾ (GALACTIC EMPIRE 6-SPOKE COG)
+      ctx.lineWidth = 2.0;
+      ctx.beginPath(); ctx.arc(0, 0, embR * 0.92, 0, Math.PI * 2); ctx.stroke();
+      ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.arc(0, 0, embR * 0.72, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.arc(0, 0, embR * 0.24, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      for (let i = 0; i < 6; i++) {
+        const a = (Math.PI * 2 * i) / 6;
+        ctx.save();
+        ctx.rotate(a);
+        ctx.beginPath();
+        ctx.moveTo(-embR * 0.13, -embR * 0.26);
+        ctx.lineTo(-embR * 0.22, -embR * 0.72);
+        ctx.lineTo(embR * 0.22, -embR * 0.72);
+        ctx.lineTo(embR * 0.13, -embR * 0.26);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+      }
+    } else if (swMode === "rebel") {
+      // HUY HIỆU CHIM LỬA KHÁNG CHIẾN (REBEL ALLIANCE STARBIRD)
+      ctx.lineWidth = 1.9;
+      ctx.beginPath();
+      ctx.arc(0, 0, embR * 0.92, 0, Math.PI * 2);
+      ctx.stroke();
+      const s = embR / 44;
+      ctx.save();
+      ctx.scale(s, s);
+      ctx.beginPath();
+      ctx.moveTo(0, -34);
+      ctx.lineTo(5, -20);
+      ctx.lineTo(13, -24);
+      ctx.lineTo(8, -8);
+      ctx.bezierCurveTo(22, -16, 26, -30, 18, -36);
+      ctx.bezierCurveTo(38, -24, 40, 10, 18, 28);
+      ctx.bezierCurveTo(10, 34, 4, 36, 0, 36);
+      ctx.bezierCurveTo(-4, 36, -10, 34, -18, 28);
+      ctx.bezierCurveTo(-40, 10, -38, -24, -18, -36);
+      ctx.bezierCurveTo(-26, -30, -22, -16, -8, -8);
+      ctx.lineTo(-13, -24);
+      ctx.lineTo(-5, -20);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+    } else {
+      // TATOOINE / MANDALORIAN MYTHOSAUR CREST
+      ctx.lineWidth = 1.9;
+      ctx.beginPath(); ctx.arc(0, 0, embR * 0.92, 0, Math.PI * 2); ctx.stroke();
+      const s = embR / 44;
+      ctx.save();
+      ctx.scale(s, s);
+      ctx.beginPath();
+      ctx.moveTo(0, -28);
+      ctx.bezierCurveTo(16, -28, 26, -18, 24, -4);
+      ctx.bezierCurveTo(22, 8, 12, 14, 10, 28);
+      ctx.lineTo(4, 34);
+      ctx.lineTo(2, 16);
+      ctx.lineTo(-2, 16);
+      ctx.lineTo(-4, 34);
+      ctx.lineTo(-10, 28);
+      ctx.bezierCurveTo(-12, 14, -22, 8, -24, -4);
+      ctx.bezierCurveTo(-26, -18, -16, -28, 0, -28);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      // Hốc mắt & khe mũi Mythosaur
+      ctx.fillStyle = "rgba(42, 24, 12, 0.72)";
+      ctx.beginPath();
+      ctx.ellipse(-9, -6, 4.5, 3.2, 0.25, 0, Math.PI * 2);
+      ctx.ellipse(9, -6, 4.5, 3.2, -0.25, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+    ctx.restore();
+
+    // Khung thanh giằng kính buồng lái Star Wars mảnh chéo 2 góc trên
+    ctx.strokeStyle = sw.seamCol;
+    ctx.globalAlpha = 0.55;
+    ctx.lineWidth = 1.5;
     ctx.beginPath();
-    ctx.moveTo(sideW + 2, midY); ctx.lineTo(w - sideW - 2, midY);
-    ctx.moveTo(bx1 + bch, by1 + 12); ctx.lineTo(bx2 - bch, by1 + 12);
-    ctx.stroke();
-    ctx.strokeStyle = hiCol; ctx.globalAlpha = 0.55;
-    ctx.beginPath();
-    ctx.moveTo(sideW + 2, midY + 1); ctx.lineTo(w - sideW - 2, midY + 1);
+    ctx.moveTo(bx1 + bch, by1); ctx.lineTo(bx1 + vw * 0.22, by2);
+    ctx.moveTo(bx2 - bch, by1); ctx.lineTo(bx2 - vw * 0.22, by2);
     ctx.stroke();
     ctx.globalAlpha = 1;
+    ctx.restore();
 
-    // 4 góc kẹp HUD sắc nét trong khung vòm lưng buồng
+    // Viền khung cửa sổ quan sát
+    traceViewport();
+    ctx.strokeStyle = sw.seamCol;
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+
+    // 4 góc kẹp HUD nhắm bắn X-Wing / TIE sắc nét
     const bk = 11;
-    ctx.strokeStyle = accHex; ctx.globalAlpha = 0.72; ctx.lineWidth = 1.4;
+    ctx.strokeStyle = sw.accHex; ctx.globalAlpha = 0.78; ctx.lineWidth = 1.5;
     ctx.beginPath();
     ctx.moveTo(bx1 + 8, by1 + 22 + bk); ctx.lineTo(bx1 + 8, by1 + 22); ctx.lineTo(bx1 + 8 + bk, by1 + 22);
     ctx.moveTo(bx2 - 8 - bk, by1 + 22); ctx.lineTo(bx2 - 8, by1 + 22); ctx.lineTo(bx2 - 8, by1 + 22 + bk);
@@ -1631,50 +1951,32 @@ function buildCabinetStaticBgUrl(themeId, stageW, stageH, surfaceId) {
     ctx.stroke();
     ctx.globalAlpha = 1;
 
-    // Chốt bulông / vạch tản nhiệt nhỏ trên 2 vách giáp trái-phải
-    ctx.fillStyle = seamCol;
-    [34, fy * 0.5, fy - 24].forEach((ry) => {
-      ctx.beginPath(); ctx.arc(Math.max(10, sideW * 0.45), ry, 1.8, 0, Math.PI * 2); ctx.fill();
-      ctx.beginPath(); ctx.arc(w - Math.max(10, sideW * 0.45), ry, 1.8, 0, Math.PI * 2); ctx.fill();
-    });
-
-    // Đèn tín hiệu HUD nhỏ 2 góc + mã khoang tàu
-    ctx.fillStyle = accHex;
+    // Đèn tín hiệu HUD góc trên + tên Chiến tuyến Star Wars
+    ctx.fillStyle = sw.accHex;
     ctx.beginPath(); ctx.arc(14, 14, 2.6, 0, Math.PI * 2); ctx.fill();
     ctx.beginPath(); ctx.arc(w - 14, 14, 2.6, 0, Math.PI * 2); ctx.fill();
 
-    ctx.fillStyle = isDark ? "rgba(210,224,244,0.44)" : isMid ? "rgba(195,222,255,0.48)" : "rgba(24,36,54,0.52)";
+    ctx.fillStyle = sw.txtCol;
     ctx.font = '700 8.5px "IBM Plex Mono", monospace';
     ctx.textAlign = "left";
-    ctx.fillText("BAY-04 // HOLO-VAULT", 22, 16.5);
+    ctx.fillText(sw.tagL, 22, 16.5);
     ctx.textAlign = "right";
-    ctx.fillText("SEALED", w - 22, 16.5);
+    ctx.fillText(sw.tagR, w - 22, 16.5);
 
-    // 3. SÀN TITAN BÓNG & BỆ PHÓNG HOLOGRAM LỤC GIÁC
+    // 5. SÀN KHOANG TÀU & BỆ PHÓNG HOLOGRAM LỤC GIÁC
     ctx.save();
     ctx.beginPath();
     ctx.rect(0, fy, w, fh);
     ctx.clip();
 
     const flG = ctx.createLinearGradient(0, fy, 0, h);
-    if (isDark) {
-      flG.addColorStop(0, "#0A0D13");
-      flG.addColorStop(0.5, "#141A24");
-      flG.addColorStop(1, "#07090D");
-    } else if (isMid) {
-      flG.addColorStop(0, "#060C18");
-      flG.addColorStop(0.5, "#101D34");
-      flG.addColorStop(1, "#040812");
-    } else {
-      flG.addColorStop(0, "#A9B8CB");
-      flG.addColorStop(0.5, "#C2CFE0");
-      flG.addColorStop(1, "#9BAAC0");
-    }
+    flG.addColorStop(0, sw.fl0);
+    flG.addColorStop(0.5, sw.fl1);
+    flG.addColorStop(1, sw.fl2);
     ctx.fillStyle = flG;
     ctx.fillRect(0, fy, w, fh);
 
-    // Rãnh sàn phối cảnh tinh tế
-    ctx.strokeStyle = seamCol; ctx.globalAlpha = 0.65; ctx.lineWidth = 1;
+    ctx.strokeStyle = sw.seamCol; ctx.globalAlpha = 0.6; ctx.lineWidth = 1;
     const vpX = w * 0.5, vpY = fy - fh * 1.5;
     for (let i = -4; i <= 4; i++) {
       const bx = vpX + i * (w / 6);
@@ -1686,7 +1988,6 @@ function buildCabinetStaticBgUrl(themeId, stageW, stageH, surfaceId) {
     }
     ctx.globalAlpha = 1;
 
-    // Bệ lục giác titanium ở giữa sàn
     const padX = w * 0.5;
     const padY = fy + fh * 0.54;
     const pw = Math.min(w * 0.44, 185);
@@ -1700,9 +2001,9 @@ function buildCabinetStaticBgUrl(themeId, stageW, stageH, surfaceId) {
     ctx.lineTo(padX - pw * 0.72, padY + ph);
     ctx.lineTo(padX - pw, padY);
     ctx.closePath();
-    ctx.fillStyle = isDark ? "#1C2330" : isMid ? "#162642" : "#222E40";
+    ctx.fillStyle = sw.padFill;
     ctx.fill();
-    ctx.strokeStyle = accHex;
+    ctx.strokeStyle = sw.accHex;
     ctx.lineWidth = 1.5;
     ctx.stroke();
 
@@ -1714,60 +2015,54 @@ function buildCabinetStaticBgUrl(themeId, stageW, stageH, surfaceId) {
     ctx.lineTo(padX - pw * 0.54, padY + ph * 0.55);
     ctx.lineTo(padX - pw * 0.74, padY);
     ctx.closePath();
-    ctx.fillStyle = isDark ? "#0A0E14" : isMid ? "#071020" : "#121A26";
+    ctx.fillStyle = sw.padInner;
     ctx.fill();
 
-    // Quầng sáng hắt trên mặt bệ lục giác
     const padHalo = ctx.createRadialGradient(padX, padY, 4, padX, padY, pw * 0.96);
-    padHalo.addColorStop(0, `rgba(${accRgb}, ${isDark || isMid ? 0.52 : 0.38})`);
-    padHalo.addColorStop(0.5, `rgba(${accRgb}, ${isDark || isMid ? 0.18 : 0.12})`);
-    padHalo.addColorStop(1, `rgba(${accRgb}, 0)`);
+    padHalo.addColorStop(0, `rgba(${sw.accRgb}, 0.50)`);
+    padHalo.addColorStop(0.5, `rgba(${sw.accRgb}, 0.16)`);
+    padHalo.addColorStop(1, `rgba(${sw.accRgb}, 0)`);
     ctx.fillStyle = padHalo;
     ctx.fillRect(padX - pw, fy, pw * 2, fh);
 
-    // Thanh lõi phát sáng giữa bệ phóng
-    ctx.fillStyle = `rgba(${accRgb}, 0.96)`;
+    // Thanh lõi phát sáng Lightsaber giữa bệ phóng
+    ctx.fillStyle = `rgba(${sw.accRgb}, 0.96)`;
     ctx.fillRect(padX - pw * 0.38, padY - 2.0, pw * 0.76, 4.0);
-    ctx.fillStyle = isDark ? "#FFE8D4" : isMid ? "#FFE0E8" : "#FFF2F2";
+    ctx.fillStyle = `rgba(${sw.coreRgb}, 0.98)`;
     ctx.fillRect(padX - pw * 0.24, padY - 0.8, pw * 0.48, 1.6);
     ctx.restore();
 
-    // Đường chân tường thép + vạch đèn LED giữa
-    ctx.fillStyle = seamCol;
+    ctx.fillStyle = sw.seamCol;
     ctx.fillRect(0, fy, w, 1.5);
-    ctx.fillStyle = accHex;
+    ctx.fillStyle = sw.accHex;
     ctx.fillRect(w * 0.5 - 38, fy, 76, 1.8);
 
-    // 4. LUỒNG SÁNG HOLOGRAM HẮT MỀM TỪ BỆ LÊN KHOANG (mượt, không gắt viền)
-    const padXUp = w * 0.5;
-    const padYUp = fy + fh * 0.54;
-    const pwUp = Math.min(w * 0.44, 185);
-
+    // 6. LUỒNG SÁNG HOLOGRAM R2-D2 HẮT MỀM TỪ BỆ LÊN KHOANG
     ctx.save();
     ctx.beginPath();
-    ctx.moveTo(padXUp - pwUp * 0.76, padYUp - 1);
-    ctx.lineTo(padXUp + pwUp * 0.76, padYUp - 1);
-    ctx.lineTo(w * 0.92, 10);
-    ctx.lineTo(w * 0.08, 10);
+    ctx.moveTo(padX - pw * 0.76, padY - 1);
+    ctx.lineTo(padX + pw * 0.76, padY - 1);
+    ctx.lineTo(w * 0.90, 12);
+    ctx.lineTo(w * 0.10, 12);
     ctx.closePath();
-    const upBeamWide = ctx.createLinearGradient(0, padYUp, 0, 10);
-    upBeamWide.addColorStop(0, `rgba(${accRgb}, ${isDark || isMid ? 0.30 : 0.22})`);
-    upBeamWide.addColorStop(0.32, `rgba(${accRgb}, ${isDark || isMid ? 0.14 : 0.10})`);
-    upBeamWide.addColorStop(0.68, `rgba(${accRgb}, ${isDark || isMid ? 0.045 : 0.03})`);
-    upBeamWide.addColorStop(1, `rgba(${accRgb}, 0)`);
+    const upBeamWide = ctx.createLinearGradient(0, padY, 0, 12);
+    upBeamWide.addColorStop(0, `rgba(${sw.accRgb}, 0.28)`);
+    upBeamWide.addColorStop(0.32, `rgba(${sw.accRgb}, 0.13)`);
+    upBeamWide.addColorStop(0.68, `rgba(${sw.accRgb}, 0.04)`);
+    upBeamWide.addColorStop(1, `rgba(${sw.accRgb}, 0)`);
     ctx.fillStyle = upBeamWide;
     ctx.fill();
     ctx.restore();
 
     ctx.save();
-    ctx.translate(padXUp, padYUp - 4);
+    ctx.translate(padX, padY - 4);
     ctx.scale(1.18, 0.48);
     const upBloomR = Math.min(w * 0.48, 250);
     const upBloom = ctx.createRadialGradient(0, 0, 6, 0, 0, upBloomR);
-    upBloom.addColorStop(0, `rgba(${coreLightRgb}, ${isDark || isMid ? 0.38 : 0.30})`);
-    upBloom.addColorStop(0.38, `rgba(${accRgb}, ${isDark || isMid ? 0.22 : 0.14})`);
-    upBloom.addColorStop(0.76, `rgba(${accRgb}, ${isDark || isMid ? 0.05 : 0.03})`);
-    upBloom.addColorStop(1, `rgba(${accRgb}, 0)`);
+    upBloom.addColorStop(0, `rgba(${sw.coreRgb}, 0.36)`);
+    upBloom.addColorStop(0.38, `rgba(${sw.accRgb}, 0.20)`);
+    upBloom.addColorStop(0.76, `rgba(${sw.accRgb}, 0.045)`);
+    upBloom.addColorStop(1, `rgba(${sw.accRgb}, 0)`);
     ctx.fillStyle = upBloom;
     ctx.beginPath();
     ctx.arc(0, 0, upBloomR, Math.PI, Math.PI * 2);
@@ -3888,8 +4183,8 @@ function getDustSprite(key, isStar = false) {
   }
 
   if (key.startsWith("scifi_")) {
-    const isScifiLight = key === "scifi_light";
-    const rgb = key === "scifi_mid" ? "255,46,76" : key === "scifi_dark" ? "255,79,23" : "217,38,38";
+    const isScifiLight = key === "scifi_light" || key === "scifi_sand";
+    const rgb = key === "scifi_mid" ? "56,189,248" : key === "scifi_dark" ? "255,46,58" : key === "scifi_sand" ? "245,158,11" : "217,38,38";
     const g = sctx.createRadialGradient(14, 14, 0, 14, 14, 12.5);
     g.addColorStop(0, "rgba(255,255,255,0.96)");
     g.addColorStop(0.28, `rgba(${rgb},${isScifiLight ? 0.78 : 0.68})`);
@@ -4077,14 +4372,14 @@ function updateAndDrawCabinetDust(dt) {
   const isSciFiCab = curSurfAttr === "scifi";
   const isWizardCab = curSurfAttr === "wizard";
   const isLotrCab = curSurfAttr === "lotr";
-  const baseKey = curThemeAttr === "emerald" ? "emerald" : curThemeAttr === "midnight" ? "mid" : curThemeAttr === "dark" ? "dark" : "light";
+  const baseKey = curThemeAttr === "emerald" ? "emerald" : curThemeAttr === "sand" ? "sand" : curThemeAttr === "midnight" ? "mid" : curThemeAttr === "dark" ? "dark" : "light";
   const spriteKey = isSciFiCab ? `scifi_${baseKey}` : isWizardCab ? `wizard_${baseKey}` : isLotrCab ? `lotr_${baseKey}` : baseKey;
   const spriteDot = getDustSprite(spriteKey, false);
   const spriteStar = getDustSprite(spriteKey, true);
   const w = cabDust.w;
   const h = cabDust.h;
 
-  const isLightDust = baseKey === "light" && !isWizardCab && !isLotrCab;
+  const isLightDust = (baseKey === "light" || baseKey === "sand") && !isWizardCab && !isLotrCab;
   ctx.save();
   ctx.globalCompositeOperation = isLightDust ? "source-over" : "lighter";
   for (let i = 0; i < cabDust.motes.length; i++) {
@@ -5629,7 +5924,34 @@ function updateAndDrawCabinetCat(dt) {
     if (mAlpha > 0.04) {
       ctx.save();
       ctx.globalAlpha = mAlpha;
-      if (typeof isLotrSurface === "function" && isLotrSurface()) {
+      if (typeof isSciFiSurface === "function" && isSciFiSurface()) {
+        // Quả cầu tập huấn Jedi Training Remote (Marksman-H) bay lơ lửng trêu Nori!
+        const sp = getSciFiPropPalette();
+        const mg = ctx.createRadialGradient(mx, my, 0.5, mx, my, 9.0);
+        mg.addColorStop(0, `rgba(${sp.coreRgb}, 0.85)`);
+        mg.addColorStop(0.45, `rgba(${sp.ledRgb}, 0.36)`);
+        mg.addColorStop(1, `rgba(${sp.ledRgb}, 0)`);
+        ctx.fillStyle = mg;
+        ctx.beginPath(); ctx.arc(mx, my, 9.0, 0, Math.PI * 2); ctx.fill();
+
+        const sg = ctx.createRadialGradient(mx - 1.2, my - 1.2, 0.4, mx, my, 3.8);
+        sg.addColorStop(0, "#E4ECF6");
+        sg.addColorStop(0.6, "#8899AE");
+        sg.addColorStop(1, "#394658");
+        ctx.fillStyle = sg;
+        ctx.strokeStyle = "#141C28";
+        ctx.lineWidth = 0.85;
+        ctx.beginPath(); ctx.arc(mx, my, 3.6, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        // Rãnh xích đạo & các mắt bắn laser đỏ/xanh đặc trưng
+        ctx.strokeStyle = "rgba(20,28,40,0.65)";
+        ctx.lineWidth = 0.7;
+        ctx.beginPath(); ctx.moveTo(mx - 3.4, my); ctx.lineTo(mx + 3.4, my); ctx.stroke();
+        ctx.fillStyle = sp.led;
+        ctx.beginPath();
+        ctx.arc(mx - 1.3, my - 1.3, 0.9, 0, Math.PI * 2);
+        ctx.arc(mx + 1.5, my + 1.1, 0.85, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (typeof isLotrSurface === "function" && isLotrSurface()) {
         // Con bướm đêm trắng phát sáng của Gandalf vỗ cánh trêu Nori!
         const flap = Math.sin(cabCat.clock * 32) * 0.55;
         const mg = ctx.createRadialGradient(mx, my, 0.5, mx, my, 9.0);
@@ -10425,4 +10747,4 @@ document.getElementById("importFileInput").addEventListener("change", async (e) 
     showToast("File sao lưu không hợp lệ hoặc quá nặng với RAM trình duyệt.");
   }
 });
-/* tusach-tabs-v62 */
+/* tusach-tabs-v63 */

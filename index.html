@@ -9451,147 +9451,214 @@ html[data-surface="glass"],
 
 
 /* ----------------------------------------------------------------------------
-   12D. KIỂU 4 — PHI THUYỀN VŨ TRỤ (STARSHIP COMMAND BRIDGE · MACHINED TITANIUM)
-   - Giấy ấm  -> Trạm Vũ Trụ NASA / Orbital Lab (Gốm trắng bạc + Viền titan + Đỏ tín hiệu)
-   - Đèn bàn  -> Khoang Lái Chiến Hạm (Titan đen lạnh + Thép phay xước + Hổ phách #FF6B24)
-   - Xanh đêm -> Cầu Chỉ Huy Warp (Xanh thép sâu + Đèn khoang băng + Đỏ Crimson #FF2E54)
-   - Nền tổng: Vỏ giáp khoang tàu vát góc 45° + Ánh trần cầu chỉ huy dịu nhẹ GPU
-   - Không dùng khối trắng chói mắt trên nền tối — toàn bộ nút, tab, gáy dùng kim loại anodized tối!
+   12D. KIỂU 4 — STAR WARS (DEATH STAR · REBEL BASE · STORMTROOPER · TATOOINE)
+   - Stormtrooper (light): Gốm trắng Tantive IV + Viền thép đen + Huy hiệu Đế Chế
+   - Death Star (dark): Thép đen Star Destroyer + Lightsaber Đỏ Sith + Huy hiệu Đế Chế
+   - Rebel Base (midnight): Xanh đêm Yavin-4 + Hologram Lam Jedi + Huy hiệu Chim Lửa Kháng Chiến
+   - Tatooine (sand): Cát vàng Hai Mặt Trời + Đồng Beskar + Huy hiệu Mythosaur
    ---------------------------------------------------------------------------- */
 
 [data-surface="scifi"] {
-  --sf-page: #DAE2EC;
-  --sf-hull-svg: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22320%22%20height%3D%22180%22%20viewBox%3D%220%200%20320%20180%22%3E%3Cpolygon%20points%3D%2210%2C8%20148%2C8%20164%2C24%20164%2C84%20148%2C100%2010%2C100%200%2C90%200%2C18%22%20fill%3D%22rgba%28255%2C255%2C255%2C0.22%29%22%2F%3E%3Cpolygon%20points%3D%22174%2C8%20310%2C8%20320%2C18%20320%2C78%20304%2C94%20174%2C94%20174%2C24%22%20fill%3D%22rgba%28130%2C150%2C175%2C0.08%29%22%2F%3E%3Cpolygon%20points%3D%2210%2C108%20196%2C108%20212%2C124%20212%2C172%2010%2C172%200%2C162%200%2C118%22%20fill%3D%22rgba%28130%2C150%2C175%2C0.08%29%22%2F%3E%3Cpolygon%20points%3D%22222%2C104%20310%2C104%20320%2C114%20320%2C172%20222%2C172%20222%2C124%22%20fill%3D%22rgba%28255%2C255%2C255%2C0.22%29%22%2F%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%239AA9BC%22%20stroke-width%3D%221%22%3E%3Cpath%20d%3D%22M0%208%20H320%20M0%20100%20H148%20L164%2084%20V24%20L148%208%22%2F%3E%3Cpath%20d%3D%22M174%208%20V94%20H304%20L320%2078%22%2F%3E%3Cpath%20d%3D%22M0%20108%20H196%20L212%20124%20V172%20M0%20172%20H320%22%2F%3E%3Cpath%20d%3D%22M222%20172%20V104%20H310%20L320%20114%22%2F%3E%3C%2Fg%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23FFFFFF%22%20stroke-width%3D%220.75%22%3E%3Cpath%20d%3D%22M10%209%20H148%20M175%209%20H310%20M10%20109%20H196%20M223%20105%20H310%22%2F%3E%3C%2Fg%3E%3Cg%20fill%3D%22%239AA9BC%22%20opacity%3D%220.65%22%3E%3Crect%20x%3D%2220%22%20y%3D%2218%22%20width%3D%2216%22%20height%3D%222%22%20rx%3D%220.5%22%2F%3E%3Crect%20x%3D%2220%22%20y%3D%2223%22%20width%3D%2211%22%20height%3D%222%22%20rx%3D%220.5%22%2F%3E%3Crect%20x%3D%22234%22%20y%3D%22114%22%20width%3D%2214%22%20height%3D%222%22%20rx%3D%220.5%22%2F%3E%3Crect%20x%3D%22234%22%20y%3D%22119%22%20width%3D%229%22%20height%3D%222%22%20rx%3D%220.5%22%2F%3E%3C%2Fg%3E%3Crect%20x%3D%22142%22%20y%3D%2218%22%20width%3D%226%22%20height%3D%222%22%20rx%3D%220.5%22%20fill%3D%22%23DC2626%22%20opacity%3D%220.28%22%2F%3E%3Crect%20x%3D%22186%22%20y%3D%22118%22%20width%3D%226%22%20height%3D%222%22%20rx%3D%220.5%22%20fill%3D%22%23DC2626%22%20opacity%3D%220.22%22%2F%3E%3C%2Fsvg%3E");
-  --sf-corridor-hi: rgba(255, 255, 255, 0.72);
-  --sf-corridor-edge: rgba(112, 132, 158, 0.24);
-  --sf-slab: linear-gradient(180deg, #F8FAFD 0%, #E9EFF6 100%);
-  --sf-slab-solid: #EEF2F7;
-  --sf-slab-2: linear-gradient(180deg, #F2F5FA 0%, #E1E8F0 100%);
-  --sf-well: #CDD6E2;
+  /* MẶC ĐỊNH (light) = STORMTROOPER (Tantive IV White Armor) */
+  --sf-page: #E4EAF2;
+  --sf-hull-svg: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22320%22%20height%3D%22200%22%20viewBox%3D%220%200%20320%20200%22%3E%20%3Cg%20fill%3D%22none%22%20stroke%3D%22rgba%2898%2C116%2C140%2C0.22%29%22%20stroke-width%3D%220.95%22%3E%20%3Cpath%20d%3D%22M0%2010%20H156%20L172%2026%20V96%20L156%20112%20H0%22%2F%3E%20%3Cpath%20d%3D%22M182%2010%20H320%20M182%2010%20V106%20H308%20L320%2094%22%2F%3E%20%3Cpath%20d%3D%22M0%20120%20H198%20L214%20136%20V190%20H0%22%2F%3E%20%3Cpath%20d%3D%22M224%20190%20V116%20H312%20L320%20124%22%2F%3E%20%3C%2Fg%3E%20%3Cg%20fill%3D%22rgba%28255%2C255%2C255%2C0.45%29%22%3E%20%3Crect%20x%3D%2218%22%20y%3D%2224%22%20width%3D%2212%22%20height%3D%225%22%20rx%3D%221%22%2F%3E%20%3Crect%20x%3D%2218%22%20y%3D%2234%22%20width%3D%2212%22%20height%3D%225%22%20rx%3D%221%22%2F%3E%20%3Crect%20x%3D%2218%22%20y%3D%2244%22%20width%3D%2212%22%20height%3D%225%22%20rx%3D%221%22%2F%3E%20%3Crect%20x%3D%2218%22%20y%3D%2254%22%20width%3D%2212%22%20height%3D%225%22%20rx%3D%221%22%2F%3E%20%3Crect%20x%3D%22286%22%20y%3D%22132%22%20width%3D%2212%22%20height%3D%225%22%20rx%3D%221%22%2F%3E%20%3Crect%20x%3D%22286%22%20y%3D%22142%22%20width%3D%2212%22%20height%3D%225%22%20rx%3D%221%22%2F%3E%20%3Crect%20x%3D%22286%22%20y%3D%22152%22%20width%3D%2212%22%20height%3D%225%22%20rx%3D%221%22%2F%3E%20%3C%2Fg%3E%20%3Crect%20x%3D%22140%22%20y%3D%2220%22%20width%3D%228%22%20height%3D%222.4%22%20rx%3D%220.6%22%20fill%3D%22%23D92626%22%20opacity%3D%220.34%22%2F%3E%20%3Crect%20x%3D%22184%22%20y%3D%22130%22%20width%3D%228%22%20height%3D%222.4%22%20rx%3D%220.6%22%20fill%3D%22%23D92626%22%20opacity%3D%220.30%22%2F%3E%20%3Cg%20fill%3D%22none%22%20stroke%3D%22rgba%2898%2C116%2C140%2C0.22%29%22%20stroke-width%3D%221.05%22%20opacity%3D%220.85%22%3E%20%3Ccircle%20cx%3D%22246%22%20cy%3D%2262%22%20r%3D%2234%22%2F%3E%20%3Cline%20x1%3D%22212%22%20y1%3D%2262%22%20x2%3D%22280%22%20y2%3D%2262%22%20stroke-width%3D%221.4%22%2F%3E%20%3Ccircle%20cx%3D%22235%22%20cy%3D%2249%22%20r%3D%229.5%22%2F%3E%20%3Ccircle%20cx%3D%22235%22%20cy%3D%2249%22%20r%3D%223.5%22%2F%3E%20%3C%2Fg%3E%20%3Cg%20fill%3D%22none%22%20stroke%3D%22rgba%2898%2C116%2C140%2C0.22%29%22%20stroke-width%3D%221.0%22%20opacity%3D%220.72%22%3E%20%3Cline%20x1%3D%2262%22%20y1%3D%22142%22%20x2%3D%2286%22%20y2%3D%22142%22%2F%3E%20%3Ccircle%20cx%3D%2274%22%20cy%3D%22142%22%20r%3D%224%22%2F%3E%20%3Cpolyline%20points%3D%2262%2C130%2059%2C136%2059%2C148%2062%2C154%22%2F%3E%20%3Cpolyline%20points%3D%2286%2C130%2089%2C136%2089%2C148%2086%2C154%22%2F%3E%20%3C%2Fg%3E%20%3C%2Fsvg%3E");
+  --sf-emblem: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20width%3D%2224%22%20height%3D%2224%22%3E%20%3Ccircle%20cx%3D%2212%22%20cy%3D%2212%22%20r%3D%2210.2%22%20fill%3D%22none%22%20stroke%3D%22%23D92626%22%20stroke-width%3D%221.6%22%2F%3E%20%3Ccircle%20cx%3D%2212%22%20cy%3D%2212%22%20r%3D%223.1%22%20fill%3D%22%23D92626%22%2F%3E%20%3Cg%20fill%3D%22%23D92626%22%3E%20%3Cpolygon%20points%3D%2210.7%2C8.2%209.6%2C3.2%2014.4%2C3.2%2013.3%2C8.2%22%2F%3E%20%3Cpolygon%20points%3D%2210.7%2C8.2%209.6%2C3.2%2014.4%2C3.2%2013.3%2C8.2%22%20transform%3D%22rotate%2860%2012%2012%29%22%2F%3E%20%3Cpolygon%20points%3D%2210.7%2C8.2%209.6%2C3.2%2014.4%2C3.2%2013.3%2C8.2%22%20transform%3D%22rotate%28120%2012%2012%29%22%2F%3E%20%3Cpolygon%20points%3D%2210.7%2C8.2%209.6%2C3.2%2014.4%2C3.2%2013.3%2C8.2%22%20transform%3D%22rotate%28180%2012%2012%29%22%2F%3E%20%3Cpolygon%20points%3D%2210.7%2C8.2%209.6%2C3.2%2014.4%2C3.2%2013.3%2C8.2%22%20transform%3D%22rotate%28240%2012%2012%29%22%2F%3E%20%3Cpolygon%20points%3D%2210.7%2C8.2%209.6%2C3.2%2014.4%2C3.2%2013.3%2C8.2%22%20transform%3D%22rotate%28300%2012%2012%29%22%2F%3E%20%3C%2Fg%3E%20%3C%2Fsvg%3E");
+  --sf-door-seal: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20120%20120%22%20width%3D%22120%22%20height%3D%22120%22%3E%20%3Ccircle%20cx%3D%2260%22%20cy%3D%2260%22%20r%3D%2254%22%20fill%3D%22rgba%28240%2C245%2C252%2C0.84%29%22%20stroke%3D%22%231E293B%22%20stroke-width%3D%222.6%22%2F%3E%20%3Ccircle%20cx%3D%2260%22%20cy%3D%2260%22%20r%3D%2246%22%20fill%3D%22none%22%20stroke%3D%22%23D92626%22%20stroke-width%3D%221.4%22%20stroke-dasharray%3D%226%204%22%2F%3E%20%3Ccircle%20cx%3D%2260%22%20cy%3D%2260%22%20r%3D%2235%22%20fill%3D%22none%22%20stroke%3D%22%231E293B%22%20stroke-width%3D%222.4%22%2F%3E%20%3Ccircle%20cx%3D%2260%22%20cy%3D%2260%22%20r%3D%2211%22%20fill%3D%22%23D92626%22%20stroke%3D%22%231E293B%22%20stroke-width%3D%221.4%22%2F%3E%20%3Cg%20fill%3D%22%231E293B%22%3E%20%3Cpolygon%20points%3D%2255%2C46%2051%2C27%2069%2C27%2065%2C46%22%2F%3E%20%3Cpolygon%20points%3D%2255%2C46%2051%2C27%2069%2C27%2065%2C46%22%20transform%3D%22rotate%2860%2060%2060%29%22%2F%3E%20%3Cpolygon%20points%3D%2255%2C46%2051%2C27%2069%2C27%2065%2C46%22%20transform%3D%22rotate%28120%2060%2060%29%22%2F%3E%20%3Cpolygon%20points%3D%2255%2C46%2051%2C27%2069%2C27%2065%2C46%22%20transform%3D%22rotate%28180%2060%2060%29%22%2F%3E%20%3Cpolygon%20points%3D%2255%2C46%2051%2C27%2069%2C27%2065%2C46%22%20transform%3D%22rotate%28240%2060%2060%29%22%2F%3E%20%3Cpolygon%20points%3D%2255%2C46%2051%2C27%2069%2C27%2065%2C46%22%20transform%3D%22rotate%28300%2060%2060%29%22%2F%3E%20%3C%2Fg%3E%20%3C%2Fsvg%3E");
+  --sf-corridor-hi: rgba(255, 255, 255, 0.78);
+  --sf-corridor-edge: rgba(96, 114, 138, 0.24);
+  --sf-slab: linear-gradient(180deg, #FAFCFF 0%, #EBF0F7 100%);
+  --sf-slab-solid: #F2F5FA;
+  --sf-slab-2: linear-gradient(180deg, #F4F7FC 0%, #E2E9F2 100%);
+  --sf-well: #CED7E3;
   --sf-ink: #121A26;
-  --sf-muted: #4E5E73;
-  --sf-border: rgba(82, 102, 128, 0.44);
-  --sf-border-hi: rgba(58, 76, 102, 0.52);
-  --sf-hi: rgba(255, 255, 255, 0.88);
+  --sf-muted: #4C5D73;
+  --sf-border: rgba(68, 86, 110, 0.42);
+  --sf-border-hi: rgba(34, 48, 68, 0.56);
+  --sf-hi: rgba(255, 255, 255, 0.92);
   --sf-acc: #D92626;
   --sf-acc-hi: #EF4444;
   --sf-acc-ink: #FFFFFF;
   --sf-acc-soft: rgba(217, 38, 38, 0.14);
-  --sf-acc-glow: rgba(217, 38, 38, 0.34);
-  --sf-active-bg: linear-gradient(180deg, #243144 0%, #172130 100%);
+  --sf-acc-glow: rgba(217, 38, 38, 0.36);
+  --sf-active-bg: linear-gradient(180deg, #243144 0%, #151E2C 100%);
   --sf-active-ink: #F5F9FF;
   --sf-active-border: #3B4E6B;
-  --sf-badge-bg: rgba(242, 246, 251, 0.94);
-  --sf-badge-ink: #16202E;
-  --sf-cap-bg: linear-gradient(180deg, #273549 0%, #182231 100%);
-  --sf-cap-ink: #F2F7FF;
-  --sf-vol-bg: rgba(23, 33, 48, 0.92);
-  --sf-vol-ink: #F4F8FF;
-  --sf-chrome: rgba(232, 239, 247, 0.88);
+  --sf-badge-bg: rgba(242, 246, 251, 0.95);
+  --sf-badge-ink: #141E2C;
+  --sf-cap-bg: linear-gradient(180deg, #243144 0%, #151E2C 100%);
+  --sf-cap-ink: #F4F8FF;
+  --sf-vol-bg: rgba(21, 30, 44, 0.94);
+  --sf-vol-ink: #F5F9FF;
+  --sf-chrome: rgba(236, 242, 249, 0.90);
   --sf-sh: rgba(20, 32, 52, 0.16);
   --sf-bay-top: #B8C4D4;
-  --sf-bay-mid: #CAD4E2;
+  --sf-bay-mid: #CBD5E3;
   --sf-bay-bot: #B0BDD0;
-  --sf-plank-grad: linear-gradient(180deg, #4A5A70 0%, #2C3849 48%, #1C2533 100%);
+  --sf-plank-grad: linear-gradient(180deg, #425268 0%, #263242 48%, #161F2C 100%);
   --sf-led-core: #FFFFFF;
-  --sf-led-halo: rgba(255, 255, 255, 0.78);
-  --sf-led-acc-halo: rgba(14, 165, 233, 0.32);
+  --sf-led-halo: rgba(255, 255, 255, 0.80);
+  --sf-led-acc-halo: rgba(217, 38, 38, 0.34);
   --sf-led-beam-a: rgba(255, 255, 255, 0.56);
-  --sf-led-beam-b: rgba(224, 242, 254, 0.22);
-  --sf-cell-green: #149664;
-  --sf-cell-warn: #D98A12;
+  --sf-led-beam-b: rgba(224, 240, 255, 0.22);
+  --sf-cell-green: #18A068;
+  --sf-cell-warn: #E29418;
   --sf-cell-over: #DC2626;
   --sf-cell-gap: #CBD4E0;
+  --bg: var(--sf-page);
+  --surface: var(--sf-slab-solid);
+  --surface-2: var(--sf-well);
+  --ink: var(--sf-ink);
+  --muted: var(--sf-muted);
+  --line: var(--sf-border);
+  --line-strong: var(--sf-border-hi);
+  --accent: var(--sf-acc);
+  --active-bg: var(--sf-active-bg);
+  --active-ink: var(--sf-active-ink);
+  --active-border: var(--sf-active-border);
 }
 
 [data-theme="dark"][data-surface="scifi"] {
-  --sf-page: #0B0E14;
-  --sf-hull-svg: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22320%22%20height%3D%22180%22%20viewBox%3D%220%200%20320%20180%22%3E%3Cpolygon%20points%3D%2210%2C8%20148%2C8%20164%2C24%20164%2C84%20148%2C100%2010%2C100%200%2C90%200%2C18%22%20fill%3D%22rgba%28255%2C255%2C255%2C0.018%29%22%2F%3E%3Cpolygon%20points%3D%22174%2C8%20310%2C8%20320%2C18%20320%2C78%20304%2C94%20174%2C94%20174%2C24%22%20fill%3D%22rgba%280%2C0%2C0%2C0.16%29%22%2F%3E%3Cpolygon%20points%3D%2210%2C108%20196%2C108%20212%2C124%20212%2C172%2010%2C172%200%2C162%200%2C118%22%20fill%3D%22rgba%280%2C0%2C0%2C0.16%29%22%2F%3E%3Cpolygon%20points%3D%22222%2C104%20310%2C104%20320%2C114%20320%2C172%20222%2C172%20222%2C124%22%20fill%3D%22rgba%28255%2C255%2C255%2C0.018%29%22%2F%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22rgba%28255%2C255%2C255%2C0.055%29%22%20stroke-width%3D%221%22%3E%3Cpath%20d%3D%22M0%208%20H320%20M0%20100%20H148%20L164%2084%20V24%20L148%208%22%2F%3E%3Cpath%20d%3D%22M174%208%20V94%20H304%20L320%2078%22%2F%3E%3Cpath%20d%3D%22M0%20108%20H196%20L212%20124%20V172%20M0%20172%20H320%22%2F%3E%3Cpath%20d%3D%22M222%20172%20V104%20H310%20L320%20114%22%2F%3E%3C%2Fg%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22rgba%28255%2C255%2C255%2C0.08%29%22%20stroke-width%3D%220.75%22%3E%3Cpath%20d%3D%22M10%209%20H148%20M175%209%20H310%20M10%20109%20H196%20M223%20105%20H310%22%2F%3E%3C%2Fg%3E%3Cg%20fill%3D%22rgba%28255%2C255%2C255%2C0.055%29%22%20opacity%3D%220.65%22%3E%3Crect%20x%3D%2220%22%20y%3D%2218%22%20width%3D%2216%22%20height%3D%222%22%20rx%3D%220.5%22%2F%3E%3Crect%20x%3D%2220%22%20y%3D%2223%22%20width%3D%2211%22%20height%3D%222%22%20rx%3D%220.5%22%2F%3E%3Crect%20x%3D%22234%22%20y%3D%22114%22%20width%3D%2214%22%20height%3D%222%22%20rx%3D%220.5%22%2F%3E%3Crect%20x%3D%22234%22%20y%3D%22119%22%20width%3D%229%22%20height%3D%222%22%20rx%3D%220.5%22%2F%3E%3C%2Fg%3E%3Crect%20x%3D%22142%22%20y%3D%2218%22%20width%3D%226%22%20height%3D%222%22%20rx%3D%220.5%22%20fill%3D%22%23FF6B24%22%20opacity%3D%220.28%22%2F%3E%3Crect%20x%3D%22186%22%20y%3D%22118%22%20width%3D%226%22%20height%3D%222%22%20rx%3D%220.5%22%20fill%3D%22%23FF6B24%22%20opacity%3D%220.22%22%2F%3E%3C%2Fsvg%3E");
-  --sf-corridor-hi: rgba(255, 140, 74, 0.085);
-  --sf-corridor-edge: rgba(0, 0, 0, 0.62);
-  --sf-slab: linear-gradient(180deg, #171C24 0%, #10141B 100%);
-  --sf-slab-solid: #141920;
-  --sf-slab-2: linear-gradient(180deg, #1E242F 0%, #151A22 100%);
-  --sf-well: #080A0F;
-  --sf-ink: #ECF1F8;
-  --sf-muted: #8694A8;
-  --sf-border: #27303E;
-  --sf-border-hi: #384457;
-  --sf-hi: rgba(255, 255, 255, 0.085);
-  --sf-acc: #FF6B24;
-  --sf-acc-hi: #FF8747;
-  --sf-acc-ink: #0B0E14;
-  --sf-acc-soft: rgba(255, 107, 36, 0.16);
-  --sf-acc-glow: rgba(255, 107, 36, 0.42);
-  --sf-active-bg: linear-gradient(180deg, rgba(255, 107, 36, 0.24) 0%, rgba(255, 107, 36, 0.09) 100%);
-  --sf-active-ink: #FFF4EC;
-  --sf-active-border: rgba(255, 135, 71, 0.58);
-  --sf-badge-bg: rgba(16, 20, 28, 0.90);
-  --sf-badge-ink: #E8EEF7;
-  --sf-cap-bg: linear-gradient(180deg, #252C38 0%, #161B24 100%);
+  /* DEATH STAR (Sith / Galactic Empire — Thép đen & Đỏ Lightsaber) */
+  --sf-page: #090B10;
+  --sf-hull-svg: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22320%22%20height%3D%22200%22%20viewBox%3D%220%200%20320%20200%22%3E%20%3Cg%20fill%3D%22none%22%20stroke%3D%22rgba%28255%2C255%2C255%2C0.065%29%22%20stroke-width%3D%220.95%22%3E%20%3Cpath%20d%3D%22M0%2010%20H156%20L172%2026%20V96%20L156%20112%20H0%22%2F%3E%20%3Cpath%20d%3D%22M182%2010%20H320%20M182%2010%20V106%20H308%20L320%2094%22%2F%3E%20%3Cpath%20d%3D%22M0%20120%20H198%20L214%20136%20V190%20H0%22%2F%3E%20%3Cpath%20d%3D%22M224%20190%20V116%20H312%20L320%20124%22%2F%3E%20%3C%2Fg%3E%20%3Cg%20fill%3D%22rgba%28255%2C255%2C255%2C0.055%29%22%3E%20%3Crect%20x%3D%2218%22%20y%3D%2224%22%20width%3D%2212%22%20height%3D%225%22%20rx%3D%221%22%2F%3E%20%3Crect%20x%3D%2218%22%20y%3D%2234%22%20width%3D%2212%22%20height%3D%225%22%20rx%3D%221%22%2F%3E%20%3Crect%20x%3D%2218%22%20y%3D%2244%22%20width%3D%2212%22%20height%3D%225%22%20rx%3D%221%22%2F%3E%20%3Crect%20x%3D%2218%22%20y%3D%2254%22%20width%3D%2212%22%20height%3D%225%22%20rx%3D%221%22%2F%3E%20%3Crect%20x%3D%22286%22%20y%3D%22132%22%20width%3D%2212%22%20height%3D%225%22%20rx%3D%221%22%2F%3E%20%3Crect%20x%3D%22286%22%20y%3D%22142%22%20width%3D%2212%22%20height%3D%225%22%20rx%3D%221%22%2F%3E%20%3Crect%20x%3D%22286%22%20y%3D%22152%22%20width%3D%2212%22%20height%3D%225%22%20rx%3D%221%22%2F%3E%20%3C%2Fg%3E%20%3Crect%20x%3D%22140%22%20y%3D%2220%22%20width%3D%228%22%20height%3D%222.4%22%20rx%3D%220.6%22%20fill%3D%22%23FF2E3A%22%20opacity%3D%220.34%22%2F%3E%20%3Crect%20x%3D%22184%22%20y%3D%22130%22%20width%3D%228%22%20height%3D%222.4%22%20rx%3D%220.6%22%20fill%3D%22%23FF2E3A%22%20opacity%3D%220.30%22%2F%3E%20%3Cg%20fill%3D%22none%22%20stroke%3D%22rgba%28255%2C255%2C255%2C0.065%29%22%20stroke-width%3D%221.05%22%20opacity%3D%220.85%22%3E%20%3Ccircle%20cx%3D%22246%22%20cy%3D%2262%22%20r%3D%2234%22%2F%3E%20%3Cline%20x1%3D%22212%22%20y1%3D%2262%22%20x2%3D%22280%22%20y2%3D%2262%22%20stroke-width%3D%221.4%22%2F%3E%20%3Ccircle%20cx%3D%22235%22%20cy%3D%2249%22%20r%3D%229.5%22%2F%3E%20%3Ccircle%20cx%3D%22235%22%20cy%3D%2249%22%20r%3D%223.5%22%2F%3E%20%3C%2Fg%3E%20%3Cg%20fill%3D%22none%22%20stroke%3D%22rgba%28255%2C255%2C255%2C0.065%29%22%20stroke-width%3D%221.0%22%20opacity%3D%220.72%22%3E%20%3Cline%20x1%3D%2262%22%20y1%3D%22142%22%20x2%3D%2286%22%20y2%3D%22142%22%2F%3E%20%3Ccircle%20cx%3D%2274%22%20cy%3D%22142%22%20r%3D%224%22%2F%3E%20%3Cpolyline%20points%3D%2262%2C130%2059%2C136%2059%2C148%2062%2C154%22%2F%3E%20%3Cpolyline%20points%3D%2286%2C130%2089%2C136%2089%2C148%2086%2C154%22%2F%3E%20%3C%2Fg%3E%20%3C%2Fsvg%3E");
+  --sf-emblem: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20width%3D%2224%22%20height%3D%2224%22%3E%20%3Ccircle%20cx%3D%2212%22%20cy%3D%2212%22%20r%3D%2210.2%22%20fill%3D%22none%22%20stroke%3D%22%23FF3B46%22%20stroke-width%3D%221.6%22%2F%3E%20%3Ccircle%20cx%3D%2212%22%20cy%3D%2212%22%20r%3D%223.1%22%20fill%3D%22%23FF3B46%22%2F%3E%20%3Cg%20fill%3D%22%23FF3B46%22%3E%20%3Cpolygon%20points%3D%2210.7%2C8.2%209.6%2C3.2%2014.4%2C3.2%2013.3%2C8.2%22%2F%3E%20%3Cpolygon%20points%3D%2210.7%2C8.2%209.6%2C3.2%2014.4%2C3.2%2013.3%2C8.2%22%20transform%3D%22rotate%2860%2012%2012%29%22%2F%3E%20%3Cpolygon%20points%3D%2210.7%2C8.2%209.6%2C3.2%2014.4%2C3.2%2013.3%2C8.2%22%20transform%3D%22rotate%28120%2012%2012%29%22%2F%3E%20%3Cpolygon%20points%3D%2210.7%2C8.2%209.6%2C3.2%2014.4%2C3.2%2013.3%2C8.2%22%20transform%3D%22rotate%28180%2012%2012%29%22%2F%3E%20%3Cpolygon%20points%3D%2210.7%2C8.2%209.6%2C3.2%2014.4%2C3.2%2013.3%2C8.2%22%20transform%3D%22rotate%28240%2012%2012%29%22%2F%3E%20%3Cpolygon%20points%3D%2210.7%2C8.2%209.6%2C3.2%2014.4%2C3.2%2013.3%2C8.2%22%20transform%3D%22rotate%28300%2012%2012%29%22%2F%3E%20%3C%2Fg%3E%20%3C%2Fsvg%3E");
+  --sf-door-seal: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20120%20120%22%20width%3D%22120%22%20height%3D%22120%22%3E%20%3Ccircle%20cx%3D%2260%22%20cy%3D%2260%22%20r%3D%2254%22%20fill%3D%22rgba%2810%2C12%2C18%2C0.78%29%22%20stroke%3D%22rgba%28255%2C46%2C58%2C0.84%29%22%20stroke-width%3D%222.2%22%2F%3E%20%3Ccircle%20cx%3D%2260%22%20cy%3D%2260%22%20r%3D%2246%22%20fill%3D%22none%22%20stroke%3D%22rgba%28255%2C140%2C148%2C0.38%29%22%20stroke-width%3D%221.2%22%20stroke-dasharray%3D%225%204%22%2F%3E%20%3Ccircle%20cx%3D%2260%22%20cy%3D%2260%22%20r%3D%2236%22%20fill%3D%22none%22%20stroke%3D%22%23FF2E3A%22%20stroke-width%3D%222.4%22%2F%3E%20%3Ccircle%20cx%3D%2260%22%20cy%3D%2260%22%20r%3D%2211%22%20fill%3D%22%23FF2E3A%22%20stroke%3D%22%2310131C%22%20stroke-width%3D%221.5%22%2F%3E%20%3Cg%20fill%3D%22%23FF2E3A%22%20stroke%3D%22%23FFE0E2%22%20stroke-width%3D%220.6%22%3E%20%3Cpolygon%20points%3D%2255%2C46%2051%2C26%2069%2C26%2065%2C46%22%2F%3E%20%3Cpolygon%20points%3D%2255%2C46%2051%2C26%2069%2C26%2065%2C46%22%20transform%3D%22rotate%2860%2060%2060%29%22%2F%3E%20%3Cpolygon%20points%3D%2255%2C46%2051%2C26%2069%2C26%2065%2C46%22%20transform%3D%22rotate%28120%2060%2060%29%22%2F%3E%20%3Cpolygon%20points%3D%2255%2C46%2051%2C26%2069%2C26%2065%2C46%22%20transform%3D%22rotate%28180%2060%2060%29%22%2F%3E%20%3Cpolygon%20points%3D%2255%2C46%2051%2C26%2069%2C26%2065%2C46%22%20transform%3D%22rotate%28240%2060%2060%29%22%2F%3E%20%3Cpolygon%20points%3D%2255%2C46%2051%2C26%2069%2C26%2065%2C46%22%20transform%3D%22rotate%28300%2060%2060%29%22%2F%3E%20%3C%2Fg%3E%20%3C%2Fsvg%3E");
+  --sf-corridor-hi: rgba(255, 46, 58, 0.095);
+  --sf-corridor-edge: rgba(0, 0, 0, 0.68);
+  --sf-slab: linear-gradient(180deg, #161A22 0%, #0E1118 100%);
+  --sf-slab-solid: #13171F;
+  --sf-slab-2: linear-gradient(180deg, #1D232E 0%, #141820 100%);
+  --sf-well: #06080C;
+  --sf-ink: #F0F4FA;
+  --sf-muted: #8A96A8;
+  --sf-border: #262E3D;
+  --sf-border-hi: #394458;
+  --sf-hi: rgba(255, 255, 255, 0.09);
+  --sf-acc: #E8282E;
+  --sf-acc-hi: #FF4D54;
+  --sf-acc-ink: #FFFFFF;
+  --sf-acc-soft: rgba(232, 40, 46, 0.18);
+  --sf-acc-glow: rgba(255, 46, 58, 0.50);
+  --sf-active-bg: linear-gradient(180deg, rgba(232, 40, 46, 0.28) 0%, rgba(232, 40, 46, 0.10) 100%);
+  --sf-active-ink: #FFF5F5;
+  --sf-active-border: rgba(255, 77, 84, 0.64);
+  --sf-badge-bg: rgba(14, 17, 24, 0.92);
+  --sf-badge-ink: #EDF2FA;
+  --sf-cap-bg: linear-gradient(180deg, #242A36 0%, #141820 100%);
   --sf-cap-ink: #F2F6FC;
-  --sf-vol-bg: rgba(14, 18, 26, 0.92);
+  --sf-vol-bg: rgba(12, 15, 22, 0.94);
   --sf-vol-ink: #F5F8FD;
-  --sf-chrome: rgba(13, 16, 23, 0.86);
-  --sf-sh: rgba(0, 0, 0, 0.58);
-  --sf-bay-top: #090C11;
-  --sf-bay-mid: #10151E;
-  --sf-bay-bot: #0A0D13;
-  --sf-plank-grad: linear-gradient(180deg, #323B4B 0%, #1E2430 48%, #11151C 100%);
-  --sf-led-core: #FFF0E0;
-  --sf-led-halo: rgba(255, 182, 128, 0.65);
-  --sf-led-acc-halo: rgba(255, 107, 36, 0.44);
-  --sf-led-beam-a: rgba(255, 178, 120, 0.26);
-  --sf-led-beam-b: rgba(255, 107, 36, 0.09);
-  --sf-cell-green: #24B87E;
-  --sf-cell-warn: #F0A124;
-  --sf-cell-over: #FF4238;
-  --sf-cell-gap: #080A0F;
+  --sf-chrome: rgba(11, 14, 20, 0.88);
+  --sf-sh: rgba(0, 0, 0, 0.64);
+  --sf-bay-top: #07090E;
+  --sf-bay-mid: #0E131C;
+  --sf-bay-bot: #080A10;
+  --sf-plank-grad: linear-gradient(180deg, #2F3747 0%, #1B212C 48%, #0E1218 100%);
+  --sf-led-core: #FFE8EA;
+  --sf-led-halo: rgba(255, 46, 58, 0.78);
+  --sf-led-acc-halo: rgba(255, 46, 58, 0.48);
+  --sf-led-beam-a: rgba(255, 46, 58, 0.30);
+  --sf-led-beam-b: rgba(180, 20, 32, 0.12);
+  --sf-cell-green: #26C485;
+  --sf-cell-warn: #F2A82C;
+  --sf-cell-over: #FF333D;
+  --sf-cell-gap: #06080C;
 }
 
 [data-theme="midnight"][data-surface="scifi"] {
-  --sf-page: #050A14;
-  --sf-hull-svg: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22320%22%20height%3D%22180%22%20viewBox%3D%220%200%20320%20180%22%3E%3Cpolygon%20points%3D%2210%2C8%20148%2C8%20164%2C24%20164%2C84%20148%2C100%2010%2C100%200%2C90%200%2C18%22%20fill%3D%22rgba%28110%2C170%2C255%2C0.025%29%22%2F%3E%3Cpolygon%20points%3D%22174%2C8%20310%2C8%20320%2C18%20320%2C78%20304%2C94%20174%2C94%20174%2C24%22%20fill%3D%22rgba%282%2C6%2C14%2C0.22%29%22%2F%3E%3Cpolygon%20points%3D%2210%2C108%20196%2C108%20212%2C124%20212%2C172%2010%2C172%200%2C162%200%2C118%22%20fill%3D%22rgba%282%2C6%2C14%2C0.22%29%22%2F%3E%3Cpolygon%20points%3D%22222%2C104%20310%2C104%20320%2C114%20320%2C172%20222%2C172%20222%2C124%22%20fill%3D%22rgba%28110%2C170%2C255%2C0.025%29%22%2F%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22rgba%28130%2C185%2C255%2C0.075%29%22%20stroke-width%3D%221%22%3E%3Cpath%20d%3D%22M0%208%20H320%20M0%20100%20H148%20L164%2084%20V24%20L148%208%22%2F%3E%3Cpath%20d%3D%22M174%208%20V94%20H304%20L320%2078%22%2F%3E%3Cpath%20d%3D%22M0%20108%20H196%20L212%20124%20V172%20M0%20172%20H320%22%2F%3E%3Cpath%20d%3D%22M222%20172%20V104%20H310%20L320%20114%22%2F%3E%3C%2Fg%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22rgba%28180%2C220%2C255%2C0.11%29%22%20stroke-width%3D%220.75%22%3E%3Cpath%20d%3D%22M10%209%20H148%20M175%209%20H310%20M10%20109%20H196%20M223%20105%20H310%22%2F%3E%3C%2Fg%3E%3Cg%20fill%3D%22rgba%28130%2C185%2C255%2C0.075%29%22%20opacity%3D%220.65%22%3E%3Crect%20x%3D%2220%22%20y%3D%2218%22%20width%3D%2216%22%20height%3D%222%22%20rx%3D%220.5%22%2F%3E%3Crect%20x%3D%2220%22%20y%3D%2223%22%20width%3D%2211%22%20height%3D%222%22%20rx%3D%220.5%22%2F%3E%3Crect%20x%3D%22234%22%20y%3D%22114%22%20width%3D%2214%22%20height%3D%222%22%20rx%3D%220.5%22%2F%3E%3Crect%20x%3D%22234%22%20y%3D%22119%22%20width%3D%229%22%20height%3D%222%22%20rx%3D%220.5%22%2F%3E%3C%2Fg%3E%3Crect%20x%3D%22142%22%20y%3D%2218%22%20width%3D%226%22%20height%3D%222%22%20rx%3D%220.5%22%20fill%3D%22%23FF2E54%22%20opacity%3D%220.28%22%2F%3E%3Crect%20x%3D%22186%22%20y%3D%22118%22%20width%3D%226%22%20height%3D%222%22%20rx%3D%220.5%22%20fill%3D%22%23FF2E54%22%20opacity%3D%220.22%22%2F%3E%3Ccircle%20cx%3D%2248%22%20cy%3D%2234%22%20r%3D%220.8%22%20fill%3D%22%23CFE8FF%22%20opacity%3D%220.45%22%2F%3E%3Ccircle%20cx%3D%22212%22%20cy%3D%2222%22%20r%3D%220.7%22%20fill%3D%22%23CFE8FF%22%20opacity%3D%220.35%22%2F%3E%3Ccircle%20cx%3D%22286%22%20cy%3D%22142%22%20r%3D%220.9%22%20fill%3D%22%23CFE8FF%22%20opacity%3D%220.40%22%2F%3E%3Ccircle%20cx%3D%22134%22%20cy%3D%22152%22%20r%3D%220.7%22%20fill%3D%22%23CFE8FF%22%20opacity%3D%220.30%22%2F%3E%3C%2Fsvg%3E");
-  --sf-corridor-hi: rgba(72, 198, 255, 0.10);
-  --sf-corridor-edge: rgba(2, 5, 12, 0.68);
-  --sf-slab: linear-gradient(180deg, #101B2E 0%, #0A1220 100%);
-  --sf-slab-solid: #0D1627;
-  --sf-slab-2: linear-gradient(180deg, #16253E 0%, #0E192C 100%);
-  --sf-well: #040811;
-  --sf-ink: #EAF3FF;
-  --sf-muted: #7F98B8;
-  --sf-border: #1F3454;
-  --sf-border-hi: #304E7A;
-  --sf-hi: rgba(186, 224, 255, 0.11);
-  --sf-acc: #FF2E54;
-  --sf-acc-hi: #FF5473;
-  --sf-acc-ink: #FFFFFF;
-  --sf-acc-soft: rgba(255, 46, 84, 0.18);
-  --sf-acc-glow: rgba(255, 46, 84, 0.46);
-  --sf-active-bg: linear-gradient(180deg, rgba(255, 46, 84, 0.25) 0%, rgba(255, 46, 84, 0.09) 100%);
-  --sf-active-ink: #FFF5F8;
-  --sf-active-border: rgba(255, 84, 115, 0.60);
-  --sf-badge-bg: rgba(10, 18, 32, 0.90);
-  --sf-badge-ink: #E8F2FF;
-  --sf-cap-bg: linear-gradient(180deg, #1B2D4A 0%, #101B30 100%);
-  --sf-cap-ink: #EFF6FF;
-  --sf-vol-bg: rgba(8, 15, 28, 0.92);
-  --sf-vol-ink: #F0F7FF;
-  --sf-chrome: rgba(7, 13, 25, 0.86);
-  --sf-sh: rgba(2, 6, 14, 0.66);
-  --sf-bay-top: #050A14;
-  --sf-bay-mid: #0B1528;
-  --sf-bay-bot: #060C18;
-  --sf-plank-grad: linear-gradient(180deg, #253B5E 0%, #16253E 48%, #0B1424 100%);
-  --sf-led-core: #FFE6EC;
-  --sf-led-halo: rgba(255, 46, 84, 0.78);
-  --sf-led-acc-halo: rgba(255, 46, 84, 0.50);
-  --sf-led-beam-a: rgba(255, 46, 84, 0.32);
-  --sf-led-beam-b: rgba(196, 26, 68, 0.13);
-  --sf-cell-green: #22C292;
-  --sf-cell-warn: #F0A82E;
-  --sf-cell-over: #FF2E54;
-  --sf-cell-gap: #040811;
+  /* REBEL BASE (Yavin-4 / Jedi Hologram — Xanh đêm & Xanh Lam Lightsaber) */
+  --sf-page: #050B18;
+  --sf-hull-svg: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22320%22%20height%3D%22200%22%20viewBox%3D%220%200%20320%20200%22%3E%20%3Cg%20fill%3D%22none%22%20stroke%3D%22rgba%28110%2C196%2C255%2C0.085%29%22%20stroke-width%3D%220.95%22%3E%20%3Cpath%20d%3D%22M0%2010%20H156%20L172%2026%20V96%20L156%20112%20H0%22%2F%3E%20%3Cpath%20d%3D%22M182%2010%20H320%20M182%2010%20V106%20H308%20L320%2094%22%2F%3E%20%3Cpath%20d%3D%22M0%20120%20H198%20L214%20136%20V190%20H0%22%2F%3E%20%3Cpath%20d%3D%22M224%20190%20V116%20H312%20L320%20124%22%2F%3E%20%3C%2Fg%3E%20%3Cg%20fill%3D%22rgba%28120%2C214%2C255%2C0.075%29%22%3E%20%3Crect%20x%3D%2218%22%20y%3D%2224%22%20width%3D%2212%22%20height%3D%225%22%20rx%3D%221%22%2F%3E%20%3Crect%20x%3D%2218%22%20y%3D%2234%22%20width%3D%2212%22%20height%3D%225%22%20rx%3D%221%22%2F%3E%20%3Crect%20x%3D%2218%22%20y%3D%2244%22%20width%3D%2212%22%20height%3D%225%22%20rx%3D%221%22%2F%3E%20%3Crect%20x%3D%2218%22%20y%3D%2254%22%20width%3D%2212%22%20height%3D%225%22%20rx%3D%221%22%2F%3E%20%3Crect%20x%3D%22286%22%20y%3D%22132%22%20width%3D%2212%22%20height%3D%225%22%20rx%3D%221%22%2F%3E%20%3Crect%20x%3D%22286%22%20y%3D%22142%22%20width%3D%2212%22%20height%3D%225%22%20rx%3D%221%22%2F%3E%20%3Crect%20x%3D%22286%22%20y%3D%22152%22%20width%3D%2212%22%20height%3D%225%22%20rx%3D%221%22%2F%3E%20%3C%2Fg%3E%20%3Crect%20x%3D%22140%22%20y%3D%2220%22%20width%3D%228%22%20height%3D%222.4%22%20rx%3D%220.6%22%20fill%3D%22%2338BDF8%22%20opacity%3D%220.34%22%2F%3E%20%3Crect%20x%3D%22184%22%20y%3D%22130%22%20width%3D%228%22%20height%3D%222.4%22%20rx%3D%220.6%22%20fill%3D%22%2338BDF8%22%20opacity%3D%220.30%22%2F%3E%20%3Cg%20fill%3D%22none%22%20stroke%3D%22rgba%28110%2C196%2C255%2C0.085%29%22%20stroke-width%3D%221.05%22%20opacity%3D%220.85%22%3E%20%3Ccircle%20cx%3D%22246%22%20cy%3D%2262%22%20r%3D%2230%22%20stroke-dasharray%3D%224%204%22%2F%3E%20%3Cline%20x1%3D%22226%22%20y1%3D%2250%22%20x2%3D%22266%22%20y2%3D%2274%22%20stroke-width%3D%221.3%22%2F%3E%20%3Cline%20x1%3D%22226%22%20y1%3D%2274%22%20x2%3D%22266%22%20y2%3D%2250%22%20stroke-width%3D%221.3%22%2F%3E%20%3Ccircle%20cx%3D%22246%22%20cy%3D%2262%22%20r%3D%225%22%2F%3E%20%3C%2Fg%3E%20%3Cg%20fill%3D%22none%22%20stroke%3D%22%2338BDF8%22%20stroke-width%3D%220.9%22%20opacity%3D%220.34%22%3E%20%3Ccircle%20cx%3D%2274%22%20cy%3D%22142%22%20r%3D%2218%22%2F%3E%20%3Cline%20x1%3D%2274%22%20y1%3D%22120%22%20x2%3D%2274%22%20y2%3D%22164%22%2F%3E%20%3Cline%20x1%3D%2252%22%20y1%3D%22142%22%20x2%3D%2296%22%20y2%3D%22142%22%2F%3E%20%3C%2Fg%3E%20%3C%2Fsvg%3E");
+  --sf-emblem: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20width%3D%2224%22%20height%3D%2224%22%3E%20%3Cpath%20d%3D%22M12%202.4%20L13.4%206.8%20L15.8%205.6%20L14.2%2010.2%20C18.2%208.2%2019.6%204.4%2017.2%202.4%20C22.4%205.8%2022.8%2014.8%2016.8%2019.6%20C14.6%2021.2%2013.2%2021.8%2012%2021.8%20C10.8%2021.8%209.4%2021.2%207.2%2019.6%20C1.2%2014.8%201.6%205.8%206.8%202.4%20C4.4%204.4%205.8%208.2%209.8%2010.2%20L8.2%205.6%20L10.6%206.8%20Z%22%20fill%3D%22%2338BDF8%22%2F%3E%20%3C%2Fsvg%3E");
+  --sf-door-seal: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20120%20120%22%20width%3D%22120%22%20height%3D%22120%22%3E%20%3Ccircle%20cx%3D%2260%22%20cy%3D%2260%22%20r%3D%2254%22%20fill%3D%22rgba%286%2C16%2C34%2C0.78%29%22%20stroke%3D%22rgba%2856%2C189%2C248%2C0.88%29%22%20stroke-width%3D%222.2%22%2F%3E%20%3Ccircle%20cx%3D%2260%22%20cy%3D%2260%22%20r%3D%2246%22%20fill%3D%22none%22%20stroke%3D%22rgba%28186%2C236%2C255%2C0.45%29%22%20stroke-width%3D%221.2%22%20stroke-dasharray%3D%224%204%22%2F%3E%20%3Cpath%20d%3D%22M60%2022%20L64.5%2036.5%20L72.5%2032.5%20L67.2%2048.2%20C80.5%2041.2%2085.2%2028.4%2077.2%2022%20C94.6%2033.4%2096.4%2064.2%2076.2%2080.5%20C68.8%2086.2%2064.2%2088.2%2060%2088.2%20C55.8%2088.2%2051.2%2086.2%2043.8%2080.5%20C23.6%2064.2%2025.4%2033.4%2042.8%2022%20C34.8%2028.4%2039.5%2041.2%2052.8%2048.2%20L47.5%2032.5%20L55.5%2036.5%20Z%22%20fill%3D%22rgba%2856%2C189%2C248%2C0.86%29%22%20stroke%3D%22%23E6F8FF%22%20stroke-width%3D%221.4%22%20stroke-linejoin%3D%22round%22%2F%3E%20%3C%2Fsvg%3E");
+  --sf-corridor-hi: rgba(56, 189, 248, 0.13);
+  --sf-corridor-edge: rgba(2, 6, 16, 0.72);
+  --sf-slab: linear-gradient(180deg, #0E1C34 0%, #091224 100%);
+  --sf-slab-solid: #0C172B;
+  --sf-slab-2: linear-gradient(180deg, #142646 0%, #0C1930 100%);
+  --sf-well: #040914;
+  --sf-ink: #EAF5FF;
+  --sf-muted: #82A0C4;
+  --sf-border: #1C355A;
+  --sf-border-hi: #2D5285;
+  --sf-hi: rgba(176, 228, 255, 0.13);
+  --sf-acc: #38BDF8;
+  --sf-acc-hi: #7DD3FC;
+  --sf-acc-ink: #041020;
+  --sf-acc-soft: rgba(56, 189, 248, 0.18);
+  --sf-acc-glow: rgba(56, 189, 248, 0.50);
+  --sf-active-bg: linear-gradient(180deg, rgba(56, 189, 248, 0.26) 0%, rgba(56, 189, 248, 0.10) 100%);
+  --sf-active-ink: #F2FAFF;
+  --sf-active-border: rgba(125, 211, 252, 0.64);
+  --sf-badge-bg: rgba(8, 18, 36, 0.92);
+  --sf-badge-ink: #E8F5FF;
+  --sf-cap-bg: linear-gradient(180deg, #182F52 0%, #0E1D36 100%);
+  --sf-cap-ink: #EFF8FF;
+  --sf-vol-bg: rgba(6, 15, 30, 0.94);
+  --sf-vol-ink: #F0F9FF;
+  --sf-chrome: rgba(6, 13, 27, 0.88);
+  --sf-sh: rgba(2, 6, 16, 0.68);
+  --sf-bay-top: #040A16;
+  --sf-bay-mid: #0A172E;
+  --sf-bay-bot: #050C1A;
+  --sf-plank-grad: linear-gradient(180deg, #213C64 0%, #132642 48%, #0A1526 100%);
+  --sf-led-core: #E8F9FF;
+  --sf-led-halo: rgba(56, 189, 248, 0.82);
+  --sf-led-acc-halo: rgba(56, 189, 248, 0.50);
+  --sf-led-beam-a: rgba(56, 189, 248, 0.30);
+  --sf-led-beam-b: rgba(14, 116, 184, 0.12);
+  --sf-cell-green: #22C896;
+  --sf-cell-warn: #F4B038;
+  --sf-cell-over: #F43F5E;
+  --sf-cell-gap: #040914;
+}
+
+[data-theme="sand"][data-surface="scifi"] {
+  /* TATOOINE (Sa mạc Hai Mặt Trời & Beskar — Cát vàng ấm & Đồng cam) */
+  --sf-page: #EBDCC0;
+  --sf-hull-svg: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22320%22%20height%3D%22200%22%20viewBox%3D%220%200%20320%20200%22%3E%20%3Cg%20fill%3D%22none%22%20stroke%3D%22rgba%28116%2C78%2C34%2C0.14%29%22%20stroke-width%3D%220.95%22%3E%20%3Cpath%20d%3D%22M0%2010%20H156%20L172%2026%20V96%20L156%20112%20H0%22%2F%3E%20%3Cpath%20d%3D%22M182%2010%20H320%20M182%2010%20V106%20H308%20L320%2094%22%2F%3E%20%3Cpath%20d%3D%22M0%20120%20H198%20L214%20136%20V190%20H0%22%2F%3E%20%3Cpath%20d%3D%22M224%20190%20V116%20H312%20L320%20124%22%2F%3E%20%3C%2Fg%3E%20%3Cg%20fill%3D%22rgba%28255%2C244%2C214%2C0.28%29%22%3E%20%3Crect%20x%3D%2218%22%20y%3D%2224%22%20width%3D%2212%22%20height%3D%225%22%20rx%3D%221%22%2F%3E%20%3Crect%20x%3D%2218%22%20y%3D%2234%22%20width%3D%2212%22%20height%3D%225%22%20rx%3D%221%22%2F%3E%20%3Crect%20x%3D%2218%22%20y%3D%2244%22%20width%3D%2212%22%20height%3D%225%22%20rx%3D%221%22%2F%3E%20%3Crect%20x%3D%2218%22%20y%3D%2254%22%20width%3D%2212%22%20height%3D%225%22%20rx%3D%221%22%2F%3E%20%3Crect%20x%3D%22286%22%20y%3D%22132%22%20width%3D%2212%22%20height%3D%225%22%20rx%3D%221%22%2F%3E%20%3Crect%20x%3D%22286%22%20y%3D%22142%22%20width%3D%2212%22%20height%3D%225%22%20rx%3D%221%22%2F%3E%20%3Crect%20x%3D%22286%22%20y%3D%22152%22%20width%3D%2212%22%20height%3D%225%22%20rx%3D%221%22%2F%3E%20%3C%2Fg%3E%20%3Crect%20x%3D%22140%22%20y%3D%2220%22%20width%3D%228%22%20height%3D%222.4%22%20rx%3D%220.6%22%20fill%3D%22%23D97706%22%20opacity%3D%220.34%22%2F%3E%20%3Crect%20x%3D%22184%22%20y%3D%22130%22%20width%3D%228%22%20height%3D%222.4%22%20rx%3D%220.6%22%20fill%3D%22%23D97706%22%20opacity%3D%220.30%22%2F%3E%20%3Cg%20fill%3D%22none%22%20stroke%3D%22rgba%28116%2C78%2C34%2C0.14%29%22%20stroke-width%3D%221.1%22%20opacity%3D%220.88%22%3E%20%3Ccircle%20cx%3D%22238%22%20cy%3D%2254%22%20r%3D%2218%22%2F%3E%20%3Ccircle%20cx%3D%22262%22%20cy%3D%2270%22%20r%3D%2212%22%2F%3E%20%3Cpath%20d%3D%22M198%2092%20Q232%2076%20266%2086%20T312%2088%22%2F%3E%20%3C%2Fg%3E%20%3Cg%20fill%3D%22none%22%20stroke%3D%22rgba%28116%2C78%2C34%2C0.14%29%22%20stroke-width%3D%221.0%22%20opacity%3D%220.75%22%3E%20%3Ccircle%20cx%3D%2274%22%20cy%3D%22144%22%20r%3D%2214%22%2F%3E%20%3Cline%20x1%3D%2284%22%20y1%3D%22139%22%20x2%3D%2298%22%20y2%3D%22139%22%2F%3E%20%3Cline%20x1%3D%2284%22%20y1%3D%22149%22%20x2%3D%2298%22%20y2%3D%22149%22%2F%3E%20%3C%2Fg%3E%20%3C%2Fsvg%3E");
+  --sf-emblem: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20width%3D%2224%22%20height%3D%2224%22%3E%20%3Cpath%20d%3D%22M12%202.6%20C17.2%202.6%2020.6%205.8%2020.0%2010.6%20C19.4%2014.6%2016.2%2016.6%2015.6%2021.2%20L13.4%2022.4%20L12.8%2016.4%20L11.2%2016.4%20L10.6%2022.4%20L8.4%2021.2%20C7.8%2016.6%204.6%2014.6%204.0%2010.6%20C3.4%205.8%206.8%202.6%2012%202.6%20Z%20M8.8%209.6%20A1.8%201.3%2015%201%200%209.0%209.6%20Z%20M15.2%209.6%20A1.8%201.3%20-15%201%200%2015.0%209.6%20Z%22%20fill%3D%22%23C86D10%22%20fill-rule%3D%22evenodd%22%2F%3E%20%3Cellipse%20cx%3D%229%22%20cy%3D%2210%22%20rx%3D%221.9%22%20ry%3D%221.3%22%20transform%3D%22rotate%2814%209%2010%29%22%20fill%3D%22%232A1F14%22%2F%3E%20%3Cellipse%20cx%3D%2215%22%20cy%3D%2210%22%20rx%3D%221.9%22%20ry%3D%221.3%22%20transform%3D%22rotate%28-14%2015%2010%29%22%20fill%3D%22%232A1F14%22%2F%3E%20%3C%2Fsvg%3E");
+  --sf-door-seal: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20120%20120%22%20width%3D%22120%22%20height%3D%22120%22%3E%20%3Ccircle%20cx%3D%2260%22%20cy%3D%2260%22%20r%3D%2254%22%20fill%3D%22rgba%2842%2C30%2C18%2C0.80%29%22%20stroke%3D%22rgba%28245%2C158%2C11%2C0.88%29%22%20stroke-width%3D%222.2%22%2F%3E%20%3Ccircle%20cx%3D%2260%22%20cy%3D%2260%22%20r%3D%2246%22%20fill%3D%22none%22%20stroke%3D%22rgba%28255%2C224%2C158%2C0.45%29%22%20stroke-width%3D%221.2%22%20stroke-dasharray%3D%224%204%22%2F%3E%20%3Cpath%20d%3D%22M60%2024%20C77%2024%2089%2035%2087%2052%20C85%2066%2074%2073%2072%2090%20L64%2095%20L62%2074%20L58%2074%20L56%2095%20L48%2090%20C46%2073%2035%2066%2033%2052%20C31%2035%2043%2024%2060%2024%20Z%22%20fill%3D%22rgba%28232%2C148%2C26%2C0.92%29%22%20stroke%3D%22%23FFF2CC%22%20stroke-width%3D%221.6%22%20stroke-linejoin%3D%22round%22%2F%3E%20%3Cellipse%20cx%3D%2249%22%20cy%3D%2249%22%20rx%3D%226.5%22%20ry%3D%224.4%22%20transform%3D%22rotate%2815%2049%2049%29%22%20fill%3D%22%232A1D12%22%2F%3E%20%3Cellipse%20cx%3D%2271%22%20cy%3D%2249%22%20rx%3D%226.5%22%20ry%3D%224.4%22%20transform%3D%22rotate%28-15%2071%2049%29%22%20fill%3D%22%232A1D12%22%2F%3E%20%3Cpath%20d%3D%22M58%2058%20L62%2058%20L60%2068%20Z%22%20fill%3D%22%232A1D12%22%2F%3E%20%3C%2Fsvg%3E");
+  --sf-corridor-hi: rgba(255, 246, 212, 0.78);
+  --sf-corridor-edge: rgba(124, 80, 32, 0.24);
+  --sf-slab: linear-gradient(180deg, #FAF1DD 0%, #E9D6B4 100%);
+  --sf-slab-solid: #F3E5C8;
+  --sf-slab-2: linear-gradient(180deg, #F5E8CE 0%, #E3CCA4 100%);
+  --sf-well: #D9C096;
+  --sf-ink: #2A1F14;
+  --sf-muted: #6C5236;
+  --sf-border: rgba(124, 86, 44, 0.42);
+  --sf-border-hi: rgba(96, 62, 26, 0.54);
+  --sf-hi: rgba(255, 250, 236, 0.86);
+  --sf-acc: #D97706;
+  --sf-acc-hi: #F59E0B;
+  --sf-acc-ink: #FFFDF6;
+  --sf-acc-soft: rgba(217, 119, 6, 0.16);
+  --sf-acc-glow: rgba(245, 158, 11, 0.42);
+  --sf-active-bg: linear-gradient(180deg, #4B3826 0%, #2F2216 100%);
+  --sf-active-ink: #FFF5DD;
+  --sf-active-border: #7A5B3E;
+  --sf-badge-bg: rgba(248, 238, 216, 0.95);
+  --sf-badge-ink: #2A1F14;
+  --sf-cap-bg: linear-gradient(180deg, #4A3725 0%, #2D2014 100%);
+  --sf-cap-ink: #FCE4B0;
+  --sf-vol-bg: rgba(45, 32, 20, 0.94);
+  --sf-vol-ink: #FFF3D4;
+  --sf-chrome: rgba(238, 222, 192, 0.92);
+  --sf-sh: rgba(64, 42, 16, 0.20);
+  --sf-bay-top: #382A1C;
+  --sf-bay-mid: #4B3927;
+  --sf-bay-bot: #312417;
+  --sf-plank-grad: linear-gradient(180deg, #684F36 0%, #483523 48%, #2C2014 100%);
+  --sf-led-core: #FFF5D2;
+  --sf-led-halo: rgba(245, 158, 11, 0.72);
+  --sf-led-acc-halo: rgba(217, 119, 6, 0.42);
+  --sf-led-beam-a: rgba(255, 224, 148, 0.36);
+  --sf-led-beam-b: rgba(217, 119, 6, 0.14);
+  --sf-cell-green: #1E8C5A;
+  --sf-cell-warn: #D98212;
+  --sf-cell-over: #C43226;
+  --sf-cell-gap: #D5BB90;
 }
 
 /* 1. Nền khoang phi thuyền kiến trúc: ánh sáng cầu chỉ huy + chiều sâu hành lang + vỏ giáp vát góc 45° SVG */
@@ -9605,7 +9672,7 @@ html[data-surface="scifi"],
   background-size:
     100% 100%,
     100% 100%,
-    320px 180px;
+    320px 200px;
   background-repeat: no-repeat, no-repeat, repeat;
   color: var(--sf-ink);
 }
@@ -9644,11 +9711,13 @@ html[data-surface="scifi"],
 
 [data-surface="scifi"] .brand-title::before {
   content: "";
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--sf-acc);
-  box-shadow: 0 0 8px var(--sf-acc-glow);
+  width: 15px;
+  height: 15px;
+  background-image: var(--sf-emblem);
+  background-size: contain;
+  background-repeat: no-repeat;
+  background-position: center;
+  filter: drop-shadow(0 0 5px var(--sf-acc-glow));
   flex-shrink: 0;
 }
 
@@ -9789,11 +9858,13 @@ html[data-surface="scifi"],
 
 [data-surface="scifi"] .panel-title::before {
   content: "";
-  width: 3px;
-  height: 12px;
-  border-radius: 1px;
-  background: var(--sf-acc);
-  box-shadow: 0 0 8px var(--sf-acc-glow);
+  width: 14px;
+  height: 14px;
+  background-image: var(--sf-emblem);
+  background-size: contain;
+  background-repeat: no-repeat;
+  background-position: center;
+  filter: drop-shadow(0 0 4px var(--sf-acc-glow));
   display: inline-block;
   flex-shrink: 0;
 }
@@ -10071,13 +10142,15 @@ html[data-surface="scifi"],
 [data-surface="scifi"] .shelf-section-title > span:first-child::before {
   content: "";
   display: inline-block;
-  width: 3px;
-  height: 11px;
+  width: 14px;
+  height: 14px;
   margin-right: 7px;
-  vertical-align: -1px;
-  border-radius: 1px;
-  background: var(--sf-acc);
-  box-shadow: 0 0 8px var(--sf-acc-glow);
+  vertical-align: -2px;
+  background-image: var(--sf-emblem);
+  background-size: contain;
+  background-repeat: no-repeat;
+  background-position: center;
+  filter: drop-shadow(0 0 4px var(--sf-acc-glow));
 }
 
 /* Khoang kệ titan phẳng mượt, có chiều sâu vách 2 bên & đường nối kết cấu ngang tinh tế (bỏ sọc nâu lộn xộn!) */
@@ -10120,17 +10193,32 @@ html[data-surface="scifi"],
   z-index: 3;
 }
 
-/* Riêng Xanh đêm: blend dải đèn đỏ crimson mượt trên thanh LED */
+/* Rebel Base: dải đèn Lightsaber xanh lam Jedi tỏa sáng trên đỉnh khoang kệ */
 [data-theme="midnight"][data-surface="scifi"] .shelf-bay-cavity::before {
   background: linear-gradient(
     90deg,
     transparent 0%,
-    rgba(255, 46, 84, 0.72) 5%,
-    #FF2E54 15%,
-    #FFD6DF 34%,
-    #FFD6DF 66%,
-    #FF2E54 85%,
-    rgba(255, 46, 84, 0.72) 95%,
+    rgba(56, 189, 248, 0.74) 5%,
+    #38BDF8 15%,
+    #E6F9FF 34%,
+    #E6F9FF 66%,
+    #38BDF8 85%,
+    rgba(56, 189, 248, 0.74) 95%,
+    transparent 100%
+  );
+}
+
+/* Death Star: dải đèn Lightsaber đỏ Sith */
+[data-theme="dark"][data-surface="scifi"] .shelf-bay-cavity::before {
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 46, 58, 0.74) 5%,
+    #FF2E3A 15%,
+    #FFE2E4 34%,
+    #FFE2E4 66%,
+    #FF2E3A 85%,
+    rgba(255, 46, 58, 0.74) 95%,
     transparent 100%
   );
 }
@@ -10176,26 +10264,32 @@ html[data-surface="scifi"],
     inset 0 1px 0 var(--sf-hi);
 }
 
-[data-surface="scifi"] .shelf-plank::before,
+/* Chuôi Lightsaber kim loại bên trái + Lưỡi kiếm ánh sáng chạy ngang giữa ván kệ! */
+[data-surface="scifi"] .shelf-plank::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 8px;
+  transform: translateY(-50%);
+  width: 22px;
+  height: 6px;
+  border-radius: 1.5px;
+  background: repeating-linear-gradient(90deg, #161A22 0px, #161A22 3px, #9AA8BC 3px, #9AA8BC 6px);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.55);
+}
+
 [data-surface="scifi"] .shelf-plank::after {
   content: "";
   position: absolute;
   top: 50%;
+  left: 32px;
+  right: 12px;
   transform: translateY(-50%);
-  width: 22px;
-  height: 3px;
-  border-radius: 2px;
-  background: var(--sf-acc);
-  box-shadow: 0 0 8px var(--sf-acc-glow);
-}
-
-[data-surface="scifi"] .shelf-plank::before {
-  left: 10px;
-}
-
-[data-surface="scifi"] .shelf-plank::after {
-  right: 10px;
-  left: auto;
+  height: 3.5px;
+  border-radius: 0 99px 99px 0;
+  background: linear-gradient(180deg, var(--sf-acc) 0%, #FFFFFF 50%, var(--sf-acc) 100%);
+  box-shadow: 0 0 9px var(--sf-acc-glow), 0 0 3px var(--sf-acc);
 }
 
 [data-surface="scifi"] .shelf-spine-main {
@@ -10247,11 +10341,71 @@ html[data-surface="scifi"],
 }
 
 [data-surface="scifi"] .cabinet-door {
+  overflow: hidden;
   background:
-    linear-gradient(145deg, rgba(255, 255, 255, 0.12) 0%, rgba(12, 18, 28, 0.52) 52%, rgba(255, 255, 255, 0.07) 100%);
+    repeating-linear-gradient(0deg, transparent 0px, transparent 15px, rgba(255, 255, 255, 0.03) 15px, rgba(255, 255, 255, 0.03) 16px),
+    linear-gradient(145deg, rgba(255, 255, 255, 0.12) 0%, rgba(12, 18, 28, 0.54) 52%, rgba(255, 255, 255, 0.07) 100%);
   border-color: var(--sf-border-hi);
   box-shadow: inset 0 0 0 1px var(--sf-hi);
 }
+
+/* Huy hiệu Phe Star Wars (Empire / Rebel / Mythosaur) ghép khít chính giữa 2 cánh cửa tủ kính, tách đôi khi mở! */
+[data-surface="scifi"] .cabinet-door-left::after,
+[data-surface="scifi"] .cabinet-door-right::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  width: 120px;
+  height: 120px;
+  margin-top: -60px;
+  background-image: var(--sf-door-seal);
+  background-size: 120px 120px;
+  background-repeat: no-repeat;
+  pointer-events: none;
+  opacity: 0.95;
+  filter: drop-shadow(0 0 10px var(--sf-acc-glow));
+}
+
+[data-surface="scifi"] .cabinet-door-left::after {
+  right: -60px;
+}
+
+[data-surface="scifi"] .cabinet-door-right::after {
+  left: -60px;
+}
+
+/* 4 Huy hiệu Chiến tuyến Star Wars (E · R · J · T) trên 4 thẻ KPI Tab Chi tiêu */
+[data-surface="scifi"] #spendingKpis .kpi-card::before {
+  position: absolute;
+  top: 7px;
+  right: 8px;
+  width: 18px;
+  height: 18px;
+  border-radius: 3px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 10px;
+  font-weight: 800;
+  line-height: 1;
+  border: 1px solid rgba(255, 255, 255, 0.34);
+  box-shadow: 0 1.5px 5px rgba(0, 0, 0, 0.36);
+  pointer-events: none;
+  z-index: 2;
+}
+
+[data-surface="scifi"] #spendingKpis .kpi-card:nth-child(1) { border-top-color: #E8282E; }
+[data-surface="scifi"] #spendingKpis .kpi-card:nth-child(1)::before { content: "E"; background: #B81D24; color: #FFF2F2; }
+
+[data-surface="scifi"] #spendingKpis .kpi-card:nth-child(2) { border-top-color: #F97316; }
+[data-surface="scifi"] #spendingKpis .kpi-card:nth-child(2)::before { content: "R"; background: #C2530A; color: #FFF7ED; }
+
+[data-surface="scifi"] #spendingKpis .kpi-card:nth-child(3) { border-top-color: #38BDF8; }
+[data-surface="scifi"] #spendingKpis .kpi-card:nth-child(3)::before { content: "J"; background: #0E6EA8; color: #E8F9FF; }
+
+[data-surface="scifi"] #spendingKpis .kpi-card:nth-child(4) { border-top-color: #EAB308; }
+[data-surface="scifi"] #spendingKpis .kpi-card:nth-child(4)::before { content: "T"; background: #A16207; color: #FEF9C3; }
 
 [data-surface="scifi"] .cabinet-handle {
   width: 3.5px;
@@ -10308,37 +10462,31 @@ html[data-surface="scifi"],
   display: none;
 }
 
+/* Thanh Hạn mức Lightsaber Plasma (lõi trắng sáng chạy dọc tâm thanh + vạch chia năng lượng) */
 [data-surface="scifi"] .budget-stage-fill {
-  border-radius: 4px 2px 2px 4px;
+  border-radius: 4px 12px 12px 4px;
   background-color: var(--sf-cell-green);
-  background-image: repeating-linear-gradient(
-    90deg,
-    transparent 0px,
-    transparent 12px,
-    var(--sf-cell-gap) 12px,
-    var(--sf-cell-gap) 14.5px
-  );
-  opacity: 0.78;
-  box-shadow: inset -2.5px 0 0 rgba(255, 255, 255, 0.75);
+  background-image:
+    linear-gradient(180deg, rgba(0, 0, 0, 0.10) 0%, rgba(255, 255, 255, 0.44) 46%, rgba(255, 255, 255, 0.56) 50%, rgba(255, 255, 255, 0.44) 54%, rgba(0, 0, 0, 0.16) 100%),
+    repeating-linear-gradient(90deg, transparent 0px, transparent 14px, var(--sf-cell-gap) 14px, var(--sf-cell-gap) 16px);
+  opacity: 0.84;
+  box-shadow: inset -2.5px 0 0 #FFFFFF, 0 0 10px rgba(34, 200, 146, 0.35);
 }
 
 [data-surface="scifi"] .budget-stage-fill.warn {
   background-color: var(--sf-cell-warn);
-  opacity: 0.82;
+  opacity: 0.86;
+  box-shadow: inset -2.5px 0 0 #FFF7D6, 0 0 10px rgba(242, 168, 44, 0.38);
 }
 
 [data-surface="scifi"] .budget-stage-fill.over {
   border-radius: 4px;
   background-color: var(--sf-cell-over);
-  background-image: repeating-linear-gradient(
-    -45deg,
-    rgba(0, 0, 0, 0.24) 0px,
-    rgba(0, 0, 0, 0.24) 7px,
-    transparent 7px,
-    transparent 14px
-  );
-  opacity: 0.86;
-  box-shadow: none;
+  background-image:
+    linear-gradient(180deg, rgba(0, 0, 0, 0.18) 0%, rgba(255, 232, 232, 0.46) 50%, rgba(0, 0, 0, 0.22) 100%),
+    repeating-linear-gradient(-45deg, rgba(0, 0, 0, 0.22) 0px, rgba(0, 0, 0, 0.22) 7px, transparent 7px, transparent 14px);
+  opacity: 0.88;
+  box-shadow: 0 0 12px rgba(255, 46, 58, 0.44);
 }
 
 [data-surface="scifi"] .bar-track {
@@ -10437,6 +10585,26 @@ html[data-surface="scifi"],
   border-color: var(--sf-acc);
 }
 
+
+
+[data-theme="sand"][data-surface="scifi"] .cabinet-item {
+  background: #FAF1DD;
+  border-color: rgba(245, 158, 11, 0.65);
+}
+
+[data-theme="sand"][data-surface="scifi"] .cabinet-item-media {
+  background: linear-gradient(145deg, #FAF1DD 0%, #E6CFA6 100%);
+}
+
+[data-theme="sand"][data-surface="scifi"] .cabinet-item-fallback {
+  color: #2A1F14;
+}
+
+[data-theme="sand"][data-surface="scifi"] .cabinet-door {
+  background:
+    repeating-linear-gradient(0deg, transparent 0px, transparent 15px, rgba(255, 240, 200, 0.05) 15px, rgba(255, 240, 200, 0.05) 16px),
+    linear-gradient(145deg, rgba(255, 242, 204, 0.22) 0%, rgba(56, 38, 20, 0.48) 52%, rgba(255, 236, 190, 0.16) 100%);
+}
 
 /* ----------------------------------------------------------------------------
    12E. KIỂU 5 — PHÙ THỦY HOGWARTS (MARAUDER'S MAP · DEATHLY HALLOWS · 4 NHÀ)
@@ -13127,9 +13295,9 @@ html[data-surface="lotr"],
 
   <div class="toast" id="toast"></div>
   <input type="file" id="importFileInput" accept=".json,application/json" style="display:none" />
-  <script src="./app-core.js?v=42"></script>
-  <script src="./app-tabs.js?v=62"></script>
-  <script src="./app-extras.js?v=53"></script>
+  <script src="./app-core.js?v=43"></script>
+  <script src="./app-tabs.js?v=63"></script>
+  <script src="./app-extras.js?v=54"></script>
 </body>
 </html>
-<!-- tusach-build-59 -->
+<!-- tusach-build-60 -->

@@ -3419,12 +3419,21 @@ const SURFACE_LIST = [
   { id: "glass", label: "Kính lõm", group: "style" },
   { id: "emboss", label: "Dập nổi", group: "style" },
   { id: "manga", label: "Bóng cứng", group: "style" },
-  { id: "scifi", label: "Phi thuyền", group: "style" },
+  { id: "scifi", label: "Star Wars", group: "movie" },
   { id: "wizard", label: "Harry Potter", group: "movie" },
   { id: "lotr", label: "Lord of the Rings", group: "movie" },
 ];
 
 const SURFACE_THEME_PALETTES = {
+  scifi: {
+    groupLabel: "Chiến tuyến (Star Wars)",
+    items: [
+      { id: "dark", label: "Death Star", bg: "#090B10", dot: "#E8282E", ink: "#F2F5FA", dark: true },
+      { id: "midnight", label: "Rebel Base", bg: "#050B18", dot: "#38BDF8", ink: "#EAF5FF", dark: true },
+      { id: "light", label: "Stormtrooper", bg: "#E4EAF2", dot: "#1E293B", ink: "#121A26", dark: false },
+      { id: "sand", label: "Tatooine", bg: "#EBDCC0", dot: "#D97706", ink: "#2A1F14", dark: false },
+    ],
+  },
   wizard: {
     groupLabel: "4 Nhà Hogwarts (Harry Potter)",
     items: [
@@ -3462,6 +3471,9 @@ function getThemeInfo(id = state.theme, surfaceId = null) {
   if (id === "emerald") {
     return list.find((t) => t.id === "dark") || list[0];
   }
+  if (id === "sand") {
+    return list.find((t) => t.id === "light") || list[0];
+  }
   return list[0];
 }
 
@@ -3487,13 +3499,8 @@ function isDarkTheme() {
 function syncMetaThemeColor() {
   const meta = document.getElementById("metaThemeColor");
   if (!meta) return;
-  const sf = getUiSurfaceId();
-  const info = getThemeInfo(state.theme, sf);
-  let col = info.bg;
-  if (sf === "scifi") {
-    col = info.id === "dark" ? "#0B0E14" : info.id === "midnight" ? "#050A14" : "#DAE2EC";
-  }
-  meta.setAttribute("content", col);
+  const info = getThemeInfo();
+  meta.setAttribute("content", info.bg);
 }
 
 function syncThemeButtonUI() {
@@ -8730,4 +8737,4 @@ function openImageLightbox(imgSrc, caption, onBack = null, opts = null) {
     }
   });
 }
-/* tusach-core-v42 */
+/* tusach-core-v43 */
