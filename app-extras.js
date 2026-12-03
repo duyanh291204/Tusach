@@ -7555,7 +7555,7 @@ async function _openCloudSyncModalInner() {
 
   const hasLocalPendingPush = typeof hasLocalUnsyncedCloudChanges === "function" && hasLocalUnsyncedCloudChanges();
   const cloudStatusBannerHtml = currentUser
-    ? `<div style="margin-top:8px; padding:8px 9px; border:1px solid var(--line); border-radius:6px; background:var(--surface); font-size:11.5px; line-height:1.5;">
+    ? `<div class="concave-subbox" style="margin-top:8px; padding:8px 9px; font-size:11.5px; line-height:1.5;">
          <div><strong>Máy này:</strong> <span class="mono">${esc(fmtCountsBrief(localCounts))}</span></div>
          <div><strong>Trên Cloud:</strong> <span class="mono">${
            remoteCounts
@@ -7642,7 +7642,7 @@ async function _openCloudSyncModalInner() {
       ${initErr ? `<div class="qc-status-box err">${esc(initErr)}</div>` : ""}
       ${authBlockHtml}
 
-      <details ${hasCfg ? "" : "open"} style="border:1px solid var(--line); border-radius:2px; padding:9px 10px; background:var(--surface);">
+      <details ${hasCfg ? "" : "open"} class="concave-subbox" style="padding:9px 10px;">
         <summary style="font-size:12px; font-weight:600; cursor:pointer;">Cấu hình Supabase Cloud (miễn phí 1GB ảnh)</summary>
         <div class="form-grid" style="margin-top:9px; gap:8px;">
           <div class="small-muted" style="font-size:11.5px; line-height:1.5;">
@@ -8186,4 +8186,4 @@ document.addEventListener(
   },
   { passive: false }
 );
-/* tusach-extras-v34 */
+/* tusach-extras-v35 */

@@ -2287,7 +2287,7 @@ function updateAndDrawCabinetCat(dt) {
             : Math.random() < 0.5
             ? -1
             : 1;
-        cabCat.pounceBackView = Math.random() < 0.5;
+        cabCat.pounceBackView = false;
         cabCat.pounceRunTime = 0;
         cabCat.ptrActive = false;
         cabCat.watchMix = 0;
@@ -2663,7 +2663,7 @@ function updateAndDrawCabinetCat(dt) {
   const isPulling = cabCat.phase === "pullClose";
   const isWiping = cabCat.phase === "wiping";
   const isPouncing = cabCat.phase === "pounceDust";
-  const isPounceBack = isPouncing && Boolean(cabCat.pounceBackView);
+
   const isStartled = cabCat.phase === "knockStartle";
   const isDizzy = cabCat.phase === "sit" && cabCat.dizzyTimer > 0;
   const isDizzyShake = isDizzy && cabCat.dizzyTimer <= 0.36;
@@ -2953,12 +2953,10 @@ function updateAndDrawCabinetCat(dt) {
     drawNoriHeart(ctx, rx * 1.15, -ry * 1.24 - armWave, 3.1, outlineCol, ha);
   }
 
-  if (isOpening || isWiping || isPounceBack) {
-    // Quay lưng về phía màn hình (đối diện cửa kính / rình bắt sao) + đuôi nhỏ ngoe nguẩy nhịp nhàng!
+  if (isOpening || isWiping) {
+    // Quay lưng về phía màn hình (đẩy mở cửa / lau kính) + đuôi nhỏ ngoe nguẩy nhịp nhàng!
     const wag = isOpening
       ? Math.sin(cabCat.timer * 24) * 0.38
-      : isPounceBack
-      ? (pCrouch > 0 ? Math.sin(pT * 28) * 0.48 : Math.sin(pT * 16) * 0.32)
       : Math.sin(cabCat.timer * 10.5) * 0.32;
     ctx.save();
     ctx.translate(0, -3.2);
@@ -4806,7 +4804,7 @@ async function openGiftGroupDetail(groupId, filterStatus = "Tất cả") {
         </div>
       </div>
     </div>
-    ${g.note ? `<div class="small-muted" style="margin-top:8px; padding:7px 9px; background:var(--surface); border:1px solid var(--line);">${esc(g.note)}</div>` : ""}
+    ${g.note ? `<div class="small-muted concave-subbox" style="margin-top:8px; padding:7px 9px;">${esc(g.note)}</div>` : ""}
 
     <div class="divider"></div>
     <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
@@ -5734,7 +5732,7 @@ function openQuickImportFromNews(item) {
     <form id="quickImportForm" class="form-grid">
       ${
         pinImgPreviewSrc
-          ? `<div style="display:flex; align-items:center; gap:10px; padding:8px 10px; border:1px solid var(--line); border-radius:4px; background:var(--surface);">
+          ? `<div class="concave-subbox" style="display:flex; align-items:center; gap:10px; padding:8px 10px;">
                <img src="${esc(pinImgPreviewSrc)}" alt="" style="width:42px; height:58px; object-fit:cover; border-radius:3px; border:1px solid var(--line-strong); flex-shrink:0;" />
                <label class="check-inline" style="flex:1; margin:0; border:none; padding:0; background:transparent;">
                  <input type="checkbox" name="carryPinImg" checked />
@@ -6913,7 +6911,7 @@ function openSettingsModal(initialTab = null) {
                 </button>`;
             }).join("")}
           </div>
-          <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-top:8px; padding:6px 9px; border:1px solid var(--line); border-radius:7px; background:var(--surface);">
+          <div class="concave-subbox" style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-top:8px; padding:6px 9px;">
             <span class="small-muted" style="font-size:11.5px;">Tiếng kêu của Nori:</span>
             <div style="display:flex; align-items:center; gap:6px;">
               <div class="seg" id="catSoundSeg">
@@ -7185,7 +7183,7 @@ function openSettingsModal(initialTab = null) {
           const nextName = await appPrompt(`Đổi tên ngăn "${oldName}" thành:`, oldName, { title: "Đổi tên ngăn kệ" });
           if (nextName === null) return;
           const clean = nextName.trim().replace(/\s+/g, " ");
-          if (!clean || normVN(clean) === normVN(oldName)) return;
+          if (!clean || clean === oldName) return;
           pushUndo(`đổi tên ngăn "${oldName}" → "${clean}"`);
           const res = renameBookCategory(oldName, clean);
           if (!res.ok) {
@@ -7299,12 +7297,41 @@ function openSettingsModal(initialTab = null) {
       setCustomPubList.innerHTML = allManagedPubs
         .map((p) => {
           const used = countCustomPublisherUsage(p);
-          return `<span class="tag" style="gap:5px; height:26px; padding:0 8px; font-size:11.5px;">
+          return `<span class="tag tag-mgr-chip">
             <span>${esc(p)}${used > 0 ? ` <span class="mono" style="opacity:0.7;">(${used})</span>` : ""}</span>
-            <button type="button" data-del-cpub="${esc(p)}" style="font-weight:700; color:var(--danger); line-height:1; padding:0 2px;" title="Xoá NXB này">×</button>
+            <span class="tag-mgr-acts">
+              <button type="button" class="tag-mgr-btn" data-edit-cpub="${esc(p)}" title="Sửa tên NXB">✎</button>
+              <button type="button" class="tag-mgr-btn is-del" data-del-cpub="${esc(p)}" title="Xoá NXB này">×</button>
+            </span>
           </span>`;
         })
         .join("");
+      setCustomPubList.querySelectorAll("[data-edit-cpub]").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const oldName = btn.dataset.editCpub;
+          const nextName = await appPrompt(`Đổi tên NXB "${oldName}" thành:`, oldName, { title: "Sửa tên Nhà xuất bản" });
+          if (nextName === null) return;
+          const clean = nextName.trim().replace(/\s+/g, " ");
+          if (!clean || clean === oldName) return;
+          pushUndo(`đổi tên NXB "${oldName}" → "${clean}"`);
+          const res = renameCustomPublisher(oldName, clean);
+          if (!res.ok) {
+            SFX.error();
+            if (res.reason) showToast(res.reason);
+            return;
+          }
+          saveState();
+          renderAll();
+          renderSettingsCustomPubs();
+          SFX.pop();
+          showToast(
+            res.merged
+              ? `Đã gộp NXB "${oldName}" vào "${res.targetName}"${res.updated ? ` (${res.updated} mục)` : ""}.`
+              : `Đã đổi tên NXB thành "${res.targetName}"${res.updated ? ` (cập nhật ${res.updated} mục)` : ""}.`,
+            { undoable: true }
+          );
+        });
+      });
       setCustomPubList.querySelectorAll("[data-del-cpub]").forEach((btn) => {
         btn.addEventListener("click", async () => {
           const name = btn.dataset.delCpub;
@@ -7348,12 +7375,41 @@ function openSettingsModal(initialTab = null) {
       setCustomDistList.innerHTML = customList
         .map((d) => {
           const used = countCustomDistributorUsage(d);
-          return `<span class="tag" style="gap:5px; height:26px; padding:0 8px; font-size:11.5px;">
+          return `<span class="tag tag-mgr-chip">
             <span>${esc(d)}${used > 0 ? ` <span class="mono" style="opacity:0.7;">(${used})</span>` : ""}</span>
-            <button type="button" data-del-cdist="${esc(d)}" style="font-weight:700; color:var(--danger); line-height:1; padding:0 2px;" title="Xoá nhà phát hành này">×</button>
+            <span class="tag-mgr-acts">
+              <button type="button" class="tag-mgr-btn" data-edit-cdist="${esc(d)}" title="Sửa tên NPH">✎</button>
+              <button type="button" class="tag-mgr-btn is-del" data-del-cdist="${esc(d)}" title="Xoá nhà phát hành này">×</button>
+            </span>
           </span>`;
         })
         .join("");
+      setCustomDistList.querySelectorAll("[data-edit-cdist]").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const oldName = btn.dataset.editCdist;
+          const nextName = await appPrompt(`Đổi tên nhà phát hành "${oldName}" thành:`, oldName, { title: "Sửa tên Nhà phát hành" });
+          if (nextName === null) return;
+          const clean = nextName.trim().replace(/\s+/g, " ");
+          if (!clean || clean === oldName) return;
+          pushUndo(`đổi tên NPH "${oldName}" → "${clean}"`);
+          const res = renameCustomDistributor(oldName, clean);
+          if (!res.ok) {
+            SFX.error();
+            if (res.reason) showToast(res.reason);
+            return;
+          }
+          saveState();
+          renderBooks();
+          renderSettingsCustomDists();
+          SFX.pop();
+          showToast(
+            res.merged
+              ? `Đã gộp NPH "${oldName}" vào "${res.targetName}"${res.updated ? ` (${res.updated} bộ)` : ""}.`
+              : `Đã đổi tên NPH thành "${res.targetName}"${res.updated ? ` (cập nhật ${res.updated} bộ)` : ""}.`,
+            { undoable: true }
+          );
+        });
+      });
       setCustomDistList.querySelectorAll("[data-del-cdist]").forEach((btn) => {
         btn.addEventListener("click", async () => {
           const name = btn.dataset.delCdist;
@@ -7980,4 +8036,4 @@ document.getElementById("importFileInput").addEventListener("change", async (e) 
     showToast("File sao lưu không hợp lệ hoặc quá nặng với RAM trình duyệt.");
   }
 });
-/* tusach-tabs-v32 */
+/* tusach-tabs-v34 */

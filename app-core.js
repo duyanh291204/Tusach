@@ -1248,6 +1248,84 @@ function removeCustomPublisher(name, reassignToFallback = true) {
   return reassigned;
 }
 
+function renameCustomPublisher(oldName, rawNewName) {
+  const cleanNew = String(rawNewName || "").trim().replace(/\s+/g, " ");
+  const oldK = normVN(oldName);
+  const newK = normVN(cleanNew);
+  if (!cleanNew || !newK || newK === normVN("Khác")) {
+    return { ok: false, reason: "Tên NXB không hợp lệ." };
+  }
+  if (cleanNew === oldName) {
+    return { ok: false, reason: "" };
+  }
+
+  state.customPublishers = Array.isArray(state.customPublishers) ? state.customPublishers : [];
+  state.hiddenDefaultPublishers = Array.isArray(state.hiddenDefaultPublishers) ? state.hiddenDefaultPublishers : [];
+
+  const activeAll = getAllPublishers().filter((p) => normVN(p) !== normVN("Khác"));
+  const existingOther = oldK !== newK ? activeAll.find((p) => normVN(p) === newK) : null;
+  const merged = Boolean(existingOther);
+  const defOld = DEFAULT_PUBLISHERS.find((p) => normVN(p) === oldK);
+  const defNew = DEFAULT_PUBLISHERS.find((p) => normVN(p) === newK);
+  const targetName = merged ? existingOther : cleanNew;
+
+  if (oldK === newK) {
+    if (defOld) {
+      if (targetName === defOld) {
+        state.hiddenDefaultPublishers = state.hiddenDefaultPublishers.filter((p) => normVN(p) !== oldK);
+        state.customPublishers = state.customPublishers.filter((p) => normVN(p) !== oldK);
+      } else {
+        if (!state.hiddenDefaultPublishers.some((p) => normVN(p) === oldK)) {
+          state.hiddenDefaultPublishers.push(defOld);
+        }
+        const idx = state.customPublishers.findIndex((p) => normVN(p) === oldK);
+        if (idx >= 0) state.customPublishers[idx] = targetName;
+        else state.customPublishers.push(targetName);
+      }
+    } else {
+      const idx = state.customPublishers.findIndex((p) => normVN(p) === oldK);
+      if (idx >= 0) state.customPublishers[idx] = targetName;
+      else state.customPublishers.push(targetName);
+    }
+  } else {
+    if (defOld && !state.hiddenDefaultPublishers.some((p) => normVN(p) === oldK)) {
+      state.hiddenDefaultPublishers.push(defOld);
+    }
+    const oldIdx = state.customPublishers.findIndex((p) => normVN(p) === oldK);
+    if (merged) {
+      state.customPublishers = state.customPublishers.filter((p) => normVN(p) !== oldK);
+    } else if (defNew && targetName === defNew) {
+      state.customPublishers = state.customPublishers.filter((p) => normVN(p) !== oldK);
+      state.hiddenDefaultPublishers = state.hiddenDefaultPublishers.filter((p) => normVN(p) !== newK);
+    } else {
+      if (defNew && !state.hiddenDefaultPublishers.some((p) => normVN(p) === newK)) {
+        state.hiddenDefaultPublishers.push(defNew);
+      }
+      if (oldIdx >= 0) state.customPublishers[oldIdx] = targetName;
+      else state.customPublishers.push(targetName);
+    }
+  }
+
+  let updated = 0;
+  (state?.series || []).forEach((s) => {
+    if (normVN(s?.publisher) === oldK) { s.publisher = targetName; updated++; }
+  });
+  (state?.giftGroups || []).forEach((g) => {
+    if (normVN(g?.publisher) === oldK) { g.publisher = targetName; updated++; }
+  });
+  (state?.pinned || []).forEach((p) => {
+    if (normVN(p?.publisher) === oldK) { p.publisher = targetName; updated++; }
+  });
+  if (state?.lastEntry && normVN(state.lastEntry.publisher) === oldK) {
+    state.lastEntry.publisher = targetName;
+  }
+  if (normVN(filters.bookPub) === oldK) filters.bookPub = targetName;
+  if (normVN(filters.merchPub) === oldK) filters.merchPub = targetName;
+  if (normVN(filters.newsPub) === oldK) filters.newsPub = targetName;
+
+  return { ok: true, targetName, merged, updated };
+}
+
 function getSafeDefaultPublisher() {
   const lp = state?.lastEntry?.publisher || "";
   const all = getAllPublishers();
@@ -1491,6 +1569,45 @@ function removeCustomDistributor(name, clearOnSeries = true) {
     });
   }
   return cleared;
+}
+
+function renameCustomDistributor(oldName, rawNewName) {
+  const cleanNew = String(rawNewName || "").trim().replace(/\s+/g, " ");
+  const oldK = normVN(oldName);
+  const newK = normVN(cleanNew);
+  if (!cleanNew || !newK) {
+    return { ok: false, reason: "Tên nhà phát hành không hợp lệ." };
+  }
+  if (cleanNew === oldName) {
+    return { ok: false, reason: "" };
+  }
+
+  state.customDistributors = Array.isArray(state.customDistributors) ? state.customDistributors : [];
+  const allDists = getCustomDistributors();
+  const existingOther = oldK !== newK ? allDists.find((d) => normVN(d) === newK) : null;
+  const merged = Boolean(existingOther);
+  const targetName = merged ? existingOther : cleanNew;
+
+  const oldIdx = state.customDistributors.findIndex((d) => normVN(d) === oldK);
+  if (merged) {
+    state.customDistributors = state.customDistributors.filter((d) => normVN(d) !== oldK);
+    if (!state.customDistributors.some((d) => normVN(d) === newK)) {
+      state.customDistributors.push(targetName);
+    }
+  } else if (oldIdx >= 0) {
+    state.customDistributors[oldIdx] = targetName;
+  } else {
+    state.customDistributors.push(targetName);
+  }
+
+  let updated = 0;
+  (state?.series || []).forEach((s) => {
+    if (normVN(s?.distributor) === oldK) {
+      s.distributor = targetName;
+      updated++;
+    }
+  });
+  return { ok: true, targetName, merged, updated };
 }
 
 function buildDistributorOptionsHtml(selectedDist = "", includeCustomOpt = true) {
@@ -6063,7 +6180,7 @@ async function openSeriesDetail(seriesId) {
           </div>
         </div>
       </div>
-      ${s.note ? `<div class="small-muted" style="margin-top:8px; padding:7px 9px; background:var(--surface); border:1px solid var(--line); border-radius:6px;">${esc(s.note)}</div>` : ""}
+      ${s.note ? `<div class="small-muted concave-subbox" style="margin-top:8px; padding:7px 9px;">${esc(s.note)}</div>` : ""}
     </div>
 
     <div class="divider"></div>
@@ -8375,4 +8492,4 @@ function openImageLightbox(imgSrc, caption, onBack = null, opts = null) {
     }
   });
 }
-/* tusach-core-v23 */
+/* tusach-core-v25 */
