@@ -6718,7 +6718,7 @@ body {
        - data-surface="glass"  : Kính lõm quang học (Optical Concave Glass)
        - data-surface="emboss" : Giấy dập nổi / Dập chìm (Letterpress & Blind Emboss)
        - data-surface="manga"  : Bóng cứng kiểu Manga / Phím cơ
-       - data-surface="film"   : Phim nhựa ký ức 35mm (Analog Nostalgic Film)
+       - data-surface="library": In ấn · Phiếu thư viện Nhật + Giấy lụa Washi
    ============================================================================ */
 
 /* ----------------------------------------------------------------------------
@@ -9171,12 +9171,45 @@ html[data-surface="glass"],
 }
 
 /* 10. TỦ KÍNH 3D & THANH HẠN MỨC ỐNG THỦY TINH LỎNG 3 MÀU (XANH LÁ · VÀNG · ĐỎ) */
+[data-surface="glass"] .shelf-bay-cavity {
+  border-radius: 12px 12px 0 0;
+  border: 1px solid var(--gl-chrome-border);
+  border-bottom: none;
+  box-shadow: inset 0 2px 10px var(--gl-rim-lo), inset 0 1px 0 var(--gl-rim-hi);
+}
+
 [data-surface="glass"] .cabinet-frame {
   border-radius: 16px;
+  background: var(--gl-card-bg);
+  border: 1px solid var(--gl-card-border);
+  box-shadow: var(--gl-card-shadow);
 }
 
 [data-surface="glass"] .cabinet-stage {
   border-radius: 11px;
+  border: 1px solid var(--gl-well-border);
+  box-shadow: var(--gl-well-shadow);
+}
+
+[data-surface="glass"] .cabinet-door {
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.34) 0%,
+    rgba(255, 255, 255, 0.14) 45%,
+    rgba(255, 255, 255, 0.28) 100%
+  );
+  border-color: var(--gl-rim-hi);
+}
+
+[data-theme="dark"][data-surface="glass"] .cabinet-door,
+[data-theme="midnight"][data-surface="glass"] .cabinet-door {
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.14) 0%,
+    rgba(16, 22, 34, 0.44) 48%,
+    rgba(255, 255, 255, 0.10) 100%
+  );
+  border-color: var(--gl-card-border);
 }
 
 [data-surface="glass"] .cabinet-selected-line:not(.is-hidden) {
@@ -9352,972 +9385,828 @@ html[data-surface="glass"],
 }
 
 /* ----------------------------------------------------------------------------
-   12D. KIỂU 4 — PHIM NHỰA KÝ ỨC 35MM (ANALOG FILM & NOSTALGIC MEMORY)
-   - Giấy ấm: Album ảnh Kodak Gold 200 nắng chiều & vệt cháy sáng (light leak) ấm áp
-   - Đèn bàn: Phòng tối tráng phim Kodak 400 & số quartz cam phát sáng hoài niệm
-   - Xanh đêm: Phim điện ảnh Cinestill 800T đêm mưa & quầng đỏ halation
-   - Lưới: Khung ảnh Polaroid / Slide 35mm có chân ảnh + số tập khắc quartz cam
-   - Dòng: Cuộn phim nhựa 35mm thực thụ với dải lỗ răng cưa 2 mép trên–dưới
-   - Kệ, Tủ kính & Chi tiêu: Máy ảnh cơ, góc ngắm kính, thước đo sáng 3 màu Xanh–Vàng–Đỏ
-   - 100% CSS thuần không SVG filter, 0 lag trên iOS Safari
+   12D. KIỂU 4 — IN ẤN · PHIẾU THƯ VIỆN NHẬT + GIẤY LỤA WASHI (TOSHO CARD)
+   - Chất liệu giấy lụa Nhật (Washi) dệt sợi tơ siêu mịn + vầng sáng lụa dịu nhẹ
+   - Ngôn ngữ in ấn biên tập & phiếu thư viện Nhật (図書カード):
+       + Đường kẻ chỉ đôi (double hairline) ở header, tabbar, modal
+       + Đường kẻ đỏ son ngang đầu thẻ (vermilion catalog rule) + lỗ bấm phiếu tròn nhỏ
+       + Con dấu đỏ son kiểu triện mộc Hanko (FULL, logo Tủ Sách, nút FAB +)
+   - Lưới: Bìa đặt trong áo bọc giấy lụa mờ (glassine/washi jacket) + tem số thư mục góc vuông
+   - Dòng: Ảnh bìa nét căng trong khung in + phiếu mục lục giấy lụa bán trong suốt kẻ chỉ đỏ
+   - Kệ sách: Nền vách cửa Shoji giấy lụa + ván gỗ Hinoki / sơn mài Urushi thanh mảnh
+   - Tủ kính 3D: Tủ Shoji giấy lụa + sàn gỗ Hinoki / sơn mài Urushi + cánh cửa kính mờ lụa
+   - Chi tiêu: Thanh đo in ấn kẻ vạch mảnh 3 màu mực Nhật (Rêu thông · Nghệ · Đỏ son)
    ---------------------------------------------------------------------------- */
 
-[data-surface="film"] {
-  --fl-page: #F4EAD6;
-  --fl-leak-1: rgba(232, 128, 56, 0.16);
-  --fl-leak-2: rgba(198, 92, 68, 0.11);
-  --fl-card: #FCF6E8;
-  --fl-card-2: #F2E5CC;
-  --fl-well: #E9D9BC;
-  --fl-border: rgba(94, 68, 44, 0.34);
-  --fl-border-strong: rgba(74, 52, 32, 0.56);
-  --fl-bracket: rgba(164, 82, 36, 0.55);
-  --fl-strip-bg: #261D17;
-  --fl-strip-border: #3F3025;
-  --fl-hole: #EFE2C8;
-  --fl-mount-bg: #FFFBF0;
-  --fl-mount-border: rgba(124, 92, 58, 0.38);
-  --fl-lcd-bg: #261D17;
-  --fl-quartz: #C85222;
-  --fl-quartz-glow: #FF9F54;
-  --fl-quartz-halo: rgba(236, 118, 46, 0.34);
-  --fl-rec: #D44732;
-  --fl-rec-glow: rgba(212, 71, 50, 0.55);
-  --fl-leak-warm: rgba(242, 134, 56, 0.24);
-  --fl-shadow: rgba(58, 38, 18, 0.18);
-  --fl-btn-bg: linear-gradient(180deg, #FFFDF6 0%, #F2E4C9 100%);
-  --fl-active-bg: #2B211A;
-  --fl-active-ink: #FFBD7A;
-  --fl-shutter-ring: linear-gradient(155deg, #EFE3CB 0%, #C9B18A 100%);
-  --fl-shutter-core: linear-gradient(160deg, #D95738 0%, #AC3720 100%);
-  --fl-tick: rgba(94, 68, 44, 0.36);
-  --fl-plank: linear-gradient(180deg, #3A2C22 0%, #261D17 100%);
-  --fl-cab-frame: linear-gradient(155deg, #362920 0%, #211914 100%);
-  --fl-bar-green: #2F8D5E;
-  --fl-bar-warn: #D98F22;
-  --fl-bar-over: #C63F30;
-  --fl-img-filter: contrast(1.03) saturate(0.94) sepia(0.09);
+[data-surface="library"] {
+  --lb-page: #F5EFE0;
+  --lb-silk-a: rgba(255, 255, 255, 0.42);
+  --lb-silk-b: rgba(146, 118, 82, 0.045);
+  --lb-silk-sheen: rgba(255, 253, 246, 0.72);
+  --lb-card: #FCF9F1;
+  --lb-card-2: #F3ECDC;
+  --lb-card-glass: rgba(252, 249, 241, 0.90);
+  --lb-well: #EFE7D5;
+  --lb-ink: #2A211A;
+  --lb-rule: rgba(56, 44, 32, 0.34);
+  --lb-rule-soft: rgba(56, 44, 32, 0.14);
+  --lb-rule-strong: rgba(42, 33, 26, 0.62);
+  --lb-seal: #B23629;
+  --lb-seal-soft: rgba(178, 54, 41, 0.10);
+  --lb-seal-rule: rgba(178, 54, 41, 0.50);
+  --lb-active-bg: #2A211A;
+  --lb-active-ink: #FCF9F1;
+  --lb-shadow: rgba(52, 38, 22, 0.08);
+  --lb-hole-bg: #EDE4D0;
+  --lb-shoji-line: rgba(110, 84, 54, 0.13);
+  --lb-plank: linear-gradient(180deg, #E2CFAF 0%, #D1B88E 100%);
+  --lb-cab-frame: linear-gradient(160deg, #E9DAC0 0%, #D6BF98 100%);
+  --lb-bar-green: #336E56;
+  --lb-bar-warn: #B87D20;
+  --lb-bar-over: #B23629;
 }
 
-[data-theme="dark"][data-surface="film"] {
-  --fl-page: #12100E;
-  --fl-leak-1: rgba(226, 112, 46, 0.14);
-  --fl-leak-2: rgba(196, 136, 62, 0.08);
-  --fl-card: #1C1815;
-  --fl-card-2: #241F1B;
-  --fl-well: #100E0C;
-  --fl-border: rgba(228, 198, 158, 0.18);
-  --fl-border-strong: rgba(235, 198, 150, 0.34);
-  --fl-bracket: rgba(236, 146, 78, 0.56);
-  --fl-strip-bg: #0A0908;
-  --fl-strip-border: #362D25;
-  --fl-hole: #5C4D40;
-  --fl-mount-bg: #221D19;
-  --fl-mount-border: rgba(232, 202, 162, 0.22);
-  --fl-lcd-bg: #0B0908;
-  --fl-quartz: #F29A52;
-  --fl-quartz-glow: #FFAA60;
-  --fl-quartz-halo: rgba(242, 138, 56, 0.42);
-  --fl-rec: #E55B44;
-  --fl-rec-glow: rgba(229, 91, 68, 0.65);
-  --fl-leak-warm: rgba(236, 124, 48, 0.22);
-  --fl-shadow: rgba(0, 0, 0, 0.54);
-  --fl-btn-bg: linear-gradient(180deg, #241F1B 0%, #191613 100%);
-  --fl-active-bg: #32271F;
-  --fl-active-ink: #FFAE66;
-  --fl-shutter-ring: linear-gradient(155deg, #473D34 0%, #26211D 100%);
-  --fl-shutter-core: linear-gradient(160deg, #E26444 0%, #B44229 100%);
-  --fl-tick: rgba(235, 198, 150, 0.28);
-  --fl-plank: linear-gradient(180deg, #2A231E 0%, #171310 100%);
-  --fl-cab-frame: linear-gradient(155deg, #29231E 0%, #151210 100%);
-  --fl-bar-green: #3EA670;
-  --fl-bar-warn: #E6A83C;
-  --fl-bar-over: #D95346;
-  --fl-img-filter: contrast(1.04) saturate(0.95) sepia(0.07);
+[data-theme="dark"][data-surface="library"] {
+  --lb-page: #151311;
+  --lb-silk-a: rgba(244, 234, 214, 0.028);
+  --lb-silk-b: rgba(0, 0, 0, 0.20);
+  --lb-silk-sheen: rgba(255, 244, 224, 0.045);
+  --lb-card: #1E1B18;
+  --lb-card-2: #26221E;
+  --lb-card-glass: rgba(28, 25, 22, 0.90);
+  --lb-well: #12100E;
+  --lb-ink: #EFE8DA;
+  --lb-rule: rgba(235, 222, 198, 0.24);
+  --lb-rule-soft: rgba(235, 222, 198, 0.10);
+  --lb-rule-strong: rgba(239, 232, 218, 0.48);
+  --lb-seal: #DF6456;
+  --lb-seal-soft: rgba(223, 100, 86, 0.14);
+  --lb-seal-rule: rgba(223, 100, 86, 0.56);
+  --lb-active-bg: #EFE8DA;
+  --lb-active-ink: #161412;
+  --lb-shadow: rgba(0, 0, 0, 0.36);
+  --lb-hole-bg: #12100E;
+  --lb-shoji-line: rgba(235, 222, 198, 0.085);
+  --lb-plank: linear-gradient(180deg, #2C2723 0%, #1C1916 100%);
+  --lb-cab-frame: linear-gradient(160deg, #2B2622 0%, #191614 100%);
+  --lb-bar-green: #539E7F;
+  --lb-bar-warn: #D49E44;
+  --lb-bar-over: #DF6456;
 }
 
-[data-theme="midnight"][data-surface="film"] {
-  --fl-page: #0A101A;
-  --fl-leak-1: rgba(216, 88, 70, 0.12);
-  --fl-leak-2: rgba(74, 156, 218, 0.13);
-  --fl-card: #121B2B;
-  --fl-card-2: #18253A;
-  --fl-well: #080E17;
-  --fl-border: rgba(182, 212, 248, 0.20);
-  --fl-border-strong: rgba(196, 222, 255, 0.36);
-  --fl-bracket: rgba(240, 164, 88, 0.56);
-  --fl-strip-bg: #060B13;
-  --fl-strip-border: #263954;
-  --fl-hole: #48638A;
-  --fl-mount-bg: #152032;
-  --fl-mount-border: rgba(188, 216, 250, 0.24);
-  --fl-lcd-bg: #060B13;
-  --fl-quartz: #F4A960;
-  --fl-quartz-glow: #FFBA70;
-  --fl-quartz-halo: rgba(244, 169, 96, 0.42);
-  --fl-rec: #EB6658;
-  --fl-rec-glow: rgba(235, 102, 88, 0.65);
-  --fl-leak-warm: rgba(226, 98, 72, 0.20);
-  --fl-shadow: rgba(3, 8, 16, 0.60);
-  --fl-btn-bg: linear-gradient(180deg, #19263B 0%, #111A29 100%);
-  --fl-active-bg: #1E304B;
-  --fl-active-ink: #FFBE78;
-  --fl-shutter-ring: linear-gradient(155deg, #324666 0%, #1A273D 100%);
-  --fl-shutter-core: linear-gradient(160deg, #E86A54 0%, #B84434 100%);
-  --fl-tick: rgba(190, 218, 252, 0.30);
-  --fl-plank: linear-gradient(180deg, #1E2E47 0%, #101A2A 100%);
-  --fl-cab-frame: linear-gradient(155deg, #1C2B42 0%, #0E1726 100%);
-  --fl-bar-green: #38AC82;
-  --fl-bar-warn: #E8B044;
-  --fl-bar-over: #E05C54;
-  --fl-img-filter: contrast(1.04) saturate(0.96) sepia(0.05);
+[data-theme="midnight"][data-surface="library"] {
+  --lb-page: #0C1422;
+  --lb-silk-a: rgba(214, 232, 255, 0.032);
+  --lb-silk-b: rgba(3, 8, 16, 0.22);
+  --lb-silk-sheen: rgba(196, 224, 255, 0.055);
+  --lb-card: #131F32;
+  --lb-card-2: #1A2942;
+  --lb-card-glass: rgba(17, 28, 46, 0.90);
+  --lb-well: #09101C;
+  --lb-ink: #E6EFFA;
+  --lb-rule: rgba(192, 218, 252, 0.25);
+  --lb-rule-soft: rgba(192, 218, 252, 0.11);
+  --lb-rule-strong: rgba(220, 236, 255, 0.50);
+  --lb-seal: #E36F66;
+  --lb-seal-soft: rgba(227, 111, 102, 0.15);
+  --lb-seal-rule: rgba(227, 111, 102, 0.56);
+  --lb-active-bg: #E6EFFA;
+  --lb-active-ink: #0C1422;
+  --lb-shadow: rgba(2, 6, 14, 0.42);
+  --lb-hole-bg: #09101C;
+  --lb-shoji-line: rgba(190, 218, 252, 0.095);
+  --lb-plank: linear-gradient(180deg, #20314B 0%, #121D2E 100%);
+  --lb-cab-frame: linear-gradient(160deg, #1E2F4A 0%, #101A2A 100%);
+  --lb-bar-green: #4DA88B;
+  --lb-bar-warn: #DAA64A;
+  --lb-bar-over: #E36F66;
 }
 
-/* 1. Nền ký ức phủ vệt cháy sáng (light leak) ấm dịu + hạt giấy siêu mịn */
-html[data-surface="film"],
-[data-surface="film"] body {
-  background-color: var(--fl-page);
+/* 1. Nền giấy lụa Nhật (Washi Silk) với thớ tơ dệt mịn + ánh lụa chéo nhẹ */
+html[data-surface="library"],
+[data-surface="library"] body {
+  background-color: var(--lb-page);
   background-image:
-    radial-gradient(ellipse 72% 46% at 6% 4%, var(--fl-leak-1) 0%, transparent 66%),
-    radial-gradient(ellipse 64% 48% at 94% 90%, var(--fl-leak-2) 0%, transparent 64%);
+    linear-gradient(125deg, var(--lb-silk-sheen) 0%, transparent 44%, var(--lb-silk-sheen) 82%, transparent 100%),
+    repeating-linear-gradient(0deg, var(--lb-silk-a) 0px, var(--lb-silk-a) 1px, transparent 1px, transparent 5px),
+    repeating-linear-gradient(90deg, var(--lb-silk-b) 0px, var(--lb-silk-b) 1px, transparent 1px, transparent 11px);
   background-attachment: scroll;
 }
 
-/* 2. Topbar kiểu thanh kính ngắm máy ảnh cổ + Đèn chấm REC + Đồng hồ đếm kiểu LCD Quartz */
-[data-surface="film"] .topbar {
-  background-color: var(--fl-page);
-  background-image: linear-gradient(90deg, var(--fl-leak-1) 0%, transparent 45%);
-  border-bottom: 1.5px solid var(--fl-border-strong);
-  box-shadow: 0 2px 10px var(--fl-shadow);
+/* 2. Topbar kẻ chỉ đôi chuẩn sách in Nhật + dấu triện đỏ son cạnh TỦ SÁCH */
+[data-surface="library"] .topbar {
+  background-color: var(--lb-page);
+  background-image:
+    repeating-linear-gradient(0deg, var(--lb-silk-a) 0px, var(--lb-silk-a) 1px, transparent 1px, transparent 5px);
+  border-bottom: 3px double var(--lb-rule-strong);
+  box-shadow: none;
 }
 
-[data-surface="film"] .brand {
+[data-surface="library"] .topbar.scrolled {
+  box-shadow: 0 4px 12px var(--lb-shadow);
+}
+
+[data-surface="library"] .brand {
   align-items: center;
   gap: 8px;
 }
 
-[data-surface="film"] .brand-title {
+[data-surface="library"] .brand-title {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  font-family: "IBM Plex Mono", ui-monospace, monospace;
-  font-size: 13.5px;
+  gap: 7px;
   font-weight: 700;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.16em;
 }
 
-[data-surface="film"] .brand-title::before {
-  content: "";
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--fl-rec);
-  box-shadow: 0 0 8px var(--fl-rec-glow);
+/* Triện mộc đỏ son vuông nhỏ kiểu dấu thư viện Nhật bên cạnh tiêu đề */
+[data-surface="library"] .brand-title::before {
+  content: "印";
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 2px;
+  border: 1.4px solid var(--lb-seal);
+  color: var(--lb-seal);
+  background: var(--lb-seal-soft);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0;
+  line-height: 1;
   flex-shrink: 0;
 }
 
-[data-surface="film"] .brand-meta {
-  background: var(--fl-lcd-bg);
-  color: var(--fl-quartz-glow);
-  border: 1px solid var(--fl-strip-border);
-  border-radius: 3px;
+[data-surface="library"] .brand-meta {
   padding: 2px 7px;
+  border-radius: 2px;
+  background: var(--lb-card);
+  border: 1px solid var(--lb-rule);
   font-size: 10.5px;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  text-shadow: 0 0 6px var(--fl-quartz-halo);
-  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.55);
+  color: var(--muted);
+  letter-spacing: 0.03em;
 }
 
-/* 3. Bottom Tabbar có dải lỗ răng cưa phim 35mm chạy dọc mép trên */
-[data-surface="film"] .tabbar {
-  background: var(--fl-strip-bg);
-  border-top: 1.5px solid var(--fl-strip-border);
-  padding-top: 10px;
-  box-shadow: 0 -6px 18px var(--fl-shadow);
+/* 3. Bottom Tabbar giấy lụa + kẻ chỉ đôi + gạch chân đỏ son cho tab đang chọn */
+[data-surface="library"] .tabbar {
+  background-color: var(--lb-card);
+  background-image:
+    repeating-linear-gradient(0deg, var(--lb-silk-a) 0px, var(--lb-silk-a) 1px, transparent 1px, transparent 5px);
+  border-top: 3px double var(--lb-rule-strong);
+  box-shadow: 0 -3px 10px var(--lb-shadow);
 }
 
-[data-surface="film"] .tabbar::before {
-  content: "";
-  position: absolute;
-  top: 3px;
-  left: 8px;
-  right: 8px;
-  height: 5px;
-  pointer-events: none;
-  background-image: repeating-linear-gradient(
-    90deg,
-    var(--fl-hole) 0px,
-    var(--fl-hole) 8px,
-    transparent 8px,
-    transparent 16px
-  );
-  opacity: 0.85;
+[data-surface="library"] .tabbar-inner {
+  height: 55px;
+  padding: 3px 6px;
 }
 
-[data-surface="film"] .tabbar-inner {
-  height: 54px;
-  padding: 3px 8px 4px;
-  gap: 5px;
-}
-
-[data-surface="film"] .tab-indicator {
-  top: -1px;
+[data-surface="library"] .tab-indicator {
   height: 2px;
 }
 
-[data-surface="film"] .tab-indicator::after {
-  width: 38%;
-  background: var(--fl-quartz-glow);
-  box-shadow: 0 0 9px var(--fl-quartz-halo);
-  border-radius: 99px;
+[data-surface="library"] .tab-indicator::after {
+  width: 46%;
+  background: var(--lb-seal);
+  border-radius: 0;
+  box-shadow: none;
 }
 
-[data-surface="film"] .tab-btn {
-  color: rgba(242, 230, 210, 0.58);
-  border-radius: 5px;
-  border: 1px solid transparent;
+[data-surface="library"] .tab-btn {
+  border-radius: 3px;
+  color: var(--muted);
 }
 
-[data-surface="film"] .tab-btn.active {
-  color: var(--fl-quartz-glow);
-  background: rgba(255, 190, 120, 0.09);
-  border-color: rgba(255, 180, 108, 0.28);
-  text-shadow: 0 0 8px var(--fl-quartz-halo);
+[data-surface="library"] .tab-btn.active {
+  color: var(--lb-ink);
+  background: var(--lb-seal-soft);
+  font-weight: 600;
 }
 
-[data-surface="film"] .tab-dot {
-  background: var(--fl-rec);
-  box-shadow: 0 0 6px var(--fl-rec-glow);
+[data-surface="library"] .tab-btn.active svg {
+  stroke: var(--lb-seal);
+}
+
+[data-surface="library"] .tab-dot {
+  background: var(--lb-seal);
   border-radius: 50%;
 }
 
-/* 4. Thẻ lớn, Panel, KPI — Phong cách phong bì tráng phim & 4 góc kính ngắm (Viewfinder L-Brackets) */
-[data-surface="film"] .kpi-card,
-[data-surface="film"] .gift-kpi,
-[data-surface="film"] .panel,
-[data-surface="film"] .phys-stat,
-[data-surface="film"] .merch-card,
-[data-surface="film"] .news-card,
-[data-surface="film"] .section-card,
-[data-surface="film"] .quick-box,
-[data-surface="film"] .books-filter-panel,
-[data-surface="film"] .empty,
-[data-surface="film"] .book-row:not(.has-bg-cover),
-[data-surface="film"] .gift-group-card:not(.has-bg-cover),
-[data-surface="film"] .drill-item:not(.has-bg-cover),
-[data-surface="film"] .qc-batch-row,
-[data-surface="film"] .mem-export-status,
-[data-surface="film"] .bai-dropzone:not(.is-dragover),
-[data-surface="film"] .concave-subbox,
-[data-surface="film"] .app-dialog-box {
-  border-radius: 5px;
-  background-color: var(--fl-card);
-  border: 1px solid var(--fl-border);
-  box-shadow: 0 4px 12px var(--fl-shadow);
+/* 4. Thẻ lớn, KPI, Panel — PHIẾU THƯ VIỆN NHẬT (Kẻ chỉ đỏ đầu phiếu + Kẻ dòng mảnh + Lỗ bấm phiếu) */
+[data-surface="library"] .kpi-card,
+[data-surface="library"] .gift-kpi,
+[data-surface="library"] .panel,
+[data-surface="library"] .phys-stat,
+[data-surface="library"] .merch-card,
+[data-surface="library"] .news-card,
+[data-surface="library"] .section-card,
+[data-surface="library"] .quick-box,
+[data-surface="library"] .books-filter-panel,
+[data-surface="library"] .empty,
+[data-surface="library"] .book-row:not(.has-bg-cover),
+[data-surface="library"] .gift-group-card:not(.has-bg-cover),
+[data-surface="library"] .drill-item:not(.has-bg-cover),
+[data-surface="library"] .qc-batch-row,
+[data-surface="library"] .mem-export-status,
+[data-surface="library"] .bai-dropzone:not(.is-dragover),
+[data-surface="library"] .concave-subbox,
+[data-surface="library"] .app-dialog-box {
+  border-radius: 3px;
+  background-color: var(--lb-card);
+  background-image: linear-gradient(135deg, var(--lb-silk-sheen) 0%, transparent 55%);
+  border: 1px solid var(--lb-rule);
+  box-shadow: 0 1.5px 4px var(--lb-shadow);
 }
 
-/* 4 dấu góc kính ngắm (Viewfinder Corners) vẽ bằng CSS thuần trên KPI & Panel */
-[data-surface="film"] .kpi-card,
-[data-surface="film"] .gift-kpi,
-[data-surface="film"] .phys-stat,
-[data-surface="film"] .panel {
+/* Phiếu KPI & Quy đổi vật lý: đường kẻ đỏ son chuẩn phiếu thư viện + kẻ dòng nhạt + lỗ bấm phiếu nhỏ dưới đáy */
+[data-surface="library"] .kpi-card,
+[data-surface="library"] .gift-kpi,
+[data-surface="library"] .phys-stat {
+  padding-top: 13px;
+  padding-bottom: 16px;
   background-image:
-    linear-gradient(var(--fl-bracket), var(--fl-bracket)),
-    linear-gradient(var(--fl-bracket), var(--fl-bracket)),
-    linear-gradient(var(--fl-bracket), var(--fl-bracket)),
-    linear-gradient(var(--fl-bracket), var(--fl-bracket)),
-    linear-gradient(var(--fl-bracket), var(--fl-bracket)),
-    linear-gradient(var(--fl-bracket), var(--fl-bracket)),
-    linear-gradient(var(--fl-bracket), var(--fl-bracket)),
-    linear-gradient(var(--fl-bracket), var(--fl-bracket));
-  background-size: 8px 1.5px, 1.5px 8px, 8px 1.5px, 1.5px 8px, 8px 1.5px, 1.5px 8px, 8px 1.5px, 1.5px 8px;
-  background-position: 4px 4px, 4px 4px, calc(100% - 4px) 4px, calc(100% - 4px) 4px, 4px calc(100% - 4px), 4px calc(100% - 4px), calc(100% - 4px) calc(100% - 4px), calc(100% - 4px) calc(100% - 4px);
-  background-repeat: no-repeat;
+    linear-gradient(90deg, var(--lb-seal-rule) 0%, var(--lb-seal-rule) 100%),
+    repeating-linear-gradient(0deg, transparent 0px, transparent 18px, var(--lb-rule-soft) 18px, var(--lb-rule-soft) 19px);
+  background-size: 100% 1.5px, 100% 100%;
+  background-position: 0 7px, 0 8px;
+  background-repeat: no-repeat, repeat;
 }
 
-[data-surface="film"] .kpi-val,
-[data-surface="film"] .gift-kpi-val,
-[data-surface="film"] .phys-val {
-  color: var(--fl-quartz);
-  text-shadow: 0 0 8px var(--fl-quartz-halo);
+/* Lỗ bấm xỏ thanh sắt phiếu mục lục thư viện cổ ở đáy thẻ KPI */
+[data-surface="library"] .kpi-card::after,
+[data-surface="library"] .gift-kpi::after,
+[data-surface="library"] .phys-stat::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 5px;
+  transform: translateX(-50%);
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--lb-hole-bg);
+  border: 1px solid var(--lb-rule);
+  pointer-events: none;
+  z-index: 2;
 }
 
-[data-surface="film"] .panel-head {
-  padding-bottom: 8px;
-  border-bottom: 1px dashed var(--fl-border-strong);
-}
-
-[data-surface="film"] .panel-title {
-  font-family: "IBM Plex Mono", ui-monospace, monospace;
+[data-surface="library"] .kpi-label,
+[data-surface="library"] .gift-kpi-label {
   letter-spacing: 0.08em;
 }
 
-[data-surface="film"] .subbar {
-  border-bottom: 1px dashed var(--fl-border-strong);
+[data-surface="library"] .panel-head {
+  padding-bottom: 8px;
+  border-bottom: 1.5px solid var(--lb-seal-rule);
 }
 
-[data-surface="film"] .divider {
+[data-surface="library"] .panel-title {
+  letter-spacing: 0.1em;
+}
+
+[data-surface="library"] .subbar {
+  border-bottom: 1px solid var(--lb-rule);
+}
+
+[data-surface="library"] .divider {
   height: 0;
-  border-top: 1px dashed var(--fl-border-strong);
+  border-top: 1px solid var(--lb-rule);
   background: transparent;
 }
 
-[data-surface="film"] .empty,
-[data-surface="film"] .bai-dropzone:not(.is-dragover) {
+[data-surface="library"] .empty,
+[data-surface="library"] .bai-dropzone:not(.is-dragover) {
   border-style: dashed;
-  background-color: var(--fl-well);
+  background-color: var(--lb-well);
 }
 
-[data-surface="film"] .news-card.matched,
-[data-surface="film"] .book-row:not(.has-bg-cover),
-[data-surface="film"] .gift-group-card:not(.has-bg-cover),
-[data-surface="film"] .drill-item:not(.has-bg-cover) {
-  border-left: 4px solid var(--fl-strip-bg);
+[data-surface="library"] .news-card.matched,
+[data-surface="library"] .book-row:not(.has-bg-cover),
+[data-surface="library"] .gift-group-card:not(.has-bg-cover),
+[data-surface="library"] .drill-item:not(.has-bg-cover) {
+  border-left: 3px solid var(--lb-seal);
 }
 
-/* 5. Thanh chuyển mục kiểu VÒNG KHẨU ĐỘ / CHẾ ĐỘ MÁY ẢNH (Camera Mode Dial) */
-[data-surface="film"] .scope-switch-4,
-[data-surface="film"] .scope-switch-3,
-[data-surface="film"] .scope-switch,
-[data-surface="film"] .seg {
-  padding: 3px 3px 5px;
-  gap: 3px;
-  border-radius: 5px;
-  background-color: var(--fl-well);
-  background-image: repeating-linear-gradient(
-    90deg,
-    var(--fl-tick) 0px,
-    var(--fl-tick) 1px,
-    transparent 1px,
-    transparent 7px
-  );
-  background-size: 100% 3px;
-  background-position: bottom;
-  background-repeat: no-repeat;
-  border: 1px solid var(--fl-border-strong);
-  box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.16);
+[data-surface="library"] .news-gift {
+  border-radius: 2px;
+  background: var(--lb-card-2);
+  border: 1px solid var(--lb-rule);
+  border-left: 2.5px solid var(--lb-seal);
 }
 
-[data-surface="film"] .seg {
-  padding: 2px 2px 4px;
-}
-
-[data-surface="film"] .scope-switch-4 button,
-[data-surface="film"] .scope-switch-3 button,
-[data-surface="film"] .scope-switch button,
-[data-surface="film"] .seg button {
-  border-radius: 3.5px;
-  border: 1px solid transparent;
-  background: transparent;
-}
-
-[data-surface="film"] .scope-switch-4 button + button,
-[data-surface="film"] .scope-switch-3 button + button,
-[data-surface="film"] .scope-switch button + button,
-[data-surface="film"] .seg button + button {
-  border-left-color: transparent;
-}
-
-[data-surface="film"] .scope-switch-4 button.active,
-[data-surface="film"] .scope-switch-3 button.active,
-[data-surface="film"] .scope-switch button.active,
-[data-surface="film"] .seg button.active {
-  background: var(--fl-active-bg);
-  color: var(--fl-active-ink);
-  border-color: var(--fl-strip-border);
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.28);
-  text-shadow: 0 0 6px var(--fl-quartz-halo);
-  font-weight: 600;
-}
-
-/* 6. Nút bấm, Chip, Tag, Input & Nút chụp ảnh FAB Shutter Release */
-[data-surface="film"] .icon-btn:not(.undo-ready),
-[data-surface="film"] .btn:not(.btn-primary):not(.btn-danger):not(.is-open):not(.has-active),
-[data-surface="film"] .chip:not(.active),
-[data-surface="film"] .ck-btn:not(.active),
-[data-surface="film"] .preset-chip,
-[data-surface="film"] .check-inline,
-[data-surface="film"] .boxset-hint,
-[data-surface="film"] .vol-compact-cell:not(.is-boxset-cell):not(.is-limited-cell),
-[data-surface="film"] .vol-card:not(.is-boxset-card):not(.is-limited-card),
-[data-surface="film"] .date-vol-pill:not(.selected),
-[data-surface="film"] .date-row-item,
-[data-surface="film"] .books-filter-btn:not(.is-open):not(.has-active),
-[data-surface="film"] .books-view-btn:not(.is-open),
-[data-surface="film"] .view-pop,
-[data-surface="film"] .fab-action,
-[data-surface="film"] .sort-select,
-[data-surface="film"] .cat-mgr-row,
-[data-surface="film"] .cat-mgr-btn:not(.is-del),
-[data-surface="film"] .tag-mgr-chip,
-[data-surface="film"] .cat-color-btn:not(.active),
-[data-surface="film"] .cab-pager,
-[data-surface="film"] .row-pos-ctrl,
-[data-surface="film"] .row-pos-reset,
-[data-surface="film"] .bai-move-btn {
-  border-radius: 5px;
-  background: var(--fl-btn-bg);
-  border: 1px solid var(--fl-border-strong);
-  box-shadow: 0 2px 5px var(--fl-shadow);
-}
-
-[data-surface="film"] .btn-primary,
-[data-surface="film"] .chip.active,
-[data-surface="film"] .ck-btn.active,
-[data-surface="film"] .books-filter-btn.is-open,
-[data-surface="film"] .books-filter-btn.has-active,
-[data-surface="film"] .books-view-btn.is-open,
-[data-surface="film"] .cat-color-btn.active,
-[data-surface="film"] .view-pop button.active {
-  border-radius: 5px;
-  background: var(--fl-active-bg);
-  color: var(--fl-active-ink);
-  border: 1px solid var(--fl-bracket);
-  box-shadow: 0 2px 7px var(--fl-shadow);
-  text-shadow: 0 0 6px var(--fl-quartz-halo);
-  font-weight: 600;
-}
-
-[data-surface="film"] .tag {
+/* 5. Thanh chuyển mục kiểu TAB PHÂN LOẠI THƯ MỤC IN ẤN (Index Divider Bar) */
+[data-surface="library"] .scope-switch-4,
+[data-surface="library"] .scope-switch-3,
+[data-surface="library"] .scope-switch,
+[data-surface="library"] .seg {
   border-radius: 3px;
-  background: var(--fl-card-2);
-  border: 1px solid var(--fl-border);
-  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  background: var(--lb-card);
+  border: 1px solid var(--lb-rule-strong);
+  box-shadow: 0 1px 3px var(--lb-shadow);
 }
 
-[data-surface="film"] .search-input,
-[data-surface="film"] .search-wrap .search-input,
-[data-surface="film"] .field input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),
-[data-surface="film"] .field select,
-[data-surface="film"] .field textarea,
-[data-surface="film"] .bulk-textarea,
-[data-surface="film"] .app-dialog-input {
-  border-radius: 4px;
-  background: var(--fl-well);
-  border: 1px solid var(--fl-border-strong);
-  box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.16);
+[data-surface="library"] .scope-switch-4 button + button,
+[data-surface="library"] .scope-switch-3 button + button,
+[data-surface="library"] .scope-switch button + button,
+[data-surface="library"] .seg button + button {
+  border-left: 1px solid var(--lb-rule);
 }
 
-[data-surface="film"] .search-input:focus,
-[data-surface="film"] .search-wrap .search-input:focus,
-[data-surface="film"] .field input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):focus,
-[data-surface="film"] .field select:focus,
-[data-surface="film"] .field textarea:focus,
-[data-surface="film"] .bulk-textarea:focus,
-[data-surface="film"] .app-dialog-input:focus {
-  border-color: var(--fl-quartz);
-  box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.16), 0 0 0 2px var(--fl-quartz-halo);
+[data-surface="library"] .scope-switch-4 button.active,
+[data-surface="library"] .scope-switch-3 button.active,
+[data-surface="library"] .scope-switch button.active,
+[data-surface="library"] .seg button.active {
+  background: var(--lb-active-bg);
+  color: var(--lb-active-ink);
+  box-shadow: inset 0 -2px 0 var(--lb-seal);
+  font-weight: 600;
 }
 
-/* Nút FAB (+): Nút Bấm Chụp Máy Ảnh Cổ (Machined Metallic Shutter Release Ring) */
-[data-surface="film"] .fab-main {
-  width: 52px;
-  height: 52px;
-  border-radius: 50%;
-  background: var(--fl-shutter-core);
-  color: #FFFBF2;
-  border: 4px solid var(--fl-mount-bg);
+/* 6. Nút bấm, Chip, Tag, Input — Viền mảnh sắc kiểu ấn phẩm in + Nút FAB Triện Đỏ Son */
+[data-surface="library"] .icon-btn:not(.undo-ready),
+[data-surface="library"] .btn:not(.btn-primary):not(.btn-danger):not(.is-open):not(.has-active),
+[data-surface="library"] .chip:not(.active),
+[data-surface="library"] .ck-btn:not(.active),
+[data-surface="library"] .preset-chip,
+[data-surface="library"] .check-inline,
+[data-surface="library"] .boxset-hint,
+[data-surface="library"] .vol-compact-cell:not(.is-boxset-cell):not(.is-limited-cell),
+[data-surface="library"] .vol-card:not(.is-boxset-card):not(.is-limited-card),
+[data-surface="library"] .date-vol-pill:not(.selected),
+[data-surface="library"] .date-row-item,
+[data-surface="library"] .books-filter-btn:not(.is-open):not(.has-active),
+[data-surface="library"] .books-view-btn:not(.is-open),
+[data-surface="library"] .view-pop,
+[data-surface="library"] .fab-action,
+[data-surface="library"] .sort-select,
+[data-surface="library"] .cat-mgr-row,
+[data-surface="library"] .cat-mgr-btn:not(.is-del),
+[data-surface="library"] .tag-mgr-chip,
+[data-surface="library"] .cat-color-btn:not(.active),
+[data-surface="library"] .cab-pager,
+[data-surface="library"] .row-pos-ctrl,
+[data-surface="library"] .row-pos-reset,
+[data-surface="library"] .bai-move-btn {
+  border-radius: 3px;
+  background-color: var(--lb-card);
+  background-image: linear-gradient(180deg, var(--lb-silk-sheen) 0%, transparent 100%);
+  border: 1px solid var(--lb-rule);
+  box-shadow: 0 1px 2px var(--lb-shadow);
+}
+
+[data-surface="library"] .btn-primary,
+[data-surface="library"] .books-filter-btn.is-open,
+[data-surface="library"] .books-filter-btn.has-active,
+[data-surface="library"] .books-view-btn.is-open,
+[data-surface="library"] .view-pop button.active {
+  border-radius: 3px;
+  background: var(--lb-active-bg);
+  color: var(--lb-active-ink);
+  border: 1px solid var(--lb-active-bg);
+  box-shadow: 0 1.5px 4px var(--lb-shadow);
+  font-weight: 600;
+}
+
+/* Chip đang lọc & %CK chọn: kiểu đóng khung mực đỏ son thư viện */
+[data-surface="library"] .chip.active,
+[data-surface="library"] .ck-btn.active,
+[data-surface="library"] .cat-color-btn.active {
+  border-radius: 3px;
+  background: var(--lb-seal-soft);
+  color: var(--lb-seal);
+  border: 1.5px solid var(--lb-seal);
+  box-shadow: none;
+  font-weight: 700;
+}
+
+[data-surface="library"] .btn-danger,
+[data-surface="library"] .cat-mgr-btn.is-del {
+  border-radius: 3px;
+  background: var(--lb-seal-soft);
+  color: var(--lb-seal);
+  border: 1px solid var(--lb-seal);
+  box-shadow: none;
+}
+
+[data-surface="library"] .tag,
+[data-surface="library"] .status-cycle {
+  border-radius: 2px;
+  border: 1px solid var(--lb-rule);
+  background: var(--lb-card-2);
+}
+
+[data-surface="library"] .tag-accent {
+  border-color: var(--lb-seal);
+  color: var(--lb-seal);
+  background: var(--lb-seal-soft);
+}
+
+[data-surface="library"] .boxset-hint {
+  border-left: 2.5px solid var(--lb-seal);
+  background: var(--lb-card-2);
+}
+
+/* Ô tìm kiếm & Ô nhập liệu: kiểu dòng điền phiếu thư viện (gạch đáy đậm rõ ràng) */
+[data-surface="library"] .search-input,
+[data-surface="library"] .search-wrap .search-input,
+[data-surface="library"] .field input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),
+[data-surface="library"] .field select,
+[data-surface="library"] .field textarea,
+[data-surface="library"] .bulk-textarea,
+[data-surface="library"] .app-dialog-input {
+  border-radius: 2px;
+  background: var(--lb-well);
+  border: 1px solid var(--lb-rule);
+  border-bottom: 1.5px solid var(--lb-rule-strong);
+  box-shadow: none;
+}
+
+[data-surface="library"] .search-input:focus,
+[data-surface="library"] .search-wrap .search-input:focus,
+[data-surface="library"] .field input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):focus,
+[data-surface="library"] .field select:focus,
+[data-surface="library"] .field textarea:focus,
+[data-surface="library"] .bulk-textarea:focus,
+[data-surface="library"] .app-dialog-input:focus {
+  border-color: var(--lb-seal);
+  border-bottom-color: var(--lb-seal);
+  box-shadow: 0 0 0 1px var(--lb-seal-soft);
+}
+
+/* Nút FAB (+): Triện Mộc Đỏ Son Nhật Bản (Vermilion Square Hanko Seal) */
+[data-surface="library"] .fab-main {
+  width: 48px;
+  height: 48px;
+  border-radius: 5px;
+  background: var(--lb-seal);
+  color: #FFFBF4;
+  border: 1.5px solid var(--lb-seal);
   box-shadow:
-    0 0 0 1.5px var(--fl-strip-border),
-    0 8px 20px var(--fl-shadow),
-    inset 0 2px 3px rgba(255, 255, 255, 0.28),
-    inset 0 -2px 4px rgba(0, 0, 0, 0.30);
+    inset 0 0 0 2.5px rgba(255, 250, 240, 0.34),
+    0 5px 14px var(--lb-shadow);
 }
 
-[data-surface="film"] .fab-main:active {
-  transform: scale(0.91);
+[data-surface="library"] .fab-main:active {
+  transform: scale(0.93);
 }
 
-/* 7. CHẾ ĐỘ LƯỚI — KHUNG ẢNH POLAROID / SLIDE 35MM KÝ ỨC + SỐ QUARTZ CAM DƯỚI CHÂN ẢNH */
-[data-surface="film"] .book-grid {
-  gap: 15px 11px;
+/* 7. CHẾ ĐỘ LƯỚI — ÁO BỌC GIẤY LỤA WASHI (GLASSINE JACKET) + TEM THƯ MỤC + TRIỆN FULL ĐỎ SON */
+[data-surface="library"] .book-grid {
+  gap: 14px 10px;
 }
 
-[data-surface="film"] .book-cover {
-  padding: 5px 5px 22px;
-  border-radius: 4px;
-  background-color: var(--fl-mount-bg);
-  background-image:
-    radial-gradient(circle at 10px calc(100% - 11px), var(--fl-rec) 0px, var(--fl-rec) 2.2px, transparent 2.6px),
-    linear-gradient(90deg, var(--fl-border) 0%, var(--fl-border) 100%);
-  background-size: 100% 100%, 16px 1.2px;
-  background-position: 0 0, 17px calc(100% - 10.5px);
-  background-repeat: no-repeat;
-  border: 1px solid var(--fl-mount-border);
-  box-shadow: 0 6px 15px var(--fl-shadow), 0 1px 2px rgba(0, 0, 0, 0.14);
+[data-surface="library"] .book-cover {
+  padding: 4px;
+  border-radius: 3px;
+  background-color: var(--lb-card);
+  background-image: linear-gradient(135deg, var(--lb-silk-sheen) 0%, transparent 65%);
+  border: 1px solid var(--lb-rule);
+  box-shadow: 0 3px 8px var(--lb-shadow);
 }
 
-[data-surface="film"] .book-cover img {
-  border-radius: 1.5px;
-  filter: var(--fl-img-filter);
+[data-surface="library"] .book-cover img,
+[data-surface="library"] .book-cover .typo-cover {
+  border-radius: 1px;
 }
 
-[data-surface="film"] .book-cover .typo-cover {
-  border-radius: 1.5px;
-}
-
-/* Khung ngắm mờ + vệt cháy sáng nắng chiều rất dịu ở góc trên trái tấm ảnh */
-[data-surface="film"] .book-cover::before {
-  inset: 5px 5px 22px 5px;
-  border-radius: 1.5px;
-  background:
-    radial-gradient(ellipse 68% 42% at 0% 0%, var(--fl-leak-warm) 0%, transparent 72%),
-    linear-gradient(180deg, rgba(0, 0, 0, 0.08) 0%, transparent 18%, transparent 82%, rgba(0, 0, 0, 0.16) 100%);
-  box-shadow: inset 0 0 0 1px rgba(255, 245, 224, 0.22);
-}
-
-/* Hiệu ứng ánh nắng cháy sáng khi chạm ảnh */
-[data-surface="film"] .book-cover::after {
-  inset: 5px 5px 22px 5px;
+/* Lớp giấy lụa mờ (washi translucent edge) tinh tế ở gáy bìa sách — tâm ảnh trong nét 100% */
+[data-surface="library"] .book-cover::before {
+  inset: 4px;
+  border-radius: 1px;
   background: linear-gradient(
-    118deg,
-    transparent 26%,
-    rgba(255, 186, 108, 0.34) 48%,
-    rgba(255, 240, 200, 0.22) 56%,
-    transparent 74%
-  );
-}
-
-/* Số tập khắc trực tiếp trên chân ảnh Polaroid bằng màu Quartz Cam hoài niệm */
-[data-surface="film"] .cover-badge {
-  bottom: 3px;
-  right: 6px;
-  padding: 0;
-  border-radius: 0;
-  background: transparent;
-  border: none;
-  box-shadow: none;
-  color: var(--fl-quartz);
-  font-size: 9.5px;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  text-shadow: 0 0 7px var(--fl-quartz-halo);
-}
-
-/* Nhãn FULL kiểu dấu quang học đỏ cam cổ điển */
-[data-surface="film"] .hanko-full,
-[data-surface="film"] .hanko-inline {
-  border-radius: 2px;
-  background: rgba(24, 18, 14, 0.84);
-  color: var(--fl-quartz-glow);
-  border: 1px solid var(--fl-quartz);
-  box-shadow: 0 0 8px var(--fl-quartz-halo);
-  font-weight: 700;
-  letter-spacing: 0.09em;
-}
-
-[data-surface="film"] .hanko-full {
-  top: 9px;
-  left: 9px;
-}
-
-/* Thẻ tập trong mục cũng ăn khung Polaroid nhỏ gọn */
-[data-surface="film"] .vol-card:not(.is-boxset-card):not(.is-limited-card) {
-  padding: 4px 4px 2px;
-  border-radius: 4px;
-  background: var(--fl-mount-bg);
-  border-color: var(--fl-mount-border);
-}
-
-[data-surface="film"] .vol-card:not(.is-boxset-card):not(.is-limited-card) .vol-card-media {
-  border-radius: 2px;
-  border-bottom: none;
-}
-
-[data-surface="film"] .vol-card-media img {
-  filter: var(--fl-img-filter);
-}
-
-/* 8. CHẾ ĐỘ DÒNG — CUỘN PHIM NHỰA 35MM CÓ DẢI LỖ RĂNG CƯA TRÊN & DƯỚI */
-[data-surface="film"] .book-list,
-[data-surface="film"] .merch-list,
-[data-surface="film"] .news-list,
-[data-surface="film"] .drill-list {
-  gap: 12px;
-}
-
-[data-surface="film"] .book-row.has-bg-cover,
-[data-surface="film"] .gift-group-card.has-bg-cover,
-[data-surface="film"] .drill-item.has-bg-cover {
-  background: var(--fl-strip-bg);
-  border: 1.5px solid var(--fl-strip-border);
-  border-radius: 6px;
-  padding: 23px 14px;
-  min-height: 106px;
-  box-shadow: 0 6px 16px var(--fl-shadow);
-  color: #FFF8EC;
-  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.92);
-}
-
-/* Dải lỗ răng cưa phim 35mm phía TRÊN & phía DƯỚI */
-[data-surface="film"] .book-row.has-bg-cover::before,
-[data-surface="film"] .gift-group-card.has-bg-cover::before,
-[data-surface="film"] .drill-item.has-bg-cover::before {
-  content: "";
-  position: absolute;
-  top: 4px;
-  left: 6px;
-  right: 6px;
-  height: 7px;
-  z-index: 3;
-  pointer-events: none;
-  background-image: repeating-linear-gradient(
     90deg,
-    var(--fl-hole) 0px,
-    var(--fl-hole) 9px,
-    transparent 9px,
-    transparent 17px
+    rgba(255, 252, 244, 0.34) 0px,
+    rgba(255, 252, 244, 0.14) 5px,
+    rgba(0, 0, 0, 0.10) 7px,
+    transparent 13px
   );
-  border-radius: 1.5px;
+  box-shadow: inset 0 0 0 1px rgba(42, 33, 26, 0.14);
 }
 
-[data-surface="film"] .book-row.has-bg-cover::after,
-[data-surface="film"] .gift-group-card.has-bg-cover::after,
-[data-surface="film"] .drill-item.has-bg-cover::after {
-  content: "";
-  position: absolute;
-  top: auto;
-  bottom: 4px;
-  left: 6px;
-  right: 6px;
-  height: 7px;
-  z-index: 3;
-  pointer-events: none;
-  background: none;
-  box-shadow: none;
-  background-image: repeating-linear-gradient(
-    90deg,
-    var(--fl-hole) 0px,
-    var(--fl-hole) 9px,
-    transparent 9px,
-    transparent 17px
-  );
-  border-radius: 1.5px;
+[data-surface="library"] .book-cover::after {
+  inset: 4px;
 }
 
-/* Khung hình phim phơi sáng nằm gọn giữa 2 dải răng cưa */
-[data-surface="film"] .book-row.has-bg-cover .row-bg-cover,
-[data-surface="film"] .gift-group-card.has-bg-cover .row-bg-cover,
-[data-surface="film"] .drill-item.has-bg-cover .row-bg-cover {
-  inset: 15px 6px;
-  border-radius: 2.5px;
-  box-shadow: inset 0 0 0 1px rgba(255, 236, 204, 0.16);
+/* Tem số tập dạng nhãn phân loại thư viện góc vuông gọn gàng */
+[data-surface="library"] .cover-badge {
+  bottom: 7px;
+  right: 7px;
+  border-radius: 2px;
+  padding: 1.5px 5.5px;
+  background: var(--lb-card-glass);
+  color: var(--lb-ink);
+  border: 1px solid var(--lb-rule-strong);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.18);
+  letter-spacing: 0.03em;
 }
 
-[data-surface="film"] .book-row.has-bg-cover .row-bg-cover img,
-[data-surface="film"] .gift-group-card.has-bg-cover .row-bg-cover img,
-[data-surface="film"] .drill-item.has-bg-cover .row-bg-cover img {
-  filter: var(--fl-img-filter);
-  transform: scale(1.02);
+/* Con dấu FULL đúng chuẩn triện mộc đỏ son Nhật Bản (viền đỏ trên nền giấy lụa bán trong) */
+[data-surface="library"] .hanko-full,
+[data-surface="library"] .hanko-inline {
+  border-radius: 2px;
+  padding: 1.5px 5.5px;
+  background: var(--lb-card-glass);
+  color: var(--lb-seal);
+  border: 1.4px solid var(--lb-seal);
+  box-shadow: inset 0 0 0 1px var(--lb-seal-soft), 0 1px 3px rgba(0, 0, 0, 0.14);
+  font-weight: 700;
+  letter-spacing: 0.08em;
 }
 
-/* Lớp phủ điện ảnh nhẹ + vệt cháy sáng ấm ở cạnh trái giúp chữ đọc cực rõ */
-[data-surface="film"] .book-row.has-bg-cover .row-bg-cover::after,
-[data-surface="film"] .gift-group-card.has-bg-cover .row-bg-cover::after,
-[data-surface="film"] .drill-item.has-bg-cover .row-bg-cover::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background:
-    linear-gradient(90deg, rgba(16, 12, 9, 0.62) 0%, rgba(16, 12, 9, 0.24) 55%, rgba(16, 12, 9, 0.56) 100%),
-    radial-gradient(ellipse 38% 95% at 0% 50%, var(--fl-leak-warm) 0%, transparent 72%);
+[data-surface="library"] .hanko-full {
+  top: 7px;
+  left: 7px;
 }
 
-[data-surface="film"] .book-row.has-bg-cover .row-text-scrim::before,
-[data-surface="film"] .gift-group-card.has-bg-cover .row-text-scrim::before,
-[data-surface="film"] .drill-item.has-bg-cover .row-text-scrim::before {
+[data-surface="library"] .vol-card:not(.is-boxset-card):not(.is-limited-card) {
+  border-radius: 3px;
+  padding: 3px;
+  background: var(--lb-card);
+  border-color: var(--lb-rule);
+}
+
+[data-surface="library"] .vol-card:not(.is-boxset-card):not(.is-limited-card) .vol-card-media {
+  border-radius: 1px;
+  border-bottom: 1px solid var(--lb-rule-soft);
+}
+
+/* 8. CHẾ ĐỘ DÒNG — KHUNG BẢN IN + PHIẾU MỤC LỤC GIẤY LỤA KẺ CHỈ ĐỎ SON */
+[data-surface="library"] .book-list,
+[data-surface="library"] .merch-list,
+[data-surface="library"] .news-list,
+[data-surface="library"] .drill-list {
+  gap: 10px;
+}
+
+[data-surface="library"] .book-row.has-bg-cover,
+[data-surface="library"] .gift-group-card.has-bg-cover,
+[data-surface="library"] .drill-item.has-bg-cover {
+  border-radius: 3px;
+  padding: 12px 11px;
+  background: var(--lb-card);
+  border: 1px solid var(--lb-rule-strong);
+  box-shadow: 0 2px 6px var(--lb-shadow);
+  color: var(--lb-ink);
+  text-shadow: none;
+}
+
+/* Lót viền giấy lụa trắng/tối 4px ôm quanh ảnh bìa sắc nét */
+[data-surface="library"] .has-bg-cover .row-bg-cover {
+  inset: 4px;
+  border-radius: 1px;
+  box-shadow: inset 0 0 0 1px rgba(42, 33, 26, 0.18);
+}
+
+[data-surface="library"] .has-bg-cover .row-bg-cover img {
+  filter: none;
+  transform: scale(1.01);
+}
+
+[data-surface="library"] .book-row.has-bg-cover::after,
+[data-surface="library"] .gift-group-card.has-bg-cover::after,
+[data-surface="library"] .drill-item.has-bg-cover::after {
   display: none;
 }
 
-/* Số tập & giá bên phải phát sáng kiểu dấu ngày giờ Quartz 90s */
-[data-surface="film"] .book-row.has-bg-cover .row-text-scrim.is-right,
-[data-surface="film"] .gift-group-card.has-bg-cover .row-text-scrim.is-right,
-[data-surface="film"] .drill-item.has-bg-cover .row-text-scrim.is-right {
-  color: var(--fl-quartz-glow);
-  text-shadow: 0 0 8px var(--fl-quartz-halo), 0 1px 2px rgba(0, 0, 0, 0.94);
+/* Hộp chữ là Tờ Phiếu Thư Viện Giấy Lụa bán trong suốt có chỉ đỏ son trên đầu */
+[data-surface="library"] .has-bg-cover .row-text-scrim::before {
+  display: none;
 }
 
-[data-surface="film"] .book-row.has-bg-cover .row-text-scrim.is-right .small-muted,
-[data-surface="film"] .gift-group-card.has-bg-cover .row-text-scrim.is-right .small-muted,
-[data-surface="film"] .drill-item.has-bg-cover .row-text-scrim.is-right .small-muted {
-  color: rgba(255, 206, 152, 0.92);
+[data-surface="library"] .has-bg-cover .row-text-scrim {
+  background: var(--lb-card-glass);
+  color: var(--lb-ink);
+  border: 1px solid var(--lb-rule);
+  border-top: 2px solid var(--lb-seal);
+  border-radius: 2px;
+  padding: 5px 8px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.16);
+  text-shadow: none;
 }
 
-/* 9. CHẾ ĐỘ KỆ SÁCH — ĐÈN CHIẾU SLIDE ẤM ÁP + VÁN KỆ RĂNG CƯA PHIM + GÁY PHIM */
-[data-surface="film"] .shelf-section-title {
-  font-family: "IBM Plex Mono", ui-monospace, monospace;
+[data-surface="library"] .book-row.has-bg-cover .small-muted,
+[data-surface="library"] .gift-group-card.has-bg-cover .small-muted,
+[data-surface="library"] .drill-item.has-bg-cover .small-muted {
+  color: var(--muted);
+}
+
+[data-surface="library"] .book-row.has-bg-cover .vol-summary-missing {
+  color: var(--lb-seal);
+}
+
+/* 9. CHẾ ĐỘ KỆ SÁCH — VÁCH GIẤY LỤA SHOJI + VÁN GỖ HINOKI / SƠN MÀI URUSHI */
+[data-surface="library"] .shelf-section-title {
   padding-bottom: 6px;
-  border-bottom: 1px dashed var(--fl-border-strong);
+  border-bottom: 1.5px solid var(--lb-seal-rule);
+  letter-spacing: 0.1em;
 }
 
-[data-surface="film"] .shelf-bay-cavity {
-  background:
-    radial-gradient(ellipse 56% 165px at 50% 0%, var(--fl-leak-warm) 0%, transparent 88%),
-    linear-gradient(180deg, rgba(16, 12, 9, 0.08) 0%, transparent 100%);
-  border-left: 1px dashed var(--fl-border);
-  border-right: 1px dashed var(--fl-border);
+[data-surface="library"] .shelf-bay-cavity {
+  background-color: var(--lb-well);
+  background-image:
+    radial-gradient(ellipse 68% 150px at 50% 8%, var(--lb-silk-sheen) 0%, transparent 82%),
+    repeating-linear-gradient(90deg, transparent 0px, transparent 54px, var(--lb-shoji-line) 54px, var(--lb-shoji-line) 55px),
+    repeating-linear-gradient(0deg, transparent 0px, transparent 44px, var(--lb-shoji-line) 44px, var(--lb-shoji-line) 45px);
+  border-left: 1px solid var(--lb-rule);
+  border-right: 1px solid var(--lb-rule);
 }
 
-[data-surface="film"] .shelf-bay-meta.is-floating span:first-child {
-  background: var(--fl-lcd-bg);
-  color: var(--fl-quartz-glow);
-  border: 1px solid var(--fl-strip-border);
-  border-radius: 3px;
+[data-surface="library"] .shelf-bay-meta.is-floating span:first-child {
   padding: 1.5px 7px;
-  font-size: 9.5px;
-  letter-spacing: 0.08em;
-  text-shadow: 0 0 6px var(--fl-quartz-halo);
+  border-radius: 2px;
+  background: var(--lb-card);
+  color: var(--lb-ink);
+  border: 1px solid var(--lb-rule);
+  border-left: 2.5px solid var(--lb-seal);
+  font-size: 10px;
 }
 
-[data-surface="film"] .shelf-plank {
-  height: 14px;
-  border-radius: 3px;
-  background: var(--fl-plank);
-  border-top: 1px solid rgba(255, 224, 180, 0.20);
-  border-bottom: 1px solid rgba(0, 0, 0, 0.65);
-  box-shadow: 0 5px 12px var(--fl-shadow);
+[data-surface="library"] .shelf-plank {
+  height: 11px;
+  border-radius: 2px;
+  background: var(--lb-plank);
+  border-top: 1px solid var(--lb-rule-strong);
+  border-bottom: 1.5px solid var(--lb-rule-strong);
+  box-shadow: 0 3px 8px var(--lb-shadow);
 }
 
-[data-surface="film"] .shelf-plank::after {
-  content: "";
-  position: absolute;
-  top: 4px;
-  left: 8px;
-  right: 8px;
-  height: 4.5px;
-  pointer-events: none;
-  background-image: repeating-linear-gradient(
-    90deg,
-    var(--fl-hole) 0px,
-    var(--fl-hole) 7px,
-    transparent 7px,
-    transparent 15px
-  );
-  opacity: 0.42;
-}
-
-[data-surface="film"] .shelf-spine-main {
-  border-radius: 4px 4px 2px 2px;
-  border: 1px solid var(--fl-strip-border);
+[data-surface="library"] .shelf-spine-main {
+  border-radius: 3px 3px 1px 1px;
+  border: 1px solid var(--lb-rule-strong);
   border-bottom: none;
-  box-shadow: 0 3px 9px var(--fl-shadow);
+  box-shadow: 1.5px 2px 5px var(--lb-shadow);
 }
 
-[data-surface="film"] .shelf-spine-main::after {
+[data-surface="library"] .shelf-spine-main::after {
   background: linear-gradient(
     90deg,
-    rgba(255, 232, 196, 0.14) 0%,
+    rgba(255, 253, 246, 0.24) 0%,
     transparent 16%,
     transparent 84%,
-    rgba(0, 0, 0, 0.24) 100%
+    rgba(0, 0, 0, 0.16) 100%
   );
   box-shadow: none;
 }
 
-[data-surface="film"] .sp-cover-full img {
-  filter: var(--fl-img-filter);
-}
-
-[data-surface="film"] .sp-top-cap {
-  background: var(--fl-card);
-  color: var(--ink);
-  border-bottom: 1px solid var(--fl-border-strong);
+[data-surface="library"] .sp-top-cap {
+  background: var(--lb-card);
+  color: var(--lb-ink);
+  border-bottom: 1.5px solid var(--lb-seal-rule);
   box-shadow: none;
 }
 
-[data-surface="film"] .sp-vol-box {
-  border-radius: 3px;
-  background: var(--fl-lcd-bg);
-  color: var(--fl-quartz-glow);
-  border: 1px solid var(--fl-strip-border);
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
-  text-shadow: 0 0 5px var(--fl-quartz-halo);
-}
-
-/* 10. TỦ KÍNH 3D — KHUNG NGẮM MÁY ẢNH CỔ & VẬT PHẨM SLIDE 35MM */
-[data-surface="film"] .cabinet-frame {
-  border-radius: 10px;
-  background: var(--fl-cab-frame);
-  border: 1.5px solid var(--fl-strip-border);
-  box-shadow: 0 12px 28px var(--fl-shadow), inset 0 1px 0 rgba(255, 236, 204, 0.18);
-}
-
-[data-surface="film"] .cabinet-stage {
-  border-radius: 5px;
-  border: 1px solid var(--fl-bracket);
-}
-
-[data-surface="film"] .cabinet-item {
-  border-radius: 4px;
-  border: 3px solid var(--fl-mount-bg);
-  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.40);
-}
-
-[data-surface="film"] .cabinet-item.is-selected {
-  border-color: var(--fl-quartz-glow);
-  box-shadow: 0 12px 26px rgba(0, 0, 0, 0.50), 0 0 16px var(--fl-quartz-halo);
-}
-
-[data-surface="film"] .cabinet-item-qty {
+[data-surface="library"] .sp-vol-box {
   border-radius: 2px;
-  background: var(--fl-lcd-bg);
-  color: var(--fl-quartz-glow);
-  border: 1px solid var(--fl-quartz);
+  background: var(--lb-card-glass);
+  color: var(--lb-ink);
+  border: 1px solid var(--lb-rule-strong);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.22);
 }
 
-[data-surface="film"] .cabinet-selected-line:not(.is-hidden) {
-  padding: 5px 10px;
-  border-radius: 4px;
-  background: var(--fl-lcd-bg);
-  color: rgba(242, 230, 210, 0.78);
-  border: 1px solid var(--fl-strip-border);
+/* 10. TỦ KÍNH 3D — TỦ GỖ HINOKI / SƠN MÀI URUSHI + CỬA KÍNH MỜ GIẤY LỤA SHOJI */
+[data-surface="library"] .cabinet-frame {
+  border-radius: 5px;
+  background: var(--lb-cab-frame);
+  border: 1.5px solid var(--lb-rule-strong);
+  box-shadow: 0 8px 20px var(--lb-shadow);
 }
 
-[data-surface="film"] .cabinet-selected-line .cab-sel-name {
-  color: var(--fl-quartz-glow);
-  text-shadow: 0 0 6px var(--fl-quartz-halo);
+[data-surface="library"] .cabinet-stage {
+  border-radius: 2px;
+  border: 1px solid var(--lb-rule-strong);
+  box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.18);
 }
 
-/* 11. THANH HẠN MỨC 3 MÀU (XANH LÁ · VÀNG · ĐỎ) KIỂU THƯỚC ĐO SÁNG MÁY ẢNH (EXPOSURE METER) */
-[data-surface="film"] .budget-stage-track {
-  border-radius: 6px;
-  background: var(--fl-well);
-  border: 1.5px solid var(--fl-border-strong);
-  box-shadow: inset 0 3px 8px rgba(0, 0, 0, 0.24);
-}
-
-/* Vạch chia ly thước đo sáng chạy dọc mép trên, KHÔNG che mặt Nori */
-[data-surface="film"] .budget-stage-track::after {
+[data-surface="library"] .cabinet-door {
   background:
-    repeating-linear-gradient(
-      90deg,
-      var(--fl-tick) 0px,
-      var(--fl-tick) 1px,
-      transparent 1px,
-      transparent 8px
-    ),
-    repeating-linear-gradient(
-      90deg,
-      var(--fl-bracket) 0px,
-      var(--fl-bracket) 1.5px,
-      transparent 1.5px,
-      transparent 40px
-    );
-  background-size: 100% 5px, 100% 9px;
-  background-position: top left, top left;
-  background-repeat: no-repeat;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.08) 0px, rgba(255, 255, 255, 0.08) 1px, transparent 1px, transparent 5px),
+    linear-gradient(135deg, rgba(252, 248, 238, 0.56) 0%, rgba(244, 236, 218, 0.36) 55%, rgba(252, 248, 238, 0.48) 100%);
+  border-color: var(--lb-rule);
 }
 
-[data-surface="film"] .budget-stage-fill {
-  border-radius: 4px 2px 2px 4px;
-  background: linear-gradient(90deg, rgba(47, 141, 94, 0.26) 0%, rgba(47, 141, 94, 0.62) 100%);
-  box-shadow:
-    inset -3px 0 0 var(--fl-bar-green),
-    2px 0 10px rgba(47, 141, 94, 0.28);
+[data-theme="dark"][data-surface="library"] .cabinet-door,
+[data-theme="midnight"][data-surface="library"] .cabinet-door {
+  background:
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.04) 0px, rgba(255, 255, 255, 0.04) 1px, transparent 1px, transparent 5px),
+    linear-gradient(135deg, rgba(32, 30, 28, 0.62) 0%, rgba(18, 20, 24, 0.48) 55%, rgba(28, 26, 24, 0.58) 100%);
 }
 
-[data-surface="film"] .budget-stage-fill.warn {
-  background: linear-gradient(90deg, rgba(217, 143, 34, 0.26) 0%, rgba(217, 143, 34, 0.62) 100%);
-  box-shadow:
-    inset -3px 0 0 var(--fl-bar-warn),
-    2px 0 10px rgba(217, 143, 34, 0.30);
-}
-
-[data-surface="film"] .budget-stage-fill.over {
-  border-radius: 4px;
-  background: linear-gradient(90deg, rgba(198, 63, 48, 0.28) 0%, rgba(198, 63, 48, 0.64) 100%);
-  box-shadow:
-    inset -3px 0 0 var(--fl-bar-over),
-    inset 0 0 14px rgba(198, 63, 48, 0.24);
-}
-
-[data-surface="film"] .bar-track {
-  height: 12px;
+[data-surface="library"] .cabinet-item {
   border-radius: 3px;
-  background: var(--fl-well);
-  border: 1px solid var(--fl-border-strong);
-  box-shadow: inset 0 1.5px 4px rgba(0, 0, 0, 0.20);
+  border: 2px solid var(--lb-card);
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.28);
 }
 
-[data-surface="film"] .bar-track::after {
+[data-surface="library"] .cabinet-item.is-selected {
+  border-color: var(--lb-seal);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.34), 0 0 0 1px var(--lb-seal);
+}
+
+[data-surface="library"] .cabinet-item-qty {
+  border-radius: 2px;
+  background: var(--lb-card-glass);
+  color: var(--lb-seal);
+  border: 1px solid var(--lb-seal);
+}
+
+[data-surface="library"] .cabinet-selected-line:not(.is-hidden) {
+  padding: 5px 10px;
+  border-radius: 2px;
+  background: var(--lb-card);
+  border: 1px solid var(--lb-rule);
+  border-left: 2.5px solid var(--lb-seal);
+}
+
+[data-surface="library"] .cabinet-selected-line .cab-sel-name {
+  color: var(--lb-seal);
+}
+
+/* 11. CHI TIÊU — THANH HẠN MỨC IN ẤN KẺ VẠCH MẢNH 3 MÀU MỰC NHẬT (RÊU THÔNG · NGHỆ · ĐỎ SON) */
+[data-surface="library"] .budget-stage-track {
+  border-radius: 3px;
+  background: var(--lb-well);
+  border: 1px solid var(--lb-rule-strong);
+  box-shadow: inset 0 1.5px 4px var(--lb-shadow);
+}
+
+[data-surface="library"] .budget-stage-track::after {
   background: repeating-linear-gradient(
     90deg,
-    var(--fl-tick) 0px,
-    var(--fl-tick) 1px,
+    var(--lb-rule) 0px,
+    var(--lb-rule) 1px,
     transparent 1px,
-    transparent 10px
+    transparent 20px
   );
-  background-size: 100% 4px;
+  background-size: 100% 6px;
   background-position: top left;
   background-repeat: no-repeat;
   box-shadow: none;
 }
 
-[data-surface="film"] .bar-fill {
+[data-surface="library"] .budget-stage-fill {
+  border-radius: 2px 0 0 2px;
+  background: linear-gradient(90deg, rgba(51, 110, 86, 0.24) 0%, rgba(51, 110, 86, 0.62) 100%);
+  box-shadow: inset -2.5px 0 0 var(--lb-bar-green);
+}
+
+[data-surface="library"] .budget-stage-fill.warn {
+  background: linear-gradient(90deg, rgba(184, 125, 32, 0.24) 0%, rgba(184, 125, 32, 0.62) 100%);
+  box-shadow: inset -2.5px 0 0 var(--lb-bar-warn);
+}
+
+[data-surface="library"] .budget-stage-fill.over {
   border-radius: 2px;
-  background: linear-gradient(90deg, rgba(200, 82, 34, 0.55) 0%, var(--fl-quartz) 100%);
-  box-shadow: inset -2px 0 0 var(--fl-quartz-glow);
+  background: linear-gradient(90deg, rgba(178, 54, 41, 0.26) 0%, rgba(178, 54, 41, 0.62) 100%);
+  box-shadow: inset -2.5px 0 0 var(--lb-bar-over);
 }
 
-/* 12. Modal, Dialog & Toast kiểu phong bì lab tráng phim */
-[data-surface="film"] .modal {
-  background: var(--fl-page);
-  border-top: 2px solid var(--fl-strip-border);
-  border-radius: 10px 10px 0 0;
-  box-shadow: 0 -10px 32px var(--fl-shadow);
-}
-
-@media (min-width: 640px) {
-  [data-surface="film"] .modal {
-    border: 1.5px solid var(--fl-strip-border);
-    border-radius: 8px;
-  }
-}
-
-[data-surface="film"] .modal-head {
-  background: var(--fl-strip-bg);
-  color: #FFF6E6;
-  border-bottom: 1.5px solid var(--fl-strip-border);
-  border-radius: 8px 8px 0 0;
-  padding-top: 15px;
-  position: relative;
-}
-
-[data-surface="film"] .modal-head::before {
-  content: "";
-  position: absolute;
-  top: 4px;
-  left: 10px;
-  right: 10px;
-  height: 4.5px;
-  pointer-events: none;
-  background-image: repeating-linear-gradient(
-    90deg,
-    var(--fl-hole) 0px,
-    var(--fl-hole) 7px,
-    transparent 7px,
-    transparent 15px
-  );
-  opacity: 0.72;
-}
-
-[data-surface="film"] .modal-head .btn {
-  background: rgba(255, 245, 224, 0.12);
-  color: #FFF6E6;
-  border-color: rgba(255, 232, 198, 0.30);
+[data-surface="library"] .bar-track {
+  height: 11px;
+  border-radius: 2px;
+  background: var(--lb-well);
+  border: 1px solid var(--lb-rule);
   box-shadow: none;
 }
 
-[data-surface="film"] .toast {
-  background: var(--fl-lcd-bg);
-  color: var(--fl-quartz-glow);
-  border: 1px solid var(--fl-quartz);
-  border-radius: 4px;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.44);
-  text-shadow: 0 0 6px var(--fl-quartz-halo);
+[data-surface="library"] .bar-track::after {
+  display: none;
+}
+
+[data-surface="library"] .bar-fill {
+  border-radius: 1px;
+  background: var(--lb-active-bg);
+  box-shadow: inset -2px 0 0 var(--lb-seal);
+}
+
+/* 12. Modal, Dialog & Toast phong cách tờ mục lục in ấn đóng chỉ đỏ */
+[data-surface="library"] .modal {
+  background: var(--lb-page);
+  border-top: 2px solid var(--lb-rule-strong);
+  border-radius: 6px 6px 0 0;
+  box-shadow: 0 -8px 26px var(--lb-shadow);
+}
+
+@media (min-width: 640px) {
+  [data-surface="library"] .modal {
+    border: 1.5px solid var(--lb-rule-strong);
+    border-radius: 4px;
+  }
+}
+
+[data-surface="library"] .modal-head {
+  background: var(--lb-card);
+  border-bottom: 3px double var(--lb-seal-rule);
+  border-radius: 5px 5px 0 0;
+}
+
+[data-surface="library"] .toast {
+  background: var(--lb-active-bg);
+  color: var(--lb-active-ink);
+  border: 1px solid var(--lb-seal);
+  border-left: 3.5px solid var(--lb-seal);
+  border-radius: 3px;
+  box-shadow: 0 6px 18px var(--lb-shadow);
 }
 
 </style>
@@ -10697,9 +10586,9 @@ html[data-surface="film"],
 
   <div class="toast" id="toast"></div>
   <input type="file" id="importFileInput" accept=".json,application/json" style="display:none" />
-  <script src="./app-core.js?v=28"></script>
-  <script src="./app-tabs.js?v=38"></script>
+  <script src="./app-core.js?v=29"></script>
+  <script src="./app-tabs.js?v=39"></script>
   <script src="./app-extras.js?v=36"></script>
 </body>
 </html>
-<!-- tusach-build-34 -->
+<!-- tusach-build-35 -->
