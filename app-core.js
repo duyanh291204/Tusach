@@ -4655,6 +4655,13 @@ function getSeriesSearchHaystack(s) {
   return hay;
 }
 
+function formatCoverBadgeText(s, vols) {
+  const totV = Math.round(Number(s?.totalVolumes) || 0);
+  const distV = totV > 0 ? getDistinctVolumeCount(s) : vols.length;
+  if (totV === 1 && distV === 1) return "1 tập";
+  return totV > 0 ? `${distV}/${totV}` : `${vols.length} tập`;
+}
+
 function getFilteredSortedBooksList() {
   const q = normVN(filters.bookSearch);
   let list = state.series.filter((s) => {
@@ -4711,10 +4718,8 @@ function refreshBooksLight(seriesId = null) {
       if (cntLbl) cntLbl.textContent = `${list.length} ${unitLabel} · ${totalVolsAll} tập`;
 
       if (state.bookView === "grid") {
-        const totV = Math.round(Number(s.totalVolumes) || 0);
-        const distV = totV > 0 ? getDistinctVolumeCount(s) : vols.length;
         const badge = el.querySelector(".cover-badge");
-        if (badge) badge.textContent = totV > 0 ? `${distV}/${totV}` : `${vols.length} tập`;
+        if (badge) badge.textContent = formatCoverBadgeText(s, vols);
         const nameEl = el.querySelector(".book-name");
         if (nameEl) nameEl.textContent = s.title;
         const metaSpans = el.querySelectorAll(".book-meta span");
@@ -4789,9 +4794,7 @@ function renderBooks(opts = {}) {
         const spent = vols.reduce((a, v) => a + (Number(v.paidPrice) || 0), 0);
         const coverSrc = resolveImg(s.cover);
         const isFull = isSeriesFull(s);
-        const totV = Math.round(Number(s.totalVolumes) || 0);
-        const distV = totV > 0 ? getDistinctVolumeCount(s) : vols.length;
-        const badgeTxt = totV > 0 ? `${distV}/${totV}` : `${vols.length} tập`;
+        const badgeTxt = formatCoverBadgeText(s, vols);
         const coverHtml = coverSrc
           ? `<img src="${esc(coverSrc)}" alt="${esc(s.title)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" />`
           : `<div class="typo-cover" style="border-left-color:${pubColorVar(s.publisher)}">
@@ -6209,7 +6212,7 @@ async function openSeriesDetail(seriesId) {
             <span class="tag">${esc(s.status || "Đang theo")}</span>
           </div>
           <div class="mono small-muted" style="margin-top:8px;">
-            ${sections.length} mục · ${allVols.length} tập${Number(s.totalVolumes) > 0 ? ` (${getDistinctVolumeCount(s)}/${Math.round(Number(s.totalVolumes))} bộ)` : ""} · Thực chi ${fmtMoney(totalPaid)}<br/>
+            ${sections.length} mục · ${allVols.length} tập${Number(s.totalVolumes) > 1 ? ` (${getDistinctVolumeCount(s)}/${Math.round(Number(s.totalVolumes))} bộ)` : ""} · Thực chi ${fmtMoney(totalPaid)}<br/>
             Giá bìa ${fmtMoney(totalCover)} (${diff >= 0 ? `tiết kiệm ${fmtMoney(diff)}` : `chênh +${fmtMoney(-diff)}`})
           </div>
         </div>
@@ -8526,4 +8529,4 @@ function openImageLightbox(imgSrc, caption, onBack = null, opts = null) {
     }
   });
 }
-/* tusach-core-v34 */
+/* tusach-core-v35 */

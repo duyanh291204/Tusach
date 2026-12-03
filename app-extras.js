@@ -2232,6 +2232,143 @@ function getExactNoriPalette() {
 }
 
 // Vẽ con mèo Nori chuẩn 1:1 theo nori.js (tỷ lệ rx=16.6, ry=9.7, nét 4.2, đứng đủ 4 chân!)
+function isSciFiSurface() {
+  return document.documentElement.getAttribute("data-surface") === "scifi";
+}
+
+function getSciFiPropPalette() {
+  const th = document.documentElement.getAttribute("data-theme") || "light";
+  const isMid = th === "midnight";
+  const isDark = th === "dark";
+  return {
+    led: isMid ? "#FF2E4C" : isDark ? "#FF3B24" : "#E02424",
+    ledRgb: isMid ? "255, 46, 76" : isDark ? "255, 59, 36" : "224, 36, 36",
+    core: isMid ? "#FFD9E0" : isDark ? "#FFE0D6" : "#FFD8D8",
+    energy: isMid ? "#38E8C6" : isDark ? "#3FE09B" : "#1CA870",
+    energyHi: isMid ? "#C8FFF4" : isDark ? "#C6FFE6" : "#C8FCE4",
+    energyRgb: isMid ? "56, 232, 198" : isDark ? "63, 224, 155" : "28, 168, 112",
+    warn: isMid ? "#FFB833" : isDark ? "#FF9F1C" : "#D97706",
+    metal: isMid ? "#1C2430" : isDark ? "#25221F" : "#24262B",
+    metalLight: isMid ? "#3B4B62" : isDark ? "#4A433C" : "#4E535C",
+    metalDark: isMid ? "#0C1119" : isDark ? "#12100E" : "#151619",
+    rim: isMid ? "#6E85A3" : isDark ? "#7A7065" : "#7B818C",
+  };
+}
+
+// Bàn phím + Màn hình Hologram LED đỏ bay lơ lửng (dùng cho Mèo Thợ Săn & Mèo Ăn Mừng ở theme Phi thuyền)
+function drawSciFiHoloTerminal(ctx, lx, ly, clock, leftSlap = 0, rightSlap = 0, isCeleb = false) {
+  const sp = getSciFiPropPalette();
+  const hover = Math.sin(clock * 4.6) * 0.75;
+  const pulse = 0.72 + 0.28 * Math.sin(clock * 11);
+
+  ctx.save();
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
+
+  // 1. Đế máy chiếu Hologram hợp kim đen vát cạnh nằm sát sàn
+  ctx.fillStyle = sp.metal;
+  ctx.strokeStyle = sp.metalDark;
+  ctx.lineWidth = 1.1;
+  ctx.beginPath();
+  ctx.moveTo(lx - 2.5, ly - 0.6);
+  ctx.lineTo(lx - 0.8, ly - 3.2);
+  ctx.lineTo(lx + 14.4, ly - 3.2);
+  ctx.lineTo(lx + 16.0, ly - 0.6);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+
+  // Khe phát tia LED đỏ trên đỉnh đế chiếu
+  ctx.fillStyle = sp.led;
+  ctx.fillRect(lx + 1.8, ly - 3.2, 10.0, 1.35);
+  ctx.fillStyle = sp.core;
+  ctx.fillRect(lx + 4.4, ly - 3.0, 4.8, 0.75);
+
+  // 2. Chùm tia chiếu Hologram đỏ hắt lên không trung & hắt nhẹ lên visor mèo
+  const coneG = ctx.createLinearGradient(lx + 6, ly - 3, lx + 6, ly - 24);
+  coneG.addColorStop(0, `rgba(${sp.ledRgb}, ${(0.34 * pulse).toFixed(3)})`);
+  coneG.addColorStop(0.55, `rgba(${sp.ledRgb}, ${(0.14 * pulse).toFixed(3)})`);
+  coneG.addColorStop(1, `rgba(${sp.ledRgb}, 0)`);
+  ctx.fillStyle = coneG;
+  ctx.beginPath();
+  ctx.moveTo(lx + 1.5, ly - 3.2);
+  ctx.lineTo(lx - 5.5, ly - 15.5);
+  ctx.lineTo(lx + 21.5, ly - 23.0);
+  ctx.lineTo(lx + 12.2, ly - 3.2);
+  ctx.closePath();
+  ctx.fill();
+
+  // 3. Bàn phím Hologram LED đỏ bay lơ lửng ngay dưới 2 bàn tay gõ của Nori
+  const kbY = ly - 7.8 + hover;
+  ctx.save();
+  ctx.fillStyle = `rgba(${sp.ledRgb}, 0.24)`;
+  ctx.strokeStyle = sp.led;
+  ctx.lineWidth = 1.15;
+  ctx.beginPath();
+  ctx.moveTo(lx - 6.8, kbY + 1.8);
+  ctx.lineTo(lx - 3.4, kbY - 2.4);
+  ctx.lineTo(lx + 11.4, kbY - 2.4);
+  ctx.lineTo(lx + 8.6, kbY + 1.8);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+
+  // Các phím LED đỏ phát sáng nhấp nháy đúng nhịp tay trái/phải vỗ phím
+  const activeKeyL = Math.floor(clock * 14) % 3;
+  const activeKeyR = (Math.floor(clock * 14) + 2) % 3;
+  for (let row = 0; row < 2; row++) {
+    for (let col = 0; col < 4; col++) {
+      const kx = lx - 3.8 + col * 3.1 - row * 1.1;
+      const ky = kbY - 1.5 + row * 1.8;
+      const hit = isCeleb
+        ? (col + row + Math.floor(clock * 12)) % 2 === 0
+        : (leftSlap && col === activeKeyL) || (rightSlap && col === activeKeyR + 1);
+      ctx.fillStyle = hit ? sp.core : sp.led;
+      ctx.globalAlpha = hit ? 0.98 : 0.62;
+      ctx.fillRect(kx, ky, 2.0, 0.95);
+    }
+  }
+  ctx.globalAlpha = 1;
+  ctx.restore();
+
+  // 4. Màn hình HUD Hologram đỏ bay phía trước (vát góc + thanh dữ liệu chạy)
+  const scX = lx + 11.2;
+  const scY = ly - 16.2 + hover * 1.15;
+  ctx.save();
+  ctx.translate(scX, scY);
+  ctx.transform(1, -0.14, -0.18, 1, 0, 0);
+
+  // Nền màn hình đỏ trong suốt
+  ctx.fillStyle = `rgba(${sp.ledRgb}, 0.18)`;
+  ctx.fillRect(-1.5, -5.2, 11.2, 10.6);
+
+  // 4 góc kẹp khung HUD sắc nét
+  ctx.strokeStyle = sp.led;
+  ctx.lineWidth = 1.25;
+  ctx.beginPath();
+  ctx.moveTo(-1.5, -2.5); ctx.lineTo(-1.5, -5.2); ctx.lineTo(1.4, -5.2);
+  ctx.moveTo(6.8, -5.2); ctx.lineTo(9.7, -5.2); ctx.lineTo(9.7, -2.5);
+  ctx.moveTo(-1.5, 2.7); ctx.lineTo(-1.5, 5.4); ctx.lineTo(1.4, 5.4);
+  ctx.moveTo(6.8, 5.4); ctx.lineTo(9.7, 5.4); ctx.lineTo(9.7, 2.7);
+  ctx.stroke();
+
+  // Dòng dữ liệu / biểu đồ nhịp chạy trên màn hình HUD đỏ
+  for (let i = 0; i < 3; i++) {
+    const bw = 3.2 + ((Math.sin(clock * 9 + i * 2.1) * 0.5 + 0.5) * 4.4);
+    ctx.fillStyle = i === 0 ? sp.core : sp.led;
+    ctx.globalAlpha = i === 0 ? 0.95 : 0.82;
+    ctx.fillRect(0.2, -3.2 + i * 2.6, bw, 1.15);
+  }
+  // Tia quét ngang scanline
+  const scanY = -4.6 + ((clock * 14) % 9.2);
+  ctx.fillStyle = sp.core;
+  ctx.globalAlpha = 0.72;
+  ctx.fillRect(-1.0, scanY, 10.2, 0.75);
+  ctx.restore();
+
+  ctx.restore();
+}
+
 function drawNoriSciFiVisor(ctx, clock = 0) {
   if (document.documentElement.getAttribute("data-surface") !== "scifi") return;
   const th = document.documentElement.getAttribute("data-theme") || "light";
@@ -2967,6 +3104,44 @@ function smoothstep01(edge0, edge1, x) {
 }
 
 function drawGoldCoinMini(ctx, x, y, r, outlineCol, flatY = 0.82) {
+  if (isSciFiSurface()) {
+    const sp = getSciFiPropPalette();
+    ctx.save();
+    ctx.translate(x, y);
+    const traceHex = (rad, oy = 0) => {
+      ctx.beginPath();
+      for (let i = 0; i < 6; i++) {
+        const a = (Math.PI / 3) * i;
+        const hx = Math.cos(a) * rad;
+        const hy = oy + Math.sin(a) * rad * flatY;
+        if (i === 0) ctx.moveTo(hx, hy);
+        else ctx.lineTo(hx, hy);
+      }
+      ctx.closePath();
+    };
+    ctx.fillStyle = sp.metalDark;
+    ctx.strokeStyle = outlineCol;
+    ctx.lineWidth = Math.max(1.0, r * 0.24);
+    traceHex(r, r * 0.22);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = sp.metal;
+    traceHex(r, 0);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = sp.energy;
+    traceHex(r * 0.58, 0);
+    ctx.fill();
+
+    ctx.fillStyle = sp.energyHi;
+    ctx.beginPath();
+    ctx.ellipse(-r * 0.16, -r * 0.14 * flatY, r * 0.22, r * 0.14 * flatY, -0.3, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+    return;
+  }
   ctx.save();
   ctx.translate(x, y);
   ctx.fillStyle = "#C78A1A";
@@ -2996,6 +3171,38 @@ function drawGoldCoinMini(ctx, x, y, r, outlineCol, flatY = 0.82) {
 
 function drawCashBillMini(ctx, x, y, w, h, rot, outlineCol, alpha = 1) {
   if (alpha <= 0.02) return;
+  if (isSciFiSurface()) {
+    const sp = getSciFiPropPalette();
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.translate(x, y);
+    ctx.rotate(rot);
+    const hw = w * 0.5, hh = h * 0.5, c = Math.min(2.2, hh * 0.65);
+    ctx.fillStyle = sp.metal;
+    ctx.strokeStyle = sp.energy;
+    ctx.lineWidth = 1.05;
+    ctx.beginPath();
+    ctx.moveTo(-hw + c, -hh);
+    ctx.lineTo(hw, -hh);
+    ctx.lineTo(hw, hh - c);
+    ctx.lineTo(hw - c, hh);
+    ctx.lineTo(-hw, hh);
+    ctx.lineTo(-hw, -hh + c);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Lõi chip năng lượng phát sáng trên thẻ Credit
+    ctx.fillStyle = sp.energy;
+    ctx.fillRect(-hw * 0.62, -hh * 0.42, w * 0.30, h * 0.84);
+    ctx.fillStyle = sp.energyHi;
+    ctx.fillRect(-hw * 0.54, -hh * 0.24, w * 0.14, h * 0.48);
+    ctx.fillStyle = sp.rim;
+    ctx.fillRect(hw * 0.05, -hh * 0.28, w * 0.34, h * 0.18);
+    ctx.fillRect(hw * 0.05, hh * 0.12, w * 0.24, h * 0.18);
+    ctx.restore();
+    return;
+  }
   ctx.save();
   ctx.globalAlpha = alpha;
   ctx.translate(x, y);
@@ -3022,6 +3229,67 @@ function drawCashBillMini(ctx, x, y, w, h, rot, outlineCol, alpha = 1) {
 // Sấp tiền xanh cột đai giấy vàng kem (dùng trên đầu bé mèo 0–50% & khi cầm đếm tiền)
 function drawCashBundleMini(ctx, x, y, rot, outlineCol, scale = 1, alpha = 1) {
   if (alpha <= 0.01) return;
+  if (isSciFiSurface()) {
+    const sp = getSciFiPropPalette();
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.translate(x, y);
+    ctx.rotate(rot);
+    ctx.scale(scale, scale);
+
+    // Khối thẻ Credit hợp kim xếp chồng vát góc 45°
+    ctx.fillStyle = sp.metalDark;
+    ctx.strokeStyle = outlineCol;
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.moveTo(-9.4, -1.2);
+    ctx.lineTo(9.4, -1.2);
+    ctx.lineTo(9.4, 3.4);
+    ctx.lineTo(7.4, 4.8);
+    ctx.lineTo(-9.4, 4.8);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Khe phát sáng xanh năng lượng giữa các lớp thẻ Credit
+    ctx.fillStyle = sp.energy;
+    ctx.fillRect(-7.8, 0.8, 15.6, 1.15);
+    ctx.fillStyle = `rgba(${sp.energyRgb}, 0.55)`;
+    ctx.fillRect(-7.8, 2.7, 14.0, 0.9);
+
+    // Mặt trên khối Credit titan vát cạnh
+    const topG = ctx.createLinearGradient(-9, -6, 9, 1);
+    topG.addColorStop(0, sp.metalLight);
+    topG.addColorStop(1, sp.metal);
+    ctx.fillStyle = topG;
+    ctx.strokeStyle = outlineCol;
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.moveTo(-7.2, -5.8);
+    ctx.lineTo(9.4, -5.8);
+    ctx.lineTo(9.4, 0.2);
+    ctx.lineTo(-9.4, 0.2);
+    ctx.lineTo(-9.4, -3.6);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Dải lõi năng lượng & khóa từ kim loại ở chính giữa
+    ctx.fillStyle = sp.metalDark;
+    ctx.strokeStyle = sp.energy;
+    ctx.lineWidth = 1.05;
+    ctx.fillRect(-3.0, -5.9, 6.0, 10.6);
+    ctx.strokeRect(-3.0, -5.9, 6.0, 10.6);
+
+    ctx.fillStyle = sp.energyHi;
+    ctx.fillRect(-1.3, -4.4, 2.6, 7.6);
+
+    // Đèn chấm tín hiệu ở góc phải
+    ctx.fillStyle = sp.led;
+    ctx.fillRect(6.0, -4.3, 2.0, 1.6);
+    ctx.restore();
+    return;
+  }
   ctx.save();
   ctx.globalAlpha = alpha;
   ctx.translate(x, y);
@@ -3143,6 +3411,75 @@ function drawSparseBillsBed(ctx, cx, baseY, mix, outlineCol, clock = 0, layer = 
 function drawLeatherWalletMini(ctx, x, y, rot, outlineCol, scale = 1, alpha = 1) {
   if (alpha <= 0.02 || scale <= 0.05) return;
   const effScale = Math.max(0.32, scale);
+  if (isSciFiSurface()) {
+    const sp = getSciFiPropPalette();
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.translate(x, y);
+    ctx.rotate(rot);
+    ctx.scale(effScale, effScale);
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+
+    // Nắp trên khe ví lạnh mở hé (trống rỗng)
+    ctx.fillStyle = sp.metalDark;
+    ctx.strokeStyle = outlineCol;
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.moveTo(-10.2, -3.2);
+    ctx.lineTo(-10.2, -6.8);
+    ctx.lineTo(-8.2, -8.4);
+    ctx.lineTo(8.2, -8.4);
+    ctx.lineTo(10.2, -6.8);
+    ctx.lineTo(10.2, -3.2);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Khe chip rỗng có viền đỏ báo hết credit
+    ctx.fillStyle = `rgba(${sp.ledRgb}, 0.25)`;
+    ctx.fillRect(-7.8, -6.4, 15.6, 2.4);
+
+    // Thân ví lạnh hợp kim đen vát 2 góc dưới 45°
+    const wG = ctx.createLinearGradient(-10, -4, 10, 5);
+    wG.addColorStop(0, sp.metalLight);
+    wG.addColorStop(0.55, sp.metal);
+    wG.addColorStop(1, sp.metalDark);
+    ctx.fillStyle = wG;
+    ctx.strokeStyle = outlineCol;
+    ctx.lineWidth = 1.45;
+    ctx.beginPath();
+    ctx.moveTo(-10.6, -3.2);
+    ctx.lineTo(10.6, -3.2);
+    ctx.lineTo(10.6, 2.6);
+    ctx.lineTo(8.6, 4.6);
+    ctx.lineTo(-8.6, 4.6);
+    ctx.lineTo(-10.6, 2.6);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Màn hình LED mini trên ví lạnh báo 0 credit (nhấp nháy đỏ)
+    ctx.fillStyle = "#08090B";
+    ctx.fillRect(-7.2, -1.6, 10.6, 4.6);
+    const blinkOn = Math.sin((typeof budgetCat !== "undefined" ? budgetCat.clock : 0) * 8) > -0.25;
+    ctx.strokeStyle = sp.led;
+    ctx.lineWidth = 1.1;
+    if (blinkOn) {
+      // Ký hiệu "0" & vạch cảnh báo cạn kiệt
+      ctx.strokeRect(-5.6, -0.7, 2.8, 2.8);
+      ctx.fillStyle = sp.led;
+      ctx.fillRect(-1.2, 0.2, 3.4, 1.1);
+    }
+
+    // Chốt khóa LED đỏ bên phải ví lạnh
+    ctx.fillStyle = sp.led;
+    ctx.fillRect(5.2, -1.1, 3.2, 3.6);
+    ctx.fillStyle = sp.core;
+    ctx.fillRect(6.1, -0.2, 1.4, 1.8);
+    ctx.restore();
+    return;
+  }
   ctx.save();
   ctx.globalAlpha = alpha;
   ctx.translate(x, y);
@@ -3205,6 +3542,45 @@ function drawThinCashMini(ctx, x, y, rot, outlineCol, scale = 1, alpha = 1, flut
   if (alpha <= 0.02 || scale <= 0.05) return;
   const effScale = Math.max(0.32, scale);
   const flap = Math.sin(flutter) * 0.9;
+  if (isSciFiSurface()) {
+    const sp = getSciFiPropPalette();
+    const bob = Math.sin(flutter) * 0.55;
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.translate(x, y + bob * 0.35);
+    ctx.rotate(rot + bob * 0.04);
+    ctx.scale(effScale, effScale);
+
+    // 1 thẻ Credit mỏng bằng titan đen vát góc (sắp cạn năng lượng)
+    ctx.fillStyle = sp.metal;
+    ctx.strokeStyle = outlineCol;
+    ctx.lineWidth = 1.3;
+    ctx.beginPath();
+    ctx.moveTo(-6.8, -2.5);
+    ctx.lineTo(8.4, -2.5);
+    ctx.lineTo(8.4, 1.1);
+    ctx.lineTo(6.8, 2.7);
+    ctx.lineTo(-8.4, 2.7);
+    ctx.lineTo(-8.4, -0.9);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // 3 vạch năng lượng nhưng chỉ còn đúng 1 vạch cam/đỏ nhấp nháy yếu!
+    const lowBlink = 0.5 + 0.5 * Math.sin(flutter * 1.8);
+    ctx.fillStyle = sp.warn;
+    ctx.globalAlpha = alpha * (0.45 + 0.55 * lowBlink);
+    ctx.fillRect(-6.4, -1.1, 3.0, 2.4);
+    ctx.globalAlpha = alpha * 0.28;
+    ctx.fillStyle = sp.rim;
+    ctx.fillRect(-2.4, -1.1, 3.0, 2.4);
+    ctx.fillRect(1.6, -1.1, 3.0, 2.4);
+    ctx.globalAlpha = alpha;
+    ctx.fillStyle = sp.led;
+    ctx.fillRect(5.6, -1.1, 1.6, 2.4);
+    ctx.restore();
+    return;
+  }
   ctx.save();
   ctx.globalAlpha = alpha;
   ctx.translate(x, y);
@@ -3246,6 +3622,126 @@ function drawThinCashMini(ctx, x, y, rot, outlineCol, scale = 1, alpha = 1, flut
 function drawNoodleCupMini(ctx, x, y, rot, outlineCol, scale = 1, alpha = 1, clock = 0, slurpLift = 0, noodleDir = 1) {
   if (alpha <= 0.02 || scale <= 0.05) return;
   const effScale = Math.max(0.32, scale);
+  if (isSciFiSurface()) {
+    const sp = getSciFiPropPalette();
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.translate(x, y);
+    ctx.rotate(rot);
+    ctx.scale(effScale, effScale);
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+
+    // Hơi nhiệt mỏng bốc lên từ hộp khẩu phần tự hâm nóng
+    for (let s = 0; s < 2; s++) {
+      const spP = ((clock * 1.0) + s * 0.5) % 1;
+      const sx = (s === 0 ? -2.6 : 2.6) + Math.sin(spP * Math.PI * 2 + s) * 0.9;
+      const sy = -7.2 - spP * 9.0;
+      const sa = Math.sin(spP * Math.PI) * 0.62;
+      if (sa > 0.04) {
+        ctx.strokeStyle = `rgba(${sp.ledRgb}, ${sa.toFixed(2)})`;
+        ctx.lineWidth = 1.0;
+        ctx.beginPath();
+        ctx.moveTo(sx, sy + 2.8);
+        ctx.lineTo(sx, sy - 2.2);
+        ctx.stroke();
+      }
+    }
+
+    // Miệng hộp khẩu phần phát sáng sợi dinh dưỡng vàng nóng
+    ctx.fillStyle = "#FFD65C";
+    ctx.strokeStyle = outlineCol;
+    ctx.lineWidth = 1.1;
+    ctx.beginPath();
+    ctx.ellipse(0, -4.6, 5.6, 2.2, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // Sợi mì kéo lên bằng ĐÔI ĐŨA LASER ĐỎ hiện đại!
+    if (slurpLift > 0.06) {
+      const endX = noodleDir * (2.6 + slurpLift * 12.8);
+      const endY = -5.4 + slurpLift * 3.1;
+      const ctrlX = noodleDir * (1.8 + slurpLift * 6.2);
+      const ctrlY = -7.0 - slurpLift * 3.4;
+      ctx.strokeStyle = "#FFD04D";
+      ctx.lineWidth = 1.4;
+      [-1.2, 1.1].forEach((ox, idx) => {
+        ctx.beginPath();
+        ctx.moveTo(ox, -4.8);
+        ctx.quadraticCurveTo(
+          ctrlX + (idx === 0 ? -0.8 : 0.8),
+          ctrlY + (idx === 0 ? -0.5 : 0.7),
+          endX,
+          endY + (idx === 0 ? -0.4 : 0.5)
+        );
+        ctx.stroke();
+      });
+      // Đôi đũa LED Laser đỏ
+      const gripX = noodleDir * (2.4 + slurpLift * 5.2);
+      const gripY = -6.8 - slurpLift * 2.1;
+      ctx.strokeStyle = sp.led;
+      ctx.lineWidth = 1.45;
+      ctx.beginPath();
+      ctx.moveTo(gripX + noodleDir * 6.0, gripY - 3.0);
+      ctx.lineTo(gripX - noodleDir * 2.4, gripY + 0.6);
+      ctx.moveTo(gripX + noodleDir * 6.2, gripY - 1.2);
+      ctx.lineTo(gripX - noodleDir * 2.2, gripY + 1.3);
+      ctx.stroke();
+      ctx.strokeStyle = sp.core;
+      ctx.lineWidth = 0.6;
+      ctx.stroke();
+    }
+
+    // Thân hộp khẩu phần hợp kim vát cạnh (Cyber Ration Pod)
+    const podG = ctx.createLinearGradient(-7, -4, 7, 7);
+    podG.addColorStop(0, sp.metalLight);
+    podG.addColorStop(0.5, sp.metal);
+    podG.addColorStop(1, sp.metalDark);
+    ctx.fillStyle = podG;
+    ctx.strokeStyle = outlineCol;
+    ctx.lineWidth = 1.35;
+    ctx.beginPath();
+    ctx.moveTo(-6.6, -4.4);
+    ctx.lineTo(6.6, -4.4);
+    ctx.lineTo(5.2, 5.4);
+    ctx.lineTo(3.8, 6.8);
+    ctx.lineTo(-3.8, 6.8);
+    ctx.lineTo(-5.2, 5.4);
+    ctx.closePath();
+    ctx.fill();
+
+    // Dải đèn báo nhiệt LED đỏ-cam & vạch đo khẩu phần trên thân hộp
+    ctx.save();
+    ctx.clip();
+    ctx.fillStyle = sp.led;
+    ctx.fillRect(-7.5, -1.2, 15.0, 3.0);
+    ctx.fillStyle = sp.core;
+    ctx.fillRect(-4.6, -0.3, 5.2, 1.1);
+    ctx.fillStyle = sp.metalDark;
+    ctx.fillRect(1.8, -0.5, 2.8, 1.5);
+    ctx.restore();
+
+    ctx.strokeStyle = outlineCol;
+    ctx.lineWidth = 1.35;
+    ctx.beginPath();
+    ctx.moveTo(-6.6, -4.4);
+    ctx.lineTo(6.6, -4.4);
+    ctx.lineTo(5.2, 5.4);
+    ctx.lineTo(3.8, 6.8);
+    ctx.lineTo(-3.8, 6.8);
+    ctx.lineTo(-5.2, 5.4);
+    ctx.closePath();
+    ctx.stroke();
+
+    // Vành miệng hợp kim vát góc
+    ctx.fillStyle = sp.rim;
+    ctx.strokeStyle = outlineCol;
+    ctx.lineWidth = 1.2;
+    ctx.fillRect(-7.2, -5.5, 14.4, 1.9);
+    ctx.strokeRect(-7.2, -5.5, 14.4, 1.9);
+    ctx.restore();
+    return;
+  }
   ctx.save();
   ctx.globalAlpha = alpha;
   ctx.translate(x, y);
@@ -4307,15 +4803,23 @@ function ensureBudgetCatLoop() {
 
           const dustSpread = [-5.0, -1.6, 1.8, 5.0];
           const mouthBaseY = wy + 6.4;
+          const isSfDust = isSciFiSurface();
+          const sfDustRgb = isSfDust ? getSciFiPropPalette().ledRgb : "155, 148, 138";
           for (let d = 0; d < dustSpread.length; d++) {
             const dp = ((elapsed * 1.95) + d * 0.25) % 1;
             const dx = wx + dustSpread[d] + Math.sin(dp * 5.0 + d * 1.9) * 0.75;
             const dy = mouthBaseY + (0.35 * dp + 0.65 * dp * dp) * 10.6;
-            const dAlpha = Math.sin(dp * Math.PI) * 0.76 * shakeEnv;
-            ctx.fillStyle = `rgba(155, 148, 138, ${dAlpha.toFixed(2)})`;
-            ctx.beginPath();
-            ctx.arc(dx, dy, d % 2 === 0 ? 1.2 : 0.95, 0, Math.PI * 2);
-            ctx.fill();
+            const dAlpha = Math.sin(dp * Math.PI) * 0.82 * shakeEnv;
+            if (isSfDust) {
+              ctx.fillStyle = d % 2 === 0 ? `rgba(${sfDustRgb}, ${dAlpha.toFixed(2)})` : `rgba(180, 195, 210, ${dAlpha.toFixed(2)})`;
+              const sz = d % 2 === 0 ? 2.1 : 1.6;
+              ctx.fillRect(dx - sz * 0.5, dy - sz * 0.5, sz, sz);
+            } else {
+              ctx.fillStyle = `rgba(155, 148, 138, ${dAlpha.toFixed(2)})`;
+              ctx.beginPath();
+              ctx.arc(dx, dy, d % 2 === 0 ? 1.2 : 0.95, 0, Math.PI * 2);
+              ctx.fill();
+            }
           }
         }
 
@@ -4674,40 +5178,44 @@ function ensureHunterCatLoop() {
         },
       });
 
-      // Laptop mini đặt ngay trước mặt bé mèo (bên phải)
+      // Laptop mini (hoặc Bàn phím + Màn hình Hologram LED đỏ bay lơ lửng khi ở theme Phi thuyền)
       const lx = cx + 22;
       const ly = groundY + 3.2;
       ctx.save();
-      // Đế bàn phím laptop
-      ctx.fillStyle = "#525866";
-      ctx.strokeStyle = "#24262E";
-      ctx.lineWidth = 1.5;
-      ctx.beginPath();
-      ctx.rect(lx - 2, ly - 3.2, 16, 3.2);
-      ctx.fill();
-      ctx.stroke();
+      if (isSciFiSurface()) {
+        drawSciFiHoloTerminal(ctx, lx, ly, hunterCat.clock, leftSlap, rightSlap, isCeleb);
+      } else {
+        // Đế bàn phím laptop
+        ctx.fillStyle = "#525866";
+        ctx.strokeStyle = "#24262E";
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.rect(lx - 2, ly - 3.2, 16, 3.2);
+        ctx.fill();
+        ctx.stroke();
 
-      // Màn hình laptop nghiêng nhẹ phát sáng xanh dịu
-      ctx.fillStyle = "#2E333E";
-      ctx.beginPath();
-      ctx.moveTo(lx + 11.5, ly - 3.2);
-      ctx.lineTo(lx + 15.5, ly - 15.5);
-      ctx.lineTo(lx + 18.2, ly - 15.0);
-      ctx.lineTo(lx + 14.2, ly - 3.2);
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
+        // Màn hình laptop nghiêng nhẹ phát sáng xanh dịu
+        ctx.fillStyle = "#2E333E";
+        ctx.beginPath();
+        ctx.moveTo(lx + 11.5, ly - 3.2);
+        ctx.lineTo(lx + 15.5, ly - 15.5);
+        ctx.lineTo(lx + 18.2, ly - 15.0);
+        ctx.lineTo(lx + 14.2, ly - 3.2);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
 
-      // Ánh sáng hắt từ màn hình laptop lên mặt bé mèo
-      const glowA = 0.14 + 0.08 * Math.sin(hunterCat.clock * 14);
-      ctx.fillStyle = `rgba(120, 215, 255, ${glowA.toFixed(3)})`;
-      ctx.beginPath();
-      ctx.moveTo(lx + 12, ly - 14);
-      ctx.lineTo(lx - 4, ly - 19);
-      ctx.lineTo(lx - 4, ly - 3);
-      ctx.lineTo(lx + 11, ly - 3);
-      ctx.closePath();
-      ctx.fill();
+        // Ánh sáng hắt từ màn hình laptop lên mặt bé mèo
+        const glowA = 0.14 + 0.08 * Math.sin(hunterCat.clock * 14);
+        ctx.fillStyle = `rgba(120, 215, 255, ${glowA.toFixed(3)})`;
+        ctx.beginPath();
+        ctx.moveTo(lx + 12, ly - 14);
+        ctx.lineTo(lx - 4, ly - 19);
+        ctx.lineTo(lx - 4, ly - 3);
+        ctx.lineTo(lx + 11, ly - 3);
+        ctx.closePath();
+        ctx.fill();
+      }
 
       // Tim bay lên khi xoa đầu bé mèo thợ săn
       if (isPet) {
@@ -4849,37 +5357,41 @@ function startModalCelebrateCat() {
       },
     });
 
-    // Laptop mini đặt ngay bên cạnh lúc bé mèo ăn mừng săn thành công!
+    // Laptop mini (hoặc Hologram LED đỏ bay ở theme Phi thuyền) đặt ngay bên cạnh lúc ăn mừng!
     const lx = catX + 24;
     const ly = groundY + 3.0;
     ctx.save();
-    ctx.fillStyle = "#525866";
-    ctx.strokeStyle = "#24262E";
-    ctx.lineWidth = 1.5;
-    ctx.beginPath();
-    ctx.rect(lx - 2, ly - 3.2, 16, 3.2);
-    ctx.fill();
-    ctx.stroke();
+    if (isSciFiSurface()) {
+      drawSciFiHoloTerminal(ctx, lx, ly, clock, 1, 1, true);
+    } else {
+      ctx.fillStyle = "#525866";
+      ctx.strokeStyle = "#24262E";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.rect(lx - 2, ly - 3.2, 16, 3.2);
+      ctx.fill();
+      ctx.stroke();
 
-    ctx.fillStyle = "#2E333E";
-    ctx.beginPath();
-    ctx.moveTo(lx + 11.5, ly - 3.2);
-    ctx.lineTo(lx + 15.5, ly - 15.5);
-    ctx.lineTo(lx + 18.2, ly - 15.0);
-    ctx.lineTo(lx + 14.2, ly - 3.2);
-    ctx.closePath();
-    ctx.fill();
-    ctx.stroke();
+      ctx.fillStyle = "#2E333E";
+      ctx.beginPath();
+      ctx.moveTo(lx + 11.5, ly - 3.2);
+      ctx.lineTo(lx + 15.5, ly - 15.5);
+      ctx.lineTo(lx + 18.2, ly - 15.0);
+      ctx.lineTo(lx + 14.2, ly - 3.2);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
 
-    const glowA = 0.14 + 0.08 * Math.sin(clock * 10);
-    ctx.fillStyle = `rgba(120, 215, 255, ${glowA.toFixed(3)})`;
-    ctx.beginPath();
-    ctx.moveTo(lx + 12, ly - 14);
-    ctx.lineTo(lx - 3, ly - 19);
-    ctx.lineTo(lx - 3, ly - 3);
-    ctx.lineTo(lx + 11, ly - 3);
-    ctx.closePath();
-    ctx.fill();
+      const glowA = 0.14 + 0.08 * Math.sin(clock * 10);
+      ctx.fillStyle = `rgba(120, 215, 255, ${glowA.toFixed(3)})`;
+      ctx.beginPath();
+      ctx.moveTo(lx + 12, ly - 14);
+      ctx.lineTo(lx - 3, ly - 19);
+      ctx.lineTo(lx - 3, ly - 3);
+      ctx.lineTo(lx + 11, ly - 3);
+      ctx.closePath();
+      ctx.fill();
+    }
     ctx.restore();
 
     // Tia lấp lánh ✧ ăn mừng 2 bên đầu
@@ -5007,24 +5519,53 @@ function mountSearchMagnifierCat(container) {
       drawPettingHeartsOverlay(ctx, x, 20, clock);
     }
 
-    // Kính lúp đưa ra phía trước mặt mèo
+    // Kính lúp (hoặc Máy quét Radar Hologram LED đỏ khi ở theme Phi thuyền)
     const gx = x + (pauseT > 0 ? 18 : dir * 21);
     const gy = 34 + Math.sin(clock * 4) * 1.2;
     ctx.save();
     ctx.translate(gx, gy);
-    ctx.strokeStyle = "#5A4636";
-    ctx.lineWidth = 2.4;
-    ctx.beginPath();
-    ctx.moveTo(dir * 3, 4);
-    ctx.lineTo(dir * 7, 10);
-    ctx.stroke();
-    ctx.fillStyle = "rgba(180, 232, 255, 0.45)";
-    ctx.strokeStyle = "#3A3F4B";
-    ctx.lineWidth = 1.8;
-    ctx.beginPath();
-    ctx.arc(0, 0, 6.2, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
+    if (isSciFiSurface()) {
+      const sp = getSciFiPropPalette();
+      ctx.strokeStyle = sp.metal;
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.moveTo(dir * 3, 4);
+      ctx.lineTo(dir * 7, 10);
+      ctx.stroke();
+
+      ctx.fillStyle = `rgba(${sp.ledRgb}, 0.24)`;
+      ctx.strokeStyle = sp.led;
+      ctx.lineWidth = 1.65;
+      ctx.beginPath();
+      ctx.arc(0, 0, 6.2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // Tâm ngắm laser crosshair quét trong kính
+      const sw = Math.sin(clock * 6) * 3.2;
+      ctx.strokeStyle = sp.core;
+      ctx.lineWidth = 0.9;
+      ctx.beginPath();
+      ctx.moveTo(-4.2, sw * 0.5);
+      ctx.lineTo(4.2, sw * 0.5);
+      ctx.moveTo(0, -3.5);
+      ctx.lineTo(0, 3.5);
+      ctx.stroke();
+    } else {
+      ctx.strokeStyle = "#5A4636";
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.moveTo(dir * 3, 4);
+      ctx.lineTo(dir * 7, 10);
+      ctx.stroke();
+      ctx.fillStyle = "rgba(180, 232, 255, 0.45)";
+      ctx.strokeStyle = "#3A3F4B";
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.arc(0, 0, 6.2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    }
     ctx.restore();
 
     // Dấu ? ngố tàu khi dừng lại ngẩng đầu tìm
@@ -8274,4 +8815,4 @@ document.addEventListener(
   },
   { passive: false }
 );
-/* tusach-extras-v41 */
+/* tusach-extras-v42 */
