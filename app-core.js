@@ -3407,7 +3407,7 @@ window.addEventListener(
   { passive: true }
 );
 
-// 3 Bảng màu gốc (Giấy ấm, Đèn bàn, Xanh đêm) + Tên vùng / khung cảnh riêng theo từng Chủ đề phim
+// 3 Bảng màu gốc (Giấy ấm, Đèn bàn, Xanh đêm) + Khung cảnh riêng cho từng chủ đề Phim (Harry Potter có đủ 4 nhà!)
 const THEME_LIST = [
   { id: "light", label: "Giấy ấm", bg: "#FBF4E2", dot: "#F2D7A4", ink: "#3B2818", dark: false },
   { id: "dark", label: "Đèn bàn", bg: "#141312", dot: "#2A2622", ink: "#EDEAE3", dark: true },
@@ -3419,29 +3419,28 @@ const SURFACE_LIST = [
   { id: "glass", label: "Kính lõm", group: "style" },
   { id: "emboss", label: "Dập nổi", group: "style" },
   { id: "manga", label: "Bóng cứng", group: "style" },
-  { id: "scifi", label: "Phi thuyền", group: "movie" },
-  { id: "wizard", label: "Phù thủy", group: "movie" },
-  { id: "lotr", label: "Trung Địa", group: "movie" },
+  { id: "scifi", label: "Phi thuyền", group: "style" },
+  { id: "wizard", label: "Harry Potter", group: "movie" },
+  { id: "lotr", label: "Lord of the Rings", group: "movie" },
 ];
 
 const SURFACE_THEME_PALETTES = {
-  lotr: {
-    groupLabel: "Vùng đất (Trung Địa)",
-    light: { label: "The Shire", bg: "#ECE6D4", dot: "#2C6E44", ink: "#1E2820" },
-    dark: { label: "Mordor", bg: "#0D0A09", dot: "#E47A26", ink: "#FFCB6B" },
-    midnight: { label: "Rivendell", bg: "#060D1A", dot: "#8BC2F5", ink: "#ECF4FD" },
-  },
   wizard: {
-    groupLabel: "Khung cảnh (Phù thủy)",
-    light: { label: "Đạo tặc", bg: "#EAE0C6", dot: "#B8862E", ink: "#2A190F" },
-    dark: { label: "Gryffindor", bg: "#130C09", dot: "#A8282D", ink: "#F4D284" },
-    midnight: { label: "Thiên văn", bg: "#070D1B", dot: "#3B6DB8", ink: "#ECF3FC" },
+    groupLabel: "4 Nhà Hogwarts (Harry Potter)",
+    items: [
+      { id: "dark", label: "Gryffindor", bg: "#1B090C", dot: "#B8232A", ink: "#F5CA5C", dark: true },
+      { id: "emerald", label: "Slytherin", bg: "#07150F", dot: "#1E7F4E", ink: "#DCE9EE", dark: true },
+      { id: "midnight", label: "Ravenclaw", bg: "#070E1F", dot: "#255BB2", ink: "#E6B46A", dark: true },
+      { id: "light", label: "Hufflepuff", bg: "#F4E2A6", dot: "#E6AE1E", ink: "#211B12", dark: false },
+    ],
   },
-  scifi: {
-    groupLabel: "Khoang tàu (Phi thuyền)",
-    light: { label: "Quỹ đạo", bg: "#DAE2EC", dot: "#D92626", ink: "#121A26" },
-    dark: { label: "Chiến hạm", bg: "#0B0E14", dot: "#FF6B24", ink: "#ECF1F8" },
-    midnight: { label: "Tinh vân", bg: "#050A14", dot: "#FF2E54", ink: "#EAF3FF" },
+  lotr: {
+    groupLabel: "Vùng đất (Lord of the Rings)",
+    items: [
+      { id: "light", label: "The Shire", bg: "#ECE6D4", dot: "#2C6E44", ink: "#1E2820", dark: false },
+      { id: "dark", label: "Mordor", bg: "#0D0A09", dot: "#E47A26", ink: "#FFCB6B", dark: true },
+      { id: "midnight", label: "Rivendell", bg: "#060D1A", dot: "#8BC2F5", ink: "#ECF4FD", dark: true },
+    ],
   },
 };
 
@@ -3449,16 +3448,21 @@ function getUiSurfaceId(raw = state?.uiSurface) {
   return SURFACE_LIST.some((s) => s.id === raw) ? raw : "classic";
 }
 
-function getThemeInfo(id = state.theme, surfaceId = null) {
-  const base = THEME_LIST.find((t) => t.id === id) || THEME_LIST[0];
-  const sf = getUiSurfaceId(surfaceId || state?.uiSurface);
-  const custom = SURFACE_THEME_PALETTES[sf]?.[base.id];
-  return custom ? { ...base, ...custom } : base;
-}
-
 function getThemeListForSurface(surfaceId = null) {
   const sf = getUiSurfaceId(surfaceId || state?.uiSurface);
-  return THEME_LIST.map((t) => getThemeInfo(t.id, sf));
+  const pal = SURFACE_THEME_PALETTES[sf];
+  return pal && Array.isArray(pal.items) ? pal.items : THEME_LIST;
+}
+
+function getThemeInfo(id = state.theme, surfaceId = null) {
+  const sf = getUiSurfaceId(surfaceId || state?.uiSurface);
+  const list = getThemeListForSurface(sf);
+  const hit = list.find((t) => t.id === id);
+  if (hit) return hit;
+  if (id === "emerald") {
+    return list.find((t) => t.id === "dark") || list[0];
+  }
+  return list[0];
 }
 
 function getThemeGroupLabel(surfaceId = null) {
@@ -3483,8 +3487,13 @@ function isDarkTheme() {
 function syncMetaThemeColor() {
   const meta = document.getElementById("metaThemeColor");
   if (!meta) return;
-  const info = getThemeInfo();
-  meta.setAttribute("content", info.bg);
+  const sf = getUiSurfaceId();
+  const info = getThemeInfo(state.theme, sf);
+  let col = info.bg;
+  if (sf === "scifi") {
+    col = info.id === "dark" ? "#0B0E14" : info.id === "midnight" ? "#050A14" : "#DAE2EC";
+  }
+  meta.setAttribute("content", col);
 }
 
 function syncThemeButtonUI() {
@@ -3499,8 +3508,14 @@ function syncThemeButtonUI() {
 
 function applyUiSurface() {
   const sf = getUiSurfaceId();
+  const info = getThemeInfo(state.theme, sf);
+  if (state.theme !== info.id) {
+    state.theme = info.id;
+  }
   document.documentElement.setAttribute("data-surface", sf);
+  document.documentElement.setAttribute("data-theme", info.id);
   window._cachedSurface = sf;
+  window._cachedTheme = info.id;
   syncThemeButtonUI();
   syncMetaThemeColor();
   if (typeof window._syncNoriSurfaceCache === "function") window._syncNoriSurfaceCache();
@@ -3510,7 +3525,11 @@ function applyUiSurface() {
 }
 
 function applyTheme() {
-  const info = getThemeInfo();
+  const sf = getUiSurfaceId();
+  const info = getThemeInfo(state.theme, sf);
+  if (state.theme !== info.id) {
+    state.theme = info.id;
+  }
   document.documentElement.setAttribute("data-theme", info.id);
   window._cachedTheme = info.id;
   applyUiSurface();
@@ -8711,4 +8730,4 @@ function openImageLightbox(imgSrc, caption, onBack = null, opts = null) {
     }
   });
 }
-/* tusach-core-v41 */
+/* tusach-core-v42 */

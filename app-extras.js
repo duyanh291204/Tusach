@@ -1206,7 +1206,7 @@ function drawNoriScene() {
   const ctx = _catCtx || (_catCtx = catCanvas.getContext("2d", { alpha: true }));
   const w = nori.w;
   const h = nori.h;
-  const isDark = state.theme === "dark" || state.theme === "midnight";
+  const isDark = typeof isDarkTheme === "function" ? isDarkTheme() : (state.theme === "dark" || state.theme === "midnight" || state.theme === "emerald");
   const pal = CAT_COLORS[getNoriColorKey()] || CAT_COLORS.blue;
   const outlineCol = isDark ? pal.inkDark : pal.ink;
   const groundY = 37.5; // khung gọn sát ngay mép trên thanh Tất cả / Truyện / Sách
@@ -1864,8 +1864,9 @@ tabButtons.forEach((btn, idx) => {
 });
 
 document.getElementById("themeBtn").addEventListener("click", (e) => {
-  const curIdx = THEME_LIST.findIndex((t) => t.id === state.theme);
-  const nextTheme = getThemeInfo(THEME_LIST[(curIdx + 1) % THEME_LIST.length].id);
+  const list = typeof getThemeListForSurface === "function" ? getThemeListForSurface() : THEME_LIST;
+  const curIdx = list.findIndex((t) => t.id === state.theme);
+  const nextTheme = list[(curIdx + 1) % list.length] || list[0];
   SFX.lamp(nextTheme.dark);
   triggerThemeWash(e.currentTarget, nextTheme.dark);
   state.theme = nextTheme.id;
@@ -2563,32 +2564,36 @@ function getWizardPropPalette() {
   const c = _ensureNoriSurfCache();
   if (c.wizardPal) return c.wizardPal;
   const th = c.theme || "light";
-  const isMid = th === "midnight";
-  const isDark = th === "dark";
+  const isMid = th === "midnight";   // Ravenclaw (Sapphire & Bronze)
+  const isEme = th === "emerald";    // Slytherin (Emerald & Silver)
+  const isDark = th === "dark";      // Gryffindor (Scarlet & Gold)
+  const isHuff = !isMid && !isEme && !isDark; // Hufflepuff (Honey Gold & Charcoal)
   c.wizardPal = {
     isMid,
+    isEme,
     isDark,
-    scarfA: isMid ? "#1E4480" : "#7E1B20",       // Ravenclaw sapphire / Gryffindor wine crimson
-    scarfB: isMid ? "#D4A458" : "#ECC048",       // Bronze / Gold
-    hatFill: isMid ? "#14223B" : isDark ? "#261A15" : "#2D1E18",
-    hatShade: isMid ? "#0B1424" : "#18100C",
-    hatBand: isMid ? "#CE9C50" : "#7E1B20",
-    gold: isMid ? "#D8AE64" : "#E5B446",
-    goldHi: isMid ? "#FFF2D2" : "#FFF6CC",
-    goldDark: isMid ? "#8E682B" : "#9B6A18",
-    wax: isMid ? "#285399" : "#A61E24",
-    waxHi: isMid ? "#5E8EE0" : "#E04A4F",
-    parchment: isMid ? "#E9DFC9" : "#F6EBD0",
-    parchmentEdge: isMid ? "#B6A586" : "#C5A875",
-    magic: isMid ? "#B8DEFF" : "#FFE074",
-    magicRgb: isMid ? "184, 222, 255" : "255, 214, 102",
-    lumos: isMid ? "#E8F6FF" : "#FFF8D8",
-    wand: isMid ? "#4A3224" : "#5D371F",
-    wandHi: isMid ? "#846048" : "#92603E",
-    cauldron: isMid ? "#1C2432" : "#252120",
-    cauldronHi: isMid ? "#3D4C64" : "#4A413D",
-    pouch: isMid ? "#243759" : "#6D2323",
-    pouchDark: isMid ? "#142038" : "#441414",
+    isHuff,
+    scarfA: isEme ? "#176B41" : isMid ? "#1E4A8E" : isHuff ? "#EAB422" : "#8F1B22",
+    scarfB: isEme ? "#D8E7EC" : isMid ? "#D8A254" : isHuff ? "#231D16" : "#F0C348",
+    hatFill: isEme ? "#0F241A" : isMid ? "#14223B" : isHuff ? "#241E17" : "#2E1315",
+    hatShade: isEme ? "#08140E" : isMid ? "#0B1424" : isHuff ? "#14100C" : "#1A0A0B",
+    hatBand: isEme ? "#1D7F4E" : isMid ? "#CE9C50" : isHuff ? "#E8B224" : "#9E1F26",
+    gold: isEme ? "#C6DADF" : isMid ? "#D8AE64" : isHuff ? "#EAB626" : "#ECC048",
+    goldHi: isEme ? "#F2FAFC" : isMid ? "#FFF2D2" : isHuff ? "#FFF6C8" : "#FFF6CC",
+    goldDark: isEme ? "#6A8A92" : isMid ? "#8E682B" : isHuff ? "#9E720C" : "#9B6A18",
+    wax: isEme ? "#186E43" : isMid ? "#285399" : isHuff ? "#2A231A" : "#B02026",
+    waxHi: isEme ? "#38B274" : isMid ? "#5E8EE0" : isHuff ? "#524634" : "#E6464C",
+    parchment: isEme ? "#E2EFE8" : isMid ? "#E9DFC9" : "#F8EBC8",
+    parchmentEdge: isEme ? "#98B8A8" : isMid ? "#B6A586" : "#C9A55C",
+    magic: isEme ? "#98F2C4" : isMid ? "#B8DEFF" : isHuff ? "#FFE26E" : "#FFD96A",
+    magicRgb: isEme ? "138, 236, 186" : isMid ? "184, 222, 255" : isHuff ? "255, 214, 72" : "255, 204, 92",
+    lumos: isEme ? "#E8FFF3" : isMid ? "#E8F6FF" : "#FFF8D4",
+    wand: isEme ? "#2C3832" : isMid ? "#4A3224" : "#5D371F",
+    wandHi: isEme ? "#5D756A" : isMid ? "#846048" : "#92603E",
+    cauldron: isEme ? "#16241E" : isMid ? "#1C2432" : "#252120",
+    cauldronHi: isEme ? "#314E40" : isMid ? "#3D4C64" : "#4A413D",
+    pouch: isEme ? "#174B32" : isMid ? "#243759" : isHuff ? "#382F22" : "#7A1C20",
+    pouchDark: isEme ? "#0C2B1C" : isMid ? "#142038" : isHuff ? "#1E1912" : "#4A0F12",
   };
   return c.wizardPal;
 }
@@ -10567,4 +10572,4 @@ document.addEventListener(
   },
   { passive: false }
 );
-/* tusach-extras-v52 */
+/* tusach-extras-v53 */

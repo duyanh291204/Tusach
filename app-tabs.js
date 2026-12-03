@@ -2631,28 +2631,83 @@ function buildCabinetStaticBgUrl(themeId, stageW, stageH, surfaceId) {
   }
 
   if (surf === "wizard") {
-    // Nội thất Đại Sảnh Đường Hogwarts: Cửa sổ vòm nhọn Gothic + Bảo bối Tử thần + Blend ánh sáng mềm (bỏ hoàn toàn nến!) + Chậu Tưởng Ký Pensieve
-    const wallTop = isDark ? "#110B08" : isMid ? "#060B16" : "#241710";
-    const wallMid = isDark ? "#1B120D" : isMid ? "#0C1526" : "#332015";
-    const wallBot = isDark ? "#120B08" : isMid ? "#08101E" : "#22140D";
-    const pillarFill = isDark ? "#160F0B" : isMid ? "#0A1222" : "#2A1B12";
-    const pillarHi = isDark ? "rgba(255,214,132,0.16)" : isMid ? "rgba(186,222,255,0.18)" : "rgba(255,222,148,0.22)";
-    const archStroke = isDark ? "rgba(218,170,78,0.48)" : isMid ? "rgba(208,164,92,0.50)" : "rgba(214,166,76,0.56)";
-    const stoneBevel = isDark ? "rgba(0,0,0,0.68)" : isMid ? "rgba(2,5,14,0.72)" : "rgba(18,10,5,0.58)";
-    const magicRgb = isMid ? "174,220,255" : isDark ? "255,204,108" : "255,216,124";
-    const warmRgb = isMid ? "102,168,242" : isDark ? "216,136,48" : "228,158,56";
-    const goldHex = isMid ? "#D4A458" : isDark ? "#DEA94E" : "#D6A144";
+    // Nội thất 4 Nhà Hogwarts: Gryffindor (dark) · Slytherin (emerald) · Ravenclaw (midnight) · Hufflepuff (light)
+    // Mỗi nhà có kiến trúc cửa sổ Gothic, cờ treo 2 bên trụ đá, Chậu Tưởng Ký Pensieve & Logo Gia huy riêng ở trung tâm!
+    const houseId = key === "emerald" ? "slytherin" : key === "midnight" ? "ravenclaw" : key === "dark" ? "gryffindor" : "hufflepuff";
+    const hc =
+      houseId === "slytherin"
+        ? {
+            name: "SLYTHERIN",
+            wallTop: "#05110B", wallMid: "#0C2117", wallBot: "#05100A",
+            pillarFill: "#071810", pillarHi: "rgba(182,232,208,0.18)",
+            stoneLine: "rgba(164,226,196,0.055)",
+            archStroke: "rgba(196,220,228,0.56)", stoneBevel: "rgba(2,8,5,0.78)",
+            sky0: "#030D08", sky1: "#0B261A", sky2: "#164832",
+            gridStroke: "rgba(176,232,204,0.095)", mullion: "rgba(6,20,14,0.86)",
+            starCol: "rgba(214,248,232,0.78)",
+            magicRgb: "138,236,186", warmRgb: "38,158,104", coreCol: "rgba(232,255,244,0.92)",
+            metalHex: "#C8DCE2", metalHi: "#F0FAFC", metalDark: "#5A7680",
+            pri: "#16623C", priDark: "#0A331E", sec: "#D4E6EC",
+            bannerA: "#16623C", bannerB: "#C8DCE2",
+            fl0: "#04100A", fl1: "#0C2418", fl2: "#030A06",
+          }
+        : houseId === "ravenclaw"
+        ? {
+            name: "RAVENCLAW",
+            wallTop: "#050B18", wallMid: "#0C1832", wallBot: "#060D1D",
+            pillarFill: "#081226", pillarHi: "rgba(186,222,255,0.18)",
+            stoneLine: "rgba(180,214,255,0.05)",
+            archStroke: "rgba(218,168,94,0.56)", stoneBevel: "rgba(2,5,14,0.78)",
+            sky0: "#030714", sky1: "#0C1D42", sky2: "#193870",
+            gridStroke: "rgba(170,210,255,0.095)", mullion: "rgba(10,22,46,0.86)",
+            starCol: "rgba(228,244,255,0.86)",
+            magicRgb: "174,220,255", warmRgb: "92,154,238", coreCol: "rgba(245,252,255,0.92)",
+            metalHex: "#D8A256", metalHi: "#FAE0A8", metalDark: "#7C5620",
+            pri: "#1C4688", priDark: "#0D244C", sec: "#E2AE62",
+            bannerA: "#1C4688", bannerB: "#D8A256",
+            fl0: "#050C1C", fl1: "#0F2040", fl2: "#040814",
+          }
+        : houseId === "hufflepuff"
+        ? {
+            name: "HUFFLEPUFF",
+            wallTop: "#1F180D", wallMid: "#332714", wallBot: "#1B150B",
+            pillarFill: "#251D10", pillarHi: "rgba(255,224,116,0.22)",
+            stoneLine: "rgba(255,226,128,0.06)",
+            archStroke: "rgba(242,190,52,0.62)", stoneBevel: "rgba(14,10,4,0.74)",
+            sky0: "#1D160B", sky1: "#423212", sky2: "#7A5B14",
+            gridStroke: "rgba(255,224,116,0.10)", mullion: "rgba(24,18,10,0.84)",
+            starCol: "rgba(255,244,184,0.72)",
+            magicRgb: "255,218,86", warmRgb: "226,164,28", coreCol: "rgba(255,252,226,0.94)",
+            metalHex: "#F0BC32", metalHi: "#FFF2AE", metalDark: "#8A6208",
+            pri: "#EAB422", priDark: "#9E7208", sec: "#221D15",
+            bannerA: "#E8B020", bannerB: "#1F1A13",
+            fl0: "#19130A", fl1: "#2D2312", fl2: "#130E07",
+          }
+        : {
+            name: "GRYFFINDOR",
+            wallTop: "#160709", wallMid: "#280C10", wallBot: "#150608",
+            pillarFill: "#1E090C", pillarHi: "rgba(255,212,118,0.18)",
+            stoneLine: "rgba(255,216,142,0.05)",
+            archStroke: "rgba(240,192,76,0.58)", stoneBevel: "rgba(10,2,3,0.78)",
+            sky0: "#140609", sky1: "#3C0E14", sky2: "#6E1A1E",
+            gridStroke: "rgba(255,216,134,0.095)", mullion: "rgba(24,7,9,0.86)",
+            starCol: "rgba(255,238,186,0.74)",
+            magicRgb: "255,204,96", warmRgb: "212,72,54", coreCol: "rgba(255,250,224,0.94)",
+            metalHex: "#ECC048", metalHi: "#FFF1B2", metalDark: "#8C6014",
+            pri: "#9E1C22", priDark: "#5A0D11", sec: "#F2C652",
+            bannerA: "#9E1C22", bannerB: "#F0C24A",
+            fl0: "#140608", fl1: "#280D11", fl2: "#0E0406",
+          };
 
-    // 1. Nền tường đá & gỗ sồi cổ Đại Sảnh Đường
+    // 1. Nền tường đá lâu đài mang sắc thái riêng của Nhà
     const wg = ctx.createLinearGradient(0, 0, 0, fy);
-    wg.addColorStop(0, wallTop);
-    wg.addColorStop(0.55, wallMid);
-    wg.addColorStop(1, wallBot);
+    wg.addColorStop(0, hc.wallTop);
+    wg.addColorStop(0.55, hc.wallMid);
+    wg.addColorStop(1, hc.wallBot);
     ctx.fillStyle = wg;
     ctx.fillRect(0, 0, w, fy);
 
-    // Đường ghép đá lâu đài mờ tinh tế
-    ctx.strokeStyle = isMid ? "rgba(180,214,255,0.045)" : "rgba(255,228,176,0.05)";
+    ctx.strokeStyle = hc.stoneLine;
     ctx.lineWidth = 1;
     for (let y = 26; y < fy; y += 26) {
       ctx.beginPath();
@@ -2668,15 +2723,15 @@ function buildCabinetStaticBgUrl(themeId, stageW, stageH, surfaceId) {
       }
     }
 
-    // 2. Cửa sổ Vòm Nhọn Gothic ở trung tâm + khung chia ô kính & Huy hiệu Bảo bối Tử thần ở đỉnh hoa hồng
-    const tracePointedArch = (cx, topY, halfW, botY) => {
+    // 2. Cửa sổ Vòm Nhọn Gothic ở trung tâm
+    const tracePointedArch = (acx, topY, halfW, botY) => {
       const springY = topY + Math.min((botY - topY) * 0.44, halfW * 0.96);
       ctx.beginPath();
-      ctx.moveTo(cx - halfW, botY);
-      ctx.lineTo(cx - halfW, springY);
-      ctx.quadraticCurveTo(cx - halfW, topY + (springY - topY) * 0.24, cx, topY);
-      ctx.quadraticCurveTo(cx + halfW, topY + (springY - topY) * 0.24, cx + halfW, springY);
-      ctx.lineTo(cx + halfW, botY);
+      ctx.moveTo(acx - halfW, botY);
+      ctx.lineTo(acx - halfW, springY);
+      ctx.quadraticCurveTo(acx - halfW, topY + (springY - topY) * 0.24, acx, topY);
+      ctx.quadraticCurveTo(acx + halfW, topY + (springY - topY) * 0.24, acx + halfW, springY);
+      ctx.lineTo(acx + halfW, botY);
       ctx.closePath();
     };
 
@@ -2685,42 +2740,32 @@ function buildCabinetStaticBgUrl(themeId, stageW, stageH, surfaceId) {
     ctx.save();
     tracePointedArch(w * 0.5, archTop, archHW, fy);
     const skyG = ctx.createLinearGradient(0, archTop, 0, fy);
-    if (isMid) {
-      skyG.addColorStop(0, "#030713");
-      skyG.addColorStop(0.50, "#0A1630");
-      skyG.addColorStop(1, "#13264A");
-    } else if (isDark) {
-      skyG.addColorStop(0, "#0C0914");
-      skyG.addColorStop(0.52, "#1D1320");
-      skyG.addColorStop(1, "#321C16");
-    } else {
-      skyG.addColorStop(0, "#1C1830");
-      skyG.addColorStop(0.45, "#36253A");
-      skyG.addColorStop(0.78, "#5C372A");
-      skyG.addColorStop(1, "#7A4C2E");
-    }
+    skyG.addColorStop(0, hc.sky0);
+    skyG.addColorStop(0.52, hc.sky1);
+    skyG.addColorStop(1, hc.sky2);
     ctx.fillStyle = skyG;
     ctx.fill();
 
-    // Sao trời + hoa văn khung cửa sổ kính chia ô Gothic + Bảo bối Tử thần
     ctx.save();
     ctx.clip();
-    let seed = 0x484f4757;
-    const starCnt = isMid ? 68 : isDark ? 46 : 36;
+
+    // Bụi sao / ánh sáng hồ ngầm bên trong khung cửa sổ
+    let seed = 0x484f4757 ^ houseId.charCodeAt(0);
+    const starCnt = houseId === "ravenclaw" ? 68 : 44;
     for (let i = 0; i < starCnt; i++) {
       seed = (seed * 1664525 + 1013904223) >>> 0;
       const sx = (w * 0.5 - archHW) + ((seed % 1000) / 1000) * (archHW * 2);
       seed = (seed * 1664525 + 1013904223) >>> 0;
-      const sy = archTop + 10 + ((seed % 1000) / 1000) * (fy * 0.62);
+      const sy = archTop + 10 + ((seed % 1000) / 1000) * (fy * 0.68);
       const sr = i % 6 === 0 ? 1.45 : i % 3 === 0 ? 1.0 : 0.65;
-      ctx.fillStyle = isMid ? "rgba(228,244,255,0.82)" : "rgba(255,236,184,0.64)";
+      ctx.fillStyle = hc.starCol;
       ctx.beginPath();
       ctx.arc(sx, sy, sr, 0, Math.PI * 2);
       ctx.fill();
     }
 
-    // Lưới ô kính chì hình thoi tinh xảo bên trong cửa sổ Gothic (cực sắc ở 2x–3x Retina!)
-    ctx.strokeStyle = isMid ? "rgba(170,210,255,0.085)" : "rgba(255,222,150,0.08)";
+    // Lưới ô kính chì hình thoi tinh xảo
+    ctx.strokeStyle = hc.gridStroke;
     ctx.lineWidth = 0.75;
     const diaStep = 18;
     for (let d = -fy; d < archHW * 2 + fy; d += diaStep) {
@@ -2732,107 +2777,503 @@ function buildCabinetStaticBgUrl(themeId, stageW, stageH, surfaceId) {
       ctx.stroke();
     }
 
-    // Lưới thanh chia ô kính Gothic (Mullions + Rose circle chứa Bảo bối Tử thần ở đỉnh vòm!)
-    const roseY = archTop + Math.min(archHW * 0.44, 72);
-    const roseR = Math.min(archHW * 0.21, 32);
-    ctx.strokeStyle = isMid ? "rgba(18,32,58,0.86)" : "rgba(28,16,10,0.82)";
-    ctx.lineWidth = 3.2;
-    const mullionXs = [w * 0.5 - archHW * 0.5, w * 0.5, w * 0.5 + archHW * 0.5];
-    mullionXs.forEach((mx) => {
+    // Thanh chia ô kính Gothic hai bên (chừa thoáng chính giữa để đặt Gia Huy Nhà Hogwarts thật nổi bật!)
+    ctx.strokeStyle = hc.mullion;
+    ctx.lineWidth = 3.0;
+    const sideMullions = [w * 0.5 - archHW * 0.56, w * 0.5 + archHW * 0.56];
+    sideMullions.forEach((mx) => {
       ctx.beginPath();
-      ctx.moveTo(mx, roseY + roseR * 0.72);
+      ctx.moveTo(mx, archTop + 26);
       ctx.lineTo(mx, fy);
       ctx.stroke();
     });
-    [fy * 0.56, fy * 0.80].forEach((ty) => {
+    [fy * 0.80].forEach((ty) => {
       ctx.beginPath();
       ctx.moveTo(w * 0.5 - archHW, ty);
       ctx.lineTo(w * 0.5 + archHW, ty);
       ctx.stroke();
     });
-
-    // Vòng hoa hồng Gothic + Huy hiệu Bảo bối Tử thần (△ ○ |) khắc vàng đồng ngay tâm vòm!
-    ctx.beginPath();
-    ctx.arc(w * 0.5, roseY, roseR, 0, Math.PI * 2);
-    ctx.stroke();
-
-    ctx.strokeStyle = archStroke;
-    ctx.lineWidth = 1.25;
-    ctx.beginPath();
-    ctx.arc(w * 0.5, roseY, roseR - 2.5, 0, Math.PI * 2);
-    ctx.stroke();
-
-    const dhTop = roseY - roseR * 0.68;
-    const dhBot = roseY + roseR * 0.52;
-    const dhHalf = roseR * 0.64;
-    const dhInR = roseR * 0.34;
-    ctx.strokeStyle = isMid ? "rgba(218,236,255,0.68)" : "rgba(246,210,126,0.72)";
-    ctx.lineWidth = 1.5;
-    ctx.lineJoin = "round";
-    ctx.beginPath();
-    ctx.moveTo(w * 0.5, dhTop);
-    ctx.lineTo(w * 0.5 - dhHalf, dhBot);
-    ctx.lineTo(w * 0.5 + dhHalf, dhBot);
-    ctx.closePath();
-    ctx.stroke();
-    ctx.beginPath();
-    ctx.arc(w * 0.5, dhBot - dhInR, dhInR, 0, Math.PI * 2);
-    ctx.stroke();
-    ctx.beginPath();
-    ctx.moveTo(w * 0.5, dhTop);
-    ctx.lineTo(w * 0.5, dhBot);
-    ctx.stroke();
-
-    ctx.strokeStyle = archStroke;
-    ctx.lineWidth = 0.85;
-    mullionXs.forEach((mx) => {
+    ctx.strokeStyle = hc.archStroke;
+    ctx.lineWidth = 0.8;
+    sideMullions.forEach((mx) => {
       ctx.beginPath();
-      ctx.moveTo(mx, roseY + roseR * 0.72);
+      ctx.moveTo(mx, archTop + 26);
       ctx.lineTo(mx, fy);
       ctx.stroke();
     });
     ctx.restore();
 
-    // Viền đá & đồng chạm khắc quanh vòm nhọn
-    ctx.strokeStyle = stoneBevel;
+    // Viền đá & kim loại quanh vòm nhọn
+    ctx.strokeStyle = hc.stoneBevel;
     ctx.lineWidth = 5.5;
     ctx.stroke();
-    ctx.strokeStyle = archStroke;
+    ctx.strokeStyle = hc.archStroke;
     ctx.lineWidth = 1.6;
     ctx.stroke();
 
     tracePointedArch(w * 0.5, archTop + 8, archHW - 8, fy);
-    ctx.strokeStyle = archStroke;
+    ctx.strokeStyle = hc.archStroke;
     ctx.lineWidth = 0.85;
     ctx.stroke();
     ctx.restore();
 
-    // 3. Hai trụ cột đá Gothic ở 2 mép trái/phải tạo khung chiều sâu lâu đài
+    // 3. Hai trụ cột đá Gothic + Cờ treo màu sắc đặc trưng của từng Nhà ở 2 bên tủ kính!
     const pilW = Math.max(16, Math.round(w * 0.055));
-    ctx.fillStyle = pillarFill;
+    ctx.fillStyle = hc.pillarFill;
     ctx.fillRect(0, 0, pilW, fy);
     ctx.fillRect(w - pilW, 0, pilW, fy);
-    ctx.fillStyle = pillarHi;
+    ctx.fillStyle = hc.pillarHi;
     ctx.fillRect(pilW - 2, 0, 2, fy);
     ctx.fillRect(w - pilW, 0, 2, fy);
-    ctx.fillStyle = goldHex;
-    ctx.globalAlpha = 0.42;
+    ctx.fillStyle = hc.metalHex;
+    ctx.globalAlpha = 0.48;
     ctx.fillRect(0, 26, pilW, 2);
     ctx.fillRect(w - pilW, 26, pilW, 2);
     ctx.fillRect(0, fy - 14, pilW, 2);
     ctx.fillRect(w - pilW, fy - 14, pilW, 2);
     ctx.globalAlpha = 1;
 
-    // 4. BLEND ÁNH SÁNG PHÉP THUẬT 3 LỚP TỪ ĐỈNH TỦ (BỎ HẲN NẾN — MỊN, SÂU & SANG!)
+    // Cờ phướn đuôi én 2 bên trái/phải mang 2 sọc màu chuẩn Nhà
+    const drawSideBanner = (bx, bw, bh) => {
+      ctx.save();
+      ctx.translate(bx, 22);
+      // Thanh treo đồng
+      ctx.fillStyle = hc.metalHex;
+      ctx.fillRect(-bw * 0.62, -2.5, bw * 1.24, 3);
+      // Thân cờ đuôi én
+      ctx.beginPath();
+      ctx.moveTo(-bw * 0.5, 0);
+      ctx.lineTo(bw * 0.5, 0);
+      ctx.lineTo(bw * 0.5, bh);
+      ctx.lineTo(0, bh - 12);
+      ctx.lineTo(-bw * 0.5, bh);
+      ctx.closePath();
+      ctx.fillStyle = hc.bannerA;
+      ctx.fill();
+      // 2 sọc màu phụ dọc thân cờ
+      ctx.save();
+      ctx.clip();
+      ctx.fillStyle = hc.bannerB;
+      ctx.globalAlpha = 0.88;
+      ctx.fillRect(-bw * 0.28, 0, bw * 0.14, bh);
+      ctx.fillRect(bw * 0.14, 0, bw * 0.14, bh);
+      // Bóng gấp nếp vải tinh tế
+      const foldG = ctx.createLinearGradient(-bw * 0.5, 0, bw * 0.5, 0);
+      foldG.addColorStop(0, "rgba(0,0,0,0.28)");
+      foldG.addColorStop(0.5, "rgba(255,255,255,0.08)");
+      foldG.addColorStop(1, "rgba(0,0,0,0.34)");
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = foldG;
+      ctx.fillRect(-bw * 0.5, 0, bw, bh);
+      ctx.restore();
+      // Viền chỉ kim loại
+      ctx.strokeStyle = hc.metalHex;
+      ctx.lineWidth = 1.1;
+      ctx.stroke();
+      ctx.restore();
+    };
+    const banW = Math.max(18, Math.min(34, Math.round(w * 0.056)));
+    const banH = Math.min(138, Math.round(fy * 0.42));
+    const banOff = Math.max(pilW + banW * 0.72, Math.round((w * 0.5 - archHW) * 0.52));
+    if (w >= 340) {
+      drawSideBanner(banOff, banW, banH);
+      drawSideBanner(w - banOff, banW, banH);
+    }
+
+    // 4. LOGO GIA HUY NHÀ HOGWARTS (KHIÊN + LINH VẬT + CUỘN TÊN NHÀ) NGAY CHÍNH GIỮA TỦ KÍNH!
+    const drawHogwartsHouseCrest = (ccx, ccy, sc) => {
+      ctx.save();
+      ctx.translate(ccx, ccy);
+      ctx.scale(sc, sc);
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+
+      // Hào quang nền dịu sau tấm khiên
+      const haloG = ctx.createRadialGradient(0, -4, 8, 0, -4, 78);
+      haloG.addColorStop(0, `rgba(${hc.magicRgb}, 0.28)`);
+      haloG.addColorStop(0.55, `rgba(${hc.warmRgb}, 0.12)`);
+      haloG.addColorStop(1, "rgba(0,0,0,0)");
+      ctx.fillStyle = haloG;
+      ctx.beginPath();
+      ctx.arc(0, -4, 78, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Vòng hoa văn tròn mảnh bao quanh khiên
+      ctx.strokeStyle = hc.archStroke;
+      ctx.lineWidth = 1.0;
+      ctx.setLineDash([3, 4]);
+      ctx.beginPath();
+      ctx.arc(0, -4, 58, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Hình dáng Khiên Gia Huy (Heater Shield)
+      const traceShield = (inset = 0) => {
+        const hw = 42 - inset;
+        const topY = -50 + inset;
+        const midY = -6;
+        const botY = 46 - inset * 1.25;
+        ctx.beginPath();
+        ctx.moveTo(0, topY - 4 + inset * 0.4);
+        ctx.quadraticCurveTo(hw * 0.55, topY + 2, hw, topY + 6);
+        ctx.lineTo(hw, midY);
+        ctx.quadraticCurveTo(hw, botY - 12, 0, botY);
+        ctx.quadraticCurveTo(-hw, botY - 12, -hw, midY);
+        ctx.lineTo(-hw, topY + 6);
+        ctx.quadraticCurveTo(-hw * 0.55, topY + 2, 0, topY - 4 + inset * 0.4);
+        ctx.closePath();
+      };
+
+      // Bóng đổ sau khiên
+      ctx.save();
+      ctx.translate(0, 4);
+      traceShield(0);
+      ctx.fillStyle = "rgba(0,0,0,0.48)";
+      ctx.fill();
+      ctx.restore();
+
+      // Nền khiên theo màu nhà + sọc huy hiệu chéo subtle
+      ctx.save();
+      traceShield(0);
+      const shG = ctx.createLinearGradient(-42, -52, 42, 46);
+      shG.addColorStop(0, hc.pri);
+      shG.addColorStop(0.55, hc.priDark);
+      shG.addColorStop(1, hc.priDark);
+      ctx.fillStyle = shG;
+      ctx.fill();
+
+      ctx.clip();
+      // Họa tiết chia 4 phần / sọc chéo quý tộc trong lòng khiên
+      ctx.fillStyle = houseId === "hufflepuff" ? "rgba(30,24,16,0.16)" : "rgba(255,255,255,0.065)";
+      ctx.fillRect(0, -56, 46, 52);
+      ctx.fillRect(-46, -4, 46, 56);
+      ctx.fillStyle = "rgba(0,0,0,0.16)";
+      ctx.beginPath();
+      ctx.moveTo(-44, -52); ctx.lineTo(44, -52); ctx.lineTo(44, -36); ctx.lineTo(-44, -14); ctx.closePath();
+      ctx.fill();
+
+      // LINH VẬT CHÍNH CỦA TỪNG NHÀ (VECTOR SẮC NÉT, ĐỘ TƯƠNG PHẢN CAO!)
+      if (houseId === "gryffindor") {
+        // SƯ TỬ GRYFFINDOR (Vàng kim rực rỡ + Vương miện nhỏ)
+        ctx.fillStyle = hc.metalHex;
+        ctx.strokeStyle = "#3E080B";
+        ctx.lineWidth = 1.6;
+        // Bờm sư tử tỏa hào quang 12 cánh
+        ctx.beginPath();
+        const manePts = 14;
+        for (let i = 0; i < manePts * 2; i++) {
+          const ang = -Math.PI * 0.5 + (i * Math.PI) / manePts;
+          const rad = i % 2 === 0 ? 29 : 21.5;
+          const mx = Math.cos(ang) * rad;
+          const my = -4 + Math.sin(ang) * rad * 1.04;
+          if (i === 0) ctx.moveTo(mx, my);
+          else ctx.lineTo(mx, my);
+        }
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // Khuôn mặt sư tử uy nghi
+        ctx.fillStyle = hc.metalHi;
+        ctx.beginPath();
+        ctx.moveTo(-14, -13);
+        ctx.quadraticCurveTo(0, -21, 14, -13);
+        ctx.lineTo(12, 5);
+        ctx.quadraticCurveTo(0, 16, -12, 5);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // Tai tròn
+        ctx.fillStyle = hc.metalHex;
+        ctx.beginPath();
+        ctx.arc(-13, -15, 4.2, 0, Math.PI * 2);
+        ctx.arc(13, -15, 4.2, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        // Mắt sắc, mũi tam giác & bộ ria oai vệ
+        ctx.fillStyle = "#48090D";
+        ctx.beginPath();
+        ctx.moveTo(-10, -7); ctx.lineTo(-3.5, -4.5); ctx.lineTo(-9, -3); ctx.closePath();
+        ctx.moveTo(10, -7); ctx.lineTo(3.5, -4.5); ctx.lineTo(9, -3); ctx.closePath();
+        ctx.fill();
+        ctx.beginPath();
+        ctx.moveTo(-4.5, 1); ctx.lineTo(4.5, 1); ctx.lineTo(0, 6.5); ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = "#48090D";
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(0, 6.5); ctx.lineTo(0, 9.5);
+        ctx.moveTo(-6, 9.5); ctx.quadraticCurveTo(0, 13.5, 6, 9.5);
+        ctx.stroke();
+
+        // Vương miện 3 đỉnh trên đầu sư tử
+        ctx.fillStyle = hc.metalHi;
+        ctx.strokeStyle = "#48090D";
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(-10, -27); ctx.lineTo(-8, -35); ctx.lineTo(-3, -30);
+        ctx.lineTo(0, -37); ctx.lineTo(3, -30); ctx.lineTo(8, -35); ctx.lineTo(10, -27);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+      } else if (houseId === "slytherin") {
+        // MÃNG XÀ SLYTHERIN (Bạc sáng uốn chữ S uyển chuyển + lưỡi chẻ đôi)
+        const traceSnakeBody = () => {
+          ctx.beginPath();
+          ctx.moveTo(11, -28);
+          ctx.bezierCurveTo(-10, -36, -24, -22, -18, -10);
+          ctx.bezierCurveTo(-12, 2, 20, -2, 19, 13);
+          ctx.bezierCurveTo(18, 28, -6, 33, -16, 25);
+          ctx.bezierCurveTo(-22, 20, -20, 12, -12, 13);
+        };
+        traceSnakeBody();
+        ctx.strokeStyle = "#04180D";
+        ctx.lineWidth = 13.5;
+        ctx.stroke();
+
+        const snG = ctx.createLinearGradient(-22, -32, 22, 30);
+        snG.addColorStop(0, "#F4FCFE");
+        snG.addColorStop(0.5, "#C2D8E0");
+        snG.addColorStop(1, "#7F9EA8");
+        traceSnakeBody();
+        ctx.strokeStyle = snG;
+        ctx.lineWidth = 9.2;
+        ctx.stroke();
+
+        // Sống lưng ánh bạc
+        traceSnakeBody();
+        ctx.strokeStyle = "rgba(255,255,255,0.72)";
+        ctx.lineWidth = 1.8;
+        ctx.stroke();
+
+        // Vảy bụng rắn mảnh dọc đường cong
+        ctx.strokeStyle = "rgba(8,38,22,0.42)";
+        ctx.lineWidth = 1.1;
+        [[-15, -17], [-6, -7], [8, -1], [15, 11], [6, 22], [-7, 25]].forEach(([vx, vy]) => {
+          ctx.beginPath();
+          ctx.moveTo(vx - 3, vy - 1.5);
+          ctx.lineTo(vx + 3, vy + 1.5);
+          ctx.stroke();
+        });
+
+        // Đầu rắn sắc sảo hướng sang phải + mắt lục bảo + lưỡi chẻ đôi
+        ctx.fillStyle = "#EEF9FC";
+        ctx.strokeStyle = "#04180D";
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(5, -33);
+        ctx.lineTo(22, -29);
+        ctx.lineTo(18, -20);
+        ctx.lineTo(5, -22);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = "#18C972";
+        ctx.beginPath();
+        ctx.arc(14.5, -27.5, 1.8, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = "#9AF8CA";
+        ctx.lineWidth = 1.3;
+        ctx.beginPath();
+        ctx.moveTo(22, -25.5); ctx.lineTo(29, -26.5);
+        ctx.moveTo(26, -26); ctx.lineTo(30, -29.5);
+        ctx.moveTo(26, -26); ctx.lineTo(30, -23);
+        ctx.stroke();
+      } else if (houseId === "ravenclaw") {
+        // ĐẠI BÀNG RAVENCLAW (Đồng ánh kim sải rộng đôi cánh & đuôi quạt)
+        const egG = ctx.createLinearGradient(-32, -32, 32, 32);
+        egG.addColorStop(0, "#FCE2A8");
+        egG.addColorStop(0.5, "#DFA856");
+        egG.addColorStop(1, "#9A6B28");
+        ctx.fillStyle = egG;
+        ctx.strokeStyle = "#091732";
+        ctx.lineWidth = 1.5;
+
+        // Cánh trái & cánh phải sải rộng 3 tầng lông
+        ctx.beginPath();
+        ctx.moveTo(0, -14);
+        ctx.quadraticCurveTo(-14, -28, -32, -22);
+        ctx.lineTo(-27, -12);
+        ctx.lineTo(-31, -6);
+        ctx.lineTo(-23, -1);
+        ctx.lineTo(-26, 6);
+        ctx.quadraticCurveTo(-15, 7, -7, 1);
+        // Đuôi quạt 3 mũi
+        ctx.lineTo(-10, 22);
+        ctx.lineTo(-15, 29);
+        ctx.lineTo(-5, 26);
+        ctx.lineTo(0, 34);
+        ctx.lineTo(5, 26);
+        ctx.lineTo(15, 29);
+        ctx.lineTo(10, 22);
+        ctx.lineTo(7, 1);
+        ctx.quadraticCurveTo(15, 7, 26, 6);
+        ctx.lineTo(23, -1);
+        ctx.lineTo(31, -6);
+        ctx.lineTo(27, -12);
+        ctx.lineTo(32, -22);
+        ctx.quadraticCurveTo(14, -28, 0, -14);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // Đầu đại bàng & mỏ quặp hướng phải
+        ctx.fillStyle = "#FFF0C6";
+        ctx.beginPath();
+        ctx.moveTo(-5, -13);
+        ctx.quadraticCurveTo(-3, -29, 7, -26);
+        ctx.lineTo(14, -21);
+        ctx.lineTo(7, -18);
+        ctx.lineTo(6, -11);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = "#091732";
+        ctx.beginPath();
+        ctx.arc(4.5, -22.5, 1.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Gân lông cánh sắc nét
+        ctx.strokeStyle = "#091732";
+        ctx.lineWidth = 1.1;
+        ctx.beginPath();
+        ctx.moveTo(-25, -15); ctx.lineTo(-10, -8);
+        ctx.moveTo(-22, -6); ctx.lineTo(-9, -3);
+        ctx.moveTo(25, -15); ctx.lineTo(10, -8);
+        ctx.moveTo(22, -6); ctx.lineTo(9, -3);
+        ctx.stroke();
+      } else {
+        // LỬNG HUFFLEPUFF (Sọc đen-trắng đặc trưng trên nền vàng mật ong!)
+        // 2 tai tròn đen viền kem
+        ctx.fillStyle = "#1E1912";
+        ctx.strokeStyle = "#14100B";
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.arc(-18, -22, 7.5, 0, Math.PI * 2);
+        ctx.arc(18, -22, 7.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = "#FFF7DC";
+        ctx.beginPath();
+        ctx.arc(-18, -22, 3.6, 0, Math.PI * 2);
+        ctx.arc(18, -22, 3.6, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Mặt lửng hình thuôn vững chãi màu trắng kem
+        ctx.fillStyle = "#FFF7DF";
+        ctx.strokeStyle = "#1C1711";
+        ctx.lineWidth = 2.0;
+        ctx.beginPath();
+        ctx.moveTo(-22, -10);
+        ctx.bezierCurveTo(-22, -26, -12, -30, 0, -30);
+        ctx.bezierCurveTo(12, -30, 22, -26, 22, -10);
+        ctx.bezierCurveTo(22, 10, 12, 23, 0, 28);
+        ctx.bezierCurveTo(-12, 23, -22, 10, -22, -10);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // 2 dải sọc đen huyền thoại chạy dọc 2 bên mặt Lửng
+        ctx.fillStyle = "#1E1912";
+        ctx.beginPath();
+        ctx.moveTo(-18, -20);
+        ctx.quadraticCurveTo(-8, -20, -6.5, -4);
+        ctx.quadraticCurveTo(-7, 10, -11, 16);
+        ctx.quadraticCurveTo(-20, 7, -21, -9);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.moveTo(18, -20);
+        ctx.quadraticCurveTo(8, -20, 6.5, -4);
+        ctx.quadraticCurveTo(7, 10, 11, 16);
+        ctx.quadraticCurveTo(20, 7, 21, -9);
+        ctx.closePath();
+        ctx.fill();
+
+        // Đôi mắt ánh vàng sáng tinh anh + mũi đen tròn
+        ctx.fillStyle = "#FFE06A";
+        ctx.beginPath();
+        ctx.arc(-12.2, -5.5, 2.5, 0, Math.PI * 2);
+        ctx.arc(12.2, -5.5, 2.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#1A150F";
+        ctx.beginPath();
+        ctx.ellipse(0, 14.5, 7.5, 5.2, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "rgba(255,255,255,0.38)";
+        ctx.beginPath();
+        ctx.ellipse(0, 12.8, 3.0, 1.3, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+
+      // Khung viền kim loại 2 lớp quanh tấm khiên
+      traceShield(0);
+      ctx.strokeStyle = hc.metalDark;
+      ctx.lineWidth = 4.2;
+      ctx.stroke();
+      ctx.strokeStyle = hc.metalHex;
+      ctx.lineWidth = 2.2;
+      ctx.stroke();
+
+      traceShield(3.8);
+      ctx.strokeStyle = hc.metalHi;
+      ctx.globalAlpha = 0.52;
+      ctx.lineWidth = 0.9;
+      ctx.stroke();
+      ctx.globalAlpha = 1;
+
+      // Dải ruy-băng cuộn ghi TÊN NHÀ dưới chân khiên (GRYFFINDOR / SLYTHERIN / RAVENCLAW / HUFFLEPUFF)
+      const rbY = 53;
+      const rbW = 54;
+      const rbH = 15;
+      // 2 đuôi cuộn phía sau
+      ctx.fillStyle = hc.priDark;
+      ctx.strokeStyle = hc.metalHex;
+      ctx.lineWidth = 1.1;
+      ctx.beginPath();
+      ctx.moveTo(-rbW - 8, rbY - 1); ctx.lineTo(-rbW + 4, rbY - 1); ctx.lineTo(-rbW + 4, rbY + rbH + 3);
+      ctx.lineTo(-rbW - 8, rbY + rbH + 3); ctx.lineTo(-rbW - 3, rbY + rbH * 0.5 + 1); ctx.closePath();
+      ctx.fill(); ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(rbW + 8, rbY - 1); ctx.lineTo(rbW - 4, rbY - 1); ctx.lineTo(rbW - 4, rbY + rbH + 3);
+      ctx.lineTo(rbW + 8, rbY + rbH + 3); ctx.lineTo(rbW + 3, rbY + rbH * 0.5 + 1); ctx.closePath();
+      ctx.fill(); ctx.stroke();
+
+      // Thân ruy-băng chính
+      ctx.fillStyle = houseId === "hufflepuff" ? "#211B13" : hc.priDark;
+      ctx.beginPath();
+      ctx.roundRect(-rbW, rbY - 4, rbW * 2, rbH, 3);
+      ctx.fill();
+      ctx.strokeStyle = hc.metalHex;
+      ctx.lineWidth = 1.3;
+      ctx.stroke();
+
+      ctx.fillStyle = hc.metalHi;
+      ctx.font = '700 9.6px "Cormorant Garamond", Georgia, serif';
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(hc.name, 0, rbY + 3.8);
+
+      ctx.restore();
+    };
+
+    const crestSc = Math.min(w / 320, fy / 295, 1.28);
+    drawHogwartsHouseCrest(w * 0.5, fy * 0.45, crestSc);
+
+    // 5. BLEND ÁNH SÁNG PHÉP THUẬT 3 LỚP TỪ ĐỈNH TỦ (THEO MÀU NHÀ)
     ctx.save();
     ctx.scale(1.32, 1.0);
     const lx = (w * 0.5) / 1.32;
     const outerLight = ctx.createRadialGradient(lx, -8, 10, lx, 16, Math.max(w * 0.64, fy * 0.96));
-    outerLight.addColorStop(0, `rgba(${magicRgb}, 0.44)`);
-    outerLight.addColorStop(0.24, `rgba(${magicRgb}, 0.24)`);
-    outerLight.addColorStop(0.52, `rgba(${warmRgb}, 0.11)`);
-    outerLight.addColorStop(0.80, `rgba(${warmRgb}, 0.03)`);
-    outerLight.addColorStop(1, `rgba(${warmRgb}, 0)`);
+    outerLight.addColorStop(0, `rgba(${hc.magicRgb}, 0.40)`);
+    outerLight.addColorStop(0.24, `rgba(${hc.magicRgb}, 0.21)`);
+    outerLight.addColorStop(0.52, `rgba(${hc.warmRgb}, 0.10)`);
+    outerLight.addColorStop(0.80, `rgba(${hc.warmRgb}, 0.028)`);
+    outerLight.addColorStop(1, `rgba(${hc.warmRgb}, 0)`);
     ctx.fillStyle = outerLight;
     ctx.fillRect(0, 0, w, fy);
     ctx.restore();
@@ -2842,64 +3283,53 @@ function buildCabinetStaticBgUrl(themeId, stageW, stageH, surfaceId) {
     ctx.scale(1.22, 0.26);
     const midLightR = Math.min(w * 0.46, 360);
     const midLight = ctx.createRadialGradient(0, 0, 4, 0, 0, midLightR);
-    midLight.addColorStop(0, isMid ? "rgba(236,248,255,0.68)" : "rgba(255,248,214,0.68)");
-    midLight.addColorStop(0.38, `rgba(${magicRgb}, 0.30)`);
-    midLight.addColorStop(0.75, `rgba(${warmRgb}, 0.08)`);
-    midLight.addColorStop(1, `rgba(${warmRgb}, 0)`);
+    midLight.addColorStop(0, hc.coreCol);
+    midLight.addColorStop(0.38, `rgba(${hc.magicRgb}, 0.28)`);
+    midLight.addColorStop(0.75, `rgba(${hc.warmRgb}, 0.08)`);
+    midLight.addColorStop(1, `rgba(${hc.warmRgb}, 0)`);
     ctx.fillStyle = midLight;
     ctx.beginPath();
     ctx.arc(0, 0, midLightR, 0, Math.PI * 2);
     ctx.fill();
     ctx.restore();
 
-    // Dải lõi ánh sáng mảnh mềm ngay mép trần tủ kính
     ctx.save();
     ctx.translate(w * 0.5, 2.5);
     ctx.scale(1.0, 0.045);
     const coreLightR = Math.min(w * 0.44, 320);
     const coreLight = ctx.createRadialGradient(0, 0, 6, 0, 0, coreLightR);
-    coreLight.addColorStop(0, isMid ? "rgba(245,252,255,0.92)" : "rgba(255,252,232,0.94)");
-    coreLight.addColorStop(0.45, `rgba(${magicRgb}, 0.62)`);
-    coreLight.addColorStop(0.82, `rgba(${warmRgb}, 0.16)`);
-    coreLight.addColorStop(1, `rgba(${warmRgb}, 0)`);
+    coreLight.addColorStop(0, hc.coreCol);
+    coreLight.addColorStop(0.45, `rgba(${hc.magicRgb}, 0.58)`);
+    coreLight.addColorStop(0.82, `rgba(${hc.warmRgb}, 0.15)`);
+    coreLight.addColorStop(1, `rgba(${hc.warmRgb}, 0)`);
     ctx.fillStyle = coreLight;
     ctx.beginPath();
     ctx.arc(0, 0, coreLightR, 0, Math.PI * 2);
     ctx.fill();
     ctx.restore();
 
-    // Vignette tối 4 góc làm nổi cụm quà 3D chính giữa
+    // Vignette tối 4 góc
     const vig = ctx.createRadialGradient(w * 0.5, fy * 0.46, 26, w * 0.5, fy * 0.48, Math.max(w * 0.64, fy * 0.76));
     vig.addColorStop(0, "rgba(0,0,0,0)");
     vig.addColorStop(0.62, "rgba(0,0,0,0.08)");
-    vig.addColorStop(1, "rgba(6,3,2,0.60)");
+    vig.addColorStop(1, "rgba(4,2,2,0.58)");
     ctx.fillStyle = vig;
     ctx.fillRect(0, 0, w, fy);
 
-    // 5. SÀN ĐÁ LÂU ĐÀI & CHẬU TƯỞNG KÝ (PENSIEVE) PHÁT SƯƠNG BẠC/VÀNG PHÉP THUẬT
+    // 6. SÀN ĐÁ LÂU ĐÀI & CHẬU TƯỞNG KÝ (PENSIEVE) PHÁT SƯƠNG PHÉP THUẬT THEO MÀU NHÀ
     ctx.save();
     ctx.beginPath();
     ctx.rect(0, fy, w, fh);
     ctx.clip();
 
     const flG = ctx.createLinearGradient(0, fy, 0, h);
-    if (isMid) {
-      flG.addColorStop(0, "#060D1A");
-      flG.addColorStop(0.48, "#101E36");
-      flG.addColorStop(1, "#040812");
-    } else if (isDark) {
-      flG.addColorStop(0, "#100A07");
-      flG.addColorStop(0.48, "#1E140E");
-      flG.addColorStop(1, "#0A0604");
-    } else {
-      flG.addColorStop(0, "#1C110A");
-      flG.addColorStop(0.48, "#2E1C11");
-      flG.addColorStop(1, "#160D08");
-    }
+    flG.addColorStop(0, hc.fl0);
+    flG.addColorStop(0.48, hc.fl1);
+    flG.addColorStop(1, hc.fl2);
     ctx.fillStyle = flG;
     ctx.fillRect(0, fy, w, fh);
 
-    ctx.strokeStyle = isMid ? "rgba(180,214,255,0.08)" : "rgba(244,208,134,0.09)";
+    ctx.strokeStyle = hc.gridStroke;
     ctx.lineWidth = 1;
     const vpX = w * 0.5, vpY = fy - fh * 1.6;
     for (let i = -4; i <= 4; i++) {
@@ -2920,15 +3350,15 @@ function buildCabinetStaticBgUrl(themeId, stageW, stageH, surfaceId) {
     ctx.translate(px, py);
     ctx.scale(1, pry / prx);
     const penGlow = ctx.createRadialGradient(0, 0, 6, 0, 0, prx * 1.18);
-    penGlow.addColorStop(0, `rgba(${magicRgb}, 0.56)`);
-    penGlow.addColorStop(0.45, `rgba(${magicRgb}, 0.24)`);
-    penGlow.addColorStop(1, `rgba(${magicRgb}, 0)`);
+    penGlow.addColorStop(0, `rgba(${hc.magicRgb}, 0.56)`);
+    penGlow.addColorStop(0.45, `rgba(${hc.magicRgb}, 0.24)`);
+    penGlow.addColorStop(1, `rgba(${hc.magicRgb}, 0)`);
     ctx.fillStyle = penGlow;
     ctx.beginPath();
     ctx.arc(0, 0, prx * 1.18, 0, Math.PI * 2);
     ctx.fill();
 
-    ctx.strokeStyle = goldHex;
+    ctx.strokeStyle = hc.metalHex;
     ctx.globalAlpha = 0.88;
     ctx.lineWidth = 2.2;
     ctx.beginPath();
@@ -2950,8 +3380,8 @@ function buildCabinetStaticBgUrl(themeId, stageW, stageH, surfaceId) {
     ctx.restore();
     ctx.restore();
 
-    ctx.fillStyle = goldHex;
-    ctx.globalAlpha = 0.52;
+    ctx.fillStyle = hc.metalHex;
+    ctx.globalAlpha = 0.55;
     ctx.fillRect(0, fy, w, 1.5);
     ctx.globalAlpha = 1;
 
@@ -2964,9 +3394,9 @@ function buildCabinetStaticBgUrl(themeId, stageW, stageH, surfaceId) {
     ctx.lineTo(w * 0.18, fy * 0.24);
     ctx.closePath();
     const penBeam = ctx.createLinearGradient(0, py, 0, fy * 0.24);
-    penBeam.addColorStop(0, `rgba(${magicRgb}, 0.28)`);
-    penBeam.addColorStop(0.45, `rgba(${magicRgb}, 0.10)`);
-    penBeam.addColorStop(1, `rgba(${magicRgb}, 0)`);
+    penBeam.addColorStop(0, `rgba(${hc.magicRgb}, 0.28)`);
+    penBeam.addColorStop(0.45, `rgba(${hc.magicRgb}, 0.10)`);
+    penBeam.addColorStop(1, `rgba(${hc.magicRgb}, 0)`);
     ctx.fillStyle = penBeam;
     ctx.fill();
     ctx.restore();
@@ -3519,7 +3949,9 @@ function getDustSprite(key, isStar = false) {
 
   if (key.startsWith("wizard_")) {
     const isWzMid = key === "wizard_mid";
-    const rgb = isWzMid ? "184,224,255" : "255,214,96";
+    const isWzEme = key === "wizard_emerald";
+    const isWzDark = key === "wizard_dark";
+    const rgb = isWzEme ? "138,236,186" : isWzMid ? "184,224,255" : isWzDark ? "255,196,86" : "255,216,74";
     const g = sctx.createRadialGradient(14, 14, 0, 14, 14, 13);
     g.addColorStop(0, "rgba(255,255,250,0.98)");
     g.addColorStop(0.32, `rgba(${rgb},0.78)`);
@@ -3645,7 +4077,7 @@ function updateAndDrawCabinetDust(dt) {
   const isSciFiCab = curSurfAttr === "scifi";
   const isWizardCab = curSurfAttr === "wizard";
   const isLotrCab = curSurfAttr === "lotr";
-  const baseKey = curThemeAttr === "midnight" ? "mid" : curThemeAttr === "dark" ? "dark" : "light";
+  const baseKey = curThemeAttr === "emerald" ? "emerald" : curThemeAttr === "midnight" ? "mid" : curThemeAttr === "dark" ? "dark" : "light";
   const spriteKey = isSciFiCab ? `scifi_${baseKey}` : isWizardCab ? `wizard_${baseKey}` : isLotrCab ? `lotr_${baseKey}` : baseKey;
   const spriteDot = getDustSprite(spriteKey, false);
   const spriteStar = getDustSprite(spriteKey, true);
@@ -8753,13 +9185,18 @@ function openSettingsModal(initialTab = null) {
       <div class="form-grid" data-spane="ui" style="${tab === "ui" ? "" : "display:none;"}">
         <div class="field">
           <label id="themePickerLabel">${esc(typeof getThemeGroupLabel === "function" ? getThemeGroupLabel() : "Bảng màu giấy (giao diện)")}</label>
-          <div class="cat-color-row" id="themePickerRow" style="margin-top:4px; grid-template-columns:repeat(3, minmax(0, 1fr));">
-            ${(typeof getThemeListForSurface === "function" ? getThemeListForSurface() : THEME_LIST).map((t) => `
-              <button type="button" class="cat-color-btn ${state.theme === t.id ? "active" : ""}" data-themeid="${t.id}">
-                <span class="cat-swatch-dot" style="background:${t.bg}; border-color:${t.ink};"></span>
-                <span>${esc(t.label)}</span>
-              </button>`).join("")}
-          </div>
+          ${(() => {
+            const tList = typeof getThemeListForSurface === "function" ? getThemeListForSurface() : THEME_LIST;
+            const curT = typeof getThemeInfo === "function" ? getThemeInfo().id : state.theme;
+            const cols = tList.length === 4 ? 2 : 3;
+            return `<div class="cat-color-row" id="themePickerRow" style="margin-top:4px; grid-template-columns:repeat(${cols}, minmax(0, 1fr));">` +
+              tList.map((t) => `
+                <button type="button" class="cat-color-btn ${curT === t.id ? "active" : ""}" data-themeid="${t.id}">
+                  <span class="cat-swatch-dot" style="background:${t.dot || t.bg}; border-color:${t.ink};"></span>
+                  <span>${esc(t.label)}</span>
+                </button>`).join("") +
+              `</div>`;
+          })()}
         </div>
 
         <div class="field">
@@ -8934,11 +9371,14 @@ function openSettingsModal(initialTab = null) {
       }
       if (!themePickerRow) return;
       const list = typeof getThemeListForSurface === "function" ? getThemeListForSurface() : THEME_LIST;
+      const curT = typeof getThemeInfo === "function" ? getThemeInfo().id : state.theme;
+      const cols = list.length === 4 ? 2 : 3;
+      themePickerRow.style.gridTemplateColumns = `repeat(${cols}, minmax(0, 1fr))`;
       themePickerRow.innerHTML = list
         .map(
           (t) => `
-            <button type="button" class="cat-color-btn ${state.theme === t.id ? "active" : ""}" data-themeid="${t.id}">
-              <span class="cat-swatch-dot" style="background:${t.bg}; border-color:${t.ink};"></span>
+            <button type="button" class="cat-color-btn ${curT === t.id ? "active" : ""}" data-themeid="${t.id}">
+              <span class="cat-swatch-dot" style="background:${t.dot || t.bg}; border-color:${t.ink};"></span>
               <span>${esc(t.label)}</span>
             </button>`
         )
@@ -8968,7 +9408,7 @@ function openSettingsModal(initialTab = null) {
         const nextSurf = getUiSurfaceId(btn.dataset.surf);
         state.uiSurface = nextSurf;
         state.uiSurfaceExplicit = true;
-        applyUiSurface();
+        applyTheme();
         saveState();
         surfaceSw.querySelectorAll("button[data-surf]").forEach((b) => b.classList.toggle("active", b === btn));
         refreshSettingsThemePicker();
@@ -9985,4 +10425,4 @@ document.getElementById("importFileInput").addEventListener("change", async (e) 
     showToast("File sao lưu không hợp lệ hoặc quá nặng với RAM trình duyệt.");
   }
 });
-/* tusach-tabs-v61 */
+/* tusach-tabs-v62 */
