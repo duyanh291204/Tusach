@@ -2416,7 +2416,14 @@ function ensureAudioCtx() {
   try {
     const Ctor = window.AudioContext || window.webkitAudioContext;
     if (!Ctor) return null;
-    if (!audioCtx) audioCtx = new Ctor();
+    if (!audioCtx) {
+      audioCtx = new Ctor();
+      setTimeout(() => {
+        if (typeof SFX !== "undefined" && typeof SFX._warmCatStepBufs === "function") {
+          SFX._warmCatStepBufs();
+        }
+      }, 120);
+    }
     if (audioCtx.state !== "running") {
       audioCtx.resume().catch(() => {});
     }
@@ -2787,6 +2794,17 @@ const SFX = {
   _catStepIdx: 0,
   _lastRunStepMs: 0,
   _catStepBufs: new Map(),
+  _catStepWarmed: false,
+  _warmCatStepBufs() {
+    if (this._catStepWarmed || !audioCtx) return;
+    this._catStepWarmed = true;
+    try {
+      for (let s = 0; s < 4; s++) {
+        this._getCatStepBuf(audioCtx, false, s);
+        this._getCatStepBuf(audioCtx, true, s);
+      }
+    } catch {}
+  },
   _getCatStepBuf(ctx, isFast, step) {
     const sr = ctx.sampleRate || 44100;
     const key = `${sr}_${isFast ? 1 : 0}_${step}`;
@@ -3418,7 +3436,10 @@ function getUiSurfaceId(raw = state?.uiSurface) {
 }
 
 function applyUiSurface() {
-  document.documentElement.setAttribute("data-surface", getUiSurfaceId());
+  const sf = getUiSurfaceId();
+  document.documentElement.setAttribute("data-surface", sf);
+  window._cachedSurface = sf;
+  if (typeof window._syncNoriSurfaceCache === "function") window._syncNoriSurfaceCache();
   if (appReady && typeof refreshCabinetStaticBg === "function") {
     refreshCabinetStaticBg();
   }
@@ -3427,6 +3448,7 @@ function applyUiSurface() {
 function applyTheme() {
   const info = getThemeInfo();
   document.documentElement.setAttribute("data-theme", info.id);
+  window._cachedTheme = info.id;
   applyUiSurface();
   const lbl = document.getElementById("themeLabel");
   if (lbl) lbl.textContent = info.label;
@@ -4532,7 +4554,7 @@ function addBatchVolumesToSection(section, { from, to, priceMode, coverInput, pa
       coverPrice: coverParts[i],
       paidPrice: paidParts[i],
       date: date || todayISO(),
-      dateCustom: Boolean(dateCustom || (date && date !== todayISO())),
+      dateCustom: !Boolean(isLegacy) && Boolean(dateCustom || (date && date !== todayISO())),
       memoryTag: memoryTag || "",
       isLegacy: Boolean(isLegacy),
       image: image || "",
@@ -4752,7 +4774,26 @@ function refreshBooksLight(seriesId = null) {
       const cntLbl = document.getElementById("bookCountLabel");
       if (cntLbl) cntLbl.textContent = `${list.length} ${unitLabel} · ${totalVolsAll} tập`;
 
+      const coverSrcNow = resolveImg(s.cover);
+      const isFullNow = isSeriesFull(s);
       if (state.bookView === "grid") {
+        const hasTypo = Boolean(el.querySelector(".typo-cover"));
+        if ((coverSrcNow && hasTypo) || (!coverSrcNow && !hasTypo)) {
+          renderBooks({ skipAnim: true, preserveScroll: true });
+          return;
+        }
+        const covEl = el.querySelector(".book-cover");
+        if (covEl) {
+          let fullTag = covEl.querySelector(".hanko-full");
+          if (isFullNow && !fullTag) {
+            fullTag = document.createElement("span");
+            fullTag.className = "hanko-full";
+            fullTag.textContent = "FULL";
+            covEl.appendChild(fullTag);
+          } else if (!isFullNow && fullTag) {
+            fullTag.remove();
+          }
+        }
         const badge = el.querySelector(".cover-badge");
         if (badge) badge.textContent = formatCoverBadgeText(s, vols);
         const nameEl = el.querySelector(".book-name");
@@ -4762,12 +4803,33 @@ function refreshBooksLight(seriesId = null) {
         if (metaSpans[1]) metaSpans[1].textContent = fmtMoney(spent);
         return;
       } else if (state.bookView === "list") {
+        const hasBg = el.classList.contains("has-bg-cover");
+        if (Boolean(coverSrcNow) !== hasBg) {
+          renderBooks({ skipAnim: true, preserveScroll: true });
+          return;
+        }
+        const titleRow = el.querySelector(".row-text-scrim > div:first-child");
+        if (titleRow) {
+          let fullInline = titleRow.querySelector(".hanko-inline");
+          if (isFullNow && !fullInline) {
+            fullInline = document.createElement("span");
+            fullInline.className = "hanko-inline";
+            fullInline.textContent = "FULL";
+            titleRow.appendChild(fullInline);
+          } else if (!isFullNow && fullInline) {
+            fullInline.remove();
+          }
+        }
         const volEl = el.querySelector("[data-row-vols]");
         const spentEl = el.querySelector("[data-row-spent]");
         const sumEl = el.querySelector("[data-row-volsum]");
         if (volEl) volEl.textContent = `${vols.length} tập`;
         if (spentEl) spentEl.textContent = fmtMoney(spent);
-        if (sumEl) sumEl.innerHTML = getSeriesVolSummaryHtml(s);
+        if (sumEl) {
+          const sumHtml = getSeriesVolSummaryHtml(s);
+          sumEl.innerHTML = sumHtml;
+          sumEl.style.display = sumHtml ? "" : "none";
+        }
         return;
       }
     }
@@ -5074,6 +5136,10 @@ function renderBooks(opts = {}) {
         shrinkDraining = false;
         return;
       }
+      if (typeof nori !== "undefined" && (nori.state === "walk" || nori.state === "run")) {
+        window._shelfShrinkTimer = setTimeout(drainShrinkQueue, 60);
+        return;
+      }
       const batchEnd = Math.min(4, shrinkQueue.length);
       for (let i = 0; i < batchEnd; i++) {
         processSpineImg(shrinkQueue.shift());
@@ -5343,7 +5409,7 @@ function parseBatchSeriesLines(rawText, defaults) {
           publisher = maybePub;
           continue;
         }
-        if (/^\d{1,2}\s*%$/.test(p)) {
+        if (/^\d{1,3}\s*%$/.test(p)) {
           discount = Math.min(100, Math.max(0, Number(p.replace("%", "").trim())));
           continue;
         }
@@ -5956,7 +6022,7 @@ async function openSeriesForm(existingId = null, initialMode = "single") {
             paidInput: 0,
             discount: disc,
             date: chosenQuickDate,
-            dateCustom: Boolean(quickDateTouched || chosenQuickDate !== todayISO() || !quickIsLegacy),
+            dateCustom: !quickIsLegacy && Boolean(quickDateTouched || chosenQuickDate !== todayISO()),
             isLegacy: quickIsLegacy,
             image: "",
             note: "",
@@ -6121,7 +6187,7 @@ async function openSeriesForm(existingId = null, initialMode = "single") {
               paidInput: 0,
               discount: it.discount,
               date: chosenBatchDate,
-              dateCustom: Boolean(batchDateTouched || chosenBatchDate !== todayISO() || !batchIsLegacy),
+              dateCustom: !batchIsLegacy && Boolean(batchDateTouched || chosenBatchDate !== todayISO()),
               isLegacy: batchIsLegacy,
               image: "",
               note: "",
@@ -7278,7 +7344,7 @@ function openBatchDateModal(seriesId, sectionId = null) {
 
         <label class="check-inline">
           <input type="checkbox" id="bdKeepLegacyChk" />
-          <span>Không tính vào hạn mức tháng này (nhưng vẫn lên Kỷ niệm đầy đủ theo ngày đã chọn)</span>
+          <span>Đánh dấu "Mua từ trước" (bỏ khỏi hạn mức tháng & Kỷ niệm Tháng/Năm)</span>
         </label>
 
         <div class="boxset-hint mono" id="bdBatchSummary"></div>
@@ -7442,7 +7508,7 @@ function openBatchDateModal(seriesId, sectionId = null) {
       pushUndo(`chỉnh ngày mua ${targets.length} tập (${s.title})`);
       targets.forEach((v) => {
         v.date = chosenDate;
-        v.dateCustom = true;
+        v.dateCustom = !keepLegacy;
         if (tagTxt) v.memoryTag = tagTxt;
         v.isLegacy = keepLegacy;
       });
@@ -7464,7 +7530,7 @@ function openBatchDateModal(seriesId, sectionId = null) {
         const val = inp.value;
         const orig = inp.dataset.origDate;
         const v = byId.get(inp.dataset.eachVid);
-        if (v && val && (val !== orig || !v.dateCustom)) {
+        if (v && val && val !== orig) {
           changed.push({ vol: v, date: val });
         }
       });
@@ -7473,11 +7539,10 @@ function openBatchDateModal(seriesId, sectionId = null) {
         return;
       }
       pushUndo(`chỉnh ngày mua ${changed.length} tập (${s.title})`);
-      const curYM = todayISO().slice(0, 7);
       changed.forEach(({ vol, date }) => {
         vol.date = date;
         vol.dateCustom = true;
-        if (date.slice(0, 7) !== curYM) vol.isLegacy = false;
+        vol.isLegacy = false;
       });
       saveState();
       refreshBooksLight(seriesId);
@@ -7570,7 +7635,7 @@ async function openVolumeForm(seriesId, sectionId, volId = null, prefillVolNum =
 
       <label class="check-inline">
         <input type="checkbox" name="isLegacy" id="volLegacyChk" ${v?.isLegacy ? "checked" : ""} />
-        <span>Mua từ trước (không trừ hạn mức tháng này — vẫn đồng bộ Kỷ niệm theo ngày mua)</span>
+        <span>Mua từ trước (không tính vào hạn mức tháng & Kỷ niệm Tháng/Năm)</span>
       </label>
 
       <div class="form-row-2">
@@ -7752,7 +7817,7 @@ async function openVolumeForm(seriesId, sectionId, volId = null, prefillVolNum =
         coverPrice: Math.max(0, Number(fd.get("coverPrice")) || 0),
         paidPrice: Math.max(0, Number(fd.get("paidPrice")) || 0),
         date: chosenDate,
-        dateCustom: Boolean(volDateTouched || v?.dateCustom || (chosenDate !== baselineDate) || !isLegacyVal),
+        dateCustom: !isLegacyVal && Boolean(volDateTouched || v?.dateCustom || (chosenDate !== baselineDate)),
         memoryTag: (fd.get("memoryTag") || "").trim(),
         isLegacy: isLegacyVal,
         image: currentImg,
@@ -7894,7 +7959,7 @@ function openBulkVolumeForm(seriesId, sectionId) {
       </div>
       <label class="check-inline">
         <input type="checkbox" id="bulkLegacyChk" />
-        <span>Mua từ trước (không trừ hạn mức tháng này — vẫn đồng bộ Kỷ niệm theo ngày mua)</span>
+        <span>Mua từ trước (không tính vào hạn mức tháng & Kỷ niệm Tháng/Năm)</span>
       </label>
 
       <div class="modal-actions" style="justify-content:space-between;">
@@ -8053,7 +8118,7 @@ function openBulkVolumeForm(seriesId, sectionId) {
         paidInput: form.totalPaid.value,
         discount: form.discount.value,
         date: chosenBulkDate,
-        dateCustom: Boolean(bulkDateTouched || chosenBulkDate !== todayISO() || !bulkIsLegacy),
+        dateCustom: !bulkIsLegacy && Boolean(bulkDateTouched || chosenBulkDate !== todayISO()),
         memoryTag: (form.memoryTag?.value || "").trim(),
         isLegacy: bulkIsLegacy,
         image: sharedImg,
@@ -8411,11 +8476,17 @@ function openBatchAttachImagesModal(seriesId, sectionId) {
         batchCropBtn.disabled = true;
         pickedItems[0].croppedDataUrl = res.dataUrl;
         for (let i = 1; i < pickedItems.length; i++) {
-          summaryBox.textContent = `Đang cắt hàng loạt ${i + 1}/${pickedItems.length}...`;
+          if (isClosed) break;
+          if (summaryBox.isConnected) summaryBox.textContent = `Đang cắt hàng loạt ${i + 1}/${pickedItems.length}...`;
           const cutUrl = await applyCropParamsToFile(pickedItems[i].file, res.cropMeta);
+          if (isClosed) break;
           if (cutUrl) pickedItems[i].croppedDataUrl = cutUrl;
         }
         isBusy = false;
+        if (isClosed) {
+          revokeAllUrls();
+          return;
+        }
         batchCropBtn.disabled = false;
         SFX.success();
         renderPreview();
@@ -8579,4 +8650,4 @@ function openImageLightbox(imgSrc, caption, onBack = null, opts = null) {
     }
   });
 }
-/* tusach-core-v37 */
+/* tusach-core-v39 */

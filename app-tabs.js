@@ -738,7 +738,7 @@ function openAiPasteConfirmModal(items, rawSourceText = "") {
 
       <label class="check-inline">
         <input type="checkbox" id="aiLegacyChk" />
-        <span>Mua từ trước (không trừ hạn mức tháng này — vẫn đồng bộ Kỷ niệm)</span>
+        <span>Mua từ trước (không tính vào hạn mức tháng & Kỷ niệm Tháng/Năm)</span>
       </label>
 
       <div class="modal-actions" style="justify-content:space-between;">
@@ -892,7 +892,7 @@ function openAiPasteConfirmModal(items, rawSourceText = "") {
       const skipDup = Boolean(body.querySelector("#aiSkipDupChk")?.checked);
       const updateMeta = Boolean(body.querySelector("#aiUpdateMetaChk")?.checked);
       const importGifts = Boolean(body.querySelector("#aiImportGiftsChk")?.checked);
-      const defDateCustom = Boolean(aiDateTouched || defDate !== todayISO() || !isLegacy);
+      const defDateCustom = !isLegacy && Boolean(aiDateTouched || defDate !== todayISO());
 
       const picked = [];
       for (let i = 0; i < items.length; i++) {
@@ -1014,7 +1014,7 @@ function openAiPasteConfirmModal(items, rawSourceText = "") {
             coverPrice: vCp,
             paidPrice: vPp,
             date: vDate,
-            dateCustom: Boolean((det && det.date) || itemDateCustom),
+            dateCustom: !isLegacy && Boolean((det && det.date) || itemDateCustom),
             isLegacy,
             image: "",
             note: (det && det.note) || (it.volNums.length === 1 ? it.note : ""),
@@ -1049,7 +1049,7 @@ function openAiPasteConfirmModal(items, rawSourceText = "") {
               source: "Kèm bản ĐB",
               status: "Đã có",
               date: itemDate,
-              dateCustom: itemDateCustom,
+              dateCustom: !isLegacy && Boolean(itemDateCustom),
               isLegacy,
               image: "",
               note: `Kèm ${s.title}`,
@@ -2875,6 +2875,7 @@ function triggerCabinetCatAction(actionType, onAct, extra = {}) {
   cabCat.spinAccum = 0;
   cabCat.timer = 0;
   cabCat.acted = false;
+  cabCat._resetDt = true;
   cabCat.onActionCb = onAct;
 
   if (actionType === "close") {
@@ -3574,18 +3575,8 @@ function updateAndDrawCabinetCat(dt) {
     ? Math.sin(Math.min(1, cabCat.timer / 0.30) * Math.PI) * 0.12
     : 0;
 
-  // Đo chính xác vị trí mép cánh cửa kính phải đang hiển thị thực tế để khóa bàn tay Nori bám khít 100% (không lệch trên mọi màn hình!)
-  let realDoorEdgeX = cabCat.x + pawReachX;
-  if ((isGrabbing || isPulling) && cabCat.doorR && cabCat.canvas) {
-    const cRect = cabCat.canvas.getBoundingClientRect();
-    const dRect = cabCat.doorR.getBoundingClientRect();
-    if (cRect.width > 40 && dRect.width > 0.5) {
-      const measured = dRect.left - cRect.left;
-      if (measured >= cabCat.w * 0.45 && measured <= cabCat.w + 4) {
-        realDoorEdgeX = Math.max(cabCat.w * 0.5, Math.min(cabCat.w - 0.5, measured));
-      }
-    }
-  }
+  // Khóa tọa độ bàn tay theo công thức hình học (tránh gọi getBoundingClientRect() mỗi frame gây forced reflow trên iOS!)
+  const realDoorEdgeX = Math.max(cabCat.w * 0.5, Math.min(cabCat.w - 0.5, cabCat.x + pawReachX));
 
   ctx.save();
   ctx.translate(cabCat.x + pullShake, groundY - bounce);
@@ -3892,15 +3883,12 @@ function updateAndDrawCabinetCat(dt) {
       ? cabCat.watchY * 2.6 * cabCat.watchMix
       : 0;
 
-    // VÒNG LÔNG BỤNG KHÁC MÀU Y HỆT BÊN TỦ SÁCH (vòng cung gọn dưới bụng, y = 1.5)
-    ctx.save();
-    traceBody();
-    ctx.clip();
+    // VÒNG LÔNG BỤNG KHÁC MÀU Y HỆT BÊN TỦ SÁCH (vẽ nửa elip trực tiếp, bỏ ctx.clip() tránh stencil GPU!)
     ctx.fillStyle = pal.belly;
     ctx.beginPath();
-    ctx.ellipse(lookX * 0.55, 1.5, rx * 0.46, ry * 0.68, 0, 0, Math.PI * 2);
+    ctx.ellipse(lookX * 0.55, 0, rx * 0.45, ry * 0.55, 0, Math.PI, 0);
+    ctx.closePath();
     ctx.fill();
-    ctx.restore();
 
     if (typeof drawNoriWizardScarf === "function") {
       drawNoriWizardScarf(ctx, rx, ry, lookX, outlineCol, cabCat.clock, false);
@@ -4382,10 +4370,15 @@ function resumeCabinetOrbitIfVisible() {
       (!cabCat.gearDrop || cabCat.gearDrop.mix <= 0.005 || (cabCat.gearDrop.mix >= 0.995 && (cabCat.gearDrop.bounceT <= 0 || cabCat.gearDrop.bounceT >= 1))) &&
       (!cabCat.particles || cabCat.particles.length === 0);
     if (isIdleClosed && now - lastTs < 48) {
+      cabCat._wasIdleClosed = true;
       cabinetAnimId = requestAnimationFrame(tick);
       return;
     }
-    const dt = Math.min(0.055, Math.max(0.004, (now - lastTs) / 1000));
+    const rawDt = (now - lastTs) / 1000;
+    const capDt = cabCat._resetDt || (!isIdleClosed && cabCat._wasIdleClosed) ? 0.016 : (isIdleClosed ? 0.055 : 0.033);
+    const dt = Math.min(capDt, Math.max(0.004, rawDt));
+    cabCat._resetDt = false;
+    cabCat._wasIdleClosed = isIdleClosed;
     lastTs = now;
 
     // Chỉ cập nhật 17 thẻ 3D khi đang kéo hoặc có quán tính -> siêu mượt 60fps trên iPhone!
@@ -5930,7 +5923,7 @@ async function openGiftItemForm(groupId, giftId = null) {
       </div>
       <label class="check-inline">
         <input type="checkbox" id="giftLegacyChk" ${it?.isLegacy ? "checked" : ""} />
-        <span>Mua / nhận từ trước (không trừ hạn mức tháng này — vẫn đồng bộ Kỷ niệm theo ngày mua)</span>
+        <span>Mua / nhận từ trước (không tính vào hạn mức tháng & Kỷ niệm Tháng/Năm)</span>
       </label>
 
       <div class="field">
@@ -6048,7 +6041,7 @@ async function openGiftItemForm(groupId, giftId = null) {
         source: fd.get("source"),
         status: fd.get("status"),
         date: chosenGiftDate,
-        dateCustom: Boolean(giftDateTouched || it?.dateCustom || (chosenGiftDate !== baselineGiftDate) || !giftIsLegacyVal),
+        dateCustom: !giftIsLegacyVal && Boolean(giftDateTouched || it?.dateCustom || (chosenGiftDate !== baselineGiftDate)),
         isLegacy: giftIsLegacyVal,
         image: currentImage,
         note: fd.get("note").trim(),
@@ -6741,7 +6734,7 @@ function openQuickImportFromNews(item) {
       </div>
       <label class="check-inline">
         <input type="checkbox" name="isLegacy" id="qiLegacyChk" />
-        <span>Mua từ trước (không trừ hạn mức tháng này — vẫn đồng bộ Kỷ niệm)</span>
+        <span>Mua từ trước (không tính vào hạn mức tháng & Kỷ niệm Tháng/Năm)</span>
       </label>
       <div id="qiBookExtra" class="form-grid">
         <div class="field">
@@ -6939,7 +6932,7 @@ function openQuickImportFromNews(item) {
             paidInput: paidPrice,
             discount: 0,
             date: chosenQiDate,
-            dateCustom: true,
+            dateCustom: !qiIsLegacy,
             isLegacy: qiIsLegacy,
             image: carriedImg,
             note: item.gift ? `Quà: ${item.gift}` : "",
@@ -6951,7 +6944,7 @@ function openQuickImportFromNews(item) {
             coverPrice,
             paidPrice,
             date: chosenQiDate,
-            dateCustom: true,
+            dateCustom: !qiIsLegacy,
             isLegacy: qiIsLegacy,
             image: carriedImg,
             note: item.gift ? `Quà: ${item.gift}` : "",
@@ -6982,7 +6975,7 @@ function openQuickImportFromNews(item) {
               source: "Kèm bản ĐB",
               status: "Đã có",
               date: chosenQiDate,
-              dateCustom: true,
+              dateCustom: !qiIsLegacy,
               isLegacy: qiIsLegacy,
               image: "",
               note: `Kèm Tập ${f}`,
@@ -7014,7 +7007,7 @@ function openQuickImportFromNews(item) {
           source: item.type === "fes" ? "Săn tại Fes" : "Kèm bản ĐB",
           status: "Đã có",
           date: chosenQiDate,
-          dateCustom: true,
+          dateCustom: !qiIsLegacy,
           isLegacy: qiIsLegacy,
           image: carriedImg,
           note: "",
@@ -7688,7 +7681,7 @@ function openMarkLegacyModal() {
   const html = `
     <div class="form-grid">
       <div class="small-muted">
-        Các món đánh dấu <strong>Mua từ trước</strong> vẫn được tính vào <strong>Tổng thực chi</strong>, <strong>Tổng giá bìa</strong> và <strong>Theo NXB</strong>, nhưng sẽ <strong>không cộng vào Hạn mức tháng này & Biểu đồ 6 tháng</strong> để bạn theo dõi chi tiêu mới từ hôm nay chuẩn hơn.
+        Các món đánh dấu <strong>Mua từ trước</strong> vẫn được tính vào <strong>Tổng thực chi</strong>, <strong>Tổng giá bìa</strong> và <strong>Theo NXB</strong>, nhưng sẽ <strong>không cộng vào Hạn mức tháng này, Biểu đồ theo tháng & Kỷ niệm Tháng/Năm</strong> để bạn theo dõi chi tiêu mới từ hôm nay chuẩn hơn.
       </div>
 
       <div class="boxset-hint mono">
@@ -7736,9 +7729,11 @@ function openMarkLegacyModal() {
             changed++;
           } else if (mode === "all" && !v.isLegacy) {
             v.isLegacy = true;
+            v.dateCustom = false;
             changed++;
           } else if (mode === "month" && !v.isLegacy && (v.date || "").slice(0, 7) === currentYM) {
             v.isLegacy = true;
+            v.dateCustom = false;
             changed++;
           }
         });
@@ -7750,9 +7745,11 @@ function openMarkLegacyModal() {
             changed++;
           } else if (mode === "all" && !m.isLegacy) {
             m.isLegacy = true;
+            m.dateCustom = false;
             changed++;
           } else if (mode === "month" && !m.isLegacy && (m.date || "").slice(0, 7) === currentYM) {
             m.isLegacy = true;
+            m.dateCustom = false;
             changed++;
           }
         });
@@ -9005,4 +9002,4 @@ document.getElementById("importFileInput").addEventListener("change", async (e) 
     showToast("File sao lưu không hợp lệ hoặc quá nặng với RAM trình duyệt.");
   }
 });
-/* tusach-tabs-v54 */
+/* tusach-tabs-v56 */

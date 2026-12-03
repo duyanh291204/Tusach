@@ -104,10 +104,17 @@ function getNoriColorKey() {
   return "blue";
 }
 
+let _lateNightCacheAt = 0;
+let _lateNightCacheVal = false;
 function isLateNightHour() {
   if (typeof state !== "undefined" && state && state.catNoSleep === true) return false;
-  const hr = new Date().getHours();
-  return hr >= 23 || hr < 5;
+  const nowMs = Date.now();
+  if (nowMs - _lateNightCacheAt > 30000) {
+    _lateNightCacheAt = nowMs;
+    const hr = new Date(nowMs).getHours();
+    _lateNightCacheVal = hr >= 23 || hr < 5;
+  }
+  return _lateNightCacheVal;
 }
 
 let _budgetOverCache = { ym: "", rev: -1, limit: -1, val: false };
@@ -421,6 +428,11 @@ function onNoriTabSwitch(groupName) {
     return;
   }
 
+  if (nori.bellyTimer > 0 || nori.bellyMix > 0.01) {
+    nori.bellyTimer = 0;
+    nori.bellyMix = 0;
+  }
+
   const wokeFromSleep = nori.state === "sleep";
   if (wokeFromSleep) {
     nori.hopV = -108;
@@ -476,8 +488,16 @@ function onNoriTabSwitch(groupName) {
     nori.state = "walk";
     nori.squashV = 2.0;
   }
-  if (!wasMoving) {
-    nori.gait = 0;
+  if (nori.state === "walk" || nori.state === "run") {
+    const stageW = Math.max(320, nori.w || 340);
+    const kickSpd = nori.state === "run" ? Math.max(260, stageW * 0.54) : Math.max(175, stageW * 0.38);
+    if (!wasMoving) {
+      nori.gait = 0.45;
+      nori.vx = nori.dir * kickSpd;
+      nori.moveMix = Math.max(nori.moveMix, 0.38);
+    } else if (nori.vx * nori.dir < kickSpd * 0.5) {
+      nori.vx = nori.dir * kickSpd;
+    }
   }
   if (typeof ensureCatLoop === "function") ensureCatLoop();
 }
@@ -665,7 +685,7 @@ function updateNoriPhysics(dt) {
     const stageW = Math.max(320, nori.w || 340);
     const walkSpd = Math.max(280, stageW * 0.62);
     const stopVxThresh = Math.max(110, walkSpd * 0.42);
-    if (dist <= 2.2 && Math.abs(nori.vx) < stopVxThresh) {
+    const finishNoriArrival = () => {
       const wasRunning = nori.state === "run";
       nori.x = nori.targetX;
       nori.vx = 0;
@@ -679,7 +699,10 @@ function updateNoriPhysics(dt) {
       } else if (Math.random() < 0.35) {
         triggerNoriExpression("", 1.5, false);
       }
-      if (typeof flushAfterNoriMove === "function") setTimeout(flushAfterNoriMove, 0);
+      if (typeof flushAfterNoriMove === "function") setTimeout(flushAfterNoriMove, 70);
+    };
+    if (dist <= 2.2 && Math.abs(nori.vx) < stopVxThresh) {
+      finishNoriArrival();
     } else {
       nori.dir = dx >= 0 ? 1 : -1;
       const boost = Math.min(1, Math.max(0, (nori.switchTimes.length - 2) / 4));
@@ -688,19 +711,18 @@ function updateNoriPhysics(dt) {
       const brakeDist = Math.max(46, stageW * 0.07);
       const arriveFactor = Math.min(1, Math.max(0.32, Math.pow(dist / brakeDist, 0.72)));
       const desiredVx = nori.dir * maxSpd * arriveFactor;
-      nori.vx = smooth(nori.vx, desiredVx, 13.5);
+      nori.vx = smooth(nori.vx, desiredVx, 16.5);
       const stepX = nori.vx * dt;
-      if (Math.abs(stepX) >= dist) {
-        nori.x = nori.targetX;
-        nori.vx = 0;
+      if (stepX * dx > 0 && Math.abs(stepX) >= dist) {
+        finishNoriArrival();
       } else {
         nori.x += stepX;
-      }
-      const prevStepTick = Math.floor(nori.gait / 2.6);
-      nori.gait += dt * (nori.state === "run" ? 22 : 18.5);
-      const nextStepTick = Math.floor(nori.gait / 2.6);
-      if (nextStepTick > prevStepTick && Math.abs(nori.vx) > 35) {
-        SFX.catRunStep(nori.state === "run");
+        const prevStepTick = Math.floor(nori.gait / 2.6);
+        nori.gait += dt * (nori.state === "run" ? 22 : 18.5);
+        const nextStepTick = Math.floor(nori.gait / 2.6);
+        if (nextStepTick > prevStepTick && Math.abs(nori.vx) > 35) {
+          SFX.catRunStep(nori.state === "run");
+        }
       }
 
       if (nori.state === "run") {
@@ -1688,12 +1710,13 @@ function scheduleAfterNoriMove(fn, maxWaitMs = 560) {
   _pendingAfterNoriTimer = setTimeout(flushAfterNoriMove, maxWaitMs);
 }
 
+let _noriScrollY = window.scrollY || 0;
 function shouldRunCatLoop() {
   if (document.hidden || state.catEnabled === false) return false;
   if (!catLoop._booksView) catLoop._booksView = document.getElementById("view-books");
   if (catLoop._booksView && !catLoop._booksView.classList.contains("active")) return false;
   if (modalBackdrop && modalBackdrop.classList.contains("open")) return false;
-  if (window.scrollY > 130 && nori.state !== "walk" && nori.state !== "run") return false;
+  if (_noriScrollY > 130 && nori.state !== "walk" && nori.state !== "run") return false;
   return true;
 }
 
@@ -1732,7 +1755,8 @@ function catLoop(ts) {
 }
 
 window.addEventListener("scroll", () => {
-  if (window.scrollY <= 130 && catRafId === null && shouldRunCatLoop()) {
+  _noriScrollY = window.scrollY || 0;
+  if (_noriScrollY <= 130 && catRafId === null && shouldRunCatLoop()) {
     ensureCatLoop();
   }
 }, { passive: true });
@@ -2295,15 +2319,29 @@ function getExactNoriPalette() {
 }
 
 // Vẽ con mèo Nori chuẩn 1:1 theo nori.js (tỷ lệ rx=16.6, ry=9.7, nét 4.2, đứng đủ 4 chân!)
+let _noriSurfCache = { surf: "", theme: "", scifiPal: null, wizardPal: null };
+window._syncNoriSurfaceCache = function () {
+  _noriSurfCache.surf = window._cachedSurface || document.documentElement.getAttribute("data-surface") || "classic";
+  _noriSurfCache.theme = window._cachedTheme || document.documentElement.getAttribute("data-theme") || "light";
+  _noriSurfCache.scifiPal = null;
+  _noriSurfCache.wizardPal = null;
+};
+function _ensureNoriSurfCache() {
+  if (!_noriSurfCache.surf) window._syncNoriSurfaceCache();
+  return _noriSurfCache;
+}
+
 function isSciFiSurface() {
-  return document.documentElement.getAttribute("data-surface") === "scifi";
+  return _ensureNoriSurfCache().surf === "scifi";
 }
 
 function getSciFiPropPalette() {
-  const th = document.documentElement.getAttribute("data-theme") || "light";
+  const c = _ensureNoriSurfCache();
+  if (c.scifiPal) return c.scifiPal;
+  const th = c.theme || "light";
   const isMid = th === "midnight";
   const isDark = th === "dark";
-  return {
+  c.scifiPal = {
     led: isMid ? "#FF2E54" : isDark ? "#FF6B24" : "#D92626",
     ledRgb: isMid ? "255, 46, 84" : isDark ? "255, 107, 36" : "217, 38, 38",
     core: isMid ? "#FFDCE4" : isDark ? "#FFE6D4" : "#FFD8D8",
@@ -2315,7 +2353,10 @@ function getSciFiPropPalette() {
     metalLight: isMid ? "#2F4C78" : isDark ? "#354154" : "#4A5A70",
     metalDark: isMid ? "#081020" : isDark ? "#0A0E14" : "#121A26",
     rim: isMid ? "#6E92BF" : isDark ? "#6E7D94" : "#7D8EA6",
+    frameCol: isMid ? "#152338" : isDark ? "#1A202B" : "#1E293B",
+    visorRim: isMid ? "#496996" : isDark ? "#46546B" : "#56677F",
   };
+  return c.scifiPal;
 }
 
 // Bàn phím + Màn hình Hologram LED đỏ bay lơ lửng (dùng cho Mèo Thợ Săn & Mèo Ăn Mừng ở theme Phi thuyền)
@@ -2433,18 +2474,16 @@ function drawSciFiHoloTerminal(ctx, lx, ly, clock, leftSlap = 0, rightSlap = 0, 
 }
 
 function drawNoriSciFiVisor(ctx, clock = 0, opts = null) {
-  if (document.documentElement.getAttribute("data-surface") !== "scifi") return;
+  if (!isSciFiSurface()) return;
   const standby = Boolean(opts && opts.standby);
-  const th = document.documentElement.getAttribute("data-theme") || "light";
-  const isMid = th === "midnight";
-  const isDark = th === "dark";
-  const ledCol = isMid ? "#FF2E54" : isDark ? "#FF6B24" : "#D92626";
-  const ledCore = isMid ? "#FFDCE4" : isDark ? "#FFE6D4" : "#FFD6D6";
-  const frameCol = isMid ? "#152338" : isDark ? "#1A202B" : "#1E293B";
-  const rimCol = isMid ? "#496996" : isDark ? "#46546B" : "#56677F";
+  const sp = getSciFiPropPalette();
+  const ledCol = sp.led;
+  const ledCore = sp.core;
+  const frameCol = sp.frameCol;
+  const rimCol = sp.visorRim;
 
   ctx.save();
-  // Kính visor blackout đặc ruột (Dystopian Tactical / RoboCop style) vát cạnh sắc lạnh
+  // Kính visor blackout đặc ruột (bỏ ctx.clip() & createLinearGradient mỗi frame để 60fps tuyệt đối trên iPhone!)
   ctx.beginPath();
   ctx.moveTo(-9.6, -3.6);
   ctx.lineTo(9.6, -3.6);
@@ -2459,41 +2498,39 @@ function drawNoriSciFiVisor(ctx, clock = 0, opts = null) {
   ctx.lineTo(-10.8, -2.0);
   ctx.closePath();
 
-  const vg = ctx.createLinearGradient(0, -3.6, 0, 2.8);
-  vg.addColorStop(0, "#101114");
-  vg.addColorStop(0.55, frameCol);
-  vg.addColorStop(1, "#090A0C");
-  ctx.fillStyle = vg;
+  ctx.fillStyle = frameCol;
   ctx.fill();
 
   ctx.strokeStyle = rimCol;
   ctx.lineWidth = 1.15;
   ctx.stroke();
 
-  // Khe quét laser đỏ/cam đặc trưng chạy qua lại ngang kính (Cyclops / Cylon scanner)
-  ctx.save();
-  ctx.clip();
-  ctx.fillStyle = "rgba(255, 255, 255, 0.08)";
-  ctx.fillRect(-11, -3.6, 22, 1.3);
+  // Ánh bóng mảnh viền trên kính (nằm gọn trong biên kính, không cần ctx.clip!)
+  ctx.fillStyle = "rgba(255, 255, 255, 0.10)";
+  ctx.fillRect(-9.2, -3.1, 18.4, 1.0);
 
+  // Khe quét laser đỏ/cam kẹp gọn trong [-9.2, 9.2]
   ctx.fillStyle = ledCol;
   ctx.globalAlpha = 0.34;
   ctx.fillRect(-9.2, -1.15, 18.4, 1.8);
 
   if (standby) {
-    const dimPulse = 0.30 + 0.25 * Math.sin(clock * 2.4);
-    ctx.globalAlpha = dimPulse;
+    ctx.globalAlpha = 0.30 + 0.25 * Math.sin(clock * 2.4);
     ctx.fillStyle = ledCol;
     ctx.fillRect(-4.2, -1.0, 8.4, 1.4);
   } else {
-    const sweep = Math.sin(clock * 2.8) * 6.4;
+    const sweep = Math.sin(clock * 2.8) * 6.0;
+    const x1 = Math.max(-9.2, sweep - 3.6);
+    const x2 = Math.min(9.2, sweep + 3.6);
     ctx.globalAlpha = 0.96;
     ctx.fillStyle = ledCol;
-    ctx.fillRect(sweep - 3.6, -1.15, 7.2, 1.8);
+    if (x2 > x1) ctx.fillRect(x1, -1.15, x2 - x1, 1.8);
+    const c1 = Math.max(-9.0, sweep - 1.5);
+    const c2 = Math.min(9.0, sweep + 1.5);
     ctx.fillStyle = ledCore;
-    ctx.fillRect(sweep - 1.5, -0.85, 3.0, 1.15);
+    if (c2 > c1) ctx.fillRect(c1, -0.85, c2 - c1, 1.15);
   }
-  ctx.restore();
+  ctx.globalAlpha = 1;
 
   // Đèn chấm tín hiệu vuông ở gọng phải
   ctx.fillStyle = ledCol;
@@ -2502,14 +2539,16 @@ function drawNoriSciFiVisor(ctx, clock = 0, opts = null) {
 }
 
 function isWizardSurface() {
-  return document.documentElement.getAttribute("data-surface") === "wizard";
+  return _ensureNoriSurfCache().surf === "wizard";
 }
 
 function getWizardPropPalette() {
-  const th = document.documentElement.getAttribute("data-theme") || "light";
+  const c = _ensureNoriSurfCache();
+  if (c.wizardPal) return c.wizardPal;
+  const th = c.theme || "light";
   const isMid = th === "midnight";
   const isDark = th === "dark";
-  return {
+  c.wizardPal = {
     isMid,
     isDark,
     scarfA: isMid ? "#1E4480" : "#7E1B20",       // Ravenclaw sapphire / Gryffindor wine crimson
@@ -2534,6 +2573,7 @@ function getWizardPropPalette() {
     pouch: isMid ? "#243759" : "#6D2323",
     pouchDark: isMid ? "#142038" : "#441414",
   };
+  return c.wizardPal;
 }
 
 // Khăn choàng cổ sọc Hogwarts (Gryffindor đỏ-vàng ở Giấy ấm & Đèn bàn; Ravenclaw xanh-đồng ở Xanh đêm)
@@ -2561,21 +2601,34 @@ function drawNoriWizardScarf(ctx, rx, ry, faceShift, outlineCol, clock = 0, back
   ctx.fillStyle = wp.scarfA;
   ctx.fill();
 
-  // Sọc vàng / đồng xen kẽ sắc gọn trong lòng khăn
-  ctx.save();
-  ctx.clip();
+  // Sọc vàng / đồng bám trực tiếp theo đường cong khăn (bỏ ctx.clip() tránh cấp phát stencil GPU mỗi frame!)
   ctx.fillStyle = wp.scarfB;
-  for (let sx = -18; sx <= 18; sx += 6.2) {
+  const bandT = [0.16, 0.36, 0.56, 0.76];
+  const dtHalf = 0.055;
+  for (let i = 0; i < bandT.length; i++) {
+    const t1 = bandT[i] - dtHalf;
+    const t2 = bandT[i] + dtHalf;
+    const qx = (t, x0, x1, x2) => (1 - t) * (1 - t) * x0 + 2 * (1 - t) * t * x1 + t * t * x2;
+    const qy = (t, y0, y1, y2) => (1 - t) * (1 - t) * y0 + 2 * (1 - t) * t * y1 + t * t * y2;
+    const tx1 = qx(t1, -xHalf, shift, xHalf), ty1 = qy(t1, yNeck - 1.5, yNeck + 2.2, yNeck - 1.5);
+    const tx2 = qx(t2, -xHalf, shift, xHalf), ty2 = qy(t2, yNeck - 1.5, yNeck + 2.2, yNeck - 1.5);
+    const bx2 = qx(t2, -xHalf * 0.96, shift, xHalf * 0.96), by2 = qy(t2, yNeck + 2.4, yNeck + 5.7, yNeck + 2.4);
+    const bx1 = qx(t1, -xHalf * 0.96, shift, xHalf * 0.96), by1 = qy(t1, yNeck + 2.4, yNeck + 5.7, yNeck + 2.4);
     ctx.beginPath();
-    ctx.moveTo(sx + shift * 0.35, yNeck - 3);
-    ctx.lineTo(sx + 2.4 + shift * 0.35, yNeck - 3);
-    ctx.lineTo(sx + 1.2 + shift * 0.35, yNeck + 7);
-    ctx.lineTo(sx - 1.2 + shift * 0.35, yNeck + 7);
+    ctx.moveTo(tx1, ty1);
+    ctx.lineTo(tx2, ty2);
+    ctx.lineTo(bx2, by2);
+    ctx.lineTo(bx1, by1);
     ctx.closePath();
     ctx.fill();
   }
-  ctx.restore();
 
+  ctx.beginPath();
+  ctx.moveTo(-xHalf, yNeck - 1.5);
+  ctx.quadraticCurveTo(shift, yNeck + 2.2, xHalf, yNeck - 1.5);
+  ctx.lineTo(xHalf * 0.96, yNeck + 2.4);
+  ctx.quadraticCurveTo(shift, yNeck + 5.7, -xHalf * 0.96, yNeck + 2.4);
+  ctx.closePath();
   ctx.strokeStyle = outlineCol;
   ctx.lineWidth = 1.25;
   ctx.stroke();
@@ -3038,17 +3091,14 @@ function drawExactNoriBase(ctx, opts) {
   paintNoriUnifiedSilhouette(ctx, geom, "fill", pal, outlineCol);
   if (typeof extraPass === "function") extraPass("fill", pal, outlineCol, rx, ry);
 
-  // Vòng lông bụng khác màu y hệt nori.js
+  // Vòng lông bụng khác màu y hệt nori.js (vẽ trực tiếp nửa elip, bỏ ctx.clip() nhẹ GPU!)
   const faceShift = faceDir * 3.4;
   const clkNow = typeof nori !== "undefined" ? nori.clock : 0;
-  ctx.save();
-  traceNoriLoaf(ctx, rx, ry);
-  ctx.clip();
   ctx.fillStyle = pal.belly;
   ctx.beginPath();
-  ctx.ellipse(faceShift * 0.55, 1.5, rx * 0.46, ry * 0.68, 0, 0, Math.PI * 2);
+  ctx.ellipse(faceShift * 0.55, 0, rx * 0.45, ry * 0.55, 0, Math.PI, 0);
+  ctx.closePath();
   ctx.fill();
-  ctx.restore();
 
   // Khăn choàng & Mũ phù thủy Hogwarts đồng bộ cho mọi Nori (Hạn mức, Săn kèo, Ăn mừng, Soi kính, Xoa đầu)
   if (isWizardSurface()) {
@@ -6611,7 +6661,7 @@ async function openTimelapseModal(initialMode = null) {
       if (vs[0]?.image) memPreloadRefs.add(vs[0].image);
       if (vs.length > 1 && vs[vs.length - 1]?.image) memPreloadRefs.add(vs[vs.length - 1].image);
       for (let i = 0; i < vs.length && memPreloadRefs.size < 160; i++) {
-        if (vs[i].image && (vs[i].dateCustom || !vs[i].isLegacy || isSpecialSection(sec))) {
+        if (vs[i].image && (!vs[i].isLegacy || isSpecialSection(sec))) {
           memPreloadRefs.add(vs[i].image);
         }
       }
@@ -6651,8 +6701,8 @@ async function openTimelapseModal(initialMode = null) {
     return `Tập ${nums[0]}–${nums[nums.length - 1]}`;
   };
 
-  // Mọi tập có ngày mua user nhập (dateCustom) HOẶC mua mới (!isLegacy) đều đồng bộ 100% vào Kỷ niệm!
-  const isInMemoryTimeline = (v) => Boolean(v && (v.dateCustom || !v.isLegacy));
+  // Tập/quà đánh dấu "Mua từ trước" (isLegacy) KHÔNG bao giờ bị tính vào Kỷ niệm Tháng / Năm / Hành trình!
+  const isInMemoryTimeline = (v) => Boolean(v && !v.isLegacy);
 
   const allVols = [];
   const pubVols = {};
@@ -6663,6 +6713,8 @@ async function openTimelapseModal(initialMode = null) {
   let topSeriesSpent = 0;
   let totalSpentAll = 0;
   let totalCoverAll = 0;
+  let saleCoverAll = 0;
+  let salePaidAll = 0;
 
   state.series.forEach((s) => {
     const vols = getAllSeriesVolumes(s);
@@ -6676,8 +6728,14 @@ async function openTimelapseModal(initialMode = null) {
     pubVols[pub] = (pubVols[pub] || 0) + vols.length;
     (s.sections || []).forEach((sec) => {
       (sec.volumes || []).forEach((v) => {
-        totalSpentAll += Number(v.paidPrice) || 0;
-        totalCoverAll += Number(v.coverPrice) || 0;
+        const vp = Number(v.paidPrice) || 0;
+        const vc = Number(v.coverPrice) || 0;
+        totalSpentAll += vp;
+        totalCoverAll += vc;
+        if (vc > 0 && vp > 0) {
+          saleCoverAll += vc;
+          salePaidAll += vp;
+        }
         const dStr = v.date && /^\d{4}-\d{2}-\d{2}/.test(v.date) ? v.date.slice(0, 10) : (s.createdAt || todayISO());
         const inMem = isInMemoryTimeline(v);
         if (inMem && /^\d{4}-\d{2}/.test(dStr)) {
@@ -6715,7 +6773,7 @@ async function openTimelapseModal(initialMode = null) {
       totalGiftSpentAll += Math.max(0, Number(it.price) || 0);
       if (it.status === "Đã có") totalGiftOwnedQty += q;
       const dStr = it.date && /^\d{4}-\d{2}-\d{2}/.test(it.date) ? it.date.slice(0, 10) : (g.createdAt || todayISO());
-      const inMem = Boolean(it.dateCustom || !it.isLegacy);
+      const inMem = Boolean(!it.isLegacy);
       if (inMem && /^\d{4}-\d{2}/.test(dStr)) {
         monthKeysSet.add(dStr.slice(0, 7));
         yearKeysSet.add(dStr.slice(0, 4));
@@ -6775,10 +6833,10 @@ async function openTimelapseModal(initialMode = null) {
 
   const buildAllSlides = () => {
     const datedVols = allVols.filter((x) => x.inMemory);
-    const poolForDates = datedVols.length ? datedVols : allVols;
-    const sorted = [...poolForDates].sort((a, b) => a.date.localeCompare(b.date));
-    const firstEntry = sorted[0] || { series: state.series[state.series.length - 1], vol: null, date: todayISO() };
-    const latestEntry = sorted[sorted.length - 1] || { series: state.series[0], vol: null, date: todayISO() };
+    const hasDated = datedVols.length > 0;
+    const sorted = [...datedVols].sort((a, b) => a.date.localeCompare(b.date));
+    const firstEntry = sorted[0] || null;
+    const latestEntry = sorted[sorted.length - 1] || null;
 
     const phys =
       typeof computePhysicalStats === "function"
@@ -6800,13 +6858,13 @@ async function openTimelapseModal(initialMode = null) {
       .slice(0, 3)
       .map((s) => ({ title: s.title, src: resolveImg(s.cover) }));
 
-    const firstCover = resolveImg(firstEntry.vol?.image) || resolveImg(firstEntry.series?.cover);
+    const firstCover = firstEntry ? (resolveImg(firstEntry.vol?.image) || resolveImg(firstEntry.series?.cover)) : "";
     const topCover = resolveImg(topSeries?.cover);
 
-    const startMs = Date.parse(firstEntry.date);
+    const startMs = firstEntry ? Date.parse(firstEntry.date) : NaN;
     const daysCollecting = Number.isFinite(startMs)
       ? Math.max(1, Math.floor((Date.now() - startMs) / 86400000) + 1)
-      : 1;
+      : 0;
 
     const slides = [
       // 1. Tổng quan toàn tủ
@@ -6814,7 +6872,9 @@ async function openTimelapseModal(initialMode = null) {
         rgb: "214, 138, 72",
         eyebrow: "KỶ NIỆM TỦ SÁCH",
         title: `${phys.totalVols} cuốn truyện & sách đã về chung một nhà`,
-        sub: `Hành trình bắt đầu từ ${fmtDateVN(firstEntry.date)} (${daysCollecting} ngày gắn bó) — đủ xếp dài ${phys.lengthText} và nặng ${phys.weightText} giấy.`,
+        sub: hasDated
+          ? `Hành trình ghi nhận từ ${fmtDateVN(firstEntry.date)} (${daysCollecting} ngày gắn bó) — đủ xếp dài ${phys.lengthText} và nặng ${phys.weightText} giấy.`
+          : `Bộ sưu tập gồm ${state.series.length} đầu sách — đủ xếp dài ${phys.lengthText} và nặng ${phys.weightText} giấy.`,
         mediaHtml: recentCovers.length
           ? `<div class="mem-collage">${recentCovers
               .map((c) => `<div class="mem-collage-item"><img src="${esc(c.src)}" alt="" /></div>`)
@@ -6822,8 +6882,11 @@ async function openTimelapseModal(initialMode = null) {
           : "",
         pills: [`${state.series.length} đầu sách`, `${phys.fullSeriesCount} bộ đã FULL`, `${phys.totalGiftQty} món quà`],
       },
-      // 2. Cuốn đầu tiên mở màn hành trình (đồng bộ trực tiếp theo ngày mua sớm nhất)
-      {
+    ];
+
+    // 2. Cuốn đầu tiên mở màn hành trình (chỉ hiện nếu có cuốn không phải Mua từ trước)
+    if (firstEntry) {
+      slides.push({
         rgb: "110, 168, 218",
         eyebrow: "KHỞI ĐẦU HÀNH TRÌNH",
         title: firstEntry.series?.title || "Cuốn đầu tiên",
@@ -6832,11 +6895,11 @@ async function openTimelapseModal(initialMode = null) {
           ? `<div class="mem-polaroid"><img src="${esc(firstCover)}" alt="" /><div class="mem-polaroid-cap mono">${esc(fmtDateVN(firstEntry.date))}</div></div>`
           : "",
         pills: [fmtDateVN(firstEntry.date), firstEntry.series?.publisher || "Tủ Sách", firstEntry.series?.category || getBookCategories()[0]],
-      },
-    ];
+      });
+    }
 
-    // 3. Đợt rước khủng nhất trong 1 ngày (đồng bộ theo ngày mua)
-    const allHauls = groupHaulsByDate(poolForDates).sort((a, b) => b.items.length - a.items.length || b.spent - a.spent);
+    // 3. Đợt rước khủng nhất trong 1 ngày (chỉ tính các cuốn có ngày mua thực, không tính Mua từ trước)
+    const allHauls = hasDated ? groupHaulsByDate(datedVols).sort((a, b) => b.items.length - a.items.length || b.spent - a.spent) : [];
     const bigHaul = allHauls[0];
     if (bigHaul && bigHaul.items.length >= 2) {
       const hSeries = [...bigHaul.seriesMap.values()].sort((a, b) => b.vols.length - a.vols.length);
@@ -6924,10 +6987,10 @@ async function openTimelapseModal(initialMode = null) {
       });
     }
 
-    // 7. Bậc thầy săn Sale (nếu có chiết khấu tiết kiệm)
-    const totalSavedAll = totalCoverAll - totalSpentAll;
-    if (totalCoverAll > 0 && totalSavedAll > 0) {
-      const avgDisc = ((totalSavedAll / totalCoverAll) * 100).toFixed(1).replace(/\.0$/, "");
+    // 7. Bậc thầy săn Sale (khớp 100% logic Tab Chi tiêu: chỉ tính tập có đủ cả giá bìa & thực chi > 0)
+    const totalSavedAll = saleCoverAll - salePaidAll;
+    if (saleCoverAll > 0 && totalSavedAll > 0) {
+      const avgDisc = ((totalSavedAll / saleCoverAll) * 100).toFixed(1).replace(/\.0$/, "");
       const avgVolPrice = allVols.length ? Math.max(15000, Math.round(totalSpentAll / allVols.length)) : 30000;
       const freeEq = Math.max(1, Math.round(totalSavedAll / avgVolPrice));
       slides.push({
@@ -6981,17 +7044,23 @@ async function openTimelapseModal(initialMode = null) {
     }
 
     // 10. Chốt sổ & Tiếp tục viết tiếp
-    const activeDaysCount = new Set(poolForDates.map((x) => x.date)).size;
-    const latestCover = resolveImg(latestEntry.vol?.image) || resolveImg(latestEntry.series?.cover);
+    const activeDaysCount = new Set(datedVols.map((x) => x.date)).size;
+    const latestCover = latestEntry
+      ? (resolveImg(latestEntry.vol?.image) || resolveImg(latestEntry.series?.cover))
+      : (recentCovers[0]?.src || "");
     slides.push({
       rgb: "212, 170, 98",
       eyebrow: "TIẾP TỤC VIẾT TIẾP",
-      title: `Mới nhất: ${latestEntry.series?.title || "Tủ Sách"}`,
-      sub: `Ghi nhận gần nhất ngày ${fmtDateVN(latestEntry.date)} qua ${activeDaysCount} ngày đi săn · Tổng giá trị sưu tầm ${fmtMoney(totalSpentAll + totalGiftSpentAll)}.`,
+      title: latestEntry ? `Mới nhất: ${latestEntry.series?.title || "Tủ Sách"}` : `Tổng giá trị ${fmtMoney(totalSpentAll + totalGiftSpentAll)}`,
+      sub: latestEntry
+        ? `Ghi nhận gần nhất ngày ${fmtDateVN(latestEntry.date)} qua ${activeDaysCount} ngày đi săn · Tổng giá trị sưu tầm ${fmtMoney(totalSpentAll + totalGiftSpentAll)}.`
+        : `Tủ hiện có ${phys.totalVols} cuốn và ${phys.totalGiftQty} món quà. Những cuốn mua mới sắp tới sẽ tự động lên dòng thời gian kỷ niệm!`,
       mediaHtml: latestCover
-        ? `<div class="mem-polaroid"><img src="${esc(latestCover)}" alt="" /><div class="mem-polaroid-cap mono">${esc(fmtDateVN(latestEntry.date))}</div></div>`
+        ? `<div class="mem-polaroid"><img src="${esc(latestCover)}" alt="" /><div class="mem-polaroid-cap mono">${esc(latestEntry ? fmtDateVN(latestEntry.date) : `${phys.totalVols} cuốn`)}</div></div>`
         : "",
-      pills: [fmtMoney(totalSpentAll + totalGiftSpentAll), `${phys.lengthText} kệ`, `${activeDaysCount} mốc ngày`],
+      pills: latestEntry
+        ? [fmtMoney(totalSpentAll + totalGiftSpentAll), `${phys.lengthText} kệ`, `${activeDaysCount} mốc ngày`]
+        : [fmtMoney(totalSpentAll + totalGiftSpentAll), `${phys.lengthText} kệ`, `${state.series.length} bộ`],
     });
 
     return slides;
@@ -7094,8 +7163,9 @@ async function openTimelapseModal(initialMode = null) {
     }
 
     const volSpent = mVols.reduce((a, x) => a + (Number(x.vol.paidPrice) || 0), 0);
-    const volCover = mVols.reduce((a, x) => a + (Number(x.vol.coverPrice) || 0), 0);
-    const saved = Math.max(0, volCover - volSpent);
+    const mSaleCover = mVols.reduce((a, x) => a + ((Number(x.vol.coverPrice) > 0 && Number(x.vol.paidPrice) > 0) ? Number(x.vol.coverPrice) : 0), 0);
+    const mSalePaid = mVols.reduce((a, x) => a + ((Number(x.vol.coverPrice) > 0 && Number(x.vol.paidPrice) > 0) ? Number(x.vol.paidPrice) : 0), 0);
+    const saved = Math.max(0, mSaleCover - mSalePaid);
     const totalMonthSpent = volSpent + giftSpent;
 
     const bySeries = new Map();
@@ -7119,18 +7189,35 @@ async function openTimelapseModal(initialMode = null) {
       }
     });
 
+    const mGiftCovers = [];
+    if (!covers.length && mGifts.length) {
+      mGifts.forEach((x) => {
+        const src = resolveImg(x.gift.image) || resolveImg(x.group.cover);
+        if (src && !seenImg.has(src) && mGiftCovers.length < 3) {
+          seenImg.add(src);
+          mGiftCovers.push(src);
+        }
+      });
+    }
+    const mHeroCovers = covers.length ? covers : mGiftCovers;
     const slides = [
       {
         rgb: "214, 138, 72",
         eyebrow: `TỔNG KẾT CUỐI ${label.toUpperCase()}`,
-        title: `Rước thêm ${mVols.length} tập trong ${label}`,
-        sub: `Bổ sung cho ${rankedSeries.length} đầu truyện/sách${giftQty ? ` và ${giftQty} món quà` : ""}. Tổng thực chi ${fmtMoney(totalMonthSpent)}${saved > 0 ? ` — tiết kiệm được ${fmtMoney(saved)} so với giá bìa!` : "."}`,
-        mediaHtml: covers.length
-          ? `<div class="mem-collage">${covers
+        title: mVols.length
+          ? `Rước thêm ${mVols.length} tập trong ${label}`
+          : `Rước thêm ${giftQty} món quà trong ${label}`,
+        sub: mVols.length
+          ? `Bổ sung cho ${rankedSeries.length} đầu truyện/sách${giftQty ? ` và ${giftQty} món quà` : ""}. Tổng thực chi ${fmtMoney(totalMonthSpent)}${saved > 0 ? ` — tiết kiệm được ${fmtMoney(saved)} so với giá bìa!` : "."}`
+          : `Bổ sung ${giftQty} món quà & đồ sưu tầm trong ${label}. Tổng thực chi ${fmtMoney(totalMonthSpent)}.`,
+        mediaHtml: mHeroCovers.length
+          ? `<div class="mem-collage">${mHeroCovers
               .map((src) => `<div class="mem-collage-item"><img src="${esc(src)}" alt="" /></div>`)
               .join("")}</div>`
           : "",
-        pills: [`+${mVols.length} tập`, `${rankedSeries.length} bộ`, fmtMoney(totalMonthSpent)],
+        pills: (mVols.length
+          ? [`+${mVols.length} tập`, `${rankedSeries.length} bộ`, fmtMoney(totalMonthSpent)]
+          : [`+${giftQty} món quà`, fmtMoney(totalMonthSpent)]).filter(Boolean),
       },
     ];
 
@@ -7145,7 +7232,7 @@ async function openTimelapseModal(initialMode = null) {
         mediaHtml: topImg
           ? `<div class="mem-polaroid" style="transform:rotate(2deg);"><img src="${esc(topImg)}" alt="" /><div class="mem-polaroid-cap mono">+${topM.vols.length} tập</div></div>`
           : "",
-        pills: [`${topM.vols.length} tập`, fmtMoney(topM.spent), topM.series.publisher || ""],
+        pills: [`${topM.vols.length} tập`, fmtMoney(topM.spent), topM.series.publisher || ""].filter(Boolean),
       });
     }
 
@@ -7224,8 +7311,9 @@ async function openTimelapseModal(initialMode = null) {
     }
 
     const volSpent = yVols.reduce((a, x) => a + (Number(x.vol.paidPrice) || 0), 0);
-    const volCover = yVols.reduce((a, x) => a + (Number(x.vol.coverPrice) || 0), 0);
-    const saved = Math.max(0, volCover - volSpent);
+    const ySaleCover = yVols.reduce((a, x) => a + ((Number(x.vol.coverPrice) > 0 && Number(x.vol.paidPrice) > 0) ? Number(x.vol.coverPrice) : 0), 0);
+    const ySalePaid = yVols.reduce((a, x) => a + ((Number(x.vol.coverPrice) > 0 && Number(x.vol.paidPrice) > 0) ? Number(x.vol.paidPrice) : 0), 0);
+    const saved = Math.max(0, ySaleCover - ySalePaid);
     const totalYearSpent = volSpent + giftSpent;
     const addedMeters = ((yVols.length * 1.5) / 100).toFixed(2).replace(".", ",");
 
@@ -7263,18 +7351,27 @@ async function openTimelapseModal(initialMode = null) {
     const firstY = ySorted[0];
     const lastY = ySorted[ySorted.length - 1];
 
+    const yHeroCovers = topCovers.length
+      ? topCovers
+      : yGifts.map((x) => resolveImg(x.gift.image) || resolveImg(x.group.cover)).filter(Boolean).slice(0, 3);
     const slides = [
       {
         rgb: "212, 170, 98",
         eyebrow: `TỔNG KẾT CUỐI NĂM ${yr}`,
-        title: `${yVols.length} tập truyện & sách đã về tủ năm ${yr}`,
-        sub: `Gồm ${rankedSeries.length} đầu sách${giftQty ? ` và ${giftQty} món quà` : ""} — nối dài thêm ~${addedMeters} m kệ với tổng thực chi ${fmtMoney(totalYearSpent)}.`,
-        mediaHtml: topCovers.length
-          ? `<div class="mem-collage">${topCovers
+        title: yVols.length
+          ? `${yVols.length} tập truyện & sách đã về tủ năm ${yr}`
+          : `${giftQty} món quà & đồ sưu tầm về tủ năm ${yr}`,
+        sub: yVols.length
+          ? `Gồm ${rankedSeries.length} đầu sách${giftQty ? ` và ${giftQty} món quà` : ""} — nối dài thêm ~${addedMeters} m kệ với tổng thực chi ${fmtMoney(totalYearSpent)}.`
+          : `Bổ sung ${giftQty} món quà & đồ sưu tầm trong năm ${yr} với tổng thực chi ${fmtMoney(totalYearSpent)}.`,
+        mediaHtml: yHeroCovers.length
+          ? `<div class="mem-collage">${yHeroCovers
               .map((src) => `<div class="mem-collage-item"><img src="${esc(src)}" alt="" /></div>`)
               .join("")}</div>`
           : "",
-        pills: [`+${yVols.length} tập`, `${rankedSeries.length} bộ`, fmtMoney(totalYearSpent)],
+        pills: (yVols.length
+          ? [`+${yVols.length} tập`, `${rankedSeries.length} bộ`, fmtMoney(totalYearSpent)]
+          : [`+${giftQty} món quà`, fmtMoney(totalYearSpent)]).filter(Boolean),
       },
     ];
 
@@ -7356,9 +7453,13 @@ async function openTimelapseModal(initialMode = null) {
       rgb: "110, 168, 218",
       eyebrow: `CHỐT SỔ NĂM ${yr}`,
       title: saved > 0 ? `Săn sale lời ${fmtMoney(saved)} cả năm!` : `Khép lại năm ${yr} rực rỡ`,
-      sub: `Tổng thực chi ${fmtMoney(totalYearSpent)} trên ${yVols.length} tập${giftQty ? ` & ${giftQty} quà` : ""} qua ${byMonth.size} tháng hoạt động. Chúc năm tiếp theo săn được thật nhiều bản ĐB xịn sò!`,
+      sub: yVols.length
+        ? `Tổng thực chi ${fmtMoney(totalYearSpent)} trên ${yVols.length} tập${giftQty ? ` & ${giftQty} quà` : ""} qua ${byMonth.size} tháng hoạt động. Chúc năm tiếp theo săn được thật nhiều bản ĐB xịn sò!`
+        : `Tổng thực chi ${fmtMoney(totalYearSpent)} cho ${giftQty} món quà trong năm ${yr}. Chúc năm tiếp theo săn được thật nhiều bản ĐB xịn sò!`,
       mediaHtml: "",
-      pills: [`${yVols.length} tập`, fmtMoney(totalYearSpent), saved > 0 ? `Tiết kiệm ${fmtMoney(saved)}` : `${rankedSeries.length} bộ`],
+      pills: yVols.length
+        ? [`${yVols.length} tập`, fmtMoney(totalYearSpent), saved > 0 ? `Tiết kiệm ${fmtMoney(saved)}` : `${rankedSeries.length} bộ`]
+        : [`${giftQty} món quà`, fmtMoney(totalYearSpent)],
     });
 
     return slides;
@@ -8832,7 +8933,7 @@ async function openVolumeBookFlip(seriesId, sectionId, volId) {
               }
               <div class="flip3d-row">
                 <span>Ngày mua</span>
-                <strong class="mono" id="flipColophonDate">${v.dateCustom || !v.isLegacy ? esc(fmtDateVNShort(v.date)) : "Mua từ trước"}</strong>
+                <strong class="mono" id="flipColophonDate">${!v.isLegacy ? esc(fmtDateVNShort(v.date)) : "Mua từ trước"}</strong>
               </div>
               <div class="flip3d-row">
                 <span>Giá bìa</span>
@@ -9758,4 +9859,4 @@ document.addEventListener(
   },
   { passive: false }
 );
-/* tusach-extras-v48 */
+/* tusach-extras-v50 */
