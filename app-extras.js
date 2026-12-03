@@ -3279,8 +3279,8 @@ function updateBudgetVaultCat(ratio) {
   if (track) track.classList.toggle("no-cat", state.catEnabled === false);
   const barEl = document.getElementById("budgetBar");
   if (barEl) {
-    barEl.classList.toggle("warn", budgetCat.ratio >= 0.5 && budgetCat.ratio <= 1.0);
-    barEl.classList.toggle("over", budgetCat.ratio > 1.0);
+    barEl.classList.toggle("warn", budgetCat.ratio >= 0.5 && budgetCat.ratio < 1.0);
+    barEl.classList.toggle("over", budgetCat.ratio >= 1.0);
   }
   const wrap = document.getElementById("budgetCatWrap");
   if (wrap) {
@@ -8186,4 +8186,4 @@ document.addEventListener(
   },
   { passive: false }
 );
-/* tusach-extras-v35 */
+/* tusach-extras-v36 */

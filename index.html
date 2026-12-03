@@ -4739,7 +4739,7 @@ body {
     inset 0 1px 0 rgba(255, 250, 238, 0.50);
 }
 
-/* < 50%: Trắng sạch */
+/* < 50%: Xanh lá dịu */
 .budget-stage-fill {
   position: absolute;
   left: 0;
@@ -4748,11 +4748,11 @@ body {
   width: 0%;
   z-index: 1;
   border-radius: 12px 4px 4px 12px;
-  background: linear-gradient(90deg, rgba(255, 255, 255, 0.54) 0%, rgba(255, 254, 250, 0.88) 100%);
+  background: linear-gradient(90deg, rgba(58, 162, 110, 0.28) 0%, rgba(46, 148, 96, 0.58) 100%);
   box-shadow:
-    inset -2.5px 0 0 rgba(255, 255, 255, 0.96),
-    inset 0 1px 0 rgba(255, 255, 255, 0.92),
-    1px 0 6px rgba(124, 96, 70, 0.14);
+    inset -2.5px 0 0 rgba(34, 126, 78, 0.94),
+    inset 0 1px 0 rgba(226, 255, 238, 0.68),
+    1px 0 6px rgba(34, 126, 78, 0.16);
   transition: width 0.65s cubic-bezier(0.22, 1, 0.36, 1), background 0.35s ease, box-shadow 0.35s ease;
 }
 
@@ -4799,10 +4799,10 @@ body {
 }
 
 [data-theme="dark"] .budget-stage-fill {
-  background: linear-gradient(90deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0.34) 100%);
+  background: linear-gradient(90deg, rgba(68, 186, 126, 0.20) 0%, rgba(62, 188, 124, 0.46) 100%);
   box-shadow:
-    inset -2.5px 0 0 rgba(255, 255, 255, 0.88),
-    inset 0 1px 0 rgba(255, 255, 255, 0.24);
+    inset -2.5px 0 0 rgba(112, 232, 166, 0.92),
+    inset 0 1px 0 rgba(186, 250, 214, 0.28);
 }
 
 [data-theme="dark"] .budget-stage-fill.warn {
@@ -4845,10 +4845,10 @@ body {
 }
 
 [data-theme="midnight"] .budget-stage-fill {
-  background: linear-gradient(90deg, rgba(255, 255, 255, 0.15) 0%, rgba(255, 255, 255, 0.36) 100%);
+  background: linear-gradient(90deg, rgba(62, 192, 144, 0.20) 0%, rgba(58, 196, 146, 0.46) 100%);
   box-shadow:
-    inset -2.5px 0 0 rgba(255, 255, 255, 0.90),
-    inset 0 1px 0 rgba(255, 255, 255, 0.26);
+    inset -2.5px 0 0 rgba(108, 238, 186, 0.92),
+    inset 0 1px 0 rgba(188, 252, 224, 0.28);
 }
 
 [data-theme="midnight"] .budget-stage-fill.warn {
@@ -7175,31 +7175,191 @@ body {
 
 
 /* ----------------------------------------------------------------------------
-   12B. KIỂU 3 — BÓNG CỨNG KIỂU MANGA / PHÍM CƠ (SOFT TACTILE HARD-SHADOW)
+   12B. KIỂU 3 — MANGA STUDIO / BÓNG CỨNG PHÍM CƠ (LỘT XÁC TOÀN BỘ APP)
+   - Nền giấy chấm bi screentone cực nhẹ (pure CSS, 0 lag)
+   - Header logo tem gáy truyện + Tabbar phím keycap nổi
+   - Bìa Lưới kiểu xấp trang giấy tankobon 2 tầng + dấu FULL đỏ son nghiêng
+   - Chế độ Dòng thành khung panel manga ảnh nét 100% + hộp thoại caption
+   - Chế độ Kệ bỏ LED mềm sang khung kệ vẽ tay comic + ván gỗ phẳng viền mực
+   - Tủ kính 3D thành hộp trưng bày figure comic + Chi tiêu kiểu sổ tay ấn phẩm
    ---------------------------------------------------------------------------- */
 
 [data-surface="manga"] {
-  --mg-ink: #3B2818;
-  --mg-bg: #FFFBF0;
-  --mg-in: #FFFDF7;
-  --mg-sh: #3B2818;
+  --mg-ink: #2C1D11;
+  --mg-sh: #2C1D11;
+  --mg-bg: #FFFBF1;
+  --mg-in: #FFFFFF;
+  --mg-sub: #F6E9CE;
+  --mg-page-bg: #F9EED7;
+  --mg-dot: rgba(68, 44, 22, 0.085);
+  --mg-paper-edge: #EBD8B2;
+  --mg-accent-bg: #E86A38;
+  --mg-accent-ink: #FFFFFF;
+  --mg-cap-bg: rgba(255, 251, 241, 0.94);
+  --mg-stamp-bg: #C8362B;
+  --mg-stamp-ink: #FFFDF7;
+  --mg-shelf-cav: #F2E2BE;
+  --mg-plank-bg: #E0B26B;
+  --mg-cab-frame: #E5B974;
+  --mg-bar-green: #2FA364;
+  --mg-bar-warn: #E59F1E;
+  --mg-bar-over: #CE3D32;
 }
 
 [data-theme="dark"][data-surface="manga"] {
-  --mg-ink: #6D6256;
-  --mg-bg: #201E1B;
-  --mg-in: #161513;
-  --mg-sh: #060505;
+  --mg-ink: #E6D7BE;
+  --mg-sh: #040404;
+  --mg-bg: #1F1D1A;
+  --mg-in: #141311;
+  --mg-sub: #2A2723;
+  --mg-page-bg: #12110F;
+  --mg-dot: rgba(242, 226, 198, 0.075);
+  --mg-paper-edge: #463E35;
+  --mg-accent-bg: #E3794E;
+  --mg-accent-ink: #161310;
+  --mg-cap-bg: rgba(24, 22, 20, 0.92);
+  --mg-stamp-bg: #D94E43;
+  --mg-stamp-ink: #FFF9F0;
+  --mg-shelf-cav: #181614;
+  --mg-plank-bg: #363029;
+  --mg-cab-frame: #2B2723;
+  --mg-bar-green: #3DBE7A;
+  --mg-bar-warn: #F0B642;
+  --mg-bar-over: #E2584E;
 }
 
 [data-theme="midnight"][data-surface="manga"] {
-  --mg-ink: #4F688E;
-  --mg-bg: #172336;
-  --mg-in: #0D1420;
-  --mg-sh: #04080F;
+  --mg-ink: #CFE2FA;
+  --mg-sh: #03070E;
+  --mg-bg: #162235;
+  --mg-in: #0C1320;
+  --mg-sub: #1E2E47;
+  --mg-page-bg: #0B111C;
+  --mg-dot: rgba(196, 220, 255, 0.08);
+  --mg-paper-edge: #31476B;
+  --mg-accent-bg: #5BA3EC;
+  --mg-accent-ink: #08101C;
+  --mg-cap-bg: rgba(16, 25, 40, 0.92);
+  --mg-stamp-bg: #E05954;
+  --mg-stamp-ink: #FFFFFF;
+  --mg-shelf-cav: #101928;
+  --mg-plank-bg: #263A58;
+  --mg-cab-frame: #1E304A;
+  --mg-bar-green: #3BC494;
+  --mg-bar-warn: #F0BC4C;
+  --mg-bar-over: #E6615B;
 }
 
-/* Nhóm thẻ lớn: nền lì sạch + viền mực 1.5px + bóng cứng lệch 3px */
+/* 1. Nền giấy chấm bi Screentone kiểu bản in Manga */
+html[data-surface="manga"],
+[data-surface="manga"] body {
+  background-color: var(--mg-page-bg);
+  background-image: radial-gradient(var(--mg-dot) 1.15px, transparent 1.15px);
+  background-size: 13px 13px;
+}
+
+/* 2. Topbar & Tem Logo TỦ SÁCH phong cách bìa tạp chí truyện tranh */
+[data-surface="manga"] .topbar {
+  background-color: var(--mg-page-bg);
+  background-image: radial-gradient(var(--mg-dot) 1.15px, transparent 1.15px);
+  background-size: 13px 13px;
+  border-bottom: 2px solid var(--mg-ink);
+  box-shadow: none;
+}
+
+[data-surface="manga"] .topbar.scrolled {
+  box-shadow: 0 3px 0 var(--mg-sh);
+}
+
+[data-surface="manga"] .brand {
+  align-items: center;
+  gap: 8px;
+}
+
+[data-surface="manga"] .brand-title {
+  background: var(--mg-accent-bg);
+  color: var(--mg-accent-ink);
+  border: 2px solid var(--mg-ink);
+  border-radius: 5px;
+  padding: 2px 8px 3px;
+  font-size: 13.5px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  line-height: 1.2;
+  box-shadow: 2.5px 2.5px 0 var(--mg-sh);
+  transform: rotate(-1.2deg);
+}
+
+[data-surface="manga"] .brand-meta {
+  background: var(--mg-bg);
+  color: var(--ink);
+  border: 1.5px solid var(--mg-ink);
+  border-radius: 4px;
+  padding: 2px 6px;
+  font-size: 10.5px;
+  font-weight: 600;
+  box-shadow: 1.5px 1.5px 0 var(--mg-sh);
+}
+
+/* 3. Bottom Tabbar dạng Phím Keycap nổi hẳn lên khi chọn */
+[data-surface="manga"] .tabbar {
+  background: var(--mg-bg);
+  border-top: 2px solid var(--mg-ink);
+  box-shadow: 0 -2px 0 rgba(0, 0, 0, 0.06);
+}
+
+[data-surface="manga"] .tabbar-inner {
+  height: 58px;
+  padding: 5px 8px;
+  gap: 6px;
+}
+
+[data-surface="manga"] .tab-indicator {
+  display: none;
+}
+
+[data-surface="manga"] .tab-btn {
+  border-radius: 6px;
+  border: 1.5px solid transparent;
+  font-size: 10.5px;
+  font-weight: 600;
+  gap: 2px;
+  transition: transform 0.14s cubic-bezier(0.2, 0.8, 0.2, 1), background-color 0.14s ease, box-shadow 0.14s ease;
+}
+
+[data-surface="manga"] .tab-btn.active {
+  background: var(--mg-accent-bg);
+  color: var(--mg-accent-ink);
+  border-color: var(--mg-ink);
+  box-shadow: 2.5px 2.5px 0 var(--mg-sh);
+  transform: translate(-1px, -2px);
+  font-weight: 700;
+}
+
+[data-surface="manga"] .tab-btn.active svg {
+  stroke-width: 2.1;
+}
+
+[data-surface="manga"] .tab-btn:active,
+[data-surface="manga"] .tab-btn.is-pressed {
+  transform: translate(1px, 1px) !important;
+  box-shadow: 0 0 0 var(--mg-sh) !important;
+  opacity: 1 !important;
+}
+
+[data-surface="manga"] .tab-dot {
+  border-radius: 50%;
+  border: 1px solid var(--mg-ink);
+  width: 7px;
+  height: 7px;
+  top: 5px;
+}
+
+[data-surface="manga"] .tab-btn.active .tab-dot {
+  background: var(--mg-bg);
+}
+
+/* 4. Nhóm thẻ lớn (Panel, KPI, Quà, Săn kèo, Mục, Hộp lọc, Dòng không bìa) */
 [data-surface="manga"] .kpi-card,
 [data-surface="manga"] .gift-kpi,
 [data-surface="manga"] .panel,
@@ -7219,23 +7379,86 @@ body {
 [data-surface="manga"] .concave-subbox,
 [data-surface="manga"] .app-dialog-box {
   background: var(--mg-bg);
+  border: 2px solid var(--mg-ink);
+  border-radius: 6px;
+  box-shadow: 4px 4px 0 var(--mg-sh);
+}
+
+/* Dải màu nhấn trên đỉnh thẻ KPI & Quy đổi vật lý — nhìn đúng chất bảng số liệu Comic */
+[data-surface="manga"] .kpi-card,
+[data-surface="manga"] .gift-kpi,
+[data-surface="manga"] .phys-stat {
+  border-top: 5px solid var(--mg-accent-bg);
+  box-shadow: 3.5px 3.5px 0 var(--mg-sh);
+}
+
+[data-surface="manga"] .kpi-label,
+[data-surface="manga"] .gift-kpi-label,
+[data-surface="manga"] .panel-title {
+  font-weight: 800;
+  letter-spacing: 0.06em;
+}
+
+[data-surface="manga"] .kpi-val,
+[data-surface="manga"] .gift-kpi-val,
+[data-surface="manga"] .phys-val {
+  font-weight: 800;
+}
+
+[data-surface="manga"] .panel-head {
+  padding-bottom: 8px;
+  border-bottom: 1.5px dashed var(--mg-ink);
+}
+
+[data-surface="manga"] .panel-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+[data-surface="manga"] .panel-title::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  background: var(--mg-accent-bg);
   border: 1.5px solid var(--mg-ink);
-  border-radius: 9px;
-  box-shadow: 3px 3px 0 var(--mg-sh);
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+[data-surface="manga"] .news-card.matched {
+  border-left: 5px solid var(--mg-accent-bg);
+}
+
+[data-surface="manga"] .news-gift {
+  border: 1.5px solid var(--mg-ink);
+  border-left: 4px solid var(--mg-accent-bg);
+  border-radius: 4px;
+  background: var(--mg-sub);
 }
 
 [data-surface="manga"] .empty,
 [data-surface="manga"] .bai-dropzone:not(.is-dragover) {
   border-style: dashed;
+  box-shadow: 3px 3px 0 var(--mg-sh);
+}
+
+[data-surface="manga"] .subbar {
+  border-bottom: 2px dashed var(--mg-ink);
+}
+
+[data-surface="manga"] .divider {
+  height: 0;
+  border-top: 1.5px dashed var(--mg-ink);
+  background: transparent;
 }
 
 [data-surface="manga"] .app-dialog-box {
-  box-shadow: 4px 4px 0 var(--mg-sh);
+  border-width: 2.5px;
+  box-shadow: 5px 5px 0 var(--mg-sh);
 }
 
-/* Nút bấm, chip, ô tìm kiếm, thanh chuyển mục, ô tập: viền mực 1.5px + bóng cứng 2px */
-[data-surface="manga"] .search-input,
-[data-surface="manga"] .search-wrap .search-input,
+/* 5. Nút bấm, thanh chuyển mục, chip lọc, ô tìm kiếm & form input */
 [data-surface="manga"] .icon-btn:not(.undo-ready),
 [data-surface="manga"] .btn:not(.btn-primary):not(.btn-danger):not(.is-open):not(.has-active),
 [data-surface="manga"] .chip:not(.active),
@@ -7266,6 +7489,45 @@ body {
 [data-surface="manga"] .bai-move-btn {
   background: var(--mg-bg);
   border: 1.5px solid var(--mg-ink);
+  border-radius: 5px;
+  box-shadow: 2.5px 2.5px 0 var(--mg-sh);
+}
+
+[data-surface="manga"] .scope-switch-4,
+[data-surface="manga"] .scope-switch-3,
+[data-surface="manga"] .scope-switch {
+  border-width: 2px;
+  border-radius: 6px;
+  box-shadow: 3.5px 3.5px 0 var(--mg-sh);
+}
+
+[data-surface="manga"] .view-pop {
+  border-width: 2px;
+  box-shadow: 4px 4px 0 var(--mg-sh);
+}
+
+[data-surface="manga"] .boxset-hint {
+  background: var(--mg-sub);
+  border-left: 4px solid var(--mg-accent-bg);
+}
+
+[data-surface="manga"] .tag {
+  border: 1.5px solid var(--mg-ink);
+  border-radius: 3px;
+  background: var(--mg-sub);
+  color: var(--ink);
+  font-weight: 700;
+}
+
+[data-surface="manga"] .tag-accent {
+  background: var(--mg-accent-bg);
+  color: var(--mg-accent-ink);
+  border-color: var(--mg-ink);
+}
+
+[data-surface="manga"] .status-cycle {
+  border: 1.5px solid var(--mg-ink);
+  border-radius: 4px;
   box-shadow: 2px 2px 0 var(--mg-sh);
 }
 
@@ -7277,20 +7539,28 @@ body {
 [data-surface="manga"] .bulk-textarea,
 [data-surface="manga"] .app-dialog-input {
   background: var(--mg-in);
-  border: 1.5px solid var(--mg-ink);
-  box-shadow: 2px 2px 0 var(--mg-sh);
+  border: 2px solid var(--mg-ink);
+  border-radius: 5px;
+  box-shadow: 3px 3px 0 var(--mg-sh);
 }
 
+[data-surface="manga"] .search-wrap .search-ico {
+  stroke: var(--ink);
+  stroke-width: 2.3;
+}
+
+[data-surface="manga"] .search-input:focus,
+[data-surface="manga"] .search-wrap .search-input:focus,
 [data-surface="manga"] .field input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):focus,
 [data-surface="manga"] .field select:focus,
 [data-surface="manga"] .field textarea:focus,
 [data-surface="manga"] .bulk-textarea:focus,
 [data-surface="manga"] .app-dialog-input:focus {
-  border-color: var(--accent);
-  box-shadow: 2px 2px 0 var(--accent);
+  border-color: var(--mg-accent-bg);
+  box-shadow: 3px 3px 0 var(--mg-accent-bg);
 }
 
-/* Đường chia nét mực giữa các nút trong thanh chuyển mục */
+/* Đường chia nét mực rõ trong thanh chuyển mục */
 [data-surface="manga"] .scope-switch-4 button + button,
 [data-surface="manga"] .scope-switch-3 button + button,
 [data-surface="manga"] .scope-switch button + button,
@@ -7298,7 +7568,7 @@ body {
   border-left: 1.5px solid var(--mg-ink);
 }
 
-/* Trạng thái đang chọn & nút chính */
+/* Trạng thái đang chọn & nút chính: tô tương phản đậm cực rõ nét */
 [data-surface="manga"] .btn-primary,
 [data-surface="manga"] .chip.active,
 [data-surface="manga"] .ck-btn.active,
@@ -7306,53 +7576,57 @@ body {
 [data-surface="manga"] .books-filter-btn.has-active,
 [data-surface="manga"] .books-view-btn.is-open,
 [data-surface="manga"] .cat-color-btn.active {
+  background: var(--mg-accent-bg);
+  color: var(--mg-accent-ink);
   border: 1.5px solid var(--mg-ink);
-  box-shadow: 2px 2px 0 var(--mg-sh);
+  border-radius: 5px;
+  box-shadow: 2.5px 2.5px 0 var(--mg-sh);
+  font-weight: 700;
 }
 
 [data-surface="manga"] .scope-switch-4 button.active,
 [data-surface="manga"] .scope-switch-3 button.active,
 [data-surface="manga"] .scope-switch button.active,
-[data-surface="manga"] .seg button.active {
+[data-surface="manga"] .seg button.active,
+[data-surface="manga"] .view-pop button.active {
+  background: var(--mg-accent-bg);
+  color: var(--mg-accent-ink);
   box-shadow: none;
+  font-weight: 700;
 }
 
 [data-surface="manga"] .btn-danger,
 [data-surface="manga"] .cat-mgr-btn.is-del {
   background: var(--mg-bg);
+  color: var(--danger);
   border: 1.5px solid var(--danger);
-  box-shadow: 2px 2px 0 var(--danger);
+  border-radius: 5px;
+  box-shadow: 2.5px 2.5px 0 var(--danger);
+  font-weight: 700;
 }
 
 [data-theme="dark"][data-surface="manga"] .btn-danger,
 [data-theme="dark"][data-surface="manga"] .cat-mgr-btn.is-del,
 [data-theme="midnight"][data-surface="manga"] .btn-danger,
 [data-theme="midnight"][data-surface="manga"] .cat-mgr-btn.is-del {
-  box-shadow: 2px 2px 0 var(--mg-sh);
+  box-shadow: 2.5px 2.5px 0 var(--mg-sh);
 }
 
+/* Nút FAB vuông cá tính màu nhấn đậm */
 [data-surface="manga"] .fab-main {
-  background: #F0D6A4;
-  color: #3B2818;
-  border: 1.5px solid var(--mg-ink);
+  background: var(--mg-accent-bg);
+  color: var(--mg-accent-ink);
+  border: 2px solid var(--mg-ink);
+  border-radius: 8px;
+  box-shadow: 4px 4px 0 var(--mg-sh);
+}
+
+[data-surface="manga"] .fab-action {
+  border-width: 2px;
   box-shadow: 3px 3px 0 var(--mg-sh);
 }
 
-[data-theme="dark"][data-surface="manga"] .fab-main {
-  background: #2C2925;
-  color: #F2D8A7;
-  border: 1.5px solid var(--mg-ink);
-  box-shadow: 3px 3px 0 var(--mg-sh);
-}
-
-[data-theme="midnight"][data-surface="manga"] .fab-main {
-  background: #22344E;
-  color: #E8F0FA;
-  border: 1.5px solid var(--mg-ink);
-  box-shadow: 3px 3px 0 var(--mg-sh);
-}
-
-/* Hiệu ứng ấn lún phím cơ (nhấn là nút tụt khít xuống bóng cứng) */
+/* 6. Hiệu ứng ấn lún phím cơ (nhấn là nút tụt khít xuống bóng cứng) */
 [data-surface="manga"] .btn:active,
 [data-surface="manga"] .btn.is-pressed,
 [data-surface="manga"] .icon-btn:active,
@@ -7363,17 +7637,19 @@ body {
 [data-surface="manga"] .preset-chip.is-pressed,
 [data-surface="manga"] .ck-btn:active,
 [data-surface="manga"] .ck-btn.is-pressed,
+[data-surface="manga"] .status-cycle:active,
+[data-surface="manga"] .status-cycle.is-pressed,
 [data-surface="manga"] .fab-action:active,
 [data-surface="manga"] .vol-compact-cell:active,
 [data-surface="manga"] .vol-compact-cell.is-pressed,
 [data-surface="manga"] .cat-mgr-btn:active {
-  transform: translate(2px, 2px) !important;
+  transform: translate(2.5px, 2.5px) !important;
   box-shadow: 0 0 0 var(--mg-sh) !important;
   filter: none !important;
 }
 
 [data-surface="manga"] .fab-main:active {
-  transform: translate(2px, 2px) !important;
+  transform: translate(3px, 3px) !important;
   box-shadow: 1px 1px 0 var(--mg-sh) !important;
 }
 
@@ -7383,16 +7659,17 @@ body {
 [data-surface="manga"] .book-row.is-pressed,
 [data-surface="manga"] .gift-group-card:active,
 [data-surface="manga"] .gift-group-card.is-pressed,
+[data-surface="manga"] .drill-item:active,
 [data-surface="manga"] .vol-card:active,
 [data-surface="manga"] .vol-card.is-pressed {
-  transform: translate(2px, 2px) !important;
+  transform: translate(3px, 3px) !important;
   box-shadow: 1px 1px 0 var(--mg-sh) !important;
   opacity: 1 !important;
 }
 
 [data-surface="manga"] .book-card:active,
 [data-surface="manga"] .book-card.is-pressed {
-  transform: translate(2px, 2px) !important;
+  transform: translate(3px, 3px) !important;
   opacity: 1 !important;
 }
 
@@ -7401,39 +7678,231 @@ body {
   box-shadow: 1px 1px 0 var(--mg-sh) !important;
 }
 
-/* Lưới, Dòng có ảnh bìa, Gáy sách, Thanh tiến độ & Nhãn tập theo chất mực Manga */
+/* 7. CHẾ ĐỘ LƯỚI — Bìa truyện Tankobon có xấp trang giấy 2 tầng + dấu mộc đỏ nghiêng */
+[data-surface="manga"] .book-grid {
+  gap: 15px 12px;
+  padding: 2px 5px 6px 1px;
+}
+
 [data-surface="manga"] .book-cover {
-  border: 1.5px solid var(--mg-ink);
-  box-shadow: 3px 3px 0 var(--mg-sh);
+  border: 2px solid var(--mg-ink);
+  border-radius: 5px;
+  box-shadow:
+    2px 2px 0 var(--mg-paper-edge),
+    4.5px 4.5px 0 var(--mg-sh);
 }
 
 [data-surface="manga"] .book-cover::before {
   background: linear-gradient(
     90deg,
-    rgba(0, 0, 0, 0.22) 0px,
-    rgba(0, 0, 0, 0.08) 3px,
-    rgba(255, 255, 255, 0.18) 5px,
-    transparent 11px
+    rgba(0, 0, 0, 0.28) 0px,
+    rgba(0, 0, 0, 0.28) 2px,
+    rgba(255, 255, 255, 0.22) 3px,
+    transparent 6px
   );
   box-shadow: none;
+}
+
+[data-surface="manga"] .book-cover::after {
+  display: none;
+}
+
+[data-surface="manga"] .book-info {
+  padding-top: 9px;
+}
+
+[data-surface="manga"] .book-name {
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+/* Tem số tập góc vuông sắc gọn */
+[data-surface="manga"] .cover-badge {
+  bottom: 5px;
+  right: 5px;
+  border-radius: 3px;
+  background: var(--mg-bg);
+  color: var(--ink);
+  border: 1.5px solid var(--mg-ink);
+  box-shadow: 2px 2px 0 var(--mg-sh);
+  font-weight: 800;
+  padding: 1.5px 5.5px;
+}
+
+/* Con dấu FULL đỏ son nghiêng kiểu mộc truyện tranh */
+[data-surface="manga"] .hanko-full,
+[data-surface="manga"] .hanko-inline {
+  border-radius: 3px;
+  background: var(--mg-stamp-bg);
+  color: var(--mg-stamp-ink);
+  border: 1.5px solid var(--mg-ink);
+  box-shadow: 2px 2px 0 var(--mg-sh);
+  font-weight: 800;
+  letter-spacing: 0.08em;
+}
+
+[data-surface="manga"] .hanko-full {
+  top: 6px;
+  left: 6px;
+  transform: rotate(-5deg);
+}
+
+/* Thẻ tập bên trong mục (Limited / Boxset giữ ánh kim + viền mực sắc) */
+[data-surface="manga"] .vol-card {
+  border: 1.5px solid var(--mg-ink);
+  border-radius: 5px;
+  box-shadow: 3px 3px 0 var(--mg-sh);
+}
+
+[data-surface="manga"] .vol-card-media {
+  border-bottom: 1.5px solid var(--mg-ink);
+  box-shadow: none;
+}
+
+[data-surface="manga"] .vol-card-media::before {
+  background: none;
+  box-shadow: none;
+}
+
+[data-surface="manga"] .vol-compact-cell {
+  border: 1.5px solid var(--mg-ink);
+  border-radius: 4px;
+  box-shadow: 2.5px 2.5px 0 var(--mg-sh);
+}
+
+[data-surface="manga"] .holo-pill {
+  border-radius: 3px;
+  border: 1.5px solid var(--mg-ink);
+  box-shadow: 1.5px 1.5px 0 var(--mg-sh);
+}
+
+/* 8. CHẾ ĐỘ DÒNG — Khung Panel Truyện Tranh ảnh nét căng + Hộp thoại Caption */
+[data-surface="manga"] .book-list,
+[data-surface="manga"] .merch-list,
+[data-surface="manga"] .news-list,
+[data-surface="manga"] .drill-list {
+  gap: 12px;
+  padding: 2px 5px 6px 1px;
 }
 
 [data-surface="manga"] .book-row.has-bg-cover,
 [data-surface="manga"] .gift-group-card.has-bg-cover,
 [data-surface="manga"] .drill-item.has-bg-cover {
-  border: 1.5px solid var(--mg-ink);
-  box-shadow: 3px 3px 0 var(--mg-sh);
+  border: 2px solid var(--mg-ink);
+  border-radius: 6px;
+  padding: 12px 11px;
+  box-shadow: 4px 4px 0 var(--mg-sh);
+  text-shadow: none;
+  color: var(--ink);
 }
 
 [data-surface="manga"] .book-row.has-bg-cover::after,
 [data-surface="manga"] .gift-group-card.has-bg-cover::after,
 [data-surface="manga"] .drill-item.has-bg-cover::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 4px;
+  pointer-events: none;
+  z-index: 2;
+  background: none;
+  box-shadow: inset 0 0 0 2.5px rgba(255, 251, 241, 0.72);
+}
+
+[data-theme="dark"][data-surface="manga"] .book-row.has-bg-cover::after,
+[data-theme="dark"][data-surface="manga"] .gift-group-card.has-bg-cover::after,
+[data-theme="dark"][data-surface="manga"] .drill-item.has-bg-cover::after {
+  box-shadow: inset 0 0 0 2px rgba(230, 215, 190, 0.34);
+}
+
+[data-theme="midnight"][data-surface="manga"] .book-row.has-bg-cover::after,
+[data-theme="midnight"][data-surface="manga"] .gift-group-card.has-bg-cover::after,
+[data-theme="midnight"][data-surface="manga"] .drill-item.has-bg-cover::after {
+  box-shadow: inset 0 0 0 2px rgba(207, 226, 250, 0.36);
+}
+
+/* Ảnh nền chế độ Dòng giữ NÉT 100% không mờ như 1 khung truyện cắt thẳng */
+[data-surface="manga"] .has-bg-cover .row-bg-cover img {
+  filter: none;
+  transform: none;
+}
+
+/* Tắt quầng đen mờ cũ -> đổi thành Hộp Caption Comic sắc nét ôm gọn chữ */
+[data-surface="manga"] .has-bg-cover .row-text-scrim::before {
   display: none;
 }
 
-[data-surface="manga"] .shelf-spine-main {
+[data-surface="manga"] .has-bg-cover .row-text-scrim {
+  background: var(--mg-cap-bg);
+  color: var(--ink);
   border: 1.5px solid var(--mg-ink);
-  box-shadow: 2px 0 0 var(--mg-sh);
+  border-radius: 4px;
+  padding: 5px 8px;
+  box-shadow: 2px 2px 0 var(--mg-sh);
+  text-shadow: none;
+}
+
+[data-surface="manga"] .book-row.has-bg-cover .small-muted,
+[data-surface="manga"] .gift-group-card.has-bg-cover .small-muted,
+[data-surface="manga"] .drill-item.has-bg-cover .small-muted {
+  color: var(--muted);
+}
+
+[data-surface="manga"] .book-row.has-bg-cover .vol-summary-missing {
+  color: var(--danger);
+}
+
+[data-surface="manga"] .book-row:not(.has-bg-cover),
+[data-surface="manga"] .gift-group-card:not(.has-bg-cover),
+[data-surface="manga"] .drill-item:not(.has-bg-cover) {
+  border-left: 5px solid var(--mg-accent-bg);
+}
+
+/* 9. CHẾ ĐỘ KỆ SÁCH — Kệ truyện tranh vẽ tay phẳng + ván gỗ viền mực + gáy sắc nét */
+[data-surface="manga"] .shelf-section-title {
+  background: var(--mg-bg);
+  border: 1.5px solid var(--mg-ink);
+  border-radius: 4px;
+  padding: 5px 9px;
+  box-shadow: 2.5px 2.5px 0 var(--mg-sh);
+  margin-bottom: 12px;
+}
+
+[data-surface="manga"] .shelf-bay-cavity {
+  background-color: var(--mg-shelf-cav);
+  background-image: radial-gradient(var(--mg-dot) 1.3px, transparent 1.3px);
+  background-size: 9px 9px;
+  border-left: 2px solid var(--mg-ink);
+  border-right: 2px solid var(--mg-ink);
+}
+
+[data-surface="manga"] .shelf-bay-meta.is-floating {
+  padding: 6px 6px 4px;
+}
+
+[data-surface="manga"] .shelf-bay-meta.is-floating span:first-child {
+  background: var(--mg-bg);
+  color: var(--ink);
+  border: 1.5px solid var(--mg-ink);
+  border-radius: 3px;
+  padding: 1px 6px;
+  font-weight: 800;
+  box-shadow: 1.5px 1.5px 0 var(--mg-sh);
+}
+
+[data-surface="manga"] .shelf-plank {
+  height: 13px;
+  border-radius: 3px;
+  background: var(--mg-plank-bg);
+  border: 2px solid var(--mg-ink);
+  box-shadow: 0 3px 0 var(--mg-sh);
+}
+
+[data-surface="manga"] .shelf-spine-main {
+  border-radius: 4px 4px 1px 1px;
+  border: 2px solid var(--mg-ink);
+  border-bottom: none;
+  box-shadow: 2.5px 0 0 var(--mg-sh);
 }
 
 [data-surface="manga"] .shelf-spine-main::after {
@@ -7441,62 +7910,171 @@ body {
 }
 
 [data-surface="manga"] .sp-top-cap {
-  border-bottom: 1.5px solid var(--mg-ink);
+  background: var(--mg-sub);
+  color: var(--ink);
+  border-bottom: 2px solid var(--mg-ink);
   box-shadow: none;
+  font-weight: 800;
 }
 
-[data-surface="manga"] .cover-badge,
-[data-surface="manga"] .hanko-full,
-[data-surface="manga"] .hanko-inline,
 [data-surface="manga"] .sp-vol-box {
+  border-radius: 3px;
   background: var(--mg-bg);
   color: var(--ink);
   border: 1.5px solid var(--mg-ink);
   box-shadow: 1.5px 1.5px 0 var(--mg-sh);
+  font-weight: 800;
+  min-width: 24px;
 }
 
-[data-surface="manga"] .bar-track,
+/* 10. TỦ KÍNH 3D (TAB QUÀ & ĐỒ) — Hộp trưng bày Figure Manga */
+[data-surface="manga"] .cabinet-frame {
+  border-radius: 8px;
+  background: var(--mg-cab-frame);
+  border: 2.5px solid var(--mg-ink);
+  box-shadow: 5px 5px 0 var(--mg-sh);
+}
+
+[data-surface="manga"] .cabinet-stage {
+  border-radius: 5px;
+  border: 2px solid var(--mg-ink);
+  box-shadow: inset 0 0 0 2px rgba(0, 0, 0, 0.14);
+}
+
+[data-surface="manga"] .cabinet-item {
+  border-radius: 6px;
+  border: 2px solid var(--mg-ink);
+  box-shadow: 3px 3px 0 var(--mg-sh);
+}
+
+[data-surface="manga"] .cabinet-item.is-selected {
+  border-color: var(--mg-accent-bg);
+  box-shadow: 3.5px 3.5px 0 var(--mg-sh);
+}
+
+[data-surface="manga"] .cabinet-item-qty {
+  border-radius: 3px;
+  border: 1.5px solid var(--mg-ink);
+  background: var(--mg-accent-bg);
+  color: var(--mg-accent-ink);
+  font-weight: 800;
+}
+
+/* 11. THANH HẠN MỨC 3 MÀU (XANH LÁ <50% · VÀNG 50-99% · ĐỎ >=100%) & BIỂU ĐỒ SỌC CHÉO COMIC */
 [data-surface="manga"] .budget-stage-track {
+  background: var(--mg-in);
+  border: 2px solid var(--mg-ink);
+  border-radius: 7px;
+  box-shadow: 3px 3px 0 var(--mg-sh);
+}
+
+[data-surface="manga"] .budget-stage-track::after,
+[data-surface="manga"] .bar-track::after {
+  display: none;
+}
+
+[data-surface="manga"] .budget-stage-fill {
+  border-radius: 4px 0 0 4px;
+  background-color: var(--mg-bar-green);
+  background-image: repeating-linear-gradient(
+    -45deg,
+    rgba(255, 255, 255, 0.16) 0px,
+    rgba(255, 255, 255, 0.16) 7px,
+    transparent 7px,
+    transparent 14px
+  );
+  box-shadow: inset -2px 0 0 var(--mg-ink);
+}
+
+[data-surface="manga"] .budget-stage-fill.warn {
+  background-color: var(--mg-bar-warn);
+  box-shadow: inset -2px 0 0 var(--mg-ink);
+}
+
+[data-surface="manga"] .budget-stage-fill.over {
+  border-radius: 4px;
+  background-color: var(--mg-bar-over);
+  box-shadow: none;
+}
+
+[data-surface="manga"] .bar-track {
+  height: 14px;
+  border-radius: 4px;
   background: var(--mg-in);
   border: 1.5px solid var(--mg-ink);
   box-shadow: 2px 2px 0 var(--mg-sh);
 }
 
-[data-surface="manga"] .bar-track::after,
-[data-surface="manga"] .budget-stage-track::after {
-  display: none;
-}
-
 [data-surface="manga"] .bar-fill {
-  background: var(--accent);
-  box-shadow: none;
+  border-radius: 2px 0 0 2px;
+  background-color: var(--mg-accent-bg);
+  background-image: repeating-linear-gradient(
+    -45deg,
+    rgba(255, 255, 255, 0.20) 0px,
+    rgba(255, 255, 255, 0.20) 5px,
+    transparent 5px,
+    transparent 10px
+  );
+  box-shadow: inset -1.5px 0 0 var(--mg-ink);
 }
 
+/* 12. Modal, Toast & Khoảng đệm chống cắt bóng cứng */
 [data-surface="manga"] .modal {
-  border: 1.5px solid var(--mg-ink);
+  border: 2.5px solid var(--mg-ink);
+  border-radius: 10px 10px 0 0;
+  box-shadow: 0 -4px 0 var(--mg-sh);
+  background: var(--mg-page-bg);
 }
 
-/* Chừa viền đệm nhẹ để bóng cứng không bị cắt cụt ở mép cuộn ngang / dọc */
+@media (min-width: 640px) {
+  [data-surface="manga"] .modal {
+    border-radius: 8px;
+    box-shadow: 6px 6px 0 var(--mg-sh);
+  }
+}
+
+[data-surface="manga"] .modal-head {
+  background: var(--mg-sub);
+  border-bottom: 2px solid var(--mg-ink);
+  border-radius: 7px 7px 0 0;
+}
+
+[data-surface="manga"] .modal-title {
+  font-weight: 800;
+}
+
+[data-surface="manga"] .toast {
+  border: 2px solid var(--mg-ink);
+  border-radius: 6px;
+  box-shadow: 3.5px 3.5px 0 var(--mg-sh);
+  font-weight: 600;
+}
+
 [data-surface="manga"] .group-switch-stage {
-  padding-bottom: 4px;
-  padding-right: 3px;
+  padding-bottom: 5px;
+  padding-right: 4px;
 }
 
 [data-surface="manga"] .chip-row {
-  padding: 2px 4px 6px 1px;
+  padding: 2px 5px 6px 1px;
 }
 
 [data-surface="manga"] .preset-chips,
-[data-surface="manga"] .ck-row {
-  padding-bottom: 3px;
+[data-surface="manga"] .ck-row,
+[data-surface="manga"] .kpi-grid,
+[data-surface="manga"] .gift-kpi-row,
+[data-surface="manga"] .phys-grid,
+[data-surface="manga"] .vol-card-grid,
+[data-surface="manga"] .vol-compact-grid {
+  padding-right: 4px;
+  padding-bottom: 4px;
 }
 
 [data-surface="manga"] .qc-batch-list,
 [data-surface="manga"] .date-row-list,
 [data-surface="manga"] .date-pick-grid {
-  padding: 2px 5px 5px 2px;
+  padding: 2px 6px 6px 2px;
 }
-
 </style>
 </head>
 <body>
@@ -7875,8 +8453,8 @@ body {
   <div class="toast" id="toast"></div>
   <input type="file" id="importFileInput" accept=".json,application/json" style="display:none" />
   <script src="./app-core.js?v=26"></script>
-  <script src="./app-tabs.js?v=35"></script>
-  <script src="./app-extras.js?v=35"></script>
+  <script src="./app-tabs.js?v=36"></script>
+  <script src="./app-extras.js?v=36"></script>
 </body>
 </html>
-<!-- tusach-build-29 -->
+<!-- tusach-build-30 -->

@@ -6587,7 +6587,10 @@ function renderSpending(animateSpending = false) {
   document.getElementById("budgetSpentText").textContent = fmtMoney(thisMonthSpent);
   document.getElementById("budgetLimitText").textContent = `/ ${fmtMoney(limit)}`;
   const bar = document.getElementById("budgetBar");
-  bar.classList.toggle("over", thisMonthSpent > limit);
+  const isOverBudget = limit === 0 ? thisMonthSpent > 0 : thisMonthSpent >= limit;
+  const isWarnBudget = !isOverBudget && limit > 0 && thisMonthSpent / limit >= 0.5;
+  bar.classList.toggle("warn", isWarnBudget);
+  bar.classList.toggle("over", isOverBudget);
   if (animateSpending && isRichFx()) {
     bar.style.width = "0%";
     requestAnimationFrame(() => requestAnimationFrame(() => { bar.style.width = `${pct}%`; }));
@@ -8060,4 +8063,4 @@ document.getElementById("importFileInput").addEventListener("change", async (e) 
     showToast("File sao lưu không hợp lệ hoặc quá nặng với RAM trình duyệt.");
   }
 });
-/* tusach-tabs-v35 */
+/* tusach-tabs-v36 */
