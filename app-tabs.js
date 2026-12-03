@@ -6874,7 +6874,7 @@ function openSettingsModal(initialTab = null) {
 
         <div class="field">
           <label>Chất liệu bề mặt</label>
-          <div class="scope-switch-3" id="surfaceSwitch" style="margin-bottom:0;">
+          <div class="scope-switch-4" id="surfaceSwitch" style="margin-bottom:0;">
             ${SURFACE_LIST.map((sf) => `
               <button type="button" class="${getUiSurfaceId() === sf.id ? "active" : ""}" data-surf="${sf.id}">${sf.label}</button>`).join("")}
           </div>
@@ -7047,6 +7047,7 @@ function openSettingsModal(initialTab = null) {
         if (!btn) return;
         const nextSurf = getUiSurfaceId(btn.dataset.surf);
         state.uiSurface = nextSurf;
+        state.uiSurfaceExplicit = true;
         applyUiSurface();
         saveState();
         surfaceSw.querySelectorAll("button").forEach((b) => b.classList.toggle("active", b === btn));
@@ -8063,4 +8064,4 @@ document.getElementById("importFileInput").addEventListener("change", async (e) 
     showToast("File sao lưu không hợp lệ hoặc quá nặng với RAM trình duyệt.");
   }
 });
-/* tusach-tabs-v36 */
+/* tusach-tabs-v37 */
