@@ -194,6 +194,7 @@ const nori = {
   sweatCD: 0,
   zzzCD: 0,
   fxCD: 0,
+  gearDrop: { mix: 0, dir: 1, bounceT: 0, returning: false },
   particles: [],
 };
 
@@ -803,6 +804,10 @@ function updateNoriPhysics(dt) {
   nori.tiredMix = smooth(nori.tiredMix, nori.state === "tired" ? 1 : 0, 8.5);
   nori.bellyMix = smooth(nori.bellyMix, isBellyUp ? 1 : 0, 10.5);
   nori.faceDir = smooth(nori.faceDir, isMoving ? nori.dir : 0, 9.5);
+  const shouldDropGear = nori.state === "sleep" || (isBellyUp && nori.exprTimer > 0.28);
+  if (typeof stepNoriGearDrop === "function") {
+    stepNoriGearDrop(nori.gearDrop, shouldDropGear, dt, nori.x, nori.w);
+  }
 
   let targetTilt = 0;
   if (isMoving) targetTilt = nori.dir * 0.07;
@@ -1234,8 +1239,13 @@ function drawNoriScene() {
   const scaleY = 1 + nori.squash + breath + petSquish - nori.sleepMix * 0.26 - nori.tiredMix * 0.32;
   const scaleX = 1 - nori.squash * 0.72 - breath * 0.4 - petSquish * 0.8 + chewPulse + nori.sleepMix * 0.2 + nori.tiredMix * 0.24;
 
+  const gearMixNow = nori.gearDrop ? nori.gearDrop.mix : 0;
+  const gearDetached = gearMixNow > 0.005;
   if (nori.bellyMix > 0.45) {
-    drawNoriBellyUp(ctx, pal, outlineCol, groundY, wobbleX, scaleX, scaleY);
+    const rollP = Math.min(1, (nori.bellyMix - 0.45) / 0.45);
+    const bSx = scaleX * (1 + (1 - rollP) * 0.14);
+    const bSy = scaleY * (0.86 + rollP * 0.14);
+    drawNoriBellyUp(ctx, pal, outlineCol, groundY, wobbleX, bSx, bSy);
   } else {
   ctx.save();
   const legVis = Math.max(0, 1 - nori.sleepMix * 1.25 - nori.tiredMix * 1.05);
@@ -1336,7 +1346,7 @@ function drawNoriScene() {
     ctx.fill();
     ctx.stroke();
     ctx.restore();
-  } else if (isWizardSurface()) {
+  } else if (isWizardSurface() && !gearDetached) {
     drawNoriWizardHat(ctx, rx, ry, outlineCol, nori.clock, 0);
   }
 
@@ -1566,7 +1576,7 @@ function drawNoriScene() {
   }
 
   if (nori.sleepMix < 0.65) {
-    drawNoriSciFiVisor(ctx, nori.clock);
+    if (!gearDetached) drawNoriSciFiVisor(ctx, nori.clock);
     drawNoriWizardFaceGear(ctx, pal, nori.clock);
   }
 
@@ -1587,6 +1597,27 @@ function drawNoriScene() {
 
   ctx.restore(); // end nori transform
   } // end upright vs bellyup
+
+  if (gearDetached && typeof drawNoriDroppedGear === "function") {
+    const legLiftRef = 2.2 * Math.max(0, 1 - nori.sleepMix * 1.25 - nori.tiredMix * 1.05);
+    const anchorBaseY = groundY - legLiftRef + nori.hopY - moveBob;
+    const anchorFaceX = nori.x + wobbleX + nori.faceDir * 3.4;
+    const anchorFaceY = anchorBaseY - 9.7 * 1.14 + nori.sleepMix * 1.8 + nori.tiredMix * 2.0;
+    const anchorHeadX = nori.x + wobbleX - 0.6;
+    const anchorHeadY = anchorBaseY - 9.7 * 1.84;
+    drawNoriDroppedGear(ctx, {
+      gear: nori.gearDrop,
+      catX: nori.x + wobbleX,
+      groundY,
+      headX: anchorHeadX,
+      headY: anchorHeadY,
+      faceX: anchorFaceX,
+      faceY: anchorFaceY,
+      clock: nori.clock,
+      outlineCol,
+      canvasW: w,
+    });
+  }
 
   // 4. Particles phía trước
   nori.particles.forEach((p) => {
@@ -1688,7 +1719,8 @@ function catLoop(ts) {
     return;
   }
   catRafId = requestAnimationFrame(catLoop);
-  const isActiveAnim = nori.state !== "idle" || nori.expr !== "none" || nori.particles.length > 0 || Math.abs(nori.hopY) > 0.2 || nori.isPetting || Math.abs(nori.squash) > 0.008 || Math.abs(nori.squashV) > 0.08 || nori.moveMix > 0.02 || Math.abs(nori.tilt) > 0.008;
+  const gearMoving = Boolean(nori.gearDrop && ((nori.gearDrop.mix > 0.005 && nori.gearDrop.mix < 0.995) || (nori.gearDrop.bounceT > 0 && nori.gearDrop.bounceT < 1)));
+  const isActiveAnim = nori.state !== "idle" || nori.expr !== "none" || nori.particles.length > 0 || Math.abs(nori.hopY) > 0.2 || nori.isPetting || Math.abs(nori.squash) > 0.008 || Math.abs(nori.squashV) > 0.08 || nori.moveMix > 0.02 || Math.abs(nori.tilt) > 0.008 || gearMoving;
   // Khi ngồi nghỉ yên giảm vẽ xuống ~20fps để 0% tranh GPU với kệ sách; khi chạy/chạm giữ trọn 60fps mượt tuyệt đối
   if (!isActiveAnim && ts - lastCatDraw < 48) return;
   const maxDt = (nori.state === "walk" || nori.state === "run") ? 0.020 : isActiveAnim ? 0.025 : 0.04;
@@ -2400,8 +2432,9 @@ function drawSciFiHoloTerminal(ctx, lx, ly, clock, leftSlap = 0, rightSlap = 0, 
   ctx.restore();
 }
 
-function drawNoriSciFiVisor(ctx, clock = 0) {
+function drawNoriSciFiVisor(ctx, clock = 0, opts = null) {
   if (document.documentElement.getAttribute("data-surface") !== "scifi") return;
+  const standby = Boolean(opts && opts.standby);
   const th = document.documentElement.getAttribute("data-theme") || "light";
   const isMid = th === "midnight";
   const isDark = th === "dark";
@@ -2447,12 +2480,19 @@ function drawNoriSciFiVisor(ctx, clock = 0) {
   ctx.globalAlpha = 0.34;
   ctx.fillRect(-9.2, -1.15, 18.4, 1.8);
 
-  const sweep = Math.sin(clock * 2.8) * 6.4;
-  ctx.globalAlpha = 0.96;
-  ctx.fillStyle = ledCol;
-  ctx.fillRect(sweep - 3.6, -1.15, 7.2, 1.8);
-  ctx.fillStyle = ledCore;
-  ctx.fillRect(sweep - 1.5, -0.85, 3.0, 1.15);
+  if (standby) {
+    const dimPulse = 0.30 + 0.25 * Math.sin(clock * 2.4);
+    ctx.globalAlpha = dimPulse;
+    ctx.fillStyle = ledCol;
+    ctx.fillRect(-4.2, -1.0, 8.4, 1.4);
+  } else {
+    const sweep = Math.sin(clock * 2.8) * 6.4;
+    ctx.globalAlpha = 0.96;
+    ctx.fillStyle = ledCol;
+    ctx.fillRect(sweep - 3.6, -1.15, 7.2, 1.8);
+    ctx.fillStyle = ledCore;
+    ctx.fillRect(sweep - 1.5, -0.85, 3.0, 1.15);
+  }
   ctx.restore();
 
   // Đèn chấm tín hiệu vuông ở gọng phải
@@ -2576,15 +2616,8 @@ function drawNoriWizardScarf(ctx, rx, ry, faceShift, outlineCol, clock = 0, back
   ctx.restore();
 }
 
-// Mũ phù thủy nhọn mini đặt gọn giữa 2 tai (chiều cao tối ưu để không bao giờ bị cắt đỉnh ở mọi canvas!)
-function drawNoriWizardHat(ctx, rx, ry, outlineCol, clock = 0, tiltExtra = 0) {
-  if (!isWizardSurface()) return;
+function drawNoriWizardHatShape(ctx, outlineCol) {
   const wp = getWizardPropPalette();
-  const sway = Math.sin(clock * 2.6) * 0.035;
-
-  ctx.save();
-  ctx.translate(-0.6, -ry * 1.84);
-  ctx.rotate(-0.11 + sway + tiltExtra);
   ctx.lineCap = "round";
   ctx.lineJoin = "round";
 
@@ -2630,8 +2663,119 @@ function drawNoriWizardHat(ctx, rx, ry, outlineCol, clock = 0, tiltExtra = 0) {
   ctx.beginPath();
   ctx.arc(0.4, -5.0, 0.85, 0, Math.PI * 2);
   ctx.fill();
+}
 
+// Mũ phù thủy nhọn mini đặt gọn giữa 2 tai (chiều cao tối ưu để không bao giờ bị cắt đỉnh ở mọi canvas!)
+function drawNoriWizardHat(ctx, rx, ry, outlineCol, clock = 0, tiltExtra = 0) {
+  if (!isWizardSurface()) return;
+  const sway = Math.sin(clock * 2.6) * 0.035;
+  ctx.save();
+  ctx.translate(-0.6, -ry * 1.84);
+  ctx.rotate(-0.11 + sway + tiltExtra);
+  drawNoriWizardHatShape(ctx, outlineCol);
   ctx.restore();
+}
+
+// Cập nhật trạng thái rơi & bay về mượt cho Kính Visor (Phi thuyền) & Mũ Phù thủy khi Nori nằm ngửa / ngủ!
+function stepNoriGearDrop(gear, shouldDrop, dt, catX, canvasW) {
+  if (!gear) return;
+  if (shouldDrop) {
+    if (gear.mix <= 0.005) {
+      const w = Math.max(120, canvasW || 320);
+      if (catX > w - 58) gear.dir = -1;
+      else if (catX < 58) gear.dir = 1;
+      else gear.dir = (gear.dir || 1) * -1;
+    }
+    gear.returning = false;
+    const prev = gear.mix;
+    gear.mix = Math.min(1, gear.mix + dt / 0.36);
+    if (prev < 1 && gear.mix >= 1) {
+      gear.bounceT = 0.001;
+    } else if (gear.bounceT > 0 && gear.bounceT < 1) {
+      gear.bounceT = Math.min(1, gear.bounceT + dt / 0.34);
+    }
+  } else {
+    gear.returning = true;
+    gear.bounceT = 0;
+    gear.mix = Math.max(0, gear.mix - dt / 0.32);
+  }
+}
+
+function drawNoriDroppedGear(ctx, opts) {
+  const { gear, catX, groundY, headX, headY, faceX, faceY, clock = 0, outlineCol = "#24252C", canvasW = 320 } = opts || {};
+  if (!gear || gear.mix <= 0.005) return;
+  const isSf = isSciFiSurface();
+  const isWz = isWizardSurface();
+  if (!isSf && !isWz) return;
+
+  const t = Math.max(0, Math.min(1, gear.mix));
+  const dir = gear.dir || 1;
+  const returning = Boolean(gear.returning);
+  const smoothU = t * t * (3 - 2 * t);
+  const b = gear.bounceT > 0 && gear.bounceT < 1 ? gear.bounceT : 0;
+  const bHop = b > 0 ? Math.abs(Math.sin(b * Math.PI * 1.5)) * (1 - b) * 3.2 : 0;
+  const bWobble = b > 0 ? Math.sin(b * Math.PI * 2) * (1 - b) * dir * 0.15 : 0;
+
+  if (isSf) {
+    const sx = faceX;
+    const sy = faceY;
+    const ex = Math.max(15, Math.min(canvasW - 15, catX + dir * 25.5));
+    const ey = groundY - 2.6;
+    const px = returning ? sx + (ex - sx) * smoothU : sx + (ex - sx) * t;
+    const py = returning
+      ? sy + (ey - sy) * smoothU - Math.sin(smoothU * Math.PI) * 8.2
+      : sy + (ey - sy) * (t * t) - Math.sin(t * Math.PI) * 8.8 - bHop;
+    const rot = returning
+      ? dir * 0.15 * smoothU - Math.sin(smoothU * Math.PI) * dir * 0.24
+      : dir * 0.15 * t + Math.sin(t * Math.PI) * dir * 0.34 + bWobble;
+
+    if (t > 0.25) {
+      ctx.save();
+      ctx.fillStyle = `rgba(0, 0, 0, ${(0.26 * Math.min(1, (t - 0.25) / 0.75)).toFixed(2)})`;
+      ctx.beginPath();
+      ctx.ellipse(px, groundY + 0.5, 9.2 * (0.65 + 0.35 * t), 1.6, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    ctx.save();
+    ctx.translate(px, py);
+    ctx.rotate(rot);
+    drawNoriSciFiVisor(ctx, clock, { standby: !returning && t > 0.72 });
+    ctx.restore();
+    return;
+  }
+
+  if (isWz) {
+    const sx = headX;
+    const sy = headY;
+    const ex = Math.max(16, Math.min(canvasW - 16, catX + dir * 25.0));
+    const ey = groundY - 1.3;
+    const startRot = -0.11;
+    const restRot = dir * 0.44;
+    const px = returning ? sx + (ex - sx) * smoothU : sx + (ex - sx) * t;
+    const py = returning
+      ? sy + (ey - sy) * smoothU - Math.sin(smoothU * Math.PI) * 8.6
+      : sy + (ey - sy) * (t * t) - Math.sin(t * Math.PI) * 9.8 - bHop;
+    const rot = returning
+      ? startRot + (restRot - startRot) * smoothU - Math.sin(smoothU * Math.PI) * dir * 0.28
+      : startRot + (restRot - startRot) * t + Math.sin(t * Math.PI) * dir * 0.44 + bWobble;
+
+    if (t > 0.25) {
+      ctx.save();
+      ctx.fillStyle = `rgba(0, 0, 0, ${(0.28 * Math.min(1, (t - 0.25) / 0.75)).toFixed(2)})`;
+      ctx.beginPath();
+      ctx.ellipse(px, groundY + 0.6, 8.4 * (0.65 + 0.35 * t), 1.6, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    ctx.save();
+    ctx.translate(px, py);
+    ctx.rotate(rot);
+    drawNoriWizardHatShape(ctx, outlineCol);
+    ctx.restore();
+  }
 }
 
 // Kính tròn Harry Potter + Vết sẹo tia chớp ⚡ giữa trán (vẽ trong tọa độ mặt face)
@@ -2847,6 +2991,8 @@ function drawExactNoriBase(ctx, opts) {
     scaleX = 1,
     scaleY = 1,
     showShadow = true,
+    skipHat = false,
+    skipVisor = false,
     extraPass = null,
     faceDraw = null,
   } = opts || {};
@@ -2907,7 +3053,7 @@ function drawExactNoriBase(ctx, opts) {
   // Khăn choàng & Mũ phù thủy Hogwarts đồng bộ cho mọi Nori (Hạn mức, Săn kèo, Ăn mừng, Soi kính, Xoa đầu)
   if (isWizardSurface()) {
     drawNoriWizardScarf(ctx, rx, ry, faceShift, outlineCol, clkNow, false);
-    drawNoriWizardHat(ctx, rx, ry, outlineCol, clkNow, 0);
+    if (!skipHat) drawNoriWizardHat(ctx, rx, ry, outlineCol, clkNow, 0);
   }
 
   // Khuôn mặt y hệt nori.js
@@ -2918,7 +3064,7 @@ function drawExactNoriBase(ctx, opts) {
   } else {
     drawExactNoriDefaultFace(ctx, pal, faceDir, false);
   }
-  drawNoriSciFiVisor(ctx, clkNow);
+  if (!skipVisor) drawNoriSciFiVisor(ctx, clkNow);
   drawNoriWizardFaceGear(ctx, pal, clkNow);
   ctx.restore();
 
@@ -9612,4 +9758,4 @@ document.addEventListener(
   },
   { passive: false }
 );
-/* tusach-extras-v47 */
+/* tusach-extras-v48 */

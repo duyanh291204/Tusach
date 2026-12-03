@@ -3448,6 +3448,8 @@ const modalBodyEl = document.getElementById("modalBody");
 
 let currentModalCleanup = null;
 let modalCloseTimer = null;
+let modalUnlockShellTimer = null;
+let lastModalCloseAt = 0;
 let modalDirty = false;
 let modalDirtyGuardFn = null;
 let modalOpenSeq = 0;
@@ -3626,8 +3628,12 @@ async function checkModalDiscardConfirmed() {
   return true;
 }
 
-async function requestCloseModal() {
-  if (!modalBackdrop.classList.contains("open")) return;
+async function requestCloseModal(e) {
+  if (e && typeof e.preventDefault === "function") {
+    e.preventDefault();
+    e.stopPropagation();
+  }
+  if (!modalBackdrop.classList.contains("open") || modalBackdrop.classList.contains("closing")) return;
   if (!(await checkModalDiscardConfirmed())) return;
   closeModal();
 }
@@ -3662,6 +3668,11 @@ function openModal(title, html, onMount, onClose = null) {
   modalBodyEl.style.removeProperty("--amb-rgb");
   modalBodyEl.innerHTML = html;
   modalBodyEl.scrollTop = 0;
+  if (modalUnlockShellTimer) {
+    clearTimeout(modalUnlockShellTimer);
+    modalUnlockShellTimer = null;
+  }
+  document.body.classList.add("is-modal-open");
   if (!wasAlreadyOpen) SFX.open();
   modalBackdrop.classList.add("open");
   if (typeof stopCatLoop === "function") stopCatLoop();
@@ -3686,12 +3697,26 @@ function closeModal() {
   modalOpenSeq++;
   modalDirty = false;
   modalDirtyGuardFn = null;
+  lastModalCloseAt = performance.now();
   if (modalBackdrop.classList.contains("open") && !modalBackdrop.classList.contains("closing")) SFX.close();
   if (typeof currentModalCleanup === "function") {
     try { currentModalCleanup(); } catch {}
     currentModalCleanup = null;
   }
-  if (!modalBackdrop.classList.contains("open")) return;
+  if (!modalBackdrop.classList.contains("open")) {
+    document.body.classList.remove("is-modal-open");
+    return;
+  }
+  const unlockShellSoon = () => {
+    lastModalCloseAt = performance.now();
+    clearTimeout(modalUnlockShellTimer);
+    modalUnlockShellTimer = setTimeout(() => {
+      modalUnlockShellTimer = null;
+      if (!modalBackdrop.classList.contains("open")) {
+        document.body.classList.remove("is-modal-open");
+      }
+    }, 220);
+  };
   const resumeVisibleCats = () => {
     if (typeof ensureCatLoop === "function") ensureCatLoop();
     if (typeof ensureBudgetCatLoop === "function") ensureBudgetCatLoop();
@@ -3702,6 +3727,7 @@ function closeModal() {
   if (!isRichFx()) {
     modalBackdrop.classList.remove("open", "closing");
     modalBodyEl.innerHTML = "";
+    unlockShellSoon();
     resumeVisibleCats();
     return;
   }
@@ -3711,6 +3737,7 @@ function closeModal() {
     modalBackdrop.classList.remove("open", "closing");
     modalBodyEl.innerHTML = "";
     modalCloseTimer = null;
+    unlockShellSoon();
     resumeVisibleCats();
   }, 200);
 }
@@ -3914,7 +3941,14 @@ modalBackdrop.addEventListener("pointerdown", (e) => {
 });
 
 modalBackdrop.addEventListener("click", (e) => {
+  if (modalBackdrop.classList.contains("closing")) {
+    e.preventDefault();
+    e.stopPropagation();
+    return;
+  }
   if (e.target !== modalBackdrop || !modalBackdropDownOnSelf) return;
+  e.preventDefault();
+  e.stopPropagation();
   modalBackdropDownOnSelf = false;
   if (isModalProtectedFromBackdropClose()) return;
   closeModal();
@@ -5219,6 +5253,13 @@ function renderBooks(opts = {}) {
   if (!container || container.dataset.delegated) return;
   container.dataset.delegated = "1";
   container.addEventListener("click", (e) => {
+    if (
+      modalBackdrop.classList.contains("open") ||
+      modalBackdrop.classList.contains("closing") ||
+      performance.now() - lastModalCloseAt < 420
+    ) {
+      return;
+    }
     const shelfBtn = e.target.closest("[data-shelf-id]");
     if (shelfBtn && container.contains(shelfBtn)) {
       if (shelfBtn.classList.contains("pulled")) return;
@@ -5227,6 +5268,14 @@ function renderBooks(opts = {}) {
       SFX.shelfPull();
       shelfBtn.classList.add("pulled");
       setTimeout(() => {
+        if (
+          modalBackdrop.classList.contains("open") ||
+          modalBackdrop.classList.contains("closing") ||
+          performance.now() - lastModalCloseAt < 420
+        ) {
+          shelfBtn.classList.remove("pulled");
+          return;
+        }
         openSeriesDetail(sid);
         setTimeout(() => shelfBtn.classList.remove("pulled"), 140);
       }, 120);
@@ -8530,4 +8579,4 @@ function openImageLightbox(imgSrc, caption, onBack = null, opts = null) {
     }
   });
 }
-/* tusach-core-v36 */
+/* tusach-core-v37 */

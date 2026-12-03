@@ -1265,6 +1265,7 @@ const cabCat = {
   pounceBackView: false,
   pounceRunTime: 0,
   knockLookDir: 0,
+  gearDrop: { mix: 0, dir: -1, bounceT: 0, returning: false },
   particles: [],
   _lastHitX: -1,
   _safetyTimer: null,
@@ -1525,13 +1526,16 @@ function buildCabinetStaticBgUrl(themeId, stageW, stageH, surfaceId) {
   // Dập nổi (emboss) và Kính lõm (glass) dùng Y HỆT nội thất + đèn LED + ánh sáng sàn gương của bản Ban đầu (classic)
   const surf = (rawSurf === "scifi" || rawSurf === "manga" || rawSurf === "wizard") ? rawSurf : "classic";
   const { w, h } = getCabinetBgDims(stageW, stageH);
-  const cacheKey = `${surf}_${key}_${w}x${h}`;
+  const rawDpr = typeof window !== "undefined" ? (window.devicePixelRatio || 2) : 2;
+  const bgDpr = w <= 500 ? Math.min(3, Math.max(2, Math.round(rawDpr))) : 2;
+  const cacheKey = `${surf}_${key}_${w}x${h}@${bgDpr}`;
   if (_cabBgCache.has(cacheKey)) return _cabBgCache.get(cacheKey);
   if (_cabBgCache.size > 24) _cabBgCache.clear();
   const c = document.createElement("canvas");
-  c.width = w;
-  c.height = h;
+  c.width = Math.round(w * bgDpr);
+  c.height = Math.round(h * bgDpr);
   const ctx = c.getContext("2d");
+  ctx.setTransform(bgDpr, 0, 0, bgDpr, 0, 0);
 
   const isDark = key === "dark";
   const isMid = key === "midnight";
@@ -1594,13 +1598,36 @@ function buildCabinetStaticBgUrl(themeId, stageW, stageH, surfaceId) {
     ctx.moveTo(bx1 + bch + 2, by1 + 1.2); ctx.lineTo(bx2 - bch - 2, by1 + 1.2);
     ctx.stroke();
 
-    // Đường nối cấu trúc ngang tinh tế
+    // Đường nối cấu trúc ngang + rãnh kỹ thuật + đinh tán titan 2 vách bên cực nét
     const midY = Math.round(fy * 0.50) + 0.5;
-    ctx.strokeStyle = seamCol; ctx.globalAlpha = 0.55; ctx.lineWidth = 1;
+    ctx.strokeStyle = seamCol; ctx.globalAlpha = 0.62; ctx.lineWidth = 1;
     ctx.beginPath();
     ctx.moveTo(sideW + 2, midY); ctx.lineTo(w - sideW - 2, midY);
+    ctx.moveTo(bx1 + bch, by1 + 12); ctx.lineTo(bx2 - bch, by1 + 12);
+    ctx.stroke();
+    ctx.strokeStyle = hiCol; ctx.globalAlpha = 0.55;
+    ctx.beginPath();
+    ctx.moveTo(sideW + 2, midY + 1); ctx.lineTo(w - sideW - 2, midY + 1);
     ctx.stroke();
     ctx.globalAlpha = 1;
+
+    // 4 góc kẹp HUD sắc nét trong khung vòm lưng buồng
+    const bk = 11;
+    ctx.strokeStyle = accHex; ctx.globalAlpha = 0.72; ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.moveTo(bx1 + 8, by1 + 22 + bk); ctx.lineTo(bx1 + 8, by1 + 22); ctx.lineTo(bx1 + 8 + bk, by1 + 22);
+    ctx.moveTo(bx2 - 8 - bk, by1 + 22); ctx.lineTo(bx2 - 8, by1 + 22); ctx.lineTo(bx2 - 8, by1 + 22 + bk);
+    ctx.moveTo(bx1 + 8, by2 - 10 - bk); ctx.lineTo(bx1 + 8, by2 - 10); ctx.lineTo(bx1 + 8 + bk, by2 - 10);
+    ctx.moveTo(bx2 - 8 - bk, by2 - 10); ctx.lineTo(bx2 - 8, by2 - 10); ctx.lineTo(bx2 - 8, by2 - 10 - bk);
+    ctx.stroke();
+    ctx.globalAlpha = 1;
+
+    // Chốt bulông / vạch tản nhiệt nhỏ trên 2 vách giáp trái-phải
+    ctx.fillStyle = seamCol;
+    [34, fy * 0.5, fy - 24].forEach((ry) => {
+      ctx.beginPath(); ctx.arc(Math.max(10, sideW * 0.45), ry, 1.8, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(w - Math.max(10, sideW * 0.45), ry, 1.8, 0, Math.PI * 2); ctx.fill();
+    });
 
     // Đèn tín hiệu HUD nhỏ 2 góc + mã khoang tàu
     ctx.fillStyle = accHex;
@@ -1836,10 +1863,23 @@ function buildCabinetStaticBgUrl(themeId, stageW, stageH, surfaceId) {
       ctx.fill();
     }
 
+    // Lưới ô kính chì hình thoi tinh xảo bên trong cửa sổ Gothic (cực sắc ở 2x–3x Retina!)
+    ctx.strokeStyle = isMid ? "rgba(170,210,255,0.085)" : "rgba(255,222,150,0.08)";
+    ctx.lineWidth = 0.75;
+    const diaStep = 18;
+    for (let d = -fy; d < archHW * 2 + fy; d += diaStep) {
+      ctx.beginPath();
+      ctx.moveTo(w * 0.5 - archHW + d, archTop);
+      ctx.lineTo(w * 0.5 - archHW + d - fy * 0.65, fy);
+      ctx.moveTo(w * 0.5 - archHW + d, archTop);
+      ctx.lineTo(w * 0.5 - archHW + d + fy * 0.65, fy);
+      ctx.stroke();
+    }
+
     // Lưới thanh chia ô kính Gothic (Mullions + Rose circle chứa Bảo bối Tử thần ở đỉnh vòm!)
     const roseY = archTop + Math.min(archHW * 0.44, 72);
     const roseR = Math.min(archHW * 0.21, 32);
-    ctx.strokeStyle = isMid ? "rgba(18,32,58,0.84)" : "rgba(28,16,10,0.80)";
+    ctx.strokeStyle = isMid ? "rgba(18,32,58,0.86)" : "rgba(28,16,10,0.82)";
     ctx.lineWidth = 3.2;
     const mullionXs = [w * 0.5 - archHW * 0.5, w * 0.5, w * 0.5 + archHW * 0.5];
     mullionXs.forEach((mx) => {
@@ -2803,6 +2843,7 @@ function initCabinetCat(canvasEl, hitEl, frameEl) {
   cabCat.pounceBackView = false;
   cabCat.pounceRunTime = 0;
   cabCat.knockLookDir = 0;
+  cabCat.gearDrop = { mix: 0, dir: -1, bounceT: 0, returning: false };
   cabCat.particles = [];
   clearDoorPullInline();
   if (canvasEl) syncCabinetCatSize(true);
@@ -2873,6 +2914,11 @@ function updateAndDrawCabinetCat(dt) {
   if (!syncCabinetCatSize(false)) return;
   const hasCabParticles = Array.isArray(cabCat.particles) && cabCat.particles.length > 0;
   const isSpinActive = cabinetIsOpen && (cabinetDragging || Math.abs(cabinetVelY) > 0.08 || Math.abs(cabinetVelX) > 0.08);
+  const cabGearMoving = Boolean(
+    cabCat.gearDrop &&
+    ((cabCat.gearDrop.mix > 0.005 && cabCat.gearDrop.mix < 0.995) ||
+      (cabCat.gearDrop.bounceT > 0 && cabCat.gearDrop.bounceT < 1))
+  );
   const isIdleSit =
     cabCat.phase === "sit" &&
     !cabCat.isPetting &&
@@ -2883,6 +2929,7 @@ function updateAndDrawCabinetCat(dt) {
     cabCat.watchMix < 0.02 &&
     !isSpinActive &&
     !hasCabParticles &&
+    !cabGearMoving &&
     cabCat.mood === "normal";
   if (isIdleSit) {
     cabCat._idleAcc = (cabCat._idleAcc || 0) + dt;
@@ -2933,6 +2980,12 @@ function updateAndDrawCabinetCat(dt) {
 
   // Chu kỳ đổi biểu cảm dịu nhẹ, đồng bộ mắt theo tay lên/xuống/trái/phải, đánh giá món, lau kính random & vồ bụi sáng!
   const isNightCabSleep = cabCat.phase === "sit" && !cabCat.isPetting && cabCat.bellyTimer <= 0 && typeof isLateNightHour === "function" && isLateNightHour();
+  const shouldCabDropGear =
+    (cabCat.phase === "sit" && !cabCat.isPetting && cabCat.bellyTimer > 0.28) || isNightCabSleep;
+  if (typeof stepNoriGearDrop === "function") {
+    stepNoriGearDrop(cabCat.gearDrop, shouldCabDropGear, dt, cabCat.x, cabCat.w);
+  }
+  const cabGearDetached = Boolean(cabCat.gearDrop && cabCat.gearDrop.mix > 0.005);
   if (cabCat.phase === "sit" && !cabCat.isPetting && cabCat.bellyTimer <= 0 && !isNightCabSleep) {
     // 1. Theo dõi chính xác vị trí tay/con trỏ (cả lên cao lẫn xuống thấp!) + chóng mặt @_@ nếu xoay quá nhanh!
     const spinSpeed = Math.abs(cabinetVelY) + Math.abs(cabinetVelX) * 0.45;
@@ -3385,6 +3438,22 @@ function updateAndDrawCabinetCat(dt) {
 
   drawCabCatParticles(ctx, outlineNow, true);
 
+  const drawCabGearOverlay = (anchorY = cabCat.h - 4, faceShiftX = 0) => {
+    if (!cabGearDetached || typeof drawNoriDroppedGear !== "function") return;
+    drawNoriDroppedGear(ctx, {
+      gear: cabCat.gearDrop,
+      catX: cabCat.x,
+      groundY: cabCat.h - 4,
+      headX: cabCat.x - 0.6,
+      headY: anchorY - 9.7 * 1.84,
+      faceX: cabCat.x + faceShiftX,
+      faceY: anchorY - 9.7 * 1.14,
+      clock: cabCat.clock,
+      outlineCol: outlineNow,
+      canvasW: cabCat.w,
+    });
+  };
+
   // Đang xoa đầu -> bê nguyên nhịp lắc lư hưởng thụ + tim/sao viền nét y hệt con kệ sách
   if (cabCat.phase === "sit" && cabCat.isPetting && typeof drawExactNoriBase === "function") {
     const petSq = -0.1 + Math.sin(cabCat.clock * 3.0) * 0.022;
@@ -3397,18 +3466,28 @@ function updateAndDrawCabinetCat(dt) {
       tilt: petTilt,
       earDroop: 0.22,
       showShadow: true,
+      skipHat: cabGearDetached,
+      skipVisor: cabGearDetached,
       faceDraw: drawPettingHappyFace,
     });
+    drawCabGearOverlay(cabCat.h - 4, 0);
     drawCabCatParticles(ctx, outlineNow, false);
     return;
   }
   if (cabCat.phase === "sit" && cabCat.bellyTimer > 0 && typeof drawExactBellyUpNori === "function") {
+    const bElapsed = Math.max(0, 3.4 - cabCat.bellyTimer);
+    const bIn = Math.min(1, bElapsed / 0.26);
+    const bOut = Math.min(1, cabCat.bellyTimer / 0.30);
+    const bEnv = bIn * bOut;
     drawExactBellyUpNori(ctx, {
       x: cabCat.x,
       y: cabCat.h - 4,
       clock: cabCat.clock,
       isPetting: false,
+      scaleX: 1 + (1 - bEnv) * 0.12,
+      scaleY: 0.88 + bEnv * 0.12,
     });
+    drawCabGearOverlay(cabCat.h - 4, 0);
     drawCabCatParticles(ctx, outlineNow, false);
     return;
   }
@@ -3427,6 +3506,7 @@ function updateAndDrawCabinetCat(dt) {
       showShadow: true,
       zColor: "255, 245, 220",
     });
+    drawCabGearOverlay(cabCat.h - 4, 0);
     return;
   }
 
@@ -3752,7 +3832,7 @@ function updateAndDrawCabinetCat(dt) {
     if (typeof drawNoriWizardScarf === "function") {
       drawNoriWizardScarf(ctx, rx, ry, 0, outlineCol, cabCat.clock, true);
     }
-    if (typeof drawNoriWizardHat === "function") {
+    if (!cabGearDetached && typeof drawNoriWizardHat === "function") {
       drawNoriWizardHat(ctx, rx, ry, outlineCol, cabCat.clock, 0);
     }
     // Quay lưng về phía màn hình (đẩy mở cửa / lau kính) + đuôi nhỏ ngoe nguẩy nhịp nhàng!
@@ -3825,7 +3905,7 @@ function updateAndDrawCabinetCat(dt) {
     if (typeof drawNoriWizardScarf === "function") {
       drawNoriWizardScarf(ctx, rx, ry, lookX, outlineCol, cabCat.clock, false);
     }
-    if (typeof drawNoriWizardHat === "function") {
+    if (!cabGearDetached && typeof drawNoriWizardHat === "function") {
       drawNoriWizardHat(ctx, rx, ry, outlineCol, cabCat.clock, 0);
     }
 
@@ -4161,7 +4241,7 @@ function updateAndDrawCabinetCat(dt) {
         ctx.stroke();
       }
     }
-    if (typeof drawNoriSciFiVisor === "function") {
+    if (!cabGearDetached && typeof drawNoriSciFiVisor === "function") {
       drawNoriSciFiVisor(ctx, cabCat.clock);
     }
     if (typeof drawNoriWizardFaceGear === "function") {
@@ -4261,6 +4341,7 @@ function updateAndDrawCabinetCat(dt) {
     }
   }
 
+  drawCabGearOverlay(groundY - bounce, 0);
   drawCabCatParticles(ctx, outlineCol, false);
 }
 
@@ -4298,6 +4379,7 @@ function resumeCabinetOrbitIfVisible() {
       !cabCat.ptrActive &&
       cabCat.watchMix < 0.02 &&
       cabCat.mood === "normal" &&
+      (!cabCat.gearDrop || cabCat.gearDrop.mix <= 0.005 || (cabCat.gearDrop.mix >= 0.995 && (cabCat.gearDrop.bounceT <= 0 || cabCat.gearDrop.bounceT >= 1))) &&
       (!cabCat.particles || cabCat.particles.length === 0);
     if (isIdleClosed && now - lastTs < 48) {
       cabinetAnimId = requestAnimationFrame(tick);
@@ -8923,4 +9005,4 @@ document.getElementById("importFileInput").addEventListener("change", async (e) 
     showToast("File sao lưu không hợp lệ hoặc quá nặng với RAM trình duyệt.");
   }
 });
-/* tusach-tabs-v53 */
+/* tusach-tabs-v54 */
