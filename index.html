@@ -10411,116 +10411,168 @@ html[data-surface="scifi"],
 
 
 /* ----------------------------------------------------------------------------
-   12E. KIỂU 5 — PHÙ THỦY HOGWARTS (DARK ACADEMIA · MARAUDER'S MAP · NẾN BAY)
-   - Giấy ấm  -> Bản đồ Đạo tặc (Giấy da cừu kem cổ + Dấu sáp đỏ #8F1D1D + Chỉ đồng)
-   - Đèn bàn  -> Thư viện Cấm / Gryffindor (Gỗ sồi cháy + Bìa da tối + Vàng đồng cổ)
-   - Xanh đêm -> Tháp Thiên Văn / Ravenclaw (Xanh mực sao + Đồng ánh kim + Bùa Lumos)
-   - Kệ sách: 5 ngọn nến bay lơ lửng trên trần + ván gỗ nẹp đồng + đầu gáy mạ vàng
-   - Tủ kính 3D: Cửa kính lưới hình thoi chì + Vòm Gothic + Nến bay + Chậu Tưởng Ký
-   - Hạn mức: Ống Độc Dược 3 màu (Lục bảo → Phúc Lạc Dược → Thư Cú Thét)
+   12E. KIỂU 5 — PHÙ THỦY HOGWARTS (MINALIMA EDITION · NẾN BAY · DẤU SÁP TRÒN)
+   - Giấy ấm  -> Bản đồ Đạo tặc & Nhật báo Tiên tri (Giấy da cổ + Viền đồng đôi + Đỏ rượu Gryffindor)
+   - Đèn bàn  -> Phòng Sinh hoạt chung Gryffindor / Thư viện Cấm (Gỗ sồi cháy + Bìa da tối + Hổ phách)
+   - Xanh đêm -> Tháp Thiên văn / Đại Sảnh Đường Đêm (Đêm sao xanh mực + Đồng ánh kim + Bùa Lumos)
+   - Kệ sách: Lòng kệ gỗ sồi tối sâu + Nến bay phủ đều 100% chiều rộng + Gáy bọc da cổ mạ chữ vàng
+   - Dấu FULL: Con dấu sáp tròn Hogwarts dập nổi 3D (Wax Seal) kèm viền chỉ vàng đứt nét
+   - Chi tiêu: 4 thẻ KPI điểm xuyết 4 Nhà Hogwarts + Số thẳng hàng (lining-nums) + Ống Độc Dược Pha Lê
    ---------------------------------------------------------------------------- */
 
 [data-surface="wizard"] {
   --wz-serif: "Cormorant Garamond", Georgia, "Times New Roman", serif;
-  --wz-page: #EFE3C8;
-  --wz-grain: rgba(112, 78, 36, 0.045);
-  --wz-card: linear-gradient(180deg, #FBF4E3 0%, #F2E4C6 100%);
-  --wz-card-2: #F4E7CA;
-  --wz-well: #E5D4B1;
-  --wz-ink: #2E1D12;
-  --wz-muted: #6E5338;
-  --wz-gold: #B48436;
-  --wz-gold-soft: rgba(180, 132, 54, 0.42);
-  --wz-gold-hi: rgba(255, 246, 218, 0.85);
-  --wz-wax: #8F1D1D;
-  --wz-wax-hi: #B82A2A;
-  --wz-wax-ink: #FFF7E6;
-  --wz-chrome: #EFE2C5;
-  --wz-sh: rgba(66, 42, 16, 0.20);
-  --wz-bay: #DFCCA5;
-  --wz-bay-edge: rgba(78, 48, 18, 0.28);
-  --wz-candle-glow: rgba(255, 224, 132, 0.42);
-  --wz-candle-beam: rgba(255, 214, 118, 0.16);
-  --wz-plank: linear-gradient(180deg, #6E4A28 0%, #4E331A 56%, #3A2411 100%);
-  --wz-brass: linear-gradient(180deg, #E8C476 0%, #B48332 55%, #7E591E 100%);
-  --wz-potion-green: linear-gradient(90deg, #1E7A56 0%, #2FA374 100%);
-  --wz-potion-warn: linear-gradient(90deg, #C7891A 0%, #F0BC42 100%);
-  --wz-potion-over: linear-gradient(90deg, #8F1D1D 0%, #CC332B 100%);
-  --wz-candles-svg: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20320%2044%22%20width%3D%22320%22%20height%3D%2244%22%3E%3Cdefs%3E%3CradialGradient%20id%3D%22h%22%20cx%3D%2250%25%22%20cy%3D%2250%25%22%20r%3D%2250%25%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23FFD56B%22%20stop-opacity%3D%220.72%22%2F%3E%3Cstop%20offset%3D%2245%25%22%20stop-color%3D%22%23FFD56B%22%20stop-opacity%3D%220.22%22%2F%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23FFD56B%22%20stop-opacity%3D%220%22%2F%3E%3C%2FradialGradient%3E%3C%2Fdefs%3E%3Ccircle%20cx%3D%2244%22%20cy%3D%2211%22%20r%3D%2213%22%20fill%3D%22url%28%23h%29%22%2F%3E%3Crect%20x%3D%2241.9%22%20y%3D%2215%22%20width%3D%224.2%22%20height%3D%2216%22%20rx%3D%221.1%22%20fill%3D%22%23FFF6DE%22%2F%3E%3Crect%20x%3D%2244.4%22%20y%3D%2215%22%20width%3D%221.7%22%20height%3D%2216%22%20rx%3D%220.6%22%20fill%3D%22%23C69F62%22%20opacity%3D%220.45%22%2F%3E%3Cpath%20d%3D%22M44%206.5%20Q46.8%2011.6%2044%2014.2%20Q41.2%2011.6%2044%206.5Z%22%20fill%3D%22%23FFB938%22%2F%3E%3Cellipse%20cx%3D%2244%22%20cy%3D%2211.6%22%20rx%3D%220.95%22%20ry%3D%222.1%22%20fill%3D%22%23FFFDF4%22%2F%3E%3Ccircle%20cx%3D%22102%22%20cy%3D%227%22%20r%3D%2213%22%20fill%3D%22url%28%23h%29%22%2F%3E%3Crect%20x%3D%2299.9%22%20y%3D%2211%22%20width%3D%224.2%22%20height%3D%2220%22%20rx%3D%221.1%22%20fill%3D%22%23FFF6DE%22%2F%3E%3Crect%20x%3D%22102.4%22%20y%3D%2211%22%20width%3D%221.7%22%20height%3D%2220%22%20rx%3D%220.6%22%20fill%3D%22%23C69F62%22%20opacity%3D%220.45%22%2F%3E%3Cpath%20d%3D%22M102%202.5%20Q104.8%207.6%20102%2010.2%20Q99.2%207.6%20102%202.5Z%22%20fill%3D%22%23FFB938%22%2F%3E%3Cellipse%20cx%3D%22102%22%20cy%3D%227.6%22%20rx%3D%220.95%22%20ry%3D%222.1%22%20fill%3D%22%23FFFDF4%22%2F%3E%3Ccircle%20cx%3D%22160%22%20cy%3D%2210%22%20r%3D%2213%22%20fill%3D%22url%28%23h%29%22%2F%3E%3Crect%20x%3D%22157.9%22%20y%3D%2214%22%20width%3D%224.2%22%20height%3D%2218%22%20rx%3D%221.1%22%20fill%3D%22%23FFF6DE%22%2F%3E%3Crect%20x%3D%22160.4%22%20y%3D%2214%22%20width%3D%221.7%22%20height%3D%2218%22%20rx%3D%220.6%22%20fill%3D%22%23C69F62%22%20opacity%3D%220.45%22%2F%3E%3Cpath%20d%3D%22M160%205.5%20Q162.8%2010.6%20160%2013.2%20Q157.2%2010.6%20160%205.5Z%22%20fill%3D%22%23FFB938%22%2F%3E%3Cellipse%20cx%3D%22160%22%20cy%3D%2210.6%22%20rx%3D%220.95%22%20ry%3D%222.1%22%20fill%3D%22%23FFFDF4%22%2F%3E%3Ccircle%20cx%3D%22218%22%20cy%3D%227%22%20r%3D%2213%22%20fill%3D%22url%28%23h%29%22%2F%3E%3Crect%20x%3D%22215.9%22%20y%3D%2211%22%20width%3D%224.2%22%20height%3D%2220%22%20rx%3D%221.1%22%20fill%3D%22%23FFF6DE%22%2F%3E%3Crect%20x%3D%22218.4%22%20y%3D%2211%22%20width%3D%221.7%22%20height%3D%2220%22%20rx%3D%220.6%22%20fill%3D%22%23C69F62%22%20opacity%3D%220.45%22%2F%3E%3Cpath%20d%3D%22M218%202.5%20Q220.8%207.6%20218%2010.2%20Q215.2%207.6%20218%202.5Z%22%20fill%3D%22%23FFB938%22%2F%3E%3Cellipse%20cx%3D%22218%22%20cy%3D%227.6%22%20rx%3D%220.95%22%20ry%3D%222.1%22%20fill%3D%22%23FFFDF4%22%2F%3E%3Ccircle%20cx%3D%22276%22%20cy%3D%2211%22%20r%3D%2213%22%20fill%3D%22url%28%23h%29%22%2F%3E%3Crect%20x%3D%22273.9%22%20y%3D%2215%22%20width%3D%224.2%22%20height%3D%2216%22%20rx%3D%221.1%22%20fill%3D%22%23FFF6DE%22%2F%3E%3Crect%20x%3D%22276.4%22%20y%3D%2215%22%20width%3D%221.7%22%20height%3D%2216%22%20rx%3D%220.6%22%20fill%3D%22%23C69F62%22%20opacity%3D%220.45%22%2F%3E%3Cpath%20d%3D%22M276%206.5%20Q278.8%2011.6%20276%2014.2%20Q273.2%2011.6%20276%206.5Z%22%20fill%3D%22%23FFB938%22%2F%3E%3Cellipse%20cx%3D%22276%22%20cy%3D%2211.6%22%20rx%3D%220.95%22%20ry%3D%222.1%22%20fill%3D%22%23FFFDF4%22%2F%3E%3C%2Fsvg%3E");
+  --wz-page: #EAE0C8;
+  --wz-bg-svg: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22360%22%20height%3D%22360%22%20viewBox%3D%220%200%20360%20360%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22rgba%28128%2C88%2C36%2C0.095%29%22%20stroke-width%3D%220.9%22%3E%3Ccircle%20cx%3D%22180%22%20cy%3D%22180%22%20r%3D%22118%22%2F%3E%3Ccircle%20cx%3D%22180%22%20cy%3D%22180%22%20r%3D%22112%22%20stroke-dasharray%3D%223%206%22%2F%3E%3Ccircle%20cx%3D%22180%22%20cy%3D%22180%22%20r%3D%2256%22%2F%3E%3Cpath%20d%3D%22M180%2042%20V72%20M180%20288%20V318%20M42%20180%20H72%20M288%20180%20H318%22%2F%3E%3Cpath%20d%3D%22M96%2096%20L116%20116%20M244%20244%20L264%20264%20M264%2096%20L244%20116%20M116%20244%20L96%20264%22%2F%3E%3Cpath%20d%3D%22M0%200%20L28%2028%20M360%200%20L332%2028%20M0%20360%20L28%20332%20M360%20360%20L332%20332%22%2F%3E%3Ccircle%20cx%3D%220%22%20cy%3D%220%22%20r%3D%2246%22%20stroke-dasharray%3D%222%207%22%2F%3E%3Ccircle%20cx%3D%22360%22%20cy%3D%220%22%20r%3D%2246%22%20stroke-dasharray%3D%222%207%22%2F%3E%3Ccircle%20cx%3D%220%22%20cy%3D%22360%22%20r%3D%2246%22%20stroke-dasharray%3D%222%207%22%2F%3E%3Ccircle%20cx%3D%22360%22%20cy%3D%22360%22%20r%3D%2246%22%20stroke-dasharray%3D%222%207%22%2F%3E%3C%2Fg%3E%3Cg%20fill%3D%22rgba%28150%2C104%2C38%2C0.16%29%22%3E%3Cpath%20d%3D%22M180%20171%20L182%20178%20L189%20180%20L182%20182%20L180%20189%20L178%20182%20L171%20180%20L178%20178%20Z%22%2F%3E%3Cpath%20d%3D%22M64%2060%20L65.2%2063.8%20L69%2065%20L65.2%2066.2%20L64%2070%20L62.8%2066.2%20L59%2065%20L62.8%2063.8%20Z%22%2F%3E%3Cpath%20d%3D%22M296%20290%20L297.2%20293.8%20L301%20295%20L297.2%20296.2%20L296%20300%20L294.8%20296.2%20L291%20295%20L294.8%20293.8%20Z%22%2F%3E%3Ccircle%20cx%3D%22298%22%20cy%3D%2268%22%20r%3D%221.4%22%2F%3E%3Ccircle%20cx%3D%2262%22%20cy%3D%22292%22%20r%3D%221.4%22%2F%3E%3Ccircle%20cx%3D%22180%22%20cy%3D%2230%22%20r%3D%221.6%22%2F%3E%3Ccircle%20cx%3D%22180%22%20cy%3D%22330%22%20r%3D%221.6%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E");
+  --wz-edge-vig: rgba(102, 68, 28, 0.16);
+  --wz-top-glow: rgba(255, 248, 224, 0.65);
+  --wz-card: linear-gradient(180deg, #FCF5E4 0%, #EFE2C4 100%);
+  --wz-card-solid: #F5E9CE;
+  --wz-well: #DFCFA9;
+  --wz-ink: #2A190F;
+  --wz-muted: #694D34;
+  --wz-gold: #B8862E;
+  --wz-gold-hi: #E8C574;
+  --wz-gold-soft: rgba(168, 118, 40, 0.44);
+  --wz-ink-border: rgba(62, 38, 18, 0.34);
+  --wz-wax: #761A1E;
+  --wz-wax-hi: #A8282D;
+  --wz-wax-deep: #4A0D10;
+  --wz-wax-ink: #FFF5DC;
+  --wz-chrome: rgba(235, 224, 198, 0.92);
+  --wz-sh: rgba(58, 36, 14, 0.18);
+  /* Lòng kệ luôn tối gỗ óc chó để dàn nến bay & bìa sách rực sáng kể cả khi bật Giấy ấm! */
+  --wz-bay-top: #1B100A;
+  --wz-bay-mid: #28180E;
+  --wz-bay-bot: #190F09;
+  --wz-bay-slat: rgba(255, 230, 182, 0.045);
+  --wz-candle-glow: rgba(255, 214, 118, 0.44);
+  --wz-candle-beam: rgba(255, 192, 86, 0.16);
+  --wz-candles-svg: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22240%22%20height%3D%2248%22%20viewBox%3D%220%200%20240%2048%22%3E%3Cdefs%3E%3CradialGradient%20id%3D%22h%22%20cx%3D%2250%25%22%20cy%3D%2250%25%22%20r%3D%2250%25%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23FFD56B%22%20stop-opacity%3D%220.88%22%2F%3E%3Cstop%20offset%3D%2242%25%22%20stop-color%3D%22%23FFD56B%22%20stop-opacity%3D%220.30%22%2F%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23FFD56B%22%20stop-opacity%3D%220%22%2F%3E%3C%2FradialGradient%3E%3C%2Fdefs%3E%3Ccircle%20cx%3D%2224%22%20cy%3D%2212.5%22%20r%3D%2214%22%20fill%3D%22url%28%23h%29%22%2F%3E%3Crect%20x%3D%2221.7%22%20y%3D%2217%22%20width%3D%224.6%22%20height%3D%2217%22%20rx%3D%221.2%22%20fill%3D%22%23FFF5DC%22%2F%3E%3Crect%20x%3D%2224.4%22%20y%3D%2217%22%20width%3D%221.9%22%20height%3D%2217%22%20rx%3D%220.7%22%20fill%3D%22%23C2995A%22%20opacity%3D%220.45%22%2F%3E%3Cpath%20d%3D%22M21.7%2019%20Q22.7%2023.2%2023.5%2019.6%22%20fill%3D%22%23FFF5DC%22%2F%3E%3Cpath%20d%3D%22M24%207.8%20Q27.2%2013.6%2024%2016.2%20Q20.8%2013.6%2024%207.8Z%22%20fill%3D%22%23FFB32C%22%2F%3E%3Cellipse%20cx%3D%2224%22%20cy%3D%2213.5%22%20rx%3D%221.05%22%20ry%3D%222.3%22%20fill%3D%22%23FFFFFF%22%2F%3E%3Ccircle%20cx%3D%2272%22%20cy%3D%226.5%22%20r%3D%2214%22%20fill%3D%22url%28%23h%29%22%2F%3E%3Crect%20x%3D%2269.7%22%20y%3D%2211%22%20width%3D%224.6%22%20height%3D%2221%22%20rx%3D%221.2%22%20fill%3D%22%23FFF5DC%22%2F%3E%3Crect%20x%3D%2272.4%22%20y%3D%2211%22%20width%3D%221.9%22%20height%3D%2221%22%20rx%3D%220.7%22%20fill%3D%22%23C2995A%22%20opacity%3D%220.45%22%2F%3E%3Cpath%20d%3D%22M69.7%2013%20Q70.7%2017.2%2071.5%2013.6%22%20fill%3D%22%23FFF5DC%22%2F%3E%3Cpath%20d%3D%22M72%201.8%20Q75.2%207.6%2072%2010.2%20Q68.8%207.6%2072%201.8Z%22%20fill%3D%22%23FFB32C%22%2F%3E%3Cellipse%20cx%3D%2272%22%20cy%3D%227.5%22%20rx%3D%221.05%22%20ry%3D%222.3%22%20fill%3D%22%23FFFFFF%22%2F%3E%3Ccircle%20cx%3D%22120%22%20cy%3D%2210.5%22%20r%3D%2214%22%20fill%3D%22url%28%23h%29%22%2F%3E%3Crect%20x%3D%22117.7%22%20y%3D%2215%22%20width%3D%224.6%22%20height%3D%2218%22%20rx%3D%221.2%22%20fill%3D%22%23FFF5DC%22%2F%3E%3Crect%20x%3D%22120.4%22%20y%3D%2215%22%20width%3D%221.9%22%20height%3D%2218%22%20rx%3D%220.7%22%20fill%3D%22%23C2995A%22%20opacity%3D%220.45%22%2F%3E%3Cpath%20d%3D%22M117.7%2017%20Q118.7%2021.2%20119.5%2017.6%22%20fill%3D%22%23FFF5DC%22%2F%3E%3Cpath%20d%3D%22M120%205.8%20Q123.2%2011.6%20120%2014.2%20Q116.8%2011.6%20120%205.8Z%22%20fill%3D%22%23FFB32C%22%2F%3E%3Cellipse%20cx%3D%22120%22%20cy%3D%2211.5%22%20rx%3D%221.05%22%20ry%3D%222.3%22%20fill%3D%22%23FFFFFF%22%2F%3E%3Ccircle%20cx%3D%22168%22%20cy%3D%225.5%22%20r%3D%2214%22%20fill%3D%22url%28%23h%29%22%2F%3E%3Crect%20x%3D%22165.7%22%20y%3D%2210%22%20width%3D%224.6%22%20height%3D%2222%22%20rx%3D%221.2%22%20fill%3D%22%23FFF5DC%22%2F%3E%3Crect%20x%3D%22168.4%22%20y%3D%2210%22%20width%3D%221.9%22%20height%3D%2222%22%20rx%3D%220.7%22%20fill%3D%22%23C2995A%22%20opacity%3D%220.45%22%2F%3E%3Cpath%20d%3D%22M165.7%2012%20Q166.7%2016.2%20167.5%2012.6%22%20fill%3D%22%23FFF5DC%22%2F%3E%3Cpath%20d%3D%22M168%200.8%20Q171.2%206.6%20168%209.2%20Q164.8%206.6%20168%200.8Z%22%20fill%3D%22%23FFB32C%22%2F%3E%3Cellipse%20cx%3D%22168%22%20cy%3D%226.5%22%20rx%3D%221.05%22%20ry%3D%222.3%22%20fill%3D%22%23FFFFFF%22%2F%3E%3Ccircle%20cx%3D%22216%22%20cy%3D%2211.5%22%20r%3D%2214%22%20fill%3D%22url%28%23h%29%22%2F%3E%3Crect%20x%3D%22213.7%22%20y%3D%2216%22%20width%3D%224.6%22%20height%3D%2217%22%20rx%3D%221.2%22%20fill%3D%22%23FFF5DC%22%2F%3E%3Crect%20x%3D%22216.4%22%20y%3D%2216%22%20width%3D%221.9%22%20height%3D%2217%22%20rx%3D%220.7%22%20fill%3D%22%23C2995A%22%20opacity%3D%220.45%22%2F%3E%3Cpath%20d%3D%22M213.7%2018%20Q214.7%2022.2%20215.5%2018.6%22%20fill%3D%22%23FFF5DC%22%2F%3E%3Cpath%20d%3D%22M216%206.8%20Q219.2%2012.6%20216%2015.2%20Q212.8%2012.6%20216%206.8Z%22%20fill%3D%22%23FFB32C%22%2F%3E%3Cellipse%20cx%3D%22216%22%20cy%3D%2212.5%22%20rx%3D%221.05%22%20ry%3D%222.3%22%20fill%3D%22%23FFFFFF%22%2F%3E%3C%2Fsvg%3E");
+  --wz-plank: linear-gradient(180deg, #623E20 0%, #432813 54%, #2B180B 100%);
+  --wz-brass: linear-gradient(180deg, #F0CE7E 0%, #B88530 56%, #7A5418 100%);
+  /* Đầu gáy & nhãn tầng bọc da sô-cô-la cổ mạ chữ vàng (hết đỏ chói!) */
+  --wz-cap-bg: linear-gradient(180deg, #342016 0%, #20130C 100%);
+  --wz-cap-ink: #F4D896;
+  --wz-plaque-bg: linear-gradient(180deg, #2D1B12 0%, #1D110B 100%);
+  --wz-plaque-ink: #F6DC9C;
+  /* Ống độc dược & thanh biểu đồ Galleon Gold */
+  --wz-potion-green: linear-gradient(90deg, #166B4B 0%, #2AA072 100%);
+  --wz-potion-warn: linear-gradient(90deg, #C28216 0%, #F0BD46 100%);
+  --wz-potion-over: linear-gradient(90deg, #7A181C 0%, #C43236 100%);
+  --wz-bar-gold: linear-gradient(90deg, #986B22 0%, #D9A948 56%, #F0CA74 100%);
+  --wz-h-gryff: #861F24;
+  --wz-h-huff: #C48E24;
+  --wz-h-slyth: #1D6E4E;
+  --wz-h-raven: #234D8C;
 }
 
 [data-theme="dark"][data-surface="wizard"] {
-  --wz-page: #15110E;
-  --wz-grain: rgba(255, 228, 178, 0.028);
-  --wz-card: linear-gradient(180deg, #211A15 0%, #17120E 100%);
-  --wz-card-2: #241C16;
-  --wz-well: #0E0B09;
-  --wz-ink: #F2E7D3;
-  --wz-muted: #A69278;
-  --wz-gold: #D4A34C;
-  --wz-gold-soft: rgba(212, 163, 76, 0.36);
-  --wz-gold-hi: rgba(255, 232, 176, 0.24);
-  --wz-wax: #A62121;
-  --wz-wax-hi: #CE3434;
-  --wz-wax-ink: #FFF7E6;
-  --wz-chrome: #130F0C;
+  --wz-page: #130D0A;
+  --wz-bg-svg: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22360%22%20height%3D%22360%22%20viewBox%3D%220%200%20360%20360%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22rgba%28222%2C174%2C84%2C0.065%29%22%20stroke-width%3D%220.9%22%3E%3Ccircle%20cx%3D%22180%22%20cy%3D%22180%22%20r%3D%22118%22%2F%3E%3Ccircle%20cx%3D%22180%22%20cy%3D%22180%22%20r%3D%22112%22%20stroke-dasharray%3D%223%206%22%2F%3E%3Ccircle%20cx%3D%22180%22%20cy%3D%22180%22%20r%3D%2256%22%2F%3E%3Cpath%20d%3D%22M180%2042%20V72%20M180%20288%20V318%20M42%20180%20H72%20M288%20180%20H318%22%2F%3E%3Cpath%20d%3D%22M96%2096%20L116%20116%20M244%20244%20L264%20264%20M264%2096%20L244%20116%20M116%20244%20L96%20264%22%2F%3E%3Cpath%20d%3D%22M0%200%20L28%2028%20M360%200%20L332%2028%20M0%20360%20L28%20332%20M360%20360%20L332%20332%22%2F%3E%3Ccircle%20cx%3D%220%22%20cy%3D%220%22%20r%3D%2246%22%20stroke-dasharray%3D%222%207%22%2F%3E%3Ccircle%20cx%3D%22360%22%20cy%3D%220%22%20r%3D%2246%22%20stroke-dasharray%3D%222%207%22%2F%3E%3Ccircle%20cx%3D%220%22%20cy%3D%22360%22%20r%3D%2246%22%20stroke-dasharray%3D%222%207%22%2F%3E%3Ccircle%20cx%3D%22360%22%20cy%3D%22360%22%20r%3D%2246%22%20stroke-dasharray%3D%222%207%22%2F%3E%3C%2Fg%3E%3Cg%20fill%3D%22rgba%28232%2C186%2C96%2C0.13%29%22%3E%3Cpath%20d%3D%22M180%20171%20L182%20178%20L189%20180%20L182%20182%20L180%20189%20L178%20182%20L171%20180%20L178%20178%20Z%22%2F%3E%3Cpath%20d%3D%22M64%2060%20L65.2%2063.8%20L69%2065%20L65.2%2066.2%20L64%2070%20L62.8%2066.2%20L59%2065%20L62.8%2063.8%20Z%22%2F%3E%3Cpath%20d%3D%22M296%20290%20L297.2%20293.8%20L301%20295%20L297.2%20296.2%20L296%20300%20L294.8%20296.2%20L291%20295%20L294.8%20293.8%20Z%22%2F%3E%3Ccircle%20cx%3D%22298%22%20cy%3D%2268%22%20r%3D%221.4%22%2F%3E%3Ccircle%20cx%3D%2262%22%20cy%3D%22292%22%20r%3D%221.4%22%2F%3E%3Ccircle%20cx%3D%22180%22%20cy%3D%2230%22%20r%3D%221.6%22%2F%3E%3Ccircle%20cx%3D%22180%22%20cy%3D%22330%22%20r%3D%221.6%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E");
+  --wz-edge-vig: rgba(0, 0, 0, 0.56);
+  --wz-top-glow: rgba(255, 186, 86, 0.10);
+  --wz-card: linear-gradient(180deg, #221812 0%, #17100C 100%);
+  --wz-card-solid: #1D140F;
+  --wz-well: #0D0806;
+  --wz-ink: #F3E8D4;
+  --wz-muted: #A99379;
+  --wz-gold: #D4A146;
+  --wz-gold-hi: #F4D284;
+  --wz-gold-soft: rgba(212, 161, 70, 0.36);
+  --wz-ink-border: rgba(212, 161, 70, 0.28);
+  --wz-wax: #8C1E23;
+  --wz-wax-hi: #BE3036;
+  --wz-wax-deep: #520D10;
+  --wz-wax-ink: #FFF7E4;
+  --wz-chrome: rgba(18, 12, 9, 0.88);
   --wz-sh: rgba(0, 0, 0, 0.62);
-  --wz-bay: #18120E;
-  --wz-bay-edge: rgba(0, 0, 0, 0.68);
-  --wz-candle-glow: rgba(255, 206, 114, 0.34);
-  --wz-candle-beam: rgba(255, 186, 86, 0.12);
-  --wz-plank: linear-gradient(180deg, #3A2719 0%, #24170E 56%, #160D08 100%);
-  --wz-brass: linear-gradient(180deg, #E2B864 0%, #A97A2E 55%, #6B4A16 100%);
-  --wz-potion-green: linear-gradient(90deg, #1E7E5B 0%, #36B882 100%);
-  --wz-potion-warn: linear-gradient(90deg, #C78A1C 0%, #F5C348 100%);
-  --wz-potion-over: linear-gradient(90deg, #961F1F 0%, #DF3E36 100%);
-  --wz-candles-svg: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20320%2044%22%20width%3D%22320%22%20height%3D%2244%22%3E%3Cdefs%3E%3CradialGradient%20id%3D%22h%22%20cx%3D%2250%25%22%20cy%3D%2250%25%22%20r%3D%2250%25%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23FFD56B%22%20stop-opacity%3D%220.72%22%2F%3E%3Cstop%20offset%3D%2245%25%22%20stop-color%3D%22%23FFD56B%22%20stop-opacity%3D%220.22%22%2F%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23FFD56B%22%20stop-opacity%3D%220%22%2F%3E%3C%2FradialGradient%3E%3C%2Fdefs%3E%3Ccircle%20cx%3D%2244%22%20cy%3D%2211%22%20r%3D%2213%22%20fill%3D%22url%28%23h%29%22%2F%3E%3Crect%20x%3D%2241.9%22%20y%3D%2215%22%20width%3D%224.2%22%20height%3D%2216%22%20rx%3D%221.1%22%20fill%3D%22%23FFF6DE%22%2F%3E%3Crect%20x%3D%2244.4%22%20y%3D%2215%22%20width%3D%221.7%22%20height%3D%2216%22%20rx%3D%220.6%22%20fill%3D%22%23C69F62%22%20opacity%3D%220.45%22%2F%3E%3Cpath%20d%3D%22M44%206.5%20Q46.8%2011.6%2044%2014.2%20Q41.2%2011.6%2044%206.5Z%22%20fill%3D%22%23FFB938%22%2F%3E%3Cellipse%20cx%3D%2244%22%20cy%3D%2211.6%22%20rx%3D%220.95%22%20ry%3D%222.1%22%20fill%3D%22%23FFFDF4%22%2F%3E%3Ccircle%20cx%3D%22102%22%20cy%3D%227%22%20r%3D%2213%22%20fill%3D%22url%28%23h%29%22%2F%3E%3Crect%20x%3D%2299.9%22%20y%3D%2211%22%20width%3D%224.2%22%20height%3D%2220%22%20rx%3D%221.1%22%20fill%3D%22%23FFF6DE%22%2F%3E%3Crect%20x%3D%22102.4%22%20y%3D%2211%22%20width%3D%221.7%22%20height%3D%2220%22%20rx%3D%220.6%22%20fill%3D%22%23C69F62%22%20opacity%3D%220.45%22%2F%3E%3Cpath%20d%3D%22M102%202.5%20Q104.8%207.6%20102%2010.2%20Q99.2%207.6%20102%202.5Z%22%20fill%3D%22%23FFB938%22%2F%3E%3Cellipse%20cx%3D%22102%22%20cy%3D%227.6%22%20rx%3D%220.95%22%20ry%3D%222.1%22%20fill%3D%22%23FFFDF4%22%2F%3E%3Ccircle%20cx%3D%22160%22%20cy%3D%2210%22%20r%3D%2213%22%20fill%3D%22url%28%23h%29%22%2F%3E%3Crect%20x%3D%22157.9%22%20y%3D%2214%22%20width%3D%224.2%22%20height%3D%2218%22%20rx%3D%221.1%22%20fill%3D%22%23FFF6DE%22%2F%3E%3Crect%20x%3D%22160.4%22%20y%3D%2214%22%20width%3D%221.7%22%20height%3D%2218%22%20rx%3D%220.6%22%20fill%3D%22%23C69F62%22%20opacity%3D%220.45%22%2F%3E%3Cpath%20d%3D%22M160%205.5%20Q162.8%2010.6%20160%2013.2%20Q157.2%2010.6%20160%205.5Z%22%20fill%3D%22%23FFB938%22%2F%3E%3Cellipse%20cx%3D%22160%22%20cy%3D%2210.6%22%20rx%3D%220.95%22%20ry%3D%222.1%22%20fill%3D%22%23FFFDF4%22%2F%3E%3Ccircle%20cx%3D%22218%22%20cy%3D%227%22%20r%3D%2213%22%20fill%3D%22url%28%23h%29%22%2F%3E%3Crect%20x%3D%22215.9%22%20y%3D%2211%22%20width%3D%224.2%22%20height%3D%2220%22%20rx%3D%221.1%22%20fill%3D%22%23FFF6DE%22%2F%3E%3Crect%20x%3D%22218.4%22%20y%3D%2211%22%20width%3D%221.7%22%20height%3D%2220%22%20rx%3D%220.6%22%20fill%3D%22%23C69F62%22%20opacity%3D%220.45%22%2F%3E%3Cpath%20d%3D%22M218%202.5%20Q220.8%207.6%20218%2010.2%20Q215.2%207.6%20218%202.5Z%22%20fill%3D%22%23FFB938%22%2F%3E%3Cellipse%20cx%3D%22218%22%20cy%3D%227.6%22%20rx%3D%220.95%22%20ry%3D%222.1%22%20fill%3D%22%23FFFDF4%22%2F%3E%3Ccircle%20cx%3D%22276%22%20cy%3D%2211%22%20r%3D%2213%22%20fill%3D%22url%28%23h%29%22%2F%3E%3Crect%20x%3D%22273.9%22%20y%3D%2215%22%20width%3D%224.2%22%20height%3D%2216%22%20rx%3D%221.1%22%20fill%3D%22%23FFF6DE%22%2F%3E%3Crect%20x%3D%22276.4%22%20y%3D%2215%22%20width%3D%221.7%22%20height%3D%2216%22%20rx%3D%220.6%22%20fill%3D%22%23C69F62%22%20opacity%3D%220.45%22%2F%3E%3Cpath%20d%3D%22M276%206.5%20Q278.8%2011.6%20276%2014.2%20Q273.2%2011.6%20276%206.5Z%22%20fill%3D%22%23FFB938%22%2F%3E%3Cellipse%20cx%3D%22276%22%20cy%3D%2211.6%22%20rx%3D%220.95%22%20ry%3D%222.1%22%20fill%3D%22%23FFFDF4%22%2F%3E%3C%2Fsvg%3E");
+  --wz-bay-top: #100906;
+  --wz-bay-mid: #1A110C;
+  --wz-bay-bot: #0F0906;
+  --wz-bay-slat: rgba(255, 224, 168, 0.036);
+  --wz-candle-glow: rgba(255, 206, 110, 0.42);
+  --wz-candle-beam: rgba(255, 178, 72, 0.14);
+  --wz-candles-svg: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22240%22%20height%3D%2248%22%20viewBox%3D%220%200%20240%2048%22%3E%3Cdefs%3E%3CradialGradient%20id%3D%22h%22%20cx%3D%2250%25%22%20cy%3D%2250%25%22%20r%3D%2250%25%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23FFD56B%22%20stop-opacity%3D%220.88%22%2F%3E%3Cstop%20offset%3D%2242%25%22%20stop-color%3D%22%23FFD56B%22%20stop-opacity%3D%220.30%22%2F%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23FFD56B%22%20stop-opacity%3D%220%22%2F%3E%3C%2FradialGradient%3E%3C%2Fdefs%3E%3Ccircle%20cx%3D%2224%22%20cy%3D%2212.5%22%20r%3D%2214%22%20fill%3D%22url%28%23h%29%22%2F%3E%3Crect%20x%3D%2221.7%22%20y%3D%2217%22%20width%3D%224.6%22%20height%3D%2217%22%20rx%3D%221.2%22%20fill%3D%22%23FFF5DC%22%2F%3E%3Crect%20x%3D%2224.4%22%20y%3D%2217%22%20width%3D%221.9%22%20height%3D%2217%22%20rx%3D%220.7%22%20fill%3D%22%23C2995A%22%20opacity%3D%220.45%22%2F%3E%3Cpath%20d%3D%22M21.7%2019%20Q22.7%2023.2%2023.5%2019.6%22%20fill%3D%22%23FFF5DC%22%2F%3E%3Cpath%20d%3D%22M24%207.8%20Q27.2%2013.6%2024%2016.2%20Q20.8%2013.6%2024%207.8Z%22%20fill%3D%22%23FFB32C%22%2F%3E%3Cellipse%20cx%3D%2224%22%20cy%3D%2213.5%22%20rx%3D%221.05%22%20ry%3D%222.3%22%20fill%3D%22%23FFFFFF%22%2F%3E%3Ccircle%20cx%3D%2272%22%20cy%3D%226.5%22%20r%3D%2214%22%20fill%3D%22url%28%23h%29%22%2F%3E%3Crect%20x%3D%2269.7%22%20y%3D%2211%22%20width%3D%224.6%22%20height%3D%2221%22%20rx%3D%221.2%22%20fill%3D%22%23FFF5DC%22%2F%3E%3Crect%20x%3D%2272.4%22%20y%3D%2211%22%20width%3D%221.9%22%20height%3D%2221%22%20rx%3D%220.7%22%20fill%3D%22%23C2995A%22%20opacity%3D%220.45%22%2F%3E%3Cpath%20d%3D%22M69.7%2013%20Q70.7%2017.2%2071.5%2013.6%22%20fill%3D%22%23FFF5DC%22%2F%3E%3Cpath%20d%3D%22M72%201.8%20Q75.2%207.6%2072%2010.2%20Q68.8%207.6%2072%201.8Z%22%20fill%3D%22%23FFB32C%22%2F%3E%3Cellipse%20cx%3D%2272%22%20cy%3D%227.5%22%20rx%3D%221.05%22%20ry%3D%222.3%22%20fill%3D%22%23FFFFFF%22%2F%3E%3Ccircle%20cx%3D%22120%22%20cy%3D%2210.5%22%20r%3D%2214%22%20fill%3D%22url%28%23h%29%22%2F%3E%3Crect%20x%3D%22117.7%22%20y%3D%2215%22%20width%3D%224.6%22%20height%3D%2218%22%20rx%3D%221.2%22%20fill%3D%22%23FFF5DC%22%2F%3E%3Crect%20x%3D%22120.4%22%20y%3D%2215%22%20width%3D%221.9%22%20height%3D%2218%22%20rx%3D%220.7%22%20fill%3D%22%23C2995A%22%20opacity%3D%220.45%22%2F%3E%3Cpath%20d%3D%22M117.7%2017%20Q118.7%2021.2%20119.5%2017.6%22%20fill%3D%22%23FFF5DC%22%2F%3E%3Cpath%20d%3D%22M120%205.8%20Q123.2%2011.6%20120%2014.2%20Q116.8%2011.6%20120%205.8Z%22%20fill%3D%22%23FFB32C%22%2F%3E%3Cellipse%20cx%3D%22120%22%20cy%3D%2211.5%22%20rx%3D%221.05%22%20ry%3D%222.3%22%20fill%3D%22%23FFFFFF%22%2F%3E%3Ccircle%20cx%3D%22168%22%20cy%3D%225.5%22%20r%3D%2214%22%20fill%3D%22url%28%23h%29%22%2F%3E%3Crect%20x%3D%22165.7%22%20y%3D%2210%22%20width%3D%224.6%22%20height%3D%2222%22%20rx%3D%221.2%22%20fill%3D%22%23FFF5DC%22%2F%3E%3Crect%20x%3D%22168.4%22%20y%3D%2210%22%20width%3D%221.9%22%20height%3D%2222%22%20rx%3D%220.7%22%20fill%3D%22%23C2995A%22%20opacity%3D%220.45%22%2F%3E%3Cpath%20d%3D%22M165.7%2012%20Q166.7%2016.2%20167.5%2012.6%22%20fill%3D%22%23FFF5DC%22%2F%3E%3Cpath%20d%3D%22M168%200.8%20Q171.2%206.6%20168%209.2%20Q164.8%206.6%20168%200.8Z%22%20fill%3D%22%23FFB32C%22%2F%3E%3Cellipse%20cx%3D%22168%22%20cy%3D%226.5%22%20rx%3D%221.05%22%20ry%3D%222.3%22%20fill%3D%22%23FFFFFF%22%2F%3E%3Ccircle%20cx%3D%22216%22%20cy%3D%2211.5%22%20r%3D%2214%22%20fill%3D%22url%28%23h%29%22%2F%3E%3Crect%20x%3D%22213.7%22%20y%3D%2216%22%20width%3D%224.6%22%20height%3D%2217%22%20rx%3D%221.2%22%20fill%3D%22%23FFF5DC%22%2F%3E%3Crect%20x%3D%22216.4%22%20y%3D%2216%22%20width%3D%221.9%22%20height%3D%2217%22%20rx%3D%220.7%22%20fill%3D%22%23C2995A%22%20opacity%3D%220.45%22%2F%3E%3Cpath%20d%3D%22M213.7%2018%20Q214.7%2022.2%20215.5%2018.6%22%20fill%3D%22%23FFF5DC%22%2F%3E%3Cpath%20d%3D%22M216%206.8%20Q219.2%2012.6%20216%2015.2%20Q212.8%2012.6%20216%206.8Z%22%20fill%3D%22%23FFB32C%22%2F%3E%3Cellipse%20cx%3D%22216%22%20cy%3D%2212.5%22%20rx%3D%221.05%22%20ry%3D%222.3%22%20fill%3D%22%23FFFFFF%22%2F%3E%3C%2Fsvg%3E");
+  --wz-plank: linear-gradient(180deg, #3D2718 0%, #26170E 54%, #150C07 100%);
+  --wz-brass: linear-gradient(180deg, #ECC470 0%, #B48230 56%, #704E18 100%);
+  --wz-cap-bg: linear-gradient(180deg, #2C1C14 0%, #190F0A 100%);
+  --wz-cap-ink: #F4D896;
+  --wz-plaque-bg: linear-gradient(180deg, #2A1A11 0%, #170E09 100%);
+  --wz-plaque-ink: #F6DC9C;
+  --wz-potion-green: linear-gradient(90deg, #1B7A56 0%, #34B882 100%);
+  --wz-potion-warn: linear-gradient(90deg, #C7891C 0%, #F5C348 100%);
+  --wz-potion-over: linear-gradient(90deg, #8F1D22 0%, #DB3A40 100%);
+  --wz-bar-gold: linear-gradient(90deg, #9C6E24 0%, #DFAF4E 56%, #F6D588 100%);
+  --wz-h-gryff: #B02B31;
+  --wz-h-huff: #DFA83A;
+  --wz-h-slyth: #2B926A;
+  --wz-h-raven: #3B6DB8;
 }
 
 [data-theme="midnight"][data-surface="wizard"] {
-  --wz-page: #0B1220;
-  --wz-grain: rgba(190, 222, 255, 0.032);
-  --wz-card: linear-gradient(180deg, #131E33 0%, #0D1526 100%);
-  --wz-card-2: #16233B;
-  --wz-well: #070C16;
-  --wz-ink: #EAF1FA;
-  --wz-muted: #8FA4C2;
-  --wz-gold: #CFA25E;
-  --wz-gold-soft: rgba(207, 162, 94, 0.38);
-  --wz-gold-hi: rgba(212, 236, 255, 0.24);
-  --wz-wax: #244C8C;
-  --wz-wax-hi: #3B6EC0;
+  --wz-page: #070D1A;
+  --wz-bg-svg: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22360%22%20height%3D%22360%22%20viewBox%3D%220%200%20360%20360%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22rgba%28164%2C206%2C255%2C0.075%29%22%20stroke-width%3D%220.9%22%3E%3Ccircle%20cx%3D%22180%22%20cy%3D%22180%22%20r%3D%22118%22%2F%3E%3Ccircle%20cx%3D%22180%22%20cy%3D%22180%22%20r%3D%22112%22%20stroke-dasharray%3D%223%206%22%2F%3E%3Ccircle%20cx%3D%22180%22%20cy%3D%22180%22%20r%3D%2256%22%2F%3E%3Cpath%20d%3D%22M180%2042%20V72%20M180%20288%20V318%20M42%20180%20H72%20M288%20180%20H318%22%2F%3E%3Cpath%20d%3D%22M96%2096%20L116%20116%20M244%20244%20L264%20264%20M264%2096%20L244%20116%20M116%20244%20L96%20264%22%2F%3E%3Cpath%20d%3D%22M0%200%20L28%2028%20M360%200%20L332%2028%20M0%20360%20L28%20332%20M360%20360%20L332%20332%22%2F%3E%3Ccircle%20cx%3D%220%22%20cy%3D%220%22%20r%3D%2246%22%20stroke-dasharray%3D%222%207%22%2F%3E%3Ccircle%20cx%3D%22360%22%20cy%3D%220%22%20r%3D%2246%22%20stroke-dasharray%3D%222%207%22%2F%3E%3Ccircle%20cx%3D%220%22%20cy%3D%22360%22%20r%3D%2246%22%20stroke-dasharray%3D%222%207%22%2F%3E%3Ccircle%20cx%3D%22360%22%20cy%3D%22360%22%20r%3D%2246%22%20stroke-dasharray%3D%222%207%22%2F%3E%3C%2Fg%3E%3Cg%20fill%3D%22rgba%28204%2C230%2C255%2C0.16%29%22%3E%3Cpath%20d%3D%22M180%20171%20L182%20178%20L189%20180%20L182%20182%20L180%20189%20L178%20182%20L171%20180%20L178%20178%20Z%22%2F%3E%3Cpath%20d%3D%22M64%2060%20L65.2%2063.8%20L69%2065%20L65.2%2066.2%20L64%2070%20L62.8%2066.2%20L59%2065%20L62.8%2063.8%20Z%22%2F%3E%3Cpath%20d%3D%22M296%20290%20L297.2%20293.8%20L301%20295%20L297.2%20296.2%20L296%20300%20L294.8%20296.2%20L291%20295%20L294.8%20293.8%20Z%22%2F%3E%3Ccircle%20cx%3D%22298%22%20cy%3D%2268%22%20r%3D%221.4%22%2F%3E%3Ccircle%20cx%3D%2262%22%20cy%3D%22292%22%20r%3D%221.4%22%2F%3E%3Ccircle%20cx%3D%22180%22%20cy%3D%2230%22%20r%3D%221.6%22%2F%3E%3Ccircle%20cx%3D%22180%22%20cy%3D%22330%22%20r%3D%221.6%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E");
+  --wz-edge-vig: rgba(2, 5, 12, 0.66);
+  --wz-top-glow: rgba(154, 208, 255, 0.11);
+  --wz-card: linear-gradient(180deg, #121E34 0%, #0B1324 100%);
+  --wz-card-solid: #0F1A2E;
+  --wz-well: #050A14;
+  --wz-ink: #ECF3FC;
+  --wz-muted: #8FA6C6;
+  --wz-gold: #D0A054;
+  --wz-gold-hi: #F0CE86;
+  --wz-gold-soft: rgba(208, 160, 84, 0.38);
+  --wz-ink-border: rgba(180, 212, 255, 0.22);
+  --wz-wax: #1E4480;
+  --wz-wax-hi: #3466B5;
+  --wz-wax-deep: #0F2448;
   --wz-wax-ink: #F4F9FF;
-  --wz-chrome: #090F1C;
-  --wz-sh: rgba(2, 6, 14, 0.68);
-  --wz-bay: #0D1628;
-  --wz-bay-edge: rgba(2, 6, 14, 0.72);
-  --wz-candle-glow: rgba(184, 224, 255, 0.34);
-  --wz-candle-beam: rgba(154, 206, 255, 0.12);
-  --wz-plank: linear-gradient(180deg, #21304A 0%, #152136 56%, #0C1424 100%);
-  --wz-brass: linear-gradient(180deg, #E2BE7A 0%, #A97E3C 55%, #6A4D22 100%);
-  --wz-potion-green: linear-gradient(90deg, #1E8068 0%, #34C4A0 100%);
+  --wz-chrome: rgba(8, 14, 28, 0.88);
+  --wz-sh: rgba(2, 5, 14, 0.68);
+  --wz-bay-top: #050B18;
+  --wz-bay-mid: #0B152A;
+  --wz-bay-bot: #060C19;
+  --wz-bay-slat: rgba(180, 218, 255, 0.042);
+  --wz-candle-glow: rgba(176, 222, 255, 0.42);
+  --wz-candle-beam: rgba(132, 194, 255, 0.14);
+  --wz-candles-svg: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22240%22%20height%3D%2248%22%20viewBox%3D%220%200%20240%2048%22%3E%3Cdefs%3E%3CradialGradient%20id%3D%22h%22%20cx%3D%2250%25%22%20cy%3D%2250%25%22%20r%3D%2250%25%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23BAE2FF%22%20stop-opacity%3D%220.88%22%2F%3E%3Cstop%20offset%3D%2242%25%22%20stop-color%3D%22%23BAE2FF%22%20stop-opacity%3D%220.30%22%2F%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23BAE2FF%22%20stop-opacity%3D%220%22%2F%3E%3C%2FradialGradient%3E%3C%2Fdefs%3E%3Ccircle%20cx%3D%2224%22%20cy%3D%2212.5%22%20r%3D%2214%22%20fill%3D%22url%28%23h%29%22%2F%3E%3Crect%20x%3D%2221.7%22%20y%3D%2217%22%20width%3D%224.6%22%20height%3D%2217%22%20rx%3D%221.2%22%20fill%3D%22%23E2EEFA%22%2F%3E%3Crect%20x%3D%2224.4%22%20y%3D%2217%22%20width%3D%221.9%22%20height%3D%2217%22%20rx%3D%220.7%22%20fill%3D%22%237D9BC2%22%20opacity%3D%220.45%22%2F%3E%3Cpath%20d%3D%22M21.7%2019%20Q22.7%2023.2%2023.5%2019.6%22%20fill%3D%22%23E2EEFA%22%2F%3E%3Cpath%20d%3D%22M24%207.8%20Q27.2%2013.6%2024%2016.2%20Q20.8%2013.6%2024%207.8Z%22%20fill%3D%22%239AD6FF%22%2F%3E%3Cellipse%20cx%3D%2224%22%20cy%3D%2213.5%22%20rx%3D%221.05%22%20ry%3D%222.3%22%20fill%3D%22%23FFFFFF%22%2F%3E%3Ccircle%20cx%3D%2272%22%20cy%3D%226.5%22%20r%3D%2214%22%20fill%3D%22url%28%23h%29%22%2F%3E%3Crect%20x%3D%2269.7%22%20y%3D%2211%22%20width%3D%224.6%22%20height%3D%2221%22%20rx%3D%221.2%22%20fill%3D%22%23E2EEFA%22%2F%3E%3Crect%20x%3D%2272.4%22%20y%3D%2211%22%20width%3D%221.9%22%20height%3D%2221%22%20rx%3D%220.7%22%20fill%3D%22%237D9BC2%22%20opacity%3D%220.45%22%2F%3E%3Cpath%20d%3D%22M69.7%2013%20Q70.7%2017.2%2071.5%2013.6%22%20fill%3D%22%23E2EEFA%22%2F%3E%3Cpath%20d%3D%22M72%201.8%20Q75.2%207.6%2072%2010.2%20Q68.8%207.6%2072%201.8Z%22%20fill%3D%22%239AD6FF%22%2F%3E%3Cellipse%20cx%3D%2272%22%20cy%3D%227.5%22%20rx%3D%221.05%22%20ry%3D%222.3%22%20fill%3D%22%23FFFFFF%22%2F%3E%3Ccircle%20cx%3D%22120%22%20cy%3D%2210.5%22%20r%3D%2214%22%20fill%3D%22url%28%23h%29%22%2F%3E%3Crect%20x%3D%22117.7%22%20y%3D%2215%22%20width%3D%224.6%22%20height%3D%2218%22%20rx%3D%221.2%22%20fill%3D%22%23E2EEFA%22%2F%3E%3Crect%20x%3D%22120.4%22%20y%3D%2215%22%20width%3D%221.9%22%20height%3D%2218%22%20rx%3D%220.7%22%20fill%3D%22%237D9BC2%22%20opacity%3D%220.45%22%2F%3E%3Cpath%20d%3D%22M117.7%2017%20Q118.7%2021.2%20119.5%2017.6%22%20fill%3D%22%23E2EEFA%22%2F%3E%3Cpath%20d%3D%22M120%205.8%20Q123.2%2011.6%20120%2014.2%20Q116.8%2011.6%20120%205.8Z%22%20fill%3D%22%239AD6FF%22%2F%3E%3Cellipse%20cx%3D%22120%22%20cy%3D%2211.5%22%20rx%3D%221.05%22%20ry%3D%222.3%22%20fill%3D%22%23FFFFFF%22%2F%3E%3Ccircle%20cx%3D%22168%22%20cy%3D%225.5%22%20r%3D%2214%22%20fill%3D%22url%28%23h%29%22%2F%3E%3Crect%20x%3D%22165.7%22%20y%3D%2210%22%20width%3D%224.6%22%20height%3D%2222%22%20rx%3D%221.2%22%20fill%3D%22%23E2EEFA%22%2F%3E%3Crect%20x%3D%22168.4%22%20y%3D%2210%22%20width%3D%221.9%22%20height%3D%2222%22%20rx%3D%220.7%22%20fill%3D%22%237D9BC2%22%20opacity%3D%220.45%22%2F%3E%3Cpath%20d%3D%22M165.7%2012%20Q166.7%2016.2%20167.5%2012.6%22%20fill%3D%22%23E2EEFA%22%2F%3E%3Cpath%20d%3D%22M168%200.8%20Q171.2%206.6%20168%209.2%20Q164.8%206.6%20168%200.8Z%22%20fill%3D%22%239AD6FF%22%2F%3E%3Cellipse%20cx%3D%22168%22%20cy%3D%226.5%22%20rx%3D%221.05%22%20ry%3D%222.3%22%20fill%3D%22%23FFFFFF%22%2F%3E%3Ccircle%20cx%3D%22216%22%20cy%3D%2211.5%22%20r%3D%2214%22%20fill%3D%22url%28%23h%29%22%2F%3E%3Crect%20x%3D%22213.7%22%20y%3D%2216%22%20width%3D%224.6%22%20height%3D%2217%22%20rx%3D%221.2%22%20fill%3D%22%23E2EEFA%22%2F%3E%3Crect%20x%3D%22216.4%22%20y%3D%2216%22%20width%3D%221.9%22%20height%3D%2217%22%20rx%3D%220.7%22%20fill%3D%22%237D9BC2%22%20opacity%3D%220.45%22%2F%3E%3Cpath%20d%3D%22M213.7%2018%20Q214.7%2022.2%20215.5%2018.6%22%20fill%3D%22%23E2EEFA%22%2F%3E%3Cpath%20d%3D%22M216%206.8%20Q219.2%2012.6%20216%2015.2%20Q212.8%2012.6%20216%206.8Z%22%20fill%3D%22%239AD6FF%22%2F%3E%3Cellipse%20cx%3D%22216%22%20cy%3D%2212.5%22%20rx%3D%221.05%22%20ry%3D%222.3%22%20fill%3D%22%23FFFFFF%22%2F%3E%3C%2Fsvg%3E");
+  --wz-plank: linear-gradient(180deg, #22324E 0%, #152138 54%, #0B1322 100%);
+  --wz-brass: linear-gradient(180deg, #EBC478 0%, #B08238 56%, #6B4D1E 100%);
+  --wz-cap-bg: linear-gradient(180deg, #182844 0%, #0E182B 100%);
+  --wz-cap-ink: #F0D496;
+  --wz-plaque-bg: linear-gradient(180deg, #15243E 0%, #0C1526 100%);
+  --wz-plaque-ink: #F0D79E;
+  --wz-potion-green: linear-gradient(90deg, #1B7E66 0%, #34C4A0 100%);
   --wz-potion-warn: linear-gradient(90deg, #C78E24 0%, #F4C452 100%);
-  --wz-potion-over: linear-gradient(90deg, #9C2430 0%, #E04452 100%);
-  --wz-candles-svg: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20320%2044%22%20width%3D%22320%22%20height%3D%2244%22%3E%3Cdefs%3E%3CradialGradient%20id%3D%22h%22%20cx%3D%2250%25%22%20cy%3D%2250%25%22%20r%3D%2250%25%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23B8E2FF%22%20stop-opacity%3D%220.72%22%2F%3E%3Cstop%20offset%3D%2245%25%22%20stop-color%3D%22%23B8E2FF%22%20stop-opacity%3D%220.22%22%2F%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23B8E2FF%22%20stop-opacity%3D%220%22%2F%3E%3C%2FradialGradient%3E%3C%2Fdefs%3E%3Ccircle%20cx%3D%2244%22%20cy%3D%2211%22%20r%3D%2213%22%20fill%3D%22url%28%23h%29%22%2F%3E%3Crect%20x%3D%2241.9%22%20y%3D%2215%22%20width%3D%224.2%22%20height%3D%2216%22%20rx%3D%221.1%22%20fill%3D%22%23DCE8F7%22%2F%3E%3Crect%20x%3D%2244.4%22%20y%3D%2215%22%20width%3D%221.7%22%20height%3D%2216%22%20rx%3D%220.6%22%20fill%3D%22%237A98BD%22%20opacity%3D%220.45%22%2F%3E%3Cpath%20d%3D%22M44%206.5%20Q46.8%2011.6%2044%2014.2%20Q41.2%2011.6%2044%206.5Z%22%20fill%3D%22%23B6E0FF%22%2F%3E%3Cellipse%20cx%3D%2244%22%20cy%3D%2211.6%22%20rx%3D%220.95%22%20ry%3D%222.1%22%20fill%3D%22%23FFFFFF%22%2F%3E%3Ccircle%20cx%3D%22102%22%20cy%3D%227%22%20r%3D%2213%22%20fill%3D%22url%28%23h%29%22%2F%3E%3Crect%20x%3D%2299.9%22%20y%3D%2211%22%20width%3D%224.2%22%20height%3D%2220%22%20rx%3D%221.1%22%20fill%3D%22%23DCE8F7%22%2F%3E%3Crect%20x%3D%22102.4%22%20y%3D%2211%22%20width%3D%221.7%22%20height%3D%2220%22%20rx%3D%220.6%22%20fill%3D%22%237A98BD%22%20opacity%3D%220.45%22%2F%3E%3Cpath%20d%3D%22M102%202.5%20Q104.8%207.6%20102%2010.2%20Q99.2%207.6%20102%202.5Z%22%20fill%3D%22%23B6E0FF%22%2F%3E%3Cellipse%20cx%3D%22102%22%20cy%3D%227.6%22%20rx%3D%220.95%22%20ry%3D%222.1%22%20fill%3D%22%23FFFFFF%22%2F%3E%3Ccircle%20cx%3D%22160%22%20cy%3D%2210%22%20r%3D%2213%22%20fill%3D%22url%28%23h%29%22%2F%3E%3Crect%20x%3D%22157.9%22%20y%3D%2214%22%20width%3D%224.2%22%20height%3D%2218%22%20rx%3D%221.1%22%20fill%3D%22%23DCE8F7%22%2F%3E%3Crect%20x%3D%22160.4%22%20y%3D%2214%22%20width%3D%221.7%22%20height%3D%2218%22%20rx%3D%220.6%22%20fill%3D%22%237A98BD%22%20opacity%3D%220.45%22%2F%3E%3Cpath%20d%3D%22M160%205.5%20Q162.8%2010.6%20160%2013.2%20Q157.2%2010.6%20160%205.5Z%22%20fill%3D%22%23B6E0FF%22%2F%3E%3Cellipse%20cx%3D%22160%22%20cy%3D%2210.6%22%20rx%3D%220.95%22%20ry%3D%222.1%22%20fill%3D%22%23FFFFFF%22%2F%3E%3Ccircle%20cx%3D%22218%22%20cy%3D%227%22%20r%3D%2213%22%20fill%3D%22url%28%23h%29%22%2F%3E%3Crect%20x%3D%22215.9%22%20y%3D%2211%22%20width%3D%224.2%22%20height%3D%2220%22%20rx%3D%221.1%22%20fill%3D%22%23DCE8F7%22%2F%3E%3Crect%20x%3D%22218.4%22%20y%3D%2211%22%20width%3D%221.7%22%20height%3D%2220%22%20rx%3D%220.6%22%20fill%3D%22%237A98BD%22%20opacity%3D%220.45%22%2F%3E%3Cpath%20d%3D%22M218%202.5%20Q220.8%207.6%20218%2010.2%20Q215.2%207.6%20218%202.5Z%22%20fill%3D%22%23B6E0FF%22%2F%3E%3Cellipse%20cx%3D%22218%22%20cy%3D%227.6%22%20rx%3D%220.95%22%20ry%3D%222.1%22%20fill%3D%22%23FFFFFF%22%2F%3E%3Ccircle%20cx%3D%22276%22%20cy%3D%2211%22%20r%3D%2213%22%20fill%3D%22url%28%23h%29%22%2F%3E%3Crect%20x%3D%22273.9%22%20y%3D%2215%22%20width%3D%224.2%22%20height%3D%2216%22%20rx%3D%221.1%22%20fill%3D%22%23DCE8F7%22%2F%3E%3Crect%20x%3D%22276.4%22%20y%3D%2215%22%20width%3D%221.7%22%20height%3D%2216%22%20rx%3D%220.6%22%20fill%3D%22%237A98BD%22%20opacity%3D%220.45%22%2F%3E%3Cpath%20d%3D%22M276%206.5%20Q278.8%2011.6%20276%2014.2%20Q273.2%2011.6%20276%206.5Z%22%20fill%3D%22%23B6E0FF%22%2F%3E%3Cellipse%20cx%3D%22276%22%20cy%3D%2211.6%22%20rx%3D%220.95%22%20ry%3D%222.1%22%20fill%3D%22%23FFFFFF%22%2F%3E%3C%2Fsvg%3E");
+  --wz-potion-over: linear-gradient(90deg, #982230 0%, #DC3F4E 100%);
+  --wz-bar-gold: linear-gradient(90deg, #9C722E 0%, #DCA950 56%, #F2CF82 100%);
+  --wz-h-gryff: #B8353E;
+  --wz-h-huff: #E0AE46;
+  --wz-h-slyth: #2DA37B;
+  --wz-h-raven: #4A88DB;
 }
 
-/* 1. Nền giấy da cừu / thư viện cổ có vân thớ mảnh nhẹ GPU */
+/* 1. Nền giấy da cổ / bản đồ thiên văn MinaLima (bỏ hẳn kẻ ô ly 8px!) */
 html[data-surface="wizard"],
 [data-surface="wizard"] body {
   background-color: var(--wz-page);
   background-image:
-    radial-gradient(ellipse 85% 45% at 50% 0%, var(--wz-candle-beam) 0%, transparent 65%),
-    repeating-linear-gradient(0deg, var(--wz-grain) 0px, var(--wz-grain) 1px, transparent 1px, transparent 8px),
-    repeating-linear-gradient(90deg, var(--wz-grain) 0px, var(--wz-grain) 1px, transparent 1px, transparent 8px);
+    radial-gradient(ellipse 88% 42% at 50% 0%, var(--wz-top-glow) 0%, transparent 66%),
+    linear-gradient(90deg, var(--wz-edge-vig) 0%, transparent 14%, transparent 86%, var(--wz-edge-vig) 100%),
+    var(--wz-bg-svg);
+  background-size: 100% 100%, 100% 100%, 360px 360px;
+  background-repeat: no-repeat, no-repeat, repeat;
   color: var(--wz-ink);
 }
 
-/* 2. Topbar & Bảng đồng TỦ SÁCH viền đôi kẹp sao 4 cánh ✦ */
+/* 2. Topbar & Bảng đồng TỦ SÁCH khắc nổi (Hogwarts Brass Nameplate) */
 [data-surface="wizard"] .topbar {
   background: var(--wz-chrome);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
   border-bottom: 1.5px solid var(--wz-gold);
-  box-shadow: 0 2px 0 var(--wz-gold-soft), 0 6px 16px var(--wz-sh);
+  box-shadow: 0 2px 0 var(--wz-gold-soft), 0 6px 18px var(--wz-sh);
 }
 
 [data-surface="wizard"] .brand {
@@ -10531,44 +10583,46 @@ html[data-surface="wizard"],
 [data-surface="wizard"] .brand-title {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  padding: 2.5px 10px;
+  gap: 6px;
+  padding: 3px 11px;
   border-radius: 4px;
-  background: var(--wz-card);
+  background: linear-gradient(180deg, var(--wz-wax-hi) 0%, var(--wz-wax) 65%, var(--wz-wax-deep) 100%);
   border: 1.5px solid var(--wz-gold);
   box-shadow:
-    inset 0 0 0 2px var(--wz-page),
-    inset 0 0 0 3px var(--wz-gold-soft),
-    0 2px 6px var(--wz-sh);
+    inset 0 0 0 1.5px rgba(246, 214, 134, 0.28),
+    0 2px 8px var(--wz-sh);
   font-family: var(--wz-serif);
-  font-size: 16px;
+  font-size: 15.5px;
   font-weight: 700;
-  letter-spacing: 0.10em;
-  color: var(--wz-ink);
+  letter-spacing: 0.12em;
+  color: var(--wz-wax-ink);
 }
 
 [data-surface="wizard"] .brand-title::before,
 [data-surface="wizard"] .brand-title::after {
   content: "✦";
-  font-size: 9px;
-  color: var(--wz-gold);
+  font-size: 8.5px;
+  color: var(--wz-gold-hi);
   line-height: 1;
 }
 
 [data-surface="wizard"] .brand-meta {
-  padding: 2px 7px;
+  padding: 2.5px 8px;
   border-radius: 3px;
   background: var(--wz-well);
   border: 1px solid var(--wz-gold-soft);
   font-size: 10.5px;
+  font-weight: 600;
   color: var(--wz-muted);
 }
 
-/* 3. Bottom Tabbar — Thanh gỗ mạ đồng cổ */
+/* 3. Bottom Tabbar — Thanh gỗ cổ viền chỉ vàng đồng */
 [data-surface="wizard"] .tabbar {
   background: var(--wz-chrome);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
   border-top: 1.5px solid var(--wz-gold);
-  box-shadow: inset 0 1px 0 var(--wz-gold-hi), 0 -5px 16px var(--wz-sh);
+  box-shadow: inset 0 1px 0 rgba(255, 244, 210, 0.25), 0 -6px 20px var(--wz-sh);
 }
 
 [data-surface="wizard"] .tabbar-inner {
@@ -10582,13 +10636,14 @@ html[data-surface="wizard"],
 }
 
 [data-surface="wizard"] .tab-indicator::after {
-  width: 48%;
+  width: 52%;
+  border-radius: 0 0 3px 3px;
   background: var(--wz-gold);
   box-shadow: 0 1px 8px var(--wz-candle-glow);
 }
 
 [data-surface="wizard"] .tab-btn {
-  border-radius: 6px;
+  border-radius: 5px;
   border: 1px solid transparent;
   color: var(--wz-muted);
 }
@@ -10597,10 +10652,11 @@ html[data-surface="wizard"],
   background: var(--wz-card);
   border-color: var(--wz-gold-soft);
   color: var(--wz-ink);
-  box-shadow: inset 0 1px 0 var(--wz-gold-hi);
+  box-shadow: inset 0 1px 0 rgba(255, 248, 224, 0.35), 0 2px 6px var(--wz-sh);
+  font-weight: 600;
 }
 
-/* 4. Thẻ lớn, KPI, Panel — Khung sách cổ viền đôi mảnh + chữ có chân sang trọng */
+/* 4. Khung Thẻ & Panel MinaLima (viền ngoài đậm + khung chỉ vàng đôi bên trong) */
 [data-surface="wizard"] .kpi-card,
 [data-surface="wizard"] .gift-kpi,
 [data-surface="wizard"] .panel,
@@ -10621,14 +10677,25 @@ html[data-surface="wizard"],
 [data-surface="wizard"] .app-dialog-box {
   border-radius: 6px;
   background: var(--wz-card);
-  border: 1.5px solid var(--wz-gold-soft);
+  border: 1.5px solid var(--wz-ink-border);
   box-shadow:
-    inset 0 0 0 2.5px transparent,
-    inset 0 1px 0 var(--wz-gold-hi),
-    0 4px 12px var(--wz-sh);
+    inset 0 0 0 2px transparent,
+    inset 0 1px 0 rgba(255, 250, 232, 0.32),
+    0 5px 14px var(--wz-sh);
 }
 
-/* Viền đôi mảnh kiểu bìa sách cổ trong thẻ KPI & Quy đổi kệ */
+/* Khung đôi cổ điển + 4 điểm nhấn màu 4 Nhà Hogwarts trên 4 thẻ KPI Chi tiêu! */
+[data-surface="wizard"] .kpi-card,
+[data-surface="wizard"] .gift-kpi,
+[data-surface="wizard"] .phys-stat {
+  border-top: 3px solid var(--wz-gold);
+}
+
+[data-surface="wizard"] #spendingKpis .kpi-card:nth-child(1) { border-top-color: var(--wz-h-gryff); }
+[data-surface="wizard"] #spendingKpis .kpi-card:nth-child(2) { border-top-color: var(--wz-h-huff); }
+[data-surface="wizard"] #spendingKpis .kpi-card:nth-child(3) { border-top-color: var(--wz-h-slyth); }
+[data-surface="wizard"] #spendingKpis .kpi-card:nth-child(4) { border-top-color: var(--wz-h-raven); }
+
 [data-surface="wizard"] .kpi-card::after,
 [data-surface="wizard"] .gift-kpi::after,
 [data-surface="wizard"] .phys-stat::after {
@@ -10641,14 +10708,24 @@ html[data-surface="wizard"],
   z-index: 0;
 }
 
+/* Số liệu thẳng tắp lining-nums & tabular-nums (SỬA TRIỆT ĐỂ lỗi số nhảy cao thấp!) */
 [data-surface="wizard"] .kpi-val,
 [data-surface="wizard"] .gift-kpi-val,
 [data-surface="wizard"] .phys-val {
-  font-family: var(--wz-serif);
-  font-size: 20px;
+  font-family: "Be Vietnam Pro", "IBM Plex Mono", sans-serif;
+  font-variant-numeric: lining-nums tabular-nums;
+  font-size: 16.5px;
   font-weight: 700;
-  letter-spacing: 0.01em;
+  letter-spacing: -0.01em;
   color: var(--wz-ink);
+}
+
+[data-surface="wizard"] .kpi-label,
+[data-surface="wizard"] .gift-kpi-label,
+[data-surface="wizard"] .phys-lbl {
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  color: var(--wz-muted);
 }
 
 [data-surface="wizard"] .panel-head {
@@ -10658,7 +10735,7 @@ html[data-surface="wizard"],
 
 [data-surface="wizard"] .panel-title {
   font-family: var(--wz-serif);
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 700;
   letter-spacing: 0.06em;
   color: var(--wz-ink);
@@ -10690,7 +10767,7 @@ html[data-surface="wizard"],
   border-left: 3px solid var(--wz-gold);
 }
 
-/* 5. Nút bấm, Thanh chuyển mục, Chip & Ô tìm kiếm */
+/* 5. Nút bấm, Thanh chuyển mục, Chip & Ô tìm kiếm — Chất liệu da cổ & nhung rượu vang */
 [data-surface="wizard"] .icon-btn:not(.undo-ready),
 [data-surface="wizard"] .btn:not(.btn-primary):not(.btn-danger):not(.is-open):not(.has-active),
 [data-surface="wizard"] .chip:not(.active),
@@ -10717,28 +10794,54 @@ html[data-surface="wizard"],
 [data-surface="wizard"] .bai-move-btn {
   border-radius: 5px;
   background: var(--wz-card);
-  border: 1px solid var(--wz-gold-soft);
-  box-shadow: inset 0 1px 0 var(--wz-gold-hi), 0 2px 5px var(--wz-sh);
+  border: 1px solid var(--wz-ink-border);
+  box-shadow: inset 0 1px 0 rgba(255, 250, 232, 0.30), 0 2px 5px var(--wz-sh);
 }
 
 [data-surface="wizard"] .scope-switch-4,
 [data-surface="wizard"] .scope-switch-3,
 [data-surface="wizard"] .scope-switch,
 [data-surface="wizard"] .seg {
+  padding: 2.5px;
+  gap: 2.5px;
   border-radius: 6px;
   background: var(--wz-well);
-  border: 1.5px solid var(--wz-gold-soft);
-  box-shadow: inset 0 2px 5px var(--wz-sh);
+  border: 1.5px solid var(--wz-ink-border);
+  box-shadow: inset 0 2px 6px var(--wz-sh);
+  overflow: visible;
+}
+
+[data-surface="wizard"] .scope-switch-4 button,
+[data-surface="wizard"] .scope-switch-3 button,
+[data-surface="wizard"] .scope-switch button,
+[data-surface="wizard"] .seg button {
+  border-radius: 4px;
+  border: 1px solid transparent;
+  background: transparent;
+}
+
+[data-surface="wizard"] #bookGroupSwitch button,
+[data-surface="wizard"] .scope-switch-3 button,
+[data-surface="wizard"] .scope-switch button {
+  height: 30px;
+}
+
+[data-surface="wizard"] .scope-switch-4 button {
+  height: 29px;
+}
+
+[data-surface="wizard"] .seg button {
+  height: 23px;
 }
 
 [data-surface="wizard"] .scope-switch-4 button + button,
 [data-surface="wizard"] .scope-switch-3 button + button,
 [data-surface="wizard"] .scope-switch button + button,
 [data-surface="wizard"] .seg button + button {
-  border-left: 1px solid var(--wz-gold-soft);
+  border-left-color: transparent;
 }
 
-/* Trạng thái đang chọn & Nút chính: Dấu sáp đỏ / xanh hoàng gia viền vàng đồng */
+/* Trạng thái ĐANG CHỌN & Nút chính: Ruy-băng nhung đỏ rượu trầm / xanh Ravenclaw + chỉ vàng mảnh bên trong */
 [data-surface="wizard"] .scope-switch-4 button.active,
 [data-surface="wizard"] .scope-switch-3 button.active,
 [data-surface="wizard"] .scope-switch button.active,
@@ -10751,10 +10854,12 @@ html[data-surface="wizard"],
 [data-surface="wizard"] .books-view-btn.is-open,
 [data-surface="wizard"] .cat-color-btn.active,
 [data-surface="wizard"] .view-pop button.active {
-  background: linear-gradient(180deg, var(--wz-wax-hi) 0%, var(--wz-wax) 100%);
+  background: linear-gradient(180deg, var(--wz-wax-hi) 0%, var(--wz-wax) 62%, var(--wz-wax-deep) 100%);
   color: var(--wz-wax-ink);
   border-color: var(--wz-gold);
-  box-shadow: inset 0 1px 0 rgba(255, 232, 188, 0.35), 0 2px 6px var(--wz-sh);
+  box-shadow:
+    inset 0 0 0 1px rgba(244, 210, 128, 0.30),
+    0 2px 7px var(--wz-sh);
   font-weight: 600;
 }
 
@@ -10767,7 +10872,7 @@ html[data-surface="wizard"],
 [data-surface="wizard"] .app-dialog-input {
   border-radius: 5px;
   background: var(--wz-well);
-  border: 1px solid var(--wz-gold-soft);
+  border: 1px solid var(--wz-ink-border);
   box-shadow: inset 0 2px 5px var(--wz-sh);
 }
 
@@ -10795,25 +10900,26 @@ html[data-surface="wizard"],
   border-color: var(--wz-gold);
 }
 
-/* Nút FAB (+): Con dấu sáp đỏ niêm phong tròn có viền lún như dấu sáp thư Hogwarts! */
+/* Nút FAB (+): Con dấu sáp tròn Hogwarts dập nổi 3D + dấu cộng vàng đồng */
 [data-surface="wizard"] .fab-main {
   width: 52px;
   height: 52px;
   border-radius: 50%;
-  background: radial-gradient(circle at 35% 32%, var(--wz-wax-hi) 0%, var(--wz-wax) 68%, #580F0F 100%);
-  color: var(--wz-wax-ink);
+  background: radial-gradient(circle at 34% 30%, var(--wz-wax-hi) 0%, var(--wz-wax) 62%, var(--wz-wax-deep) 100%);
+  color: var(--wz-gold-hi);
   border: 2px solid var(--wz-gold);
   box-shadow:
-    inset 0 0 0 3.5px rgba(255, 224, 158, 0.22),
-    inset 0 2px 5px rgba(0, 0, 0, 0.34),
-    0 6px 18px var(--wz-sh);
+    inset 0 0 0 3.5px rgba(246, 212, 132, 0.24),
+    inset 0 2px 5px rgba(255, 224, 184, 0.25),
+    inset 0 -3px 6px rgba(28, 4, 6, 0.55),
+    0 7px 20px var(--wz-sh);
 }
 
 [data-surface="wizard"] .fab-action {
   border-left: 3.5px solid var(--wz-gold);
 }
 
-/* 6. CHẾ ĐỘ LƯỚI & DÒNG — Chỉ mạ vàng ôm mép bìa & Con dấu sáp đỏ FULL */
+/* 6. CHẾ ĐỘ LƯỚI & DÒNG — CON DẤU SÁP TRÒN HOGWARTS CHO NHÃN FULL! */
 [data-surface="wizard"] .book-cover {
   border-radius: 6px;
   border: 1.5px solid var(--wz-gold-soft);
@@ -10822,24 +10928,87 @@ html[data-surface="wizard"],
 
 [data-surface="wizard"] .book-cover::before {
   border-radius: 5px;
-  box-shadow: inset 0 0 0 1px rgba(232, 194, 114, 0.35);
+  box-shadow: inset 0 0 0 1px rgba(232, 194, 114, 0.38);
 }
 
-[data-surface="wizard"] .hanko-full,
+/* Con dấu sáp tròn niêm phong FULL ở góc bìa sách (Hogwarts Wax Seal) */
+[data-surface="wizard"] .hanko-full {
+  position: absolute;
+  top: 5px;
+  left: 5px;
+  width: 31px;
+  height: 31px;
+  padding: 0;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transform: rotate(-11deg);
+  background: radial-gradient(circle at 32% 28%, var(--wz-wax-hi) 0%, var(--wz-wax) 58%, var(--wz-wax-deep) 100%);
+  color: #FCE6AD;
+  border: 1.5px solid rgba(232, 192, 102, 0.85);
+  box-shadow:
+    inset 0 1.5px 2.5px rgba(255, 222, 180, 0.34),
+    inset 0 -2px 3.5px rgba(24, 3, 5, 0.68),
+    0 3px 8px rgba(0, 0, 0, 0.48);
+  font-family: var(--wz-serif);
+  font-size: 7.8px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  line-height: 1;
+  text-shadow: 0 1px 1px rgba(24, 4, 6, 0.72);
+}
+
+[data-surface="wizard"] .hanko-full::after {
+  content: "";
+  position: absolute;
+  inset: 2.5px;
+  border-radius: 50%;
+  border: 1px dashed rgba(246, 214, 134, 0.62);
+  pointer-events: none;
+}
+
+/* Con dấu sáp tròn mini khi hiển thị trên dòng danh sách (.hanko-inline) */
 [data-surface="wizard"] .hanko-inline {
-  border-radius: 99px;
-  background: radial-gradient(circle at 35% 30%, var(--wz-wax-hi) 0%, var(--wz-wax) 75%);
-  color: var(--wz-wax-ink);
-  border: 1.5px solid var(--wz-gold);
-  box-shadow: inset 0 0 0 1px rgba(255, 226, 160, 0.25), 0 2px 6px rgba(0, 0, 0, 0.36);
+  position: relative;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transform: rotate(-8deg);
+  background: radial-gradient(circle at 32% 28%, var(--wz-wax-hi) 0%, var(--wz-wax) 60%, var(--wz-wax-deep) 100%);
+  color: #FCE6AD;
+  border: 1px solid rgba(232, 192, 102, 0.85);
+  box-shadow:
+    inset 0 1px 2px rgba(255, 222, 180, 0.32),
+    inset 0 -1.5px 2.5px rgba(24, 3, 5, 0.62),
+    0 2px 5px rgba(0, 0, 0, 0.36);
+  font-family: var(--wz-serif);
+  font-size: 6.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  line-height: 1;
+  text-shadow: 0 1px 1px rgba(24, 4, 6, 0.68);
+}
+
+[data-surface="wizard"] .hanko-inline::after {
+  content: "";
+  position: absolute;
+  inset: 2px;
+  border-radius: 50%;
+  border: 1px dotted rgba(246, 214, 134, 0.56);
+  pointer-events: none;
 }
 
 [data-surface="wizard"] .cover-badge {
   border-radius: 4px;
-  background: var(--wz-card);
-  color: var(--wz-ink);
+  background: var(--wz-plaque-bg);
+  color: var(--wz-plaque-ink);
   border: 1px solid var(--wz-gold);
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.30);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.42);
 }
 
 [data-surface="wizard"] .book-row.has-bg-cover,
@@ -10851,10 +11020,10 @@ html[data-surface="wizard"],
   box-shadow: 0 4px 12px var(--wz-sh);
 }
 
-/* 7. CHẾ ĐỘ KỆ SÁCH — 5 NGỌN NẾN BAY LƠ LỬNG TRÊN TRẦN + VÁN GỖ NẸP ĐỒNG + ĐẦU GÁY MẠ VÀNG */
+/* 7. CHẾ ĐỘ KỆ SÁCH — LÒNG KỆ GỖ SỒI TỐI SÂU + NẾN BAY TOÀN CHIỀU RỘNG + GÁY BỌC DA CHỮ VÀNG */
 [data-surface="wizard"] .shelf-section-title {
   font-family: var(--wz-serif);
-  font-size: 16px;
+  font-size: 17px;
   font-weight: 700;
   letter-spacing: 0.08em;
   padding-bottom: 5px;
@@ -10863,84 +11032,105 @@ html[data-surface="wizard"],
 
 [data-surface="wizard"] .shelf-bay-cavity {
   border-radius: 6px 6px 0 0;
-  border: 1px solid var(--wz-gold-soft);
+  border: 1.5px solid var(--wz-gold-soft);
   border-bottom: none;
-  background-color: var(--wz-bay);
+  background-color: var(--wz-bay-mid);
   background-image:
-    radial-gradient(ellipse 68% 95px at 50% 6%, var(--wz-candle-glow) 0%, var(--wz-candle-beam) 48%, transparent 88%),
-    linear-gradient(90deg, var(--wz-bay-edge) 0%, transparent 14%, transparent 86%, var(--wz-bay-edge) 100%),
-    linear-gradient(180deg, rgba(0, 0, 0, 0.28) 0%, transparent 24%, transparent 78%, rgba(0, 0, 0, 0.22) 100%);
+    repeating-linear-gradient(90deg, transparent 0px, transparent 22px, var(--wz-bay-slat) 22px, var(--wz-bay-slat) 24px),
+    linear-gradient(180deg, var(--wz-bay-top) 0%, var(--wz-bay-mid) 52%, var(--wz-bay-bot) 100%);
+  box-shadow:
+    inset 0 14px 24px rgba(0, 0, 0, 0.56),
+    inset 14px 0 22px rgba(0, 0, 0, 0.42),
+    inset -14px 0 22px rgba(0, 0, 0, 0.42);
 }
 
-/* 5 ngọn nến bay nhỏ lơ lửng ngay trần kệ (tỷ lệ cố định 260×36px để sắc nét trên mọi màn hình & không đè chữ Tầng X) */
+/* Dàn nến bay phủ ĐỀU TOÀN BỘ CHIỀU RỘNG KỆ (repeat-x trên mọi màn hình PC/iPad/iPhone) */
+@keyframes wzCandleFloat {
+  0%, 100% { transform: translateY(0px); opacity: 0.96; }
+  50% { transform: translateY(-2px); opacity: 1; }
+}
+
 [data-surface="wizard"] .shelf-bay-cavity::before {
   content: "";
   position: absolute;
-  top: 2px;
-  left: 50%;
-  transform: translateX(-50%);
-  width: min(74%, 290px);
-  height: 38px;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 44px;
   background-image: var(--wz-candles-svg);
-  background-repeat: no-repeat;
+  background-repeat: repeat-x;
   background-position: center top;
-  background-size: contain;
+  background-size: 240px 46px;
   pointer-events: none;
   z-index: 3;
+  animation: wzCandleFloat 3.6s ease-in-out infinite;
 }
 
-/* Ánh nến vàng ấm / Lumos hắt mềm từ trần xuống đầu gáy sách */
+[data-fx="minimal"][data-surface="wizard"] .shelf-bay-cavity::before {
+  animation: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-surface="wizard"] .shelf-bay-cavity::before {
+    animation: none !important;
+  }
+}
+
+/* Luồng ánh nến vàng ấm / Lumos tỏa đều khắp chiều ngang trần kệ xuống gáy sách */
 [data-surface="wizard"] .shelf-bay-cavity::after {
   content: "";
   position: absolute;
   inset: 0;
-  background: radial-gradient(ellipse 56% 120px at 50% 10%, var(--wz-candle-glow) 0%, var(--wz-candle-beam) 45%, transparent 82%);
+  background:
+    linear-gradient(180deg, var(--wz-candle-glow) 0%, var(--wz-candle-beam) 38%, transparent 82%);
   pointer-events: none;
   z-index: 0;
 }
 
 [data-surface="wizard"] .shelf-bay-meta.is-floating {
-  padding: 8px 8px 4px;
+  padding: 8px 9px 4px;
+  color: rgba(244, 224, 176, 0.85);
 }
 
+/* Biển đồng cổ ghi TẦNG 1 / TẦNG 2 cực sắc trên lòng gỗ tối */
 [data-surface="wizard"] .shelf-bay-meta.is-floating span:first-child {
   font-family: var(--wz-serif);
   font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.08em;
-  padding: 1px 8px;
+  padding: 1.5px 9px;
   border-radius: 3px;
-  background: var(--wz-card);
-  color: var(--wz-ink);
+  background: var(--wz-plaque-bg);
+  color: var(--wz-plaque-ink);
   border: 1px solid var(--wz-gold);
-  box-shadow: 0 2px 5px var(--wz-sh);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
 }
 
-/* Ván gỗ sồi cổ + 2 nẹp góc đồng 2 đầu */
+/* Ván gỗ sồi cổ dày + 2 ke góc đồng chạm nổi 2 đầu */
 [data-surface="wizard"] .shelf-plank {
   height: 14px;
   border-radius: 3px;
   background: var(--wz-plank);
   border-top: 1.5px solid var(--wz-gold-soft);
-  border-bottom: 1.5px solid rgba(0, 0, 0, 0.55);
-  box-shadow: 0 6px 14px var(--wz-sh);
+  border-bottom: 1.5px solid rgba(0, 0, 0, 0.65);
+  box-shadow: 0 6px 16px var(--wz-sh), inset 0 1px 0 rgba(255, 232, 180, 0.22);
 }
 
 [data-surface="wizard"] .shelf-plank::before,
 [data-surface="wizard"] .shelf-plank::after {
   content: "";
   position: absolute;
-  top: 1px;
-  bottom: 1px;
+  top: 1.5px;
+  bottom: 1.5px;
   width: 24px;
   border-radius: 2px;
   background: var(--wz-brass);
-  box-shadow: inset 0 1px 0 rgba(255, 248, 224, 0.65);
+  box-shadow: inset 0 1px 0 rgba(255, 250, 226, 0.65), 0 1px 3px rgba(0, 0, 0, 0.45);
 }
 
-[data-surface="wizard"] .shelf-plank::before { left: 4px; }
+[data-surface="wizard"] .shelf-plank::before { left: 5px; }
 [data-surface="wizard"] .shelf-plank::after {
-  right: 4px;
+  right: 5px;
   left: auto;
   height: auto;
   transform: none;
@@ -10950,30 +11140,40 @@ html[data-surface="wizard"],
   border-radius: 5px 5px 2px 2px;
   border: 1px solid var(--wz-gold-soft);
   border-bottom: none;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.46);
 }
 
-/* Đầu gáy mạ vàng 2 gạch chỉ kiểu bìa da cổ */
+/* Gáy sách cổ: 2 vạch chỉ vàng mảnh ở mép trên & dưới thân gáy (giữ ảnh bìa sắc nét 100%) */
+[data-surface="wizard"] .shelf-spine-main::after {
+  background:
+    linear-gradient(180deg, rgba(232, 192, 108, 0.50) 0px, rgba(232, 192, 108, 0.50) 1.5px, transparent 1.5px, transparent calc(100% - 28px), rgba(232, 192, 108, 0.40) calc(100% - 28px), rgba(232, 192, 108, 0.40) calc(100% - 26.5px), transparent calc(100% - 26.5px)),
+    linear-gradient(90deg, rgba(255, 246, 218, 0.14) 0%, transparent 18%, transparent 82%, rgba(0, 0, 0, 0.28) 100%);
+  box-shadow: none;
+}
+
+/* Đầu gáy NXB bọc da sô-cô-la cổ + chữ vàng nhũ kim sang trọng (hết đỏ chói!) */
 [data-surface="wizard"] .sp-top-cap {
-  background: linear-gradient(180deg, var(--wz-wax-hi) 0%, var(--wz-wax) 100%);
-  color: var(--wz-wax-ink);
-  border-top: 1px solid var(--wz-gold);
+  background: var(--wz-cap-bg);
+  color: var(--wz-cap-ink);
+  border-top: 1px solid rgba(236, 198, 114, 0.48);
   border-bottom: 2px solid var(--wz-gold);
-  box-shadow: inset 0 -1px 0 rgba(0, 0, 0, 0.25);
+  box-shadow: inset 0 -1px 0 rgba(0, 0, 0, 0.42);
   font-family: var(--wz-serif);
   font-size: 10.5px;
   font-weight: 700;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.07em;
 }
 
 [data-surface="wizard"] .sp-vol-box {
   border-radius: 4px;
-  background: var(--wz-card);
-  color: var(--wz-ink);
+  background: var(--wz-plaque-bg);
+  color: var(--wz-plaque-ink);
   border: 1px solid var(--wz-gold);
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.35);
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.48);
+  font-variant-numeric: lining-nums tabular-nums;
 }
 
-/* 8. TỦ KÍNH 3D — KHUNG ĐẠI SẢNH ĐƯỜNG + CỬA KÍNH LƯỚI HÌNH THOI CHÌ (LEADED DIAMOND GLASS) */
+/* 8. TỦ KÍNH 3D — KHUNG ĐẠI SẢNH ĐƯỜNG + CỬA KÍNH LƯỚI HÌNH THOI CHÌ */
 [data-surface="wizard"] .cabinet-frame {
   border-radius: 10px;
   background: var(--wz-plank);
@@ -10986,22 +11186,24 @@ html[data-surface="wizard"],
 [data-surface="wizard"] .cabinet-stage {
   border-radius: 6px;
   border: 1.5px solid var(--wz-gold-soft);
+  background: #1B100A;
 }
 
 [data-surface="wizard"] .cabinet-door {
   background-image:
-    repeating-linear-gradient(45deg, transparent 0px, transparent 21px, rgba(212, 163, 76, 0.26) 21px, rgba(212, 163, 76, 0.26) 22.5px),
-    repeating-linear-gradient(-45deg, transparent 0px, transparent 21px, rgba(212, 163, 76, 0.26) 21px, rgba(212, 163, 76, 0.26) 22.5px),
-    linear-gradient(145deg, rgba(255, 248, 228, 0.24) 0%, rgba(28, 20, 14, 0.42) 55%, rgba(255, 244, 214, 0.18) 100%);
+    repeating-linear-gradient(45deg, transparent 0px, transparent 21px, rgba(218, 172, 82, 0.28) 21px, rgba(218, 172, 82, 0.28) 22.5px),
+    repeating-linear-gradient(-45deg, transparent 0px, transparent 21px, rgba(218, 172, 82, 0.28) 21px, rgba(218, 172, 82, 0.28) 22.5px),
+    linear-gradient(145deg, rgba(255, 246, 222, 0.18) 0%, rgba(22, 14, 10, 0.50) 55%, rgba(255, 240, 206, 0.14) 100%);
   border-color: var(--wz-gold-soft);
 }
 
 [data-surface="wizard"] .cabinet-handle {
   width: 5px;
-  height: 40px;
+  height: 42px;
   border-radius: 2px;
   background: var(--wz-brass);
-  border: 1px solid rgba(40, 24, 8, 0.45);
+  border: 1px solid rgba(40, 24, 8, 0.55);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.55);
 }
 
 [data-surface="wizard"] .cabinet-item {
@@ -11009,54 +11211,65 @@ html[data-surface="wizard"],
   border: 1.5px solid var(--wz-gold-soft);
 }
 
+[data-surface="wizard"] .cabinet-item.is-front {
+  border-color: var(--wz-gold-hi);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.48), 0 0 14px var(--wz-candle-glow);
+}
+
 [data-surface="wizard"] .cabinet-item.is-selected {
-  border-color: var(--wz-gold);
-  box-shadow: 0 12px 26px rgba(0, 0, 0, 0.52), 0 0 16px var(--wz-candle-glow);
+  border-color: var(--wz-gold-hi);
+  box-shadow: 0 12px 26px rgba(0, 0, 0, 0.56), 0 0 18px var(--wz-candle-glow);
 }
 
 [data-surface="wizard"] .cabinet-selected-line:not(.is-hidden) {
   padding: 5px 12px;
   border-radius: 4px;
-  background: var(--wz-card);
+  background: var(--wz-plaque-bg);
+  color: var(--wz-plaque-ink);
   border: 1px solid var(--wz-gold);
   font-family: var(--wz-serif);
-  font-size: 14px;
+  font-size: 14.5px;
   font-weight: 700;
 }
 
-/* 9. THANH HẠN MỨC ỐNG ĐỘC DƯỢC 3 MÀU (LỤC BẢO → PHÚC LẠC DƯỢC → THƯ CÚ THÉT) */
+[data-surface="wizard"] .cabinet-selected-line .cab-sel-name {
+  color: var(--wz-gold-hi);
+}
+
+/* 9. THANH HẠN MỨC ỐNG ĐỘC DƯỢC PHA LÊ NẸP ĐỒNG + BIỂU ĐỒ GALLEON GOLD */
 [data-surface="wizard"] .budget-stage-track {
   border-radius: 10px;
   background: var(--wz-well);
   border: 1.5px solid var(--wz-gold);
   box-shadow:
-    inset 0 5px 10px rgba(0, 0, 0, 0.34),
-    inset 0 -3px 8px var(--wz-gold-hi);
+    inset 0 5px 12px rgba(24, 14, 6, 0.30),
+    inset 0 -3px 8px rgba(255, 246, 214, 0.25),
+    0 2px 8px var(--wz-sh);
 }
 
 [data-surface="wizard"] .budget-stage-track::after {
   background:
-    repeating-linear-gradient(90deg, transparent 0px, transparent 24px, rgba(212, 163, 76, 0.18) 24px, rgba(212, 163, 76, 0.18) 25px),
-    linear-gradient(180deg, rgba(255, 250, 232, 0.20) 0%, transparent 28%, transparent 78%, rgba(255, 246, 214, 0.16) 100%);
-  box-shadow: inset 0 1px 0 var(--wz-gold-hi);
+    repeating-linear-gradient(90deg, transparent 0px, transparent calc(25% - 1px), rgba(184, 134, 46, 0.32) calc(25% - 1px), rgba(184, 134, 46, 0.32) 25%),
+    linear-gradient(180deg, rgba(255, 250, 232, 0.24) 0%, transparent 28%, transparent 76%, rgba(255, 246, 214, 0.18) 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 248, 224, 0.35);
 }
 
 [data-surface="wizard"] .budget-stage-fill {
   border-radius: 8px 3px 3px 8px;
   background: var(--wz-potion-green);
-  opacity: 0.72;
-  box-shadow: inset -2.5px 0 0 var(--wz-gold);
+  opacity: 0.78;
+  box-shadow: inset -2.5px 0 0 var(--wz-gold-hi);
 }
 
 [data-surface="wizard"] .budget-stage-fill.warn {
   background: var(--wz-potion-warn);
-  opacity: 0.78;
+  opacity: 0.82;
 }
 
 [data-surface="wizard"] .budget-stage-fill.over {
   border-radius: 8px;
   background: var(--wz-potion-over);
-  opacity: 0.80;
+  opacity: 0.85;
   box-shadow: none;
 }
 
@@ -11065,14 +11278,20 @@ html[data-surface="wizard"],
   border-radius: 99px;
   background: var(--wz-well);
   border: 1px solid var(--wz-gold-soft);
+  box-shadow: inset 0 2px 4px var(--wz-sh);
+}
+
+[data-surface="wizard"] .bar-track::after {
+  display: none;
 }
 
 [data-surface="wizard"] .bar-fill {
-  background: var(--wz-brass);
-  box-shadow: inset 0 1px 0 rgba(255, 250, 232, 0.55);
+  border-radius: 99px;
+  background: var(--wz-bar-gold);
+  box-shadow: inset 0 1px 0 rgba(255, 252, 236, 0.65), 0 1px 4px var(--wz-sh);
 }
 
-/* 10. Modal, Dialog & Toast — Sách phép cổ viền vàng đồng */
+/* 10. Modal, Dialog, Toast, Hoàn tác & Thiếu tập — Đồng bộ 100% */
 [data-surface="wizard"] .modal {
   background: var(--wz-page);
   border-top: 2px solid var(--wz-gold);
@@ -11089,60 +11308,31 @@ html[data-surface="wizard"],
 [data-surface="wizard"] .modal-head {
   background: var(--wz-card);
   border-bottom: 1px solid var(--wz-gold-soft);
+  border-radius: 6px 6px 0 0;
 }
 
 [data-surface="wizard"] .modal-title {
   font-family: var(--wz-serif);
-  font-size: 17px;
+  font-size: 17.5px;
   font-weight: 700;
   letter-spacing: 0.04em;
 }
 
 [data-surface="wizard"] .toast {
   border-radius: 5px;
-  background: var(--wz-card);
-  color: var(--wz-ink);
+  background: var(--wz-plaque-bg);
+  color: var(--wz-plaque-ink);
   border: 1.5px solid var(--wz-gold);
   box-shadow: 0 8px 24px var(--wz-sh);
 }
 
-
-/* 11. Trau chuốt thêm cho Phù thủy: Nến bay dập dìu nhẹ GPU, gáy sách cổ nẹp chỉ vàng, nút bấm & thông báo đồng bộ */
-@keyframes wzCandleFloat {
-  0%, 100% { transform: translateX(-50%) translateY(0px); opacity: 0.94; }
-  50% { transform: translateX(-50%) translateY(-2.2px); opacity: 1; }
-}
-
-[data-surface="wizard"] .shelf-bay-cavity::before {
-  animation: wzCandleFloat 3.6s ease-in-out infinite;
-}
-
-[data-fx="minimal"][data-surface="wizard"] .shelf-bay-cavity::before {
-  animation: none !important;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  [data-surface="wizard"] .shelf-bay-cavity::before {
-    animation: none !important;
-  }
-}
-
-/* Gáy sách cổ: 2 vạch chỉ vàng mảnh ở mép trên & dưới thân gáy (giữ ảnh bìa sắc nét 100%) */
-[data-surface="wizard"] .shelf-spine-main::after {
-  background:
-    linear-gradient(180deg, rgba(226, 184, 100, 0.45) 0px, rgba(226, 184, 100, 0.45) 1.5px, transparent 1.5px, transparent calc(100% - 28px), rgba(226, 184, 100, 0.38) calc(100% - 28px), rgba(226, 184, 100, 0.38) calc(100% - 26.5px), transparent calc(100% - 26.5px)),
-    linear-gradient(90deg, rgba(255, 246, 218, 0.16) 0%, transparent 18%, transparent 82%, rgba(0, 0, 0, 0.24) 100%);
-  box-shadow: none;
-}
-
-/* Nút nguy hiểm, Hoàn tác, Trạng thái & Dải báo thiếu tập đồng bộ giấy da cổ */
 [data-surface="wizard"] .btn-danger,
 [data-surface="wizard"] .cat-mgr-btn.is-del {
   border-radius: 5px;
   background: var(--wz-well);
   color: var(--danger);
   border: 1px solid var(--danger);
-  box-shadow: inset 0 1px 0 var(--wz-gold-hi);
+  box-shadow: none;
 }
 
 [data-surface="wizard"] .icon-btn.undo-ready {
@@ -11171,23 +11361,22 @@ html[data-surface="wizard"],
   color: var(--wz-ink);
 }
 
-/* Phản hồi bấm xúc giác mạ đồng */
+[data-surface="wizard"] .progress-track {
+  border-radius: 99px;
+  background: var(--wz-well);
+  border: 1px solid var(--wz-gold-soft);
+}
+
+[data-surface="wizard"] .progress-fill {
+  background: var(--wz-bar-gold);
+}
+
 [data-surface="wizard"] .btn:active,
 [data-surface="wizard"] .icon-btn:active,
 [data-surface="wizard"] .chip:active,
 [data-surface="wizard"] .ck-btn:active {
   transform: scale(0.96);
   border-color: var(--wz-gold);
-}
-
-/* Bo góc chuẩn cho đầu modal & thanh tabbar */
-[data-surface="wizard"] .modal-head {
-  border-radius: 6px 6px 0 0;
-}
-
-[data-surface="wizard"] .cabinet-item.is-front {
-  border-color: var(--wz-gold);
-  box-shadow: 0 10px 22px rgba(0, 0, 0, 0.42), 0 0 12px var(--wz-candle-glow);
 }
 
 /* Bộ chọn chất liệu bề mặt nhiều dòng gọn đẹp trong Cài đặt */
@@ -11586,8 +11775,8 @@ html[data-surface="wizard"],
   <div class="toast" id="toast"></div>
   <input type="file" id="importFileInput" accept=".json,application/json" style="display:none" />
   <script src="./app-core.js?v=36"></script>
-  <script src="./app-tabs.js?v=51"></script>
-  <script src="./app-extras.js?v=45"></script>
+  <script src="./app-tabs.js?v=52"></script>
+  <script src="./app-extras.js?v=46"></script>
 </body>
 </html>
-<!-- tusach-build-49 -->
+<!-- tusach-build-50 -->

@@ -2472,11 +2472,11 @@ function getWizardPropPalette() {
   return {
     isMid,
     isDark,
-    scarfA: isMid ? "#1C4482" : "#9E1F24",       // Ravenclaw sapphire / Gryffindor crimson
-    scarfB: isMid ? "#D0A056" : "#F0BE42",       // Bronze / Gold
-    hatFill: isMid ? "#16243D" : isDark ? "#281D1A" : "#332522",
-    hatShade: isMid ? "#0E1728" : "#1B1311",
-    hatBand: isMid ? "#C9954E" : "#9E1F24",
+    scarfA: isMid ? "#1E4480" : "#7E1B20",       // Ravenclaw sapphire / Gryffindor wine crimson
+    scarfB: isMid ? "#D4A458" : "#ECC048",       // Bronze / Gold
+    hatFill: isMid ? "#14223B" : isDark ? "#261A15" : "#2D1E18",
+    hatShade: isMid ? "#0B1424" : "#18100C",
+    hatBand: isMid ? "#CE9C50" : "#7E1B20",
     gold: isMid ? "#D8AE64" : "#E5B446",
     goldHi: isMid ? "#FFF2D2" : "#FFF6CC",
     goldDark: isMid ? "#8E682B" : "#9B6A18",
@@ -9612,4 +9612,4 @@ document.addEventListener(
   },
   { passive: false }
 );
-/* tusach-extras-v45 */
+/* tusach-extras-v46 */
