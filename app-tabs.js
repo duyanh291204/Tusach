@@ -1298,7 +1298,16 @@ function drawCabCatParticles(ctx, outlineCol, onlyDust = false) {
     const a = Math.max(0, 1 - p.age / p.life);
     if (a <= 0.02) continue;
     if (p.kind === "dust") {
-      if (typeof isWizardSurface === "function" && isWizardSurface()) {
+      if (typeof isLotrSurface === "function" && isLotrSurface()) {
+        const lp = getLotrPropPalette();
+        ctx.fillStyle = `rgba(${lp.emberRgb}, ${(a * 0.72).toFixed(2)})`;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.size * (0.52 + (1 - a) * 0.45), 0, Math.PI * 2);
+        ctx.fill();
+        if (a > 0.38 && typeof drawNoriSparkle === "function") {
+          drawNoriSparkle(ctx, p.x, p.y - 1, p.size * 0.65, a * 0.82);
+        }
+      } else if (typeof isWizardSurface === "function" && isWizardSurface()) {
         const wp = getWizardPropPalette();
         ctx.fillStyle = `rgba(${wp.magicRgb}, ${(a * 0.62).toFixed(2)})`;
         ctx.beginPath();
@@ -1524,7 +1533,7 @@ function buildCabinetStaticBgUrl(themeId, stageW, stageH, surfaceId) {
   const key = themeId || "light";
   const rawSurf = surfaceId || (typeof getUiSurfaceId === "function" ? getUiSurfaceId() : (document.documentElement.getAttribute("data-surface") || "classic"));
   // Dập nổi (emboss) và Kính lõm (glass) dùng Y HỆT nội thất + đèn LED + ánh sáng sàn gương của bản Ban đầu (classic)
-  const surf = (rawSurf === "scifi" || rawSurf === "manga" || rawSurf === "wizard") ? rawSurf : "classic";
+  const surf = (rawSurf === "scifi" || rawSurf === "manga" || rawSurf === "wizard" || rawSurf === "lotr") ? rawSurf : "classic";
   const { w, h } = getCabinetBgDims(stageW, stageH);
   const rawDpr = typeof window !== "undefined" ? (window.devicePixelRatio || 2) : 2;
   const bgDpr = w <= 500 ? Math.min(3, Math.max(2, Math.round(rawDpr))) : 2;
@@ -1774,6 +1783,744 @@ function buildCabinetStaticBgUrl(themeId, stageW, stageH, surfaceId) {
   // =========================================================================
   // 0B. PHONG CÁCH PHÙ THỦY (HOGWARTS GREAT HALL · NẾN BAY · CHẬU TƯỞNG KÝ PENSIEVE)
   // =========================================================================
+
+  // =========================================================================
+  // 0C. PHONG CÁCH TRUNG ĐỊA — ARGONATH (PILLARS OF THE KINGS · MORDOR · ANDUIN · RIVENDELL)
+  // =========================================================================
+  if (surf === "lotr") {
+    const cx = w * 0.5;
+
+    // 1. Bầu trời hẻm núi 3 vùng đất (Giấy ấm: Hoàng hôn Anduin · Đèn bàn: Mordor Mount Doom · Xanh đêm: Trăng Rivendell)
+    const skyG = ctx.createLinearGradient(0, 0, 0, fy);
+    if (isDark) {
+      skyG.addColorStop(0, "#080506");
+      skyG.addColorStop(0.32, "#1C0D0C");
+      skyG.addColorStop(0.64, "#4A180D");
+      skyG.addColorStop(0.88, "#822A10");
+      skyG.addColorStop(1, "#B84214");
+    } else if (isMid) {
+      skyG.addColorStop(0, "#030712");
+      skyG.addColorStop(0.38, "#0A152C");
+      skyG.addColorStop(0.74, "#152B50");
+      skyG.addColorStop(1, "#264878");
+    } else {
+      skyG.addColorStop(0, "#29383B");
+      skyG.addColorStop(0.28, "#5A6558");
+      skyG.addColorStop(0.58, "#C2924C");
+      skyG.addColorStop(0.84, "#E9BE72");
+      skyG.addColorStop(1, "#FAE09E");
+    }
+    ctx.fillStyle = skyG;
+    ctx.fillRect(0, 0, w, fy);
+
+    // Mây bão Mordor / Mây hoàng hôn Anduin / Bầu trời sao + Chòm 7 sao Gondor ở Rivendell
+    if (isMid) {
+      let seed = 0x4152474f;
+      for (let i = 0; i < 72; i++) {
+        seed = (seed * 1664525 + 1013904223) >>> 0;
+        const sx = ((seed % 1000) / 1000) * w;
+        seed = (seed * 1664525 + 1013904223) >>> 0;
+        const sy = 12 + ((seed % 1000) / 1000) * (fy * 0.60);
+        const sr = i % 9 === 0 ? 1.55 : i % 3 === 0 ? 1.0 : 0.6;
+        ctx.fillStyle = i % 9 === 0 ? "rgba(240,248,255,0.95)" : "rgba(196,226,255,0.62)";
+        ctx.beginPath();
+        ctx.arc(sx, sy, sr, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      // Chòm 7 ngôi sao Gondor cong thành vòng cung mảnh trên bầu trời giữa 2 tượng
+      const starArcR = Math.min(w * 0.16, 62);
+      const starArcY = fy * 0.34;
+      for (let k = -3; k <= 3; k++) {
+        const ang = -Math.PI * 0.5 + k * 0.34;
+        const sx = cx + Math.cos(ang) * starArcR;
+        const sy = starArcY + Math.sin(ang) * (starArcR * 0.55) + 18;
+        ctx.fillStyle = "#EFF7FF";
+        ctx.beginPath();
+        ctx.arc(sx, sy, k === 0 ? 1.9 : 1.35, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = "rgba(186, 224, 255, 0.72)";
+        ctx.lineWidth = 0.7;
+        ctx.beginPath();
+        ctx.moveTo(sx - 3.2, sy); ctx.lineTo(sx + 3.2, sy);
+        ctx.moveTo(sx, sy - 3.2); ctx.lineTo(sx, sy + 3.2);
+        ctx.stroke();
+      }
+    } else if (isDark) {
+      // Mây tro núi lửa cuồn cuộn ánh cam từ dưới lên
+      const cloudBands = [
+        { x: cx - w * 0.16, y: fy * 0.19, r: w * 0.24, a: 0.44 },
+        { x: cx + w * 0.18, y: fy * 0.22, r: w * 0.22, a: 0.40 },
+        { x: cx, y: fy * 0.13, r: w * 0.28, a: 0.52 },
+      ];
+      cloudBands.forEach((cl) => {
+        const cg = ctx.createRadialGradient(cl.x, cl.y, 6, cl.x, cl.y, cl.r);
+        cg.addColorStop(0, `rgba(26, 12, 10, ${cl.a})`);
+        cg.addColorStop(0.65, `rgba(38, 16, 12, ${(cl.a * 0.52).toFixed(2)})`);
+        cg.addColorStop(1, "rgba(38, 16, 12, 0)");
+        ctx.fillStyle = cg;
+        ctx.fillRect(0, 0, w, fy * 0.55);
+      });
+    } else {
+      // Tia nắng chiều tỏa hình quạt xuyên hẻm núi sông Anduin
+      ctx.save();
+      const rayOriginY = fy * 0.48;
+      for (let i = -3; i <= 3; i++) {
+        const ang = -Math.PI * 0.5 + i * 0.26;
+        const rg = ctx.createLinearGradient(cx, rayOriginY, cx + Math.cos(ang) * 240, rayOriginY + Math.sin(ang) * 240);
+        rg.addColorStop(0, "rgba(255, 248, 208, 0.18)");
+        rg.addColorStop(1, "rgba(255, 232, 162, 0)");
+        ctx.fillStyle = rg;
+        ctx.beginPath();
+        ctx.moveTo(cx, rayOriginY);
+        ctx.lineTo(cx + Math.cos(ang - 0.08) * 240, rayOriginY + Math.sin(ang - 0.08) * 240);
+        ctx.lineTo(cx + Math.cos(ang + 0.08) * 240, rayOriginY + Math.sin(ang + 0.08) * 240);
+        ctx.closePath();
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    // Hào quang trung tâm (Mặt trời chiều Anduin / Hỏa diệm Mount Doom / Vầng trăng Rivendell)
+    const sunY = isDark ? fy * 0.44 : fy * 0.46;
+    const sunR = Math.min(w * 0.48, 224);
+    const sunG = ctx.createRadialGradient(cx, sunY, 5, cx, sunY, sunR);
+    if (isDark) {
+      sunG.addColorStop(0, "rgba(255, 198, 92, 0.80)");
+      sunG.addColorStop(0.24, "rgba(244, 96, 30, 0.52)");
+      sunG.addColorStop(0.56, "rgba(164, 38, 14, 0.22)");
+      sunG.addColorStop(1, "rgba(164, 38, 14, 0)");
+    } else if (isMid) {
+      sunG.addColorStop(0, "rgba(242, 250, 255, 0.66)");
+      sunG.addColorStop(0.24, "rgba(156, 206, 255, 0.30)");
+      sunG.addColorStop(0.62, "rgba(74, 132, 218, 0.10)");
+      sunG.addColorStop(1, "rgba(74, 132, 218, 0)");
+    } else {
+      sunG.addColorStop(0, "rgba(255, 254, 232, 0.94)");
+      sunG.addColorStop(0.26, "rgba(255, 224, 138, 0.56)");
+      sunG.addColorStop(0.62, "rgba(226, 168, 76, 0.16)");
+      sunG.addColorStop(1, "rgba(226, 168, 76, 0)");
+    }
+    ctx.fillStyle = sunG;
+    ctx.fillRect(0, 0, w, fy);
+
+    // Đĩa mặt trời / trăng bạc rõ nét ở phía xa
+    if (!isDark) {
+      ctx.fillStyle = isMid ? "rgba(242, 250, 255, 0.86)" : "rgba(255, 253, 236, 0.82)";
+      ctx.beginPath();
+      ctx.arc(cx, sunY, isMid ? 17 : 21, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // 2. Dãy núi hậu cảnh & NÚI DIỆT VONG (MOUNT DOOM PHUN TRÀO Ở ĐÈN BÀN!)
+    if (isDark) {
+      // Dãy núi răng cưa Mordor xa 2 bên
+      ctx.fillStyle = "#160B0A";
+      ctx.beginPath();
+      ctx.moveTo(0, fy);
+      ctx.lineTo(w * 0.18, fy * 0.56);
+      ctx.lineTo(w * 0.32, fy * 0.70);
+      ctx.lineTo(w * 0.68, fy * 0.68);
+      ctx.lineTo(w * 0.84, fy * 0.54);
+      ctx.lineTo(w, fy);
+      ctx.closePath();
+      ctx.fill();
+
+      // Cột khói tro đậm đặc cuộn lên từ miệng Mount Doom
+      const plumePts = [
+        { x: cx, y: fy * 0.30, r: 30, a: 0.72 },
+        { x: cx - 10, y: fy * 0.21, r: 38, a: 0.62 },
+        { x: cx + 14, y: fy * 0.14, r: 46, a: 0.52 },
+        { x: cx - 6, y: fy * 0.06, r: 54, a: 0.44 },
+      ];
+      plumePts.forEach((p) => {
+        const pg = ctx.createRadialGradient(p.x, p.y, 4, p.x, p.y, p.r);
+        pg.addColorStop(0, `rgba(22, 11, 10, ${p.a})`);
+        pg.addColorStop(0.65, `rgba(42, 16, 12, ${(p.a * 0.48).toFixed(2)})`);
+        pg.addColorStop(1, "rgba(42, 16, 12, 0)");
+        ctx.fillStyle = pg;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      // Thân núi Mount Doom (Orodruin) sừng sững giữa 2 bức tượng Argonath
+      const peakY = fy * 0.35;
+      const peakW = Math.min(w * 0.34, 168);
+      const mtG = ctx.createLinearGradient(cx, peakY, cx, fy);
+      mtG.addColorStop(0, "#2B140F");
+      mtG.addColorStop(0.45, "#1C0E0C");
+      mtG.addColorStop(1, "#100807");
+      ctx.fillStyle = mtG;
+      ctx.beginPath();
+      ctx.moveTo(cx - peakW, fy);
+      ctx.lineTo(cx - peakW * 0.56, fy * 0.68);
+      ctx.lineTo(cx - peakW * 0.28, fy * 0.52);
+      ctx.lineTo(cx - 14, peakY + 4);
+      ctx.lineTo(cx - 7, peakY);
+      ctx.lineTo(cx + 8, peakY + 1.5);
+      ctx.lineTo(cx + 16, peakY + 5);
+      ctx.lineTo(cx + peakW * 0.30, fy * 0.54);
+      ctx.lineTo(cx + peakW * 0.58, fy * 0.70);
+      ctx.lineTo(cx + peakW, fy);
+      ctx.closePath();
+      ctx.fill();
+
+      // Viền sáng đỏ lửa hắt lên sườn núi lửa
+      ctx.strokeStyle = "rgba(255, 118, 42, 0.38)";
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(cx - peakW * 0.56, fy * 0.68);
+      ctx.lineTo(cx - 14, peakY + 4);
+      ctx.lineTo(cx - 7, peakY);
+      ctx.moveTo(cx + 8, peakY + 1.5);
+      ctx.lineTo(cx + 16, peakY + 5);
+      ctx.lineTo(cx + peakW * 0.58, fy * 0.70);
+      ctx.stroke();
+
+      // Miệng núi lửa phun trào rực sáng + tia lửa văng
+      const craterG = ctx.createRadialGradient(cx + 1, peakY + 2, 2, cx + 1, peakY + 2, 28);
+      craterG.addColorStop(0, "rgba(255, 250, 196, 0.98)");
+      craterG.addColorStop(0.28, "rgba(255, 146, 46, 0.85)");
+      craterG.addColorStop(0.64, "rgba(232, 68, 18, 0.32)");
+      craterG.addColorStop(1, "rgba(232, 68, 18, 0)");
+      ctx.fillStyle = craterG;
+      ctx.beginPath();
+      ctx.arc(cx + 1, peakY + 2, 28, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Các dòng dung nham đỏ cam phân nhánh chảy xuống sườn Mount Doom
+      ctx.lineCap = "round";
+      ctx.strokeStyle = "rgba(255, 108, 28, 0.86)";
+      ctx.lineWidth = 2.0;
+      ctx.beginPath();
+      ctx.moveTo(cx - 1, peakY + 4);
+      ctx.quadraticCurveTo(cx - 12, peakY + 30, cx - 22, peakY + 68);
+      ctx.moveTo(cx + 3, peakY + 4);
+      ctx.quadraticCurveTo(cx + 11, peakY + 32, cx + 19, peakY + 78);
+      ctx.moveTo(cx - 8, peakY + 30);
+      ctx.quadraticCurveTo(cx - 3, peakY + 48, cx - 7, peakY + 74);
+      ctx.stroke();
+
+      ctx.strokeStyle = "rgba(255, 232, 138, 0.82)";
+      ctx.lineWidth = 0.85;
+      ctx.beginPath();
+      ctx.moveTo(cx - 1, peakY + 4);
+      ctx.quadraticCurveTo(cx - 11, peakY + 26, cx - 18, peakY + 52);
+      ctx.moveTo(cx + 3, peakY + 4);
+      ctx.quadraticCurveTo(cx + 10, peakY + 28, cx + 15, peakY + 56);
+      ctx.stroke();
+
+      // Tia sét đỏ-trắng sắc lẹm giáng cạnh đỉnh núi lửa
+      ctx.save();
+      ctx.strokeStyle = "rgba(255, 142, 118, 0.42)";
+      ctx.lineWidth = 3.0;
+      ctx.beginPath();
+      ctx.moveTo(cx + 28, fy * 0.21);
+      ctx.lineTo(cx + 20, fy * 0.31);
+      ctx.lineTo(cx + 26, fy * 0.35);
+      ctx.lineTo(cx + 17, fy * 0.44);
+      ctx.stroke();
+      ctx.strokeStyle = "rgba(255, 240, 224, 0.88)";
+      ctx.lineWidth = 1.05;
+      ctx.stroke();
+      ctx.restore();
+    } else {
+      // Hai lớp núi mờ sương tạo chiều sâu xa–gần của hẻm sông Anduin / Rivendell
+      ctx.fillStyle = isMid ? "rgba(18, 36, 66, 0.64)" : "rgba(128, 104, 72, 0.30)";
+      ctx.beginPath();
+      ctx.moveTo(0, fy);
+      ctx.lineTo(w * 0.14, fy * 0.50);
+      ctx.lineTo(w * 0.32, fy * 0.66);
+      ctx.lineTo(cx, fy * 0.54);
+      ctx.lineTo(w * 0.68, fy * 0.65);
+      ctx.lineTo(w * 0.86, fy * 0.49);
+      ctx.lineTo(w, fy);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.fillStyle = isMid ? "rgba(13, 25, 48, 0.84)" : "rgba(86, 78, 60, 0.44)";
+      ctx.beginPath();
+      ctx.moveTo(0, fy);
+      ctx.lineTo(w * 0.20, fy * 0.60);
+      ctx.lineTo(w * 0.38, fy * 0.78);
+      ctx.lineTo(cx, fy * 0.72);
+      ctx.lineTo(w * 0.62, fy * 0.77);
+      ctx.lineTo(w * 0.80, fy * 0.59);
+      ctx.lineTo(w, fy);
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    // 3. HAI BỨC TƯỢNG ARGONATH (PILLARS OF THE KINGS — ISILDUR TRÁI · ANÁRION PHẢI)
+    const stScale = Math.min(w / 348, fy / 308, 1.38);
+    const stoneDeep = isDark ? "#110D0C" : isMid ? "#0E1726" : "#2D332B";
+    const stoneDark = isDark ? "#1B1615" : isMid ? "#17243A" : "#42483F";
+    const stoneMid = isDark ? "#2F2623" : isMid ? "#2A3E5E" : "#686E60";
+    const stoneLight = isDark ? "#4C3931" : isMid ? "#526E98" : "#969A88";
+    const rimCol = isDark ? "rgba(255, 134, 52, 0.78)" : isMid ? "rgba(206, 234, 255, 0.68)" : "rgba(255, 238, 178, 0.76)";
+    const rimSoft = isDark ? "rgba(255, 92, 26, 0.28)" : isMid ? "rgba(154, 206, 255, 0.24)" : "rgba(255, 224, 140, 0.26)";
+    const mossCol = isDark ? "rgba(255, 96, 28, 0.20)" : isMid ? "rgba(164, 214, 255, 0.16)" : "rgba(56, 94, 50, 0.54)";
+
+    const drawArgonathKing = (side) => {
+      // side = -1 (Isildur trái: tóc râu dài, cầm rìu chiến) | +1 (Anárion phải: vương miện có cánh Gondor, cầm kiếm)
+      const edgeX = side < 0 ? 0 : w;
+      const baseOff = Math.max(44, Math.min(w * 0.215, 114));
+      const kingX = side < 0 ? baseOff : w - baseOff;
+      const pedTopY = fy - 56 * stScale;
+
+      ctx.save();
+
+      // 3A. Vách đá hẻm núi nhiều tầng (lớp tối ngoài + lớp đá chạm khối gần tượng)
+      const cliffG = ctx.createLinearGradient(edgeX, pedTopY - 90 * stScale, kingX - side * 38 * stScale, fy);
+      cliffG.addColorStop(0, stoneDeep);
+      cliffG.addColorStop(0.55, stoneDark);
+      cliffG.addColorStop(0.85, stoneMid);
+      cliffG.addColorStop(1, stoneDark);
+      ctx.fillStyle = cliffG;
+      ctx.beginPath();
+      ctx.moveTo(edgeX, fy);
+      ctx.lineTo(edgeX, 18 * stScale);
+      ctx.lineTo(edgeX - side * 34 * stScale, 46 * stScale);
+      ctx.lineTo(edgeX - side * 22 * stScale, 108 * stScale);
+      ctx.lineTo(edgeX - side * 26 * stScale, pedTopY - 28 * stScale);
+      ctx.lineTo(kingX - side * 34 * stScale, pedTopY - 2 * stScale);
+      ctx.lineTo(kingX - side * 38 * stScale, pedTopY + 14 * stScale);
+      ctx.lineTo(kingX - side * 28 * stScale, fy);
+      ctx.closePath();
+      ctx.fill();
+
+      // Mảng đá góc cạnh & vết nứt trên bệ vách đá
+      ctx.strokeStyle = rimSoft;
+      ctx.lineWidth = 1.1;
+      ctx.beginPath();
+      ctx.moveTo(kingX - side * 33 * stScale, pedTopY - 1 * stScale);
+      ctx.lineTo(kingX - side * 37 * stScale, pedTopY + 14 * stScale);
+      ctx.lineTo(kingX - side * 27 * stScale, fy - 2);
+      ctx.stroke();
+
+      // Bậc bệ đá chạm khắc 2 cấp dưới chân tượng
+      ctx.fillStyle = stoneLight;
+      ctx.globalAlpha = 0.48;
+      ctx.fillRect(kingX - 28 * stScale, pedTopY - 3 * stScale, 56 * stScale, 4.5 * stScale);
+      ctx.fillStyle = stoneDark;
+      ctx.globalAlpha = 0.72;
+      ctx.fillRect(kingX - 31 * stScale, pedTopY + 1.5 * stScale, 62 * stScale, 4.5 * stScale);
+      ctx.globalAlpha = 1;
+
+      // Dòng thác bạc (Anduin/Rivendell) hoặc khe dung nham nóng đỏ (Mordor) chảy từ vách đá xuống sông
+      const wfX = kingX + side * 20 * stScale;
+      const wfG = ctx.createLinearGradient(wfX, pedTopY + 6 * stScale, wfX, fy);
+      if (isDark) {
+        wfG.addColorStop(0, "rgba(255, 178, 66, 0.90)");
+        wfG.addColorStop(0.55, "rgba(244, 92, 26, 0.74)");
+        wfG.addColorStop(1, "rgba(255, 128, 36, 0.42)");
+      } else if (isMid) {
+        wfG.addColorStop(0, "rgba(224, 244, 255, 0.72)");
+        wfG.addColorStop(1, "rgba(156, 206, 255, 0.18)");
+      } else {
+        wfG.addColorStop(0, "rgba(255, 253, 244, 0.80)");
+        wfG.addColorStop(1, "rgba(224, 244, 238, 0.28)");
+      }
+      ctx.fillStyle = wfG;
+      ctx.fillRect(wfX - 2.3 * stScale, pedTopY + 6 * stScale, 4.6 * stScale, fy - (pedTopY + 6 * stScale));
+
+      // Bọt nước / hơi lửa ở chân thác chạm mặt sông
+      const spG = ctx.createRadialGradient(wfX, fy - 2, 1, wfX, fy - 2, 12 * stScale);
+      spG.addColorStop(0, isDark ? "rgba(255, 168, 72, 0.56)" : "rgba(255, 252, 244, 0.52)");
+      spG.addColorStop(1, "rgba(255, 252, 244, 0)");
+      ctx.fillStyle = spG;
+      ctx.beginPath();
+      ctx.arc(wfX, fy - 2, 12 * stScale, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 3B. TƯỢNG VUA ARGONATH (tâm gốc ở bàn chân trên bệ đá, trục +X luôn hướng vào GIỮA hẻm núi!)
+      ctx.save();
+      ctx.translate(kingX, pedTopY - 2 * stScale);
+      ctx.scale(-side * stScale, stScale);
+
+      const bodyG = ctx.createLinearGradient(-30, -162, 28, 0);
+      bodyG.addColorStop(0, stoneDeep);
+      bodyG.addColorStop(0.32, stoneDark);
+      bodyG.addColorStop(0.72, stoneMid);
+      bodyG.addColorStop(1, stoneLight);
+
+      // Thân tượng & áo choàng dài chấm bệ đá
+      ctx.fillStyle = bodyG;
+      ctx.beginPath();
+      ctx.moveTo(-27, 0);
+      ctx.lineTo(-24.5, -106);
+      ctx.quadraticCurveTo(-24, -130, -9, -137);
+      ctx.lineTo(12, -135);
+      ctx.quadraticCurveTo(22.5, -129, 20.5, -104);
+      ctx.lineTo(25, 0);
+      ctx.closePath();
+      ctx.fill();
+
+      // Nếp gấp áo choàng đá sâu & mảng sáng tạo khối điêu khắc 3D
+      ctx.strokeStyle = "rgba(0, 0, 0, 0.38)";
+      ctx.lineWidth = 2.1;
+      ctx.beginPath();
+      ctx.moveTo(-14, -114); ctx.lineTo(-16.5, -3);
+      ctx.moveTo(-3, -108); ctx.lineTo(-5, -2);
+      ctx.moveTo(8, -106); ctx.lineTo(10, -2);
+      ctx.moveTo(16, -98); ctx.lineTo(19, -2);
+      ctx.stroke();
+
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.12)";
+      ctx.lineWidth = 1.1;
+      ctx.beginPath();
+      ctx.moveTo(-12, -112); ctx.lineTo(-14.5, -4);
+      ctx.moveTo(10, -104); ctx.lineTo(12, -4);
+      ctx.stroke();
+
+      // Khăn choàng vai, đai chéo ngực & thắt lưng chạm khắc
+      ctx.fillStyle = stoneDark;
+      ctx.beginPath();
+      ctx.moveTo(-22, -124);
+      ctx.quadraticCurveTo(0, -114, 18, -124);
+      ctx.lineTo(19, -114);
+      ctx.quadraticCurveTo(0, -104, -22, -113);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.fillStyle = stoneDeep;
+      ctx.fillRect(-21, -84, 40, 6.5);
+      ctx.strokeStyle = rimCol;
+      ctx.lineWidth = 0.85;
+      ctx.strokeRect(-19.5, -82.8, 37, 4.1);
+      // Khóa thắt lưng tròn ở chính giữa
+      ctx.fillStyle = stoneLight;
+      ctx.beginPath();
+      ctx.arc(1, -80.8, 2.7, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Cánh tay trong giơ cao uy nghiêm hướng về tâm hẻm núi
+      ctx.fillStyle = bodyG;
+      ctx.beginPath();
+      ctx.moveTo(11, -129);
+      ctx.lineTo(44.5, -148.5);
+      ctx.lineTo(49.5, -140);
+      ctx.lineTo(19, -112);
+      ctx.closePath();
+      ctx.fill();
+
+      // Ống tay áo choàng rủ nhẹ dưới cánh tay giơ lên
+      ctx.fillStyle = stoneDark;
+      ctx.beginPath();
+      ctx.moveTo(19, -113);
+      ctx.lineTo(39, -132);
+      ctx.lineTo(34, -121);
+      ctx.lineTo(19, -103);
+      ctx.closePath();
+      ctx.fill();
+
+      // Bàn tay đá giơ thẳng đứng (ngón cái + lòng bàn tay rõ dáng "Dừng bước!")
+      ctx.fillStyle = bodyG;
+      ctx.beginPath();
+      ctx.moveTo(43.5, -147.5);
+      ctx.lineTo(44.5, -165);
+      ctx.lineTo(47.2, -166.5);
+      ctx.lineTo(49.8, -165);
+      ctx.lineTo(52.2, -153.5);
+      ctx.lineTo(56.0, -149.5);
+      ctx.lineTo(54.8, -145.5);
+      ctx.lineTo(50.2, -139.5);
+      ctx.closePath();
+      ctx.fill();
+
+      // Đường ánh sáng hắt viền (rim-light) rực nét lên cánh tay, bàn tay & cạnh áo hướng vào tâm!
+      ctx.strokeStyle = rimCol;
+      ctx.lineWidth = 1.7;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(13, -132);
+      ctx.lineTo(44.5, -148.5);
+      ctx.lineTo(45.5, -165.5);
+      ctx.moveTo(52.2, -153.5);
+      ctx.lineTo(55.8, -149.2);
+      ctx.moveTo(20.5, -106);
+      ctx.lineTo(25, -2);
+      ctx.stroke();
+
+      // Đầu tượng & gương mặt tạc đá nhìn ngang hướng vào nhau
+      ctx.fillStyle = bodyG;
+      ctx.beginPath();
+      ctx.ellipse(2, -151, 11.2, 14.2, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Gờ mày & sống mũi tạc đá nhìn về tâm hẻm núi
+      ctx.strokeStyle = stoneDeep;
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(5.5, -154);
+      ctx.lineTo(11.5, -153);
+      ctx.lineTo(12.2, -148.5);
+      ctx.stroke();
+
+      if (side < 0) {
+        // ISILDUR (bên trái): Mái tóc & râu đá rậm cổ điển + Rìu chiến Gondor cầm ngang ngực
+        ctx.fillStyle = stoneDark;
+        ctx.beginPath();
+        ctx.moveTo(-10.5, -156);
+        ctx.quadraticCurveTo(-13.5, -138, -6, -129);
+        ctx.lineTo(7, -132);
+        ctx.lineTo(11.5, -143);
+        ctx.quadraticCurveTo(3, -141, -3, -154);
+        ctx.closePath();
+        ctx.fill();
+
+        // Nếp râu & tóc chạm khắc
+        ctx.strokeStyle = stoneLight;
+        ctx.globalAlpha = 0.45;
+        ctx.lineWidth = 0.9;
+        ctx.beginPath();
+        ctx.moveTo(-7, -152); ctx.lineTo(-9, -134);
+        ctx.moveTo(2, -144); ctx.lineTo(3, -133);
+        ctx.stroke();
+        ctx.globalAlpha = 1;
+
+        // Cán & lưỡi rìu chiến uy nghiêm
+        ctx.strokeStyle = stoneDeep;
+        ctx.lineWidth = 3.4;
+        ctx.beginPath();
+        ctx.moveTo(-19, -128);
+        ctx.lineTo(-3, -72);
+        ctx.stroke();
+        ctx.fillStyle = stoneLight;
+        ctx.strokeStyle = stoneDeep;
+        ctx.lineWidth = 1.0;
+        ctx.beginPath();
+        ctx.moveTo(-15, -118);
+        ctx.quadraticCurveTo(-30, -123, -28, -100);
+        ctx.quadraticCurveTo(-19, -102, -11, -106);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+      } else {
+        // ANÁRION (bên phải): Vương miện có cánh Gondor uy nghiêm + Thanh trường kiếm bên hông
+        ctx.fillStyle = stoneLight;
+        ctx.strokeStyle = stoneDeep;
+        ctx.lineWidth = 1.0;
+        ctx.beginPath();
+        ctx.moveTo(-11, -156);
+        ctx.lineTo(-16.5, -174);
+        ctx.lineTo(-5.5, -164);
+        ctx.lineTo(2, -176);
+        ctx.lineTo(9.5, -164);
+        ctx.lineTo(16.5, -172);
+        ctx.lineTo(12, -155.5);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // Ánh viền trên vương miện
+        ctx.strokeStyle = rimCol;
+        ctx.lineWidth = 1.1;
+        ctx.beginPath();
+        ctx.moveTo(2, -176);
+        ctx.lineTo(9.5, -164);
+        ctx.lineTo(16.5, -172);
+        ctx.stroke();
+
+        // Thanh trường kiếm dài dựng bên hông
+        ctx.strokeStyle = stoneLight;
+        ctx.lineWidth = 2.8;
+        ctx.beginPath();
+        ctx.moveTo(-13, -98);
+        ctx.lineTo(-13, -38);
+        ctx.stroke();
+        ctx.strokeStyle = stoneDeep;
+        ctx.lineWidth = 3.6;
+        ctx.beginPath();
+        ctx.moveTo(-22, -88);
+        ctx.lineTo(-4, -88);
+        ctx.stroke();
+        ctx.fillStyle = stoneLight;
+        ctx.beginPath();
+        ctx.arc(-13, -99, 2.4, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Mảng rêu phong (Anduin) / ánh phản xạ dung nham (Mordor) / sương bạc (Rivendell) trên vai & nếp áo
+      ctx.fillStyle = mossCol;
+      ctx.beginPath();
+      ctx.ellipse(-11, -126, 9.5, 4.6, -0.22, 0, Math.PI * 2);
+      ctx.ellipse(7.5, -56, 7.5, 13, 0.14, 0, Math.PI * 2);
+      ctx.ellipse(-12, -26, 6.5, 10, -0.1, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.restore();
+      ctx.restore();
+    };
+
+    drawArgonathKing(-1);
+    drawArgonathKing(1);
+
+    // 4. Vòm đá cổ khung trên + nét chữ Tengwar sáng dọc cong vòm
+    ctx.save();
+    const archStroke = isDark ? "rgba(255, 126, 46, 0.62)" : isMid ? "rgba(186, 224, 255, 0.52)" : "rgba(232, 192, 108, 0.58)";
+    ctx.fillStyle = isDark ? "rgba(9, 6, 6, 0.86)" : isMid ? "rgba(5, 11, 24, 0.76)" : "rgba(32, 27, 19, 0.60)";
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.lineTo(w, 0);
+    ctx.lineTo(w, 46);
+    ctx.quadraticCurveTo(w * 0.80, 11, cx, 11);
+    ctx.quadraticCurveTo(w * 0.20, 11, 0, 46);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.strokeStyle = archStroke;
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(0, 46);
+    ctx.quadraticCurveTo(w * 0.20, 11, cx, 11);
+    ctx.quadraticCurveTo(w * 0.80, 11, w, 46);
+    ctx.stroke();
+
+    // Đường khắc phụ & ký tự Tengwar chấm sáng dọc 2 vai vòm
+    ctx.strokeStyle = archStroke;
+    ctx.globalAlpha = 0.52;
+    ctx.lineWidth = 0.85;
+    ctx.beginPath();
+    ctx.moveTo(0, 51);
+    ctx.quadraticCurveTo(w * 0.20, 16, cx, 16);
+    ctx.quadraticCurveTo(w * 0.80, 16, w, 51);
+    ctx.stroke();
+    ctx.globalAlpha = 0.85;
+    for (let i = 1; i <= 7; i++) {
+      const t = i / 8;
+      const qx = (1 - t) * (1 - t) * 8 + 2 * (1 - t) * t * (w * 0.22) + t * t * (cx - 18);
+      const qy = (1 - t) * (1 - t) * 41 + 2 * (1 - t) * t * 12 + t * t * 13;
+      ctx.fillStyle = archStroke;
+      ctx.beginPath();
+      ctx.arc(qx, qy, 1.15, 0, Math.PI * 2);
+      ctx.arc(w - qx, qy, 1.15, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+
+    // Lớp sương mù / hơi nóng dung nham mềm ở chân hẻm núi giúp cụm quà 3D phía trước tách nổi cực rõ
+    const mistG = ctx.createLinearGradient(0, fy * 0.62, 0, fy);
+    if (isDark) {
+      mistG.addColorStop(0, "rgba(255, 84, 24, 0)");
+      mistG.addColorStop(1, "rgba(255, 98, 28, 0.28)");
+    } else if (isMid) {
+      mistG.addColorStop(0, "rgba(164, 212, 255, 0)");
+      mistG.addColorStop(1, "rgba(164, 212, 255, 0.20)");
+    } else {
+      mistG.addColorStop(0, "rgba(255, 238, 186, 0)");
+      mistG.addColorStop(1, "rgba(255, 238, 186, 0.28)");
+    }
+    ctx.fillStyle = mistG;
+    ctx.fillRect(0, fy * 0.62, w, fy * 0.38);
+
+    // 5. SÀN TỦ KÍNH: DÒNG SÔNG ANDUIN / DÒNG SÔNG DUNG NHAM MORDOR / MẶT HỒ ÁNH TRĂNG RIVENDELL
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(0, fy, w, fh);
+    ctx.clip();
+
+    const flG = ctx.createLinearGradient(0, fy, 0, h);
+    if (isDark) {
+      flG.addColorStop(0, "#1A0A07");
+      flG.addColorStop(0.45, "#2F110A");
+      flG.addColorStop(1, "#110605");
+    } else if (isMid) {
+      flG.addColorStop(0, "#09162B");
+      flG.addColorStop(0.5, "#142B4F");
+      flG.addColorStop(1, "#060F1E");
+    } else {
+      flG.addColorStop(0, "#595942");
+      flG.addColorStop(0.45, "#786E4A");
+      flG.addColorStop(1, "#413F2F");
+    }
+    ctx.fillStyle = flG;
+    ctx.fillRect(0, fy, w, fh);
+
+    // Luồng phản chiếu ánh sáng (sông lửa Mordor / sông vàng Anduin / gương bạc Rivendell)
+    const riverW = Math.min(w * 0.44, 206);
+    const rvG = ctx.createLinearGradient(cx - riverW, fy, cx + riverW, fy);
+    if (isDark) {
+      rvG.addColorStop(0, "rgba(255, 76, 18, 0)");
+      rvG.addColorStop(0.24, "rgba(232, 72, 18, 0.62)");
+      rvG.addColorStop(0.5, "rgba(255, 220, 102, 0.94)");
+      rvG.addColorStop(0.76, "rgba(232, 72, 18, 0.62)");
+      rvG.addColorStop(1, "rgba(255, 76, 18, 0)");
+    } else if (isMid) {
+      rvG.addColorStop(0, "rgba(156, 206, 255, 0)");
+      rvG.addColorStop(0.28, "rgba(156, 206, 255, 0.34)");
+      rvG.addColorStop(0.5, "rgba(238, 249, 255, 0.78)");
+      rvG.addColorStop(0.72, "rgba(156, 206, 255, 0.34)");
+      rvG.addColorStop(1, "rgba(156, 206, 255, 0)");
+    } else {
+      rvG.addColorStop(0, "rgba(255, 224, 138, 0)");
+      rvG.addColorStop(0.26, "rgba(248, 204, 112, 0.48)");
+      rvG.addColorStop(0.5, "rgba(255, 250, 218, 0.90)");
+      rvG.addColorStop(0.74, "rgba(248, 204, 112, 0.48)");
+      rvG.addColorStop(1, "rgba(255, 224, 138, 0)");
+    }
+    ctx.fillStyle = rvG;
+    ctx.beginPath();
+    ctx.moveTo(cx - riverW * 0.40, fy);
+    ctx.lineTo(cx + riverW * 0.40, fy);
+    ctx.lineTo(cx + riverW, h);
+    ctx.lineTo(cx - riverW, h);
+    ctx.closePath();
+    ctx.fill();
+
+    // Sóng nước / gợn dung nham lấp lánh ngang mặt sông
+    ctx.strokeStyle = isDark ? "rgba(255, 238, 156, 0.62)" : isMid ? "rgba(228, 244, 255, 0.48)" : "rgba(255, 252, 228, 0.58)";
+    ctx.lineWidth = 1.1;
+    for (let i = 0; i < 7; i++) {
+      const ry = fy + 6 + i * (fh / 7.2);
+      const rw = (16 + i * 11) * (w > 500 ? 1.38 : 1);
+      const shift = i % 2 === 0 ? -5 : 5;
+      ctx.beginPath();
+      ctx.moveTo(cx - rw * 0.5 + shift, ry);
+      ctx.lineTo(cx + rw * 0.5 + shift, ry);
+      ctx.stroke();
+    }
+
+    // Bóng phản chiếu mờ của 2 vách đá & tượng Argonath hai bên bờ sông giúp mặt nước sâu như gương
+    const sideRefW = Math.max(46, Math.min(w * 0.27, 138));
+    const leftRefG = ctx.createLinearGradient(0, fy, sideRefW, fy);
+    leftRefG.addColorStop(0, isDark ? "rgba(8, 4, 4, 0.72)" : isMid ? "rgba(3, 8, 18, 0.70)" : "rgba(26, 28, 20, 0.56)");
+    leftRefG.addColorStop(0.7, isDark ? "rgba(18, 8, 6, 0.34)" : isMid ? "rgba(6, 14, 30, 0.32)" : "rgba(42, 44, 32, 0.24)");
+    leftRefG.addColorStop(1, "rgba(0, 0, 0, 0)");
+    ctx.fillStyle = leftRefG;
+    ctx.fillRect(0, fy, sideRefW, fh);
+
+    const rightRefG = ctx.createLinearGradient(w, fy, w - sideRefW, fy);
+    rightRefG.addColorStop(0, isDark ? "rgba(8, 4, 4, 0.72)" : isMid ? "rgba(3, 8, 18, 0.70)" : "rgba(26, 28, 20, 0.56)");
+    rightRefG.addColorStop(0.7, isDark ? "rgba(18, 8, 6, 0.34)" : isMid ? "rgba(6, 14, 30, 0.32)" : "rgba(42, 44, 32, 0.24)");
+    rightRefG.addColorStop(1, "rgba(0, 0, 0, 0)");
+    ctx.fillStyle = rightRefG;
+    ctx.fillRect(w - sideRefW, fy, sideRefW, fh);
+
+    // 3 chiếc thuyền nhỏ xíu của Hội Đồng Nhẫn trôi giữa sông để tôn tầm vóc vĩ đại của tượng Argonath!
+    ctx.fillStyle = isDark ? "#190806" : isMid ? "#0A1426" : "#2A2319";
+    [
+      { bx: cx - 10, by: fy + fh * 0.28, s: 0.85 },
+      { bx: cx + 15, by: fy + fh * 0.50, s: 1.05 },
+      { bx: cx - 6, by: fy + fh * 0.72, s: 1.25 },
+    ].forEach(({ bx, by, s }) => {
+      ctx.beginPath();
+      ctx.moveTo(bx - 5.2 * s, by);
+      ctx.quadraticCurveTo(bx, by + 2.5 * s, bx + 5.2 * s, by);
+      ctx.quadraticCurveTo(bx, by - 1.1 * s, bx - 5.2 * s, by);
+      ctx.fill();
+    });
+    ctx.restore();
+
+    // Đường chân trời sông sáng mảnh
+    ctx.fillStyle = isDark ? "rgba(255, 148, 56, 0.62)" : isMid ? "rgba(190, 226, 255, 0.52)" : "rgba(255, 242, 190, 0.66)";
+    ctx.fillRect(0, fy, w, 1.5);
+
+    const url = c.toDataURL("image/png");
+    releaseCanvas(c);
+    _cabBgCache.set(cacheKey, url);
+    return url;
+  }
   if (surf === "wizard") {
     // Nội thất Đại Sảnh Đường Hogwarts: Cửa sổ vòm nhọn Gothic + Bảo bối Tử thần + Blend ánh sáng mềm (bỏ hoàn toàn nến!) + Chậu Tưởng Ký Pensieve
     const wallTop = isDark ? "#110B08" : isMid ? "#060B16" : "#241710";
@@ -2627,6 +3374,40 @@ function getDustSprite(key, isStar = false) {
     return sc;
   }
 
+  if (key.startsWith("lotr_")) {
+    const isLtDark = key === "lotr_dark";
+    const isLtMid = key === "lotr_mid";
+    const rgb = isLtDark ? "255,112,38" : isLtMid ? "196,230,255" : "248,214,104";
+    const g = sctx.createRadialGradient(14, 14, 0, 14, 14, 13);
+    g.addColorStop(0, isLtDark ? "rgba(255,244,186,0.98)" : "rgba(255,255,252,0.98)");
+    g.addColorStop(0.32, `rgba(${rgb},0.82)`);
+    g.addColorStop(0.68, `rgba(${rgb},0.24)`);
+    g.addColorStop(1, `rgba(${rgb},0)`);
+    sctx.fillStyle = g;
+    sctx.fillRect(0, 0, 28, 28);
+    if (isStar) {
+      sctx.save();
+      sctx.translate(14, 14);
+      sctx.beginPath();
+      sctx.moveTo(0, -10.5);
+      sctx.quadraticCurveTo(1.0, -1.0, 10.5, 0);
+      sctx.quadraticCurveTo(1.0, 1.0, 0, 10.5);
+      sctx.quadraticCurveTo(-1.0, 1.0, -10.5, 0);
+      sctx.quadraticCurveTo(-1.0, -1.0, 0, -10.5);
+      sctx.closePath();
+      sctx.fillStyle = isLtDark ? "#FFE8A4" : "#FFFFFF";
+      sctx.fill();
+      sctx.restore();
+    } else {
+      sctx.fillStyle = isLtDark ? "#FFD684" : "#FFFDF6";
+      sctx.beginPath();
+      sctx.arc(14, 14, 2.2, 0, Math.PI * 2);
+      sctx.fill();
+    }
+    cabDust.sprites[ck] = sc;
+    return sc;
+  }
+
   if (key.startsWith("wizard_")) {
     const isWzMid = key === "wizard_mid";
     const rgb = isWzMid ? "184,224,255" : "255,214,96";
@@ -2754,26 +3535,27 @@ function updateAndDrawCabinetDust(dt) {
   const curSurfAttr = document.documentElement.getAttribute("data-surface");
   const isSciFiCab = curSurfAttr === "scifi";
   const isWizardCab = curSurfAttr === "wizard";
+  const isLotrCab = curSurfAttr === "lotr";
   const baseKey = curThemeAttr === "midnight" ? "mid" : curThemeAttr === "dark" ? "dark" : "light";
-  const spriteKey = isSciFiCab ? `scifi_${baseKey}` : isWizardCab ? `wizard_${baseKey}` : baseKey;
+  const spriteKey = isSciFiCab ? `scifi_${baseKey}` : isWizardCab ? `wizard_${baseKey}` : isLotrCab ? `lotr_${baseKey}` : baseKey;
   const spriteDot = getDustSprite(spriteKey, false);
   const spriteStar = getDustSprite(spriteKey, true);
   const w = cabDust.w;
   const h = cabDust.h;
 
-  const isLightDust = baseKey === "light" && !isWizardCab;
+  const isLightDust = baseKey === "light" && !isWizardCab && !isLotrCab;
   ctx.save();
   ctx.globalCompositeOperation = isLightDust ? "source-over" : "lighter";
   for (let i = 0; i < cabDust.motes.length; i++) {
     const m = cabDust.motes[i];
-    m.t += m.speed * (isSciFiCab ? 1.45 : 1.0) * stepDt;
+    m.t += m.speed * (isSciFiCab || (isLotrCab && baseKey === "dark") ? 1.45 : 1.0) * stepDt;
     if (m.t > 1) {
       m.t -= 1;
       m.spread = (Math.random() * 2 - 1) * 0.98;
     }
 
-    // Sci-Fi & Phù thủy: hạt năng lượng / bụi phép thuật bay nhẹ từ đáy (Holo-Emitter / Chậu Tưởng Ký) lên trên!
-    const riseUp = isSciFiCab || isWizardCab;
+    // Sci-Fi, Phù thủy & Trung Địa: tàn lửa Mordor / đom đóm Anduin / bụi phép thuật bay ngược từ đáy lên!
+    const riseUp = isSciFiCab || isWizardCab || isLotrCab;
     const coneHalfW = riseUp ? w * (0.24 + m.t * 0.26) : w * (0.37 + m.t * 0.14);
     const sway = Math.sin(cabDust.clock * m.swayFreq + m.swayPhase) * (isSciFiCab ? m.swayAmp * 0.55 : m.swayAmp);
     const px = w * 0.5 + m.spread * coneHalfW + sway;
@@ -3770,7 +4552,28 @@ function updateAndDrawCabinetCat(dt) {
     const clothY = -ry * 1.36 + wyOff + Math.sin(cabCat.timer * 10.5) * 3.0;
     ctx.save();
     ctx.translate(clothX, clothY);
-    if (typeof isWizardSurface === "function" && isWizardSurface()) {
+    if (typeof isLotrSurface === "function" && isLotrSurface()) {
+      // Lọ ánh sáng Galadriel (Phial of Galadriel) phát sáng xanh bạc quét kính!
+      ctx.rotate(ws * (0.35 + Math.sin(cabCat.timer * 10.5) * 0.25));
+      ctx.fillStyle = "#D8F2FF";
+      ctx.strokeStyle = outlineCol;
+      ctx.lineWidth = 1.15;
+      ctx.beginPath();
+      ctx.moveTo(0, -4.6);
+      ctx.quadraticCurveTo(3.2, -1.0, 2.2, 3.6);
+      ctx.quadraticCurveTo(0, 5.2, -2.2, 3.6);
+      ctx.quadraticCurveTo(-3.2, -1.0, 0, -4.6);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = "#FFFFFF";
+      ctx.beginPath();
+      ctx.arc(0, 0.2, 1.5, 0, Math.PI * 2);
+      ctx.fill();
+      if (typeof drawNoriSparkle === "function") {
+        drawNoriSparkle(ctx, ws * 3.8, -3.2, 3.5, 0.95);
+      }
+    } else if (typeof isWizardSurface === "function" && isWizardSurface()) {
       const wp = getWizardPropPalette();
       ctx.rotate(ws * (0.45 + Math.sin(cabCat.timer * 10.5) * 0.34));
       // Đũa phép gỗ sồi chạm khắc + đầu đũa lóe bùa Scourgify
@@ -3823,8 +4626,14 @@ function updateAndDrawCabinetCat(dt) {
     if (typeof drawNoriWizardScarf === "function") {
       drawNoriWizardScarf(ctx, rx, ry, 0, outlineCol, cabCat.clock, true);
     }
+    if (typeof drawNoriLotrCloak === "function") {
+      drawNoriLotrCloak(ctx, rx, ry, 0, outlineCol, cabCat.clock, true);
+    }
     if (!cabGearDetached && typeof drawNoriWizardHat === "function") {
       drawNoriWizardHat(ctx, rx, ry, outlineCol, cabCat.clock, 0);
+    }
+    if (!cabGearDetached && typeof drawNoriLotrRing === "function") {
+      drawNoriLotrRing(ctx, rx, ry, outlineCol, cabCat.clock, 0);
     }
     // Quay lưng về phía màn hình (đẩy mở cửa / lau kính) + đuôi nhỏ ngoe nguẩy nhịp nhàng!
     const wag = isOpening
@@ -3893,8 +4702,14 @@ function updateAndDrawCabinetCat(dt) {
     if (typeof drawNoriWizardScarf === "function") {
       drawNoriWizardScarf(ctx, rx, ry, lookX, outlineCol, cabCat.clock, false);
     }
+    if (typeof drawNoriLotrCloak === "function") {
+      drawNoriLotrCloak(ctx, rx, ry, lookX, outlineCol, cabCat.clock, false);
+    }
     if (!cabGearDetached && typeof drawNoriWizardHat === "function") {
       drawNoriWizardHat(ctx, rx, ry, outlineCol, cabCat.clock, 0);
+    }
+    if (!cabGearDetached && typeof drawNoriLotrRing === "function") {
+      drawNoriLotrRing(ctx, rx, ry, outlineCol, cabCat.clock, 0);
     }
 
     // KHUÔN MẶT Y HỆT BÊN TỦ SÁCH (faceY = -ry * 1.14)
@@ -4273,7 +5088,35 @@ function updateAndDrawCabinetCat(dt) {
     if (mAlpha > 0.04) {
       ctx.save();
       ctx.globalAlpha = mAlpha;
-      if (typeof isWizardSurface === "function" && isWizardSurface()) {
+      if (typeof isLotrSurface === "function" && isLotrSurface()) {
+        // Con bướm đêm trắng phát sáng của Gandalf vỗ cánh trêu Nori!
+        const flap = Math.sin(cabCat.clock * 32) * 0.55;
+        const mg = ctx.createRadialGradient(mx, my, 0.5, mx, my, 9.0);
+        mg.addColorStop(0, "rgba(232, 248, 255, 0.92)");
+        mg.addColorStop(0.48, "rgba(154, 214, 255, 0.36)");
+        mg.addColorStop(1, "rgba(154, 214, 255, 0)");
+        ctx.fillStyle = mg;
+        ctx.beginPath();
+        ctx.arc(mx, my, 9.0, 0, Math.PI * 2);
+        ctx.fill();
+        [-1, 1].forEach((side) => {
+          ctx.save();
+          ctx.translate(mx + side * 1.4, my);
+          ctx.rotate(side * (-0.25 + flap));
+          ctx.fillStyle = "rgba(244, 250, 255, 0.94)";
+          ctx.strokeStyle = "rgba(96, 134, 178, 0.72)";
+          ctx.lineWidth = 0.7;
+          ctx.beginPath();
+          ctx.ellipse(side * 3.4, -1.0, 3.8, 2.2, side * -0.22, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+          ctx.restore();
+        });
+        ctx.fillStyle = "#5B6A7A";
+        ctx.beginPath();
+        ctx.ellipse(mx, my + 0.4, 1.1, 2.5, 0, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (typeof isWizardSurface === "function" && isWizardSurface()) {
         // Trái bóng Golden Snitch vàng có đôi cánh trắng vỗ phành phạch trêu Nori!
         const flap = Math.sin(cabCat.clock * 38) * 0.55;
         const mg = ctx.createRadialGradient(mx, my, 0.5, mx, my, 8.5);
@@ -9002,4 +9845,4 @@ document.getElementById("importFileInput").addEventListener("change", async (e) 
     showToast("File sao lưu không hợp lệ hoặc quá nặng với RAM trình duyệt.");
   }
 });
-/* tusach-tabs-v56 */
+/* tusach-tabs-v58 */

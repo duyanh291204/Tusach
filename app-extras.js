@@ -1215,13 +1215,23 @@ function drawNoriScene() {
   ctx.setTransform(nori.dpr, 0, 0, nori.dpr, 0, 0);
   ctx.clearRect(0, 0, w, h);
 
-  // 1. Bụi chạy phía sau (đổi thành bụi sao vàng phép thuật ở theme Phù thủy)
+  // 1. Bụi chạy phía sau (bụi sao phép thuật ở Phù thủy · tàn lửa Mordor / đom đóm Shire / ánh sao Rivendell ở Trung Địa)
   const isWzNori = isWizardSurface();
+  const isLtNori = isLotrSurface();
   const wzDustRgb = isWzNori ? getWizardPropPalette().magicRgb : "";
+  const ltDustRgb = isLtNori ? getLotrPropPalette().emberRgb : "";
   nori.particles.forEach((p) => {
     if (p.kind !== "dust") return;
     const a = Math.max(0, 1 - p.age / p.life);
-    if (isWzNori) {
+    if (isLtNori) {
+      ctx.fillStyle = `rgba(${ltDustRgb}, ${(a * 0.72).toFixed(2)})`;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.size * (0.52 + (1 - a) * 0.44), 0, Math.PI * 2);
+      ctx.fill();
+      if (a > 0.36 && typeof drawNoriSparkle === "function") {
+        drawNoriSparkle(ctx, p.x, p.y - 1.2, p.size * 0.66, a * 0.85);
+      }
+    } else if (isWzNori) {
       ctx.fillStyle = `rgba(${wzDustRgb}, ${(a * 0.65).toFixed(2)})`;
       ctx.beginPath();
       ctx.arc(p.x, p.y, p.size * (0.55 + (1 - a) * 0.45), 0, Math.PI * 2);
@@ -1325,9 +1335,11 @@ function drawNoriScene() {
   ctx.closePath();
   ctx.fill();
 
-  // Khăn choàng Hogwarts cho Nori khi ở theme Phù thủy
+  // Khăn choàng Hogwarts (Phù thủy) hoặc Áo choàng & Trâm lá Lórien (Trung Địa)
   if (isWizardSurface()) {
     drawNoriWizardScarf(ctx, rx, ry, faceShift, outlineCol, nori.clock, false);
+  } else if (isLotrSurface()) {
+    drawNoriLotrCloak(ctx, rx, ry, faceShift, outlineCol, nori.clock, false);
   }
 
   // 2 trái tim trên tay khi tung tim ("love")
@@ -1337,14 +1349,16 @@ function drawNoriScene() {
     drawNoriHeart(ctx, rx * 1.15, -ry * 1.24 - armWave, 3.2, outlineCol, ha);
   }
 
-  // Mũ ngủ nhỏ siêu cute khi ngủ vào ban đêm khuya (23h–5h), hoặc mũ phù thủy nhọn lúc thức ở theme Phù thủy!
+  // Mũ ngủ nhỏ siêu cute khi ngủ ban đêm (23h–5h), hoặc Mũ Phù thủy / Chiếc Nhẫn Chúa lúc thức!
   if (nori.sleepMix > 0.55 && isLateNightHour()) {
     const isWzCap = isWizardSurface();
+    const isLtCap = isLotrSurface();
     const wpCap = isWzCap ? getWizardPropPalette() : null;
+    const lpCap = isLtCap ? getLotrPropPalette() : null;
     ctx.save();
     ctx.translate(-1.5, -ry * 1.85);
     ctx.rotate(-0.18);
-    ctx.fillStyle = isWzCap ? wpCap.scarfA : "#5A7FD6";
+    ctx.fillStyle = isWzCap ? wpCap.scarfA : isLtCap ? lpCap.cloak : "#5A7FD6";
     ctx.strokeStyle = outlineCol;
     ctx.lineWidth = 1.45;
     ctx.beginPath();
@@ -1354,15 +1368,15 @@ function drawNoriScene() {
     ctx.closePath();
     ctx.fill();
     ctx.stroke();
-    if (isWzCap) {
-      ctx.fillStyle = wpCap.goldHi;
+    if (isWzCap || isLtCap) {
+      ctx.fillStyle = isWzCap ? wpCap.goldHi : lpCap.ringHi;
       ctx.beginPath();
       ctx.arc(-0.8, -2.1, 0.9, 0, Math.PI * 2);
       ctx.arc(2.6, -2.5, 0.7, 0, Math.PI * 2);
       ctx.fill();
     }
     // Cục bông trắng / vàng đầu mũ
-    ctx.fillStyle = isWzCap ? wpCap.gold : "#FFFFFF";
+    ctx.fillStyle = isWzCap ? wpCap.gold : isLtCap ? lpCap.ring : "#FFFFFF";
     ctx.beginPath();
     ctx.arc(7.6, -3.4, 2.0, 0, Math.PI * 2);
     ctx.fill();
@@ -1370,6 +1384,8 @@ function drawNoriScene() {
     ctx.restore();
   } else if (isWizardSurface() && !gearDetached) {
     drawNoriWizardHat(ctx, rx, ry, outlineCol, nori.clock, 0);
+  } else if (isLotrSurface() && !gearDetached) {
+    drawNoriLotrRing(ctx, rx, ry, outlineCol, nori.clock, 0);
   }
 
   // PASS 4: KHUÔN MẶT NORI BIỂU CẢM
@@ -2319,12 +2335,13 @@ function getExactNoriPalette() {
 }
 
 // Vẽ con mèo Nori chuẩn 1:1 theo nori.js (tỷ lệ rx=16.6, ry=9.7, nét 4.2, đứng đủ 4 chân!)
-let _noriSurfCache = { surf: "", theme: "", scifiPal: null, wizardPal: null };
+let _noriSurfCache = { surf: "", theme: "", scifiPal: null, wizardPal: null, lotrPal: null };
 window._syncNoriSurfaceCache = function () {
   _noriSurfCache.surf = window._cachedSurface || document.documentElement.getAttribute("data-surface") || "classic";
   _noriSurfCache.theme = window._cachedTheme || document.documentElement.getAttribute("data-theme") || "light";
   _noriSurfCache.scifiPal = null;
   _noriSurfCache.wizardPal = null;
+  _noriSurfCache.lotrPal = null;
 };
 function _ensureNoriSurfCache() {
   if (!_noriSurfCache.surf) window._syncNoriSurfaceCache();
@@ -2759,7 +2776,8 @@ function drawNoriDroppedGear(ctx, opts) {
   if (!gear || gear.mix <= 0.005) return;
   const isSf = isSciFiSurface();
   const isWz = isWizardSurface();
-  if (!isSf && !isWz) return;
+  const isLt = isLotrSurface();
+  if (!isSf && !isWz && !isLt) return;
 
   const t = Math.max(0, Math.min(1, gear.mix));
   const dir = gear.dir || 1;
@@ -2827,6 +2845,49 @@ function drawNoriDroppedGear(ctx, opts) {
     ctx.translate(px, py);
     ctx.rotate(rot);
     drawNoriWizardHatShape(ctx, outlineCol);
+    ctx.restore();
+    return;
+  }
+
+  if (isLt) {
+    // Chiếc Nhẫn Chúa trượt khỏi đầu, nảy cọc cọc rồi nằm nghiêng phát sáng chữ lửa bên cạnh Nori!
+    const lp = getLotrPropPalette();
+    const sx = headX;
+    const sy = headY - 1.2;
+    const ex = Math.max(16, Math.min(canvasW - 16, catX + dir * 24.5));
+    const ey = groundY - 2.6;
+    const startRot = -0.10;
+    const restRot = dir * 0.24;
+    const px = returning ? sx + (ex - sx) * smoothU : sx + (ex - sx) * t;
+    const py = returning
+      ? sy + (ey - sy) * smoothU - Math.sin(smoothU * Math.PI) * 8.4
+      : sy + (ey - sy) * (t * t) - Math.sin(t * Math.PI) * 9.5 - bHop;
+    const rot = returning
+      ? startRot + (restRot - startRot) * smoothU - Math.sin(smoothU * Math.PI) * dir * 0.35
+      : startRot + (restRot - startRot) * t + Math.sin(t * Math.PI) * dir * 0.55 + bWobble;
+
+    if (t > 0.25) {
+      const auraA = Math.min(1, (t - 0.25) / 0.75);
+      ctx.save();
+      const rg = ctx.createRadialGradient(px, groundY - 1.2, 1, px, groundY - 1.2, 11.5);
+      rg.addColorStop(0, `rgba(${lp.emberRgb}, ${(0.42 * auraA).toFixed(2)})`);
+      rg.addColorStop(1, `rgba(${lp.emberRgb}, 0)`);
+      ctx.fillStyle = rg;
+      ctx.beginPath();
+      ctx.ellipse(px, groundY - 1.0, 11.5, 4.2, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = `rgba(0, 0, 0, ${(0.28 * auraA).toFixed(2)})`;
+      ctx.beginPath();
+      ctx.ellipse(px, groundY + 0.6, 7.6 * (0.65 + 0.35 * t), 1.5, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    ctx.save();
+    ctx.translate(px, py);
+    ctx.rotate(rot);
+    drawNoriLotrRingShape(ctx, outlineCol, clock, true);
     ctx.restore();
   }
 }
@@ -3028,6 +3089,349 @@ function drawWizardSpellDesk(ctx, lx, ly, clock, leftSlap = 0, rightSlap = 0, is
   ctx.restore();
 }
 
+// =========================================================================
+// PHỤ KIỆN TRUNG ĐỊA (LORD OF THE RINGS): ÁO CHOÀNG LÓRIEN · NHẪN CHÚA ĐỘI ĐẦU · CẦU PALANTÍR
+// =========================================================================
+function isLotrSurface() {
+  return _ensureNoriSurfCache().surf === "lotr";
+}
+
+function getLotrPropPalette() {
+  const c = _ensureNoriSurfCache();
+  if (c.lotrPal) return c.lotrPal;
+  const th = c.theme || "light";
+  const isMid = th === "midnight";
+  const isDark = th === "dark";
+  c.lotrPal = {
+    isMid,
+    isDark,
+    cloak: isMid ? "#1C3554" : isDark ? "#263B2B" : "#2D5A3D",
+    cloakShade: isMid ? "#102038" : isDark ? "#17261B" : "#1D3E28",
+    cloakTrim: isMid ? "#B8D6F4" : isDark ? "#D99434" : "#CFA144",
+    leaf: isMid ? "#63C7A8" : isDark ? "#3FA36C" : "#388E56",
+    leafHi: isMid ? "#D8F6EE" : "#A6EBC0",
+    ring: isMid ? "#D6E8FA" : "#F0BC3E",
+    ringHi: isMid ? "#FFFFFF" : "#FFF8C6",
+    ringDark: isMid ? "#6E8EB4" : "#9E6A12",
+    runeGlow: isDark ? "#FF6418" : isMid ? "#78C2FF" : "#F5A623",
+    emberRgb: isDark ? "255, 118, 42" : isMid ? "184, 224, 255" : "245, 206, 98",
+    parchment: isMid ? "#E2E9F2" : "#F4E8CA",
+    parchmentEdge: isMid ? "#8FA7C6" : "#B6965E",
+    palantirDark: isDark ? "#14090A" : isMid ? "#0B162C" : "#1B1E28",
+    palantirGlow: isDark ? "255, 96, 28" : isMid ? "132, 200, 255" : "245, 188, 86",
+    lembas: "#E8C67B",
+    lembasEdge: "#A87B32",
+    chestWood: isDark ? "#3B2216" : "#5D371D",
+    packLeather: isMid ? "#32435C" : "#6B4526",
+    packDark: isMid ? "#1E2B3E" : "#442B16",
+  };
+  return c.lotrPal;
+}
+
+// Áo choàng Lórien xanh rêu (hoặc xanh bạc Rivendell ở Xanh đêm) cài Trâm Chiếc Lá Lórien ngay cổ Nori!
+function drawNoriLotrCloak(ctx, rx, ry, faceShift, outlineCol, clock = 0, backView = false) {
+  if (!isLotrSurface()) return;
+  const lp = getLotrPropPalette();
+  const yNeck = -ry * 0.44;
+  const xHalf = rx * 0.96;
+  const shift = backView ? 0 : faceShift * 0.45;
+  const sway = Math.sin(clock * 4.4) * 0.7;
+
+  ctx.save();
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
+
+  if (backView) {
+    // Góc quay lưng: Tấm áo choàng Lórien rủ rộng phủ lưng + viền lá mảnh bay nhẹ!
+    ctx.fillStyle = lp.cloak;
+    ctx.strokeStyle = outlineCol;
+    ctx.lineWidth = 1.3;
+    ctx.beginPath();
+    ctx.moveTo(-xHalf * 0.88, yNeck - 1.2);
+    ctx.quadraticCurveTo(0, yNeck + 2.0, xHalf * 0.88, yNeck - 1.2);
+    ctx.quadraticCurveTo(xHalf * 1.04 + sway * 0.5, yNeck + 4.4, xHalf * 0.78 + sway * 0.6, yNeck + 7.2);
+    ctx.quadraticCurveTo(0, yNeck + 8.6, -xHalf * 0.78 + sway * 0.4, yNeck + 7.2);
+    ctx.quadraticCurveTo(-xHalf * 1.04 + sway * 0.3, yNeck + 4.4, -xHalf * 0.88, yNeck - 1.2);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Đường viền thêu Tiên tộc mảnh ở gấu áo choàng
+    ctx.strokeStyle = lp.cloakTrim;
+    ctx.lineWidth = 0.85;
+    ctx.beginPath();
+    ctx.moveTo(-xHalf * 0.68 + sway * 0.4, yNeck + 5.8);
+    ctx.quadraticCurveTo(0, yNeck + 7.2, xHalf * 0.68 + sway * 0.5, yNeck + 5.8);
+    ctx.stroke();
+    ctx.restore();
+    return;
+  }
+
+  // Hai vạt cổ áo choàng Lórien ôm vai & khép vào giữa cổ
+  ctx.fillStyle = lp.cloak;
+  ctx.strokeStyle = outlineCol;
+  ctx.lineWidth = 1.25;
+  ctx.beginPath();
+  ctx.moveTo(-xHalf * 0.92, yNeck - 1.8);
+  ctx.quadraticCurveTo(-xHalf * 0.42 + shift * 0.5, yNeck + 1.4, shift, yNeck + 2.1);
+  ctx.quadraticCurveTo(xHalf * 0.42 + shift * 0.5, yNeck + 1.4, xHalf * 0.92, yNeck - 1.8);
+  ctx.lineTo(xHalf * 0.96, yNeck + 2.6);
+  ctx.quadraticCurveTo(xHalf * 0.48 + shift * 0.4, yNeck + 5.6, shift + 2.4, yNeck + 3.4);
+  ctx.lineTo(shift, yNeck + 4.6);
+  ctx.lineTo(shift - 2.4, yNeck + 3.4);
+  ctx.quadraticCurveTo(-xHalf * 0.48 + shift * 0.4, yNeck + 5.6, -xHalf * 0.96, yNeck + 2.6);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+
+  // Viền thêu vàng đồng / bạc Mithril mảnh dọc mép áo choàng
+  ctx.strokeStyle = lp.cloakTrim;
+  ctx.lineWidth = 0.78;
+  ctx.beginPath();
+  ctx.moveTo(-xHalf * 0.82, yNeck + 1.8);
+  ctx.quadraticCurveTo(-xHalf * 0.42 + shift * 0.4, yNeck + 4.2, shift - 2.2, yNeck + 2.7);
+  ctx.moveTo(xHalf * 0.82, yNeck + 1.8);
+  ctx.quadraticCurveTo(xHalf * 0.42 + shift * 0.4, yNeck + 4.2, shift + 2.2, yNeck + 2.7);
+  ctx.stroke();
+
+  // Trâm Chiếc Lá Lórien (Leaf of Lórien) xanh ngọc viền bạc cài ngay chính giữa cổ áo!
+  const bx = shift;
+  const by = yNeck + 2.7;
+  ctx.save();
+  ctx.translate(bx, by);
+  ctx.rotate(0.22 + sway * 0.04);
+  ctx.fillStyle = lp.leaf;
+  ctx.strokeStyle = lp.cloakTrim;
+  ctx.lineWidth = 1.05;
+  ctx.beginPath();
+  ctx.moveTo(0, -2.8);
+  ctx.quadraticCurveTo(3.1, -0.4, 0, 3.1);
+  ctx.quadraticCurveTo(-3.1, -0.4, 0, -2.8);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+
+  // Gân lá bạc tinh tế ở giữa trâm
+  ctx.strokeStyle = lp.leafHi;
+  ctx.lineWidth = 0.75;
+  ctx.beginPath();
+  ctx.moveTo(0, -1.8);
+  ctx.lineTo(0, 2.0);
+  ctx.stroke();
+  ctx.restore();
+
+  ctx.restore();
+}
+
+// Hình dáng Chiếc Nhẫn Chúa (The One Ring) đội trên đầu Nori như chiếc vương miện nhỏ phát sáng chữ lửa!
+function drawNoriLotrRingShape(ctx, outlineCol, clock = 0, isDropped = false) {
+  const lp = getLotrPropPalette();
+  const pulse = 0.72 + 0.28 * Math.sin(clock * 4.6);
+
+  ctx.save();
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
+
+  // 1. Quầng hào quang dịu tỏa quanh Chiếc Nhẫn (rực cam lửa ở Mordor, vàng ấm ở Shire, bạc sao ở Rivendell)
+  const glowR = isDropped ? 11.5 : 10.2;
+  const rg = ctx.createRadialGradient(0, -2.6, 1.5, 0, -2.6, glowR);
+  rg.addColorStop(0, `rgba(${lp.emberRgb}, ${(lp.isDark ? 0.56 : 0.36) * pulse})`);
+  rg.addColorStop(0.55, `rgba(${lp.emberRgb}, ${(lp.isDark ? 0.22 : 0.14) * pulse})`);
+  rg.addColorStop(1, `rgba(${lp.emberRgb}, 0)`);
+  ctx.fillStyle = rg;
+  ctx.beginPath();
+  ctx.ellipse(0, -2.6, glowR, glowR * 0.62, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  // 2. Nửa vòng sau của chiếc nhẫn (tạo cảm giác vòng nhẫn 3D đội chụp lên đỉnh đầu)
+  ctx.strokeStyle = outlineCol;
+  ctx.lineWidth = 4.6;
+  ctx.beginPath();
+  ctx.ellipse(0, -2.4, 7.6, 3.1, 0, Math.PI, Math.PI * 2);
+  ctx.stroke();
+
+  ctx.strokeStyle = lp.ringDark;
+  ctx.lineWidth = 2.6;
+  ctx.beginPath();
+  ctx.ellipse(0, -2.4, 7.6, 3.1, 0, Math.PI, Math.PI * 2);
+  ctx.stroke();
+
+  // 3. Thân vòng trước dày khối vàng bóng (hoặc bạc Nenya ở Xanh đêm)
+  const bandG = ctx.createLinearGradient(-8, -5, 8, 1);
+  bandG.addColorStop(0, lp.ringDark);
+  bandG.addColorStop(0.28, lp.ring);
+  bandG.addColorStop(0.52, lp.ringHi);
+  bandG.addColorStop(0.78, lp.ring);
+  bandG.addColorStop(1, lp.ringDark);
+
+  ctx.strokeStyle = outlineCol;
+  ctx.lineWidth = 5.4;
+  ctx.beginPath();
+  ctx.ellipse(0, -1.8, 7.8, 3.3, 0, 0, Math.PI);
+  ctx.stroke();
+
+  ctx.strokeStyle = bandG;
+  ctx.lineWidth = 3.3;
+  ctx.beginPath();
+  ctx.ellipse(0, -1.8, 7.8, 3.3, 0, 0, Math.PI);
+  ctx.stroke();
+
+  // Viền sáng specular mảnh lướt trên thân nhẫn
+  ctx.strokeStyle = lp.ringHi;
+  ctx.globalAlpha = 0.85;
+  ctx.lineWidth = 0.85;
+  ctx.beginPath();
+  ctx.ellipse(0, -2.5, 6.2, 2.2, 0, 0.22 * Math.PI, 0.78 * Math.PI);
+  ctx.stroke();
+  ctx.globalAlpha = 1;
+
+  // 4. Nét chữ lửa Tengwar phát sáng dọc mặt trước Chiếc Nhẫn (rực cháy nhất ở Mordor / Đèn bàn!)
+  ctx.strokeStyle = lp.runeGlow;
+  ctx.lineWidth = lp.isDark ? 1.15 : 0.85;
+  ctx.globalAlpha = lp.isDark ? (0.72 + 0.28 * pulse) : (0.45 + 0.30 * pulse);
+  ctx.beginPath();
+  ctx.moveTo(-4.8, -0.3); ctx.quadraticCurveTo(-3.4, 0.8, -2.2, 0.2);
+  ctx.moveTo(-1.1, 0.9); ctx.quadraticCurveTo(0.1, 1.5, 1.3, 0.8);
+  ctx.moveTo(2.4, 0.2); ctx.quadraticCurveTo(3.6, 0.7, 4.7, -0.3);
+  ctx.stroke();
+  ctx.globalAlpha = 1;
+
+  // Tia lấp lánh nhỏ cạnh viền nhẫn
+  if (typeof drawNoriSparkle === "function") {
+    drawNoriSparkle(ctx, -6.2, -4.4, 2.0 + pulse * 0.55, 0.88);
+  }
+
+  ctx.restore();
+}
+
+// Chiếc Nhẫn Chúa đội hơi nghiêng cực ngầu trên đầu Nori giữa 2 tai!
+function drawNoriLotrRing(ctx, rx, ry, outlineCol, clock = 0, tiltExtra = 0) {
+  if (!isLotrSurface()) return;
+  const bob = Math.sin(clock * 3.1) * 0.45;
+  const sway = Math.sin(clock * 2.4) * 0.035;
+  ctx.save();
+  ctx.translate(-0.4, -ry * 1.88 + bob);
+  ctx.rotate(-0.09 + sway + tiltExtra);
+  drawNoriLotrRingShape(ctx, outlineCol, clock, false);
+  ctx.restore();
+}
+
+// Bàn săn kèo Trung Địa: Cuộn Bản đồ Trung Địa mở rộng + Quả cầu Palantír đá đen phát sáng!
+function drawLotrPalantirDesk(ctx, lx, ly, clock, leftSlap = 0, rightSlap = 0, isCeleb = false) {
+  const lp = getLotrPropPalette();
+  const pulse = 0.72 + 0.28 * Math.sin(clock * 6.4);
+
+  ctx.save();
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
+
+  // 1. Cuộn Bản đồ Trung Địa trải trên bàn (2 đầu cuộn gỗ + giấy da vẽ dãy núi & đường hành trình)
+  ctx.fillStyle = lp.parchment;
+  ctx.strokeStyle = "#241911";
+  ctx.lineWidth = 1.15;
+  ctx.beginPath();
+  ctx.moveTo(lx - 6.2, ly - 0.8);
+  ctx.lineTo(lx - 4.4, ly - 5.4);
+  ctx.lineTo(lx + 11.2, ly - 5.4);
+  ctx.lineTo(lx + 12.8, ly - 0.8);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+
+  // Hai trục cuộn gỗ 2 bên mép bản đồ
+  ctx.fillStyle = lp.chestWood;
+  ctx.fillRect(lx - 6.8, ly - 5.6, 2.0, 5.2);
+  ctx.fillRect(lx + 11.2, ly - 5.6, 2.0, 5.2);
+
+  // Dãy núi răng cưa mini & đường chấm đỏ dẫn tới Mordor trên bản đồ
+  ctx.strokeStyle = lp.parchmentEdge;
+  ctx.lineWidth = 0.85;
+  ctx.beginPath();
+  ctx.moveTo(lx - 2.6, ly - 2.4);
+  ctx.lineTo(lx - 1.0, ly - 4.3);
+  ctx.lineTo(lx + 0.6, ly - 2.4);
+  ctx.lineTo(lx + 2.2, ly - 4.1);
+  ctx.lineTo(lx + 3.8, ly - 2.4);
+  ctx.stroke();
+
+  ctx.strokeStyle = lp.isDark ? "#E65A1A" : "#9E3A24";
+  ctx.lineWidth = 0.85;
+  ctx.setLineDash([1.4, 1.4]);
+  ctx.beginPath();
+  ctx.moveTo(lx - 2.2, ly - 1.6);
+  ctx.quadraticCurveTo(lx + 3.2, ly - 2.8, lx + 9.4, ly - 1.8);
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  // 2. Quả cầu Palantír đá obsidian đặt trên chân đế cổ bên phải bản đồ
+  const orbX = lx + 16.6;
+  const orbY = ly - 8.8;
+
+  // Chân đế chạm khắc 3 móng giữ cầu Palantír
+  ctx.fillStyle = lp.isMid ? "#283B5A" : "#3A312B";
+  ctx.strokeStyle = "#181310";
+  ctx.lineWidth = 1.0;
+  ctx.beginPath();
+  ctx.moveTo(orbX - 3.6, ly - 0.6);
+  ctx.lineTo(orbX - 2.2, ly - 4.4);
+  ctx.lineTo(orbX + 2.2, ly - 4.4);
+  ctx.lineTo(orbX + 3.6, ly - 0.6);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+
+  // Hào quang phát ra từ quả cầu Palantír
+  const glowR = isCeleb ? 11.2 : 9.2;
+  const og = ctx.createRadialGradient(orbX, orbY, 1, orbX, orbY, glowR);
+  og.addColorStop(0, `rgba(${lp.palantirGlow}, ${(0.56 * pulse).toFixed(3)})`);
+  og.addColorStop(0.55, `rgba(${lp.palantirGlow}, ${(0.22 * pulse).toFixed(3)})`);
+  og.addColorStop(1, `rgba(${lp.palantirGlow}, 0)`);
+  ctx.fillStyle = og;
+  ctx.beginPath();
+  ctx.arc(orbX, orbY, glowR, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Thân cầu obsidian đen bóng
+  const ballG = ctx.createRadialGradient(orbX - 1.8, orbY - 1.8, 0.6, orbX, orbY, 5.2);
+  ballG.addColorStop(0, lp.isDark ? "#522018" : lp.isMid ? "#2E4D7A" : "#444A5E");
+  ballG.addColorStop(0.55, lp.palantirDark);
+  ballG.addColorStop(1, "#070607");
+  ctx.fillStyle = ballG;
+  ctx.strokeStyle = lp.cloakTrim;
+  ctx.lineWidth = 0.95;
+  ctx.beginPath();
+  ctx.arc(orbX, orbY, 4.9, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+
+  // Luồng lửa / Con Mắt rực sáng hoặc sương tiên tri xoáy bên trong quả cầu Palantír!
+  const flare = isCeleb || leftSlap > 0.25 || rightSlap > 0.25 ? 1.25 : 1.0;
+  ctx.fillStyle = lp.isDark ? "#FF7E24" : lp.isMid ? "#9CD4FF" : "#FFD56B";
+  ctx.globalAlpha = Math.min(1, (0.72 + 0.25 * pulse) * flare);
+  ctx.beginPath();
+  ctx.ellipse(orbX, orbY, 2.3 * flare, 1.35 * flare, 0, 0, Math.PI * 2);
+  ctx.fill();
+  if (lp.isDark) {
+    // Khe đồng tử dọc nhỏ rực lửa đặc trưng Palantír của Mordor
+    ctx.fillStyle = "#1C0805";
+    ctx.fillRect(orbX - 0.38, orbY - 1.35, 0.76, 2.7);
+  }
+  ctx.globalAlpha = 1;
+
+  // Điểm bắt sáng pha lê trên mặt cầu
+  ctx.fillStyle = "rgba(255, 255, 255, 0.78)";
+  ctx.beginPath();
+  ctx.arc(orbX - 1.7, orbY - 1.8, 1.0, 0, Math.PI * 2);
+  ctx.fill();
+
+  if (isCeleb && typeof drawNoriSparkle === "function") {
+    drawNoriSparkle(ctx, orbX - 2, ly - 17 - (clock * 8) % 6, 2.8, 0.94);
+    drawNoriSparkle(ctx, lx + 3, ly - 14 - (clock * 7 + 3) % 6, 2.3, 0.86);
+  }
+
+  ctx.restore();
+}
+
 
 function drawExactNoriBase(ctx, opts) {
   const {
@@ -3100,10 +3504,13 @@ function drawExactNoriBase(ctx, opts) {
   ctx.closePath();
   ctx.fill();
 
-  // Khăn choàng & Mũ phù thủy Hogwarts đồng bộ cho mọi Nori (Hạn mức, Săn kèo, Ăn mừng, Soi kính, Xoa đầu)
+  // Khăn choàng & Mũ phù thủy (Phù thủy) hoặc Áo choàng Lórien & Nhẫn Chúa đội đầu (Trung Địa)
   if (isWizardSurface()) {
     drawNoriWizardScarf(ctx, rx, ry, faceShift, outlineCol, clkNow, false);
     if (!skipHat) drawNoriWizardHat(ctx, rx, ry, outlineCol, clkNow, 0);
+  } else if (isLotrSurface()) {
+    drawNoriLotrCloak(ctx, rx, ry, faceShift, outlineCol, clkNow, false);
+    if (!skipHat) drawNoriLotrRing(ctx, rx, ry, outlineCol, clkNow, 0);
   }
 
   // Khuôn mặt y hệt nori.js
@@ -3267,15 +3674,19 @@ function drawExactSleepingNori(ctx, opts) {
 
   if (isWizardSurface()) {
     drawNoriWizardScarf(ctx, rx, ry, 0, outlineCol, clock, false);
+  } else if (isLotrSurface()) {
+    drawNoriLotrCloak(ctx, rx, ry, 0, outlineCol, clock, false);
   }
 
-  // Mũ ngủ xanh kèm cục bông trắng (hoặc mũ ngủ phù thủy sao vàng ở theme Phù thủy)
+  // Mũ ngủ xanh kèm cục bông trắng (hoặc mũ ngủ phù thủy / mũ ngủ xanh rêu Trung Địa)
   const isWzSleep = isWizardSurface();
+  const isLtSleep = isLotrSurface();
   const wpSl = isWzSleep ? getWizardPropPalette() : null;
+  const lpSl = isLtSleep ? getLotrPropPalette() : null;
   ctx.save();
   ctx.translate(-1.5, -ry * 1.85);
   ctx.rotate(-0.18);
-  ctx.fillStyle = isWzSleep ? wpSl.scarfA : "#5A7FD6";
+  ctx.fillStyle = isWzSleep ? wpSl.scarfA : isLtSleep ? lpSl.cloak : "#5A7FD6";
   ctx.strokeStyle = outlineCol;
   ctx.lineWidth = 1.45;
   ctx.beginPath();
@@ -3285,14 +3696,14 @@ function drawExactSleepingNori(ctx, opts) {
   ctx.closePath();
   ctx.fill();
   ctx.stroke();
-  if (isWzSleep) {
-    ctx.fillStyle = wpSl.goldHi;
+  if (isWzSleep || isLtSleep) {
+    ctx.fillStyle = isWzSleep ? wpSl.goldHi : lpSl.ringHi;
     ctx.beginPath();
     ctx.arc(-0.8, -2.1, 0.9, 0, Math.PI * 2);
     ctx.arc(2.6, -2.5, 0.7, 0, Math.PI * 2);
     ctx.fill();
   }
-  ctx.fillStyle = isWzSleep ? wpSl.gold : "#FFFFFF";
+  ctx.fillStyle = isWzSleep ? wpSl.gold : isLtSleep ? lpSl.ring : "#FFFFFF";
   ctx.beginPath();
   ctx.arc(7.6, -3.4, 2.0, 0, Math.PI * 2);
   ctx.fill();
@@ -3724,6 +4135,39 @@ function smoothstep01(edge0, edge1, x) {
 }
 
 function drawGoldCoinMini(ctx, x, y, r, outlineCol, flatY = 0.82) {
+  if (isLotrSurface()) {
+    // Đồng vàng Người Lùn Erebor khắc đỉnh Cô Sơn (Lonely Mountain) & tia sao Arkenstone
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.fillStyle = "#8C5D12";
+    ctx.strokeStyle = outlineCol;
+    ctx.lineWidth = Math.max(1.05, r * 0.24);
+    ctx.beginPath();
+    ctx.ellipse(0, r * 0.24, r, r * flatY, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    const grad = ctx.createLinearGradient(-r, -r, r, r);
+    grad.addColorStop(0, "#FFF7BC");
+    grad.addColorStop(0.46, "#F0B938");
+    grad.addColorStop(1, "#A86E14");
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.ellipse(0, 0, r, r * flatY, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // Đỉnh núi Erebor nhỏ dập nổi giữa đồng xu
+    ctx.strokeStyle = "rgba(116, 68, 10, 0.78)";
+    ctx.lineWidth = Math.max(0.7, r * 0.16);
+    ctx.beginPath();
+    ctx.moveTo(-r * 0.44, r * 0.24 * flatY);
+    ctx.lineTo(0, -r * 0.36 * flatY);
+    ctx.lineTo(r * 0.44, r * 0.24 * flatY);
+    ctx.stroke();
+    ctx.restore();
+    return;
+  }
   if (isWizardSurface()) {
     // Đồng vàng Galleon nhà băng Gringotts khắc viền cổ & ngôi sao 4 cánh
     ctx.save();
@@ -3828,6 +4272,30 @@ function drawGoldCoinMini(ctx, x, y, r, outlineCol, flatY = 0.82) {
 
 function drawCashBillMini(ctx, x, y, w, h, rot, outlineCol, alpha = 1) {
   if (alpha <= 0.02) return;
+  if (isLotrSurface()) {
+    // Tờ bản đồ / khế ước kho báu Erebor bọc lá Mallorn nhỏ!
+    const lp = getLotrPropPalette();
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.translate(x, y);
+    ctx.rotate(rot);
+    const hw = w * 0.5, hh = h * 0.5;
+    ctx.fillStyle = lp.parchment;
+    ctx.strokeStyle = outlineCol;
+    ctx.lineWidth = 1.05;
+    ctx.beginPath();
+    ctx.roundRect(-hw, -hh, w, h, 1.2);
+    ctx.fill();
+    ctx.stroke();
+    // Khắc vòng Nhẫn vàng mảnh giữa tờ khế ước
+    ctx.strokeStyle = lp.ring;
+    ctx.lineWidth = 1.0;
+    ctx.beginPath();
+    ctx.arc(0, 0, Math.min(2.1, hh * 0.58), 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+    return;
+  }
   if (isWizardSurface()) {
     // Thư cú Hogwarts bằng giấy da cừu niêm phong sáp đỏ!
     const wp = getWizardPropPalette();
@@ -3917,6 +4385,60 @@ function drawCashBillMini(ctx, x, y, w, h, rot, outlineCol, alpha = 1) {
 // Sấp tiền xanh cột đai giấy vàng kem (dùng trên đầu bé mèo 0–50% & khi cầm đếm tiền)
 function drawCashBundleMini(ctx, x, y, rot, outlineCol, scale = 1, alpha = 1) {
   if (alpha <= 0.01) return;
+  if (isLotrSurface()) {
+    // Rương kho báu Erebor đầy ắp vàng rồng Smaug & viên ngọc Arkenstone lấp lánh trên đầu Nori (< 50%)!
+    const lp = getLotrPropPalette();
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.translate(x, y);
+    ctx.rotate(rot);
+    ctx.scale(scale, scale);
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+
+    // Đống vàng + Viên ngọc Arkenstone nhô khỏi nắp rương mở hé
+    ctx.fillStyle = "#F0BC3A";
+    ctx.strokeStyle = outlineCol;
+    ctx.lineWidth = 1.1;
+    ctx.beginPath();
+    ctx.arc(-4.2, -3.2, 2.5, 0, Math.PI * 2);
+    ctx.arc(4.2, -3.1, 2.4, 0, Math.PI * 2);
+    ctx.arc(0, -4.0, 2.9, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // Viên ngọc trắng xanh Arkenstone giữa đống vàng
+    ctx.fillStyle = "#E4F7FF";
+    ctx.beginPath();
+    ctx.moveTo(0, -7.2);
+    ctx.lineTo(2.4, -4.4);
+    ctx.lineTo(0, -2.0);
+    ctx.lineTo(-2.4, -4.4);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Thân rương gỗ nẹp đồng Erebor
+    ctx.fillStyle = lp.chestWood;
+    ctx.strokeStyle = outlineCol;
+    ctx.lineWidth = 1.35;
+    ctx.beginPath();
+    ctx.roundRect(-8.8, -2.8, 17.6, 7.6, 1.8);
+    ctx.fill();
+    ctx.stroke();
+
+    // 2 đai nẹp vàng đồng & ổ khóa giữa rương
+    ctx.fillStyle = lp.ring;
+    ctx.fillRect(-6.0, -2.6, 2.0, 7.2);
+    ctx.fillRect(4.0, -2.6, 2.0, 7.2);
+    ctx.strokeStyle = outlineCol;
+    ctx.lineWidth = 0.85;
+    ctx.fillRect(-1.8, -2.2, 3.6, 3.2);
+    ctx.strokeRect(-1.8, -2.2, 3.6, 3.2);
+
+    ctx.restore();
+    return;
+  }
   if (isWizardSurface()) {
     // Xấp thư nhập học Hogwarts giấy da cừu buộc ruy-băng đỏ & con dấu sáp vàng-đỏ!
     const wp = getWizardPropPalette();
@@ -4161,6 +4683,48 @@ function drawSparseBillsBed(ctx, cx, baseY, mix, outlineCol, clock = 0, layer = 
 function drawLeatherWalletMini(ctx, x, y, rot, outlineCol, scale = 1, alpha = 1) {
   if (alpha <= 0.02 || scale <= 0.05) return;
   const effScale = Math.max(0.32, scale);
+  if (isLotrSurface()) {
+    // Túi hành lý da Hobbit rỗng tuếch (>= 100% hạn mức — dốc ngược rớt tro tàn Mordor!)
+    const lp = getLotrPropPalette();
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.translate(x, y);
+    ctx.rotate(rot);
+    ctx.scale(effScale, effScale);
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+
+    // Nắp túi hành lý mở rỗng bên trên
+    ctx.fillStyle = lp.packDark;
+    ctx.strokeStyle = outlineCol;
+    ctx.lineWidth = 1.35;
+    ctx.beginPath();
+    ctx.moveTo(-7.6, -4.4);
+    ctx.lineTo(-9.0, -8.2);
+    ctx.quadraticCurveTo(0, -6.8, 9.0, -8.2);
+    ctx.lineTo(7.6, -4.4);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Thân ba-lô / túi hành lý da Hobbit xẹp lép
+    ctx.fillStyle = lp.packLeather;
+    ctx.beginPath();
+    ctx.roundRect(-8.6, -4.6, 17.2, 9.4, 3.0);
+    ctx.fill();
+    ctx.stroke();
+
+    // Hai dây đai da khóa đồng cài phía trước túi
+    ctx.fillStyle = lp.packDark;
+    ctx.fillRect(-5.6, -4.4, 2.2, 8.8);
+    ctx.fillRect(3.4, -4.4, 2.2, 8.8);
+    ctx.fillStyle = lp.ring;
+    ctx.fillRect(-5.9, -0.4, 2.8, 2.0);
+    ctx.fillRect(3.1, -0.4, 2.8, 2.0);
+
+    ctx.restore();
+    return;
+  }
   if (isWizardSurface()) {
     // Túi da rút dây Gringotts trống rỗng!
     const wp = getWizardPropPalette();
@@ -4352,6 +4916,52 @@ function drawThinCashMini(ctx, x, y, rot, outlineCol, scale = 1, alpha = 1, flut
   if (alpha <= 0.02 || scale <= 0.05) return;
   const effScale = Math.max(0.32, scale);
   const flap = Math.sin(flutter) * 0.9;
+  if (isLotrSurface()) {
+    // Gói bánh mì Tiên Lembas bọc lá xanh Mallorn buộc dây bạc (mốc 50%–99% — ăn dè cầm hơi!)
+    const lp = getLotrPropPalette();
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.translate(x, y);
+    ctx.rotate(rot);
+    ctx.scale(effScale, effScale);
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+
+    // Lá Mallorn xanh gập gói hình thoi/chữ nhật mềm
+    ctx.fillStyle = lp.leaf;
+    ctx.strokeStyle = outlineCol;
+    ctx.lineWidth = 1.3;
+    ctx.beginPath();
+    ctx.moveTo(-8.8, 0.2 + flap * 0.35);
+    ctx.quadraticCurveTo(-4.0, -4.4, 0, -4.0);
+    ctx.quadraticCurveTo(4.0, -4.4, 8.8, 0.2 - flap * 0.35);
+    ctx.quadraticCurveTo(4.0, 4.4, 0, 4.0);
+    ctx.quadraticCurveTo(-4.0, 4.4, -8.8, 0.2 + flap * 0.35);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Góc bánh Lembas vàng ươm ló nhẹ ra ngoài mép lá
+    ctx.fillStyle = lp.lembas;
+    ctx.beginPath();
+    ctx.moveTo(-3.6, -2.5);
+    ctx.lineTo(3.6, -2.5);
+    ctx.lineTo(2.8, 1.4);
+    ctx.lineTo(-2.8, 1.4);
+    ctx.closePath();
+    ctx.fill();
+
+    // Dây lụa bạc buộc chéo gói bánh
+    ctx.strokeStyle = lp.leafHi;
+    ctx.lineWidth = 1.05;
+    ctx.beginPath();
+    ctx.moveTo(-4.8, -2.8); ctx.lineTo(4.8, 2.8);
+    ctx.moveTo(4.8, -2.8); ctx.lineTo(-4.8, 2.8);
+    ctx.stroke();
+
+    ctx.restore();
+    return;
+  }
   if (isWizardSurface()) {
     // Một mảnh giấy da cừu / cuộn thư lẻ mỏng dính bay phất phơ
     const wp = getWizardPropPalette();
@@ -4460,6 +5070,62 @@ function drawThinCashMini(ctx, x, y, rot, outlineCol, scale = 1, alpha = 1, flut
 function drawNoodleCupMini(ctx, x, y, rot, outlineCol, scale = 1, alpha = 1, clock = 0, slurpLift = 0, noodleDir = 1) {
   if (alpha <= 0.02 || scale <= 0.05) return;
   const effScale = Math.max(0.32, scale);
+  if (isLotrSurface()) {
+    // Gói bánh mì Tiên Lembas mở lá Mallorn — Nori gặm bánh Lembas cầm hơi thay vì ăn mì tôm!
+    const lp = getLotrPropPalette();
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.translate(x, y);
+    ctx.rotate(rot);
+    ctx.scale(effScale, effScale);
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+
+    // Lá Mallorn mở xòe 2 cánh làm đĩa lót bánh
+    ctx.fillStyle = lp.leaf;
+    ctx.strokeStyle = outlineCol;
+    ctx.lineWidth = 1.25;
+    ctx.beginPath();
+    ctx.moveTo(-8.8, 2.2);
+    ctx.quadraticCurveTo(-5.8, -4.8, 0, -2.8);
+    ctx.quadraticCurveTo(5.8, -4.8, 8.8, 2.2);
+    ctx.quadraticCurveTo(0, 6.2, -8.8, 2.2);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Miếng bánh Lembas nướng vàng giòn khắc sọc chéo (nhấc nhẹ theo nhịp slurpLift khi Nori gặm!)
+    const biteY = -slurpLift * 2.4;
+    ctx.save();
+    ctx.translate(0, biteY);
+    ctx.fillStyle = lp.lembas;
+    ctx.strokeStyle = outlineCol;
+    ctx.lineWidth = 1.25;
+    ctx.beginPath();
+    ctx.roundRect(-5.2, -5.6, 10.4, 7.6, 1.6);
+    ctx.fill();
+    ctx.stroke();
+
+    // Đường khắc chữ X truyền thống trên mặt bánh Lembas
+    ctx.strokeStyle = lp.lembasEdge;
+    ctx.lineWidth = 0.9;
+    ctx.beginPath();
+    ctx.moveTo(-3.6, -4.2); ctx.lineTo(3.6, 0.6);
+    ctx.moveTo(3.6, -4.2); ctx.lineTo(-3.6, 0.6);
+    ctx.stroke();
+    ctx.restore();
+
+    // Vụn bánh vàng nhỏ bay nhẹ khi gặm
+    const cr = (clock * 3.2) % 1;
+    ctx.fillStyle = lp.lembas;
+    ctx.beginPath();
+    ctx.arc(noodleDir * (3.2 + cr * 2.4), -2.5 - cr * 3.0, 0.85, 0, Math.PI * 2);
+    ctx.arc(noodleDir * (1.4 + cr * 1.6), -4.2 - cr * 2.2, 0.65, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.restore();
+    return;
+  }
   if (isWizardSurface()) {
     // Vạc Độc Dược mini bốc khói phép thuật + Đôi Đũa Phép phát sáng đầu đũa gắp mì vàng!
     const wp = getWizardPropPalette();
@@ -5756,8 +6422,10 @@ function ensureBudgetCatLoop() {
           const mouthBaseY = wy + 6.4;
           const isSfDust = isSciFiSurface();
           const isWzDust = isWizardSurface();
+          const isLtDust = isLotrSurface();
           const sfDustRgb = isSfDust ? getSciFiPropPalette().ledRgb : "155, 148, 138";
           const wzDustRgb = isWzDust ? getWizardPropPalette().magicRgb : "255, 214, 102";
+          const ltDustRgb = isLtDust ? getLotrPropPalette().emberRgb : "255, 118, 42";
           for (let d = 0; d < dustSpread.length; d++) {
             const dp = ((elapsed * 1.95) + d * 0.25) % 1;
             const dx = wx + dustSpread[d] + Math.sin(dp * 5.0 + d * 1.9) * 0.75;
@@ -5767,6 +6435,12 @@ function ensureBudgetCatLoop() {
               ctx.fillStyle = d % 2 === 0 ? `rgba(${sfDustRgb}, ${dAlpha.toFixed(2)})` : `rgba(180, 195, 210, ${dAlpha.toFixed(2)})`;
               const sz = d % 2 === 0 ? 2.1 : 1.6;
               ctx.fillRect(dx - sz * 0.5, dy - sz * 0.5, sz, sz);
+            } else if (isLtDust) {
+              // Tro bụi Mordor lẫn tàn lửa nhỏ rớt ra từ túi hành lý Hobbit rỗng!
+              ctx.fillStyle = d % 2 === 0 ? `rgba(${ltDustRgb}, ${dAlpha.toFixed(2)})` : `rgba(128, 118, 112, ${dAlpha.toFixed(2)})`;
+              ctx.beginPath();
+              ctx.arc(dx, dy, d % 2 === 0 ? 1.35 : 1.05, 0, Math.PI * 2);
+              ctx.fill();
             } else if (isWzDust) {
               if (d % 2 === 0 && typeof drawNoriSparkle === "function") {
                 drawNoriSparkle(ctx, dx, dy, 2.3, dAlpha);
@@ -6148,6 +6822,8 @@ function ensureHunterCatLoop() {
         drawSciFiHoloTerminal(ctx, lx, ly, hunterCat.clock, leftSlap, rightSlap, isCeleb);
       } else if (isWizardSurface()) {
         drawWizardSpellDesk(ctx, lx, ly, hunterCat.clock, leftSlap, rightSlap, isCeleb);
+      } else if (isLotrSurface()) {
+        drawLotrPalantirDesk(ctx, lx, ly, hunterCat.clock, leftSlap, rightSlap, isCeleb);
       } else {
         // Đế bàn phím laptop
         ctx.fillStyle = "#525866";
@@ -6329,6 +7005,8 @@ function startModalCelebrateCat() {
       drawSciFiHoloTerminal(ctx, lx, ly, clock, 1, 1, true);
     } else if (isWizardSurface()) {
       drawWizardSpellDesk(ctx, lx, ly, clock, 1, 1, true);
+    } else if (isLotrSurface()) {
+      drawLotrPalantirDesk(ctx, lx, ly, clock, 1, 1, true);
     } else {
       ctx.fillStyle = "#525866";
       ctx.strokeStyle = "#24262E";
@@ -6517,6 +7195,36 @@ function mountSearchMagnifierCat(container) {
       ctx.moveTo(0, -3.5);
       ctx.lineTo(0, 3.5);
       ctx.stroke();
+    } else if (isLotrSurface()) {
+      // Lọ ánh sáng Galadriel (Phial of Galadriel) phát hào quang sao Eärendil soi tìm sách thất lạc!
+      const glow = 0.78 + 0.22 * Math.sin(clock * 6.0);
+      const pg = ctx.createRadialGradient(0, 0, 1, 0, 0, 11.5);
+      pg.addColorStop(0, `rgba(244, 252, 255, ${(0.88 * glow).toFixed(2)})`);
+      pg.addColorStop(0.45, `rgba(148, 212, 255, ${(0.40 * glow).toFixed(2)})`);
+      pg.addColorStop(1, "rgba(148, 212, 255, 0)");
+      ctx.fillStyle = pg;
+      ctx.beginPath();
+      ctx.arc(0, 0, 11.5, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Thân lọ pha lê giọt nước + nút bạc
+      ctx.fillStyle = "#E4F6FF";
+      ctx.strokeStyle = "#47698C";
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(0, -6.5);
+      ctx.quadraticCurveTo(4.8, -1.2, 3.2, 4.8);
+      ctx.quadraticCurveTo(0, 6.8, -3.2, 4.8);
+      ctx.quadraticCurveTo(-4.8, -1.2, 0, -6.5);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = "#B8D4EE";
+      ctx.fillRect(-1.6, -7.8, 3.2, 2.0);
+      if (typeof drawNoriSparkle === "function") {
+        drawNoriSparkle(ctx, 0, 0.2, 3.2, 0.96);
+      }
     } else if (isWizardSurface()) {
       const wp = getWizardPropPalette();
       // Đũa phép phát sáng bùa Lumos soi tìm sách + Kính lúp đồng cổ!
@@ -9859,4 +10567,4 @@ document.addEventListener(
   },
   { passive: false }
 );
-/* tusach-extras-v50 */
+/* tusach-extras-v51 */
