@@ -3000,7 +3000,7 @@ body {
   box-shadow: 0 3px 8px rgba(84, 54, 20, 0.16);
 }
 
-/* Lớp phủ gương lõm trên thân gáy sách — chỉ phủ phần ảnh bìa phía dưới, KHÔNG đè màng tối lên đầu gáy NXB/NPH */
+/* Lớp phủ gương lõm nhẹ trên thân gáy sách — chỉ phủ phần ảnh bìa phía dưới, KHÔNG đè màng tối lên đầu gáy NXB/NPH */
 .shelf-spine-main::after {
   content: "";
   position: absolute;
@@ -3014,24 +3014,24 @@ body {
   background:
     linear-gradient(
       90deg,
-      rgba(255, 252, 240, 0.28) 0%,
-      rgba(72, 46, 16, 0.18) 17%,
-      rgba(255, 255, 255, 0) 42%,
-      rgba(255, 255, 255, 0) 58%,
-      rgba(72, 46, 16, 0.22) 83%,
-      rgba(255, 250, 232, 0.22) 100%
+      rgba(255, 252, 240, 0.18) 0%,
+      rgba(72, 46, 16, 0.11) 15%,
+      rgba(255, 255, 255, 0) 38%,
+      rgba(255, 255, 255, 0) 62%,
+      rgba(72, 46, 16, 0.14) 85%,
+      rgba(255, 250, 232, 0.15) 100%
     ),
     linear-gradient(
       180deg,
-      rgba(255, 253, 246, 0.22) 0%,
-      rgba(255, 255, 255, 0) 20%,
-      rgba(255, 255, 255, 0) 82%,
-      rgba(255, 250, 234, 0.24) 100%
+      rgba(255, 253, 246, 0.14) 0%,
+      rgba(255, 255, 255, 0) 18%,
+      rgba(255, 255, 255, 0) 84%,
+      rgba(255, 250, 234, 0.16) 100%
     );
   box-shadow:
-    inset 0 0 10px rgba(255, 252, 242, 0.34),
-    inset 0 2px 5px rgba(72, 46, 16, 0.26),
-    inset 0 -2px 4px rgba(255, 253, 246, 0.42);
+    inset 0 0 7px rgba(255, 252, 242, 0.22),
+    inset 0 1.5px 4px rgba(72, 46, 16, 0.16),
+    inset 0 -1.5px 3px rgba(255, 253, 246, 0.28);
 }
 
 [data-theme="dark"] .shelf-spine-main {
@@ -3045,24 +3045,24 @@ body {
   background:
     linear-gradient(
       90deg,
-      rgba(255, 248, 228, 0.20) 0%,
-      rgba(0, 0, 0, 0.34) 18%,
-      rgba(0, 0, 0, 0) 42%,
-      rgba(0, 0, 0, 0) 58%,
-      rgba(0, 0, 0, 0.38) 82%,
-      rgba(255, 244, 214, 0.16) 100%
+      rgba(255, 248, 228, 0.13) 0%,
+      rgba(0, 0, 0, 0.22) 15%,
+      rgba(0, 0, 0, 0) 38%,
+      rgba(0, 0, 0, 0) 62%,
+      rgba(0, 0, 0, 0.25) 85%,
+      rgba(255, 244, 214, 0.10) 100%
     ),
     linear-gradient(
       180deg,
-      rgba(255, 248, 228, 0.18) 0%,
-      rgba(0, 0, 0, 0) 22%,
-      rgba(0, 0, 0, 0) 80%,
-      rgba(255, 244, 214, 0.16) 100%
+      rgba(255, 248, 228, 0.11) 0%,
+      rgba(0, 0, 0, 0) 18%,
+      rgba(0, 0, 0, 0) 84%,
+      rgba(255, 244, 214, 0.10) 100%
     );
   box-shadow:
-    inset 0 0 11px rgba(255, 240, 202, 0.18),
-    inset 0 2px 6px rgba(0, 0, 0, 0.52),
-    inset 0 -1.5px 0 rgba(255, 244, 214, 0.22);
+    inset 0 0 8px rgba(255, 240, 202, 0.12),
+    inset 0 1.5px 4px rgba(0, 0, 0, 0.34),
+    inset 0 -1px 0 rgba(255, 244, 214, 0.15);
 }
 
 [data-theme="midnight"] .shelf-spine-main {
@@ -3076,24 +3076,24 @@ body {
   background:
     linear-gradient(
       90deg,
-      rgba(240, 248, 255, 0.22) 0%,
-      rgba(3, 8, 16, 0.36) 18%,
-      rgba(0, 0, 0, 0) 42%,
-      rgba(0, 0, 0, 0) 58%,
-      rgba(3, 8, 16, 0.40) 82%,
-      rgba(232, 244, 255, 0.18) 100%
+      rgba(240, 248, 255, 0.14) 0%,
+      rgba(3, 8, 16, 0.23) 15%,
+      rgba(0, 0, 0, 0) 38%,
+      rgba(0, 0, 0, 0) 62%,
+      rgba(3, 8, 16, 0.26) 85%,
+      rgba(232, 244, 255, 0.12) 100%
     ),
     linear-gradient(
       180deg,
-      rgba(255, 255, 255, 0.20) 0%,
-      rgba(0, 0, 0, 0) 22%,
-      rgba(0, 0, 0, 0) 80%,
-      rgba(255, 255, 255, 0.18) 100%
+      rgba(255, 255, 255, 0.12) 0%,
+      rgba(0, 0, 0, 0) 18%,
+      rgba(0, 0, 0, 0) 84%,
+      rgba(255, 255, 255, 0.11) 100%
     );
   box-shadow:
-    inset 0 0 11px rgba(255, 255, 255, 0.19),
-    inset 0 2px 6px rgba(3, 8, 16, 0.54),
-    inset 0 -1.5px 0 rgba(255, 255, 255, 0.24);
+    inset 0 0 8px rgba(255, 255, 255, 0.12),
+    inset 0 1.5px 4px rgba(3, 8, 16, 0.36),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.16);
 }
 
 /* Đầu gáy NXB / NPH phía trên cùng — giữ nền đồng bộ màu kệ/tủ kính, nằm trên lớp phủ tối (z-index: 4) để sạch bóng không ám màng đen */
@@ -6510,6 +6510,207 @@ body {
   border-color: rgba(255, 255, 255, 0.22);
 }
 
+
+/* ============================
+   11. KÍNH LÕM NHẸ CHO CHẾ ĐỘ LƯỚI (.book-cover) & DÒNG CÓ ẢNH BÌA
+   ============================ */
+
+/* Lưới: giữ nguyên rãnh gáy bên trái + thêm viền gương lõm rất nhẹ quanh mép (tâm trong suốt 100%) */
+.book-cover {
+  border-color: rgba(186, 146, 88, 0.38);
+}
+
+.book-cover::before {
+  border-radius: inherit;
+  background:
+    linear-gradient(
+      90deg,
+      rgba(0, 0, 0, 0.24) 0px,
+      rgba(0, 0, 0, 0.08) 3px,
+      rgba(255, 255, 255, 0.22) 5px,
+      rgba(0, 0, 0, 0.12) 7px,
+      rgba(255, 255, 255, 0.07) 9px,
+      transparent 14px,
+      transparent calc(100% - 10px),
+      rgba(72, 46, 16, 0.08) calc(100% - 3px),
+      rgba(255, 250, 236, 0.14) 100%
+    ),
+    linear-gradient(
+      180deg,
+      rgba(255, 253, 246, 0.15) 0%,
+      rgba(255, 255, 255, 0) 14%,
+      rgba(255, 255, 255, 0) 86%,
+      rgba(255, 250, 234, 0.15) 100%
+    );
+  box-shadow:
+    inset 0 0 7px rgba(255, 252, 242, 0.20),
+    inset 0 1px 0 rgba(255, 255, 255, 0.38),
+    inset 0 -1.5px 3px rgba(72, 46, 16, 0.16);
+}
+
+[data-theme="dark"] .book-cover {
+  border-color: rgba(255, 244, 214, 0.20);
+}
+
+[data-theme="dark"] .book-cover::before {
+  background:
+    linear-gradient(
+      90deg,
+      rgba(0, 0, 0, 0.26) 0px,
+      rgba(0, 0, 0, 0.10) 3px,
+      rgba(255, 248, 228, 0.18) 5px,
+      rgba(0, 0, 0, 0.14) 7px,
+      transparent 14px,
+      transparent calc(100% - 10px),
+      rgba(0, 0, 0, 0.14) calc(100% - 3px),
+      rgba(255, 244, 214, 0.10) 100%
+    ),
+    linear-gradient(
+      180deg,
+      rgba(255, 248, 228, 0.11) 0%,
+      rgba(0, 0, 0, 0) 14%,
+      rgba(0, 0, 0, 0) 86%,
+      rgba(255, 244, 214, 0.10) 100%
+    );
+  box-shadow:
+    inset 0 0 8px rgba(255, 240, 202, 0.11),
+    inset 0 1px 0 rgba(255, 248, 228, 0.22),
+    inset 0 -1.5px 3px rgba(0, 0, 0, 0.30);
+}
+
+[data-theme="midnight"] .book-cover {
+  border-color: rgba(255, 255, 255, 0.21);
+}
+
+[data-theme="midnight"] .book-cover::before {
+  background:
+    linear-gradient(
+      90deg,
+      rgba(3, 8, 16, 0.28) 0px,
+      rgba(3, 8, 16, 0.10) 3px,
+      rgba(240, 248, 255, 0.20) 5px,
+      rgba(3, 8, 16, 0.14) 7px,
+      transparent 14px,
+      transparent calc(100% - 10px),
+      rgba(3, 8, 16, 0.15) calc(100% - 3px),
+      rgba(232, 244, 255, 0.11) 100%
+    ),
+    linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.12) 0%,
+      rgba(0, 0, 0, 0) 14%,
+      rgba(0, 0, 0, 0) 86%,
+      rgba(255, 255, 255, 0.11) 100%
+    );
+  box-shadow:
+    inset 0 0 8px rgba(255, 255, 255, 0.11),
+    inset 0 1px 0 rgba(255, 255, 255, 0.24),
+    inset 0 -1.5px 3px rgba(3, 8, 16, 0.32);
+}
+
+/* Dòng có ảnh bìa (Tủ sách, Quà & Đồ, Soi Chi tiêu): lớp kính lõm nhẹ ôm viền trong, giữ chữ trắng sắc nét */
+.book-row.has-bg-cover,
+.gift-group-card.has-bg-cover,
+.drill-item.has-bg-cover {
+  border-color: rgba(186, 146, 88, 0.44);
+}
+
+.book-row.has-bg-cover::after,
+.gift-group-card.has-bg-cover::after,
+.drill-item.has-bg-cover::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 2;
+  background:
+    linear-gradient(
+      180deg,
+      rgba(255, 253, 246, 0.15) 0%,
+      rgba(255, 255, 255, 0) 24%,
+      rgba(255, 255, 255, 0) 76%,
+      rgba(255, 250, 234, 0.14) 100%
+    ),
+    linear-gradient(
+      90deg,
+      rgba(255, 252, 240, 0.12) 0%,
+      rgba(72, 46, 16, 0.06) 5%,
+      rgba(255, 255, 255, 0) 14%,
+      rgba(255, 255, 255, 0) 86%,
+      rgba(72, 46, 16, 0.07) 95%,
+      rgba(255, 250, 234, 0.10) 100%
+    );
+  box-shadow:
+    inset 0 0 8px rgba(255, 252, 242, 0.20),
+    inset 0 1px 0 rgba(255, 255, 255, 0.36),
+    inset 0 -1.5px 3px rgba(72, 46, 16, 0.16);
+}
+
+[data-theme="dark"] .book-row.has-bg-cover,
+[data-theme="dark"] .gift-group-card.has-bg-cover,
+[data-theme="dark"] .drill-item.has-bg-cover {
+  border-color: rgba(255, 244, 214, 0.22);
+}
+
+[data-theme="dark"] .book-row.has-bg-cover::after,
+[data-theme="dark"] .gift-group-card.has-bg-cover::after,
+[data-theme="dark"] .drill-item.has-bg-cover::after {
+  background:
+    linear-gradient(
+      180deg,
+      rgba(255, 248, 228, 0.11) 0%,
+      rgba(0, 0, 0, 0) 24%,
+      rgba(0, 0, 0, 0) 76%,
+      rgba(255, 244, 214, 0.09) 100%
+    ),
+    linear-gradient(
+      90deg,
+      rgba(255, 248, 228, 0.09) 0%,
+      rgba(0, 0, 0, 0.12) 5%,
+      rgba(0, 0, 0, 0) 14%,
+      rgba(0, 0, 0, 0) 86%,
+      rgba(0, 0, 0, 0.14) 95%,
+      rgba(255, 244, 214, 0.08) 100%
+    );
+  box-shadow:
+    inset 0 0 9px rgba(255, 240, 202, 0.12),
+    inset 0 1px 0 rgba(255, 248, 228, 0.24),
+    inset 0 -1.5px 3px rgba(0, 0, 0, 0.28);
+}
+
+[data-theme="midnight"] .book-row.has-bg-cover,
+[data-theme="midnight"] .gift-group-card.has-bg-cover,
+[data-theme="midnight"] .drill-item.has-bg-cover {
+  border-color: rgba(255, 255, 255, 0.23);
+}
+
+[data-theme="midnight"] .book-row.has-bg-cover::after,
+[data-theme="midnight"] .gift-group-card.has-bg-cover::after,
+[data-theme="midnight"] .drill-item.has-bg-cover::after {
+  background:
+    linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.12) 0%,
+      rgba(0, 0, 0, 0) 24%,
+      rgba(0, 0, 0, 0) 76%,
+      rgba(255, 255, 255, 0.10) 100%
+    ),
+    linear-gradient(
+      90deg,
+      rgba(240, 248, 255, 0.10) 0%,
+      rgba(3, 8, 16, 0.13) 5%,
+      rgba(0, 0, 0, 0) 14%,
+      rgba(0, 0, 0, 0) 86%,
+      rgba(3, 8, 16, 0.15) 95%,
+      rgba(232, 244, 255, 0.09) 100%
+    );
+  box-shadow:
+    inset 0 0 9px rgba(255, 255, 255, 0.13),
+    inset 0 1px 0 rgba(255, 255, 255, 0.26),
+    inset 0 -1.5px 3px rgba(3, 8, 16, 0.30);
+}
+
 </style>
 </head>
 <body>
@@ -6892,4 +7093,4 @@ body {
   <script src="./app-extras.js?v=35"></script>
 </body>
 </html>
-<!-- tusach-build-27 -->
+<!-- tusach-build-28 -->
