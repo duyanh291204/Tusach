@@ -1535,6 +1535,10 @@ function drawNoriScene() {
     drawNoriMouthW(0.6, 2.85);
   }
 
+  if (nori.sleepMix < 0.65) {
+    drawNoriSciFiVisor(ctx, nori.clock);
+  }
+
   ctx.restore(); // end face
 
   if (nori.expr === "question" && nori.exprTimer > 0) {
@@ -2228,6 +2232,72 @@ function getExactNoriPalette() {
 }
 
 // Vẽ con mèo Nori chuẩn 1:1 theo nori.js (tỷ lệ rx=16.6, ry=9.7, nét 4.2, đứng đủ 4 chân!)
+function drawNoriSciFiVisor(ctx, clock = 0) {
+  if (document.documentElement.getAttribute("data-surface") !== "scifi") return;
+  const th = document.documentElement.getAttribute("data-theme") || "light";
+  const isMid = th === "midnight";
+  const isDark = th === "dark";
+  const rimCol = isMid ? "#38E8FF" : isDark ? "#FFA94D" : "#0B8FA1";
+  const glassTop = isMid
+    ? "rgba(56, 232, 255, 0.34)"
+    : isDark
+    ? "rgba(255, 169, 77, 0.32)"
+    : "rgba(14, 165, 184, 0.28)";
+  const glassBot = isMid
+    ? "rgba(16, 130, 196, 0.14)"
+    : isDark
+    ? "rgba(186, 84, 24, 0.14)"
+    : "rgba(12, 118, 136, 0.12)";
+
+  ctx.save();
+  // Khung kính visor quang học bán trong suốt ôm ngang mắt Nori (vẫn nhìn xuyên thấy rõ mắt biểu cảm!)
+  ctx.beginPath();
+  ctx.moveTo(-9.2, -3.5);
+  ctx.lineTo(9.2, -3.5);
+  ctx.quadraticCurveTo(10.6, -3.5, 10.4, -1.6);
+  ctx.lineTo(9.8, 1.3);
+  ctx.quadraticCurveTo(9.4, 2.7, 7.6, 2.7);
+  ctx.lineTo(2.2, 2.7);
+  ctx.lineTo(0, 1.45);
+  ctx.lineTo(-2.2, 2.7);
+  ctx.lineTo(-7.6, 2.7);
+  ctx.quadraticCurveTo(-9.4, 2.7, -9.8, 1.3);
+  ctx.lineTo(-10.4, -1.6);
+  ctx.quadraticCurveTo(-10.6, -3.5, -9.2, -3.5);
+  ctx.closePath();
+
+  const vg = ctx.createLinearGradient(0, -3.5, 0, 2.8);
+  vg.addColorStop(0, glassTop);
+  vg.addColorStop(1, glassBot);
+  ctx.fillStyle = vg;
+  ctx.fill();
+
+  // Tia phản quang lướt nhẹ qua mặt kính visor
+  ctx.save();
+  ctx.clip();
+  const scanX = -11 + (((clock * 0.65) % 1) * 22);
+  ctx.fillStyle = "rgba(255, 255, 255, 0.34)";
+  ctx.beginPath();
+  ctx.moveTo(scanX - 1.6, -4);
+  ctx.lineTo(scanX + 1.2, -4);
+  ctx.lineTo(scanX - 0.8, 3.2);
+  ctx.lineTo(scanX - 3.6, 3.2);
+  ctx.closePath();
+  ctx.fill();
+  ctx.restore();
+
+  ctx.strokeStyle = rimCol;
+  ctx.lineWidth = 1.25;
+  ctx.stroke();
+
+  // Đèn tín hiệu nhỏ bên gọng phải của kính NORI-01
+  ctx.fillStyle = isMid ? "#B8FAFF" : isDark ? "#FFE2B2" : "#FF7034";
+  ctx.beginPath();
+  ctx.arc(9.4, -1.7, 1.05, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+}
+
 function drawExactNoriBase(ctx, opts) {
   const {
     x = 0,
@@ -2307,6 +2377,7 @@ function drawExactNoriBase(ctx, opts) {
   } else {
     drawExactNoriDefaultFace(ctx, pal, faceDir, false);
   }
+  drawNoriSciFiVisor(ctx, (typeof nori !== "undefined" ? nori.clock : 0));
   ctx.restore();
 
   ctx.restore();
@@ -8208,4 +8279,4 @@ document.addEventListener(
   },
   { passive: false }
 );
-/* tusach-extras-v38 */
+/* tusach-extras-v39 */

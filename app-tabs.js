@@ -1605,6 +1605,226 @@ function buildCabinetStaticBgUrl(themeId, stageW, stageH, surfaceId) {
   const fy = h - fh;
 
   // =========================================================================
+  // 0. PHONG CÁCH PHI THUYỀN (SCIFI — BUỒNG CHIẾU HOLOGRAM & SÀN RADAR PHÁT QUANG)
+  //    Tường khoang tàu có lưới tọa độ + thước telemetry 2 bên + đĩa chiếu Hologram
+  // =========================================================================
+  if (surf === "scifi") {
+    const wallTop = isDark ? "#0C0907" : isMid ? "#050B16" : "#EAE6DC";
+    const wallMid = isDark ? "#130E0A" : isMid ? "#081426" : "#F3EFE5";
+    const wallBot = isDark ? "#1B130D" : isMid ? "#0D2038" : "#E5E0D3";
+    const accHex = isDark ? "#FFA94D" : isMid ? "#38E8FF" : "#0A8798";
+    const accRgb = isDark ? "255,169,77" : isMid ? "56,232,255" : "10,135,152";
+    const subRgb = isDark ? "102,216,216" : isMid ? "255,182,72" : "217,93,36";
+
+    // Nền buồng khoang tàu
+    const wGrad = ctx.createLinearGradient(0, 0, 0, fy);
+    wGrad.addColorStop(0, wallTop);
+    wGrad.addColorStop(0.55, wallMid);
+    wGrad.addColorStop(1, wallBot);
+    ctx.fillStyle = wGrad;
+    ctx.fillRect(0, 0, w, fy);
+
+    // Lưới tọa độ chiến thuật mảnh
+    ctx.strokeStyle = `rgba(${accRgb},${isDark || isMid ? 0.075 : 0.085})`;
+    ctx.lineWidth = 1;
+    const gStep = 28;
+    for (let x = gStep; x < w; x += gStep) {
+      ctx.beginPath();
+      ctx.moveTo(x + 0.5, 0);
+      ctx.lineTo(x + 0.5, fy);
+      ctx.stroke();
+    }
+    for (let y = gStep; y < fy; y += gStep) {
+      ctx.beginPath();
+      ctx.moveTo(0, y + 0.5);
+      ctx.lineTo(w, y + 0.5);
+      ctx.stroke();
+    }
+
+    // Chùm sáng hình nón Hologram chiếu NGƯỢC TỪ DƯỚI ĐĨA LÊN GIỮA QUẢ CẦU 3D
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(w * 0.28, fy + 4);
+    ctx.lineTo(w * 0.72, fy + 4);
+    ctx.lineTo(w * 0.94, 0);
+    ctx.lineTo(w * 0.06, 0);
+    ctx.closePath();
+    const beamG = ctx.createLinearGradient(0, fy, 0, 0);
+    beamG.addColorStop(0, `rgba(${accRgb},${isDark || isMid ? 0.30 : 0.24})`);
+    beamG.addColorStop(0.45, `rgba(${accRgb},${isDark || isMid ? 0.11 : 0.09})`);
+    beamG.addColorStop(1, `rgba(${accRgb},0)`);
+    ctx.fillStyle = beamG;
+    ctx.fill();
+    ctx.restore();
+
+    // Quầng sáng năng lượng tâm quả cầu 3D
+    const coreHalo = ctx.createRadialGradient(w * 0.5, fy * 0.54, 16, w * 0.5, fy * 0.54, Math.min(w * 0.46, fy * 0.62));
+    coreHalo.addColorStop(0, `rgba(${accRgb},${isDark || isMid ? 0.22 : 0.18})`);
+    coreHalo.addColorStop(0.55, `rgba(${accRgb},${isDark || isMid ? 0.06 : 0.05})`);
+    coreHalo.addColorStop(1, `rgba(${accRgb},0)`);
+    ctx.fillStyle = coreHalo;
+    ctx.fillRect(0, 0, w, fy);
+
+    // Vòng tọa độ quỹ đạo (orbital radar ellipse) mảnh phía sau quả cầu
+    ctx.save();
+    ctx.strokeStyle = `rgba(${accRgb},${isDark || isMid ? 0.22 : 0.24})`;
+    ctx.lineWidth = 1;
+    ctx.setLineDash([5, 5]);
+    ctx.beginPath();
+    ctx.ellipse(w * 0.5, fy * 0.52, Math.min(w * 0.36, 175), Math.min(fy * 0.34, 118), 0, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.strokeStyle = `rgba(${accRgb},${isDark || isMid ? 0.14 : 0.16})`;
+    ctx.beginPath();
+    ctx.ellipse(w * 0.5, fy * 0.52, Math.min(w * 0.43, 215), Math.min(fy * 0.18, 66), 0, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+
+    // Thước đo telemetry dọc hai mép trái / phải giống HUD buồng lái
+    const rulerTop = 26;
+    const rulerBot = fy - 24;
+    ctx.strokeStyle = `rgba(${accRgb},${isDark || isMid ? 0.32 : 0.36})`;
+    ctx.lineWidth = 1;
+    [13, w - 13].forEach((rx, sideIdx) => {
+      const dir = sideIdx === 0 ? 1 : -1;
+      ctx.beginPath();
+      ctx.moveTo(rx + 0.5, rulerTop);
+      ctx.lineTo(rx + 0.5, rulerBot);
+      ctx.stroke();
+      for (let y = rulerTop; y <= rulerBot; y += 12) {
+        const major = ((y - rulerTop) / 12) % 4 === 0;
+        ctx.beginPath();
+        ctx.moveTo(rx, y + 0.5);
+        ctx.lineTo(rx + dir * (major ? 7 : 3.5), y + 0.5);
+        ctx.stroke();
+      }
+      // Thanh năng lượng phụ mảnh dọc theo thước
+      const barH = Math.round((rulerBot - rulerTop) * 0.34);
+      const barY = rulerTop + Math.round((rulerBot - rulerTop) * (sideIdx === 0 ? 0.18 : 0.44));
+      ctx.fillStyle = sideIdx === 0 ? `rgba(${subRgb},0.78)` : `rgba(${accRgb},0.75)`;
+      ctx.fillRect(rx + (dir > 0 ? -4 : 2), barY, 2.5, barH);
+    });
+
+    // 4 ngoặc định vị góc HUD [  ]
+    ctx.strokeStyle = `rgba(${accRgb},${isDark || isMid ? 0.65 : 0.72})`;
+    ctx.lineWidth = 1.6;
+    const br = 12, pad = 9;
+    [
+      [pad, pad, 1, 1],
+      [w - pad, pad, -1, 1],
+      [pad, fy - pad, 1, -1],
+      [w - pad, fy - pad, -1, -1],
+    ].forEach(([cx, cy, dx, dy]) => {
+      ctx.beginPath();
+      ctx.moveTo(cx + dx * br, cy);
+      ctx.lineTo(cx, cy);
+      ctx.lineTo(cx, cy + dy * br);
+      ctx.stroke();
+    });
+
+    // SÀN HOLO-EMITTER (Tấm boong hợp kim + Đĩa phát quang đồng tâm ở giữa)
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(0, fy, w, fh);
+    ctx.clip();
+
+    const flG = ctx.createLinearGradient(0, fy, 0, h);
+    if (isDark) {
+      flG.addColorStop(0, "#120D09");
+      flG.addColorStop(0.45, "#1E1610");
+      flG.addColorStop(1, "#0C0907");
+    } else if (isMid) {
+      flG.addColorStop(0, "#060F1D");
+      flG.addColorStop(0.45, "#0D1E35");
+      flG.addColorStop(1, "#040A14");
+    } else {
+      flG.addColorStop(0, "#C7C1B4");
+      flG.addColorStop(0.45, "#DED9CC");
+      flG.addColorStop(1, "#B9B2A3");
+    }
+    ctx.fillStyle = flG;
+    ctx.fillRect(0, fy, w, fh);
+
+    // Đường kẻ phối cảnh boong kim loại
+    ctx.strokeStyle = `rgba(${accRgb},${isDark || isMid ? 0.14 : 0.18})`;
+    ctx.lineWidth = 1;
+    const vpX = w * 0.5, vpY = fy - fh * 1.4;
+    for (let i = -5; i <= 5; i++) {
+      const bx = vpX + i * (w / 7);
+      const tx = vpX + (bx - vpX) * ((fy - vpY) / (h - vpY));
+      ctx.beginPath();
+      ctx.moveTo(tx, fy);
+      ctx.lineTo(bx, h);
+      ctx.stroke();
+    }
+
+    // Đĩa chiếu Hologram trung tâm (vành hợp kim ngoài + 3 vòng radar phát quang)
+    const padX = w * 0.5;
+    const padY = fy + fh * 0.54;
+    const padRx = Math.min(w * 0.34, 152);
+    const padRy = fh * 0.36;
+
+    // Vành ngoài hợp kim tối
+    ctx.fillStyle = isDark ? "#2A2018" : isMid ? "#162B47" : "#4A5664";
+    ctx.strokeStyle = `rgba(${accRgb},0.55)`;
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.ellipse(padX, padY, padRx, padRy, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // Lõi đĩa phát quang cực sáng
+    ctx.save();
+    ctx.translate(padX, padY);
+    ctx.scale(1, padRy / padRx);
+    const emG = ctx.createRadialGradient(0, 0, 2, 0, 0, padRx * 0.92);
+    emG.addColorStop(0, isDark || isMid ? "rgba(255,255,255,0.92)" : "rgba(255,255,255,0.96)");
+    emG.addColorStop(0.28, `rgba(${accRgb},0.78)`);
+    emG.addColorStop(0.62, `rgba(${accRgb},0.28)`);
+    emG.addColorStop(1, `rgba(${accRgb},0)`);
+    ctx.fillStyle = emG;
+    ctx.beginPath();
+    ctx.arc(0, 0, padRx * 0.92, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+
+    // 2 vòng radar đồng tâm sắc nét trên đĩa
+    ctx.strokeStyle = accHex;
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.ellipse(padX, padY, padRx * 0.72, padRy * 0.72, 0, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.strokeStyle = "rgba(255,255,255,0.85)";
+    ctx.lineWidth = 1.1;
+    ctx.beginPath();
+    ctx.ellipse(padX, padY, padRx * 0.42, padRy * 0.42, 0, 0, Math.PI * 2);
+    ctx.stroke();
+
+    // 4 chốt đèn LED cam/accent trên vành đĩa
+    ctx.fillStyle = `rgba(${subRgb},0.92)`;
+    [0.2, 0.8, 1.2, 1.8].forEach((k) => {
+      const ang = Math.PI * k;
+      ctx.beginPath();
+      ctx.arc(padX + Math.cos(ang) * padRx * 0.88, padY + Math.sin(ang) * padRy * 0.88, 2.0, 0, Math.PI * 2);
+      ctx.fill();
+    });
+    ctx.restore();
+
+    // Đường chân khoang phát sáng mạnh ở giữa
+    const seamG = ctx.createLinearGradient(0, 0, w, 0);
+    seamG.addColorStop(0, `rgba(${accRgb},0.16)`);
+    seamG.addColorStop(0.5, `rgba(${accRgb},0.88)`);
+    seamG.addColorStop(1, `rgba(${accRgb},0.16)`);
+    ctx.fillStyle = seamG;
+    ctx.fillRect(0, fy, w, 1.5);
+
+    const url = c.toDataURL("image/png");
+    releaseCanvas(c);
+    _cabBgCache.set(cacheKey, url);
+    return url;
+  }
+
+  // =========================================================================
   // 1. PHONG CÁCH BÓNG CỨNG (MANGA / COMIC FIGURE DISPLAY BOX)
   //    Nền giấy chấm bi screentone + tia sáng đồ họa + sàn kẻ lưới phối cảnh
   // =========================================================================
@@ -2327,6 +2547,32 @@ function getDustSprite(key, isStar = false) {
     return sc;
   }
 
+  if (key.startsWith("scifi_")) {
+    const isScifiLight = key === "scifi_light";
+    const rgb = key === "scifi_mid" ? "56,232,255" : key === "scifi_dark" ? "255,169,77" : "10,152,172";
+    const g = sctx.createRadialGradient(14, 14, 0, 14, 14, 12.5);
+    g.addColorStop(0, "rgba(255,255,255,0.96)");
+    g.addColorStop(0.28, `rgba(${rgb},${isScifiLight ? 0.78 : 0.68})`);
+    g.addColorStop(0.65, `rgba(${rgb},0.20)`);
+    g.addColorStop(1, `rgba(${rgb},0)`);
+    sctx.fillStyle = g;
+    sctx.fillRect(0, 0, 28, 28);
+    if (isStar) {
+      // Hạt năng lượng hình thoi/chữ thập sắc kiểu Hologram
+      sctx.strokeStyle = isScifiLight ? `rgba(${rgb},0.92)` : "rgba(255,255,255,0.88)";
+      sctx.lineWidth = 1.3;
+      sctx.beginPath();
+      sctx.moveTo(14, 5); sctx.lineTo(14, 23);
+      sctx.moveTo(5, 14); sctx.lineTo(23, 14);
+      sctx.stroke();
+    } else {
+      sctx.fillStyle = "#FFFFFF";
+      sctx.fillRect(12.5, 12.5, 3, 3);
+    }
+    cabDust.sprites[ck] = sc;
+    return sc;
+  }
+
   const g = sctx.createRadialGradient(14, 14, 0, 14, 14, 13.5);
   const rgb = key === "mid" ? "238,248,255" : "255,238,186";
   // Hạt bụi mờ ảo kiểu bokeh mềm nhẹ (bỏ lõi trắng gắt)
@@ -2418,28 +2664,30 @@ function updateAndDrawCabinetDust(dt) {
   ctx.clearRect(0, 0, cabDust.w, cabDust.h);
 
   const curThemeAttr = document.documentElement.getAttribute("data-theme");
-  const spriteKey = curThemeAttr === "midnight" ? "mid" : curThemeAttr === "dark" ? "dark" : "light";
+  const isSciFiCab = document.documentElement.getAttribute("data-surface") === "scifi";
+  const baseKey = curThemeAttr === "midnight" ? "mid" : curThemeAttr === "dark" ? "dark" : "light";
+  const spriteKey = isSciFiCab ? `scifi_${baseKey}` : baseKey;
   const spriteDot = getDustSprite(spriteKey, false);
   const spriteStar = getDustSprite(spriteKey, true);
   const w = cabDust.w;
   const h = cabDust.h;
 
-  const isLightDust = spriteKey === "light";
+  const isLightDust = baseKey === "light";
   ctx.save();
   ctx.globalCompositeOperation = isLightDust ? "source-over" : "lighter";
   for (let i = 0; i < cabDust.motes.length; i++) {
     const m = cabDust.motes[i];
-    m.t += m.speed * stepDt;
+    m.t += m.speed * (isSciFiCab ? 1.45 : 1.0) * stepDt;
     if (m.t > 1) {
       m.t -= 1;
       m.spread = (Math.random() * 2 - 1) * 0.98;
     }
 
-    // Vùng bụi mở rộng gần kín bề ngang và chiều sâu tủ
-    const coneHalfW = w * (0.37 + m.t * 0.14);
-    const sway = Math.sin(cabDust.clock * m.swayFreq + m.swayPhase) * m.swayAmp;
+    // Sci-Fi: hạt năng lượng bay NGƯỢC từ đĩa Holo-Emitter ở đáy tủ toả hình nón lên đỉnh!
+    const coneHalfW = isSciFiCab ? w * (0.22 + m.t * 0.28) : w * (0.37 + m.t * 0.14);
+    const sway = Math.sin(cabDust.clock * m.swayFreq + m.swayPhase) * (isSciFiCab ? m.swayAmp * 0.55 : m.swayAmp);
     const px = w * 0.5 + m.spread * coneHalfW + sway;
-    const py = 6 + m.t * (h * 0.86);
+    const py = isSciFiCab ? h * 0.90 - m.t * (h * 0.84) : 6 + m.t * (h * 0.86);
 
     const vFade = Math.sin(Math.min(1, m.t) * Math.PI);
     const rawPulse = 0.5 + 0.5 * Math.sin(cabDust.clock * m.twinkleFreq + m.twinklePhase);
@@ -3830,6 +4078,9 @@ function updateAndDrawCabinetCat(dt) {
         ctx.quadraticCurveTo(1.425, 2.7, 2.85, 0.6);
         ctx.stroke();
       }
+    }
+    if (typeof drawNoriSciFiVisor === "function") {
+      drawNoriSciFiVisor(ctx, cabCat.clock);
     }
     ctx.restore();
   }
@@ -8542,4 +8793,4 @@ document.getElementById("importFileInput").addEventListener("change", async (e) 
     showToast("File sao lưu không hợp lệ hoặc quá nặng với RAM trình duyệt.");
   }
 });
-/* tusach-tabs-v42 */
+/* tusach-tabs-v43 */

@@ -3409,6 +3409,7 @@ const SURFACE_LIST = [
   { id: "glass", label: "Kính lõm" },
   { id: "emboss", label: "Dập nổi" },
   { id: "manga", label: "Bóng cứng" },
+  { id: "scifi", label: "Phi thuyền" },
 ];
 
 function getUiSurfaceId(raw = state?.uiSurface) {
@@ -8525,4 +8526,4 @@ function openImageLightbox(imgSrc, caption, onBack = null, opts = null) {
     }
   });
 }
-/* tusach-core-v31 */
+/* tusach-core-v32 */
