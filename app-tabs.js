@@ -1554,151 +1554,6 @@ function buildCabinetStaticBgUrl(themeId, stageW, stageH, surfaceId) {
   }
 
   // =========================================================================
-  // 2. PHONG CÁCH PHIẾU THƯ VIỆN NHẬT + GIẤY LỤA WASHI (LIBRARY & SILK)
-  //    Vách giấy lụa Washi + khung nan Shoji thanh mảnh + sàn gỗ Hinoki / sơn mài Urushi
-  // =========================================================================
-  if (surf === "library") {
-    const wallTop = isDark ? "#1C1916" : isMid ? "#121E30" : "#F5EEDD";
-    const wallBot = isDark ? "#141210" : isMid ? "#0C1523" : "#EADCC0";
-    const silkFibA = isDark ? "rgba(244,234,214,0.036)" : isMid ? "rgba(216,232,252,0.042)" : "rgba(255,255,255,0.34)";
-    const silkFibB = isDark ? "rgba(0,0,0,0.22)" : isMid ? "rgba(3,8,16,0.24)" : "rgba(138,108,72,0.055)";
-    const shojiLine = isDark ? "rgba(235,222,198,0.10)" : isMid ? "rgba(190,216,248,0.12)" : "rgba(116,86,54,0.13)";
-    const redRule = isDark ? "rgba(223,100,86,0.48)" : isMid ? "rgba(227,111,102,0.48)" : "rgba(178,54,41,0.46)";
-
-    // Nền giấy lụa Washi
-    const wg = ctx.createLinearGradient(0, 0, 0, fy);
-    wg.addColorStop(0, wallTop);
-    wg.addColorStop(1, wallBot);
-    ctx.fillStyle = wg;
-    ctx.fillRect(0, 0, w, fy);
-
-    // Sợi tơ lụa Washi ngang-dọc mịn màng
-    for (let y = 0; y < fy; y += 5) {
-      ctx.fillStyle = (y % 10 === 0) ? silkFibA : silkFibB;
-      ctx.fillRect(0, y, w, 1);
-    }
-    for (let x = 0; x < w; x += 9) {
-      ctx.fillStyle = silkFibA;
-      ctx.fillRect(x, 0, 1, fy);
-    }
-
-    // Luồng sáng khuếch tán mềm qua vách giấy Shoji
-    const shojiGlow = ctx.createRadialGradient(w * 0.5, fy * 0.24, 16, w * 0.5, fy * 0.34, Math.max(w * 0.62, fy * 0.72));
-    if (isDark) {
-      shojiGlow.addColorStop(0, "rgba(255,240,210,0.16)");
-      shojiGlow.addColorStop(0.55, "rgba(235,204,154,0.05)");
-      shojiGlow.addColorStop(1, "rgba(0,0,0,0.34)");
-    } else if (isMid) {
-      shojiGlow.addColorStop(0, "rgba(224,240,255,0.18)");
-      shojiGlow.addColorStop(0.55, "rgba(164,198,242,0.05)");
-      shojiGlow.addColorStop(1, "rgba(4,9,18,0.36)");
-    } else {
-      shojiGlow.addColorStop(0, "rgba(255,253,246,0.68)");
-      shojiGlow.addColorStop(0.58, "rgba(255,248,232,0.20)");
-      shojiGlow.addColorStop(1, "rgba(130,96,56,0.14)");
-    }
-    ctx.fillStyle = shojiGlow;
-    ctx.fillRect(0, 0, w, fy);
-
-    // Khung nan cửa Shoji / Phiếu lưu trữ Nhật mảnh thanh tao
-    const pad = 16;
-    const bx = pad, by = 14, bw = w - pad * 2, bh = fy - 24;
-    ctx.strokeStyle = shojiLine;
-    ctx.lineWidth = 1;
-    ctx.strokeRect(bx + 0.5, by + 0.5, bw - 1, bh - 1);
-
-    // Chia lưới Shoji đứng & ngang
-    const vCols = w >= 540 ? 6 : 4;
-    for (let i = 1; i < vCols; i++) {
-      const vx = Math.round(bx + (bw * i) / vCols) + 0.5;
-      ctx.beginPath();
-      ctx.moveTo(vx, by);
-      ctx.lineTo(vx, by + bh);
-      ctx.stroke();
-    }
-    for (let j = 1; j <= 3; j++) {
-      const hy = Math.round(by + (bh * j) / 4) + 0.5;
-      ctx.beginPath();
-      ctx.moveTo(bx, hy);
-      ctx.lineTo(bx + bw, hy);
-      ctx.stroke();
-    }
-
-    // Chỉ kẻ đỏ son (library card header rule) mảnh thanh tao sát đỉnh khung
-    ctx.fillStyle = redRule;
-    ctx.fillRect(bx + 1, by + 18, bw - 2, 1.2);
-
-    // Dấu triện vuông nhỏ đỏ son (Hanko) tinh tế góc trên phải khoang tủ
-    const sx = bx + bw - 22, sy = by + 26;
-    ctx.save();
-    ctx.strokeStyle = redRule;
-    ctx.lineWidth = 1.2;
-    ctx.strokeRect(sx, sy, 14, 14);
-    ctx.strokeRect(sx + 2.5, sy + 2.5, 9, 9);
-    ctx.fillStyle = redRule;
-    ctx.fillRect(sx + 6.2, sy + 4.5, 1.6, 5);
-    ctx.fillRect(sx + 4.5, sy + 6.2, 5, 1.6);
-    ctx.restore();
-
-    // Sàn tủ: Gỗ tuyết tùng Hinoki / sơn mài Urushi lì mịn (không bóng gương gắt)
-    const backAo = ctx.createLinearGradient(0, fy - 12, 0, fy);
-    backAo.addColorStop(0, "rgba(0,0,0,0)");
-    backAo.addColorStop(1, isDark ? "rgba(0,0,0,0.48)" : isMid ? "rgba(3,8,16,0.52)" : "rgba(86,58,28,0.22)");
-    ctx.fillStyle = backAo;
-    ctx.fillRect(0, fy - 12, w, 12);
-
-    const fg = ctx.createLinearGradient(0, fy, 0, h);
-    if (isDark) {
-      fg.addColorStop(0, "#1E1A17");
-      fg.addColorStop(0.55, "#27221E");
-      fg.addColorStop(1, "#181512");
-    } else if (isMid) {
-      fg.addColorStop(0, "#101B2D");
-      fg.addColorStop(0.55, "#16253D");
-      fg.addColorStop(1, "#0B1321");
-    } else {
-      fg.addColorStop(0, "#D8C19B");
-      fg.addColorStop(0.52, "#E4D1B0");
-      fg.addColorStop(1, "#C9AE82");
-    }
-    ctx.fillStyle = fg;
-    ctx.fillRect(0, fy, w, fh);
-
-    // Thớ gỗ Hinoki ngang mảnh đều
-    for (let y = fy + 4; y < h - 3; y += 6) {
-      ctx.fillStyle = isDark ? "rgba(255,244,224,0.03)" : isMid ? "rgba(210,232,255,0.035)" : "rgba(116,82,42,0.07)";
-      ctx.fillRect(0, y, w, 1);
-    }
-
-    // Bóng đổ dịu trên mặt gỗ Hinoki / Urushi
-    ctx.save();
-    ctx.translate(w * 0.5, fy + fh * 0.50);
-    ctx.scale(1.0, 0.15);
-    const shg = ctx.createRadialGradient(0, 0, 8, 0, 0, 138);
-    shg.addColorStop(0, isDark ? "rgba(0,0,0,0.52)" : isMid ? "rgba(2,6,14,0.55)" : "rgba(74,48,22,0.32)");
-    shg.addColorStop(0.6, isDark ? "rgba(0,0,0,0.18)" : isMid ? "rgba(2,6,14,0.20)" : "rgba(74,48,22,0.10)");
-    shg.addColorStop(1, "rgba(0,0,0,0)");
-    ctx.fillStyle = shg;
-    ctx.beginPath();
-    ctx.arc(0, 0, 138, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.restore();
-
-    // Chỉ mực kép mảnh tại mép tiếp giáp sàn gỗ & mép trước
-    ctx.fillStyle = isDark ? "rgba(235,222,198,0.18)" : isMid ? "rgba(190,218,252,0.20)" : "rgba(96,68,38,0.30)";
-    ctx.fillRect(0, fy, w, 1);
-    ctx.fillStyle = redRule;
-    ctx.fillRect(pad, fy + 3, w - pad * 2, 1);
-    ctx.fillStyle = isDark ? "rgba(0,0,0,0.55)" : isMid ? "rgba(3,8,16,0.58)" : "rgba(86,58,28,0.26)";
-    ctx.fillRect(0, h - 2.5, w, 2.5);
-
-    const url = c.toDataURL("image/png");
-    releaseCanvas(c);
-    _cabBgCache.set(cacheKey, url);
-    return url;
-  }
-
-  // =========================================================================
   // 3. PHONG CÁCH DẬP NỔI (EMBOSS — HỐC TƯỜNG GIẤY COTTON & BỆ LÌ PHÒNG TRƯNG BÀY)
   //    Tường cotton lì dệt mịn + khung vòm dập chìm 2 lớp + bệ đứng lì nổi khối
   // =========================================================================
@@ -2358,6 +2213,49 @@ function getDustSprite(key, isStar = false) {
   sc.width = 28;
   sc.height = 28;
   const sctx = sc.getContext("2d");
+
+  if (key === "light") {
+    // Tone Giấy ấm: hạt bụi nắng vàng mật ong + lõi trắng ngà nổi rõ trên nền sáng (không bị chìm vào nền kem)
+    const g = sctx.createRadialGradient(14, 14, 0, 14, 14, 13.5);
+    g.addColorStop(0, "rgba(255,255,248,0.96)");
+    g.addColorStop(0.22, "rgba(255,232,148,0.86)");
+    g.addColorStop(0.46, "rgba(218,148,38,0.52)");
+    g.addColorStop(0.76, "rgba(186,112,24,0.18)");
+    g.addColorStop(1, "rgba(186,112,24,0)");
+    sctx.fillStyle = g;
+    sctx.fillRect(0, 0, 28, 28);
+    if (isStar) {
+      // Quầng vàng mật ong phía sau tia sao + tia lấp lánh trắng sáng sắc gọn
+      const hgBack = sctx.createLinearGradient(2, 14, 26, 14);
+      hgBack.addColorStop(0, "rgba(196,120,24,0)");
+      hgBack.addColorStop(0.5, "rgba(196,120,24,0.55)");
+      hgBack.addColorStop(1, "rgba(196,120,24,0)");
+      sctx.fillStyle = hgBack;
+      sctx.fillRect(2, 12.6, 24, 2.8);
+      const vgBack = sctx.createLinearGradient(14, 2, 14, 26);
+      vgBack.addColorStop(0, "rgba(196,120,24,0)");
+      vgBack.addColorStop(0.5, "rgba(196,120,24,0.55)");
+      vgBack.addColorStop(1, "rgba(196,120,24,0)");
+      sctx.fillStyle = vgBack;
+      sctx.fillRect(12.6, 2, 2.8, 24);
+
+      const hg = sctx.createLinearGradient(3, 14, 25, 14);
+      hg.addColorStop(0, "rgba(255,252,236,0)");
+      hg.addColorStop(0.5, "rgba(255,255,248,0.96)");
+      hg.addColorStop(1, "rgba(255,252,236,0)");
+      sctx.fillStyle = hg;
+      sctx.fillRect(3, 13.2, 22, 1.6);
+      const vg = sctx.createLinearGradient(14, 3, 14, 25);
+      vg.addColorStop(0, "rgba(255,252,236,0)");
+      vg.addColorStop(0.5, "rgba(255,255,248,0.96)");
+      vg.addColorStop(1, "rgba(255,252,236,0)");
+      sctx.fillStyle = vg;
+      sctx.fillRect(13.2, 3, 1.6, 22);
+    }
+    cabDust.sprites[ck] = sc;
+    return sc;
+  }
+
   const g = sctx.createRadialGradient(14, 14, 0, 14, 14, 13.5);
   const rgb = key === "mid" ? "238,248,255" : "255,238,186";
   // Hạt bụi mờ ảo kiểu bokeh mềm nhẹ (bỏ lõi trắng gắt)
@@ -2455,8 +2353,9 @@ function updateAndDrawCabinetDust(dt) {
   const w = cabDust.w;
   const h = cabDust.h;
 
+  const isLightDust = spriteKey === "light";
   ctx.save();
-  ctx.globalCompositeOperation = "lighter";
+  ctx.globalCompositeOperation = isLightDust ? "source-over" : "lighter";
   for (let i = 0; i < cabDust.motes.length; i++) {
     const m = cabDust.motes[i];
     m.t += m.speed * stepDt;
@@ -2473,11 +2372,14 @@ function updateAndDrawCabinetDust(dt) {
 
     const vFade = Math.sin(Math.min(1, m.t) * Math.PI);
     const rawPulse = 0.5 + 0.5 * Math.sin(cabDust.clock * m.twinkleFreq + m.twinklePhase);
-    const alpha = Math.min(0.68, vFade * (0.24 + 0.44 * rawPulse));
+    const alpha = isLightDust
+      ? Math.min(0.92, vFade * (0.42 + 0.52 * rawPulse))
+      : Math.min(0.68, vFade * (0.24 + 0.44 * rawPulse));
     if (alpha < 0.04) continue;
 
-    const useStar = m.isStar && rawPulse > 0.62;
-    const sz = m.r * (useStar ? 8.2 + rawPulse * 3.2 : 6.0 + rawPulse * 3.0);
+    const useStar = m.isStar && rawPulse > (isLightDust ? 0.50 : 0.62);
+    const scaleBoost = isLightDust ? 1.18 : 1.0;
+    const sz = m.r * (useStar ? 8.2 + rawPulse * 3.2 : 6.0 + rawPulse * 3.0) * scaleBoost;
     ctx.globalAlpha = alpha;
     ctx.drawImage(useStar ? spriteStar : spriteDot, px - sz * 0.5, py - sz * 0.5, sz, sz);
   }
@@ -8568,4 +8470,4 @@ document.getElementById("importFileInput").addEventListener("change", async (e) 
     showToast("File sao lưu không hợp lệ hoặc quá nặng với RAM trình duyệt.");
   }
 });
-/* tusach-tabs-v39 */
+/* tusach-tabs-v40 */

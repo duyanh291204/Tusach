@@ -643,7 +643,10 @@ function updateNoriPhysics(dt) {
       nori.squashV = 3.0;
     }
   } else if (nori.state === "walk" || nori.state === "run") {
-    if (dist <= 1.8 && Math.abs(nori.vx) < 95) {
+    const stageW = Math.max(320, nori.w || 340);
+    const walkSpd = Math.max(320, stageW * 0.78);
+    const stopVxThresh = Math.max(120, walkSpd * 0.42);
+    if (dist <= 2.2 && Math.abs(nori.vx) < stopVxThresh) {
       const wasRunning = nori.state === "run";
       nori.x = nori.targetX;
       nori.vx = 0;
@@ -661,19 +664,21 @@ function updateNoriPhysics(dt) {
     } else {
       nori.dir = dx >= 0 ? 1 : -1;
       const boost = Math.min(1, Math.max(0, (nori.switchTimes.length - 2) / 4));
-      const maxSpd = nori.state === "run" ? 340 + boost * 150 : 225;
-      const arriveFactor = Math.min(1, Math.max(0.28, Math.pow(dist / 52, 0.74)));
+      const runSpd = Math.max(480, stageW * 1.12) + boost * Math.max(160, stageW * 0.26);
+      const maxSpd = nori.state === "run" ? runSpd : walkSpd;
+      const brakeDist = Math.max(42, stageW * 0.065);
+      const arriveFactor = Math.min(1, Math.max(0.36, Math.pow(dist / brakeDist, 0.68)));
       const desiredVx = nori.dir * maxSpd * arriveFactor;
-      nori.vx = smooth(nori.vx, desiredVx, 13);
+      nori.vx = smooth(nori.vx, desiredVx, 18);
       const stepX = nori.vx * dt;
       if (Math.abs(stepX) >= dist) {
         nori.x = nori.targetX;
-        nori.vx *= 0.25;
+        nori.vx = 0;
       } else {
         nori.x += stepX;
       }
       const prevStepTick = Math.floor(nori.gait / 2.6);
-      nori.gait += dt * (nori.state === "run" ? 21 : 18);
+      nori.gait += dt * (nori.state === "run" ? 24 : 20);
       const nextStepTick = Math.floor(nori.gait / 2.6);
       if (nextStepTick > prevStepTick && Math.abs(nori.vx) > 35) {
         SFX.catRunStep(nori.state === "run");
@@ -2017,7 +2022,7 @@ document.getElementById("bookGroupSwitch").addEventListener("click", (e) => {
   btns.forEach((b) => b.classList.toggle("active", b === btn));
   syncBookFilterBadge();
   clearTimeout(_groupRenderRaf);
-  scheduleAfterNoriMove(() => renderBooks(), 1500);
+  scheduleAfterNoriMove(() => renderBooks(), 2200);
 });
 
 document.getElementById("bookSortSel").addEventListener("change", (e) => {
@@ -8186,4 +8191,4 @@ document.addEventListener(
   },
   { passive: false }
 );
-/* tusach-extras-v36 */
+/* tusach-extras-v37 */
