@@ -10,7 +10,7 @@ const TEXT_SHADOW_KEY = "tusach_text_shadow_v1";
 
 const DEFAULT_STATE = {
   theme: "light",
-  uiSurface: "classic", // "classic" | "glass" | "emboss" | "manga"
+  uiSurface: "classic", // "classic" | "glass" | "emboss" | "manga" | "scifi"
   uiSurfaceExplicit: false,
   fxLevel: "rich", // "rich" | "minimal"
   catEnabled: true,
@@ -523,7 +523,7 @@ function migrateStateData(rawObj) {
     merged.uiSurface = "classic";
     merged.uiSurfaceExplicit = false;
   } else {
-    merged.uiSurface = ["classic", "glass", "emboss", "manga"].includes(rawObj.uiSurface) ? rawObj.uiSurface : "classic";
+    merged.uiSurface = ["classic", "glass", "emboss", "manga", "scifi"].includes(rawObj.uiSurface) ? rawObj.uiSurface : "classic";
     merged.uiSurfaceExplicit = true;
   }
 
@@ -8526,4 +8526,4 @@ function openImageLightbox(imgSrc, caption, onBack = null, opts = null) {
     }
   });
 }
-/* tusach-core-v32 */
+/* tusach-core-v34 */

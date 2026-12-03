@@ -9376,11 +9376,11 @@ html[data-surface="glass"],
    ---------------------------------------------------------------------------- */
 
 [data-surface="scifi"] {
-  --sf-page: #D8D5CC;
+  --sf-page: #C8C6BE;
   --sf-dot: rgba(20, 20, 20, 0.075);
   --sf-slab: #EBE8E0;
   --sf-slab-2: #E0DDD3;
-  --sf-well: #C9C5BA;
+  --sf-well: #C4C0B5;
   --sf-ink: #121212;
   --sf-muted: #524F48;
   --sf-border: #1C1C1C;
@@ -9391,19 +9391,33 @@ html[data-surface="glass"],
   --sf-solid-ink: #F2EFE7;
   --sf-chrome: #E6E3DA;
   --sf-sh: rgba(18, 18, 18, 0.22);
-  --sf-bay: #C8C4B8;
-  --sf-rail: #1C1C1C;
-  --sf-rail-hi: #343434;
+  --sf-bay: #AEACA3;
+  --sf-rail: #26272B;
+  --sf-rail-hi: #484B52;
   --sf-hazard-a: #D92626;
   --sf-hazard-b: #161616;
   --sf-cell-green: #1B7F56;
   --sf-cell-warn: #C97A10;
   --sf-cell-over: #D92626;
   --sf-cell-gap: #C9C5BA;
+  /* Chất liệu giáp thép / vách phi thuyền */
+  --sf-seam-dark: rgba(16, 18, 22, 0.42);
+  --sf-seam-hi: rgba(255, 255, 255, 0.60);
+  --sf-rivet: #8A8C91;
+  --sf-rivet-hi: #F6F7F9;
+  --sf-plate-hi: rgba(255, 255, 255, 0.24);
+  --sf-plate-lo: rgba(30, 34, 40, 0.13);
+  --sf-brush: rgba(20, 22, 26, 0.032);
+  --sf-corridor-hi: rgba(255, 255, 255, 0.14);
+  --sf-rib-hi: rgba(255, 255, 255, 0.36);
+  --sf-rib-mid: #BEBDB4;
+  --sf-rib-lo: rgba(20, 22, 26, 0.26);
+  --sf-bar-bg: #9C9A91;
+  --sf-bay-glow: rgba(255, 255, 255, 0.22);
 }
 
 [data-theme="dark"][data-surface="scifi"] {
-  --sf-page: #0B0A09;
+  --sf-page: #11100F;
   --sf-dot: rgba(255, 240, 224, 0.045);
   --sf-slab: #161412;
   --sf-slab-2: #1E1B18;
@@ -9418,19 +9432,33 @@ html[data-surface="glass"],
   --sf-solid-ink: #0D0C0B;
   --sf-chrome: #110F0E;
   --sf-sh: rgba(0, 0, 0, 0.62);
-  --sf-bay: #0F0D0C;
+  --sf-bay: #131110;
   --sf-rail: #211D1A;
-  --sf-rail-hi: #3B342E;
+  --sf-rail-hi: #3F3832;
   --sf-hazard-a: #FF4F17;
   --sf-hazard-b: #12100E;
   --sf-cell-green: #2DA36E;
   --sf-cell-warn: #E8961E;
   --sf-cell-over: #FF3B2F;
   --sf-cell-gap: #080706;
+  /* Chất liệu giáp thép / vách phi thuyền */
+  --sf-seam-dark: rgba(0, 0, 0, 0.86);
+  --sf-seam-hi: rgba(255, 240, 222, 0.11);
+  --sf-rivet: #3A342F;
+  --sf-rivet-hi: #8E8377;
+  --sf-plate-hi: rgba(255, 238, 218, 0.055);
+  --sf-plate-lo: rgba(0, 0, 0, 0.34);
+  --sf-brush: rgba(255, 244, 230, 0.025);
+  --sf-corridor-hi: rgba(255, 210, 175, 0.04);
+  --sf-rib-hi: rgba(255, 236, 214, 0.13);
+  --sf-rib-mid: #1D1A18;
+  --sf-rib-lo: rgba(0, 0, 0, 0.58);
+  --sf-bar-bg: #24201D;
+  --sf-bay-glow: rgba(255, 200, 160, 0.10);
 }
 
 [data-theme="midnight"][data-surface="scifi"] {
-  --sf-page: #070A0F;
+  --sf-page: #0B111C;
   --sf-dot: rgba(210, 228, 255, 0.045);
   --sf-slab: #101620;
   --sf-slab-2: #161F2D;
@@ -9445,27 +9473,56 @@ html[data-surface="glass"],
   --sf-solid-ink: #070A0F;
   --sf-chrome: #0B1018;
   --sf-sh: rgba(0, 0, 0, 0.68);
-  --sf-bay: #0A0F17;
+  --sf-bay: #0D1522;
   --sf-rail: #172130;
-  --sf-rail-hi: #2B3B52;
+  --sf-rail-hi: #30425C;
   --sf-hazard-a: #FF2E4C;
   --sf-hazard-b: #0B1018;
   --sf-cell-green: #26AD82;
   --sf-cell-warn: #E8A028;
   --sf-cell-over: #FF2E4C;
   --sf-cell-gap: #05070B;
+  /* Chất liệu giáp thép / vách phi thuyền */
+  --sf-seam-dark: rgba(2, 5, 10, 0.88);
+  --sf-seam-hi: rgba(175, 210, 255, 0.15);
+  --sf-rivet: #2B3D57;
+  --sf-rivet-hi: #87ABD6;
+  --sf-plate-hi: rgba(175, 214, 255, 0.075);
+  --sf-plate-lo: rgba(2, 5, 12, 0.36);
+  --sf-brush: rgba(190, 220, 255, 0.03);
+  --sf-corridor-hi: rgba(130, 184, 255, 0.06);
+  --sf-rib-hi: rgba(170, 210, 255, 0.16);
+  --sf-rib-mid: #162235;
+  --sf-rib-lo: rgba(2, 6, 14, 0.62);
+  --sf-bar-bg: #1C2C43;
+  --sf-bay-glow: rgba(150, 202, 255, 0.14);
 }
 
-/* 1. Nền công nghiệp kỹ thuật: lưới tọa độ bản vẽ (64px) + ma trận chấm phụ (16px) + vạch sọc kỹ thuật chìm */
+/* 1. Nền vỏ giáp thép phi thuyền: tấm thép ghép rãnh vát 3D + 4 đinh tán góc + vân kim loại phay xước */
 html[data-surface="scifi"],
 [data-surface="scifi"] body {
   background-color: var(--sf-page);
   background-image:
-    linear-gradient(var(--sf-dot) 1px, transparent 1px),
-    linear-gradient(90deg, var(--sf-dot) 1px, transparent 1px),
-    radial-gradient(var(--sf-dot) 1.2px, transparent 1.2px);
-  background-size: 64px 64px, 64px 64px, 16px 16px;
-  background-position: -1px -1px, -1px -1px, 0 0;
+    linear-gradient(90deg, rgba(0, 0, 0, 0.28) 0%, transparent 18%, var(--sf-corridor-hi) 50%, transparent 82%, rgba(0, 0, 0, 0.28) 100%),
+    radial-gradient(2.5px 2.5px at 12px 12px, var(--sf-rivet-hi) 0%, var(--sf-rivet) 55%, var(--sf-seam-dark) 82%, transparent 100%),
+    radial-gradient(2.5px 2.5px at 156px 12px, var(--sf-rivet-hi) 0%, var(--sf-rivet) 55%, var(--sf-seam-dark) 82%, transparent 100%),
+    radial-gradient(2.5px 2.5px at 12px 108px, var(--sf-rivet-hi) 0%, var(--sf-rivet) 55%, var(--sf-seam-dark) 82%, transparent 100%),
+    radial-gradient(2.5px 2.5px at 156px 108px, var(--sf-rivet-hi) 0%, var(--sf-rivet) 55%, var(--sf-seam-dark) 82%, transparent 100%),
+    linear-gradient(180deg, var(--sf-seam-hi) 0px, var(--sf-seam-hi) 1px, transparent 1px, transparent 118px, var(--sf-seam-dark) 118px, var(--sf-seam-dark) 120px),
+    linear-gradient(90deg, var(--sf-seam-hi) 0px, var(--sf-seam-hi) 1px, transparent 1px, transparent 166px, var(--sf-seam-dark) 166px, var(--sf-seam-dark) 168px),
+    linear-gradient(135deg, var(--sf-plate-hi) 0%, transparent 46%, var(--sf-plate-lo) 100%),
+    repeating-linear-gradient(0deg, var(--sf-brush) 0px, var(--sf-brush) 1px, transparent 1px, transparent 3px);
+  background-size:
+    100% 100%,
+    168px 120px,
+    168px 120px,
+    168px 120px,
+    168px 120px,
+    168px 120px,
+    168px 120px,
+    168px 120px,
+    100% 3px;
+  background-position: 0 0;
   color: var(--sf-ink);
 }
 
@@ -9890,18 +9947,17 @@ html[data-surface="scifi"],
   border-bottom: none;
   background-color: var(--sf-bay);
   background-image:
-    linear-gradient(180deg, rgba(0, 0, 0, 0.24) 0%, transparent 20%),
-    repeating-linear-gradient(
-      -45deg,
-      transparent 0px,
-      transparent 10px,
-      var(--sf-dot) 10px,
-      var(--sf-dot) 11px
-    ),
-    linear-gradient(var(--sf-border-soft) 1px, transparent 1px),
-    linear-gradient(90deg, var(--sf-border-soft) 1px, transparent 1px);
-  background-size: 100% 100%, 100% 100%, 36px 36px, 36px 36px;
-  box-shadow: inset 0 8px 18px rgba(0, 0, 0, 0.28);
+    linear-gradient(180deg, rgba(0, 0, 0, 0.56) 0px, var(--sf-bay-glow) 18px, transparent 74px, transparent 178px, rgba(0, 0, 0, 0.44) 230px),
+    radial-gradient(2.2px 2.2px at 16px 115.5px, var(--sf-rivet-hi) 0%, var(--sf-rivet) 55%, var(--sf-seam-dark) 85%, transparent 100%),
+    linear-gradient(180deg, transparent 107px, var(--sf-seam-dark) 107px, var(--sf-seam-dark) 108px, var(--sf-seam-hi) 108px, var(--sf-seam-hi) 109.5px, var(--sf-bar-bg) 109.5px, var(--sf-bar-bg) 122px, var(--sf-seam-dark) 122px, var(--sf-seam-dark) 125px, transparent 125px),
+    repeating-linear-gradient(0deg, var(--sf-brush) 0px, var(--sf-brush) 1px, transparent 1px, transparent 3px),
+    linear-gradient(90deg, var(--sf-seam-dark) 0px, var(--sf-seam-dark) 2px, var(--sf-rib-hi) 2px, var(--sf-rib-hi) 4px, var(--sf-rib-mid) 4px, var(--sf-rib-mid) 15px, var(--sf-rib-lo) 15px, var(--sf-rib-lo) 18px, var(--sf-bay) 18px, var(--sf-bay) 30px, var(--sf-seam-hi) 30px, var(--sf-seam-hi) 31px, var(--sf-seam-dark) 31px, var(--sf-seam-dark) 32px);
+  background-size: 100% 100%, 32px 230px, 100% 230px, 100% 3px, 32px 100%;
+  background-repeat: no-repeat, repeat-x, no-repeat, repeat, repeat;
+  box-shadow:
+    inset 0 14px 24px rgba(0, 0, 0, 0.50),
+    inset 10px 0 18px rgba(0, 0, 0, 0.28),
+    inset -10px 0 18px rgba(0, 0, 0, 0.28);
 }
 
 [data-surface="scifi"] .shelf-bay-meta.is-floating span:first-child {
@@ -9919,9 +9975,11 @@ html[data-surface="scifi"],
 [data-surface="scifi"] .shelf-plank {
   height: 15px;
   border-radius: 1px;
-  background: var(--sf-rail);
+  background: linear-gradient(180deg, var(--sf-rail-hi) 0%, var(--sf-rail) 48%, var(--sf-seam-dark) 100%);
   border: 1.5px solid var(--sf-border);
-  box-shadow: 0 4px 10px var(--sf-sh), inset 0 2px 0 var(--sf-rail-hi);
+  box-shadow:
+    0 5px 12px var(--sf-sh),
+    inset 0 1.5px 0 var(--sf-seam-hi);
 }
 
 [data-surface="scifi"] .shelf-plank::before,
@@ -10536,9 +10594,9 @@ html[data-surface="scifi"],
 
   <div class="toast" id="toast"></div>
   <input type="file" id="importFileInput" accept=".json,application/json" style="display:none" />
-  <script src="./app-core.js?v=33"></script>
-  <script src="./app-tabs.js?v=45"></script>
-  <script src="./app-extras.js?v=40"></script>
+  <script src="./app-core.js?v=34"></script>
+  <script src="./app-tabs.js?v=46"></script>
+  <script src="./app-extras.js?v=41"></script>
 </body>
 </html>
-<!-- tusach-build-41 -->
+<!-- tusach-build-42 -->
