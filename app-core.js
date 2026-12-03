@@ -10,7 +10,7 @@ const TEXT_SHADOW_KEY = "tusach_text_shadow_v1";
 
 const DEFAULT_STATE = {
   theme: "light",
-  uiSurface: "classic", // "classic" | "glass" | "emboss" | "manga" | "scifi" | "wizard"
+  uiSurface: "classic", // "classic" | "glass" | "emboss" | "manga" | "scifi" | "wizard" | "lotr"
   uiSurfaceExplicit: false,
   fxLevel: "rich", // "rich" | "minimal"
   catEnabled: true,
@@ -523,7 +523,7 @@ function migrateStateData(rawObj) {
     merged.uiSurface = "classic";
     merged.uiSurfaceExplicit = false;
   } else {
-    merged.uiSurface = ["classic", "glass", "emboss", "manga", "scifi", "wizard"].includes(rawObj.uiSurface) ? rawObj.uiSurface : "classic";
+    merged.uiSurface = ["classic", "glass", "emboss", "manga", "scifi", "wizard", "lotr"].includes(rawObj.uiSurface) ? rawObj.uiSurface : "classic";
     merged.uiSurfaceExplicit = true;
   }
 
@@ -3429,16 +3429,34 @@ const SURFACE_LIST = [
   { id: "manga", label: "Bóng cứng" },
   { id: "scifi", label: "Phi thuyền" },
   { id: "wizard", label: "Phù thủy" },
+  { id: "lotr", label: "Trung Địa" },
 ];
 
 function getUiSurfaceId(raw = state?.uiSurface) {
   return SURFACE_LIST.some((s) => s.id === raw) ? raw : "classic";
 }
 
+function syncMetaThemeColor() {
+  const meta = document.getElementById("metaThemeColor");
+  if (!meta) return;
+  const info = getThemeInfo();
+  const sf = getUiSurfaceId();
+  let col = info.bg;
+  if (sf === "lotr") {
+    col = info.id === "dark" ? "#0D0A09" : info.id === "midnight" ? "#060D1A" : "#ECE6D4";
+  } else if (sf === "wizard") {
+    col = info.id === "dark" ? "#130C09" : info.id === "midnight" ? "#070D1B" : "#EAE0C6";
+  } else if (sf === "scifi") {
+    col = info.id === "dark" ? "#0B0E14" : info.id === "midnight" ? "#050A14" : "#DAE2EC";
+  }
+  meta.setAttribute("content", col);
+}
+
 function applyUiSurface() {
   const sf = getUiSurfaceId();
   document.documentElement.setAttribute("data-surface", sf);
   window._cachedSurface = sf;
+  syncMetaThemeColor();
   if (typeof window._syncNoriSurfaceCache === "function") window._syncNoriSurfaceCache();
   if (appReady && typeof refreshCabinetStaticBg === "function") {
     refreshCabinetStaticBg();
@@ -3454,7 +3472,7 @@ function applyTheme() {
   if (lbl) lbl.textContent = info.label;
   const dot = document.getElementById("themeDotMini");
   if (dot) dot.style.background = info.dot;
-  document.getElementById("metaThemeColor").setAttribute("content", info.bg);
+  syncMetaThemeColor();
   if (appReady && state.bookView === "shelf" && typeof renderBooks === "function") {
     renderBooks();
   }
@@ -8650,4 +8668,4 @@ function openImageLightbox(imgSrc, caption, onBack = null, opts = null) {
     }
   });
 }
-/* tusach-core-v39 */
+/* tusach-core-v40 */
