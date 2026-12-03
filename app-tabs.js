@@ -6870,6 +6870,14 @@ function openSettingsModal(initialTab = null) {
         </div>
 
         <div class="field">
+          <label>Chất liệu bề mặt</label>
+          <div class="scope-switch-3" id="surfaceSwitch" style="margin-bottom:0;">
+            ${SURFACE_LIST.map((sf) => `
+              <button type="button" class="${getUiSurfaceId() === sf.id ? "active" : ""}" data-surf="${sf.id}">${sf.label}</button>`).join("")}
+          </div>
+        </div>
+
+        <div class="field">
           <label>Gáy sách trên Kệ (khi đã có ảnh bìa)</label>
           <div class="scope-switch" id="shelfTitleSwitch" style="margin-bottom:0;">
             <button type="button" class="${showSpineTitle ? "active" : ""}" data-stitle="on">Hiện chữ dọc</button>
@@ -7026,6 +7034,22 @@ function openSettingsModal(initialTab = null) {
         saveState();
         themePickerRow.querySelectorAll("button").forEach((b) => b.classList.toggle("active", b === btn));
         showToast(`Đã đổi bảng màu: ${info.label}`);
+      });
+    }
+
+    const surfaceSw = body.querySelector("#surfaceSwitch");
+    if (surfaceSw) {
+      surfaceSw.addEventListener("click", (e) => {
+        const btn = e.target.closest("button[data-surf]");
+        if (!btn) return;
+        const nextSurf = getUiSurfaceId(btn.dataset.surf);
+        state.uiSurface = nextSurf;
+        applyUiSurface();
+        saveState();
+        surfaceSw.querySelectorAll("button").forEach((b) => b.classList.toggle("active", b === btn));
+        SFX.filter();
+        const label = SURFACE_LIST.find((x) => x.id === nextSurf)?.label || nextSurf;
+        showToast(`Chất liệu: ${label}`);
       });
     }
 
@@ -8036,4 +8060,4 @@ document.getElementById("importFileInput").addEventListener("change", async (e) 
     showToast("File sao lưu không hợp lệ hoặc quá nặng với RAM trình duyệt.");
   }
 });
-/* tusach-tabs-v34 */
+/* tusach-tabs-v35 */

@@ -6711,6 +6711,792 @@ body {
     inset 0 -1.5px 3px rgba(3, 8, 16, 0.30);
 }
 
+
+/* ============================================================================
+   12. CÔNG TẮC CHẤT LIỆU BỀ MẶT:
+       - data-surface="glass"  : Kính lõm (mặc định)
+       - data-surface="emboss" : Kiểu 1 · Giấy dập nổi / Dập chìm (Letterpress)
+       - data-surface="manga"  : Kiểu 3 · Bóng cứng kiểu Manga / Phím cơ
+   ============================================================================ */
+
+/* ----------------------------------------------------------------------------
+   12A. KIỂU 1 — GIẤY DẬP NỔI / DẬP CHÌM (LETTERPRESS & PAPER EMBOSS)
+   ---------------------------------------------------------------------------- */
+
+/* Nhóm thẻ lớn nổi nhẹ kiểu giấy cotton dày (Giấy ấm) */
+[data-surface="emboss"] .kpi-card,
+[data-surface="emboss"] .gift-kpi,
+[data-surface="emboss"] .panel,
+[data-surface="emboss"] .phys-stat,
+[data-surface="emboss"] .merch-card,
+[data-surface="emboss"] .news-card,
+[data-surface="emboss"] .section-card,
+[data-surface="emboss"] .quick-box,
+[data-surface="emboss"] .books-filter-panel,
+[data-surface="emboss"] .empty,
+[data-surface="emboss"] .book-row:not(.has-bg-cover),
+[data-surface="emboss"] .gift-group-card:not(.has-bg-cover),
+[data-surface="emboss"] .drill-item:not(.has-bg-cover),
+[data-surface="emboss"] .qc-batch-row,
+[data-surface="emboss"] .mem-export-status,
+[data-surface="emboss"] .bai-dropzone:not(.is-dragover),
+[data-surface="emboss"] .concave-subbox,
+[data-surface="emboss"] .app-dialog-box {
+  background: linear-gradient(165deg, #FEFBF2 0%, #F6ECD8 100%);
+  border: 1px solid rgba(190, 158, 110, 0.44);
+  box-shadow:
+    2px 3px 6px rgba(108, 76, 38, 0.11),
+    -1.5px -1.5px 4px rgba(255, 255, 255, 0.88),
+    inset 0 1px 0 rgba(255, 255, 255, 0.96);
+}
+
+[data-surface="emboss"] .app-dialog-box {
+  box-shadow:
+    0 18px 40px rgba(68, 46, 20, 0.28),
+    inset 0 1px 0 rgba(255, 255, 255, 0.96);
+}
+
+/* Nút bấm, chip, thanh chuyển mục & ô tập nổi nhẹ trên nền giấy */
+[data-surface="emboss"] .icon-btn:not(.undo-ready),
+[data-surface="emboss"] .btn:not(.btn-primary):not(.btn-danger):not(.is-open):not(.has-active),
+[data-surface="emboss"] .chip:not(.active),
+[data-surface="emboss"] .ck-btn:not(.active),
+[data-surface="emboss"] .preset-chip,
+[data-surface="emboss"] .check-inline,
+[data-surface="emboss"] .boxset-hint,
+[data-surface="emboss"] .vol-compact-cell:not(.is-boxset-cell):not(.is-limited-cell),
+[data-surface="emboss"] .vol-card:not(.is-boxset-card):not(.is-limited-card),
+[data-surface="emboss"] .date-vol-pill:not(.selected),
+[data-surface="emboss"] .date-row-item,
+[data-surface="emboss"] .books-filter-btn:not(.is-open):not(.has-active),
+[data-surface="emboss"] .books-view-btn:not(.is-open),
+[data-surface="emboss"] .view-pop,
+[data-surface="emboss"] .fab-action,
+[data-surface="emboss"] .sort-select,
+[data-surface="emboss"] .scope-switch-4,
+[data-surface="emboss"] .scope-switch-3,
+[data-surface="emboss"] .scope-switch,
+[data-surface="emboss"] .seg,
+[data-surface="emboss"] .cat-mgr-row,
+[data-surface="emboss"] .cat-mgr-btn:not(.is-del),
+[data-surface="emboss"] .tag-mgr-chip,
+[data-surface="emboss"] .cat-color-btn:not(.active),
+[data-surface="emboss"] .cab-pager,
+[data-surface="emboss"] .row-pos-ctrl,
+[data-surface="emboss"] .row-pos-reset,
+[data-surface="emboss"] .bai-move-btn {
+  background: linear-gradient(180deg, #FFFDF7 0%, #F5EAD4 100%);
+  border: 1px solid rgba(186, 152, 102, 0.48);
+  box-shadow:
+    1.5px 2px 4px rgba(104, 72, 34, 0.12),
+    -1px -1px 3px rgba(255, 255, 255, 0.88),
+    inset 0 1px 0 rgba(255, 255, 255, 0.96);
+}
+
+/* Trạng thái đang chọn / nút chính: dập ấn nhẹ xuống mặt giấy */
+[data-surface="emboss"] .scope-switch-4 button.active,
+[data-surface="emboss"] .scope-switch-3 button.active,
+[data-surface="emboss"] .scope-switch button.active,
+[data-surface="emboss"] .seg button.active,
+[data-surface="emboss"] .chip.active,
+[data-surface="emboss"] .ck-btn.active,
+[data-surface="emboss"] .btn-primary,
+[data-surface="emboss"] .books-filter-btn.is-open,
+[data-surface="emboss"] .books-filter-btn.has-active,
+[data-surface="emboss"] .books-view-btn.is-open {
+  background: linear-gradient(180deg, #E8C78E 0%, #F2D9AA 100%);
+  color: #3B2818;
+  border-color: #C49B58;
+  box-shadow:
+    inset 0 1.5px 3px rgba(104, 66, 24, 0.18),
+    inset 0 -1px 0 rgba(255, 252, 244, 0.72);
+}
+
+[data-surface="emboss"] .btn-danger,
+[data-surface="emboss"] .cat-mgr-btn.is-del {
+  background: linear-gradient(180deg, #FDF4F2 0%, #F5E2DE 100%);
+  border-color: rgba(168, 53, 40, 0.48);
+  box-shadow:
+    1.5px 2px 4px rgba(132, 42, 32, 0.12),
+    inset 0 1px 0 rgba(255, 252, 250, 0.9);
+}
+
+/* Ô tìm kiếm, ô nhập liệu, thanh biểu đồ & thanh hạn mức: dập chìm (debossed) xuống mặt giấy */
+[data-surface="emboss"] .search-input,
+[data-surface="emboss"] .search-wrap .search-input,
+[data-surface="emboss"] .field input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),
+[data-surface="emboss"] .field select,
+[data-surface="emboss"] .field textarea,
+[data-surface="emboss"] .bulk-textarea,
+[data-surface="emboss"] .app-dialog-input {
+  background: #F2E6CC;
+  border: 1px solid rgba(176, 138, 84, 0.42);
+  box-shadow:
+    inset 1.5px 2px 5px rgba(96, 66, 28, 0.15),
+    inset -1px -1px 2px rgba(255, 254, 248, 0.85),
+    0 1px 0 rgba(255, 255, 255, 0.82);
+}
+
+[data-surface="emboss"] .bar-track,
+[data-surface="emboss"] .budget-stage-track {
+  background: #EFE2C6;
+  border: 1px solid rgba(176, 138, 84, 0.44);
+  box-shadow:
+    inset 1.5px 2.5px 5px rgba(92, 62, 26, 0.18),
+    inset -1px -1px 2px rgba(255, 254, 248, 0.85),
+    0 1px 0 rgba(255, 255, 255, 0.80);
+}
+
+[data-surface="emboss"] .bar-track::after,
+[data-surface="emboss"] .budget-stage-track::after {
+  display: none;
+}
+
+/* Lưới, Dòng có bìa, Gáy sách & Nhãn số tập: bỏ bóng gương kính, giữ độ lì giấy in nổi nhẹ */
+[data-surface="emboss"] .book-cover {
+  border: 1px solid rgba(182, 146, 94, 0.46);
+  box-shadow:
+    2px 4px 8px rgba(88, 60, 26, 0.18),
+    -1px -1px 3px rgba(255, 254, 248, 0.72);
+}
+
+[data-surface="emboss"] .book-cover::before {
+  background: linear-gradient(
+    90deg,
+    rgba(0, 0, 0, 0.22) 0px,
+    rgba(0, 0, 0, 0.08) 3px,
+    rgba(255, 255, 255, 0.20) 5px,
+    rgba(0, 0, 0, 0.10) 7px,
+    transparent 13px
+  );
+  box-shadow: inset 0 1px 0 rgba(255, 254, 248, 0.45);
+}
+
+[data-surface="emboss"] .book-row.has-bg-cover,
+[data-surface="emboss"] .gift-group-card.has-bg-cover,
+[data-surface="emboss"] .drill-item.has-bg-cover {
+  border-color: rgba(182, 146, 94, 0.48);
+  box-shadow:
+    2px 3px 7px rgba(88, 60, 26, 0.16),
+    -1px -1px 3px rgba(255, 254, 248, 0.75);
+}
+
+[data-surface="emboss"] .book-row.has-bg-cover::after,
+[data-surface="emboss"] .gift-group-card.has-bg-cover::after,
+[data-surface="emboss"] .drill-item.has-bg-cover::after {
+  display: none;
+}
+
+[data-surface="emboss"] .shelf-spine-main {
+  box-shadow: 2px 3px 6px rgba(84, 54, 20, 0.20);
+}
+
+[data-surface="emboss"] .shelf-spine-main::after {
+  background: linear-gradient(
+    90deg,
+    rgba(255, 252, 242, 0.14) 0%,
+    rgba(72, 46, 16, 0.06) 14%,
+    transparent 34%,
+    transparent 68%,
+    rgba(72, 46, 16, 0.14) 100%
+  );
+  box-shadow: none;
+}
+
+[data-surface="emboss"] .cover-badge,
+[data-surface="emboss"] .hanko-full,
+[data-surface="emboss"] .hanko-inline,
+[data-surface="emboss"] .sp-vol-box {
+  background: #FBF4E4;
+  color: #3B2818;
+  border: 1px solid rgba(180, 142, 88, 0.52);
+  box-shadow:
+    1px 2px 4px rgba(59, 40, 24, 0.22),
+    inset 0 1px 0 rgba(255, 255, 255, 0.92);
+}
+
+[data-surface="emboss"] .group-switch-stage {
+  padding-bottom: 3px;
+}
+
+[data-surface="emboss"] .chip-row {
+  padding: 2px 3px 6px 1px;
+}
+
+/* --- KIỂU 1: ĐÈN BÀN (DARK) --- */
+[data-theme="dark"][data-surface="emboss"] .kpi-card,
+[data-theme="dark"][data-surface="emboss"] .gift-kpi,
+[data-theme="dark"][data-surface="emboss"] .panel,
+[data-theme="dark"][data-surface="emboss"] .phys-stat,
+[data-theme="dark"][data-surface="emboss"] .merch-card,
+[data-theme="dark"][data-surface="emboss"] .news-card,
+[data-theme="dark"][data-surface="emboss"] .section-card,
+[data-theme="dark"][data-surface="emboss"] .quick-box,
+[data-theme="dark"][data-surface="emboss"] .books-filter-panel,
+[data-theme="dark"][data-surface="emboss"] .empty,
+[data-theme="dark"][data-surface="emboss"] .book-row:not(.has-bg-cover),
+[data-theme="dark"][data-surface="emboss"] .gift-group-card:not(.has-bg-cover),
+[data-theme="dark"][data-surface="emboss"] .drill-item:not(.has-bg-cover),
+[data-theme="dark"][data-surface="emboss"] .qc-batch-row,
+[data-theme="dark"][data-surface="emboss"] .mem-export-status,
+[data-theme="dark"][data-surface="emboss"] .bai-dropzone:not(.is-dragover),
+[data-theme="dark"][data-surface="emboss"] .concave-subbox,
+[data-theme="dark"][data-surface="emboss"] .app-dialog-box {
+  background: linear-gradient(165deg, #211F1D 0%, #191715 100%);
+  border: 1px solid rgba(255, 244, 224, 0.09);
+  box-shadow:
+    2px 4px 8px rgba(0, 0, 0, 0.56),
+    -1px -1px 3px rgba(255, 248, 232, 0.035),
+    inset 0 1px 0 rgba(255, 246, 228, 0.11);
+}
+
+[data-theme="dark"][data-surface="emboss"] .icon-btn:not(.undo-ready),
+[data-theme="dark"][data-surface="emboss"] .btn:not(.btn-primary):not(.btn-danger):not(.is-open):not(.has-active),
+[data-theme="dark"][data-surface="emboss"] .chip:not(.active),
+[data-theme="dark"][data-surface="emboss"] .ck-btn:not(.active),
+[data-theme="dark"][data-surface="emboss"] .preset-chip,
+[data-theme="dark"][data-surface="emboss"] .check-inline,
+[data-theme="dark"][data-surface="emboss"] .boxset-hint,
+[data-theme="dark"][data-surface="emboss"] .vol-compact-cell:not(.is-boxset-cell):not(.is-limited-cell),
+[data-theme="dark"][data-surface="emboss"] .vol-card:not(.is-boxset-card):not(.is-limited-card),
+[data-theme="dark"][data-surface="emboss"] .date-vol-pill:not(.selected),
+[data-theme="dark"][data-surface="emboss"] .date-row-item,
+[data-theme="dark"][data-surface="emboss"] .books-filter-btn:not(.is-open):not(.has-active),
+[data-theme="dark"][data-surface="emboss"] .books-view-btn:not(.is-open),
+[data-theme="dark"][data-surface="emboss"] .view-pop,
+[data-theme="dark"][data-surface="emboss"] .fab-action,
+[data-theme="dark"][data-surface="emboss"] .sort-select,
+[data-theme="dark"][data-surface="emboss"] .scope-switch-4,
+[data-theme="dark"][data-surface="emboss"] .scope-switch-3,
+[data-theme="dark"][data-surface="emboss"] .scope-switch,
+[data-theme="dark"][data-surface="emboss"] .seg,
+[data-theme="dark"][data-surface="emboss"] .cat-mgr-row,
+[data-theme="dark"][data-surface="emboss"] .cat-mgr-btn:not(.is-del),
+[data-theme="dark"][data-surface="emboss"] .tag-mgr-chip,
+[data-theme="dark"][data-surface="emboss"] .cat-color-btn:not(.active),
+[data-theme="dark"][data-surface="emboss"] .cab-pager,
+[data-theme="dark"][data-surface="emboss"] .row-pos-ctrl,
+[data-theme="dark"][data-surface="emboss"] .row-pos-reset,
+[data-theme="dark"][data-surface="emboss"] .bai-move-btn {
+  background: linear-gradient(180deg, #25221F 0%, #1B1917 100%);
+  border: 1px solid rgba(255, 244, 224, 0.10);
+  box-shadow:
+    1.5px 2.5px 5px rgba(0, 0, 0, 0.54),
+    inset 0 1px 0 rgba(255, 246, 228, 0.13);
+}
+
+[data-theme="dark"][data-surface="emboss"] .scope-switch-4 button.active,
+[data-theme="dark"][data-surface="emboss"] .scope-switch-3 button.active,
+[data-theme="dark"][data-surface="emboss"] .scope-switch button.active,
+[data-theme="dark"][data-surface="emboss"] .seg button.active,
+[data-theme="dark"][data-surface="emboss"] .chip.active,
+[data-theme="dark"][data-surface="emboss"] .ck-btn.active,
+[data-theme="dark"][data-surface="emboss"] .btn-primary,
+[data-theme="dark"][data-surface="emboss"] .books-filter-btn.is-open,
+[data-theme="dark"][data-surface="emboss"] .books-filter-btn.has-active,
+[data-theme="dark"][data-surface="emboss"] .books-view-btn.is-open {
+  background: linear-gradient(180deg, #E2DDD2 0%, #EFEBE2 100%);
+  color: #161514;
+  border-color: rgba(255, 250, 238, 0.65);
+  box-shadow:
+    inset 0 1.5px 3px rgba(0, 0, 0, 0.24),
+    0 1px 2px rgba(0, 0, 0, 0.35);
+}
+
+[data-theme="dark"][data-surface="emboss"] .btn-danger,
+[data-theme="dark"][data-surface="emboss"] .cat-mgr-btn.is-del {
+  background: linear-gradient(180deg, #2B1B19 0%, #201413 100%);
+  border-color: rgba(216, 98, 89, 0.48);
+  box-shadow:
+    1.5px 2.5px 5px rgba(0, 0, 0, 0.50),
+    inset 0 1px 0 rgba(255, 190, 184, 0.12);
+}
+
+[data-theme="dark"][data-surface="emboss"] .search-input,
+[data-theme="dark"][data-surface="emboss"] .search-wrap .search-input,
+[data-theme="dark"][data-surface="emboss"] .field input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),
+[data-theme="dark"][data-surface="emboss"] .field select,
+[data-theme="dark"][data-surface="emboss"] .field textarea,
+[data-theme="dark"][data-surface="emboss"] .bulk-textarea,
+[data-theme="dark"][data-surface="emboss"] .app-dialog-input,
+[data-theme="dark"][data-surface="emboss"] .bar-track,
+[data-theme="dark"][data-surface="emboss"] .budget-stage-track {
+  background: #11100F;
+  border: 1px solid rgba(255, 244, 224, 0.08);
+  box-shadow:
+    inset 1.5px 2.5px 6px rgba(0, 0, 0, 0.72),
+    inset -1px -1px 0 rgba(255, 244, 224, 0.07);
+}
+
+[data-theme="dark"][data-surface="emboss"] .book-cover,
+[data-theme="dark"][data-surface="emboss"] .book-row.has-bg-cover,
+[data-theme="dark"][data-surface="emboss"] .gift-group-card.has-bg-cover,
+[data-theme="dark"][data-surface="emboss"] .drill-item.has-bg-cover {
+  border-color: rgba(255, 244, 224, 0.12);
+  box-shadow: 2px 4px 10px rgba(0, 0, 0, 0.58);
+}
+
+[data-theme="dark"][data-surface="emboss"] .cover-badge,
+[data-theme="dark"][data-surface="emboss"] .hanko-full,
+[data-theme="dark"][data-surface="emboss"] .hanko-inline,
+[data-theme="dark"][data-surface="emboss"] .sp-vol-box {
+  background: #201E1C;
+  color: #F4EFE4;
+  border: 1px solid rgba(255, 244, 224, 0.14);
+  box-shadow:
+    1px 2px 5px rgba(0, 0, 0, 0.55),
+    inset 0 1px 0 rgba(255, 246, 228, 0.14);
+}
+
+/* --- KIỂU 1: XANH ĐÊM (MIDNIGHT) --- */
+[data-theme="midnight"][data-surface="emboss"] .kpi-card,
+[data-theme="midnight"][data-surface="emboss"] .gift-kpi,
+[data-theme="midnight"][data-surface="emboss"] .panel,
+[data-theme="midnight"][data-surface="emboss"] .phys-stat,
+[data-theme="midnight"][data-surface="emboss"] .merch-card,
+[data-theme="midnight"][data-surface="emboss"] .news-card,
+[data-theme="midnight"][data-surface="emboss"] .section-card,
+[data-theme="midnight"][data-surface="emboss"] .quick-box,
+[data-theme="midnight"][data-surface="emboss"] .books-filter-panel,
+[data-theme="midnight"][data-surface="emboss"] .empty,
+[data-theme="midnight"][data-surface="emboss"] .book-row:not(.has-bg-cover),
+[data-theme="midnight"][data-surface="emboss"] .gift-group-card:not(.has-bg-cover),
+[data-theme="midnight"][data-surface="emboss"] .drill-item:not(.has-bg-cover),
+[data-theme="midnight"][data-surface="emboss"] .qc-batch-row,
+[data-theme="midnight"][data-surface="emboss"] .mem-export-status,
+[data-theme="midnight"][data-surface="emboss"] .bai-dropzone:not(.is-dragover),
+[data-theme="midnight"][data-surface="emboss"] .concave-subbox,
+[data-theme="midnight"][data-surface="emboss"] .app-dialog-box {
+  background: linear-gradient(165deg, #18253A 0%, #111C2D 100%);
+  border: 1px solid rgba(196, 222, 255, 0.11);
+  box-shadow:
+    2px 4px 8px rgba(3, 8, 16, 0.58),
+    -1px -1px 3px rgba(210, 232, 255, 0.04),
+    inset 0 1px 0 rgba(215, 234, 255, 0.13);
+}
+
+[data-theme="midnight"][data-surface="emboss"] .icon-btn:not(.undo-ready),
+[data-theme="midnight"][data-surface="emboss"] .btn:not(.btn-primary):not(.btn-danger):not(.is-open):not(.has-active),
+[data-theme="midnight"][data-surface="emboss"] .chip:not(.active),
+[data-theme="midnight"][data-surface="emboss"] .ck-btn:not(.active),
+[data-theme="midnight"][data-surface="emboss"] .preset-chip,
+[data-theme="midnight"][data-surface="emboss"] .check-inline,
+[data-theme="midnight"][data-surface="emboss"] .boxset-hint,
+[data-theme="midnight"][data-surface="emboss"] .vol-compact-cell:not(.is-boxset-cell):not(.is-limited-cell),
+[data-theme="midnight"][data-surface="emboss"] .vol-card:not(.is-boxset-card):not(.is-limited-card),
+[data-theme="midnight"][data-surface="emboss"] .date-vol-pill:not(.selected),
+[data-theme="midnight"][data-surface="emboss"] .date-row-item,
+[data-theme="midnight"][data-surface="emboss"] .books-filter-btn:not(.is-open):not(.has-active),
+[data-theme="midnight"][data-surface="emboss"] .books-view-btn:not(.is-open),
+[data-theme="midnight"][data-surface="emboss"] .view-pop,
+[data-theme="midnight"][data-surface="emboss"] .fab-action,
+[data-theme="midnight"][data-surface="emboss"] .sort-select,
+[data-theme="midnight"][data-surface="emboss"] .scope-switch-4,
+[data-theme="midnight"][data-surface="emboss"] .scope-switch-3,
+[data-theme="midnight"][data-surface="emboss"] .scope-switch,
+[data-theme="midnight"][data-surface="emboss"] .seg,
+[data-theme="midnight"][data-surface="emboss"] .cat-mgr-row,
+[data-theme="midnight"][data-surface="emboss"] .cat-mgr-btn:not(.is-del),
+[data-theme="midnight"][data-surface="emboss"] .tag-mgr-chip,
+[data-theme="midnight"][data-surface="emboss"] .cat-color-btn:not(.active),
+[data-theme="midnight"][data-surface="emboss"] .cab-pager,
+[data-theme="midnight"][data-surface="emboss"] .row-pos-ctrl,
+[data-theme="midnight"][data-surface="emboss"] .row-pos-reset,
+[data-theme="midnight"][data-surface="emboss"] .bai-move-btn {
+  background: linear-gradient(180deg, #1C2B42 0%, #131F32 100%);
+  border: 1px solid rgba(196, 222, 255, 0.12);
+  box-shadow:
+    1.5px 2.5px 5px rgba(3, 8, 16, 0.56),
+    inset 0 1px 0 rgba(215, 234, 255, 0.14);
+}
+
+[data-theme="midnight"][data-surface="emboss"] .scope-switch-4 button.active,
+[data-theme="midnight"][data-surface="emboss"] .scope-switch-3 button.active,
+[data-theme="midnight"][data-surface="emboss"] .scope-switch button.active,
+[data-theme="midnight"][data-surface="emboss"] .seg button.active,
+[data-theme="midnight"][data-surface="emboss"] .chip.active,
+[data-theme="midnight"][data-surface="emboss"] .ck-btn.active,
+[data-theme="midnight"][data-surface="emboss"] .btn-primary,
+[data-theme="midnight"][data-surface="emboss"] .books-filter-btn.is-open,
+[data-theme="midnight"][data-surface="emboss"] .books-filter-btn.has-active,
+[data-theme="midnight"][data-surface="emboss"] .books-view-btn.is-open {
+  background: linear-gradient(180deg, #E2ECFA 0%, #F4F8FF 100%);
+  color: #0E1521;
+  border-color: rgba(255, 255, 255, 0.72);
+  box-shadow:
+    inset 0 1.5px 3px rgba(8, 18, 36, 0.22),
+    0 1px 2px rgba(3, 8, 16, 0.36);
+}
+
+[data-theme="midnight"][data-surface="emboss"] .btn-danger,
+[data-theme="midnight"][data-surface="emboss"] .cat-mgr-btn.is-del {
+  background: linear-gradient(180deg, #2B1C24 0%, #1E141B 100%);
+  border-color: rgba(224, 107, 102, 0.50);
+  box-shadow:
+    1.5px 2.5px 5px rgba(3, 8, 16, 0.52),
+    inset 0 1px 0 rgba(255, 196, 192, 0.12);
+}
+
+[data-theme="midnight"][data-surface="emboss"] .search-input,
+[data-theme="midnight"][data-surface="emboss"] .search-wrap .search-input,
+[data-theme="midnight"][data-surface="emboss"] .field input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),
+[data-theme="midnight"][data-surface="emboss"] .field select,
+[data-theme="midnight"][data-surface="emboss"] .field textarea,
+[data-theme="midnight"][data-surface="emboss"] .bulk-textarea,
+[data-theme="midnight"][data-surface="emboss"] .app-dialog-input,
+[data-theme="midnight"][data-surface="emboss"] .bar-track,
+[data-theme="midnight"][data-surface="emboss"] .budget-stage-track {
+  background: #0B121D;
+  border: 1px solid rgba(196, 222, 255, 0.09);
+  box-shadow:
+    inset 1.5px 2.5px 6px rgba(2, 6, 12, 0.76),
+    inset -1px -1px 0 rgba(215, 234, 255, 0.08);
+}
+
+[data-theme="midnight"][data-surface="emboss"] .book-cover,
+[data-theme="midnight"][data-surface="emboss"] .book-row.has-bg-cover,
+[data-theme="midnight"][data-surface="emboss"] .gift-group-card.has-bg-cover,
+[data-theme="midnight"][data-surface="emboss"] .drill-item.has-bg-cover {
+  border-color: rgba(196, 222, 255, 0.14);
+  box-shadow: 2px 4px 10px rgba(3, 8, 16, 0.62);
+}
+
+[data-theme="midnight"][data-surface="emboss"] .cover-badge,
+[data-theme="midnight"][data-surface="emboss"] .hanko-full,
+[data-theme="midnight"][data-surface="emboss"] .hanko-inline,
+[data-theme="midnight"][data-surface="emboss"] .sp-vol-box {
+  background: #152236;
+  color: #F4F9FF;
+  border: 1px solid rgba(196, 222, 255, 0.16);
+  box-shadow:
+    1px 2px 5px rgba(3, 8, 16, 0.56),
+    inset 0 1px 0 rgba(215, 234, 255, 0.15);
+}
+
+
+/* ----------------------------------------------------------------------------
+   12B. KIỂU 3 — BÓNG CỨNG KIỂU MANGA / PHÍM CƠ (SOFT TACTILE HARD-SHADOW)
+   ---------------------------------------------------------------------------- */
+
+[data-surface="manga"] {
+  --mg-ink: #3B2818;
+  --mg-bg: #FFFBF0;
+  --mg-in: #FFFDF7;
+  --mg-sh: #3B2818;
+}
+
+[data-theme="dark"][data-surface="manga"] {
+  --mg-ink: #6D6256;
+  --mg-bg: #201E1B;
+  --mg-in: #161513;
+  --mg-sh: #060505;
+}
+
+[data-theme="midnight"][data-surface="manga"] {
+  --mg-ink: #4F688E;
+  --mg-bg: #172336;
+  --mg-in: #0D1420;
+  --mg-sh: #04080F;
+}
+
+/* Nhóm thẻ lớn: nền lì sạch + viền mực 1.5px + bóng cứng lệch 3px */
+[data-surface="manga"] .kpi-card,
+[data-surface="manga"] .gift-kpi,
+[data-surface="manga"] .panel,
+[data-surface="manga"] .phys-stat,
+[data-surface="manga"] .merch-card,
+[data-surface="manga"] .news-card,
+[data-surface="manga"] .section-card,
+[data-surface="manga"] .quick-box,
+[data-surface="manga"] .books-filter-panel,
+[data-surface="manga"] .empty,
+[data-surface="manga"] .book-row:not(.has-bg-cover),
+[data-surface="manga"] .gift-group-card:not(.has-bg-cover),
+[data-surface="manga"] .drill-item:not(.has-bg-cover),
+[data-surface="manga"] .qc-batch-row,
+[data-surface="manga"] .mem-export-status,
+[data-surface="manga"] .bai-dropzone:not(.is-dragover),
+[data-surface="manga"] .concave-subbox,
+[data-surface="manga"] .app-dialog-box {
+  background: var(--mg-bg);
+  border: 1.5px solid var(--mg-ink);
+  border-radius: 9px;
+  box-shadow: 3px 3px 0 var(--mg-sh);
+}
+
+[data-surface="manga"] .empty,
+[data-surface="manga"] .bai-dropzone:not(.is-dragover) {
+  border-style: dashed;
+}
+
+[data-surface="manga"] .app-dialog-box {
+  box-shadow: 4px 4px 0 var(--mg-sh);
+}
+
+/* Nút bấm, chip, ô tìm kiếm, thanh chuyển mục, ô tập: viền mực 1.5px + bóng cứng 2px */
+[data-surface="manga"] .search-input,
+[data-surface="manga"] .search-wrap .search-input,
+[data-surface="manga"] .icon-btn:not(.undo-ready),
+[data-surface="manga"] .btn:not(.btn-primary):not(.btn-danger):not(.is-open):not(.has-active),
+[data-surface="manga"] .chip:not(.active),
+[data-surface="manga"] .ck-btn:not(.active),
+[data-surface="manga"] .preset-chip,
+[data-surface="manga"] .check-inline,
+[data-surface="manga"] .boxset-hint,
+[data-surface="manga"] .vol-compact-cell:not(.is-boxset-cell):not(.is-limited-cell),
+[data-surface="manga"] .vol-card:not(.is-boxset-card):not(.is-limited-card),
+[data-surface="manga"] .date-vol-pill:not(.selected),
+[data-surface="manga"] .date-row-item,
+[data-surface="manga"] .books-filter-btn:not(.is-open):not(.has-active),
+[data-surface="manga"] .books-view-btn:not(.is-open),
+[data-surface="manga"] .view-pop,
+[data-surface="manga"] .fab-action,
+[data-surface="manga"] .sort-select,
+[data-surface="manga"] .scope-switch-4,
+[data-surface="manga"] .scope-switch-3,
+[data-surface="manga"] .scope-switch,
+[data-surface="manga"] .seg,
+[data-surface="manga"] .cat-mgr-row,
+[data-surface="manga"] .cat-mgr-btn:not(.is-del),
+[data-surface="manga"] .tag-mgr-chip,
+[data-surface="manga"] .cat-color-btn:not(.active),
+[data-surface="manga"] .cab-pager,
+[data-surface="manga"] .row-pos-ctrl,
+[data-surface="manga"] .row-pos-reset,
+[data-surface="manga"] .bai-move-btn {
+  background: var(--mg-bg);
+  border: 1.5px solid var(--mg-ink);
+  box-shadow: 2px 2px 0 var(--mg-sh);
+}
+
+[data-surface="manga"] .search-input,
+[data-surface="manga"] .search-wrap .search-input,
+[data-surface="manga"] .field input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),
+[data-surface="manga"] .field select,
+[data-surface="manga"] .field textarea,
+[data-surface="manga"] .bulk-textarea,
+[data-surface="manga"] .app-dialog-input {
+  background: var(--mg-in);
+  border: 1.5px solid var(--mg-ink);
+  box-shadow: 2px 2px 0 var(--mg-sh);
+}
+
+[data-surface="manga"] .field input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):focus,
+[data-surface="manga"] .field select:focus,
+[data-surface="manga"] .field textarea:focus,
+[data-surface="manga"] .bulk-textarea:focus,
+[data-surface="manga"] .app-dialog-input:focus {
+  border-color: var(--accent);
+  box-shadow: 2px 2px 0 var(--accent);
+}
+
+/* Đường chia nét mực giữa các nút trong thanh chuyển mục */
+[data-surface="manga"] .scope-switch-4 button + button,
+[data-surface="manga"] .scope-switch-3 button + button,
+[data-surface="manga"] .scope-switch button + button,
+[data-surface="manga"] .seg button + button {
+  border-left: 1.5px solid var(--mg-ink);
+}
+
+/* Trạng thái đang chọn & nút chính */
+[data-surface="manga"] .btn-primary,
+[data-surface="manga"] .chip.active,
+[data-surface="manga"] .ck-btn.active,
+[data-surface="manga"] .books-filter-btn.is-open,
+[data-surface="manga"] .books-filter-btn.has-active,
+[data-surface="manga"] .books-view-btn.is-open,
+[data-surface="manga"] .cat-color-btn.active {
+  border: 1.5px solid var(--mg-ink);
+  box-shadow: 2px 2px 0 var(--mg-sh);
+}
+
+[data-surface="manga"] .scope-switch-4 button.active,
+[data-surface="manga"] .scope-switch-3 button.active,
+[data-surface="manga"] .scope-switch button.active,
+[data-surface="manga"] .seg button.active {
+  box-shadow: none;
+}
+
+[data-surface="manga"] .btn-danger,
+[data-surface="manga"] .cat-mgr-btn.is-del {
+  background: var(--mg-bg);
+  border: 1.5px solid var(--danger);
+  box-shadow: 2px 2px 0 var(--danger);
+}
+
+[data-theme="dark"][data-surface="manga"] .btn-danger,
+[data-theme="dark"][data-surface="manga"] .cat-mgr-btn.is-del,
+[data-theme="midnight"][data-surface="manga"] .btn-danger,
+[data-theme="midnight"][data-surface="manga"] .cat-mgr-btn.is-del {
+  box-shadow: 2px 2px 0 var(--mg-sh);
+}
+
+[data-surface="manga"] .fab-main {
+  background: #F0D6A4;
+  color: #3B2818;
+  border: 1.5px solid var(--mg-ink);
+  box-shadow: 3px 3px 0 var(--mg-sh);
+}
+
+[data-theme="dark"][data-surface="manga"] .fab-main {
+  background: #2C2925;
+  color: #F2D8A7;
+  border: 1.5px solid var(--mg-ink);
+  box-shadow: 3px 3px 0 var(--mg-sh);
+}
+
+[data-theme="midnight"][data-surface="manga"] .fab-main {
+  background: #22344E;
+  color: #E8F0FA;
+  border: 1.5px solid var(--mg-ink);
+  box-shadow: 3px 3px 0 var(--mg-sh);
+}
+
+/* Hiệu ứng ấn lún phím cơ (nhấn là nút tụt khít xuống bóng cứng) */
+[data-surface="manga"] .btn:active,
+[data-surface="manga"] .btn.is-pressed,
+[data-surface="manga"] .icon-btn:active,
+[data-surface="manga"] .icon-btn.is-pressed,
+[data-surface="manga"] .chip:active,
+[data-surface="manga"] .chip.is-pressed,
+[data-surface="manga"] .preset-chip:active,
+[data-surface="manga"] .preset-chip.is-pressed,
+[data-surface="manga"] .ck-btn:active,
+[data-surface="manga"] .ck-btn.is-pressed,
+[data-surface="manga"] .fab-action:active,
+[data-surface="manga"] .vol-compact-cell:active,
+[data-surface="manga"] .vol-compact-cell.is-pressed,
+[data-surface="manga"] .cat-mgr-btn:active {
+  transform: translate(2px, 2px) !important;
+  box-shadow: 0 0 0 var(--mg-sh) !important;
+  filter: none !important;
+}
+
+[data-surface="manga"] .fab-main:active {
+  transform: translate(2px, 2px) !important;
+  box-shadow: 1px 1px 0 var(--mg-sh) !important;
+}
+
+[data-surface="manga"] .section-card:active,
+[data-surface="manga"] .section-card.is-pressed,
+[data-surface="manga"] .book-row:active,
+[data-surface="manga"] .book-row.is-pressed,
+[data-surface="manga"] .gift-group-card:active,
+[data-surface="manga"] .gift-group-card.is-pressed,
+[data-surface="manga"] .vol-card:active,
+[data-surface="manga"] .vol-card.is-pressed {
+  transform: translate(2px, 2px) !important;
+  box-shadow: 1px 1px 0 var(--mg-sh) !important;
+  opacity: 1 !important;
+}
+
+[data-surface="manga"] .book-card:active,
+[data-surface="manga"] .book-card.is-pressed {
+  transform: translate(2px, 2px) !important;
+  opacity: 1 !important;
+}
+
+[data-surface="manga"] .book-card:active .book-cover,
+[data-surface="manga"] .book-card.is-pressed .book-cover {
+  box-shadow: 1px 1px 0 var(--mg-sh) !important;
+}
+
+/* Lưới, Dòng có ảnh bìa, Gáy sách, Thanh tiến độ & Nhãn tập theo chất mực Manga */
+[data-surface="manga"] .book-cover {
+  border: 1.5px solid var(--mg-ink);
+  box-shadow: 3px 3px 0 var(--mg-sh);
+}
+
+[data-surface="manga"] .book-cover::before {
+  background: linear-gradient(
+    90deg,
+    rgba(0, 0, 0, 0.22) 0px,
+    rgba(0, 0, 0, 0.08) 3px,
+    rgba(255, 255, 255, 0.18) 5px,
+    transparent 11px
+  );
+  box-shadow: none;
+}
+
+[data-surface="manga"] .book-row.has-bg-cover,
+[data-surface="manga"] .gift-group-card.has-bg-cover,
+[data-surface="manga"] .drill-item.has-bg-cover {
+  border: 1.5px solid var(--mg-ink);
+  box-shadow: 3px 3px 0 var(--mg-sh);
+}
+
+[data-surface="manga"] .book-row.has-bg-cover::after,
+[data-surface="manga"] .gift-group-card.has-bg-cover::after,
+[data-surface="manga"] .drill-item.has-bg-cover::after {
+  display: none;
+}
+
+[data-surface="manga"] .shelf-spine-main {
+  border: 1.5px solid var(--mg-ink);
+  box-shadow: 2px 0 0 var(--mg-sh);
+}
+
+[data-surface="manga"] .shelf-spine-main::after {
+  display: none;
+}
+
+[data-surface="manga"] .sp-top-cap {
+  border-bottom: 1.5px solid var(--mg-ink);
+  box-shadow: none;
+}
+
+[data-surface="manga"] .cover-badge,
+[data-surface="manga"] .hanko-full,
+[data-surface="manga"] .hanko-inline,
+[data-surface="manga"] .sp-vol-box {
+  background: var(--mg-bg);
+  color: var(--ink);
+  border: 1.5px solid var(--mg-ink);
+  box-shadow: 1.5px 1.5px 0 var(--mg-sh);
+}
+
+[data-surface="manga"] .bar-track,
+[data-surface="manga"] .budget-stage-track {
+  background: var(--mg-in);
+  border: 1.5px solid var(--mg-ink);
+  box-shadow: 2px 2px 0 var(--mg-sh);
+}
+
+[data-surface="manga"] .bar-track::after,
+[data-surface="manga"] .budget-stage-track::after {
+  display: none;
+}
+
+[data-surface="manga"] .bar-fill {
+  background: var(--accent);
+  box-shadow: none;
+}
+
+[data-surface="manga"] .modal {
+  border: 1.5px solid var(--mg-ink);
+}
+
+/* Chừa viền đệm nhẹ để bóng cứng không bị cắt cụt ở mép cuộn ngang / dọc */
+[data-surface="manga"] .group-switch-stage {
+  padding-bottom: 4px;
+  padding-right: 3px;
+}
+
+[data-surface="manga"] .chip-row {
+  padding: 2px 4px 6px 1px;
+}
+
+[data-surface="manga"] .preset-chips,
+[data-surface="manga"] .ck-row {
+  padding-bottom: 3px;
+}
+
+[data-surface="manga"] .qc-batch-list,
+[data-surface="manga"] .date-row-list,
+[data-surface="manga"] .date-pick-grid {
+  padding: 2px 5px 5px 2px;
+}
+
 </style>
 </head>
 <body>
@@ -7088,9 +7874,9 @@ body {
 
   <div class="toast" id="toast"></div>
   <input type="file" id="importFileInput" accept=".json,application/json" style="display:none" />
-  <script src="./app-core.js?v=25"></script>
-  <script src="./app-tabs.js?v=34"></script>
+  <script src="./app-core.js?v=26"></script>
+  <script src="./app-tabs.js?v=35"></script>
   <script src="./app-extras.js?v=35"></script>
 </body>
 </html>
-<!-- tusach-build-28 -->
+<!-- tusach-build-29 -->

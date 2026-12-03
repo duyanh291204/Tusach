@@ -10,6 +10,7 @@ const TEXT_SHADOW_KEY = "tusach_text_shadow_v1";
 
 const DEFAULT_STATE = {
   theme: "light",
+  uiSurface: "glass", // "glass" | "emboss" | "manga"
   fxLevel: "rich", // "rich" | "minimal"
   catEnabled: true,
   catNoSleep: false,
@@ -3390,9 +3391,24 @@ function isDarkTheme() {
   return getThemeInfo().dark;
 }
 
+const SURFACE_LIST = [
+  { id: "glass", label: "Kính lõm" },
+  { id: "emboss", label: "Giấy dập nổi" },
+  { id: "manga", label: "Bóng cứng" },
+];
+
+function getUiSurfaceId(raw = state?.uiSurface) {
+  return SURFACE_LIST.some((s) => s.id === raw) ? raw : "glass";
+}
+
+function applyUiSurface() {
+  document.documentElement.setAttribute("data-surface", getUiSurfaceId());
+}
+
 function applyTheme() {
   const info = getThemeInfo();
   document.documentElement.setAttribute("data-theme", info.id);
+  applyUiSurface();
   const lbl = document.getElementById("themeLabel");
   if (lbl) lbl.textContent = info.label;
   const dot = document.getElementById("themeDotMini");
@@ -8492,4 +8508,4 @@ function openImageLightbox(imgSrc, caption, onBack = null, opts = null) {
     }
   });
 }
-/* tusach-core-v25 */
+/* tusach-core-v26 */
