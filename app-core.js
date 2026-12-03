@@ -4337,7 +4337,6 @@ function renderBooks() {
         const isFull = isSeriesFull(s);
         const totV = Math.round(Number(s.totalVolumes) || 0);
         const distV = totV > 0 ? getDistinctVolumeCount(s) : vols.length;
-        const progPct = totV > 0 ? Math.min(100, Math.round((distV / totV) * 100)) : 0;
         const badgeTxt = totV > 0 ? `${distV}/${totV}` : `${vols.length} tập`;
         const coverHtml = coverSrc
           ? `<img src="${esc(coverSrc)}" alt="${esc(s.title)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" />`
@@ -4352,7 +4351,6 @@ function renderBooks() {
               ${coverHtml}
               ${isFull ? `<span class="hanko-full">FULL</span>` : ""}
               <span class="cover-badge mono">${badgeTxt}</span>
-              ${totV > 0 ? `<div class="book-prog-bar"><div class="book-prog-fill ${isFull ? "is-done" : ""}" style="width:${progPct}%"></div></div>` : ""}
             </div>
             <div class="book-info">
               <div class="book-name">${esc(s.title)}</div>
@@ -7171,6 +7169,7 @@ function openBatchAttachImagesModal(seriesId, sectionId) {
 
   let pickedItems = []; // [{ file, url }]
   let isBusy = false;
+  let isClosed = false;
   let dragFromIdx = -1;
 
   const revokeAllUrls = () => {
@@ -7512,7 +7511,7 @@ function openBatchAttachImagesModal(seriesId, sectionId) {
       });
 
       applyBtn.addEventListener("click", async () => {
-        if (isBusy || !pickedItems.length) return;
+        if (isBusy || isClosed || !pickedItems.length) return;
         const plan = computePlan();
         const count = Math.min(pickedItems.length, plan.length);
         if (!count) {
@@ -7522,6 +7521,7 @@ function openBatchAttachImagesModal(seriesId, sectionId) {
         }
         isBusy = true;
         applyBtn.disabled = true;
+        const workItems = pickedItems.slice(0, count);
         pushUndo(`gắn ${count} ảnh vào "${sec.name}"`);
 
         const lastVol = sortedVols[sortedVols.length - 1];
@@ -7535,9 +7535,12 @@ function openBatchAttachImagesModal(seriesId, sectionId) {
         let okCount = 0;
 
         for (let i = 0; i < count; i++) {
-          applyBtn.textContent = `Đang nạp ${i + 1}/${count}...`;
+          if (isClosed) break;
+          if (applyBtn.isConnected) applyBtn.textContent = `Đang nạp ${i + 1}/${count}...`;
           try {
-            const dataUrl = pickedItems[i].croppedDataUrl || (await compressImageFile(pickedItems[i].file, 760, 1140, 0.85));
+            const item = workItems[i];
+            const dataUrl = item.croppedDataUrl || (await compressImageFile(item.file, 760, 1140, 0.85));
+            if (isClosed) break;
             const tgt = plan[i];
             if (tgt.existingVol) {
               tgt.existingVol.image = dataUrl;
@@ -7562,10 +7565,16 @@ function openBatchAttachImagesModal(seriesId, sectionId) {
         }
 
         isBusy = false;
-        saveState();
-        renderBooks();
-        renderNews();
-        renderSpending();
+        if (okCount > 0) {
+          saveState();
+          renderBooks();
+          renderNews();
+          renderSpending();
+        }
+        if (isClosed) {
+          revokeAllUrls();
+          return;
+        }
         openSectionDetail(seriesId, sectionId);
         SFX.success();
         spawnCelebration(undefined, undefined, 18);
@@ -7574,7 +7583,10 @@ function openBatchAttachImagesModal(seriesId, sectionId) {
 
       renderPreview();
     },
-    revokeAllUrls
+    () => {
+      isClosed = true;
+      if (!isBusy) revokeAllUrls();
+    }
   );
 }
 

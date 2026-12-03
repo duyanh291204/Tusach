@@ -425,7 +425,7 @@ a {
   position: relative;
   aspect-ratio: 2 / 3;
   border: 1px solid rgba(128, 118, 104, 0.24);
-  border-radius: 7px;
+  border-radius: 10px;
   background: var(--surface);
   overflow: hidden;
   display: flex;
@@ -1763,7 +1763,7 @@ a {
 
 .vol-card {
   border: 1px solid var(--line);
-  border-radius: 7px;
+  border-radius: 10px;
   background: var(--surface);
   overflow: hidden;
   display: flex;
@@ -2986,7 +2986,7 @@ body {
   position: relative;
   isolation: isolate;
   width: 100%;
-  border-radius: 4px 4px 1px 1px;
+  border-radius: 9px 9px 4px 4px;
   overflow: hidden;
   display: flex;
   flex-direction: column;
@@ -2995,14 +2995,102 @@ body {
   padding: 0;
   color: #FFFFFF;
   background: var(--sp-bg, #F2E4CC);
-  border: 1px solid rgba(154, 118, 66, 0.30);
-  border-bottom: none;
+  border: 1px solid rgba(186, 146, 88, 0.50);
+  border-bottom: 1px solid rgba(110, 74, 30, 0.42);
+  box-shadow: 0 3px 8px rgba(84, 54, 20, 0.16);
 }
 
-[data-theme="dark"] .shelf-spine-main,
-[data-theme="midnight"] .shelf-spine-main {
+/* Lớp phủ gương lõm trên gáy sách — giữ tâm trong suốt cho chữ sắc nét */
+.shelf-spine-main::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 3;
+  background:
+    linear-gradient(
+      90deg,
+      rgba(255, 252, 240, 0.28) 0%,
+      rgba(72, 46, 16, 0.18) 17%,
+      rgba(255, 255, 255, 0) 42%,
+      rgba(255, 255, 255, 0) 58%,
+      rgba(72, 46, 16, 0.22) 83%,
+      rgba(255, 250, 232, 0.22) 100%
+    ),
+    linear-gradient(
+      180deg,
+      rgba(255, 253, 246, 0.22) 0%,
+      rgba(255, 255, 255, 0) 20%,
+      rgba(255, 255, 255, 0) 82%,
+      rgba(255, 250, 234, 0.24) 100%
+    );
+  box-shadow:
+    inset 0 0 10px rgba(255, 252, 242, 0.34),
+    inset 0 2px 5px rgba(72, 46, 16, 0.26),
+    inset 0 -2px 4px rgba(255, 253, 246, 0.42);
+}
+
+[data-theme="dark"] .shelf-spine-main {
   background: var(--sp-bg, #2B2825);
-  border-color: rgba(255, 255, 255, 0.11);
+  border: 1px solid rgba(255, 244, 214, 0.24);
+  border-bottom: 1px solid rgba(0, 0, 0, 0.65);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.42);
+}
+
+[data-theme="dark"] .shelf-spine-main::after {
+  background:
+    linear-gradient(
+      90deg,
+      rgba(255, 248, 228, 0.20) 0%,
+      rgba(0, 0, 0, 0.34) 18%,
+      rgba(0, 0, 0, 0) 42%,
+      rgba(0, 0, 0, 0) 58%,
+      rgba(0, 0, 0, 0.38) 82%,
+      rgba(255, 244, 214, 0.16) 100%
+    ),
+    linear-gradient(
+      180deg,
+      rgba(255, 248, 228, 0.18) 0%,
+      rgba(0, 0, 0, 0) 22%,
+      rgba(0, 0, 0, 0) 80%,
+      rgba(255, 244, 214, 0.16) 100%
+    );
+  box-shadow:
+    inset 0 0 11px rgba(255, 240, 202, 0.18),
+    inset 0 2px 6px rgba(0, 0, 0, 0.52),
+    inset 0 -1.5px 0 rgba(255, 244, 214, 0.22);
+}
+
+[data-theme="midnight"] .shelf-spine-main {
+  background: var(--sp-bg, #182538);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-bottom: 1px solid rgba(4, 10, 20, 0.68);
+  box-shadow: 0 4px 10px rgba(4, 10, 20, 0.44);
+}
+
+[data-theme="midnight"] .shelf-spine-main::after {
+  background:
+    linear-gradient(
+      90deg,
+      rgba(240, 248, 255, 0.22) 0%,
+      rgba(3, 8, 16, 0.36) 18%,
+      rgba(0, 0, 0, 0) 42%,
+      rgba(0, 0, 0, 0) 58%,
+      rgba(3, 8, 16, 0.40) 82%,
+      rgba(232, 244, 255, 0.18) 100%
+    ),
+    linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.20) 0%,
+      rgba(0, 0, 0, 0) 22%,
+      rgba(0, 0, 0, 0) 80%,
+      rgba(255, 255, 255, 0.18) 100%
+    );
+  box-shadow:
+    inset 0 0 11px rgba(255, 255, 255, 0.19),
+    inset 0 2px 6px rgba(3, 8, 16, 0.54),
+    inset 0 -1.5px 0 rgba(255, 255, 255, 0.24);
 }
 
 /* Đầu gáy NXB phía trên cùng — đồng bộ màu giá sách + hiệu ứng kính lõm */
@@ -3988,27 +4076,6 @@ body {
   box-shadow: 0 1px 4px rgba(0, 0, 0, 0.28);
   text-transform: uppercase;
   flex-shrink: 0;
-}
-
-.book-prog-bar {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 3px;
-  background: rgba(20, 19, 18, 0.36);
-  z-index: 4;
-  pointer-events: none;
-}
-
-.book-prog-fill {
-  height: 100%;
-  background: var(--accent);
-  transition: width 0.3s ease;
-}
-
-.book-prog-fill.is-done {
-  background: var(--forest);
 }
 
 /* Chế độ Tủ kính trưng bày (Hình cầu 3D xoay bằng tay + Nền tủ sang trọng + Cửa kính mở 3D) */
@@ -6180,8 +6247,8 @@ body {
 
   <div class="toast" id="toast"></div>
   <input type="file" id="importFileInput" accept=".json,application/json" style="display:none" />
-  <script src="./app-core.js?v=20"></script>
+  <script src="./app-core.js?v=21"></script>
   <script src="./app-tabs.js?v=30"></script>
-  <script src="./app-extras.js?v=32"></script>
+  <script src="./app-extras.js?v=33"></script>
 </body>
 </html>

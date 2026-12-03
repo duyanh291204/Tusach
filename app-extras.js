@@ -1970,7 +1970,7 @@ function renderAll() {
   );
   const activeView = document.querySelector(".view.active")?.id || "view-books";
   if (activeView === "view-books") { _dirtyTabs.books = false; renderBooks(); } else _dirtyTabs.books = true;
-  if (activeView === "view-merch" || (state.merchView || "list") === "gallery") { _dirtyTabs.merch = false; renderMerch(); } else _dirtyTabs.merch = true;
+  if (activeView === "view-merch") { _dirtyTabs.merch = false; renderMerch(); } else _dirtyTabs.merch = true;
   if (activeView === "view-news") { _dirtyTabs.news = false; renderNews(); } else _dirtyTabs.news = true;
   if (activeView === "view-spending") { _dirtyTabs.spending = false; renderSpending(); } else _dirtyTabs.spending = true;
 }
@@ -7590,6 +7590,24 @@ async function _openCloudSyncModalInner() {
       if (restoreBakBtn) restoreBakBtn.disabled = busy;
     };
 
+    const stripMissingImgRefs = (obj, missingSet) => {
+      if (!obj || !missingSet || !missingSet.size) return;
+      const clean = (ref) =>
+        typeof ref === "string" && ref.startsWith("img:") && missingSet.has(ref.slice(4)) ? "" : ref;
+      (obj.series || []).forEach((s) => {
+        s.cover = clean(s.cover);
+        (s.sections || []).forEach((sec) => {
+          sec.image = clean(sec.image);
+          (sec.volumes || []).forEach((v) => { v.image = clean(v.image); });
+        });
+      });
+      (obj.giftGroups || []).forEach((g) => {
+        g.cover = clean(g.cover);
+        (g.gifts || []).forEach((it) => { it.image = clean(it.image); });
+      });
+      (obj.pinned || []).forEach((p) => { p.image = clean(p.image); });
+    };
+
     const pullStateFromPath = async (filePath, triggerBtn, confirmMsg, doneLabel) => {
       if (cloudOpBusy) return;
       if (!confirm(confirmMsg)) return;
@@ -7644,11 +7662,26 @@ async function _openCloudSyncModalInner() {
           }
         }
 
+        const missingRemoteKeys = new Set();
         const worker = async () => {
           while (cursor < todo.length) {
             const k = todo[cursor++];
-            const { data: imgBlob, error: imgErr } = await sb.storage.from(bucketName).download(`${uidPrefix}/images/${k}`);
-            if (imgErr || !imgBlob) throw new Error("Thiếu ảnh trên Cloud — đã huỷ để không mất bìa trên máy.");
+            let imgBlob = null;
+            let lastErr = null;
+            for (let attempt = 0; attempt < 2; attempt++) {
+              const { data, error } = await sb.storage.from(bucketName).download(`${uidPrefix}/images/${k}`);
+              if (!error && data) { imgBlob = data; lastErr = null; break; }
+              lastErr = error || new Error("Download error");
+            }
+            if (!imgBlob) {
+              const errMsg = String(lastErr?.message || lastErr?.statusCode || "").toLowerCase();
+              if (errMsg.includes("404") || errMsg.includes("not found") || errMsg.includes("object not found")) {
+                missingRemoteKeys.add(k);
+                setProg(`Đang tải ảnh từ Cloud (${++done}/${todo.length})...`);
+                continue;
+              }
+              throw new Error("Lỗi mạng khi tải ảnh từ Cloud — đã huỷ để bảo vệ dữ liệu trên máy.");
+            }
             const dataUrl = await blobToDataUrl(imgBlob);
             dlBuf.push([k, dataUrl]);
             if (dlBuf.length >= 12) await flushDlBuf();
@@ -7657,6 +7690,7 @@ async function _openCloudSyncModalInner() {
         };
         await Promise.all(Array.from({ length: Math.min(4, todo.length) }, worker));
         await flushDlBuf();
+        if (missingRemoteKeys.size > 0) stripMissingImgRefs(migrated, missingRemoteKeys);
 
         pushUndo(doneLabel);
         invalidateImgBlobCache();
@@ -7766,16 +7800,22 @@ async function _openCloudSyncModalInner() {
           }
 
           const toUpload = allImgKeys.filter((k) => !existingSet.has(k));
+          const missingLocalKeys = new Set();
+          let uploadedCount = 0;
           for (let i = 0; i < toUpload.length; i++) {
             const k = toUpload[i];
             setProg(`Đang tải ảnh mới lên Cloud (${i + 1}/${toUpload.length})...`);
             const dataUrl = await getImageDataUrlAsync(k);
-            if (!dataUrl) continue;
+            if (!dataUrl) {
+              missingLocalKeys.add(k);
+              continue;
+            }
             const blob = await dataUrlToBlob(dataUrl);
             const { error: upErr } = await sb.storage
               .from(bucketName)
               .upload(`${uidPrefix}/images/${k}`, blob, { upsert: true, contentType: blob.type || "image/jpeg" });
             if (upErr) throw upErr;
+            uploadedCount++;
           }
 
           // 4. XOAY BACKUP (backup -> backup2, liveRemote -> backup) NGAY TRƯỚC KHI GHI ĐÈ state.json
@@ -7798,7 +7838,8 @@ async function _openCloudSyncModalInner() {
           }
 
           setProg("Đang lưu dữ liệu tủ sách lên Cloud...");
-          const metaOnly = { ...state, images: {}, cloudUrl: "", cloudAnonKey: "", cloudLastSyncAt: new Date().toISOString() };
+          const metaOnly = structuredClone({ ...state, images: {}, cloudUrl: "", cloudAnonKey: "", cloudLastSyncAt: new Date().toISOString() });
+          if (missingLocalKeys.size > 0) stripMissingImgRefs(metaOnly, missingLocalKeys);
           const jsonBlob = new Blob([JSON.stringify(metaOnly)], { type: "application/json" });
           const { error: metaErr } = await sb.storage
             .from(bucketName)
@@ -7809,7 +7850,11 @@ async function _openCloudSyncModalInner() {
           setCloudUpdateDot(false);
           saveState();
           SFX.success();
-          setProg(`✓ Đã đẩy xong (${toUpload.length} ảnh mới + ${fmtCountsBrief(nowCounts)} · đã tự lưu Backup cũ).`);
+          setProg(
+            `✓ Đã đẩy xong (${uploadedCount} ảnh mới + ${fmtCountsBrief(nowCounts)}` +
+              (missingLocalKeys.size ? ` · bỏ ${missingLocalKeys.size} ref ảnh trống` : "") +
+              ` · đã tự lưu Backup cũ).`
+          );
           showToast("Đã đồng bộ lên Cloud an toàn!");
           setTimeout(() => {
             if (modalBackdrop.classList.contains("open")) openCloudSyncModal();
