@@ -1428,12 +1428,168 @@ function getCabinetBgDims(stageW, stageH) {
   return { w, h };
 }
 
-const TRANSPARENT_PX_URI = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
+function drawGlossyCabinetFloor(ctx, w, h, fy, fh, isDark, isMid, opts = {}) {
+  const slatStep = opts.slatStep || 0;
+  const glossyBoost = opts.glossyBoost || 1.0;
+
+  // 1. Bóng tối chân tường tách rõ vách đứng và mặt sàn gương nằm ngang
+  const backAo = ctx.createLinearGradient(0, fy - 16, 0, fy);
+  backAo.addColorStop(0, "rgba(0,0,0,0)");
+  backAo.addColorStop(1, isDark ? "rgba(0,0,0,0.62)" : isMid ? "rgba(2,6,14,0.64)" : "rgba(68,42,14,0.38)");
+  ctx.fillStyle = backAo;
+  ctx.fillRect(0, fy - 16, w, 16);
+
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(0, fy, w, fh);
+  ctx.clip();
+
+  // 2. Nền sàn bóng sâu 5 điểm dừng tạo chiều sâu mặt gương sơn mài / kính bóng
+  const fGrad = ctx.createLinearGradient(0, fy, 0, h);
+  if (isDark) {
+    fGrad.addColorStop(0, "#0C0B0A");
+    fGrad.addColorStop(0.18, "#181614");
+    fGrad.addColorStop(0.55, "#1E1B18");
+    fGrad.addColorStop(0.88, "#141210");
+    fGrad.addColorStop(1, "#0B0A09");
+  } else if (isMid) {
+    fGrad.addColorStop(0, "#070E1A");
+    fGrad.addColorStop(0.18, "#111E32");
+    fGrad.addColorStop(0.55, "#16263E");
+    fGrad.addColorStop(0.88, "#0E1A2C");
+    fGrad.addColorStop(1, "#060C16");
+  } else {
+    fGrad.addColorStop(0, opts.lightTop || "#8A6332");
+    fGrad.addColorStop(0.18, opts.lightMid1 || "#AF844A");
+    fGrad.addColorStop(0.55, opts.lightMid2 || "#C1955A");
+    fGrad.addColorStop(0.88, opts.lightMid3 || "#9F743D");
+    fGrad.addColorStop(1, opts.lightBot || "#7B5628");
+  }
+  ctx.fillStyle = fGrad;
+  ctx.fillRect(0, fy, w, fh);
+
+  // 3. Phản chiếu dọc nhẹ từ vách xuống mặt sàn bóng (nếu có sọc/vân)
+  if (slatStep > 0) {
+    for (let x = 0; x < w; x += slatStep) {
+      const slatRef = ctx.createLinearGradient(0, fy, 0, h);
+      slatRef.addColorStop(
+        0,
+        isDark ? "rgba(255,244,220,0.065)" : isMid ? "rgba(210,232,255,0.08)" : "rgba(255,248,230,0.14)"
+      );
+      slatRef.addColorStop(0.65, "rgba(255,255,255,0.015)");
+      slatRef.addColorStop(1, "rgba(255,255,255,0)");
+      ctx.fillStyle = slatRef;
+      ctx.fillRect(x, fy, 2, fh);
+    }
+  }
+
+  // 4. Vầng sáng đèn phản chiếu loang rộng giữa mặt sàn bóng
+  ctx.save();
+  ctx.translate(w * 0.5, fy + fh * 0.44);
+  ctx.scale(1.0, 0.28);
+  const floorPool = ctx.createRadialGradient(0, 0, 8, 0, 0, w * 0.46);
+  const b1 = Math.min(1.25, glossyBoost);
+  if (isDark) {
+    floorPool.addColorStop(0, `rgba(255,238,184,${(0.38 * b1).toFixed(2)})`);
+    floorPool.addColorStop(0.38, `rgba(246,206,124,${(0.18 * b1).toFixed(2)})`);
+    floorPool.addColorStop(0.72, "rgba(218,168,84,0.045)");
+    floorPool.addColorStop(1, "rgba(218,168,84,0)");
+  } else if (isMid) {
+    floorPool.addColorStop(0, `rgba(238,248,255,${(0.38 * b1).toFixed(2)})`);
+    floorPool.addColorStop(0.38, `rgba(200,226,255,${(0.18 * b1).toFixed(2)})`);
+    floorPool.addColorStop(0.72, "rgba(164,198,240,0.042)");
+    floorPool.addColorStop(1, "rgba(164,198,240,0)");
+  } else {
+    floorPool.addColorStop(0, `rgba(255,252,232,${(0.56 * b1).toFixed(2)})`);
+    floorPool.addColorStop(0.38, `rgba(255,236,184,${(0.26 * b1).toFixed(2)})`);
+    floorPool.addColorStop(0.72, "rgba(244,204,126,0.06)");
+    floorPool.addColorStop(1, "rgba(244,204,126,0)");
+  }
+  ctx.fillStyle = floorPool;
+  ctx.beginPath();
+  ctx.arc(0, 0, w * 0.46, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+
+  // 5. Vệt phản quang specular sáng mịn tâm sàn (tạo độ bóng kính/gương láng)
+  ctx.save();
+  ctx.translate(w * 0.5, fy + fh * 0.34);
+  ctx.scale(1.0, 0.38);
+  const specStreak = ctx.createRadialGradient(0, 0, 4, 0, 0, w * 0.26);
+  if (isDark) {
+    specStreak.addColorStop(0, `rgba(255,248,224,${(0.36 * b1).toFixed(2)})`);
+    specStreak.addColorStop(0.45, `rgba(255,226,158,${(0.15 * b1).toFixed(2)})`);
+    specStreak.addColorStop(1, "rgba(255,226,158,0)");
+  } else if (isMid) {
+    specStreak.addColorStop(0, `rgba(255,255,255,${(0.38 * b1).toFixed(2)})`);
+    specStreak.addColorStop(0.45, `rgba(218,238,255,${(0.16 * b1).toFixed(2)})`);
+    specStreak.addColorStop(1, "rgba(218,238,255,0)");
+  } else {
+    specStreak.addColorStop(0, `rgba(255,254,246,${(0.50 * b1).toFixed(2)})`);
+    specStreak.addColorStop(0.45, `rgba(255,242,204,${(0.20 * b1).toFixed(2)})`);
+    specStreak.addColorStop(1, "rgba(255,240,198,0)");
+  }
+  ctx.fillStyle = specStreak;
+  ctx.beginPath();
+  ctx.arc(0, 0, w * 0.26, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+
+  // 6. Vệt bóng gương chéo lướt qua mặt sàn
+  const diagSheen = ctx.createLinearGradient(w * 0.14, fy, w * 0.72, h);
+  diagSheen.addColorStop(0, "rgba(255,255,255,0)");
+  diagSheen.addColorStop(0.36, "rgba(255,255,255,0)");
+  diagSheen.addColorStop(0.48, isMid ? "rgba(235,246,255,0.13)" : isDark ? "rgba(255,246,220,0.11)" : "rgba(255,252,240,0.22)");
+  diagSheen.addColorStop(0.56, isMid ? "rgba(235,246,255,0.045)" : isDark ? "rgba(255,246,220,0.04)" : "rgba(255,252,240,0.07)");
+  diagSheen.addColorStop(0.68, "rgba(255,255,255,0)");
+  diagSheen.addColorStop(1, "rgba(255,255,255,0)");
+  ctx.fillStyle = diagSheen;
+  ctx.fillRect(0, fy, w, fh);
+
+  // 7. Vignette 2 mép trái/phải dồn ánh bóng vào giữa sàn
+  const sideFloorVig = ctx.createLinearGradient(0, 0, w, 0);
+  const edgeCol = isDark ? "rgba(0,0,0,0.62)" : isMid ? "rgba(2,6,14,0.58)" : "rgba(62,38,12,0.34)";
+  sideFloorVig.addColorStop(0, edgeCol);
+  sideFloorVig.addColorStop(0.24, "rgba(0,0,0,0)");
+  sideFloorVig.addColorStop(0.76, "rgba(0,0,0,0)");
+  sideFloorVig.addColorStop(1, edgeCol);
+  ctx.fillStyle = sideFloorVig;
+  ctx.fillRect(0, fy, w, fh);
+
+  // 8. Bóng đổ mềm của quả cầu 3D lên mặt sàn bóng
+  ctx.save();
+  ctx.translate(w * 0.5, fy + fh * 0.52);
+  ctx.scale(1.0, 0.145);
+  const castPenumbra = ctx.createRadialGradient(0, 0, 10, 0, 0, 146);
+  castPenumbra.addColorStop(0, isDark ? "rgba(0,0,0,0.62)" : isMid ? "rgba(2,5,12,0.64)" : "rgba(54,32,10,0.40)");
+  castPenumbra.addColorStop(0.46, isDark ? "rgba(0,0,0,0.32)" : isMid ? "rgba(2,5,12,0.34)" : "rgba(54,32,10,0.18)");
+  castPenumbra.addColorStop(0.78, isDark ? "rgba(0,0,0,0.08)" : isMid ? "rgba(2,5,12,0.09)" : "rgba(54,32,10,0.04)");
+  castPenumbra.addColorStop(1, "rgba(0,0,0,0)");
+  ctx.fillStyle = castPenumbra;
+  ctx.beginPath();
+  ctx.arc(0, 0, 146, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+
+  ctx.restore();
+
+  // 9. Đường gờ phản quang mảnh dọc chân tường tủ
+  const rimGrad = ctx.createLinearGradient(0, 0, w, 0);
+  rimGrad.addColorStop(0, "rgba(255,255,255,0)");
+  rimGrad.addColorStop(0.22, isMid ? "rgba(210,234,255,0.14)" : isDark ? "rgba(255,238,194,0.13)" : "rgba(255,250,232,0.25)");
+  rimGrad.addColorStop(0.5, isMid ? "rgba(246,252,255,0.38)" : isDark ? "rgba(255,246,210,0.36)" : "rgba(255,254,242,0.58)");
+  rimGrad.addColorStop(0.78, isMid ? "rgba(210,234,255,0.14)" : isDark ? "rgba(255,238,194,0.13)" : "rgba(255,250,232,0.25)");
+  rimGrad.addColorStop(1, "rgba(255,255,255,0)");
+  ctx.fillStyle = rimGrad;
+  ctx.fillRect(0, fy, w, 1.5);
+
+  ctx.fillStyle = isDark ? "rgba(0,0,0,0.55)" : isMid ? "rgba(2,6,14,0.58)" : "rgba(62,38,12,0.28)";
+  ctx.fillRect(0, h - 3, w, 3);
+}
 
 function buildCabinetStaticBgUrl(themeId, stageW, stageH, surfaceId) {
   const key = themeId || "light";
   const surf = surfaceId || (typeof getUiSurfaceId === "function" ? getUiSurfaceId() : (document.documentElement.getAttribute("data-surface") || "classic"));
-  if (surf === "glass" || surf === "emboss") return TRANSPARENT_PX_URI;
   const { w, h } = getCabinetBgDims(stageW, stageH);
   const cacheKey = `${surf}_${key}_${w}x${h}`;
   if (_cabBgCache.has(cacheKey)) return _cabBgCache.get(cacheKey);
@@ -1621,49 +1777,16 @@ function buildCabinetStaticBgUrl(themeId, stageW, stageH, surfaceId) {
     ctx.fillStyle = softGlow;
     ctx.fillRect(0, 0, w, fy);
 
-    // Sàn tủ: Bệ giấy/gốm ép nổi lì (matte embossed plinth)
-    const backAo = ctx.createLinearGradient(0, fy - 14, 0, fy);
-    backAo.addColorStop(0, "rgba(0,0,0,0)");
-    backAo.addColorStop(1, loCol);
-    ctx.fillStyle = backAo;
-    ctx.fillRect(0, fy - 14, w, 14);
-
-    const fg = ctx.createLinearGradient(0, fy, 0, h);
-    if (isDark) {
-      fg.addColorStop(0, "#24211E");
-      fg.addColorStop(0.65, "#1C1A17");
-      fg.addColorStop(1, "#141210");
-    } else if (isMid) {
-      fg.addColorStop(0, "#1C2B42");
-      fg.addColorStop(0.65, "#152135");
-      fg.addColorStop(1, "#0E1726");
-    } else {
-      fg.addColorStop(0, "#F6EAD2");
-      fg.addColorStop(0.65, "#E9D6B4");
-      fg.addColorStop(1, "#DAC39B");
-    }
-    ctx.fillStyle = fg;
-    ctx.fillRect(0, fy, w, fh);
-
-    // Bóng đổ mềm trên bệ lì
-    ctx.save();
-    ctx.translate(w * 0.5, fy + fh * 0.52);
-    ctx.scale(1.0, 0.15);
-    const shg = ctx.createRadialGradient(0, 0, 8, 0, 0, 142);
-    shg.addColorStop(0, isDark ? "rgba(0,0,0,0.56)" : isMid ? "rgba(2,6,14,0.58)" : "rgba(104,72,32,0.28)");
-    shg.addColorStop(0.65, isDark ? "rgba(0,0,0,0.16)" : isMid ? "rgba(2,6,14,0.18)" : "rgba(104,72,32,0.08)");
-    shg.addColorStop(1, "rgba(0,0,0,0)");
-    ctx.fillStyle = shg;
-    ctx.beginPath();
-    ctx.arc(0, 0, 142, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.restore();
-
-    // Mép vát nổi mềm 2 chiều trên bệ sàn
-    ctx.fillStyle = hiCol;
-    ctx.fillRect(0, fy, w, 1.5);
-    ctx.fillStyle = loCol;
-    ctx.fillRect(0, h - 3, w, 3);
+    // Sàn tủ bóng gương phản quang mịn (đồng bộ kiểu sàn bóng tủ kính)
+    drawGlossyCabinetFloor(ctx, w, h, fy, fh, isDark, isMid, {
+      slatStep: 0,
+      glossyBoost: 1.05,
+      lightTop: "#9B7542",
+      lightMid1: "#BF9860",
+      lightMid2: "#D2AE76",
+      lightMid3: "#B28A52",
+      lightBot: "#8E6937",
+    });
 
     const url = c.toDataURL("image/png");
     releaseCanvas(c);
@@ -1740,77 +1863,16 @@ function buildCabinetStaticBgUrl(themeId, stageW, stageH, surfaceId) {
     ctx.fill();
     ctx.restore();
 
-    // Sàn kính cường lực gương phản quang lõm
-    ctx.save();
-    ctx.beginPath();
-    ctx.rect(0, fy, w, fh);
-    ctx.clip();
-    const fg = ctx.createLinearGradient(0, fy, 0, h);
-    if (isDark) {
-      fg.addColorStop(0, "#0A0908");
-      fg.addColorStop(0.28, "#161514");
-      fg.addColorStop(0.75, "#22201D");
-      fg.addColorStop(1, "#141312");
-    } else if (isMid) {
-      fg.addColorStop(0, "#060C16");
-      fg.addColorStop(0.28, "#111E33");
-      fg.addColorStop(0.75, "#1B2E4B");
-      fg.addColorStop(1, "#0C1526");
-    } else {
-      fg.addColorStop(0, "#CBB184");
-      fg.addColorStop(0.28, "#E5D3B0");
-      fg.addColorStop(0.75, "#F7EEDB");
-      fg.addColorStop(1, "#DFC89E");
-    }
-    ctx.fillStyle = fg;
-    ctx.fillRect(0, fy, w, fh);
-
-    // Vầng sáng caustic phản chiếu trên sàn kính
-    ctx.save();
-    ctx.translate(w * 0.5, fy + fh * 0.48);
-    ctx.scale(1.0, 0.28);
-    const cg = ctx.createRadialGradient(0, 0, 6, 0, 0, w * 0.42);
-    cg.addColorStop(0, isMid ? "rgba(232,246,255,0.44)" : isDark ? "rgba(255,244,214,0.34)" : "rgba(255,255,255,0.72)");
-    cg.addColorStop(0.55, isMid ? "rgba(180,218,255,0.12)" : isDark ? "rgba(255,232,180,0.10)" : "rgba(255,252,242,0.22)");
-    cg.addColorStop(1, "rgba(255,255,255,0)");
-    ctx.fillStyle = cg;
-    ctx.beginPath();
-    ctx.arc(0, 0, w * 0.42, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.restore();
-
-    // Tia bóng kính chéo
-    const diag = ctx.createLinearGradient(w * 0.16, fy, w * 0.78, h);
-    diag.addColorStop(0, "rgba(255,255,255,0)");
-    diag.addColorStop(0.42, "rgba(255,255,255,0)");
-    diag.addColorStop(0.50, isMid ? "rgba(235,248,255,0.18)" : isDark ? "rgba(255,248,228,0.14)" : "rgba(255,255,255,0.38)");
-    diag.addColorStop(0.58, "rgba(255,255,255,0)");
-    diag.addColorStop(1, "rgba(255,255,255,0)");
-    ctx.fillStyle = diag;
-    ctx.fillRect(0, fy, w, fh);
-
-    // Đổ bóng mềm giữa sàn
-    ctx.save();
-    ctx.translate(w * 0.5, fy + fh * 0.52);
-    ctx.scale(1.0, 0.14);
-    const shg = ctx.createRadialGradient(0, 0, 8, 0, 0, 140);
-    shg.addColorStop(0, isDark ? "rgba(0,0,0,0.62)" : isMid ? "rgba(2,6,14,0.64)" : "rgba(86,58,24,0.30)");
-    shg.addColorStop(0.55, isDark ? "rgba(0,0,0,0.22)" : isMid ? "rgba(2,6,14,0.24)" : "rgba(86,58,24,0.10)");
-    shg.addColorStop(1, "rgba(0,0,0,0)");
-    ctx.fillStyle = shg;
-    ctx.beginPath();
-    ctx.arc(0, 0, 140, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.restore();
-    ctx.restore();
-
-    // Đường vát pha lê sáng tinh tế dọc mép trên sàn kính
-    const rim = ctx.createLinearGradient(0, 0, w, 0);
-    rim.addColorStop(0, "rgba(255,255,255,0.06)");
-    rim.addColorStop(0.5, isMid ? "rgba(240,250,255,0.52)" : isDark ? "rgba(255,248,226,0.44)" : "rgba(255,255,255,0.88)");
-    rim.addColorStop(1, "rgba(255,255,255,0.06)");
-    ctx.fillStyle = rim;
-    ctx.fillRect(0, fy, w, 1.5);
+    // Sàn kính cường lực bóng gương phản quang sâu (đồng bộ chất sàn bóng tủ kính)
+    drawGlossyCabinetFloor(ctx, w, h, fy, fh, isDark, isMid, {
+      slatStep: 0,
+      glossyBoost: 1.15,
+      lightTop: "#926B39",
+      lightMid1: "#B78F56",
+      lightMid2: "#CBA56D",
+      lightMid3: "#AA8149",
+      lightBot: "#855E2F",
+    });
 
     const url = c.toDataURL("image/png");
     releaseCanvas(c);
@@ -8480,4 +8542,4 @@ document.getElementById("importFileInput").addEventListener("change", async (e) 
     showToast("File sao lưu không hợp lệ hoặc quá nặng với RAM trình duyệt.");
   }
 });
-/* tusach-tabs-v41 */
+/* tusach-tabs-v42 */

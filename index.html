@@ -7484,10 +7484,10 @@ html[data-surface="emboss"],
     inset 1px 1px 0 var(--em-hi);
 }
 
-/* 10. TỦ KÍNH 3D — NỀN TRONG SUỐT HOÀN TOÀN (LỘ NỀN GIẤY COTTON) + VIỀN DẬP NỔI MỀM */
+/* 10. TỦ KÍNH 3D — HỘP BÌA / GỖ ÉP NỔI MỀM + SÀN BÓNG GƯƠNG PHẢN QUANG */
 [data-surface="emboss"] .cabinet-frame {
   border-radius: 14px;
-  background: transparent !important;
+  background: var(--em-cab-frame);
   border: 1px solid var(--em-border);
   box-shadow:
     5px 6px 15px var(--em-lo-deep),
@@ -7497,15 +7497,10 @@ html[data-surface="emboss"],
 
 [data-surface="emboss"] .cabinet-stage {
   border-radius: 9px;
-  background: transparent !important;
   border: 1px solid var(--em-groove-dark);
   box-shadow:
     inset 3px 4px 10px var(--em-lo-deep),
     inset -2px -2px 6px var(--em-hi);
-}
-
-[data-surface="emboss"] .cabinet-static-bg {
-  display: none !important;
 }
 
 [data-surface="emboss"] .cabinet-item {
@@ -9182,20 +9177,15 @@ html[data-surface="glass"],
 
 [data-surface="glass"] .cabinet-frame {
   border-radius: 16px;
-  background: transparent !important;
+  background: var(--gl-card-bg);
   border: 1px solid var(--gl-card-border);
   box-shadow: var(--gl-card-shadow);
 }
 
 [data-surface="glass"] .cabinet-stage {
   border-radius: 11px;
-  background: transparent !important;
   border: 1px solid var(--gl-well-border);
   box-shadow: var(--gl-well-shadow);
-}
-
-[data-surface="glass"] .cabinet-static-bg {
-  display: none !important;
 }
 
 [data-surface="glass"] .cabinet-door {
@@ -9769,8 +9759,8 @@ html[data-surface="glass"],
   <div class="toast" id="toast"></div>
   <input type="file" id="importFileInput" accept=".json,application/json" style="display:none" />
   <script src="./app-core.js?v=31"></script>
-  <script src="./app-tabs.js?v=41"></script>
+  <script src="./app-tabs.js?v=42"></script>
   <script src="./app-extras.js?v=38"></script>
 </body>
 </html>
-<!-- tusach-build-37 -->
+<!-- tusach-build-38 -->
