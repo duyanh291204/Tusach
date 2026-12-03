@@ -6874,9 +6874,9 @@ function openSettingsModal(initialTab = null) {
 
         <div class="field">
           <label>Chất liệu bề mặt</label>
-          <div class="scope-switch-4" id="surfaceSwitch" style="margin-bottom:0;">
+          <div class="surface-picker-grid" id="surfaceSwitch">
             ${SURFACE_LIST.map((sf) => `
-              <button type="button" class="${getUiSurfaceId() === sf.id ? "active" : ""}" data-surf="${sf.id}">${sf.label}</button>`).join("")}
+              <button type="button" class="chip ${getUiSurfaceId() === sf.id ? "active" : ""}" data-surf="${sf.id}">${sf.label}</button>`).join("")}
           </div>
         </div>
 
@@ -8064,4 +8064,4 @@ document.getElementById("importFileInput").addEventListener("change", async (e) 
     showToast("File sao lưu không hợp lệ hoặc quá nặng với RAM trình duyệt.");
   }
 });
-/* tusach-tabs-v37 */
+/* tusach-tabs-v38 */

@@ -6718,6 +6718,7 @@ body {
        - data-surface="glass"  : Kính lõm quang học (Optical Concave Glass)
        - data-surface="emboss" : Giấy dập nổi / Dập chìm (Letterpress & Blind Emboss)
        - data-surface="manga"  : Bóng cứng kiểu Manga / Phím cơ
+       - data-surface="film"   : Phim nhựa ký ức 35mm (Analog Nostalgic Film)
    ============================================================================ */
 
 /* ----------------------------------------------------------------------------
@@ -9332,6 +9333,993 @@ html[data-surface="glass"],
     0 10px 28px rgba(0, 0, 0, 0.32);
 }
 
+/* Bộ chọn chất liệu bề mặt nhiều dòng gọn đẹp trong Cài đặt */
+.surface-picker-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 2px 3px 5px 2px;
+}
+
+.surface-picker-grid button {
+  flex: 1 1 calc(33.333% - 6px);
+  min-width: 82px;
+  height: 32px;
+  justify-content: center;
+  padding: 0 8px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+/* ----------------------------------------------------------------------------
+   12D. KIỂU 4 — PHIM NHỰA KÝ ỨC 35MM (ANALOG FILM & NOSTALGIC MEMORY)
+   - Giấy ấm: Album ảnh Kodak Gold 200 nắng chiều & vệt cháy sáng (light leak) ấm áp
+   - Đèn bàn: Phòng tối tráng phim Kodak 400 & số quartz cam phát sáng hoài niệm
+   - Xanh đêm: Phim điện ảnh Cinestill 800T đêm mưa & quầng đỏ halation
+   - Lưới: Khung ảnh Polaroid / Slide 35mm có chân ảnh + số tập khắc quartz cam
+   - Dòng: Cuộn phim nhựa 35mm thực thụ với dải lỗ răng cưa 2 mép trên–dưới
+   - Kệ, Tủ kính & Chi tiêu: Máy ảnh cơ, góc ngắm kính, thước đo sáng 3 màu Xanh–Vàng–Đỏ
+   - 100% CSS thuần không SVG filter, 0 lag trên iOS Safari
+   ---------------------------------------------------------------------------- */
+
+[data-surface="film"] {
+  --fl-page: #F4EAD6;
+  --fl-leak-1: rgba(232, 128, 56, 0.16);
+  --fl-leak-2: rgba(198, 92, 68, 0.11);
+  --fl-card: #FCF6E8;
+  --fl-card-2: #F2E5CC;
+  --fl-well: #E9D9BC;
+  --fl-border: rgba(94, 68, 44, 0.34);
+  --fl-border-strong: rgba(74, 52, 32, 0.56);
+  --fl-bracket: rgba(164, 82, 36, 0.55);
+  --fl-strip-bg: #261D17;
+  --fl-strip-border: #3F3025;
+  --fl-hole: #EFE2C8;
+  --fl-mount-bg: #FFFBF0;
+  --fl-mount-border: rgba(124, 92, 58, 0.38);
+  --fl-lcd-bg: #261D17;
+  --fl-quartz: #C85222;
+  --fl-quartz-glow: #FF9F54;
+  --fl-quartz-halo: rgba(236, 118, 46, 0.34);
+  --fl-rec: #D44732;
+  --fl-rec-glow: rgba(212, 71, 50, 0.55);
+  --fl-leak-warm: rgba(242, 134, 56, 0.24);
+  --fl-shadow: rgba(58, 38, 18, 0.18);
+  --fl-btn-bg: linear-gradient(180deg, #FFFDF6 0%, #F2E4C9 100%);
+  --fl-active-bg: #2B211A;
+  --fl-active-ink: #FFBD7A;
+  --fl-shutter-ring: linear-gradient(155deg, #EFE3CB 0%, #C9B18A 100%);
+  --fl-shutter-core: linear-gradient(160deg, #D95738 0%, #AC3720 100%);
+  --fl-tick: rgba(94, 68, 44, 0.36);
+  --fl-plank: linear-gradient(180deg, #3A2C22 0%, #261D17 100%);
+  --fl-cab-frame: linear-gradient(155deg, #362920 0%, #211914 100%);
+  --fl-bar-green: #2F8D5E;
+  --fl-bar-warn: #D98F22;
+  --fl-bar-over: #C63F30;
+  --fl-img-filter: contrast(1.03) saturate(0.94) sepia(0.09);
+}
+
+[data-theme="dark"][data-surface="film"] {
+  --fl-page: #12100E;
+  --fl-leak-1: rgba(226, 112, 46, 0.14);
+  --fl-leak-2: rgba(196, 136, 62, 0.08);
+  --fl-card: #1C1815;
+  --fl-card-2: #241F1B;
+  --fl-well: #100E0C;
+  --fl-border: rgba(228, 198, 158, 0.18);
+  --fl-border-strong: rgba(235, 198, 150, 0.34);
+  --fl-bracket: rgba(236, 146, 78, 0.56);
+  --fl-strip-bg: #0A0908;
+  --fl-strip-border: #362D25;
+  --fl-hole: #5C4D40;
+  --fl-mount-bg: #221D19;
+  --fl-mount-border: rgba(232, 202, 162, 0.22);
+  --fl-lcd-bg: #0B0908;
+  --fl-quartz: #F29A52;
+  --fl-quartz-glow: #FFAA60;
+  --fl-quartz-halo: rgba(242, 138, 56, 0.42);
+  --fl-rec: #E55B44;
+  --fl-rec-glow: rgba(229, 91, 68, 0.65);
+  --fl-leak-warm: rgba(236, 124, 48, 0.22);
+  --fl-shadow: rgba(0, 0, 0, 0.54);
+  --fl-btn-bg: linear-gradient(180deg, #241F1B 0%, #191613 100%);
+  --fl-active-bg: #32271F;
+  --fl-active-ink: #FFAE66;
+  --fl-shutter-ring: linear-gradient(155deg, #473D34 0%, #26211D 100%);
+  --fl-shutter-core: linear-gradient(160deg, #E26444 0%, #B44229 100%);
+  --fl-tick: rgba(235, 198, 150, 0.28);
+  --fl-plank: linear-gradient(180deg, #2A231E 0%, #171310 100%);
+  --fl-cab-frame: linear-gradient(155deg, #29231E 0%, #151210 100%);
+  --fl-bar-green: #3EA670;
+  --fl-bar-warn: #E6A83C;
+  --fl-bar-over: #D95346;
+  --fl-img-filter: contrast(1.04) saturate(0.95) sepia(0.07);
+}
+
+[data-theme="midnight"][data-surface="film"] {
+  --fl-page: #0A101A;
+  --fl-leak-1: rgba(216, 88, 70, 0.12);
+  --fl-leak-2: rgba(74, 156, 218, 0.13);
+  --fl-card: #121B2B;
+  --fl-card-2: #18253A;
+  --fl-well: #080E17;
+  --fl-border: rgba(182, 212, 248, 0.20);
+  --fl-border-strong: rgba(196, 222, 255, 0.36);
+  --fl-bracket: rgba(240, 164, 88, 0.56);
+  --fl-strip-bg: #060B13;
+  --fl-strip-border: #263954;
+  --fl-hole: #48638A;
+  --fl-mount-bg: #152032;
+  --fl-mount-border: rgba(188, 216, 250, 0.24);
+  --fl-lcd-bg: #060B13;
+  --fl-quartz: #F4A960;
+  --fl-quartz-glow: #FFBA70;
+  --fl-quartz-halo: rgba(244, 169, 96, 0.42);
+  --fl-rec: #EB6658;
+  --fl-rec-glow: rgba(235, 102, 88, 0.65);
+  --fl-leak-warm: rgba(226, 98, 72, 0.20);
+  --fl-shadow: rgba(3, 8, 16, 0.60);
+  --fl-btn-bg: linear-gradient(180deg, #19263B 0%, #111A29 100%);
+  --fl-active-bg: #1E304B;
+  --fl-active-ink: #FFBE78;
+  --fl-shutter-ring: linear-gradient(155deg, #324666 0%, #1A273D 100%);
+  --fl-shutter-core: linear-gradient(160deg, #E86A54 0%, #B84434 100%);
+  --fl-tick: rgba(190, 218, 252, 0.30);
+  --fl-plank: linear-gradient(180deg, #1E2E47 0%, #101A2A 100%);
+  --fl-cab-frame: linear-gradient(155deg, #1C2B42 0%, #0E1726 100%);
+  --fl-bar-green: #38AC82;
+  --fl-bar-warn: #E8B044;
+  --fl-bar-over: #E05C54;
+  --fl-img-filter: contrast(1.04) saturate(0.96) sepia(0.05);
+}
+
+/* 1. Nền ký ức phủ vệt cháy sáng (light leak) ấm dịu + hạt giấy siêu mịn */
+html[data-surface="film"],
+[data-surface="film"] body {
+  background-color: var(--fl-page);
+  background-image:
+    radial-gradient(ellipse 72% 46% at 6% 4%, var(--fl-leak-1) 0%, transparent 66%),
+    radial-gradient(ellipse 64% 48% at 94% 90%, var(--fl-leak-2) 0%, transparent 64%);
+  background-attachment: scroll;
+}
+
+/* 2. Topbar kiểu thanh kính ngắm máy ảnh cổ + Đèn chấm REC + Đồng hồ đếm kiểu LCD Quartz */
+[data-surface="film"] .topbar {
+  background-color: var(--fl-page);
+  background-image: linear-gradient(90deg, var(--fl-leak-1) 0%, transparent 45%);
+  border-bottom: 1.5px solid var(--fl-border-strong);
+  box-shadow: 0 2px 10px var(--fl-shadow);
+}
+
+[data-surface="film"] .brand {
+  align-items: center;
+  gap: 8px;
+}
+
+[data-surface="film"] .brand-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 13.5px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+}
+
+[data-surface="film"] .brand-title::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--fl-rec);
+  box-shadow: 0 0 8px var(--fl-rec-glow);
+  flex-shrink: 0;
+}
+
+[data-surface="film"] .brand-meta {
+  background: var(--fl-lcd-bg);
+  color: var(--fl-quartz-glow);
+  border: 1px solid var(--fl-strip-border);
+  border-radius: 3px;
+  padding: 2px 7px;
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-shadow: 0 0 6px var(--fl-quartz-halo);
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.55);
+}
+
+/* 3. Bottom Tabbar có dải lỗ răng cưa phim 35mm chạy dọc mép trên */
+[data-surface="film"] .tabbar {
+  background: var(--fl-strip-bg);
+  border-top: 1.5px solid var(--fl-strip-border);
+  padding-top: 10px;
+  box-shadow: 0 -6px 18px var(--fl-shadow);
+}
+
+[data-surface="film"] .tabbar::before {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 8px;
+  right: 8px;
+  height: 5px;
+  pointer-events: none;
+  background-image: repeating-linear-gradient(
+    90deg,
+    var(--fl-hole) 0px,
+    var(--fl-hole) 8px,
+    transparent 8px,
+    transparent 16px
+  );
+  opacity: 0.85;
+}
+
+[data-surface="film"] .tabbar-inner {
+  height: 54px;
+  padding: 3px 8px 4px;
+  gap: 5px;
+}
+
+[data-surface="film"] .tab-indicator {
+  top: -1px;
+  height: 2px;
+}
+
+[data-surface="film"] .tab-indicator::after {
+  width: 38%;
+  background: var(--fl-quartz-glow);
+  box-shadow: 0 0 9px var(--fl-quartz-halo);
+  border-radius: 99px;
+}
+
+[data-surface="film"] .tab-btn {
+  color: rgba(242, 230, 210, 0.58);
+  border-radius: 5px;
+  border: 1px solid transparent;
+}
+
+[data-surface="film"] .tab-btn.active {
+  color: var(--fl-quartz-glow);
+  background: rgba(255, 190, 120, 0.09);
+  border-color: rgba(255, 180, 108, 0.28);
+  text-shadow: 0 0 8px var(--fl-quartz-halo);
+}
+
+[data-surface="film"] .tab-dot {
+  background: var(--fl-rec);
+  box-shadow: 0 0 6px var(--fl-rec-glow);
+  border-radius: 50%;
+}
+
+/* 4. Thẻ lớn, Panel, KPI — Phong cách phong bì tráng phim & 4 góc kính ngắm (Viewfinder L-Brackets) */
+[data-surface="film"] .kpi-card,
+[data-surface="film"] .gift-kpi,
+[data-surface="film"] .panel,
+[data-surface="film"] .phys-stat,
+[data-surface="film"] .merch-card,
+[data-surface="film"] .news-card,
+[data-surface="film"] .section-card,
+[data-surface="film"] .quick-box,
+[data-surface="film"] .books-filter-panel,
+[data-surface="film"] .empty,
+[data-surface="film"] .book-row:not(.has-bg-cover),
+[data-surface="film"] .gift-group-card:not(.has-bg-cover),
+[data-surface="film"] .drill-item:not(.has-bg-cover),
+[data-surface="film"] .qc-batch-row,
+[data-surface="film"] .mem-export-status,
+[data-surface="film"] .bai-dropzone:not(.is-dragover),
+[data-surface="film"] .concave-subbox,
+[data-surface="film"] .app-dialog-box {
+  border-radius: 5px;
+  background-color: var(--fl-card);
+  border: 1px solid var(--fl-border);
+  box-shadow: 0 4px 12px var(--fl-shadow);
+}
+
+/* 4 dấu góc kính ngắm (Viewfinder Corners) vẽ bằng CSS thuần trên KPI & Panel */
+[data-surface="film"] .kpi-card,
+[data-surface="film"] .gift-kpi,
+[data-surface="film"] .phys-stat,
+[data-surface="film"] .panel {
+  background-image:
+    linear-gradient(var(--fl-bracket), var(--fl-bracket)),
+    linear-gradient(var(--fl-bracket), var(--fl-bracket)),
+    linear-gradient(var(--fl-bracket), var(--fl-bracket)),
+    linear-gradient(var(--fl-bracket), var(--fl-bracket)),
+    linear-gradient(var(--fl-bracket), var(--fl-bracket)),
+    linear-gradient(var(--fl-bracket), var(--fl-bracket)),
+    linear-gradient(var(--fl-bracket), var(--fl-bracket)),
+    linear-gradient(var(--fl-bracket), var(--fl-bracket));
+  background-size: 8px 1.5px, 1.5px 8px, 8px 1.5px, 1.5px 8px, 8px 1.5px, 1.5px 8px, 8px 1.5px, 1.5px 8px;
+  background-position: 4px 4px, 4px 4px, calc(100% - 4px) 4px, calc(100% - 4px) 4px, 4px calc(100% - 4px), 4px calc(100% - 4px), calc(100% - 4px) calc(100% - 4px), calc(100% - 4px) calc(100% - 4px);
+  background-repeat: no-repeat;
+}
+
+[data-surface="film"] .kpi-val,
+[data-surface="film"] .gift-kpi-val,
+[data-surface="film"] .phys-val {
+  color: var(--fl-quartz);
+  text-shadow: 0 0 8px var(--fl-quartz-halo);
+}
+
+[data-surface="film"] .panel-head {
+  padding-bottom: 8px;
+  border-bottom: 1px dashed var(--fl-border-strong);
+}
+
+[data-surface="film"] .panel-title {
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  letter-spacing: 0.08em;
+}
+
+[data-surface="film"] .subbar {
+  border-bottom: 1px dashed var(--fl-border-strong);
+}
+
+[data-surface="film"] .divider {
+  height: 0;
+  border-top: 1px dashed var(--fl-border-strong);
+  background: transparent;
+}
+
+[data-surface="film"] .empty,
+[data-surface="film"] .bai-dropzone:not(.is-dragover) {
+  border-style: dashed;
+  background-color: var(--fl-well);
+}
+
+[data-surface="film"] .news-card.matched,
+[data-surface="film"] .book-row:not(.has-bg-cover),
+[data-surface="film"] .gift-group-card:not(.has-bg-cover),
+[data-surface="film"] .drill-item:not(.has-bg-cover) {
+  border-left: 4px solid var(--fl-strip-bg);
+}
+
+/* 5. Thanh chuyển mục kiểu VÒNG KHẨU ĐỘ / CHẾ ĐỘ MÁY ẢNH (Camera Mode Dial) */
+[data-surface="film"] .scope-switch-4,
+[data-surface="film"] .scope-switch-3,
+[data-surface="film"] .scope-switch,
+[data-surface="film"] .seg {
+  padding: 3px 3px 5px;
+  gap: 3px;
+  border-radius: 5px;
+  background-color: var(--fl-well);
+  background-image: repeating-linear-gradient(
+    90deg,
+    var(--fl-tick) 0px,
+    var(--fl-tick) 1px,
+    transparent 1px,
+    transparent 7px
+  );
+  background-size: 100% 3px;
+  background-position: bottom;
+  background-repeat: no-repeat;
+  border: 1px solid var(--fl-border-strong);
+  box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.16);
+}
+
+[data-surface="film"] .seg {
+  padding: 2px 2px 4px;
+}
+
+[data-surface="film"] .scope-switch-4 button,
+[data-surface="film"] .scope-switch-3 button,
+[data-surface="film"] .scope-switch button,
+[data-surface="film"] .seg button {
+  border-radius: 3.5px;
+  border: 1px solid transparent;
+  background: transparent;
+}
+
+[data-surface="film"] .scope-switch-4 button + button,
+[data-surface="film"] .scope-switch-3 button + button,
+[data-surface="film"] .scope-switch button + button,
+[data-surface="film"] .seg button + button {
+  border-left-color: transparent;
+}
+
+[data-surface="film"] .scope-switch-4 button.active,
+[data-surface="film"] .scope-switch-3 button.active,
+[data-surface="film"] .scope-switch button.active,
+[data-surface="film"] .seg button.active {
+  background: var(--fl-active-bg);
+  color: var(--fl-active-ink);
+  border-color: var(--fl-strip-border);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.28);
+  text-shadow: 0 0 6px var(--fl-quartz-halo);
+  font-weight: 600;
+}
+
+/* 6. Nút bấm, Chip, Tag, Input & Nút chụp ảnh FAB Shutter Release */
+[data-surface="film"] .icon-btn:not(.undo-ready),
+[data-surface="film"] .btn:not(.btn-primary):not(.btn-danger):not(.is-open):not(.has-active),
+[data-surface="film"] .chip:not(.active),
+[data-surface="film"] .ck-btn:not(.active),
+[data-surface="film"] .preset-chip,
+[data-surface="film"] .check-inline,
+[data-surface="film"] .boxset-hint,
+[data-surface="film"] .vol-compact-cell:not(.is-boxset-cell):not(.is-limited-cell),
+[data-surface="film"] .vol-card:not(.is-boxset-card):not(.is-limited-card),
+[data-surface="film"] .date-vol-pill:not(.selected),
+[data-surface="film"] .date-row-item,
+[data-surface="film"] .books-filter-btn:not(.is-open):not(.has-active),
+[data-surface="film"] .books-view-btn:not(.is-open),
+[data-surface="film"] .view-pop,
+[data-surface="film"] .fab-action,
+[data-surface="film"] .sort-select,
+[data-surface="film"] .cat-mgr-row,
+[data-surface="film"] .cat-mgr-btn:not(.is-del),
+[data-surface="film"] .tag-mgr-chip,
+[data-surface="film"] .cat-color-btn:not(.active),
+[data-surface="film"] .cab-pager,
+[data-surface="film"] .row-pos-ctrl,
+[data-surface="film"] .row-pos-reset,
+[data-surface="film"] .bai-move-btn {
+  border-radius: 5px;
+  background: var(--fl-btn-bg);
+  border: 1px solid var(--fl-border-strong);
+  box-shadow: 0 2px 5px var(--fl-shadow);
+}
+
+[data-surface="film"] .btn-primary,
+[data-surface="film"] .chip.active,
+[data-surface="film"] .ck-btn.active,
+[data-surface="film"] .books-filter-btn.is-open,
+[data-surface="film"] .books-filter-btn.has-active,
+[data-surface="film"] .books-view-btn.is-open,
+[data-surface="film"] .cat-color-btn.active,
+[data-surface="film"] .view-pop button.active {
+  border-radius: 5px;
+  background: var(--fl-active-bg);
+  color: var(--fl-active-ink);
+  border: 1px solid var(--fl-bracket);
+  box-shadow: 0 2px 7px var(--fl-shadow);
+  text-shadow: 0 0 6px var(--fl-quartz-halo);
+  font-weight: 600;
+}
+
+[data-surface="film"] .tag {
+  border-radius: 3px;
+  background: var(--fl-card-2);
+  border: 1px solid var(--fl-border);
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+}
+
+[data-surface="film"] .search-input,
+[data-surface="film"] .search-wrap .search-input,
+[data-surface="film"] .field input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),
+[data-surface="film"] .field select,
+[data-surface="film"] .field textarea,
+[data-surface="film"] .bulk-textarea,
+[data-surface="film"] .app-dialog-input {
+  border-radius: 4px;
+  background: var(--fl-well);
+  border: 1px solid var(--fl-border-strong);
+  box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.16);
+}
+
+[data-surface="film"] .search-input:focus,
+[data-surface="film"] .search-wrap .search-input:focus,
+[data-surface="film"] .field input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):focus,
+[data-surface="film"] .field select:focus,
+[data-surface="film"] .field textarea:focus,
+[data-surface="film"] .bulk-textarea:focus,
+[data-surface="film"] .app-dialog-input:focus {
+  border-color: var(--fl-quartz);
+  box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.16), 0 0 0 2px var(--fl-quartz-halo);
+}
+
+/* Nút FAB (+): Nút Bấm Chụp Máy Ảnh Cổ (Machined Metallic Shutter Release Ring) */
+[data-surface="film"] .fab-main {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: var(--fl-shutter-core);
+  color: #FFFBF2;
+  border: 4px solid var(--fl-mount-bg);
+  box-shadow:
+    0 0 0 1.5px var(--fl-strip-border),
+    0 8px 20px var(--fl-shadow),
+    inset 0 2px 3px rgba(255, 255, 255, 0.28),
+    inset 0 -2px 4px rgba(0, 0, 0, 0.30);
+}
+
+[data-surface="film"] .fab-main:active {
+  transform: scale(0.91);
+}
+
+/* 7. CHẾ ĐỘ LƯỚI — KHUNG ẢNH POLAROID / SLIDE 35MM KÝ ỨC + SỐ QUARTZ CAM DƯỚI CHÂN ẢNH */
+[data-surface="film"] .book-grid {
+  gap: 15px 11px;
+}
+
+[data-surface="film"] .book-cover {
+  padding: 5px 5px 22px;
+  border-radius: 4px;
+  background-color: var(--fl-mount-bg);
+  background-image:
+    radial-gradient(circle at 10px calc(100% - 11px), var(--fl-rec) 0px, var(--fl-rec) 2.2px, transparent 2.6px),
+    linear-gradient(90deg, var(--fl-border) 0%, var(--fl-border) 100%);
+  background-size: 100% 100%, 16px 1.2px;
+  background-position: 0 0, 17px calc(100% - 10.5px);
+  background-repeat: no-repeat;
+  border: 1px solid var(--fl-mount-border);
+  box-shadow: 0 6px 15px var(--fl-shadow), 0 1px 2px rgba(0, 0, 0, 0.14);
+}
+
+[data-surface="film"] .book-cover img {
+  border-radius: 1.5px;
+  filter: var(--fl-img-filter);
+}
+
+[data-surface="film"] .book-cover .typo-cover {
+  border-radius: 1.5px;
+}
+
+/* Khung ngắm mờ + vệt cháy sáng nắng chiều rất dịu ở góc trên trái tấm ảnh */
+[data-surface="film"] .book-cover::before {
+  inset: 5px 5px 22px 5px;
+  border-radius: 1.5px;
+  background:
+    radial-gradient(ellipse 68% 42% at 0% 0%, var(--fl-leak-warm) 0%, transparent 72%),
+    linear-gradient(180deg, rgba(0, 0, 0, 0.08) 0%, transparent 18%, transparent 82%, rgba(0, 0, 0, 0.16) 100%);
+  box-shadow: inset 0 0 0 1px rgba(255, 245, 224, 0.22);
+}
+
+/* Hiệu ứng ánh nắng cháy sáng khi chạm ảnh */
+[data-surface="film"] .book-cover::after {
+  inset: 5px 5px 22px 5px;
+  background: linear-gradient(
+    118deg,
+    transparent 26%,
+    rgba(255, 186, 108, 0.34) 48%,
+    rgba(255, 240, 200, 0.22) 56%,
+    transparent 74%
+  );
+}
+
+/* Số tập khắc trực tiếp trên chân ảnh Polaroid bằng màu Quartz Cam hoài niệm */
+[data-surface="film"] .cover-badge {
+  bottom: 3px;
+  right: 6px;
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  color: var(--fl-quartz);
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-shadow: 0 0 7px var(--fl-quartz-halo);
+}
+
+/* Nhãn FULL kiểu dấu quang học đỏ cam cổ điển */
+[data-surface="film"] .hanko-full,
+[data-surface="film"] .hanko-inline {
+  border-radius: 2px;
+  background: rgba(24, 18, 14, 0.84);
+  color: var(--fl-quartz-glow);
+  border: 1px solid var(--fl-quartz);
+  box-shadow: 0 0 8px var(--fl-quartz-halo);
+  font-weight: 700;
+  letter-spacing: 0.09em;
+}
+
+[data-surface="film"] .hanko-full {
+  top: 9px;
+  left: 9px;
+}
+
+/* Thẻ tập trong mục cũng ăn khung Polaroid nhỏ gọn */
+[data-surface="film"] .vol-card:not(.is-boxset-card):not(.is-limited-card) {
+  padding: 4px 4px 2px;
+  border-radius: 4px;
+  background: var(--fl-mount-bg);
+  border-color: var(--fl-mount-border);
+}
+
+[data-surface="film"] .vol-card:not(.is-boxset-card):not(.is-limited-card) .vol-card-media {
+  border-radius: 2px;
+  border-bottom: none;
+}
+
+[data-surface="film"] .vol-card-media img {
+  filter: var(--fl-img-filter);
+}
+
+/* 8. CHẾ ĐỘ DÒNG — CUỘN PHIM NHỰA 35MM CÓ DẢI LỖ RĂNG CƯA TRÊN & DƯỚI */
+[data-surface="film"] .book-list,
+[data-surface="film"] .merch-list,
+[data-surface="film"] .news-list,
+[data-surface="film"] .drill-list {
+  gap: 12px;
+}
+
+[data-surface="film"] .book-row.has-bg-cover,
+[data-surface="film"] .gift-group-card.has-bg-cover,
+[data-surface="film"] .drill-item.has-bg-cover {
+  background: var(--fl-strip-bg);
+  border: 1.5px solid var(--fl-strip-border);
+  border-radius: 6px;
+  padding: 23px 14px;
+  min-height: 106px;
+  box-shadow: 0 6px 16px var(--fl-shadow);
+  color: #FFF8EC;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.92);
+}
+
+/* Dải lỗ răng cưa phim 35mm phía TRÊN & phía DƯỚI */
+[data-surface="film"] .book-row.has-bg-cover::before,
+[data-surface="film"] .gift-group-card.has-bg-cover::before,
+[data-surface="film"] .drill-item.has-bg-cover::before {
+  content: "";
+  position: absolute;
+  top: 4px;
+  left: 6px;
+  right: 6px;
+  height: 7px;
+  z-index: 3;
+  pointer-events: none;
+  background-image: repeating-linear-gradient(
+    90deg,
+    var(--fl-hole) 0px,
+    var(--fl-hole) 9px,
+    transparent 9px,
+    transparent 17px
+  );
+  border-radius: 1.5px;
+}
+
+[data-surface="film"] .book-row.has-bg-cover::after,
+[data-surface="film"] .gift-group-card.has-bg-cover::after,
+[data-surface="film"] .drill-item.has-bg-cover::after {
+  content: "";
+  position: absolute;
+  top: auto;
+  bottom: 4px;
+  left: 6px;
+  right: 6px;
+  height: 7px;
+  z-index: 3;
+  pointer-events: none;
+  background: none;
+  box-shadow: none;
+  background-image: repeating-linear-gradient(
+    90deg,
+    var(--fl-hole) 0px,
+    var(--fl-hole) 9px,
+    transparent 9px,
+    transparent 17px
+  );
+  border-radius: 1.5px;
+}
+
+/* Khung hình phim phơi sáng nằm gọn giữa 2 dải răng cưa */
+[data-surface="film"] .book-row.has-bg-cover .row-bg-cover,
+[data-surface="film"] .gift-group-card.has-bg-cover .row-bg-cover,
+[data-surface="film"] .drill-item.has-bg-cover .row-bg-cover {
+  inset: 15px 6px;
+  border-radius: 2.5px;
+  box-shadow: inset 0 0 0 1px rgba(255, 236, 204, 0.16);
+}
+
+[data-surface="film"] .book-row.has-bg-cover .row-bg-cover img,
+[data-surface="film"] .gift-group-card.has-bg-cover .row-bg-cover img,
+[data-surface="film"] .drill-item.has-bg-cover .row-bg-cover img {
+  filter: var(--fl-img-filter);
+  transform: scale(1.02);
+}
+
+/* Lớp phủ điện ảnh nhẹ + vệt cháy sáng ấm ở cạnh trái giúp chữ đọc cực rõ */
+[data-surface="film"] .book-row.has-bg-cover .row-bg-cover::after,
+[data-surface="film"] .gift-group-card.has-bg-cover .row-bg-cover::after,
+[data-surface="film"] .drill-item.has-bg-cover .row-bg-cover::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(90deg, rgba(16, 12, 9, 0.62) 0%, rgba(16, 12, 9, 0.24) 55%, rgba(16, 12, 9, 0.56) 100%),
+    radial-gradient(ellipse 38% 95% at 0% 50%, var(--fl-leak-warm) 0%, transparent 72%);
+}
+
+[data-surface="film"] .book-row.has-bg-cover .row-text-scrim::before,
+[data-surface="film"] .gift-group-card.has-bg-cover .row-text-scrim::before,
+[data-surface="film"] .drill-item.has-bg-cover .row-text-scrim::before {
+  display: none;
+}
+
+/* Số tập & giá bên phải phát sáng kiểu dấu ngày giờ Quartz 90s */
+[data-surface="film"] .book-row.has-bg-cover .row-text-scrim.is-right,
+[data-surface="film"] .gift-group-card.has-bg-cover .row-text-scrim.is-right,
+[data-surface="film"] .drill-item.has-bg-cover .row-text-scrim.is-right {
+  color: var(--fl-quartz-glow);
+  text-shadow: 0 0 8px var(--fl-quartz-halo), 0 1px 2px rgba(0, 0, 0, 0.94);
+}
+
+[data-surface="film"] .book-row.has-bg-cover .row-text-scrim.is-right .small-muted,
+[data-surface="film"] .gift-group-card.has-bg-cover .row-text-scrim.is-right .small-muted,
+[data-surface="film"] .drill-item.has-bg-cover .row-text-scrim.is-right .small-muted {
+  color: rgba(255, 206, 152, 0.92);
+}
+
+/* 9. CHẾ ĐỘ KỆ SÁCH — ĐÈN CHIẾU SLIDE ẤM ÁP + VÁN KỆ RĂNG CƯA PHIM + GÁY PHIM */
+[data-surface="film"] .shelf-section-title {
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  padding-bottom: 6px;
+  border-bottom: 1px dashed var(--fl-border-strong);
+}
+
+[data-surface="film"] .shelf-bay-cavity {
+  background:
+    radial-gradient(ellipse 56% 165px at 50% 0%, var(--fl-leak-warm) 0%, transparent 88%),
+    linear-gradient(180deg, rgba(16, 12, 9, 0.08) 0%, transparent 100%);
+  border-left: 1px dashed var(--fl-border);
+  border-right: 1px dashed var(--fl-border);
+}
+
+[data-surface="film"] .shelf-bay-meta.is-floating span:first-child {
+  background: var(--fl-lcd-bg);
+  color: var(--fl-quartz-glow);
+  border: 1px solid var(--fl-strip-border);
+  border-radius: 3px;
+  padding: 1.5px 7px;
+  font-size: 9.5px;
+  letter-spacing: 0.08em;
+  text-shadow: 0 0 6px var(--fl-quartz-halo);
+}
+
+[data-surface="film"] .shelf-plank {
+  height: 14px;
+  border-radius: 3px;
+  background: var(--fl-plank);
+  border-top: 1px solid rgba(255, 224, 180, 0.20);
+  border-bottom: 1px solid rgba(0, 0, 0, 0.65);
+  box-shadow: 0 5px 12px var(--fl-shadow);
+}
+
+[data-surface="film"] .shelf-plank::after {
+  content: "";
+  position: absolute;
+  top: 4px;
+  left: 8px;
+  right: 8px;
+  height: 4.5px;
+  pointer-events: none;
+  background-image: repeating-linear-gradient(
+    90deg,
+    var(--fl-hole) 0px,
+    var(--fl-hole) 7px,
+    transparent 7px,
+    transparent 15px
+  );
+  opacity: 0.42;
+}
+
+[data-surface="film"] .shelf-spine-main {
+  border-radius: 4px 4px 2px 2px;
+  border: 1px solid var(--fl-strip-border);
+  border-bottom: none;
+  box-shadow: 0 3px 9px var(--fl-shadow);
+}
+
+[data-surface="film"] .shelf-spine-main::after {
+  background: linear-gradient(
+    90deg,
+    rgba(255, 232, 196, 0.14) 0%,
+    transparent 16%,
+    transparent 84%,
+    rgba(0, 0, 0, 0.24) 100%
+  );
+  box-shadow: none;
+}
+
+[data-surface="film"] .sp-cover-full img {
+  filter: var(--fl-img-filter);
+}
+
+[data-surface="film"] .sp-top-cap {
+  background: var(--fl-card);
+  color: var(--ink);
+  border-bottom: 1px solid var(--fl-border-strong);
+  box-shadow: none;
+}
+
+[data-surface="film"] .sp-vol-box {
+  border-radius: 3px;
+  background: var(--fl-lcd-bg);
+  color: var(--fl-quartz-glow);
+  border: 1px solid var(--fl-strip-border);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
+  text-shadow: 0 0 5px var(--fl-quartz-halo);
+}
+
+/* 10. TỦ KÍNH 3D — KHUNG NGẮM MÁY ẢNH CỔ & VẬT PHẨM SLIDE 35MM */
+[data-surface="film"] .cabinet-frame {
+  border-radius: 10px;
+  background: var(--fl-cab-frame);
+  border: 1.5px solid var(--fl-strip-border);
+  box-shadow: 0 12px 28px var(--fl-shadow), inset 0 1px 0 rgba(255, 236, 204, 0.18);
+}
+
+[data-surface="film"] .cabinet-stage {
+  border-radius: 5px;
+  border: 1px solid var(--fl-bracket);
+}
+
+[data-surface="film"] .cabinet-item {
+  border-radius: 4px;
+  border: 3px solid var(--fl-mount-bg);
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.40);
+}
+
+[data-surface="film"] .cabinet-item.is-selected {
+  border-color: var(--fl-quartz-glow);
+  box-shadow: 0 12px 26px rgba(0, 0, 0, 0.50), 0 0 16px var(--fl-quartz-halo);
+}
+
+[data-surface="film"] .cabinet-item-qty {
+  border-radius: 2px;
+  background: var(--fl-lcd-bg);
+  color: var(--fl-quartz-glow);
+  border: 1px solid var(--fl-quartz);
+}
+
+[data-surface="film"] .cabinet-selected-line:not(.is-hidden) {
+  padding: 5px 10px;
+  border-radius: 4px;
+  background: var(--fl-lcd-bg);
+  color: rgba(242, 230, 210, 0.78);
+  border: 1px solid var(--fl-strip-border);
+}
+
+[data-surface="film"] .cabinet-selected-line .cab-sel-name {
+  color: var(--fl-quartz-glow);
+  text-shadow: 0 0 6px var(--fl-quartz-halo);
+}
+
+/* 11. THANH HẠN MỨC 3 MÀU (XANH LÁ · VÀNG · ĐỎ) KIỂU THƯỚC ĐO SÁNG MÁY ẢNH (EXPOSURE METER) */
+[data-surface="film"] .budget-stage-track {
+  border-radius: 6px;
+  background: var(--fl-well);
+  border: 1.5px solid var(--fl-border-strong);
+  box-shadow: inset 0 3px 8px rgba(0, 0, 0, 0.24);
+}
+
+/* Vạch chia ly thước đo sáng chạy dọc mép trên, KHÔNG che mặt Nori */
+[data-surface="film"] .budget-stage-track::after {
+  background:
+    repeating-linear-gradient(
+      90deg,
+      var(--fl-tick) 0px,
+      var(--fl-tick) 1px,
+      transparent 1px,
+      transparent 8px
+    ),
+    repeating-linear-gradient(
+      90deg,
+      var(--fl-bracket) 0px,
+      var(--fl-bracket) 1.5px,
+      transparent 1.5px,
+      transparent 40px
+    );
+  background-size: 100% 5px, 100% 9px;
+  background-position: top left, top left;
+  background-repeat: no-repeat;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+
+[data-surface="film"] .budget-stage-fill {
+  border-radius: 4px 2px 2px 4px;
+  background: linear-gradient(90deg, rgba(47, 141, 94, 0.26) 0%, rgba(47, 141, 94, 0.62) 100%);
+  box-shadow:
+    inset -3px 0 0 var(--fl-bar-green),
+    2px 0 10px rgba(47, 141, 94, 0.28);
+}
+
+[data-surface="film"] .budget-stage-fill.warn {
+  background: linear-gradient(90deg, rgba(217, 143, 34, 0.26) 0%, rgba(217, 143, 34, 0.62) 100%);
+  box-shadow:
+    inset -3px 0 0 var(--fl-bar-warn),
+    2px 0 10px rgba(217, 143, 34, 0.30);
+}
+
+[data-surface="film"] .budget-stage-fill.over {
+  border-radius: 4px;
+  background: linear-gradient(90deg, rgba(198, 63, 48, 0.28) 0%, rgba(198, 63, 48, 0.64) 100%);
+  box-shadow:
+    inset -3px 0 0 var(--fl-bar-over),
+    inset 0 0 14px rgba(198, 63, 48, 0.24);
+}
+
+[data-surface="film"] .bar-track {
+  height: 12px;
+  border-radius: 3px;
+  background: var(--fl-well);
+  border: 1px solid var(--fl-border-strong);
+  box-shadow: inset 0 1.5px 4px rgba(0, 0, 0, 0.20);
+}
+
+[data-surface="film"] .bar-track::after {
+  background: repeating-linear-gradient(
+    90deg,
+    var(--fl-tick) 0px,
+    var(--fl-tick) 1px,
+    transparent 1px,
+    transparent 10px
+  );
+  background-size: 100% 4px;
+  background-position: top left;
+  background-repeat: no-repeat;
+  box-shadow: none;
+}
+
+[data-surface="film"] .bar-fill {
+  border-radius: 2px;
+  background: linear-gradient(90deg, rgba(200, 82, 34, 0.55) 0%, var(--fl-quartz) 100%);
+  box-shadow: inset -2px 0 0 var(--fl-quartz-glow);
+}
+
+/* 12. Modal, Dialog & Toast kiểu phong bì lab tráng phim */
+[data-surface="film"] .modal {
+  background: var(--fl-page);
+  border-top: 2px solid var(--fl-strip-border);
+  border-radius: 10px 10px 0 0;
+  box-shadow: 0 -10px 32px var(--fl-shadow);
+}
+
+@media (min-width: 640px) {
+  [data-surface="film"] .modal {
+    border: 1.5px solid var(--fl-strip-border);
+    border-radius: 8px;
+  }
+}
+
+[data-surface="film"] .modal-head {
+  background: var(--fl-strip-bg);
+  color: #FFF6E6;
+  border-bottom: 1.5px solid var(--fl-strip-border);
+  border-radius: 8px 8px 0 0;
+  padding-top: 15px;
+  position: relative;
+}
+
+[data-surface="film"] .modal-head::before {
+  content: "";
+  position: absolute;
+  top: 4px;
+  left: 10px;
+  right: 10px;
+  height: 4.5px;
+  pointer-events: none;
+  background-image: repeating-linear-gradient(
+    90deg,
+    var(--fl-hole) 0px,
+    var(--fl-hole) 7px,
+    transparent 7px,
+    transparent 15px
+  );
+  opacity: 0.72;
+}
+
+[data-surface="film"] .modal-head .btn {
+  background: rgba(255, 245, 224, 0.12);
+  color: #FFF6E6;
+  border-color: rgba(255, 232, 198, 0.30);
+  box-shadow: none;
+}
+
+[data-surface="film"] .toast {
+  background: var(--fl-lcd-bg);
+  color: var(--fl-quartz-glow);
+  border: 1px solid var(--fl-quartz);
+  border-radius: 4px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.44);
+  text-shadow: 0 0 6px var(--fl-quartz-halo);
+}
+
 </style>
 </head>
 <body>
@@ -9709,9 +10697,9 @@ html[data-surface="glass"],
 
   <div class="toast" id="toast"></div>
   <input type="file" id="importFileInput" accept=".json,application/json" style="display:none" />
-  <script src="./app-core.js?v=27"></script>
-  <script src="./app-tabs.js?v=37"></script>
+  <script src="./app-core.js?v=28"></script>
+  <script src="./app-tabs.js?v=38"></script>
   <script src="./app-extras.js?v=36"></script>
 </body>
 </html>
-<!-- tusach-build-33 -->
+<!-- tusach-build-34 -->
