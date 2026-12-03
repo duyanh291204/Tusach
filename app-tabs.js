@@ -1094,6 +1094,9 @@ let cabinetVelX = 0;
 let cabinetDragging = false;
 let cabinetActiveStage = null;
 let cabinetActiveSpecs = [];
+let cabinetPage = 0;
+let cabinetItemHalf = 37;
+const CAB_PAGE_SIZE = 36;
 
 function isCabinetViewActive() {
   if (document.hidden) return false;
@@ -1181,7 +1184,7 @@ function layoutCabinetItems(stageEl, specs) {
     const alpha = (0.42 + depth * 0.58).toFixed(2);
     const zIdx = 10 + Math.round(depth * 90);
 
-    sp.el.style.transform = `translate3d(${(px - 37).toFixed(1)}px, ${(py - 37).toFixed(1)}px, 0) scale(${scale.toFixed(3)})`;
+    sp.el.style.transform = `translate3d(${(px - cabinetItemHalf).toFixed(1)}px, ${(py - cabinetItemHalf).toFixed(1)}px, 0) scale(${scale.toFixed(3)})`;
     if (sp._lastZ !== zIdx) {
       sp._lastZ = zIdx;
       sp.el.style.zIndex = String(zIdx);
@@ -3632,7 +3635,7 @@ function renderMerch() {
   document.getElementById("merchStatusSummary").textContent =
     `Đã có ${totalOwnedAll} · Săn ${totalHuntAll}`;
 
-  const list = state.giftGroups.filter((g) => {
+  let list = state.giftGroups.filter((g) => {
     if (filters.merchPub !== "Tất cả" && !matchPublisherFilter(g.publisher, filters.merchPub)) {
       return false;
     }
@@ -3643,6 +3646,16 @@ function renderMerch() {
     }
     return true;
   });
+
+  if (filters.merchSort === "name") {
+    list = [...list].sort((a, b) => VI_COLLATOR.compare(a.title || "", b.title || ""));
+  } else if (filters.merchSort === "qty") {
+    const qtyMap = new Map(list.map((g) => [g.id, getGroupGiftStats(g).qty]));
+    list = [...list].sort((a, b) => (qtyMap.get(b.id) || 0) - (qtyMap.get(a.id) || 0));
+  } else if (filters.merchSort === "spent") {
+    const spMap = new Map(list.map((g) => [g.id, getGroupGiftStats(g).spent]));
+    list = [...list].sort((a, b) => (spMap.get(b.id) || 0) - (spMap.get(a.id) || 0));
+  }
 
   const filteredQty = list.reduce((a, g) => a + getGroupGiftStats(g).qty, 0);
   document.getElementById("merchCountLabel").textContent = `${list.length} bộ có quà · ${filteredQty} quà`;
@@ -3699,8 +3712,16 @@ function renderMerch() {
       return;
     }
 
+    const totalCabPages = Math.max(1, Math.ceil(allCards.length / CAB_PAGE_SIZE));
+    if (cabinetPage >= totalCabPages) cabinetPage = totalCabPages - 1;
+    if (cabinetPage < 0) cabinetPage = 0;
+    const pageStart = cabinetPage * CAB_PAGE_SIZE;
+    const pageCards = allCards.slice(pageStart, pageStart + CAB_PAGE_SIZE);
+    const cabItemSz = pageCards.length >= 29 ? 56 : pageCards.length >= 19 ? 64 : 74;
+    cabinetItemHalf = cabItemSz * 0.5;
+
     const missingCabRefs = [];
-    allCards.forEach(({ g, it }) => {
+    pageCards.forEach(({ g, it }) => {
       if (it.image && typeof it.image === "string" && it.image.startsWith("img:") && !resolveImg(it.image)) {
         missingCabRefs.push(it.image);
       }
@@ -3718,7 +3739,7 @@ function renderMerch() {
       });
     }
 
-    const itemsHtml = allCards
+    const itemsHtml = pageCards
       .map(({ g, it }) => {
         const imgSrc = resolveImg(it.image) || getGiftGroupCoverSrc(g);
         const qty = Math.max(1, Number(it.quantity) || 1);
@@ -3747,8 +3768,17 @@ function renderMerch() {
         : "Tủ đang đóng · Chạm kính hoặc Nori để mở";
     };
 
+    const cabPagerHtml =
+      totalCabPages > 1
+        ? `<div class="cab-pager">
+             <button type="button" class="btn btn-sm" id="cabPrevPageBtn" style="height:26px;" ${cabinetPage <= 0 ? "disabled" : ""}>‹ Tủ trước</button>
+             <span class="mono small-muted">Tủ ${cabinetPage + 1}/${totalCabPages} · ${pageCards.length}/${allCards.length} món</span>
+             <button type="button" class="btn btn-sm" id="cabNextPageBtn" style="height:26px;" ${cabinetPage >= totalCabPages - 1 ? "disabled" : ""}>Tủ sau ›</button>
+           </div>`
+        : "";
+
     container.innerHTML = `
-      <div class="cabinet-wrap">
+      <div class="cabinet-wrap" style="--cab-item-sz:${cabItemSz}px;">
         <div class="cabinet-frame ${cabinetIsOpen ? "is-open" : ""} ${state.catEnabled === false ? "no-cat" : ""}" id="giftCabinetFrame">
           <div class="cabinet-stage" id="giftCabinetStage">
             <img class="cabinet-static-bg" id="cabinetStaticBg" src="${buildCabinetStaticBgUrl(document.documentElement.getAttribute("data-theme") || state.theme || "light")}" alt="" decoding="async" />
@@ -3765,6 +3795,7 @@ function renderMerch() {
           <button type="button" class="cabinet-cat-hit" id="cabinetCatHit" aria-label="Chạm Nori để mở hoặc đóng tủ kính" style="${state.catEnabled === false ? "display:none;" : ""}"></button>
         </div>
         <div class="cabinet-selected-line ${cabinetIsOpen ? "" : "is-hidden"}" id="cabinetSelectedLine"></div>
+        ${cabPagerHtml}
         <div class="cabinet-sub-tip small-muted" id="cabinetStateHint">${getCabinetHintText()}</div>
       </div>`;
 
@@ -4207,6 +4238,25 @@ function renderMerch() {
       { passive: false }
     );
 
+    const prevCabBtn = container.querySelector("#cabPrevPageBtn");
+    if (prevCabBtn) {
+      prevCabBtn.addEventListener("click", () => {
+        if (cabinetPage <= 0) return;
+        cabinetPage--;
+        SFX.filter();
+        renderMerch();
+      });
+    }
+    const nextCabBtn = container.querySelector("#cabNextPageBtn");
+    if (nextCabBtn) {
+      nextCabBtn.addEventListener("click", () => {
+        if (cabinetPage >= totalCabPages - 1) return;
+        cabinetPage++;
+        SFX.filter();
+        renderMerch();
+      });
+    }
+
     const itemEls = [...stageEl.querySelectorAll(".cabinet-item")];
     startCabinetOrbit(stageEl, itemEls);
     return;
@@ -4586,8 +4636,8 @@ async function openGiftGroupForm(groupId = null) {
       }
     });
 
-    body.querySelector("#cancelGgBtn").addEventListener("click", () => {
-      if (typeof checkModalDiscardConfirmed === "function" && !checkModalDiscardConfirmed()) return;
+    body.querySelector("#cancelGgBtn").addEventListener("click", async () => {
+      if (typeof checkModalDiscardConfirmed === "function" && !(await checkModalDiscardConfirmed())) return;
       if (g) openGiftGroupDetail(g.id);
       else closeModal();
     });
@@ -4726,7 +4776,25 @@ async function openGiftGroupDetail(groupId, filterStatus = "Tất cả") {
         ${syncedCoverSrc ? `<img src="${esc(syncedCoverSrc)}" alt="" />` : `<span class="mono" style="text-align:center; padding:3px;">${esc(g.publisher)}</span>`}
       </div>
       <div style="flex:1; min-width:0;">
-        <div style="font-size:15px; font-weight:700; line-height:1.3;">${esc(g.title)}</div>
+        <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
+          <div style="font-size:15px; font-weight:700; line-height:1.3; min-width:0;">${esc(g.title)}</div>
+          <div class="view-menu-wrap" id="giftGroupActionsWrap">
+            <button type="button" class="btn btn-sm crumb-icon-btn" id="giftGroupActionsToggleBtn" title="Tuỳ chọn bộ quà" aria-label="Tuỳ chọn bộ quà" aria-expanded="false">
+              <svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.6" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none"/><circle cx="12" cy="19" r="1.6" fill="currentColor" stroke="none"/></svg>
+            </button>
+            <div class="view-pop sec-action-pop" id="giftGroupActionsMenu">
+              <button type="button" id="editGiftGroupBtn">
+                <svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                <span>Sửa thông tin</span>
+              </button>
+              <div class="sec-pop-sep"></div>
+              <button type="button" class="is-danger" id="delGiftGroupBtn">
+                <svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+                <span>Xoá bộ quà</span>
+              </button>
+            </div>
+          </div>
+        </div>
         <div style="display:flex; flex-wrap:wrap; gap:5px; margin-top:5px;">
           <span class="tag">${esc(g.publisher)}</span>
           <span class="tag tag-accent mono">${st.qty} quà (${st.itemCount} loại)</span>
@@ -4752,14 +4820,36 @@ async function openGiftGroupDetail(groupId, filterStatus = "Tất cả") {
         .join("")}
     </div>
 
-    ${listHtml}
+    ${listHtml}`;
 
-    <div class="modal-actions" style="justify-content:space-between;">
-      <button type="button" class="btn btn-sm btn-danger" id="delGiftGroupBtn">Xoá bộ này</button>
-      <button type="button" class="btn btn-sm" id="editGiftGroupBtn">Sửa thông tin bộ</button>
-    </div>`;
-
+  let cleanupGgMenu = null;
   openModal(`Quà — ${g.title}`, html, (body) => {
+    const ggActWrap = body.querySelector("#giftGroupActionsWrap");
+    const ggActBtn = body.querySelector("#giftGroupActionsToggleBtn");
+    const ggActMenu = body.querySelector("#giftGroupActionsMenu");
+    const closeGgMenu = () => {
+      if (ggActMenu) ggActMenu.classList.remove("open");
+      if (ggActBtn) {
+        ggActBtn.classList.remove("is-open");
+        ggActBtn.setAttribute("aria-expanded", "false");
+      }
+    };
+    if (ggActBtn && ggActMenu) {
+      ggActBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const willOpen = !ggActMenu.classList.contains("open");
+        ggActMenu.classList.toggle("open", willOpen);
+        ggActBtn.classList.toggle("is-open", willOpen);
+        ggActBtn.setAttribute("aria-expanded", willOpen ? "true" : "false");
+        SFX.filter();
+      });
+      const onDocClick = (e) => {
+        if (ggActWrap && !ggActWrap.contains(e.target)) closeGgMenu();
+      };
+      document.addEventListener("click", onDocClick);
+      cleanupGgMenu = () => document.removeEventListener("click", onDocClick);
+    }
+
     const ggAmbSrc = syncedCoverSrc;
     const ggFbRgb = pubFallbackRGB(g.publisher);
     body.classList.add("has-ambient");
@@ -4770,9 +4860,13 @@ async function openGiftGroupDetail(groupId, filterStatus = "Tất cả") {
       });
     }
     body.querySelector("#addGiftItemBtn").addEventListener("click", () => openGiftItemForm(groupId));
-    body.querySelector("#editGiftGroupBtn").addEventListener("click", () => openGiftGroupForm(groupId));
-    body.querySelector("#delGiftGroupBtn").addEventListener("click", () => {
-      if (!confirm(`Xoá "${g.title}" cùng toàn bộ ${st.qty} quà bên trong?`)) return;
+    body.querySelector("#editGiftGroupBtn").addEventListener("click", () => {
+      closeGgMenu();
+      openGiftGroupForm(groupId);
+    });
+    body.querySelector("#delGiftGroupBtn").addEventListener("click", async () => {
+      closeGgMenu();
+      if (!(await appConfirm(`Xoá "${g.title}" cùng toàn bộ ${st.qty} quà bên trong?`, { danger: true }))) return;
       pushUndo(`xoá bộ quà "${g.title}"`);
       state.giftGroups = state.giftGroups.filter((x) => x.id !== groupId);
       saveState();
@@ -4825,6 +4919,8 @@ async function openGiftGroupDetail(groupId, filterStatus = "Tất cả") {
         }
       });
     });
+  }, () => {
+    if (typeof cleanupGgMenu === "function") cleanupGgMenu();
   });
 }
 
@@ -4990,8 +5086,8 @@ async function openGiftItemForm(groupId, giftId = null) {
 
     const delBtn = body.querySelector("#delGiftItemBtn");
     if (delBtn) {
-      delBtn.addEventListener("click", () => {
-        if (!confirm(`Xoá quà "${it.name}"?`)) return;
+      delBtn.addEventListener("click", async () => {
+        if (!(await appConfirm(`Xoá quà "${it.name}"?`, { danger: true }))) return;
         pushUndo(`xoá quà "${it.name}"`);
         g.gifts = (g.gifts || []).filter((x) => x.id !== giftId);
         saveState();
@@ -5131,11 +5227,23 @@ function renderNews() {
     return true;
   });
 
-  const filteredWish = allWishlist.filter((p) => {
+  let filteredWish = allWishlist.filter((p) => {
     if (!matchPub(p.publisher || "Khác")) return false;
     if (q && !normVN(`${p.title} ${p.publisher} ${p.gift || ""} ${p.note || ""}`).includes(q)) return false;
     return true;
   });
+
+  if (filters.newsSort === "date") {
+    filteredWish = [...filteredWish].sort((a, b) => {
+      const da = a.releaseDate || "9999-99-99";
+      const db = b.releaseDate || "9999-99-99";
+      return da.localeCompare(db);
+    });
+  } else if (filters.newsSort === "price") {
+    filteredWish = [...filteredWish].sort((a, b) => (Number(b.estPrice) || 0) - (Number(a.estPrice) || 0));
+  } else if (filters.newsSort === "name") {
+    filteredWish = [...filteredWish].sort((a, b) => VI_COLLATOR.compare(a.title || "", b.title || ""));
+  }
 
   let htmlParts = [];
 
@@ -5288,10 +5396,10 @@ function renderNews() {
   });
 
   container.querySelectorAll("[data-del-wish]").forEach((btn) => {
-    btn.addEventListener("click", () => {
+    btn.addEventListener("click", async () => {
       const item = state.pinned.find((x) => x.id === btn.dataset.delWish);
       if (!item) return;
-      if (!confirm(`Xoá kèo "${item.title}" khỏi Wishlist?`)) return;
+      if (!(await appConfirm(`Xoá kèo "${item.title}" khỏi Wishlist?`, { danger: true }))) return;
       pushUndo(`xoá kèo "${item.title}"`);
       state.pinned = state.pinned.filter((x) => x.id !== item.id);
       saveState();
@@ -5801,7 +5909,7 @@ function openQuickImportFromNews(item) {
       });
     });
     body.querySelector("#qiCancel").addEventListener("click", requestCloseModal);
-    body.querySelector("#quickImportForm").addEventListener("submit", (e) => {
+    body.querySelector("#quickImportForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       const fd = new FormData(e.target);
       const pickedSid = String(fd.get("existingSeriesId") || "__custom__");
@@ -5848,7 +5956,7 @@ function openQuickImportFromNews(item) {
           }
           if (dupList.length) {
             const dupTxt = dupList.slice(0, 6).join(", ") + (dupList.length > 6 ? `… (+${dupList.length - 6})` : "");
-            if (!confirm(`Mục "${preSecName}" đã có sẵn Tập ${dupTxt}. Vẫn muốn nhập thêm?`)) return;
+            if (!(await appConfirm(`Mục "${preSecName}" đã có sẵn Tập ${dupTxt}. Vẫn muốn nhập thêm?`, { title: "Trùng số tập" }))) return;
           }
         }
       }
@@ -6057,6 +6165,165 @@ function computePhysicalStats() {
 }
 
 
+let spendingMonthsRange = "6"; // "6" | "12" | "all"
+
+function openSpendingDrilldown(kind, key, label) {
+  const rows = [];
+  if (kind === "month") {
+    (state.series || []).forEach((s) => {
+      (s.sections || []).forEach((sec) => {
+        (sec.volumes || []).forEach((v) => {
+          if (!v.isLegacy && (v.date || "").slice(0, 7) === key) {
+            rows.push({
+              kind: "vol",
+              seriesId: s.id,
+              sectionId: sec.id,
+              volId: v.id,
+              title: `${s.title} — ${v.title || `Tập ${v.number}`}`,
+              sub: `${s.publisher} · ${sec.name} · ${fmtDateVNShort(v.date)}`,
+              paid: Number(v.paidPrice) || 0,
+              cover: Number(v.coverPrice) || 0,
+              date: v.date || "",
+            });
+          }
+        });
+      });
+    });
+    (state.giftGroups || []).forEach((g) => {
+      (g.gifts || []).forEach((m) => {
+        if (!m.isLegacy && (m.date || "").slice(0, 7) === key) {
+          rows.push({
+            kind: "gift",
+            groupId: g.id,
+            giftId: m.id,
+            title: `${m.name} (${g.title})`,
+            sub: `Quà & Đồ · ${g.publisher} · ${fmtDateVNShort(m.date)}`,
+            paid: Number(m.price) || 0,
+            cover: Number(m.price) || 0,
+            date: m.date || "",
+          });
+        }
+      });
+    });
+    rows.sort((a, b) => (b.date || "").localeCompare(a.date || "") || b.paid - a.paid);
+  } else if (kind === "pub") {
+    (state.series || []).forEach((s) => {
+      if (findCanonicalPublisher(s.publisher) !== key) return;
+      const vols = getAllSeriesVolumes(s);
+      const spent = vols.reduce((a, v) => a + (Number(v.paidPrice) || 0), 0);
+      const cover = vols.reduce((a, v) => a + (Number(v.coverPrice) || 0), 0);
+      rows.push({
+        kind: "series",
+        seriesId: s.id,
+        title: s.title,
+        sub: `${s.category} · ${(s.sections || []).length} mục · ${vols.length} tập`,
+        paid: spent,
+        cover,
+      });
+    });
+    (state.giftGroups || []).forEach((g) => {
+      if (findCanonicalPublisher(g.publisher) !== key) return;
+      const st = getGroupGiftStats(g);
+      rows.push({
+        kind: "group",
+        groupId: g.id,
+        title: `Quà: ${g.title}`,
+        sub: `Quà & Đồ · ${st.qty} món`,
+        paid: st.spent,
+        cover: st.spent,
+      });
+    });
+    rows.sort((a, b) => b.paid - a.paid);
+  } else if (kind === "cat") {
+    if (key === "Quà & Đồ") {
+      (state.giftGroups || []).forEach((g) => {
+        const st = getGroupGiftStats(g);
+        rows.push({
+          kind: "group",
+          groupId: g.id,
+          title: g.title,
+          sub: `${g.publisher} · ${st.qty} món quà`,
+          paid: st.spent,
+          cover: st.spent,
+        });
+      });
+    } else {
+      (state.series || []).forEach((s) => {
+        if (findCanonicalBookCategory(s.category) !== key) return;
+        const vols = getAllSeriesVolumes(s);
+        const spent = vols.reduce((a, v) => a + (Number(v.paidPrice) || 0), 0);
+        const cover = vols.reduce((a, v) => a + (Number(v.coverPrice) || 0), 0);
+        rows.push({
+          kind: "series",
+          seriesId: s.id,
+          title: s.title,
+          sub: `${s.publisher} · ${vols.length} tập`,
+          paid: spent,
+          cover,
+        });
+      });
+    }
+    rows.sort((a, b) => b.paid - a.paid);
+  }
+
+  const totalPaid = rows.reduce((a, r) => a + r.paid, 0);
+  const totalCover = rows.reduce((a, r) => a + r.cover, 0);
+  const saved = totalCover - totalPaid;
+
+  const listHtml = rows.length
+    ? `<div class="drill-list">${rows
+        .map(
+          (r, idx) => `
+          <button type="button" class="drill-item" data-drill-idx="${idx}">
+            <div style="min-width:0; flex:1;">
+              <div style="font-size:13px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${esc(r.title)}</div>
+              <div class="small-muted" style="font-size:11px; margin-top:2px;">${esc(r.sub)}</div>
+            </div>
+            <div class="mono" style="font-size:12.5px; font-weight:600; flex-shrink:0;">${fmtMoney(r.paid)}</div>
+          </button>`
+        )
+        .join("")}</div>`
+    : `<div class="empty" style="padding:20px;">
+         <div class="empty-title" style="font-size:13px;">Chưa có khoản chi nào</div>
+         <div class="empty-desc" style="margin-bottom:0;">Không tìm thấy sách hoặc quà nào trong mục này.</div>
+       </div>`;
+
+  const html = `
+    <div class="form-grid" style="gap:10px;">
+      <div class="boxset-hint mono">
+        ${rows.length} mục · Tổng thực chi <strong>${fmtMoney(totalPaid)}</strong>${
+          saved > 0 ? ` · Tiết kiệm ${fmtMoney(saved)}` : ""
+        }
+      </div>
+      ${listHtml}
+      <div class="modal-actions">
+        <button type="button" class="btn btn-sm btn-primary" id="drillCloseBtn">Đóng</button>
+      </div>
+    </div>`;
+
+  const prefix = kind === "month" ? "Chi tiêu" : kind === "pub" ? "NXB" : "Danh mục";
+  openModal(`${prefix}: ${label}`, html, (body) => {
+    body.querySelector("#drillCloseBtn").addEventListener("click", closeModal);
+    body.querySelectorAll("[data-drill-idx]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const r = rows[Number(btn.dataset.drillIdx)];
+        if (!r) return;
+        SFX.openBook();
+        if (r.kind === "vol") {
+          if (typeof openVolumeBookFlip === "function") openVolumeBookFlip(r.seriesId, r.sectionId, r.volId);
+          else openVolumeForm(r.seriesId, r.sectionId, r.volId);
+        } else if (r.kind === "series") {
+          openSeriesDetail(r.seriesId);
+        } else if (r.kind === "gift") {
+          openGiftItemForm(r.groupId, r.giftId);
+        } else if (r.kind === "group") {
+          openGiftGroupDetail(r.groupId);
+        }
+      });
+    });
+  });
+}
+
 function renderSpending(animateSpending = false) {
   let bookPaid = 0;
   let bookCover = 0;
@@ -6068,17 +6335,11 @@ function renderSpending(animateSpending = false) {
   const catTotals = {};
   getBookCategories().forEach((c) => { catTotals[c] = 0; });
   catTotals["Quà & Đồ"] = 0;
-  const monthTotals = {};
+  const allMonthTotals = {};
 
   const now = new Date();
   const currentYM = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
-  const last6Months = [];
-  for (let i = 5; i >= 0; i--) {
-    const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
-    const ym = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
-    last6Months.push(ym);
-    monthTotals[ym] = 0;
-  }
+  allMonthTotals[currentYM] = 0;
 
   let legacyVols = 0;
   let legacyGifts = 0;
@@ -6105,7 +6366,9 @@ function renderSpending(animateSpending = false) {
         legacyPaid += p;
       } else {
         const ym = (v.date || "").slice(0, 7);
-        if (monthTotals.hasOwnProperty(ym)) monthTotals[ym] += p;
+        if (/^\d{4}-\d{2}$/.test(ym)) {
+          allMonthTotals[ym] = (allMonthTotals[ym] || 0) + p;
+        }
       }
     });
   });
@@ -6123,9 +6386,39 @@ function renderSpending(animateSpending = false) {
         legacyPaid += p;
       } else {
         const ym = (m.date || "").slice(0, 7);
-        if (monthTotals.hasOwnProperty(ym)) monthTotals[ym] += p;
+        if (/^\d{4}-\d{2}$/.test(ym)) {
+          allMonthTotals[ym] = (allMonthTotals[ym] || 0) + p;
+        }
       }
     });
+  });
+
+  const monthTotals = allMonthTotals;
+  let displayMonths = [];
+  if (spendingMonthsRange === "all") {
+    displayMonths = Object.keys(allMonthTotals)
+      .filter((ym) => ym === currentYM || (allMonthTotals[ym] || 0) > 0)
+      .sort((a, b) => b.localeCompare(a));
+  } else {
+    const countM = spendingMonthsRange === "12" ? 12 : 6;
+    for (let i = countM - 1; i >= 0; i--) {
+      const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+      const ym = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+      if (!allMonthTotals.hasOwnProperty(ym)) allMonthTotals[ym] = 0;
+      displayMonths.push(ym);
+    }
+  }
+  const mTitleEl = document.getElementById("chartMonthsTitle");
+  if (mTitleEl) {
+    mTitleEl.textContent =
+      spendingMonthsRange === "all"
+        ? `Chi tiêu toàn bộ (${displayMonths.length} tháng)`
+        : spendingMonthsRange === "12"
+        ? "Chi tiêu 12 tháng gần nhất"
+        : "Chi tiêu 6 tháng gần nhất";
+  }
+  document.querySelectorAll("#spendMonthsSeg button[data-sm]").forEach((b) => {
+    b.classList.toggle("active", b.dataset.sm === spendingMonthsRange);
   });
 
   const totalPaid = bookPaid + merchPaid;
@@ -6221,22 +6514,31 @@ function renderSpending(animateSpending = false) {
       ? `Đã vượt hạn mức tháng ${fmtMoney(thisMonthSpent - limit)}.`
       : `Còn dư ${fmtMoney(limit - thisMonthSpent)} trong tháng này (${pct}%).`) + legacySummary;
 
-  // Helper for flat bar lists
-  function renderBars(elId, entries) {
-    const max = Math.max(...entries.map(([, v]) => v), 1);
+  // Helper for interactive bar lists (chạm vào cột để soi chi tiết từng cuốn & quà!)
+  function renderBars(elId, entries, drillKind) {
+    const max = Math.max(...entries.map((e) => e.val), 1);
     const wrapEl = document.getElementById(elId);
     wrapEl.innerHTML = entries
-      .map(([label, val], idx) => {
-        const targetPct = Math.round((val / max) * 100);
+      .map((e, idx) => {
+        const targetPct = Math.round((e.val / max) * 100);
         const initPct = animateSpending && isRichFx() ? 0 : targetPct;
         return `
-      <div class="bar-row">
-        <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${esc(label)}</span>
-        <div class="bar-track"><div class="bar-fill" data-target-w="${targetPct}" style="width:${initPct}%; transition-delay:${idx * 35}ms"></div></div>
-        <span class="bar-val mono">${fmtMoney(val)}</span>
+      <div class="bar-row is-clickable" data-bar-idx="${idx}" title="Chạm để xem chi tiết ${esc(e.label)}">
+        <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${esc(e.label)}</span>
+        <div class="bar-track"><div class="bar-fill" data-target-w="${targetPct}" style="width:${initPct}%; transition-delay:${idx * 30}ms"></div></div>
+        <span class="bar-val mono">${fmtMoney(e.val)}</span>
+        <span class="bar-row-chev">›</span>
       </div>`;
       })
       .join("");
+    wrapEl.querySelectorAll("[data-bar-idx]").forEach((rowEl) => {
+      rowEl.addEventListener("click", () => {
+        const entry = entries[Number(rowEl.dataset.barIdx)];
+        if (!entry) return;
+        SFX.openBook();
+        openSpendingDrilldown(drillKind, entry.key, entry.label);
+      });
+    });
     if (animateSpending && isRichFx()) {
       requestAnimationFrame(() => {
         requestAnimationFrame(() => {
@@ -6250,10 +6552,19 @@ function renderSpending(animateSpending = false) {
 
   renderBars(
     "chartMonths",
-    last6Months.map((ym) => [`T${ym.slice(5)}/${ym.slice(2, 4)}`, monthTotals[ym]])
+    displayMonths.map((ym) => ({ key: ym, label: `T${ym.slice(5)}/${ym.slice(2, 4)}`, val: monthTotals[ym] || 0 })),
+    "month"
   );
-  renderBars("chartPublishers", Object.entries(pubTotals));
-  renderBars("chartCategories", Object.entries(catTotals));
+  renderBars(
+    "chartPublishers",
+    Object.entries(pubTotals).map(([k, v]) => ({ key: k, label: k, val: v })),
+    "pub"
+  );
+  renderBars(
+    "chartCategories",
+    Object.entries(catTotals).map(([k, v]) => ({ key: k, label: k, val: v })),
+    "cat"
+  );
 
   // Pinned watchlist
   document.getElementById("pinnedTotalLabel").textContent = fmtMoney(pinnedTotal);
@@ -6278,10 +6589,13 @@ function renderSpending(animateSpending = false) {
       .join("");
 
     pinContainer.querySelectorAll("[data-edit-pin-price]").forEach((btn) => {
-      btn.addEventListener("click", () => {
+      btn.addEventListener("click", async () => {
         const p = state.pinned.find((x) => x.id === btn.dataset.editPinPrice);
         if (!p) return;
-        const val = prompt(`Nhập số tiền dự chi (VNĐ) cho "${p.title}":`, String(p.estPrice || 0));
+        const val = await appPrompt(`Nhập số tiền dự chi (VNĐ) cho "${p.title}":`, String(p.estPrice || 0), {
+          title: "Đổi tiền dự chi",
+          inputMode: "numeric",
+        });
         if (val === null) return;
         pushUndo(`đổi dự chi "${p.title}"`);
         p.estPrice = Math.max(0, Number(val.replace(/[^\d]/g, "")) || 0);
@@ -6291,9 +6605,9 @@ function renderSpending(animateSpending = false) {
       });
     });
     pinContainer.querySelectorAll("[data-unpin]").forEach((btn) => {
-      btn.addEventListener("click", () => {
+      btn.addEventListener("click", async () => {
         const targetPin = state.pinned.find((x) => x.id === btn.dataset.unpin);
-        if (!confirm(`Bỏ "${targetPin ? targetPin.title : "mục này"}" khỏi dự chi?`)) return;
+        if (!(await appConfirm(`Bỏ "${targetPin ? targetPin.title : "mục này"}" khỏi dự chi?`, { danger: true }))) return;
         pushUndo(`bỏ ghim "${targetPin ? targetPin.title : "dự chi"}"`);
         state.pinned = state.pinned.filter((x) => x.id !== btn.dataset.unpin);
         saveState();
@@ -6367,14 +6681,14 @@ function openMarkLegacyModal() {
     </div>`;
 
   openModal("Gom tủ cũ → Mua từ trước", html, (body) => {
-    const applyLegacy = (mode) => {
+    const applyLegacy = async (mode) => {
       const msg =
         mode === "month"
           ? `Chuyển ${thisMonthCount} mục tháng ${currentYM.slice(5)}/${currentYM.slice(0, 4)} sang "Mua từ trước"?`
           : mode === "all"
           ? `Chuyển toàn bộ ${allNonLegacyCount} mục trong tủ sang "Mua từ trước"?`
           : `Bỏ nhãn "Mua từ trước" của ${legacyCount} mục về lại theo ngày mua?`;
-      if (!confirm(msg)) return;
+      if (!(await appConfirm(msg, { title: "Gom tủ cũ", danger: mode === "reset" }))) return;
       let changed = 0;
       const label =
         mode === "month"
@@ -6436,123 +6750,178 @@ function openMarkLegacyModal() {
 // ============================
 // SETTINGS & BACKUP
 // ============================
-function openSettingsModal() {
+let _settingsActiveTab = "ui"; // "ui" | "catalog" | "data"
+
+function openSettingsModal(initialTab = null) {
+  if (initialTab) _settingsActiveTab = initialTab;
+  const tab = _settingsActiveTab || "ui";
+  const showSpineTitle = state.shelfShowTitleOnCover !== false;
+
   const html = `
-    <div class="form-grid">
-      <div class="field">
-        <label>Bảng màu giấy (giao diện)</label>
-        <div class="cat-color-row" id="themePickerRow" style="margin-top:4px; grid-template-columns:repeat(3, minmax(0, 1fr));">
-          ${THEME_LIST.map((t) => `
-            <button type="button" class="cat-color-btn ${state.theme === t.id ? "active" : ""}" data-themeid="${t.id}">
-              <span class="cat-swatch-dot" style="background:${t.bg}; border-color:${t.ink};"></span>
-              <span>${t.label}</span>
-            </button>`).join("")}
-        </div>
+    <div class="form-grid" style="gap:10px;">
+      <div class="scope-switch-3" id="settingsTabSwitch" style="margin-bottom:2px;">
+        <button type="button" class="${tab === "ui" ? "active" : ""}" data-stab="ui">Giao diện</button>
+        <button type="button" class="${tab === "catalog" ? "active" : ""}" data-stab="catalog">Danh mục</button>
+        <button type="button" class="${tab === "data" ? "active" : ""}" data-stab="data">Dữ liệu</button>
       </div>
 
-      <div class="field">
-        <label>Hiệu ứng & Chuyển động</label>
-        <div class="scope-switch" id="fxLevelSwitch" style="margin-bottom:0;">
-          <button type="button" class="${isRichFx() ? "active" : ""}" data-fxval="rich">Phong phú (mượt)</button>
-          <button type="button" class="${!isRichFx() ? "active" : ""}" data-fxval="minimal">Gọn nhẹ (tắt bớt)</button>
+      <!-- TAB 1: GIAO DIỆN & NORI -->
+      <div class="form-grid" data-spane="ui" style="${tab === "ui" ? "" : "display:none;"}">
+        <div class="field">
+          <label>Bảng màu giấy (giao diện)</label>
+          <div class="cat-color-row" id="themePickerRow" style="margin-top:4px; grid-template-columns:repeat(3, minmax(0, 1fr));">
+            ${THEME_LIST.map((t) => `
+              <button type="button" class="cat-color-btn ${state.theme === t.id ? "active" : ""}" data-themeid="${t.id}">
+                <span class="cat-swatch-dot" style="background:${t.bg}; border-color:${t.ink};"></span>
+                <span>${t.label}</span>
+              </button>`).join("")}
+          </div>
         </div>
-      </div>
 
-      <div class="field">
-        <label>Âm thanh ứng dụng</label>
-        <div class="scope-switch" id="soundSwitch" style="margin-bottom:0;">
-          <button type="button" class="${isSoundOn() ? "active" : ""}" data-sndval="on">Bật âm thanh</button>
-          <button type="button" class="${!isSoundOn() ? "active" : ""}" data-sndval="off">Tắt (im lặng)</button>
+        <div class="field">
+          <label>Gáy sách trên Kệ (khi đã có ảnh bìa)</label>
+          <div class="scope-switch" id="shelfTitleSwitch" style="margin-bottom:0;">
+            <button type="button" class="${showSpineTitle ? "active" : ""}" data-stitle="on">Hiện chữ dọc</button>
+            <button type="button" class="${!showSpineTitle ? "active" : ""}" data-stitle="off">Ẩn chữ (chỉ ảnh)</button>
+          </div>
         </div>
-      </div>
 
-      <div class="field">
-        <label>Mèo béo Nori (trên thanh ngăn kệ đầu trang)</label>
-        <div class="scope-switch-3" id="catEnableSwitch" style="margin-bottom:0;">
-          <button type="button" class="${state.catEnabled !== false && !state.catNoSleep ? "active" : ""}" data-caten="on">Hiện Nori</button>
-          <button type="button" class="${state.catEnabled !== false && state.catNoSleep ? "active" : ""}" data-caten="awake">Không ngủ</button>
-          <button type="button" class="${state.catEnabled === false ? "active" : ""}" data-caten="off">Ẩn tạm</button>
-        </div>
-        <div class="cat-color-row" id="catColorRow">
-          ${CAT_COLOR_LIST.map((c) => {
-            const cur = getNoriColorKey();
-            return `
-              <button type="button" class="cat-color-btn ${cur === c.id ? "active" : ""}" data-catcolor="${c.id}">
-                <span class="cat-swatch-dot" style="background:${c.body}; border-color:${c.ink};"></span>
-                <span>${c.label}</span>
-              </button>`;
-          }).join("")}
-        </div>
-        <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-top:8px; padding:6px 9px; border:1px solid var(--line); border-radius:2px; background:var(--surface);">
-          <span class="small-muted" style="font-size:11.5px;">Tiếng kêu của Nori:</span>
-          <div style="display:flex; align-items:center; gap:6px;">
-            <div class="seg" id="catSoundSeg">
-              <button type="button" class="${state.catSoundEnabled !== false ? "active" : ""}" data-catsnd="on">Bật</button>
-              <button type="button" class="${state.catSoundEnabled === false ? "active" : ""}" data-catsnd="off">Tắt</button>
+        <div class="form-row-2">
+          <div class="field">
+            <label>Hiệu ứng</label>
+            <div class="scope-switch" id="fxLevelSwitch" style="margin-bottom:0;">
+              <button type="button" class="${isRichFx() ? "active" : ""}" data-fxval="rich">Mượt</button>
+              <button type="button" class="${!isRichFx() ? "active" : ""}" data-fxval="minimal">Gọn</button>
             </div>
-            <button type="button" class="btn btn-sm" id="testCatSoundBtn" style="height:26px; padding:0 8px; font-size:11px;">Nghe thử</button>
+          </div>
+          <div class="field">
+            <label>Âm thanh</label>
+            <div class="scope-switch" id="soundSwitch" style="margin-bottom:0;">
+              <button type="button" class="${isSoundOn() ? "active" : ""}" data-sndval="on">Bật</button>
+              <button type="button" class="${!isSoundOn() ? "active" : ""}" data-sndval="off">Tắt</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Mèo béo Nori</label>
+          <div class="scope-switch-3" id="catEnableSwitch" style="margin-bottom:0;">
+            <button type="button" class="${state.catEnabled !== false && !state.catNoSleep ? "active" : ""}" data-caten="on">Hiện Nori</button>
+            <button type="button" class="${state.catEnabled !== false && state.catNoSleep ? "active" : ""}" data-caten="awake">Không ngủ</button>
+            <button type="button" class="${state.catEnabled === false ? "active" : ""}" data-caten="off">Ẩn tạm</button>
+          </div>
+          <div class="cat-color-row" id="catColorRow">
+            ${CAT_COLOR_LIST.map((c) => {
+              const cur = getNoriColorKey();
+              return `
+                <button type="button" class="cat-color-btn ${cur === c.id ? "active" : ""}" data-catcolor="${c.id}">
+                  <span class="cat-swatch-dot" style="background:${c.body}; border-color:${c.ink};"></span>
+                  <span>${c.label}</span>
+                </button>`;
+            }).join("")}
+          </div>
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-top:8px; padding:6px 9px; border:1px solid var(--line); border-radius:7px; background:var(--surface);">
+            <span class="small-muted" style="font-size:11.5px;">Tiếng kêu của Nori:</span>
+            <div style="display:flex; align-items:center; gap:6px;">
+              <div class="seg" id="catSoundSeg">
+                <button type="button" class="${state.catSoundEnabled !== false ? "active" : ""}" data-catsnd="on">Bật</button>
+                <button type="button" class="${state.catSoundEnabled === false ? "active" : ""}" data-catsnd="off">Tắt</button>
+              </div>
+              <button type="button" class="btn btn-sm" id="testCatSoundBtn" style="height:26px; padding:0 8px; font-size:11px;">Nghe thử</button>
+            </div>
           </div>
         </div>
       </div>
 
-      <div class="divider"></div>
-      <div class="field">
-        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:4px;">
-          <label style="margin:0;">Ngăn kệ / Danh mục đầu trang (tự đặt tên)</label>
-          <button type="button" class="btn btn-sm" id="setResetCatsBtn" style="height:24px; font-size:11px; padding:0 7px;">↺ Mặc định</button>
+      <!-- TAB 2: DANH MỤC, NXB & NPH -->
+      <div class="form-grid" data-spane="catalog" style="${tab === "catalog" ? "" : "display:none;"}">
+        <div class="field">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:4px;">
+            <label style="margin:0;">Ngăn kệ / Danh mục đầu trang</label>
+            <button type="button" class="btn btn-sm" id="setResetCatsBtn" style="height:24px; font-size:11px; padding:0 7px;">↺ Mặc định</button>
+          </div>
+          <div style="display:flex; gap:6px;">
+            <input id="setCustomCatIn" type="text" placeholder="VD: Truyện, Fiction, Light Novel..." style="flex:1;" />
+            <button type="button" class="btn btn-sm btn-primary" id="setAddCustomCatBtn">+ Thêm</button>
+          </div>
+          <div class="cat-mgr-list" id="setCustomCatList"></div>
+          <div class="small-muted" style="margin-top:5px; font-size:11px;">Gợi ý để 2–4 ngăn để thanh dưới chân Nori thoáng đẹp nhất trên điện thoại.</div>
         </div>
-        <div style="display:flex; gap:6px;">
-          <input id="setCustomCatIn" type="text" placeholder="VD: Truyện, Fiction, Non-fiction, Light Novel..." style="flex:1;" />
-          <button type="button" class="btn btn-sm btn-primary" id="setAddCustomCatBtn">+ Thêm ngăn</button>
+
+        <div class="divider"></div>
+        <div class="field">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:4px;">
+            <label style="margin:0;">Nhà xuất bản</label>
+            <button type="button" class="btn btn-sm" id="setResetPubsBtn" style="height:24px; font-size:11px; padding:0 7px;">↺ Mặc định</button>
+          </div>
+          <div style="display:flex; gap:6px;">
+            <input id="setCustomPubIn" type="text" placeholder="VD: Hội Nhà Văn, Hà Nội, Thế Giới..." style="flex:1;" />
+            <button type="button" class="btn btn-sm btn-primary" id="setAddCustomPubBtn">+ Thêm</button>
+          </div>
+          <div class="preset-chips" id="setCustomPubList" style="margin-top:7px;"></div>
         </div>
-        <div class="cat-mgr-list" id="setCustomCatList"></div>
-        <div class="small-muted" style="margin-top:5px; font-size:11px;">Gợi ý để 2–4 ngăn để thanh dưới chân Nori thoáng đẹp nhất trên điện thoại.</div>
+
+        <div class="field">
+          <label>Nhà phát hành (chỉ hiện các NPH bạn thêm)</label>
+          <div style="display:flex; gap:6px;">
+            <input id="setCustomDistIn" type="text" placeholder="VD: Nhã Nam, IPM, Skybooks, Amak..." style="flex:1;" />
+            <button type="button" class="btn btn-sm btn-primary" id="setAddCustomDistBtn">+ Thêm</button>
+          </div>
+          <div class="preset-chips" id="setCustomDistList" style="margin-top:7px;"></div>
+        </div>
       </div>
 
-      <div class="divider"></div>
-      <div class="field">
-        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:4px;">
-          <label style="margin:0;">Danh sách Nhà xuất bản (chọn được ở mọi mục & thanh lọc)</label>
-          <button type="button" class="btn btn-sm" id="setResetPubsBtn" style="height:24px; font-size:11px; padding:0 7px;">↺ Mặc định</button>
+      <!-- TAB 3: DỮ LIỆU & SAO LƯU -->
+      <div class="form-grid" data-spane="data" style="${tab === "data" ? "" : "display:none;"}">
+        <div class="panel-title">Bộ nhớ & Sao lưu iPhone</div>
+        <div class="boxset-hint mono" id="storageHealthBox">Đang kiểm tra dung lượng...</div>
+        <div class="small-muted">Dữ liệu lưu trên <strong>IndexedDB</strong> (chống tràn 5MB Safari) và tự chống trùng ảnh. Nên xuất 1 file sao lưu vào iCloud Drive mỗi tháng.</div>
+        <div class="small-muted mono" id="lastBackupMeta"></div>
+        <div style="display:flex; flex-wrap:wrap; gap:8px;">
+          <button class="btn btn-sm btn-primary" id="exportJsonBtn">Lưu iCloud / Xuất .json</button>
+          <button class="btn btn-sm" id="optimizeImgsBtn" title="Tối ưu ảnh về chuẩn 760×1140 WebP/JPEG 85%">Tối ưu ảnh</button>
+          <button class="btn btn-sm" id="importJsonBtn">Nhập file (.json)</button>
+          <button class="btn btn-sm" id="recoverShadowBtn">Khôi phục bản chữ</button>
         </div>
-        <div style="display:flex; gap:6px;">
-          <input id="setCustomPubIn" type="text" placeholder="VD: Hội Nhà Văn, Hà Nội, Thế Giới, Dân Trí..." style="flex:1;" />
-          <button type="button" class="btn btn-sm btn-primary" id="setAddCustomPubBtn">+ Thêm NXB</button>
+
+        <div class="divider"></div>
+        <div class="panel-title">Thử nhanh & Dọn dẹp</div>
+        <div style="display:flex; flex-wrap:wrap; gap:8px;">
+          <button class="btn btn-sm" id="loadSampleBtn">Nạp 3 bộ mẫu test</button>
+          ${undoStack.length ? `<button class="btn btn-sm" id="settingsUndoBtn">Hoàn tác gần nhất (${undoStack.length})</button>` : ""}
+          <button class="btn btn-sm btn-danger" id="wipeAllBtn">Xoá toàn bộ dữ liệu</button>
         </div>
-        <div class="preset-chips" id="setCustomPubList" style="margin-top:7px;"></div>
-      </div>
-
-      <div class="field">
-        <label>Danh sách Nhà phát hành (chỉ hiện các NPH bạn thêm)</label>
-        <div style="display:flex; gap:6px;">
-          <input id="setCustomDistIn" type="text" placeholder="VD: Nhã Nam, IPM, Skybooks, Amak..." style="flex:1;" />
-          <button type="button" class="btn btn-sm btn-primary" id="setAddCustomDistBtn">+ Thêm NPH</button>
-        </div>
-        <div class="preset-chips" id="setCustomDistList" style="margin-top:7px;"></div>
-      </div>
-
-      <div class="divider"></div>
-      <div class="panel-title">Bộ nhớ & Sao lưu iPhone</div>
-      <div class="boxset-hint mono" id="storageHealthBox">Đang kiểm tra dung lượng...</div>
-      <div class="small-muted">Dữ liệu đã được lưu trên <strong>IndexedDB</strong> (dung lượng lớn, chống tràn 5MB của Safari) và tự chống trùng lặp ảnh. Nên xuất 1 file sao lưu vào iCloud Drive mỗi tháng.</div>
-      <div class="small-muted mono" id="lastBackupMeta"></div>
-      <div style="display:flex; flex-wrap:wrap; gap:8px;">
-        <button class="btn btn-sm btn-primary" id="exportJsonBtn">Lưu iCloud / Xuất .json</button>
-        <button class="btn btn-sm" id="optimizeImgsBtn" title="Tối ưu ảnh về chuẩn 760×1140 WebP/JPEG 85% (nét căng, siêu nhẹ bộ nhớ)">Tối ưu ảnh</button>
-        <button class="btn btn-sm" id="importJsonBtn">Nhập file sao lưu (.json)</button>
-        <button class="btn btn-sm" id="recoverShadowBtn">Khôi phục bản chữ khẩn cấp</button>
-      </div>
-
-      <div class="divider"></div>
-      <div class="panel-title">Thử nhanh & Dọn dẹp</div>
-      <div style="display:flex; flex-wrap:wrap; gap:8px;">
-        <button class="btn btn-sm" id="loadSampleBtn">Nạp 3 bộ mẫu test</button>
-        ${undoStack.length ? `<button class="btn btn-sm" id="settingsUndoBtn">Hoàn tác bước gần nhất (${undoStack.length})</button>` : ""}
-        <button class="btn btn-sm btn-danger" id="wipeAllBtn">Xoá toàn bộ dữ liệu</button>
       </div>
     </div>`;
 
   openModal("Cài đặt & Sao lưu", html, (body) => {
+    const stabSw = body.querySelector("#settingsTabSwitch");
+    if (stabSw) {
+      stabSw.addEventListener("click", (e) => {
+        const btn = e.target.closest("button[data-stab]");
+        if (!btn) return;
+        _settingsActiveTab = btn.dataset.stab;
+        stabSw.querySelectorAll("button").forEach((b) => b.classList.toggle("active", b === btn));
+        body.querySelectorAll("[data-spane]").forEach((p) => {
+          p.style.display = p.dataset.spane === _settingsActiveTab ? "grid" : "none";
+        });
+        SFX.filter();
+      });
+    }
+
+    const shelfTitleSw = body.querySelector("#shelfTitleSwitch");
+    if (shelfTitleSw) {
+      shelfTitleSw.addEventListener("click", (e) => {
+        const btn = e.target.closest("button[data-stitle]");
+        if (!btn) return;
+        state.shelfShowTitleOnCover = btn.dataset.stitle === "on";
+        saveState();
+        shelfTitleSw.querySelectorAll("button").forEach((b) => b.classList.toggle("active", b === btn));
+        if (state.bookView === "shelf") renderBooks({ skipAnim: true, preserveScroll: true });
+        SFX.filter();
+        showToast(state.shelfShowTitleOnCover ? "Đã bật chữ dọc trên gáy có ảnh bìa." : "Đã ẩn chữ dọc trên gáy có ảnh bìa.");
+      });
+    }
     const themePickerRow = body.querySelector("#themePickerRow");
     if (themePickerRow) {
       themePickerRow.addEventListener("click", (e) => {
@@ -6718,9 +7087,9 @@ function openSettingsModal() {
       });
 
       setCustomCatList.querySelectorAll("[data-cat-rename]").forEach((btn) => {
-        btn.addEventListener("click", () => {
+        btn.addEventListener("click", async () => {
           const oldName = btn.dataset.catRename;
-          const nextName = prompt(`Đổi tên ngăn "${oldName}" thành:`, oldName);
+          const nextName = await appPrompt(`Đổi tên ngăn "${oldName}" thành:`, oldName, { title: "Đổi tên ngăn kệ" });
           if (nextName === null) return;
           const clean = nextName.trim().replace(/\s+/g, " ");
           if (!clean || normVN(clean) === normVN(oldName)) return;
@@ -6745,13 +7114,13 @@ function openSettingsModal() {
       });
 
       setCustomCatList.querySelectorAll("[data-cat-del]").forEach((btn) => {
-        btn.addEventListener("click", () => {
+        btn.addEventListener("click", async () => {
           const name = btn.dataset.catDel;
           const catsNow = getBookCategories();
           if (catsNow.length <= 1) return;
           const used = countBookCategoryUsage(name);
           const fallback = catsNow.find((c) => normVN(c) !== normVN(name)) || catsNow[0];
-          if (used > 0 && !confirm(`Ngăn "${name}" đang có ${used} đầu sách. Xoá sẽ chuyển sang ngăn "${fallback}". Tiếp tục?`)) {
+          if (used > 0 && !(await appConfirm(`Ngăn "${name}" đang có ${used} đầu sách. Xoá sẽ chuyển sang ngăn "${fallback}". Tiếp tục?`, { danger: true }))) {
             return;
           }
           pushUndo(`xoá ngăn "${name}"`);
@@ -6804,8 +7173,8 @@ function openSettingsModal() {
       });
     }
     if (setResetCatsBtn) {
-      setResetCatsBtn.addEventListener("click", () => {
-        if (!confirm('Khôi phục 3 ngăn mặc định ("Truyện", "Văn học", "Kiến thức")? Các bộ đang có vẫn được giữ nguyên.')) return;
+      setResetCatsBtn.addEventListener("click", async () => {
+        if (!(await appConfirm('Khôi phục 3 ngăn mặc định ("Truyện", "Văn học", "Kiến thức")? Các bộ đang có vẫn được giữ nguyên.', { title: "Đặt lại ngăn kệ", danger: false }))) return;
         pushUndo("đặt lại ngăn kệ mặc định");
         const extraUsed = new Set();
         (state.series || []).forEach((s) => {
@@ -6844,10 +7213,10 @@ function openSettingsModal() {
         })
         .join("");
       setCustomPubList.querySelectorAll("[data-del-cpub]").forEach((btn) => {
-        btn.addEventListener("click", () => {
+        btn.addEventListener("click", async () => {
           const name = btn.dataset.delCpub;
           const used = countCustomPublisherUsage(name);
-          if (used > 0 && !confirm(`NXB "${name}" đang gắn trên ${used} mục. Xoá sẽ chuyển các mục đó về "Khác". Tiếp tục?`)) {
+          if (used > 0 && !(await appConfirm(`NXB "${name}" đang gắn trên ${used} mục. Xoá sẽ chuyển các mục đó về "Khác". Tiếp tục?`, { danger: true }))) {
             return;
           }
           pushUndo(`xoá NXB "${name}"`);
@@ -6861,8 +7230,8 @@ function openSettingsModal() {
       });
     };
     if (setResetPubsBtn) {
-      setResetPubsBtn.addEventListener("click", () => {
-        if (!confirm("Khôi phục lại các NXB mặc định đã xoá? (Các NXB tự thêm vẫn giữ nguyên)")) return;
+      setResetPubsBtn.addEventListener("click", async () => {
+        if (!(await appConfirm("Khôi phục lại các NXB mặc định đã xoá? (Các NXB tự thêm vẫn giữ nguyên)", { title: "Khôi phục NXB", danger: false }))) return;
         pushUndo("khôi phục NXB mặc định");
         state.hiddenDefaultPublishers = [];
         saveState();
@@ -6893,10 +7262,10 @@ function openSettingsModal() {
         })
         .join("");
       setCustomDistList.querySelectorAll("[data-del-cdist]").forEach((btn) => {
-        btn.addEventListener("click", () => {
+        btn.addEventListener("click", async () => {
           const name = btn.dataset.delCdist;
           const used = countCustomDistributorUsage(name);
-          if (used > 0 && !confirm(`Nhà phát hành "${name}" đang gắn trên ${used} đầu sách. Xoá sẽ bỏ nhãn NPH ở các bộ đó. Tiếp tục?`)) {
+          if (used > 0 && !(await appConfirm(`Nhà phát hành "${name}" đang gắn trên ${used} đầu sách. Xoá sẽ bỏ nhãn NPH ở các bộ đó. Tiếp tục?`, { danger: true }))) {
             return;
           }
           pushUndo(`xoá NPH "${name}"`);
@@ -7051,7 +7420,7 @@ function openSettingsModal() {
       }
     });
 
-    body.querySelector("#recoverShadowBtn").addEventListener("click", () => {
+    body.querySelector("#recoverShadowBtn").addEventListener("click", async () => {
       const sh = readTextOnlyShadow();
       if (!sh || !Array.isArray(sh.series) || !sh.series.length) {
         showToast("Chưa có bản dự phòng khẩn cấp nào trên máy.");
@@ -7059,7 +7428,7 @@ function openSettingsModal() {
       }
       const shCount = sh.series.length;
       const shVols = sh.series.reduce((acc, x) => acc + getAllSeriesVolumes(x).length, 0);
-      if (!confirm(`Tìm thấy bản dự phòng chữ (${shCount} bộ · ${shVols} tập, không gồm ảnh). Khôi phục bản này?`)) {
+      if (!(await appConfirm(`Tìm thấy bản dự phòng chữ (${shCount} bộ · ${shVols} tập, không gồm ảnh). Khôi phục bản này?`, { title: "Khôi phục bản chữ", danger: true }))) {
         return;
       }
       pushUndo("khôi phục bản dự phòng chữ khẩn cấp");
@@ -7103,8 +7472,8 @@ function openSettingsModal() {
     body.querySelector("#importJsonBtn").addEventListener("click", () => {
       document.getElementById("importFileInput").click();
     });
-    body.querySelector("#loadSampleBtn").addEventListener("click", () => {
-      if (state.series.length && !confirm("Thêm 3 bộ mẫu vào tủ hiện tại?")) return;
+    body.querySelector("#loadSampleBtn").addEventListener("click", async () => {
+      if (state.series.length && !(await appConfirm("Thêm 3 bộ mẫu vào tủ hiện tại?", { title: "Nạp bộ mẫu", danger: false }))) return;
       pushUndo("nạp 3 bộ mẫu");
       const d = todayISO();
       state.series.push(
@@ -7234,8 +7603,8 @@ function openSettingsModal() {
       SFX.success();
       showToast("Đã nạp 3 bộ mẫu + bộ quà mẫu.", { undoable: true });
     });
-    body.querySelector("#wipeAllBtn").addEventListener("click", () => {
-      if (!confirm("Xoá sạch toàn bộ sách, quà và mục đã ghim?")) return;
+    body.querySelector("#wipeAllBtn").addEventListener("click", async () => {
+      if (!(await appConfirm("Xoá sạch toàn bộ sách, quà và mục đã ghim?", { title: "Xoá toàn bộ dữ liệu", okText: "Xoá sạch", danger: true }))) return;
       pushUndo("xoá toàn bộ tủ sách");
       invalidateImgBlobCache();
       savedIdbImgKeys.clear();
@@ -7518,3 +7887,4 @@ document.getElementById("importFileInput").addEventListener("change", async (e) 
     showToast("File sao lưu không hợp lệ hoặc quá nặng với RAM trình duyệt.");
   }
 });
+/* tusach-tabs-v31 */

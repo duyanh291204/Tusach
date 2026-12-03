@@ -1825,21 +1825,171 @@ if (bookViewToggleBtn && bookViewPop) {
     bookViewPop.classList.toggle("open", next);
     bookViewToggleBtn.classList.toggle("is-open", next);
     bookViewToggleBtn.setAttribute("aria-expanded", String(next));
+    if (next && bookFilterPanel) {
+      bookFilterPanel.classList.remove("open");
+      bookFilterToggleBtn?.classList.remove("is-open");
+      bookFilterToggleBtn?.setAttribute("aria-expanded", "false");
+    }
   });
 }
 
+// Công tắc Hiện / Ẩn chữ gáy nhanh trong bảng Lọc chế độ Kệ
+const shelfTitleQuickSeg = document.getElementById("shelfTitleQuickSeg");
+if (shelfTitleQuickSeg) {
+  shelfTitleQuickSeg.addEventListener("click", (e) => {
+    const btn = e.target.closest("button[data-stitle]");
+    if (!btn) return;
+    state.shelfShowTitleOnCover = btn.dataset.stitle === "on";
+    saveState();
+    SFX.filter();
+    renderBooks({ skipAnim: true, preserveScroll: true });
+  });
+}
+
+// Bảng Lọc đồng bộ cho Tab 2 (Quà & Đồ) & Tab 3 (Săn kèo)
+const merchFilterToggleBtn = document.getElementById("merchFilterToggleBtn");
+const merchFilterPanel = document.getElementById("merchFilterPanel");
+const merchFilterDot = document.getElementById("merchFilterDot");
+const merchFilterResetBtn = document.getElementById("merchFilterResetBtn");
+const merchSortSel = document.getElementById("merchSortSel");
+
+function syncMerchFilterBadge() {
+  const hasFilter = filters.merchPub !== "Tất cả" || filters.merchSort !== "recent";
+  if (merchFilterDot) merchFilterDot.classList.toggle("show", hasFilter);
+  if (merchFilterToggleBtn) merchFilterToggleBtn.classList.toggle("has-active", hasFilter);
+  if (merchFilterResetBtn) merchFilterResetBtn.style.display = hasFilter ? "" : "none";
+}
+
+if (merchFilterToggleBtn && merchFilterPanel) {
+  merchFilterToggleBtn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    const next = !merchFilterPanel.classList.contains("open");
+    merchFilterPanel.classList.toggle("open", next);
+    merchFilterToggleBtn.classList.toggle("is-open", next);
+    merchFilterToggleBtn.setAttribute("aria-expanded", String(next));
+    SFX.filter();
+  });
+}
+
+if (merchSortSel) {
+  merchSortSel.addEventListener("change", (e) => {
+    filters.merchSort = e.target.value;
+    syncMerchFilterBadge();
+    renderMerch();
+  });
+}
+
+if (merchFilterResetBtn) {
+  merchFilterResetBtn.addEventListener("click", () => {
+    filters.merchPub = "Tất cả";
+    filters.merchSort = "recent";
+    document.querySelectorAll("#merchPubChips .chip").forEach((c) => c.classList.toggle("active", c.dataset.pub === "Tất cả"));
+    if (merchSortSel) merchSortSel.value = "recent";
+    syncMerchFilterBadge();
+    renderMerch();
+  });
+}
+
+const newsFilterToggleBtn = document.getElementById("newsFilterToggleBtn");
+const newsFilterPanel = document.getElementById("newsFilterPanel");
+const newsFilterDot = document.getElementById("newsFilterDot");
+const newsFilterResetBtn = document.getElementById("newsFilterResetBtn");
+const newsSortSel = document.getElementById("newsSortSel");
+
+function syncNewsFilterBadge() {
+  const hasFilter = filters.newsPub !== "Tất cả" || filters.newsSort !== "recent";
+  if (newsFilterDot) newsFilterDot.classList.toggle("show", hasFilter);
+  if (newsFilterToggleBtn) newsFilterToggleBtn.classList.toggle("has-active", hasFilter);
+  if (newsFilterResetBtn) newsFilterResetBtn.style.display = hasFilter ? "" : "none";
+}
+
+if (newsFilterToggleBtn && newsFilterPanel) {
+  newsFilterToggleBtn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    const next = !newsFilterPanel.classList.contains("open");
+    newsFilterPanel.classList.toggle("open", next);
+    newsFilterToggleBtn.classList.toggle("is-open", next);
+    newsFilterToggleBtn.setAttribute("aria-expanded", String(next));
+    SFX.filter();
+  });
+}
+
+if (newsSortSel) {
+  newsSortSel.addEventListener("change", (e) => {
+    filters.newsSort = e.target.value;
+    syncNewsFilterBadge();
+    renderNews();
+  });
+}
+
+if (newsFilterResetBtn) {
+  newsFilterResetBtn.addEventListener("click", () => {
+    filters.newsPub = "Tất cả";
+    filters.newsSort = "recent";
+    document.querySelectorAll("#newsPubChips .chip").forEach((c) => c.classList.toggle("active", c.dataset.pub === "Tất cả"));
+    if (newsSortSel) newsSortSel.value = "recent";
+    syncNewsFilterBadge();
+    renderNews();
+  });
+}
+
+// Chuyển khung thời gian biểu đồ Chi tiêu (6T / 12T / Tất cả)
+const spendMonthsSeg = document.getElementById("spendMonthsSeg");
+if (spendMonthsSeg) {
+  spendMonthsSeg.addEventListener("click", (e) => {
+    const btn = e.target.closest("button[data-sm]");
+    if (!btn) return;
+    if (typeof spendingMonthsRange !== "undefined") {
+      spendingMonthsRange = btn.dataset.sm;
+    }
+    SFX.filter();
+    renderSpending(true);
+  });
+}
+
+// Tự đóng bảng Lọc & menu View khi chạm ra ngoài trên cả 3 tab
 document.addEventListener("click", (e) => {
   if (bookViewPop && bookViewPop.classList.contains("open") && !e.target.closest("#bookViewWrap")) {
     bookViewPop.classList.remove("open");
     bookViewToggleBtn?.classList.remove("is-open");
     bookViewToggleBtn?.setAttribute("aria-expanded", "false");
   }
+  if (bookFilterPanel && bookFilterPanel.classList.contains("open") && !e.target.closest("#bookFilterPanel, #bookFilterToggleBtn")) {
+    bookFilterPanel.classList.remove("open");
+    bookFilterToggleBtn?.classList.remove("is-open");
+    bookFilterToggleBtn?.setAttribute("aria-expanded", "false");
+  }
+  if (merchFilterPanel && merchFilterPanel.classList.contains("open") && !e.target.closest("#merchFilterPanel, #merchFilterToggleBtn")) {
+    merchFilterPanel.classList.remove("open");
+    merchFilterToggleBtn?.classList.remove("is-open");
+    merchFilterToggleBtn?.setAttribute("aria-expanded", "false");
+  }
+  if (newsFilterPanel && newsFilterPanel.classList.contains("open") && !e.target.closest("#newsFilterPanel, #newsFilterToggleBtn")) {
+    newsFilterPanel.classList.remove("open");
+    newsFilterToggleBtn?.classList.remove("is-open");
+    newsFilterToggleBtn?.setAttribute("aria-expanded", "false");
+  }
 });
+
+// Làm mờ nhẹ nút FAB (+) trong lúc đang cuộn trang để khỏi rối & trượt tay
+let _fabScrollTimer = 0;
+window.addEventListener("scroll", () => {
+  const fw = document.getElementById("booksFabWrap");
+  if (!fw || fw.classList.contains("hidden") || fw.classList.contains("open")) return;
+  fw.classList.add("is-scrolling-dim");
+  clearTimeout(_fabScrollTimer);
+  _fabScrollTimer = setTimeout(() => {
+    fw.classList.remove("is-scrolling-dim");
+  }, 320);
+}, { passive: true });
 document.getElementById("addGiftGroupBtn").addEventListener("click", () => openGiftGroupForm());
 document.getElementById("manualPinBtn").addEventListener("click", () => openManualPinForm());
 
-document.getElementById("editBudgetBtn").addEventListener("click", () => {
-  const val = prompt("Nhập hạn mức chi tiêu tháng (VNĐ, có thể đặt 0):", String(getMonthlyBudgetLimit()));
+document.getElementById("editBudgetBtn").addEventListener("click", async () => {
+  const val = await appPrompt("Nhập hạn mức chi tiêu tháng (VNĐ, có thể đặt 0):", String(getMonthlyBudgetLimit()), {
+    title: "Đổi hạn mức tháng",
+    inputMode: "numeric",
+  });
   if (val === null) return;
   const digits = val.replace(/[^\d]/g, "");
   if (!digits) return;
@@ -1929,6 +2079,7 @@ document.getElementById("merchPubChips").addEventListener("click", (e) => {
   if (!btn) return;
   filters.merchPub = btn.dataset.pub;
   document.querySelectorAll("#merchPubChips .chip").forEach((c) => c.classList.toggle("active", c === btn));
+  syncMerchFilterBadge();
   renderMerch();
 });
 
@@ -1937,6 +2088,7 @@ document.getElementById("newsPubChips").addEventListener("click", (e) => {
   if (!btn) return;
   filters.newsPub = btn.dataset.pub;
   document.querySelectorAll("#newsPubChips .chip").forEach((c) => c.classList.toggle("active", c === btn));
+  syncNewsFilterBadge();
   renderNews();
 });
 
@@ -2003,7 +2155,11 @@ async function initApp() {
   applyFxLevel();
   applyCatVisibility();
   if (ok) {
+    if (state.cloudLastSyncAt && !state.cloudSyncedFingerprint && typeof computeDataFingerprint === "function") {
+      state.cloudSyncedFingerprint = computeDataFingerprint(state);
+    }
     updateUndoBtnUI();
+    if (typeof updateCloudIndicatorDot === "function") updateCloudIndicatorDot();
     renderAll();
     setTimeout(pruneOrphanIdbImages, 8000);
     setTimeout(() => {
@@ -7195,7 +7351,7 @@ async function openVolumeBookFlip(seriesId, sectionId, volId) {
       v.image = cropped;
       if (!s.cover) s.cover = cropped;
       saveState();
-      renderBooks();
+      refreshBooksLight(seriesId);
       SFX.pop();
       openVolumeBookFlip(seriesId, sectionId, volId);
       showToast(`Đã cập nhật ảnh Tập ${v.number}!`, { undoable: true });
@@ -7397,8 +7553,9 @@ async function _openCloudSyncModalInner() {
       (localCounts.series < remoteCounts.series || localCounts.vols < remoteCounts.vols)
   );
 
+  const hasLocalPendingPush = typeof hasLocalUnsyncedCloudChanges === "function" && hasLocalUnsyncedCloudChanges();
   const cloudStatusBannerHtml = currentUser
-    ? `<div style="margin-top:8px; padding:8px 9px; border:1px solid var(--line); border-radius:2px; background:var(--surface); font-size:11.5px; line-height:1.5;">
+    ? `<div style="margin-top:8px; padding:8px 9px; border:1px solid var(--line); border-radius:6px; background:var(--surface); font-size:11.5px; line-height:1.5;">
          <div><strong>Máy này:</strong> <span class="mono">${esc(fmtCountsBrief(localCounts))}</span></div>
          <div><strong>Trên Cloud:</strong> <span class="mono">${
            remoteCounts
@@ -7406,6 +7563,13 @@ async function _openCloudSyncModalInner() {
              : "Chưa có dữ liệu trên Cloud"
          }</span></div>
        </div>
+       ${
+         hasLocalPendingPush && !isLocalEmptyButCloudHasData
+           ? `<div class="missing-strip" style="margin-top:8px; border-color:var(--forest); border-left-color:var(--forest); background:var(--forest-soft);">
+                <strong>Máy này có thay đổi mới chưa đẩy lên Cloud.</strong> Bấm <strong>↑ Đẩy lên Cloud</strong> để đồng bộ sang các máy khác.
+              </div>`
+           : ""
+       }
        ${
          isLocalEmptyButCloudHasData
            ? `<div class="missing-strip" style="margin-top:8px; border-color:var(--danger); border-left-color:var(--danger);">
@@ -7610,7 +7774,7 @@ async function _openCloudSyncModalInner() {
 
     const pullStateFromPath = async (filePath, triggerBtn, confirmMsg, doneLabel) => {
       if (cloudOpBusy) return;
-      if (!confirm(confirmMsg)) return;
+      if (!(await appConfirm(confirmMsg, { title: "Tải từ Cloud", okText: "Tải & Ghi đè", danger: true }))) return;
       setCloudBusy(true);
       try {
         const sb = await getSupabaseClient();
@@ -7696,6 +7860,7 @@ async function _openCloudSyncModalInner() {
         invalidateImgBlobCache();
         state = migrated;
         state.cloudLastSyncAt = parsed.cloudLastSyncAt || new Date().toISOString();
+        state.cloudSyncedFingerprint = typeof computeDataFingerprint === "function" ? computeDataFingerprint(state) : "";
         setCloudUpdateDot(false);
         pruneUndoImageBank();
         await ensureImgKeysLoaded(collectTopLevelImgKeys(state));
@@ -7739,8 +7904,9 @@ async function _openCloudSyncModalInner() {
             SFX.error();
             if (liveRemoteCounts && !liveRemoteCounts.isEmpty) {
               setProg(`Đã chặn đẩy tủ trống! Trên Cloud đang có ${fmtCountsBrief(liveRemoteCounts)} — hãy bấm "↓ Tải từ Cloud".`);
-              alert(
-                `ĐÃ CHẶN THAO TÁC!\n\nMáy này đang trống (0 bộ truyện), trong khi trên Cloud đang lưu ${fmtCountsBrief(liveRemoteCounts)}.\n\nNếu muốn lấy truyện về máy này, hãy bấm nút "↓ Tải từ Cloud".`
+              await appAlert(
+                `Máy này đang trống (0 bộ truyện), trong khi trên Cloud đang lưu ${fmtCountsBrief(liveRemoteCounts)}.\n\nNếu muốn lấy truyện về máy này, hãy bấm nút "↓ Tải từ Cloud".`,
+                { title: "Đã chặn đẩy tủ trống!", danger: true }
               );
             } else {
               setProg("Tủ sách trên máy đang trống (0 bộ), chưa có gì để đẩy lên Cloud.");
@@ -7771,12 +7937,12 @@ async function _openCloudSyncModalInner() {
           if (
             remoteSyncAt &&
             remoteSyncAt > (state.cloudLastSyncAt || "") &&
-            !confirm("Cloud đã được máy khác cập nhật (" + new Date(remoteSyncAt).toLocaleString("vi-VN") + ") sau lần đồng bộ cuối của máy này.\n\nĐẩy lên sẽ GHI ĐÈ thay đổi đó. Nên bấm Huỷ rồi \"↓ Tải từ Cloud\" trước. Vẫn đẩy lên?")
+            !(await appConfirm("Cloud đã được máy khác cập nhật (" + new Date(remoteSyncAt).toLocaleString("vi-VN") + ") sau lần đồng bộ cuối của máy này.\n\nĐẩy lên sẽ GHI ĐÈ thay đổi đó. Nên bấm Huỷ rồi \"↓ Tải từ Cloud\" trước. Vẫn đẩy lên?", { title: "Cloud có bản mới hơn!", okText: "Vẫn đẩy đè", danger: true }))
           ) {
             setProg("Đã huỷ: Cloud có bản mới hơn máy này.");
             return;
           }
-          if (!confirm(confirmText)) {
+          if (!(await appConfirm(confirmText, { title: "Đẩy dữ liệu lên Cloud", okText: "Đẩy lên Cloud", danger: false }))) {
             setProg("Đã huỷ đẩy lên Cloud.");
             return;
           }
@@ -7847,6 +8013,7 @@ async function _openCloudSyncModalInner() {
           if (metaErr) throw metaErr;
 
           state.cloudLastSyncAt = metaOnly.cloudLastSyncAt;
+          state.cloudSyncedFingerprint = typeof computeDataFingerprint === "function" ? computeDataFingerprint(state) : "";
           setCloudUpdateDot(false);
           saveState();
           SFX.success();
@@ -7889,10 +8056,37 @@ async function _openCloudSyncModalInner() {
 
 let _lastCloudQuietCheckAt = 0;
 let _cloudQuietToastShownFor = "";
+let _cloudRemoteNewer = false;
 
-function setCloudUpdateDot(show) {
+function hasLocalUnsyncedCloudChanges() {
+  const hasCfg = Boolean((state.cloudUrl || "").trim() && (state.cloudAnonKey || "").trim());
+  if (!hasCfg || !state.cloudLastSyncAt) return false;
+  if (typeof computeDataFingerprint !== "function") return false;
+  const curFp = computeDataFingerprint(state);
+  return Boolean(curFp && state.cloudSyncedFingerprint && curFp !== state.cloudSyncedFingerprint);
+}
+
+function updateCloudIndicatorDot() {
   const dot = document.getElementById("cloudUpdateDot");
-  if (dot) dot.classList.toggle("show", Boolean(show));
+  const btn = document.getElementById("cloudSyncBtn");
+  if (!dot) return;
+  const localDirty = hasLocalUnsyncedCloudChanges();
+  const remoteNewer = Boolean(_cloudRemoteNewer);
+  const show = remoteNewer || localDirty;
+  dot.classList.toggle("show", show);
+  dot.classList.toggle("is-conflict", remoteNewer && localDirty);
+  dot.classList.toggle("is-local", !remoteNewer && localDirty);
+  if (btn) {
+    if (remoteNewer && localDirty) btn.title = "Cloud có bản mới & máy cũng có thay đổi chưa đẩy";
+    else if (remoteNewer) btn.title = "Trên Cloud có bản mới hơn — bấm để tải về";
+    else if (localDirty) btn.title = "Máy có thay đổi mới chưa đẩy lên Cloud";
+    else btn.title = "Đăng nhập & Đồng bộ Cloud";
+  }
+}
+
+function setCloudUpdateDot(remoteNewer) {
+  _cloudRemoteNewer = Boolean(remoteNewer);
+  updateCloudIndicatorDot();
 }
 
 async function checkCloudFreshnessQuiet(force = false) {
@@ -7992,3 +8186,4 @@ document.addEventListener(
   },
   { passive: false }
 );
+/* tusach-extras-v34 */

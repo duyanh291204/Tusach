@@ -5942,6 +5942,348 @@ body {
     background: transparent;
   }
 }
+
+/* ============================
+   9. CẢI TIẾN UX/UI, DIALOG ĐỒNG BỘ, GÁY SẠCH CHỮ, PHÂN TRANG TỦ KÍNH
+   ============================ */
+.search-input::placeholder {
+  font-size: 13.5px;
+}
+
+@media (max-width: 480px) {
+  .topbar {
+    gap: 8px;
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+  .brand {
+    gap: 7px;
+  }
+  #themeLabel {
+    display: none;
+  }
+  #themeBtn {
+    padding: 0 9px;
+    min-width: 32px;
+    justify-content: center;
+  }
+  #themeDotMini {
+    width: 11px;
+    height: 11px;
+  }
+  .books-filter-btn {
+    padding: 0 9px;
+    font-size: 12px;
+  }
+  .books-filter-btn span:first-child {
+    display: none;
+  }
+}
+
+/* Chừa khoảng trống cuối danh sách & làm mờ nhẹ FAB lúc đang cuộn xuống */
+#booksContainer {
+  padding-bottom: 72px;
+}
+
+.fab-wrap {
+  transition: opacity 0.22s ease, transform 0.22s ease;
+}
+
+.fab-wrap.is-scrolling-dim:not(.open) {
+  opacity: 0.36;
+  transform: translateY(6px) scale(0.9);
+}
+
+/* Chấm trạng thái Cloud Sync: cam = Cloud mới hơn, xanh lá = Máy có thay đổi chưa đẩy, đỏ = cả hai */
+.cloud-dot.is-local {
+  background: var(--forest);
+}
+.cloud-dot.is-conflict {
+  background: var(--danger);
+}
+
+/* Gáy sách sạch chữ đè chữ + tuỳ chọn tắt chữ khi có bìa */
+.sp-cover-full.is-scrim-strong::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    rgba(10, 8, 6, 0.08) 0%,
+    rgba(10, 8, 6, 0.44) 24%,
+    rgba(10, 8, 6, 0.56) 50%,
+    rgba(10, 8, 6, 0.44) 76%,
+    rgba(10, 8, 6, 0.08) 100%
+  );
+}
+
+.shelf-spine-main.is-hide-title .sp-title-vert {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Dòng tóm tắt dãy tập ở chế độ Dòng & Chi tiết bộ */
+.vol-summary-line {
+  margin-top: 3px;
+  font-size: 10.5px;
+  opacity: 0.9;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.vol-summary-missing {
+  color: var(--amber);
+  font-weight: 600;
+}
+
+.book-row.has-bg-cover .vol-summary-missing {
+  color: #FFD97D;
+}
+
+.series-hero-volsum {
+  margin-top: 6px;
+  padding: 5px 8px;
+  border-radius: 6px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+/* Thanh sắp xếp ảnh bằng cảm ứng (iPhone) trong Gắn nhiều ảnh */
+.bai-tag-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2px;
+  padding: 2px 3px;
+  background: var(--surface);
+  border-top: 1px solid var(--line);
+}
+
+.bai-tag-row .bai-tag {
+  flex: 1;
+  border-top: none;
+  padding: 0 2px;
+  background: transparent;
+}
+
+.bai-move-btn {
+  width: 20px;
+  height: 20px;
+  border-radius: 4px;
+  border: 1px solid var(--line-strong);
+  background: var(--surface-2);
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.bai-move-btn:disabled {
+  opacity: 0.28;
+  pointer-events: none;
+}
+
+.bai-move-btn:active {
+  transform: scale(0.9);
+  background: var(--active-bg);
+}
+
+/* Biểu đồ chi tiêu bấm soi chi tiết */
+.bar-row.is-clickable {
+  cursor: pointer;
+  padding: 4px 5px;
+  margin: -2px -5px;
+  border-radius: 7px;
+  grid-template-columns: 84px 1fr 78px 12px;
+  transition: background-color 0.14s ease, transform 0.12s ease;
+}
+
+.bar-row.is-clickable:active {
+  background: var(--surface-2);
+  transform: scale(0.99);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .bar-row.is-clickable:hover {
+    background: var(--surface-2);
+  }
+}
+
+.bar-row-chev {
+  font-size: 13px;
+  color: var(--muted);
+  text-align: right;
+  line-height: 1;
+}
+
+.drill-list {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  max-height: 54dvh;
+  overflow-y: auto;
+  padding-right: 2px;
+}
+
+.drill-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  text-align: left;
+  width: 100%;
+  cursor: pointer;
+}
+
+.drill-item:active {
+  background: var(--surface-2);
+  transform: scale(0.985);
+}
+
+/* Tủ kính 3D dynamic sizing & pager */
+.cabinet-item {
+  width: var(--cab-item-sz, 74px);
+  height: var(--cab-item-sz, 74px);
+}
+
+.cab-pager {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  font-size: 11.5px;
+}
+
+/* Modal chi tiết bộ / bộ quà: thanh công cụ trên gọn sạch với menu ⋯ */
+.detail-top-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+/* Custom App Dialog thay thế prompt() / confirm() / alert() mặc định của iOS */
+.app-dialog-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 92;
+  background: rgba(12, 11, 10, 0.56);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+}
+
+.app-dialog-backdrop.open {
+  display: flex;
+  animation: fadeOverlayIn 0.16s ease both;
+}
+
+.app-dialog-box {
+  width: 100%;
+  max-width: 380px;
+  padding: 16px;
+  border-radius: 12px;
+  background: #FAF2DF;
+  color: var(--ink);
+  border: 1px solid rgba(186, 146, 88, 0.58);
+  box-shadow:
+    inset 0 0 14px rgba(255, 253, 246, 0.90),
+    inset 0 1px 0 rgba(255, 255, 255, 0.96),
+    0 18px 42px rgba(0, 0, 0, 0.34);
+  animation: cropPopIn 0.2s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+[data-theme="dark"] .app-dialog-box {
+  background: #1C1A18;
+  border-color: rgba(255, 244, 214, 0.26);
+  box-shadow:
+    inset 0 0 14px rgba(255, 240, 202, 0.14),
+    inset 0 1px 0 rgba(255, 248, 228, 0.28),
+    0 20px 46px rgba(0, 0, 0, 0.62);
+}
+
+[data-theme="midnight"] .app-dialog-box {
+  background: #142033;
+  border-color: rgba(255, 255, 255, 0.26);
+  box-shadow:
+    inset 0 0 14px rgba(255, 255, 255, 0.14),
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    0 20px 46px rgba(4, 10, 20, 0.65);
+}
+
+.app-dialog-title {
+  font-size: 14.5px;
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+
+.app-dialog-msg {
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--muted);
+  white-space: pre-line;
+  margin-bottom: 12px;
+}
+
+.app-dialog-input {
+  width: 100%;
+  padding: 9px 11px;
+  margin-bottom: 12px;
+  border-radius: 8px;
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+  color: var(--ink);
+  outline: none;
+}
+
+.app-dialog-input:focus {
+  border-color: var(--ink);
+}
+
+.app-dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.btn-danger-solid {
+  background: var(--danger) !important;
+  color: #FFFFFF !important;
+  border-color: var(--danger) !important;
+  box-shadow: none !important;
+}
+
+/* Filter panel switch row */
+.filter-panel-opt-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 0;
+  margin-bottom: 6px;
+  border-top: 1px solid var(--line);
+  font-size: 12px;
+}
 </style>
 </head>
 <body>
@@ -5988,7 +6330,7 @@ body {
         <div class="toolbar books-toolbar-clean">
           <div class="search-wrap">
             <svg class="search-ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.65" y2="16.65"/></svg>
-            <input type="search" class="search-input" id="bookSearch" placeholder="Tìm tên truyện, sách, tác giả..." />
+            <input type="search" class="search-input" id="bookSearch" placeholder="Tìm bộ, tác giả, tập, ghi chú..." />
           </div>
           <button type="button" class="btn books-filter-btn" id="bookFilterToggleBtn" aria-expanded="false">
             <span>Lọc</span>
@@ -6022,8 +6364,16 @@ body {
             <button class="chip active" data-pub="Tất cả">Mọi NXB</button>
           </div>
 
+          <div class="filter-panel-opt-row" id="shelfTitleToggleRow" style="display:none;">
+            <span class="small-muted">Hiện chữ dọc trên gáy có ảnh bìa</span>
+            <div class="seg" id="shelfTitleQuickSeg">
+              <button type="button" class="active" data-stitle="on">Hiện</button>
+              <button type="button" data-stitle="off">Ẩn</button>
+            </div>
+          </div>
+
           <div class="filter-panel-foot">
-            <span class="mono small-muted" id="bookCountLabel">0 đầu sách</span>
+            <span class="mono small-muted" id="bookCountLabel">0 bộ</span>
             <div style="display:flex; align-items:center; gap:6px;">
               <select class="sort-select" id="bookSortSel" title="Sắp xếp">
                 <option value="recent">Mới thêm</option>
@@ -6043,16 +6393,39 @@ body {
       <section class="view" id="view-merch">
         <div class="gift-kpi-row" id="giftSummaryKpis"></div>
 
-        <div class="toolbar">
-          <input type="search" class="search-input" id="merchSearch" placeholder="Tìm truyện/sách có quà hoặc tên quà..." />
-          <button class="btn btn-primary" id="addGiftGroupBtn">+ Truyện có quà</button>
+        <div class="toolbar books-toolbar-clean">
+          <div class="search-wrap">
+            <svg class="search-ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.65" y2="16.65"/></svg>
+            <input type="search" class="search-input" id="merchSearch" placeholder="Tìm bộ có quà, tên quà..." />
+          </div>
+          <button type="button" class="btn books-filter-btn" id="merchFilterToggleBtn" aria-expanded="false">
+            <span>Lọc</span>
+            <svg viewBox="0 0 24 24" width="15" height="15"><line x1="4" y1="6" x2="20" y2="6"/><line x1="7" y1="12" x2="17" y2="12"/><line x1="10" y1="18" x2="14" y2="18"/></svg>
+            <span class="filter-dot" id="merchFilterDot"></span>
+          </button>
+          <button type="button" class="btn btn-primary" id="addGiftGroupBtn" style="height:38px; padding:0 11px;">+ Bộ quà</button>
         </div>
 
-        <div class="chip-row" id="merchPubChips">
-          <button class="chip active" data-pub="Tất cả">Mọi NXB</button>
+        <div class="books-filter-panel" id="merchFilterPanel">
+          <div class="filter-panel-sec-lbl">Nhà xuất bản</div>
+          <div class="chip-row" id="merchPubChips">
+            <button class="chip active" data-pub="Tất cả">Mọi NXB</button>
+          </div>
+          <div class="filter-panel-foot">
+            <span class="mono small-muted" id="merchFilterCountLbl">Sắp xếp</span>
+            <div style="display:flex; align-items:center; gap:6px;">
+              <select class="sort-select" id="merchSortSel" title="Sắp xếp quà">
+                <option value="recent">Mới thêm</option>
+                <option value="name">Tên A–Z</option>
+                <option value="qty">Nhiều quà</option>
+                <option value="spent">Chi nhiều</option>
+              </select>
+              <button type="button" class="btn btn-sm" id="merchFilterResetBtn" style="height:26px; font-size:11px; display:none;">Đặt lại</button>
+            </div>
+          </div>
         </div>
 
-        <div class="subbar" style="flex-wrap:wrap;">
+        <div class="subbar" style="flex-wrap:wrap; margin-top:4px;">
           <div>
             <span class="mono" id="merchCountLabel">0 bộ có quà · 0 quà</span>
             <div class="small-muted" id="merchStatusSummary" style="font-size:11px;">Đã có 0 · Săn 0</div>
@@ -6072,9 +6445,36 @@ body {
 
         <div class="hunter-cat-stage" id="hunterCatStage">
           <canvas class="hunter-cat-canvas" id="hunterCatCanvas" aria-hidden="true"></canvas>
-          <div class="toolbar">
-            <input type="search" class="search-input" id="wishlistSearch" placeholder="Tìm kèo săn, tập thiếu, NXB..." />
-            <button class="btn btn-primary" id="manualPinBtn">+ Thêm kèo săn</button>
+          <div class="toolbar books-toolbar-clean" style="margin-bottom:0;">
+            <div class="search-wrap">
+              <svg class="search-ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.65" y2="16.65"/></svg>
+              <input type="search" class="search-input" id="wishlistSearch" placeholder="Tìm kèo săn, tập thiếu..." />
+            </div>
+            <button type="button" class="btn books-filter-btn" id="newsFilterToggleBtn" aria-expanded="false">
+              <span>Lọc</span>
+              <svg viewBox="0 0 24 24" width="15" height="15"><line x1="4" y1="6" x2="20" y2="6"/><line x1="7" y1="12" x2="17" y2="12"/><line x1="10" y1="18" x2="14" y2="18"/></svg>
+              <span class="filter-dot" id="newsFilterDot"></span>
+            </button>
+            <button type="button" class="btn btn-primary" id="manualPinBtn" style="height:38px; padding:0 11px;">+ Kèo săn</button>
+          </div>
+        </div>
+
+        <div class="books-filter-panel" id="newsFilterPanel">
+          <div class="filter-panel-sec-lbl">Nhà xuất bản</div>
+          <div class="chip-row" id="newsPubChips">
+            <button class="chip active" data-pub="Tất cả">Mọi NXB</button>
+          </div>
+          <div class="filter-panel-foot">
+            <span class="mono small-muted">Sắp xếp kèo</span>
+            <div style="display:flex; align-items:center; gap:6px;">
+              <select class="sort-select" id="newsSortSel" title="Sắp xếp Wishlist">
+                <option value="recent">Mới thêm</option>
+                <option value="date">Ngày mở bán</option>
+                <option value="price">Dự chi cao</option>
+                <option value="name">Tên A–Z</option>
+              </select>
+              <button type="button" class="btn btn-sm" id="newsFilterResetBtn" style="height:26px; font-size:11px; display:none;">Đặt lại</button>
+            </div>
           </div>
         </div>
 
@@ -6082,10 +6482,6 @@ body {
           <button class="active" data-scope="all" id="scopeAllBtn">Tất cả <span class="mono" id="scopeAllCount">(0)</span></button>
           <button data-scope="missing" id="scopeMissingBtn">Còn thiếu <span class="mono" id="scopeMissingCount">(0)</span></button>
           <button data-scope="wishlist" id="scopeWishlistBtn">Wishlist <span class="mono" id="scopeWishlistCount">(0)</span></button>
-        </div>
-
-        <div class="chip-row" id="newsPubChips">
-          <button class="chip active" data-pub="Tất cả">Mọi NXB</button>
         </div>
 
         <div id="newsContainer"></div>
@@ -6126,8 +6522,13 @@ body {
         </div>
 
         <div class="panel">
-          <div class="panel-head">
-            <div class="panel-title">Chi tiêu 6 tháng gần nhất</div>
+          <div class="panel-head" style="flex-wrap:wrap;">
+            <div class="panel-title" id="chartMonthsTitle">Chi tiêu 6 tháng gần nhất</div>
+            <div class="seg" id="spendMonthsSeg">
+              <button type="button" class="active" data-sm="6">6T</button>
+              <button type="button" data-sm="12">12T</button>
+              <button type="button" data-sm="all">Tất cả</button>
+            </div>
           </div>
           <div class="bar-list" id="chartMonths"></div>
         </div>
@@ -6245,10 +6646,24 @@ body {
     </div>
   </div>
 
+  <!-- Custom Concave-Glass Dialog (replaces native iOS confirm/prompt/alert) -->
+  <div class="app-dialog-backdrop" id="appDialogBackdrop" role="dialog" aria-modal="true">
+    <div class="app-dialog-box" id="appDialogBox">
+      <div class="app-dialog-title" id="appDialogTitle">Xác nhận</div>
+      <div class="app-dialog-msg" id="appDialogMsg"></div>
+      <input type="text" class="app-dialog-input" id="appDialogInput" style="display:none;" />
+      <div class="app-dialog-actions">
+        <button type="button" class="btn btn-sm" id="appDialogCancelBtn">Huỷ</button>
+        <button type="button" class="btn btn-sm btn-primary" id="appDialogOkBtn">Đồng ý</button>
+      </div>
+    </div>
+  </div>
+
   <div class="toast" id="toast"></div>
   <input type="file" id="importFileInput" accept=".json,application/json" style="display:none" />
-  <script src="./app-core.js?v=21"></script>
-  <script src="./app-tabs.js?v=30"></script>
-  <script src="./app-extras.js?v=33"></script>
+  <script src="./app-core.js?v=22"></script>
+  <script src="./app-tabs.js?v=31"></script>
+  <script src="./app-extras.js?v=34"></script>
 </body>
 </html>
+<!-- tusach-build-22 -->
