@@ -2237,64 +2237,59 @@ function drawNoriSciFiVisor(ctx, clock = 0) {
   const th = document.documentElement.getAttribute("data-theme") || "light";
   const isMid = th === "midnight";
   const isDark = th === "dark";
-  const rimCol = isMid ? "#38E8FF" : isDark ? "#FFA94D" : "#0B8FA1";
-  const glassTop = isMid
-    ? "rgba(56, 232, 255, 0.34)"
-    : isDark
-    ? "rgba(255, 169, 77, 0.32)"
-    : "rgba(14, 165, 184, 0.28)";
-  const glassBot = isMid
-    ? "rgba(16, 130, 196, 0.14)"
-    : isDark
-    ? "rgba(186, 84, 24, 0.14)"
-    : "rgba(12, 118, 136, 0.12)";
+  const ledCol = isMid ? "#FF2E4C" : isDark ? "#FF521B" : "#D92626";
+  const ledCore = isMid ? "#FFD4DC" : isDark ? "#FFE0D1" : "#FFD6D6";
+  const frameCol = isMid ? "#1C2430" : isDark ? "#24211E" : "#181818";
+  const rimCol = isMid ? "#52637A" : isDark ? "#4D463E" : "#3A3A3A";
 
   ctx.save();
-  // Khung kính visor quang học bán trong suốt ôm ngang mắt Nori (vẫn nhìn xuyên thấy rõ mắt biểu cảm!)
+  // Kính visor blackout đặc ruột (Dystopian Tactical / RoboCop style) vát cạnh sắc lạnh
   ctx.beginPath();
-  ctx.moveTo(-9.2, -3.5);
-  ctx.lineTo(9.2, -3.5);
-  ctx.quadraticCurveTo(10.6, -3.5, 10.4, -1.6);
-  ctx.lineTo(9.8, 1.3);
-  ctx.quadraticCurveTo(9.4, 2.7, 7.6, 2.7);
-  ctx.lineTo(2.2, 2.7);
-  ctx.lineTo(0, 1.45);
-  ctx.lineTo(-2.2, 2.7);
-  ctx.lineTo(-7.6, 2.7);
-  ctx.quadraticCurveTo(-9.4, 2.7, -9.8, 1.3);
-  ctx.lineTo(-10.4, -1.6);
-  ctx.quadraticCurveTo(-10.6, -3.5, -9.2, -3.5);
+  ctx.moveTo(-9.6, -3.6);
+  ctx.lineTo(9.6, -3.6);
+  ctx.lineTo(10.8, -2.0);
+  ctx.lineTo(10.1, 1.5);
+  ctx.lineTo(8.2, 2.7);
+  ctx.lineTo(2.0, 2.7);
+  ctx.lineTo(0, 1.55);
+  ctx.lineTo(-2.0, 2.7);
+  ctx.lineTo(-8.2, 2.7);
+  ctx.lineTo(-10.1, 1.5);
+  ctx.lineTo(-10.8, -2.0);
   ctx.closePath();
 
-  const vg = ctx.createLinearGradient(0, -3.5, 0, 2.8);
-  vg.addColorStop(0, glassTop);
-  vg.addColorStop(1, glassBot);
+  const vg = ctx.createLinearGradient(0, -3.6, 0, 2.8);
+  vg.addColorStop(0, "#101114");
+  vg.addColorStop(0.55, frameCol);
+  vg.addColorStop(1, "#090A0C");
   ctx.fillStyle = vg;
   ctx.fill();
 
-  // Tia phản quang lướt nhẹ qua mặt kính visor
-  ctx.save();
-  ctx.clip();
-  const scanX = -11 + (((clock * 0.65) % 1) * 22);
-  ctx.fillStyle = "rgba(255, 255, 255, 0.34)";
-  ctx.beginPath();
-  ctx.moveTo(scanX - 1.6, -4);
-  ctx.lineTo(scanX + 1.2, -4);
-  ctx.lineTo(scanX - 0.8, 3.2);
-  ctx.lineTo(scanX - 3.6, 3.2);
-  ctx.closePath();
-  ctx.fill();
-  ctx.restore();
-
   ctx.strokeStyle = rimCol;
-  ctx.lineWidth = 1.25;
+  ctx.lineWidth = 1.15;
   ctx.stroke();
 
-  // Đèn tín hiệu nhỏ bên gọng phải của kính NORI-01
-  ctx.fillStyle = isMid ? "#B8FAFF" : isDark ? "#FFE2B2" : "#FF7034";
-  ctx.beginPath();
-  ctx.arc(9.4, -1.7, 1.05, 0, Math.PI * 2);
-  ctx.fill();
+  // Khe quét laser đỏ/cam đặc trưng chạy qua lại ngang kính (Cyclops / Cylon scanner)
+  ctx.save();
+  ctx.clip();
+  ctx.fillStyle = "rgba(255, 255, 255, 0.08)";
+  ctx.fillRect(-11, -3.6, 22, 1.3);
+
+  ctx.fillStyle = ledCol;
+  ctx.globalAlpha = 0.34;
+  ctx.fillRect(-9.2, -1.15, 18.4, 1.8);
+
+  const sweep = Math.sin(clock * 2.8) * 6.4;
+  ctx.globalAlpha = 0.96;
+  ctx.fillStyle = ledCol;
+  ctx.fillRect(sweep - 3.6, -1.15, 7.2, 1.8);
+  ctx.fillStyle = ledCore;
+  ctx.fillRect(sweep - 1.5, -0.85, 3.0, 1.15);
+  ctx.restore();
+
+  // Đèn chấm tín hiệu vuông ở gọng phải
+  ctx.fillStyle = ledCol;
+  ctx.fillRect(8.8, -2.4, 1.9, 1.9);
   ctx.restore();
 }
 
@@ -8279,4 +8274,4 @@ document.addEventListener(
   },
   { passive: false }
 );
-/* tusach-extras-v39 */
+/* tusach-extras-v40 */
