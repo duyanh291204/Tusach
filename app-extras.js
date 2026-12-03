@@ -2272,17 +2272,17 @@ function getSciFiPropPalette() {
   const isMid = th === "midnight";
   const isDark = th === "dark";
   return {
-    led: isMid ? "#FF2E4C" : isDark ? "#FF3B24" : "#E02424",
-    ledRgb: isMid ? "255, 46, 76" : isDark ? "255, 59, 36" : "224, 36, 36",
-    core: isMid ? "#FFD9E0" : isDark ? "#FFE0D6" : "#FFD8D8",
-    energy: isMid ? "#38E8C6" : isDark ? "#3FE09B" : "#1CA870",
+    led: isMid ? "#FF2E54" : isDark ? "#FF6B24" : "#D92626",
+    ledRgb: isMid ? "255, 46, 84" : isDark ? "255, 107, 36" : "217, 38, 38",
+    core: isMid ? "#FFDCE4" : isDark ? "#FFE6D4" : "#FFD8D8",
+    energy: isMid ? "#38E8C6" : isDark ? "#24B87E" : "#149664",
     energyHi: isMid ? "#C8FFF4" : isDark ? "#C6FFE6" : "#C8FCE4",
-    energyRgb: isMid ? "56, 232, 198" : isDark ? "63, 224, 155" : "28, 168, 112",
-    warn: isMid ? "#FFB833" : isDark ? "#FF9F1C" : "#D97706",
-    metal: isMid ? "#1C2430" : isDark ? "#25221F" : "#24262B",
-    metalLight: isMid ? "#3B4B62" : isDark ? "#4A433C" : "#4E535C",
-    metalDark: isMid ? "#0C1119" : isDark ? "#12100E" : "#151619",
-    rim: isMid ? "#6E85A3" : isDark ? "#7A7065" : "#7B818C",
+    energyRgb: isMid ? "56, 232, 198" : isDark ? "36, 184, 126" : "20, 150, 100",
+    warn: isMid ? "#F0A82E" : isDark ? "#F0A124" : "#D98A12",
+    metal: isMid ? "#16253E" : isDark ? "#1C2330" : "#243144",
+    metalLight: isMid ? "#2F4C78" : isDark ? "#354154" : "#4A5A70",
+    metalDark: isMid ? "#081020" : isDark ? "#0A0E14" : "#121A26",
+    rim: isMid ? "#6E92BF" : isDark ? "#6E7D94" : "#7D8EA6",
   };
 }
 
@@ -2405,10 +2405,10 @@ function drawNoriSciFiVisor(ctx, clock = 0) {
   const th = document.documentElement.getAttribute("data-theme") || "light";
   const isMid = th === "midnight";
   const isDark = th === "dark";
-  const ledCol = isMid ? "#FF2E4C" : isDark ? "#FF521B" : "#D92626";
-  const ledCore = isMid ? "#FFD4DC" : isDark ? "#FFE0D1" : "#FFD6D6";
-  const frameCol = isMid ? "#1C2430" : isDark ? "#24211E" : "#181818";
-  const rimCol = isMid ? "#52637A" : isDark ? "#4D463E" : "#3A3A3A";
+  const ledCol = isMid ? "#FF2E54" : isDark ? "#FF6B24" : "#D92626";
+  const ledCore = isMid ? "#FFDCE4" : isDark ? "#FFE6D4" : "#FFD6D6";
+  const frameCol = isMid ? "#152338" : isDark ? "#1A202B" : "#1E293B";
+  const rimCol = isMid ? "#496996" : isDark ? "#46546B" : "#56677F";
 
   ctx.save();
   // Kính visor blackout đặc ruột (Dystopian Tactical / RoboCop style) vát cạnh sắc lạnh
@@ -9612,4 +9612,4 @@ document.addEventListener(
   },
   { passive: false }
 );
-/* tusach-extras-v44 */
+/* tusach-extras-v45 */

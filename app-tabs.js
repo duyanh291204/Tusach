@@ -1543,65 +1543,78 @@ function buildCabinetStaticBgUrl(themeId, stageW, stageH, surfaceId) {
   //    Tường mảng khối kiến trúc đặc ruột + đèn máng công nghiệp + bệ thép vạch cảnh báo
   // =========================================================================
   if (surf === "scifi") {
-    const wallBase = isDark ? "#0D0C0B" : isMid ? "#080C12" : "#CFCBC0";
-    const slabCol = isDark ? "#151311" : isMid ? "#101620" : "#DCD8CE";
-    const seamCol = isDark ? "#282420" : isMid ? "#1E2A3A" : "#ABA69B";
-    const accHex = isDark ? "#FF4F17" : isMid ? "#FF2E4C" : "#D92626";
-    const accRgb = isDark ? "255,79,23" : isMid ? "255,46,76" : "217,38,38";
-    const lightRgb = isDark ? "255,212,176" : isMid ? "216,232,255" : "255,254,250";
+    const wallTop = isDark ? "#080B10" : isMid ? "#040812" : "#CAD5E4";
+    const wallMid = isDark ? "#0F141D" : isMid ? "#0A1426" : "#DCE4EF";
+    const wallBot = isDark ? "#090D14" : isMid ? "#060D1B" : "#C4D0E0";
+    const panelFill = isDark ? "#151B26" : isMid ? "#0F1C33" : "#E8EEF6";
+    const seamCol = isDark ? "#283244" : isMid ? "#22395E" : "#96A7BC";
+    const hiCol = isDark ? "rgba(255,255,255,0.08)" : isMid ? "rgba(180,220,255,0.12)" : "rgba(255,255,255,0.72)";
+    const accHex = isDark ? "#FF6B24" : isMid ? "#FF2E54" : "#D92626";
+    const accRgb = isDark ? "255,107,36" : isMid ? "255,46,84" : "217,38,38";
+    const coreLightRgb = isDark ? "255,222,190" : isMid ? "215,240,255" : "255,244,244";
 
-    // Nền tường bê-tông / thép đặc lì
-    ctx.fillStyle = wallBase;
+    // 1. Nền khoang titan vát sâu
+    const wg = ctx.createLinearGradient(0, 0, 0, fy);
+    wg.addColorStop(0, wallTop);
+    wg.addColorStop(0.55, wallMid);
+    wg.addColorStop(1, wallBot);
+    ctx.fillStyle = wg;
     ctx.fillRect(0, 0, w, fy);
 
-    // 3 mảng tường kiến trúc brutalist đối xứng (dày dặn, đặc ruột, có khe nối sâu)
-    const sideW = Math.round(w * 0.16);
-    ctx.fillStyle = slabCol;
-    ctx.fillRect(0, 0, sideW, fy);
-    ctx.fillRect(w - sideW, 0, sideW, fy);
-    ctx.fillRect(sideW + 6, 14, w - (sideW + 6) * 2, fy - 24);
-
-    ctx.strokeStyle = seamCol;
-    ctx.lineWidth = 1.5;
+    // 2. Vách giáp vát góc 45° đối xứng kiểu buồng tàu vũ trụ (chamfered bulkhead arch)
+    const sideW = Math.round(w * 0.14);
+    const ch = 22;
+    ctx.fillStyle = panelFill;
     ctx.beginPath();
-    ctx.moveTo(sideW + 0.5, 0); ctx.lineTo(sideW + 0.5, fy);
-    ctx.moveTo(w - sideW - 0.5, 0); ctx.lineTo(w - sideW - 0.5, fy);
-    ctx.stroke();
-    ctx.strokeRect(sideW + 6.5, 14.5, w - (sideW + 6) * 2 - 1, fy - 25);
+    ctx.moveTo(0, 0); ctx.lineTo(sideW + ch, 0); ctx.lineTo(sideW, ch); ctx.lineTo(sideW, fy - ch); ctx.lineTo(sideW + ch, fy); ctx.lineTo(0, fy);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = seamCol; ctx.lineWidth = 1.25; ctx.stroke();
 
-    // Đường kẻ chia tầng công nghiệp ngang ở lưng buồng
-    const midY = Math.round(fy * 0.52) + 0.5;
-    ctx.strokeStyle = seamCol;
-    ctx.lineWidth = 1;
     ctx.beginPath();
-    ctx.moveTo(0, midY); ctx.lineTo(w, midY);
+    ctx.moveTo(w, 0); ctx.lineTo(w - sideW - ch, 0); ctx.lineTo(w - sideW, ch); ctx.lineTo(w - sideW, fy - ch); ctx.lineTo(w - sideW - ch, fy); ctx.lineTo(w, fy);
+    ctx.closePath();
+    ctx.fill();
     ctx.stroke();
 
-    // Đã bỏ đèn trần trên đỉnh để nhường ánh sáng hắt ngược từ bệ lục giác dưới sàn lên!
+    // Khung vòm lục giác kỹ thuật ở lưng buồng
+    const bx1 = sideW + 14, bx2 = w - sideW - 14, by1 = 18, by2 = fy - 12, bch = 16;
+    ctx.beginPath();
+    ctx.moveTo(bx1 + bch, by1); ctx.lineTo(bx2 - bch, by1);
+    ctx.lineTo(bx2, by1 + bch); ctx.lineTo(bx2, by2);
+    ctx.lineTo(bx1, by2); ctx.lineTo(bx1, by1 + bch);
+    ctx.closePath();
+    ctx.fillStyle = isDark ? "rgba(6,9,14,0.52)" : isMid ? "rgba(3,7,16,0.58)" : "rgba(182,196,214,0.34)";
+    ctx.fill();
+    ctx.strokeStyle = seamCol; ctx.lineWidth = 1.2; ctx.stroke();
 
-    // Tem mã khoang & đèn tín hiệu đỏ/cam đặc trưng ở góc trên trái & phải
+    // Vạch sáng phản chiếu mảnh ở đỉnh khung vòm
+    ctx.strokeStyle = hiCol; ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(bx1 + bch + 2, by1 + 1.2); ctx.lineTo(bx2 - bch - 2, by1 + 1.2);
+    ctx.stroke();
+
+    // Đường nối cấu trúc ngang tinh tế
+    const midY = Math.round(fy * 0.50) + 0.5;
+    ctx.strokeStyle = seamCol; ctx.globalAlpha = 0.55; ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(sideW + 2, midY); ctx.lineTo(w - sideW - 2, midY);
+    ctx.stroke();
+    ctx.globalAlpha = 1;
+
+    // Đèn tín hiệu HUD nhỏ 2 góc + mã khoang tàu
     ctx.fillStyle = accHex;
-    ctx.fillRect(10, 10, 6, 6);
-    ctx.fillRect(w - 16, 10, 6, 6);
+    ctx.beginPath(); ctx.arc(14, 14, 2.6, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(w - 14, 14, 2.6, 0, Math.PI * 2); ctx.fill();
 
-    ctx.fillStyle = isDark ? "rgba(235,226,214,0.42)" : isMid ? "rgba(216,232,255,0.44)" : "rgba(20,20,20,0.52)";
-    ctx.font = '700 9px "IBM Plex Mono", monospace';
+    ctx.fillStyle = isDark ? "rgba(210,224,244,0.44)" : isMid ? "rgba(195,222,255,0.48)" : "rgba(24,36,54,0.52)";
+    ctx.font = '700 8.5px "IBM Plex Mono", monospace';
     ctx.textAlign = "left";
-    ctx.fillText("UNIT-04 // CONTAINMENT", 22, 16);
+    ctx.fillText("BAY-04 // HOLO-VAULT", 22, 16.5);
     ctx.textAlign = "right";
-    ctx.fillText("LOCKED", w - 22, 16);
+    ctx.fillText("SEALED", w - 22, 16.5);
 
-    // Dải sọc cảnh báo chéo (hazard stripes) mảnh dọc 2 bên trụ tường
-    ctx.save();
-    ctx.fillStyle = accHex;
-    ctx.globalAlpha = isDark || isMid ? 0.65 : 0.78;
-    for (let y = 32; y < fy - 24; y += 14) {
-      ctx.fillRect(8, y, 4, 6);
-      ctx.fillRect(w - 12, y, 4, 6);
-    }
-    ctx.restore();
-
-    // SÀN THÉP ĐÚC ĐẶC RUỘT + BỆ VẬT MẪU BÁT GIÁC NẶNG ĐÔ
+    // 3. SÀN TITAN BÓNG & BỆ PHÓNG HOLOGRAM LỤC GIÁC
     ctx.save();
     ctx.beginPath();
     ctx.rect(0, fy, w, fh);
@@ -1609,24 +1622,23 @@ function buildCabinetStaticBgUrl(themeId, stageW, stageH, surfaceId) {
 
     const flG = ctx.createLinearGradient(0, fy, 0, h);
     if (isDark) {
-      flG.addColorStop(0, "#12100E");
-      flG.addColorStop(0.5, "#1C1916");
-      flG.addColorStop(1, "#0B0A09");
+      flG.addColorStop(0, "#0A0D13");
+      flG.addColorStop(0.5, "#141A24");
+      flG.addColorStop(1, "#07090D");
     } else if (isMid) {
-      flG.addColorStop(0, "#0A0F17");
-      flG.addColorStop(0.5, "#131C2A");
-      flG.addColorStop(1, "#06090E");
+      flG.addColorStop(0, "#060C18");
+      flG.addColorStop(0.5, "#101D34");
+      flG.addColorStop(1, "#040812");
     } else {
-      flG.addColorStop(0, "#B4AFA4");
-      flG.addColorStop(0.5, "#C7C2B7");
-      flG.addColorStop(1, "#A39E93");
+      flG.addColorStop(0, "#A9B8CB");
+      flG.addColorStop(0.5, "#C2CFE0");
+      flG.addColorStop(1, "#9BAAC0");
     }
     ctx.fillStyle = flG;
     ctx.fillRect(0, fy, w, fh);
 
-    // Đường rãnh tấm sàn công nghiệp
-    ctx.strokeStyle = seamCol;
-    ctx.lineWidth = 1;
+    // Rãnh sàn phối cảnh tinh tế
+    ctx.strokeStyle = seamCol; ctx.globalAlpha = 0.65; ctx.lineWidth = 1;
     const vpX = w * 0.5, vpY = fy - fh * 1.5;
     for (let i = -4; i <= 4; i++) {
       const bx = vpX + i * (w / 6);
@@ -1636,8 +1648,9 @@ function buildCabinetStaticBgUrl(themeId, stageW, stageH, surfaceId) {
       ctx.lineTo(bx, h);
       ctx.stroke();
     }
+    ctx.globalAlpha = 1;
 
-    // Bệ thép đúc hình lục giác bẹt đặc ruột ở giữa sàn
+    // Bệ lục giác titanium ở giữa sàn
     const padX = w * 0.5;
     const padY = fy + fh * 0.54;
     const pw = Math.min(w * 0.44, 185);
@@ -1651,13 +1664,12 @@ function buildCabinetStaticBgUrl(themeId, stageW, stageH, surfaceId) {
     ctx.lineTo(padX - pw * 0.72, padY + ph);
     ctx.lineTo(padX - pw, padY);
     ctx.closePath();
-    ctx.fillStyle = isDark ? "#231F1B" : isMid ? "#1A2434" : "#262626";
+    ctx.fillStyle = isDark ? "#1C2330" : isMid ? "#162642" : "#222E40";
     ctx.fill();
     ctx.strokeStyle = accHex;
-    ctx.lineWidth = 1.6;
+    ctx.lineWidth = 1.5;
     ctx.stroke();
 
-    // Mặt trên bệ thép + vạch sáng mảnh sắc lạnh
     ctx.beginPath();
     ctx.moveTo(padX - pw * 0.54, padY - ph * 0.55);
     ctx.lineTo(padX + pw * 0.54, padY - ph * 0.55);
@@ -1666,79 +1678,59 @@ function buildCabinetStaticBgUrl(themeId, stageW, stageH, surfaceId) {
     ctx.lineTo(padX - pw * 0.54, padY + ph * 0.55);
     ctx.lineTo(padX - pw * 0.74, padY);
     ctx.closePath();
-    ctx.fillStyle = isDark ? "#12100E" : isMid ? "#0C121C" : "#141414";
+    ctx.fillStyle = isDark ? "#0A0E14" : isMid ? "#071020" : "#121A26";
     ctx.fill();
 
-    // Quầng sáng hắt trên mặt bệ thép lục giác
+    // Quầng sáng hắt trên mặt bệ lục giác
     const padHalo = ctx.createRadialGradient(padX, padY, 4, padX, padY, pw * 0.96);
-    padHalo.addColorStop(0, `rgba(${accRgb}, ${isDark || isMid ? 0.56 : 0.42})`);
-    padHalo.addColorStop(0.5, `rgba(${accRgb}, ${isDark || isMid ? 0.22 : 0.14})`);
+    padHalo.addColorStop(0, `rgba(${accRgb}, ${isDark || isMid ? 0.52 : 0.38})`);
+    padHalo.addColorStop(0.5, `rgba(${accRgb}, ${isDark || isMid ? 0.18 : 0.12})`);
     padHalo.addColorStop(1, `rgba(${accRgb}, 0)`);
     ctx.fillStyle = padHalo;
     ctx.fillRect(padX - pw, fy, pw * 2, fh);
 
-    // Thanh lõi phát sáng đỏ/cam rực giữa bệ phóng
-    ctx.fillStyle = `rgba(${accRgb}, 0.98)`;
-    ctx.fillRect(padX - pw * 0.38, padY - 2.2, pw * 0.76, 4.4);
-    ctx.fillStyle = isDark ? "#FFE4D4" : isMid ? "#FFE0E6" : "#FFF0F0";
-    ctx.fillRect(padX - pw * 0.26, padY - 0.9, pw * 0.52, 1.8);
+    // Thanh lõi phát sáng giữa bệ phóng
+    ctx.fillStyle = `rgba(${accRgb}, 0.96)`;
+    ctx.fillRect(padX - pw * 0.38, padY - 2.0, pw * 0.76, 4.0);
+    ctx.fillStyle = isDark ? "#FFE8D4" : isMid ? "#FFE0E8" : "#FFF2F2";
+    ctx.fillRect(padX - pw * 0.24, padY - 0.8, pw * 0.48, 1.6);
     ctx.restore();
 
-    // Đường chân tường thép dày 2px
-    ctx.fillStyle = isDark ? "#2E2924" : isMid ? "#223044" : "#181818";
-    ctx.fillRect(0, fy, w, 2);
+    // Đường chân tường thép + vạch đèn LED giữa
+    ctx.fillStyle = seamCol;
+    ctx.fillRect(0, fy, w, 1.5);
     ctx.fillStyle = accHex;
-    ctx.fillRect(w * 0.5 - 40, fy, 80, 2);
+    ctx.fillRect(w * 0.5 - 38, fy, 76, 1.8);
 
-    // LUỒNG SÁNG HẮT NGƯỢC TỪ BỆ LỤC GIÁC DƯỚI ĐÁY LÊN TOÀN BUỒNG TRƯNG BÀY
+    // 4. LUỒNG SÁNG HOLOGRAM HẮT MỀM TỪ BỆ LÊN KHOANG (mượt, không gắt viền)
     const padXUp = w * 0.5;
     const padYUp = fy + fh * 0.54;
     const pwUp = Math.min(w * 0.44, 185);
-    const coreLightRgb = isDark ? "255,214,184" : isMid ? "255,210,224" : "255,235,235";
 
-    // Lớp 1: Chùm sáng rộng tỏa hình nón ngược từ 2 vai bệ lục giác lên đỉnh khoang
     ctx.save();
     ctx.beginPath();
-    ctx.moveTo(padXUp - pwUp * 0.78, padYUp - 1);
-    ctx.lineTo(padXUp + pwUp * 0.78, padYUp - 1);
-    ctx.lineTo(w * 0.94, 8);
-    ctx.lineTo(w * 0.06, 8);
+    ctx.moveTo(padXUp - pwUp * 0.76, padYUp - 1);
+    ctx.lineTo(padXUp + pwUp * 0.76, padYUp - 1);
+    ctx.lineTo(w * 0.92, 10);
+    ctx.lineTo(w * 0.08, 10);
     ctx.closePath();
     const upBeamWide = ctx.createLinearGradient(0, padYUp, 0, 10);
-    upBeamWide.addColorStop(0, `rgba(${accRgb}, ${isDark || isMid ? 0.36 : 0.26})`);
-    upBeamWide.addColorStop(0.28, `rgba(${accRgb}, ${isDark || isMid ? 0.19 : 0.13})`);
-    upBeamWide.addColorStop(0.62, `rgba(${accRgb}, ${isDark || isMid ? 0.065 : 0.04})`);
+    upBeamWide.addColorStop(0, `rgba(${accRgb}, ${isDark || isMid ? 0.30 : 0.22})`);
+    upBeamWide.addColorStop(0.32, `rgba(${accRgb}, ${isDark || isMid ? 0.14 : 0.10})`);
+    upBeamWide.addColorStop(0.68, `rgba(${accRgb}, ${isDark || isMid ? 0.045 : 0.03})`);
     upBeamWide.addColorStop(1, `rgba(${accRgb}, 0)`);
     ctx.fillStyle = upBeamWide;
     ctx.fill();
     ctx.restore();
 
-    // Lớp 2: Lõi sáng hội tụ mạnh ngay từ thanh đèn giữa bệ chiếu thẳng lên cụm vật phẩm 3D
-    ctx.save();
-    ctx.beginPath();
-    ctx.moveTo(padXUp - pwUp * 0.40, padYUp - 2);
-    ctx.lineTo(padXUp + pwUp * 0.40, padYUp - 2);
-    ctx.lineTo(w * 0.74, fy * 0.16);
-    ctx.lineTo(w * 0.26, fy * 0.16);
-    ctx.closePath();
-    const upBeamCore = ctx.createLinearGradient(0, padYUp, 0, fy * 0.16);
-    upBeamCore.addColorStop(0, `rgba(${coreLightRgb}, ${isDark || isMid ? 0.34 : 0.30})`);
-    upBeamCore.addColorStop(0.32, `rgba(${accRgb}, ${isDark || isMid ? 0.22 : 0.15})`);
-    upBeamCore.addColorStop(0.72, `rgba(${accRgb}, ${isDark || isMid ? 0.05 : 0.03})`);
-    upBeamCore.addColorStop(1, `rgba(${accRgb}, 0)`);
-    ctx.fillStyle = upBeamCore;
-    ctx.fill();
-    ctx.restore();
-
-    // Lớp 3: Vầng phản sáng hắt lên chân vách buồng ngay phía trên bệ phát sáng
     ctx.save();
     ctx.translate(padXUp, padYUp - 4);
     ctx.scale(1.18, 0.48);
     const upBloomR = Math.min(w * 0.48, 250);
     const upBloom = ctx.createRadialGradient(0, 0, 6, 0, 0, upBloomR);
-    upBloom.addColorStop(0, `rgba(${coreLightRgb}, ${isDark || isMid ? 0.44 : 0.34})`);
-    upBloom.addColorStop(0.35, `rgba(${accRgb}, ${isDark || isMid ? 0.26 : 0.16})`);
-    upBloom.addColorStop(0.75, `rgba(${accRgb}, ${isDark || isMid ? 0.06 : 0.035})`);
+    upBloom.addColorStop(0, `rgba(${coreLightRgb}, ${isDark || isMid ? 0.38 : 0.30})`);
+    upBloom.addColorStop(0.38, `rgba(${accRgb}, ${isDark || isMid ? 0.22 : 0.14})`);
+    upBloom.addColorStop(0.76, `rgba(${accRgb}, ${isDark || isMid ? 0.05 : 0.03})`);
     upBloom.addColorStop(1, `rgba(${accRgb}, 0)`);
     ctx.fillStyle = upBloom;
     ctx.beginPath();
@@ -8854,4 +8846,4 @@ document.getElementById("importFileInput").addEventListener("change", async (e) 
     showToast("File sao lưu không hợp lệ hoặc quá nặng với RAM trình duyệt.");
   }
 });
-/* tusach-tabs-v50 */
+/* tusach-tabs-v51 */

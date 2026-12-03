@@ -9438,181 +9438,172 @@ html[data-surface="glass"],
 
 
 /* ----------------------------------------------------------------------------
-   12D. KIỂU 4 — TƯƠNG LAI PHẢN ĐỊA ĐÀNG (DYSTOPIAN BRUTALIST · ICONIC · ĐẶC RUỘT)
-   - Bỏ hẳn kiểu neon rỗng ruột — thay bằng các khối thép/gốm đúc ĐẶC RUỘT nặng đô
-   - Tương phản cao cực sắc:
-       · Giấy ấm  -> Sterile Mega-Corp (Xi-măng đặc + Đen tuyền + Đỏ tín hiệu #D92626)
-       · Đèn bàn  -> Blade Runner / NERV (Đen nhựa đường + Thép lì + Cam công nghiệp #FF4F17)
-       · Xanh đêm -> Arasaka Steel Vault (Đen thép lạnh + Trắng băng + Đỏ Crimson #FF2E4C)
-   - Dấu ấn Iconic: chấm tín hiệu vuông đỏ ở header, góc vát 45° thực thụ, vạch cảnh báo chéo
-     (hazard stripes) ở kệ thép & thanh hạn mức, nút bấm khối đặc công tắc cơ khí chắc nịch
+   12D. KIỂU 4 — PHI THUYỀN VŨ TRỤ (STARSHIP COMMAND BRIDGE · MACHINED TITANIUM)
+   - Giấy ấm  -> Trạm Vũ Trụ NASA / Orbital Lab (Gốm trắng bạc + Viền titan + Đỏ tín hiệu)
+   - Đèn bàn  -> Khoang Lái Chiến Hạm (Titan đen lạnh + Thép phay xước + Hổ phách #FF6B24)
+   - Xanh đêm -> Cầu Chỉ Huy Warp (Xanh thép sâu + Đèn khoang băng + Đỏ Crimson #FF2E54)
+   - Nền tổng: Vỏ giáp khoang tàu vát góc 45° + Ánh trần cầu chỉ huy dịu nhẹ GPU
+   - Không dùng khối trắng chói mắt trên nền tối — toàn bộ nút, tab, gáy dùng kim loại anodized tối!
    ---------------------------------------------------------------------------- */
 
 [data-surface="scifi"] {
-  --sf-page: #DCDAD2;
-  --sf-dot: rgba(18, 20, 24, 0.055);
-  --sf-slab: #F2F0E9;
-  --sf-slab-2: #E6E3DA;
-  --sf-well: #C4C0B5;
-  --sf-ink: #121212;
-  --sf-muted: #524F48;
-  --sf-border: #1C1C1C;
-  --sf-border-soft: rgba(20, 20, 20, 0.28);
+  --sf-page: #DAE2EC;
+  --sf-hull-svg: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22320%22%20height%3D%22180%22%20viewBox%3D%220%200%20320%20180%22%3E%3Cpolygon%20points%3D%2210%2C8%20148%2C8%20164%2C24%20164%2C84%20148%2C100%2010%2C100%200%2C90%200%2C18%22%20fill%3D%22rgba%28255%2C255%2C255%2C0.22%29%22%2F%3E%3Cpolygon%20points%3D%22174%2C8%20310%2C8%20320%2C18%20320%2C78%20304%2C94%20174%2C94%20174%2C24%22%20fill%3D%22rgba%28130%2C150%2C175%2C0.08%29%22%2F%3E%3Cpolygon%20points%3D%2210%2C108%20196%2C108%20212%2C124%20212%2C172%2010%2C172%200%2C162%200%2C118%22%20fill%3D%22rgba%28130%2C150%2C175%2C0.08%29%22%2F%3E%3Cpolygon%20points%3D%22222%2C104%20310%2C104%20320%2C114%20320%2C172%20222%2C172%20222%2C124%22%20fill%3D%22rgba%28255%2C255%2C255%2C0.22%29%22%2F%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%239AA9BC%22%20stroke-width%3D%221%22%3E%3Cpath%20d%3D%22M0%208%20H320%20M0%20100%20H148%20L164%2084%20V24%20L148%208%22%2F%3E%3Cpath%20d%3D%22M174%208%20V94%20H304%20L320%2078%22%2F%3E%3Cpath%20d%3D%22M0%20108%20H196%20L212%20124%20V172%20M0%20172%20H320%22%2F%3E%3Cpath%20d%3D%22M222%20172%20V104%20H310%20L320%20114%22%2F%3E%3C%2Fg%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23FFFFFF%22%20stroke-width%3D%220.75%22%3E%3Cpath%20d%3D%22M10%209%20H148%20M175%209%20H310%20M10%20109%20H196%20M223%20105%20H310%22%2F%3E%3C%2Fg%3E%3Cg%20fill%3D%22%239AA9BC%22%20opacity%3D%220.65%22%3E%3Crect%20x%3D%2220%22%20y%3D%2218%22%20width%3D%2216%22%20height%3D%222%22%20rx%3D%220.5%22%2F%3E%3Crect%20x%3D%2220%22%20y%3D%2223%22%20width%3D%2211%22%20height%3D%222%22%20rx%3D%220.5%22%2F%3E%3Crect%20x%3D%22234%22%20y%3D%22114%22%20width%3D%2214%22%20height%3D%222%22%20rx%3D%220.5%22%2F%3E%3Crect%20x%3D%22234%22%20y%3D%22119%22%20width%3D%229%22%20height%3D%222%22%20rx%3D%220.5%22%2F%3E%3C%2Fg%3E%3Crect%20x%3D%22142%22%20y%3D%2218%22%20width%3D%226%22%20height%3D%222%22%20rx%3D%220.5%22%20fill%3D%22%23DC2626%22%20opacity%3D%220.28%22%2F%3E%3Crect%20x%3D%22186%22%20y%3D%22118%22%20width%3D%226%22%20height%3D%222%22%20rx%3D%220.5%22%20fill%3D%22%23DC2626%22%20opacity%3D%220.22%22%2F%3E%3C%2Fsvg%3E");
+  --sf-corridor-hi: rgba(255, 255, 255, 0.72);
+  --sf-corridor-edge: rgba(112, 132, 158, 0.24);
+  --sf-slab: linear-gradient(180deg, #F8FAFD 0%, #E9EFF6 100%);
+  --sf-slab-solid: #EEF2F7;
+  --sf-slab-2: linear-gradient(180deg, #F2F5FA 0%, #E1E8F0 100%);
+  --sf-well: #CDD6E2;
+  --sf-ink: #121A26;
+  --sf-muted: #4E5E73;
+  --sf-border: rgba(82, 102, 128, 0.44);
+  --sf-border-hi: rgba(58, 76, 102, 0.52);
+  --sf-hi: rgba(255, 255, 255, 0.88);
   --sf-acc: #D92626;
+  --sf-acc-hi: #EF4444;
   --sf-acc-ink: #FFFFFF;
-  --sf-solid: #141414;
-  --sf-solid-ink: #F2EFE7;
-  --sf-chrome: #E6E3DA;
-  --sf-sh: rgba(18, 18, 18, 0.22);
-  --sf-bay: #AEACA3;
-  --sf-rail: #26272B;
-  --sf-rail-hi: #484B52;
-  --sf-hazard-a: #D92626;
-  --sf-hazard-b: #161616;
-  --sf-cell-green: #1B7F56;
-  --sf-cell-warn: #C97A10;
-  --sf-cell-over: #D92626;
-  --sf-cell-gap: #C9C5BA;
-  /* Chất liệu giáp thép / vách phi thuyền */
-  --sf-seam-dark: rgba(16, 18, 22, 0.42);
-  --sf-seam-hi: rgba(255, 255, 255, 0.60);
-  --sf-rivet: #8A8C91;
-  --sf-rivet-hi: #F6F7F9;
-  --sf-plate-hi: rgba(255, 255, 255, 0.24);
-  --sf-plate-lo: rgba(30, 34, 40, 0.13);
-  --sf-brush: rgba(20, 22, 26, 0.032);
-  --sf-corridor-hi: rgba(255, 255, 255, 0.14);
-  --sf-rib-hi: rgba(255, 255, 255, 0.36);
-  --sf-rib-mid: #BEBDB4;
-  --sf-rib-lo: rgba(20, 22, 26, 0.26);
-  --sf-bar-bg: #9C9A91;
-  --sf-bay-glow: rgba(255, 255, 255, 0.22);
+  --sf-acc-soft: rgba(217, 38, 38, 0.14);
+  --sf-acc-glow: rgba(217, 38, 38, 0.34);
+  --sf-active-bg: linear-gradient(180deg, #243144 0%, #172130 100%);
+  --sf-active-ink: #F5F9FF;
+  --sf-active-border: #3B4E6B;
+  --sf-badge-bg: rgba(242, 246, 251, 0.94);
+  --sf-badge-ink: #16202E;
+  --sf-cap-bg: linear-gradient(180deg, #273549 0%, #182231 100%);
+  --sf-cap-ink: #F2F7FF;
+  --sf-vol-bg: rgba(23, 33, 48, 0.92);
+  --sf-vol-ink: #F4F8FF;
+  --sf-chrome: rgba(232, 239, 247, 0.88);
+  --sf-sh: rgba(20, 32, 52, 0.16);
+  --sf-bay-top: #B8C4D4;
+  --sf-bay-mid: #CAD4E2;
+  --sf-bay-bot: #B0BDD0;
+  --sf-plank-grad: linear-gradient(180deg, #4A5A70 0%, #2C3849 48%, #1C2533 100%);
   --sf-led-core: #FFFFFF;
-  --sf-led-tube-tint: #FFE2DF;
-  --sf-led-housing: #1A1B1E;
-  --sf-led-halo: rgba(255, 255, 255, 0.62);
-  --sf-led-acc-halo: rgba(217, 38, 38, 0.34);
-  --sf-led-beam-top: rgba(255, 254, 250, 0.44);
-  --sf-led-beam-mid: rgba(255, 232, 228, 0.16);
+  --sf-led-halo: rgba(255, 255, 255, 0.78);
+  --sf-led-acc-halo: rgba(14, 165, 233, 0.32);
+  --sf-led-beam-a: rgba(255, 255, 255, 0.56);
+  --sf-led-beam-b: rgba(224, 242, 254, 0.22);
+  --sf-cell-green: #149664;
+  --sf-cell-warn: #D98A12;
+  --sf-cell-over: #DC2626;
+  --sf-cell-gap: #CBD4E0;
 }
 
 [data-theme="dark"][data-surface="scifi"] {
-  --sf-page: #11100F;
-  --sf-dot: rgba(255, 240, 224, 0.045);
-  --sf-slab: #161412;
-  --sf-slab-2: #1E1B18;
-  --sf-well: #080706;
-  --sf-ink: #F0EAE1;
-  --sf-muted: #8F877C;
-  --sf-border: #332E29;
-  --sf-border-soft: rgba(255, 240, 220, 0.14);
-  --sf-acc: #FF4F17;
-  --sf-acc-ink: #0B0A09;
-  --sf-solid: #EDE6DC;
-  --sf-solid-ink: #0D0C0B;
-  --sf-chrome: #110F0E;
-  --sf-sh: rgba(0, 0, 0, 0.62);
-  --sf-bay: #131110;
-  --sf-rail: #211D1A;
-  --sf-rail-hi: #3F3832;
-  --sf-hazard-a: #FF4F17;
-  --sf-hazard-b: #12100E;
-  --sf-cell-green: #2DA36E;
-  --sf-cell-warn: #E8961E;
-  --sf-cell-over: #FF3B2F;
-  --sf-cell-gap: #080706;
-  /* Chất liệu giáp thép / vách phi thuyền */
-  --sf-seam-dark: rgba(0, 0, 0, 0.86);
-  --sf-seam-hi: rgba(255, 240, 222, 0.11);
-  --sf-rivet: #3A342F;
-  --sf-rivet-hi: #8E8377;
-  --sf-plate-hi: rgba(255, 238, 218, 0.055);
-  --sf-plate-lo: rgba(0, 0, 0, 0.34);
-  --sf-brush: rgba(255, 244, 230, 0.025);
-  --sf-corridor-hi: rgba(255, 210, 175, 0.04);
-  --sf-rib-hi: rgba(255, 236, 214, 0.13);
-  --sf-rib-mid: #1D1A18;
-  --sf-rib-lo: rgba(0, 0, 0, 0.58);
-  --sf-bar-bg: #24201D;
-  --sf-bay-glow: rgba(255, 200, 160, 0.10);
-  --sf-led-core: #FFE7D6;
-  --sf-led-tube-tint: #FF6E40;
-  --sf-led-housing: #191614;
-  --sf-led-halo: rgba(255, 118, 64, 0.56);
-  --sf-led-acc-halo: rgba(255, 79, 23, 0.44);
-  --sf-led-beam-top: rgba(255, 166, 118, 0.28);
-  --sf-led-beam-mid: rgba(255, 79, 23, 0.09);
+  --sf-page: #0B0E14;
+  --sf-hull-svg: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22320%22%20height%3D%22180%22%20viewBox%3D%220%200%20320%20180%22%3E%3Cpolygon%20points%3D%2210%2C8%20148%2C8%20164%2C24%20164%2C84%20148%2C100%2010%2C100%200%2C90%200%2C18%22%20fill%3D%22rgba%28255%2C255%2C255%2C0.018%29%22%2F%3E%3Cpolygon%20points%3D%22174%2C8%20310%2C8%20320%2C18%20320%2C78%20304%2C94%20174%2C94%20174%2C24%22%20fill%3D%22rgba%280%2C0%2C0%2C0.16%29%22%2F%3E%3Cpolygon%20points%3D%2210%2C108%20196%2C108%20212%2C124%20212%2C172%2010%2C172%200%2C162%200%2C118%22%20fill%3D%22rgba%280%2C0%2C0%2C0.16%29%22%2F%3E%3Cpolygon%20points%3D%22222%2C104%20310%2C104%20320%2C114%20320%2C172%20222%2C172%20222%2C124%22%20fill%3D%22rgba%28255%2C255%2C255%2C0.018%29%22%2F%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22rgba%28255%2C255%2C255%2C0.055%29%22%20stroke-width%3D%221%22%3E%3Cpath%20d%3D%22M0%208%20H320%20M0%20100%20H148%20L164%2084%20V24%20L148%208%22%2F%3E%3Cpath%20d%3D%22M174%208%20V94%20H304%20L320%2078%22%2F%3E%3Cpath%20d%3D%22M0%20108%20H196%20L212%20124%20V172%20M0%20172%20H320%22%2F%3E%3Cpath%20d%3D%22M222%20172%20V104%20H310%20L320%20114%22%2F%3E%3C%2Fg%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22rgba%28255%2C255%2C255%2C0.08%29%22%20stroke-width%3D%220.75%22%3E%3Cpath%20d%3D%22M10%209%20H148%20M175%209%20H310%20M10%20109%20H196%20M223%20105%20H310%22%2F%3E%3C%2Fg%3E%3Cg%20fill%3D%22rgba%28255%2C255%2C255%2C0.055%29%22%20opacity%3D%220.65%22%3E%3Crect%20x%3D%2220%22%20y%3D%2218%22%20width%3D%2216%22%20height%3D%222%22%20rx%3D%220.5%22%2F%3E%3Crect%20x%3D%2220%22%20y%3D%2223%22%20width%3D%2211%22%20height%3D%222%22%20rx%3D%220.5%22%2F%3E%3Crect%20x%3D%22234%22%20y%3D%22114%22%20width%3D%2214%22%20height%3D%222%22%20rx%3D%220.5%22%2F%3E%3Crect%20x%3D%22234%22%20y%3D%22119%22%20width%3D%229%22%20height%3D%222%22%20rx%3D%220.5%22%2F%3E%3C%2Fg%3E%3Crect%20x%3D%22142%22%20y%3D%2218%22%20width%3D%226%22%20height%3D%222%22%20rx%3D%220.5%22%20fill%3D%22%23FF6B24%22%20opacity%3D%220.28%22%2F%3E%3Crect%20x%3D%22186%22%20y%3D%22118%22%20width%3D%226%22%20height%3D%222%22%20rx%3D%220.5%22%20fill%3D%22%23FF6B24%22%20opacity%3D%220.22%22%2F%3E%3C%2Fsvg%3E");
+  --sf-corridor-hi: rgba(255, 140, 74, 0.085);
+  --sf-corridor-edge: rgba(0, 0, 0, 0.62);
+  --sf-slab: linear-gradient(180deg, #171C24 0%, #10141B 100%);
+  --sf-slab-solid: #141920;
+  --sf-slab-2: linear-gradient(180deg, #1E242F 0%, #151A22 100%);
+  --sf-well: #080A0F;
+  --sf-ink: #ECF1F8;
+  --sf-muted: #8694A8;
+  --sf-border: #27303E;
+  --sf-border-hi: #384457;
+  --sf-hi: rgba(255, 255, 255, 0.085);
+  --sf-acc: #FF6B24;
+  --sf-acc-hi: #FF8747;
+  --sf-acc-ink: #0B0E14;
+  --sf-acc-soft: rgba(255, 107, 36, 0.16);
+  --sf-acc-glow: rgba(255, 107, 36, 0.42);
+  --sf-active-bg: linear-gradient(180deg, rgba(255, 107, 36, 0.24) 0%, rgba(255, 107, 36, 0.09) 100%);
+  --sf-active-ink: #FFF4EC;
+  --sf-active-border: rgba(255, 135, 71, 0.58);
+  --sf-badge-bg: rgba(16, 20, 28, 0.90);
+  --sf-badge-ink: #E8EEF7;
+  --sf-cap-bg: linear-gradient(180deg, #252C38 0%, #161B24 100%);
+  --sf-cap-ink: #F2F6FC;
+  --sf-vol-bg: rgba(14, 18, 26, 0.92);
+  --sf-vol-ink: #F5F8FD;
+  --sf-chrome: rgba(13, 16, 23, 0.86);
+  --sf-sh: rgba(0, 0, 0, 0.58);
+  --sf-bay-top: #090C11;
+  --sf-bay-mid: #10151E;
+  --sf-bay-bot: #0A0D13;
+  --sf-plank-grad: linear-gradient(180deg, #323B4B 0%, #1E2430 48%, #11151C 100%);
+  --sf-led-core: #FFF0E0;
+  --sf-led-halo: rgba(255, 182, 128, 0.65);
+  --sf-led-acc-halo: rgba(255, 107, 36, 0.44);
+  --sf-led-beam-a: rgba(255, 178, 120, 0.26);
+  --sf-led-beam-b: rgba(255, 107, 36, 0.09);
+  --sf-cell-green: #24B87E;
+  --sf-cell-warn: #F0A124;
+  --sf-cell-over: #FF4238;
+  --sf-cell-gap: #080A0F;
 }
 
 [data-theme="midnight"][data-surface="scifi"] {
-  --sf-page: #0B111C;
-  --sf-dot: rgba(210, 228, 255, 0.045);
-  --sf-slab: #101620;
-  --sf-slab-2: #161F2D;
-  --sf-well: #05070B;
-  --sf-ink: #EAF1FA;
-  --sf-muted: #7B8CA3;
-  --sf-border: #253347;
-  --sf-border-soft: rgba(210, 230, 255, 0.14);
-  --sf-acc: #FF2E4C;
+  --sf-page: #050A14;
+  --sf-hull-svg: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22320%22%20height%3D%22180%22%20viewBox%3D%220%200%20320%20180%22%3E%3Cpolygon%20points%3D%2210%2C8%20148%2C8%20164%2C24%20164%2C84%20148%2C100%2010%2C100%200%2C90%200%2C18%22%20fill%3D%22rgba%28110%2C170%2C255%2C0.025%29%22%2F%3E%3Cpolygon%20points%3D%22174%2C8%20310%2C8%20320%2C18%20320%2C78%20304%2C94%20174%2C94%20174%2C24%22%20fill%3D%22rgba%282%2C6%2C14%2C0.22%29%22%2F%3E%3Cpolygon%20points%3D%2210%2C108%20196%2C108%20212%2C124%20212%2C172%2010%2C172%200%2C162%200%2C118%22%20fill%3D%22rgba%282%2C6%2C14%2C0.22%29%22%2F%3E%3Cpolygon%20points%3D%22222%2C104%20310%2C104%20320%2C114%20320%2C172%20222%2C172%20222%2C124%22%20fill%3D%22rgba%28110%2C170%2C255%2C0.025%29%22%2F%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22rgba%28130%2C185%2C255%2C0.075%29%22%20stroke-width%3D%221%22%3E%3Cpath%20d%3D%22M0%208%20H320%20M0%20100%20H148%20L164%2084%20V24%20L148%208%22%2F%3E%3Cpath%20d%3D%22M174%208%20V94%20H304%20L320%2078%22%2F%3E%3Cpath%20d%3D%22M0%20108%20H196%20L212%20124%20V172%20M0%20172%20H320%22%2F%3E%3Cpath%20d%3D%22M222%20172%20V104%20H310%20L320%20114%22%2F%3E%3C%2Fg%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22rgba%28180%2C220%2C255%2C0.11%29%22%20stroke-width%3D%220.75%22%3E%3Cpath%20d%3D%22M10%209%20H148%20M175%209%20H310%20M10%20109%20H196%20M223%20105%20H310%22%2F%3E%3C%2Fg%3E%3Cg%20fill%3D%22rgba%28130%2C185%2C255%2C0.075%29%22%20opacity%3D%220.65%22%3E%3Crect%20x%3D%2220%22%20y%3D%2218%22%20width%3D%2216%22%20height%3D%222%22%20rx%3D%220.5%22%2F%3E%3Crect%20x%3D%2220%22%20y%3D%2223%22%20width%3D%2211%22%20height%3D%222%22%20rx%3D%220.5%22%2F%3E%3Crect%20x%3D%22234%22%20y%3D%22114%22%20width%3D%2214%22%20height%3D%222%22%20rx%3D%220.5%22%2F%3E%3Crect%20x%3D%22234%22%20y%3D%22119%22%20width%3D%229%22%20height%3D%222%22%20rx%3D%220.5%22%2F%3E%3C%2Fg%3E%3Crect%20x%3D%22142%22%20y%3D%2218%22%20width%3D%226%22%20height%3D%222%22%20rx%3D%220.5%22%20fill%3D%22%23FF2E54%22%20opacity%3D%220.28%22%2F%3E%3Crect%20x%3D%22186%22%20y%3D%22118%22%20width%3D%226%22%20height%3D%222%22%20rx%3D%220.5%22%20fill%3D%22%23FF2E54%22%20opacity%3D%220.22%22%2F%3E%3Ccircle%20cx%3D%2248%22%20cy%3D%2234%22%20r%3D%220.8%22%20fill%3D%22%23CFE8FF%22%20opacity%3D%220.45%22%2F%3E%3Ccircle%20cx%3D%22212%22%20cy%3D%2222%22%20r%3D%220.7%22%20fill%3D%22%23CFE8FF%22%20opacity%3D%220.35%22%2F%3E%3Ccircle%20cx%3D%22286%22%20cy%3D%22142%22%20r%3D%220.9%22%20fill%3D%22%23CFE8FF%22%20opacity%3D%220.40%22%2F%3E%3Ccircle%20cx%3D%22134%22%20cy%3D%22152%22%20r%3D%220.7%22%20fill%3D%22%23CFE8FF%22%20opacity%3D%220.30%22%2F%3E%3C%2Fsvg%3E");
+  --sf-corridor-hi: rgba(72, 198, 255, 0.10);
+  --sf-corridor-edge: rgba(2, 5, 12, 0.68);
+  --sf-slab: linear-gradient(180deg, #101B2E 0%, #0A1220 100%);
+  --sf-slab-solid: #0D1627;
+  --sf-slab-2: linear-gradient(180deg, #16253E 0%, #0E192C 100%);
+  --sf-well: #040811;
+  --sf-ink: #EAF3FF;
+  --sf-muted: #7F98B8;
+  --sf-border: #1F3454;
+  --sf-border-hi: #304E7A;
+  --sf-hi: rgba(186, 224, 255, 0.11);
+  --sf-acc: #FF2E54;
+  --sf-acc-hi: #FF5473;
   --sf-acc-ink: #FFFFFF;
-  --sf-solid: #EAF1FA;
-  --sf-solid-ink: #070A0F;
-  --sf-chrome: #0B1018;
-  --sf-sh: rgba(0, 0, 0, 0.68);
-  --sf-bay: #0D1522;
-  --sf-rail: #172130;
-  --sf-rail-hi: #30425C;
-  --sf-hazard-a: #FF2E4C;
-  --sf-hazard-b: #0B1018;
-  --sf-cell-green: #26AD82;
-  --sf-cell-warn: #E8A028;
-  --sf-cell-over: #FF2E4C;
-  --sf-cell-gap: #05070B;
-  /* Chất liệu giáp thép / vách phi thuyền */
-  --sf-seam-dark: rgba(2, 5, 10, 0.88);
-  --sf-seam-hi: rgba(175, 210, 255, 0.15);
-  --sf-rivet: #2B3D57;
-  --sf-rivet-hi: #87ABD6;
-  --sf-plate-hi: rgba(175, 214, 255, 0.075);
-  --sf-plate-lo: rgba(2, 5, 12, 0.36);
-  --sf-brush: rgba(190, 220, 255, 0.03);
-  --sf-corridor-hi: rgba(130, 184, 255, 0.06);
-  --sf-rib-hi: rgba(170, 210, 255, 0.16);
-  --sf-rib-mid: #162235;
-  --sf-rib-lo: rgba(2, 6, 14, 0.62);
-  --sf-bar-bg: #1C2C43;
-  --sf-bay-glow: rgba(255, 46, 76, 0.20);
-  --sf-led-core: #FFD6DE;
-  --sf-led-tube-tint: #FF2E4C;
-  --sf-led-housing: #101824;
-  --sf-led-halo: rgba(255, 46, 76, 0.72);
-  --sf-led-acc-halo: rgba(255, 24, 58, 0.56);
-  --sf-led-beam-top: rgba(255, 58, 86, 0.34);
-  --sf-led-beam-mid: rgba(255, 32, 66, 0.15);
+  --sf-acc-soft: rgba(255, 46, 84, 0.18);
+  --sf-acc-glow: rgba(255, 46, 84, 0.46);
+  --sf-active-bg: linear-gradient(180deg, rgba(255, 46, 84, 0.25) 0%, rgba(255, 46, 84, 0.09) 100%);
+  --sf-active-ink: #FFF5F8;
+  --sf-active-border: rgba(255, 84, 115, 0.60);
+  --sf-badge-bg: rgba(10, 18, 32, 0.90);
+  --sf-badge-ink: #E8F2FF;
+  --sf-cap-bg: linear-gradient(180deg, #1B2D4A 0%, #101B30 100%);
+  --sf-cap-ink: #EFF6FF;
+  --sf-vol-bg: rgba(8, 15, 28, 0.92);
+  --sf-vol-ink: #F0F7FF;
+  --sf-chrome: rgba(7, 13, 25, 0.86);
+  --sf-sh: rgba(2, 6, 14, 0.66);
+  --sf-bay-top: #050A14;
+  --sf-bay-mid: #0B1528;
+  --sf-bay-bot: #060C18;
+  --sf-plank-grad: linear-gradient(180deg, #253B5E 0%, #16253E 48%, #0B1424 100%);
+  --sf-led-core: #E6F6FF;
+  --sf-led-halo: rgba(102, 204, 255, 0.64);
+  --sf-led-acc-halo: rgba(255, 46, 84, 0.36);
+  --sf-led-beam-a: rgba(110, 206, 255, 0.24);
+  --sf-led-beam-b: rgba(56, 148, 255, 0.09);
+  --sf-cell-green: #22C292;
+  --sf-cell-warn: #F0A82E;
+  --sf-cell-over: #FF2E54;
+  --sf-cell-gap: #040811;
 }
 
-/* 1. Nền khoang tàu vũ trụ sạch, sắc nét & nhẹ GPU: lưới tọa độ kỹ thuật mảnh + ánh trần dịu */
+/* 1. Nền khoang phi thuyền kiến trúc: ánh sáng cầu chỉ huy + chiều sâu hành lang + vỏ giáp vát góc 45° SVG */
 html[data-surface="scifi"],
 [data-surface="scifi"] body {
   background-color: var(--sf-page);
   background-image:
-    radial-gradient(ellipse 80% 36% at 50% 0%, var(--sf-corridor-hi) 0%, transparent 68%),
-    linear-gradient(90deg, var(--sf-dot) 1px, transparent 1px),
-    linear-gradient(180deg, var(--sf-dot) 1px, transparent 1px);
+    radial-gradient(ellipse 88% 42% at 50% 0%, var(--sf-corridor-hi) 0%, transparent 66%),
+    linear-gradient(90deg, var(--sf-corridor-edge) 0%, transparent 14%, transparent 86%, var(--sf-corridor-edge) 100%),
+    var(--sf-hull-svg);
   background-size:
     100% 100%,
-    32px 32px,
-    32px 32px;
-  background-position: 0 0, -1px -1px, -1px -1px;
+    100% 100%,
+    320px 180px;
+  background-repeat: no-repeat, no-repeat, repeat;
   color: var(--sf-ink);
 }
 
-/* 2. Topbar Tập Đoàn Độc Tài (đặc ruột, viền 2px sắc lẹm, chấm tín hiệu đỏ vuông) */
+/* 2. Topbar Cầu Chỉ Huy (kính titan mờ + viền sáng mỏng + bảng tên có đèn LED trạng thái) */
 [data-surface="scifi"] .topbar {
   background: var(--sf-chrome);
-  border-bottom: 2px solid var(--sf-border);
-  box-shadow: 0 3px 0 var(--sf-sh);
+  -webkit-backdrop-filter: blur(14px) saturate(1.25);
+  backdrop-filter: blur(14px) saturate(1.25);
+  border-bottom: 1px solid var(--sf-border-hi);
+  box-shadow: inset 0 -1px 0 var(--sf-hi), 0 6px 20px var(--sf-sh);
 }
 
 [data-surface="scifi"] .brand {
@@ -9624,12 +9615,13 @@ html[data-surface="scifi"],
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 3px 9px 3px 7px;
-  border-radius: 2px;
+  padding: 3.5px 10px 3.5px 8px;
+  border-radius: 3px;
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%);
   background: var(--sf-slab-2);
-  border: 1.5px solid var(--sf-border);
-  border-left: 3px solid var(--sf-acc);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 2px 0 var(--sf-sh);
+  border: 1px solid var(--sf-border-hi);
+  border-left: 2.5px solid var(--sf-acc);
+  box-shadow: inset 0 1px 0 var(--sf-hi);
   font-family: "IBM Plex Mono", "Be Vietnam Pro", monospace;
   font-size: 13px;
   font-weight: 700;
@@ -9641,26 +9633,31 @@ html[data-surface="scifi"],
   content: "";
   width: 6px;
   height: 6px;
-  border-radius: 1px;
+  border-radius: 50%;
   background: var(--sf-acc);
+  box-shadow: 0 0 8px var(--sf-acc-glow);
   flex-shrink: 0;
 }
 
+/* Bộ đếm số bộ kiểu HUD chìm tối (tuyệt đối không còn là khối trắng chói mắt!) */
 [data-surface="scifi"] .brand-meta {
-  padding: 2.5px 7px;
-  border-radius: 2px;
-  background: var(--sf-solid);
-  color: var(--sf-solid-ink);
-  font-size: 10px;
-  font-weight: 700;
+  padding: 2.5px 8px;
+  border-radius: 3px;
+  background: var(--sf-well);
+  border: 1px solid var(--sf-border);
+  color: var(--sf-muted);
+  font-size: 10.5px;
+  font-weight: 600;
   letter-spacing: 0.04em;
 }
 
-/* 3. Bottom Tabbar — Thanh điều khiển công nghiệp đặc ruột */
+/* 3. Bottom Tabbar — Bảng điều khiển kính titan mờ + đèn LED phát sáng nhẹ */
 [data-surface="scifi"] .tabbar {
   background: var(--sf-chrome);
-  border-top: 2px solid var(--sf-border);
-  box-shadow: 0 -4px 14px var(--sf-sh);
+  -webkit-backdrop-filter: blur(16px) saturate(1.25);
+  backdrop-filter: blur(16px) saturate(1.25);
+  border-top: 1px solid var(--sf-border-hi);
+  box-shadow: inset 0 1px 0 var(--sf-hi), 0 -6px 22px var(--sf-sh);
 }
 
 [data-surface="scifi"] .tabbar-inner {
@@ -9670,31 +9667,31 @@ html[data-surface="scifi"],
 }
 
 [data-surface="scifi"] .tab-indicator {
-  height: 3px;
+  height: 2.5px;
 }
 
 [data-surface="scifi"] .tab-indicator::after {
-  width: 100%;
+  width: 54%;
+  border-radius: 0 0 3px 3px;
   background: var(--sf-acc);
-  box-shadow: none;
-  border-radius: 0;
+  box-shadow: 0 1px 10px var(--sf-acc-glow);
 }
 
 [data-surface="scifi"] .tab-btn {
-  border-radius: 2px;
-  border: 1.5px solid transparent;
+  border-radius: 4px;
+  border: 1px solid transparent;
   color: var(--sf-muted);
   font-weight: 600;
 }
 
 [data-surface="scifi"] .tab-btn.active {
-  background: var(--sf-slab-2);
-  border-color: var(--sf-border);
-  color: var(--sf-ink);
-  box-shadow: inset 0 -2px 0 var(--sf-acc);
+  background: var(--sf-active-bg);
+  border-color: var(--sf-active-border);
+  color: var(--sf-active-ink);
+  box-shadow: inset 0 1px 0 var(--sf-hi);
 }
 
-/* 4. Khối Thẻ Lớn, KPI, Panel — Đặc ruột, dày dặn, thanh nẹp cứng sắc lạnh */
+/* 4. Thẻ lớn, KPI, Panel — Khối hợp kim titan phay xước + góc vát kỹ thuật */
 [data-surface="scifi"] .kpi-card,
 [data-surface="scifi"] .gift-kpi,
 [data-surface="scifi"] .panel,
@@ -9713,19 +9710,18 @@ html[data-surface="scifi"],
 [data-surface="scifi"] .bai-dropzone:not(.is-dragover),
 [data-surface="scifi"] .concave-subbox,
 [data-surface="scifi"] .app-dialog-box {
-  border-radius: 2px;
+  border-radius: 5px;
   background: var(--sf-slab);
-  border: 1.5px solid var(--sf-border);
-  box-shadow: 0 3px 0 var(--sf-sh);
+  border: 1px solid var(--sf-border-hi);
+  box-shadow: inset 0 1px 0 var(--sf-hi), 0 6px 18px var(--sf-sh);
 }
 
-/* Thẻ KPI & Quy đổi kệ: vát chéo 45° thực thụ ở góc dưới phải + vẽ bù nét viền 1.5px đúng cạnh chéo */
 [data-surface="scifi"] .kpi-card,
 [data-surface="scifi"] .gift-kpi,
 [data-surface="scifi"] .phys-stat {
-  border-top: 3.5px solid var(--sf-acc);
+  border-top: 2.5px solid var(--sf-acc);
   clip-path: polygon(0 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%);
-  box-shadow: none;
+  box-shadow: inset 0 1px 0 var(--sf-hi);
 }
 
 [data-surface="scifi"] .kpi-card::after,
@@ -9735,15 +9731,15 @@ html[data-surface="scifi"],
   position: absolute;
   right: 0;
   bottom: 0;
-  width: 12px;
-  height: 12px;
+  width: 11px;
+  height: 11px;
   pointer-events: none;
   z-index: 2;
   background: linear-gradient(
     -45deg,
-    var(--sf-border) 0px,
-    var(--sf-border) 9px,
-    transparent 9.5px
+    var(--sf-border-hi) 0px,
+    var(--sf-border-hi) 8.5px,
+    transparent 9px
   );
 }
 
@@ -9753,6 +9749,7 @@ html[data-surface="scifi"],
   font-family: "IBM Plex Mono", monospace;
   font-weight: 600;
   letter-spacing: 0.06em;
+  color: var(--sf-muted);
 }
 
 [data-surface="scifi"] .kpi-val,
@@ -9764,7 +9761,7 @@ html[data-surface="scifi"],
 
 [data-surface="scifi"] .panel-head {
   padding-bottom: 9px;
-  border-bottom: 1.5px solid var(--sf-border);
+  border-bottom: 1px solid var(--sf-border);
 }
 
 [data-surface="scifi"] .panel-title {
@@ -9773,25 +9770,27 @@ html[data-surface="scifi"],
   gap: 7px;
   font-family: "IBM Plex Mono", "Be Vietnam Pro", monospace;
   font-weight: 700;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.09em;
   color: var(--sf-ink);
 }
 
 [data-surface="scifi"] .panel-title::before {
   content: "";
-  width: 6px;
+  width: 3px;
   height: 12px;
+  border-radius: 1px;
   background: var(--sf-acc);
+  box-shadow: 0 0 8px var(--sf-acc-glow);
   display: inline-block;
   flex-shrink: 0;
 }
 
 [data-surface="scifi"] .subbar {
-  border-bottom: 1.5px solid var(--sf-border);
+  border-bottom: 1px solid var(--sf-border);
 }
 
 [data-surface="scifi"] .divider {
-  height: 1.5px;
+  height: 1px;
   background: var(--sf-border);
 }
 
@@ -9799,21 +9798,21 @@ html[data-surface="scifi"],
 [data-surface="scifi"] .bai-dropzone:not(.is-dragover) {
   background: var(--sf-well);
   border-style: dashed;
-  box-shadow: none;
+  box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.28);
 }
 
 [data-surface="scifi"] .news-card.matched {
-  border-left: 4px solid var(--sf-acc);
+  border-left: 3px solid var(--sf-acc);
 }
 
 [data-surface="scifi"] .news-gift {
-  border-radius: 2px;
+  border-radius: 4px;
   background: var(--sf-well);
-  border: 1.5px solid var(--sf-border);
-  border-left: 4px solid var(--sf-acc);
+  border: 1px solid var(--sf-border);
+  border-left: 3px solid var(--sf-acc);
 }
 
-/* 5. Nút bấm, Thanh chuyển mục, Chip, Input — Công tắc cơ khí đặc ruột, tương phản tuyệt đối */
+/* 5. Nút bấm, Thanh chuyển mục, Chip, Input — Công tắc khoang lái anodized (tuyệt đối không chói trắng!) */
 [data-surface="scifi"] .icon-btn:not(.undo-ready),
 [data-surface="scifi"] .btn:not(.btn-primary):not(.btn-danger):not(.is-open):not(.has-active),
 [data-surface="scifi"] .chip:not(.active),
@@ -9830,10 +9829,6 @@ html[data-surface="scifi"],
 [data-surface="scifi"] .view-pop,
 [data-surface="scifi"] .fab-action,
 [data-surface="scifi"] .sort-select,
-[data-surface="scifi"] .scope-switch-4,
-[data-surface="scifi"] .scope-switch-3,
-[data-surface="scifi"] .scope-switch,
-[data-surface="scifi"] .seg,
 [data-surface="scifi"] .cat-mgr-row,
 [data-surface="scifi"] .cat-mgr-btn:not(.is-del),
 [data-surface="scifi"] .tag-mgr-chip,
@@ -9842,29 +9837,56 @@ html[data-surface="scifi"],
 [data-surface="scifi"] .row-pos-ctrl,
 [data-surface="scifi"] .row-pos-reset,
 [data-surface="scifi"] .bai-move-btn {
-  border-radius: 2px;
+  border-radius: 4px;
   background: var(--sf-slab-2);
-  border: 1.5px solid var(--sf-border);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--sf-border-hi);
+  box-shadow: inset 0 1px 0 var(--sf-hi), 0 2px 6px var(--sf-sh);
 }
 
 [data-surface="scifi"] .scope-switch-4,
 [data-surface="scifi"] .scope-switch-3,
 [data-surface="scifi"] .scope-switch,
 [data-surface="scifi"] .seg {
+  padding: 2.5px;
+  gap: 2.5px;
+  border-radius: 5px;
   background: var(--sf-well);
-  border: 1.5px solid var(--sf-border);
-  box-shadow: none;
+  border: 1px solid var(--sf-border-hi);
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.36);
+  overflow: visible;
+}
+
+[data-surface="scifi"] .scope-switch-4 button,
+[data-surface="scifi"] .scope-switch-3 button,
+[data-surface="scifi"] .scope-switch button,
+[data-surface="scifi"] .seg button {
+  border-radius: 3.5px;
+  border: 1px solid transparent;
+  background: transparent;
+}
+
+[data-surface="scifi"] #bookGroupSwitch button,
+[data-surface="scifi"] .scope-switch-3 button,
+[data-surface="scifi"] .scope-switch button {
+  height: 30px;
+}
+
+[data-surface="scifi"] .scope-switch-4 button {
+  height: 29px;
+}
+
+[data-surface="scifi"] .seg button {
+  height: 23px;
 }
 
 [data-surface="scifi"] .scope-switch-4 button + button,
 [data-surface="scifi"] .scope-switch-3 button + button,
 [data-surface="scifi"] .scope-switch button + button,
 [data-surface="scifi"] .seg button + button {
-  border-left: 1.5px solid var(--sf-border);
+  border-left-color: transparent;
 }
 
-/* Trạng thái ĐANG CHỌN: đổ màu đặc hoàn toàn tương phản 100% */
+/* Trạng thái ĐANG CHỌN: Công tắc cockpit phát sáng đèn LED tinh tế (không còn mảng trắng gắt!) */
 [data-surface="scifi"] .scope-switch-4 button.active,
 [data-surface="scifi"] .scope-switch-3 button.active,
 [data-surface="scifi"] .scope-switch button.active,
@@ -9876,30 +9898,30 @@ html[data-surface="scifi"],
 [data-surface="scifi"] .books-view-btn.is-open,
 [data-surface="scifi"] .cat-color-btn.active,
 [data-surface="scifi"] .view-pop button.active {
-  background: var(--sf-solid);
-  color: var(--sf-solid-ink);
-  border-color: var(--sf-solid);
-  box-shadow: inset 0 -2.5px 0 var(--sf-acc);
+  background: var(--sf-active-bg);
+  color: var(--sf-active-ink);
+  border-color: var(--sf-active-border);
+  box-shadow: inset 0 -2px 0 var(--sf-acc), inset 0 1px 0 var(--sf-hi), 0 0 10px var(--sf-acc-soft);
   font-weight: 700;
 }
 
-/* Nút hành động chính (.btn-primary): Đỏ tín hiệu / Cam công nghiệp đặc ruột + vát góc 45° */
+/* Nút hành động chính (.btn-primary): Tín hiệu phát sáng sắc nét + vát góc 45° */
 [data-surface="scifi"] .btn-primary {
-  border-radius: 2px;
-  background: var(--sf-acc);
+  border-radius: 3px;
+  background: linear-gradient(180deg, var(--sf-acc-hi) 0%, var(--sf-acc) 100%);
   color: var(--sf-acc-ink);
-  border: 1.5px solid var(--sf-acc);
+  border: 1px solid var(--sf-acc-hi);
   clip-path: polygon(0 0, 100% 0, 100% calc(100% - 7px), calc(100% - 7px) 100%, 0 100%);
-  box-shadow: none;
+  box-shadow: 0 3px 12px var(--sf-acc-soft);
   font-weight: 700;
 }
 
 [data-surface="scifi"] .btn-danger,
 [data-surface="scifi"] .cat-mgr-btn.is-del {
-  border-radius: 2px;
+  border-radius: 4px;
   background: var(--sf-well);
   color: var(--sf-cell-over);
-  border: 1.5px solid var(--sf-cell-over);
+  border: 1px solid var(--sf-cell-over);
   box-shadow: none;
   font-weight: 700;
 }
@@ -9911,10 +9933,10 @@ html[data-surface="scifi"],
 [data-surface="scifi"] .field textarea,
 [data-surface="scifi"] .bulk-textarea,
 [data-surface="scifi"] .app-dialog-input {
-  border-radius: 2px;
+  border-radius: 4px;
   background: var(--sf-well);
-  border: 1.5px solid var(--sf-border);
-  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.22);
+  border: 1px solid var(--sf-border-hi);
+  box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.30);
 }
 
 [data-surface="scifi"] .search-input:focus,
@@ -9925,13 +9947,13 @@ html[data-surface="scifi"],
 [data-surface="scifi"] .bulk-textarea:focus,
 [data-surface="scifi"] .app-dialog-input:focus {
   border-color: var(--sf-acc);
-  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.18), 0 0 0 1.5px var(--sf-acc);
+  box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.24), 0 0 0 1.5px var(--sf-acc-soft);
 }
 
 [data-surface="scifi"] .tag {
-  border-radius: 2px;
+  border-radius: 3px;
   background: var(--sf-well);
-  border: 1px solid var(--sf-border);
+  border: 1px solid var(--sf-border-hi);
   color: var(--sf-ink);
   font-family: "IBM Plex Mono", monospace;
   font-weight: 600;
@@ -9944,61 +9966,62 @@ html[data-surface="scifi"],
 }
 
 [data-surface="scifi"] .status-cycle {
-  border-radius: 2px;
+  border-radius: 3px;
   font-family: "IBM Plex Mono", monospace;
   font-weight: 700;
 }
 
-/* Nút FAB (+): Khối công tắc đỏ/cam vát chéo 2 góc cực iconic */
+/* Nút FAB (+): Công tắc vát 2 góc phát sáng tín hiệu */
 [data-surface="scifi"] .fab-main {
   width: 50px;
   height: 50px;
-  border-radius: 2px;
+  border-radius: 3px;
   clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
-  background: var(--sf-acc);
+  background: linear-gradient(180deg, var(--sf-acc-hi) 0%, var(--sf-acc) 100%);
   color: var(--sf-acc-ink);
   border: none;
-  box-shadow: 0 6px 18px var(--sf-sh);
+  box-shadow: 0 6px 20px var(--sf-acc-glow);
 }
 
 [data-surface="scifi"] .fab-action {
-  border-left: 4px solid var(--sf-acc);
-  box-shadow: 0 6px 18px var(--sf-sh);
-  font-weight: 700;
+  border-left: 3px solid var(--sf-acc);
+  box-shadow: 0 8px 22px var(--sf-sh);
+  font-weight: 600;
 }
 
-/* 6. CHẾ ĐỘ LƯỚI & DÒNG — Khung bìa vuông sắc lạnh + Tem kiểm định đặc ruột */
+/* 6. CHẾ ĐỘ LƯỚI & DÒNG — Khung titan vát mảnh + Tem số tập HUD tối hài hòa */
 [data-surface="scifi"] .book-cover {
-  border-radius: 2px;
-  border: 1.5px solid var(--sf-border);
-  box-shadow: 0 4px 10px var(--sf-sh);
+  border-radius: 4px;
+  border: 1px solid var(--sf-border-hi);
+  box-shadow: 0 6px 16px var(--sf-sh);
 }
 
 [data-surface="scifi"] .book-cover::before {
-  border-radius: 0;
-  background: linear-gradient(90deg, rgba(0, 0, 0, 0.34) 0px, rgba(0, 0, 0, 0.34) 2px, transparent 5px);
-  box-shadow: none;
+  border-radius: 3px;
+  background: linear-gradient(90deg, rgba(0, 0, 0, 0.30) 0px, rgba(0, 0, 0, 0.14) 3px, rgba(255, 255, 255, 0.12) 4px, transparent 8px);
+  box-shadow: inset 0 1px 0 var(--sf-hi);
 }
 
 [data-surface="scifi"] .cover-badge {
   bottom: 5px;
   right: 5px;
-  border-radius: 1px;
-  background: var(--sf-solid);
-  color: var(--sf-solid-ink);
-  border: 1px solid var(--sf-border);
-  box-shadow: none;
+  border-radius: 3px;
+  background: var(--sf-vol-bg);
+  color: var(--sf-vol-ink);
+  border: 1px solid var(--sf-border-hi);
+  border-bottom: 1.5px solid var(--sf-acc);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.42);
   font-family: "IBM Plex Mono", monospace;
   font-weight: 700;
 }
 
 [data-surface="scifi"] .hanko-full,
 [data-surface="scifi"] .hanko-inline {
-  border-radius: 1px;
-  background: var(--sf-acc);
+  border-radius: 3px;
+  background: linear-gradient(180deg, var(--sf-acc-hi) 0%, var(--sf-acc) 100%);
   color: var(--sf-acc-ink);
   border: none;
-  box-shadow: none;
+  box-shadow: 0 2px 8px var(--sf-acc-glow);
   font-family: "IBM Plex Mono", monospace;
   font-weight: 700;
   letter-spacing: 0.08em;
@@ -10007,10 +10030,10 @@ html[data-surface="scifi"],
 [data-surface="scifi"] .book-row.has-bg-cover,
 [data-surface="scifi"] .gift-group-card.has-bg-cover,
 [data-surface="scifi"] .drill-item.has-bg-cover {
-  border-radius: 2px;
-  border: 1.5px solid var(--sf-border);
-  border-left: 4px solid var(--sf-acc);
-  box-shadow: 0 3px 0 var(--sf-sh);
+  border-radius: 5px;
+  border: 1px solid var(--sf-border-hi);
+  border-left: 3.5px solid var(--sf-acc);
+  box-shadow: 0 5px 14px var(--sf-sh);
 }
 
 [data-surface="scifi"] .book-row.has-bg-cover::after,
@@ -10019,307 +10042,312 @@ html[data-surface="scifi"],
   display: none;
 }
 
-/* 7. CHẾ ĐỘ KỆ SÁCH — KHOANG CHỨA THÉP ĐẶC + DẦM THÉP SỌC CẢNH BÁO HAZARD */
+/* 7. CHẾ ĐỘ KỆ SÁCH — KHOANG LƯU TRỮ PHI THUYỀN (SLEEK STARSHIP ARCHIVE BAY) */
 [data-surface="scifi"] .shelf-section-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
   font-family: "IBM Plex Mono", "Be Vietnam Pro", monospace;
   font-weight: 700;
   letter-spacing: 0.10em;
   color: var(--sf-ink);
-  border-bottom: 2px solid var(--sf-border);
+  border-bottom: 1px solid var(--sf-border-hi);
   padding-bottom: 6px;
 }
 
-[data-surface="scifi"] .shelf-bay-cavity {
-  border-radius: 2px 2px 0 0;
-  border: 1.5px solid var(--sf-border);
-  border-bottom: none;
-  background-color: var(--sf-bay);
-  background-image:
-    linear-gradient(180deg, rgba(0, 0, 0, 0.56) 0px, var(--sf-bay-glow) 18px, transparent 74px, transparent 178px, rgba(0, 0, 0, 0.44) 230px),
-    radial-gradient(2.2px 2.2px at 16px 115.5px, var(--sf-rivet-hi) 0%, var(--sf-rivet) 55%, var(--sf-seam-dark) 85%, transparent 100%),
-    linear-gradient(180deg, transparent 107px, var(--sf-seam-dark) 107px, var(--sf-seam-dark) 108px, var(--sf-seam-hi) 108px, var(--sf-seam-hi) 109.5px, var(--sf-bar-bg) 109.5px, var(--sf-bar-bg) 122px, var(--sf-seam-dark) 122px, var(--sf-seam-dark) 125px, transparent 125px),
-    repeating-linear-gradient(0deg, var(--sf-brush) 0px, var(--sf-brush) 1px, transparent 1px, transparent 3px),
-    linear-gradient(90deg, var(--sf-seam-dark) 0px, var(--sf-seam-dark) 2px, var(--sf-rib-hi) 2px, var(--sf-rib-hi) 4px, var(--sf-rib-mid) 4px, var(--sf-rib-mid) 15px, var(--sf-rib-lo) 15px, var(--sf-rib-lo) 18px, var(--sf-bay) 18px, var(--sf-bay) 30px, var(--sf-seam-hi) 30px, var(--sf-seam-hi) 31px, var(--sf-seam-dark) 31px, var(--sf-seam-dark) 32px);
-  background-size: 100% 100%, 32px 230px, 100% 230px, 100% 3px, 32px 100%;
-  background-repeat: no-repeat, repeat-x, no-repeat, repeat, repeat;
-  box-shadow:
-    inset 0 14px 24px rgba(0, 0, 0, 0.50),
-    inset 10px 0 18px rgba(0, 0, 0, 0.28),
-    inset -10px 0 18px rgba(0, 0, 0, 0.28);
+[data-surface="scifi"] .shelf-section-title > span:first-child::before {
+  content: "";
+  display: inline-block;
+  width: 3px;
+  height: 11px;
+  margin-right: 7px;
+  vertical-align: -1px;
+  border-radius: 1px;
+  background: var(--sf-acc);
+  box-shadow: 0 0 8px var(--sf-acc-glow);
 }
 
-/* Thanh đèn máng LED công nghiệp khoang tàu (ngàm thép + 2 mắt tín hiệu đỏ/cam + luồng sáng khoang) */
+/* Khoang kệ titan phẳng mượt, có chiều sâu vách 2 bên & đường nối kết cấu ngang tinh tế (bỏ sọc nâu lộn xộn!) */
+[data-surface="scifi"] .shelf-bay-cavity {
+  border-radius: 5px 5px 0 0;
+  border: 1px solid var(--sf-border-hi);
+  border-bottom: none;
+  background-color: var(--sf-bay-mid);
+  background-image:
+    linear-gradient(180deg, var(--sf-bay-top) 0%, var(--sf-bay-mid) 54%, var(--sf-bay-bot) 100%);
+  box-shadow:
+    inset 0 14px 24px rgba(0, 0, 0, 0.42),
+    inset 14px 0 22px rgba(0, 0, 0, 0.30),
+    inset -14px 0 22px rgba(0, 0, 0, 0.30);
+}
+
+/* Thanh đèn LED âm trần khoang tàu siêu mảnh, sáng mượt & sang trọng */
 [data-surface="scifi"] .shelf-bay-cavity::before {
   content: "";
   position: absolute;
   top: 0;
-  left: 9%;
-  right: 9%;
-  height: 7px;
-  clip-path: polygon(0 0, 100% 0, calc(100% - 6px) 100%, 6px 100%);
-  background:
-    linear-gradient(
-      90deg,
-      var(--sf-led-housing) 0px,
-      var(--sf-led-housing) 10px,
-      var(--sf-acc) 10px,
-      var(--sf-acc) 17px,
-      var(--sf-led-housing) 17px,
-      var(--sf-led-housing) 23px,
-      var(--sf-led-tube-tint) 23px,
-      var(--sf-led-core) 34%,
-      var(--sf-led-core) 66%,
-      var(--sf-led-tube-tint) calc(100% - 23px),
-      var(--sf-led-housing) calc(100% - 23px),
-      var(--sf-led-housing) calc(100% - 17px),
-      var(--sf-acc) calc(100% - 17px),
-      var(--sf-acc) calc(100% - 10px),
-      var(--sf-led-housing) calc(100% - 10px),
-      var(--sf-led-housing) 100%
-    );
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(62%, 340px);
+  height: 3.5px;
+  border-radius: 0 0 4px 4px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    var(--sf-acc) 8%,
+    var(--sf-led-core) 24%,
+    var(--sf-led-core) 76%,
+    var(--sf-acc) 92%,
+    transparent 100%
+  );
   box-shadow:
-    0 2px 10px var(--sf-led-halo),
-    0 4px 18px var(--sf-led-acc-halo);
+    0 2px 12px var(--sf-led-halo),
+    0 5px 24px var(--sf-led-acc-halo);
   pointer-events: none;
   z-index: 3;
 }
 
+/* Luồng ánh sáng tỏa mềm tròn đều từ đèn trần xuống các gáy truyện (KHÔNG cắt góc tam giác cứng!) */
 [data-surface="scifi"] .shelf-bay-cavity::after {
   content: "";
   position: absolute;
   inset: 0;
-  clip-path: polygon(9% 0%, 91% 0%, 100% 100%, 0% 100%);
   background:
-    radial-gradient(ellipse 48% 24px at 50% 0%, var(--sf-led-beam-top) 0%, transparent 100%),
-    linear-gradient(180deg, var(--sf-led-beam-top) 0%, var(--sf-led-beam-mid) 44%, transparent 92%);
+    radial-gradient(ellipse 68% 125px at 50% 0%, var(--sf-led-beam-a) 0%, var(--sf-led-beam-b) 48%, transparent 86%);
   pointer-events: none;
   z-index: 0;
 }
 
 [data-surface="scifi"] .shelf-bay-meta.is-floating {
-  padding-top: 12px;
+  padding: 9px 9px 4px;
 }
 
+/* Nhãn TẦNG 1: HUD tối viền titan + vạch đèn LED dọc bên trái (tuyệt đối không còn cục trắng!) */
 [data-surface="scifi"] .shelf-bay-meta.is-floating span:first-child {
   padding: 2px 8px;
-  border-radius: 1px;
-  background: var(--sf-solid);
-  color: var(--sf-solid-ink);
-  border-left: 3px solid var(--sf-acc);
+  border-radius: 3px;
+  background: var(--sf-badge-bg);
+  color: var(--sf-badge-ink);
+  border: 1px solid var(--sf-border-hi);
+  border-left: 2.5px solid var(--sf-acc);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.28);
   font-family: "IBM Plex Mono", monospace;
   font-size: 10px;
   font-weight: 700;
+  letter-spacing: 0.08em;
 }
 
-/* Dầm thép đặc ruột + 2 đầu sọc chéo cảnh báo công nghiệp (Hazard Stripes) cực iconic */
+/* Dầm sàn kệ titan phay xước + 2 khe đèn tín hiệu LED mảnh ở 2 đầu (bỏ sọc công trường lòe loẹt!) */
 [data-surface="scifi"] .shelf-plank {
-  height: 15px;
-  border-radius: 1px;
-  background: linear-gradient(180deg, var(--sf-rail-hi) 0%, var(--sf-rail) 48%, var(--sf-seam-dark) 100%);
-  border: 1.5px solid var(--sf-border);
+  height: 13px;
+  border-radius: 3px;
+  background: var(--sf-plank-grad);
+  border: 1px solid var(--sf-border-hi);
   box-shadow:
-    0 5px 12px var(--sf-sh),
-    inset 0 1.5px 0 var(--sf-seam-hi);
+    0 6px 16px var(--sf-sh),
+    inset 0 1px 0 var(--sf-hi);
 }
 
 [data-surface="scifi"] .shelf-plank::before,
 [data-surface="scifi"] .shelf-plank::after {
   content: "";
   position: absolute;
-  top: 2px;
-  bottom: 2px;
-  width: 34px;
-  background: repeating-linear-gradient(
-    -45deg,
-    var(--sf-hazard-a) 0px,
-    var(--sf-hazard-a) 4px,
-    var(--sf-hazard-b) 4px,
-    var(--sf-hazard-b) 8px
-  );
+  top: 50%;
+  transform: translateY(-50%);
+  width: 22px;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--sf-acc);
+  box-shadow: 0 0 8px var(--sf-acc-glow);
 }
 
 [data-surface="scifi"] .shelf-plank::before {
-  left: 6px;
+  left: 10px;
 }
 
 [data-surface="scifi"] .shelf-plank::after {
-  right: 6px;
+  right: 10px;
   left: auto;
-  height: auto;
-  transform: none;
-  border-radius: 0;
-  box-shadow: none;
 }
 
 [data-surface="scifi"] .shelf-spine-main {
-  border-radius: 2px 2px 0 0;
-  border: 1.5px solid var(--sf-border);
+  border-radius: 4px 4px 1px 1px;
+  border: 1px solid var(--sf-border-hi);
   border-bottom: none;
-  box-shadow: 2px 0 6px var(--sf-sh);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.42);
 }
 
 [data-surface="scifi"] .shelf-spine-main::after {
-  background: linear-gradient(90deg, rgba(255, 255, 255, 0.08) 0%, transparent 16%, transparent 84%, rgba(0, 0, 0, 0.28) 100%);
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.12) 0%, transparent 18%, transparent 82%, rgba(0, 0, 0, 0.28) 100%);
   box-shadow: none;
 }
 
+/* Đầu gáy NXB/NPH kim loại tối anodized + gạch đèn LED mảnh 1.5px (cực sang, không chói!) */
 [data-surface="scifi"] .sp-top-cap {
-  background: var(--sf-solid);
-  color: var(--sf-solid-ink);
-  border-bottom: 2px solid var(--sf-acc);
-  box-shadow: none;
+  background: var(--sf-cap-bg);
+  color: var(--sf-cap-ink);
+  border-bottom: 1.5px solid var(--sf-acc);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
   font-family: "IBM Plex Mono", monospace;
   font-weight: 700;
+  letter-spacing: 0.06em;
 }
 
+/* Số tập đáy gáy: viên HUD tối sắc nét có viền đèn dưới */
 [data-surface="scifi"] .sp-vol-box {
-  border-radius: 1px;
-  background: var(--sf-solid);
-  color: var(--sf-solid-ink);
-  border: 1px solid var(--sf-border);
-  box-shadow: none;
+  border-radius: 3px;
+  background: var(--sf-vol-bg);
+  color: var(--sf-vol-ink);
+  border: 1px solid var(--sf-border-hi);
+  border-bottom: 1.5px solid var(--sf-acc);
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.45);
   font-weight: 700;
 }
 
-/* 8. TỦ KÍNH 3D — BUỒNG CÁCH LY VẬT MẪU (CONTAINMENT VAULT) */
+/* 8. TỦ KÍNH 3D — BUỒNG HOLOGRAM PHI THUYỀN (STARSHIP HOLO-VAULT) */
 [data-surface="scifi"] .cabinet-frame {
-  border-radius: 3px;
+  border-radius: 8px;
   background: var(--sf-slab);
-  border: 2px solid var(--sf-border);
-  box-shadow: 0 8px 24px var(--sf-sh);
+  border: 1.5px solid var(--sf-border-hi);
+  box-shadow: inset 0 1px 0 var(--sf-hi), 0 10px 28px var(--sf-sh);
 }
 
 [data-surface="scifi"] .cabinet-stage {
-  border-radius: 2px;
-  border: 1.5px solid var(--sf-border);
-  box-shadow: inset 0 8px 20px rgba(0, 0, 0, 0.45);
+  border-radius: 5px;
+  border: 1px solid var(--sf-border-hi);
+  box-shadow: inset 0 10px 26px rgba(0, 0, 0, 0.48);
 }
 
 [data-surface="scifi"] .cabinet-door {
   background:
-    linear-gradient(180deg, rgba(10, 12, 16, 0.56) 0%, rgba(16, 20, 26, 0.42) 50%, rgba(10, 12, 16, 0.62) 100%);
-  border-color: var(--sf-border);
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+    linear-gradient(145deg, rgba(255, 255, 255, 0.12) 0%, rgba(12, 18, 28, 0.52) 52%, rgba(255, 255, 255, 0.07) 100%);
+  border-color: var(--sf-border-hi);
+  box-shadow: inset 0 0 0 1px var(--sf-hi);
 }
 
 [data-surface="scifi"] .cabinet-handle {
-  width: 4px;
+  width: 3.5px;
   height: 44px;
-  border-radius: 1px;
+  border-radius: 2px;
   background: var(--sf-acc);
-  box-shadow: none;
+  box-shadow: 0 0 10px var(--sf-acc-glow);
 }
 
 [data-surface="scifi"] .cabinet-item {
-  border-radius: 3px;
-  border: 1.5px solid var(--sf-border);
-  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.45);
+  border-radius: 6px;
+  border: 1px solid var(--sf-border-hi);
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.48);
+}
+
+[data-surface="scifi"] .cabinet-item.is-front {
+  border-color: var(--sf-active-border);
+  box-shadow: 0 10px 22px rgba(0, 0, 0, 0.54), 0 0 12px var(--sf-acc-soft);
 }
 
 [data-surface="scifi"] .cabinet-item.is-selected {
-  border: 2px solid var(--sf-acc);
-  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.58);
+  border: 1.5px solid var(--sf-acc);
+  box-shadow: 0 12px 26px rgba(0, 0, 0, 0.62), 0 0 16px var(--sf-acc-glow);
 }
 
 [data-surface="scifi"] .cabinet-selected-line:not(.is-hidden) {
-  padding: 5px 10px;
-  border-radius: 2px;
-  background: var(--sf-solid);
-  color: var(--sf-solid-ink);
-  border-left: 4px solid var(--sf-acc);
+  padding: 5px 12px;
+  border-radius: 4px;
+  background: var(--sf-badge-bg);
+  color: var(--sf-badge-ink);
+  border: 1px solid var(--sf-border-hi);
+  border-left: 3px solid var(--sf-acc);
   font-family: "IBM Plex Mono", "Be Vietnam Pro", monospace;
 }
 
 [data-surface="scifi"] .cabinet-selected-line .cab-sel-name {
-  color: var(--sf-acc);
+  color: var(--sf-acc-hi);
 }
 
-/* 9. THANH HẠN MỨC & BIỂU ĐỒ — KHỐI ĐẶC CHIA VẠCH CÔNG NGHIỆP + SỌC CẢNH BÁO OVERLOAD */
+/* 9. THANH HẠN MỨC & BIỂU ĐỒ — BUỒNG NĂNG LƯỢNG LÒ PHẢN ỨNG 3 MÀU (REACTOR CORE GAUGE) */
 [data-surface="scifi"] .budget-stage-track {
-  border-radius: 2px;
+  border-radius: 6px;
   background: var(--sf-well);
-  border: 1.5px solid var(--sf-border);
-  box-shadow: inset 0 3px 8px rgba(0, 0, 0, 0.28);
+  border: 1px solid var(--sf-border-hi);
+  box-shadow: inset 0 4px 10px rgba(0, 0, 0, 0.40), inset 0 -1px 0 var(--sf-hi);
 }
 
-[data-surface="scifi"] .budget-stage-track::after,
+[data-surface="scifi"] .budget-stage-track::after {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.08) 0%, transparent 32%, transparent 78%, rgba(255, 255, 255, 0.06) 100%);
+  box-shadow: inset 0 1px 0 var(--sf-hi);
+}
+
 [data-surface="scifi"] .bar-track::after {
   display: none;
 }
 
 [data-surface="scifi"] .budget-stage-fill {
-  border-radius: 0;
+  border-radius: 4px 2px 2px 4px;
   background-color: var(--sf-cell-green);
   background-image: repeating-linear-gradient(
     90deg,
     transparent 0px,
-    transparent 11px,
-    var(--sf-cell-gap) 11px,
-    var(--sf-cell-gap) 13.5px
+    transparent 12px,
+    var(--sf-cell-gap) 12px,
+    var(--sf-cell-gap) 14.5px
   );
-  opacity: 0.90;
-  box-shadow: inset -3px 0 0 var(--sf-ink);
+  opacity: 0.78;
+  box-shadow: inset -2.5px 0 0 rgba(255, 255, 255, 0.75);
 }
 
 [data-surface="scifi"] .budget-stage-fill.warn {
   background-color: var(--sf-cell-warn);
-  box-shadow: inset -3px 0 0 var(--sf-ink);
+  opacity: 0.82;
 }
 
 [data-surface="scifi"] .budget-stage-fill.over {
+  border-radius: 4px;
   background-color: var(--sf-cell-over);
   background-image: repeating-linear-gradient(
     -45deg,
-    var(--sf-cell-over) 0px,
-    var(--sf-cell-over) 8px,
-    var(--sf-hazard-b) 8px,
-    var(--sf-hazard-b) 14px
+    rgba(0, 0, 0, 0.24) 0px,
+    rgba(0, 0, 0, 0.24) 7px,
+    transparent 7px,
+    transparent 14px
   );
-  opacity: 0.94;
+  opacity: 0.86;
   box-shadow: none;
 }
 
 [data-surface="scifi"] .bar-track {
-  height: 13px;
-  border-radius: 1px;
+  height: 12px;
+  border-radius: 3px;
   background: var(--sf-well);
-  border: 1.5px solid var(--sf-border);
-  box-shadow: none;
+  border: 1px solid var(--sf-border-hi);
+  box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.32);
 }
 
 [data-surface="scifi"] .bar-fill {
-  border-radius: 0;
-  background-color: var(--sf-acc);
-  background-image: repeating-linear-gradient(
-    90deg,
-    transparent 0px,
-    transparent 8px,
-    var(--sf-cell-gap) 8px,
-    var(--sf-cell-gap) 10px
-  );
-  box-shadow: none;
+  border-radius: 2px;
+  background: linear-gradient(90deg, var(--sf-acc) 0%, var(--sf-acc-hi) 100%);
+  box-shadow: 0 0 8px var(--sf-acc-soft);
 }
 
-/* 10. Modal, Dialog & Toast — Hộp thép công nghiệp nặng đô */
+/* 10. Modal, Dialog, Toast, Hoàn tác & Thiếu tập — Đồng bộ Cầu Chỉ Huy 100% */
 [data-surface="scifi"] .modal {
   background: var(--sf-page);
-  border-radius: 4px 4px 0 0;
-  border-top: 3px solid var(--sf-acc);
-  box-shadow: 0 -10px 30px var(--sf-sh);
+  border-radius: 8px 8px 0 0;
+  border-top: 2px solid var(--sf-acc);
+  box-shadow: 0 -12px 34px var(--sf-sh);
 }
 
 @media (min-width: 640px) {
   [data-surface="scifi"] .modal {
-    border-radius: 3px;
-    border: 2px solid var(--sf-border);
-    border-top: 3px solid var(--sf-acc);
-    box-shadow: 0 18px 44px var(--sf-sh);
+    border-radius: 6px;
+    border: 1px solid var(--sf-border-hi);
+    border-top: 2.5px solid var(--sf-acc);
+    box-shadow: 0 20px 48px var(--sf-sh);
   }
 }
 
 [data-surface="scifi"] .modal-head {
   background: var(--sf-slab);
-  border-bottom: 1.5px solid var(--sf-border);
+  border-bottom: 1px solid var(--sf-border-hi);
+  border-radius: 6px 6px 0 0;
 }
 
 [data-surface="scifi"] .modal-title {
@@ -10330,36 +10358,33 @@ html[data-surface="scifi"],
 }
 
 [data-surface="scifi"] .toast {
-  border-radius: 2px;
-  background: var(--sf-solid);
-  color: var(--sf-solid-ink);
-  border: 1.5px solid var(--sf-border);
-  border-left: 4px solid var(--sf-acc);
-  box-shadow: 0 6px 20px var(--sf-sh);
+  border-radius: 4px;
+  background: var(--sf-slab-solid);
+  color: var(--sf-ink);
+  border: 1px solid var(--sf-border-hi);
+  border-left: 3.5px solid var(--sf-acc);
+  box-shadow: 0 8px 24px var(--sf-sh);
   font-weight: 600;
 }
 
-
-
-/* 11. Trau chuốt đồng bộ Phi thuyền: Hoàn tác, Thiếu tập, Tiến độ, Mặt trước Tủ kính & Phản hồi bấm cơ khí */
 [data-surface="scifi"] .icon-btn.undo-ready {
-  border-radius: 2px;
+  border-radius: 4px;
   background: var(--sf-acc);
   color: var(--sf-acc-ink);
-  border: 1.5px solid var(--sf-acc);
+  border: 1px solid var(--sf-acc-hi);
   font-family: "IBM Plex Mono", monospace;
   font-weight: 700;
 }
 
 [data-surface="scifi"] .missing-strip {
-  border-radius: 2px;
+  border-radius: 4px;
   background: var(--sf-well);
-  border: 1.5px solid var(--sf-border);
-  border-left: 4px solid var(--sf-acc);
+  border: 1px solid var(--sf-border-hi);
+  border-left: 3px solid var(--sf-acc);
 }
 
 [data-surface="scifi"] .missing-chip {
-  border-radius: 2px;
+  border-radius: 3px;
   background: var(--sf-slab-2);
   border: 1px dashed var(--sf-acc);
   color: var(--sf-ink);
@@ -10367,18 +10392,13 @@ html[data-surface="scifi"],
 }
 
 [data-surface="scifi"] .progress-track {
-  border-radius: 1px;
+  border-radius: 3px;
   background: var(--sf-well);
-  border: 1px solid var(--sf-border);
+  border: 1px solid var(--sf-border-hi);
 }
 
 [data-surface="scifi"] .progress-fill {
-  background: var(--sf-acc);
-}
-
-[data-surface="scifi"] .cabinet-item.is-front {
-  border-color: var(--sf-acc);
-  box-shadow: 0 10px 22px rgba(0, 0, 0, 0.50), 0 0 0 1px var(--sf-acc);
+  background: linear-gradient(90deg, var(--sf-acc) 0%, var(--sf-acc-hi) 100%);
 }
 
 [data-surface="scifi"] .btn:active,
@@ -11566,8 +11586,8 @@ html[data-surface="wizard"],
   <div class="toast" id="toast"></div>
   <input type="file" id="importFileInput" accept=".json,application/json" style="display:none" />
   <script src="./app-core.js?v=36"></script>
-  <script src="./app-tabs.js?v=50"></script>
-  <script src="./app-extras.js?v=44"></script>
+  <script src="./app-tabs.js?v=51"></script>
+  <script src="./app-extras.js?v=45"></script>
 </body>
 </html>
-<!-- tusach-build-48 -->
+<!-- tusach-build-49 -->
