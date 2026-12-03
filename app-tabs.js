@@ -6167,70 +6167,146 @@ function computePhysicalStats() {
 
 let spendingMonthsRange = "6"; // "6" | "12" | "all"
 
-function openSpendingDrilldown(kind, key, label) {
+async function openSpendingDrilldown(kind, key, label) {
+  const modalTok = claimModalOpenToken();
   const rows = [];
+  let totalUnitCount = 0;
+
   if (kind === "month") {
+    const seriesMap = new Map();
     (state.series || []).forEach((s) => {
       (s.sections || []).forEach((sec) => {
         (sec.volumes || []).forEach((v) => {
           if (!v.isLegacy && (v.date || "").slice(0, 7) === key) {
-            rows.push({
-              kind: "vol",
-              seriesId: s.id,
-              sectionId: sec.id,
-              volId: v.id,
-              title: `${s.title} — ${v.title || `Tập ${v.number}`}`,
-              sub: `${s.publisher} · ${sec.name} · ${fmtDateVNShort(v.date)}`,
-              paid: Number(v.paidPrice) || 0,
-              cover: Number(v.coverPrice) || 0,
-              date: v.date || "",
-            });
+            let rec = seriesMap.get(s.id);
+            if (!rec) {
+              rec = {
+                kind: "series",
+                series: s,
+                seriesId: s.id,
+                vols: [],
+                secNames: new Set(),
+                paid: 0,
+                cover: 0,
+                lastDate: "",
+                fallbackImg: "",
+              };
+              seriesMap.set(s.id, rec);
+            }
+            rec.vols.push(v);
+            if (sec.name) rec.secNames.add(sec.name);
+            rec.paid += Number(v.paidPrice) || 0;
+            rec.cover += Number(v.coverPrice) || 0;
+            if ((v.date || "") > rec.lastDate) rec.lastDate = v.date || "";
+            if (!rec.fallbackImg && v.image) rec.fallbackImg = v.image;
           }
         });
       });
     });
+
+    seriesMap.forEach((rec) => {
+      const s = rec.series;
+      const rangeTxt = formatVolRangesCompact(rec.vols);
+      const secPart = rec.secNames.size === 1 ? [...rec.secNames][0] : `${rec.secNames.size} mục`;
+      totalUnitCount += rec.vols.length;
+      rows.push({
+        kind: "series",
+        seriesId: s.id,
+        title: s.title,
+        sub: `${s.publisher} · ${secPart}${rangeTxt ? ` · ${rangeTxt}` : ""}`,
+        rightSub: `${rec.vols.length} tập`,
+        paid: rec.paid,
+        cover: rec.cover,
+        date: rec.lastDate,
+        publisher: s.publisher,
+        coverRef: s.cover || rec.fallbackImg || "",
+        posY: getCoverPosY(s),
+      });
+    });
+
+    const giftMap = new Map();
     (state.giftGroups || []).forEach((g) => {
       (g.gifts || []).forEach((m) => {
         if (!m.isLegacy && (m.date || "").slice(0, 7) === key) {
-          rows.push({
-            kind: "gift",
-            groupId: g.id,
-            giftId: m.id,
-            title: `${m.name} (${g.title})`,
-            sub: `Quà & Đồ · ${g.publisher} · ${fmtDateVNShort(m.date)}`,
-            paid: Number(m.price) || 0,
-            cover: Number(m.price) || 0,
-            date: m.date || "",
-          });
+          let rec = giftMap.get(g.id);
+          if (!rec) {
+            rec = {
+              kind: "group",
+              group: g,
+              groupId: g.id,
+              qty: 0,
+              names: [],
+              paid: 0,
+              lastDate: "",
+              fallbackImg: "",
+            };
+            giftMap.set(g.id, rec);
+          }
+          rec.qty += Math.max(1, Number(m.quantity) || 1);
+          if (m.name && rec.names.length < 3) rec.names.push(m.name);
+          rec.paid += Number(m.price) || 0;
+          if ((m.date || "") > rec.lastDate) rec.lastDate = m.date || "";
+          if (!rec.fallbackImg && m.image) rec.fallbackImg = m.image;
         }
       });
     });
-    rows.sort((a, b) => (b.date || "").localeCompare(a.date || "") || b.paid - a.paid);
+
+    giftMap.forEach((rec) => {
+      const g = rec.group;
+      const linked = findLinkedSeriesForGiftGroup(g);
+      totalUnitCount += rec.qty;
+      rows.push({
+        kind: "group",
+        groupId: g.id,
+        title: `Quà: ${g.title}`,
+        sub: `Quà & Đồ · ${g.publisher}${rec.names.length ? ` · ${rec.names.join(", ")}` : ""}`,
+        rightSub: `${rec.qty} quà`,
+        paid: rec.paid,
+        cover: rec.paid,
+        date: rec.lastDate,
+        publisher: g.publisher,
+        coverRef: (g.customCover && g.cover) || linked?.cover || g.cover || rec.fallbackImg || "",
+        posY: getGiftGroupCoverPosY(g),
+      });
+    });
+
+    rows.sort((a, b) => b.paid - a.paid || (b.date || "").localeCompare(a.date || ""));
   } else if (kind === "pub") {
     (state.series || []).forEach((s) => {
       if (findCanonicalPublisher(s.publisher) !== key) return;
       const vols = getAllSeriesVolumes(s);
       const spent = vols.reduce((a, v) => a + (Number(v.paidPrice) || 0), 0);
       const cover = vols.reduce((a, v) => a + (Number(v.coverPrice) || 0), 0);
+      totalUnitCount += vols.length;
       rows.push({
         kind: "series",
         seriesId: s.id,
         title: s.title,
-        sub: `${s.category} · ${(s.sections || []).length} mục · ${vols.length} tập`,
+        sub: `${s.category} · ${(s.sections || []).length} mục`,
+        rightSub: `${vols.length} tập`,
         paid: spent,
         cover,
+        publisher: s.publisher,
+        coverRef: s.cover || "",
+        posY: getCoverPosY(s),
       });
     });
     (state.giftGroups || []).forEach((g) => {
       if (findCanonicalPublisher(g.publisher) !== key) return;
       const st = getGroupGiftStats(g);
+      const linked = findLinkedSeriesForGiftGroup(g);
+      totalUnitCount += st.qty;
       rows.push({
         kind: "group",
         groupId: g.id,
         title: `Quà: ${g.title}`,
-        sub: `Quà & Đồ · ${st.qty} món`,
+        sub: `Quà & Đồ · ${st.itemCount} loại`,
+        rightSub: `${st.qty} quà`,
         paid: st.spent,
         cover: st.spent,
+        publisher: g.publisher,
+        coverRef: (g.customCover && g.cover) || linked?.cover || g.cover || "",
+        posY: getGiftGroupCoverPosY(g),
       });
     });
     rows.sort((a, b) => b.paid - a.paid);
@@ -6238,13 +6314,19 @@ function openSpendingDrilldown(kind, key, label) {
     if (key === "Quà & Đồ") {
       (state.giftGroups || []).forEach((g) => {
         const st = getGroupGiftStats(g);
+        const linked = findLinkedSeriesForGiftGroup(g);
+        totalUnitCount += st.qty;
         rows.push({
           kind: "group",
           groupId: g.id,
           title: g.title,
-          sub: `${g.publisher} · ${st.qty} món quà`,
+          sub: `${g.publisher} · ${st.itemCount} loại quà`,
+          rightSub: `${st.qty} quà`,
           paid: st.spent,
           cover: st.spent,
+          publisher: g.publisher,
+          coverRef: (g.customCover && g.cover) || linked?.cover || g.cover || "",
+          posY: getGiftGroupCoverPosY(g),
         });
       });
     } else {
@@ -6253,17 +6335,28 @@ function openSpendingDrilldown(kind, key, label) {
         const vols = getAllSeriesVolumes(s);
         const spent = vols.reduce((a, v) => a + (Number(v.paidPrice) || 0), 0);
         const cover = vols.reduce((a, v) => a + (Number(v.coverPrice) || 0), 0);
+        totalUnitCount += vols.length;
         rows.push({
           kind: "series",
           seriesId: s.id,
           title: s.title,
-          sub: `${s.publisher} · ${vols.length} tập`,
+          sub: `${s.publisher} · ${(s.sections || []).length} mục`,
+          rightSub: `${vols.length} tập`,
           paid: spent,
           cover,
+          publisher: s.publisher,
+          coverRef: s.cover || "",
+          posY: getCoverPosY(s),
         });
       });
     }
     rows.sort((a, b) => b.paid - a.paid);
+  }
+
+  const refsToLoad = rows.map((r) => r.coverRef).filter(Boolean);
+  if (refsToLoad.length) {
+    await ensureImgKeysLoaded(refsToLoad);
+    if (!isModalOpenTokenCurrent(modalTok)) return;
   }
 
   const totalPaid = rows.reduce((a, r) => a + r.paid, 0);
@@ -6272,16 +6365,25 @@ function openSpendingDrilldown(kind, key, label) {
 
   const listHtml = rows.length
     ? `<div class="drill-list">${rows
-        .map(
-          (r, idx) => `
-          <button type="button" class="drill-item" data-drill-idx="${idx}">
+        .map((r, idx) => {
+          const imgSrc = resolveImg(r.coverRef);
+          const posY = typeof r.posY === "number" ? r.posY : 25;
+          const borderAccent = !imgSrc && r.publisher ? `style="border-left:3px solid ${pubColorVar(r.publisher)}"` : "";
+          return `
+          <button type="button" class="drill-item ${imgSrc ? "has-bg-cover" : ""}" ${borderAccent} data-drill-idx="${idx}">
+            ${imgSrc ? `<div class="row-bg-cover"><img src="${esc(imgSrc)}" style="object-position:center ${posY}%;" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" /></div>` : ""}
             <div style="min-width:0; flex:1;">
-              <div style="font-size:13px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${esc(r.title)}</div>
-              <div class="small-muted" style="font-size:11px; margin-top:2px;">${esc(r.sub)}</div>
+              <div class="row-text-scrim">
+                <div style="font-size:13.5px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${esc(r.title)}</div>
+                <div class="small-muted" style="font-size:11px; margin-top:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${esc(r.sub)}</div>
+              </div>
             </div>
-            <div class="mono" style="font-size:12.5px; font-weight:600; flex-shrink:0;">${fmtMoney(r.paid)}</div>
-          </button>`
-        )
+            <div class="row-text-scrim is-right" style="text-align:right; align-items:flex-end; flex-shrink:0;">
+              <div class="mono" style="font-size:13px; font-weight:600;">${fmtMoney(r.paid)}</div>
+              ${r.rightSub ? `<div class="small-muted mono" style="font-size:10.5px; margin-top:2px;">${esc(r.rightSub)}</div>` : ""}
+            </div>
+          </button>`;
+        })
         .join("")}</div>`
     : `<div class="empty" style="padding:20px;">
          <div class="empty-title" style="font-size:13px;">Chưa có khoản chi nào</div>
@@ -6291,31 +6393,22 @@ function openSpendingDrilldown(kind, key, label) {
   const html = `
     <div class="form-grid" style="gap:10px;">
       <div class="boxset-hint mono">
-        ${rows.length} mục · Tổng thực chi <strong>${fmtMoney(totalPaid)}</strong>${
+        ${rows.length} bộ (${totalUnitCount} tập/món) · Tổng thực chi <strong>${fmtMoney(totalPaid)}</strong>${
           saved > 0 ? ` · Tiết kiệm ${fmtMoney(saved)}` : ""
         }
       </div>
       ${listHtml}
-      <div class="modal-actions">
-        <button type="button" class="btn btn-sm btn-primary" id="drillCloseBtn">Đóng</button>
-      </div>
     </div>`;
 
   const prefix = kind === "month" ? "Chi tiêu" : kind === "pub" ? "NXB" : "Danh mục";
   openModal(`${prefix}: ${label}`, html, (body) => {
-    body.querySelector("#drillCloseBtn").addEventListener("click", closeModal);
     body.querySelectorAll("[data-drill-idx]").forEach((btn) => {
       btn.addEventListener("click", () => {
         const r = rows[Number(btn.dataset.drillIdx)];
         if (!r) return;
         SFX.openBook();
-        if (r.kind === "vol") {
-          if (typeof openVolumeBookFlip === "function") openVolumeBookFlip(r.seriesId, r.sectionId, r.volId);
-          else openVolumeForm(r.seriesId, r.sectionId, r.volId);
-        } else if (r.kind === "series") {
+        if (r.kind === "series") {
           openSeriesDetail(r.seriesId);
-        } else if (r.kind === "gift") {
-          openGiftItemForm(r.groupId, r.giftId);
         } else if (r.kind === "group") {
           openGiftGroupDetail(r.groupId);
         }
@@ -7887,4 +7980,4 @@ document.getElementById("importFileInput").addEventListener("change", async (e) 
     showToast("File sao lưu không hợp lệ hoặc quá nặng với RAM trình duyệt.");
   }
 });
-/* tusach-tabs-v31 */
+/* tusach-tabs-v32 */

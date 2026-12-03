@@ -5952,24 +5952,17 @@ body {
 
 @media (max-width: 480px) {
   .topbar {
-    gap: 8px;
+    gap: 6px;
     padding-left: 12px;
     padding-right: 12px;
   }
   .brand {
     gap: 7px;
   }
-  #themeLabel {
-    display: none;
-  }
   #themeBtn {
-    padding: 0 9px;
-    min-width: 32px;
-    justify-content: center;
-  }
-  #themeDotMini {
-    width: 11px;
-    height: 11px;
+    padding: 0 7px;
+    font-size: 11.5px;
+    gap: 4px;
   }
   .books-filter-btn {
     padding: 0 9px;
@@ -6002,22 +5995,7 @@ body {
   background: var(--danger);
 }
 
-/* Gáy sách sạch chữ đè chữ + tuỳ chọn tắt chữ khi có bìa */
-.sp-cover-full.is-scrim-strong::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background: linear-gradient(
-    90deg,
-    rgba(10, 8, 6, 0.08) 0%,
-    rgba(10, 8, 6, 0.44) 24%,
-    rgba(10, 8, 6, 0.56) 50%,
-    rgba(10, 8, 6, 0.44) 76%,
-    rgba(10, 8, 6, 0.08) 100%
-  );
-}
-
+/* Tuỳ chọn ẩn/hiện chữ dọc trên gáy có ảnh bìa */
 .shelf-spine-main.is-hide-title .sp-title-vert {
   opacity: 0;
   pointer-events: none;
@@ -6040,16 +6018,6 @@ body {
 
 .book-row.has-bg-cover .vol-summary-missing {
   color: #FFD97D;
-}
-
-.series-hero-volsum {
-  margin-top: 6px;
-  padding: 5px 8px;
-  border-radius: 6px;
-  background: var(--surface);
-  border: 1px solid var(--line);
-  font-size: 11px;
-  line-height: 1.4;
 }
 
 /* Thanh sắp xếp ảnh bằng cảm ứng (iPhone) trong Gắn nhiều ảnh */
@@ -6127,24 +6095,43 @@ body {
 .drill-list {
   display: flex;
   flex-direction: column;
-  gap: 7px;
-  max-height: 54dvh;
+  gap: 8px;
+  max-height: 56dvh;
   overflow-y: auto;
   padding-right: 2px;
 }
 
 .drill-item {
+  position: relative;
+  overflow: hidden;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
-  padding: 8px 10px;
-  border-radius: 8px;
+  gap: 12px;
+  padding: 13px 13px;
+  min-height: 70px;
+  border-radius: 10px;
   border: 1px solid var(--line);
   background: var(--surface);
   text-align: left;
   width: 100%;
   cursor: pointer;
+  flex-shrink: 0;
+}
+
+.drill-item > *:not(.row-bg-cover) {
+  position: relative;
+  z-index: 1;
+}
+
+.drill-item.has-bg-cover {
+  color: #FFFFFF;
+  border-color: rgba(128, 118, 104, 0.30);
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.94), 0 0 8px rgba(0, 0, 0, 0.62);
+}
+
+.drill-item.has-bg-cover .small-muted {
+  color: rgba(255, 255, 255, 0.92);
 }
 
 .drill-item:active {
@@ -6661,9 +6648,9 @@ body {
 
   <div class="toast" id="toast"></div>
   <input type="file" id="importFileInput" accept=".json,application/json" style="display:none" />
-  <script src="./app-core.js?v=22"></script>
-  <script src="./app-tabs.js?v=31"></script>
+  <script src="./app-core.js?v=23"></script>
+  <script src="./app-tabs.js?v=32"></script>
   <script src="./app-extras.js?v=34"></script>
 </body>
 </html>
-<!-- tusach-build-22 -->
+<!-- tusach-build-23 -->

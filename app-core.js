@@ -4722,10 +4722,9 @@ function renderBooks(opts = {}) {
                                   coverSrc
                                     ? (() => {
                                         const thUrl = getShelfThumb(coverSrc);
-                                        const scrimCls = state.shelfShowTitleOnCover === false ? "" : " is-scrim-strong";
                                         return thUrl
-                                          ? `<span class="sp-cover-full${scrimCls}"><img src="${esc(thUrl)}" alt="" decoding="async" /></span>`
-                                          : `<span class="sp-cover-full${scrimCls}"><img data-orig-cov="${esc(coverSrc)}" alt="" decoding="async" style="visibility:hidden;" /></span>`;
+                                          ? `<span class="sp-cover-full"><img src="${esc(thUrl)}" alt="" decoding="async" /></span>`
+                                          : `<span class="sp-cover-full"><img data-orig-cov="${esc(coverSrc)}" alt="" decoding="async" style="visibility:hidden;" /></span>`;
                                       })()
                                     : ""
                                 }
@@ -4822,10 +4821,10 @@ function renderBooks(opts = {}) {
 
           const taps = [
             [0, 1.0],
-            [-2.4, 0.44],
-            [2.4, 0.34],
-            [-4.8, 0.20],
-            [4.8, 0.16],
+            [-1.6, 0.4074],
+            [1.6, 0.2895],
+            [-3.2, 0.1364],
+            [3.2, 0.12],
           ];
           cvH = document.createElement("canvas");
           cvH.width = sw; cvH.height = sh;
@@ -6003,7 +6002,6 @@ async function openSeriesDetail(seriesId) {
   const seriesCoverSrc = resolveImg(s.cover);
   const fbRgb = pubFallbackRGB(s.publisher);
 
-  const seriesVolSumHtml = getSeriesVolSummaryHtml(s);
   const html = `
     <div class="ambient-hero" id="seriesAmbientHero" style="--amb-rgb:${fbRgb.join(",")}">
       <div style="display:flex; gap:13px; align-items:flex-start;">
@@ -6065,7 +6063,6 @@ async function openSeriesDetail(seriesId) {
           </div>
         </div>
       </div>
-      ${seriesVolSumHtml ? `<div class="series-hero-volsum mono">${seriesVolSumHtml}</div>` : ""}
       ${s.note ? `<div class="small-muted" style="margin-top:8px; padding:7px 9px; background:var(--surface); border:1px solid var(--line); border-radius:6px;">${esc(s.note)}</div>` : ""}
     </div>
 
@@ -8378,4 +8375,4 @@ function openImageLightbox(imgSrc, caption, onBack = null, opts = null) {
     }
   });
 }
-/* tusach-core-v22 */
+/* tusach-core-v23 */
