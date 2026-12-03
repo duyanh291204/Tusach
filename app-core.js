@@ -10,7 +10,7 @@ const TEXT_SHADOW_KEY = "tusach_text_shadow_v1";
 
 const DEFAULT_STATE = {
   theme: "light",
-  uiSurface: "classic", // "classic" | "glass" | "emboss" | "manga" | "scifi"
+  uiSurface: "classic", // "classic" | "glass" | "emboss" | "manga" | "scifi" | "wizard"
   uiSurfaceExplicit: false,
   fxLevel: "rich", // "rich" | "minimal"
   catEnabled: true,
@@ -523,7 +523,7 @@ function migrateStateData(rawObj) {
     merged.uiSurface = "classic";
     merged.uiSurfaceExplicit = false;
   } else {
-    merged.uiSurface = ["classic", "glass", "emboss", "manga", "scifi"].includes(rawObj.uiSurface) ? rawObj.uiSurface : "classic";
+    merged.uiSurface = ["classic", "glass", "emboss", "manga", "scifi", "wizard"].includes(rawObj.uiSurface) ? rawObj.uiSurface : "classic";
     merged.uiSurfaceExplicit = true;
   }
 
@@ -3410,6 +3410,7 @@ const SURFACE_LIST = [
   { id: "emboss", label: "Dập nổi" },
   { id: "manga", label: "Bóng cứng" },
   { id: "scifi", label: "Phi thuyền" },
+  { id: "wizard", label: "Phù thủy" },
 ];
 
 function getUiSurfaceId(raw = state?.uiSurface) {
@@ -8529,4 +8530,4 @@ function openImageLightbox(imgSrc, caption, onBack = null, opts = null) {
     }
   });
 }
-/* tusach-core-v35 */
+/* tusach-core-v36 */
