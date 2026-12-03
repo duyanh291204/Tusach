@@ -1428,9 +1428,12 @@ function getCabinetBgDims(stageW, stageH) {
   return { w, h };
 }
 
+const TRANSPARENT_PX_URI = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
+
 function buildCabinetStaticBgUrl(themeId, stageW, stageH, surfaceId) {
   const key = themeId || "light";
   const surf = surfaceId || (typeof getUiSurfaceId === "function" ? getUiSurfaceId() : (document.documentElement.getAttribute("data-surface") || "classic"));
+  if (surf === "glass" || surf === "emboss") return TRANSPARENT_PX_URI;
   const { w, h } = getCabinetBgDims(stageW, stageH);
   const cacheKey = `${surf}_${key}_${w}x${h}`;
   if (_cabBgCache.has(cacheKey)) return _cabBgCache.get(cacheKey);
@@ -2215,42 +2218,48 @@ function getDustSprite(key, isStar = false) {
   const sctx = sc.getContext("2d");
 
   if (key === "light") {
-    // Tone Giấy ấm: hạt bụi nắng vàng mật ong + lõi trắng ngà nổi rõ trên nền sáng (không bị chìm vào nền kem)
-    const g = sctx.createRadialGradient(14, 14, 0, 14, 14, 13.5);
-    g.addColorStop(0, "rgba(255,255,248,0.96)");
-    g.addColorStop(0.22, "rgba(255,232,148,0.86)");
-    g.addColorStop(0.46, "rgba(218,148,38,0.52)");
-    g.addColorStop(0.76, "rgba(186,112,24,0.18)");
-    g.addColorStop(1, "rgba(186,112,24,0)");
-    sctx.fillStyle = g;
-    sctx.fillRect(0, 0, 28, 28);
+    // Tone Giấy ấm: hạt sáng kim sa & ngôi sao 4 cánh trắng-vàng nắng trong trẻo (không pha nâu đục)
     if (isStar) {
-      // Quầng vàng mật ong phía sau tia sao + tia lấp lánh trắng sáng sắc gọn
-      const hgBack = sctx.createLinearGradient(2, 14, 26, 14);
-      hgBack.addColorStop(0, "rgba(196,120,24,0)");
-      hgBack.addColorStop(0.5, "rgba(196,120,24,0.55)");
-      hgBack.addColorStop(1, "rgba(196,120,24,0)");
-      sctx.fillStyle = hgBack;
-      sctx.fillRect(2, 12.6, 24, 2.8);
-      const vgBack = sctx.createLinearGradient(14, 2, 14, 26);
-      vgBack.addColorStop(0, "rgba(196,120,24,0)");
-      vgBack.addColorStop(0.5, "rgba(196,120,24,0.55)");
-      vgBack.addColorStop(1, "rgba(196,120,24,0)");
-      sctx.fillStyle = vgBack;
-      sctx.fillRect(12.6, 2, 2.8, 24);
+      // Quầng nắng vàng tươi mềm dịu
+      const g = sctx.createRadialGradient(14, 14, 0, 14, 14, 12.5);
+      g.addColorStop(0, "rgba(255,255,255,0.98)");
+      g.addColorStop(0.32, "rgba(255,242,168,0.68)");
+      g.addColorStop(0.68, "rgba(255,220,96,0.22)");
+      g.addColorStop(1, "rgba(255,220,96,0)");
+      sctx.fillStyle = g;
+      sctx.fillRect(0, 0, 28, 28);
 
-      const hg = sctx.createLinearGradient(3, 14, 25, 14);
-      hg.addColorStop(0, "rgba(255,252,236,0)");
-      hg.addColorStop(0.5, "rgba(255,255,248,0.96)");
-      hg.addColorStop(1, "rgba(255,252,236,0)");
-      sctx.fillStyle = hg;
-      sctx.fillRect(3, 13.2, 22, 1.6);
-      const vg = sctx.createLinearGradient(14, 3, 14, 25);
-      vg.addColorStop(0, "rgba(255,252,236,0)");
-      vg.addColorStop(0.5, "rgba(255,255,248,0.96)");
-      vg.addColorStop(1, "rgba(255,252,236,0)");
-      sctx.fillStyle = vg;
-      sctx.fillRect(13.2, 3, 1.6, 22);
+      // Ngôi sao 4 cánh ✦ thanh mảnh sắc gọn (lõi trắng tinh + viền ánh vàng tươi rực sáng)
+      sctx.save();
+      sctx.translate(14, 14);
+      sctx.beginPath();
+      sctx.moveTo(0, -11.5);
+      sctx.quadraticCurveTo(0.8, -0.8, 11.5, 0);
+      sctx.quadraticCurveTo(0.8, 0.8, 0, 11.5);
+      sctx.quadraticCurveTo(-0.8, 0.8, -11.5, 0);
+      sctx.quadraticCurveTo(-0.8, -0.8, 0, -11.5);
+      sctx.closePath();
+      sctx.fillStyle = "#FFFFFF";
+      sctx.fill();
+      sctx.strokeStyle = "rgba(255,204,58,0.85)";
+      sctx.lineWidth = 1.05;
+      sctx.stroke();
+      sctx.restore();
+    } else {
+      // Hạt kim sa nhỏ trong veo: lõi trắng sáng + hào quang vàng nắng nhẹ, cực sạch
+      const g = sctx.createRadialGradient(14, 14, 0, 14, 14, 11.5);
+      g.addColorStop(0, "rgba(255,255,255,0.98)");
+      g.addColorStop(0.28, "rgba(255,244,180,0.78)");
+      g.addColorStop(0.58, "rgba(255,214,82,0.34)");
+      g.addColorStop(1, "rgba(255,214,82,0)");
+      sctx.fillStyle = g;
+      sctx.fillRect(0, 0, 28, 28);
+
+      // Chấm sáng trắng tinh ở tâm
+      sctx.fillStyle = "#FFFFFF";
+      sctx.beginPath();
+      sctx.arc(14, 14, 2.2, 0, Math.PI * 2);
+      sctx.fill();
     }
     cabDust.sprites[ck] = sc;
     return sc;
@@ -2373,13 +2382,14 @@ function updateAndDrawCabinetDust(dt) {
     const vFade = Math.sin(Math.min(1, m.t) * Math.PI);
     const rawPulse = 0.5 + 0.5 * Math.sin(cabDust.clock * m.twinkleFreq + m.twinklePhase);
     const alpha = isLightDust
-      ? Math.min(0.92, vFade * (0.42 + 0.52 * rawPulse))
+      ? Math.min(0.95, vFade * (0.34 + 0.62 * rawPulse * rawPulse))
       : Math.min(0.68, vFade * (0.24 + 0.44 * rawPulse));
     if (alpha < 0.04) continue;
 
-    const useStar = m.isStar && rawPulse > (isLightDust ? 0.50 : 0.62);
-    const scaleBoost = isLightDust ? 1.18 : 1.0;
-    const sz = m.r * (useStar ? 8.2 + rawPulse * 3.2 : 6.0 + rawPulse * 3.0) * scaleBoost;
+    const useStar = m.isStar && rawPulse > (isLightDust ? 0.44 : 0.62);
+    const sz = isLightDust
+      ? m.r * (useStar ? 8.8 + rawPulse * 4.2 : 4.2 + rawPulse * 2.4)
+      : m.r * (useStar ? 8.2 + rawPulse * 3.2 : 6.0 + rawPulse * 3.0);
     ctx.globalAlpha = alpha;
     ctx.drawImage(useStar ? spriteStar : spriteDot, px - sz * 0.5, py - sz * 0.5, sz, sz);
   }
@@ -8470,4 +8480,4 @@ document.getElementById("importFileInput").addEventListener("change", async (e) 
     showToast("File sao lưu không hợp lệ hoặc quá nặng với RAM trình duyệt.");
   }
 });
-/* tusach-tabs-v40 */
+/* tusach-tabs-v41 */

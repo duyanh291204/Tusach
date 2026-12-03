@@ -1865,6 +1865,7 @@ function renderBookGroupSwitch() {
           `<button type="button" class="${normVN(filters.bookGroup) === normVN(c) ? "active" : ""}" data-group="${esc(c)}" title="${esc(c)}">${esc(c)}</button>`
       )
       .join("");
+  if (typeof rebuildGroupCenterCache === "function") rebuildGroupCenterCache();
   if (typeof nori !== "undefined" && typeof getGroupCenterX === "function") {
     nori.activeGroup = filters.bookGroup;
     nori.targetX = getGroupCenterX(filters.bookGroup);
@@ -2175,14 +2176,18 @@ document.addEventListener(
   (e) => {
     const target = e.target.closest(PRESS_SELECTOR);
     if (!target || target.disabled) return;
+
+    // Chỉ mở khoá AudioContext im lặng trên iOS (KHÔNG phát tiếng ở pointerdown để lúc cuộn trang không bị kêu bừa!)
+    ensureAudioCtx();
+
+    // Không gắn class .is-pressed / timer 90ms lên thanh ngăn kệ dưới chân Nori để tránh repaint giữa lúc mèo xuất phát!
+    if (target.closest("#bookGroupSwitch")) return;
+
     if (activePressedEl && activePressedEl !== target) {
       activePressedEl.classList.remove("is-pressed");
     }
     activePressedEl = target;
     target.classList.add("is-pressed");
-
-    // Chỉ mở khoá AudioContext im lặng trên iOS (KHÔNG phát tiếng ở pointerdown để lúc cuộn trang không bị kêu bừa!)
-    ensureAudioCtx();
 
     // Kích hoạt tia sáng / cầu vồng lướt qua ĐÚNG 1 quyển đang chạm (không bị lan sang quyển khác)
     const sheenTarget = target.matches(".book-card, .vol-card")
@@ -8520,4 +8525,4 @@ function openImageLightbox(imgSrc, caption, onBack = null, opts = null) {
     }
   });
 }
-/* tusach-core-v30 */
+/* tusach-core-v31 */

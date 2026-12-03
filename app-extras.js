@@ -197,22 +197,35 @@ const nori = {
   particles: [],
 };
 
+let _groupCenterCache = new Map();
+let _groupCenterCacheW = 0;
+
+function rebuildGroupCenterCache() {
+  _groupCenterCache.clear();
+  if (!bookGroupSwitchEl) return;
+  const btns = bookGroupSwitchEl.querySelectorAll("button[data-group]");
+  const w = nori.w || bookGroupSwitchEl.clientWidth || 340;
+  _groupCenterCacheW = w;
+  for (let i = 0; i < btns.length; i++) {
+    const b = btns[i];
+    const g = b.dataset.group;
+    const key = g === "all" ? "all" : normVN(g);
+    const cx = b.offsetWidth > 0 ? b.offsetLeft + b.offsetWidth * 0.5 : ((i + 0.5) / Math.max(1, btns.length)) * w;
+    _groupCenterCache.set(key, cx);
+  }
+}
+
 function getGroupCenterX(groupName) {
   const w = nori.w || 340;
+  const targetKey = groupName === "all" ? "all" : normVN(groupName);
+  if (_groupCenterCache.size > 0 && _groupCenterCacheW === w && _groupCenterCache.has(targetKey)) {
+    return _groupCenterCache.get(targetKey);
+  }
   if (bookGroupSwitchEl) {
-    const btns = [...bookGroupSwitchEl.querySelectorAll("button[data-group]")];
-    const targetKey = groupName === "all" ? "all" : normVN(groupName);
-    const idx = btns.findIndex((b) =>
-      targetKey === "all" ? b.dataset.group === "all" : normVN(b.dataset.group) === targetKey
-    );
-    const hit = idx >= 0 ? btns[idx] : btns[0];
-    if (hit && hit.offsetWidth > 0) {
-      return hit.offsetLeft + hit.offsetWidth * 0.5;
-    }
-    if (btns.length > 0) {
-      const safeIdx = idx >= 0 ? idx : 0;
-      return ((safeIdx + 0.5) / btns.length) * w;
-    }
+    rebuildGroupCenterCache();
+    if (_groupCenterCache.has(targetKey)) return _groupCenterCache.get(targetKey);
+    const firstVal = _groupCenterCache.values().next().value;
+    if (typeof firstVal === "number") return firstVal;
   }
   const totalCols = (typeof getBookCategories === "function" ? getBookCategories().length : 3) + 1;
   return (0.5 / Math.max(1, totalCols)) * w;
@@ -279,6 +292,7 @@ function resizeCatCanvas() {
   nori.dpr = nextDpr;
   catCanvas.width = pxW;
   catCanvas.height = pxH;
+  rebuildGroupCenterCache();
   nori.targetX = getGroupCenterX(nori.activeGroup);
   if (prevW > 40) {
     nori.x = Math.max(22, Math.min(nori.w - 22, (nori.x / prevW) * nori.w));
@@ -376,10 +390,10 @@ function checkNoriBudgetMood() {
 
 function onNoriTabSwitch(groupName) {
   if (state.catEnabled === false) return;
-  if (typeof ensureCatLoop === "function") ensureCatLoop();
-  // Reset mốc thời gian khung hình để frame đầu tiên lúc xuất phát luôn chuẩn 16ms, không bị nhảy dt=40ms từ chế độ ngồi nghỉ!
-  lastCatFrame = performance.now() - 16;
+  // Reset lastCatFrame = 0 để frame đầu tiên của rAF luôn bước chuẩn 16ms, không bị lệch đồng hồ performance.now() vs rAF ts!
+  lastCatFrame = 0;
   lastCatDraw = 0;
+  const wasMoving = nori.state === "walk" || nori.state === "run";
   const now = performance.now();
   const prevAt = nori.lastSwitchAt;
   const prevGroup = nori.activeGroup;
@@ -459,8 +473,12 @@ function onNoriTabSwitch(groupName) {
     }
   } else {
     nori.state = "walk";
-    nori.squashV = 2.2;
+    nori.squashV = 2.0;
   }
+  if (!wasMoving) {
+    nori.gait = 0;
+  }
+  if (typeof ensureCatLoop === "function") ensureCatLoop();
 }
 
 // Chạm nhanh -> nhảy làm biểu cảm + kêu "mew~" | Giữ tay (>260ms) -> xoa đầu "prrr-mew~" thả tim liên tục!
@@ -644,8 +662,8 @@ function updateNoriPhysics(dt) {
     }
   } else if (nori.state === "walk" || nori.state === "run") {
     const stageW = Math.max(320, nori.w || 340);
-    const walkSpd = Math.max(320, stageW * 0.78);
-    const stopVxThresh = Math.max(120, walkSpd * 0.42);
+    const walkSpd = Math.max(280, stageW * 0.62);
+    const stopVxThresh = Math.max(110, walkSpd * 0.42);
     if (dist <= 2.2 && Math.abs(nori.vx) < stopVxThresh) {
       const wasRunning = nori.state === "run";
       nori.x = nori.targetX;
@@ -664,12 +682,12 @@ function updateNoriPhysics(dt) {
     } else {
       nori.dir = dx >= 0 ? 1 : -1;
       const boost = Math.min(1, Math.max(0, (nori.switchTimes.length - 2) / 4));
-      const runSpd = Math.max(480, stageW * 1.12) + boost * Math.max(160, stageW * 0.26);
+      const runSpd = Math.max(440, stageW * 0.96) + boost * Math.max(150, stageW * 0.22);
       const maxSpd = nori.state === "run" ? runSpd : walkSpd;
-      const brakeDist = Math.max(42, stageW * 0.065);
-      const arriveFactor = Math.min(1, Math.max(0.36, Math.pow(dist / brakeDist, 0.68)));
+      const brakeDist = Math.max(46, stageW * 0.07);
+      const arriveFactor = Math.min(1, Math.max(0.32, Math.pow(dist / brakeDist, 0.72)));
       const desiredVx = nori.dir * maxSpd * arriveFactor;
-      nori.vx = smooth(nori.vx, desiredVx, 18);
+      nori.vx = smooth(nori.vx, desiredVx, 13.5);
       const stepX = nori.vx * dt;
       if (Math.abs(stepX) >= dist) {
         nori.x = nori.targetX;
@@ -678,7 +696,7 @@ function updateNoriPhysics(dt) {
         nori.x += stepX;
       }
       const prevStepTick = Math.floor(nori.gait / 2.6);
-      nori.gait += dt * (nori.state === "run" ? 24 : 20);
+      nori.gait += dt * (nori.state === "run" ? 22 : 18.5);
       const nextStepTick = Math.floor(nori.gait / 2.6);
       if (nextStepTick > prevStepTick && Math.abs(nori.vx) > 35) {
         SFX.catRunStep(nori.state === "run");
@@ -1638,7 +1656,7 @@ function catLoop(ts) {
   const isActiveAnim = nori.state !== "idle" || nori.expr !== "none" || nori.particles.length > 0 || Math.abs(nori.hopY) > 0.2 || nori.isPetting || Math.abs(nori.squash) > 0.008 || Math.abs(nori.squashV) > 0.08 || nori.moveMix > 0.02 || Math.abs(nori.tilt) > 0.008;
   // Khi ngồi nghỉ yên giảm vẽ xuống ~20fps để 0% tranh GPU với kệ sách; khi chạy/chạm giữ trọn 60fps mượt tuyệt đối
   if (!isActiveAnim && ts - lastCatDraw < 48) return;
-  const maxDt = isActiveAnim ? 0.025 : 0.04;
+  const maxDt = (nori.state === "walk" || nori.state === "run") ? 0.020 : isActiveAnim ? 0.025 : 0.04;
   const dt = lastCatFrame ? Math.min(maxDt, Math.max(0.004, (ts - lastCatFrame) / 1000)) : 0.016;
   lastCatFrame = ts;
   lastCatDraw = ts;
@@ -2020,7 +2038,6 @@ document.getElementById("bookGroupSwitch").addEventListener("click", (e) => {
   if (filters.bookGroup === grp) return;
   filters.bookGroup = grp;
   btns.forEach((b) => b.classList.toggle("active", b === btn));
-  syncBookFilterBadge();
   clearTimeout(_groupRenderRaf);
   scheduleAfterNoriMove(() => renderBooks(), 2200);
 });
@@ -8191,4 +8208,4 @@ document.addEventListener(
   },
   { passive: false }
 );
-/* tusach-extras-v37 */
+/* tusach-extras-v38 */
