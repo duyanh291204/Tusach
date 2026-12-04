@@ -7689,6 +7689,267 @@ html[data-surface="emboss"],
 }
 
 
+
+/* 13. Hoàn thiện chi tiết Dập nổi: cài đặt, cắt ảnh, AI Chat, thiếu tập, ảnh thu nhỏ & hover PC */
+[data-surface="emboss"] .surface-col {
+  border-radius: 11px;
+  background: var(--em-well);
+  border: 1px solid var(--em-border);
+  box-shadow:
+    inset 2px 2.5px 6px var(--em-lo),
+    inset -2px -2px 5px var(--em-hi);
+}
+
+[data-surface="emboss"] .surface-col-head {
+  padding-bottom: 5px;
+  border-bottom: 1px solid var(--em-groove-dark);
+  box-shadow: 0 1px 0 var(--em-groove-light);
+  text-shadow: var(--em-txt-emboss);
+}
+
+[data-surface="emboss"] .crumb-bar,
+[data-surface="emboss"] .filter-panel-foot,
+[data-surface="emboss"] .filter-panel-opt-row {
+  border-color: var(--em-groove-dark);
+}
+
+[data-surface="emboss"] .crumb-bar {
+  box-shadow: 0 1px 0 var(--em-groove-light);
+}
+
+[data-surface="emboss"] .sec-pop-sep {
+  background: var(--em-groove-dark);
+  box-shadow: 0 1px 0 var(--em-groove-light);
+}
+
+[data-surface="emboss"] .crop-modal {
+  border-radius: 14px;
+  background: var(--em-page);
+  border: 1px solid var(--em-border);
+  box-shadow: 8px 10px 28px var(--em-lo-deep);
+}
+
+[data-surface="emboss"] .crop-controls {
+  background: var(--em-page);
+  border-top: 1px solid var(--em-groove-dark);
+  box-shadow: inset 0 1px 0 var(--em-groove-light);
+}
+
+[data-surface="emboss"] .missing-strip {
+  border-radius: 10px;
+  background: var(--em-well);
+  border: 1px solid var(--em-border);
+  border-left: 3.5px solid var(--amber);
+  box-shadow:
+    inset 2px 2.5px 6px var(--em-lo),
+    inset -2px -2px 5px var(--em-hi);
+}
+
+[data-surface="emboss"] .missing-chip {
+  border-radius: 7px;
+  background: var(--em-btn);
+  border: 1px solid var(--em-border);
+  box-shadow:
+    2px 2.5px 5px var(--em-lo),
+    -1.5px -1.5px 4px var(--em-hi);
+}
+
+[data-surface="emboss"] .missing-chip:active,
+[data-surface="emboss"] .missing-chip.is-pressed {
+  transform: scale(0.98) !important;
+  filter: none !important;
+  box-shadow:
+    inset 2px 2px 4px var(--em-lo),
+    inset -1.5px -1.5px 3px var(--em-hi) !important;
+}
+
+[data-surface="emboss"] .qc-status-box {
+  border-radius: 10px;
+  background: var(--em-well);
+  border: 1px solid var(--em-border);
+  border-left: 3.5px solid var(--em-accent-dot);
+  box-shadow:
+    inset 2px 2px 5px var(--em-lo),
+    inset -1.5px -1.5px 4px var(--em-hi);
+}
+
+[data-surface="emboss"] .qc-status-box.ok {
+  border-left-color: var(--forest);
+}
+
+[data-surface="emboss"] .qc-status-box.err {
+  border-left-color: var(--danger);
+}
+
+[data-surface="emboss"] .ai-prompt-pre {
+  border-radius: 9px;
+  background: var(--em-well);
+  border: 1px solid var(--em-border);
+  box-shadow:
+    inset 2px 2.5px 6px var(--em-lo),
+    inset -2px -2px 5px var(--em-hi);
+}
+
+[data-surface="emboss"] .qc-mini-in {
+  border-radius: 7px !important;
+  background: var(--em-well) !important;
+  border: 1px solid var(--em-border) !important;
+  box-shadow: inset 1.5px 2px 4px var(--em-lo) !important;
+}
+
+[data-surface="emboss"] .pin-cov-item {
+  border-radius: 10px;
+  border: 1px solid transparent;
+}
+
+[data-surface="emboss"] .pin-cov-item.active {
+  background: var(--em-active-bg);
+  border-color: var(--em-accent-dot);
+  box-shadow:
+    inset 2px 2px 5px var(--em-lo),
+    inset -1.5px -1.5px 4px var(--em-hi);
+}
+
+[data-surface="emboss"] .pin-cov-box,
+[data-surface="emboss"] .cover-preview,
+[data-surface="emboss"] .merch-preview,
+[data-surface="emboss"] .merch-thumb,
+[data-surface="emboss"] .sec-thumb,
+[data-surface="emboss"] .news-thumb,
+[data-surface="emboss"] .ambient-cover {
+  padding: 3px;
+  border-radius: 9px;
+  background: var(--em-card);
+  border: 1px solid var(--em-border);
+  box-shadow:
+    2.5px 3.5px 7px var(--em-lo),
+    -2px -2px 5px var(--em-hi),
+    inset 1px 1px 0 var(--em-hi);
+}
+
+[data-surface="emboss"] .pin-cov-box img,
+[data-surface="emboss"] .cover-preview img,
+[data-surface="emboss"] .merch-preview img,
+[data-surface="emboss"] .merch-thumb img,
+[data-surface="emboss"] .sec-thumb img,
+[data-surface="emboss"] .ambient-cover img {
+  border-radius: 6px;
+}
+
+[data-surface="emboss"] .row-pos-editor {
+  border-radius: 11px;
+  background: var(--em-well);
+  border: 1px solid var(--em-border);
+  box-shadow:
+    inset 2px 2.5px 6px var(--em-lo),
+    inset -2px -2px 5px var(--em-hi);
+}
+
+[data-surface="emboss"] .row-pos-preview {
+  border-radius: 9px;
+  border: 1px solid var(--em-border);
+  box-shadow: 2.5px 3px 7px var(--em-lo);
+}
+
+[data-surface="emboss"] .bai-item {
+  border-radius: 10px;
+  padding: 3px;
+  background: var(--em-card);
+  border: 1px solid var(--em-border);
+  box-shadow:
+    2.5px 3.5px 7px var(--em-lo),
+    -2px -2px 5px var(--em-hi);
+}
+
+[data-surface="emboss"] .bai-thumb-wrap {
+  border-radius: 7px;
+}
+
+[data-surface="emboss"] .bai-tag-row {
+  background: transparent;
+  border-top: none;
+  padding-top: 4px;
+}
+
+[data-surface="emboss"] .icon-btn.undo-ready {
+  border-radius: 9px;
+  background: var(--em-cta-bg);
+  color: var(--em-cta-ink);
+  border-color: var(--em-cta-border);
+  box-shadow:
+    2.5px 3px 6px var(--em-lo-deep),
+    -1.5px -1.5px 4px var(--em-hi);
+}
+
+[data-surface="emboss"] .progress-track {
+  height: 10px;
+  border-radius: 99px;
+  background: var(--em-well);
+  border: 1px solid var(--em-border);
+  box-shadow:
+    inset 2px 2px 5px var(--em-lo-deep),
+    inset -1.5px -1.5px 3px var(--em-hi);
+}
+
+[data-surface="emboss"] .progress-fill {
+  border-radius: 99px;
+  background: var(--em-cta-bg);
+}
+
+[data-surface="emboss"] .cabinet-handle {
+  width: 4.5px;
+  border-radius: 99px;
+  background: var(--em-cta-bg);
+  box-shadow: 1px 1.5px 4px var(--em-lo-deep);
+}
+
+[data-theme="dark"][data-surface="emboss"] .cabinet-item.is-front,
+[data-theme="midnight"][data-surface="emboss"] .cabinet-item.is-front {
+  border-color: var(--em-border);
+  box-shadow: 0 10px 22px rgba(0, 0, 0, 0.56);
+}
+
+[data-theme="dark"][data-surface="emboss"] .cabinet-item.is-selected,
+[data-theme="midnight"][data-surface="emboss"] .cabinet-item.is-selected {
+  border-color: var(--em-accent-dot);
+  box-shadow: 0 12px 26px rgba(0, 0, 0, 0.64), 0 0 0 1.5px var(--em-accent-dot);
+}
+
+[data-surface="emboss"] .toast-undo-btn {
+  border-radius: 7px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  [data-surface="emboss"] .book-card:hover .book-cover {
+    border-color: var(--em-accent-dot);
+    box-shadow:
+      5px 7px 14px var(--em-lo-deep),
+      -3px -3px 8px var(--em-hi),
+      inset 1px 1px 0 var(--em-hi);
+    transform: translateY(-2px);
+  }
+  [data-surface="emboss"] .book-row:hover,
+  [data-surface="emboss"] .gift-group-card:hover,
+  [data-surface="emboss"] .section-card:hover,
+  [data-surface="emboss"] .vol-card:hover,
+  [data-surface="emboss"] .vol-compact-cell:hover,
+  [data-surface="emboss"] .merch-card:hover {
+    border-color: var(--em-border);
+    box-shadow:
+      5px 6px 13px var(--em-lo-deep),
+      -3px -3px 8px var(--em-hi),
+      inset 1px 1px 0 var(--em-hi);
+    transform: translateY(-1px);
+  }
+  [data-surface="emboss"] .bar-row.is-clickable:hover {
+    background: var(--em-well);
+    box-shadow:
+      inset 1.5px 1.5px 4px var(--em-lo),
+      inset -1px -1px 3px var(--em-hi);
+  }
+}
+
+
 /* ----------------------------------------------------------------------------
    12B. KIỂU 3 — MANGA STUDIO / BÓNG CỨNG PHÍM CƠ (LỘT XÁC TOÀN BỘ APP)
    - Nền giấy chấm bi screentone cực nhẹ (pure CSS, 0 lag)
@@ -8634,6 +8895,316 @@ html[data-surface="manga"],
   padding: 2px 6px 6px 2px;
 }
 
+
+/* 13. Hoàn thiện chi tiết Bóng cứng: Tủ kính 3D comic, Cài đặt, Cắt ảnh, AI Chat, Thiếu tập & Hover PC */
+[data-surface="manga"] .surface-col {
+  border-radius: 6px;
+  background: var(--mg-bg);
+  border: 2px solid var(--mg-ink);
+  box-shadow: 3px 3px 0 var(--mg-sh);
+}
+
+[data-surface="manga"] .surface-col-head {
+  color: var(--ink);
+  border-bottom: 1.5px dashed var(--mg-ink);
+  padding-bottom: 5px;
+}
+
+[data-surface="manga"] .crumb-bar,
+[data-surface="manga"] .filter-panel-foot,
+[data-surface="manga"] .filter-panel-opt-row {
+  border-color: var(--mg-ink);
+  border-style: dashed;
+}
+
+[data-surface="manga"] .sec-pop-sep {
+  height: 0;
+  border-top: 1.5px dashed var(--mg-ink);
+  background: transparent;
+}
+
+[data-surface="manga"] .crop-modal {
+  border: 2.5px solid var(--mg-ink);
+  border-radius: 8px;
+  background: var(--mg-page-bg);
+  box-shadow: 6px 6px 0 var(--mg-sh);
+}
+
+[data-surface="manga"] .crop-controls {
+  background: var(--mg-bg);
+  border-top: 2px solid var(--mg-ink);
+}
+
+[data-surface="manga"] .missing-strip {
+  border-radius: 6px;
+  background: var(--mg-sub);
+  border: 2px solid var(--mg-ink);
+  border-left: 5px solid var(--mg-accent-bg);
+  box-shadow: 3px 3px 0 var(--mg-sh);
+}
+
+[data-surface="manga"] .missing-chip {
+  border-radius: 4px;
+  background: var(--mg-bg);
+  border: 1.5px solid var(--mg-ink);
+  box-shadow: 2px 2px 0 var(--mg-sh);
+  font-weight: 700;
+}
+
+[data-surface="manga"] .missing-chip:active,
+[data-surface="manga"] .missing-chip.is-pressed,
+[data-surface="manga"] .date-vol-pill:active,
+[data-surface="manga"] .bai-move-btn:active,
+[data-surface="manga"] .row-pos-reset:active,
+[data-surface="manga"] .cat-color-btn:active {
+  transform: translate(2px, 2px) !important;
+  box-shadow: 0 0 0 var(--mg-sh) !important;
+  filter: none !important;
+}
+
+[data-surface="manga"] .qc-status-box {
+  border-radius: 6px;
+  background: var(--mg-bg);
+  border: 2px solid var(--mg-ink);
+  border-left: 5px solid var(--mg-accent-bg);
+  box-shadow: 3px 3px 0 var(--mg-sh);
+}
+
+[data-surface="manga"] .qc-status-box.ok {
+  border-left-color: var(--mg-bar-green);
+}
+
+[data-surface="manga"] .qc-status-box.err {
+  border-left-color: var(--mg-bar-over);
+}
+
+[data-surface="manga"] .ai-prompt-pre {
+  border-radius: 5px;
+  background: var(--mg-in);
+  border: 1.5px solid var(--mg-ink);
+  box-shadow: 2.5px 2.5px 0 var(--mg-sh);
+}
+
+[data-surface="manga"] .qc-mini-in {
+  border-radius: 4px !important;
+  background: var(--mg-in) !important;
+  border: 1.5px solid var(--mg-ink) !important;
+}
+
+[data-surface="manga"] .pin-cov-item {
+  border-radius: 6px;
+  border: 1.5px solid transparent;
+}
+
+[data-surface="manga"] .pin-cov-item.active {
+  background: var(--mg-accent-bg);
+  border-color: var(--mg-ink);
+  box-shadow: 2.5px 2.5px 0 var(--mg-sh);
+}
+
+[data-surface="manga"] .pin-cov-item.active .pin-cov-lbl {
+  color: var(--mg-accent-ink);
+}
+
+[data-surface="manga"] .pin-cov-box,
+[data-surface="manga"] .cover-preview,
+[data-surface="manga"] .merch-preview,
+[data-surface="manga"] .merch-thumb,
+[data-surface="manga"] .sec-thumb,
+[data-surface="manga"] .news-thumb,
+[data-surface="manga"] .ambient-cover {
+  border-radius: 5px;
+  border: 2px solid var(--mg-ink);
+  box-shadow: 3px 3px 0 var(--mg-sh);
+}
+
+[data-surface="manga"] .row-pos-editor {
+  border-radius: 6px;
+  background: var(--mg-sub);
+  border: 2px solid var(--mg-ink);
+  box-shadow: 3px 3px 0 var(--mg-sh);
+}
+
+[data-surface="manga"] .row-pos-preview {
+  border-radius: 5px;
+  border: 2px solid var(--mg-ink);
+}
+
+[data-surface="manga"] .row-pos-preview .row-bg-cover img {
+  filter: none;
+  transform: none;
+}
+
+[data-surface="manga"] .bai-item {
+  border-radius: 6px;
+  border: 2px solid var(--mg-ink);
+  box-shadow: 3px 3px 0 var(--mg-sh);
+}
+
+[data-surface="manga"] .bai-tag-row {
+  background: var(--mg-bg);
+  border-top: 1.5px solid var(--mg-ink);
+}
+
+[data-surface="manga"] .bai-crop-btn {
+  border-radius: 3px;
+  border: 1.5px solid var(--mg-ink);
+}
+
+[data-surface="manga"] .icon-btn.undo-ready {
+  border-radius: 5px;
+  background: var(--mg-stamp-bg);
+  color: var(--mg-stamp-ink);
+  border: 1.5px solid var(--mg-ink);
+  box-shadow: 2.5px 2.5px 0 var(--mg-sh);
+  font-weight: 700;
+}
+
+[data-surface="manga"] .progress-track {
+  height: 11px;
+  border-radius: 4px;
+  background: var(--mg-in);
+  border: 1.5px solid var(--mg-ink);
+  box-shadow: 2px 2px 0 var(--mg-sh);
+}
+
+[data-surface="manga"] .progress-fill {
+  background-color: var(--mg-accent-bg);
+  background-image: repeating-linear-gradient(
+    -45deg,
+    rgba(255, 255, 255, 0.20) 0px,
+    rgba(255, 255, 255, 0.20) 5px,
+    transparent 5px,
+    transparent 10px
+  );
+}
+
+/* Tủ kính 3D Comic: cửa kính cel-shaded sọc chéo + tay nắm khối viền mực + khung caption đang chọn */
+[data-surface="manga"] .cabinet-door {
+  background-image:
+    linear-gradient(
+      128deg,
+      transparent 16%,
+      rgba(255, 255, 255, 0.24) 16%,
+      rgba(255, 255, 255, 0.24) 24%,
+      transparent 24%,
+      transparent 28%,
+      rgba(255, 255, 255, 0.16) 28%,
+      rgba(255, 255, 255, 0.16) 31%,
+      transparent 31%
+    ),
+    linear-gradient(145deg, rgba(255, 251, 241, 0.30) 0%, rgba(242, 226, 190, 0.18) 100%);
+  border: 1.5px solid var(--mg-ink);
+  box-shadow: none;
+}
+
+[data-theme="dark"][data-surface="manga"] .cabinet-door,
+[data-theme="midnight"][data-surface="manga"] .cabinet-door {
+  background-image:
+    linear-gradient(
+      128deg,
+      transparent 16%,
+      rgba(255, 255, 255, 0.12) 16%,
+      rgba(255, 255, 255, 0.12) 24%,
+      transparent 24%,
+      transparent 28%,
+      rgba(255, 255, 255, 0.08) 28%,
+      rgba(255, 255, 255, 0.08) 31%,
+      transparent 31%
+    ),
+    linear-gradient(145deg, rgba(28, 26, 24, 0.50) 0%, rgba(12, 16, 24, 0.44) 100%);
+  border: 1.5px solid var(--mg-ink);
+}
+
+[data-surface="manga"] .cabinet-handle {
+  width: 6px;
+  height: 40px;
+  border-radius: 3px;
+  background: var(--mg-accent-bg);
+  border: 1.5px solid var(--mg-ink);
+  box-shadow: 2px 2px 0 var(--mg-sh);
+}
+
+[data-surface="manga"] .cabinet-edge-grip span {
+  width: 5.5px;
+  border-radius: 3px;
+  background: var(--mg-accent-bg);
+  border: 1.5px solid var(--mg-ink);
+  box-shadow: 2px 2px 0 var(--mg-sh);
+}
+
+[data-theme="dark"][data-surface="manga"] .cabinet-item.is-front,
+[data-theme="midnight"][data-surface="manga"] .cabinet-item.is-front {
+  border: 2px solid var(--mg-ink);
+  box-shadow: 3.5px 3.5px 0 var(--mg-sh);
+}
+
+[data-theme="dark"][data-surface="manga"] .cabinet-item.is-selected,
+[data-theme="midnight"][data-surface="manga"] .cabinet-item.is-selected {
+  border: 2.5px solid var(--mg-accent-bg);
+  box-shadow: 4px 4px 0 var(--mg-sh);
+}
+
+[data-surface="manga"] .cabinet-selected-line:not(.is-hidden) {
+  padding: 6px 12px;
+  border-radius: 5px;
+  background: var(--mg-bg);
+  color: var(--ink);
+  border: 2px solid var(--mg-ink);
+  box-shadow: 3px 3px 0 var(--mg-sh);
+  font-weight: 600;
+}
+
+[data-surface="manga"] .cabinet-selected-line .cab-sel-name {
+  color: var(--mg-accent-bg);
+  font-weight: 800;
+}
+
+[data-surface="manga"] .gift-group-card.has-bg-cover .tag {
+  background: var(--mg-sub);
+  border-color: var(--mg-ink);
+  color: var(--ink);
+}
+
+[data-surface="manga"] .gift-group-card.has-bg-cover .tag-accent {
+  background: var(--mg-accent-bg);
+  border-color: var(--mg-ink);
+  color: var(--mg-accent-ink);
+}
+
+[data-surface="manga"] .toast-undo-btn {
+  border: 1.5px solid var(--mg-ink);
+  background: var(--mg-accent-bg);
+  color: var(--mg-accent-ink);
+  border-radius: 4px;
+  box-shadow: 1.5px 1.5px 0 var(--mg-sh);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  [data-surface="manga"] .book-card:hover .book-cover {
+    border-color: var(--mg-ink);
+    box-shadow:
+      2.5px 2.5px 0 var(--mg-paper-edge),
+      5.5px 5.5px 0 var(--mg-sh);
+    transform: translate(-1px, -1.5px);
+  }
+  [data-surface="manga"] .book-row:hover,
+  [data-surface="manga"] .gift-group-card:hover,
+  [data-surface="manga"] .section-card:hover,
+  [data-surface="manga"] .vol-card:hover,
+  [data-surface="manga"] .vol-compact-cell:hover,
+  [data-surface="manga"] .merch-card:hover {
+    border-color: var(--mg-ink);
+    box-shadow: 5px 5px 0 var(--mg-sh);
+    transform: translate(-1px, -1px);
+  }
+  [data-surface="manga"] .bar-row.is-clickable:hover {
+    background: var(--mg-sub);
+    border-radius: 5px;
+  }
+}
+
+
 /* ----------------------------------------------------------------------------
    12C. KIỂU 0 (MẶC ĐỊNH) — KÍNH LÕM QUANG HỌC CAO CẤP (OPTICAL CONCAVE GLASS)
    - Quang học gương lõm chuẩn: lòng trên hút bóng nhẹ, gờ đáy phản quang sáng (caustic crescent)
@@ -9447,6 +10018,247 @@ html[data-surface="glass"],
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.25),
     0 10px 28px rgba(0, 0, 0, 0.32);
+}
+
+
+
+/* 12. Hoàn thiện chi tiết Kính lõm: Cài đặt, Cắt ảnh, AI Chat, Thiếu tập, Biểu đồ, Ảnh thu nhỏ & Hover/Active */
+[data-surface="glass"] .surface-col {
+  border-radius: 13px;
+  background: var(--gl-well-bg);
+  border: 1px solid var(--gl-well-border);
+  box-shadow: var(--gl-well-shadow);
+}
+
+[data-surface="glass"] .surface-col-head {
+  padding-bottom: 5px;
+  border-bottom: 1px solid var(--gl-chrome-border);
+}
+
+[data-surface="glass"] .surface-col-list button {
+  border-radius: 10px;
+}
+
+[data-surface="glass"] .crumb-bar,
+[data-surface="glass"] .filter-panel-foot,
+[data-surface="glass"] .filter-panel-opt-row {
+  border-color: var(--gl-chrome-border);
+}
+
+[data-surface="glass"] .sec-pop-sep {
+  background: var(--gl-chrome-border);
+}
+
+[data-surface="glass"] .crop-modal {
+  border-radius: 16px;
+  background: var(--gl-pop-bg);
+  -webkit-backdrop-filter: blur(18px) saturate(1.4);
+  backdrop-filter: blur(18px) saturate(1.4);
+  border: 1px solid var(--gl-card-border);
+  box-shadow:
+    inset 0 1px 0 var(--gl-rim-hi),
+    0 22px 52px rgba(0, 0, 0, 0.36);
+}
+
+[data-surface="glass"] .crop-controls {
+  background: transparent;
+  border-top: 1px solid var(--gl-chrome-border);
+}
+
+[data-surface="glass"] .missing-strip {
+  border-radius: 13px;
+  background: var(--gl-well-bg);
+  border: 1px solid var(--gl-well-border);
+  border-left: 3px solid var(--amber);
+  box-shadow: var(--gl-well-shadow);
+}
+
+[data-surface="glass"] .missing-chip {
+  border-radius: 99px;
+  background: var(--gl-btn-bg);
+  border: 1px solid var(--gl-btn-border);
+  box-shadow: var(--gl-btn-shadow);
+}
+
+[data-surface="glass"] .qc-status-box {
+  border-radius: 13px;
+  background: var(--gl-card-bg);
+  border: 1px solid var(--gl-card-border);
+  border-left: 3px solid var(--accent);
+  box-shadow: var(--gl-card-shadow);
+}
+
+[data-surface="glass"] .qc-status-box.ok {
+  border-left-color: var(--forest);
+}
+
+[data-surface="glass"] .qc-status-box.err {
+  border-left-color: var(--danger);
+}
+
+[data-surface="glass"] .ai-prompt-pre {
+  border-radius: 11px;
+  background: var(--gl-well-bg);
+  border: 1px solid var(--gl-well-border);
+  box-shadow: var(--gl-well-shadow);
+}
+
+[data-surface="glass"] .qc-mini-in {
+  border-radius: 9px !important;
+  background: var(--gl-well-bg) !important;
+  border: 1px solid var(--gl-well-border) !important;
+  box-shadow: var(--gl-well-shadow) !important;
+}
+
+[data-surface="glass"] .pin-cov-item {
+  border-radius: 12px;
+  border: 1px solid transparent;
+}
+
+[data-surface="glass"] .pin-cov-item.active {
+  background: var(--gl-pill-bg);
+  border-color: var(--gl-pill-border);
+  box-shadow: var(--gl-pill-shadow);
+}
+
+[data-surface="glass"] .pin-cov-item.active .pin-cov-lbl {
+  color: var(--gl-pill-ink);
+}
+
+[data-surface="glass"] .pin-cov-box,
+[data-surface="glass"] .cover-preview,
+[data-surface="glass"] .merch-preview,
+[data-surface="glass"] .merch-thumb,
+[data-surface="glass"] .sec-thumb,
+[data-surface="glass"] .news-thumb,
+[data-surface="glass"] .ambient-cover {
+  border-radius: 11px;
+  border: 1px solid var(--gl-card-border);
+  box-shadow:
+    inset 0 1px 0 var(--gl-rim-hi),
+    0 5px 14px rgba(0, 0, 0, 0.16);
+}
+
+[data-surface="glass"] .row-pos-editor {
+  border-radius: 13px;
+  background: var(--gl-well-bg);
+  border: 1px solid var(--gl-well-border);
+  box-shadow: var(--gl-well-shadow);
+}
+
+[data-surface="glass"] .row-pos-preview {
+  border-radius: 11px;
+  border: 1px solid var(--gl-card-border);
+}
+
+[data-surface="glass"] .bai-item {
+  border-radius: 11px;
+  border: 1px solid var(--gl-card-border);
+  box-shadow: var(--gl-btn-shadow);
+}
+
+[data-surface="glass"] .bai-tag-row {
+  background: var(--gl-card-bg);
+  border-top: 1px solid var(--gl-chrome-border);
+}
+
+[data-surface="glass"] .btn-danger {
+  border-radius: 11px;
+}
+
+[data-surface="glass"] .cat-mgr-btn.is-del {
+  border-radius: 8px;
+}
+
+[data-surface="glass"] .icon-btn.undo-ready {
+  border-radius: 99px;
+  box-shadow: var(--gl-btn-shadow), 0 0 10px var(--gl-accent-glow);
+}
+
+[data-surface="glass"] .shelf-section-title {
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--gl-chrome-border);
+}
+
+[data-surface="glass"] .cabinet-item {
+  border-radius: 14px;
+}
+
+[data-surface="glass"] .cabinet-handle {
+  width: 4.5px;
+  border-radius: 99px;
+  background: var(--gl-pill-bg);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.8),
+    0 2px 6px rgba(0, 0, 0, 0.38);
+}
+
+[data-surface="glass"] .bar-track,
+[data-surface="glass"] .progress-track {
+  height: 12px;
+  border-radius: 99px;
+  background: var(--gl-well-bg);
+  border: 1px solid var(--gl-well-border);
+  box-shadow: var(--gl-well-shadow);
+}
+
+[data-surface="glass"] .bar-fill,
+[data-surface="glass"] .progress-fill {
+  border-radius: 99px;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.56),
+    inset 0 -1.5px 2px rgba(0, 0, 0, 0.22);
+}
+
+[data-surface="glass"] .toast-undo-btn {
+  border-radius: 99px;
+}
+
+/* Phản hồi bấm thấu kính lõm mượt tay, không làm xỉn màu thủy tinh */
+[data-surface="glass"] .btn:not(.btn-primary):active,
+[data-surface="glass"] .btn:not(.btn-primary).is-pressed,
+[data-surface="glass"] .icon-btn:active,
+[data-surface="glass"] .icon-btn.is-pressed,
+[data-surface="glass"] .chip:not(.active):active,
+[data-surface="glass"] .chip:not(.active).is-pressed,
+[data-surface="glass"] .ck-btn:not(.active):active,
+[data-surface="glass"] .preset-chip:active,
+[data-surface="glass"] .missing-chip:active {
+  transform: scale(0.96) !important;
+  filter: none !important;
+  box-shadow: var(--gl-well-shadow) !important;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  [data-surface="glass"] .book-card:hover .book-cover {
+    border-color: var(--gl-pill-border);
+    box-shadow:
+      0 10px 24px rgba(38, 26, 12, 0.22),
+      0 2px 6px rgba(38, 26, 12, 0.10);
+    transform: translateY(-2px);
+  }
+  [data-theme="dark"][data-surface="glass"] .book-card:hover .book-cover,
+  [data-theme="midnight"][data-surface="glass"] .book-card:hover .book-cover {
+    border-color: var(--gl-pill-border);
+    box-shadow:
+      0 12px 28px rgba(0, 0, 0, 0.56),
+      0 0 0 1px var(--gl-rim-hi);
+    transform: translateY(-2px);
+  }
+  [data-surface="glass"] .book-row:hover,
+  [data-surface="glass"] .gift-group-card:hover,
+  [data-surface="glass"] .section-card:hover,
+  [data-surface="glass"] .vol-card:hover,
+  [data-surface="glass"] .vol-compact-cell:hover,
+  [data-surface="glass"] .merch-card:hover {
+    border-color: var(--gl-pill-border);
+    transform: translateY(-1.5px);
+  }
+  [data-surface="glass"] .bar-row.is-clickable:hover {
+    background: var(--gl-btn-bg);
+    box-shadow: var(--gl-btn-shadow);
+    border-radius: 10px;
+  }
 }
 
 
@@ -12873,825 +13685,6 @@ html[data-surface="lotr"],
 }
 
 
-/* ============================================================================
-   12G. KIỂU 7 — GỐM LÌ (MATTE CERAMIC PEBBLE · CLAYMORPHISM SỨ MỜ BẮC ÂU)
-   - Hoạt động đồng bộ trên cả 3 bảng màu gốc:
-     * Giấy ấm  : Sứ cát kem & men đất nung terracotta ấm dịu
-     * Đèn bàn  : Gốm đen nung lì (Matte Charcoal Stoneware — không bóng nhựa)
-     * Xanh đêm : Gốm men lam đá lì (Matte Slate Porcelain)
-   - Khác hẳn Dập nổi (giấy phẳng khắc rãnh): thẻ/nút tách khối dày như viên sỏi,
-     bo góc lớn (16–24px & pill 99px), mặt phồng cong mềm nhẹ, bấm nhún êm tay.
-   ============================================================================ */
-
-[data-surface="ceramic"] {
-  --ce-page: #EFE3CE;
-  --ce-page-grad: linear-gradient(180deg, #F3E9D8 0%, #EBDCC3 100%);
-  --ce-chrome: rgba(246, 238, 224, 0.90);
-  --ce-card: linear-gradient(170deg, #FCF7EE 0%, #F1E4CE 100%);
-  --ce-card-solid: #F7EFE0;
-  --ce-btn: linear-gradient(170deg, #FDF9F2 0%, #F0E3CC 100%);
-  --ce-well: #E4D3B7;
-  --ce-border: rgba(255, 253, 248, 0.78);
-  --ce-border-soft: rgba(148, 112, 70, 0.16);
-  --ce-ink: #34251A;
-  --ce-muted: #7C6550;
-  --ce-accent: #C76947;
-  --ce-accent-bot: #AF5434;
-  --ce-accent-ink: #FFFDF9;
-  --ce-accent-soft: rgba(199, 105, 71, 0.14);
-  --ce-wood-top: #E0BF95;
-  --ce-wood-mid: #CCA372;
-  --ce-wood-bot: #B08454;
-  --ce-niche: linear-gradient(180deg, #E2CFAF 0%, #ECE0CA 100%);
-  --ce-bar-green: linear-gradient(180deg, #52B17E 0%, #3A9364 100%);
-  --ce-bar-warn: linear-gradient(180deg, #E4A63B 0%, #C78722 100%);
-  --ce-bar-over: linear-gradient(180deg, #DC5E4F 0%, #BC4436 100%);
-  --ce-pebble:
-    inset 0 2px 3px rgba(255, 255, 255, 0.88),
-    inset 0 -3px 6px rgba(146, 106, 62, 0.17),
-    0 7px 16px -4px rgba(104, 70, 36, 0.15),
-    0 2px 5px rgba(104, 70, 36, 0.08);
-  --ce-pebble-sm:
-    inset 0 1.5px 2px rgba(255, 255, 255, 0.84),
-    inset 0 -2px 4px rgba(146, 106, 62, 0.15),
-    0 4px 10px -2px rgba(104, 70, 36, 0.13);
-  --ce-pebble-active:
-    inset 0 2px 3px rgba(255, 224, 206, 0.44),
-    inset 0 -3px 6px rgba(108, 36, 16, 0.30),
-    0 5px 12px -2px rgba(176, 82, 50, 0.32);
-  --ce-recess:
-    inset 0 3px 6px rgba(116, 82, 44, 0.19),
-    inset 0 -1.5px 2px rgba(255, 255, 255, 0.68);
-  --bg: var(--ce-page);
-  --surface: var(--ce-card-solid);
-  --surface-2: var(--ce-well);
-  --ink: var(--ce-ink);
-  --muted: var(--ce-muted);
-  --line: var(--ce-border-soft);
-  --line-strong: rgba(148, 112, 70, 0.28);
-  --accent: var(--ce-accent);
-  --active-bg: var(--ce-accent);
-  --active-ink: var(--ce-accent-ink);
-  --active-border: transparent;
-}
-
-/* Đèn bàn: Gốm đen nung lì (Matte Charcoal Stoneware — mịn ấm, né hoàn toàn cảm giác nhựa bóng) */
-[data-theme="dark"][data-surface="ceramic"] {
-  --ce-page: #171514;
-  --ce-page-grad: linear-gradient(180deg, #1B1816 0%, #141211 100%);
-  --ce-chrome: rgba(29, 26, 24, 0.90);
-  --ce-card: linear-gradient(170deg, #2B2724 0%, #211E1B 100%);
-  --ce-card-solid: #26221F;
-  --ce-btn: linear-gradient(170deg, #2E2A26 0%, #23201D 100%);
-  --ce-well: #141210;
-  --ce-border: rgba(255, 242, 226, 0.08);
-  --ce-border-soft: rgba(255, 242, 226, 0.065);
-  --ce-ink: #F2ECE3;
-  --ce-muted: #A69A8C;
-  --ce-accent: #D67A55;
-  --ce-accent-bot: #B8603E;
-  --ce-accent-ink: #1B120C;
-  --ce-accent-soft: rgba(214, 122, 85, 0.18);
-  --ce-wood-top: #4E4034;
-  --ce-wood-mid: #3C3128;
-  --ce-wood-bot: #29211B;
-  --ce-niche: linear-gradient(180deg, #12100F 0%, #1B1816 100%);
-  --ce-bar-green: linear-gradient(180deg, #56B884 0%, #3E9668 100%);
-  --ce-bar-warn: linear-gradient(180deg, #E5AE4A 0%, #C68D2C 100%);
-  --ce-bar-over: linear-gradient(180deg, #E46B5E 0%, #C24D41 100%);
-  --ce-pebble:
-    inset 0 1.5px 2px rgba(255, 242, 226, 0.09),
-    inset 0 -3px 6px rgba(0, 0, 0, 0.44),
-    0 8px 18px -4px rgba(0, 0, 0, 0.56),
-    0 2px 5px rgba(0, 0, 0, 0.34);
-  --ce-pebble-sm:
-    inset 0 1px 2px rgba(255, 242, 226, 0.08),
-    inset 0 -2px 4px rgba(0, 0, 0, 0.38),
-    0 4px 10px -2px rgba(0, 0, 0, 0.46);
-  --ce-pebble-active:
-    inset 0 1.5px 2px rgba(255, 232, 212, 0.34),
-    inset 0 -3px 5px rgba(80, 28, 12, 0.42),
-    0 5px 14px -2px rgba(214, 122, 85, 0.28);
-  --ce-recess:
-    inset 0 3px 7px rgba(0, 0, 0, 0.56),
-    inset 0 -1px 2px rgba(255, 242, 226, 0.06);
-  --line-strong: rgba(255, 242, 226, 0.16);
-}
-
-/* Xanh đêm: Gốm men lam đá lì (Matte Slate Porcelain) */
-[data-theme="midnight"][data-surface="ceramic"] {
-  --ce-page: #0E1624;
-  --ce-page-grad: linear-gradient(180deg, #121D30 0%, #0B121E 100%);
-  --ce-chrome: rgba(22, 34, 54, 0.90);
-  --ce-card: linear-gradient(170deg, #1F2F49 0%, #162338 100%);
-  --ce-card-solid: #1A283F;
-  --ce-btn: linear-gradient(170deg, #223450 0%, #18263D 100%);
-  --ce-well: #0C1422;
-  --ce-border: rgba(216, 236, 255, 0.10);
-  --ce-border-soft: rgba(216, 236, 255, 0.075);
-  --ce-ink: #EAF2FC;
-  --ce-muted: #93A7C4;
-  --ce-accent: #6BA7E8;
-  --ce-accent-bot: #4D89CB;
-  --ce-accent-ink: #08121E;
-  --ce-accent-soft: rgba(107, 167, 232, 0.18);
-  --ce-wood-top: #324663;
-  --ce-wood-mid: #25364E;
-  --ce-wood-bot: #192639;
-  --ce-niche: linear-gradient(180deg, #0B1220 0%, #132035 100%);
-  --ce-bar-green: linear-gradient(180deg, #54C294 0%, #3A9E74 100%);
-  --ce-bar-warn: linear-gradient(180deg, #E8B554 0%, #C89332 100%);
-  --ce-bar-over: linear-gradient(180deg, #EC7069 0%, #CA4F49 100%);
-  --ce-pebble:
-    inset 0 1.5px 2px rgba(218, 238, 255, 0.11),
-    inset 0 -3px 6px rgba(3, 8, 18, 0.48),
-    0 8px 18px -4px rgba(3, 8, 18, 0.58),
-    0 2px 5px rgba(3, 8, 18, 0.36);
-  --ce-pebble-sm:
-    inset 0 1px 2px rgba(218, 238, 255, 0.09),
-    inset 0 -2px 4px rgba(3, 8, 18, 0.42),
-    0 4px 10px -2px rgba(3, 8, 18, 0.48);
-  --ce-pebble-active:
-    inset 0 1.5px 2px rgba(232, 246, 255, 0.36),
-    inset 0 -3px 5px rgba(18, 52, 92, 0.44),
-    0 5px 14px -2px rgba(107, 167, 232, 0.30);
-  --ce-recess:
-    inset 0 3px 7px rgba(3, 8, 18, 0.58),
-    inset 0 -1px 2px rgba(218, 238, 255, 0.07);
-  --line-strong: rgba(216, 236, 255, 0.18);
-}
-
-/* 1. Nền gốm mờ tản sáng êm dịu */
-html[data-surface="ceramic"],
-[data-surface="ceramic"] body {
-  background-color: var(--ce-page);
-  background-image: var(--ce-page-grad);
-  background-attachment: scroll;
-  color: var(--ce-ink);
-}
-
-/* 2. Topbar & Logo dạng viên sỏi gốm bo tròn mềm */
-[data-surface="ceramic"] .topbar {
-  background: var(--ce-chrome);
-  -webkit-backdrop-filter: blur(14px);
-  backdrop-filter: blur(14px);
-  border-bottom: 1px solid var(--ce-border-soft);
-  box-shadow: 0 6px 18px -6px rgba(0, 0, 0, 0.12);
-}
-
-[data-surface="ceramic"] .brand-title {
-  padding: 4px 12px;
-  border-radius: 99px;
-  background: var(--ce-btn);
-  border: 1px solid var(--ce-border);
-  box-shadow: var(--ce-pebble-sm);
-  color: var(--ce-ink);
-  letter-spacing: 0.1em;
-}
-
-[data-surface="ceramic"] .brand-meta {
-  padding: 3px 9px;
-  border-radius: 99px;
-  background: var(--ce-well);
-  border: 1px solid var(--ce-border-soft);
-  box-shadow: var(--ce-recess);
-  color: var(--ce-muted);
-}
-
-/* 3. Bottom Tabbar dạng khay gốm bo tròn đỉnh + tab đang chọn thành viên men nổi */
-[data-surface="ceramic"] .tabbar {
-  background: var(--ce-card);
-  border-top: 1px solid var(--ce-border);
-  border-radius: 22px 22px 0 0;
-  box-shadow:
-    inset 0 2px 3px var(--ce-border),
-    0 -8px 22px -6px rgba(0, 0, 0, 0.14);
-}
-
-[data-surface="ceramic"] .tabbar-inner {
-  height: 58px;
-  padding: 5px 8px;
-  gap: 6px;
-}
-
-[data-surface="ceramic"] .tab-indicator {
-  display: none;
-}
-
-[data-surface="ceramic"] .tab-btn {
-  border-radius: 99px;
-  border: 1px solid transparent;
-  color: var(--ce-muted);
-  transition: transform 0.15s cubic-bezier(0.22, 1, 0.36, 1), background 0.18s ease, box-shadow 0.18s ease, color 0.16s ease;
-}
-
-[data-surface="ceramic"] .tab-btn.active {
-  background: linear-gradient(180deg, var(--ce-accent) 0%, var(--ce-accent-bot) 100%);
-  color: var(--ce-accent-ink);
-  box-shadow: var(--ce-pebble-active);
-  font-weight: 700;
-}
-
-[data-surface="ceramic"] .tab-btn.active svg {
-  stroke: var(--ce-accent-ink);
-  stroke-width: 2;
-}
-
-/* 4. Toàn bộ thẻ lớn, KPI, Panel — Khối gốm dày tách nền, bo góc sâu (18–22px) */
-[data-surface="ceramic"] .kpi-card,
-[data-surface="ceramic"] .gift-kpi,
-[data-surface="ceramic"] .panel,
-[data-surface="ceramic"] .phys-stat,
-[data-surface="ceramic"] .merch-card,
-[data-surface="ceramic"] .news-card,
-[data-surface="ceramic"] .section-card,
-[data-surface="ceramic"] .quick-box,
-[data-surface="ceramic"] .books-filter-panel,
-[data-surface="ceramic"] .empty,
-[data-surface="ceramic"] .book-row:not(.has-bg-cover),
-[data-surface="ceramic"] .gift-group-card:not(.has-bg-cover),
-[data-surface="ceramic"] .drill-item:not(.has-bg-cover),
-[data-surface="ceramic"] .qc-batch-row,
-[data-surface="ceramic"] .mem-export-status,
-[data-surface="ceramic"] .bai-dropzone:not(.is-dragover),
-[data-surface="ceramic"] .concave-subbox,
-[data-surface="ceramic"] .app-dialog-box {
-  border-radius: 20px;
-  background: var(--ce-card);
-  border: 1px solid var(--ce-border);
-  box-shadow: var(--ce-pebble);
-}
-
-[data-surface="ceramic"] .kpi-card,
-[data-surface="ceramic"] .gift-kpi,
-[data-surface="ceramic"] .phys-stat {
-  border-radius: 18px;
-}
-
-[data-surface="ceramic"] .panel-head {
-  padding-bottom: 8px;
-  border-bottom: 1px solid var(--ce-border-soft);
-}
-
-[data-surface="ceramic"] .empty,
-[data-surface="ceramic"] .bai-dropzone:not(.is-dragover) {
-  background: var(--ce-well);
-  border-style: dashed;
-  border-color: var(--line-strong);
-  box-shadow: var(--ce-recess);
-}
-
-[data-surface="ceramic"] .news-card.matched {
-  border-left: 4px solid var(--ce-accent);
-}
-
-[data-surface="ceramic"] .news-gift {
-  border-radius: 14px;
-  background: var(--ce-well);
-  border: 1px solid var(--ce-border-soft);
-  box-shadow: var(--ce-recess);
-}
-
-/* 5. Thanh chuyển mục (Tất cả / Truyện / Sách, Lưới / Dòng / Kệ): Rãnh viên thuốc + nút men đất nung phồng */
-[data-surface="ceramic"] .scope-switch-4,
-[data-surface="ceramic"] .scope-switch-3,
-[data-surface="ceramic"] .scope-switch,
-[data-surface="ceramic"] .seg {
-  padding: 3.5px;
-  gap: 3.5px;
-  border-radius: 99px;
-  background: var(--ce-well);
-  border: 1px solid var(--ce-border-soft);
-  box-shadow: var(--ce-recess);
-  overflow: visible;
-}
-
-[data-surface="ceramic"] .scope-switch-4 button,
-[data-surface="ceramic"] .scope-switch-3 button,
-[data-surface="ceramic"] .scope-switch button,
-[data-surface="ceramic"] .seg button {
-  border-radius: 99px;
-  border: none;
-  background: transparent;
-}
-
-[data-surface="ceramic"] #bookGroupSwitch button,
-[data-surface="ceramic"] .scope-switch-3 button,
-[data-surface="ceramic"] .scope-switch button {
-  height: 30px;
-}
-
-[data-surface="ceramic"] .scope-switch-4 button {
-  height: 29px;
-}
-
-[data-surface="ceramic"] .seg button {
-  height: 24px;
-}
-
-[data-surface="ceramic"] .scope-switch-4 button + button,
-[data-surface="ceramic"] .scope-switch-3 button + button,
-[data-surface="ceramic"] .scope-switch button + button,
-[data-surface="ceramic"] .seg button + button {
-  border-left-color: transparent;
-}
-
-[data-surface="ceramic"] .scope-switch-4 button.active,
-[data-surface="ceramic"] .scope-switch-3 button.active,
-[data-surface="ceramic"] .scope-switch button.active,
-[data-surface="ceramic"] .seg button.active {
-  background: linear-gradient(180deg, var(--ce-accent) 0%, var(--ce-accent-bot) 100%);
-  color: var(--ce-accent-ink);
-  box-shadow: var(--ce-pebble-active);
-  font-weight: 700;
-}
-
-/* 6. Nút bấm, Chip, Tag, Menu & Ô tìm kiếm dạng viên sỏi gốm */
-[data-surface="ceramic"] .icon-btn:not(.undo-ready),
-[data-surface="ceramic"] .btn:not(.btn-primary):not(.btn-danger):not(.is-open):not(.has-active),
-[data-surface="ceramic"] .chip:not(.active),
-[data-surface="ceramic"] .ck-btn:not(.active),
-[data-surface="ceramic"] .preset-chip,
-[data-surface="ceramic"] .check-inline,
-[data-surface="ceramic"] .boxset-hint,
-[data-surface="ceramic"] .vol-compact-cell:not(.is-boxset-cell):not(.is-limited-cell),
-[data-surface="ceramic"] .vol-card:not(.is-boxset-card):not(.is-limited-card),
-[data-surface="ceramic"] .date-vol-pill:not(.selected),
-[data-surface="ceramic"] .date-row-item,
-[data-surface="ceramic"] .books-filter-btn:not(.is-open):not(.has-active),
-[data-surface="ceramic"] .books-view-btn:not(.is-open),
-[data-surface="ceramic"] .view-pop,
-[data-surface="ceramic"] .fab-action,
-[data-surface="ceramic"] .sort-select,
-[data-surface="ceramic"] .cat-mgr-row,
-[data-surface="ceramic"] .cat-mgr-btn:not(.is-del),
-[data-surface="ceramic"] .tag-mgr-chip,
-[data-surface="ceramic"] .cat-color-btn:not(.active),
-[data-surface="ceramic"] .cab-pager,
-[data-surface="ceramic"] .row-pos-ctrl,
-[data-surface="ceramic"] .row-pos-reset,
-[data-surface="ceramic"] .bai-move-btn {
-  border-radius: 99px;
-  background: var(--ce-btn);
-  border: 1px solid var(--ce-border);
-  box-shadow: var(--ce-pebble-sm);
-  color: var(--ce-ink);
-}
-
-[data-surface="ceramic"] .check-inline,
-[data-surface="ceramic"] .boxset-hint,
-[data-surface="ceramic"] .vol-compact-cell:not(.is-boxset-cell):not(.is-limited-cell),
-[data-surface="ceramic"] .vol-card:not(.is-boxset-card):not(.is-limited-card),
-[data-surface="ceramic"] .date-row-item,
-[data-surface="ceramic"] .view-pop,
-[data-surface="ceramic"] .cat-mgr-row,
-[data-surface="ceramic"] .cat-color-btn:not(.active),
-[data-surface="ceramic"] .cab-pager,
-[data-surface="ceramic"] .row-pos-ctrl {
-  border-radius: 16px;
-}
-
-[data-surface="ceramic"] .btn-primary,
-[data-surface="ceramic"] .chip.active,
-[data-surface="ceramic"] .ck-btn.active,
-[data-surface="ceramic"] .books-filter-btn.is-open,
-[data-surface="ceramic"] .books-filter-btn.has-active,
-[data-surface="ceramic"] .books-view-btn.is-open,
-[data-surface="ceramic"] .cat-color-btn.active,
-[data-surface="ceramic"] .view-pop button.active {
-  border-radius: 99px;
-  background: linear-gradient(180deg, var(--ce-accent) 0%, var(--ce-accent-bot) 100%);
-  color: var(--ce-accent-ink);
-  border: 1px solid transparent;
-  box-shadow: var(--ce-pebble-active);
-  font-weight: 700;
-}
-
-[data-surface="ceramic"] .cat-color-btn.active {
-  border-radius: 16px;
-}
-
-[data-surface="ceramic"] .btn-danger,
-[data-surface="ceramic"] .cat-mgr-btn.is-del {
-  border-radius: 99px;
-  background: var(--ce-btn);
-  color: var(--danger);
-  border: 1px solid rgba(200, 75, 60, 0.35);
-  box-shadow: var(--ce-pebble-sm);
-}
-
-[data-surface="ceramic"] .tag,
-[data-surface="ceramic"] .status-cycle {
-  border-radius: 99px;
-  padding-left: 8px;
-  padding-right: 8px;
-}
-
-[data-surface="ceramic"] .search-input,
-[data-surface="ceramic"] .search-wrap .search-input {
-  border-radius: 99px;
-  background: var(--ce-well);
-  border: 1px solid var(--ce-border-soft);
-  box-shadow: var(--ce-recess);
-}
-
-[data-surface="ceramic"] .field input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),
-[data-surface="ceramic"] .field select,
-[data-surface="ceramic"] .field textarea,
-[data-surface="ceramic"] .bulk-textarea,
-[data-surface="ceramic"] .app-dialog-input {
-  border-radius: 16px;
-  background: var(--ce-well);
-  border: 1px solid var(--ce-border-soft);
-  box-shadow: var(--ce-recess);
-}
-
-[data-surface="ceramic"] .search-input:focus,
-[data-surface="ceramic"] .search-wrap .search-input:focus,
-[data-surface="ceramic"] .field input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):focus,
-[data-surface="ceramic"] .field select:focus,
-[data-surface="ceramic"] .field textarea:focus,
-[data-surface="ceramic"] .bulk-textarea:focus,
-[data-surface="ceramic"] .app-dialog-input:focus {
-  border-color: var(--ce-accent);
-  box-shadow: var(--ce-recess), 0 0 0 2px var(--ce-accent-soft);
-}
-
-/* Nút FAB (+) tròn phồng men đất nung */
-[data-surface="ceramic"] .fab-main {
-  width: 52px;
-  height: 52px;
-  border-radius: 99px;
-  background: linear-gradient(180deg, var(--ce-accent) 0%, var(--ce-accent-bot) 100%);
-  color: var(--ce-accent-ink);
-  border: 1px solid rgba(255, 255, 255, 0.25);
-  box-shadow: var(--ce-pebble-active), 0 10px 22px -4px rgba(0, 0, 0, 0.28);
-}
-
-[data-surface="ceramic"] .view-pop {
-  padding: 6px;
-  box-shadow: var(--ce-pebble), 0 14px 30px -6px rgba(0, 0, 0, 0.22);
-}
-
-[data-surface="ceramic"] .view-pop button {
-  border-radius: 99px;
-}
-
-/* 7. CHẾ ĐỘ LƯỚI & DÒNG — KHUNG GỐM BO TRÒN DÀY + TEM MEN ĐẤT NUNG */
-[data-surface="ceramic"] .book-grid {
-  gap: 14px 12px;
-  padding: 4px 4px 8px;
-}
-
-[data-surface="ceramic"] .book-cover {
-  padding: 5px;
-  border-radius: 18px;
-  background: var(--ce-card);
-  border: 1px solid var(--ce-border);
-  box-shadow: var(--ce-pebble);
-}
-
-[data-surface="ceramic"] .book-cover img,
-[data-surface="ceramic"] .book-cover .typo-cover {
-  border-radius: 13px;
-}
-
-[data-surface="ceramic"] .book-cover::before,
-[data-surface="ceramic"] .book-cover::after {
-  inset: 5px;
-  border-radius: 13px;
-}
-
-[data-surface="ceramic"] .cover-badge {
-  bottom: 10px;
-  right: 10px;
-  border-radius: 99px;
-  background: var(--ce-card-solid);
-  color: var(--ce-ink);
-  border: 1px solid var(--ce-border);
-  box-shadow: var(--ce-pebble-sm);
-}
-
-[data-surface="ceramic"] .hanko-full,
-[data-surface="ceramic"] .hanko-inline {
-  border-radius: 99px;
-  background: linear-gradient(180deg, var(--ce-accent) 0%, var(--ce-accent-bot) 100%);
-  color: var(--ce-accent-ink);
-  border: 1px solid rgba(255, 255, 255, 0.30);
-  box-shadow: var(--ce-pebble-active);
-}
-
-[data-surface="ceramic"] .hanko-full {
-  top: 10px;
-  left: 10px;
-  padding: 2.5px 8px;
-}
-
-[data-surface="ceramic"] .vol-card:not(.is-boxset-card):not(.is-limited-card) {
-  padding: 5px;
-  border-radius: 18px;
-}
-
-[data-surface="ceramic"] .vol-card:not(.is-boxset-card):not(.is-limited-card) .vol-card-media {
-  border-radius: 13px;
-  border-bottom: none;
-}
-
-[data-surface="ceramic"] .book-list,
-[data-surface="ceramic"] .merch-list,
-[data-surface="ceramic"] .news-list,
-[data-surface="ceramic"] .drill-list {
-  gap: 12px;
-  padding: 4px 4px 8px;
-}
-
-[data-surface="ceramic"] .book-row.has-bg-cover,
-[data-surface="ceramic"] .gift-group-card.has-bg-cover,
-[data-surface="ceramic"] .drill-item.has-bg-cover {
-  border-radius: 22px;
-  padding: 17px 17px;
-  background: var(--ce-card);
-  border: 1px solid var(--ce-border);
-  box-shadow: var(--ce-pebble);
-}
-
-[data-surface="ceramic"] .book-row.has-bg-cover::after,
-[data-surface="ceramic"] .gift-group-card.has-bg-cover::after,
-[data-surface="ceramic"] .drill-item.has-bg-cover::after {
-  display: none;
-}
-
-[data-surface="ceramic"] .has-bg-cover .row-bg-cover {
-  inset: 5px;
-  border-radius: 17px;
-}
-
-/* 8. CHẾ ĐỘ KỆ SÁCH — HỘC GỐM BẮC ÂU BO TRÒN DÀY + VÁN GỖ BO MÉP + GÁY BO MỀM */
-[data-surface="ceramic"] .shelf-bookcase {
-  display: flex;
-  flex-direction: column;
-}
-
-[data-surface="ceramic"] .shelf-wrap {
-  gap: 14px;
-}
-
-[data-surface="ceramic"] .shelf-unit {
-  padding: 7px;
-  border-radius: 24px;
-  background: var(--ce-card);
-  border: 1px solid var(--ce-border);
-  box-shadow: var(--ce-pebble);
-}
-
-[data-surface="ceramic"] .shelf-plank-top {
-  display: none;
-}
-
-[data-surface="ceramic"] .shelf-bay-cavity {
-  border-radius: 18px 18px 0 0;
-  background: var(--ce-niche);
-  box-shadow: var(--ce-recess);
-}
-
-[data-surface="ceramic"] .shelf-bay-meta.is-floating {
-  padding: 9px 10px 4px;
-}
-
-[data-surface="ceramic"] .shelf-bay-meta.is-floating span:first-child {
-  padding: 2.5px 10px;
-  border-radius: 99px;
-  background: var(--ce-btn);
-  border: 1px solid var(--ce-border);
-  box-shadow: var(--ce-pebble-sm);
-  color: var(--ce-ink);
-  font-size: 10px;
-}
-
-[data-surface="ceramic"] .shelf-plank {
-  height: 15px;
-  border-radius: 0 0 18px 18px;
-  background: linear-gradient(180deg, var(--ce-wood-top) 0%, var(--ce-wood-mid) 52%, var(--ce-wood-bot) 100%);
-  border: none;
-  border-top: 1px solid rgba(255, 250, 240, 0.32);
-  box-shadow:
-    inset 0 2px 2px rgba(255, 250, 240, 0.32),
-    inset 0 -2px 4px rgba(40, 22, 8, 0.24);
-}
-
-[data-surface="ceramic"] .shelf-spine-main {
-  border-radius: 11px 11px 4px 4px;
-  border: 1px solid var(--ce-border-soft);
-  border-bottom: none;
-  box-shadow:
-    inset 2px 0 3px rgba(255, 255, 255, 0.24),
-    inset -2px 0 4px rgba(0, 0, 0, 0.18),
-    0 3px 7px rgba(0, 0, 0, 0.16);
-}
-
-[data-surface="ceramic"] .shelf-spine-main::after {
-  display: none;
-}
-
-[data-surface="ceramic"] .sp-top-cap {
-  background: var(--ce-card);
-  color: var(--ce-ink);
-  border-bottom: 1px solid var(--ce-border-soft);
-  box-shadow: none;
-}
-
-[data-surface="ceramic"] .sp-vol-box {
-  border-radius: 99px;
-  background: var(--ce-card-solid);
-  color: var(--ce-ink);
-  border: 1px solid var(--ce-border);
-  box-shadow: var(--ce-pebble-sm);
-}
-
-/* 9. TỦ KÍNH 3D (QUÀ & ĐỒ) — LỒNG GỐM BO TRÒN DÀY + CỬA KÍNH MỜ */
-[data-surface="ceramic"] .cabinet-frame {
-  border-radius: 26px;
-  padding: 12px 12px 15px;
-  background: var(--ce-card);
-  border: 1px solid var(--ce-border);
-  box-shadow: var(--ce-pebble);
-}
-
-[data-surface="ceramic"] .cabinet-stage {
-  border-radius: 18px;
-  border: 1px solid var(--ce-border-soft);
-  box-shadow: var(--ce-recess);
-}
-
-[data-surface="ceramic"] .cabinet-door {
-  border-radius: 14px;
-}
-
-[data-surface="ceramic"] .cabinet-handle {
-  width: 5px;
-  border-radius: 99px;
-  background: linear-gradient(180deg, var(--ce-accent) 0%, var(--ce-accent-bot) 100%);
-  box-shadow: var(--ce-pebble-sm);
-}
-
-[data-surface="ceramic"] .cabinet-item {
-  border-radius: 16px;
-}
-
-[data-surface="ceramic"] .cabinet-selected-line:not(.is-hidden) {
-  padding: 6px 14px;
-  border-radius: 99px;
-  background: var(--ce-btn);
-  border: 1px solid var(--ce-border);
-  box-shadow: var(--ce-pebble-sm);
-}
-
-/* 10. CHI TIÊU, HẠN MỨC & BIỂU ĐỒ — ỐNG GỐM BO TRÒN PHỒNG ÊM */
-[data-surface="ceramic"] .budget-stage-track {
-  border-radius: 20px;
-  background: var(--ce-well);
-  border: 1px solid var(--ce-border-soft);
-  box-shadow: var(--ce-recess);
-}
-
-[data-surface="ceramic"] .budget-stage-track::after,
-[data-surface="ceramic"] .bar-track::after {
-  display: none;
-}
-
-[data-surface="ceramic"] .budget-stage-fill {
-  border-radius: 18px 8px 8px 18px;
-  background: var(--ce-bar-green);
-  opacity: 0.78;
-  box-shadow:
-    inset 0 2px 3px rgba(255, 255, 255, 0.34),
-    inset 0 -2px 4px rgba(0, 0, 0, 0.16);
-}
-
-[data-surface="ceramic"] .budget-stage-fill.warn {
-  background: var(--ce-bar-warn);
-}
-
-[data-surface="ceramic"] .budget-stage-fill.over {
-  border-radius: 18px;
-  background: var(--ce-bar-over);
-}
-
-[data-surface="ceramic"] .bar-track,
-[data-surface="ceramic"] .progress-track {
-  height: 13px;
-  border-radius: 99px;
-  background: var(--ce-well);
-  border: 1px solid var(--ce-border-soft);
-  box-shadow: var(--ce-recess);
-}
-
-[data-surface="ceramic"] .bar-fill,
-[data-surface="ceramic"] .progress-fill {
-  border-radius: 99px;
-  background: linear-gradient(180deg, var(--ce-accent) 0%, var(--ce-accent-bot) 100%);
-  box-shadow:
-    inset 0 1.5px 2px rgba(255, 255, 255, 0.34),
-    inset 0 -1.5px 3px rgba(0, 0, 0, 0.18);
-}
-
-[data-surface="ceramic"] .missing-strip {
-  border-radius: 16px;
-  background: var(--ce-well);
-  border: 1px solid var(--ce-border-soft);
-  border-left: 4px solid var(--ce-accent);
-  box-shadow: var(--ce-recess);
-}
-
-[data-surface="ceramic"] .missing-chip {
-  border-radius: 99px;
-  background: var(--ce-btn);
-  border: 1px solid var(--ce-border);
-  box-shadow: var(--ce-pebble-sm);
-}
-
-/* 11. Cột chọn Chủ đề, Modal, Dialog & Toast */
-[data-surface="ceramic"] .surface-col {
-  border-radius: 18px;
-  background: var(--ce-well);
-  border: 1px solid var(--ce-border-soft);
-  box-shadow: var(--ce-recess);
-}
-
-[data-surface="ceramic"] .surface-col-list button {
-  border-radius: 99px;
-}
-
-[data-surface="ceramic"] .modal {
-  background: var(--ce-page);
-  border-radius: 26px 26px 0 0;
-  border-top: 1px solid var(--ce-border);
-  box-shadow: 0 -12px 34px rgba(0, 0, 0, 0.24);
-}
-
-@media (min-width: 640px) {
-  [data-surface="ceramic"] .modal {
-    border-radius: 24px;
-    border: 1px solid var(--ce-border);
-    box-shadow: var(--ce-pebble), 0 22px 48px -8px rgba(0, 0, 0, 0.30);
-  }
-}
-
-[data-surface="ceramic"] .modal-head {
-  background: var(--ce-card);
-  border-bottom: 1px solid var(--ce-border-soft);
-  border-radius: 25px 25px 0 0;
-}
-
-@media (min-width: 640px) {
-  [data-surface="ceramic"] .modal-head {
-    border-radius: 23px 23px 0 0;
-  }
-}
-
-[data-surface="ceramic"] .toast {
-  border-radius: 99px;
-  background: linear-gradient(180deg, var(--ce-accent) 0%, var(--ce-accent-bot) 100%);
-  color: var(--ce-accent-ink);
-  border: 1px solid rgba(255, 255, 255, 0.25);
-  box-shadow: var(--ce-pebble-active);
-}
-
-/* Cảm giác bấm nhún mềm kiểu viên sỏi gốm (khác hẳn lún rãnh giấy của Dập nổi) */
-[data-surface="ceramic"] .btn:active,
-[data-surface="ceramic"] .btn.is-pressed,
-[data-surface="ceramic"] .icon-btn:active,
-[data-surface="ceramic"] .icon-btn.is-pressed,
-[data-surface="ceramic"] .chip:active,
-[data-surface="ceramic"] .chip.is-pressed,
-[data-surface="ceramic"] .ck-btn:active,
-[data-surface="ceramic"] .ck-btn.is-pressed,
-[data-surface="ceramic"] .tab-btn:active,
-[data-surface="ceramic"] .tab-btn.is-pressed,
-[data-surface="ceramic"] .fab-main:active {
-  transform: scale(0.95) !important;
-  filter: none !important;
-}
-
-[data-surface="ceramic"] .group-switch-stage {
-  padding-bottom: 6px;
-}
-
-[data-surface="ceramic"] .chip-row {
-  padding: 4px 5px 8px 4px;
-}
-
-[data-surface="ceramic"] .kpi-grid,
-[data-surface="ceramic"] .gift-kpi-row,
-[data-surface="ceramic"] .phys-grid,
-[data-surface="ceramic"] .vol-card-grid,
-[data-surface="ceramic"] .vol-compact-grid,
-[data-surface="ceramic"] .preset-chips,
-[data-surface="ceramic"] .ck-row,
-[data-surface="ceramic"] .cat-color-row {
-  padding: 4px 5px 8px 4px;
-}
-
 /* Bộ chọn Chủ đề chia 2 cột riêng biệt (Phong cách | Phim ảnh) trong Cài đặt */
 .surface-cols {
   display: grid;
@@ -14115,9 +14108,9 @@ html[data-surface="ceramic"],
 
   <div class="toast" id="toast"></div>
   <input type="file" id="importFileInput" accept=".json,application/json" style="display:none" />
-  <script src="./app-core.js?v=44"></script>
-  <script src="./app-tabs.js?v=65"></script>
+  <script src="./app-core.js?v=45"></script>
+  <script src="./app-tabs.js?v=66"></script>
   <script src="./app-extras.js?v=55"></script>
 </body>
 </html>
-<!-- tusach-build-62 -->
+<!-- tusach-build-63 -->

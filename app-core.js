@@ -10,7 +10,7 @@ const TEXT_SHADOW_KEY = "tusach_text_shadow_v1";
 
 const DEFAULT_STATE = {
   theme: "light",
-  uiSurface: "classic", // "classic" | "glass" | "emboss" | "ceramic" | "manga" | "scifi" | "wizard" | "lotr"
+  uiSurface: "classic", // "classic" | "glass" | "emboss" | "manga" | "scifi" | "wizard" | "lotr"
   uiSurfaceExplicit: false,
   fxLevel: "rich", // "rich" | "minimal"
   catEnabled: true,
@@ -523,7 +523,7 @@ function migrateStateData(rawObj) {
     merged.uiSurface = "classic";
     merged.uiSurfaceExplicit = false;
   } else {
-    merged.uiSurface = ["classic", "glass", "emboss", "ceramic", "manga", "scifi", "wizard", "lotr"].includes(rawObj.uiSurface) ? rawObj.uiSurface : "classic";
+    merged.uiSurface = ["classic", "glass", "emboss", "manga", "scifi", "wizard", "lotr"].includes(rawObj.uiSurface) ? rawObj.uiSurface : "classic";
     merged.uiSurfaceExplicit = true;
   }
 
@@ -3418,7 +3418,6 @@ const SURFACE_LIST = [
   { id: "classic", label: "Ban đầu", group: "style" },
   { id: "glass", label: "Kính lõm", group: "style" },
   { id: "emboss", label: "Dập nổi", group: "style" },
-  { id: "ceramic", label: "Gốm lì", group: "style" },
   { id: "manga", label: "Bóng cứng", group: "style" },
   { id: "scifi", label: "Star Wars", group: "movie" },
   { id: "wizard", label: "Harry Potter", group: "movie" },
@@ -8738,4 +8737,4 @@ function openImageLightbox(imgSrc, caption, onBack = null, opts = null) {
     }
   });
 }
-/* tusach-core-v44 */
+/* tusach-core-v45 */

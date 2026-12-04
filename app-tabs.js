@@ -1537,8 +1537,8 @@ function drawClassicCabinetLed(ctx, w, h, isDark, isMid) {
 function buildCabinetStaticBgUrl(themeId, stageW, stageH, surfaceId) {
   const key = themeId || "light";
   const rawSurf = surfaceId || (typeof getUiSurfaceId === "function" ? getUiSurfaceId() : (document.documentElement.getAttribute("data-surface") || "classic"));
-  // Dập nổi (emboss) và Kính lõm (glass) dùng Y HỆT nội thất + đèn LED của bản Ban đầu (classic); Gốm lì (ceramic) dùng hốc vòm gốm riêng
-  const surf = (rawSurf === "scifi" || rawSurf === "manga" || rawSurf === "wizard" || rawSurf === "lotr" || rawSurf === "ceramic") ? rawSurf : "classic";
+  // Dập nổi (emboss) và Kính lõm (glass) dùng Y HỆT nội thất + đèn LED + ánh sáng sàn gương của bản Ban đầu (classic)
+  const surf = (rawSurf === "scifi" || rawSurf === "manga" || rawSurf === "wizard" || rawSurf === "lotr") ? rawSurf : "classic";
   const { w, h } = getCabinetBgDims(stageW, stageH);
   const rawDpr = typeof window !== "undefined" ? (window.devicePixelRatio || 2) : 2;
   const bgDpr = w <= 500 ? Math.min(3, Math.max(2, Math.round(rawDpr))) : 2;
@@ -3672,149 +3672,6 @@ function buildCabinetStaticBgUrl(themeId, stageW, stageH, surfaceId) {
     ctx.fillStyle = penBeam;
     ctx.fill();
     ctx.restore();
-
-    const url = c.toDataURL("image/png");
-    releaseCanvas(c);
-    _cabBgCache.set(cacheKey, url);
-    return url;
-  }
-
-  // =========================================================================
-  // 1B. PHONG CÁCH GỐM LÌ (MATTE CERAMIC PEBBLE — HỐC VÒM SỨ MỜ & ĐĨA GỐM BẮC ÂU)
-  // =========================================================================
-  if (surf === "ceramic") {
-    const cx = w * 0.5;
-    const cp = isDark
-      ? {
-          wallTop: "#1C1A18", wallMid: "#24211E", wallBot: "#181614",
-          nicheTop: "#2E2A26", nicheBot: "#1B1917", nicheRim: "rgba(255, 240, 224, 0.08)",
-          lightCore: "rgba(255, 224, 192, 0.30)", lightMid: "rgba(218, 134, 96, 0.11)",
-          floor0: "#171513", floor1: "#23201D", floor2: "#141210",
-          trayRim: "#3B3530", trayTop: "#2B2723", trayHi: "rgba(255, 240, 224, 0.12)",
-          shadow: "rgba(0, 0, 0, 0.50)",
-        }
-      : isMid
-      ? {
-          wallTop: "#111B2B", wallMid: "#172438", wallBot: "#0F1725",
-          nicheTop: "#20314B", nicheBot: "#121C2D", nicheRim: "rgba(216, 236, 255, 0.10)",
-          lightCore: "rgba(224, 240, 255, 0.28)", lightMid: "rgba(116, 174, 236, 0.11)",
-          floor0: "#0E1624", floor1: "#18263C", floor2: "#0B121E",
-          trayRim: "#2D4160", trayTop: "#1E2E47", trayHi: "rgba(224, 240, 255, 0.14)",
-          shadow: "rgba(4, 10, 20, 0.54)",
-        }
-      : {
-          wallTop: "#E7D7BE", wallMid: "#EFE2CC", wallBot: "#E2CFBA",
-          nicheTop: "#F8F0E2", nicheBot: "#E6D5BC", nicheRim: "rgba(255, 253, 248, 0.72)",
-          lightCore: "rgba(255, 253, 246, 0.76)", lightMid: "rgba(232, 184, 140, 0.22)",
-          floor0: "#D7C2A4", floor1: "#E8D7BE", floor2: "#CEB798",
-          trayRim: "#FBF5EA", trayTop: "#EFE2CE", trayHi: "rgba(255, 255, 255, 0.85)",
-          shadow: "rgba(114, 78, 42, 0.24)",
-        };
-
-    // 1. Nền gốm mờ tản sáng êm dịu
-    const wg = ctx.createLinearGradient(0, 0, 0, fy);
-    wg.addColorStop(0, cp.wallTop);
-    wg.addColorStop(0.55, cp.wallMid);
-    wg.addColorStop(1, cp.wallBot);
-    ctx.fillStyle = wg;
-    ctx.fillRect(0, 0, w, fy);
-
-    // 2. Hốc vòm gốm bo tròn mềm mại kiểu nội thất Bắc Âu
-    const padX = Math.max(18, Math.round(w * 0.08));
-    const nW = w - padX * 2;
-    const nTop = 16;
-    const nRad = Math.min(nW * 0.48, 175);
-    ctx.save();
-    ctx.beginPath();
-    ctx.moveTo(padX, fy + 2);
-    ctx.lineTo(padX, nTop + nRad);
-    ctx.arc(cx, nTop + nRad, nW * 0.5, Math.PI, 0, false);
-    ctx.lineTo(w - padX, fy + 2);
-    ctx.closePath();
-
-    const ng = ctx.createLinearGradient(0, nTop, 0, fy);
-    ng.addColorStop(0, cp.nicheTop);
-    ng.addColorStop(1, cp.nicheBot);
-    ctx.fillStyle = ng;
-    ctx.fill();
-
-    // Bóng lõm mềm bên trong hốc vòm gốm
-    ctx.save();
-    ctx.clip();
-    const innerAo = ctx.createRadialGradient(cx, fy * 0.44, nW * 0.16, cx, fy * 0.48, nW * 0.64);
-    innerAo.addColorStop(0, "rgba(0,0,0,0)");
-    innerAo.addColorStop(0.75, "rgba(0,0,0,0.03)");
-    innerAo.addColorStop(1, cp.shadow);
-    ctx.fillStyle = innerAo;
-    ctx.fillRect(padX, nTop, nW, fy - nTop + 4);
-    ctx.restore();
-
-    ctx.strokeStyle = cp.nicheRim;
-    ctx.lineWidth = 1.6;
-    ctx.stroke();
-    ctx.restore();
-
-    // 3. Ánh sáng studio tản mềm duy nhất từ đỉnh vòm gốm
-    const topL = ctx.createRadialGradient(cx, 12, 8, cx, 36, Math.max(w * 0.56, fy * 0.82));
-    topL.addColorStop(0, cp.lightCore);
-    topL.addColorStop(0.45, cp.lightMid);
-    topL.addColorStop(1, "rgba(0,0,0,0)");
-    ctx.fillStyle = topL;
-    ctx.fillRect(0, 0, w, fy);
-
-    // 4. Sàn gốm lì + Đĩa bệ gốm tròn dày bo mềm ở chính giữa
-    ctx.save();
-    ctx.beginPath();
-    ctx.rect(0, fy, w, fh);
-    ctx.clip();
-    const fg = ctx.createLinearGradient(0, fy, 0, h);
-    fg.addColorStop(0, cp.floor0);
-    fg.addColorStop(0.55, cp.floor1);
-    fg.addColorStop(1, cp.floor2);
-    ctx.fillStyle = fg;
-    ctx.fillRect(0, fy, w, fh);
-
-    const pRx = Math.min(w * 0.36, 152);
-    const pRy = fh * 0.30;
-    const pY = fy + fh * 0.56;
-
-    // Bóng đổ ấm mềm dưới đĩa gốm
-    ctx.fillStyle = cp.shadow;
-    ctx.beginPath();
-    ctx.ellipse(cx, pY + 5, pRx * 1.03, pRy * 1.04, 0, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Thân đĩa gốm tròn dày
-    ctx.fillStyle = cp.trayRim;
-    ctx.beginPath();
-    ctx.ellipse(cx, pY + 2, pRx, pRy, 0, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Mặt trên đĩa gốm lì
-    ctx.fillStyle = cp.trayTop;
-    ctx.beginPath();
-    ctx.ellipse(cx, pY - 2, pRx * 0.96, pRy * 0.90, 0, 0, Math.PI * 2);
-    ctx.fill();
-
-    ctx.strokeStyle = cp.trayHi;
-    ctx.lineWidth = 1.4;
-    ctx.beginPath();
-    ctx.ellipse(cx, pY - 2, pRx * 0.94, pRy * 0.86, 0, Math.PI * 1.08, Math.PI * 1.92);
-    ctx.stroke();
-
-    // Bóng cụm vật phẩm nhẹ trên mặt đĩa gốm
-    const castG = ctx.createRadialGradient(cx, pY - 2, 4, cx, pY - 2, pRx * 0.72);
-    castG.addColorStop(0, cp.shadow);
-    castG.addColorStop(1, "rgba(0,0,0,0)");
-    ctx.fillStyle = castG;
-    ctx.beginPath();
-    ctx.ellipse(cx, pY - 2, pRx * 0.72, pRy * 0.55, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.restore();
-
-    // Viền chân tường mượt
-    ctx.fillStyle = cp.nicheRim;
-    ctx.fillRect(0, fy, w, 1.2);
 
     const url = c.toDataURL("image/png");
     releaseCanvas(c);
@@ -10937,4 +10794,4 @@ document.getElementById("importFileInput").addEventListener("change", async (e) 
     showToast("File sao lưu không hợp lệ hoặc quá nặng với RAM trình duyệt.");
   }
 });
-/* tusach-tabs-v65 */
+/* tusach-tabs-v66 */
