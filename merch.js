@@ -10,7 +10,6 @@ const MERCH_STATUSES = ["Đã có", "Đang săn"];
 
 let cabinetAnimId = null;
 let cabinetIsOpen = false;
-let cabinetHoverTime = 0;
 let cabinetRotY = 0.28;
 let cabinetRotX = -0.14;
 let cabinetVelY = 0;
@@ -2709,7 +2708,13 @@ function getPinnedGiftHuntsForGroup(g) {
     const pNorm = normVN(refTitle);
     const pComp = pNorm.replace(/\s+/g, "");
     if (!pComp || !gComp) return false;
-    return pNorm === gNorm || pComp === gComp || (pComp.length >= 4 && gComp.length >= 4 && (pComp.includes(gComp) || gComp.includes(pComp)));
+    if (pNorm === gNorm || pComp === gComp) return true;
+    const minL = Math.min(pComp.length, gComp.length);
+    const maxL = Math.max(pComp.length, gComp.length);
+    if (minL < 5 || minL / maxL < 0.78) return false;
+    const shorter = pNorm.length <= gNorm.length ? pNorm : gNorm;
+    const longer = pNorm.length <= gNorm.length ? gNorm : pNorm;
+    return (` ${longer} `).includes(` ${shorter} `);
   });
 }
 
@@ -2782,6 +2787,10 @@ function renderMerch() {
   const filteredQty = list.reduce((a, g) => a + getGroupGiftStats(g).qty, 0);
   document.getElementById("merchCountLabel").textContent = `${list.length} bộ có quà · ${filteredQty} quà`;
 
+  stopCabinetOrbit();
+  cabinetActiveStage = null;
+  cabinetActiveSpecs = [];
+
   if (!list.length) {
     container.innerHTML = `
       <div class="empty">
@@ -2801,9 +2810,6 @@ function renderMerch() {
     b.classList.toggle("active", b.dataset.mmode === merchMode)
   );
 
-  stopCabinetOrbit();
-  cabinetActiveStage = null;
-  cabinetActiveSpecs = [];
   if (merchMode === "gallery") {
     const allCards = [];
     list.forEach((g) => {
@@ -3651,6 +3657,7 @@ async function openGiftGroupForm(groupId = null, prefillSeriesId = null) {
       ggPosResetBtn.addEventListener("click", () => {
         isCustomPosY = false;
         const linked = g ? findLinkedSeriesForGiftGroup(g) : null;
+        SFX.filter();
         syncGgPosUI(linked && resolveImg(linked.cover) ? getCoverPosY(linked) : 25);
       });
     }
@@ -3745,6 +3752,7 @@ async function openGiftGroupForm(groupId = null, prefillSeriesId = null) {
       }
       isCustomCover = false;
       setGgPreview("");
+      SFX.del();
       if (undoGgCoverBtn && clearedGgBackup) undoGgCoverBtn.style.display = "";
       showToast("Đã xoá ảnh riêng — sẽ tự đồng bộ theo ảnh bộ truyện nếu có.");
     });
@@ -3757,6 +3765,7 @@ async function openGiftGroupForm(groupId = null, prefillSeriesId = null) {
         clearedGgBackup = "";
         clearedGgWasCustom = false;
         undoGgCoverBtn.style.display = "none";
+        SFX.undo();
         showToast("Đã khôi phục ảnh.");
       });
     }
@@ -4046,7 +4055,7 @@ async function openGiftGroupDetail(groupId, filterStatus = "Tất cả") {
       saveState();
       renderMerch();
       renderSpending();
-      closeModal();
+      closeModal({ silent: true });
       SFX.del();
       showToast(`Đã xoá bộ quà "${g.title}".`, { undoable: true });
     });
@@ -4231,6 +4240,7 @@ async function openGiftItemForm(groupId, giftId = null) {
     clearBtn.addEventListener("click", () => {
       if (currentImage) clearedGiftImgBackup = currentImage;
       setGiftPreview("");
+      SFX.del();
       if (undoGiftImgBtn && clearedGiftImgBackup) undoGiftImgBtn.style.display = "";
       showToast("Đã xoá ảnh quà — bấm 'Hoàn tác ảnh' nếu lỡ tay.");
     });
@@ -4241,6 +4251,7 @@ async function openGiftItemForm(groupId, giftId = null) {
         setGiftPreview(clearedGiftImgBackup);
         clearedGiftImgBackup = "";
         undoGiftImgBtn.style.display = "none";
+        SFX.undo();
         showToast("Đã khôi phục ảnh quà.");
       });
     }
@@ -4311,4 +4322,4 @@ async function openGiftItemForm(groupId, giftId = null) {
     });
   });
 }
-/* tusach-merch-v74 */
+/* tusach-merch-v75 */

@@ -1041,7 +1041,7 @@ if (booksFabBtn) {
     booksFabBtn.setAttribute("aria-expanded", String(next));
   });
 }
-if (booksFabBackdrop) booksFabBackdrop.addEventListener("click", closeBooksFab);
+if (booksFabBackdrop) booksFabBackdrop.addEventListener("click", () => { SFX.close(); closeBooksFab(); });
 
 document.getElementById("bookstoreCheckBtn")?.addEventListener("click", () => {
   SFX.openBook();
@@ -1088,6 +1088,7 @@ if (bookFilterToggleBtn && bookFilterPanel) {
     bookFilterPanel.classList.toggle("open", next);
     bookFilterToggleBtn.classList.toggle("is-open", next);
     bookFilterToggleBtn.setAttribute("aria-expanded", String(next));
+    SFX.filter();
     if (bookViewPop) {
       bookViewPop.classList.remove("open");
       bookViewToggleBtn?.classList.remove("is-open");
@@ -1102,6 +1103,7 @@ if (bookFilterResetBtn) {
     document.querySelectorAll("#bookPubChips .chip").forEach((c) => c.classList.toggle("active", c.dataset.pub === "Tất cả"));
     const sortEl = document.getElementById("bookSortSel");
     if (sortEl) sortEl.value = "recent";
+    SFX.undo();
     syncBookFilterBadge();
     renderBooks();
   });
@@ -1114,6 +1116,7 @@ if (bookViewToggleBtn && bookViewPop) {
     bookViewPop.classList.toggle("open", next);
     bookViewToggleBtn.classList.toggle("is-open", next);
     bookViewToggleBtn.setAttribute("aria-expanded", String(next));
+    SFX.filter();
     if (next && bookFilterPanel) {
       bookFilterPanel.classList.remove("open");
       bookFilterToggleBtn?.classList.remove("is-open");
@@ -1174,6 +1177,7 @@ if (merchFilterResetBtn) {
     filters.merchSort = "recent";
     document.querySelectorAll("#merchPubChips .chip").forEach((c) => c.classList.toggle("active", c.dataset.pub === "Tất cả"));
     if (merchSortSel) merchSortSel.value = "recent";
+    SFX.undo();
     syncMerchFilterBadge();
     renderMerch();
   });
@@ -1217,6 +1221,7 @@ if (newsFilterResetBtn) {
     filters.newsSort = "recent";
     document.querySelectorAll("#newsPubChips .chip").forEach((c) => c.classList.toggle("active", c.dataset.pub === "Tất cả"));
     if (newsSortSel) newsSortSel.value = "recent";
+    SFX.undo();
     syncNewsFilterBadge();
     renderNews();
   });
@@ -1561,11 +1566,36 @@ function updateSettingsBackupDot() {
   });
   if (window.visualViewport) {
     let baseH = window.visualViewport.height;
+    let lastW = window.innerWidth;
+    const isInputFocused = () => {
+      const ae = document.activeElement;
+      if (!ae || !ae.tagName) return false;
+      const tag = ae.tagName.toLowerCase();
+      if (tag === "textarea" || ae.isContentEditable) return true;
+      if (tag === "input") {
+        const tp = (ae.type || "").toLowerCase();
+        return !["checkbox", "radio", "range", "button", "submit", "file", "color"].includes(tp);
+      }
+      return false;
+    };
+    const resetViewportBase = () => {
+      lastW = window.innerWidth;
+      baseH = window.visualViewport.height;
+      if (!isInputFocused()) setKbOpen(false);
+    };
+    window.addEventListener("orientationchange", () => setTimeout(resetViewportBase, 220), { passive: true });
     window.visualViewport.addEventListener("resize", () => {
+      const curW = window.innerWidth;
       const h = window.visualViewport.height;
+      if (Math.abs(curW - lastW) > 40) {
+        lastW = curW;
+        baseH = h;
+        if (!isInputFocused()) setKbOpen(false);
+        return;
+      }
       if (h > baseH) baseH = h;
-      if (baseH - h > 150) setKbOpen(true);
-      else if (baseH - h < 80) setKbOpen(false);
+      if (baseH - h > 150 && isInputFocused()) setKbOpen(true);
+      else if (baseH - h < 80 || !isInputFocused()) setKbOpen(false);
     });
   }
 })();
@@ -1576,11 +1606,11 @@ function updateSettingsBackupDot() {
 if ("serviceWorker" in navigator && location.protocol.indexOf("http") === 0) {
   window.addEventListener("load", () => {
     navigator.serviceWorker
-      .register("./sw.js?v=74", { updateViaCache: "none" })
+      .register("./sw.js?v=75", { updateViaCache: "none" })
       .then((reg) => {
         try { reg.update(); } catch {}
       })
       .catch(() => {});
   });
 }
-/* tusach-cloud-app-v74 */
+/* tusach-cloud-app-v75 */

@@ -7192,8 +7192,8 @@ function ensureBudgetCatLoop() {
           squash: petSq,
           tilt: petTilt,
           earDroop: 0.22 * pm + strainEarVal * (1 - pm),
-          skipHat: pm > 0.35,
-          skipVisor: pm > 0.35,
+          skipHat: true,
+          skipVisor: pm > 0.35 || isDarthVaderNori(),
           showShadow: false,
           extraPass: strainRem > 0.05 ? (mode, pal, outlineCol, rx, ry) => drawStrainPaws(mode, pal, outlineCol, rx, ry, strainRem) : null,
           faceDraw: pm > 0.25 ? drawPettingHappyFace : (c, pal) => (isStrainMode ? drawStrainEffortFace(c, pal, isPullMode ? -1 : 1) : drawFrugalFace(c, pal)),
@@ -7275,7 +7275,7 @@ function ensureBudgetCatLoop() {
             ? -0.10 - (env / 0.22) * 0.06
             : -0.12 * (1 - exitP) * (1 - upStrainMix) + strainSqVal * upStrainMix;
           drawExactNoriBase(ctx, {
-          chiikawaChar: budgetCkChar,
+            chiikawaChar: budgetCkChar,
             x: standX,
             y: standY,
             faceDir: strainFaceDir * upStrainMix,
@@ -7288,6 +7288,8 @@ function ensureBudgetCatLoop() {
               : isStrainMode
               ? 0.22 * (1 - upStrainMix) + strainEarVal * upStrainMix
               : 0.4,
+            skipHat: true,
+            skipVisor: isDarthVaderNori(),
             showShadow: false,
             extraPass: upStrainMix > 0.08 ? (mode, pal, outlineCol, rx, ry) => drawStrainPaws(mode, pal, outlineCol, rx, ry, upStrainMix) : null,
             faceDraw: !isExitingBelly
@@ -7353,6 +7355,8 @@ function ensureBudgetCatLoop() {
           faceDir: 0.36 * blend,
           squash: Math.sin(elapsed * 16) * 0.03 * activeCount,
           earDroop: 0,
+          skipHat: true,
+          skipVisor: isDarthVaderNori(),
           showShadow: false,
           extraPass: (mode, pal, outlineCol, rx, ry) => {
             if (blend < 0.04) return;
@@ -7440,6 +7444,8 @@ function ensureBudgetCatLoop() {
           squash: curSq,
           earDroop: curEarDroop,
           tilt: curTilt,
+          skipHat: true,
+          skipVisor: isDarthVaderNori(),
           showShadow: false,
           extraPass: (mode, pal, outlineCol, rx, ry) => {
             if (strainRem > 0.05) {
@@ -7605,6 +7611,8 @@ function ensureBudgetCatLoop() {
           earDroop: 0.45 + 0.14 * holdMix,
           tilt: (-0.12 + shakeWave * 0.05 * shakeEnv) * holdMix,
           squash: (-0.04 + Math.abs(shakeWave) * 0.03 * shakeEnv) * holdMix,
+          skipHat: true,
+          skipVisor: isDarthVaderNori(),
           showShadow: false,
           extraPass: (mode, pal, outlineCol, rx, ry) => {
             if (holdMix < 0.05) return;
@@ -7740,6 +7748,8 @@ function ensureBudgetCatLoop() {
           y: catY,
           faceDir: 0,
           earDroop: 0,
+          skipHat: !isChiikawaSurface(),
+          skipVisor: isDarthVaderNori(),
           showShadow: false,
           showSaber: true,
           saberSide: 1,
@@ -7764,12 +7774,14 @@ function ensureBudgetCatLoop() {
           squash: pullSqVal,
           earDroop: pullEarVal,
           tilt: pullTiltVal,
+          skipHat: true,
+          skipVisor: isDarthVaderNori(),
           showShadow: false,
           extraPass: (mode, pal, outlineCol, rx, ry) => drawStrainPaws(mode, pal, outlineCol, rx, ry, 1.0),
           faceDraw: (c, pal) => drawStrainEffortFace(c, pal, -1),
         });
-        const billX = catX + Math.sin(pullTiltVal) * 21.5;
-        const billY = catY - Math.cos(pullTiltVal) * 22.8 - pullSqVal * 12;
+        const billX = catX + Math.sin(pullTiltVal) * (isChiikawaSurface() ? 23.0 : 21.5);
+        const billY = catY - Math.cos(pullTiltVal) * (isChiikawaSurface() ? 24.4 : 22.8) - pullSqVal * 12;
         drawThinCashMini(ctx, billX, billY, pullTiltVal * 0.92 + pullHeave * 0.05, propInk, 1.0, 1.0, budgetCat.clock * 5.2);
       } else if (isPushMode) {
         // 50%–~84%: Nori đứng ngay bên phải mép thanh hạn mức, tì cả 2 tay thẳng vào thành thanh đẩy ngược về bên trái, trên đầu vẫn đội tờ tiền mỏng!
@@ -7786,12 +7798,14 @@ function ensureBudgetCatLoop() {
           tilt: pushTiltVal,
           gait: budgetCat.clock * 10,
           moveMix: 0.35 * pushPulse,
+          skipHat: true,
+          skipVisor: isDarthVaderNori(),
           showShadow: false,
           extraPass: (mode, pal, outlineCol, rx, ry) => drawStrainPaws(mode, pal, outlineCol, rx, ry, 1.0),
           faceDraw: (c, pal) => drawStrainEffortFace(c, pal, 1),
         });
-        const billX = catX + Math.sin(pushTiltVal) * 21.5;
-        const billY = catY - Math.cos(pushTiltVal) * 22.8 - pushSqVal * 12;
+        const billX = catX + Math.sin(pushTiltVal) * (isChiikawaSurface() ? 23.0 : 21.5);
+        const billY = catY - Math.cos(pushTiltVal) * (isChiikawaSurface() ? 24.4 : 22.8) - pushSqVal * 12;
         drawThinCashMini(ctx, billX, billY, pushTiltVal * 0.92 - pushPulse * 0.04, propInk, 1.0, 1.0, budgetCat.clock * 4.8);
       } else {
         // >= 100% (TĨNH): Đứng bên trong khoang hạn mức đỏ, đội ví da rỗng mắt rưng rưng
@@ -7800,14 +7814,20 @@ function ensureBudgetCatLoop() {
           x: cx,
           y: groundY,
           earDroop: 0.45,
+          skipHat: true,
+          skipVisor: isDarthVaderNori(),
           showShadow: false,
           showSaber: true,
           saberSide: -1,
           faceDraw: drawTearyBrokeFace,
         });
-        const wx = cx;
-        const wy = groundY - 21.5;
-        drawLeatherWalletMini(ctx, wx, wy, 0, propInk, 1.0, 1);
+        if (isChiikawaSurface()) {
+          drawLeatherWalletMini(ctx, Math.max(14, cx - 22), groundY - 4.2, -0.22, propInk, 0.92, 1);
+        } else {
+          const wx = cx;
+          const wy = groundY - 21.5;
+          drawLeatherWalletMini(ctx, wx, wy, 0, propInk, 1.0, 1);
+        }
       }
     }
 
@@ -8628,4 +8648,4 @@ resizeCatCanvas();
 nori.x = getGroupCenterX(filters.bookGroup || "all");
 nori.targetX = nori.x;
 ensureCatLoop();
-/* tusach-nori-v74 */
+/* tusach-nori-v75 */

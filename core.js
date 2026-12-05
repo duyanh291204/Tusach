@@ -446,7 +446,10 @@ function invalidateImgBlobCache(key = null) {
     const oldUrl = imgBlobUrlCache.get(key);
     if (oldUrl) {
       clearShelfThumbCache(oldUrl);
-      blobUrlToImgRef.delete(oldUrl);
+      if (blobUrlToImgRef.size > 2000) {
+        const firstBlob = blobUrlToImgRef.keys().next().value;
+        if (firstBlob !== undefined) blobUrlToImgRef.delete(firstBlob);
+      }
       if (oldUrl.startsWith("blob:")) {
         try { URL.revokeObjectURL(oldUrl); } catch {}
       }
@@ -503,6 +506,7 @@ function compactImagesInState(obj) {
   const packRef = (val) => {
     if (!val || typeof val !== "string") return "";
     if (blobUrlToImgRef.has(val)) val = blobUrlToImgRef.get(val);
+    if (val.startsWith("blob:")) return "";
     if (val.startsWith("img:")) {
       const key = val.slice(4);
       referencedKeys.add(key);
@@ -994,6 +998,33 @@ function collectReferencedImgKeys(obj) {
   return keys;
 }
 
+async function idbGetThumbsBatch(keys) {
+  const out = {};
+  if (!keys || !keys.length) return out;
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      const db = await openIDB();
+      return await new Promise((resolve, reject) => {
+        const tx = db.transaction(IDB_STORE, "readonly");
+        const store = tx.objectStore(IDB_STORE);
+        keys.forEach((k) => {
+          const req = store.get("th:" + k);
+          req.onsuccess = () => {
+            if (req.result) out[k] = req.result;
+          };
+        });
+        tx.oncomplete = () => resolve(out);
+        tx.onerror = () => reject(tx.error || new Error("IDB thumb batch read error"));
+        tx.onabort = () => reject(tx.error || new Error("IDB thumb batch read abort"));
+      });
+    } catch (err) {
+      resetIDBHandle();
+      if (attempt === 1) return out;
+    }
+  }
+  return out;
+}
+
 async function idbGetImagesBatch(keys) {
   const out = {};
   if (!keys || !keys.length) return out;
@@ -1162,7 +1193,35 @@ async function loadStateAsync() {
       await getAllIdbImgKeysSet();
       const topKeys = [...collectTopLevelImgKeys(state)];
       if (topKeys.length) {
-        await ensureImgKeysLoaded(topKeys);
+        if ((state.bookView || "grid") === "grid") {
+          const seriesCoverKeys = [];
+          const otherTopKeys = [];
+          const sKeySet = new Set();
+          (state.series || []).forEach((s) => {
+            if (typeof s?.cover === "string" && s.cover.startsWith("img:")) {
+              const k = s.cover.slice(4);
+              if (k && !sKeySet.has(k)) {
+                sKeySet.add(k);
+                seriesCoverKeys.push(k);
+              }
+            }
+          });
+          topKeys.forEach((k) => { if (!sKeySet.has(k)) otherTopKeys.push(k); });
+          const thMap = seriesCoverKeys.length ? await idbGetThumbsBatch(seriesCoverKeys) : {};
+          const missingFullKeys = [...otherTopKeys];
+          seriesCoverKeys.forEach((k) => {
+            if (typeof thMap[k] === "string" && thMap[k].startsWith("data:image/")) {
+              setImgThumbBlobCache(k, dataUrlToBlobUrl(thMap[k]));
+            } else {
+              missingFullKeys.push(k);
+            }
+          });
+          if (missingFullKeys.length) {
+            await ensureImgKeysLoaded(missingFullKeys);
+          }
+        } else {
+          await ensureImgKeysLoaded(topKeys);
+        }
       }
       // Nếu state.images còn sót ảnh đã nằm trong IDB thì xả khỏi RAM luôn
       for (const k in state.images) {
@@ -1325,6 +1384,7 @@ window.addEventListener("pagehide", () => {
 });
 
 window.addEventListener("beforeunload", (e) => {
+  flushPendingSave();
   if (pendingSaves > 0) {
     e.preventDefault();
     e.returnValue = "";
@@ -1614,10 +1674,15 @@ async function getStorageHealthDetails() {
 function isBackupOverdue(days = 14) {
   const totalVols = (state?.series || []).reduce((a, s) => a + getAllSeriesVolumes(s).length, 0);
   if (totalVols < 20) return false;
-  const ts = Number(state?.lastBackupTs) || 0;
-  if (!ts) {
-    return !state?.lastBackupAt;
+  let ts = Number(state?.lastBackupTs) || 0;
+  if (!ts && typeof state?.lastBackupAt === "string" && state.lastBackupAt) {
+    const m = state.lastBackupAt.match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+    if (m) {
+      const parsed = new Date(Number(m[3]), Number(m[2]) - 1, Number(m[1])).getTime();
+      if (Number.isFinite(parsed)) ts = parsed;
+    }
   }
+  if (!ts) return true;
   return Date.now() - ts > days * 24 * 60 * 60 * 1000;
 }
 
@@ -1987,7 +2052,6 @@ function resolvePublisherSelectValue(selOrWrap, fallback = "Khác") {
   return saved;
 }
 
-const DEFAULT_DISTRIBUTORS = [];
 
 function getCustomDistributors() {
   const out = [];
@@ -2620,9 +2684,9 @@ function showToast(msg, opts = {}) {
 // HIỆU ỨNG BẤM NÚT RÕ RÀNG TRÊN IPHONE (PRESS + RIPPLE)
 // ============================
 const PRESS_SELECTOR =
-  ".btn, .icon-btn, .chip, .preset-chip, .ck-btn, .missing-chip, .status-cycle, .tab-btn, .seg button, .scope-switch button, .scope-switch-3 button, .scope-switch-4 button, .section-card, .book-card, .book-row, .vol-card, .vol-compact-cell, .gift-group-card";
+  ".btn, .icon-btn, .cat-mgr-btn, .chip, .preset-chip, .ck-btn, .missing-chip, .status-cycle, .tab-btn, .seg button, .scope-switch button, .scope-switch-3 button, .scope-switch-4 button, .section-card, .book-card, .book-row, .vol-card, .vol-compact-cell, .gift-group-card";
 const RIPPLE_SELECTOR =
-  ".btn, .icon-btn, .chip, .preset-chip, .ck-btn, .missing-chip, .status-cycle, .seg button, .scope-switch button, .scope-switch-3 button, .scope-switch-4 button";
+  ".btn, .icon-btn, .cat-mgr-btn, .chip, .preset-chip, .ck-btn, .missing-chip, .status-cycle, .seg button, .scope-switch button, .scope-switch-3 button, .scope-switch-4 button";
 let activePressedEl = null;
 
 function releasePressedEl() {
@@ -2696,7 +2760,7 @@ document.addEventListener("pointerup", releasePressedEl, { passive: true });
 const FILTER_CLICK_SEL =
   ".chip, .preset-chip, .ck-btn, .missing-chip, .seg button, .scope-switch button, .scope-switch-3 button, .scope-switch-4 button";
 const BACK_CLICK_SEL =
-  "#backToSeriesBtn, #backFromSecFormBtn, #backSecBtn, #backBulkBtn, #lbDoneBtn, #backGiftGroupBtn";
+  "#backToSeriesBtn, #backFromSecFormBtn, #backSecBtn, #backBulkBtn, #lbDoneBtn, #backGiftGroupBtn, #appDialogCancelBtn, #cancelSeriesBtn, #cancelBatchBtn, #cancelPinBtn, #cancelGgBtn";
 const SILENT_FALLBACK_SEL =
   "#themeBtn, #undoBtn, #modalCloseBtn, .status-cycle, .tab-btn, .shelf-book-group, #bookGroupSwitch button, [data-sndval]";
 
@@ -2711,8 +2775,18 @@ document.addEventListener("click", (e) => {
     SFX.close();
   } else if (target.matches(FILTER_CLICK_SEL)) {
     SFX.filter();
-  } else if (target.matches(".btn, .icon-btn")) {
+  } else if (target.matches(".btn, .icon-btn, .cat-mgr-btn")) {
     SFX.tap();
+  }
+});
+
+// Phát tiếng giòn nhẹ cho mọi dropdown (<select>) và checkbox/radio chưa có tiếng riêng
+document.addEventListener("change", (e) => {
+  if (performance.now() - lastSfxAt < 110) return;
+  const el = e.target;
+  if (!el || el.disabled) return;
+  if (el.tagName === "SELECT" || (el.tagName === "INPUT" && (el.type === "checkbox" || el.type === "radio"))) {
+    SFX.filter();
   }
 });
 
@@ -2720,7 +2794,7 @@ document.addEventListener("click", (e) => {
 // HỆ THỐNG ÂM THANH CỐ ĐỊNH TỪNG MỤC (100% KHÔNG RANDOM · KHÔNG CHỒNG TIẾNG)
 // - Bộ đệm nhiễu cố định bằng PRNG có seed -> bấm 100 lần kêu chuẩn y hệt nhau
 // - Mỗi mục (4 Tab, Mở sách, Rút kệ, Lọc chip, Lưu, Đóng, Xoá, Chụp bìa) có âm thanh riêng
-// - Tuỳ chỉnh độc lập từng mục trong Cài đặt
+// - Cố định âm sắc chuẩn xác cho từng khu vực theo FIXED_SOUND_MAP
 // ============================
 let audioCtx = null;
 let lastSfxAt = 0;
@@ -2883,8 +2957,8 @@ function getSectionVoice(sectionKey) {
   return FIXED_SOUND_MAP[sectionKey] || "marble";
 }
 
-function ensureAudioCtx() {
-  if (!isSoundOn()) return null;
+function ensureAudioCtx(force = false) {
+  if (!force && !isSoundOn()) return null;
   try {
     const Ctor = window.AudioContext || window.webkitAudioContext;
     if (!Ctor) return null;
@@ -2908,7 +2982,7 @@ function ensureAudioCtx() {
 // Mở khoá AudioContext chắc chắn trên iOS Safari ngay khi chạm lần đầu và tự suspend() khi ẩn app để tiết kiệm pin
 ["touchstart", "touchend", "pointerdown", "click"].forEach((ev) => {
   document.addEventListener(ev, () => {
-    if (audioCtx && audioCtx.state !== "running" && !document.hidden && isSoundOn()) {
+    if (audioCtx && audioCtx.state !== "running" && !document.hidden) {
       audioCtx.resume().catch(() => {});
     }
   }, { passive: true, capture: true });
@@ -3252,6 +3326,7 @@ const SFX = {
 
   // Báo lỗi
   error() {
+    if (!isSoundOn()) return;
     markSfx();
     playModalResonance({
       f1: 230, f2: 145, bodyDur: 0.038, gain: 0.15, wave: "triangle",
@@ -4116,10 +4191,12 @@ function _openAppDialogInternal({ mode = "confirm", title = "Xác nhận", messa
     };
 
     const onOk = () => {
+      if (performance.now() - lastSfxAt >= 110) SFX.tap();
       if (mode === "prompt") finish(inpEl.value);
       else finish(true);
     };
     const onCancel = () => {
+      if (performance.now() - lastSfxAt >= 110) SFX.close();
       if (mode === "prompt") finish(null);
       else finish(false);
     };
@@ -4401,7 +4478,7 @@ function closeModal(opts = null) {
   modalDirtyGuardFn = null;
   lastModalCloseAt = performance.now();
   if (!(opts && opts.fromPopstate)) _popModalHistoryIfNeeded();
-  if (modalBackdrop.classList.contains("open") && !modalBackdrop.classList.contains("closing")) SFX.close();
+  if (!(opts && opts.silent) && modalBackdrop.classList.contains("open") && !modalBackdrop.classList.contains("closing")) SFX.close();
   if (typeof currentModalCleanup === "function") {
     try { currentModalCleanup(); } catch {}
     currentModalCleanup = null;
@@ -4454,6 +4531,7 @@ document.addEventListener("keydown", (e) => {
   const imgOv = document.querySelector(".form-img-overlay");
   if (imgOv) {
     e.preventDefault();
+    SFX.close();
     imgOv.remove();
     return;
   }
@@ -4811,6 +4889,7 @@ function openImageCropper(file, opts = {}) {
 
         titleEl.textContent = title;
         backdrop.classList.add("open");
+        SFX.open();
 
         let aspect = defaultRatio; // 0 = gốc (giữ tỷ lệ gốc của ảnh)
         let rotation = 0;          // 0, 90, 180, 270
@@ -4990,6 +5069,7 @@ function openImageCropper(file, opts = {}) {
           zoom = 1;
           panX = 0;
           panY = 0;
+          SFX.filter();
           syncRatioBtns();
           computeGeometry();
           drawStage();
@@ -5000,6 +5080,7 @@ function openImageCropper(file, opts = {}) {
           zoom = 1;
           panX = 0;
           panY = 0;
+          SFX.filter();
           computeGeometry();
           drawStage();
         };
@@ -5051,14 +5132,16 @@ function openImageCropper(file, opts = {}) {
         };
 
         const onCancel = () => {
+          SFX.close();
           cleanup();
           resolve(null);
         };
 
         const onUseOrig = async () => {
+          SFX.pop();
           cleanup();
           try {
-            const orig = await compressImageFile(file, 760, 1140, 0.85);
+            const orig = await compressImageFile(file, maxW, maxH, quality);
             resolve(opts.returnMeta ? { dataUrl: orig, cropMeta: null } : orig);
           } catch {
             resolve(null);
@@ -5107,6 +5190,7 @@ function openImageCropper(file, opts = {}) {
             maxH,
             quality,
           };
+          SFX.shutter();
           cleanup();
           resolve(opts.returnMeta ? { dataUrl, cropMeta } : dataUrl);
         };
@@ -5263,4 +5347,4 @@ function addBatchVolumesToSection(section, { from, to, priceMode, coverInput, pa
   }
   return count;
 }
-/* tusach-core-v74 */
+/* tusach-core-v75 */

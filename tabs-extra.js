@@ -54,16 +54,32 @@ function findMatchingSeriesByTitle(rawTitle) {
   });
   if (hit) return hit;
 
-  // 3. Khớp gần đúng (chứa nhau hoặc bỏ 's' cuối)
-  if (cleanCompact.length >= 4) {
+  // 3. Khớp gần đúng an toàn theo ranh giới từ & tỷ lệ độ dài (tránh gộp nhầm Shin↔Shingeki hay Dragonball↔Dragonball Super)
+  const isSafeFuzzyTitle = (aNorm, bNorm) => {
+    if (!aNorm || !bNorm) return false;
+    const aComp = aNorm.replace(/\s+/g, "");
+    const bComp = bNorm.replace(/\s+/g, "");
+    if (aComp === bComp) return true;
+    const minLen = Math.min(aComp.length, bComp.length);
+    const maxLen = Math.max(aComp.length, bComp.length);
+    if (minLen < 5) return false;
+    if (aComp + "s" === bComp || bComp + "s" === aComp) return true;
+    if (minLen / maxLen < 0.78) return false;
+    const shorter = aNorm.length <= bNorm.length ? aNorm : bNorm;
+    const longer = aNorm.length <= bNorm.length ? bNorm : aNorm;
+    if (!(` ${longer} `).includes(` ${shorter} `)) return false;
+    const extra = (` ${longer} `).replace(` ${shorter} `, " ").trim();
+    if (/\b(super|novel|gaiden|part|phan|movie|movies|zero|next|shippuden|boruto|gt|z|re|ii|iii|iv|2|3|4|special|artbook|fanbook|databook|spin)\b/.test(extra)) {
+      return false;
+    }
+    return true;
+  };
+  if (cleanCompact.length >= 5) {
     hit = state.series.find((s) => {
       const st = normVN(s.title);
-      const stCompact = st.replace(/\s+/g, "");
-      if (stCompact.length >= 4 && (stCompact.includes(cleanCompact) || cleanCompact.includes(stCompact))) {
-        return true;
-      }
-      const aliases = (s.aliases || "").split(",").map((a) => normVN(a).replace(/\s+/g, "")).filter(Boolean);
-      return aliases.some((a) => a.length >= 4 && (a.includes(cleanCompact) || cleanCompact.includes(a)));
+      if (isSafeFuzzyTitle(st, clean)) return true;
+      const aliases = (s.aliases || "").split(",").map((a) => normVN(a)).filter(Boolean);
+      return aliases.some((a) => isSafeFuzzyTitle(a, clean));
     });
     if (hit) return hit;
   }
@@ -446,9 +462,9 @@ function parseAiChatPayload(rawText) {
     const normPD = normalizePublisherDistributor(
       it.publisher || matchedS?.publisher || "",
       it.distributor || matchedS?.distributor || "",
-      matchedS?.publisher || getSafeDefaultPublisher()
+      matchedS?.publisher || "Khác"
     );
-    const publisher = normPD.publisher || getSafeDefaultPublisher();
+    const publisher = normPD.publisher || "Khác";
     const distributor = normPD.distributor || "";
     const pubDistFixed = Boolean(normPD.fixed);
     const category = normalizeBookCategory(it.category, matchedS?.category || "Truyện");
@@ -734,11 +750,6 @@ function openAiPasteModal(initialText = "", initialMode = "shelf") {
   });
 }
 
-// Alias giữ tương thích nếu có chỗ nào gọi tên cũ
-function openQuickCoverModal() {
-  openAiPasteModal();
-}
-
 function openAiPasteConfirmModal(items, rawSourceText = "", orderMeta = null, sourceMode = "shelf") {
   const last = { ...DEFAULT_STATE.lastEntry, ...(state.lastEntry || {}) };
   const om = orderMeta || items?.orderMeta || null;
@@ -956,9 +967,21 @@ function openAiPasteConfirmModal(items, rawSourceText = "", orderMeta = null, so
         const cSel = body.querySelector(`#aicat_${idx}`);
         if (tIn) tIn.value = sObj.title || "";
         if (aIn && !aIn.value.trim() && sObj.author) aIn.value = sObj.author;
-        if (pSel && sObj.publisher) pSel.value = findCanonicalPublisher(sObj.publisher);
-        if (dSel && sObj.distributor) dSel.value = findCanonicalDistributor(sObj.distributor);
-        if (cSel && sObj.category) cSel.value = normalizeBookCategory(sObj.category, "Truyện");
+        if (pSel && sObj.publisher) {
+          const pVal = findCanonicalPublisher(sObj.publisher);
+          if (![...pSel.options].some((o) => o.value === pVal)) pSel.add(new Option(pVal, pVal));
+          pSel.value = pVal;
+        }
+        if (dSel && sObj.distributor) {
+          const dVal = findCanonicalDistributor(sObj.distributor);
+          if (dVal && ![...dSel.options].some((o) => o.value === dVal)) dSel.add(new Option(`NPH: ${dVal}`, dVal));
+          dSel.value = dVal;
+        }
+        if (cSel && sObj.category) {
+          const cVal = normalizeBookCategory(sObj.category, "Truyện");
+          if (![...cSel.options].some((o) => o.value === cVal)) cSel.add(new Option(cVal, cVal));
+          cSel.value = cVal;
+        }
       });
     });
 
@@ -972,6 +995,8 @@ function openAiPasteConfirmModal(items, rawSourceText = "", orderMeta = null, so
 
     const globalDiscEl = body.querySelector("#aiGlobalDiscIn");
     const getGlobalDisc = () => Math.min(100, Math.max(0, Number(globalDiscEl?.value) || 0));
+    const allocatedLastVolDelta = new Map();
+    let _refreshOrderSummary = () => {};
 
     const syncItemCkUI = (idx) => {
       const cpEl = body.querySelector(`#aicp_${idx}`);
@@ -1021,14 +1046,17 @@ function openAiPasteConfirmModal(items, rawSourceText = "", orderMeta = null, so
         btn.addEventListener("click", () => {
           const pct = Number(btn.dataset.aickPct);
           const cp = String(cpEl.value || "").trim() !== "" ? Math.max(0, Math.round(Number(cpEl.value) || 0)) : (last.coverPrice || 35000);
+          allocatedLastVolDelta.delete(i);
           ckEl.value = String(pct);
           ppEl.value = String(Math.round(cp * (1 - pct / 100)));
           SFX.filter();
           syncItemCkUI(i);
+          _refreshOrderSummary();
         });
       });
 
       ckEl.addEventListener("input", () => {
+        allocatedLastVolDelta.delete(i);
         const raw = String(ckEl.value || "").trim();
         if (raw === "") {
           ppEl.value = "";
@@ -1038,9 +1066,11 @@ function openAiPasteConfirmModal(items, rawSourceText = "", orderMeta = null, so
           ppEl.value = String(Math.round(cp * (1 - pct / 100)));
         }
         syncItemCkUI(i);
+        _refreshOrderSummary();
       });
 
       cpEl.addEventListener("input", () => {
+        allocatedLastVolDelta.delete(i);
         const rawCk = String(ckEl.value || "").trim();
         if (rawCk !== "") {
           const pct = Math.min(100, Math.max(0, Number(rawCk) || 0));
@@ -1048,9 +1078,11 @@ function openAiPasteConfirmModal(items, rawSourceText = "", orderMeta = null, so
           ppEl.value = String(Math.round(cp * (1 - pct / 100)));
         }
         syncItemCkUI(i);
+        _refreshOrderSummary();
       });
 
       ppEl.addEventListener("input", () => {
+        allocatedLastVolDelta.delete(i);
         const rawPp = String(ppEl.value || "").trim();
         const cp = String(cpEl.value || "").trim() !== "" ? Math.max(0, Math.round(Number(cpEl.value) || 0)) : (last.coverPrice || 35000);
         if (rawPp === "") {
@@ -1064,6 +1096,7 @@ function openAiPasteConfirmModal(items, rawSourceText = "", orderMeta = null, so
           }
         }
         syncItemCkUI(i);
+        _refreshOrderSummary();
       });
 
       syncItemCkUI(i);
@@ -1072,6 +1105,7 @@ function openAiPasteConfirmModal(items, rawSourceText = "", orderMeta = null, so
     if (globalDiscEl) {
       globalDiscEl.addEventListener("input", () => {
         for (let i = 0; i < items.length; i++) syncItemCkUI(i);
+        _refreshOrderSummary();
       });
     }
 
@@ -1083,7 +1117,6 @@ function openAiPasteConfirmModal(items, rawSourceText = "", orderMeta = null, so
     const orderIncShipEl = body.querySelector("#orderIncludeShipChk");
     const orderReallocBtn = body.querySelector("#orderReallocBtn");
     const showOrderAllocBtn = body.querySelector("#showOrderAllocBtn");
-    const allocatedLastVolDelta = new Map();
 
     const updateOrderSummaryOnly = () => {
       if (!orderSummaryEl) return;
@@ -1095,7 +1128,8 @@ function openAiPasteConfirmModal(items, rawSourceText = "", orderMeta = null, so
         if (pickEl && !pickEl.checked) continue;
         const volsRaw = body.querySelector(`[name="vols_${i}"]`)?.value || items[i].volSpec || "1";
         const vCount = Math.max(1, parseVolumesSpec(volsRaw).length);
-        const cp = Math.max(0, Math.round(Number(body.querySelector(`#aicp_${i}`)?.value) || 0));
+        const rawCpStr = String(body.querySelector(`#aicp_${i}`)?.value || "").trim();
+        const cp = rawCpStr !== "" ? Math.max(0, Math.round(Number(rawCpStr) || 0)) : (last.coverPrice || 35000);
         const ppRaw = String(body.querySelector(`#aipp_${i}`)?.value || "").trim();
         const pp = ppRaw !== "" ? Math.max(0, Math.round(Number(ppRaw) || 0)) : Math.round(cp * (1 - getGlobalDisc() / 100));
         sumCover += cp * vCount;
@@ -1108,6 +1142,7 @@ function openAiPasteConfirmModal(items, rawSourceText = "", orderMeta = null, so
         `<span>${sumVols} cuốn</span> · Bìa <strong>${fmtMoney(sumCover)}</strong> · Thực trả <strong>${fmtMoney(sumPaid)}</strong>` +
         (sumCover > 0 ? ` · Tiết kiệm <strong style="color:var(--forest, #2e7d32);">${fmtMoney(saved)} (${savedPct}%)</strong>` : "");
     };
+    _refreshOrderSummary = updateOrderSummaryOnly;
 
     const reallocateOrderPrices = () => {
       allocatedLastVolDelta.clear();
@@ -1175,6 +1210,7 @@ function openAiPasteConfirmModal(items, rawSourceText = "", orderMeta = null, so
 
     if (showOrderAllocBtn && orderBoxEl) {
       showOrderAllocBtn.addEventListener("click", () => {
+        SFX.open();
         orderBoxEl.style.display = "";
         showOrderAllocBtn.style.display = "none";
         updateOrderSummaryOnly();
@@ -1396,7 +1432,7 @@ function openAiPasteConfirmModal(items, rawSourceText = "", orderMeta = null, so
 
       saveState();
       renderAll();
-      closeModal();
+      closeModal({ silent: true });
       SFX.success();
       spawnCelebration(undefined, undefined, 24);
       notifyNoriEvent("added");
@@ -1912,6 +1948,7 @@ async function openManualPinForm(editId = null) {
     clearPinImgBtn.addEventListener("click", () => {
       if (currentPinImg) clearedPinImgBackup = currentPinImg;
       setPinPreview("");
+      SFX.del();
       if (undoPinImgBtn && clearedPinImgBackup) undoPinImgBtn.style.display = "";
       showToast("Đã xoá ảnh kèo săn — bấm 'Hoàn tác ảnh' nếu lỡ tay.");
     });
@@ -1921,6 +1958,7 @@ async function openManualPinForm(editId = null) {
       setPinPreview(clearedPinImgBackup);
       clearedPinImgBackup = "";
       undoPinImgBtn.style.display = "none";
+      SFX.undo();
       showToast("Đã khôi phục ảnh kèo săn.");
     });
 
@@ -1980,7 +2018,7 @@ async function openManualPinForm(editId = null) {
       renderNews();
       if (typeof renderMerch === "function") renderMerch();
       renderSpending();
-      closeModal();
+      closeModal({ silent: true });
       SFX.success();
       showToast(existing ? "Đã cập nhật kèo săn." : `Đã thêm "${rec.title}" vào Wishlist.`);
     });
@@ -2384,7 +2422,7 @@ function openQuickImportFromNews(item) {
       renderMerch();
       renderNews();
       renderSpending();
-      closeModal();
+      closeModal({ silent: true });
       SFX.success();
     });
   }, () => {
@@ -2480,6 +2518,8 @@ async function openSpendingDrilldown(kind, key, label) {
                 secNames: new Set(),
                 paid: 0,
                 cover: 0,
+                saleCover: 0,
+                salePaid: 0,
                 lastDate: "",
                 fallbackImg: "",
               };
@@ -2487,8 +2527,14 @@ async function openSpendingDrilldown(kind, key, label) {
             }
             rec.vols.push(v);
             if (sec.name) rec.secNames.add(sec.name);
-            rec.paid += Number(v.paidPrice) || 0;
-            rec.cover += Number(v.coverPrice) || 0;
+            const vp = Number(v.paidPrice) || 0;
+            const vc = Number(v.coverPrice) || 0;
+            rec.paid += vp;
+            rec.cover += vc;
+            if (vc > 0 && vp > 0) {
+              rec.saleCover += vc;
+              rec.salePaid += vp;
+            }
             if ((v.date || "") > rec.lastDate) rec.lastDate = v.date || "";
             if (!rec.fallbackImg && v.image) rec.fallbackImg = v.image;
           }
@@ -2509,6 +2555,8 @@ async function openSpendingDrilldown(kind, key, label) {
         rightSub: `${rec.vols.length} tập`,
         paid: rec.paid,
         cover: rec.cover,
+        saleCover: rec.saleCover,
+        salePaid: rec.salePaid,
         date: rec.lastDate,
         publisher: s.publisher,
         coverRef: s.cover || rec.fallbackImg || "",
@@ -2567,8 +2615,14 @@ async function openSpendingDrilldown(kind, key, label) {
     (state.series || []).forEach((s) => {
       if (findCanonicalPublisher(s.publisher) !== key) return;
       const vols = getAllSeriesVolumes(s);
-      const spent = vols.reduce((a, v) => a + (Number(v.paidPrice) || 0), 0);
-      const cover = vols.reduce((a, v) => a + (Number(v.coverPrice) || 0), 0);
+      let spent = 0, cover = 0, saleCover = 0, salePaid = 0;
+      vols.forEach((v) => {
+        const vp = Number(v.paidPrice) || 0;
+        const vc = Number(v.coverPrice) || 0;
+        spent += vp;
+        cover += vc;
+        if (vc > 0 && vp > 0) { saleCover += vc; salePaid += vp; }
+      });
       totalUnitCount += vols.length;
       rows.push({
         kind: "series",
@@ -2578,6 +2632,8 @@ async function openSpendingDrilldown(kind, key, label) {
         rightSub: `${vols.length} tập`,
         paid: spent,
         cover,
+        saleCover,
+        salePaid,
         publisher: s.publisher,
         coverRef: s.cover || "",
         posY: getCoverPosY(s),
@@ -2625,8 +2681,14 @@ async function openSpendingDrilldown(kind, key, label) {
       (state.series || []).forEach((s) => {
         if (findCanonicalBookCategory(s.category) !== key) return;
         const vols = getAllSeriesVolumes(s);
-        const spent = vols.reduce((a, v) => a + (Number(v.paidPrice) || 0), 0);
-        const cover = vols.reduce((a, v) => a + (Number(v.coverPrice) || 0), 0);
+        let spent = 0, cover = 0, saleCover = 0, salePaid = 0;
+        vols.forEach((v) => {
+          const vp = Number(v.paidPrice) || 0;
+          const vc = Number(v.coverPrice) || 0;
+          spent += vp;
+          cover += vc;
+          if (vc > 0 && vp > 0) { saleCover += vc; salePaid += vp; }
+        });
         totalUnitCount += vols.length;
         rows.push({
           kind: "series",
@@ -2636,6 +2698,8 @@ async function openSpendingDrilldown(kind, key, label) {
           rightSub: `${vols.length} tập`,
           paid: spent,
           cover,
+          saleCover,
+          salePaid,
           publisher: s.publisher,
           coverRef: s.cover || "",
           posY: getCoverPosY(s),
@@ -2652,8 +2716,9 @@ async function openSpendingDrilldown(kind, key, label) {
   }
 
   const totalPaid = rows.reduce((a, r) => a + r.paid, 0);
-  const totalCover = rows.reduce((a, r) => a + r.cover, 0);
-  const saved = totalCover - totalPaid;
+  const totalSaleCover = rows.reduce((a, r) => a + (r.saleCover || 0), 0);
+  const totalSalePaid = rows.reduce((a, r) => a + (r.salePaid || 0), 0);
+  const saved = totalSaleCover - totalSalePaid;
 
   const listHtml = rows.length
     ? `<div class="drill-list">${rows
@@ -3412,6 +3477,7 @@ function openSettingsModal(initialTab = null) {
         applyFxLevel();
         saveState();
         fxSwitch.querySelectorAll("button").forEach((b) => b.classList.toggle("active", b === btn));
+        SFX.filter();
         if (state.fxLevel === "rich") spawnCelebrationFromEl(btn, 12);
         showToast(state.fxLevel === "rich" ? "Đã bật hiệu ứng phong phú." : "Đã chuyển sang chế độ gọn nhẹ.");
       });
@@ -4015,7 +4081,7 @@ function openSettingsModal(initialTab = null) {
       applyFxLevel();
       applyCatVisibility();
       renderAll();
-      closeModal();
+      closeModal({ silent: true });
       SFX.success();
       showToast("Đã khôi phục bản dự phòng khẩn cấp.", { undoable: true });
     });
@@ -4196,7 +4262,7 @@ function openSettingsModal(initialTab = null) {
       });
       saveState();
       renderAll();
-      closeModal();
+      closeModal({ silent: true });
       SFX.success();
       showToast("Đã nạp 3 bộ mẫu + bộ quà mẫu.", { undoable: true });
     });
@@ -4211,7 +4277,7 @@ function openSettingsModal(initialTab = null) {
       applyFxLevel();
       applyCatVisibility();
       renderAll();
-      closeModal();
+      closeModal({ silent: true });
       SFX.del();
       showToast("Đã đặt lại sạch sẽ.", { undoable: true });
     });
@@ -4269,7 +4335,7 @@ async function optimizeAllImagesInState(targetState, onProgress = null, cancelCt
     let activeData = orig;
     if (orig) imgByteSizeMap.set(k, orig.length);
     if (orig && orig.length >= 180000) {
-      const nextUrl = await recompressDataUrl(orig, 960, 1440, 0.85);
+      const nextUrl = await recompressDataUrl(orig, 760, 1140, 0.85);
       if (nextUrl.length < orig.length) {
         const newKey = hashStringFast(nextUrl);
         imgByteSizeMap.set(newKey, nextUrl.length);
@@ -4461,7 +4527,7 @@ document.getElementById("importFileInput").addEventListener("change", async (e) 
       applyFxLevel();
       applyCatVisibility();
       renderAll();
-      closeModal();
+      closeModal({ silent: true });
       SFX.success();
       showToast(`Đã khôi phục mượt mà ${state.series.length} bộ & ${imgCount} ảnh nét căng!`, { duration: 4500 });
       return;
@@ -4475,8 +4541,37 @@ document.getElementById("importFileInput").addEventListener("change", async (e) 
     const parsed = JSON.parse(rawText);
     if (!Array.isArray(parsed.series)) throw new Error("Sai định dạng");
     pushUndo("nhập file sao lưu");
+    const isMetaOnlyBackup = Boolean(parsed.__tusach_meta_only);
     const migrated = keepLocalSecrets(migrateStateData(parsed));
     compactImagesInState(migrated);
+
+    let strippedMetaRefs = 0;
+    if (isMetaOnlyBackup) {
+      const existingLocalKeys = await getAllIdbImgKeysSet();
+      const poolNow = migrated.images || {};
+      const cleanDeadRef = (ref) => {
+        if (typeof ref === "string" && ref.startsWith("img:")) {
+          const k = ref.slice(4);
+          if (!existingLocalKeys.has(k) && !poolNow[k]) {
+            strippedMetaRefs++;
+            return "";
+          }
+        }
+        return ref;
+      };
+      (migrated.series || []).forEach((s) => {
+        s.cover = cleanDeadRef(s.cover);
+        (s.sections || []).forEach((sec) => {
+          sec.image = cleanDeadRef(sec.image);
+          (sec.volumes || []).forEach((v) => { v.image = cleanDeadRef(v.image); });
+        });
+      });
+      (migrated.giftGroups || []).forEach((g) => {
+        g.cover = cleanDeadRef(g.cover);
+        (g.gifts || []).forEach((it) => { it.image = cleanDeadRef(it.image); });
+      });
+      (migrated.pinned || []).forEach((p) => { p.image = cleanDeadRef(p.image); });
+    }
 
     if (sizeMB > 18) {
       const res = await optimizeAllImagesInState(migrated, (cur, tot) => {
@@ -4493,27 +4588,32 @@ document.getElementById("importFileInput").addEventListener("change", async (e) 
       applyFxLevel();
       applyCatVisibility();
       renderAll();
-      closeModal();
+      closeModal({ silent: true });
       SFX.success();
       const newMB = (estimateStateBytes(state) / (1024 * 1024)).toFixed(1);
       showToast(`Đã khôi phục & tối ưu ${res.optimizedCount} ảnh (${sizeMB.toFixed(0)} MB → ${newMB} MB)!`, { duration: 5000 });
     } else {
       invalidateImgBlobCache();
-      savedIdbImgKeys.clear();
+      if (!isMetaOnlyBackup) savedIdbImgKeys.clear();
       state = migrated;
       pruneUndoImageBank();
+      await ensureImgKeysLoaded(collectTopLevelImgKeys(state));
       saveState({ immediate: true });
       applyTheme();
       applyFxLevel();
       applyCatVisibility();
       renderAll();
-      closeModal();
+      closeModal({ silent: true });
       SFX.success();
-      showToast("Đã khôi phục dữ liệu thành công.");
+      showToast(
+        isMetaOnlyBackup
+          ? `Đã khôi phục bản Backup chỉ chữ (${state.series.length} bộ${strippedMetaRefs ? ` · bỏ ${strippedMetaRefs} ảnh chưa có trên máy` : ""}).`
+          : "Đã khôi phục dữ liệu thành công."
+      );
     }
   } catch (err) {
     SFX.error();
     showToast("File sao lưu không hợp lệ hoặc quá nặng với RAM trình duyệt.");
   }
 });
-/* tusach-tabs-extra-v74 */
+/* tusach-tabs-extra-v75 */

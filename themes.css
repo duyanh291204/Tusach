@@ -4827,6 +4827,11 @@ html[data-surface="scifi"],
   --wz-h-huff: #E0B244;
   --wz-h-slyth: #28B472;
   --wz-h-raven: #4886D8;
+  --accent-soft: #102B1E;
+  --forest: #4AC48A;
+  --forest-soft: #0F2B1D;
+  --amber: #D8B454;
+  --amber-soft: #262010;
   --danger: #E26B66;
 }
 
@@ -5896,6 +5901,9 @@ html[data-surface="wizard"],
   --surface-2: var(--lt-well);
   --line: var(--lt-gold-soft);
   --line-strong: var(--lt-ink-border);
+  --active-bg: var(--lt-pri);
+  --active-ink: var(--lt-pri-ink);
+  --active-border: var(--lt-gold);
 }
 
 [data-theme="dark"][data-surface="lotr"] {
@@ -7047,6 +7055,8 @@ html[data-surface="chiikawa"],
 
 [data-surface="chiikawa"] .brand-title {
   position: relative;
+  isolation: isolate;
+  z-index: 1;
   padding: 3.5px 11px;
   border-radius: 99px;
   background: var(--ck-card);

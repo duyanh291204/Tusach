@@ -7019,11 +7019,7 @@ body {
 }
 .book-card {
   content-visibility: auto;
-  contain-intrinsic-size: 150px 255px;
-}
-.shelf-unit {
-  content-visibility: auto;
-  contain-intrinsic-size: 320px 236px;
+  contain-intrinsic-size: auto 205px;
 }
 body.kb-open .tabbar,
 body.kb-open .fab-wrap {

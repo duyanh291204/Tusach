@@ -255,9 +255,11 @@ function refreshBooksLight(seriesId = null) {
             fullInline.remove();
           }
         }
+        const metaEl = el.querySelector("[data-row-meta]");
         const volEl = el.querySelector("[data-row-vols]");
         const spentEl = el.querySelector("[data-row-spent]");
         const sumEl = el.querySelector("[data-row-volsum]");
+        if (metaEl) metaEl.textContent = `${s.publisher}${s.distributor ? ` · ${s.distributor}` : ""} · ${s.category} · ${secCount} mục`;
         if (volEl) volEl.textContent = `${vols.length} tập`;
         if (spentEl) spentEl.textContent = fmtMoney(spent);
         if (sumEl) {
@@ -719,7 +721,7 @@ function renderBooks(opts = {}) {
             <div style="min-width:0;">
               <div class="row-text-scrim">
                 <div style="font-weight:600; display:flex; align-items:center; gap:5px; min-width:0;"><span style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${esc(s.title)}</span>${isSeriesFull(s) ? `<span class="hanko-inline">FULL</span>` : ""}</div>
-                <div class="small-muted" style="margin-top:2px;">${esc(s.publisher)}${s.distributor ? ` · ${esc(s.distributor)}` : ""} · ${esc(s.category)} · ${secCount} mục</div>
+                <div class="small-muted" style="margin-top:2px;" data-row-meta>${esc(s.publisher)}${s.distributor ? ` · ${esc(s.distributor)}` : ""} · ${esc(s.category)} · ${secCount} mục</div>
                 ${volSumHtml ? `<div class="vol-summary-line mono" data-row-volsum>${volSumHtml}</div>` : `<div class="vol-summary-line mono" data-row-volsum style="display:none;"></div>`}
               </div>
             </div>
@@ -897,6 +899,7 @@ function parseBatchSeriesLines(rawText, defaults) {
     if (line.includes("|")) {
       const parts = line.split("|").map((p) => p.trim()).filter(Boolean);
       title = parts[0] || "";
+      let hasRangeFromLine = false;
       for (let i = 1; i < parts.length; i++) {
         const p = parts[i];
         const maybePub = parsePub(p);
@@ -908,17 +911,17 @@ function parseBatchSeriesLines(rawText, defaults) {
           discount = Math.min(100, Math.max(0, Number(p.replace("%", "").trim())));
           continue;
         }
+        const isExplicitRange = /[-–~]|tập|tap|q|quyển|quyen|vol/i.test(p);
+        const plainNum = /^\d+$/.test(p) ? Number(p) : NaN;
+        if (hasRangeFromLine && !isExplicitRange && Number.isFinite(plainNum) && plainNum <= 100) {
+          discount = plainNum;
+          continue;
+        }
         const rng = parseRange(p);
-        if (rng && (p.includes("-") || p.includes("–") || /tập|tap|q|vol/i.test(p) || Number(p) <= 300)) {
-          if (Number(p) <= 300 && i >= 3 && from && to) {
-            // Nếu đã có range trước đó và số nhỏ <= 100 ở cuối -> hiểu là % chiết khấu
-            if (Number(p) <= 100) {
-              discount = Number(p);
-              continue;
-            }
-          }
+        if (rng && (isExplicitRange || (Number.isFinite(plainNum) && plainNum <= 300))) {
           from = rng.from;
           to = Math.max(rng.from, rng.to);
+          hasRangeFromLine = true;
           continue;
         }
         const digits = Number(p.replace(/[^\d]/g, ""));
@@ -1302,7 +1305,7 @@ async function openSeriesForm(existingId = null, initialMode = "single") {
       posSlider.addEventListener("input", () => syncSeriesPosUI(posSlider.value));
     }
     if (posResetBtn) {
-      posResetBtn.addEventListener("click", () => syncSeriesPosUI(25));
+      posResetBtn.addEventListener("click", () => { SFX.filter(); syncSeriesPosUI(25); });
     }
     if (titleInpEl && posTitleEl) {
       titleInpEl.addEventListener("input", () => {
@@ -1350,6 +1353,7 @@ async function openSeriesForm(existingId = null, initialMode = "single") {
     clearBtn.addEventListener("click", () => {
       if (currentCover) clearedCoverBackup = currentCover;
       setPreview("");
+      SFX.del();
       if (undoCoverBtn && clearedCoverBackup) undoCoverBtn.style.display = "";
       showToast("Đã xoá ảnh bìa — bấm 'Hoàn tác ảnh' nếu lỡ tay.");
     });
@@ -1360,6 +1364,7 @@ async function openSeriesForm(existingId = null, initialMode = "single") {
         setPreview(clearedCoverBackup);
         clearedCoverBackup = "";
         undoCoverBtn.style.display = "none";
+        SFX.undo();
         showToast("Đã khôi phục ảnh bìa.");
       });
     }
@@ -1702,7 +1707,7 @@ async function openSeriesForm(existingId = null, initialMode = "single") {
         renderBooks();
         renderNews();
         renderSpending();
-        closeModal();
+        closeModal({ silent: true });
         SFX.success();
         spawnCelebration(undefined, undefined, 22);
         notifyNoriEvent("added");
@@ -1893,20 +1898,23 @@ async function openSeriesDetail(seriesId) {
     const heroCov = body.querySelector("#seriesHeroCover");
     body.classList.add("has-ambient");
     body.style.setProperty("--amb-rgb", fbRgb.join(","));
-    if (heroEl && seriesCoverSrc) {
-      extractDominantColor(seriesCoverSrc, s.publisher).then((rgb) => {
-        if (heroEl.isConnected) {
-          body.style.setProperty("--amb-rgb", rgb.join(","));
-          heroEl.style.setProperty("--amb-rgb", rgb.join(","));
-        }
-      });
-    }
-    if (heroCov) {
-      detachGyro = attachHeroGyroTilt(heroCov);
-      if (seriesCoverSrc) {
+    let _heroLightboxBound = false;
+    const bindHeroCoverInteractive = (covSrc) => {
+      if (!covSrc) return;
+      if (heroEl) {
+        extractDominantColor(covSrc, s.publisher).then((rgb) => {
+          if (heroEl.isConnected) {
+            body.style.setProperty("--amb-rgb", rgb.join(","));
+            heroEl.style.setProperty("--amb-rgb", rgb.join(","));
+          }
+        });
+      }
+      if (heroCov && !_heroLightboxBound) {
+        _heroLightboxBound = true;
         heroCov.style.cursor = "zoom-in";
-        heroCov.addEventListener("click", () =>
-          openImageLightbox(seriesCoverSrc, s.title, () => openSeriesDetail(seriesId), {
+        heroCov.addEventListener("click", () => {
+          const liveSrc = resolveImg(s.cover) || covSrc;
+          openImageLightbox(liveSrc, s.title, () => openSeriesDetail(seriesId), {
             editLabel: "Sửa ảnh bìa",
             ratio: 2 / 3,
             cropTitle: `Cắt ảnh bìa — ${s.title}`,
@@ -1920,9 +1928,15 @@ async function openSeriesDetail(seriesId) {
               showToast("Đã cập nhật ảnh bìa truyện.", { undoable: true });
               return resolveImg(s.cover);
             },
-          })
-        );
+          });
+        });
       }
+    };
+    if (heroCov) {
+      detachGyro = attachHeroGyroTilt(heroCov);
+    }
+    if (seriesCoverSrc) {
+      bindHeroCoverInteractive(seriesCoverSrc);
     }
     const openLinkedGiftsBtn = body.querySelector("#openLinkedGiftsBtn");
     if (openLinkedGiftsBtn && linkedGiftGroup) {
@@ -1978,7 +1992,7 @@ async function openSeriesDetail(seriesId) {
       renderMerch();
       renderNews();
       renderSpending();
-      closeModal();
+      closeModal({ silent: true });
       SFX.del();
       notifyNoriEvent("deleted");
       showToast(`Đã xoá "${s.title}".`, { undoable: true });
@@ -2011,7 +2025,9 @@ async function openSeriesDetail(seriesId) {
         const freshCover = resolveImg(s.cover);
         if (freshCover && heroCov && !heroCov.querySelector("img")) {
           heroCov.innerHTML = `<img src="${esc(freshCover)}" alt="" referrerpolicy="no-referrer" />${isSeriesFull(s) ? `<span class="hanko-full">FULL</span>` : ""}`;
+          heroCov.style.borderLeft = "";
         }
+        if (freshCover) bindHeroCoverInteractive(freshCover);
         sections.forEach((sec) => {
           const freshSecImg = resolveImg(sec.image);
           if (!freshSecImg) return;
@@ -2114,6 +2130,7 @@ async function openSectionForm(seriesId, sectionId = null) {
     clearBtn.addEventListener("click", () => {
       if (currentSecImg) clearedSecImgBackup = currentSecImg;
       setSecPreview("");
+      SFX.del();
       if (undoSecImgBtn && clearedSecImgBackup) undoSecImgBtn.style.display = "";
       showToast("Đã xoá ảnh mục — bấm 'Hoàn tác ảnh' nếu lỡ tay.");
     });
@@ -2124,6 +2141,7 @@ async function openSectionForm(seriesId, sectionId = null) {
         setSecPreview(clearedSecImgBackup);
         clearedSecImgBackup = "";
         undoSecImgBtn.style.display = "none";
+        SFX.undo();
         showToast("Đã khôi phục ảnh mục.");
       });
     }
@@ -2478,40 +2496,83 @@ async function openSectionDetail(seriesId, sectionId) {
       });
     });
 
-    // Nạp cuốn chiếu ảnh các tập theo từng lô nhỏ để bấm "Bản thường" mở tức thì 0ms, không đơ máy
+    // Nạp ảnh từng tập theo vùng nhìn bằng IntersectionObserver (tránh tràn cache Blob trên iOS khi mục có nhiều tập)
     const _secMountedSeq = modalOpenSeq;
     if (_pendingVolImgKeys.length) {
       let _abortedHydrate = false;
+      let _volImgObs = null;
       const _prevClean = cleanupSecMenu;
       cleanupSecMenu = () => {
         _abortedHydrate = true;
+        if (_volImgObs) {
+          try { _volImgObs.disconnect(); } catch {}
+          _volImgObs = null;
+        }
         if (typeof _prevClean === "function") _prevClean();
       };
-      (async () => {
-        const BATCH = 10;
-        for (let i = 0; i < _pendingVolImgKeys.length; i += BATCH) {
-          if (_abortedHydrate || modalOpenSeq !== _secMountedSeq || !body.isConnected || !modalBackdrop.classList.contains("open")) return;
-          const chunk = _pendingVolImgKeys.slice(i, i + BATCH);
-          await ensureImgKeysLoaded(chunk);
-          if (_abortedHydrate || modalOpenSeq !== _secMountedSeq || !body.isConnected || !modalBackdrop.classList.contains("open")) return;
-          chunk.forEach((k) => {
-            const url = imgBlobUrlCache.get(k);
-            if (!url) return;
-            body.querySelectorAll(`[data-lazy-vol-img="${CSS.escape(k)}"]`).forEach((box) => {
-              const img = box.querySelector("img");
-              if (img) {
-                img.src = url;
-              } else {
-                const pill = box.querySelector(".holo-pill");
-                box.innerHTML = `<img src="${esc(url)}" alt="" loading="lazy" decoding="async" />`;
-                if (pill) box.appendChild(pill);
-              }
-              box.removeAttribute("data-lazy-vol-img");
+      const applyVolImgKey = (k) => {
+        const url = imgBlobUrlCache.get(k);
+        if (!url) return;
+        body.querySelectorAll(`[data-lazy-vol-img="${CSS.escape(k)}"]`).forEach((box) => {
+          const img = box.querySelector("img");
+          if (img) {
+            img.src = url;
+          } else {
+            const pill = box.querySelector(".holo-pill");
+            box.innerHTML = `<img src="${esc(url)}" alt="" loading="lazy" decoding="async" />`;
+            if (pill) box.appendChild(pill);
+          }
+          box.removeAttribute("data-lazy-vol-img");
+        });
+      };
+      const lazyBoxes = [...body.querySelectorAll("[data-lazy-vol-img]")];
+      if (typeof IntersectionObserver === "function" && lazyBoxes.length > 16) {
+        const queueKeys = new Set();
+        let flushing = false;
+        const flushVisibleKeys = async () => {
+          if (flushing || _abortedHydrate || !queueKeys.size) return;
+          flushing = true;
+          try {
+            while (queueKeys.size && !_abortedHydrate && modalOpenSeq === _secMountedSeq && body.isConnected) {
+              const batch = [...queueKeys].slice(0, 12);
+              batch.forEach((k) => queueKeys.delete(k));
+              await ensureImgKeysLoaded(batch);
+              if (_abortedHydrate || modalOpenSeq !== _secMountedSeq || !body.isConnected) return;
+              batch.forEach(applyVolImgKey);
+              await new Promise((r) => requestAnimationFrame(r));
+            }
+          } finally {
+            flushing = false;
+          }
+        };
+        _volImgObs = new IntersectionObserver(
+          (entries) => {
+            if (_abortedHydrate || modalOpenSeq !== _secMountedSeq) return;
+            entries.forEach((en) => {
+              if (!en.isIntersecting) return;
+              const box = en.target;
+              _volImgObs.unobserve(box);
+              const k = box.dataset.lazyVolImg;
+              if (k) queueKeys.add(k);
             });
-          });
-          await new Promise((r) => requestAnimationFrame(r));
-        }
-      })();
+            if (queueKeys.size) flushVisibleKeys();
+          },
+          { root: modalBodyEl, rootMargin: "320px 0px" }
+        );
+        lazyBoxes.forEach((b) => _volImgObs.observe(b));
+      } else {
+        (async () => {
+          const BATCH = 10;
+          for (let i = 0; i < _pendingVolImgKeys.length; i += BATCH) {
+            if (_abortedHydrate || modalOpenSeq !== _secMountedSeq || !body.isConnected || !modalBackdrop.classList.contains("open")) return;
+            const chunk = _pendingVolImgKeys.slice(i, i + BATCH);
+            await ensureImgKeysLoaded(chunk);
+            if (_abortedHydrate || modalOpenSeq !== _secMountedSeq || !body.isConnected || !modalBackdrop.classList.contains("open")) return;
+            chunk.forEach(applyVolImgKey);
+            await new Promise((r) => requestAnimationFrame(r));
+          }
+        })();
+      }
     }
   }, () => {
     if (typeof cleanupSecMenu === "function") cleanupSecMenu();
@@ -3367,6 +3428,7 @@ async function openVolumeForm(seriesId, sectionId, volId = null, prefillVolNum =
     clearBtn.addEventListener("click", () => {
       if (currentImg) clearedVolImgBackup = currentImg;
       setVolPreview("");
+      SFX.del();
       if (undoVolImgBtn && clearedVolImgBackup) undoVolImgBtn.style.display = "";
       showToast("Đã xoá ảnh tập — bấm 'Hoàn tác ảnh' nếu lỡ tay.");
     });
@@ -3377,6 +3439,7 @@ async function openVolumeForm(seriesId, sectionId, volId = null, prefillVolNum =
         setVolPreview(clearedVolImgBackup);
         clearedVolImgBackup = "";
         undoVolImgBtn.style.display = "none";
+        SFX.undo();
         showToast("Đã khôi phục ảnh tập.");
       });
     }
@@ -3669,6 +3732,7 @@ function openBulkVolumeForm(seriesId, sectionId) {
       sharedImg = "";
       imgPrev.innerHTML = "Chưa có";
       clearImgBtn.style.display = "none";
+      SFX.del();
       if (undoBulkImgBtn && clearedBulkImgBackup) undoBulkImgBtn.style.display = "";
     });
 
@@ -3680,6 +3744,7 @@ function openBulkVolumeForm(seriesId, sectionId) {
         imgPrev.innerHTML = `<img src="${esc(sharedImg)}" alt="" />`;
         clearImgBtn.style.display = "";
         undoBulkImgBtn.style.display = "none";
+        SFX.undo();
         showToast("Đã khôi phục ảnh.");
       });
     }
@@ -4223,7 +4288,8 @@ function openFormImgOverlay(imgSrc) {
   ov.className = "form-img-overlay";
   ov.style.cssText = "position:fixed;inset:0;z-index:85;background:rgba(12,11,10,0.88);display:flex;align-items:center;justify-content:center;padding:16px;cursor:zoom-out;";
   ov.innerHTML = `<img src="${esc(imgSrc)}" style="max-width:100%;max-height:85dvh;object-fit:contain;border-radius:4px;box-shadow:0 12px 32px rgba(0,0,0,0.5);" />`;
-  ov.addEventListener("click", () => ov.remove());
+  ov.addEventListener("click", () => { SFX.close(); ov.remove(); });
+  SFX.openBook();
   document.body.appendChild(ov);
 }
 
@@ -4505,4 +4571,4 @@ function openBookstoreCheckModal(initialTab = "ongoing") {
   });
 }
 
-/* tusach-books-v74 */
+/* tusach-books-v75 */

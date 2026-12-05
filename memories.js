@@ -708,7 +708,16 @@ async function openTimelapseModal(initialMode = null) {
     const ySalePaid = yVols.reduce((a, x) => a + ((Number(x.vol.coverPrice) > 0 && Number(x.vol.paidPrice) > 0) ? Number(x.vol.paidPrice) : 0), 0);
     const saved = Math.max(0, ySaleCover - ySalePaid);
     const totalYearSpent = volSpent + giftSpent;
-    const addedMeters = ((yVols.length * 1.5) / 100).toFixed(2).replace(".", ",");
+    const addedCm = yVols.reduce((sum, x) => {
+      const catLow = normVN(x.series?.category || "");
+      const isTextBook = !/truyen|manga|manhwa|manhua|comic|artbook|light novel/.test(catLow);
+      let cm = 1.5;
+      if (isTextBook) cm = 2.3;
+      else if (/artbook/i.test(x.section?.name || "")) cm = 1.8;
+      else if (/light novel| ln /i.test(x.section?.name || "")) cm = 2.0;
+      return sum + cm;
+    }, 0);
+    const addedMeters = (addedCm / 100).toFixed(2).replace(".", ",");
 
     const bySeries = new Map();
     const byMonth = new Map();
@@ -951,7 +960,7 @@ async function openTimelapseModal(initialMode = null) {
 
     const playDecodedBuffer = (audioBuf, label, offsetSec = 0) => {
       if (!active || !audioBuf) return false;
-      const ctx = ensureAudioCtx();
+      const ctx = ensureAudioCtx(true);
       if (!ctx) return false;
       stopSynth();
       stopBufferSrc();
@@ -1002,7 +1011,7 @@ async function openTimelapseModal(initialMode = null) {
       sourceLabel = "Demons · Piano";
       notify();
 
-      const ctx = ensureAudioCtx();
+      const ctx = ensureAudioCtx(true);
       if (!ctx) return;
       const bus = ensureBus(ctx);
 
@@ -1176,7 +1185,7 @@ async function openTimelapseModal(initialMode = null) {
       async start() {
         active = true;
         muted = !isSoundOn();
-        const ctx = ensureAudioCtx();
+        const ctx = ensureAudioCtx(true);
         if (ctx) ensureBus(ctx);
 
         // 1. Nạp file MP3 gốc đã lưu trong máy (IndexedDB — hỗ trợ cả ArrayBuffer mới lẫn Blob cũ)
@@ -1215,7 +1224,7 @@ async function openTimelapseModal(initialMode = null) {
       },
       async setCustomFile(file) {
         if (!file) return false;
-        const ctx = ensureAudioCtx();
+        const ctx = ensureAudioCtx(true);
         if (!ctx) return false;
         if (ctx.state !== "running") ctx.resume().catch(() => {});
         const cleanName = (file.name || "Demons.mp3").replace(/\.[^.]+$/, "").slice(0, 26);
@@ -1251,7 +1260,7 @@ async function openTimelapseModal(initialMode = null) {
       },
       attachRecorderDest() {
         if (muted) return null;
-        const ctx = ensureAudioCtx();
+        const ctx = ensureAudioCtx(true);
         if (!ctx || typeof ctx.createMediaStreamDestination !== "function") return null;
         const bus = ensureBus(ctx);
         if (!recordDest) {
@@ -1429,15 +1438,36 @@ async function openTimelapseModal(initialMode = null) {
     ctx.font = `400 ${Math.round(24 * s)}px "Be Vietnam Pro", -apple-system, sans-serif`;
     const subLines = wrapCanvasLines(ctx, slideObj.sub || "", maxTextW, 4);
 
+    const pillsList = (slideObj.pills || []).filter(Boolean);
+    const pillPadX = 20 * s;
+    const pillH = 40 * s;
+    const pillGap = 12 * s;
+    const pillRows = [];
+    if (pillsList.length) {
+      ctx.font = `500 ${Math.round(20 * s)}px "IBM Plex Mono", monospace`;
+      pillRows.push([]);
+      let rowW = 0;
+      pillsList.forEach((txt) => {
+        const pw = Math.min(maxTextW, ctx.measureText(txt).width + pillPadX * 2);
+        if (pillRows[pillRows.length - 1].length && rowW + pillGap + pw > maxTextW) {
+          pillRows.push([]);
+          rowW = 0;
+        }
+        pillRows[pillRows.length - 1].push({ txt, w: pw });
+        rowW += (pillRows[pillRows.length - 1].length > 1 ? pillGap : 0) + pw;
+      });
+    }
+    const visiblePillRows = pillRows.slice(0, 3);
     const eyebrowH = 26 * s;
     const titleH = titleLines.length * 54 * s;
     const mediaH = hasMedia ? (media.type === "polaroid" ? 390 * s : 320 * s) : 0;
     const subH = subLines.length * 36 * s;
-    const pillsH = (slideObj.pills && slideObj.pills.length) ? 92 * s : 0;
+    const pillsH = visiblePillRows.length ? visiblePillRows.length * pillH + (visiblePillRows.length - 1) * 12 * s : 0;
     const totalContentH =
       eyebrowH + 18 * s + titleH + (hasMedia ? 34 * s + mediaH + 34 * s : 30 * s) + subH + (pillsH ? 28 * s + pillsH : 0);
 
-    let y = Math.max(150 * s, (H - totalContentH) * 0.49);
+    const maxBottomY = H - 102 * s;
+    let y = Math.max(140 * s, Math.min(maxBottomY - totalContentH, (H - totalContentH) * 0.48));
 
     // Eyebrow
     ctx.textAlign = "center";
@@ -1552,26 +1582,11 @@ async function openTimelapseModal(initialMode = null) {
       y += 36 * s;
     });
 
-    // Pills (wrap gọn tối đa 2 hàng)
-    const pills = (slideObj.pills || []).filter(Boolean);
-    if (pills.length) {
+    // Pills (đã đo sẵn số hàng chuẩn để không đè footer)
+    if (visiblePillRows.length) {
       y += 28 * s;
       ctx.font = `500 ${Math.round(20 * s)}px "IBM Plex Mono", monospace`;
-      const pillPadX = 20 * s;
-      const pillH = 40 * s;
-      const pillGap = 12 * s;
-      const rows = [[]];
-      let rowW = 0;
-      pills.forEach((txt) => {
-        const w = Math.min(maxTextW, ctx.measureText(txt).width + pillPadX * 2);
-        if (rows[rows.length - 1].length && rowW + pillGap + w > maxTextW) {
-          rows.push([]);
-          rowW = 0;
-        }
-        rows[rows.length - 1].push({ txt, w });
-        rowW += (rows[rows.length - 1].length > 1 ? pillGap : 0) + w;
-      });
-      rows.slice(0, 3).forEach((row) => {
+      visiblePillRows.forEach((row) => {
         const rTotal = row.reduce((a, p) => a + p.w, 0) + pillGap * Math.max(0, row.length - 1);
         let px = (W - rTotal) / 2;
         row.forEach((p) => {
@@ -1764,6 +1779,7 @@ async function openTimelapseModal(initialMode = null) {
     if (bgmToggleBtn) {
       bgmToggleBtn.addEventListener("click", (e) => {
         e.stopPropagation();
+        SFX.filter();
         bgmPlayer.toggleMute();
       });
     }
@@ -1771,7 +1787,8 @@ async function openTimelapseModal(initialMode = null) {
     if (bgmPickBtn && bgmFileIn) {
       bgmPickBtn.addEventListener("click", (e) => {
         e.stopPropagation();
-        ensureAudioCtx();
+        ensureAudioCtx(true);
+        SFX.tap();
         bgmFileIn.click();
       });
     }
@@ -1779,6 +1796,7 @@ async function openTimelapseModal(initialMode = null) {
     if (bgmResetBtn) {
       bgmResetBtn.addEventListener("click", async (e) => {
         e.stopPropagation();
+        SFX.undo();
         await bgmPlayer.resetToPiano();
         showToast("Đã chuyển lại bản Piano Demons.");
       });
@@ -1891,8 +1909,14 @@ async function openTimelapseModal(initialMode = null) {
     }
 
     // 2) Xuất toàn bộ Kỷ niệm thành Video (720x1280 @ 30fps kèm nhạc Demons!)
+    const setExportNavLocked = (locked) => {
+      if (modeSwitch) modeSwitch.querySelectorAll("button").forEach((b) => { b.disabled = locked; });
+      if (monthSel) monthSel.disabled = locked;
+      if (yearSel) yearSel.disabled = locked;
+    };
     const finishExportUI = () => {
       activeExportAbort = null;
+      setExportNavLocked(false);
       if (dlVidBtn) {
         dlVidBtn.disabled = false;
         dlVidBtn.textContent = bgmPlayer && bgmPlayer.isMuted() ? "Tải Video (im lặng)" : "Tải Video (có nhạc)";
@@ -1946,6 +1970,7 @@ async function openTimelapseModal(initialMode = null) {
           try { return MediaRecorder.isTypeSupported(m); } catch { return false; }
         }) || "";
 
+        setExportNavLocked(true);
         dlVidBtn.disabled = true;
         dlImgBtn.disabled = true;
         dlVidBtn.textContent = "Đang xuất Video...";
@@ -2398,10 +2423,10 @@ async function openVolumeBookFlip(seriesId, sectionId, volId) {
 
     body.querySelector("#flipBackSecBtn").addEventListener("click", () => openSectionDetail(seriesId, sectionId));
     if (prevVol) {
-      body.querySelector("#flipPrevBtn").addEventListener("click", () => openVolumeBookFlip(seriesId, sectionId, prevVol.id));
+      body.querySelector("#flipPrevBtn").addEventListener("click", () => { SFX.openBook(); openVolumeBookFlip(seriesId, sectionId, prevVol.id); });
     }
     if (nextVol) {
-      body.querySelector("#flipNextBtn").addEventListener("click", () => openVolumeBookFlip(seriesId, sectionId, nextVol.id));
+      body.querySelector("#flipNextBtn").addEventListener("click", () => { SFX.openBook(); openVolumeBookFlip(seriesId, sectionId, nextVol.id); });
     }
     body.querySelector("#flipEditBtn").addEventListener("click", () => openVolumeForm(seriesId, sectionId, volId));
     body.querySelector("#flipPhotoInput").addEventListener("change", async (e) => {
@@ -2453,4 +2478,4 @@ document.getElementById("openTimelapseBtn")?.addEventListener("click", () => {
   SFX.openBook();
   openTimelapseModal();
 });
-/* tusach-memories-v74 */
+/* tusach-memories-v75 */
