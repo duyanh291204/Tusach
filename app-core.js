@@ -148,7 +148,7 @@ function hashStringFast(str) {
 const imgBlobUrlCache = new Map();
 const blobUrlToImgRef = new Map();
 const imgByteSizeMap = new Map();
-const MAX_IMG_BLOB_CACHE = 450;
+const MAX_IMG_BLOB_CACHE = 650;
 
 function collectTopLevelImgKeys(obj) {
   const keys = new Set();
@@ -2168,7 +2168,8 @@ function releasePressedEl() {
   if (!activePressedEl) return;
   const el = activePressedEl;
   activePressedEl = null;
-  setTimeout(() => el.classList.remove("is-pressed"), 90);
+  clearTimeout(el._pressT);
+  el._pressT = setTimeout(() => el.classList.remove("is-pressed"), 65);
 }
 
 document.addEventListener(
@@ -2184,35 +2185,45 @@ document.addEventListener(
     if (target.closest("#bookGroupSwitch")) return;
 
     if (activePressedEl && activePressedEl !== target) {
+      clearTimeout(activePressedEl._pressT);
       activePressedEl.classList.remove("is-pressed");
     }
+    clearTimeout(target._pressT);
     activePressedEl = target;
     target.classList.add("is-pressed");
 
-    // Kích hoạt tia sáng / cầu vồng lướt qua ĐÚNG 1 quyển đang chạm (không bị lan sang quyển khác)
+    // Kích hoạt tia sáng / cầu vồng qua rAF để tránh forced synchronous reflow ngay lúc chạm
     const sheenTarget = target.matches(".book-card, .vol-card")
       ? target.querySelector(".book-cover, .vol-card-media")
       : e.target.closest(".flip3d-front.is-holo");
     if (sheenTarget && isRichFx()) {
       sheenTarget.classList.remove("sheen-flash");
-      void sheenTarget.offsetWidth;
-      sheenTarget.classList.add("sheen-flash");
       clearTimeout(sheenTarget._sheenT);
-      sheenTarget._sheenT = setTimeout(() => sheenTarget.classList.remove("sheen-flash"), 720);
+      requestAnimationFrame(() => {
+        if (!sheenTarget.isConnected) return;
+        sheenTarget.classList.add("sheen-flash");
+        sheenTarget._sheenT = setTimeout(() => sheenTarget.classList.remove("sheen-flash"), 720);
+      });
     }
 
-    // Hiệu ứng gợn sóng nhẹ cho các nút bấm (bỏ qua thanh dưới chân mèo để tránh DOM repaint lúc mèo xuất phát)
+    // Hiệu ứng gợn sóng nhẹ cho các nút bấm (đẩy sang rAF để không khựng pointerdown trên iOS)
     if (target.matches(RIPPLE_SELECTOR) && !target.closest("#bookGroupSwitch")) {
-      const rect = target.getBoundingClientRect();
-      const size = Math.max(rect.width, rect.height);
-      const ripple = document.createElement("span");
-      ripple.className = "tap-ripple";
-      ripple.style.width = size + "px";
-      ripple.style.height = size + "px";
-      ripple.style.left = e.clientX - rect.left - size / 2 + "px";
-      ripple.style.top = e.clientY - rect.top - size / 2 + "px";
-      target.appendChild(ripple);
-      setTimeout(() => ripple.remove(), 400);
+      const cx = e.clientX;
+      const cy = e.clientY;
+      requestAnimationFrame(() => {
+        if (!target.isConnected) return;
+        const rect = target.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+        const size = Math.max(rect.width, rect.height);
+        const ripple = document.createElement("span");
+        ripple.className = "tap-ripple";
+        ripple.style.width = size + "px";
+        ripple.style.height = size + "px";
+        ripple.style.left = cx - rect.left - size / 2 + "px";
+        ripple.style.top = cy - rect.top - size / 2 + "px";
+        target.appendChild(ripple);
+        setTimeout(() => ripple.remove(), 380);
+      });
     }
   },
   { passive: true }
@@ -3250,7 +3261,7 @@ document.addEventListener(
   "pointermove",
   (e) => {
     if (!isRichFx()) return;
-    if (e.pointerType === "touch" && e.buttons === 0) return;
+    if (e.pointerType === "touch") return;
     const cover = e.target && e.target.closest ? e.target.closest(".book-cover, .vol-card-media, .ambient-cover") : null;
     if (activeTiltEl && activeTiltEl !== cover) {
       resetTiltEl(activeTiltEl);
@@ -3567,6 +3578,7 @@ let currentModalCleanup = null;
 let modalCloseTimer = null;
 let modalUnlockShellTimer = null;
 let lastModalCloseAt = 0;
+let lastModalStepAt = 0;
 let modalDirty = false;
 let modalDirtyGuardFn = null;
 let modalOpenSeq = 0;
@@ -3798,10 +3810,13 @@ function openModal(title, html, onMount, onClose = null) {
   if (typeof stopSearchMagnifierCat === "function") stopSearchMagnifierCat();
   if (typeof stopCabinetOrbit === "function") stopCabinetOrbit();
 
+  lastModalStepAt = performance.now();
+  modalBackdropDownOnSelf = false;
   if (wasAlreadyOpen && isRichFx()) {
     modalBodyEl.classList.remove("step-in");
-    void modalBodyEl.offsetWidth;
-    modalBodyEl.classList.add("step-in");
+    requestAnimationFrame(() => {
+      if (modalBackdrop.classList.contains("open")) modalBodyEl.classList.add("step-in");
+    });
   } else {
     modalBodyEl.classList.remove("step-in");
   }
@@ -3830,9 +3845,10 @@ function closeModal() {
     modalUnlockShellTimer = setTimeout(() => {
       modalUnlockShellTimer = null;
       if (!modalBackdrop.classList.contains("open")) {
+        lastModalCloseAt = performance.now();
         document.body.classList.remove("is-modal-open");
       }
-    }, 220);
+    }, 260);
   };
   const resumeVisibleCats = () => {
     if (typeof ensureCatLoop === "function") ensureCatLoop();
@@ -4053,6 +4069,16 @@ function isModalProtectedFromBackdropClose() {
 }
 
 let modalBackdropDownOnSelf = false;
+const modalSheetEl = modalBackdrop.querySelector(".modal");
+if (modalSheetEl) {
+  modalSheetEl.addEventListener("pointerdown", (e) => {
+    modalBackdropDownOnSelf = false;
+    e.stopPropagation();
+  });
+  modalSheetEl.addEventListener("click", (e) => {
+    e.stopPropagation();
+  });
+}
 modalBackdrop.addEventListener("pointerdown", (e) => {
   modalBackdropDownOnSelf = e.target === modalBackdrop;
 });
@@ -4064,6 +4090,12 @@ modalBackdrop.addEventListener("click", (e) => {
     return;
   }
   if (e.target !== modalBackdrop || !modalBackdropDownOnSelf) return;
+  if (performance.now() - lastModalStepAt < 380) {
+    modalBackdropDownOnSelf = false;
+    e.preventDefault();
+    e.stopPropagation();
+    return;
+  }
   e.preventDefault();
   e.stopPropagation();
   modalBackdropDownOnSelf = false;
@@ -5415,9 +5447,11 @@ function renderBooks(opts = {}) {
   container.dataset.delegated = "1";
   container.addEventListener("click", (e) => {
     if (
+      document.body.classList.contains("is-modal-open") ||
       modalBackdrop.classList.contains("open") ||
       modalBackdrop.classList.contains("closing") ||
-      performance.now() - lastModalCloseAt < 420
+      performance.now() - lastModalCloseAt < 520 ||
+      performance.now() - lastModalStepAt < 380
     ) {
       return;
     }
@@ -5430,9 +5464,10 @@ function renderBooks(opts = {}) {
       shelfBtn.classList.add("pulled");
       setTimeout(() => {
         if (
+          document.body.classList.contains("is-modal-open") ||
           modalBackdrop.classList.contains("open") ||
           modalBackdrop.classList.contains("closing") ||
-          performance.now() - lastModalCloseAt < 420
+          performance.now() - lastModalCloseAt < 520
         ) {
           shelfBtn.classList.remove("pulled");
           return;
@@ -6321,8 +6356,9 @@ async function openSeriesDetail(seriesId) {
   const s = state.series.find((x) => x.id === seriesId);
   if (!s) return;
   const sections = s.sections || [];
-  await ensureImgKeysLoaded([s.cover, ...sections.map((sec) => sec.image)]);
-  if (!isModalOpenTokenCurrent(modalTok)) return;
+  const _secImgMissing = [s.cover, ...sections.map((sec) => sec.image)].filter(
+    (ref) => typeof ref === "string" && ref.startsWith("img:") && !imgBlobUrlCache.has(ref.slice(4))
+  );
   const allVols = getAllSeriesVolumes(s);
   const totalCover = allVols.reduce((a, v) => a + (Number(v.coverPrice) || 0), 0);
   const totalPaid = allVols.reduce((a, v) => a + (Number(v.paidPrice) || 0), 0);
@@ -6556,9 +6592,45 @@ async function openSeriesDetail(seriesId) {
         }
       });
     });
+    let _secNavLocked = false;
     body.querySelectorAll("[data-open-sec]").forEach((el) => {
-      el.addEventListener("click", () => { SFX.openBook(); openSectionDetail(seriesId, el.dataset.openSec); });
+      el.addEventListener("click", (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        if (_secNavLocked) return;
+        _secNavLocked = true;
+        SFX.openBook();
+        openSectionDetail(seriesId, el.dataset.openSec);
+      });
     });
+    const _seriesMountedSeq = modalOpenSeq;
+    if (_secImgMissing.length) {
+      ensureImgKeysLoaded(_secImgMissing).then((loaded) => {
+        if (!loaded || modalOpenSeq !== _seriesMountedSeq || !body.isConnected) return;
+        const freshCover = resolveImg(s.cover);
+        if (freshCover && heroCov && !heroCov.querySelector("img")) {
+          heroCov.innerHTML = `<img src="${esc(freshCover)}" alt="" referrerpolicy="no-referrer" />${isSeriesFull(s) ? `<span class="hanko-full">FULL</span>` : ""}`;
+        }
+        sections.forEach((sec) => {
+          const freshSecImg = resolveImg(sec.image);
+          if (!freshSecImg) return;
+          const card = body.querySelector(`[data-open-sec="${CSS.escape(sec.id)}"]`);
+          if (card && !card.querySelector(".sec-thumb")) {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "sec-thumb";
+            btn.dataset.zoomSec = sec.id;
+            btn.title = "Xem ảnh mục";
+            btn.innerHTML = `<img src="${esc(freshSecImg)}" alt="${esc(sec.name)}" loading="lazy" decoding="async" />`;
+            btn.addEventListener("click", (ev) => {
+              ev.stopPropagation();
+              openImageLightbox(freshSecImg, `${s.title} — ${sec.name}`, () => openSeriesDetail(seriesId));
+            });
+            card.insertBefore(btn, card.firstChild);
+          }
+        });
+      });
+    }
   }, () => {
     if (typeof detachGyro === "function") detachGyro();
     if (typeof cleanupSeriesMenu === "function") cleanupSeriesMenu();
@@ -6739,8 +6811,22 @@ async function openSectionDetail(seriesId, sectionId) {
   if (!sec) return openSeriesDetail(seriesId);
 
   const vols = [...(sec.volumes || [])].sort((a, b) => (Number(a.number) || 0) - (Number(b.number) || 0));
-  await ensureImgKeysLoaded([s.cover, sec.image, ...vols.map((v) => v.image)]);
-  if (!isModalOpenTokenCurrent(modalTok)) return;
+  const _pendingVolImgKeys = [];
+  const _seenPending = new Set();
+  const _queueImgIfUncached = (ref) => {
+    if (typeof ref === "string" && ref.startsWith("img:")) {
+      const k = ref.slice(4);
+      if (k && !imgBlobUrlCache.has(k) && !_seenPending.has(k)) {
+        _seenPending.add(k);
+        _pendingVolImgKeys.push(k);
+      }
+    }
+  };
+  _queueImgIfUncached(s.cover);
+  _queueImgIfUncached(sec.image);
+  if ((state.volView || "cards") !== "compact") {
+    vols.forEach((v) => _queueImgIfUncached(v.image));
+  }
   const totalCover = vols.reduce((a, v) => a + (Number(v.coverPrice) || 0), 0);
   const totalPaid = vols.reduce((a, v) => a + (Number(v.paidPrice) || 0), 0);
   const diff = totalCover - totalPaid;
@@ -6785,6 +6871,7 @@ async function openSectionDetail(seriesId, sectionId) {
     volsHtml = `<div class="vol-card-grid">${vols
       .map((v, idx) => {
         const numStr = String(v.number).padStart(2, "0");
+        const hasOwnPending = typeof v.image === "string" && v.image.startsWith("img:") && !imgBlobUrlCache.has(v.image.slice(4));
         const volImg = resolveImg(v.image) || resolveImg(s.cover);
         const specialLbl = getSpecialBadgeLabel(sec, v);
         const mediaHtml = volImg
@@ -6793,9 +6880,10 @@ async function openSectionDetail(seriesId, sectionId) {
              <span class="small-muted" style="font-size:10px; margin-top:2px;">Tập ${esc(v.number)}</span>`;
         const cardCls = specialLbl === "LIMITED" ? "is-limited-card" : specialLbl === "BOXSET" ? "is-boxset-card" : "";
         const pillCls = specialLbl === "BOXSET" ? "is-boxset-pill" : "";
+        const lazyAttr = hasOwnPending ? ` data-lazy-vol-img="${esc(v.image.slice(4))}"` : (!volImg && typeof s.cover === "string" && s.cover.startsWith("img:") ? ` data-lazy-vol-img="${esc(s.cover.slice(4))}"` : "");
         return `
-          <button type="button" class="vol-card ${idx < 18 ? "fx-card-in" : ""} ${cardCls}" ${idx < 18 ? `style="--stagger:${idx}"` : ""} data-vol-id="${esc(v.id)}">
-            <div class="vol-card-media ${specialLbl === "LIMITED" ? "is-holo" : ""}">
+          <button type="button" class="vol-card ${idx < 12 ? "fx-card-in" : ""} ${cardCls}" ${idx < 12 ? `style="--stagger:${idx}"` : ""} data-vol-id="${esc(v.id)}">
+            <div class="vol-card-media ${specialLbl === "LIMITED" ? "is-holo" : ""}"${lazyAttr}>
               ${mediaHtml}
               ${specialLbl ? `<span class="holo-pill ${pillCls} mono">${specialLbl}</span>` : ""}
             </div>
@@ -6980,12 +7068,50 @@ async function openSectionDetail(seriesId, sectionId) {
     body.querySelector("#addOneVolBtn").addEventListener("click", () => openVolumeForm(seriesId, sectionId));
     body.querySelector("#addBulkVolBtn").addEventListener("click", () => openBulkVolumeForm(seriesId, sectionId));
     body.querySelectorAll("[data-vol-id]").forEach((btn) => {
-      btn.addEventListener("click", () => {
+      btn.addEventListener("click", (e) => {
+        e.preventDefault();
+        e.stopPropagation();
         SFX.openBook();
         if (typeof openVolumeBookFlip === "function") openVolumeBookFlip(seriesId, sectionId, btn.dataset.volId);
         else openVolumeForm(seriesId, sectionId, btn.dataset.volId);
       });
     });
+
+    // Nạp cuốn chiếu ảnh các tập theo từng lô nhỏ để bấm "Bản thường" mở tức thì 0ms, không đơ máy
+    const _secMountedSeq = modalOpenSeq;
+    if (_pendingVolImgKeys.length) {
+      let _abortedHydrate = false;
+      const _prevClean = cleanupSecMenu;
+      cleanupSecMenu = () => {
+        _abortedHydrate = true;
+        if (typeof _prevClean === "function") _prevClean();
+      };
+      (async () => {
+        const BATCH = 10;
+        for (let i = 0; i < _pendingVolImgKeys.length; i += BATCH) {
+          if (_abortedHydrate || modalOpenSeq !== _secMountedSeq || !body.isConnected || !modalBackdrop.classList.contains("open")) return;
+          const chunk = _pendingVolImgKeys.slice(i, i + BATCH);
+          await ensureImgKeysLoaded(chunk);
+          if (_abortedHydrate || modalOpenSeq !== _secMountedSeq || !body.isConnected || !modalBackdrop.classList.contains("open")) return;
+          chunk.forEach((k) => {
+            const url = imgBlobUrlCache.get(k);
+            if (!url) return;
+            body.querySelectorAll(`[data-lazy-vol-img="${CSS.escape(k)}"]`).forEach((box) => {
+              const img = box.querySelector("img");
+              if (img) {
+                img.src = url;
+              } else {
+                const pill = box.querySelector(".holo-pill");
+                box.innerHTML = `<img src="${esc(url)}" alt="" loading="lazy" decoding="async" />`;
+                if (pill) box.appendChild(pill);
+              }
+              box.removeAttribute("data-lazy-vol-img");
+            });
+          });
+          await new Promise((r) => requestAnimationFrame(r));
+        }
+      })();
+    }
   }, () => {
     if (typeof cleanupSecMenu === "function") cleanupSecMenu();
   });

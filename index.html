@@ -1318,6 +1318,15 @@ a {
 
 body.is-modal-open .app-shell {
   pointer-events: none !important;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.modal-backdrop {
+  overscroll-behavior: contain;
+}
+.modal-body {
+  overscroll-behavior: contain;
+  touch-action: pan-y;
 }
 
 .modal {
@@ -2118,6 +2127,7 @@ body.is-modal-open .app-shell {
               filter 0.12s ease;
   -webkit-user-select: none;
   user-select: none;
+  touch-action: manipulation;
 }
 
 .btn, .icon-btn, .chip, .preset-chip, .ck-btn, .missing-chip,
@@ -2157,12 +2167,14 @@ body.is-modal-open .app-shell {
 
 .book-card:active, .book-card.is-pressed,
 .book-row:active, .book-row.is-pressed,
-.section-card:active, .section-card.is-pressed,
 .vol-card:active, .vol-card.is-pressed,
 .vol-compact-cell:active, .vol-compact-cell.is-pressed,
 .gift-group-card:active, .gift-group-card.is-pressed {
-  transform: scale(0.97);
-  opacity: 0.88;
+  transform: scale(0.985);
+  opacity: 0.9;
+}
+.section-card:active, .section-card.is-pressed {
+  opacity: 0.86;
 }
 
 .tap-ripple {
@@ -13795,8 +13807,8 @@ html[data-surface="chiikawa"],
 /* 2. Topbar & Logo TỦ SÁCH có 2 tai tròn nhỏ kiểu nét vẽ Nagano */
 [data-surface="chiikawa"] .topbar {
   background: var(--ck-chrome);
-  -webkit-backdrop-filter: blur(14px);
-  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
   border-bottom: 1.5px solid var(--ck-stroke);
   box-shadow: 0 2px 0 var(--ck-sh);
 }
@@ -13849,8 +13861,8 @@ html[data-surface="chiikawa"],
 /* 3. Bottom Tabbar giấy vẽ gọn gàng + viên thuốc nhấn mảnh */
 [data-surface="chiikawa"] .tabbar {
   background: var(--ck-chrome);
-  -webkit-backdrop-filter: blur(14px);
-  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
   border-top: 1.5px solid var(--ck-stroke);
 }
 
@@ -14936,9 +14948,9 @@ html[data-surface="chiikawa"],
 
   <div class="toast" id="toast"></div>
   <input type="file" id="importFileInput" accept=".json,application/json" style="display:none" />
-  <script src="./app-core.js?v=47"></script>
+  <script src="./app-core.js?v=48"></script>
   <script src="./app-tabs.js?v=68"></script>
-  <script src="./app-extras.js?v=57"></script>
+  <script src="./app-extras.js?v=58"></script>
 </body>
 </html>
-<!-- tusach-build-65 -->
+<!-- tusach-build-66 -->

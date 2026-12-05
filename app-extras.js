@@ -577,7 +577,7 @@ if (catHitBox) {
   catHitBox.addEventListener("pointerdown", (e) => {
     e.preventDefault();
     e.stopPropagation();
-    if (state.catEnabled === false) return;
+    if (state.catEnabled === false || catPointerActive) return;
     catPointerActive = true;
     activePointerId = e.pointerId;
     try { catHitBox.setPointerCapture(e.pointerId); } catch {}
@@ -1343,12 +1343,8 @@ function drawNoriScene() {
   const geom = { rx, ry, earDroop, legVis, showArms, armWave, paws };
 
   if (_isCkMain) {
-    // Biến thẳng thành Chiikawa nguyên bản (2 chân tròn, 2 tai nhỏ tròn, không cosplay!)
-    const ckPaws = [
-      { x: -6.2 + s1 * 0.65 * nori.moveMix, y: 0.45 - Math.max(0, s1) * 0.85 * nori.moveMix, rw: 2.35, rh: 2.85, rot: 0 },
-      { x: 6.2 + s2 * 0.65 * nori.moveMix, y: 0.45 - Math.max(0, s2) * 0.85 * nori.moveMix, rw: 2.35, rh: 2.85, rot: 0 },
-    ];
-    const ckGeom = { rx: rx * 0.96, ry: ry * 1.02, earDroop, legVis, showArms, armWave, paws: ckPaws };
+    // Dùng chung 4 chân múp y hệt Momonga & Nori
+    const ckGeom = { rx: rx * 0.96, ry: ry * 1.02, earDroop, legVis, showArms, armWave, paws };
     paintChiikawaUnifiedSilhouette(ctx, "chiikawa", ckGeom, "outline", pal, outlineCol);
     paintChiikawaUnifiedSilhouette(ctx, "chiikawa", ckGeom, "fill", pal, outlineCol);
   } else {
@@ -3916,11 +3912,7 @@ function drawExactNoriBase(ctx, opts) {
 
   if (_ckChar) {
     const ckClk = typeof nori !== "undefined" ? nori.clock : 0;
-    const ckPaws = [
-      { x: -6.2 + Math.sin(gait) * 2.2 * moveMix, y: 0.45 - Math.max(0, -Math.cos(gait)) * 1.6 * moveMix, rw: 2.35, rh: 2.85, rot: 0 },
-      { x: 6.2 + Math.sin(gait + Math.PI) * 2.2 * moveMix, y: 0.45 - Math.max(0, -Math.cos(gait + Math.PI)) * 1.6 * moveMix, rw: 2.35, rh: 2.85, rot: 0 },
-    ];
-    const ckGeom = { rx: rx * 0.96, ry: ry * 1.02, earDroop, legVis: 1, showArms: false, armWave: 0, paws: ckPaws };
+    const ckGeom = { rx: rx * 0.96, ry: ry * 1.02, earDroop, legVis: 1, showArms: false, armWave: 0, paws };
     drawChiikawaBackLayer(ctx, _ckChar, ckGeom.rx, ckGeom.ry, outlineCol, ckClk, faceDir || 1, false);
     paintChiikawaUnifiedSilhouette(ctx, _ckChar, ckGeom, "outline", pal, outlineCol);
     if (typeof extraPass === "function") extraPass("outline", pal, outlineCol, ckGeom.rx, ckGeom.ry);
@@ -4198,20 +4190,20 @@ function traceChiikawaBody(ctx, charId, rx, ry) {
 function traceChiikawaEar(ctx, charId, side, rx, ry, droop = 0) {
   const d = Math.max(-0.2, Math.min(0.8, droop || 0));
   if (charId === "usagi") {
-    // 2 tai thỏ Usagi thẳng đứng dài mềm mại
-    const cx0 = side * rx * 0.24;
+    // 2 tai thỏ Usagi tách nhẹ khỏi nhau để viền không dính cục ở giữa
+    const cx0 = side * rx * 0.30;
     const baseY = -ry * 1.78;
-    const tipX = side * (rx * 0.28 + d * 2.2);
+    const tipX = side * (rx * 0.34 + d * 2.2);
     const tipY = -ry * 2.94 + d * 4.2;
     ctx.beginPath();
-    ctx.moveTo(cx0 - side * 2.4, baseY);
-    ctx.bezierCurveTo(cx0 - side * 2.9, tipY + 2.5, tipX - side * 1.8, tipY, tipX, tipY);
-    ctx.bezierCurveTo(tipX + side * 2.2, tipY, cx0 + side * 3.1, tipY + 2.8, cx0 + side * 2.5, baseY + 0.6);
+    ctx.moveTo(cx0 - side * 2.2, baseY);
+    ctx.bezierCurveTo(cx0 - side * 2.6, tipY + 2.5, tipX - side * 1.7, tipY, tipX, tipY);
+    ctx.bezierCurveTo(tipX + side * 2.0, tipY, cx0 + side * 2.8, tipY + 2.8, cx0 + side * 2.3, baseY + 0.6);
     ctx.closePath();
     return;
   }
   if (charId === "momonga") {
-    // Tai sóc bay tròn bầu hơi ngả sang 2 bên
+    // Giữ nguyên tai sóc bay tròn bầu Momonga
     const bx1 = side * rx * 0.30;
     const bx2 = side * rx * 0.78;
     const by1 = -ry * 1.72;
@@ -4226,28 +4218,28 @@ function traceChiikawaEar(ctx, charId, side, rx, ry, droop = 0) {
     return;
   }
   if (charId === "hachiware") {
-    // Tai mèo nhọn đặc trưng Hachiware
-    const bx1 = side * rx * 0.18;
-    const bx2 = side * rx * 0.80;
-    const by1 = -ry * 1.74;
-    const by2 = -ry * 1.24;
-    const tx = side * rx * (0.58 + d * 0.14);
-    const ty = -ry * 2.46 + d * 3.6;
+    // Gốc tai mèo Hachiware bám sát vòm đầu để nối liền 1 khối với mái tóc xanh
+    const bx1 = side * rx * 0.22;
+    const bx2 = side * rx * 0.84;
+    const by1 = -ry * 1.84;
+    const by2 = -ry * 1.38;
+    const tx = side * rx * (0.60 + d * 0.14);
+    const ty = -ry * 2.46 + d * 3.4;
     ctx.beginPath();
     ctx.moveTo(bx1, by1);
-    ctx.quadraticCurveTo(side * rx * 0.38, ty - 0.3, tx, ty);
-    ctx.quadraticCurveTo(side * rx * 0.82, ty + 1.5, bx2, by2);
+    ctx.quadraticCurveTo(side * rx * 0.40, ty - 0.3, tx, ty);
+    ctx.quadraticCurveTo(side * rx * 0.86, ty + 1.5, bx2, by2);
     ctx.closePath();
     return;
   }
-  // Chiikawa: 2 tai tròn nhỏ xinh trên đỉnh đầu
-  const ex = side * rx * 0.44;
-  const ey = -ry * 1.96 + d * 2.2;
+  // Chiikawa: 2 tai tròn tách rộng sang 2 bên góc trên đầu giống lúc nằm
+  const ex = side * rx * (0.76 + d * 0.06);
+  const ey = -ry * 1.68 + d * 2.2;
   ctx.beginPath();
-  ctx.ellipse(ex, ey, 3.1, 3.4, side * 0.22, 0, Math.PI * 2);
+  ctx.ellipse(ex, ey, 3.05, 3.25, side * 0.56, 0, Math.PI * 2);
 }
 
-// Vẽ chi tiết riêng trên đầu/tai sau khi đã tô thân (mái xanh Hachiware, tai hồng Usagi, tai xanh & đốm xanh Momonga)
+// Vẽ chi tiết riêng trên đầu/tai sau khi đã tô thân (mái xanh Hachiware liền mạch, tai hồng Usagi, tai xanh & đốm xanh Momonga)
 function drawChiikawaHeadMarkings(ctx, charId, rx, ry, faceShift, outlineCol, droop = 0, backView = false) {
   const pal = getChiikawaCharPalette(charId);
   const d = Math.max(-0.2, Math.min(0.8, droop || 0));
@@ -4256,67 +4248,70 @@ function drawChiikawaHeadMarkings(ctx, charId, rx, ry, faceShift, outlineCol, dr
   ctx.lineJoin = "round";
 
   if (charId === "hachiware") {
-    // Mái tóc chữ V xanh da trời + đôi tai mèo xanh đặc trưng Hachiware!
     ctx.fillStyle = pal.blue;
     ctx.strokeStyle = outlineCol;
-    ctx.lineWidth = 1.5;
+    ctx.lineWidth = 1.45;
+
+    // 1. Tô xanh kín lòng 2 tai
+    [-1, 1].forEach((side) => {
+      traceChiikawaEar(ctx, "hachiware", side, rx, ry, d);
+      ctx.fill();
+    });
+
+    // 2. Clip chính xác theo form đầu để mảng tóc xanh ôm sát 100%, không hở viền trắng & liền khít với 2 tai
+    ctx.save();
+    traceChiikawaBody(ctx, "hachiware", rx, ry);
+    ctx.clip();
 
     if (backView) {
-      // Quay lưng: phủ xanh toàn bộ chỏm đầu và 2 tai
-      [-1, 1].forEach((side) => {
-        traceChiikawaEar(ctx, "hachiware", side, rx, ry, d);
-        ctx.fill();
-      });
       ctx.beginPath();
-      ctx.moveTo(-rx * 0.80, -ry * 1.26);
-      ctx.bezierCurveTo(-rx * 0.88, -ry * 1.66, -rx * 0.52, -ry * 1.94, 0, -ry * 1.94);
-      ctx.bezierCurveTo(rx * 0.52, -ry * 1.94, rx * 0.88, -ry * 1.66, rx * 0.80, -ry * 1.26);
-      ctx.quadraticCurveTo(0, -ry * 1.12, -rx * 0.80, -ry * 1.26);
+      ctx.moveTo(-rx * 1.15, -ry * 2.3);
+      ctx.lineTo(rx * 1.15, -ry * 2.3);
+      ctx.lineTo(rx * 1.15, -ry * 1.18);
+      ctx.quadraticCurveTo(0, -ry * 1.04, -rx * 1.15, -ry * 1.18);
       ctx.closePath();
       ctx.fill();
+
+      ctx.beginPath();
+      ctx.moveTo(-rx * 1.15, -ry * 1.18);
+      ctx.quadraticCurveTo(0, -ry * 1.04, rx * 1.15, -ry * 1.18);
       ctx.stroke();
     } else {
-      const sh = faceShift * 0.45;
-      ctx.save();
-      // Cắt nhẹ trong đường viền thân + tai để mảng xanh ăn khít không tràn viền
-      [-1, 1].forEach((side) => {
-        traceChiikawaEar(ctx, "hachiware", side, rx, ry, d);
-        ctx.fill();
-      });
+      const sh = Math.max(-rx * 0.24, Math.min(rx * 0.24, faceShift * 0.35));
       ctx.beginPath();
-      ctx.moveTo(-rx * 0.80, -ry * 1.24);
-      ctx.bezierCurveTo(-rx * 0.88, -ry * 1.66, -rx * 0.54, -ry * 1.94, 0, -ry * 1.94);
-      ctx.bezierCurveTo(rx * 0.54, -ry * 1.94, rx * 0.88, -ry * 1.66, rx * 0.80, -ry * 1.24);
-      // Rẽ ngôi chữ V ngược kinh điển giữa trán Hachiware!
-      ctx.quadraticCurveTo(rx * 0.36 + sh * 0.4, -ry * 1.20, sh, -ry * 1.62);
-      ctx.quadraticCurveTo(-rx * 0.36 + sh * 0.4, -ry * 1.20, -rx * 0.80, -ry * 1.24);
+      ctx.moveTo(-rx * 1.15, -ry * 2.3);
+      ctx.lineTo(rx * 1.15, -ry * 2.3);
+      ctx.lineTo(rx * 1.15, -ry * 1.16);
+      ctx.quadraticCurveTo(rx * 0.54 + sh * 0.3, -ry * 1.42, sh, -ry * 1.68);
+      ctx.quadraticCurveTo(-rx * 0.54 + sh * 0.3, -ry * 1.42, -rx * 1.15, -ry * 1.16);
       ctx.closePath();
       ctx.fill();
-      // Viền nét mực nâu ranh giới mái xanh
+
+      // Viền ranh giới mái tóc chữ V (八) nối khít 2 bên mép đầu
       ctx.beginPath();
-      ctx.moveTo(-rx * 0.78, -ry * 1.25);
-      ctx.quadraticCurveTo(-rx * 0.36 + sh * 0.4, -ry * 1.20, sh, -ry * 1.62);
-      ctx.quadraticCurveTo(rx * 0.36 + sh * 0.4, -ry * 1.20, rx * 0.78, -ry * 1.25);
+      ctx.moveTo(-rx * 1.15, -ry * 1.16);
+      ctx.quadraticCurveTo(-rx * 0.54 + sh * 0.3, -ry * 1.42, sh, -ry * 1.68);
+      ctx.quadraticCurveTo(rx * 0.54 + sh * 0.3, -ry * 1.42, rx * 1.15, -ry * 1.16);
       ctx.stroke();
-      ctx.restore();
     }
+    ctx.restore();
   } else if (charId === "usagi" && !backView) {
-    // Lòng tai hồng pastel bên trong 2 tai thỏ dài
+    // Lòng tai hồng pastel khớp vị trí tai mới
     ctx.fillStyle = pal.earIn;
     [-1, 1].forEach((side) => {
-      const cx0 = side * rx * 0.24;
+      const cx0 = side * rx * 0.30;
       const baseY = -ry * 1.84;
-      const tipX = side * (rx * 0.28 + d * 2.2);
+      const tipX = side * (rx * 0.34 + d * 2.2);
       const tipY = -ry * 2.82 + d * 4.2;
       ctx.beginPath();
-      ctx.moveTo(cx0 - side * 1.0, baseY);
-      ctx.quadraticCurveTo(tipX - side * 1.2, (baseY + tipY) * 0.5, tipX, tipY);
-      ctx.quadraticCurveTo(tipX + side * 1.2, (baseY + tipY) * 0.5, cx0 + side * 1.0, baseY);
+      ctx.moveTo(cx0 - side * 0.95, baseY);
+      ctx.quadraticCurveTo(tipX - side * 1.1, (baseY + tipY) * 0.5, tipX, tipY);
+      ctx.quadraticCurveTo(tipX + side * 1.1, (baseY + tipY) * 0.5, cx0 + side * 0.95, baseY);
       ctx.closePath();
       ctx.fill();
     });
   } else if (charId === "momonga" && !backView) {
-    // Lòng tai xanh lơ pastel + đốm bông xanh nhạt giữa 2 mắt (giống hệt ảnh mẫu Momonga!)
+    // Lòng tai xanh lơ pastel + đốm bông xanh nhạt giữa 2 mắt
     ctx.fillStyle = pal.earIn;
     [-1, 1].forEach((side) => {
       const bx = side * rx * 0.54;
@@ -4325,7 +4320,6 @@ function drawChiikawaHeadMarkings(ctx, charId, rx, ry, faceShift, outlineCol, dr
       ctx.ellipse(bx, by, 2.0, 3.2, side * 0.24, 0, Math.PI * 2);
       ctx.fill();
     });
-    // Đốm bông xanh băng nhạt giữa 2 mắt Momonga
     ctx.fillStyle = pal.noseDot;
     ctx.beginPath();
     ctx.ellipse(faceShift, -ry * 1.22, 2.3, 2.6, 0, 0, Math.PI * 2);
@@ -4334,14 +4328,14 @@ function drawChiikawaHeadMarkings(ctx, charId, rx, ry, faceShift, outlineCol, dr
   ctx.restore();
 }
 
-// 2-Pass Silhouette Union cho nhân vật Chiikawa (thay cho paintNoriUnifiedSilhouette khi ở theme Chiikawa)
+// 2-Pass Silhouette Union cho nhân vật Chiikawa (đồng bộ nét 4.2 & 4 chân múp với Momonga / Nori)
 function paintChiikawaUnifiedSilhouette(ctx, charId, geom, mode, pal, outlineCol) {
   const { rx, ry, earDroop, legVis, showArms, armWave, paws } = geom;
   const drawShape = () => {
     if (mode === "outline") {
       ctx.fillStyle = outlineCol;
       ctx.strokeStyle = outlineCol;
-      ctx.lineWidth = 3.8;
+      ctx.lineWidth = 4.2;
       ctx.lineJoin = "round";
       ctx.lineCap = "round";
       ctx.stroke();
@@ -4357,7 +4351,7 @@ function paintChiikawaUnifiedSilhouette(ctx, charId, geom, mode, pal, outlineCol
   traceChiikawaEar(ctx, charId, 1, rx, ry, earDroop);
   drawShape();
 
-  // Chân múp 2 chân (đứng/chạy tròn trịa kiểu Chiikawa!)
+  // 4 chân múp đồng bộ dáng Momonga / Nori
   if (legVis > 0.05 && Array.isArray(paws)) {
     paws.forEach((p) => {
       ctx.save();
@@ -4370,7 +4364,7 @@ function paintChiikawaUnifiedSilhouette(ctx, charId, geom, mode, pal, outlineCol
     });
   }
 
-  // Hai tay nhỏ hai bên thân (hoặc giơ lên khi vui vẻ/tung tim)
+  // Hai tay giơ lên khi vui vẻ/tung tim
   if (showArms) {
     ctx.beginPath();
     ctx.moveTo(-rx * 0.78, -ry * 0.54);
@@ -4445,7 +4439,7 @@ function drawChiikawaBellyUp(ctx, charId, opts = {}) {
       if (mode === "outline") {
         ctx.fillStyle = outlineCol;
         ctx.strokeStyle = outlineCol;
-        ctx.lineWidth = 3.8;
+        ctx.lineWidth = 4.2;
         ctx.stroke();
         ctx.fill();
       } else {
@@ -4472,11 +4466,30 @@ function drawChiikawaBellyUp(ctx, charId, opts = {}) {
   paintBellyPass("outline");
   paintBellyPass("fill");
 
-  // Mảng xanh Hachiware ở vùng đầu áp đất
+  // Mảng xanh Hachiware ở vùng đầu áp đất liền mạch với 2 tai
   if (charId === "hachiware") {
     ctx.fillStyle = pal.blue;
     traceBellyEar(-1); ctx.fill();
     traceBellyEar(1); ctx.fill();
+    ctx.save();
+    traceChiikawaBody(ctx, "hachiware", brx, bry);
+    ctx.clip();
+    ctx.beginPath();
+    ctx.moveTo(-brx * 1.15, 2);
+    ctx.lineTo(brx * 1.15, 2);
+    ctx.lineTo(brx * 1.15, -bry * 0.52);
+    ctx.quadraticCurveTo(brx * 0.52, -bry * 0.34, 0, -bry * 0.16);
+    ctx.quadraticCurveTo(-brx * 0.52, -bry * 0.34, -brx * 1.15, -bry * 0.52);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = outlineCol;
+    ctx.lineWidth = 1.35;
+    ctx.beginPath();
+    ctx.moveTo(-brx * 1.15, -bry * 0.52);
+    ctx.quadraticCurveTo(-brx * 0.52, -bry * 0.34, 0, -bry * 0.16);
+    ctx.quadraticCurveTo(brx * 0.52, -bry * 0.34, brx * 1.15, -bry * 0.52);
+    ctx.stroke();
+    ctx.restore();
   } else if (charId === "usagi") {
     ctx.fillStyle = pal.earIn;
     [-1, 1].forEach((side) => {
@@ -5190,7 +5203,7 @@ function bindUniversalCatPetting(el, opts = {}) {
     isPetting = false;
     ptrId = null;
     if (wasPetting) {
-      suppressClickUntil = performance.now() + 340;
+      suppressClickUntil = performance.now() + 180;
       if (typeof opts.onPetEnd === "function") opts.onPetEnd();
       return true;
     }
@@ -5203,6 +5216,7 @@ function bindUniversalCatPetting(el, opts = {}) {
   el.addEventListener("pointerdown", (e) => {
     if (state.catEnabled === false) return;
     if (typeof opts.shouldIgnore === "function" && opts.shouldIgnore(e)) return;
+    if (ptrId !== null) finishPet(true);
     if (opts.stopProp) e.stopPropagation();
     e.preventDefault();
     ensureAudioCtx();
