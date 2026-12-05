@@ -1,7 +1,7 @@
-/* sw.js — Tủ Sách Offline Service Worker (Network-First, tự cập nhật khi có mạng) */
+/* sw.js — Tủ Sách Offline Service Worker (Network-First an toàn, không cắt CSS khi chưa có cache) */
 "use strict";
 
-const CACHE_VER = "tusach-shell-v69";
+const CACHE_VER = "tusach-shell-v70";
 const FONT_CACHE = "tusach-fonts-v1";
 const PRECACHE_URLS = [
   "./",
@@ -113,30 +113,32 @@ self.addEventListener("fetch", (event) => {
 
   const isNav = req.mode === "navigate" || req.destination === "document";
 
-  // Network-First (có mạng ăn ngay bản mới trên GitHub Pages, rớt mạng / lag > 3.5s lấy ngay từ cache!)
   event.respondWith(
-    fetchWithTimeoutSW(req, isNav ? 3500 : 4000)
-      .then((res) => {
+    (async () => {
+      const cache = await caches.open(CACHE_VER);
+      let cached = await cache.match(req);
+      if (!cached) cached = await cache.match(req, { ignoreSearch: true });
+
+      // Chỉ áp timeout ngắn khi ĐÃ có bản cache dự phòng; chưa có cache thì chờ tải xong hẳn để không bao giờ rớt CSS!
+      try {
+        const res = cached ? await fetchWithTimeoutSW(req, isNav ? 3500 : 4000) : await fetch(req);
         if (res && res.ok) {
-          const copy = res.clone();
-          caches.open(CACHE_VER).then((cache) => cache.put(req, copy)).catch(() => {});
+          cache.put(req, res.clone()).catch(() => {});
+          return res;
         }
+        if (cached) return cached;
         return res;
-      })
-      .catch(async () => {
-        const cache = await caches.open(CACHE_VER);
-        let hit = await cache.match(req);
-        if (hit) return hit;
-        hit = await cache.match(req, { ignoreSearch: true });
-        if (hit) return hit;
+      } catch {
+        if (cached) return cached;
         if (isNav) {
-          hit = (await cache.match("./index.html")) || (await cache.match("./"));
-          if (hit) return hit;
+          const navHit = (await cache.match("./index.html")) || (await cache.match("./"));
+          if (navHit) return navHit;
         }
         return new Response("Đang ngoại tuyến — mở lại app khi có mạng lần đầu để lưu bộ nhớ đệm.", {
           status: 503,
           headers: { "Content-Type": "text/plain; charset=utf-8" },
         });
-      })
+      }
+    })()
   );
 });
