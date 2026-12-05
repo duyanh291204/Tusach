@@ -1970,6 +1970,49 @@ function updateAndDrawCabinetCat(dt) {
     ctx.fillStyle = pal.eye;
     ctx.lineWidth = 1.65;
 
+    // Miệng Nori gốc mềm rộng (giữ riêng miệng ω nhỏ tròn Nagano cho Momonga ở theme Chiikawa)
+    const drawCabMouthW = (my = 0.75, spread = 2.75, openSmile = false) => {
+      ctx.strokeStyle = pal.mouthLine;
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+      if (isMomongaCab) {
+        const sp = Math.min(spread, 2.25);
+        if (openSmile) {
+          ctx.fillStyle = pal.pink || "#FF8599";
+          ctx.lineWidth = 1.25;
+          ctx.beginPath();
+          ctx.moveTo(-sp * 0.62, my + 1.05);
+          ctx.quadraticCurveTo(0, my + 3.25, sp * 0.62, my + 1.05);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+        }
+        ctx.lineWidth = 1.48;
+        ctx.beginPath();
+        ctx.moveTo(-sp, my + 0.3);
+        ctx.bezierCurveTo(-sp * 0.91, my + 2.25, -sp * 0.13, my + 2.15, 0, my + 0.2);
+        ctx.bezierCurveTo(sp * 0.13, my + 2.15, sp * 0.91, my + 2.25, sp, my + 0.3);
+        ctx.stroke();
+        return;
+      }
+      if (openSmile) {
+        ctx.fillStyle = pal.pink || "#FF8599";
+        ctx.lineWidth = 1.35;
+        ctx.beginPath();
+        ctx.moveTo(-spread * 0.65, my + 0.9);
+        ctx.quadraticCurveTo(0, my + 3.45, spread * 0.65, my + 0.9);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+      }
+      ctx.lineWidth = 1.55;
+      ctx.beginPath();
+      ctx.moveTo(-spread, my);
+      ctx.quadraticCurveTo(-spread * 0.5, my + 2.0, 0, my + 0.3);
+      ctx.quadraticCurveTo(spread * 0.5, my + 2.0, spread, my);
+      ctx.stroke();
+    };
+
     if (cabCat.isPetting) {
       drawPettingHappyFace(ctx, pal);
     } else if (isStartled) {
@@ -2057,13 +2100,7 @@ function updateAndDrawCabinetCat(dt) {
         ctx.arc(ex + 0.65, ey + 0.7, 0.45, 0, Math.PI * 2);
         ctx.fill();
       });
-      ctx.strokeStyle = pal.mouthLine;
-      ctx.lineWidth = 1.48;
-      ctx.beginPath();
-      ctx.moveTo(-2.05, 1.0);
-      ctx.bezierCurveTo(-1.85, 2.9, -0.26, 2.8, 0, 0.9);
-      ctx.bezierCurveTo(0.26, 2.8, 1.85, 2.9, 2.05, 1.0);
-      ctx.stroke();
+      drawCabMouthW(isMomongaCab ? 0.7 : 0.75, isMomongaCab ? 2.05 : 2.65);
     } else if (isPulling) {
       // BIỂU CẢM GỒNG KÉO NẶNG RÕ NÉT
       ctx.beginPath();
@@ -2101,12 +2138,7 @@ function updateAndDrawCabinetCat(dt) {
       ctx.moveTo(4.2, 0);
       ctx.lineTo(7.4, 0);
       ctx.stroke();
-      ctx.lineWidth = 1.48;
-      ctx.beginPath();
-      ctx.moveTo(-2.1, 1.05);
-      ctx.bezierCurveTo(-1.92, 3.0, -0.28, 2.9, 0, 0.95);
-      ctx.bezierCurveTo(0.28, 2.9, 1.92, 3.0, 2.1, 1.05);
-      ctx.stroke();
+      drawCabMouthW(isMomongaCab ? 0.75 : 0.8, isMomongaCab ? 2.1 : 2.75);
     } else if (isSit && !isWatching && mood === "love") {
       // TUNG TIM: mắt > < cười tít + miệng cười hồng rạng rỡ y hệt mèo kệ sách!
       ctx.strokeStyle = pal.mouthLine;
@@ -2120,21 +2152,7 @@ function updateAndDrawCabinetCat(dt) {
       ctx.lineTo(7.6, 1.6);
       ctx.stroke();
 
-      ctx.fillStyle = pal.pink || "#FF8599";
-      ctx.strokeStyle = pal.mouthLine;
-      ctx.lineWidth = 1.25;
-      ctx.beginPath();
-      ctx.moveTo(-1.35, 1.65);
-      ctx.quadraticCurveTo(0, 3.9, 1.35, 1.65);
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
-      ctx.lineWidth = 1.48;
-      ctx.beginPath();
-      ctx.moveTo(-2.15, 0.95);
-      ctx.bezierCurveTo(-1.95, 2.9, -0.28, 2.8, 0, 0.85);
-      ctx.bezierCurveTo(0.28, 2.8, 1.95, 2.9, 2.15, 0.95);
-      ctx.stroke();
+      drawCabMouthW(isMomongaCab ? 0.65 : 0.65, isMomongaCab ? 2.15 : 2.7, true);
     } else if (isSit && !isWatching && mood === "blep") {
       // LÈ LƯỠI NHÁY MẮT (> o) y hệt mèo kệ sách!
       ctx.strokeStyle = pal.mouthLine;
@@ -2169,13 +2187,7 @@ function updateAndDrawCabinetCat(dt) {
         ctx.fill();
       }
 
-      ctx.strokeStyle = pal.mouthLine;
-      ctx.lineWidth = 1.48;
-      ctx.beginPath();
-      ctx.moveTo(-2.1, 0.95);
-      ctx.bezierCurveTo(-1.9, 2.85, -0.28, 2.75, 0, 0.85);
-      ctx.bezierCurveTo(0.28, 2.75, 1.9, 2.85, 2.1, 0.95);
-      ctx.stroke();
+      drawCabMouthW(isMomongaCab ? 0.65 : 0.45, isMomongaCab ? 2.1 : 2.8);
 
       const lick = Math.sin(cabCat.clock * 14) * 0.4;
       ctx.fillStyle = pal.pink || "#FF7B89";
@@ -2196,20 +2208,7 @@ function updateAndDrawCabinetCat(dt) {
       ctx.arc(5.8, 0.6, 2.3, Math.PI * 1.15, Math.PI * 1.85);
       ctx.stroke();
 
-      ctx.fillStyle = pal.pink || "#FF8599";
-      ctx.lineWidth = 1.25;
-      ctx.beginPath();
-      ctx.moveTo(-1.3, 1.7);
-      ctx.quadraticCurveTo(0, 3.85, 1.3, 1.7);
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
-      ctx.lineWidth = 1.48;
-      ctx.beginPath();
-      ctx.moveTo(-2.1, 1.0);
-      ctx.bezierCurveTo(-1.9, 2.9, -0.28, 2.8, 0, 0.9);
-      ctx.bezierCurveTo(0.28, 2.8, 1.9, 2.9, 2.1, 1.0);
-      ctx.stroke();
+      drawCabMouthW(isMomongaCab ? 0.7 : 0.75, isMomongaCab ? 2.1 : 2.7, true);
     } else if (isSit && !isWatching && mood === "sleepy") {
       // MẮT LIM DIM + NGÁP NHẸ BUỒN NGỦ
       ctx.strokeStyle = pal.mouthLine;
@@ -2286,12 +2285,7 @@ function updateAndDrawCabinetCat(dt) {
         ctx.font = "bold 9px sans-serif";
         ctx.fillText("?", cabCat.lookDir >= 0 ? 11 : -15, -7.5);
       } else {
-        ctx.lineWidth = 1.48;
-        ctx.beginPath();
-        ctx.moveTo(-2.1, 1.05);
-        ctx.bezierCurveTo(-1.92, 3.0, -0.28, 2.9, 0, 0.95);
-        ctx.bezierCurveTo(0.28, 2.9, 1.92, 3.0, 2.1, 1.05);
-        ctx.stroke();
+        drawCabMouthW(isMomongaCab ? 0.75 : 0.8, isMomongaCab ? 2.1 : 2.75);
       }
     }
     if (!cabGearDetached && typeof drawNoriSciFiVisor === "function") {
@@ -4322,4 +4316,4 @@ async function openGiftItemForm(groupId, giftId = null) {
     });
   });
 }
-/* tusach-merch-v75 */
+/* tusach-merch-v79 */
