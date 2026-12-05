@@ -3453,12 +3453,10 @@ const SURFACE_THEME_PALETTES = {
     ],
   },
   chiikawa: {
-    groupLabel: "Nhân vật (Chiikawa)",
+    groupLabel: "Chế độ (Chiikawa)",
     items: [
-      { id: "light", label: "Chiikawa", bg: "#FFFBF2", dot: "#F28CA3", ink: "#4A3832", dark: false },
-      { id: "sand", label: "Usagi", bg: "#FDF3CC", dot: "#E6A22E", ink: "#4D3922", dark: false },
-      { id: "ice", label: "Momonga", bg: "#EDF6FC", dot: "#7CC2EB", ink: "#2C4257", dark: false },
-      { id: "midnight", label: "Hachiware", bg: "#0E192A", dot: "#5CB3F8", ink: "#EAF4FF", dark: true },
+      { id: "light", label: "Sáng", bg: "#FFFBF2", dot: "#F28CA3", ink: "#4A3832", dark: false },
+      { id: "dark", label: "Tối", bg: "#131926", dot: "#68B5F0", ink: "#EEF5FF", dark: true },
     ],
   },
 };
@@ -3478,7 +3476,7 @@ function getThemeInfo(id = state.theme, surfaceId = null) {
   const list = getThemeListForSurface(sf);
   const hit = list.find((t) => t.id === id);
   if (hit) return hit;
-  if (id === "emerald") {
+  if (id === "emerald" || id === "midnight") {
     return list.find((t) => t.id === "dark") || list[0];
   }
   if (id === "sand" || id === "ice") {
@@ -8747,4 +8745,4 @@ function openImageLightbox(imgSrc, caption, onBack = null, opts = null) {
     }
   });
 }
-/* tusach-core-v46 */
+/* tusach-core-v47 */

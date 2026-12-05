@@ -13687,23 +13687,20 @@ html[data-surface="lotr"],
 
 
 /* ----------------------------------------------------------------------------
-   12G. KIỂU 7 — CHIIKAWA (NAGANO SKETCHBOOK · CHIIKAWA · USAGI · MOMONGA · HACHIWARE)
-   - Nét vẽ tay mảnh của Nagano (viền mực nâu/xanh 1.5px, bóng phẳng nhẹ 2px, 0 phồng nhựa)
-   - Chiikawa (light): Giấy kem sữa + Hồng dâu pastel
-   - Usagi (sand): Vàng bơ bánh pudding + Caramel ấm
-   - Momonga (ice): Trắng bông tinh khôi + Xanh lơ pastel nguyên bản
-   - Hachiware (midnight): Hang đá đêm xanh mực + Xanh da trời sáng + Đèn vàng ấm
+   12G. KIỂU 7 — CHIIKAWA (2 CHẾ ĐỘ SÁNG & TỐI · NÉT VẼ TAY NAGANO)
+   - Sáng (light): Giấy kem sữa #FFFBF2 · Hồng dâu pastel #F28CA3 · Mực nâu #4A3832
+   - Tối (dark): Đêm sao ấm mắt #131926 · Xanh trời Hachiware #68B5F0 · Chữ kem sáng
    ---------------------------------------------------------------------------- */
 
 [data-surface="chiikawa"] {
-  /* MẶC ĐỊNH (light) = CHIIKAWA (Kem sữa & Hồng dâu pastel) */
+  /* SÁNG (light) — Giấy màu nước kem sữa & nét mực nâu Nagano */
   --ck-page: #FFFBF2;
-  --ck-bg-svg: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22320%22%20height%3D%22220%22%20viewBox%3D%220%200%20320%20220%22%20fill%3D%22none%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%0A%20%20%20%20%20%20%3Cpath%20d%3D%22M44%2046%20L46.5%2052%20L53%2054%20L46.5%2056%20L44%2062%20L41.5%2056%20L35%2054%20L41.5%2052%20Z%22%20stroke%3D%22rgba%28232%2C120%2C148%2C0.22%29%22%20stroke-width%3D%221.15%22%2F%3E%0A%20%20%20%20%20%20%3Cpath%20d%3D%22M168%2028%20L170%2033%20L175%2035%20L170%2037%20L168%2042%20L166%2037%20L161%2035%20L166%2033%20Z%22%20stroke%3D%22rgba%28128%2C96%2C82%2C0.12%29%22%20stroke-width%3D%221.05%22%2F%3E%0A%20%20%20%20%20%20%3Cpath%20d%3D%22M288%20156%20L290%20161%20L295%20163%20L290%20165%20L288%20170%20L286%20165%20L281%20163%20L286%20161%20Z%22%20stroke%3D%22rgba%28232%2C120%2C148%2C0.22%29%22%20stroke-width%3D%221.15%22%2F%3E%0A%20%20%20%20%20%20%3Cpath%20d%3D%22M134%20114%20Q138%20106%20142%20114%20M138%20114%20Q142%20103%20146%20114%20M142%20114%20Q146%20107%20149%20114%22%20stroke%3D%22rgba%28128%2C96%2C82%2C0.12%29%22%20stroke-width%3D%221.15%22%2F%3E%0A%20%20%20%20%20%20%3Cpath%20d%3D%22M188%20192%20Q192%20185%20196%20192%20M192%20192%20Q196%20182%20200%20192%22%20stroke%3D%22rgba%28128%2C96%2C82%2C0.12%29%22%20stroke-width%3D%221.1%22%2F%3E%0A%20%20%20%20%20%20%3Ccircle%20cx%3D%22114%22%20cy%3D%2264%22%20r%3D%222.2%22%20fill%3D%22rgba%28128%2C96%2C82%2C0.12%29%22%2F%3E%0A%20%20%20%20%20%20%3Ccircle%20cx%3D%22204%22%20cy%3D%22128%22%20r%3D%222.0%22%20fill%3D%22rgba%28232%2C120%2C148%2C0.22%29%22%2F%3E%0A%20%20%20%20%20%20%3Ccircle%20cx%3D%2228%22%20cy%3D%22144%22%20r%3D%221.8%22%20fill%3D%22rgba%28128%2C96%2C82%2C0.12%29%22%2F%3E%0A%20%20%20%20%20%20%3Ccircle%20cx%3D%22282%22%20cy%3D%2240%22%20r%3D%222.1%22%20fill%3D%22rgba%28128%2C96%2C82%2C0.12%29%22%2F%3E%0A%20%20%20%20%20%20%0A%20%20%20%20%20%20%20%20%3Cpath%20d%3D%22M232%2076%20Q244%2058%20256%2076%20Z%22%20stroke%3D%22rgba%28128%2C96%2C82%2C0.12%29%22%20stroke-width%3D%221.2%22%2F%3E%0A%20%20%20%20%20%20%20%20%3Cpath%20d%3D%22M236%2066%20Q244%2062%20252%2066%22%20stroke%3D%22rgba%28232%2C120%2C148%2C0.22%29%22%20stroke-width%3D%221.4%22%2F%3E%0A%20%20%20%20%20%20%20%20%3Cline%20x1%3D%2278%22%20y1%3D%22158%22%20x2%3D%2278%22%20y2%3D%22188%22%20stroke%3D%22rgba%28232%2C120%2C148%2C0.22%29%22%20stroke-width%3D%221.25%22%2F%3E%0A%20%20%20%20%20%20%20%20%3Cpath%20d%3D%22M72%20152%20V160%20Q78%20164%2084%20160%20V152%22%20stroke%3D%22rgba%28232%2C120%2C148%2C0.22%29%22%20stroke-width%3D%221.25%22%2F%3E%0A%20%20%20%20%20%20%20%20%0A%20%20%20%20%3C%2Fsvg%3E");
-  --ck-door-seal: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20120%20120%22%20width%3D%22120%22%20height%3D%22120%22%3E%0A%20%20%20%20%20%20%3Ccircle%20cx%3D%2260%22%20cy%3D%2260%22%20r%3D%2254%22%20fill%3D%22rgba%28255%2C251%2C242%2C0.88%29%22%20stroke%3D%22%234A3832%22%20stroke-width%3D%222.6%22%2F%3E%0A%20%20%20%20%20%20%3Ccircle%20cx%3D%2260%22%20cy%3D%2260%22%20r%3D%2247%22%20fill%3D%22none%22%20stroke%3D%22%23F28CA3%22%20stroke-width%3D%221.5%22%20stroke-dasharray%3D%224%204%22%2F%3E%0A%20%20%20%20%20%20%0A%20%20%20%20%20%20%20%20%3Ccircle%20cx%3D%2242%22%20cy%3D%2236%22%20r%3D%2210.5%22%20fill%3D%22%23FFFDF8%22%20stroke%3D%22%234A3832%22%20stroke-width%3D%222.6%22%2F%3E%0A%20%20%20%20%20%20%20%20%3Ccircle%20cx%3D%2278%22%20cy%3D%2236%22%20r%3D%2210.5%22%20fill%3D%22%23FFFDF8%22%20stroke%3D%22%234A3832%22%20stroke-width%3D%222.6%22%2F%3E%0A%20%20%20%20%20%20%20%20%3Cellipse%20cx%3D%2260%22%20cy%3D%2262%22%20rx%3D%2230%22%20ry%3D%2226%22%20fill%3D%22%23FFFDF8%22%20stroke%3D%22%234A3832%22%20stroke-width%3D%222.8%22%2F%3E%0A%20%20%20%20%20%20%20%20%3Ccircle%20cx%3D%2248%22%20cy%3D%2258%22%20r%3D%223.2%22%20fill%3D%22%234A3832%22%2F%3E%0A%20%20%20%20%20%20%20%20%3Ccircle%20cx%3D%2272%22%20cy%3D%2258%22%20r%3D%223.2%22%20fill%3D%22%234A3832%22%2F%3E%0A%20%20%20%20%20%20%20%20%3Ccircle%20cx%3D%2247%22%20cy%3D%2256.8%22%20r%3D%221.1%22%20fill%3D%22%23FFFFFF%22%2F%3E%0A%20%20%20%20%20%20%20%20%3Ccircle%20cx%3D%2271%22%20cy%3D%2256.8%22%20r%3D%221.1%22%20fill%3D%22%23FFFFFF%22%2F%3E%0A%20%20%20%20%20%20%20%20%3Cellipse%20cx%3D%2239%22%20cy%3D%2265%22%20rx%3D%225.2%22%20ry%3D%223.2%22%20fill%3D%22%23F8A8BA%22%20opacity%3D%220.88%22%2F%3E%0A%20%20%20%20%20%20%20%20%3Cellipse%20cx%3D%2281%22%20cy%3D%2265%22%20rx%3D%225.2%22%20ry%3D%223.2%22%20fill%3D%22%23F8A8BA%22%20opacity%3D%220.88%22%2F%3E%0A%20%20%20%20%20%20%20%20%3Cpath%20d%3D%22M54%2065%20Q57%2069%2060%2065.5%20Q63%2069%2066%2065%22%20fill%3D%22none%22%20stroke%3D%22%234A3832%22%20stroke-width%3D%222.1%22%20stroke-linecap%3D%22round%22%2F%3E%0A%20%20%20%20%20%20%20%20%0A%20%20%20%20%3C%2Fsvg%3E");
-  --ck-top-glow: rgba(255, 224, 232, 0.45);
+  --ck-bg-svg: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22320%22%20height%3D%22220%22%20viewBox%3D%220%200%20320%20220%22%20fill%3D%22none%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%0A%20%20%3Cpath%20d%3D%22M44%2046%20L46.5%2052%20L53%2054%20L46.5%2056%20L44%2062%20L41.5%2056%20L35%2054%20L41.5%2052%20Z%22%20stroke%3D%22rgba%28236%2C126%2C154%2C0.24%29%22%20stroke-width%3D%221.2%22%2F%3E%0A%20%20%3Cpath%20d%3D%22M168%2028%20L170%2033%20L175%2035%20L170%2037%20L168%2042%20L166%2037%20L161%2035%20L166%2033%20Z%22%20stroke%3D%22rgba%28128%2C96%2C82%2C0.13%29%22%20stroke-width%3D%221.05%22%2F%3E%0A%20%20%3Cpath%20d%3D%22M288%20156%20L290%20161%20L295%20163%20L290%20165%20L288%20170%20L286%20165%20L281%20163%20L286%20161%20Z%22%20stroke%3D%22rgba%28104%2C178%2C228%2C0.24%29%22%20stroke-width%3D%221.15%22%2F%3E%0A%20%20%3Cpath%20d%3D%22M134%20114%20Q138%20106%20142%20114%20M138%20114%20Q142%20103%20146%20114%20M142%20114%20Q146%20107%20149%20114%22%20stroke%3D%22rgba%28128%2C96%2C82%2C0.13%29%22%20stroke-width%3D%221.15%22%2F%3E%0A%20%20%3Cpath%20d%3D%22M188%20192%20Q192%20185%20196%20192%20M192%20192%20Q196%20182%20200%20192%22%20stroke%3D%22rgba%28128%2C96%2C82%2C0.12%29%22%20stroke-width%3D%221.1%22%2F%3E%0A%20%20%3Cpath%20d%3D%22M232%2076%20Q244%2058%20256%2076%20Z%22%20stroke%3D%22rgba%28128%2C96%2C82%2C0.13%29%22%20stroke-width%3D%221.2%22%2F%3E%0A%20%20%3Cpath%20d%3D%22M236%2066%20Q244%2062%20252%2066%22%20stroke%3D%22rgba%28232%2C162%2C48%2C0.24%29%22%20stroke-width%3D%221.35%22%2F%3E%0A%20%20%3Ccircle%20cx%3D%2276%22%20cy%3D%22176%22%20r%3D%224.2%22%20stroke%3D%22rgba%28104%2C178%2C228%2C0.22%29%22%20stroke-width%3D%221.2%22%2F%3E%0A%20%20%3Cpath%20d%3D%22M80%20176%20V159%20L92%20156%20V171%22%20stroke%3D%22rgba%28104%2C178%2C228%2C0.22%29%22%20stroke-width%3D%221.2%22%2F%3E%0A%20%20%3Ccircle%20cx%3D%22114%22%20cy%3D%2264%22%20r%3D%222.0%22%20fill%3D%22rgba%28128%2C96%2C82%2C0.12%29%22%2F%3E%0A%20%20%3Ccircle%20cx%3D%22204%22%20cy%3D%22128%22%20r%3D%222.0%22%20fill%3D%22rgba%28236%2C126%2C154%2C0.22%29%22%2F%3E%0A%20%20%3Ccircle%20cx%3D%2228%22%20cy%3D%22144%22%20r%3D%221.8%22%20fill%3D%22rgba%28128%2C96%2C82%2C0.12%29%22%2F%3E%0A%3C%2Fsvg%3E");
+  --ck-door-seal: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20120%20120%22%20width%3D%22120%22%20height%3D%22120%22%3E%0A%20%20%20%20%20%20%3Ccircle%20cx%3D%2260%22%20cy%3D%2260%22%20r%3D%2254%22%20fill%3D%22rgba%28255%2C251%2C242%2C0.90%29%22%20stroke%3D%22%234A3832%22%20stroke-width%3D%222.5%22%2F%3E%0A%20%20%20%20%20%20%3Ccircle%20cx%3D%2260%22%20cy%3D%2260%22%20r%3D%2247%22%20fill%3D%22none%22%20stroke%3D%22%237CC2EB%22%20stroke-width%3D%221.5%22%20stroke-dasharray%3D%224%204%22%2F%3E%0A%20%20%20%20%20%20%3Cpath%20d%3D%22M36%2047%20C32%2032%2042%2026%2049%2038%22%20fill%3D%22%23FFFFFF%22%20stroke%3D%22%233D302B%22%20stroke-width%3D%222.5%22%20stroke-linecap%3D%22round%22%2F%3E%0A%20%20%20%20%20%20%3Cpath%20d%3D%22M39%2044%20C37%2036%2042%2033%2046%2040%22%20fill%3D%22%23A6DAF7%22%2F%3E%0A%20%20%20%20%20%20%3Cpath%20d%3D%22M84%2047%20C88%2032%2078%2026%2071%2038%22%20fill%3D%22%23FFFFFF%22%20stroke%3D%22%233D302B%22%20stroke-width%3D%222.5%22%20stroke-linecap%3D%22round%22%2F%3E%0A%20%20%20%20%20%20%3Cpath%20d%3D%22M81%2044%20C83%2036%2078%2033%2074%2040%22%20fill%3D%22%23A6DAF7%22%2F%3E%0A%20%20%20%20%20%20%3Cpath%20d%3D%22M32%2061%20L27%2059%20L32%2066%20L28%2070%20L35%2073%20C40%2084%2049%2088%2060%2088%20C71%2088%2080%2084%2085%2073%20L92%2070%20L88%2066%20L93%2059%20L88%2061%20C88%2047%2076%2038%2060%2038%20C44%2038%2032%2047%2032%2061%20Z%22%20fill%3D%22%23FFFFFF%22%20stroke%3D%22%233D302B%22%20stroke-width%3D%222.6%22%20stroke-linejoin%3D%22round%22%2F%3E%0A%20%20%20%20%20%20%3Cellipse%20cx%3D%2260%22%20cy%3D%2259%22%20rx%3D%224.2%22%20ry%3D%224.8%22%20fill%3D%22%23BCE3FA%22%2F%3E%0A%20%20%20%20%20%20%3Ccircle%20cx%3D%2248%22%20cy%3D%2259%22%20r%3D%224.6%22%20fill%3D%22%233D302B%22%2F%3E%0A%20%20%20%20%20%20%3Ccircle%20cx%3D%2272%22%20cy%3D%2259%22%20r%3D%224.6%22%20fill%3D%22%233D302B%22%2F%3E%0A%20%20%20%20%20%20%3Cpath%20d%3D%22M44.5%2057.5%20A3.6%203.6%200%200%201%2051.5%2057.5%20Z%22%20fill%3D%22%23FFFFFF%22%2F%3E%0A%20%20%20%20%20%20%3Cpath%20d%3D%22M68.5%2057.5%20A3.6%203.6%200%200%201%2075.5%2057.5%20Z%22%20fill%3D%22%23FFFFFF%22%2F%3E%0A%20%20%20%20%20%20%3Cellipse%20cx%3D%2238.5%22%20cy%3D%2267.5%22%20rx%3D%225.5%22%20ry%3D%223.2%22%20fill%3D%22%23F8A8BA%22%20opacity%3D%220.86%22%2F%3E%0A%20%20%20%20%20%20%3Cellipse%20cx%3D%2281.5%22%20cy%3D%2267.5%22%20rx%3D%225.5%22%20ry%3D%223.2%22%20fill%3D%22%23F8A8BA%22%20opacity%3D%220.86%22%2F%3E%0A%20%20%20%20%20%20%3Cpath%20d%3D%22M55%2066%20Q57.5%2069.5%2060%2066.5%20Q62.5%2069.5%2065%2066%22%20fill%3D%22none%22%20stroke%3D%22%233D302B%22%20stroke-width%3D%222.0%22%20stroke-linecap%3D%22round%22%2F%3E%0A%20%20%20%20%3C%2Fsvg%3E");
+  --ck-top-glow: rgba(255, 224, 232, 0.44);
   --ck-card: #FFFFFF;
-  --ck-card-2: #FFF4EC;
-  --ck-well: #F7ECE2;
+  --ck-card-2: #FFF5EE;
+  --ck-well: #F6ECE1;
   --ck-ink: #4A3832;
   --ck-muted: #846D64;
   --ck-stroke: #4A3832;
@@ -13745,118 +13742,42 @@ html[data-surface="lotr"],
   --active-border: var(--ck-stroke);
 }
 
-[data-theme="sand"][data-surface="chiikawa"] {
-  /* USAGI (Vàng bơ bánh Pudding & Caramel ấm) */
-  --ck-page: #FDF4D2;
-  --ck-bg-svg: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22320%22%20height%3D%22220%22%20viewBox%3D%220%200%20320%20220%22%20fill%3D%22none%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%0A%20%20%20%20%20%20%3Cpath%20d%3D%22M44%2046%20L46.5%2052%20L53%2054%20L46.5%2056%20L44%2062%20L41.5%2056%20L35%2054%20L41.5%2052%20Z%22%20stroke%3D%22rgba%28218%2C142%2C32%2C0.24%29%22%20stroke-width%3D%221.15%22%2F%3E%0A%20%20%20%20%20%20%3Cpath%20d%3D%22M168%2028%20L170%2033%20L175%2035%20L170%2037%20L168%2042%20L166%2037%20L161%2035%20L166%2033%20Z%22%20stroke%3D%22rgba%28138%2C100%2C48%2C0.13%29%22%20stroke-width%3D%221.05%22%2F%3E%0A%20%20%20%20%20%20%3Cpath%20d%3D%22M288%20156%20L290%20161%20L295%20163%20L290%20165%20L288%20170%20L286%20165%20L281%20163%20L286%20161%20Z%22%20stroke%3D%22rgba%28218%2C142%2C32%2C0.24%29%22%20stroke-width%3D%221.15%22%2F%3E%0A%20%20%20%20%20%20%3Cpath%20d%3D%22M134%20114%20Q138%20106%20142%20114%20M138%20114%20Q142%20103%20146%20114%20M142%20114%20Q146%20107%20149%20114%22%20stroke%3D%22rgba%28138%2C100%2C48%2C0.13%29%22%20stroke-width%3D%221.15%22%2F%3E%0A%20%20%20%20%20%20%3Cpath%20d%3D%22M188%20192%20Q192%20185%20196%20192%20M192%20192%20Q196%20182%20200%20192%22%20stroke%3D%22rgba%28138%2C100%2C48%2C0.13%29%22%20stroke-width%3D%221.1%22%2F%3E%0A%20%20%20%20%20%20%3Ccircle%20cx%3D%22114%22%20cy%3D%2264%22%20r%3D%222.2%22%20fill%3D%22rgba%28138%2C100%2C48%2C0.13%29%22%2F%3E%0A%20%20%20%20%20%20%3Ccircle%20cx%3D%22204%22%20cy%3D%22128%22%20r%3D%222.0%22%20fill%3D%22rgba%28218%2C142%2C32%2C0.24%29%22%2F%3E%0A%20%20%20%20%20%20%3Ccircle%20cx%3D%2228%22%20cy%3D%22144%22%20r%3D%221.8%22%20fill%3D%22rgba%28138%2C100%2C48%2C0.13%29%22%2F%3E%0A%20%20%20%20%20%20%3Ccircle%20cx%3D%22282%22%20cy%3D%2240%22%20r%3D%222.1%22%20fill%3D%22rgba%28138%2C100%2C48%2C0.13%29%22%2F%3E%0A%20%20%20%20%20%20%0A%20%20%20%20%20%20%20%20%3Cpath%20d%3D%22M236%2074%20C234%2052%20241%2044%20242%2058%20M250%2074%20C252%2052%20245%2044%20244%2058%22%20stroke%3D%22rgba%28218%2C142%2C32%2C0.24%29%22%20stroke-width%3D%221.35%22%2F%3E%0A%20%20%20%20%20%20%20%20%3Cline%20x1%3D%2266%22%20y1%3D%22176%22%20x2%3D%2296%22%20y2%3D%22158%22%20stroke%3D%22rgba%28218%2C142%2C32%2C0.24%29%22%20stroke-width%3D%221.4%22%2F%3E%0A%20%20%20%20%20%20%20%20%3Ccircle%20cx%3D%2264%22%20cy%3D%22177%22%20r%3D%222.2%22%20fill%3D%22rgba%28218%2C142%2C32%2C0.24%29%22%2F%3E%0A%20%20%20%20%20%20%20%20%3Ccircle%20cx%3D%2298%22%20cy%3D%22157%22%20r%3D%222.2%22%20fill%3D%22rgba%28218%2C142%2C32%2C0.24%29%22%2F%3E%0A%20%20%20%20%20%20%20%20%0A%20%20%20%20%3C%2Fsvg%3E");
-  --ck-door-seal: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20120%20120%22%20width%3D%22120%22%20height%3D%22120%22%3E%0A%20%20%20%20%20%20%3Ccircle%20cx%3D%2260%22%20cy%3D%2260%22%20r%3D%2254%22%20fill%3D%22rgba%28253%2C243%2C204%2C0.88%29%22%20stroke%3D%22%234D3922%22%20stroke-width%3D%222.6%22%2F%3E%0A%20%20%20%20%20%20%3Ccircle%20cx%3D%2260%22%20cy%3D%2260%22%20r%3D%2247%22%20fill%3D%22none%22%20stroke%3D%22%23E6A22E%22%20stroke-width%3D%221.5%22%20stroke-dasharray%3D%224%204%22%2F%3E%0A%20%20%20%20%20%20%0A%20%20%20%20%20%20%20%20%3Cellipse%20cx%3D%2249%22%20cy%3D%2228%22%20rx%3D%226.5%22%20ry%3D%2218%22%20transform%3D%22rotate%28-10%2049%2028%29%22%20fill%3D%22%23FCE59B%22%20stroke%3D%22%234D3922%22%20stroke-width%3D%222.5%22%2F%3E%0A%20%20%20%20%20%20%20%20%3Cellipse%20cx%3D%2271%22%20cy%3D%2228%22%20rx%3D%226.5%22%20ry%3D%2218%22%20transform%3D%22rotate%2810%2071%2028%29%22%20fill%3D%22%23FCE59B%22%20stroke%3D%22%234D3922%22%20stroke-width%3D%222.5%22%2F%3E%0A%20%20%20%20%20%20%20%20%3Cellipse%20cx%3D%2249%22%20cy%3D%2229%22%20rx%3D%223.0%22%20ry%3D%2211%22%20transform%3D%22rotate%28-10%2049%2029%29%22%20fill%3D%22%23F5B4B0%22%2F%3E%0A%20%20%20%20%20%20%20%20%3Cellipse%20cx%3D%2271%22%20cy%3D%2229%22%20rx%3D%223.0%22%20ry%3D%2211%22%20transform%3D%22rotate%2810%2071%2029%29%22%20fill%3D%22%23F5B4B0%22%2F%3E%0A%20%20%20%20%20%20%20%20%3Cellipse%20cx%3D%2260%22%20cy%3D%2266%22%20rx%3D%2228%22%20ry%3D%2223%22%20fill%3D%22%23FCE59B%22%20stroke%3D%22%234D3922%22%20stroke-width%3D%222.7%22%2F%3E%0A%20%20%20%20%20%20%20%20%3Ccircle%20cx%3D%2248%22%20cy%3D%2263%22%20r%3D%223.2%22%20fill%3D%22%234D3922%22%2F%3E%0A%20%20%20%20%20%20%20%20%3Ccircle%20cx%3D%2272%22%20cy%3D%2263%22%20r%3D%223.2%22%20fill%3D%22%234D3922%22%2F%3E%0A%20%20%20%20%20%20%20%20%3Ccircle%20cx%3D%2247%22%20cy%3D%2261.8%22%20r%3D%221.1%22%20fill%3D%22%23FFFFFF%22%2F%3E%0A%20%20%20%20%20%20%20%20%3Ccircle%20cx%3D%2271%22%20cy%3D%2261.8%22%20r%3D%221.1%22%20fill%3D%22%23FFFFFF%22%2F%3E%0A%20%20%20%20%20%20%20%20%3Cellipse%20cx%3D%2239%22%20cy%3D%2269%22%20rx%3D%225.2%22%20ry%3D%223.1%22%20fill%3D%22%23F59B8C%22%20opacity%3D%220.86%22%2F%3E%0A%20%20%20%20%20%20%20%20%3Cellipse%20cx%3D%2281%22%20cy%3D%2269%22%20rx%3D%225.2%22%20ry%3D%223.1%22%20fill%3D%22%23F59B8C%22%20opacity%3D%220.86%22%2F%3E%0A%20%20%20%20%20%20%20%20%3Cpath%20d%3D%22M54%2069%20Q57%2073%2060%2069.5%20Q63%2073%2066%2069%22%20fill%3D%22none%22%20stroke%3D%22%234D3922%22%20stroke-width%3D%222.1%22%20stroke-linecap%3D%22round%22%2F%3E%0A%20%20%20%20%20%20%20%20%0A%20%20%20%20%3C%2Fsvg%3E");
-  --ck-top-glow: rgba(255, 230, 150, 0.48);
-  --ck-card: #FFFDF2;
-  --ck-card-2: #FBF0C4;
-  --ck-well: #F3E2A6;
-  --ck-ink: #4D3922;
-  --ck-muted: #846A46;
-  --ck-stroke: #4D3922;
-  --ck-stroke-soft: rgba(77, 57, 34, 0.28);
-  --ck-sh: rgba(77, 57, 34, 0.16);
-  --ck-acc: #E69F26;
-  --ck-acc-hi: #F6BC4E;
-  --ck-acc-ink: #FFFFFF;
-  --ck-acc-soft: #FCECC2;
-  --ck-active-bg: #E69F26;
-  --ck-active-ink: #FFFFFF;
-  --ck-chrome: rgba(253, 244, 210, 0.90);
-  --ck-bay-top: #F6E5AD;
-  --ck-bay-mid: #FDF5D4;
-  --ck-bay-bot: #ECD694;
-  --ck-led-a: rgba(255, 248, 204, 0.80);
-  --ck-led-b: rgba(246, 198, 102, 0.24);
-  --ck-plank: linear-gradient(180deg, #E2B36B 0%, #CC974A 100%);
-  --ck-cap-bg: #FCECC2;
-  --ck-cap-ink: #4D3922;
-  --ck-vol-bg: #FFFDF2;
-  --ck-vol-ink: #4D3922;
-  --ck-bar-green: #6EB874;
-  --ck-bar-warn: #E89D24;
-  --ck-bar-over: #D95B52;
-  --ck-bar-chart: linear-gradient(90deg, #E69F26 0%, #F4C35C 100%);
-  --ck-cab-frame: #F4DC9A;
-}
-
-[data-theme="ice"][data-surface="chiikawa"] {
-  /* MOMONGA (Màu gốc: Trắng bông tinh khôi & Xanh lơ pastel dịu mắt) */
-  --ck-page: #EDF6FC;
-  --ck-bg-svg: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22320%22%20height%3D%22220%22%20viewBox%3D%220%200%20320%20220%22%20fill%3D%22none%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%0A%20%20%20%20%20%20%3Cpath%20d%3D%22M44%2046%20L46.5%2052%20L53%2054%20L46.5%2056%20L44%2062%20L41.5%2056%20L35%2054%20L41.5%2052%20Z%22%20stroke%3D%22rgba%28104%2C182%2C232%2C0.24%29%22%20stroke-width%3D%221.15%22%2F%3E%0A%20%20%20%20%20%20%3Cpath%20d%3D%22M168%2028%20L170%2033%20L175%2035%20L170%2037%20L168%2042%20L166%2037%20L161%2035%20L166%2033%20Z%22%20stroke%3D%22rgba%2876%2C124%2C164%2C0.12%29%22%20stroke-width%3D%221.05%22%2F%3E%0A%20%20%20%20%20%20%3Cpath%20d%3D%22M288%20156%20L290%20161%20L295%20163%20L290%20165%20L288%20170%20L286%20165%20L281%20163%20L286%20161%20Z%22%20stroke%3D%22rgba%28104%2C182%2C232%2C0.24%29%22%20stroke-width%3D%221.15%22%2F%3E%0A%20%20%20%20%20%20%3Cpath%20d%3D%22M134%20114%20Q138%20106%20142%20114%20M138%20114%20Q142%20103%20146%20114%20M142%20114%20Q146%20107%20149%20114%22%20stroke%3D%22rgba%2876%2C124%2C164%2C0.12%29%22%20stroke-width%3D%221.15%22%2F%3E%0A%20%20%20%20%20%20%3Cpath%20d%3D%22M188%20192%20Q192%20185%20196%20192%20M192%20192%20Q196%20182%20200%20192%22%20stroke%3D%22rgba%2876%2C124%2C164%2C0.12%29%22%20stroke-width%3D%221.1%22%2F%3E%0A%20%20%20%20%20%20%3Ccircle%20cx%3D%22114%22%20cy%3D%2264%22%20r%3D%222.2%22%20fill%3D%22rgba%2876%2C124%2C164%2C0.12%29%22%2F%3E%0A%20%20%20%20%20%20%3Ccircle%20cx%3D%22204%22%20cy%3D%22128%22%20r%3D%222.0%22%20fill%3D%22rgba%28104%2C182%2C232%2C0.24%29%22%2F%3E%0A%20%20%20%20%20%20%3Ccircle%20cx%3D%2228%22%20cy%3D%22144%22%20r%3D%221.8%22%20fill%3D%22rgba%2876%2C124%2C164%2C0.12%29%22%2F%3E%0A%20%20%20%20%20%20%3Ccircle%20cx%3D%22282%22%20cy%3D%2240%22%20r%3D%222.1%22%20fill%3D%22rgba%2876%2C124%2C164%2C0.12%29%22%2F%3E%0A%20%20%20%20%20%20%0A%20%20%20%20%20%20%20%20%3Cpath%20d%3D%22M244%2056%20C256%2054%20260%2066%20250%2074%20C244%2079%20238%2074%20234%2068%20C230%2060%20236%2056%20244%2056%20Z%22%20stroke%3D%22rgba%28104%2C182%2C232%2C0.24%29%22%20stroke-width%3D%221.3%22%2F%3E%0A%20%20%20%20%20%20%20%20%3Cpath%20d%3D%22M244%2056%20Q248%2050%20253%2052%22%20stroke%3D%22rgba%2876%2C124%2C164%2C0.12%29%22%20stroke-width%3D%221.15%22%2F%3E%0A%20%20%20%20%20%20%20%20%3Cpath%20d%3D%22M68%20176%20Q58%20164%2068%20158%20Q74%20150%2084%20156%20Q94%20158%2088%20170%20Q82%20180%2068%20176%20Z%22%20stroke%3D%22rgba%28104%2C182%2C232%2C0.24%29%22%20stroke-width%3D%221.25%22%2F%3E%0A%20%20%20%20%20%20%20%20%0A%20%20%20%20%3C%2Fsvg%3E");
-  --ck-door-seal: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20120%20120%22%20width%3D%22120%22%20height%3D%22120%22%3E%0A%20%20%20%20%20%20%3Ccircle%20cx%3D%2260%22%20cy%3D%2260%22%20r%3D%2254%22%20fill%3D%22rgba%28242%2C250%2C255%2C0.90%29%22%20stroke%3D%22%232C4257%22%20stroke-width%3D%222.6%22%2F%3E%0A%20%20%20%20%20%20%3Ccircle%20cx%3D%2260%22%20cy%3D%2260%22%20r%3D%2247%22%20fill%3D%22none%22%20stroke%3D%22%236FBCE8%22%20stroke-width%3D%221.5%22%20stroke-dasharray%3D%224%204%22%2F%3E%0A%20%20%20%20%20%20%0A%20%20%20%20%20%20%20%20%3Cellipse%20cx%3D%2237%22%20cy%3D%2243%22%20rx%3D%2211%22%20ry%3D%228.5%22%20transform%3D%22rotate%28-24%2037%2043%29%22%20fill%3D%22%239CD4F5%22%20stroke%3D%22%232C4257%22%20stroke-width%3D%222.5%22%2F%3E%0A%20%20%20%20%20%20%20%20%3Cellipse%20cx%3D%2283%22%20cy%3D%2243%22%20rx%3D%2211%22%20ry%3D%228.5%22%20transform%3D%22rotate%2824%2083%2043%29%22%20fill%3D%22%239CD4F5%22%20stroke%3D%22%232C4257%22%20stroke-width%3D%222.5%22%2F%3E%0A%20%20%20%20%20%20%20%20%3Cellipse%20cx%3D%2260%22%20cy%3D%2263%22%20rx%3D%2229%22%20ry%3D%2225%22%20fill%3D%22%23FFFFFF%22%20stroke%3D%22%232C4257%22%20stroke-width%3D%222.7%22%2F%3E%0A%20%20%20%20%20%20%20%20%3Cpath%20d%3D%22M40%2046%20Q48%2034%2056%2041%20Q60%2032%2066%2041%20Q73%2035%2080%2046%20Q70%2050%2060%2047%20Q50%2050%2040%2046%20Z%22%20fill%3D%22%239CD4F5%22%20stroke%3D%22%232C4257%22%20stroke-width%3D%222.0%22%20stroke-linejoin%3D%22round%22%2F%3E%0A%20%20%20%20%20%20%20%20%3Ccircle%20cx%3D%2248%22%20cy%3D%2261%22%20r%3D%223.5%22%20fill%3D%22%232C4257%22%2F%3E%0A%20%20%20%20%20%20%20%20%3Ccircle%20cx%3D%2272%22%20cy%3D%2261%22%20r%3D%223.5%22%20fill%3D%22%232C4257%22%2F%3E%0A%20%20%20%20%20%20%20%20%3Ccircle%20cx%3D%2247%22%20cy%3D%2259.6%22%20r%3D%221.35%22%20fill%3D%22%23FFFFFF%22%2F%3E%0A%20%20%20%20%20%20%20%20%3Ccircle%20cx%3D%2271%22%20cy%3D%2259.6%22%20r%3D%221.35%22%20fill%3D%22%23FFFFFF%22%2F%3E%0A%20%20%20%20%20%20%20%20%3Cellipse%20cx%3D%2239%22%20cy%3D%2268%22%20rx%3D%225.2%22%20ry%3D%223.1%22%20fill%3D%22%23F7A8BA%22%20opacity%3D%220.82%22%2F%3E%0A%20%20%20%20%20%20%20%20%3Cellipse%20cx%3D%2281%22%20cy%3D%2268%22%20rx%3D%225.2%22%20ry%3D%223.1%22%20fill%3D%22%23F7A8BA%22%20opacity%3D%220.82%22%2F%3E%0A%20%20%20%20%20%20%20%20%3Cpath%20d%3D%22M55%2068%20Q60%2074%2065%2068%22%20fill%3D%22%23F59AB0%22%20stroke%3D%22%232C4257%22%20stroke-width%3D%222.0%22%20stroke-linecap%3D%22round%22%2F%3E%0A%20%20%20%20%20%20%20%20%0A%20%20%20%20%3C%2Fsvg%3E");
-  --ck-top-glow: rgba(186, 226, 250, 0.50);
-  --ck-card: #FFFFFF;
-  --ck-card-2: #F0F8FD;
-  --ck-well: #DDEEF8;
-  --ck-ink: #2C4257;
-  --ck-muted: #5F7A94;
-  --ck-stroke: #344E68;
-  --ck-stroke-soft: rgba(52, 78, 104, 0.26);
-  --ck-sh: rgba(44, 66, 87, 0.15);
-  --ck-acc: #6EBCE8;
-  --ck-acc-hi: #94D2F5;
-  --ck-acc-ink: #FFFFFF;
-  --ck-acc-soft: #DFF1FC;
-  --ck-active-bg: #6EBCE8;
-  --ck-active-ink: #FFFFFF;
-  --ck-chrome: rgba(237, 246, 252, 0.90);
-  --ck-bay-top: #D9ECF8;
-  --ck-bay-mid: #EFF7FD;
-  --ck-bay-bot: #CBE4F4;
-  --ck-led-a: rgba(255, 255, 255, 0.86);
-  --ck-led-b: rgba(154, 212, 246, 0.28);
-  --ck-plank: linear-gradient(180deg, #AED6EF 0%, #8CC2E4 100%);
-  --ck-cap-bg: #DFF1FC;
-  --ck-cap-ink: #2C4257;
-  --ck-vol-bg: #FFFFFF;
-  --ck-vol-ink: #2C4257;
-  --ck-bar-green: #58B88C;
-  --ck-bar-warn: #E8AE3E;
-  --ck-bar-over: #E06880;
-  --ck-bar-chart: linear-gradient(90deg, #6EBCE8 0%, #A2D8F6 100%);
-  --ck-cab-frame: #CEE6F6;
-}
-
-[data-theme="midnight"][data-surface="chiikawa"] {
-  /* HACHIWARE (Hang đá đêm ngắm sao · Xanh da trời sáng · Đèn vàng ấm) */
-  --ck-page: #0E192A;
-  --ck-bg-svg: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22320%22%20height%3D%22220%22%20viewBox%3D%220%200%20320%20220%22%20fill%3D%22none%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%0A%20%20%20%20%20%20%3Cpath%20d%3D%22M44%2046%20L46.5%2052%20L53%2054%20L46.5%2056%20L44%2062%20L41.5%2056%20L35%2054%20L41.5%2052%20Z%22%20stroke%3D%22rgba%2892%2C179%2C248%2C0.24%29%22%20stroke-width%3D%221.15%22%2F%3E%0A%20%20%20%20%20%20%3Cpath%20d%3D%22M168%2028%20L170%2033%20L175%2035%20L170%2037%20L168%2042%20L166%2037%20L161%2035%20L166%2033%20Z%22%20stroke%3D%22rgba%28162%2C206%2C248%2C0.11%29%22%20stroke-width%3D%221.05%22%2F%3E%0A%20%20%20%20%20%20%3Cpath%20d%3D%22M288%20156%20L290%20161%20L295%20163%20L290%20165%20L288%20170%20L286%20165%20L281%20163%20L286%20161%20Z%22%20stroke%3D%22rgba%2892%2C179%2C248%2C0.24%29%22%20stroke-width%3D%221.15%22%2F%3E%0A%20%20%20%20%20%20%3Cpath%20d%3D%22M134%20114%20Q138%20106%20142%20114%20M138%20114%20Q142%20103%20146%20114%20M142%20114%20Q146%20107%20149%20114%22%20stroke%3D%22rgba%28162%2C206%2C248%2C0.11%29%22%20stroke-width%3D%221.15%22%2F%3E%0A%20%20%20%20%20%20%3Cpath%20d%3D%22M188%20192%20Q192%20185%20196%20192%20M192%20192%20Q196%20182%20200%20192%22%20stroke%3D%22rgba%28162%2C206%2C248%2C0.11%29%22%20stroke-width%3D%221.1%22%2F%3E%0A%20%20%20%20%20%20%3Ccircle%20cx%3D%22114%22%20cy%3D%2264%22%20r%3D%222.2%22%20fill%3D%22rgba%28162%2C206%2C248%2C0.11%29%22%2F%3E%0A%20%20%20%20%20%20%3Ccircle%20cx%3D%22204%22%20cy%3D%22128%22%20r%3D%222.0%22%20fill%3D%22rgba%2892%2C179%2C248%2C0.24%29%22%2F%3E%0A%20%20%20%20%20%20%3Ccircle%20cx%3D%2228%22%20cy%3D%22144%22%20r%3D%221.8%22%20fill%3D%22rgba%28162%2C206%2C248%2C0.11%29%22%2F%3E%0A%20%20%20%20%20%20%3Ccircle%20cx%3D%22282%22%20cy%3D%2240%22%20r%3D%222.1%22%20fill%3D%22rgba%28162%2C206%2C248%2C0.11%29%22%2F%3E%0A%20%20%20%20%20%20%0A%20%20%20%20%20%20%20%20%3Cpath%20d%3D%22M242%2054%20A12%2012%200%201%200%20255%2072%20A9%209%200%201%201%20242%2054%20Z%22%20stroke%3D%22rgba%2892%2C179%2C248%2C0.24%29%22%20stroke-width%3D%221.25%22%2F%3E%0A%20%20%20%20%20%20%20%20%3Ccircle%20cx%3D%2276%22%20cy%3D%22176%22%20r%3D%224.5%22%20stroke%3D%22rgba%2892%2C179%2C248%2C0.24%29%22%20stroke-width%3D%221.25%22%2F%3E%0A%20%20%20%20%20%20%20%20%3Cpath%20d%3D%22M80%20176%20V158%20L92%20155%20V171%22%20stroke%3D%22rgba%2892%2C179%2C248%2C0.24%29%22%20stroke-width%3D%221.25%22%2F%3E%0A%20%20%20%20%20%20%20%20%3Ccircle%20cx%3D%2288%22%20cy%3D%22172%22%20r%3D%223.8%22%20stroke%3D%22rgba%2892%2C179%2C248%2C0.24%29%22%20stroke-width%3D%221.25%22%2F%3E%0A%20%20%20%20%20%20%20%20%0A%20%20%20%20%3C%2Fsvg%3E");
-  --ck-door-seal: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20120%20120%22%20width%3D%22120%22%20height%3D%22120%22%3E%0A%20%20%20%20%20%20%3Ccircle%20cx%3D%2260%22%20cy%3D%2260%22%20r%3D%2254%22%20fill%3D%22rgba%2816%2C29%2C48%2C0.86%29%22%20stroke%3D%22%237EC4FA%22%20stroke-width%3D%222.6%22%2F%3E%0A%20%20%20%20%20%20%3Ccircle%20cx%3D%2260%22%20cy%3D%2260%22%20r%3D%2247%22%20fill%3D%22none%22%20stroke%3D%22%235CB3F8%22%20stroke-width%3D%221.5%22%20stroke-dasharray%3D%224%204%22%2F%3E%0A%20%20%20%20%20%20%0A%20%20%20%20%20%20%20%20%3Cpolygon%20points%3D%2236%2C49%2041%2C28%2054%2C40%22%20fill%3D%22%235EAEEB%22%20stroke%3D%22%2323364D%22%20stroke-width%3D%222.5%22%20stroke-linejoin%3D%22round%22%2F%3E%0A%20%20%20%20%20%20%20%20%3Cpolygon%20points%3D%2284%2C49%2079%2C28%2066%2C40%22%20fill%3D%22%235EAEEB%22%20stroke%3D%22%2323364D%22%20stroke-width%3D%222.5%22%20stroke-linejoin%3D%22round%22%2F%3E%0A%20%20%20%20%20%20%20%20%3Cellipse%20cx%3D%2260%22%20cy%3D%2263%22%20rx%3D%2229%22%20ry%3D%2225%22%20fill%3D%22%23FFFFFF%22%20stroke%3D%22%2323364D%22%20stroke-width%3D%222.7%22%2F%3E%0A%20%20%20%20%20%20%20%20%3Cpath%20d%3D%22M33%2054%20Q45%2038%2060%2049%20Q75%2038%2087%2054%20C85%2040%2074%2037%2060%2038%20C46%2037%2035%2040%2033%2054%20Z%22%20fill%3D%22%235EAEEB%22%20stroke%3D%22%2323364D%22%20stroke-width%3D%221.9%22%20stroke-linejoin%3D%22round%22%2F%3E%0A%20%20%20%20%20%20%20%20%3Ccircle%20cx%3D%2248%22%20cy%3D%2261%22%20r%3D%223.2%22%20fill%3D%22%2323364D%22%2F%3E%0A%20%20%20%20%20%20%20%20%3Ccircle%20cx%3D%2272%22%20cy%3D%2261%22%20r%3D%223.2%22%20fill%3D%22%2323364D%22%2F%3E%0A%20%20%20%20%20%20%20%20%3Ccircle%20cx%3D%2247%22%20cy%3D%2259.8%22%20r%3D%221.15%22%20fill%3D%22%23FFFFFF%22%2F%3E%0A%20%20%20%20%20%20%20%20%3Ccircle%20cx%3D%2271%22%20cy%3D%2259.8%22%20r%3D%221.15%22%20fill%3D%22%23FFFFFF%22%2F%3E%0A%20%20%20%20%20%20%20%20%3Cellipse%20cx%3D%2239%22%20cy%3D%2268%22%20rx%3D%225.0%22%20ry%3D%223.0%22%20fill%3D%22%23F79FB3%22%20opacity%3D%220.82%22%2F%3E%0A%20%20%20%20%20%20%20%20%3Cellipse%20cx%3D%2281%22%20cy%3D%2268%22%20rx%3D%225.0%22%20ry%3D%223.0%22%20fill%3D%22%23F79FB3%22%20opacity%3D%220.82%22%2F%3E%0A%20%20%20%20%20%20%20%20%3Cpath%20d%3D%22M54%2067.5%20Q57%2071.5%2060%2068%20Q63%2071.5%2066%2067.5%22%20fill%3D%22none%22%20stroke%3D%22%2323364D%22%20stroke-width%3D%222.1%22%20stroke-linecap%3D%22round%22%2F%3E%0A%20%20%20%20%20%20%20%20%0A%20%20%20%20%3C%2Fsvg%3E");
-  --ck-top-glow: rgba(92, 179, 248, 0.16);
-  --ck-card: #16253C;
-  --ck-card-2: #1D304D;
-  --ck-well: #0A1322;
-  --ck-ink: #ECF5FF;
-  --ck-muted: #93B0D1;
-  --ck-stroke: #7FC2F6;
-  --ck-stroke-soft: rgba(127, 194, 246, 0.30);
-  --ck-sh: rgba(2, 7, 16, 0.56);
-  --ck-acc: #5CB3F8;
-  --ck-acc-hi: #89CCFC;
-  --ck-acc-ink: #0B1626;
-  --ck-acc-soft: rgba(92, 179, 248, 0.18);
-  --ck-active-bg: #5CB3F8;
-  --ck-active-ink: #0B1626;
-  --ck-chrome: rgba(14, 25, 42, 0.90);
-  --ck-bay-top: #0B1424;
-  --ck-bay-mid: #132238;
-  --ck-bay-bot: #0A1220;
-  --ck-led-a: rgba(255, 240, 196, 0.36);
-  --ck-led-b: rgba(92, 179, 248, 0.18);
-  --ck-plank: linear-gradient(180deg, #273F62 0%, #1A2C46 100%);
-  --ck-cap-bg: #1E3352;
-  --ck-cap-ink: #EAF4FF;
-  --ck-vol-bg: #16253C;
-  --ck-vol-ink: #EAF4FF;
-  --ck-bar-green: #4FC48E;
+[data-theme="dark"][data-surface="chiikawa"] {
+  /* TỐI (dark) — Đêm sao Chiikawa êm mắt · Xanh trời Hachiware & Kem ấm */
+  --ck-page: #131926;
+  --ck-bg-svg: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22320%22%20height%3D%22220%22%20viewBox%3D%220%200%20320%20220%22%20fill%3D%22none%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%0A%20%20%3Cpath%20d%3D%22M44%2046%20L46.5%2052%20L53%2054%20L46.5%2056%20L44%2062%20L41.5%2056%20L35%2054%20L41.5%2052%20Z%22%20stroke%3D%22rgba%28130%2C196%2C248%2C0.22%29%22%20stroke-width%3D%221.15%22%2F%3E%0A%20%20%3Cpath%20d%3D%22M168%2028%20L170%2033%20L175%2035%20L170%2037%20L168%2042%20L166%2037%20L161%2035%20L166%2033%20Z%22%20stroke%3D%22rgba%28255%2C232%2C168%2C0.20%29%22%20stroke-width%3D%221.05%22%2F%3E%0A%20%20%3Cpath%20d%3D%22M288%20156%20L290%20161%20L295%20163%20L290%20165%20L288%20170%20L286%20165%20L281%20163%20L286%20161%20Z%22%20stroke%3D%22rgba%28244%2C162%2C184%2C0.22%29%22%20stroke-width%3D%221.15%22%2F%3E%0A%20%20%3Cpath%20d%3D%22M242%2054%20A12%2012%200%201%200%20255%2072%20A9%209%200%201%201%20242%2054%20Z%22%20stroke%3D%22rgba%28255%2C236%2C172%2C0.22%29%22%20stroke-width%3D%221.25%22%2F%3E%0A%20%20%3Ccircle%20cx%3D%2276%22%20cy%3D%22176%22%20r%3D%224.2%22%20stroke%3D%22rgba%28130%2C196%2C248%2C0.22%29%22%20stroke-width%3D%221.2%22%2F%3E%0A%20%20%3Cpath%20d%3D%22M80%20176%20V159%20L92%20156%20V171%22%20stroke%3D%22rgba%28130%2C196%2C248%2C0.22%29%22%20stroke-width%3D%221.2%22%2F%3E%0A%20%20%3Ccircle%20cx%3D%22114%22%20cy%3D%2264%22%20r%3D%221.9%22%20fill%3D%22rgba%28210%2C232%2C255%2C0.16%29%22%2F%3E%0A%20%20%3Ccircle%20cx%3D%22204%22%20cy%3D%22128%22%20r%3D%221.8%22%20fill%3D%22rgba%28255%2C236%2C172%2C0.18%29%22%2F%3E%0A%20%20%3Ccircle%20cx%3D%2228%22%20cy%3D%22144%22%20r%3D%221.7%22%20fill%3D%22rgba%28210%2C232%2C255%2C0.15%29%22%2F%3E%0A%20%20%3Ccircle%20cx%3D%22282%22%20cy%3D%2240%22%20r%3D%221.9%22%20fill%3D%22rgba%28210%2C232%2C255%2C0.16%29%22%2F%3E%0A%3C%2Fsvg%3E");
+  --ck-door-seal: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20120%20120%22%20width%3D%22120%22%20height%3D%22120%22%3E%0A%20%20%20%20%20%20%3Ccircle%20cx%3D%2260%22%20cy%3D%2260%22%20r%3D%2254%22%20fill%3D%22rgba%2819%2C25%2C38%2C0.88%29%22%20stroke%3D%22%2378B8EE%22%20stroke-width%3D%222.5%22%2F%3E%0A%20%20%20%20%20%20%3Ccircle%20cx%3D%2260%22%20cy%3D%2260%22%20r%3D%2247%22%20fill%3D%22none%22%20stroke%3D%22%23A6DAF7%22%20stroke-width%3D%221.5%22%20stroke-dasharray%3D%224%204%22%2F%3E%0A%20%20%20%20%20%20%3Cpath%20d%3D%22M36%2047%20C32%2032%2042%2026%2049%2038%22%20fill%3D%22%23FFFFFF%22%20stroke%3D%22%233D302B%22%20stroke-width%3D%222.5%22%20stroke-linecap%3D%22round%22%2F%3E%0A%20%20%20%20%20%20%3Cpath%20d%3D%22M39%2044%20C37%2036%2042%2033%2046%2040%22%20fill%3D%22%23A6DAF7%22%2F%3E%0A%20%20%20%20%20%20%3Cpath%20d%3D%22M84%2047%20C88%2032%2078%2026%2071%2038%22%20fill%3D%22%23FFFFFF%22%20stroke%3D%22%233D302B%22%20stroke-width%3D%222.5%22%20stroke-linecap%3D%22round%22%2F%3E%0A%20%20%20%20%20%20%3Cpath%20d%3D%22M81%2044%20C83%2036%2078%2033%2074%2040%22%20fill%3D%22%23A6DAF7%22%2F%3E%0A%20%20%20%20%20%20%3Cpath%20d%3D%22M32%2061%20L27%2059%20L32%2066%20L28%2070%20L35%2073%20C40%2084%2049%2088%2060%2088%20C71%2088%2080%2084%2085%2073%20L92%2070%20L88%2066%20L93%2059%20L88%2061%20C88%2047%2076%2038%2060%2038%20C44%2038%2032%2047%2032%2061%20Z%22%20fill%3D%22%23FFFFFF%22%20stroke%3D%22%233D302B%22%20stroke-width%3D%222.6%22%20stroke-linejoin%3D%22round%22%2F%3E%0A%20%20%20%20%20%20%3Cellipse%20cx%3D%2260%22%20cy%3D%2259%22%20rx%3D%224.2%22%20ry%3D%224.8%22%20fill%3D%22%23BCE3FA%22%2F%3E%0A%20%20%20%20%20%20%3Ccircle%20cx%3D%2248%22%20cy%3D%2259%22%20r%3D%224.6%22%20fill%3D%22%233D302B%22%2F%3E%0A%20%20%20%20%20%20%3Ccircle%20cx%3D%2272%22%20cy%3D%2259%22%20r%3D%224.6%22%20fill%3D%22%233D302B%22%2F%3E%0A%20%20%20%20%20%20%3Cpath%20d%3D%22M44.5%2057.5%20A3.6%203.6%200%200%201%2051.5%2057.5%20Z%22%20fill%3D%22%23FFFFFF%22%2F%3E%0A%20%20%20%20%20%20%3Cpath%20d%3D%22M68.5%2057.5%20A3.6%203.6%200%200%201%2075.5%2057.5%20Z%22%20fill%3D%22%23FFFFFF%22%2F%3E%0A%20%20%20%20%20%20%3Cellipse%20cx%3D%2238.5%22%20cy%3D%2267.5%22%20rx%3D%225.5%22%20ry%3D%223.2%22%20fill%3D%22%23F8A8BA%22%20opacity%3D%220.86%22%2F%3E%0A%20%20%20%20%20%20%3Cellipse%20cx%3D%2281.5%22%20cy%3D%2267.5%22%20rx%3D%225.5%22%20ry%3D%223.2%22%20fill%3D%22%23F8A8BA%22%20opacity%3D%220.86%22%2F%3E%0A%20%20%20%20%20%20%3Cpath%20d%3D%22M55%2066%20Q57.5%2069.5%2060%2066.5%20Q62.5%2069.5%2065%2066%22%20fill%3D%22none%22%20stroke%3D%22%233D302B%22%20stroke-width%3D%222.0%22%20stroke-linecap%3D%22round%22%2F%3E%0A%20%20%20%20%3C%2Fsvg%3E");
+  --ck-top-glow: rgba(104, 181, 240, 0.16);
+  --ck-card: #1B2335;
+  --ck-card-2: #222C42;
+  --ck-well: #0E131E;
+  --ck-ink: #EEF5FF;
+  --ck-muted: #99AEC9;
+  --ck-stroke: #7CB8EC;
+  --ck-stroke-soft: rgba(124, 184, 236, 0.30);
+  --ck-sh: rgba(4, 8, 16, 0.56);
+  --ck-acc: #68B5F0;
+  --ck-acc-hi: #94CEFA;
+  --ck-acc-ink: #0E1522;
+  --ck-acc-soft: rgba(104, 181, 240, 0.18);
+  --ck-active-bg: #68B5F0;
+  --ck-active-ink: #0E1522;
+  --ck-chrome: rgba(19, 25, 38, 0.90);
+  --ck-bay-top: #0E1421;
+  --ck-bay-mid: #172133;
+  --ck-bay-bot: #0D121E;
+  --ck-led-a: rgba(255, 242, 198, 0.34);
+  --ck-led-b: rgba(104, 181, 240, 0.16);
+  --ck-plank: linear-gradient(180deg, #2A3854 0%, #1C273D 100%);
+  --ck-cap-bg: #22304A;
+  --ck-cap-ink: #EEF5FF;
+  --ck-vol-bg: #1B2335;
+  --ck-vol-ink: #EEF5FF;
+  --ck-bar-green: #52C48E;
   --ck-bar-warn: #F2BE52;
   --ck-bar-over: #EC7282;
-  --ck-bar-chart: linear-gradient(90deg, #5CB3F8 0%, #98D4FC 100%);
-  --ck-cab-frame: #1B2E4A;
+  --ck-bar-chart: linear-gradient(90deg, #68B5F0 0%, #9FD4FA 100%);
+  --ck-cab-frame: #202B42;
 }
 
 /* 1. Nền giấy vẽ màu nước trong trẻo + họa tiết nét bút mảnh */
@@ -13915,14 +13836,6 @@ html[data-surface="chiikawa"],
 [data-surface="chiikawa"] .brand-title::before { left: 8px; }
 [data-surface="chiikawa"] .brand-title::after { right: 8px; }
 
-[data-theme="sand"][data-surface="chiikawa"] .brand-title::before,
-[data-theme="sand"][data-surface="chiikawa"] .brand-title::after {
-  top: -7px;
-  width: 6.5px;
-  height: 11px;
-  border-radius: 99px;
-}
-
 [data-surface="chiikawa"] .brand-meta {
   padding: 2.5px 8px;
   border-radius: 99px;
@@ -13965,13 +13878,13 @@ html[data-surface="chiikawa"],
   box-shadow: 0 2px 0 var(--ck-sh);
 }
 
-[data-theme="midnight"][data-surface="chiikawa"] .tab-btn.active {
+[data-theme="dark"][data-surface="chiikawa"] .tab-btn.active {
   background: var(--ck-active-bg);
   color: var(--ck-active-ink);
   border-color: var(--ck-stroke);
 }
 
-/* 4. Thẻ lớn, KPI, Panel: viền mực nâu/xanh 1.5px + bóng phẳng cực nhẹ 2px (không phồng nhựa) */
+/* 4. Thẻ lớn, KPI, Panel: viền mực nâu/xanh 1.5px + bóng phẳng cực nhẹ 2px */
 [data-surface="chiikawa"] .kpi-card,
 [data-surface="chiikawa"] .gift-kpi,
 [data-surface="chiikawa"] .panel,
@@ -14078,7 +13991,7 @@ html[data-surface="chiikawa"],
 [data-surface="chiikawa"] #spendingKpis .kpi-card:nth-child(4) { border-top-color: #7CC2EB; }
 [data-surface="chiikawa"] #spendingKpis .kpi-card:nth-child(4)::before { content: "M"; background: #EEF8FF; color: #2C4257; }
 
-/* 5. Nút bấm, thanh chuyển mục, chip & input: viền vẽ tay gọn gàng */
+/* 5. Nút bấm, thanh chuyển mục, chip & input */
 [data-surface="chiikawa"] .icon-btn:not(.undo-ready),
 [data-surface="chiikawa"] .btn:not(.btn-primary):not(.btn-danger):not(.is-open):not(.has-active),
 [data-surface="chiikawa"] .chip:not(.active),
@@ -14232,7 +14145,7 @@ html[data-surface="chiikawa"],
   border-color: var(--ck-stroke);
 }
 
-/* Nút FAB (+) tròn có 2 chiếc tai nhỏ nhô lên! */
+/* Nút FAB (+) tròn có 2 chiếc tai nhỏ nhô lên */
 [data-surface="chiikawa"] .fab-main {
   position: relative;
   width: 50px;
@@ -14261,20 +14174,12 @@ html[data-surface="chiikawa"],
 [data-surface="chiikawa"] .fab-main::before { left: 5px; }
 [data-surface="chiikawa"] .fab-main::after { right: 5px; }
 
-[data-theme="sand"][data-surface="chiikawa"] .fab-main::before,
-[data-theme="sand"][data-surface="chiikawa"] .fab-main::after {
-  top: -12px;
-  width: 9px;
-  height: 18px;
-  border-radius: 99px;
-}
-
 [data-surface="chiikawa"] .fab-action {
   border-radius: 99px;
   padding: 0 14px;
 }
 
-/* 6. LƯỚI & DÒNG — ảnh bìa nét căng 100%, viền mực mảnh + Huy hiệu Chứng chỉ Nhổ Cỏ cho FULL */
+/* 6. LƯỚI & DÒNG — ảnh bìa nét căng 100%, viền mực mảnh + Huy hiệu sao cho FULL */
 [data-surface="chiikawa"] .book-cover {
   border-radius: 10px;
   border: 1.5px solid var(--ck-stroke);
@@ -14324,7 +14229,7 @@ html[data-surface="chiikawa"],
   display: none;
 }
 
-/* 7. KỆ SÁCH — Kệ gỗ nhà Chiikawa / Hang đá Hachiware dịu mắt */
+/* 7. KỆ SÁCH — Kệ gỗ nhà Chiikawa dịu mắt */
 [data-surface="chiikawa"] .shelf-section-title {
   padding: 4px 10px;
   border-radius: 99px;
@@ -14387,7 +14292,7 @@ html[data-surface="chiikawa"],
   box-shadow: 0 1.5px 0 var(--ck-sh);
 }
 
-/* 8. TỦ KÍNH 3D — Khung gỗ/pastel vẽ tay + Con dấu nhân vật tách đôi 2 cánh cửa! */
+/* 8. TỦ KÍNH 3D — Khung vẽ tay + Huy hiệu Momonga tách đôi 2 cánh cửa! */
 [data-surface="chiikawa"] .cabinet-frame {
   border-radius: 16px;
   background: var(--ck-cab-frame);
@@ -14407,8 +14312,8 @@ html[data-surface="chiikawa"],
   border-color: var(--ck-stroke);
 }
 
-[data-theme="midnight"][data-surface="chiikawa"] .cabinet-door {
-  background: linear-gradient(145deg, rgba(30, 50, 82, 0.56) 0%, rgba(12, 22, 40, 0.50) 52%, rgba(30, 50, 82, 0.44) 100%);
+[data-theme="dark"][data-surface="chiikawa"] .cabinet-door {
+  background: linear-gradient(145deg, rgba(32, 46, 72, 0.56) 0%, rgba(14, 20, 34, 0.50) 52%, rgba(32, 46, 72, 0.44) 100%);
 }
 
 [data-surface="chiikawa"] .cabinet-door-left::after,
@@ -14464,7 +14369,7 @@ html[data-surface="chiikawa"],
   font-weight: 800;
 }
 
-/* 9. THANH HẠN MỨC & BIỂU ĐỒ — Lương Nhổ Cỏ & Thảo Phạt 3 màu pastel nét sạch */
+/* 9. THANH HẠN MỨC & BIỂU ĐỒ */
 [data-surface="chiikawa"] .budget-stage-track {
   border-radius: 14px;
   background: var(--ck-well);
@@ -15031,9 +14936,9 @@ html[data-surface="chiikawa"],
 
   <div class="toast" id="toast"></div>
   <input type="file" id="importFileInput" accept=".json,application/json" style="display:none" />
-  <script src="./app-core.js?v=46"></script>
-  <script src="./app-tabs.js?v=67"></script>
-  <script src="./app-extras.js?v=56"></script>
+  <script src="./app-core.js?v=47"></script>
+  <script src="./app-tabs.js?v=68"></script>
+  <script src="./app-extras.js?v=57"></script>
 </body>
 </html>
-<!-- tusach-build-64 -->
+<!-- tusach-build-65 -->
