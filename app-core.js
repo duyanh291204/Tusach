@@ -10,7 +10,7 @@ const TEXT_SHADOW_KEY = "tusach_text_shadow_v1";
 
 const DEFAULT_STATE = {
   theme: "light",
-  uiSurface: "classic", // "classic" | "glass" | "emboss" | "manga" | "scifi" | "wizard" | "lotr"
+  uiSurface: "classic", // "classic" | "glass" | "emboss" | "manga" | "scifi" | "wizard" | "lotr" | "chiikawa"
   uiSurfaceExplicit: false,
   fxLevel: "rich", // "rich" | "minimal"
   catEnabled: true,
@@ -523,7 +523,7 @@ function migrateStateData(rawObj) {
     merged.uiSurface = "classic";
     merged.uiSurfaceExplicit = false;
   } else {
-    merged.uiSurface = ["classic", "glass", "emboss", "manga", "scifi", "wizard", "lotr"].includes(rawObj.uiSurface) ? rawObj.uiSurface : "classic";
+    merged.uiSurface = ["classic", "glass", "emboss", "manga", "scifi", "wizard", "lotr", "chiikawa"].includes(rawObj.uiSurface) ? rawObj.uiSurface : "classic";
     merged.uiSurfaceExplicit = true;
   }
 
@@ -3422,6 +3422,7 @@ const SURFACE_LIST = [
   { id: "scifi", label: "Star Wars", group: "movie" },
   { id: "wizard", label: "Harry Potter", group: "movie" },
   { id: "lotr", label: "Lord of the Rings", group: "movie" },
+  { id: "chiikawa", label: "Chiikawa", group: "movie" },
 ];
 
 const SURFACE_THEME_PALETTES = {
@@ -3451,6 +3452,15 @@ const SURFACE_THEME_PALETTES = {
       { id: "midnight", label: "Rivendell", bg: "#060D1A", dot: "#8BC2F5", ink: "#ECF4FD", dark: true },
     ],
   },
+  chiikawa: {
+    groupLabel: "Nhân vật (Chiikawa)",
+    items: [
+      { id: "light", label: "Chiikawa", bg: "#FFFBF2", dot: "#F28CA3", ink: "#4A3832", dark: false },
+      { id: "sand", label: "Usagi", bg: "#FDF3CC", dot: "#E6A22E", ink: "#4D3922", dark: false },
+      { id: "ice", label: "Momonga", bg: "#EDF6FC", dot: "#7CC2EB", ink: "#2C4257", dark: false },
+      { id: "midnight", label: "Hachiware", bg: "#0E192A", dot: "#5CB3F8", ink: "#EAF4FF", dark: true },
+    ],
+  },
 };
 
 function getUiSurfaceId(raw = state?.uiSurface) {
@@ -3471,7 +3481,7 @@ function getThemeInfo(id = state.theme, surfaceId = null) {
   if (id === "emerald") {
     return list.find((t) => t.id === "dark") || list[0];
   }
-  if (id === "sand") {
+  if (id === "sand" || id === "ice") {
     return list.find((t) => t.id === "light") || list[0];
   }
   return list[0];
@@ -8737,4 +8747,4 @@ function openImageLightbox(imgSrc, caption, onBack = null, opts = null) {
     }
   });
 }
-/* tusach-core-v45 */
+/* tusach-core-v46 */

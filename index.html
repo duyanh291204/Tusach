@@ -13685,6 +13685,929 @@ html[data-surface="lotr"],
 }
 
 
+
+/* ----------------------------------------------------------------------------
+   12G. KIỂU 7 — CHIIKAWA (NAGANO SKETCHBOOK · CHIIKAWA · USAGI · MOMONGA · HACHIWARE)
+   - Nét vẽ tay mảnh của Nagano (viền mực nâu/xanh 1.5px, bóng phẳng nhẹ 2px, 0 phồng nhựa)
+   - Chiikawa (light): Giấy kem sữa + Hồng dâu pastel
+   - Usagi (sand): Vàng bơ bánh pudding + Caramel ấm
+   - Momonga (ice): Trắng bông tinh khôi + Xanh lơ pastel nguyên bản
+   - Hachiware (midnight): Hang đá đêm xanh mực + Xanh da trời sáng + Đèn vàng ấm
+   ---------------------------------------------------------------------------- */
+
+[data-surface="chiikawa"] {
+  /* MẶC ĐỊNH (light) = CHIIKAWA (Kem sữa & Hồng dâu pastel) */
+  --ck-page: #FFFBF2;
+  --ck-bg-svg: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22320%22%20height%3D%22220%22%20viewBox%3D%220%200%20320%20220%22%20fill%3D%22none%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%0A%20%20%20%20%20%20%3Cpath%20d%3D%22M44%2046%20L46.5%2052%20L53%2054%20L46.5%2056%20L44%2062%20L41.5%2056%20L35%2054%20L41.5%2052%20Z%22%20stroke%3D%22rgba%28232%2C120%2C148%2C0.22%29%22%20stroke-width%3D%221.15%22%2F%3E%0A%20%20%20%20%20%20%3Cpath%20d%3D%22M168%2028%20L170%2033%20L175%2035%20L170%2037%20L168%2042%20L166%2037%20L161%2035%20L166%2033%20Z%22%20stroke%3D%22rgba%28128%2C96%2C82%2C0.12%29%22%20stroke-width%3D%221.05%22%2F%3E%0A%20%20%20%20%20%20%3Cpath%20d%3D%22M288%20156%20L290%20161%20L295%20163%20L290%20165%20L288%20170%20L286%20165%20L281%20163%20L286%20161%20Z%22%20stroke%3D%22rgba%28232%2C120%2C148%2C0.22%29%22%20stroke-width%3D%221.15%22%2F%3E%0A%20%20%20%20%20%20%3Cpath%20d%3D%22M134%20114%20Q138%20106%20142%20114%20M138%20114%20Q142%20103%20146%20114%20M142%20114%20Q146%20107%20149%20114%22%20stroke%3D%22rgba%28128%2C96%2C82%2C0.12%29%22%20stroke-width%3D%221.15%22%2F%3E%0A%20%20%20%20%20%20%3Cpath%20d%3D%22M188%20192%20Q192%20185%20196%20192%20M192%20192%20Q196%20182%20200%20192%22%20stroke%3D%22rgba%28128%2C96%2C82%2C0.12%29%22%20stroke-width%3D%221.1%22%2F%3E%0A%20%20%20%20%20%20%3Ccircle%20cx%3D%22114%22%20cy%3D%2264%22%20r%3D%222.2%22%20fill%3D%22rgba%28128%2C96%2C82%2C0.12%29%22%2F%3E%0A%20%20%20%20%20%20%3Ccircle%20cx%3D%22204%22%20cy%3D%22128%22%20r%3D%222.0%22%20fill%3D%22rgba%28232%2C120%2C148%2C0.22%29%22%2F%3E%0A%20%20%20%20%20%20%3Ccircle%20cx%3D%2228%22%20cy%3D%22144%22%20r%3D%221.8%22%20fill%3D%22rgba%28128%2C96%2C82%2C0.12%29%22%2F%3E%0A%20%20%20%20%20%20%3Ccircle%20cx%3D%22282%22%20cy%3D%2240%22%20r%3D%222.1%22%20fill%3D%22rgba%28128%2C96%2C82%2C0.12%29%22%2F%3E%0A%20%20%20%20%20%20%0A%20%20%20%20%20%20%20%20%3Cpath%20d%3D%22M232%2076%20Q244%2058%20256%2076%20Z%22%20stroke%3D%22rgba%28128%2C96%2C82%2C0.12%29%22%20stroke-width%3D%221.2%22%2F%3E%0A%20%20%20%20%20%20%20%20%3Cpath%20d%3D%22M236%2066%20Q244%2062%20252%2066%22%20stroke%3D%22rgba%28232%2C120%2C148%2C0.22%29%22%20stroke-width%3D%221.4%22%2F%3E%0A%20%20%20%20%20%20%20%20%3Cline%20x1%3D%2278%22%20y1%3D%22158%22%20x2%3D%2278%22%20y2%3D%22188%22%20stroke%3D%22rgba%28232%2C120%2C148%2C0.22%29%22%20stroke-width%3D%221.25%22%2F%3E%0A%20%20%20%20%20%20%20%20%3Cpath%20d%3D%22M72%20152%20V160%20Q78%20164%2084%20160%20V152%22%20stroke%3D%22rgba%28232%2C120%2C148%2C0.22%29%22%20stroke-width%3D%221.25%22%2F%3E%0A%20%20%20%20%20%20%20%20%0A%20%20%20%20%3C%2Fsvg%3E");
+  --ck-door-seal: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20120%20120%22%20width%3D%22120%22%20height%3D%22120%22%3E%0A%20%20%20%20%20%20%3Ccircle%20cx%3D%2260%22%20cy%3D%2260%22%20r%3D%2254%22%20fill%3D%22rgba%28255%2C251%2C242%2C0.88%29%22%20stroke%3D%22%234A3832%22%20stroke-width%3D%222.6%22%2F%3E%0A%20%20%20%20%20%20%3Ccircle%20cx%3D%2260%22%20cy%3D%2260%22%20r%3D%2247%22%20fill%3D%22none%22%20stroke%3D%22%23F28CA3%22%20stroke-width%3D%221.5%22%20stroke-dasharray%3D%224%204%22%2F%3E%0A%20%20%20%20%20%20%0A%20%20%20%20%20%20%20%20%3Ccircle%20cx%3D%2242%22%20cy%3D%2236%22%20r%3D%2210.5%22%20fill%3D%22%23FFFDF8%22%20stroke%3D%22%234A3832%22%20stroke-width%3D%222.6%22%2F%3E%0A%20%20%20%20%20%20%20%20%3Ccircle%20cx%3D%2278%22%20cy%3D%2236%22%20r%3D%2210.5%22%20fill%3D%22%23FFFDF8%22%20stroke%3D%22%234A3832%22%20stroke-width%3D%222.6%22%2F%3E%0A%20%20%20%20%20%20%20%20%3Cellipse%20cx%3D%2260%22%20cy%3D%2262%22%20rx%3D%2230%22%20ry%3D%2226%22%20fill%3D%22%23FFFDF8%22%20stroke%3D%22%234A3832%22%20stroke-width%3D%222.8%22%2F%3E%0A%20%20%20%20%20%20%20%20%3Ccircle%20cx%3D%2248%22%20cy%3D%2258%22%20r%3D%223.2%22%20fill%3D%22%234A3832%22%2F%3E%0A%20%20%20%20%20%20%20%20%3Ccircle%20cx%3D%2272%22%20cy%3D%2258%22%20r%3D%223.2%22%20fill%3D%22%234A3832%22%2F%3E%0A%20%20%20%20%20%20%20%20%3Ccircle%20cx%3D%2247%22%20cy%3D%2256.8%22%20r%3D%221.1%22%20fill%3D%22%23FFFFFF%22%2F%3E%0A%20%20%20%20%20%20%20%20%3Ccircle%20cx%3D%2271%22%20cy%3D%2256.8%22%20r%3D%221.1%22%20fill%3D%22%23FFFFFF%22%2F%3E%0A%20%20%20%20%20%20%20%20%3Cellipse%20cx%3D%2239%22%20cy%3D%2265%22%20rx%3D%225.2%22%20ry%3D%223.2%22%20fill%3D%22%23F8A8BA%22%20opacity%3D%220.88%22%2F%3E%0A%20%20%20%20%20%20%20%20%3Cellipse%20cx%3D%2281%22%20cy%3D%2265%22%20rx%3D%225.2%22%20ry%3D%223.2%22%20fill%3D%22%23F8A8BA%22%20opacity%3D%220.88%22%2F%3E%0A%20%20%20%20%20%20%20%20%3Cpath%20d%3D%22M54%2065%20Q57%2069%2060%2065.5%20Q63%2069%2066%2065%22%20fill%3D%22none%22%20stroke%3D%22%234A3832%22%20stroke-width%3D%222.1%22%20stroke-linecap%3D%22round%22%2F%3E%0A%20%20%20%20%20%20%20%20%0A%20%20%20%20%3C%2Fsvg%3E");
+  --ck-top-glow: rgba(255, 224, 232, 0.45);
+  --ck-card: #FFFFFF;
+  --ck-card-2: #FFF4EC;
+  --ck-well: #F7ECE2;
+  --ck-ink: #4A3832;
+  --ck-muted: #846D64;
+  --ck-stroke: #4A3832;
+  --ck-stroke-soft: rgba(74, 56, 50, 0.28);
+  --ck-sh: rgba(74, 56, 50, 0.16);
+  --ck-acc: #F28CA3;
+  --ck-acc-hi: #FFACC0;
+  --ck-acc-ink: #FFFFFF;
+  --ck-acc-soft: #FFE8EE;
+  --ck-active-bg: #F28CA3;
+  --ck-active-ink: #FFFFFF;
+  --ck-chrome: rgba(255, 251, 242, 0.90);
+  --ck-bay-top: #FBF1DF;
+  --ck-bay-mid: #FFF8EB;
+  --ck-bay-bot: #F3E4CB;
+  --ck-led-a: rgba(255, 244, 210, 0.78);
+  --ck-led-b: rgba(255, 222, 230, 0.24);
+  --ck-plank: linear-gradient(180deg, #E8C59A 0%, #D9AE7C 100%);
+  --ck-cap-bg: #FFE8EE;
+  --ck-cap-ink: #4A3832;
+  --ck-vol-bg: #FFFBF2;
+  --ck-vol-ink: #4A3832;
+  --ck-bar-green: #68BC7E;
+  --ck-bar-warn: #F0B642;
+  --ck-bar-over: #E56878;
+  --ck-bar-chart: linear-gradient(90deg, #F28CA3 0%, #F7B1C1 100%);
+  --ck-cab-frame: #F9E5D2;
+  --bg: var(--ck-page);
+  --surface: var(--ck-card);
+  --surface-2: var(--ck-well);
+  --ink: var(--ck-ink);
+  --muted: var(--ck-muted);
+  --line: var(--ck-stroke-soft);
+  --line-strong: var(--ck-stroke);
+  --accent: var(--ck-acc);
+  --accent-soft: var(--ck-acc-soft);
+  --active-bg: var(--ck-active-bg);
+  --active-ink: var(--ck-active-ink);
+  --active-border: var(--ck-stroke);
+}
+
+[data-theme="sand"][data-surface="chiikawa"] {
+  /* USAGI (Vàng bơ bánh Pudding & Caramel ấm) */
+  --ck-page: #FDF4D2;
+  --ck-bg-svg: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22320%22%20height%3D%22220%22%20viewBox%3D%220%200%20320%20220%22%20fill%3D%22none%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%0A%20%20%20%20%20%20%3Cpath%20d%3D%22M44%2046%20L46.5%2052%20L53%2054%20L46.5%2056%20L44%2062%20L41.5%2056%20L35%2054%20L41.5%2052%20Z%22%20stroke%3D%22rgba%28218%2C142%2C32%2C0.24%29%22%20stroke-width%3D%221.15%22%2F%3E%0A%20%20%20%20%20%20%3Cpath%20d%3D%22M168%2028%20L170%2033%20L175%2035%20L170%2037%20L168%2042%20L166%2037%20L161%2035%20L166%2033%20Z%22%20stroke%3D%22rgba%28138%2C100%2C48%2C0.13%29%22%20stroke-width%3D%221.05%22%2F%3E%0A%20%20%20%20%20%20%3Cpath%20d%3D%22M288%20156%20L290%20161%20L295%20163%20L290%20165%20L288%20170%20L286%20165%20L281%20163%20L286%20161%20Z%22%20stroke%3D%22rgba%28218%2C142%2C32%2C0.24%29%22%20stroke-width%3D%221.15%22%2F%3E%0A%20%20%20%20%20%20%3Cpath%20d%3D%22M134%20114%20Q138%20106%20142%20114%20M138%20114%20Q142%20103%20146%20114%20M142%20114%20Q146%20107%20149%20114%22%20stroke%3D%22rgba%28138%2C100%2C48%2C0.13%29%22%20stroke-width%3D%221.15%22%2F%3E%0A%20%20%20%20%20%20%3Cpath%20d%3D%22M188%20192%20Q192%20185%20196%20192%20M192%20192%20Q196%20182%20200%20192%22%20stroke%3D%22rgba%28138%2C100%2C48%2C0.13%29%22%20stroke-width%3D%221.1%22%2F%3E%0A%20%20%20%20%20%20%3Ccircle%20cx%3D%22114%22%20cy%3D%2264%22%20r%3D%222.2%22%20fill%3D%22rgba%28138%2C100%2C48%2C0.13%29%22%2F%3E%0A%20%20%20%20%20%20%3Ccircle%20cx%3D%22204%22%20cy%3D%22128%22%20r%3D%222.0%22%20fill%3D%22rgba%28218%2C142%2C32%2C0.24%29%22%2F%3E%0A%20%20%20%20%20%20%3Ccircle%20cx%3D%2228%22%20cy%3D%22144%22%20r%3D%221.8%22%20fill%3D%22rgba%28138%2C100%2C48%2C0.13%29%22%2F%3E%0A%20%20%20%20%20%20%3Ccircle%20cx%3D%22282%22%20cy%3D%2240%22%20r%3D%222.1%22%20fill%3D%22rgba%28138%2C100%2C48%2C0.13%29%22%2F%3E%0A%20%20%20%20%20%20%0A%20%20%20%20%20%20%20%20%3Cpath%20d%3D%22M236%2074%20C234%2052%20241%2044%20242%2058%20M250%2074%20C252%2052%20245%2044%20244%2058%22%20stroke%3D%22rgba%28218%2C142%2C32%2C0.24%29%22%20stroke-width%3D%221.35%22%2F%3E%0A%20%20%20%20%20%20%20%20%3Cline%20x1%3D%2266%22%20y1%3D%22176%22%20x2%3D%2296%22%20y2%3D%22158%22%20stroke%3D%22rgba%28218%2C142%2C32%2C0.24%29%22%20stroke-width%3D%221.4%22%2F%3E%0A%20%20%20%20%20%20%20%20%3Ccircle%20cx%3D%2264%22%20cy%3D%22177%22%20r%3D%222.2%22%20fill%3D%22rgba%28218%2C142%2C32%2C0.24%29%22%2F%3E%0A%20%20%20%20%20%20%20%20%3Ccircle%20cx%3D%2298%22%20cy%3D%22157%22%20r%3D%222.2%22%20fill%3D%22rgba%28218%2C142%2C32%2C0.24%29%22%2F%3E%0A%20%20%20%20%20%20%20%20%0A%20%20%20%20%3C%2Fsvg%3E");
+  --ck-door-seal: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20120%20120%22%20width%3D%22120%22%20height%3D%22120%22%3E%0A%20%20%20%20%20%20%3Ccircle%20cx%3D%2260%22%20cy%3D%2260%22%20r%3D%2254%22%20fill%3D%22rgba%28253%2C243%2C204%2C0.88%29%22%20stroke%3D%22%234D3922%22%20stroke-width%3D%222.6%22%2F%3E%0A%20%20%20%20%20%20%3Ccircle%20cx%3D%2260%22%20cy%3D%2260%22%20r%3D%2247%22%20fill%3D%22none%22%20stroke%3D%22%23E6A22E%22%20stroke-width%3D%221.5%22%20stroke-dasharray%3D%224%204%22%2F%3E%0A%20%20%20%20%20%20%0A%20%20%20%20%20%20%20%20%3Cellipse%20cx%3D%2249%22%20cy%3D%2228%22%20rx%3D%226.5%22%20ry%3D%2218%22%20transform%3D%22rotate%28-10%2049%2028%29%22%20fill%3D%22%23FCE59B%22%20stroke%3D%22%234D3922%22%20stroke-width%3D%222.5%22%2F%3E%0A%20%20%20%20%20%20%20%20%3Cellipse%20cx%3D%2271%22%20cy%3D%2228%22%20rx%3D%226.5%22%20ry%3D%2218%22%20transform%3D%22rotate%2810%2071%2028%29%22%20fill%3D%22%23FCE59B%22%20stroke%3D%22%234D3922%22%20stroke-width%3D%222.5%22%2F%3E%0A%20%20%20%20%20%20%20%20%3Cellipse%20cx%3D%2249%22%20cy%3D%2229%22%20rx%3D%223.0%22%20ry%3D%2211%22%20transform%3D%22rotate%28-10%2049%2029%29%22%20fill%3D%22%23F5B4B0%22%2F%3E%0A%20%20%20%20%20%20%20%20%3Cellipse%20cx%3D%2271%22%20cy%3D%2229%22%20rx%3D%223.0%22%20ry%3D%2211%22%20transform%3D%22rotate%2810%2071%2029%29%22%20fill%3D%22%23F5B4B0%22%2F%3E%0A%20%20%20%20%20%20%20%20%3Cellipse%20cx%3D%2260%22%20cy%3D%2266%22%20rx%3D%2228%22%20ry%3D%2223%22%20fill%3D%22%23FCE59B%22%20stroke%3D%22%234D3922%22%20stroke-width%3D%222.7%22%2F%3E%0A%20%20%20%20%20%20%20%20%3Ccircle%20cx%3D%2248%22%20cy%3D%2263%22%20r%3D%223.2%22%20fill%3D%22%234D3922%22%2F%3E%0A%20%20%20%20%20%20%20%20%3Ccircle%20cx%3D%2272%22%20cy%3D%2263%22%20r%3D%223.2%22%20fill%3D%22%234D3922%22%2F%3E%0A%20%20%20%20%20%20%20%20%3Ccircle%20cx%3D%2247%22%20cy%3D%2261.8%22%20r%3D%221.1%22%20fill%3D%22%23FFFFFF%22%2F%3E%0A%20%20%20%20%20%20%20%20%3Ccircle%20cx%3D%2271%22%20cy%3D%2261.8%22%20r%3D%221.1%22%20fill%3D%22%23FFFFFF%22%2F%3E%0A%20%20%20%20%20%20%20%20%3Cellipse%20cx%3D%2239%22%20cy%3D%2269%22%20rx%3D%225.2%22%20ry%3D%223.1%22%20fill%3D%22%23F59B8C%22%20opacity%3D%220.86%22%2F%3E%0A%20%20%20%20%20%20%20%20%3Cellipse%20cx%3D%2281%22%20cy%3D%2269%22%20rx%3D%225.2%22%20ry%3D%223.1%22%20fill%3D%22%23F59B8C%22%20opacity%3D%220.86%22%2F%3E%0A%20%20%20%20%20%20%20%20%3Cpath%20d%3D%22M54%2069%20Q57%2073%2060%2069.5%20Q63%2073%2066%2069%22%20fill%3D%22none%22%20stroke%3D%22%234D3922%22%20stroke-width%3D%222.1%22%20stroke-linecap%3D%22round%22%2F%3E%0A%20%20%20%20%20%20%20%20%0A%20%20%20%20%3C%2Fsvg%3E");
+  --ck-top-glow: rgba(255, 230, 150, 0.48);
+  --ck-card: #FFFDF2;
+  --ck-card-2: #FBF0C4;
+  --ck-well: #F3E2A6;
+  --ck-ink: #4D3922;
+  --ck-muted: #846A46;
+  --ck-stroke: #4D3922;
+  --ck-stroke-soft: rgba(77, 57, 34, 0.28);
+  --ck-sh: rgba(77, 57, 34, 0.16);
+  --ck-acc: #E69F26;
+  --ck-acc-hi: #F6BC4E;
+  --ck-acc-ink: #FFFFFF;
+  --ck-acc-soft: #FCECC2;
+  --ck-active-bg: #E69F26;
+  --ck-active-ink: #FFFFFF;
+  --ck-chrome: rgba(253, 244, 210, 0.90);
+  --ck-bay-top: #F6E5AD;
+  --ck-bay-mid: #FDF5D4;
+  --ck-bay-bot: #ECD694;
+  --ck-led-a: rgba(255, 248, 204, 0.80);
+  --ck-led-b: rgba(246, 198, 102, 0.24);
+  --ck-plank: linear-gradient(180deg, #E2B36B 0%, #CC974A 100%);
+  --ck-cap-bg: #FCECC2;
+  --ck-cap-ink: #4D3922;
+  --ck-vol-bg: #FFFDF2;
+  --ck-vol-ink: #4D3922;
+  --ck-bar-green: #6EB874;
+  --ck-bar-warn: #E89D24;
+  --ck-bar-over: #D95B52;
+  --ck-bar-chart: linear-gradient(90deg, #E69F26 0%, #F4C35C 100%);
+  --ck-cab-frame: #F4DC9A;
+}
+
+[data-theme="ice"][data-surface="chiikawa"] {
+  /* MOMONGA (Màu gốc: Trắng bông tinh khôi & Xanh lơ pastel dịu mắt) */
+  --ck-page: #EDF6FC;
+  --ck-bg-svg: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22320%22%20height%3D%22220%22%20viewBox%3D%220%200%20320%20220%22%20fill%3D%22none%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%0A%20%20%20%20%20%20%3Cpath%20d%3D%22M44%2046%20L46.5%2052%20L53%2054%20L46.5%2056%20L44%2062%20L41.5%2056%20L35%2054%20L41.5%2052%20Z%22%20stroke%3D%22rgba%28104%2C182%2C232%2C0.24%29%22%20stroke-width%3D%221.15%22%2F%3E%0A%20%20%20%20%20%20%3Cpath%20d%3D%22M168%2028%20L170%2033%20L175%2035%20L170%2037%20L168%2042%20L166%2037%20L161%2035%20L166%2033%20Z%22%20stroke%3D%22rgba%2876%2C124%2C164%2C0.12%29%22%20stroke-width%3D%221.05%22%2F%3E%0A%20%20%20%20%20%20%3Cpath%20d%3D%22M288%20156%20L290%20161%20L295%20163%20L290%20165%20L288%20170%20L286%20165%20L281%20163%20L286%20161%20Z%22%20stroke%3D%22rgba%28104%2C182%2C232%2C0.24%29%22%20stroke-width%3D%221.15%22%2F%3E%0A%20%20%20%20%20%20%3Cpath%20d%3D%22M134%20114%20Q138%20106%20142%20114%20M138%20114%20Q142%20103%20146%20114%20M142%20114%20Q146%20107%20149%20114%22%20stroke%3D%22rgba%2876%2C124%2C164%2C0.12%29%22%20stroke-width%3D%221.15%22%2F%3E%0A%20%20%20%20%20%20%3Cpath%20d%3D%22M188%20192%20Q192%20185%20196%20192%20M192%20192%20Q196%20182%20200%20192%22%20stroke%3D%22rgba%2876%2C124%2C164%2C0.12%29%22%20stroke-width%3D%221.1%22%2F%3E%0A%20%20%20%20%20%20%3Ccircle%20cx%3D%22114%22%20cy%3D%2264%22%20r%3D%222.2%22%20fill%3D%22rgba%2876%2C124%2C164%2C0.12%29%22%2F%3E%0A%20%20%20%20%20%20%3Ccircle%20cx%3D%22204%22%20cy%3D%22128%22%20r%3D%222.0%22%20fill%3D%22rgba%28104%2C182%2C232%2C0.24%29%22%2F%3E%0A%20%20%20%20%20%20%3Ccircle%20cx%3D%2228%22%20cy%3D%22144%22%20r%3D%221.8%22%20fill%3D%22rgba%2876%2C124%2C164%2C0.12%29%22%2F%3E%0A%20%20%20%20%20%20%3Ccircle%20cx%3D%22282%22%20cy%3D%2240%22%20r%3D%222.1%22%20fill%3D%22rgba%2876%2C124%2C164%2C0.12%29%22%2F%3E%0A%20%20%20%20%20%20%0A%20%20%20%20%20%20%20%20%3Cpath%20d%3D%22M244%2056%20C256%2054%20260%2066%20250%2074%20C244%2079%20238%2074%20234%2068%20C230%2060%20236%2056%20244%2056%20Z%22%20stroke%3D%22rgba%28104%2C182%2C232%2C0.24%29%22%20stroke-width%3D%221.3%22%2F%3E%0A%20%20%20%20%20%20%20%20%3Cpath%20d%3D%22M244%2056%20Q248%2050%20253%2052%22%20stroke%3D%22rgba%2876%2C124%2C164%2C0.12%29%22%20stroke-width%3D%221.15%22%2F%3E%0A%20%20%20%20%20%20%20%20%3Cpath%20d%3D%22M68%20176%20Q58%20164%2068%20158%20Q74%20150%2084%20156%20Q94%20158%2088%20170%20Q82%20180%2068%20176%20Z%22%20stroke%3D%22rgba%28104%2C182%2C232%2C0.24%29%22%20stroke-width%3D%221.25%22%2F%3E%0A%20%20%20%20%20%20%20%20%0A%20%20%20%20%3C%2Fsvg%3E");
+  --ck-door-seal: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20120%20120%22%20width%3D%22120%22%20height%3D%22120%22%3E%0A%20%20%20%20%20%20%3Ccircle%20cx%3D%2260%22%20cy%3D%2260%22%20r%3D%2254%22%20fill%3D%22rgba%28242%2C250%2C255%2C0.90%29%22%20stroke%3D%22%232C4257%22%20stroke-width%3D%222.6%22%2F%3E%0A%20%20%20%20%20%20%3Ccircle%20cx%3D%2260%22%20cy%3D%2260%22%20r%3D%2247%22%20fill%3D%22none%22%20stroke%3D%22%236FBCE8%22%20stroke-width%3D%221.5%22%20stroke-dasharray%3D%224%204%22%2F%3E%0A%20%20%20%20%20%20%0A%20%20%20%20%20%20%20%20%3Cellipse%20cx%3D%2237%22%20cy%3D%2243%22%20rx%3D%2211%22%20ry%3D%228.5%22%20transform%3D%22rotate%28-24%2037%2043%29%22%20fill%3D%22%239CD4F5%22%20stroke%3D%22%232C4257%22%20stroke-width%3D%222.5%22%2F%3E%0A%20%20%20%20%20%20%20%20%3Cellipse%20cx%3D%2283%22%20cy%3D%2243%22%20rx%3D%2211%22%20ry%3D%228.5%22%20transform%3D%22rotate%2824%2083%2043%29%22%20fill%3D%22%239CD4F5%22%20stroke%3D%22%232C4257%22%20stroke-width%3D%222.5%22%2F%3E%0A%20%20%20%20%20%20%20%20%3Cellipse%20cx%3D%2260%22%20cy%3D%2263%22%20rx%3D%2229%22%20ry%3D%2225%22%20fill%3D%22%23FFFFFF%22%20stroke%3D%22%232C4257%22%20stroke-width%3D%222.7%22%2F%3E%0A%20%20%20%20%20%20%20%20%3Cpath%20d%3D%22M40%2046%20Q48%2034%2056%2041%20Q60%2032%2066%2041%20Q73%2035%2080%2046%20Q70%2050%2060%2047%20Q50%2050%2040%2046%20Z%22%20fill%3D%22%239CD4F5%22%20stroke%3D%22%232C4257%22%20stroke-width%3D%222.0%22%20stroke-linejoin%3D%22round%22%2F%3E%0A%20%20%20%20%20%20%20%20%3Ccircle%20cx%3D%2248%22%20cy%3D%2261%22%20r%3D%223.5%22%20fill%3D%22%232C4257%22%2F%3E%0A%20%20%20%20%20%20%20%20%3Ccircle%20cx%3D%2272%22%20cy%3D%2261%22%20r%3D%223.5%22%20fill%3D%22%232C4257%22%2F%3E%0A%20%20%20%20%20%20%20%20%3Ccircle%20cx%3D%2247%22%20cy%3D%2259.6%22%20r%3D%221.35%22%20fill%3D%22%23FFFFFF%22%2F%3E%0A%20%20%20%20%20%20%20%20%3Ccircle%20cx%3D%2271%22%20cy%3D%2259.6%22%20r%3D%221.35%22%20fill%3D%22%23FFFFFF%22%2F%3E%0A%20%20%20%20%20%20%20%20%3Cellipse%20cx%3D%2239%22%20cy%3D%2268%22%20rx%3D%225.2%22%20ry%3D%223.1%22%20fill%3D%22%23F7A8BA%22%20opacity%3D%220.82%22%2F%3E%0A%20%20%20%20%20%20%20%20%3Cellipse%20cx%3D%2281%22%20cy%3D%2268%22%20rx%3D%225.2%22%20ry%3D%223.1%22%20fill%3D%22%23F7A8BA%22%20opacity%3D%220.82%22%2F%3E%0A%20%20%20%20%20%20%20%20%3Cpath%20d%3D%22M55%2068%20Q60%2074%2065%2068%22%20fill%3D%22%23F59AB0%22%20stroke%3D%22%232C4257%22%20stroke-width%3D%222.0%22%20stroke-linecap%3D%22round%22%2F%3E%0A%20%20%20%20%20%20%20%20%0A%20%20%20%20%3C%2Fsvg%3E");
+  --ck-top-glow: rgba(186, 226, 250, 0.50);
+  --ck-card: #FFFFFF;
+  --ck-card-2: #F0F8FD;
+  --ck-well: #DDEEF8;
+  --ck-ink: #2C4257;
+  --ck-muted: #5F7A94;
+  --ck-stroke: #344E68;
+  --ck-stroke-soft: rgba(52, 78, 104, 0.26);
+  --ck-sh: rgba(44, 66, 87, 0.15);
+  --ck-acc: #6EBCE8;
+  --ck-acc-hi: #94D2F5;
+  --ck-acc-ink: #FFFFFF;
+  --ck-acc-soft: #DFF1FC;
+  --ck-active-bg: #6EBCE8;
+  --ck-active-ink: #FFFFFF;
+  --ck-chrome: rgba(237, 246, 252, 0.90);
+  --ck-bay-top: #D9ECF8;
+  --ck-bay-mid: #EFF7FD;
+  --ck-bay-bot: #CBE4F4;
+  --ck-led-a: rgba(255, 255, 255, 0.86);
+  --ck-led-b: rgba(154, 212, 246, 0.28);
+  --ck-plank: linear-gradient(180deg, #AED6EF 0%, #8CC2E4 100%);
+  --ck-cap-bg: #DFF1FC;
+  --ck-cap-ink: #2C4257;
+  --ck-vol-bg: #FFFFFF;
+  --ck-vol-ink: #2C4257;
+  --ck-bar-green: #58B88C;
+  --ck-bar-warn: #E8AE3E;
+  --ck-bar-over: #E06880;
+  --ck-bar-chart: linear-gradient(90deg, #6EBCE8 0%, #A2D8F6 100%);
+  --ck-cab-frame: #CEE6F6;
+}
+
+[data-theme="midnight"][data-surface="chiikawa"] {
+  /* HACHIWARE (Hang đá đêm ngắm sao · Xanh da trời sáng · Đèn vàng ấm) */
+  --ck-page: #0E192A;
+  --ck-bg-svg: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22320%22%20height%3D%22220%22%20viewBox%3D%220%200%20320%20220%22%20fill%3D%22none%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%0A%20%20%20%20%20%20%3Cpath%20d%3D%22M44%2046%20L46.5%2052%20L53%2054%20L46.5%2056%20L44%2062%20L41.5%2056%20L35%2054%20L41.5%2052%20Z%22%20stroke%3D%22rgba%2892%2C179%2C248%2C0.24%29%22%20stroke-width%3D%221.15%22%2F%3E%0A%20%20%20%20%20%20%3Cpath%20d%3D%22M168%2028%20L170%2033%20L175%2035%20L170%2037%20L168%2042%20L166%2037%20L161%2035%20L166%2033%20Z%22%20stroke%3D%22rgba%28162%2C206%2C248%2C0.11%29%22%20stroke-width%3D%221.05%22%2F%3E%0A%20%20%20%20%20%20%3Cpath%20d%3D%22M288%20156%20L290%20161%20L295%20163%20L290%20165%20L288%20170%20L286%20165%20L281%20163%20L286%20161%20Z%22%20stroke%3D%22rgba%2892%2C179%2C248%2C0.24%29%22%20stroke-width%3D%221.15%22%2F%3E%0A%20%20%20%20%20%20%3Cpath%20d%3D%22M134%20114%20Q138%20106%20142%20114%20M138%20114%20Q142%20103%20146%20114%20M142%20114%20Q146%20107%20149%20114%22%20stroke%3D%22rgba%28162%2C206%2C248%2C0.11%29%22%20stroke-width%3D%221.15%22%2F%3E%0A%20%20%20%20%20%20%3Cpath%20d%3D%22M188%20192%20Q192%20185%20196%20192%20M192%20192%20Q196%20182%20200%20192%22%20stroke%3D%22rgba%28162%2C206%2C248%2C0.11%29%22%20stroke-width%3D%221.1%22%2F%3E%0A%20%20%20%20%20%20%3Ccircle%20cx%3D%22114%22%20cy%3D%2264%22%20r%3D%222.2%22%20fill%3D%22rgba%28162%2C206%2C248%2C0.11%29%22%2F%3E%0A%20%20%20%20%20%20%3Ccircle%20cx%3D%22204%22%20cy%3D%22128%22%20r%3D%222.0%22%20fill%3D%22rgba%2892%2C179%2C248%2C0.24%29%22%2F%3E%0A%20%20%20%20%20%20%3Ccircle%20cx%3D%2228%22%20cy%3D%22144%22%20r%3D%221.8%22%20fill%3D%22rgba%28162%2C206%2C248%2C0.11%29%22%2F%3E%0A%20%20%20%20%20%20%3Ccircle%20cx%3D%22282%22%20cy%3D%2240%22%20r%3D%222.1%22%20fill%3D%22rgba%28162%2C206%2C248%2C0.11%29%22%2F%3E%0A%20%20%20%20%20%20%0A%20%20%20%20%20%20%20%20%3Cpath%20d%3D%22M242%2054%20A12%2012%200%201%200%20255%2072%20A9%209%200%201%201%20242%2054%20Z%22%20stroke%3D%22rgba%2892%2C179%2C248%2C0.24%29%22%20stroke-width%3D%221.25%22%2F%3E%0A%20%20%20%20%20%20%20%20%3Ccircle%20cx%3D%2276%22%20cy%3D%22176%22%20r%3D%224.5%22%20stroke%3D%22rgba%2892%2C179%2C248%2C0.24%29%22%20stroke-width%3D%221.25%22%2F%3E%0A%20%20%20%20%20%20%20%20%3Cpath%20d%3D%22M80%20176%20V158%20L92%20155%20V171%22%20stroke%3D%22rgba%2892%2C179%2C248%2C0.24%29%22%20stroke-width%3D%221.25%22%2F%3E%0A%20%20%20%20%20%20%20%20%3Ccircle%20cx%3D%2288%22%20cy%3D%22172%22%20r%3D%223.8%22%20stroke%3D%22rgba%2892%2C179%2C248%2C0.24%29%22%20stroke-width%3D%221.25%22%2F%3E%0A%20%20%20%20%20%20%20%20%0A%20%20%20%20%3C%2Fsvg%3E");
+  --ck-door-seal: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20120%20120%22%20width%3D%22120%22%20height%3D%22120%22%3E%0A%20%20%20%20%20%20%3Ccircle%20cx%3D%2260%22%20cy%3D%2260%22%20r%3D%2254%22%20fill%3D%22rgba%2816%2C29%2C48%2C0.86%29%22%20stroke%3D%22%237EC4FA%22%20stroke-width%3D%222.6%22%2F%3E%0A%20%20%20%20%20%20%3Ccircle%20cx%3D%2260%22%20cy%3D%2260%22%20r%3D%2247%22%20fill%3D%22none%22%20stroke%3D%22%235CB3F8%22%20stroke-width%3D%221.5%22%20stroke-dasharray%3D%224%204%22%2F%3E%0A%20%20%20%20%20%20%0A%20%20%20%20%20%20%20%20%3Cpolygon%20points%3D%2236%2C49%2041%2C28%2054%2C40%22%20fill%3D%22%235EAEEB%22%20stroke%3D%22%2323364D%22%20stroke-width%3D%222.5%22%20stroke-linejoin%3D%22round%22%2F%3E%0A%20%20%20%20%20%20%20%20%3Cpolygon%20points%3D%2284%2C49%2079%2C28%2066%2C40%22%20fill%3D%22%235EAEEB%22%20stroke%3D%22%2323364D%22%20stroke-width%3D%222.5%22%20stroke-linejoin%3D%22round%22%2F%3E%0A%20%20%20%20%20%20%20%20%3Cellipse%20cx%3D%2260%22%20cy%3D%2263%22%20rx%3D%2229%22%20ry%3D%2225%22%20fill%3D%22%23FFFFFF%22%20stroke%3D%22%2323364D%22%20stroke-width%3D%222.7%22%2F%3E%0A%20%20%20%20%20%20%20%20%3Cpath%20d%3D%22M33%2054%20Q45%2038%2060%2049%20Q75%2038%2087%2054%20C85%2040%2074%2037%2060%2038%20C46%2037%2035%2040%2033%2054%20Z%22%20fill%3D%22%235EAEEB%22%20stroke%3D%22%2323364D%22%20stroke-width%3D%221.9%22%20stroke-linejoin%3D%22round%22%2F%3E%0A%20%20%20%20%20%20%20%20%3Ccircle%20cx%3D%2248%22%20cy%3D%2261%22%20r%3D%223.2%22%20fill%3D%22%2323364D%22%2F%3E%0A%20%20%20%20%20%20%20%20%3Ccircle%20cx%3D%2272%22%20cy%3D%2261%22%20r%3D%223.2%22%20fill%3D%22%2323364D%22%2F%3E%0A%20%20%20%20%20%20%20%20%3Ccircle%20cx%3D%2247%22%20cy%3D%2259.8%22%20r%3D%221.15%22%20fill%3D%22%23FFFFFF%22%2F%3E%0A%20%20%20%20%20%20%20%20%3Ccircle%20cx%3D%2271%22%20cy%3D%2259.8%22%20r%3D%221.15%22%20fill%3D%22%23FFFFFF%22%2F%3E%0A%20%20%20%20%20%20%20%20%3Cellipse%20cx%3D%2239%22%20cy%3D%2268%22%20rx%3D%225.0%22%20ry%3D%223.0%22%20fill%3D%22%23F79FB3%22%20opacity%3D%220.82%22%2F%3E%0A%20%20%20%20%20%20%20%20%3Cellipse%20cx%3D%2281%22%20cy%3D%2268%22%20rx%3D%225.0%22%20ry%3D%223.0%22%20fill%3D%22%23F79FB3%22%20opacity%3D%220.82%22%2F%3E%0A%20%20%20%20%20%20%20%20%3Cpath%20d%3D%22M54%2067.5%20Q57%2071.5%2060%2068%20Q63%2071.5%2066%2067.5%22%20fill%3D%22none%22%20stroke%3D%22%2323364D%22%20stroke-width%3D%222.1%22%20stroke-linecap%3D%22round%22%2F%3E%0A%20%20%20%20%20%20%20%20%0A%20%20%20%20%3C%2Fsvg%3E");
+  --ck-top-glow: rgba(92, 179, 248, 0.16);
+  --ck-card: #16253C;
+  --ck-card-2: #1D304D;
+  --ck-well: #0A1322;
+  --ck-ink: #ECF5FF;
+  --ck-muted: #93B0D1;
+  --ck-stroke: #7FC2F6;
+  --ck-stroke-soft: rgba(127, 194, 246, 0.30);
+  --ck-sh: rgba(2, 7, 16, 0.56);
+  --ck-acc: #5CB3F8;
+  --ck-acc-hi: #89CCFC;
+  --ck-acc-ink: #0B1626;
+  --ck-acc-soft: rgba(92, 179, 248, 0.18);
+  --ck-active-bg: #5CB3F8;
+  --ck-active-ink: #0B1626;
+  --ck-chrome: rgba(14, 25, 42, 0.90);
+  --ck-bay-top: #0B1424;
+  --ck-bay-mid: #132238;
+  --ck-bay-bot: #0A1220;
+  --ck-led-a: rgba(255, 240, 196, 0.36);
+  --ck-led-b: rgba(92, 179, 248, 0.18);
+  --ck-plank: linear-gradient(180deg, #273F62 0%, #1A2C46 100%);
+  --ck-cap-bg: #1E3352;
+  --ck-cap-ink: #EAF4FF;
+  --ck-vol-bg: #16253C;
+  --ck-vol-ink: #EAF4FF;
+  --ck-bar-green: #4FC48E;
+  --ck-bar-warn: #F2BE52;
+  --ck-bar-over: #EC7282;
+  --ck-bar-chart: linear-gradient(90deg, #5CB3F8 0%, #98D4FC 100%);
+  --ck-cab-frame: #1B2E4A;
+}
+
+/* 1. Nền giấy vẽ màu nước trong trẻo + họa tiết nét bút mảnh */
+html[data-surface="chiikawa"],
+[data-surface="chiikawa"] body {
+  background-color: var(--ck-page);
+  background-image:
+    radial-gradient(ellipse 90% 38% at 50% 0%, var(--ck-top-glow) 0%, transparent 66%),
+    var(--ck-bg-svg);
+  background-size: 100% 100%, 320px 220px;
+  background-repeat: no-repeat, repeat;
+  color: var(--ck-ink);
+}
+
+/* 2. Topbar & Logo TỦ SÁCH có 2 tai tròn nhỏ kiểu nét vẽ Nagano */
+[data-surface="chiikawa"] .topbar {
+  background: var(--ck-chrome);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  border-bottom: 1.5px solid var(--ck-stroke);
+  box-shadow: 0 2px 0 var(--ck-sh);
+}
+
+[data-surface="chiikawa"] .brand {
+  align-items: center;
+  gap: 8px;
+}
+
+[data-surface="chiikawa"] .brand-title {
+  position: relative;
+  padding: 3.5px 11px;
+  border-radius: 99px;
+  background: var(--ck-card);
+  border: 1.5px solid var(--ck-stroke);
+  box-shadow: 0 2px 0 var(--ck-sh);
+  color: var(--ck-ink);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  overflow: visible;
+}
+
+[data-surface="chiikawa"] .brand-title::before,
+[data-surface="chiikawa"] .brand-title::after {
+  content: "";
+  position: absolute;
+  top: -5px;
+  width: 8.5px;
+  height: 8.5px;
+  border-radius: 50%;
+  background: var(--ck-acc-soft);
+  border: 1.5px solid var(--ck-stroke);
+  z-index: -1;
+}
+
+[data-surface="chiikawa"] .brand-title::before { left: 8px; }
+[data-surface="chiikawa"] .brand-title::after { right: 8px; }
+
+[data-theme="sand"][data-surface="chiikawa"] .brand-title::before,
+[data-theme="sand"][data-surface="chiikawa"] .brand-title::after {
+  top: -7px;
+  width: 6.5px;
+  height: 11px;
+  border-radius: 99px;
+}
+
+[data-surface="chiikawa"] .brand-meta {
+  padding: 2.5px 8px;
+  border-radius: 99px;
+  background: var(--ck-acc-soft);
+  border: 1px solid var(--ck-stroke-soft);
+  color: var(--ck-ink);
+  font-size: 10.5px;
+  font-weight: 600;
+}
+
+/* 3. Bottom Tabbar giấy vẽ gọn gàng + viên thuốc nhấn mảnh */
+[data-surface="chiikawa"] .tabbar {
+  background: var(--ck-chrome);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  border-top: 1.5px solid var(--ck-stroke);
+}
+
+[data-surface="chiikawa"] .tabbar-inner {
+  height: 58px;
+  padding: 5px 8px;
+  gap: 5px;
+}
+
+[data-surface="chiikawa"] .tab-indicator {
+  display: none;
+}
+
+[data-surface="chiikawa"] .tab-btn {
+  border-radius: 12px;
+  border: 1.5px solid transparent;
+  color: var(--ck-muted);
+  font-weight: 600;
+}
+
+[data-surface="chiikawa"] .tab-btn.active {
+  background: var(--ck-acc-soft);
+  border-color: var(--ck-stroke);
+  color: var(--ck-ink);
+  box-shadow: 0 2px 0 var(--ck-sh);
+}
+
+[data-theme="midnight"][data-surface="chiikawa"] .tab-btn.active {
+  background: var(--ck-active-bg);
+  color: var(--ck-active-ink);
+  border-color: var(--ck-stroke);
+}
+
+/* 4. Thẻ lớn, KPI, Panel: viền mực nâu/xanh 1.5px + bóng phẳng cực nhẹ 2px (không phồng nhựa) */
+[data-surface="chiikawa"] .kpi-card,
+[data-surface="chiikawa"] .gift-kpi,
+[data-surface="chiikawa"] .panel,
+[data-surface="chiikawa"] .phys-stat,
+[data-surface="chiikawa"] .merch-card,
+[data-surface="chiikawa"] .news-card,
+[data-surface="chiikawa"] .section-card,
+[data-surface="chiikawa"] .quick-box,
+[data-surface="chiikawa"] .books-filter-panel,
+[data-surface="chiikawa"] .empty,
+[data-surface="chiikawa"] .book-row:not(.has-bg-cover),
+[data-surface="chiikawa"] .gift-group-card:not(.has-bg-cover),
+[data-surface="chiikawa"] .drill-item:not(.has-bg-cover),
+[data-surface="chiikawa"] .qc-batch-row,
+[data-surface="chiikawa"] .mem-export-status,
+[data-surface="chiikawa"] .bai-dropzone:not(.is-dragover),
+[data-surface="chiikawa"] .concave-subbox,
+[data-surface="chiikawa"] .app-dialog-box,
+[data-surface="chiikawa"] .surface-col,
+[data-surface="chiikawa"] .missing-strip,
+[data-surface="chiikawa"] .qc-status-box,
+[data-surface="chiikawa"] .row-pos-editor {
+  border-radius: 13px;
+  background: var(--ck-card);
+  border: 1.5px solid var(--ck-stroke);
+  box-shadow: 0 2.5px 0 var(--ck-sh);
+}
+
+[data-surface="chiikawa"] .empty,
+[data-surface="chiikawa"] .bai-dropzone:not(.is-dragover) {
+  background: var(--ck-card-2);
+  border-style: dashed;
+  box-shadow: none;
+}
+
+[data-surface="chiikawa"] .surface-col {
+  background: var(--ck-card-2);
+  box-shadow: none;
+}
+
+[data-surface="chiikawa"] .surface-col-head,
+[data-surface="chiikawa"] .panel-head,
+[data-surface="chiikawa"] .subbar,
+[data-surface="chiikawa"] .crumb-bar,
+[data-surface="chiikawa"] .filter-panel-foot,
+[data-surface="chiikawa"] .filter-panel-opt-row {
+  border-color: var(--ck-stroke-soft);
+  border-bottom-style: dashed;
+}
+
+[data-surface="chiikawa"] .divider {
+  height: 0;
+  background: transparent;
+  border-top: 1.5px dashed var(--ck-stroke-soft);
+}
+
+[data-surface="chiikawa"] .panel-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--ck-ink);
+  font-weight: 700;
+}
+
+[data-surface="chiikawa"] .panel-title::before {
+  content: "✦";
+  color: var(--ck-acc);
+  font-size: 11px;
+  line-height: 1;
+}
+
+/* 4 Huy hiệu Bộ tứ Chiikawa (C · H · U · M) trên 4 thẻ KPI tab Chi tiêu */
+[data-surface="chiikawa"] #spendingKpis .kpi-card {
+  border-top-width: 3.5px;
+}
+
+[data-surface="chiikawa"] #spendingKpis .kpi-card::before {
+  position: absolute;
+  top: 7px;
+  right: 8px;
+  width: 19px;
+  height: 19px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 9.5px;
+  font-weight: 800;
+  border: 1.5px solid var(--ck-stroke);
+  pointer-events: none;
+  z-index: 2;
+}
+
+[data-surface="chiikawa"] #spendingKpis .kpi-card:nth-child(1) { border-top-color: #F28CA3; }
+[data-surface="chiikawa"] #spendingKpis .kpi-card:nth-child(1)::before { content: "C"; background: #FFE4EC; color: #4A3832; }
+
+[data-surface="chiikawa"] #spendingKpis .kpi-card:nth-child(2) { border-top-color: #5CB3F8; }
+[data-surface="chiikawa"] #spendingKpis .kpi-card:nth-child(2)::before { content: "H"; background: #DCF0FF; color: #1E3A5A; }
+
+[data-surface="chiikawa"] #spendingKpis .kpi-card:nth-child(3) { border-top-color: #E6A22E; }
+[data-surface="chiikawa"] #spendingKpis .kpi-card:nth-child(3)::before { content: "U"; background: #FDF0C4; color: #4D3922; }
+
+[data-surface="chiikawa"] #spendingKpis .kpi-card:nth-child(4) { border-top-color: #7CC2EB; }
+[data-surface="chiikawa"] #spendingKpis .kpi-card:nth-child(4)::before { content: "M"; background: #EEF8FF; color: #2C4257; }
+
+/* 5. Nút bấm, thanh chuyển mục, chip & input: viền vẽ tay gọn gàng */
+[data-surface="chiikawa"] .icon-btn:not(.undo-ready),
+[data-surface="chiikawa"] .btn:not(.btn-primary):not(.btn-danger):not(.is-open):not(.has-active),
+[data-surface="chiikawa"] .chip:not(.active),
+[data-surface="chiikawa"] .ck-btn:not(.active),
+[data-surface="chiikawa"] .preset-chip,
+[data-surface="chiikawa"] .missing-chip,
+[data-surface="chiikawa"] .check-inline,
+[data-surface="chiikawa"] .boxset-hint,
+[data-surface="chiikawa"] .vol-compact-cell:not(.is-boxset-cell):not(.is-limited-cell),
+[data-surface="chiikawa"] .vol-card:not(.is-boxset-card):not(.is-limited-card),
+[data-surface="chiikawa"] .date-vol-pill:not(.selected),
+[data-surface="chiikawa"] .date-row-item,
+[data-surface="chiikawa"] .books-filter-btn:not(.is-open):not(.has-active),
+[data-surface="chiikawa"] .books-view-btn:not(.is-open),
+[data-surface="chiikawa"] .view-pop,
+[data-surface="chiikawa"] .fab-action,
+[data-surface="chiikawa"] .sort-select,
+[data-surface="chiikawa"] .cat-mgr-row,
+[data-surface="chiikawa"] .cat-mgr-btn:not(.is-del),
+[data-surface="chiikawa"] .tag-mgr-chip,
+[data-surface="chiikawa"] .cat-color-btn:not(.active),
+[data-surface="chiikawa"] .cab-pager,
+[data-surface="chiikawa"] .row-pos-ctrl,
+[data-surface="chiikawa"] .row-pos-reset,
+[data-surface="chiikawa"] .bai-move-btn {
+  border-radius: 10px;
+  background: var(--ck-card);
+  border: 1.5px solid var(--ck-stroke);
+  box-shadow: 0 2px 0 var(--ck-sh);
+  color: var(--ck-ink);
+}
+
+[data-surface="chiikawa"] .chip:not(.active),
+[data-surface="chiikawa"] .ck-btn:not(.active),
+[data-surface="chiikawa"] .preset-chip,
+[data-surface="chiikawa"] .missing-chip,
+[data-surface="chiikawa"] .tag-mgr-chip,
+[data-surface="chiikawa"] .icon-btn:not(.undo-ready) {
+  border-radius: 99px;
+}
+
+[data-surface="chiikawa"] .scope-switch-4,
+[data-surface="chiikawa"] .scope-switch-3,
+[data-surface="chiikawa"] .scope-switch,
+[data-surface="chiikawa"] .seg {
+  padding: 2.5px;
+  gap: 2.5px;
+  border-radius: 12px;
+  background: var(--ck-well);
+  border: 1.5px solid var(--ck-stroke);
+  box-shadow: 0 2px 0 var(--ck-sh);
+  overflow: visible;
+}
+
+[data-surface="chiikawa"] .scope-switch-4 button,
+[data-surface="chiikawa"] .scope-switch-3 button,
+[data-surface="chiikawa"] .scope-switch button,
+[data-surface="chiikawa"] .seg button {
+  border-radius: 9px;
+  border: 1.5px solid transparent;
+  background: transparent;
+}
+
+[data-surface="chiikawa"] .scope-switch-4 button + button,
+[data-surface="chiikawa"] .scope-switch-3 button + button,
+[data-surface="chiikawa"] .scope-switch button + button,
+[data-surface="chiikawa"] .seg button + button {
+  border-left-color: transparent;
+}
+
+[data-surface="chiikawa"] .scope-switch-4 button.active,
+[data-surface="chiikawa"] .scope-switch-3 button.active,
+[data-surface="chiikawa"] .scope-switch button.active,
+[data-surface="chiikawa"] .seg button.active,
+[data-surface="chiikawa"] .btn-primary,
+[data-surface="chiikawa"] .chip.active,
+[data-surface="chiikawa"] .ck-btn.active,
+[data-surface="chiikawa"] .books-filter-btn.is-open,
+[data-surface="chiikawa"] .books-filter-btn.has-active,
+[data-surface="chiikawa"] .books-view-btn.is-open,
+[data-surface="chiikawa"] .cat-color-btn.active,
+[data-surface="chiikawa"] .view-pop button.active {
+  background: var(--ck-active-bg);
+  color: var(--ck-active-ink);
+  border: 1.5px solid var(--ck-stroke);
+  box-shadow: 0 2px 0 var(--ck-sh);
+  font-weight: 700;
+}
+
+[data-surface="chiikawa"] .chip.active,
+[data-surface="chiikawa"] .ck-btn.active {
+  border-radius: 99px;
+}
+
+[data-surface="chiikawa"] .btn-primary,
+[data-surface="chiikawa"] .books-filter-btn.is-open,
+[data-surface="chiikawa"] .books-filter-btn.has-active,
+[data-surface="chiikawa"] .books-view-btn.is-open {
+  border-radius: 10px;
+}
+
+[data-surface="chiikawa"] .btn-danger,
+[data-surface="chiikawa"] .cat-mgr-btn.is-del {
+  border-radius: 10px;
+  background: var(--ck-card);
+  color: var(--danger);
+  border: 1.5px solid var(--danger);
+  box-shadow: 0 2px 0 rgba(168, 53, 40, 0.18);
+}
+
+[data-surface="chiikawa"] .search-input,
+[data-surface="chiikawa"] .search-wrap .search-input,
+[data-surface="chiikawa"] .field input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),
+[data-surface="chiikawa"] .field select,
+[data-surface="chiikawa"] .field textarea,
+[data-surface="chiikawa"] .bulk-textarea,
+[data-surface="chiikawa"] .app-dialog-input,
+[data-surface="chiikawa"] .ai-prompt-pre {
+  border-radius: 11px;
+  background: var(--ck-card);
+  border: 1.5px solid var(--ck-stroke);
+  box-shadow: inset 0 1.5px 0 var(--ck-well);
+}
+
+[data-surface="chiikawa"] .search-input,
+[data-surface="chiikawa"] .search-wrap .search-input {
+  border-radius: 99px;
+}
+
+[data-surface="chiikawa"] .search-input:focus,
+[data-surface="chiikawa"] .field input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):focus,
+[data-surface="chiikawa"] .field select:focus,
+[data-surface="chiikawa"] .field textarea:focus {
+  border-color: var(--ck-acc);
+  box-shadow: 0 0 0 2.5px var(--ck-acc-soft);
+}
+
+[data-surface="chiikawa"] .tag,
+[data-surface="chiikawa"] .status-cycle {
+  border-radius: 99px;
+  border: 1.25px solid var(--ck-stroke-soft);
+  background: var(--ck-card-2);
+  color: var(--ck-ink);
+  padding-left: 8px;
+  padding-right: 8px;
+}
+
+[data-surface="chiikawa"] .tag-accent {
+  background: var(--ck-acc);
+  color: var(--ck-acc-ink);
+  border-color: var(--ck-stroke);
+}
+
+/* Nút FAB (+) tròn có 2 chiếc tai nhỏ nhô lên! */
+[data-surface="chiikawa"] .fab-main {
+  position: relative;
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  background: var(--ck-acc);
+  color: var(--ck-acc-ink);
+  border: 2px solid var(--ck-stroke);
+  box-shadow: 0 3.5px 0 var(--ck-sh);
+  overflow: visible;
+}
+
+[data-surface="chiikawa"] .fab-main::before,
+[data-surface="chiikawa"] .fab-main::after {
+  content: "";
+  position: absolute;
+  top: -7px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--ck-acc);
+  border: 2px solid var(--ck-stroke);
+  z-index: -1;
+}
+
+[data-surface="chiikawa"] .fab-main::before { left: 5px; }
+[data-surface="chiikawa"] .fab-main::after { right: 5px; }
+
+[data-theme="sand"][data-surface="chiikawa"] .fab-main::before,
+[data-theme="sand"][data-surface="chiikawa"] .fab-main::after {
+  top: -12px;
+  width: 9px;
+  height: 18px;
+  border-radius: 99px;
+}
+
+[data-surface="chiikawa"] .fab-action {
+  border-radius: 99px;
+  padding: 0 14px;
+}
+
+/* 6. LƯỚI & DÒNG — ảnh bìa nét căng 100%, viền mực mảnh + Huy hiệu Chứng chỉ Nhổ Cỏ cho FULL */
+[data-surface="chiikawa"] .book-cover {
+  border-radius: 10px;
+  border: 1.5px solid var(--ck-stroke);
+  box-shadow: 0 3px 0 var(--ck-sh);
+}
+
+[data-surface="chiikawa"] .book-cover::before {
+  background: linear-gradient(90deg, rgba(0, 0, 0, 0.22) 0px, rgba(255, 255, 255, 0.16) 4px, transparent 10px);
+  box-shadow: none;
+}
+
+[data-surface="chiikawa"] .cover-badge {
+  border-radius: 99px;
+  background: var(--ck-vol-bg);
+  color: var(--ck-vol-ink);
+  border: 1.5px solid var(--ck-stroke);
+  box-shadow: 0 1.5px 0 var(--ck-sh);
+  font-weight: 700;
+}
+
+[data-surface="chiikawa"] .hanko-full,
+[data-surface="chiikawa"] .hanko-inline {
+  border-radius: 99px;
+  background: var(--ck-acc);
+  color: var(--ck-acc-ink);
+  border: 1.5px solid var(--ck-stroke);
+  box-shadow: 0 1.5px 0 var(--ck-sh), inset 0 0 0 1px rgba(255, 255, 255, 0.35);
+  font-weight: 800;
+}
+
+[data-surface="chiikawa"] .hanko-full::before {
+  content: "★ ";
+  font-size: 8px;
+}
+
+[data-surface="chiikawa"] .book-row.has-bg-cover,
+[data-surface="chiikawa"] .gift-group-card.has-bg-cover,
+[data-surface="chiikawa"] .drill-item.has-bg-cover {
+  border-radius: 13px;
+  border: 1.5px solid var(--ck-stroke);
+  box-shadow: 0 3px 0 var(--ck-sh);
+}
+
+[data-surface="chiikawa"] .book-row.has-bg-cover::after,
+[data-surface="chiikawa"] .gift-group-card.has-bg-cover::after,
+[data-surface="chiikawa"] .drill-item.has-bg-cover::after {
+  display: none;
+}
+
+/* 7. KỆ SÁCH — Kệ gỗ nhà Chiikawa / Hang đá Hachiware dịu mắt */
+[data-surface="chiikawa"] .shelf-section-title {
+  padding: 4px 10px;
+  border-radius: 99px;
+  background: var(--ck-card);
+  border: 1.5px solid var(--ck-stroke);
+  box-shadow: 0 2px 0 var(--ck-sh);
+}
+
+[data-surface="chiikawa"] .shelf-bay-cavity {
+  border-radius: 10px 10px 0 0;
+  border: 1.5px solid var(--ck-stroke);
+  border-bottom: none;
+  background:
+    radial-gradient(ellipse 84% 120px at 50% 0%, var(--ck-led-a) 0%, var(--ck-led-b) 48%, transparent 86%),
+    linear-gradient(180deg, var(--ck-bay-top) 0%, var(--ck-bay-mid) 56%, var(--ck-bay-bot) 100%);
+}
+
+[data-surface="chiikawa"] .shelf-bay-meta.is-floating span:first-child {
+  padding: 2px 9px;
+  border-radius: 99px;
+  background: var(--ck-card);
+  color: var(--ck-ink);
+  border: 1.5px solid var(--ck-stroke);
+  box-shadow: 0 1.5px 0 var(--ck-sh);
+  font-size: 10px;
+}
+
+[data-surface="chiikawa"] .shelf-plank {
+  height: 13px;
+  border-radius: 99px;
+  background: var(--ck-plank);
+  border: 1.5px solid var(--ck-stroke);
+  box-shadow: 0 3px 0 var(--ck-sh);
+}
+
+[data-surface="chiikawa"] .shelf-spine-main {
+  border-radius: 7px 7px 2px 2px;
+  border: 1.5px solid var(--ck-stroke);
+  border-bottom: none;
+  box-shadow: 0 2px 6px var(--ck-sh);
+}
+
+[data-surface="chiikawa"] .shelf-spine-main::after {
+  display: none;
+}
+
+[data-surface="chiikawa"] .sp-top-cap {
+  background: var(--ck-cap-bg);
+  color: var(--ck-cap-ink);
+  border-bottom: 1.5px solid var(--ck-stroke);
+  box-shadow: none;
+  font-weight: 700;
+}
+
+[data-surface="chiikawa"] .sp-vol-box {
+  border-radius: 99px;
+  background: var(--ck-vol-bg);
+  color: var(--ck-vol-ink);
+  border: 1.5px solid var(--ck-stroke);
+  box-shadow: 0 1.5px 0 var(--ck-sh);
+}
+
+/* 8. TỦ KÍNH 3D — Khung gỗ/pastel vẽ tay + Con dấu nhân vật tách đôi 2 cánh cửa! */
+[data-surface="chiikawa"] .cabinet-frame {
+  border-radius: 16px;
+  background: var(--ck-cab-frame);
+  border: 2px solid var(--ck-stroke);
+  box-shadow: 0 4px 0 var(--ck-sh);
+}
+
+[data-surface="chiikawa"] .cabinet-stage {
+  border-radius: 11px;
+  border: 1.5px solid var(--ck-stroke);
+  box-shadow: inset 0 4px 12px var(--ck-sh);
+}
+
+[data-surface="chiikawa"] .cabinet-door {
+  overflow: hidden;
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.38) 0%, rgba(255, 255, 255, 0.16) 52%, rgba(255, 255, 255, 0.30) 100%);
+  border-color: var(--ck-stroke);
+}
+
+[data-theme="midnight"][data-surface="chiikawa"] .cabinet-door {
+  background: linear-gradient(145deg, rgba(30, 50, 82, 0.56) 0%, rgba(12, 22, 40, 0.50) 52%, rgba(30, 50, 82, 0.44) 100%);
+}
+
+[data-surface="chiikawa"] .cabinet-door-left::after,
+[data-surface="chiikawa"] .cabinet-door-right::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  width: 116px;
+  height: 116px;
+  margin-top: -58px;
+  background-image: var(--ck-door-seal);
+  background-size: 116px 116px;
+  background-repeat: no-repeat;
+  pointer-events: none;
+  opacity: 0.96;
+}
+
+[data-surface="chiikawa"] .cabinet-door-left::after { right: -58px; }
+[data-surface="chiikawa"] .cabinet-door-right::after { left: -58px; }
+
+[data-surface="chiikawa"] .cabinet-handle {
+  width: 5px;
+  height: 38px;
+  border-radius: 99px;
+  background: var(--ck-acc);
+  border: 1.5px solid var(--ck-stroke);
+  box-shadow: 0 1.5px 0 var(--ck-sh);
+}
+
+[data-surface="chiikawa"] .cabinet-item {
+  border-radius: 12px;
+  border: 1.5px solid var(--ck-stroke);
+  box-shadow: 0 4px 10px var(--ck-sh);
+}
+
+[data-surface="chiikawa"] .cabinet-item.is-selected {
+  border: 2px solid var(--ck-acc);
+  box-shadow: 0 6px 16px var(--ck-sh), 0 0 0 2px var(--ck-acc-soft);
+}
+
+[data-surface="chiikawa"] .cabinet-selected-line:not(.is-hidden) {
+  padding: 6px 12px;
+  border-radius: 99px;
+  background: var(--ck-card);
+  color: var(--ck-ink);
+  border: 1.5px solid var(--ck-stroke);
+  box-shadow: 0 2px 0 var(--ck-sh);
+  font-weight: 600;
+}
+
+[data-surface="chiikawa"] .cabinet-selected-line .cab-sel-name {
+  color: var(--ck-acc);
+  font-weight: 800;
+}
+
+/* 9. THANH HẠN MỨC & BIỂU ĐỒ — Lương Nhổ Cỏ & Thảo Phạt 3 màu pastel nét sạch */
+[data-surface="chiikawa"] .budget-stage-track {
+  border-radius: 14px;
+  background: var(--ck-well);
+  border: 1.5px solid var(--ck-stroke);
+  box-shadow: inset 0 2px 0 var(--ck-sh);
+}
+
+[data-surface="chiikawa"] .budget-stage-track::after,
+[data-surface="chiikawa"] .bar-track::after {
+  display: none;
+}
+
+[data-surface="chiikawa"] .budget-stage-fill {
+  border-radius: 12px 6px 6px 12px;
+  background: var(--ck-bar-green);
+  opacity: 0.78;
+  box-shadow: inset -2px 0 0 var(--ck-stroke);
+}
+
+[data-surface="chiikawa"] .budget-stage-fill.warn {
+  background: var(--ck-bar-warn);
+  opacity: 0.82;
+}
+
+[data-surface="chiikawa"] .budget-stage-fill.over {
+  border-radius: 12px;
+  background: var(--ck-bar-over);
+  opacity: 0.84;
+  box-shadow: none;
+}
+
+[data-surface="chiikawa"] .bar-track,
+[data-surface="chiikawa"] .progress-track {
+  height: 12px;
+  border-radius: 99px;
+  background: var(--ck-well);
+  border: 1.5px solid var(--ck-stroke);
+  box-shadow: none;
+}
+
+[data-surface="chiikawa"] .bar-fill,
+[data-surface="chiikawa"] .progress-fill {
+  border-radius: 99px;
+  background: var(--ck-bar-chart);
+  box-shadow: none;
+}
+
+/* 10. Modal, Cropper, Toast, Thumbs & Hover */
+[data-surface="chiikawa"] .modal,
+[data-surface="chiikawa"] .crop-modal {
+  background: var(--ck-page);
+  border: 2px solid var(--ck-stroke);
+  border-radius: 18px 18px 0 0;
+  box-shadow: 0 -8px 28px var(--ck-sh);
+}
+
+@media (min-width: 640px) {
+  [data-surface="chiikawa"] .modal,
+  [data-surface="chiikawa"] .crop-modal {
+    border-radius: 16px;
+    box-shadow: 0 12px 34px var(--ck-sh);
+  }
+}
+
+[data-surface="chiikawa"] .modal-head {
+  background: var(--ck-card-2);
+  border-bottom: 1.5px solid var(--ck-stroke);
+  border-radius: 16px 16px 0 0;
+}
+
+[data-surface="chiikawa"] .crop-controls {
+  background: var(--ck-page);
+  border-top: 1.5px solid var(--ck-stroke);
+}
+
+[data-surface="chiikawa"] .toast {
+  border-radius: 99px;
+  background: var(--ck-card);
+  color: var(--ck-ink);
+  border: 1.5px solid var(--ck-stroke);
+  box-shadow: 0 3px 0 var(--ck-sh), 0 8px 20px var(--ck-sh);
+  font-weight: 600;
+}
+
+[data-surface="chiikawa"] .toast-undo-btn {
+  border-radius: 99px;
+  background: var(--ck-acc);
+  color: var(--ck-acc-ink);
+  border: 1.5px solid var(--ck-stroke);
+}
+
+[data-surface="chiikawa"] .icon-btn.undo-ready {
+  border-radius: 99px;
+  background: var(--ck-acc);
+  color: var(--ck-acc-ink);
+  border: 1.5px solid var(--ck-stroke);
+}
+
+[data-surface="chiikawa"] .pin-cov-box,
+[data-surface="chiikawa"] .cover-preview,
+[data-surface="chiikawa"] .merch-preview,
+[data-surface="chiikawa"] .merch-thumb,
+[data-surface="chiikawa"] .sec-thumb,
+[data-surface="chiikawa"] .news-thumb,
+[data-surface="chiikawa"] .ambient-cover,
+[data-surface="chiikawa"] .bai-item {
+  border-radius: 9px;
+  border: 1.5px solid var(--ck-stroke);
+  box-shadow: 0 2px 0 var(--ck-sh);
+}
+
+[data-surface="chiikawa"] .btn:active,
+[data-surface="chiikawa"] .icon-btn:active,
+[data-surface="chiikawa"] .chip:active,
+[data-surface="chiikawa"] .ck-btn:active,
+[data-surface="chiikawa"] .missing-chip:active {
+  transform: translateY(1.5px) !important;
+  box-shadow: 0 0.5px 0 var(--ck-sh) !important;
+  filter: none !important;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  [data-surface="chiikawa"] .book-card:hover .book-cover {
+    border-color: var(--ck-acc);
+    box-shadow: 0 5px 0 var(--ck-sh);
+    transform: translateY(-2px);
+  }
+  [data-surface="chiikawa"] .book-row:hover,
+  [data-surface="chiikawa"] .gift-group-card:hover,
+  [data-surface="chiikawa"] .section-card:hover,
+  [data-surface="chiikawa"] .vol-card:hover,
+  [data-surface="chiikawa"] .vol-compact-cell:hover,
+  [data-surface="chiikawa"] .merch-card:hover {
+    border-color: var(--ck-acc);
+    transform: translateY(-1.5px);
+  }
+  [data-surface="chiikawa"] .bar-row.is-clickable:hover {
+    background: var(--ck-card-2);
+    border-radius: 9px;
+  }
+}
+
+
 /* Bộ chọn Chủ đề chia 2 cột riêng biệt (Phong cách | Phim ảnh) trong Cài đặt */
 .surface-cols {
   display: grid;
@@ -14108,9 +15031,9 @@ html[data-surface="lotr"],
 
   <div class="toast" id="toast"></div>
   <input type="file" id="importFileInput" accept=".json,application/json" style="display:none" />
-  <script src="./app-core.js?v=45"></script>
-  <script src="./app-tabs.js?v=66"></script>
-  <script src="./app-extras.js?v=55"></script>
+  <script src="./app-core.js?v=46"></script>
+  <script src="./app-tabs.js?v=67"></script>
+  <script src="./app-extras.js?v=56"></script>
 </body>
 </html>
-<!-- tusach-build-63 -->
+<!-- tusach-build-64 -->

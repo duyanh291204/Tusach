@@ -1219,9 +1219,11 @@ function drawNoriScene() {
   const isSfNori = isSciFiSurface();
   const isWzNori = isWizardSurface();
   const isLtNori = isLotrSurface();
+  const isCkNori = isChiikawaSurface();
   const sfDustRgb = isSfNori ? getSciFiPropPalette().saberRgb : "";
   const wzDustRgb = isWzNori ? getWizardPropPalette().magicRgb : "";
   const ltDustRgb = isLtNori ? getLotrPropPalette().emberRgb : "";
+  const ckDustRgb = isCkNori ? getChiikawaPropPalette().sparkRgb : "";
   nori.particles.forEach((p) => {
     if (p.kind !== "dust") return;
     const a = Math.max(0, 1 - p.age / p.life);
@@ -1236,6 +1238,14 @@ function drawNoriScene() {
       ctx.fill();
       if (a > 0.36 && typeof drawNoriSparkle === "function") {
         drawNoriSparkle(ctx, p.x, p.y - 1.2, p.size * 0.66, a * 0.85);
+      }
+    } else if (isCkNori) {
+      ctx.fillStyle = `rgba(${ckDustRgb}, ${(a * 0.72).toFixed(2)})`;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.size * (0.55 + (1 - a) * 0.45), 0, Math.PI * 2);
+      ctx.fill();
+      if (a > 0.35 && typeof drawNoriSparkle === "function") {
+        drawNoriSparkle(ctx, p.x, p.y - 1.2, p.size * 0.72, a * 0.88);
       }
     } else if (isWzNori) {
       ctx.fillStyle = `rgba(${wzDustRgb}, ${(a * 0.65).toFixed(2)})`;
@@ -1327,6 +1337,9 @@ function drawNoriScene() {
   const armWave = Math.sin(nori.clock * 18) * 1.7;
   const geom = { rx, ry, earDroop, legVis, showArms, armWave, paws };
 
+  if (isChiikawaSurface()) {
+    drawNoriChiikawaBackTail(ctx, rx, ry, outlineCol, nori.clock, nori.dir || 1);
+  }
   // PASS 1: VIỀN NGOÀI LIỀN MẠCH TOÀN KHỐI
   paintNoriUnifiedSilhouette(ctx, geom, "outline", pal, outlineCol);
 
@@ -1348,6 +1361,8 @@ function drawNoriScene() {
     drawNoriLotrCloak(ctx, rx, ry, faceShift, outlineCol, nori.clock, false);
   } else if (isDarthVaderNori()) {
     drawNoriDarthVaderSuit(ctx, rx, ry, faceShift, outlineCol, nori.clock, false);
+  } else if (isChiikawaSurface()) {
+    drawNoriChiikawaOutfit(ctx, rx, ry, faceShift, outlineCol, nori.clock, false, true);
   }
 
   // 2 trái tim trên tay khi tung tim ("love")
@@ -1394,6 +1409,12 @@ function drawNoriScene() {
     drawNoriWizardHat(ctx, rx, ry, outlineCol, nori.clock, 0);
   } else if (isLotrSurface() && !gearDetached) {
     drawNoriLotrRing(ctx, rx, ry, outlineCol, nori.clock, 0);
+  } else if (isChiikawaSurface() && !gearDetached) {
+    ctx.save();
+    ctx.translate(faceShift * 0.35, -ry * 1.84);
+    ctx.rotate(Math.sin(nori.clock * 2.8) * 0.035);
+    drawNoriChiikawaHeadgearShape(ctx, outlineCol);
+    ctx.restore();
   }
 
   // PASS 4: KHUÔN MẶT NORI BIỂU CẢM
@@ -1649,6 +1670,25 @@ function drawNoriScene() {
       clock: nori.clock,
       swing: excitedSwing,
       length: 16.5,
+      moveMix: nori.moveMix,
+      pawColor: pal.body,
+      outlineCol,
+    });
+  }
+  if (isChiikawaSurface() && nori.sleepMix < 0.55 && !nori.isPetting) {
+    const wSide = nori.moveMix > 0.15 ? nori.dir : 1;
+    const wSwing =
+      nori.expr === "happy" || nori.expr === "love" || nori.expr === "sparkle"
+        ? Math.sin(nori.clock * 16) * 0.28
+        : nori.hopY < -1
+        ? -wSide * 0.24
+        : 0;
+    drawNoriChiikawaWeapon(ctx, {
+      rx,
+      ry,
+      side: wSide,
+      clock: nori.clock,
+      swing: wSwing,
       moveMix: nori.moveMix,
       pawColor: pal.body,
       outlineCol,
@@ -2371,13 +2411,14 @@ function getExactNoriPalette() {
 }
 
 // Vẽ con mèo Nori chuẩn 1:1 theo nori.js (tỷ lệ rx=16.6, ry=9.7, nét 4.2, đứng đủ 4 chân!)
-let _noriSurfCache = { surf: "", theme: "", scifiPal: null, wizardPal: null, lotrPal: null };
+let _noriSurfCache = { surf: "", theme: "", scifiPal: null, wizardPal: null, lotrPal: null, chiikawaPal: null };
 window._syncNoriSurfaceCache = function () {
   _noriSurfCache.surf = window._cachedSurface || document.documentElement.getAttribute("data-surface") || "classic";
   _noriSurfCache.theme = window._cachedTheme || document.documentElement.getAttribute("data-theme") || "light";
   _noriSurfCache.scifiPal = null;
   _noriSurfCache.wizardPal = null;
   _noriSurfCache.lotrPal = null;
+  _noriSurfCache.chiikawaPal = null;
 };
 function _ensureNoriSurfCache() {
   if (!_noriSurfCache.surf) window._syncNoriSurfaceCache();
@@ -3159,7 +3200,8 @@ function drawNoriDroppedGear(ctx, opts) {
   const isSf = isSciFiSurface();
   const isWz = isWizardSurface();
   const isLt = isLotrSurface();
-  if (!isSf && !isWz && !isLt) return;
+  const isCk = isChiikawaSurface();
+  if (!isSf && !isWz && !isLt && !isCk) return;
 
   const t = Math.max(0, Math.min(1, gear.mix));
   const dir = gear.dir || 1;
@@ -3275,6 +3317,35 @@ function drawNoriDroppedGear(ctx, opts) {
     ctx.translate(px, py);
     ctx.rotate(rot);
     drawNoriLotrRingShape(ctx, outlineCol, clock, true);
+    ctx.restore();
+    return;
+  }
+
+  if (isCk) {
+    const sx = headX;
+    const sy = headY;
+    const ex = Math.max(16, Math.min(canvasW - 16, catX + dir * 24.5));
+    const ey = groundY - 2.0;
+    const restRot = dir * 0.32;
+    const px = returning ? sx + (ex - sx) * smoothU : sx + (ex - sx) * t;
+    const py = returning
+      ? sy + (ey - sy) * smoothU - Math.sin(smoothU * Math.PI) * 8.2
+      : sy + (ey - sy) * (t * t) - Math.sin(t * Math.PI) * 9.0 - bHop;
+    const rot = returning
+      ? restRot * smoothU - Math.sin(smoothU * Math.PI) * dir * 0.24
+      : restRot * t + Math.sin(t * Math.PI) * dir * 0.36 + bWobble;
+    if (t > 0.25) {
+      ctx.save();
+      ctx.fillStyle = `rgba(0, 0, 0, ${(0.22 * Math.min(1, (t - 0.25) / 0.75)).toFixed(2)})`;
+      ctx.beginPath();
+      ctx.ellipse(px, groundY + 0.5, 8.0 * (0.65 + 0.35 * t), 1.5, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+    ctx.save();
+    ctx.translate(px, py);
+    ctx.rotate(rot);
+    drawNoriChiikawaHeadgearShape(ctx, outlineCol);
     ctx.restore();
   }
 }
@@ -3880,6 +3951,9 @@ function drawExactNoriBase(ctx, opts) {
   }
 
   const geom = { rx, ry, earDroop, legVis: 1, showArms: false, armWave: 0, paws };
+  if (isChiikawaSurface()) {
+    drawNoriChiikawaBackTail(ctx, rx, ry, outlineCol, typeof nori !== "undefined" ? nori.clock : 0, faceDir || 1);
+  }
   paintNoriUnifiedSilhouette(ctx, geom, "outline", pal, outlineCol);
   if (typeof extraPass === "function") extraPass("outline", pal, outlineCol, rx, ry);
   paintNoriUnifiedSilhouette(ctx, geom, "fill", pal, outlineCol);
@@ -3903,6 +3977,8 @@ function drawExactNoriBase(ctx, opts) {
     if (!skipHat) drawNoriLotrRing(ctx, rx, ry, outlineCol, clkNow, 0);
   } else if (isDarthVaderNori()) {
     drawNoriDarthVaderSuit(ctx, rx, ry, faceShift, outlineCol, clkNow, false);
+  } else if (isChiikawaSurface()) {
+    drawNoriChiikawaOutfit(ctx, rx, ry, faceShift, outlineCol, clkNow, false, skipHat);
   }
 
   // Khuôn mặt y hệt nori.js
@@ -3937,6 +4013,331 @@ function drawExactNoriBase(ctx, opts) {
 
   ctx.restore();
 }
+
+
+// =========================================================================
+// PHỤ KIỆN CHIIKAWA (CHIIKAWA · USAGI · MOMONGA XANH-TRẮNG · HACHIWARE)
+// =========================================================================
+function isChiikawaSurface() {
+  return _ensureNoriSurfCache().surf === "chiikawa";
+}
+
+function getChiikawaPropPalette() {
+  const c = _ensureNoriSurfCache();
+  if (c.chiikawaPal) return c.chiikawaPal;
+  const th = c.theme || "light";
+  const isUsagi = th === "sand";
+  const isMomonga = th === "ice";
+  const isHachiware = th === "midnight";
+  const isChiikawa = !isUsagi && !isMomonga && !isHachiware;
+  c.chiikawaPal = {
+    isChiikawa,
+    isUsagi,
+    isMomonga,
+    isHachiware,
+    hat: isUsagi ? "#FCE28A" : isMomonga ? "#9CD4F5" : isHachiware ? "#5CB3F8" : "#F7A4B8",
+    hatShade: isUsagi ? "#E6A82E" : isMomonga ? "#6FBCE8" : isHachiware ? "#388EDB" : "#E47A94",
+    hatInner: isUsagi ? "#F5B4B0" : "#FFFFFF",
+    pouch: isUsagi ? "#F4C252" : isMomonga ? "#8ACCF2" : isHachiware ? "#62B6F8" : "#F598AE",
+    pouchStrap: isUsagi ? "#8C5E22" : isMomonga ? "#3A5A78" : isHachiware ? "#234268" : "#7D4854",
+    weapon: isUsagi ? "#E69F26" : isMomonga ? "#FFB4C6" : isHachiware ? "#5CB3F8" : "#F28CA3",
+    weaponHi: isUsagi ? "#FFF2B2" : isMomonga ? "#FFF2F6" : isHachiware ? "#D8F0FF" : "#FFE4EC",
+    sparkRgb: isUsagi ? "244, 186, 62" : isMomonga ? "126, 198, 242" : isHachiware ? "128, 204, 255" : "248, 146, 172",
+    sleepCap: isUsagi ? "#EAB13C" : isMomonga ? "#7CC2EB" : isHachiware ? "#4DA8F2" : "#F28CA3",
+  };
+  return c.chiikawaPal;
+}
+
+// Đuôi sóc bay bông xù siêu to màu trắng-xanh lơ đặc trưng nguyên bản của Momonga!
+function drawNoriChiikawaBackTail(ctx, rx, ry, outlineCol, clock = 0, dir = 1) {
+  if (!isChiikawaSurface()) return;
+  const cp = getChiikawaPropPalette();
+  if (!cp.isMomonga) return;
+  const wag = Math.sin(clock * 4.2) * 0.14;
+  const side = dir >= 0 ? -1 : 1;
+
+  ctx.save();
+  ctx.translate(side * (rx * 0.78), -ry * 0.52);
+  ctx.rotate(side * (0.28 + wag));
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
+
+  // Đuôi bông xù to phồng màu trắng tinh + đầu chóp xanh lơ pastel
+  ctx.fillStyle = "#FFFFFF";
+  ctx.strokeStyle = outlineCol;
+  ctx.lineWidth = 2.2;
+  ctx.beginPath();
+  ctx.moveTo(0, 2);
+  ctx.bezierCurveTo(side * 11, -2, side * 16, -12, side * 9, -18);
+  ctx.bezierCurveTo(side * 4, -22, side * -3, -17, side * -2, -9);
+  ctx.bezierCurveTo(side * -5, -6, side * -4, 1, 0, 2);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+
+  // Mảng lông xanh lơ pastel ôm phần đầu đuôi bông (đúng màu gốc Momonga!)
+  ctx.fillStyle = "#9CD4F5";
+  ctx.beginPath();
+  ctx.moveTo(side * 9, -18);
+  ctx.bezierCurveTo(side * 13, -14, side * 12, -8, side * 6.5, -7);
+  ctx.bezierCurveTo(side * 4, -9, side * 1.5, -10.5, side * 0.5, -14);
+  ctx.bezierCurveTo(side * 2.5, -18, side * 6, -20, side * 9, -18);
+  ctx.closePath();
+  ctx.fill();
+  ctx.restore();
+}
+
+// Hình dáng mũ Pajama / Tai thỏ Usagi / Chỏm lông xanh Momonga (dùng cho cả đội đầu & rơi ra khi ngủ/ngửa)
+function drawNoriChiikawaHeadgearShape(ctx, outlineCol) {
+  const cp = getChiikawaPropPalette();
+  ctx.save();
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
+  ctx.strokeStyle = outlineCol;
+  ctx.lineWidth = 1.45;
+
+  if (cp.isUsagi) {
+    // 2 tai thỏ Usagi vàng bơ dài nhô lên siêu dễ thương!
+    [-1, 1].forEach((side) => {
+      ctx.save();
+      ctx.translate(side * 4.4, -0.5);
+      ctx.rotate(side * 0.16);
+      ctx.fillStyle = cp.hat;
+      ctx.beginPath();
+      ctx.ellipse(0, -5.2, 2.35, 6.2, 0, 0, Math.PI * 2);
+      ctx.fill(); ctx.stroke();
+      ctx.fillStyle = cp.hatInner;
+      ctx.beginPath();
+      ctx.ellipse(0, -4.8, 1.05, 3.6, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    });
+  } else if (cp.isMomonga) {
+    // Chỏm lông trán xù 3 múi xanh lơ pastel đúng tạo hình Momonga!
+    ctx.fillStyle = cp.hat;
+    ctx.beginPath();
+    ctx.moveTo(-7.2, 1.2);
+    ctx.quadraticCurveTo(-5.8, -5.2, -1.8, -2.6);
+    ctx.quadraticCurveTo(0.2, -6.8, 2.4, -2.5);
+    ctx.quadraticCurveTo(6.2, -4.8, 7.2, 1.2);
+    ctx.quadraticCurveTo(0, 2.4, -7.2, 1.2);
+    ctx.closePath();
+    ctx.fill(); ctx.stroke();
+  } else {
+    // Mũ Pajama Parties có 2 tai tròn nhỏ (Hồng Chiikawa / Xanh Hachiware) + ngôi sao nhỏ!
+    ctx.fillStyle = cp.hat;
+    ctx.beginPath();
+    ctx.arc(-5.6, -5.2, 2.5, 0, Math.PI * 2);
+    ctx.arc(5.6, -5.2, 2.5, 0, Math.PI * 2);
+    ctx.fill(); ctx.stroke();
+
+    ctx.beginPath();
+    ctx.moveTo(-8.2, 1.0);
+    ctx.quadraticCurveTo(-7.4, -5.8, 0, -6.2);
+    ctx.quadraticCurveTo(7.4, -5.8, 8.2, 1.0);
+    ctx.quadraticCurveTo(0, 2.4, -8.2, 1.0);
+    ctx.closePath();
+    ctx.fill(); ctx.stroke();
+
+    // Đường viền trắng mảnh trên vành mũ + chấm sao nhỏ
+    ctx.strokeStyle = "#FFFFFF";
+    ctx.lineWidth = 0.9;
+    ctx.beginPath();
+    ctx.moveTo(-6.0, 0.2);
+    ctx.quadraticCurveTo(0, 1.2, 6.0, 0.2);
+    ctx.stroke();
+    ctx.fillStyle = "#FFF4B0";
+    ctx.beginPath();
+    ctx.arc(0, -2.5, 1.25, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.restore();
+}
+
+// Túi chéo Pochette Chiikawa + Mũ đội đầu (không hiện túi chéo cho Momonga để giữ dáng sạch sẽ)
+function drawNoriChiikawaOutfit(ctx, rx, ry, faceShift, outlineCol, clock = 0, backView = false, skipHat = false) {
+  if (!isChiikawaSurface()) return;
+  const cp = getChiikawaPropPalette();
+  const shift = backView ? 0 : faceShift * 0.42;
+
+  ctx.save();
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
+
+  // 1. Túi đeo chéo Pochette nhỏ xinh (Chiikawa / Hachiware / Usagi)
+  if (!cp.isMomonga) {
+    ctx.strokeStyle = cp.pouchStrap;
+    ctx.lineWidth = 1.35;
+    ctx.beginPath();
+    ctx.moveTo(-rx * 0.72 + shift * 0.4, -ry * 0.62);
+    ctx.quadraticCurveTo(shift * 0.6, -ry * 0.22, rx * 0.56 + shift * 0.4, -ry * 0.10);
+    ctx.stroke();
+
+    // Thân túi tròn nhỏ ở hông phải
+    const px = rx * 0.58 + shift * 0.4;
+    const py = -ry * 0.14;
+    ctx.fillStyle = cp.pouch;
+    ctx.strokeStyle = outlineCol;
+    ctx.lineWidth = 1.15;
+    ctx.beginPath();
+    ctx.roundRect(px - 3.6, py - 2.6, 7.2, 5.4, 2.2);
+    ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#FFFFFF";
+    ctx.beginPath();
+    ctx.arc(px, py - 0.1, 1.0, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // 2. Đội mũ Pajama / Tai thỏ Usagi / Chỏm lông Momonga trên đỉnh đầu
+  if (!skipHat) {
+    const sway = Math.sin(clock * 2.8) * 0.035;
+    ctx.save();
+    ctx.translate(shift * 0.35, -ry * 1.84);
+    ctx.rotate(sway);
+    drawNoriChiikawaHeadgearShape(ctx, outlineCol);
+    ctx.restore();
+  }
+  ctx.restore();
+}
+
+// Vũ khí / Đạo cụ cầm tay: Đinh ba Sasumata (Chiikawa/Hachiware) · Gậy 2 đầu Usagi · Quả đào Momonga!
+function drawNoriChiikawaWeapon(ctx, opts) {
+  if (!isChiikawaSurface()) return;
+  const { rx = 16.6, ry = 9.7, side = 1, clock = 0, swing = 0, moveMix = 0, pawColor = "#59CBF0", outlineCol = "#363740" } = opts || {};
+  const cp = getChiikawaPropPalette();
+  const s = side >= 0 ? 1 : -1;
+  const bob = Math.sin(clock * 4.2) * 0.65;
+  const hx = s * (rx * 0.90);
+  const hy = -ry * 0.62 + bob;
+
+  ctx.save();
+  ctx.translate(hx, hy);
+  ctx.rotate(s * (0.28 + moveMix * 0.18) + swing);
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
+
+  if (cp.isMomonga) {
+    // Momonga ôm quả đào hồng chín mọng!
+    ctx.fillStyle = "#FFB6C8";
+    ctx.strokeStyle = outlineCol;
+    ctx.lineWidth = 1.25;
+    ctx.beginPath();
+    ctx.moveTo(0, -4.4);
+    ctx.bezierCurveTo(4.8, -4.5, 4.8, 2.8, 0, 4.0);
+    ctx.bezierCurveTo(-4.8, 2.8, -4.8, -4.5, 0, -4.4);
+    ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#76C99E";
+    ctx.beginPath();
+    ctx.ellipse(2.0, -4.4, 2.4, 1.15, -0.45, 0, Math.PI * 2);
+    ctx.fill(); ctx.stroke();
+  } else if (cp.isUsagi) {
+    // Cây gậy 2 đầu vàng rực của Usagi
+    ctx.strokeStyle = outlineCol;
+    ctx.lineWidth = 3.4;
+    ctx.beginPath(); ctx.moveTo(0, 6.0); ctx.lineTo(0, -13.5); ctx.stroke();
+    ctx.strokeStyle = cp.weapon;
+    ctx.lineWidth = 1.9;
+    ctx.stroke();
+    // 2 đầu tròn vàng sáng
+    ctx.fillStyle = cp.weaponHi;
+    ctx.strokeStyle = outlineCol;
+    ctx.lineWidth = 1.15;
+    ctx.beginPath();
+    ctx.arc(0, -14.2, 2.3, 0, Math.PI * 2);
+    ctx.arc(0, 6.5, 2.1, 0, Math.PI * 2);
+    ctx.fill(); ctx.stroke();
+  } else {
+    // Cây đinh ba 2 chĩa Sasumata màu hồng (Chiikawa) / xanh (Hachiware)!
+    ctx.strokeStyle = outlineCol;
+    ctx.lineWidth = 3.2;
+    ctx.beginPath(); ctx.moveTo(0, 5.5); ctx.lineTo(0, -10.5); ctx.stroke();
+    ctx.strokeStyle = cp.weapon;
+    ctx.lineWidth = 1.8;
+    ctx.stroke();
+
+    // Đầu 2 chĩa chữ U đặc trưng Sasumata
+    ctx.strokeStyle = outlineCol;
+    ctx.lineWidth = 3.2;
+    ctx.beginPath();
+    ctx.moveTo(-3.8, -15.5);
+    ctx.quadraticCurveTo(-4.2, -10.2, 0, -10.2);
+    ctx.quadraticCurveTo(4.2, -10.2, 3.8, -15.5);
+    ctx.stroke();
+    ctx.strokeStyle = cp.weaponHi;
+    ctx.lineWidth = 1.7;
+    ctx.stroke();
+  }
+
+  // Bàn tay tròn của Nori nắm chặt thân gậy
+  ctx.fillStyle = pawColor;
+  ctx.strokeStyle = outlineCol;
+  ctx.lineWidth = 1.3;
+  ctx.beginPath();
+  ctx.arc(0, 0.4, 2.3, 0, Math.PI * 2);
+  ctx.fill(); ctx.stroke();
+  ctx.restore();
+}
+
+// Bàn ăn mừng / Săn kèo Chiikawa: Tô Ramen Rou nóng hổi + Chiếc bánh Pudding mini!
+function drawChiikawaDesk(ctx, lx, ly, clock, leftSlap = 0, rightSlap = 0, isCeleb = false) {
+  const cp = getChiikawaPropPalette();
+  ctx.save();
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
+
+  // Đĩa Pudding mini bên trái
+  ctx.fillStyle = "#FFFFFF";
+  ctx.strokeStyle = "#4A3832";
+  ctx.lineWidth = 1.1;
+  ctx.beginPath();
+  ctx.ellipse(lx + 2, ly - 1.5, 7.2, 2.2, 0, 0, Math.PI * 2);
+  ctx.fill(); ctx.stroke();
+
+  ctx.fillStyle = "#FDE28A";
+  ctx.beginPath();
+  ctx.moveTo(lx - 2.6, ly - 1.8); ctx.lineTo(lx - 1.4, ly - 7.0);
+  ctx.lineTo(lx + 5.4, ly - 7.0); ctx.lineTo(lx + 6.6, ly - 1.8);
+  ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = "#A2531C";
+  ctx.beginPath();
+  ctx.ellipse(lx + 2, ly - 6.8, 3.6, 1.3, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Tô Ramen Rou nóng hổi bên phải
+  const bx = lx + 16.5, by = ly - 4.2;
+  ctx.fillStyle = cp.isHachiware ? "#5CB3F8" : "#E85B5B";
+  ctx.strokeStyle = "#4A3832";
+  ctx.lineWidth = 1.2;
+  ctx.beginPath();
+  ctx.arc(bx, by, 6.2, 0, Math.PI);
+  ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = "#FCE39A";
+  ctx.beginPath();
+  ctx.ellipse(bx, by, 6.2, 2.0, 0, 0, Math.PI * 2);
+  ctx.fill(); ctx.stroke();
+
+  // Đôi đũa + làn khói thơm bốc lên
+  ctx.strokeStyle = "#8C5A2B";
+  ctx.lineWidth = 1.1;
+  ctx.beginPath();
+  ctx.moveTo(bx - 1, by - 1); ctx.lineTo(bx + 7, by - 9.5);
+  ctx.moveTo(bx + 1.5, by - 0.5); ctx.lineTo(bx + 8.5, by - 7.8);
+  ctx.stroke();
+
+  const stY = Math.sin(clock * 6) * 1.4;
+  ctx.strokeStyle = "rgba(255,255,255,0.75)";
+  ctx.lineWidth = 1.0;
+  ctx.beginPath();
+  ctx.moveTo(bx - 2.5, by - 3.5); ctx.quadraticCurveTo(bx - 4, by - 7.5 + stY, bx - 2, by - 11);
+  ctx.moveTo(bx + 1.2, by - 4.0); ctx.quadraticCurveTo(bx + 2.8, by - 8.0 - stY, bx + 1.0, by - 11.5);
+  ctx.stroke();
+
+  if (isCeleb && typeof drawNoriSparkle === "function") {
+    drawNoriSparkle(ctx, bx, by - 13, 3.4, 0.95);
+  }
+  ctx.restore();
+}
+
 
 function drawExactNoriDefaultFace(ctx, pal, faceDir = 0, blink = false, eyeOverride = null, forceWhiteRim = false) {
   ctx.fillStyle = pal.cheek;
@@ -4088,6 +4489,8 @@ function drawExactSleepingNori(ctx, opts) {
     drawNoriLotrCloak(ctx, rx, ry, 0, outlineCol, clock, false);
   } else if (isDarthVaderNori()) {
     drawNoriDarthVaderSuit(ctx, rx, ry, 0, outlineCol, clock, false);
+  } else if (isChiikawaSurface()) {
+    drawNoriChiikawaOutfit(ctx, rx, ry, 0, outlineCol, clock, false, true);
   }
 
   // Mũ ngủ xanh kèm cục bông trắng (hoặc mũ ngủ phù thủy / mũ ngủ xanh rêu Trung Địa)
@@ -4098,7 +4501,7 @@ function drawExactSleepingNori(ctx, opts) {
   ctx.save();
   ctx.translate(-1.5, -ry * 1.85);
   ctx.rotate(-0.18);
-  ctx.fillStyle = isWzSleep ? wpSl.scarfA : isLtSleep ? lpSl.cloak : "#5A7FD6";
+  ctx.fillStyle = isWzSleep ? wpSl.scarfA : isLtSleep ? lpSl.cloak : isChiikawaSurface() ? getChiikawaPropPalette().sleepCap : "#5A7FD6";
   ctx.strokeStyle = outlineCol;
   ctx.lineWidth = 1.45;
   ctx.beginPath();
@@ -4797,6 +5200,32 @@ function drawCashBillMini(ctx, x, y, w, h, rot, outlineCol, alpha = 1) {
 // Sấp tiền xanh cột đai giấy vàng kem (dùng trên đầu bé mèo 0–50% & khi cầm đếm tiền)
 function drawCashBundleMini(ctx, x, y, rot, outlineCol, scale = 1, alpha = 1) {
   if (alpha <= 0.01) return;
+  if (isChiikawaSurface()) {
+    // Bánh Pudding caramel khổng lồ đặt trên đĩa sứ trắng (< 50% hạn mức — giàu xụ ăn pudding thả ga!)
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.translate(x, y);
+    ctx.rotate(rot);
+    ctx.scale(scale, scale);
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+    ctx.fillStyle = "#FFFFFF";
+    ctx.strokeStyle = outlineCol;
+    ctx.lineWidth = 1.15;
+    ctx.beginPath(); ctx.ellipse(0, 3.8, 9.2, 2.4, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#FDE186";
+    ctx.beginPath();
+    ctx.moveTo(-6.8, 3.2); ctx.lineTo(-4.8, -4.6); ctx.lineTo(4.8, -4.6); ctx.lineTo(6.8, 3.2);
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#A2521C";
+    ctx.beginPath();
+    ctx.moveTo(-4.8, -4.6); ctx.quadraticCurveTo(0, -6.2, 4.8, -4.6);
+    ctx.lineTo(5.3, -1.6); ctx.quadraticCurveTo(2.5, 0.2, 0, -1.6);
+    ctx.quadraticCurveTo(-2.5, 0.2, -5.3, -1.6); ctx.closePath();
+    ctx.fill(); ctx.stroke();
+    ctx.restore();
+    return;
+  }
   if (isLotrSurface()) {
     // Rương kho báu Erebor đầy ắp vàng rồng Smaug & viên ngọc Arkenstone lấp lánh trên đầu Nori (< 50%)!
     const lp = getLotrPropPalette();
@@ -5095,6 +5524,23 @@ function drawSparseBillsBed(ctx, cx, baseY, mix, outlineCol, clock = 0, layer = 
 function drawLeatherWalletMini(ctx, x, y, rot, outlineCol, scale = 1, alpha = 1) {
   if (alpha <= 0.02 || scale <= 0.05) return;
   const effScale = Math.max(0.32, scale);
+  if (isChiikawaSurface()) {
+    // Túi đeo chéo Pochette Chiikawa dốc ngược rỗng tuếch (>= 100% hạn mức!)
+    const cp = getChiikawaPropPalette();
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.translate(x, y);
+    ctx.rotate(rot);
+    ctx.scale(effScale, effScale);
+    ctx.fillStyle = cp.pouch;
+    ctx.strokeStyle = outlineCol;
+    ctx.lineWidth = 1.3;
+    ctx.beginPath(); ctx.roundRect(-6.8, -5.2, 13.6, 10.4, 3.6); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#FFFFFF";
+    ctx.beginPath(); ctx.arc(0, 0, 1.8, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+    return;
+  }
   if (isLotrSurface()) {
     // Túi hành lý da Hobbit rỗng tuếch (>= 100% hạn mức — dốc ngược rớt tro tàn Mordor!)
     const lp = getLotrPropPalette();
@@ -5482,6 +5928,30 @@ function drawThinCashMini(ctx, x, y, rot, outlineCol, scale = 1, alpha = 1, flut
 function drawNoodleCupMini(ctx, x, y, rot, outlineCol, scale = 1, alpha = 1, clock = 0, slurpLift = 0, noodleDir = 1) {
   if (alpha <= 0.02 || scale <= 0.05) return;
   const effScale = Math.max(0.32, scale);
+  if (isChiikawaSurface()) {
+    // Tô Ramen Rou nóng hổi (ăn bồi bổ lúc 50%-99% hạn mức!)
+    const cp = getChiikawaPropPalette();
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.translate(x, y);
+    ctx.rotate(rot);
+    ctx.scale(effScale, effScale);
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+    ctx.fillStyle = cp.isHachiware ? "#5CB3F8" : "#E85B5B";
+    ctx.strokeStyle = outlineCol;
+    ctx.lineWidth = 1.25;
+    ctx.beginPath(); ctx.arc(0, -1.0, 6.8, 0, Math.PI); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#FCE39A";
+    ctx.beginPath(); ctx.ellipse(0, -1.0, 6.8, 2.2, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.strokeStyle = "#8A5628";
+    ctx.lineWidth = 1.1;
+    ctx.beginPath();
+    ctx.moveTo(-1, -1.5); ctx.lineTo(noodleDir * 6.5, -9.2 - slurpLift * 1.4);
+    ctx.stroke();
+    ctx.restore();
+    return;
+  }
   if (isLotrSurface()) {
     // Gói bánh mì Tiên Lembas mở lá Mallorn — Nori gặm bánh Lembas cầm hơi thay vì ăn mì tôm!
     const lp = getLotrPropPalette();
@@ -7247,6 +7717,8 @@ function ensureHunterCatLoop() {
         drawWizardSpellDesk(ctx, lx, ly, hunterCat.clock, leftSlap, rightSlap, isCeleb);
       } else if (isLotrSurface()) {
         drawLotrPalantirDesk(ctx, lx, ly, hunterCat.clock, leftSlap, rightSlap, isCeleb);
+      } else if (isChiikawaSurface()) {
+        drawChiikawaDesk(ctx, lx, ly, hunterCat.clock, leftSlap, rightSlap, isCeleb);
       } else {
         // Đế bàn phím laptop
         ctx.fillStyle = "#525866";
@@ -7433,6 +7905,8 @@ function startModalCelebrateCat() {
       drawWizardSpellDesk(ctx, lx, ly, clock, 1, 1, true);
     } else if (isLotrSurface()) {
       drawLotrPalantirDesk(ctx, lx, ly, clock, 1, 1, true);
+    } else if (isChiikawaSurface()) {
+      drawChiikawaDesk(ctx, lx, ly, clock, 1, 1, true);
     } else {
       ctx.fillStyle = "#525866";
       ctx.strokeStyle = "#24262E";
@@ -7625,6 +8099,17 @@ function mountSearchMagnifierCat(container) {
       ctx.moveTo(0, -3.5);
       ctx.lineTo(0, 3.5);
       ctx.stroke();
+    } else if (isChiikawaSurface()) {
+      // Kính lúp pastel viền mực + ngôi sao nhỏ Chiikawa soi tìm sách!
+      const cp = getChiikawaPropPalette();
+      ctx.fillStyle = cp.weaponHi;
+      ctx.strokeStyle = outlineCol;
+      ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.arc(0, 0, 6.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.strokeStyle = cp.weapon;
+      ctx.lineWidth = 2.4;
+      ctx.beginPath(); ctx.moveTo(4.4, 4.4); ctx.lineTo(8.5, 8.5); ctx.stroke();
+      if (typeof drawNoriSparkle === "function") drawNoriSparkle(ctx, -1.6, -1.6, 2.6, 0.92);
     } else if (isLotrSurface()) {
       // Lọ ánh sáng Galadriel (Phial of Galadriel) phát hào quang sao Eärendil soi tìm sách thất lạc!
       const glow = 0.78 + 0.22 * Math.sin(clock * 6.0);
@@ -10997,4 +11482,4 @@ document.addEventListener(
   },
   { passive: false }
 );
-/* tusach-extras-v55 */
+/* tusach-extras-v56 */
