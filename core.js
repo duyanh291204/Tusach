@@ -29,6 +29,7 @@ const DEFAULT_STATE = {
   cloudLastSyncAt: "",
   cloudSyncedFingerprint: "",
   lastBackupAt: "",
+  lastBackupTs: 0,
   lastEntry: {
     publisher: "Kim Đồng",
     category: "Truyện",
@@ -157,7 +158,143 @@ function hashStringFast(str) {
 const imgBlobUrlCache = new Map();
 const blobUrlToImgRef = new Map();
 const imgByteSizeMap = new Map();
-const MAX_IMG_BLOB_CACHE = 650;
+const IS_IOS_SAFARI_ENV =
+  typeof navigator !== "undefined" &&
+  (/iPad|iPhone|iPod/.test(navigator.userAgent) ||
+    (navigator.platform === "MacIntel" && (navigator.maxTouchPoints || 0) > 1));
+const MAX_IMG_BLOB_CACHE = IS_IOS_SAFARI_ENV ? 260 : 600;
+const imgThumbBlobUrlCache = new Map();
+const MAX_THUMB_BLOB_CACHE = IS_IOS_SAFARI_ENV ? 180 : 360;
+const _thumbPendingSet = new Set();
+
+function trimNonTopLevelBlobCache(maxKeep = IS_IOS_SAFARI_ENV ? 160 : 400) {
+  if (imgBlobUrlCache.size <= maxKeep) return 0;
+  const protectedKeys = collectTopLevelImgKeys(state);
+  let freed = 0;
+  for (const oldKey of [...imgBlobUrlCache.keys()]) {
+    if (imgBlobUrlCache.size <= maxKeep) break;
+    if (protectedKeys.has(oldKey)) continue;
+    invalidateImgBlobCache(oldKey);
+    freed++;
+  }
+  return freed;
+}
+
+function setImgThumbBlobCache(key, burl) {
+  if (!key || !burl) return;
+  if (imgThumbBlobUrlCache.has(key)) {
+    const prev = imgThumbBlobUrlCache.get(key);
+    if (prev && prev !== burl && prev.startsWith("blob:")) {
+      try { URL.revokeObjectURL(prev); } catch {}
+    }
+    imgThumbBlobUrlCache.delete(key);
+  }
+  while (imgThumbBlobUrlCache.size >= MAX_THUMB_BLOB_CACHE) {
+    const oldest = imgThumbBlobUrlCache.keys().next().value;
+    if (oldest === undefined) break;
+    const oldUrl = imgThumbBlobUrlCache.get(oldest);
+    if (oldUrl && oldUrl.startsWith("blob:")) {
+      try { URL.revokeObjectURL(oldUrl); } catch {}
+    }
+    imgThumbBlobUrlCache.delete(oldest);
+  }
+  imgThumbBlobUrlCache.set(key, burl);
+}
+
+function clearImgThumbBlobCache(key = null) {
+  if (key !== null) {
+    const u = imgThumbBlobUrlCache.get(key);
+    if (u && u.startsWith("blob:")) {
+      try { URL.revokeObjectURL(u); } catch {}
+    }
+    imgThumbBlobUrlCache.delete(key);
+    return;
+  }
+  imgThumbBlobUrlCache.forEach((u) => {
+    if (u && u.startsWith("blob:")) {
+      try { URL.revokeObjectURL(u); } catch {}
+    }
+  });
+  imgThumbBlobUrlCache.clear();
+}
+
+function generateThumbDataUrl(dataUrl, maxSide = 260, quality = 0.78) {
+  return new Promise((resolve) => {
+    if (!dataUrl || typeof dataUrl !== "string" || !dataUrl.startsWith("data:image/")) return resolve("");
+    const img = new Image();
+    img.onerror = () => resolve("");
+    img.onload = () => {
+      let c = null;
+      try {
+        const nw = img.naturalWidth || img.width || 1;
+        const nh = img.naturalHeight || img.height || 1;
+        const ratio = Math.min(maxSide / Math.max(nw, nh), 1);
+        const w = Math.max(1, Math.round(nw * ratio));
+        const h = Math.max(1, Math.round(nh * ratio));
+        c = document.createElement("canvas");
+        c.width = w;
+        c.height = h;
+        const ctx = c.getContext("2d");
+        if (!ctx) { releaseCanvas(c); return resolve(""); }
+        ctx.fillStyle = "#FFFFFF";
+        ctx.fillRect(0, 0, w, h);
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = "high";
+        ctx.drawImage(img, 0, 0, w, h);
+        const out = encodeCanvasOptimal(c, quality);
+        releaseCanvas(c);
+        resolve(out && out.length < dataUrl.length ? out : dataUrl);
+      } catch {
+        releaseCanvas(c);
+        resolve("");
+      }
+    };
+    img.src = dataUrl;
+  });
+}
+
+function resolveImgThumb(ref) {
+  if (!ref) return "";
+  if (typeof ref === "string" && ref.startsWith("img:")) {
+    const key = ref.slice(4);
+    const th = imgThumbBlobUrlCache.get(key);
+    if (th) {
+      imgThumbBlobUrlCache.delete(key);
+      imgThumbBlobUrlCache.set(key, th);
+      return th;
+    }
+    return resolveImg(ref);
+  }
+  return ref;
+}
+
+async function ensureThumbForKeyAsync(key) {
+  if (!key) return "";
+  const cleanKey = key.startsWith("img:") ? key.slice(4) : key;
+  const hit = imgThumbBlobUrlCache.get(cleanKey);
+  if (hit) return hit;
+  if (_thumbPendingSet.has(cleanKey)) return "";
+  _thumbPendingSet.add(cleanKey);
+  try {
+    let rawTh = await idbGet("th:" + cleanKey).catch(() => "");
+    if (!rawTh || typeof rawTh !== "string" || !rawTh.startsWith("data:image/")) {
+      const fullRaw = await getImageDataUrlAsync(cleanKey);
+      if (!fullRaw) return "";
+      rawTh = await generateThumbDataUrl(fullRaw, 260, 0.78);
+      if (rawTh) {
+        try { await idbSet("th:" + cleanKey, rawTh); } catch {}
+      }
+    }
+    if (rawTh) {
+      const burl = dataUrlToBlobUrl(rawTh);
+      setImgThumbBlobCache(cleanKey, burl);
+      return burl;
+    }
+    return "";
+  } finally {
+    _thumbPendingSet.delete(cleanKey);
+  }
+}
 
 function collectTopLevelImgKeys(obj) {
   const keys = new Set();
@@ -305,6 +442,7 @@ function clearShelfThumbCache(origSrc = null) {
 
 function invalidateImgBlobCache(key = null) {
   if (key !== null) {
+    clearImgThumbBlobCache(key);
     const oldUrl = imgBlobUrlCache.get(key);
     if (oldUrl) {
       clearShelfThumbCache(oldUrl);
@@ -317,6 +455,7 @@ function invalidateImgBlobCache(key = null) {
     return;
   }
   clearShelfThumbCache();
+  clearImgThumbBlobCache();
   imgBlobUrlCache.forEach((url) => {
     if (url && url.startsWith("blob:")) {
       try { URL.revokeObjectURL(url); } catch {}
@@ -1212,7 +1351,12 @@ async function pruneOrphanIdbImages() {
         ks.forEach((k) => keep.add(k));
       });
     }
-    const orphans = keys.filter((k) => typeof k === "string" && k.startsWith("img:") && !keep.has(k.slice(4)));
+    const orphans = keys.filter(
+      (k) =>
+        typeof k === "string" &&
+        ((k.startsWith("img:") && !keep.has(k.slice(4))) ||
+          (k.startsWith("th:") && !keep.has(k.slice(3))))
+    );
     if (orphans.length) {
       await new Promise((res, rej) => {
         const tx = db.transaction(IDB_STORE, "readwrite");
@@ -1221,7 +1365,7 @@ async function pruneOrphanIdbImages() {
         tx.oncomplete = () => res();
         tx.onerror = tx.onabort = () => rej(tx.error);
       });
-      orphans.forEach((k) => savedIdbImgKeys.delete(k.slice(4)));
+      orphans.forEach((k) => { if (k.startsWith("img:")) savedIdbImgKeys.delete(k.slice(4)); });
     }
     localStorage.setItem("tusach_last_prune", String(Date.now()));
   } catch {}
@@ -1287,7 +1431,195 @@ function esc(str) {
     .replace(/'/g, "&#39;");
 }
 
-const DEFAULT_PUBLISHERS = ["Trẻ", "Kim Đồng", "IPM", "Nhã Nam", "Tự xuất bản"];
+const DEFAULT_PUBLISHERS = ["Trẻ", "Kim Đồng", "Dân Trí", "Văn Học", "Hà Nội", "Hội Nhà Văn", "Tự xuất bản"];
+
+const KNOWN_PUBLISHERS_LIST = [
+  "Kim Đồng", "Trẻ", "Dân Trí", "Lao Động", "Văn Học", "Thanh Niên",
+  "Hà Nội", "Thế Giới", "Hội Nhà Văn", "Hồng Đức", "Phụ Nữ Việt Nam",
+  "Công Thương", "Tổng hợp TP.HCM", "Mỹ Thuật", "Đà Nẵng", "Tự xuất bản",
+];
+
+const KNOWN_DISTRIBUTORS_LIST = [
+  "Nhã Nam", "IPM", "Amak", "Hikari", "Tsuki", "Skybooks", "Wings Books",
+  "Uranix", "AZ Việt Nam", "Thái Hà", "First News", "Quảng Văn", "Omega Plus",
+  "Đinh Tị Books", "Huy Hoàng", "Mori Manga", "Bách Việt", "Đông A", "Tao Đàn",
+  "Bloom Books", "Mintbooks", "Alpha Books", "Minh Long", "Tân Việt", "Cẩm Phong",
+  "Shine Books", "Vibooks", "Nhân Trí Việt",
+];
+
+const KNOWN_DISTRIBUTOR_ALIASES = {
+  "nha nam": "Nhã Nam",
+  "cong ty van hoa va truyen thong nha nam": "Nhã Nam",
+  "ipm": "IPM",
+  "ipm vietnam": "IPM",
+  "amak": "Amak",
+  "amak books": "Amak",
+  "hikari": "Hikari",
+  "hikari light novel": "Hikari",
+  "tsuki": "Tsuki",
+  "tsuki lightnovel": "Tsuki",
+  "tsuki light novel": "Tsuki",
+  "skybooks": "Skybooks",
+  "sky books": "Skybooks",
+  "skycomics": "Skybooks",
+  "wings books": "Wings Books",
+  "wingsbooks": "Wings Books",
+  "wings": "Wings Books",
+  "uranix": "Uranix",
+  "az viet nam": "AZ Việt Nam",
+  "az vietnam": "AZ Việt Nam",
+  "az books": "AZ Việt Nam",
+  "thai ha": "Thái Hà",
+  "thai ha books": "Thái Hà",
+  "thaihabooks": "Thái Hà",
+  "first news": "First News",
+  "tri viet": "First News",
+  "quang van": "Quảng Văn",
+  "omega plus": "Omega Plus",
+  "omegaplus": "Omega Plus",
+  "dinh ti": "Đinh Tị Books",
+  "dinh ti books": "Đinh Tị Books",
+  "huy hoang": "Huy Hoàng",
+  "huy hoang bookstore": "Huy Hoàng",
+  "mori manga": "Mori Manga",
+  "mori": "Mori Manga",
+  "bach viet": "Bách Việt",
+  "dong a": "Đông A",
+  "tao dan": "Tao Đàn",
+  "bloom books": "Bloom Books",
+  "mintbooks": "Mintbooks",
+  "mint books": "Mintbooks",
+  "alpha books": "Alpha Books",
+  "alphabooks": "Alpha Books",
+  "minh long": "Minh Long",
+  "minh long book": "Minh Long",
+  "tan viet": "Tân Việt",
+  "cam phong": "Cẩm Phong",
+  "shine books": "Shine Books",
+  "vibooks": "Vibooks",
+  "nhan tri viet": "Nhân Trí Việt",
+};
+
+function matchKnownDistributor(raw) {
+  const clean = String(raw || "").trim().replace(/\s+/g, " ");
+  if (!clean) return "";
+  const k = normVN(clean);
+  if (!k) return "";
+  if (KNOWN_DISTRIBUTOR_ALIASES[k]) return KNOWN_DISTRIBUTOR_ALIASES[k];
+  const hit = KNOWN_DISTRIBUTORS_LIST.find((d) => normVN(d) === k);
+  return hit || "";
+}
+
+function normalizePublisherDistributor(rawPub, rawDist = "", fallbackPub = "Khác") {
+  const stripP = (s) =>
+    String(s || "")
+      .trim()
+      .replace(/\s+/g, " ")
+      .replace(/^(?:nhà\s+xuất\s+bản|nha\s+xuat\s+ban|nxb)\.?\s+/i, "")
+      .trim();
+
+  let pub = stripP(rawPub);
+  let dist = String(rawDist || "").trim().replace(/\s+/g, " ");
+  let fixed = false;
+
+  // Chuẩn hóa distributor nếu nằm trong bảng chuẩn
+  const distCanon = matchKnownDistributor(dist);
+  if (distCanon) dist = distCanon;
+
+  // Khoá cứng lớp 2: nếu NXB thực chất là Đơn vị phát hành / Imprint -> đẩy sang distributor
+  const pubAsDist = matchKnownDistributor(pub);
+  if (pubAsDist) {
+    if (!dist) dist = pubAsDist;
+    if (normVN(pubAsDist) === normVN("Wings Books")) {
+      pub = "Kim Đồng";
+    } else {
+      pub = "";
+    }
+    fixed = true;
+  }
+
+  // Luật đặc biệt: Wings Books luôn thuộc NXB Kim Đồng
+  if (normVN(dist) === normVN("Wings Books") && (!pub || normVN(pub) === normVN("Khác"))) {
+    pub = "Kim Đồng";
+    fixed = true;
+  }
+
+  // Kim Đồng / Trẻ tự xuất bản & phát hành -> không lặp tên vào distributor
+  if (pub && dist && (normVN(pub) === normVN("Kim Đồng") || normVN(pub) === normVN("Trẻ")) && normVN(dist) === normVN(pub)) {
+    dist = "";
+    fixed = true;
+  }
+
+  const finalPub = pub ? findCanonicalPublisher(pub) : fallbackPub ? findCanonicalPublisher(fallbackPub) : "";
+  const finalDist = dist ? findCanonicalDistributor(dist) : "";
+  return { publisher: finalPub, distributor: finalDist, fixed };
+}
+
+// ============================
+// ITP PERSISTENT STORAGE & BACKUP HEALTH (iOS SAFARI PWA)
+// ============================
+let _storagePersistedState = null;
+
+async function requestPersistentStorageSafe() {
+  try {
+    if (navigator.storage && typeof navigator.storage.persisted === "function") {
+      const already = await navigator.storage.persisted();
+      if (already) {
+        _storagePersistedState = true;
+        return true;
+      }
+      if (typeof navigator.storage.persist === "function") {
+        _storagePersistedState = Boolean(await navigator.storage.persist());
+        return _storagePersistedState;
+      }
+    }
+  } catch {}
+  return Boolean(_storagePersistedState);
+}
+
+function isRunningStandalonePwa() {
+  try {
+    return Boolean(
+      window.navigator.standalone === true ||
+      (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches)
+    );
+  } catch {
+    return false;
+  }
+}
+
+async function getStorageHealthDetails() {
+  let persisted = _storagePersistedState;
+  let usage = 0;
+  let quota = 0;
+  try {
+    if (navigator.storage?.persisted) {
+      persisted = Boolean(await navigator.storage.persisted());
+      _storagePersistedState = persisted;
+    }
+    if (navigator.storage?.estimate) {
+      const est = await navigator.storage.estimate();
+      usage = Number(est?.usage) || 0;
+      quota = Number(est?.quota) || 0;
+    }
+  } catch {}
+  return {
+    persisted,
+    usage,
+    quota,
+    isIosRegularTab: IS_IOS_SAFARI_ENV && !isRunningStandalonePwa(),
+  };
+}
+
+function isBackupOverdue(days = 14) {
+  const totalVols = (state?.series || []).reduce((a, s) => a + getAllSeriesVolumes(s).length, 0);
+  if (totalVols < 20) return false;
+  const ts = Number(state?.lastBackupTs) || 0;
+  if (!ts) {
+    return !state?.lastBackupAt;
+  }
+  return Date.now() - ts > days * 24 * 60 * 60 * 1000;
+}
 
 function getHiddenDefaultPublisherKeys() {
   return new Set(
@@ -3897,15 +4229,66 @@ async function requestCloseModal(e) {
 }
 
 modalBodyEl.addEventListener("input", (e) => {
+  if (e.target && e.target.classList && e.target.classList.contains("cov-strip-search")) return;
   if (e.target && e.target.closest && e.target.closest("form")) {
     modalDirty = true;
   }
 });
 modalBodyEl.addEventListener("change", (e) => {
+  if (e.target && e.target.classList && e.target.classList.contains("cov-strip-search")) return;
   if (e.target && e.target.closest && e.target.closest("form")) {
     modalDirty = true;
   }
 });
+
+// Helper lọc nhanh thanh chọn ảnh bộ truyện (.pin-cover-strip) dùng chung cho Săn kèo, Nhập kho & Quà
+function wireCoverStripSearch(searchEl, stripEl) {
+  if (!stripEl) return;
+  const activeInit = stripEl.querySelector(".pin-cov-item.active:not([data-cov-keep])");
+  if (activeInit) {
+    requestAnimationFrame(() => {
+      try { activeInit.scrollIntoView({ inline: "center", block: "nearest" }); } catch {}
+    });
+  }
+  if (!searchEl) return;
+  let emptyEl = stripEl.querySelector(".pin-cov-empty");
+  if (!emptyEl) {
+    emptyEl = document.createElement("div");
+    emptyEl.className = "pin-cov-empty small-muted";
+    emptyEl.textContent = "Không tìm thấy bộ truyện nào khớp.";
+    emptyEl.style.display = "none";
+    stripEl.appendChild(emptyEl);
+  }
+  const applyFilter = () => {
+    const q = normVN(searchEl.value || "");
+    const qComp = q.replace(/\s+/g, "");
+    let matchedCount = 0;
+    const items = stripEl.querySelectorAll(".pin-cov-item");
+    items.forEach((btn) => {
+      if (btn.dataset.covKeep === "1") {
+        btn.style.display = "";
+        return;
+      }
+      const hay = btn.dataset.covHay || normVN(btn.title || btn.textContent || "");
+      const hayComp = hay.replace(/\s+/g, "");
+      const ok = !q || hay.includes(q) || (qComp.length >= 2 && hayComp.includes(qComp));
+      btn.style.display = ok ? "" : "none";
+      if (ok) matchedCount++;
+    });
+    emptyEl.style.display = q && matchedCount === 0 ? "flex" : "none";
+    if (q) stripEl.scrollLeft = 0;
+  };
+  searchEl.addEventListener("input", applyFilter);
+  searchEl.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      const firstHit = [...stripEl.querySelectorAll(".pin-cov-item:not([data-cov-keep])")].find(
+        (b) => b.style.display !== "none"
+      );
+      if (firstHit) firstHit.click();
+    }
+  });
+}
 
 let _modalHistPushed = false;
 let _modalPopIgnore = false;
@@ -4880,4 +5263,4 @@ function addBatchVolumesToSection(section, { from, to, priceMode, coverInput, pa
   }
   return count;
 }
-/* tusach-core-v72 */
+/* tusach-core-v74 */

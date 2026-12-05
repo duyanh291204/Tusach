@@ -14,8 +14,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Cormorant+Garamond:wght@600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=72" />
-  <link rel="stylesheet" href="./themes.css?v=72" />
+  <link rel="stylesheet" href="./styles.css?v=74" />
+  <link rel="stylesheet" href="./themes.css?v=74" />
 </head>
 <body>
   <div class="app-shell">
@@ -38,7 +38,8 @@
           <svg viewBox="0 0 24 24"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/></svg>
           <span class="cloud-dot" id="cloudUpdateDot" aria-hidden="true"></span>
         </button>
-        <button class="icon-btn" id="settingsBtn" title="Cài đặt & Sao lưu" aria-label="Cài đặt và Sao lưu">
+        <button class="icon-btn" id="settingsBtn" title="Cài đặt & Sao lưu" aria-label="Cài đặt và Sao lưu" style="position:relative;">
+          <span class="tab-dot settings-backup-dot" id="settingsBackupDot" aria-hidden="true"></span>
           <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
         </button>
       </div>
@@ -63,6 +64,10 @@
             <svg class="search-ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.65" y2="16.65"/></svg>
             <input type="search" class="search-input" id="bookSearch" placeholder="Tìm bộ, tác giả, tập, ghi chú..." aria-label="Tìm kiếm trong Tủ sách" />
           </div>
+          <button type="button" class="btn books-bookstore-btn" id="bookstoreCheckBtn" title="Đi nhà sách — Check nhanh 3 giây" aria-label="Đi nhà sách — Check nhanh 3 giây">
+            <svg viewBox="0 0 24 24" width="15" height="15"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+            <span>Nhà sách</span>
+          </button>
           <button type="button" class="btn books-filter-btn" id="bookFilterToggleBtn" aria-expanded="false">
             <span>Lọc</span>
             <svg viewBox="0 0 24 24" width="15" height="15"><line x1="4" y1="6" x2="20" y2="6"/><line x1="7" y1="12" x2="17" y2="12"/><line x1="10" y1="18" x2="14" y2="18"/></svg>
@@ -292,6 +297,14 @@
     <div class="fab-backdrop" id="booksFabBackdrop"></div>
     <div class="fab-wrap" id="booksFabWrap">
       <div class="fab-menu" id="booksFabMenu">
+        <button type="button" class="fab-action" id="bookstoreFabBtn">
+          <svg viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+          <span>Đi nhà sách (3s)</span>
+        </button>
+        <button type="button" class="fab-action" id="orderScanFabBtn">
+          <svg viewBox="0 0 24 24"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M8 7h8"/><path d="M8 11h8"/><path d="M8 15h5"/></svg>
+          <span>Quét hóa đơn / Đơn sàn</span>
+        </button>
         <button type="button" class="fab-action" id="quickCoverBtn">
           <svg viewBox="0 0 24 24"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M9 14l2 2 4-4"/></svg>
           <span>Dán từ AI Chat</span>
@@ -392,14 +405,14 @@
 
   <div class="toast" id="toast"></div>
   <input type="file" id="importFileInput" accept=".json,application/json" style="display:none" />
-  <script src="./core.js?v=72"></script>
-  <script src="./books.js?v=72"></script>
-  <script src="./cabinet-scenes.js?v=72"></script>
-  <script src="./merch.js?v=72"></script>
-  <script src="./tabs-extra.js?v=72"></script>
-  <script src="./nori.js?v=72"></script>
-  <script src="./memories.js?v=72"></script>
-  <script src="./cloud-app.js?v=72"></script>
+  <script src="./core.js?v=74"></script>
+  <script src="./books.js?v=74"></script>
+  <script src="./cabinet-scenes.js?v=74"></script>
+  <script src="./merch.js?v=74"></script>
+  <script src="./tabs-extra.js?v=74"></script>
+  <script src="./nori.js?v=74"></script>
+  <script src="./memories.js?v=74"></script>
+  <script src="./cloud-app.js?v=74"></script>
 </body>
 </html>
 <!-- tusach-build-70 -->

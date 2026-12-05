@@ -2809,4 +2809,4 @@ function refreshCabinetStaticBg() {
   img.dataset.bgSig = sig;
   img.src = buildCabinetStaticBgUrl(themeId, sw, sh, surfId);
 }
-/* tusach-cabinet-scenes-v72 */
+/* tusach-cabinet-scenes-v74 */

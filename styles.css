@@ -6762,3 +6762,276 @@ body {
     inset 0 1px 0 rgba(255, 255, 255, 0.26),
     inset 0 -1.5px 3px rgba(3, 8, 16, 0.30);
 }
+
+/* ============================
+   12. LIÊN KẾT CHÉO BỘ TRUYỆN ↔ BỘ QUÀ, BẢNG ĐI NHÀ SÁCH (3S) & TÌM TRUYỆN TRÊN STRIP
+   ============================ */
+.books-bookstore-btn {
+  height: 38px;
+  padding: 0 10px;
+  gap: 5px;
+  border-color: var(--line);
+  border-radius: var(--radius);
+  font-weight: 600;
+  font-size: 12.5px;
+  flex-shrink: 0;
+}
+
+.books-bookstore-btn svg {
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex-shrink: 0;
+}
+
+@media (max-width: 420px) {
+  .books-bookstore-btn {
+    padding: 0 9px;
+  }
+  .books-bookstore-btn span {
+    display: none;
+  }
+}
+
+.cross-link-btn {
+  width: 100%;
+  height: 34px;
+  margin-top: 9px;
+  padding: 0 11px;
+  justify-content: space-between;
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.cross-link-btn.is-create {
+  border-style: dashed;
+  opacity: 0.88;
+}
+
+.cross-link-main {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cross-link-main svg {
+  width: 14px;
+  height: 14px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.85;
+  flex-shrink: 0;
+}
+
+.cross-link-arrow {
+  font-size: 13px;
+  opacity: 0.78;
+  flex-shrink: 0;
+}
+
+.cov-strip-search-wrap {
+  margin-bottom: 6px;
+}
+
+.cov-strip-search-wrap .cov-strip-search {
+  height: 34px;
+  font-size: 14px;
+  padding: 0 10px 0 32px;
+}
+
+.pin-cov-empty {
+  flex: 1 0 auto;
+  min-height: 76px;
+  align-items: center;
+  justify-content: center;
+  padding: 0 10px;
+  font-size: 12px;
+}
+
+/* Bảng Đi nhà sách — Check nhanh 3 giây */
+.bs-list {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  max-height: 54dvh;
+  overflow-y: auto;
+  padding: 2px 3px 4px 1px;
+}
+
+.bs-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 9px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  cursor: pointer;
+  transition: transform 0.12s ease, border-color 0.14s ease, background-color 0.14s ease;
+}
+
+.bs-row:active {
+  transform: scale(0.985);
+  background: var(--surface-2);
+}
+
+.bs-cover {
+  width: 34px;
+  height: 48px;
+  border-radius: 4px;
+  border: 1px solid var(--line-strong);
+  background: var(--surface-2);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--muted);
+  flex-shrink: 0;
+}
+
+.bs-cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.bs-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.bs-title {
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.28;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.bs-meta {
+  font-size: 11px;
+  color: var(--muted);
+  margin-top: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.bs-missing-line {
+  margin-top: 3px;
+  font-size: 11px;
+  color: var(--amber);
+  line-height: 1.3;
+  word-break: break-word;
+}
+
+.bs-ok-line {
+  margin-top: 3px;
+  font-size: 10.5px;
+  color: var(--forest);
+  font-weight: 500;
+}
+
+.bs-right {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.bs-latest {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.bs-quick-btn {
+  height: 26px !important;
+  padding: 0 8px !important;
+  font-size: 11px !important;
+  font-weight: 700;
+}
+
+/* Đồng bộ kính lõm mặc định cho .bs-row */
+.bs-row {
+  background: #FAF2DF;
+  border-color: rgba(186, 146, 88, 0.42);
+  box-shadow:
+    inset 0 0 9px rgba(255, 253, 246, 0.88),
+    inset 0 1px 0 rgba(255, 255, 255, 0.94);
+}
+[data-theme="dark"] .bs-row {
+  background: #1A1918;
+  border-color: rgba(255, 244, 214, 0.21);
+  box-shadow:
+    inset 0 0 10px rgba(255, 240, 202, 0.12),
+    inset 0 1px 0 rgba(255, 248, 228, 0.24);
+}
+[data-theme="midnight"] .bs-row {
+  background: #121C2C;
+  border-color: rgba(255, 255, 255, 0.22);
+  box-shadow:
+    inset 0 0 10px rgba(255, 255, 255, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.25);
+}
+
+
+/* ===== v74: Order Proration Box, Backup Reminder Dot, Virtual Grid & 1-Hand Keyboard Auto-Hide ===== */
+.order-alloc-box {
+  border: 1px solid color-mix(in srgb, var(--accent) 34%, var(--line));
+}
+.order-alloc-stats {
+  font-size: 11.5px;
+  line-height: 1.45;
+  padding: 6px 8px;
+  border-radius: 8px;
+  background: var(--bg-soft, rgba(0, 0, 0, 0.04));
+}
+.qc-batch-row.is-dup-warn {
+  opacity: 0.78;
+  border-color: color-mix(in srgb, #d9822b 45%, var(--line));
+}
+.settings-backup-dot {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #e05252;
+  display: none;
+  pointer-events: none;
+  box-shadow: 0 0 0 1.5px var(--surface, #fff);
+}
+.settings-backup-dot.show {
+  display: block;
+}
+.book-card {
+  content-visibility: auto;
+  contain-intrinsic-size: 150px 255px;
+}
+.shelf-unit {
+  content-visibility: auto;
+  contain-intrinsic-size: 320px 236px;
+}
+body.kb-open .tabbar,
+body.kb-open .fab-wrap {
+  transform: translateY(130%);
+  opacity: 0;
+  pointer-events: none;
+}
+.tabbar,
+.fab-wrap {
+  transition: transform 0.2s ease, opacity 0.2s ease;
+}

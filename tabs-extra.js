@@ -76,50 +76,72 @@ function stripPublisherPrefix(raw) {
   return clean.replace(/^(?:nhà\s+xuất\s+bản|nha\s+xuat\s+ban|nxb)\.?\s+/i, "").trim() || clean;
 }
 
-function buildAiChatPrompt(includeLibrary = true) {
-  const cats = getBookCategories();
+function _buildLibraryBlockForAi(includeLibrary = true, includeSections = false) {
+  if (!includeLibrary || !Array.isArray(state.series) || !state.series.length) return "";
+  const lines = state.series.map((s) => {
+    const al = (s.aliases || "").trim();
+    const base = al ? `${s.title} (${al})` : s.title;
+    if (!includeSections) return base;
+    const secs = (s.sections || []).map((x) => x.name).filter(Boolean);
+    return secs.length ? `${base} [Mục: ${secs.join(", ")}]` : base;
+  });
+  return `\nDANH SÁCH CÁC BỘ ĐANG CÓ SẴN TRONG TỦ CỦA TÔI (nếu khớp, BẮT BUỘC ghi ĐÚNG Y HỆT tên bộ vào trường "title"):\n- ${lines.join("\n- ")}\n`;
+}
+
+function _buildPubDistRulesText() {
   const pubs = [];
   const seenPubs = new Set();
-  getAllPublishers().forEach((p) => {
+  [...KNOWN_PUBLISHERS_LIST, ...getAllPublishers()].forEach((p) => {
     const cleanP = stripPublisherPrefix(p) || p;
     const k = normVN(cleanP);
-    if (!k || seenPubs.has(k)) return;
+    if (!k || k === normVN("Khác") || matchKnownDistributor(cleanP) || seenPubs.has(k)) return;
     seenPubs.add(k);
     pubs.push(cleanP);
   });
-  const dists = getAllDistributors();
-  const libTitles = includeLibrary
-    ? (state.series || []).map((s) => {
-        const al = (s.aliases || "").trim();
-        return al ? `${s.title} (${al})` : s.title;
-      })
-    : [];
+  const dists = [];
+  const seenDists = new Set();
+  [...KNOWN_DISTRIBUTORS_LIST, ...getAllDistributors()].forEach((d) => {
+    const cleanD = String(d || "").trim();
+    const k = normVN(cleanD);
+    if (!k || seenDists.has(k)) return;
+    seenDists.add(k);
+    dists.push(cleanD);
+  });
+  return {
+    pubs,
+    dists,
+    ruleBlock: `LUẬT CỨNG PHÂN BIỆT NXB vs. ĐƠN VỊ PHÁT HÀNH (TUYỆT ĐỐI KHÔNG NHẦM):
+- "publisher" (NXB): CHỈ ĐƯỢC chứa tên Nhà xuất bản thực thụ, KHÔNG ghi chữ "NXB"/"Nhà xuất bản": ${pubs.join(" | ")} (logo KĐ = Kim Đồng, mặt trời = Trẻ).
+- "distributor" (Đơn vị phát hành / Công ty sách / Imprint): BẮT BUỘC điền các tên công ty sách vào đây, TUYỆT ĐỐI KHÔNG cho vào "publisher": ${dists.join(" | ")}.
+- Luật đặc biệt:
+  * "Wings Books" → BẮT BUỘC ghi "publisher": "Kim Đồng", "distributor": "Wings Books".
+  * "Kim Đồng" hoặc "Trẻ" tự phát hành → điền vào "publisher", để "distributor": "".
+  * Nếu trên ảnh/đơn chỉ thấy tên công ty sách (Nhã Nam, IPM, Amak, Hikari, Tsuki, Skybooks, Thái Hà...) mà không thấy tên NXB liên kết → điền đúng vào "distributor", để "publisher": "" (cấm tự bịa hoặc đẩy tên NPH vào "publisher").`,
+  };
+}
 
-  const libBlock = libTitles.length
-    ? `\nDANH SÁCH CÁC BỘ ĐANG CÓ SẴN TRONG TỦ CỦA TÔI (nếu sách/truyện trong ảnh thuộc bộ nào dưới đây, BẮT BUỘC ghi ĐÚNG Y HỆT tên bộ đó vào trường "title"):\n- ${libTitles.join("\n- ")}\n`
-    : "";
+function buildAiChatPrompt(includeLibrary = true) {
+  const cats = getBookCategories();
+  const { ruleBlock } = _buildPubDistRulesText();
+  const libBlock = _buildLibraryBlockForAi(includeLibrary, false);
 
   return `Bạn là trợ lý nhập liệu cho ứng dụng quản lý Tủ Sách cá nhân tại Việt Nam.
-Hãy đọc toàn bộ truyện tranh (manga/manhwa/manhua/comic), light novel và sách có trong ảnh tôi gửi (kể cả ảnh chụp cả tầng kệ đứng, chồng sách xếp ngang, chữ bị lộn ngược 180°, bìa trước/sau, ảnh chụp đơn hàng hoặc danh sách văn bản) và trích xuất ĐẦY ĐỦ thông tin chuẩn xác nhất.
+Hãy đọc toàn bộ truyện tranh (manga/manhwa/manhua/comic), light novel và sách có trong ảnh tôi gửi (ảnh chụp kệ đứng, chồng sách, chữ lộn ngược 180°, bìa trước/sau hoặc danh sách văn bản) và trích xuất ĐẦY ĐỦ thông tin chuẩn xác nhất.
 
 QUY TẮC ĐỌC & BỔ SUNG THÔNG TIN:
-1. "title": Tên bộ truyện / tên sách chuẩn tiếng Việt (loại bỏ số tập, chữ "Tập X", "Bản đặc biệt", "Tái bản"). Nếu trùng bộ đang có trong tủ bên dưới thì BẮT BUỘC giữ nguyên tên trong tủ.
-2. "author": Tên tác giả. Nếu ảnh bị mờ/che nhưng bạn biết chắc chắn tác giả của tác phẩm đó, hãy tự điền chuẩn xác.
-3. "publisher": Nhà xuất bản — TUYỆT ĐỐI KHÔNG ghi tiền tố "NXB" hay "Nhà xuất bản", chỉ ghi tên ngắn gọn (VD: "Hội Nhà Văn", "Văn Học", "Hà Nội", "Thế Giới", "Dân Trí", "Thanh Niên", "Lao Động", "Kim Đồng", "Trẻ", "Tự xuất bản"). Lưu ý: Nhã Nam, IPM, Skybooks, Amak, First News, Thái Hà... là nhà phát hành (ghi vào "distributor"), không phải NXB. Ưu tiên khớp: ${pubs.join(" | ")} (logo KĐ = Kim Đồng, mặt trời/Trẻ = Trẻ).
-4. "distributor": Nhà phát hành / công ty sách (${dists.length ? `ưu tiên khớp: ${dists.join(" | ")} hoặc ` : ""}tên công ty sách như Nhã Nam, IPM, Skybooks, Wings Books, Amak, Hikari, Tsuki, First News, Thái Hà, AZ Việt Nam...). Nếu NXB tự phát hành (Kim Đồng, Trẻ) hoặc không rõ thì để "".
-5. "category": BẮT BUỘC chọn CHÍNH XÁC 1 ngăn kệ trong danh sách: ${cats.join(" | ")}.
-6. "status": "Đang theo" | "Đã full" | "Tạm ngưng" (sách lẻ 1 tập hoặc bộ đã gom trọn bộ thì để "Đã full").
-7. "totalVolumes": Tổng số tập trọn bộ nếu biết (sách lẻ 1 tập để 1; chưa rõ hoặc đang phát hành dài kỳ để 0).
-8. "section": Phiên bản / Mục trong bộ: "Bản thường" | "Limited" | "Boxset" | "Light Novel" | "Artbook" | "Bìa cứng" | "Tái bản".
-9. "volumes": Các tập có trong ảnh/danh sách.
-   - Gom các cuốn cùng 1 bộ + cùng phiên bản thành 1 phần tử.
-   - Ghi dạng chuỗi gọn: "1" (1 tập), "1-12" (liên tiếp), hoặc "1-5, 7, 9-11" (nếu thiếu tập giữa / có tập 0 hoặc .5).
-   - Nếu từng tập trong cùng bộ có giá/tiêu đề/ghi chú riêng biệt, có thể ghi mảng object: [{"number":1,"title":"","coverPrice":45000,"paidPrice":38000,"note":""}].
-10. "coverPrice": Giá bìa / 1 tập (VNĐ, số nguyên VD 45000). Nếu không thấy và không chắc thì để 0.
-11. "paidPrice": Thực chi / 1 tập (VNĐ, số nguyên) nếu tôi có nhắn giá mua / chụp đơn hàng; không có thì để 0.
-12. "date": Ngày mua dạng "YYYY-MM-DD" nếu có thông tin; không có để "".
-13. "note": Ghi chú ngắn gọn nếu thấy (obi, bọc sách, bản in đặc biệt, tình trạng...); không có để "".
-14. "gifts": Mảng tên quà kèm nếu thấy (VD: ["Standee acrylic", "Bookmark PVC"]); không có để [].
+1. "title": Tên bộ truyện / tên sách chuẩn tiếng Việt (loại bỏ số tập, "Tập X", "Bản đặc biệt", "Tái bản"). Nếu trùng bộ đang có trong tủ bên dưới thì BẮT BUỘC giữ nguyên tên trong tủ.
+2. "author": Tên tác giả (tự bổ sung chuẩn xác nếu biết chắc).
+3. ${ruleBlock}
+4. "category": BẮT BUỘC chọn CHÍNH XÁC 1 ngăn kệ: ${cats.join(" | ")}.
+5. "status": "Đang theo" | "Đã full" | "Tạm ngưng" (sách lẻ 1 tập hoặc trọn bộ để "Đã full").
+6. "totalVolumes": Tổng số tập trọn bộ nếu biết (sách lẻ để 1; chưa rõ để 0).
+7. "section": Phiên bản / Mục: "Bản thường" | "Limited" | "Boxset" | "Light Novel" | "Artbook" | "Bìa cứng" | "Tái bản".
+8. "volumes": Gom các cuốn cùng 1 bộ + cùng phiên bản thành 1 phần tử. Ghi dạng gọn: "1", "1-12", hoặc "1-5, 7, 9-11". Nếu từng tập có giá/ghi chú riêng, có thể dùng mảng object: [{"number":1,"title":"","coverPrice":45000,"paidPrice":38000,"note":""}].
+9. "coverPrice": Giá bìa / 1 tập (VNĐ, số nguyên VD 45000; không rõ để 0).
+10. "paidPrice": Thực chi / 1 tập (VNĐ, số nguyên) nếu có; không có để 0.
+11. "date": Ngày mua dạng "YYYY-MM-DD" nếu có; không có để "".
+12. "note": Ghi chú ngắn (obi, bọc sách, tình trạng...); không có để "".
+13. "gifts": Mảng tên quà kèm nếu thấy (VD: ["Standee acrylic", "Bookmark PVC"]); không có để [].
 ${libBlock}
 CHỈ TRẢ VỀ ĐÚNG 1 KHỐI MÃ JSON DUY NHẤT (nằm trong \`\`\`json ... \`\`\`), KHÔNG giải thích dài dòng:
 \`\`\`json
@@ -146,6 +168,65 @@ CHỈ TRẢ VỀ ĐÚNG 1 KHỐI MÃ JSON DUY NHẤT (nằm trong \`\`\`json ...
 \`\`\``;
 }
 
+function buildAiOrderPrompt(includeLibrary = true) {
+  const cats = getBookCategories();
+  const { ruleBlock } = _buildPubDistRulesText();
+  const libBlock = _buildLibraryBlockForAi(includeLibrary, true);
+
+  return `Bạn là trợ lý bóc tách HÓA ĐƠN GIẤY & ẢNH CHỤP ĐƠN SÀN TMĐT (Shopee / Tiki / Fahasa / TikTok Shop / nhà sách) cho ứng dụng quản lý Tủ Sách tại Việt Nam.
+Tôi có thể gửi 1 hoặc nhiều ảnh nối tiếp của cùng 1 đơn hàng (danh sách sản phẩm + phần tổng thanh toán cuối đơn). Hãy đọc toàn bộ sách/truyện và thông tin thanh toán, KHÔNG tự chia voucher phức tạp (app sẽ tự chia ngược giá thực trả chuẩn từng nghìn đồng bằng công thức).
+
+QUY TẮC BÓC TÁCH ĐƠN HÀNG:
+1. "orderMeta":
+   - "platform": Tên sàn / nhà sách (VD: "Shopee", "Fahasa", "Tiki", "TikTok Shop", "Nhà sách").
+   - "orderDate": Ngày đặt / ngày in hóa đơn dạng "YYYY-MM-DD" (nếu không thấy để "").
+   - "subtotalBeforeVoucher": Tổng tiền hàng trước khi trừ mã giảm giá sàn/xu (số nguyên VNĐ, 0 nếu không rõ).
+   - "shippingFee": Phí vận chuyển thực phải trả sau khi trừ freeship (số nguyên VNĐ, 0 nếu freeship).
+   - "voucherDiscount": Tổng tiền giảm từ voucher sàn / voucher shop / xu (số nguyên VNĐ, 0 nếu không rõ).
+   - "finalPaid": TỔNG THANH TOÁN cuối cùng người mua thực trả cho cả đơn (số nguyên VNĐ — trường quan trọng nhất!).
+2. "items": Mảng từng dòng sách trong đơn (bỏ qua phụ kiện bọc sách, phí đóng gói, túi nilon không phải sách):
+   - "title": Tên bộ chuẩn tiếng Việt (bỏ số tập, "Combo", "[Tặng kèm...]", "Bản đặc biệt"). Nếu khớp bộ đang có trong tủ bên dưới thì BẮT BUỘC ghi đúng tên trong tủ.
+   - "author": Tác giả (nếu biết).
+   - ${ruleBlock}
+   - "category": BẮT BUỘC chọn 1 ngăn kệ: ${cats.join(" | ")}.
+   - "section": Chọn đúng mục hiện có nếu khớp, hoặc "Bản thường" | "Limited" | "Boxset" | "Light Novel" | "Artbook" | "Bìa cứng" | "Tái bản".
+   - "volumes": Số tập chuẩn. Nếu dòng là combo "Tập 1-5" hay "Vol 1, 2, 3" ghi "1-5" hoặc "1, 2, 3" (app tự tách thành 5 tập); sách lẻ không có tập ghi "1".
+   - "coverPrice": Giá bìa / giá niêm yết gạch ngang của 1 CUỐN (số nguyên VNĐ; nếu combo ghi tổng giá bìa thì chia cho số cuốn trong combo; không thấy để 0).
+   - "listedPrice": Giá hiển thị trên dòng đơn hàng cho 1 CUỐN trước khi trừ voucher toàn sàn (số nguyên VNĐ; nếu combo 5 tập giá 150000 thì ghi 30000; nếu là hóa đơn giấy đã giảm theo từng dòng thì ghi đúng giá dòng đó).
+   - "paidPrice": Chỉ điền nếu đơn ghi sẵn giá thực trả cuối của riêng cuốn đó, còn nếu có voucher chung cả đơn thì để 0 để app tự chia ngược chuẩn theo "finalPaid".
+   - "gifts": Mảng quà tặng kèm nếu tên sản phẩm có ghi (VD: ["Bookmark PVC", "Postcard"]); không có để [].
+   - "note": Ghi chú ngắn (VD: "Đơn Shopee", "Kèm bọc sách").
+${libBlock}
+CHỈ TRẢ VỀ ĐÚNG 1 KHỐI MÃ JSON DUY NHẤT (nằm trong \`\`\`json ... \`\`\`), KHÔNG giải thích dài dòng:
+\`\`\`json
+{
+  "orderMeta": {
+    "platform": "Shopee",
+    "orderDate": "${todayISO()}",
+    "subtotalBeforeVoucher": 240000,
+    "shippingFee": 0,
+    "voucherDiscount": 45000,
+    "finalPaid": 195000
+  },
+  "items": [
+    {
+      "title": "Tên bộ sách",
+      "author": "",
+      "publisher": "Kim Đồng",
+      "distributor": "",
+      "category": "${cats[0]}",
+      "section": "Bản thường",
+      "volumes": "1-3",
+      "coverPrice": 45000,
+      "listedPrice": 40000,
+      "paidPrice": 0,
+      "gifts": [],
+      "note": ""
+    }
+  ]
+}
+\`\`\``;
+}
 function cleanJsonString(str) {
   return String(str || "")
     .replace(/^\uFEFF/, "")
@@ -334,25 +415,51 @@ function parseAiChatPayload(rawText) {
     throw new Error("Khối JSON chưa có cuốn sách/truyện nào trong mảng items.");
   }
 
+  const rawMeta = data && typeof data === "object" && !Array.isArray(data)
+    ? (data.orderMeta || data.order_meta || data.order || null)
+    : null;
+  let orderMeta = null;
+  if (rawMeta && typeof rawMeta === "object") {
+    const finalPaid = parseMoneyVal(rawMeta.finalPaid ?? rawMeta.final_paid ?? rawMeta.totalPaid ?? rawMeta.total_paid ?? 0);
+    const shippingFee = parseMoneyVal(rawMeta.shippingFee ?? rawMeta.shipping_fee ?? rawMeta.ship ?? 0);
+    const voucherDiscount = parseMoneyVal(rawMeta.voucherDiscount ?? rawMeta.voucher_discount ?? rawMeta.voucher ?? 0);
+    const subtotalBeforeVoucher = parseMoneyVal(rawMeta.subtotalBeforeVoucher ?? rawMeta.subtotal_before_voucher ?? rawMeta.subtotal ?? 0);
+    const rawOrdDate = String(rawMeta.orderDate ?? rawMeta.order_date ?? rawMeta.date ?? "").trim();
+    const orderDate = /^\d{4}-\d{2}-\d{2}$/.test(rawOrdDate) ? rawOrdDate : "";
+    const platform = String(rawMeta.platform || rawMeta.store || "").trim();
+    if (finalPaid > 0 || subtotalBeforeVoucher > 0 || voucherDiscount > 0 || platform || orderDate) {
+      orderMeta = { platform, orderDate, subtotalBeforeVoucher, shippingFee, voucherDiscount, finalPaid };
+    }
+  }
+
   const parsed = [];
   for (const it of rawList) {
     if (!it || typeof it !== "object") continue;
-    const rawTitle = String(it.title || it.seriesTitle || it.name || "").trim();
+    const rawTitle = String(it.title || it.seriesTitle || it.series_title || it.name || it.raw_name || "").trim();
     if (!rawTitle) continue;
 
-    const matchedS = findMatchingSeriesByTitle(rawTitle);
+    const matchedS =
+      (it.matched_series_id && state.series.find((x) => x.id === it.matched_series_id)) ||
+      findMatchingSeriesByTitle(rawTitle);
     const title = matchedS ? matchedS.title : rawTitle;
     const author = String(it.author || matchedS?.author || "").trim();
-    const cleanPub = stripPublisherPrefix(it.publisher);
-    const publisher = findCanonicalPublisher(cleanPub || matchedS?.publisher || getSafeDefaultPublisher());
-    const distributor = findCanonicalDistributor(it.distributor || matchedS?.distributor || "");
+    const normPD = normalizePublisherDistributor(
+      it.publisher || matchedS?.publisher || "",
+      it.distributor || matchedS?.distributor || "",
+      matchedS?.publisher || getSafeDefaultPublisher()
+    );
+    const publisher = normPD.publisher || getSafeDefaultPublisher();
+    const distributor = normPD.distributor || "";
+    const pubDistFixed = Boolean(normPD.fixed);
     const category = normalizeBookCategory(it.category, matchedS?.category || "Truyện");
-    const section = String(it.section || it.editionHint || it.edition || "Bản thường").trim() || "Bản thường";
-    const coverPrice = parseMoneyVal(it.coverPrice ?? it.price ?? 0);
-    const paidPrice = parseMoneyVal(it.paidPrice ?? 0);
-    const totalVolumes = Math.max(0, Math.round(Number(it.totalVolumes) || 0));
-    const dateStr = /^\d{4}-\d{2}-\d{2}$/.test(String(it.date || "").trim()) ? String(it.date).trim() : "";
-    const note = String(it.note || "").trim();
+    const section = String(it.section || it.section_suggestion || it.editionHint || it.edition || "Bản thường").trim() || "Bản thường";
+    const coverPrice = parseMoneyVal(it.coverPrice ?? it.cover_price ?? it.price ?? 0);
+    const listedPrice = parseMoneyVal(it.listedPrice ?? it.listed_price ?? 0);
+    const paidPrice = parseMoneyVal(it.paidPrice ?? it.paid_price ?? 0);
+    const totalVolumes = Math.max(0, Math.round(Number(it.totalVolumes ?? it.total_volumes) || 0));
+    const rawDate = String(it.date || orderMeta?.orderDate || "").trim();
+    const dateStr = /^\d{4}-\d{2}-\d{2}$/.test(rawDate) ? rawDate : "";
+    const note = String(it.note || (orderMeta?.platform ? `Đơn ${orderMeta.platform}` : "")).trim();
 
     // Tách danh sách tập + chi tiết từng tập nếu AI trả mảng object
     const volDetails = new Map();
@@ -377,6 +484,8 @@ function parseAiChatPayload(rawText) {
       const f = Math.max(0, Number(it.fromVol) || 1);
       const t = Math.max(f, Number(it.toVol) || f);
       volNums = parseVolumesSpec(f === t ? String(f) : `${f}-${t}`);
+    } else if (Array.isArray(it.volume_numbers) && it.volume_numbers.length) {
+      volNums = parseVolumesSpec(it.volume_numbers.join(","));
     } else if (it.volumeNumber !== undefined) {
       volNums = parseVolumesSpec(it.volumeNumber);
     } else {
@@ -406,7 +515,9 @@ function parseAiChatPayload(rawText) {
       volSpec: formatVolumesSpec(volNums),
       volDetails,
       coverPrice,
+      listedPrice,
       paidPrice,
+      pubDistFixed,
       date: dateStr,
       note,
       gifts,
@@ -417,6 +528,7 @@ function parseAiChatPayload(rawText) {
   if (!parsed.length) {
     throw new Error("Không tìm thấy đầu sách/truyện hợp lệ nào trong JSON.");
   }
+  if (orderMeta) parsed.orderMeta = orderMeta;
   return parsed;
 }
 
@@ -439,18 +551,22 @@ function fallbackCopyText(text) {
   ta.remove();
 }
 
-function openAiPasteModal(initialText = "") {
+function openAiPasteModal(initialText = "", initialMode = "shelf") {
   const libCount = (state.series || []).length;
+  let aiMode = initialMode === "order" ? "order" : "shelf";
 
   const html = `
     <div class="form-grid">
+      <div class="seg" id="aiModeSeg" style="width:100%;">
+        <button type="button" data-aimode="shelf" class="${aiMode === "shelf" ? "active" : ""}" style="flex:1;">Quét kệ / Bìa sách</button>
+        <button type="button" data-aimode="order" class="${aiMode === "order" ? "active" : ""}" style="flex:1;">Quét hóa đơn / Đơn sàn</button>
+      </div>
+
       <div class="quick-box">
         <div class="quick-box-head">
           <span class="quick-box-title">Bước 1 · Copy Prompt gửi cho AI Chat</span>
         </div>
-        <div class="small-muted" style="margin-bottom:8px;">
-          Gửi Prompt này kèm ảnh kệ, ảnh bìa hoặc danh sách cho <strong>Gemini / ChatGPT</strong> → AI đọc đầy đủ tên bộ, tác giả, NXB, nhà phát hành, ngăn kệ, số tập, giá bìa & quà kèm.
-        </div>
+        <div class="small-muted" id="aiModeDesc" style="margin-bottom:8px;"></div>
         ${
           libCount
             ? `<label class="check-inline" style="margin-bottom:8px;">
@@ -487,7 +603,9 @@ function openAiPasteModal(initialText = "") {
       </div>
     </div>`;
 
-  openModal("Dán từ AI Chat", html, (body) => {
+  openModal(aiMode === "order" ? "Quét hóa đơn / Đơn sàn TMĐT" : "Dán từ AI Chat", html, (body) => {
+    const modeSeg = body.querySelector("#aiModeSeg");
+    const modeDesc = body.querySelector("#aiModeDesc");
     const incLibChk = body.querySelector("#aiPromptIncLibChk");
     const promptPre = body.querySelector("#aiPromptPreview");
     const copyBtn = body.querySelector("#aiCopyPromptBtn");
@@ -497,12 +615,35 @@ function openAiPasteModal(initialText = "") {
 
     let latestParsed = null;
 
-    const getCurPrompt = () => buildAiChatPrompt(Boolean(!incLibChk || incLibChk.checked));
+    const getCurPrompt = () => {
+      const incLib = Boolean(!incLibChk || incLibChk.checked);
+      return aiMode === "order" ? buildAiOrderPrompt(incLib) : buildAiChatPrompt(incLib);
+    };
     const syncPromptPreview = () => {
+      if (modeDesc) {
+        modeDesc.innerHTML = aiMode === "order"
+          ? 'Gửi Prompt này kèm <strong>ảnh chụp đơn Shopee / Tiki / Fahasa / hóa đơn giấy</strong> (gửi nhiều ảnh nối tiếp cũng được) cho <strong>Gemini / ChatGPT</strong> → app tự tách combo, khóa cứng NXB vs NPH và <strong>chia ngược giá thực trả từng cuốn</strong> khớp tổng thanh toán.'
+          : 'Gửi Prompt này kèm ảnh kệ, ảnh bìa hoặc danh sách cho <strong>Gemini / ChatGPT</strong> → AI đọc đầy đủ tên bộ, tác giả, NXB, nhà phát hành (tự tách chuẩn không nhầm), ngăn kệ, số tập, giá bìa & quà kèm.';
+      }
+      if (copyBtn) {
+        copyBtn.textContent = aiMode === "order" ? "Copy Prompt Quét Hóa Đơn / Đơn Sàn" : "Copy Prompt chuẩn cho AI";
+      }
       if (promptPre) promptPre.textContent = getCurPrompt();
     };
     syncPromptPreview();
     if (incLibChk) incLibChk.addEventListener("change", syncPromptPreview);
+    if (modeSeg) {
+      modeSeg.addEventListener("click", (e) => {
+        const btn = e.target.closest("button[data-aimode]");
+        if (!btn) return;
+        aiMode = btn.dataset.aimode === "order" ? "order" : "shelf";
+        modeSeg.querySelectorAll("button[data-aimode]").forEach((b) => b.classList.toggle("active", b === btn));
+        const mTitle = document.getElementById("modalTitle");
+        if (mTitle) mTitle.textContent = aiMode === "order" ? "Quét hóa đơn / Đơn sàn TMĐT" : "Dán từ AI Chat";
+        SFX.filter();
+        syncPromptPreview();
+      });
+    }
 
     copyBtn.addEventListener("click", async () => {
       await copyTextToClipboard(getCurPrompt());
@@ -528,10 +669,14 @@ function openAiPasteModal(initialText = "") {
         latestParsed = items;
         const totalVols = items.reduce((acc, it) => acc + it.volNums.length, 0);
         const matched = items.filter((it) => it.matchedSeriesId).length;
+        const om = items.orderMeta;
+        const omBadge = om && om.finalPaid > 0
+          ? ` · Tổng đơn <strong>${fmtMoney(om.finalPaid)}</strong>${om.shippingFee ? ` (ship ${fmtMoney(om.shippingFee)})` : ""}`
+          : "";
         statusBox.className = "qc-status-box ok";
         statusBox.innerHTML = `Nhận diện chuẩn <strong>${items.length} bộ</strong> (${totalVols} tập)${
-          matched ? ` · Khớp sẵn <strong>${matched}</strong> bộ trong tủ` : ""
-        }. Bấm <strong>Xem trước & Nhập</strong> để kiểm tra!`;
+          matched ? ` · Khớp sẵn <strong>${matched}</strong> bộ` : ""
+        }${omBadge}. Bấm <strong>Xem trước & Nhập</strong> để kiểm tra!`;
         statusBox.style.display = "block";
         nextBtn.disabled = false;
       } catch (err) {
@@ -584,7 +729,7 @@ function openAiPasteModal(initialText = "") {
         return;
       }
       SFX.openBook();
-      openAiPasteConfirmModal(latestParsed, jsonIn.value);
+      openAiPasteConfirmModal(latestParsed, jsonIn.value, latestParsed.orderMeta || null, aiMode);
     });
   });
 }
@@ -594,11 +739,24 @@ function openQuickCoverModal() {
   openAiPasteModal();
 }
 
-function openAiPasteConfirmModal(items, rawSourceText = "") {
+function openAiPasteConfirmModal(items, rawSourceText = "", orderMeta = null, sourceMode = "shelf") {
   const last = { ...DEFAULT_STATE.lastEntry, ...(state.lastEntry || {}) };
+  const om = orderMeta || items?.orderMeta || null;
+  const hasOrderPanel = Boolean((om && (om.finalPaid > 0 || om.subtotalBeforeVoucher > 0)) || sourceMode === "order");
   const validPubs = getAllPublishers();
   const validDists = getAllDistributors();
   const validCats = getBookCategories();
+
+  // Kiểm tra trùng tập sẵn có cho từng dòng
+  const rowDupInfo = items.map((it) => {
+    const s = it.matchedSeriesId ? state.series.find((x) => x.id === it.matchedSeriesId) : null;
+    if (!s) return { dupNums: [], allDup: false };
+    const sec = (s.sections || []).find((x) => normVN(x.name) === normVN(it.section || "Bản thường"));
+    if (!sec) return { dupNums: [], allDup: false };
+    const ex = new Set((sec.volumes || []).map((v) => Number(v.number)));
+    const dupNums = (it.volNums || []).filter((n) => ex.has(n));
+    return { dupNums, allDup: dupNums.length > 0 && dupNums.length === (it.volNums || []).length };
+  });
 
   items.forEach((it) => {
     if (it.publisher && !validPubs.some((p) => normVN(p) === normVN(it.publisher))) {
@@ -628,17 +786,49 @@ function openAiPasteConfirmModal(items, rawSourceText = "") {
         }. Chỉnh nhanh thông tin bên dưới nếu cần:
       </div>
 
+      <div class="quick-box order-alloc-box" id="orderAllocBox" style="${hasOrderPanel ? "" : "display:none;"}">
+        <div class="quick-box-head" style="margin-bottom:6px;">
+          <span class="quick-box-title">Chia ngược giá thực trả theo tổng đơn${om?.platform ? ` (${esc(om.platform)})` : ""}</span>
+          <button type="button" class="btn btn-sm" id="orderReallocBtn" style="height:24px; font-size:11px; padding:0 8px;">Chia lại giá</button>
+        </div>
+        <div class="order-alloc-stats mono" id="orderAllocSummary"></div>
+        <div class="form-row-2" style="margin-top:6px;">
+          <div class="field" style="gap:3px;">
+            <label style="font-size:11px;">Tổng thanh toán đơn (VNĐ)</label>
+            <input type="number" min="0" id="orderFinalPaidIn" class="mono" value="${om?.finalPaid || ""}" placeholder="VD: 195000" />
+          </div>
+          <div class="field" style="gap:3px;">
+            <label style="font-size:11px;">Phí ship trong tổng trên (VNĐ)</label>
+            <input type="number" min="0" id="orderShipFeeIn" class="mono" value="${om?.shippingFee || 0}" placeholder="0" />
+          </div>
+        </div>
+        <label class="check-inline" style="margin-top:6px; font-size:12px;">
+          <input type="checkbox" id="orderIncludeShipChk" />
+          <span>Tính gộp phí ship vào giá sách (mặc định tách phí ship ra)</span>
+        </label>
+      </div>
+      ${
+        hasOrderPanel
+          ? ""
+          : `<div style="display:flex; justify-content:flex-end;">
+               <button type="button" class="btn btn-sm" id="showOrderAllocBtn" style="height:26px; font-size:11.5px;">÷ Chia ngược từ tổng hóa đơn</button>
+             </div>`
+      }
+
       <div class="qc-batch-list">
         ${items
           .map((it, i) => {
-            const badge = it.matchedSeriesId
+            const dup = rowDupInfo[i] || { dupNums: [], allDup: false };
+            const badge = dup.allDup
+              ? `<span class="tag tag-amber">Đã có trong tủ</span>`
+              : it.matchedSeriesId
               ? `<span class="tag tag-forest">Khớp tủ</span>`
               : `<span class="tag tag-amber">Bộ mới</span>`;
             const defPrice = it.coverPrice > 0 ? it.coverPrice : "";
             const defPaid = it.paidPrice > 0 ? it.paidPrice : "";
             return `
-              <div class="qc-batch-row">
-                <input type="checkbox" name="pick_${i}" checked style="margin-top:4px;" />
+              <div class="qc-batch-row ${dup.allDup ? "is-dup-warn" : ""}" data-airow-idx="${i}">
+                <input type="checkbox" name="pick_${i}" id="aipick_${i}" ${dup.allDup ? "" : "checked"} style="margin-top:4px;" />
                 <div style="min-width:0; display:flex; flex-direction:column; gap:5px;">
                   <div style="display:flex; gap:5px; align-items:center;">
                     <select name="ser_${i}" data-aiser-idx="${i}" class="qc-mini-in" style="flex:1;">
@@ -695,6 +885,11 @@ function openAiPasteConfirmModal(items, rawSourceText = "") {
                       ${CK_PRESETS.map((pct) => `<button type="button" class="ck-btn mono ai-ck-chip" data-aick-btn="${i}" data-aick-pct="${pct}">-${pct}%</button>`).join("")}
                     </div>
                   </div>
+                  ${
+                    dup.dupNums.length
+                      ? `<div class="small-muted" style="font-size:11px; color:var(--amber, #c97a16);">⚠ Tập đã có sẵn trong mục này: ${esc(formatVolumesSpec(dup.dupNums))}</div>`
+                      : ""
+                  }
                   <input type="text" name="note_${i}" value="${esc(it.note)}" placeholder="Ghi chú (obi, bản in, tình trạng...)" class="qc-mini-in" />
                   ${
                     it.gifts && it.gifts.length
@@ -714,7 +909,7 @@ function openAiPasteConfirmModal(items, rawSourceText = "") {
         </div>
         <div class="field">
           <label>Ngày mua mặc định</label>
-          <input name="date" id="aiDateIn" type="date" value="${todayISO()}" />
+          <input name="date" id="aiDateIn" type="date" value="${esc(om?.orderDate || todayISO())}" />
         </div>
       </div>
 
@@ -772,7 +967,7 @@ function openAiPasteConfirmModal(items, rawSourceText = "") {
     }
 
     body.querySelector("#aiBackPasteBtn").addEventListener("click", () => {
-      openAiPasteModal(rawSourceText);
+      openAiPasteModal(rawSourceText, sourceMode);
     });
 
     const globalDiscEl = body.querySelector("#aiGlobalDiscIn");
@@ -880,6 +1075,137 @@ function openAiPasteConfirmModal(items, rawSourceText = "") {
       });
     }
 
+    // Engine chia ngược giá thực trả chuẩn từng cuốn (làm tròn bậc 500đ, bù sai số cuốn cuối để khớp tuyệt đối)
+    const orderBoxEl = body.querySelector("#orderAllocBox");
+    const orderSummaryEl = body.querySelector("#orderAllocSummary");
+    const orderFinalPaidEl = body.querySelector("#orderFinalPaidIn");
+    const orderShipFeeEl = body.querySelector("#orderShipFeeIn");
+    const orderIncShipEl = body.querySelector("#orderIncludeShipChk");
+    const orderReallocBtn = body.querySelector("#orderReallocBtn");
+    const showOrderAllocBtn = body.querySelector("#showOrderAllocBtn");
+    const allocatedLastVolDelta = new Map();
+
+    const updateOrderSummaryOnly = () => {
+      if (!orderSummaryEl) return;
+      let sumCover = 0;
+      let sumPaid = 0;
+      let sumVols = 0;
+      for (let i = 0; i < items.length; i++) {
+        const pickEl = body.querySelector(`#aipick_${i}`);
+        if (pickEl && !pickEl.checked) continue;
+        const volsRaw = body.querySelector(`[name="vols_${i}"]`)?.value || items[i].volSpec || "1";
+        const vCount = Math.max(1, parseVolumesSpec(volsRaw).length);
+        const cp = Math.max(0, Math.round(Number(body.querySelector(`#aicp_${i}`)?.value) || 0));
+        const ppRaw = String(body.querySelector(`#aipp_${i}`)?.value || "").trim();
+        const pp = ppRaw !== "" ? Math.max(0, Math.round(Number(ppRaw) || 0)) : Math.round(cp * (1 - getGlobalDisc() / 100));
+        sumCover += cp * vCount;
+        sumPaid += pp * vCount + (allocatedLastVolDelta.get(i) || 0);
+        sumVols += vCount;
+      }
+      const saved = Math.max(0, sumCover - sumPaid);
+      const savedPct = sumCover > 0 ? Math.round((saved / sumCover) * 1000) / 10 : 0;
+      orderSummaryEl.innerHTML =
+        `<span>${sumVols} cuốn</span> · Bìa <strong>${fmtMoney(sumCover)}</strong> · Thực trả <strong>${fmtMoney(sumPaid)}</strong>` +
+        (sumCover > 0 ? ` · Tiết kiệm <strong style="color:var(--forest, #2e7d32);">${fmtMoney(saved)} (${savedPct}%)</strong>` : "");
+    };
+
+    const reallocateOrderPrices = () => {
+      allocatedLastVolDelta.clear();
+      const finalPaid = Math.max(0, Math.round(Number(orderFinalPaidEl?.value) || 0));
+      const shipFee = Math.max(0, Math.round(Number(orderShipFeeEl?.value) || 0));
+      const incShip = Boolean(orderIncShipEl?.checked);
+      const targetTotal = Math.max(0, incShip ? finalPaid : finalPaid - shipFee);
+      if (targetTotal <= 0) {
+        updateOrderSummaryOnly();
+        return;
+      }
+      const rows = [];
+      let sumWeight = 0;
+      for (let i = 0; i < items.length; i++) {
+        const pickEl = body.querySelector(`#aipick_${i}`);
+        if (pickEl && !pickEl.checked) continue;
+        const volsRaw = body.querySelector(`[name="vols_${i}"]`)?.value || items[i].volSpec || "1";
+        const vCount = Math.max(1, parseVolumesSpec(volsRaw).length);
+        const cp = Math.max(0, Math.round(Number(body.querySelector(`#aicp_${i}`)?.value) || 0));
+        const unitW = items[i].listedPrice > 0 ? items[i].listedPrice : cp > 0 ? cp : 0;
+        const rowW = unitW * vCount;
+        rows.push({ idx: i, vCount, unitW, rowW });
+        sumWeight += rowW;
+      }
+      if (!rows.length) {
+        updateOrderSummaryOnly();
+        return;
+      }
+      const totalBooks = rows.reduce((a, r) => a + r.vCount, 0);
+      let runningSum = 0;
+      rows.forEach((r) => {
+        const sharePerBook = sumWeight > 0
+          ? (targetTotal * (r.unitW / sumWeight))
+          : (targetTotal / totalBooks);
+        const roundedUnit = Math.max(0, Math.round(sharePerBook / 500) * 500);
+        r.allocUnit = roundedUnit;
+        runningSum += roundedUnit * r.vCount;
+      });
+      const diff = targetTotal - runningSum;
+      const lastRow = rows[rows.length - 1];
+      if (lastRow && diff !== 0) {
+        if (lastRow.vCount === 1) {
+          lastRow.allocUnit = Math.max(0, lastRow.allocUnit + diff);
+        } else {
+          allocatedLastVolDelta.set(lastRow.idx, diff);
+        }
+      }
+      rows.forEach((r) => {
+        const ppEl = body.querySelector(`#aipp_${r.idx}`);
+        const ckEl = body.querySelector(`#aick_${r.idx}`);
+        const cpEl = body.querySelector(`#aicp_${r.idx}`);
+        if (ppEl) ppEl.value = String(r.allocUnit);
+        const cp = Math.max(0, Math.round(Number(cpEl?.value) || 0));
+        if (ckEl) {
+          if (cp > 0 && r.allocUnit <= cp) {
+            ckEl.value = String(Math.round(((cp - r.allocUnit) / cp) * 1000) / 10);
+          } else {
+            ckEl.value = "";
+          }
+        }
+        syncItemCkUI(r.idx);
+      });
+      updateOrderSummaryOnly();
+    };
+
+    if (showOrderAllocBtn && orderBoxEl) {
+      showOrderAllocBtn.addEventListener("click", () => {
+        orderBoxEl.style.display = "";
+        showOrderAllocBtn.style.display = "none";
+        updateOrderSummaryOnly();
+        orderFinalPaidEl?.focus();
+      });
+    }
+    if (orderFinalPaidEl) orderFinalPaidEl.addEventListener("input", reallocateOrderPrices);
+    if (orderShipFeeEl) orderShipFeeEl.addEventListener("input", reallocateOrderPrices);
+    if (orderIncShipEl) orderIncShipEl.addEventListener("change", reallocateOrderPrices);
+    if (orderReallocBtn) {
+      orderReallocBtn.addEventListener("click", () => {
+        SFX.filter();
+        reallocateOrderPrices();
+        showToast("Đã chia ngược giá thực trả khớp tổng đơn!");
+      });
+    }
+    for (let i = 0; i < items.length; i++) {
+      body.querySelector(`#aipick_${i}`)?.addEventListener("change", () => {
+        if (Number(orderFinalPaidEl?.value) > 0) reallocateOrderPrices();
+        else updateOrderSummaryOnly();
+      });
+      body.querySelector(`[name="vols_${i}"]`)?.addEventListener("input", () => {
+        if (Number(orderFinalPaidEl?.value) > 0) reallocateOrderPrices();
+        else updateOrderSummaryOnly();
+      });
+    }
+    if (hasOrderPanel) {
+      if (om?.finalPaid > 0) reallocateOrderPrices();
+      else updateOrderSummaryOnly();
+    }
+
     const aiDateEl = body.querySelector("#aiDateIn");
     let aiDateTouched = false;
     if (aiDateEl) aiDateEl.addEventListener("change", () => { aiDateTouched = true; });
@@ -904,9 +1230,13 @@ function openAiPasteConfirmModal(items, rawSourceText = "") {
         if (serId === "__new__" && !title) continue;
         const author = String(fd.get(`author_${i}`) || "").trim();
         const secName = String(fd.get(`sec_${i}`) || "Bản thường").trim() || "Bản thường";
-        const publisher = registerCustomPublisher(String(fd.get(`pub_${i}`) || "Khác"));
-        const rawDist = String(fd.get(`dist_${i}`) || "").trim();
-        const distributor = rawDist ? registerCustomDistributor(rawDist) : "";
+        const normSubmitPD = normalizePublisherDistributor(
+          String(fd.get(`pub_${i}`) || "Khác"),
+          String(fd.get(`dist_${i}`) || "").trim(),
+          "Khác"
+        );
+        const publisher = registerCustomPublisher(normSubmitPD.publisher || "Khác");
+        const distributor = normSubmitPD.distributor ? registerCustomDistributor(normSubmitPD.distributor) : "";
         const category = normalizeBookCategory(String(fd.get(`cat_${i}`) || orig.category || "Truyện"));
         const status = normalizeStatusVal(String(fd.get(`status_${i}`) || orig.status || "Đang theo"));
         const totalVolumes = Math.max(0, Math.round(Number(fd.get(`tot_${i}`)) || 0));
@@ -935,6 +1265,7 @@ function openAiPasteConfirmModal(items, rawSourceText = "") {
           coverPrice,
           paidPrice,
           itemDisc,
+          lastVolDelta: allocatedLastVolDelta.get(i) || 0,
           note,
         });
       }
@@ -994,19 +1325,22 @@ function openAiPasteConfirmModal(items, rawSourceText = "") {
         sec.volumes = sec.volumes || [];
         const existingSet = new Set(sec.volumes.map((v) => Number(v.number)));
 
-        it.volNums.forEach((num) => {
+        it.volNums.forEach((num, vIdx) => {
           if (skipDup && existingSet.has(num)) {
             skippedVols++;
             return;
           }
           const det = it.orig.volDetails?.get(num);
           const vCp = det && det.coverPrice > 0 ? det.coverPrice : it.coverPrice;
-          const vPp =
+          let vPp =
             det && det.paidPrice > 0
               ? det.paidPrice
               : det && det.coverPrice > 0
               ? Math.round(det.coverPrice * (1 - (it.itemDisc ?? disc) / 100))
               : it.paidPrice;
+          if (vIdx === it.volNums.length - 1 && it.lastVolDelta) {
+            vPp = Math.max(0, vPp + it.lastVolDelta);
+          }
           const vDate = (det && det.date) || itemDate;
           sec.volumes.push({
             id: uid(),
@@ -1373,8 +1707,12 @@ async function openManualPinForm(editId = null) {
       <div class="field">
         <label>Chọn ảnh bộ truyện có sẵn (hoặc Kèo mới)</label>
         <input type="hidden" name="linkedSeriesId" id="pinSeriesSel" value="${esc(initSeriesId)}" />
+        <div class="search-wrap cov-strip-search-wrap">
+          <svg class="search-ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.65" y2="16.65"/></svg>
+          <input type="search" class="search-input cov-strip-search" id="pinSeriesSearchIn" placeholder="Tìm nhanh tên truyện..." autocomplete="off" />
+        </div>
         <div class="pin-cover-strip" id="pinCoverStrip">
-          <button type="button" class="pin-cov-item ${initSeriesId === "__new__" ? "active" : ""}" data-pinsid="__new__">
+          <button type="button" class="pin-cov-item ${initSeriesId === "__new__" ? "active" : ""}" data-pinsid="__new__" data-cov-keep="1">
             <span class="pin-cov-box">+</span>
             <span class="pin-cov-lbl">Kèo mới</span>
           </button>
@@ -1382,8 +1720,9 @@ async function openManualPinForm(editId = null) {
             .map((s) => {
               const cSrc = resolveImg(s.cover);
               const isAct = s.id === initSeriesId;
+              const hay = normVN(`${s.title} ${s.aliases || ""} ${s.author || ""} ${s.publisher || ""}`);
               return `
-                <button type="button" class="pin-cov-item ${isAct ? "active" : ""}" data-pinsid="${esc(s.id)}" title="${esc(s.title)}">
+                <button type="button" class="pin-cov-item ${isAct ? "active" : ""}" data-pinsid="${esc(s.id)}" data-cov-hay="${esc(hay)}" title="${esc(s.title)}">
                   <span class="pin-cov-box">${
                     cSrc
                       ? `<img src="${esc(cSrc)}" alt="" loading="lazy" decoding="async" />`
@@ -1474,6 +1813,10 @@ async function openManualPinForm(editId = null) {
   openModal(existing ? "Sửa kèo săn" : "Thêm kèo săn / Wishlist", html, (body) => {
     const serSel = body.querySelector("#pinSeriesSel");
     const covStrip = body.querySelector("#pinCoverStrip");
+    const pinSearchIn = body.querySelector("#pinSeriesSearchIn");
+    if (typeof wireCoverStripSearch === "function") {
+      wireCoverStripSearch(pinSearchIn, covStrip);
+    }
     if (covStrip && serSel) {
       covStrip.addEventListener("click", (e) => {
         const itemBtn = e.target.closest("[data-pinsid]");
@@ -1699,8 +2042,12 @@ function openQuickImportFromNews(item) {
       <div class="field">
         <label>Chọn ảnh bộ có sẵn hoặc tạo mới</label>
         <input type="hidden" name="existingSeriesId" id="qiSeriesPick" value="${linkedSeries ? esc(linkedSeries.id) : "__custom__"}" />
+        <div class="search-wrap cov-strip-search-wrap">
+          <svg class="search-ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.65" y2="16.65"/></svg>
+          <input type="search" class="search-input cov-strip-search" id="qiSeriesSearchIn" placeholder="Tìm nhanh tên truyện..." autocomplete="off" />
+        </div>
         <div class="pin-cover-strip" id="qiCoverStrip">
-          <button type="button" class="pin-cov-item ${!linkedSeries ? "active" : ""}" data-qisid="__custom__">
+          <button type="button" class="pin-cov-item ${!linkedSeries ? "active" : ""}" data-qisid="__custom__" data-cov-keep="1">
             <span class="pin-cov-box">+</span>
             <span class="pin-cov-lbl">Bộ mới</span>
           </button>
@@ -1708,8 +2055,9 @@ function openQuickImportFromNews(item) {
             .map((s) => {
               const cSrc = resolveImg(s.cover);
               const isAct = linkedSeries && s.id === linkedSeries.id;
+              const hay = normVN(`${s.title} ${s.aliases || ""} ${s.author || ""} ${s.publisher || ""}`);
               return `
-                <button type="button" class="pin-cov-item ${isAct ? "active" : ""}" data-qisid="${esc(s.id)}" title="${esc(s.title)}">
+                <button type="button" class="pin-cov-item ${isAct ? "active" : ""}" data-qisid="${esc(s.id)}" data-cov-hay="${esc(hay)}" title="${esc(s.title)}">
                   <span class="pin-cov-box">${
                     cSrc
                       ? `<img src="${esc(cSrc)}" alt="" loading="lazy" decoding="async" />`
@@ -1810,6 +2158,10 @@ function openQuickImportFromNews(item) {
     toggleExtra();
 
     const qiStrip = body.querySelector("#qiCoverStrip");
+    const qiSearchIn = body.querySelector("#qiSeriesSearchIn");
+    if (typeof wireCoverStripSearch === "function") {
+      wireCoverStripSearch(qiSearchIn, qiStrip);
+    }
     const syncQiSeriesPick = (sid, focusCustom = false) => {
       seriesPick.value = sid;
       const sObj = sid !== "__custom__" ? state.series.find((x) => x.id === sid) : null;
@@ -2944,11 +3296,16 @@ function openSettingsModal(initialTab = null) {
       <div class="form-grid" data-spane="data" style="${tab === "data" ? "" : "display:none;"}">
         <div class="panel-title">Bộ nhớ & Sao lưu iPhone</div>
         <div class="boxset-hint mono" id="storageHealthBox">Đang kiểm tra dung lượng...</div>
-        <div class="small-muted">Dữ liệu lưu trên <strong>IndexedDB</strong> (chống tràn 5MB Safari) và tự chống trùng ảnh. Nên xuất 1 file sao lưu vào iCloud Drive mỗi tháng.</div>
+        <div class="qc-status-box err" id="iosItpWarnBox" style="display:none; font-size:12px;">
+          ⚠ Đang mở trên tab Safari thường — iOS ITP có thể tự dọn IndexedDB nếu 7 ngày không mở. Hãy dùng nút <strong>Chia sẻ → Thêm vào MH chính</strong> và mở từ icon app!
+        </div>
+        <div class="small-muted">Dữ liệu lưu trên <strong>IndexedDB</strong> (có Persistent Storage & Thumbnail WebP 2 độ phân giải). Nên sao lưu định kỳ mỗi 14 ngày.</div>
         <div class="small-muted mono" id="lastBackupMeta"></div>
         <div style="display:flex; flex-wrap:wrap; gap:8px;">
-          <button class="btn btn-sm btn-primary" id="exportJsonBtn">Lưu iCloud / Xuất .json</button>
-          <button class="btn btn-sm" id="optimizeImgsBtn" title="Tối ưu ảnh về chuẩn 760×1140 WebP/JPEG 85%">Tối ưu ảnh</button>
+          <button class="btn btn-sm btn-primary" id="exportJsonBtn">Lưu đầy đủ (kèm ảnh)</button>
+          <button class="btn btn-sm" id="exportLightJsonBtn" title="File siêu nhẹ chỉ vài trăm KB, lưu iCloud trong 1 giây">Backup nhanh (chỉ chữ)</button>
+          <button class="btn btn-sm" id="optimizeImgsBtn" title="Nén ảnh nặng + tạo Thumbnail WebP 260px cho kệ mượt">Tối ưu ảnh & Thumb</button>
+          <button class="btn btn-sm btn-danger" id="cancelOptimizeBtn" style="display:none;">Hủy nén</button>
           <button class="btn btn-sm" id="importJsonBtn">Nhập file (.json)</button>
           <button class="btn btn-sm" id="recoverShadowBtn">Khôi phục bản chữ</button>
         </div>
@@ -3498,10 +3855,17 @@ function openSettingsModal(initialTab = null) {
       const healthEl = body.querySelector("#storageHealthBox");
       if (!healthEl || !healthEl.isConnected) return;
       const imgCount = collectReferencedImgKeys(state).size;
-      const bytes = await estimateStateBytesAsync(state);
+      const [bytes, sh] = await Promise.all([
+        estimateStateBytesAsync(state),
+        typeof getStorageHealthDetails === "function" ? getStorageHealthDetails() : Promise.resolve({ persisted: null, usage: 0, quota: 0, isIosRegularTab: false }),
+      ]);
       if (!healthEl.isConnected) return;
       const mb = (bytes / (1024 * 1024)).toFixed(2);
-      healthEl.textContent = `Kho lưu: ${storageEngine} · Đang dùng ${mb} MB (${imgCount} ảnh riêng biệt · RAM cache ${imgBlobUrlCache.size})${_shadowWriteFailed ? " · ⚠ Bản chữ dự phòng bị đầy bộ nhớ đệm" : ""}`;
+      const persistTxt = sh.persisted === true ? "Persistent: Đã bật" : sh.persisted === false ? "Persistent: Chưa bật" : "Persistent: --";
+      const quotaTxt = sh.quota > 0 ? ` · Hạn mức ${(sh.usage / (1024 * 1024)).toFixed(1)}/${(sh.quota / (1024 * 1024)).toFixed(0)} MB` : "";
+      healthEl.textContent = `Kho lưu: ${storageEngine} · ${mb} MB (${imgCount} ảnh · RAM ${imgBlobUrlCache.size} + ${imgThumbBlobUrlCache.size} thumb) · ${persistTxt}${quotaTxt}${_shadowWriteFailed ? " · ⚠ Bản chữ dự phòng đầy" : ""}`;
+      const itpWarn = body.querySelector("#iosItpWarnBox");
+      if (itpWarn) itpWarn.style.display = sh.isIosRegularTab ? "block" : "none";
     };
     refreshStorageHealthBox();
     const setUndoBtn = body.querySelector("#settingsUndoBtn");
@@ -3550,7 +3914,9 @@ function openSettingsModal(initialTab = null) {
       const blob = new Blob(parts, { type: "application/json" });
 
       state.lastBackupAt = new Date().toLocaleString("vi-VN", { hour12: false });
+      state.lastBackupTs = Date.now();
       saveState();
+      if (typeof updateSettingsBackupDot === "function") updateSettingsBackupDot();
       if (lastBkEl) lastBkEl.textContent = `Lần sao lưu gần nhất: ${state.lastBackupAt}`;
 
       // Ưu tiên bảng Chia sẻ gốc trên iPhone để lưu thẳng vào iCloud Drive / Tệp
@@ -3586,6 +3952,49 @@ function openSettingsModal(initialTab = null) {
       }
     });
 
+    body.querySelector("#exportLightJsonBtn")?.addEventListener("click", async () => {
+      try {
+        const fileName = `tusach-meta-${todayISO()}.json`;
+        const metaOnly = {
+          ...state,
+          images: {},
+          cloudUrl: "",
+          cloudAnonKey: "",
+          __tusach_meta_only: 1,
+        };
+        const blob = new Blob([JSON.stringify(metaOnly, null, 2)], { type: "application/json" });
+        state.lastBackupAt = new Date().toLocaleString("vi-VN", { hour12: false });
+        state.lastBackupTs = Date.now();
+        saveState();
+        if (typeof updateSettingsBackupDot === "function") updateSettingsBackupDot();
+        if (lastBkEl) lastBkEl.textContent = `Lần sao lưu gần nhất: ${state.lastBackupAt}`;
+        try {
+          const file = new File([blob], fileName, { type: "application/json" });
+          if (navigator.canShare && navigator.canShare({ files: [file] })) {
+            await navigator.share({ title: "Backup nhẹ Tủ Sách", files: [file] });
+            SFX.success();
+            showToast("Đã mở bảng chia sẻ lưu file Backup nhẹ.");
+            return;
+          }
+        } catch (err) {
+          if (err && err.name === "AbortError") return;
+        }
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = fileName;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 15000);
+        SFX.success();
+        showToast("Đã xuất Backup nhanh (.json chỉ chữ, siêu nhẹ)!");
+      } catch (err) {
+        SFX.error();
+        showToast("Lỗi xuất Backup nhanh: " + (err?.message || "Thử lại sau."));
+      }
+    });
+
     body.querySelector("#recoverShadowBtn").addEventListener("click", async () => {
       const sh = readTextOnlyShadow();
       if (!sh || !Array.isArray(sh.series) || !sh.series.length) {
@@ -3612,26 +4021,48 @@ function openSettingsModal(initialTab = null) {
     });
     body.querySelector("#optimizeImgsBtn")?.addEventListener("click", async (ev) => {
       const btn = ev.currentTarget;
+      const cancelBtn = body.querySelector("#cancelOptimizeBtn");
+      const ctrl = { cancelled: false };
       btn.disabled = true;
+      if (cancelBtn) {
+        cancelBtn.style.display = "";
+        cancelBtn.onclick = () => {
+          ctrl.cancelled = true;
+          cancelBtn.textContent = "Đang dừng...";
+        };
+      }
       const beforeMB = ((await estimateStateBytesAsync(state)) / (1024 * 1024)).toFixed(1);
-      btn.textContent = "Đang nén...";
+      btn.textContent = "Đang tối ưu...";
       try {
-        const res = await optimizeAllImagesInState(state, (cur, tot) => {
-          if (btn.isConnected) btn.textContent = `Nén ${cur}/${tot}...`;
-        });
+        const res = await optimizeAllImagesInState(
+          state,
+          (cur, tot) => {
+            if (btn.isConnected) btn.textContent = `Tối ưu ${cur}/${tot}...`;
+          },
+          ctrl
+        );
         saveState();
         renderAll();
         await refreshStorageHealthBox();
         const afterMB = ((await estimateStateBytesAsync(state)) / (1024 * 1024)).toFixed(1);
         SFX.success();
-        showToast(`Đã nén ${res.optimizedCount}/${res.total} ảnh: ${beforeMB} MB → ${afterMB} MB!`, { duration: 4500 });
+        showToast(
+          (res.cancelled ? "Đã dừng giữa chừng · " : "") +
+            `Nén ${res.optimizedCount} ảnh, tạo ${res.thumbsCreated || 0} thumb WebP (${beforeMB} MB → ${afterMB} MB)!`,
+          { duration: 4800 }
+        );
       } catch (err) {
         SFX.error();
         showToast("Lỗi tối ưu ảnh: " + (err?.message || "Thử lại sau."));
       } finally {
         if (btn.isConnected) {
           btn.disabled = false;
-          btn.textContent = "Tối ưu ảnh";
+          btn.textContent = "Tối ưu ảnh & Thumb";
+        }
+        if (cancelBtn && cancelBtn.isConnected) {
+          cancelBtn.style.display = "none";
+          cancelBtn.textContent = "Hủy nén";
+          cancelBtn.onclick = null;
         }
       }
     });
@@ -3819,21 +4250,26 @@ function recompressDataUrl(dataUrl, maxW = 760, maxH = 1140, quality = 0.85) {
   });
 }
 
-async function optimizeAllImagesInState(targetState, onProgress = null) {
+async function optimizeAllImagesInState(targetState, onProgress = null, cancelCtrl = null) {
   compactImagesInState(targetState);
   const pool = targetState.images || (targetState.images = {});
   const keys = [...collectReferencedImgKeys(targetState)];
   const keyRemap = new Map();
   let optimizedCount = 0;
+  let thumbsCreated = 0;
   const isLiveState = targetState === state;
+  const topKeys = isLiveState ? collectTopLevelImgKeys(targetState) : new Set();
 
   for (let i = 0; i < keys.length; i++) {
+    if (cancelCtrl && cancelCtrl.cancelled) break;
     const k = keys[i];
     if (typeof onProgress === "function") onProgress(i + 1, keys.length);
     const orig = pool[k] || (isLiveState ? await getImageDataUrlAsync(k) : "");
+    let activeKey = k;
+    let activeData = orig;
     if (orig) imgByteSizeMap.set(k, orig.length);
     if (orig && orig.length >= 180000) {
-      const nextUrl = await recompressDataUrl(orig, 760, 1140, 0.85);
+      const nextUrl = await recompressDataUrl(orig, 960, 1440, 0.85);
       if (nextUrl.length < orig.length) {
         const newKey = hashStringFast(nextUrl);
         imgByteSizeMap.set(newKey, nextUrl.length);
@@ -3853,13 +4289,31 @@ async function optimizeAllImagesInState(targetState, onProgress = null) {
           savedIdbImgKeys.delete(newKey);
         }
         if (newKey !== k) keyRemap.set(k, newKey);
+        activeKey = newKey;
+        activeData = nextUrl;
         optimizedCount++;
         savedIdbImgKeys.delete(k);
         invalidateImgBlobCache(k);
-        if (isLiveState && collectTopLevelImgKeys(targetState).has(k)) {
+        if (isLiveState && topKeys.has(k)) {
           cacheBlobUrlForKey(newKey, nextUrl);
         }
       }
+    }
+    if (isLiveState && activeData && topKeys.has(k) && typeof generateThumbDataUrl === "function") {
+      try {
+        const hasTh = await idbGet("th:" + activeKey);
+        if (!hasTh) {
+          const thData = await generateThumbDataUrl(activeData, 260, 0.78);
+          if (thData) {
+            await idbSet("th:" + activeKey, thData);
+            setImgThumbBlobCache(activeKey, dataUrlToBlobUrl(thData));
+            thumbsCreated++;
+          }
+        }
+      } catch {}
+    }
+    if ((i + 1) % 8 === 0) {
+      await new Promise((r) => setTimeout(r, 40));
     }
   }
   if (keyRemap.size > 0) {
@@ -3884,7 +4338,7 @@ async function optimizeAllImagesInState(targetState, onProgress = null) {
     (targetState.pinned || []).forEach((p) => { p.image = remapRef(p.image); });
     compactImagesInState(targetState);
   }
-  return { total: keys.length, optimizedCount };
+  return { total: keys.length, optimizedCount, thumbsCreated, cancelled: Boolean(cancelCtrl && cancelCtrl.cancelled) };
 }
 
 // Đọc file sao lưu NDJSON theo từng khúc 4MB và ghi thẳng ảnh từng lô 25 tấm xuống IndexedDB (không ôm hết RAM!)
@@ -4062,4 +4516,4 @@ document.getElementById("importFileInput").addEventListener("change", async (e) 
     showToast("File sao lưu không hợp lệ hoặc quá nặng với RAM trình duyệt.");
   }
 });
-/* tusach-tabs-extra-v72 */
+/* tusach-tabs-extra-v74 */

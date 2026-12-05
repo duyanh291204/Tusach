@@ -969,6 +969,7 @@ tabButtons.forEach((btn, idx) => {
     updateTabIndicator(idx);
     document.querySelectorAll(".view").forEach((v) => v.classList.toggle("active", v.id === `view-${tab}`));
     window.scrollTo({ top: 0, behavior: isRichFx() ? "smooth" : "auto" });
+    if (typeof trimNonTopLevelBlobCache === "function") trimNonTopLevelBlobCache();
     if (tab === "spending") {
       _dirtyTabs.spending = false;
       renderSpending(true);
@@ -1042,9 +1043,23 @@ if (booksFabBtn) {
 }
 if (booksFabBackdrop) booksFabBackdrop.addEventListener("click", closeBooksFab);
 
+document.getElementById("bookstoreCheckBtn")?.addEventListener("click", () => {
+  SFX.openBook();
+  openBookstoreCheckModal();
+});
+document.getElementById("bookstoreFabBtn")?.addEventListener("click", () => {
+  closeBooksFab();
+  SFX.openBook();
+  openBookstoreCheckModal();
+});
+document.getElementById("orderScanFabBtn")?.addEventListener("click", () => {
+  closeBooksFab();
+  SFX.openBook();
+  openAiPasteModal("", "order");
+});
 document.getElementById("quickCoverBtn").addEventListener("click", () => {
   closeBooksFab();
-  openAiPasteModal();
+  openAiPasteModal("", "shelf");
 });
 document.getElementById("addSeriesBtn").addEventListener("click", () => {
   closeBooksFab();
@@ -1433,6 +1448,8 @@ async function initApp() {
     }
     updateUndoBtnUI();
     if (typeof updateCloudIndicatorDot === "function") updateCloudIndicatorDot();
+    if (typeof requestPersistentStorageSafe === "function") requestPersistentStorageSafe();
+    if (typeof updateSettingsBackupDot === "function") updateSettingsBackupDot();
     renderAll();
     setTimeout(pruneOrphanIdbImages, 8000);
     setTimeout(() => {
@@ -1510,17 +1527,60 @@ document.addEventListener(
   { passive: false }
 );
 
+function updateSettingsBackupDot() {
+  const dot = document.getElementById("settingsBackupDot");
+  if (!dot) return;
+  const overdue = typeof isBackupOverdue === "function" && isBackupOverdue(14);
+  dot.classList.toggle("show", Boolean(overdue));
+}
+
+// Tự ẩn thanh điều hướng đáy + FAB gọn gàng khi bàn phím ảo mở trên điện thoại
+(function initKeyboardDockAutoHide() {
+  const setKbOpen = (on) => {
+    document.body.classList.toggle("kb-open", Boolean(on));
+  };
+  document.addEventListener("focusin", (e) => {
+    const t = e.target;
+    if (!t || !t.tagName) return;
+    const tag = t.tagName.toLowerCase();
+    if (tag === "input" || tag === "textarea" || t.isContentEditable) {
+      const type = (t.type || "").toLowerCase();
+      if (!["checkbox", "radio", "range", "button", "submit", "file", "color"].includes(type)) {
+        setKbOpen(true);
+      }
+    }
+  });
+  document.addEventListener("focusout", () => {
+    setTimeout(() => {
+      const ae = document.activeElement;
+      const tag = ae && ae.tagName ? ae.tagName.toLowerCase() : "";
+      if (tag !== "input" && tag !== "textarea" && !ae?.isContentEditable) {
+        setKbOpen(false);
+      }
+    }, 80);
+  });
+  if (window.visualViewport) {
+    let baseH = window.visualViewport.height;
+    window.visualViewport.addEventListener("resize", () => {
+      const h = window.visualViewport.height;
+      if (h > baseH) baseH = h;
+      if (baseH - h > 150) setKbOpen(true);
+      else if (baseH - h < 80) setKbOpen(false);
+    });
+  }
+})();
+
 // ============================
 // ĐĂNG KÝ SERVICE WORKER OFFLINE (NETWORK-FIRST: CÓ MẠNG LẤY BẢN MỚI, MẤT MẠNG DÙNG CACHE)
 // ============================
 if ("serviceWorker" in navigator && location.protocol.indexOf("http") === 0) {
   window.addEventListener("load", () => {
     navigator.serviceWorker
-      .register("./sw.js?v=72", { updateViaCache: "none" })
+      .register("./sw.js?v=74", { updateViaCache: "none" })
       .then((reg) => {
         try { reg.update(); } catch {}
       })
       .catch(() => {});
   });
 }
-/* tusach-cloud-app-v72 */
+/* tusach-cloud-app-v74 */

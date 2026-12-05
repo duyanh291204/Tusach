@@ -324,11 +324,12 @@ function renderBooks(opts = {}) {
         const vols = getAllSeriesVolumes(s);
         const secCount = (s.sections || []).length;
         const spent = vols.reduce((a, v) => a + (Number(v.paidPrice) || 0), 0);
-        const coverSrc = resolveImg(s.cover);
+        const coverRef = typeof s.cover === "string" && s.cover.startsWith("img:") ? s.cover.slice(4) : "";
+        const coverSrc = typeof resolveImgThumb === "function" ? resolveImgThumb(s.cover) : resolveImg(s.cover);
         const isFull = isSeriesFull(s);
         const badgeTxt = formatCoverBadgeText(s, vols);
         const coverHtml = coverSrc
-          ? `<img src="${esc(coverSrc)}" alt="${esc(s.title)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" />`
+          ? `<img src="${esc(coverSrc)}" ${coverRef ? `data-thumb-key="${esc(coverRef)}"` : ""} alt="${esc(s.title)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" />`
           : `<div class="typo-cover" style="border-left-color:${pubColorVar(s.publisher)}">
                <div class="typo-pub mono">${esc(s.publisher)}</div>
                <div class="typo-title">${esc(s.title)}</div>
@@ -351,6 +352,32 @@ function renderBooks(opts = {}) {
           </article>`;
       })
       .join("")}</div>`;
+    if (window._gridThumbObserver) {
+      try { window._gridThumbObserver.disconnect(); } catch {}
+      window._gridThumbObserver = null;
+    }
+    if (typeof IntersectionObserver === "function" && typeof ensureThumbForKeyAsync === "function") {
+      const gridImgs = [...container.querySelectorAll(".book-grid img[data-thumb-key]")];
+      if (gridImgs.length > 0) {
+        const gObs = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((en) => {
+              if (!en.isIntersecting) return;
+              const imgEl = en.target;
+              gObs.unobserve(imgEl);
+              const tKey = imgEl.dataset.thumbKey;
+              if (!tKey || imgThumbBlobUrlCache.has(tKey)) return;
+              ensureThumbForKeyAsync(tKey).then((thUrl) => {
+                if (thUrl && imgEl.isConnected) imgEl.src = thUrl;
+              });
+            });
+          },
+          { rootMargin: "500px 0px" }
+        );
+        window._gridThumbObserver = gObs;
+        gridImgs.forEach((im) => gObs.observe(im));
+      }
+    }
     if (savedScrollY !== null && savedScrollY > 0) {
       requestAnimationFrame(() => window.scrollTo(0, savedScrollY));
     }
@@ -615,7 +642,35 @@ function renderBooks(opts = {}) {
       });
     };
 
+    const dehydrateShelfUnit = (unitEl) => {
+      if (!unitEl || unitEl.dataset.hydrated !== "1") return;
+      unitEl.querySelectorAll(".sp-cover-full img").forEach((imEl) => {
+        if (imEl.src && !imEl.dataset.pausedSrc) {
+          imEl.dataset.pausedSrc = imEl.src;
+          imEl.removeAttribute("src");
+          imEl.style.visibility = "hidden";
+        }
+      });
+    };
+
+    const rehydrateShelfUnit = (unitEl) => {
+      if (!unitEl) return;
+      if (unitEl.dataset.hydrated !== "1") {
+        hydrateShelfUnit(unitEl);
+        return;
+      }
+      unitEl.querySelectorAll(".sp-cover-full img[data-paused-src]").forEach((imEl) => {
+        const ps = imEl.dataset.pausedSrc;
+        delete imEl.dataset.pausedSrc;
+        if (ps) {
+          imEl.src = ps;
+          imEl.style.visibility = "";
+        }
+      });
+    };
+
     const shelfUnits = [...container.querySelectorAll(".shelf-unit")];
+    const useVirtualDetach = shelfUnits.length > 6;
     if (typeof IntersectionObserver === "function" && shelfUnits.length > 3) {
       const obs = new IntersectionObserver(
         (entries) => {
@@ -625,12 +680,14 @@ function renderBooks(opts = {}) {
           }
           entries.forEach((en) => {
             if (en.isIntersecting) {
-              obs.unobserve(en.target);
-              hydrateShelfUnit(en.target);
+              rehydrateShelfUnit(en.target);
+              if (!useVirtualDetach) obs.unobserve(en.target);
+            } else if (useVirtualDetach) {
+              dehydrateShelfUnit(en.target);
             }
           });
         },
-        { rootMargin: "700px 0px" }
+        { rootMargin: useVirtualDetach ? "900px 0px" : "700px 0px" }
       );
       window._shelfUnitObserver = obs;
       shelfUnits.forEach((u) => obs.observe(u));
@@ -1710,6 +1767,27 @@ async function openSeriesDetail(seriesId) {
 
   const seriesCoverSrc = resolveImg(s.cover);
   const fbRgb = pubFallbackRGB(s.publisher);
+  const linkedGiftGroup = typeof findLinkedGiftGroupForSeries === "function" ? findLinkedGiftGroupForSeries(s) : null;
+  const linkedGiftStats = linkedGiftGroup ? getGroupGiftStats(linkedGiftGroup) : null;
+  const linkedGiftPins =
+    linkedGiftGroup && typeof getPinnedGiftHuntsForGroup === "function"
+      ? getPinnedGiftHuntsForGroup(linkedGiftGroup).length
+      : 0;
+  const giftCrossLinkHtml = linkedGiftGroup
+    ? `<button type="button" class="btn btn-sm cross-link-btn" id="openLinkedGiftsBtn">
+         <span class="cross-link-main">
+           <svg viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13"/><path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5C11 3 12 8 12 8s1-5 4.5-5a2.5 2.5 0 0 1 0 5"/></svg>
+           <span>Xem ${linkedGiftStats.qty} quà của bộ này${linkedGiftPins ? ` (+${linkedGiftPins} đang săn)` : ""}</span>
+         </span>
+         <span class="cross-link-arrow">→</span>
+       </button>`
+    : `<button type="button" class="btn btn-sm cross-link-btn is-create" id="createLinkedGiftsBtn">
+         <span class="cross-link-main">
+           <svg viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13"/><path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5C11 3 12 8 12 8s1-5 4.5-5a2.5 2.5 0 0 1 0 5"/></svg>
+           <span>+ Thêm quà cho bộ này</span>
+         </span>
+         <span class="cross-link-arrow">→</span>
+       </button>`;
 
   const html = `
     <div class="ambient-hero" id="seriesAmbientHero" style="--amb-rgb:${fbRgb.join(",")}">
@@ -1773,6 +1851,7 @@ async function openSeriesDetail(seriesId) {
         </div>
       </div>
       ${s.note ? `<div class="small-muted concave-subbox" style="margin-top:8px; padding:7px 9px;">${esc(s.note)}</div>` : ""}
+      ${giftCrossLinkHtml}
     </div>
 
     <div class="divider"></div>
@@ -1844,6 +1923,20 @@ async function openSeriesDetail(seriesId) {
           })
         );
       }
+    }
+    const openLinkedGiftsBtn = body.querySelector("#openLinkedGiftsBtn");
+    if (openLinkedGiftsBtn && linkedGiftGroup) {
+      openLinkedGiftsBtn.addEventListener("click", () => {
+        SFX.openBook();
+        openGiftGroupDetail(linkedGiftGroup.id);
+      });
+    }
+    const createLinkedGiftsBtn = body.querySelector("#createLinkedGiftsBtn");
+    if (createLinkedGiftsBtn) {
+      createLinkedGiftsBtn.addEventListener("click", () => {
+        SFX.openBook();
+        openGiftGroupForm(null, seriesId);
+      });
     }
     body.querySelector("#addSectionBtn").addEventListener("click", () => openSectionForm(seriesId));
     const emptyBtn = body.querySelector("#emptyCreateSecBtn");
@@ -4179,4 +4272,237 @@ function openImageLightbox(imgSrc, caption, onBack = null, opts = null) {
     }
   });
 }
-/* tusach-books-v72 */
+
+// ============================
+// BẢNG "ĐI NHÀ SÁCH" — CHECK NHANH 3 GIÂY (ĐANG THEO · TẬP MỚI NHẤT · TẬP THIẾU)
+// ============================
+function collectBookstoreCheckItems() {
+  const out = [];
+  (state.series || []).forEach((s) => {
+    const secs = s.sections || [];
+    const allVols = getAllSeriesVolumes(s);
+    const normalSecs = secs.filter((sec) => !isSpecialSection(sec));
+    const normalVols = normalSecs.flatMap((sec) => sec.volumes || []);
+    const primarySec = normalSecs[0] || secs[0] || null;
+
+    // Tập mới nhất đang có ưu tiên tính trên các mục bản thường (nếu không có thì tính trên toàn bộ)
+    const refVols = normalVols.length ? normalVols : allVols;
+    let maxVol = null;
+    for (let i = 0; i < refVols.length; i++) {
+      const n = Number(refVols[i].number);
+      if (Number.isFinite(n) && (maxVol === null || n > maxVol)) maxVol = n;
+    }
+
+    // Gom toàn bộ tập thiếu trên các mục bản thường
+    const missSet = new Set();
+    normalSecs.forEach((sec) => {
+      findMissingVolumes(sec.volumes || []).forEach((n) => missSet.add(n));
+    });
+    const missing = [...missSet].sort((a, b) => a - b);
+
+    const isFull = isSeriesFull(s);
+    const isOngoing = (s.status || "Đang theo") === "Đang theo" && !isFull;
+    const nextVol = maxVol !== null ? Math.floor(maxVol) + 1 : 1;
+
+    out.push({
+      series: s,
+      primarySec,
+      isOngoing,
+      isFull,
+      totalOwned: allVols.length,
+      maxVol,
+      nextVol,
+      missing,
+      searchHay: normVN(`${s.title} ${s.aliases || ""} ${s.author || ""} ${s.publisher || ""} ${s.distributor || ""}`),
+    });
+  });
+
+  out.sort((a, b) => VI_COLLATOR.compare(a.series.title || "", b.series.title || ""));
+  return out;
+}
+
+function openBookstoreCheckModal(initialTab = "ongoing") {
+  const allItems = collectBookstoreCheckItems();
+  const ongoingItems = allItems.filter((x) => x.isOngoing);
+  const missingItems = allItems.filter((x) => x.missing.length > 0);
+  let activeTab = initialTab === "missing" && missingItems.length ? "missing" : "ongoing";
+  let activePub = "Tất cả";
+  let searchQ = "";
+
+  const html = `
+    <div class="form-grid" style="gap:9px;">
+      <div class="scope-switch" id="bsTabSwitch" style="margin-bottom:0;">
+        <button type="button" class="${activeTab === "ongoing" ? "active" : ""}" data-bstab="ongoing">Đang theo <span class="mono">(${ongoingItems.length})</span></button>
+        <button type="button" class="${activeTab === "missing" ? "active" : ""}" data-bstab="missing">Đang thiếu <span class="mono">(${missingItems.length})</span></button>
+      </div>
+
+      <div class="search-wrap">
+        <svg class="search-ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.65" y2="16.65"/></svg>
+        <input type="search" class="search-input cov-strip-search" id="bsSearchInput" placeholder="Gõ nhanh tên truyện đang cầm trên tay..." autocomplete="off" />
+      </div>
+
+      <div class="chip-row" id="bsPubChips" style="margin-bottom:0;"></div>
+
+      <div class="small-muted mono" id="bsStatusLine" style="display:flex; justify-content:space-between; align-items:center; gap:6px;"></div>
+
+      <div class="bs-list" id="bsListContainer"></div>
+    </div>`;
+
+  openModal("Đi nhà sách — Check 3s", html, (body) => {
+    const tabSw = body.querySelector("#bsTabSwitch");
+    const searchIn = body.querySelector("#bsSearchInput");
+    const pubRow = body.querySelector("#bsPubChips");
+    const statusLine = body.querySelector("#bsStatusLine");
+    const listEl = body.querySelector("#bsListContainer");
+
+    const getBaseList = () => (activeTab === "missing" ? missingItems : ongoingItems);
+
+    const renderPubChips = () => {
+      const base = getBaseList();
+      const pubCounts = new Map();
+      base.forEach((it) => {
+        const p = findCanonicalPublisher(it.series.publisher);
+        pubCounts.set(p, (pubCounts.get(p) || 0) + 1);
+      });
+      const pubs = [...pubCounts.entries()].sort((a, b) => b[1] - a[1] || VI_COLLATOR.compare(a[0], b[0]));
+      if (activePub !== "Tất cả" && !pubCounts.has(activePub)) activePub = "Tất cả";
+      if (pubs.length <= 1) {
+        pubRow.style.display = "none";
+        return;
+      }
+      pubRow.style.display = "flex";
+      pubRow.innerHTML =
+        `<button type="button" class="chip ${activePub === "Tất cả" ? "active" : ""}" data-bspub="Tất cả">Mọi NXB</button>` +
+        pubs
+          .map(
+            ([p, cnt]) =>
+              `<button type="button" class="chip ${activePub === p ? "active" : ""}" data-bspub="${esc(p)}">${esc(p)} <span class="mono" style="opacity:0.75;">(${cnt})</span></button>`
+          )
+          .join("");
+    };
+
+    const renderRows = () => {
+      const base = getBaseList();
+      const q = normVN(searchQ);
+      const qComp = q.replace(/\s+/g, "");
+      const filtered = base.filter((it) => {
+        if (activePub !== "Tất cả" && findCanonicalPublisher(it.series.publisher) !== activePub) return false;
+        if (q) {
+          const hayComp = it.searchHay.replace(/\s+/g, "");
+          if (!it.searchHay.includes(q) && !(qComp.length >= 2 && hayComp.includes(qComp))) return false;
+        }
+        return true;
+      });
+
+      const totalMissInView = filtered.reduce((a, x) => a + x.missing.length, 0);
+      statusLine.innerHTML = `<span>${filtered.length} bộ${totalMissInView ? ` · ${totalMissInView} tập thiếu` : ""}</span><span>Chạm bộ để mở · +T để thêm</span>`;
+
+      if (!filtered.length) {
+        listEl.innerHTML = `
+          <div class="empty" style="padding:20px 14px;">
+            <div class="empty-title" style="font-size:13px;">${
+              q || activePub !== "Tất cả"
+                ? "Không có bộ nào khớp bộ lọc"
+                : activeTab === "missing"
+                ? "Không có bộ nào bị thiếu tập ở giữa!"
+                : "Chưa có bộ nào ở trạng thái Đang theo"
+            }</div>
+            <div class="empty-desc" style="margin-bottom:0;">${
+              q
+                ? "Thử gõ từ khóa ngắn hơn hoặc bỏ dấu."
+                : activeTab === "ongoing"
+                ? "Các bộ có trạng thái 'Đang theo' (chưa FULL) sẽ tự hiện ở đây để check nhanh khi đi nhà sách."
+                : "Tất cả các bộ trong tủ đều liền mạch số tập!"
+            }</div>
+          </div>`;
+        return;
+      }
+
+      listEl.innerHTML = filtered
+        .map((it) => {
+          const s = it.series;
+          const covSrc = resolveImg(s.cover);
+          const missTxt = it.missing.length
+            ? it.missing.length <= 6
+              ? it.missing.join(", ")
+              : `${it.missing.slice(0, 5).join(", ")}… (+${it.missing.length - 5})`
+            : "";
+          const subStatusHtml = it.missing.length
+            ? `<div class="bs-missing-line mono">Thiếu: <strong>${esc(missTxt)}</strong></div>`
+            : it.maxVol !== null
+            ? `<div class="bs-ok-line mono">Đủ mạch đến T.${esc(it.maxVol)} ✓</div>`
+            : `<div class="small-muted" style="font-size:11px;">Chưa có tập nào</div>`;
+          const maxLabel = it.maxVol !== null ? `T.${it.maxVol}` : "0 tập";
+          const pubLine = `${s.publisher || "Khác"}${s.distributor ? ` · ${s.distributor}` : ""} · ${it.totalOwned} tập${
+            Number(s.totalVolumes) > 1 ? `/${Math.round(Number(s.totalVolumes))}` : ""
+          }`;
+          return `
+            <div class="bs-row" data-bs-open="${esc(s.id)}">
+              <div class="bs-cover" style="${covSrc ? "" : `border-left:3px solid ${pubColorVar(s.publisher)}`}">
+                ${
+                  covSrc
+                    ? `<img src="${esc(covSrc)}" alt="" loading="lazy" decoding="async" />`
+                    : `<span class="mono">${esc((s.title || "?").slice(0, 2).toUpperCase())}</span>`
+                }
+              </div>
+              <div class="bs-main">
+                <div class="bs-title">${esc(s.title)}</div>
+                <div class="bs-meta">${esc(pubLine)}</div>
+                ${subStatusHtml}
+              </div>
+              <div class="bs-right">
+                <div class="bs-latest mono" title="Tập mới nhất đang có">${esc(maxLabel)}</div>
+                <button type="button" class="btn btn-sm btn-primary bs-quick-btn mono" data-bs-add="${esc(s.id)}::${esc(it.primarySec ? it.primarySec.id : "")}::${esc(it.nextVol)}" title="Thêm nhanh Tập ${esc(it.nextVol)}">+ T.${esc(it.nextVol)}</button>
+              </div>
+            </div>`;
+        })
+        .join("");
+    };
+
+    tabSw.addEventListener("click", (e) => {
+      const btn = e.target.closest("button[data-bstab]");
+      if (!btn || btn.dataset.bstab === activeTab) return;
+      activeTab = btn.dataset.bstab;
+      tabSw.querySelectorAll("button").forEach((b) => b.classList.toggle("active", b === btn));
+      SFX.filter();
+      renderPubChips();
+      renderRows();
+    });
+
+    pubRow.addEventListener("click", (e) => {
+      const chip = e.target.closest("button[data-bspub]");
+      if (!chip) return;
+      activePub = chip.dataset.bspub;
+      pubRow.querySelectorAll(".chip").forEach((c) => c.classList.toggle("active", c === chip));
+      SFX.filter();
+      renderRows();
+    });
+
+    searchIn.addEventListener("input", () => {
+      searchQ = searchIn.value || "";
+      renderRows();
+    });
+
+    listEl.addEventListener("click", (e) => {
+      const addBtn = e.target.closest("[data-bs-add]");
+      if (addBtn) {
+        e.stopPropagation();
+        const [sid, secId, nextStr] = addBtn.dataset.bsAdd.split("::");
+        SFX.openBook();
+        if (secId) openVolumeForm(sid, secId, null, Number(nextStr) || 1);
+        else openSeriesDetail(sid);
+        return;
+      }
+      const row = e.target.closest("[data-bs-open]");
+      if (row) {
+        SFX.openBook();
+        openSeriesDetail(row.dataset.bsOpen);
+      }
+    });
+
+    renderPubChips();
+    renderRows();
+  });
+}
+
+/* tusach-books-v74 */

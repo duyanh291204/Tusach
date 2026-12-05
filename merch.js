@@ -2653,6 +2653,24 @@ function findLinkedSeriesForGiftGroup(g) {
   }) || null;
 }
 
+function findLinkedGiftGroupForSeries(s) {
+  if (!s || !s.title) return null;
+  const sNorm = normVN(s.title);
+  const sComp = sNorm.replace(/\s+/g, "");
+  const aliasNorms = (s.aliases || "")
+    .split(",")
+    .map((a) => normVN(a))
+    .filter(Boolean);
+  let hit = (state.giftGroups || []).find((g) => {
+    const gNorm = normVN(g.title);
+    const gComp = gNorm.replace(/\s+/g, "");
+    if (gNorm === sNorm || gComp === sComp) return true;
+    return aliasNorms.some((a) => a === gNorm || a.replace(/\s+/g, "") === gComp);
+  });
+  if (hit) return hit;
+  return (state.giftGroups || []).find((g) => findLinkedSeriesForGiftGroup(g)?.id === s.id) || null;
+}
+
 function getGiftGroupCoverSrc(g) {
   if (!g) return "";
   if (g.customCover) {
@@ -3479,16 +3497,20 @@ function renderMerch() {
 }
 
 // Tạo / Sửa đầu Truyện tranh / Sách có quà
-async function openGiftGroupForm(groupId = null) {
+async function openGiftGroupForm(groupId = null, prefillSeriesId = null) {
   const modalTok = claimModalOpenToken();
   const g = groupId ? state.giftGroups.find((x) => x.id === groupId) : null;
+  const prefillS = !g && prefillSeriesId ? (state.series || []).find((x) => x.id === prefillSeriesId) : null;
   if (g) {
     const linked = findLinkedSeriesForGiftGroup(g);
     await ensureImgKeysLoaded([g.cover, linked?.cover]);
     if (!isModalOpenTokenCurrent(modalTok)) return;
+  } else if (prefillS?.cover) {
+    await ensureImgKeysLoaded([prefillS.cover]);
+    if (!isModalOpenTokenCurrent(modalTok)) return;
   }
-  let currentCover = g ? getGiftGroupCoverSrc(g) : "";
-  let currentCoverPosY = g ? getGiftGroupCoverPosY(g) : 25;
+  let currentCover = g ? getGiftGroupCoverSrc(g) : (prefillS ? resolveImg(prefillS.cover) : "");
+  let currentCoverPosY = g ? getGiftGroupCoverPosY(g) : (prefillS ? getCoverPosY(prefillS) : 25);
   let isCustomCover = Boolean(g?.customCover);
   let isCustomPosY = Boolean(g?.customPosY);
 
@@ -3496,7 +3518,7 @@ async function openGiftGroupForm(groupId = null) {
   const existingTitles = new Set(state.giftGroups.map((x) => normVN(x.title)));
   const shelfSuggestions = !g
     ? [...(state.series || [])]
-        .filter((s) => !existingTitles.has(normVN(s.title)))
+        .filter((s) => !existingTitles.has(normVN(s.title)) || (prefillS && s.id === prefillS.id))
         .sort((a, b) => VI_COLLATOR.compare(a.title || "", b.title || ""))
     : [];
 
@@ -3506,16 +3528,22 @@ async function openGiftGroupForm(groupId = null) {
         shelfSuggestions.length
           ? `<div class="field">
                <label>Chọn ảnh bộ truyện có sẵn (hoặc Bộ mới)</label>
+               <div class="search-wrap cov-strip-search-wrap">
+                 <svg class="search-ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.65" y2="16.65"/></svg>
+                 <input type="search" class="search-input cov-strip-search" id="ggSeriesSearchIn" placeholder="Tìm nhanh tên truyện..." autocomplete="off" />
+               </div>
                <div class="pin-cover-strip" id="ggCoverStrip">
-                 <button type="button" class="pin-cov-item active" data-pick-shelf="__new__">
+                 <button type="button" class="pin-cov-item ${!prefillS ? "active" : ""}" data-pick-shelf="__new__" data-cov-keep="1">
                    <span class="pin-cov-box">+</span>
                    <span class="pin-cov-lbl">Bộ mới</span>
                  </button>
                  ${shelfSuggestions
                    .map((s) => {
                      const cSrc = resolveImg(s.cover);
+                     const isAct = prefillS && s.id === prefillS.id;
+                     const hay = normVN(`${s.title} ${s.aliases || ""} ${s.author || ""} ${s.publisher || ""}`);
                      return `
-                       <button type="button" class="pin-cov-item" data-pick-shelf="${esc(s.id)}" title="${esc(s.title)}">
+                       <button type="button" class="pin-cov-item ${isAct ? "active" : ""}" data-pick-shelf="${esc(s.id)}" data-cov-hay="${esc(hay)}" title="${esc(s.title)}">
                          <span class="pin-cov-box">${
                            cSrc
                              ? `<img src="${esc(cSrc)}" alt="" loading="lazy" decoding="async" />`
@@ -3531,12 +3559,12 @@ async function openGiftGroupForm(groupId = null) {
       }
       <div class="field">
         <label>Tên truyện tranh / sách có quà *</label>
-        <input name="title" id="ggTitleInput" required value="${esc(g?.title || "")}" placeholder="VD: Dungeon Meshi, Chainsaw Man, Rừng Na Uy..." />
+        <input name="title" id="ggTitleInput" required value="${esc(g?.title || prefillS?.title || "")}" placeholder="VD: Dungeon Meshi, Chainsaw Man, Rừng Na Uy..." />
       </div>
       <div class="form-row-2">
         <div class="field">
           <label>Nhà xuất bản</label>
-          ${renderPublisherSelectFieldHtml({ name: "publisher", id: "ggPubSelect", selected: g?.publisher || getSafeDefaultPublisher() })}
+          ${renderPublisherSelectFieldHtml({ name: "publisher", id: "ggPubSelect", selected: g?.publisher || prefillS?.publisher || getSafeDefaultPublisher() })}
         </div>
         <div class="field">
           <label>Ngày mua / nhận</label>
@@ -3661,7 +3689,12 @@ async function openGiftGroupForm(groupId = null) {
     };
 
     const ggCoverStrip = body.querySelector("#ggCoverStrip");
+    const ggSearchIn = body.querySelector("#ggSeriesSearchIn");
+    if (typeof wireCoverStripSearch === "function") {
+      wireCoverStripSearch(ggSearchIn, ggCoverStrip);
+    }
     if (titleInput) {
+      if (prefillS) titleInput.dataset.autoFilled = "1";
       titleInput.addEventListener("input", () => {
         delete titleInput.dataset.autoFilled;
       });
@@ -3911,12 +3944,32 @@ async function openGiftGroupDetail(groupId, filterStatus = "Tất cả") {
       </div>
     </div>
     ${g.note ? `<div class="small-muted concave-subbox" style="margin-top:8px; padding:7px 9px;">${esc(g.note)}</div>` : ""}
+    ${
+      linkedSeries
+        ? `<button type="button" class="btn btn-sm cross-link-btn" id="openLinkedSeriesBtn">
+             <span class="cross-link-main">
+               <svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+               <span>Mở bộ truyện (${getAllSeriesVolumes(linkedSeries).length} tập)</span>
+             </span>
+             <span class="cross-link-arrow">→</span>
+           </button>`
+        : ""
+    }
 
     <div class="divider"></div>
     <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
       <span class="panel-title">Danh sách quà</span>
       <button type="button" class="btn btn-sm btn-primary" id="addGiftItemBtn">+ Thêm quà</button>
     </div>
+
+    ${
+      (g.gifts || []).length >= 4
+        ? `<div class="search-wrap cov-strip-search-wrap" style="margin-bottom:8px;">
+             <svg class="search-ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.65" y2="16.65"/></svg>
+             <input type="search" class="search-input cov-strip-search" id="giftDetailSearchIn" placeholder="Tìm nhanh tên quà trong bộ này..." autocomplete="off" />
+           </div>`
+        : ""
+    }
 
     <div class="chip-row" id="groupStatusChips">
       ${["Tất cả", "Đã có", "Đang săn"]
@@ -3961,6 +4014,23 @@ async function openGiftGroupDetail(groupId, filterStatus = "Tất cả") {
     if (ggAmbSrc) {
       extractDominantColor(ggAmbSrc, g.publisher).then((rgb) => {
         if (body.isConnected) body.style.setProperty("--amb-rgb", rgb.join(","));
+      });
+    }
+    const openLinkedSeriesBtn = body.querySelector("#openLinkedSeriesBtn");
+    if (openLinkedSeriesBtn && linkedSeries) {
+      openLinkedSeriesBtn.addEventListener("click", () => {
+        SFX.openBook();
+        openSeriesDetail(linkedSeries.id);
+      });
+    }
+    const giftDetSearch = body.querySelector("#giftDetailSearchIn");
+    if (giftDetSearch) {
+      giftDetSearch.addEventListener("input", () => {
+        const q = normVN(giftDetSearch.value || "");
+        body.querySelectorAll(".merch-list .merch-card").forEach((card) => {
+          const hay = normVN(card.textContent || "");
+          card.style.display = !q || hay.includes(q) ? "" : "none";
+        });
       });
     }
     body.querySelector("#addGiftItemBtn").addEventListener("click", () => openGiftItemForm(groupId));
@@ -4241,4 +4311,4 @@ async function openGiftItemForm(groupId, giftId = null) {
     });
   });
 }
-/* tusach-merch-v72 */
+/* tusach-merch-v74 */
