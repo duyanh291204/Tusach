@@ -4218,25 +4218,25 @@ function traceChiikawaEar(ctx, charId, side, rx, ry, droop = 0) {
     return;
   }
   if (charId === "hachiware") {
-    // Gốc tai mèo Hachiware bám sát vòm đầu để nối liền 1 khối với mái tóc xanh
+    // Tai mèo tam giác nhọn đúng dáng Hachiware (chóp nhọn tự nhiên, 2 cạnh vát gọn)
     const bx1 = side * rx * 0.22;
     const bx2 = side * rx * 0.84;
-    const by1 = -ry * 1.84;
-    const by2 = -ry * 1.38;
-    const tx = side * rx * (0.60 + d * 0.14);
-    const ty = -ry * 2.46 + d * 3.4;
+    const by1 = -ry * 1.88;
+    const by2 = -ry * 1.46;
+    const tx = side * rx * (0.60 + d * 0.12);
+    const ty = -ry * 2.72 + d * 3.2;
     ctx.beginPath();
     ctx.moveTo(bx1, by1);
-    ctx.quadraticCurveTo(side * rx * 0.40, ty - 0.3, tx, ty);
-    ctx.quadraticCurveTo(side * rx * 0.86, ty + 1.5, bx2, by2);
+    ctx.quadraticCurveTo(side * rx * 0.42, -ry * 2.26 + d * 1.6, tx, ty);
+    ctx.quadraticCurveTo(side * rx * 0.78, -ry * 2.04 + d * 1.8, bx2, by2);
     ctx.closePath();
     return;
   }
-  // Chiikawa: 2 tai tròn tách rộng sang 2 bên góc trên đầu giống lúc nằm
-  const ex = side * rx * (0.76 + d * 0.06);
-  const ey = -ry * 1.68 + d * 2.2;
+  // Chiikawa: 2 tai tròn dựng thẳng đứng lên trên đỉnh đầu
+  const ex = side * rx * (0.54 + d * 0.03);
+  const ey = -ry * 1.92 + d * 1.8;
   ctx.beginPath();
-  ctx.ellipse(ex, ey, 3.05, 3.25, side * 0.56, 0, Math.PI * 2);
+  ctx.ellipse(ex, ey, 2.45, 3.55, side * d * 0.12, 0, Math.PI * 2);
 }
 
 // Vẽ chi tiết riêng trên đầu/tai sau khi đã tô thân (mái xanh Hachiware liền mạch, tai hồng Usagi, tai xanh & đốm xanh Momonga)
@@ -4277,21 +4277,22 @@ function drawChiikawaHeadMarkings(ctx, charId, rx, ry, faceShift, outlineCol, dr
       ctx.quadraticCurveTo(0, -ry * 1.04, rx * 1.15, -ry * 1.18);
       ctx.stroke();
     } else {
-      const sh = Math.max(-rx * 0.24, Math.min(rx * 0.24, faceShift * 0.35));
+      const sh = Math.max(-rx * 0.22, Math.min(rx * 0.22, faceShift * 0.32));
       ctx.beginPath();
-      ctx.moveTo(-rx * 1.15, -ry * 2.3);
-      ctx.lineTo(rx * 1.15, -ry * 2.3);
-      ctx.lineTo(rx * 1.15, -ry * 1.16);
-      ctx.quadraticCurveTo(rx * 0.54 + sh * 0.3, -ry * 1.42, sh, -ry * 1.68);
-      ctx.quadraticCurveTo(-rx * 0.54 + sh * 0.3, -ry * 1.42, -rx * 1.15, -ry * 1.16);
+      ctx.moveTo(-rx * 1.15, -ry * 2.35);
+      ctx.lineTo(rx * 1.15, -ry * 2.35);
+      ctx.lineTo(rx * 0.92, -ry * 1.54);
+      // Mái tóc xanh cong lượn sóng 2 nhịp mềm mại (◡^◡) đúng ảnh mẫu Hachiware
+      ctx.bezierCurveTo(rx * 0.66, -ry * 1.20, rx * 0.22 + sh * 0.35, -ry * 1.28, sh, -ry * 1.76);
+      ctx.bezierCurveTo(-rx * 0.22 + sh * 0.35, -ry * 1.28, -rx * 0.66, -ry * 1.20, -rx * 0.92, -ry * 1.54);
       ctx.closePath();
       ctx.fill();
 
-      // Viền ranh giới mái tóc chữ V (八) nối khít 2 bên mép đầu
+      // Viền nét mực mái tóc lượn sóng ôm khít vòm đầu
       ctx.beginPath();
-      ctx.moveTo(-rx * 1.15, -ry * 1.16);
-      ctx.quadraticCurveTo(-rx * 0.54 + sh * 0.3, -ry * 1.42, sh, -ry * 1.68);
-      ctx.quadraticCurveTo(rx * 0.54 + sh * 0.3, -ry * 1.42, rx * 1.15, -ry * 1.16);
+      ctx.moveTo(-rx * 0.92, -ry * 1.54);
+      ctx.bezierCurveTo(-rx * 0.66, -ry * 1.20, -rx * 0.22 + sh * 0.35, -ry * 1.28, sh, -ry * 1.76);
+      ctx.bezierCurveTo(rx * 0.22 + sh * 0.35, -ry * 1.28, rx * 0.66, -ry * 1.20, rx * 0.92, -ry * 1.54);
       ctx.stroke();
     }
     ctx.restore();
@@ -4424,9 +4425,9 @@ function drawChiikawaBellyUp(ctx, charId, opts = {}) {
       ctx.ellipse(side * (brx * 1.10), -bry * 0.16, 4.8, 2.2, side * 0.18, 0, Math.PI * 2);
     } else if (charId === "hachiware") {
       ctx.beginPath();
-      ctx.moveTo(side * brx * 0.56, -bry * 0.14);
-      ctx.quadraticCurveTo(side * brx * 1.0, -bry * 0.04, side * brx * 1.14, -bry * 0.14);
-      ctx.quadraticCurveTo(side * brx * 1.08, -bry * 0.58, side * brx * 0.90, -bry * 0.66);
+      ctx.moveTo(side * brx * 0.44, -bry * 0.10);
+      ctx.quadraticCurveTo(side * brx * 0.84, -bry * 0.02, side * brx * 1.18, -bry * 0.14);
+      ctx.quadraticCurveTo(side * brx * 1.00, -bry * 0.46, side * brx * 0.84, -bry * 0.62);
       ctx.closePath();
     } else {
       ctx.beginPath();
@@ -4477,17 +4478,17 @@ function drawChiikawaBellyUp(ctx, charId, opts = {}) {
     ctx.beginPath();
     ctx.moveTo(-brx * 1.15, 2);
     ctx.lineTo(brx * 1.15, 2);
-    ctx.lineTo(brx * 1.15, -bry * 0.52);
-    ctx.quadraticCurveTo(brx * 0.52, -bry * 0.34, 0, -bry * 0.16);
-    ctx.quadraticCurveTo(-brx * 0.52, -bry * 0.34, -brx * 1.15, -bry * 0.52);
+    ctx.lineTo(brx * 0.92, -bry * 0.40);
+    ctx.bezierCurveTo(brx * 0.64, -bry * 0.62, brx * 0.22, -bry * 0.54, 0, -bry * 0.16);
+    ctx.bezierCurveTo(-brx * 0.22, -bry * 0.54, -brx * 0.64, -bry * 0.62, -brx * 0.92, -bry * 0.40);
     ctx.closePath();
     ctx.fill();
     ctx.strokeStyle = outlineCol;
     ctx.lineWidth = 1.35;
     ctx.beginPath();
-    ctx.moveTo(-brx * 1.15, -bry * 0.52);
-    ctx.quadraticCurveTo(-brx * 0.52, -bry * 0.34, 0, -bry * 0.16);
-    ctx.quadraticCurveTo(brx * 0.52, -bry * 0.34, brx * 1.15, -bry * 0.52);
+    ctx.moveTo(-brx * 0.92, -bry * 0.40);
+    ctx.bezierCurveTo(-brx * 0.64, -bry * 0.62, -brx * 0.22, -bry * 0.54, 0, -bry * 0.16);
+    ctx.bezierCurveTo(brx * 0.22, -bry * 0.54, brx * 0.64, -bry * 0.62, brx * 0.92, -bry * 0.40);
     ctx.stroke();
     ctx.restore();
   } else if (charId === "usagi") {
