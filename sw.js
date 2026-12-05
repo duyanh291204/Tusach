@@ -1,7 +1,7 @@
 /* sw.js — Tủ Sách Offline Service Worker (Network-First, tự cập nhật khi có mạng) */
 "use strict";
 
-const CACHE_VER = "tusach-shell-v68";
+const CACHE_VER = "tusach-shell-v69";
 const FONT_CACHE = "tusach-fonts-v1";
 const PRECACHE_URLS = [
   "./",
@@ -15,7 +15,7 @@ const PRECACHE_URLS = [
   "./tabs-extra.js?v=68",
   "./nori.js?v=68",
   "./memories.js?v=68",
-  "./cloud-app.js?v=68",
+  "./cloud-app.js?v=69",
   "./manifest.json",
   "./apple-touch-icon.png",
 ];

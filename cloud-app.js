@@ -86,6 +86,14 @@ function fmtCountsBrief(c) {
   return parts.join(" · ");
 }
 
+function fmtCloudBytes(bytes) {
+  const b = Math.max(0, Number(bytes) || 0);
+  if (b >= 1024 * 1024 * 1024) return (b / (1024 * 1024 * 1024)).toFixed(2) + " GB";
+  if (b >= 1024 * 1024) return (b / (1024 * 1024)).toFixed(1) + " MB";
+  if (b >= 1024) return Math.round(b / 1024) + " KB";
+  return Math.round(b) + " B";
+}
+
 async function fetchCloudJsonSafe(sb, bucketName, path) {
   try {
     const { data, error } = await sb.storage.from(bucketName).download(path);
@@ -234,6 +242,13 @@ async function _openCloudSyncModalInner() {
                 </div>`
              : ""
          }
+         <div style="margin-top:8px; padding-top:8px; border-top:1px dashed var(--line-strong); display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+           <div class="small-muted" style="font-size:11px;">
+             Kho ảnh Cloud (giới hạn 1 GB):<br/>
+             <span>Quét & xoá ảnh cũ không còn dùng</span>
+           </div>
+           <button type="button" class="btn btn-sm" id="cloudPruneImgsBtn">Dọn ảnh thừa</button>
+         </div>
          <div id="cloudProgBox" class="small-muted mono" style="margin-top:8px; display:none;"></div>
        </div>`
     : `<form id="cloudAuthForm" class="quick-box form-grid" style="gap:9px;">
@@ -362,12 +377,14 @@ async function _openCloudSyncModalInner() {
     const pushBtn = body.querySelector("#cloudPushBtn");
     const pullBtn = body.querySelector("#cloudPullBtn");
     const restoreBakBtn = body.querySelector("#cloudRestoreBackupBtn");
+    const pruneImgsBtn = body.querySelector("#cloudPruneImgsBtn");
     let cloudOpBusy = false;
     const setCloudBusy = (busy) => {
       cloudOpBusy = busy;
       if (pushBtn) pushBtn.disabled = busy;
       if (pullBtn) pullBtn.disabled = busy;
       if (restoreBakBtn) restoreBakBtn.disabled = busy;
+      if (pruneImgsBtn) pruneImgsBtn.disabled = busy;
     };
 
     const stripMissingImgRefs = (obj, missingSet) => {
@@ -730,6 +747,124 @@ async function _openCloudSyncModalInner() {
           `Khôi phục bản dự phòng Cloud trước đó (${fmtCountsBrief(backupCounts)}) về máy này?\n\n` +
           `Dữ liệu hiện tại trên máy sẽ được thay bằng bản backup này (bạn vẫn có thể bấm Hoàn tác nếu đổi ý).`;
         pullStateFromPath("state.backup.json", restoreBakBtn, msg, "khôi phục bản Backup Cloud");
+      });
+    }
+
+    if (pruneImgsBtn && currentUser) {
+      pruneImgsBtn.addEventListener("click", async () => {
+        if (cloudOpBusy) return;
+        setCloudBusy(true);
+        try {
+          const sb = await getSupabaseClient();
+          if (!sb) throw new Error("URL hoặc Anon Key Supabase chưa hợp lệ.");
+          const uidPrefix = currentUser.id;
+
+          setProg("Đang kiểm tra dữ liệu Cloud & bản dự phòng...");
+          const [curRes, bakRes, bak2Res] = await Promise.all([
+            fetchCloudJsonSafe(sb, bucketName, `${uidPrefix}/state.json`),
+            fetchCloudJsonSafe(sb, bucketName, `${uidPrefix}/state.backup.json`),
+            fetchCloudJsonSafe(sb, bucketName, `${uidPrefix}/state.backup2.json`),
+          ]);
+
+          if (!curRes.ok || !curRes.parsed) {
+            SFX.error();
+            setProg("Chưa có dữ liệu state.json hợp lệ trên Cloud — tạm huỷ để tránh xoá nhầm ảnh.");
+            return;
+          }
+
+          const curKeys = collectReferencedImgKeys(curRes.parsed);
+          const keepKeys = new Set(curKeys);
+          let backupExtraCount = 0;
+          [bakRes, bak2Res].forEach((res) => {
+            if (res.ok && res.parsed) {
+              collectReferencedImgKeys(res.parsed).forEach((k) => {
+                if (!keepKeys.has(k)) backupExtraCount++;
+                keepKeys.add(k);
+              });
+            }
+          });
+          // Bảo vệ thêm các ảnh mà máy hiện tại đang tham chiếu (phòng trường hợp chưa đẩy lên Cloud)
+          collectReferencedImgKeys(state).forEach((k) => keepKeys.add(k));
+
+          setProg("Đang quét danh sách file ảnh trên Cloud...");
+          const remoteFiles = [];
+          let offset = 0;
+          while (true) {
+            const { data: listed, error: listErr } = await sb.storage
+              .from(bucketName)
+              .list(`${uidPrefix}/images`, { limit: 1000, offset });
+            if (listErr) throw listErr;
+            const batch = listed || [];
+            for (let i = 0; i < batch.length; i++) {
+              const f = batch[i];
+              if (!f || !f.name || f.id === null || f.name === ".emptyFolderPlaceholder") continue;
+              const sz = Number(f.metadata?.size) || 0;
+              remoteFiles.push({ name: f.name, size: sz });
+            }
+            if (batch.length < 1000) break;
+            offset += 1000;
+          }
+
+          const totalBytes = remoteFiles.reduce((sum, f) => sum + f.size, 0);
+          const orphans = remoteFiles.filter((f) => !keepKeys.has(f.name));
+          const orphanBytes = orphans.reduce((sum, f) => sum + f.size, 0);
+
+          if (!orphans.length) {
+            SFX.pop();
+            const sizePart = totalBytes > 0 ? ` · ${fmtCloudBytes(totalBytes)}` : "";
+            const bakNote = backupExtraCount > 0 ? ` · đang bảo vệ ${backupExtraCount} ảnh cho Backup` : "";
+            setProg(`✓ Kho ảnh Cloud đã sạch (${remoteFiles.length} ảnh${sizePart} · 0 ảnh thừa${bakNote}).`);
+            showToast("Kho ảnh Cloud đã sạch, không có ảnh thừa nào!");
+            return;
+          }
+
+          const totalSizeTxt = totalBytes > 0 ? ` (${fmtCloudBytes(totalBytes)})` : "";
+          const orphanSizeTxt = orphanBytes > 0 ? ` (${fmtCloudBytes(orphanBytes)})` : "";
+          const keepCount = remoteFiles.length - orphans.length;
+          const confirmMsg =
+            `Tìm thấy ${orphans.length} ảnh thừa trên Cloud${orphanSizeTxt} không còn được dùng trong tủ hiện tại hay các bản Backup.
+
+` +
+            `• Tổng ảnh Cloud hiện có: ${remoteFiles.length} ảnh${totalSizeTxt}
+` +
+            `• Giữ nguyên: ${keepCount} ảnh đang dùng & dự phòng
+` +
+            `• Xoá vĩnh viễn: ${orphans.length} ảnh thừa${orphanSizeTxt}
+
+` +
+            `Tiếp tục dọn dẹp kho ảnh Cloud?`;
+
+          const ok = await appConfirm(confirmMsg, {
+            title: "Dọn ảnh thừa trên Cloud",
+            okText: `Xoá ${orphans.length} ảnh thừa`,
+            danger: true,
+          });
+          if (!ok) {
+            setProg("Đã huỷ dọn ảnh thừa trên Cloud.");
+            return;
+          }
+
+          let deleted = 0;
+          const BATCH_SIZE = 50;
+          for (let i = 0; i < orphans.length; i += BATCH_SIZE) {
+            const slice = orphans.slice(i, i + BATCH_SIZE);
+            const paths = slice.map((f) => `${uidPrefix}/images/${f.name}`);
+            setProg(`Đang xoá ảnh thừa trên Cloud (${deleted}/${orphans.length})...`);
+            const { error: rmErr } = await sb.storage.from(bucketName).remove(paths);
+            if (rmErr) throw rmErr;
+            deleted += slice.length;
+          }
+
+          SFX.success();
+          const freedTxt = orphanBytes > 0 ? ` (giải phóng ${fmtCloudBytes(orphanBytes)})` : "";
+          setProg(`✓ Đã dọn xong ${deleted} ảnh thừa${freedTxt} · còn ${keepCount} ảnh trên Cloud.`);
+          showToast(`Đã dọn ${deleted} ảnh thừa trên Cloud${freedTxt}!`);
+        } catch (err) {
+          SFX.error();
+          setProg("Lỗi dọn ảnh Cloud: " + (err?.message || "Kiểm tra lại quyền xoá (policy) của bucket tusach-cloud."));
+        } finally {
+          setCloudBusy(false);
+        }
       });
     }
   });
@@ -1381,11 +1516,11 @@ document.addEventListener(
 if ("serviceWorker" in navigator && location.protocol.indexOf("http") === 0) {
   window.addEventListener("load", () => {
     navigator.serviceWorker
-      .register("./sw.js?v=68", { updateViaCache: "none" })
+      .register("./sw.js?v=69", { updateViaCache: "none" })
       .then((reg) => {
         try { reg.update(); } catch {}
       })
       .catch(() => {});
   });
 }
-/* tusach-cloud-app-v68 */
+/* tusach-cloud-app-v69 */
