@@ -1,4 +1,4 @@
-/* tabs-extra.js — Dán AI Chat, Tab 3 Săn Kèo, Tab 4 Chi Tiêu & Cài Đặt/Sao Lưu */
+/* tabs-extra.js — Dán từ AI Chat, Tab 3 (Săn kèo), Tab 4 (Chi tiêu) & Cài đặt / Sao lưu */
 "use strict";
 
 /* ===== ai-paste.js ===== */
@@ -3979,9 +3979,7 @@ document.getElementById("importFileInput").addEventListener("change", async (e) 
   const curGiftCnt = (state.giftGroups || []).length;
   if (curSeriesCnt > 0 || curGiftCnt > 0) {
     const okImp = await appConfirm(
-      `Nhập file "${file.name}" (${sizeMB.toFixed(1)} MB) sẽ THAY THẾ toàn bộ dữ liệu hiện tại trên máy (${curSeriesCnt} bộ sách, ${curGiftCnt} bộ quà).
-
-Bạn vẫn có thể bấm Hoàn tác nếu đổi ý. Tiếp tục?`,
+      `Nhập file "${file.name}" (${sizeMB.toFixed(1)} MB) sẽ THAY THẾ toàn bộ dữ liệu hiện tại trên máy (${curSeriesCnt} bộ sách, ${curGiftCnt} bộ quà).\n\nBạn vẫn có thể bấm Hoàn tác nếu đổi ý. Tiếp tục?`,
       { title: "Xác nhận nhập sao lưu", okText: "Nhập & Ghi đè", danger: true }
     );
     if (!okImp) return;
@@ -4036,7 +4034,7 @@ Bạn vẫn có thể bấm Hoàn tác nếu đổi ý. Tiếp tục?`,
       savedIdbImgKeys.clear();
       state = migrated;
       pruneUndoImageBank();
-      saveState();
+      saveState({ immediate: true });
       applyTheme();
       applyFxLevel();
       applyCatVisibility();
@@ -4050,7 +4048,7 @@ Bạn vẫn có thể bấm Hoàn tác nếu đổi ý. Tiếp tục?`,
       savedIdbImgKeys.clear();
       state = migrated;
       pruneUndoImageBank();
-      saveState();
+      saveState({ immediate: true });
       applyTheme();
       applyFxLevel();
       applyCatVisibility();
@@ -4064,4 +4062,4 @@ Bạn vẫn có thể bấm Hoàn tác nếu đổi ý. Tiếp tục?`,
     showToast("File sao lưu không hợp lệ hoặc quá nặng với RAM trình duyệt.");
   }
 });
-/* tusach-tabs-extra-v68 */
+/* tusach-tabs-extra-v70 */

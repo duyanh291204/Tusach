@@ -1,4 +1,4 @@
-/* cabinet-scenes.js — Nền Tủ Kính 3D (Classic, Manga, Star Wars, Hogwarts, LOTR, Chiikawa) */
+/* cabinet-scenes.js — Vẽ nền 3D Tủ kính (Classic, Manga, Star Wars, Harry Potter, LOTR, Chiikawa) */
 "use strict";
 
 const _cabBgCache = new Map();
@@ -2809,4 +2809,4 @@ function refreshCabinetStaticBg() {
   img.dataset.bgSig = sig;
   img.src = buildCabinetStaticBgUrl(themeId, sw, sh, surfId);
 }
-/* tusach-cabinet-scenes-v68 */
+/* tusach-cabinet-scenes-v70 */

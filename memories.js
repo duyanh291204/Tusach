@@ -1,4 +1,4 @@
-/* memories.js — Kỷ Niệm Tủ Sách (Nhạc Demons, Xuất PNG/Video) & Lật Bìa 3D */
+/* memories.js — Kỷ niệm Tủ sách, Nhạc nền Demons, Xuất Ảnh/Video & Lật bìa 3D */
 "use strict";
 
 /* ===== memories-and-flip.js (Kỷ Niệm Tủ Sách & Lật Bìa 3D chống nháy) ===== */
@@ -2453,4 +2453,4 @@ document.getElementById("openTimelapseBtn")?.addEventListener("click", () => {
   SFX.openBook();
   openTimelapseModal();
 });
-/* tusach-memories-v68 */
+/* tusach-memories-v70 */

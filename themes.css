@@ -7034,8 +7034,8 @@ html[data-surface="chiikawa"],
 /* 2. Topbar & Logo TỦ SÁCH có 2 tai tròn nhỏ kiểu nét vẽ Nagano */
 [data-surface="chiikawa"] .topbar {
   background: var(--ck-chrome);
-  -webkit-backdrop-filter: blur(14px);
-  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
   border-bottom: 1.5px solid var(--ck-stroke);
   box-shadow: 0 2px 0 var(--ck-sh);
 }
@@ -7088,8 +7088,8 @@ html[data-surface="chiikawa"],
 /* 3. Bottom Tabbar giấy vẽ gọn gàng + viên thuốc nhấn mảnh */
 [data-surface="chiikawa"] .tabbar {
   background: var(--ck-chrome);
-  -webkit-backdrop-filter: blur(14px);
-  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
   border-top: 1.5px solid var(--ck-stroke);
 }
 

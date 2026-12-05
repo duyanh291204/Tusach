@@ -1,4 +1,4 @@
-/* core.js — Storage (IndexedDB), UI/SFX, Dialogs, Themes & Image Cropper */
+/* core.js — Lưu trữ IndexedDB, SFX, Hiệu ứng UI, Cắt ảnh */
 "use strict";
 
 /* ===== storage.js ===== */
@@ -157,7 +157,7 @@ function hashStringFast(str) {
 const imgBlobUrlCache = new Map();
 const blobUrlToImgRef = new Map();
 const imgByteSizeMap = new Map();
-const MAX_IMG_BLOB_CACHE = 450;
+const MAX_IMG_BLOB_CACHE = 650;
 
 function collectTopLevelImgKeys(obj) {
   const keys = new Set();
@@ -2297,7 +2297,8 @@ function releasePressedEl() {
   if (!activePressedEl) return;
   const el = activePressedEl;
   activePressedEl = null;
-  setTimeout(() => el.classList.remove("is-pressed"), 90);
+  clearTimeout(el._pressT);
+  el._pressT = setTimeout(() => el.classList.remove("is-pressed"), 65);
 }
 
 document.addEventListener(
@@ -2313,35 +2314,45 @@ document.addEventListener(
     if (target.closest("#bookGroupSwitch")) return;
 
     if (activePressedEl && activePressedEl !== target) {
+      clearTimeout(activePressedEl._pressT);
       activePressedEl.classList.remove("is-pressed");
     }
+    clearTimeout(target._pressT);
     activePressedEl = target;
     target.classList.add("is-pressed");
 
-    // Kích hoạt tia sáng / cầu vồng lướt qua ĐÚNG 1 quyển đang chạm (không bị lan sang quyển khác)
+    // Kích hoạt tia sáng / cầu vồng qua rAF để tránh forced synchronous reflow ngay lúc chạm
     const sheenTarget = target.matches(".book-card, .vol-card")
       ? target.querySelector(".book-cover, .vol-card-media")
       : e.target.closest(".flip3d-front.is-holo");
     if (sheenTarget && isRichFx()) {
       sheenTarget.classList.remove("sheen-flash");
-      void sheenTarget.offsetWidth;
-      sheenTarget.classList.add("sheen-flash");
       clearTimeout(sheenTarget._sheenT);
-      sheenTarget._sheenT = setTimeout(() => sheenTarget.classList.remove("sheen-flash"), 720);
+      requestAnimationFrame(() => {
+        if (!sheenTarget.isConnected) return;
+        sheenTarget.classList.add("sheen-flash");
+        sheenTarget._sheenT = setTimeout(() => sheenTarget.classList.remove("sheen-flash"), 720);
+      });
     }
 
-    // Hiệu ứng gợn sóng nhẹ cho các nút bấm (bỏ qua thanh dưới chân mèo để tránh DOM repaint lúc mèo xuất phát)
+    // Hiệu ứng gợn sóng nhẹ cho các nút bấm (đẩy sang rAF để không khựng pointerdown trên iOS)
     if (target.matches(RIPPLE_SELECTOR) && !target.closest("#bookGroupSwitch")) {
-      const rect = target.getBoundingClientRect();
-      const size = Math.max(rect.width, rect.height);
-      const ripple = document.createElement("span");
-      ripple.className = "tap-ripple";
-      ripple.style.width = size + "px";
-      ripple.style.height = size + "px";
-      ripple.style.left = e.clientX - rect.left - size / 2 + "px";
-      ripple.style.top = e.clientY - rect.top - size / 2 + "px";
-      target.appendChild(ripple);
-      setTimeout(() => ripple.remove(), 400);
+      const cx = e.clientX;
+      const cy = e.clientY;
+      requestAnimationFrame(() => {
+        if (!target.isConnected) return;
+        const rect = target.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+        const size = Math.max(rect.width, rect.height);
+        const ripple = document.createElement("span");
+        ripple.className = "tap-ripple";
+        ripple.style.width = size + "px";
+        ripple.style.height = size + "px";
+        ripple.style.left = cx - rect.left - size / 2 + "px";
+        ripple.style.top = cy - rect.top - size / 2 + "px";
+        target.appendChild(ripple);
+        setTimeout(() => ripple.remove(), 380);
+      });
     }
   },
   { passive: true }
@@ -3379,7 +3390,7 @@ document.addEventListener(
   "pointermove",
   (e) => {
     if (!isRichFx()) return;
-    if (e.pointerType === "touch" && e.buttons === 0) return;
+    if (e.pointerType === "touch") return;
     const cover = e.target && e.target.closest ? e.target.closest(".book-cover, .vol-card-media, .ambient-cover") : null;
     if (activeTiltEl && activeTiltEl !== cover) {
       resetTiltEl(activeTiltEl);
@@ -3696,6 +3707,7 @@ let currentModalCleanup = null;
 let modalCloseTimer = null;
 let modalUnlockShellTimer = null;
 let lastModalCloseAt = 0;
+let lastModalStepAt = 0;
 let modalDirty = false;
 let modalDirtyGuardFn = null;
 let modalOpenSeq = 0;
@@ -3985,10 +3997,13 @@ function openModal(title, html, onMount, onClose = null) {
   if (typeof stopSearchMagnifierCat === "function") stopSearchMagnifierCat();
   if (typeof stopCabinetOrbit === "function") stopCabinetOrbit();
 
+  lastModalStepAt = performance.now();
+  modalBackdropDownOnSelf = false;
   if (wasAlreadyOpen && isRichFx()) {
     modalBodyEl.classList.remove("step-in");
-    void modalBodyEl.offsetWidth;
-    modalBodyEl.classList.add("step-in");
+    requestAnimationFrame(() => {
+      if (modalBackdrop.classList.contains("open")) modalBodyEl.classList.add("step-in");
+    });
   } else {
     modalBodyEl.classList.remove("step-in");
   }
@@ -4018,9 +4033,10 @@ function closeModal(opts = null) {
     modalUnlockShellTimer = setTimeout(() => {
       modalUnlockShellTimer = null;
       if (!modalBackdrop.classList.contains("open")) {
+        lastModalCloseAt = performance.now();
         document.body.classList.remove("is-modal-open");
       }
-    }, 220);
+    }, 260);
   };
   const resumeVisibleCats = () => {
     if (typeof ensureCatLoop === "function") ensureCatLoop();
@@ -4241,6 +4257,16 @@ function isModalProtectedFromBackdropClose() {
 }
 
 let modalBackdropDownOnSelf = false;
+const modalSheetEl = modalBackdrop.querySelector(".modal");
+if (modalSheetEl) {
+  modalSheetEl.addEventListener("pointerdown", (e) => {
+    modalBackdropDownOnSelf = false;
+    e.stopPropagation();
+  });
+  modalSheetEl.addEventListener("click", (e) => {
+    e.stopPropagation();
+  });
+}
 modalBackdrop.addEventListener("pointerdown", (e) => {
   modalBackdropDownOnSelf = e.target === modalBackdrop;
 });
@@ -4252,6 +4278,12 @@ modalBackdrop.addEventListener("click", (e) => {
     return;
   }
   if (e.target !== modalBackdrop || !modalBackdropDownOnSelf) return;
+  if (performance.now() - lastModalStepAt < 380) {
+    modalBackdropDownOnSelf = false;
+    e.preventDefault();
+    e.stopPropagation();
+    return;
+  }
   e.preventDefault();
   e.stopPropagation();
   modalBackdropDownOnSelf = false;
@@ -4848,4 +4880,4 @@ function addBatchVolumesToSection(section, { from, to, priceMode, coverInput, pa
   }
   return count;
 }
-/* tusach-core-v68 */
+/* tusach-core-v70 */
