@@ -2962,10 +2962,13 @@ function renderSpending(animateSpending = false) {
       : "";
   const catRatio = limit === 0 ? (thisMonthSpent > 0 ? 1.2 : 0) : thisMonthSpent / limit;
   if (typeof updateBudgetVaultCat === "function") updateBudgetVaultCat(catRatio);
-  document.getElementById("budgetNote").textContent =
-    (thisMonthSpent > limit
-      ? `Đã vượt hạn mức tháng ${fmtMoney(thisMonthSpent - limit)}.`
-      : `Còn dư ${fmtMoney(limit - thisMonthSpent)} trong tháng này (${pct}%).`) + legacySummary;
+  const baseBudgetTxt =
+    thisMonthSpent > limit
+      ? `Đã vượt hạn mức tháng ${fmtMoney(thisMonthSpent - limit)}`
+      : `Còn dư ${fmtMoney(limit - thisMonthSpent)} trong tháng này (${pct}%)`;
+  document.getElementById("budgetNote").textContent = legacySummary
+    ? `${baseBudgetTxt}${legacySummary}`
+    : `${baseBudgetTxt}.`;
 
   // Helper for interactive bar lists (chạm vào cột để soi chi tiết từng cuốn & quà!)
   function renderBars(elId, entries, drillKind) {
@@ -4367,11 +4370,12 @@ async function optimizeAllImagesInState(targetState, onProgress = null, cancelCt
     }
     if (isLiveState && activeData && topKeys.has(k) && typeof generateThumbDataUrl === "function") {
       try {
-        const hasTh = await idbGet("th:" + activeKey);
+        const thPref = typeof IDB_THUMB_PREFIX === "string" ? IDB_THUMB_PREFIX : "th2:";
+        const hasTh = await idbGet(thPref + activeKey);
         if (!hasTh) {
-          const thData = await generateThumbDataUrl(activeData, 260, 0.78);
+          const thData = await generateThumbDataUrl(activeData, 600, 0.88);
           if (thData) {
-            await idbSet("th:" + activeKey, thData);
+            await idbSet(thPref + activeKey, thData);
             setImgThumbBlobCache(activeKey, dataUrlToBlobUrl(thData));
             thumbsCreated++;
           }

@@ -3743,6 +3743,7 @@ html[data-surface="scifi"],
 }
 
 [data-surface="scifi"] .brand-title {
+  position: relative;
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -3758,6 +3759,23 @@ html[data-surface="scifi"],
   font-weight: 700;
   letter-spacing: 0.14em;
   color: var(--sf-ink);
+}
+
+[data-surface="scifi"] .brand-title::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 7px;
+  height: 7px;
+  pointer-events: none;
+  z-index: 2;
+  background: linear-gradient(
+    -45deg,
+    var(--sf-border-hi) 0px,
+    var(--sf-border-hi) 5.5px,
+    transparent 6px
+  );
 }
 
 [data-surface="scifi"] .brand-title::before {
@@ -7049,14 +7067,14 @@ html[data-surface="chiikawa"],
 }
 
 [data-surface="chiikawa"] .brand {
+  position: relative;
+  isolation: isolate;
   align-items: center;
   gap: 8px;
 }
 
 [data-surface="chiikawa"] .brand-title {
   position: relative;
-  isolation: isolate;
-  z-index: 1;
   padding: 3.5px 11px;
   border-radius: 99px;
   background: var(--ck-card);

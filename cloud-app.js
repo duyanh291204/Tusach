@@ -1606,11 +1606,11 @@ function updateSettingsBackupDot() {
 if ("serviceWorker" in navigator && location.protocol.indexOf("http") === 0) {
   window.addEventListener("load", () => {
     navigator.serviceWorker
-      .register("./sw.js?v=75", { updateViaCache: "none" })
+      .register("./sw.js?v=77", { updateViaCache: "none" })
       .then((reg) => {
         try { reg.update(); } catch {}
       })
       .catch(() => {});
   });
 }
-/* tusach-cloud-app-v75 */
+/* tusach-cloud-app-v77 */

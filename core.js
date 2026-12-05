@@ -218,7 +218,9 @@ function clearImgThumbBlobCache(key = null) {
   imgThumbBlobUrlCache.clear();
 }
 
-function generateThumbDataUrl(dataUrl, maxSide = 260, quality = 0.78) {
+const IDB_THUMB_PREFIX = "th2:";
+
+function generateThumbDataUrl(dataUrl, maxSide = 600, quality = 0.88) {
   return new Promise((resolve) => {
     if (!dataUrl || typeof dataUrl !== "string" || !dataUrl.startsWith("data:image/")) return resolve("");
     const img = new Image();
@@ -257,6 +259,9 @@ function resolveImgThumb(ref) {
   if (!ref) return "";
   if (typeof ref === "string" && ref.startsWith("img:")) {
     const key = ref.slice(4);
+    if (imgBlobUrlCache.has(key)) {
+      return resolveImg(ref);
+    }
     const th = imgThumbBlobUrlCache.get(key);
     if (th) {
       imgThumbBlobUrlCache.delete(key);
@@ -271,18 +276,19 @@ function resolveImgThumb(ref) {
 async function ensureThumbForKeyAsync(key) {
   if (!key) return "";
   const cleanKey = key.startsWith("img:") ? key.slice(4) : key;
+  if (imgBlobUrlCache.has(cleanKey)) return imgBlobUrlCache.get(cleanKey);
   const hit = imgThumbBlobUrlCache.get(cleanKey);
   if (hit) return hit;
   if (_thumbPendingSet.has(cleanKey)) return "";
   _thumbPendingSet.add(cleanKey);
   try {
-    let rawTh = await idbGet("th:" + cleanKey).catch(() => "");
+    let rawTh = await idbGet(IDB_THUMB_PREFIX + cleanKey).catch(() => "");
     if (!rawTh || typeof rawTh !== "string" || !rawTh.startsWith("data:image/")) {
       const fullRaw = await getImageDataUrlAsync(cleanKey);
       if (!fullRaw) return "";
-      rawTh = await generateThumbDataUrl(fullRaw, 260, 0.78);
+      rawTh = await generateThumbDataUrl(fullRaw, 600, 0.88);
       if (rawTh) {
-        try { await idbSet("th:" + cleanKey, rawTh); } catch {}
+        try { await idbSet(IDB_THUMB_PREFIX + cleanKey, rawTh); } catch {}
       }
     }
     if (rawTh) {
@@ -1008,7 +1014,7 @@ async function idbGetThumbsBatch(keys) {
         const tx = db.transaction(IDB_STORE, "readonly");
         const store = tx.objectStore(IDB_STORE);
         keys.forEach((k) => {
-          const req = store.get("th:" + k);
+          const req = store.get(IDB_THUMB_PREFIX + k);
           req.onsuccess = () => {
             if (req.result) out[k] = req.result;
           };
@@ -1415,7 +1421,8 @@ async function pruneOrphanIdbImages() {
       (k) =>
         typeof k === "string" &&
         ((k.startsWith("img:") && !keep.has(k.slice(4))) ||
-          (k.startsWith("th:") && !keep.has(k.slice(3))))
+          k.startsWith("th:") ||
+          (k.startsWith(IDB_THUMB_PREFIX) && !keep.has(k.slice(IDB_THUMB_PREFIX.length))))
     );
     if (orphans.length) {
       await new Promise((res, rej) => {

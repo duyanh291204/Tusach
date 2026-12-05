@@ -368,9 +368,9 @@ function renderBooks(opts = {}) {
               const imgEl = en.target;
               gObs.unobserve(imgEl);
               const tKey = imgEl.dataset.thumbKey;
-              if (!tKey || imgThumbBlobUrlCache.has(tKey)) return;
+              if (!tKey || imgBlobUrlCache.has(tKey) || imgThumbBlobUrlCache.has(tKey)) return;
               ensureThumbForKeyAsync(tKey).then((thUrl) => {
-                if (thUrl && imgEl.isConnected) imgEl.src = thUrl;
+                if (thUrl && imgEl.isConnected && !imgBlobUrlCache.has(tKey)) imgEl.src = thUrl;
               });
             });
           },

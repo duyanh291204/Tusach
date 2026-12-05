@@ -1490,27 +1490,46 @@ function drawNoriScene() {
     }
   };
 
-  // Miệng ω nhỏ tròn chuẩn nét vẽ Nagano / Chiikawa (có tuỳ chọn hé cười nhỏ xinh)
-  const drawNoriMouthW = (my = 0.75, spread = 2.15, openSmile = false) => {
-    const sp = Math.min(spread, 2.25);
+  // Miệng Nori gốc mềm rộng (giữ riêng miệng ω nhỏ tròn Nagano cho theme Chiikawa)
+  const drawNoriMouthW = (my = 0.75, spread = 2.65, openSmile = false) => {
     ctx.strokeStyle = pal.mouthLine;
     ctx.lineCap = "round";
     ctx.lineJoin = "round";
+    if (_isCkMain) {
+      const sp = Math.min(spread, 2.25);
+      if (openSmile) {
+        ctx.fillStyle = pal.pink || "#FF8599";
+        ctx.lineWidth = 1.3;
+        ctx.beginPath();
+        ctx.moveTo(-sp * 0.62, my + 1.15);
+        ctx.quadraticCurveTo(0, my + 3.55, sp * 0.62, my + 1.15);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+      }
+      ctx.lineWidth = 1.48;
+      ctx.beginPath();
+      ctx.moveTo(-sp, my + 0.35);
+      ctx.bezierCurveTo(-sp * 0.92, my + 2.35, -sp * 0.14, my + 2.25, 0, my + 0.25);
+      ctx.bezierCurveTo(sp * 0.14, my + 2.25, sp * 0.92, my + 2.35, sp, my + 0.35);
+      ctx.stroke();
+      return;
+    }
     if (openSmile) {
       ctx.fillStyle = pal.pink || "#FF8599";
-      ctx.lineWidth = 1.3;
+      ctx.lineWidth = 1.35;
       ctx.beginPath();
-      ctx.moveTo(-sp * 0.62, my + 1.15);
-      ctx.quadraticCurveTo(0, my + 3.55, sp * 0.62, my + 1.15);
+      ctx.moveTo(-spread * 0.65, my + 0.9);
+      ctx.quadraticCurveTo(0, my + 3.45, spread * 0.65, my + 0.9);
       ctx.closePath();
       ctx.fill();
       ctx.stroke();
     }
-    ctx.lineWidth = 1.48;
+    ctx.lineWidth = 1.55;
     ctx.beginPath();
-    ctx.moveTo(-sp, my + 0.35);
-    ctx.bezierCurveTo(-sp * 0.92, my + 2.35, -sp * 0.14, my + 2.25, 0, my + 0.25);
-    ctx.bezierCurveTo(sp * 0.14, my + 2.25, sp * 0.92, my + 2.35, sp, my + 0.35);
+    ctx.moveTo(-spread, my);
+    ctx.quadraticCurveTo(-spread * 0.5, my + 2.0, 0, my + 0.3);
+    ctx.quadraticCurveTo(spread * 0.5, my + 2.0, spread, my);
     ctx.stroke();
   };
 
@@ -1583,7 +1602,7 @@ function drawNoriScene() {
     ctx.lineTo(7.6, 1.6);
     ctx.stroke();
 
-    drawNoriMouthW(0.55, 2.2, true);
+    drawNoriMouthW(_isCkMain ? 0.55 : 0.65, _isCkMain ? 2.2 : 2.7, true);
   } else if (nori.expr === "happy") {
     ctx.strokeStyle = pal.mouthLine;
     ctx.lineWidth = 1.75;
@@ -1593,11 +1612,11 @@ function drawNoriScene() {
     ctx.beginPath();
     ctx.arc(5.8, 0.9, 2.1, 1.15 * Math.PI, 1.85 * Math.PI);
     ctx.stroke();
-    drawNoriMouthW(0.65, 2.15, true);
+    drawNoriMouthW(_isCkMain ? 0.65 : 0.75, _isCkMain ? 2.15 : 2.7, true);
   } else if (nori.expr === "sparkle") {
     drawNoriEye(-5.8, -0.25, 2.45, 2.7, true);
     drawNoriEye(5.8, -0.25, 2.45, 2.7, true);
-    drawNoriMouthW(0.7, 2.15, true);
+    drawNoriMouthW(_isCkMain ? 0.7 : 0.75, _isCkMain ? 2.15 : 2.7, true);
   } else if (nori.expr === "question") {
     if (_isCkMain) {
       drawNoriEye(-5.35, -0.25, 2.2, 2.48, false);
@@ -1606,7 +1625,7 @@ function drawNoriScene() {
       drawNoriEye(-5.8, -0.2, 2.05, 2.3, false);
       drawNoriEye(5.8, -0.2, 2.05, 2.3, false);
     }
-    drawNoriMouthW(_isCkMain ? 0.65 : 0.8, _isCkMain ? 1.95 : 2.15);
+    drawNoriMouthW(_isCkMain ? 0.65 : 0.8, _isCkMain ? 1.95 : 2.7);
   } else if (nori.expr === "blep") {
     ctx.strokeStyle = pal.mouthLine;
     ctx.lineWidth = 1.75;
@@ -1670,7 +1689,7 @@ function drawNoriScene() {
       drawNoriEye(-5.8, -0.2, 2.05, 2.3, false);
       drawNoriEye(5.8, -0.2, 2.05, 2.3, false);
     }
-    drawNoriMouthW(_isCkMain ? 0.65 : 0.8, _isCkMain ? 1.95 : 2.1);
+    drawNoriMouthW(_isCkMain ? 0.65 : 0.8, _isCkMain ? 1.95 : 2.75);
   }
 
   if (nori.sleepMix < 0.65) {
@@ -4714,16 +4733,25 @@ function drawExactNoriDefaultFace(ctx, pal, faceDir = 0, blink = false, eyeOverr
   }
 
   ctx.strokeStyle = pal.mouthLine;
-  ctx.lineWidth = 1.48;
   ctx.lineCap = "round";
   ctx.lineJoin = "round";
-  const mw = isCk ? 1.95 : 2.1;
-  const my = isCk ? 0.9 : 1.05;
-  ctx.beginPath();
-  ctx.moveTo(-mw, my);
-  ctx.bezierCurveTo(-mw * 0.91, my + 1.95, -mw * 0.13, my + 1.85, 0, my - 0.1);
-  ctx.bezierCurveTo(mw * 0.13, my + 1.85, mw * 0.91, my + 1.95, mw, my);
-  ctx.stroke();
+  if (isCk || isUsagi || (typeof isChiikawaSurface === "function" && isChiikawaSurface())) {
+    ctx.lineWidth = 1.48;
+    const mw = isCk ? 1.95 : 2.1;
+    const my = isCk ? 0.9 : 1.05;
+    ctx.beginPath();
+    ctx.moveTo(-mw, my);
+    ctx.bezierCurveTo(-mw * 0.91, my + 1.95, -mw * 0.13, my + 1.85, 0, my - 0.1);
+    ctx.bezierCurveTo(mw * 0.13, my + 1.85, mw * 0.91, my + 1.95, mw, my);
+    ctx.stroke();
+  } else {
+    ctx.lineWidth = 1.55;
+    ctx.beginPath();
+    ctx.moveTo(-2.75, 0.8);
+    ctx.quadraticCurveTo(-1.375, 2.8, 0, 1.1);
+    ctx.quadraticCurveTo(1.375, 2.8, 2.75, 0.8);
+    ctx.stroke();
+  }
 }
 
 // Vẽ bé mèo Nori ngủ Y HỆT 100% con ở Tủ sách (nằm dẹt giấu chân, tai cụp, mũ ngủ xanh cục bông trắng, mắt nhắm, miệng w, bong bóng mũi phồng xẹp + chữ z bay)
@@ -5248,20 +5276,30 @@ function drawPettingHappyFace(c, pal) {
   c.beginPath();
   c.arc(5.6, 0.4, 2.2, 0.15 * Math.PI, 0.85 * Math.PI);
   c.stroke();
-  c.fillStyle = pal.pink || "#FF8599";
-  c.lineWidth = 1.25;
-  c.beginPath();
-  c.moveTo(-1.3, 1.75);
-  c.quadraticCurveTo(0, 3.85, 1.3, 1.75);
-  c.closePath();
-  c.fill();
-  c.stroke();
-  c.lineWidth = 1.48;
-  c.beginPath();
-  c.moveTo(-2.1, 1.05);
-  c.bezierCurveTo(-1.92, 2.95, -0.28, 2.85, 0, 0.95);
-  c.bezierCurveTo(0.28, 2.85, 1.92, 2.95, 2.1, 1.05);
-  c.stroke();
+  if (typeof isChiikawaSurface === "function" && isChiikawaSurface()) {
+    c.fillStyle = pal.pink || "#FF8599";
+    c.lineWidth = 1.25;
+    c.beginPath();
+    c.moveTo(-1.3, 1.75);
+    c.quadraticCurveTo(0, 3.85, 1.3, 1.75);
+    c.closePath();
+    c.fill();
+    c.stroke();
+    c.lineWidth = 1.48;
+    c.beginPath();
+    c.moveTo(-2.1, 1.05);
+    c.bezierCurveTo(-1.92, 2.95, -0.28, 2.85, 0, 0.95);
+    c.bezierCurveTo(0.28, 2.85, 1.92, 2.95, 2.1, 1.05);
+    c.stroke();
+  } else {
+    c.lineWidth = 1.55;
+    c.lineJoin = "round";
+    c.beginPath();
+    c.moveTo(-2.85, 0.85);
+    c.quadraticCurveTo(-1.425, 2.85, 0, 1.15);
+    c.quadraticCurveTo(1.425, 2.85, 2.85, 0.85);
+    c.stroke();
+  }
 }
 
 const budgetCat = {
@@ -8648,4 +8686,4 @@ resizeCatCanvas();
 nori.x = getGroupCenterX(filters.bookGroup || "all");
 nori.targetX = nori.x;
 ensureCatLoop();
-/* tusach-nori-v75 */
+/* tusach-nori-v77 */
