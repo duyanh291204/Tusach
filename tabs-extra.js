@@ -750,6 +750,11 @@ function openAiPasteModal(initialText = "", initialMode = "shelf") {
   });
 }
 
+// Alias giữ tương thích nếu có chỗ nào gọi tên cũ
+function openQuickCoverModal() {
+  openAiPasteModal();
+}
+
 function openAiPasteConfirmModal(items, rawSourceText = "", orderMeta = null, sourceMode = "shelf") {
   const last = { ...DEFAULT_STATE.lastEntry, ...(state.lastEntry || {}) };
   const om = orderMeta || items?.orderMeta || null;
@@ -4338,7 +4343,7 @@ async function optimizeAllImagesInState(targetState, onProgress = null, cancelCt
     let activeData = orig;
     if (orig) imgByteSizeMap.set(k, orig.length);
     if (orig && orig.length >= 180000) {
-      const nextUrl = await recompressDataUrl(orig, 760, 1140, 0.85);
+      const nextUrl = await recompressDataUrl(orig, 960, 1440, 0.85);
       if (nextUrl.length < orig.length) {
         const newKey = hashStringFast(nextUrl);
         imgByteSizeMap.set(newKey, nextUrl.length);
@@ -4370,12 +4375,11 @@ async function optimizeAllImagesInState(targetState, onProgress = null, cancelCt
     }
     if (isLiveState && activeData && topKeys.has(k) && typeof generateThumbDataUrl === "function") {
       try {
-        const thPref = typeof IDB_THUMB_PREFIX === "string" ? IDB_THUMB_PREFIX : "th2:";
-        const hasTh = await idbGet(thPref + activeKey);
+        const hasTh = await idbGet("th:" + activeKey);
         if (!hasTh) {
-          const thData = await generateThumbDataUrl(activeData, 600, 0.88);
+          const thData = await generateThumbDataUrl(activeData, 260, 0.78);
           if (thData) {
-            await idbSet(thPref + activeKey, thData);
+            await idbSet("th:" + activeKey, thData);
             setImgThumbBlobCache(activeKey, dataUrlToBlobUrl(thData));
             thumbsCreated++;
           }
@@ -4620,4 +4624,4 @@ document.getElementById("importFileInput").addEventListener("change", async (e) 
     showToast("File sao lưu không hợp lệ hoặc quá nặng với RAM trình duyệt.");
   }
 });
-/* tusach-tabs-extra-v75 */
+/* tusach-tabs-extra-v78 */

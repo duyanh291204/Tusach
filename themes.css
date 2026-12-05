@@ -3764,17 +3764,17 @@ html[data-surface="scifi"],
 [data-surface="scifi"] .brand-title::after {
   content: "";
   position: absolute;
-  right: 0;
-  bottom: 0;
-  width: 7px;
-  height: 7px;
+  right: -1px;
+  bottom: -1px;
+  width: 8px;
+  height: 8px;
   pointer-events: none;
   z-index: 2;
   background: linear-gradient(
     -45deg,
     var(--sf-border-hi) 0px,
-    var(--sf-border-hi) 5.5px,
-    transparent 6px
+    var(--sf-border-hi) 5.25px,
+    transparent 5.65px
   );
 }
 

@@ -218,9 +218,7 @@ function clearImgThumbBlobCache(key = null) {
   imgThumbBlobUrlCache.clear();
 }
 
-const IDB_THUMB_PREFIX = "th2:";
-
-function generateThumbDataUrl(dataUrl, maxSide = 600, quality = 0.88) {
+function generateThumbDataUrl(dataUrl, maxSide = 260, quality = 0.78) {
   return new Promise((resolve) => {
     if (!dataUrl || typeof dataUrl !== "string" || !dataUrl.startsWith("data:image/")) return resolve("");
     const img = new Image();
@@ -282,13 +280,13 @@ async function ensureThumbForKeyAsync(key) {
   if (_thumbPendingSet.has(cleanKey)) return "";
   _thumbPendingSet.add(cleanKey);
   try {
-    let rawTh = await idbGet(IDB_THUMB_PREFIX + cleanKey).catch(() => "");
+    let rawTh = await idbGet("th:" + cleanKey).catch(() => "");
     if (!rawTh || typeof rawTh !== "string" || !rawTh.startsWith("data:image/")) {
       const fullRaw = await getImageDataUrlAsync(cleanKey);
       if (!fullRaw) return "";
-      rawTh = await generateThumbDataUrl(fullRaw, 600, 0.88);
+      rawTh = await generateThumbDataUrl(fullRaw, 260, 0.78);
       if (rawTh) {
-        try { await idbSet(IDB_THUMB_PREFIX + cleanKey, rawTh); } catch {}
+        try { await idbSet("th:" + cleanKey, rawTh); } catch {}
       }
     }
     if (rawTh) {
@@ -1004,33 +1002,6 @@ function collectReferencedImgKeys(obj) {
   return keys;
 }
 
-async function idbGetThumbsBatch(keys) {
-  const out = {};
-  if (!keys || !keys.length) return out;
-  for (let attempt = 0; attempt < 2; attempt++) {
-    try {
-      const db = await openIDB();
-      return await new Promise((resolve, reject) => {
-        const tx = db.transaction(IDB_STORE, "readonly");
-        const store = tx.objectStore(IDB_STORE);
-        keys.forEach((k) => {
-          const req = store.get(IDB_THUMB_PREFIX + k);
-          req.onsuccess = () => {
-            if (req.result) out[k] = req.result;
-          };
-        });
-        tx.oncomplete = () => resolve(out);
-        tx.onerror = () => reject(tx.error || new Error("IDB thumb batch read error"));
-        tx.onabort = () => reject(tx.error || new Error("IDB thumb batch read abort"));
-      });
-    } catch (err) {
-      resetIDBHandle();
-      if (attempt === 1) return out;
-    }
-  }
-  return out;
-}
-
 async function idbGetImagesBatch(keys) {
   const out = {};
   if (!keys || !keys.length) return out;
@@ -1199,35 +1170,7 @@ async function loadStateAsync() {
       await getAllIdbImgKeysSet();
       const topKeys = [...collectTopLevelImgKeys(state)];
       if (topKeys.length) {
-        if ((state.bookView || "grid") === "grid") {
-          const seriesCoverKeys = [];
-          const otherTopKeys = [];
-          const sKeySet = new Set();
-          (state.series || []).forEach((s) => {
-            if (typeof s?.cover === "string" && s.cover.startsWith("img:")) {
-              const k = s.cover.slice(4);
-              if (k && !sKeySet.has(k)) {
-                sKeySet.add(k);
-                seriesCoverKeys.push(k);
-              }
-            }
-          });
-          topKeys.forEach((k) => { if (!sKeySet.has(k)) otherTopKeys.push(k); });
-          const thMap = seriesCoverKeys.length ? await idbGetThumbsBatch(seriesCoverKeys) : {};
-          const missingFullKeys = [...otherTopKeys];
-          seriesCoverKeys.forEach((k) => {
-            if (typeof thMap[k] === "string" && thMap[k].startsWith("data:image/")) {
-              setImgThumbBlobCache(k, dataUrlToBlobUrl(thMap[k]));
-            } else {
-              missingFullKeys.push(k);
-            }
-          });
-          if (missingFullKeys.length) {
-            await ensureImgKeysLoaded(missingFullKeys);
-          }
-        } else {
-          await ensureImgKeysLoaded(topKeys);
-        }
+        await ensureImgKeysLoaded(topKeys);
       }
       // Nếu state.images còn sót ảnh đã nằm trong IDB thì xả khỏi RAM luôn
       for (const k in state.images) {
@@ -1421,8 +1364,8 @@ async function pruneOrphanIdbImages() {
       (k) =>
         typeof k === "string" &&
         ((k.startsWith("img:") && !keep.has(k.slice(4))) ||
-          k.startsWith("th:") ||
-          (k.startsWith(IDB_THUMB_PREFIX) && !keep.has(k.slice(IDB_THUMB_PREFIX.length))))
+          (k.startsWith("th:") && !keep.has(k.slice(3))) ||
+          k.startsWith("th2:"))
     );
     if (orphans.length) {
       await new Promise((res, rej) => {
@@ -2059,6 +2002,7 @@ function resolvePublisherSelectValue(selOrWrap, fallback = "Khác") {
   return saved;
 }
 
+const DEFAULT_DISTRIBUTORS = [];
 
 function getCustomDistributors() {
   const out = [];
@@ -2787,16 +2731,6 @@ document.addEventListener("click", (e) => {
   }
 });
 
-// Phát tiếng giòn nhẹ cho mọi dropdown (<select>) và checkbox/radio chưa có tiếng riêng
-document.addEventListener("change", (e) => {
-  if (performance.now() - lastSfxAt < 110) return;
-  const el = e.target;
-  if (!el || el.disabled) return;
-  if (el.tagName === "SELECT" || (el.tagName === "INPUT" && (el.type === "checkbox" || el.type === "radio"))) {
-    SFX.filter();
-  }
-});
-
 // ============================
 // HỆ THỐNG ÂM THANH CỐ ĐỊNH TỪNG MỤC (100% KHÔNG RANDOM · KHÔNG CHỒNG TIẾNG)
 // - Bộ đệm nhiễu cố định bằng PRNG có seed -> bấm 100 lần kêu chuẩn y hệt nhau
@@ -2989,7 +2923,7 @@ function ensureAudioCtx(force = false) {
 // Mở khoá AudioContext chắc chắn trên iOS Safari ngay khi chạm lần đầu và tự suspend() khi ẩn app để tiết kiệm pin
 ["touchstart", "touchend", "pointerdown", "click"].forEach((ev) => {
   document.addEventListener(ev, () => {
-    if (audioCtx && audioCtx.state !== "running" && !document.hidden) {
+    if (audioCtx && audioCtx.state !== "running" && !document.hidden && isSoundOn()) {
       audioCtx.resume().catch(() => {});
     }
   }, { passive: true, capture: true });
@@ -3452,60 +3386,60 @@ const SFX = {
     if (!isCatSoundOn()) return;
     markSfx();
     if (mood === "happy" || mood === "celebrate") {
-      playCatMeowVoice({ fStart: 640, fPeak: 1040, fEnd: 820, dur: 0.24, peakAt: 0.45, gain: 0.125 });
-      playCatMeowVoice({ delay: 0.22, fStart: 720, fPeak: 1180, fEnd: 920, dur: 0.3, peakAt: 0.42, gain: 0.13 });
+      playCatMeowVoice({ fStart: 720, fPeak: 1160, fEnd: 920, dur: 0.24, peakAt: 0.45, gain: 0.12 });
+      playCatMeowVoice({ delay: 0.22, fStart: 800, fPeak: 1280, fEnd: 1000, dur: 0.3, peakAt: 0.42, gain: 0.125 });
     } else if (mood === "sleepy") {
-      // Tiếng ngáp / kêu buồn ngủ tụt tông dịu nhẹ
+      // Tiếng ngáp / kêu buồn ngủ tụt tông dịu nhẹ (giữ dải mèo mềm, không bị đục thấp)
       playPaperBrush(760, 0.18, 0.04, 0, 0x7709);
-      playCatMeowVoice({ delay: 0.03, fStart: 540, fPeak: 620, fEnd: 370, dur: 0.46, peakAt: 0.26, breathy: true, gain: 0.115 });
+      playCatMeowVoice({ delay: 0.03, fStart: 650, fPeak: 760, fEnd: 520, dur: 0.44, peakAt: 0.26, breathy: true, gain: 0.115 });
     } else if (mood === "pout" || mood === "sad") {
-      playCatMeowVoice({ fStart: 680, fPeak: 760, fEnd: 460, dur: 0.44, peakAt: 0.25, vibDepth: 9, gain: 0.12 });
+      playCatMeowVoice({ fStart: 760, fPeak: 880, fEnd: 580, dur: 0.42, peakAt: 0.25, vibDepth: 9, gain: 0.12 });
     } else if (mood === "question") {
-      playCatMeowVoice({ fStart: 560, fPeak: 760, fEnd: 1080, dur: 0.3, peakAt: 0.52, gain: 0.125 });
+      playCatMeowVoice({ fStart: 640, fPeak: 860, fEnd: 1200, dur: 0.3, peakAt: 0.52, gain: 0.12 });
     } else if (mood === "effort") {
-      // Mèo quản gia gồng sức kéo cửa: thở mạnh + tiếng ráng sức tụt trầm
-      playPaperBrush(640, 0.2, 0.055, 0, 0x7711);
-      playCatMeowVoice({ delay: 0.04, fStart: 460, fPeak: 530, fEnd: 330, dur: 0.48, peakAt: 0.24, breathy: true, gain: 0.115 });
+      // Mèo quản gia gồng sức kéo cửa: thở nhẹ + tiếng ráng sức dải mèo
+      playPaperBrush(680, 0.18, 0.048, 0, 0x7711);
+      playCatMeowVoice({ delay: 0.04, fStart: 600, fPeak: 700, fEnd: 490, dur: 0.44, peakAt: 0.24, breathy: true, gain: 0.11 });
     } else if (mood === "proud") {
-      playCatMeowVoice({ fStart: 620, fPeak: 1020, fEnd: 780, dur: 0.34, peakAt: 0.4, gain: 0.125 });
+      playCatMeowVoice({ fStart: 700, fPeak: 1140, fEnd: 880, dur: 0.34, peakAt: 0.4, gain: 0.12 });
     } else {
-      // 10 kiểu âm thanh Nori siêu đa dạng xoay vòng (mew~, gr gr, mew-mew!, mew?, mi-mi-mew!, rung lưỡi, nũng nịu...)
+      // 10 kiểu kêu mèo Nori trong trẻo xoay vòng (giữ riêng tiếng gr gr cho lúc xoa đầu!)
       const idx = this._catMeowIdx++ % 10;
       if (idx === 0) {
         // 1. "Mew~" mềm ngọt chuẩn chibi
-        playCatMeowVoice({ fStart: 580, fPeak: 980, fEnd: 700, dur: 0.34, peakAt: 0.42, gain: 0.125 });
+        playCatMeowVoice({ fStart: 660, fPeak: 1100, fEnd: 800, dur: 0.34, peakAt: 0.42, gain: 0.12 });
       } else if (idx === 1) {
-        // 2. Tiếng "gr gr" khoái chí trầm ấm
-        playCatPurrVoice(0.6, 0);
+        // 2. "Mew~" ngắn dịu dàng
+        playCatMeowVoice({ fStart: 700, fPeak: 1120, fEnd: 850, dur: 0.26, peakAt: 0.44, gain: 0.12 });
       } else if (idx === 2) {
         // 3. Nhí nhảnh 2 nhịp "mew-mew!"
-        playCatMeowVoice({ fStart: 620, fPeak: 1060, fEnd: 780, dur: 0.2, peakAt: 0.46, gain: 0.12 });
-        playCatMeowVoice({ delay: 0.2, fStart: 680, fPeak: 1160, fEnd: 840, dur: 0.26, peakAt: 0.4, gain: 0.125 });
+        playCatMeowVoice({ fStart: 700, fPeak: 1180, fEnd: 880, dur: 0.2, peakAt: 0.46, gain: 0.115 });
+        playCatMeowVoice({ delay: 0.2, fStart: 760, fPeak: 1260, fEnd: 940, dur: 0.26, peakAt: 0.4, gain: 0.12 });
       } else if (idx === 3) {
         // 4. Hỏi tò mò "mew?" lên tông cuối
-        playCatMeowVoice({ fStart: 540, fPeak: 780, fEnd: 1080, dur: 0.28, peakAt: 0.52, gain: 0.125 });
+        playCatMeowVoice({ fStart: 620, fPeak: 880, fEnd: 1200, dur: 0.28, peakAt: 0.52, gain: 0.12 });
       } else if (idx === 4) {
         // 5. Kéo dài làm nũng "meeeew~"
-        playCatMeowVoice({ fStart: 600, fPeak: 940, fEnd: 600, dur: 0.46, peakAt: 0.36, vibDepth: 10, gain: 0.125 });
+        playCatMeowVoice({ fStart: 680, fPeak: 1060, fEnd: 700, dur: 0.44, peakAt: 0.36, vibDepth: 10, gain: 0.12 });
       } else if (idx === 5) {
         // 6. Phấn khích 3 nốt "mi-mi-mew!"
-        playCatMeowVoice({ fStart: 660, fPeak: 980, fEnd: 820, dur: 0.13, peakAt: 0.45, gain: 0.115 });
-        playCatMeowVoice({ delay: 0.13, fStart: 740, fPeak: 1080, fEnd: 900, dur: 0.13, peakAt: 0.45, gain: 0.115 });
-        playCatMeowVoice({ delay: 0.26, fStart: 780, fPeak: 1240, fEnd: 920, dur: 0.24, peakAt: 0.4, gain: 0.125 });
+        playCatMeowVoice({ fStart: 740, fPeak: 1080, fEnd: 900, dur: 0.13, peakAt: 0.45, gain: 0.11 });
+        playCatMeowVoice({ delay: 0.13, fStart: 820, fPeak: 1180, fEnd: 980, dur: 0.13, peakAt: 0.45, gain: 0.11 });
+        playCatMeowVoice({ delay: 0.26, fStart: 860, fPeak: 1320, fEnd: 1000, dur: 0.24, peakAt: 0.4, gain: 0.12 });
       } else if (idx === 6) {
         // 7. Ngắn gọn "mrrp!" vui tai
-        playCatMeowVoice({ fStart: 640, fPeak: 1180, fEnd: 1040, dur: 0.16, peakAt: 0.55, vibHz: 22, vibDepth: 16, gain: 0.12 });
+        playCatMeowVoice({ fStart: 720, fPeak: 1260, fEnd: 1120, dur: 0.16, peakAt: 0.55, vibHz: 22, vibDepth: 15, gain: 0.115 });
       } else if (idx === 7) {
-        // 8. "Gr gr" ngắn + "mew~"
-        playCatPurrVoice(0.32, 0);
-        playCatMeowVoice({ delay: 0.24, fStart: 600, fPeak: 1020, fEnd: 760, dur: 0.28, peakAt: 0.42, gain: 0.12 });
+        // 8. "Mew~ mew~" mềm nũng nịu
+        playCatMeowVoice({ fStart: 660, fPeak: 1040, fEnd: 820, dur: 0.22, peakAt: 0.42, gain: 0.115 });
+        playCatMeowVoice({ delay: 0.22, fStart: 700, fPeak: 1140, fEnd: 860, dur: 0.28, peakAt: 0.42, gain: 0.12 });
       } else if (idx === 8) {
-        // 9. Dịu dàng trầm ấm "myaa~"
-        playCatMeowVoice({ fStart: 500, fPeak: 780, fEnd: 520, dur: 0.4, peakAt: 0.34, vibDepth: 8, gain: 0.12 });
+        // 9. Dịu dàng êm tai "myaa~"
+        playCatMeowVoice({ fStart: 620, fPeak: 920, fEnd: 640, dur: 0.38, peakAt: 0.36, vibDepth: 8, gain: 0.12 });
       } else {
         // 10. Cười khúc khích nảy "bop-mew!"
         this.catRunStep(true);
-        playCatMeowVoice({ delay: 0.08, fStart: 700, fPeak: 1180, fEnd: 860, dur: 0.26, peakAt: 0.44, gain: 0.125 });
+        playCatMeowVoice({ delay: 0.08, fStart: 780, fPeak: 1260, fEnd: 940, dur: 0.26, peakAt: 0.44, gain: 0.12 });
       }
     }
   },
@@ -3521,35 +3455,35 @@ const SFX = {
     if (!isCatSoundOn()) return;
     markSfx();
     const v = this._catTiredIdx++ % 2;
-    playPaperBrush(720, 0.22, 0.05, 0, 0x7705 + v);
+    playPaperBrush(720, 0.2, 0.045, 0, 0x7705 + v);
     if (v === 0) {
-      playCatMeowVoice({ delay: 0.04, fStart: 540, fPeak: 610, fEnd: 360, dur: 0.48, peakAt: 0.24, breathy: true, gain: 0.115 });
+      playCatMeowVoice({ delay: 0.04, fStart: 640, fPeak: 740, fEnd: 500, dur: 0.46, peakAt: 0.24, breathy: true, gain: 0.11 });
     } else {
-      playCatMeowVoice({ delay: 0.03, fStart: 580, fPeak: 640, fEnd: 420, dur: 0.3, peakAt: 0.25, breathy: true, gain: 0.11 });
-      playCatMeowVoice({ delay: 0.32, fStart: 480, fPeak: 510, fEnd: 340, dur: 0.38, peakAt: 0.2, breathy: true, gain: 0.105 });
+      playCatMeowVoice({ delay: 0.03, fStart: 680, fPeak: 760, fEnd: 540, dur: 0.28, peakAt: 0.25, breathy: true, gain: 0.105 });
+      playCatMeowVoice({ delay: 0.3, fStart: 600, fPeak: 660, fEnd: 490, dur: 0.36, peakAt: 0.22, breathy: true, gain: 0.105 });
     }
   },
   catCoin() {
     if (!isCatSoundOn()) return;
     markSfx();
-    playCatMeowVoice({ fStart: 620, fPeak: 1020, fEnd: 760, dur: 0.3, peakAt: 0.42, gain: 0.12 });
+    playCatMeowVoice({ fStart: 700, fPeak: 1140, fEnd: 860, dur: 0.3, peakAt: 0.42, gain: 0.12 });
     playCleanChime(1318.5, 0.12, 0.06, 0.14, 2.0);
     playCleanChime(1760.0, 0.18, 0.065, 0.21, 2.0);
   },
   catGlassOpen() {
     if (!isCatSoundOn()) return;
     markSfx();
-    playCatMeowVoice({ fStart: 600, fPeak: 1020, fEnd: 780, dur: 0.3, peakAt: 0.44, gain: 0.12 });
+    playCatMeowVoice({ fStart: 680, fPeak: 1140, fEnd: 880, dur: 0.3, peakAt: 0.44, gain: 0.12 });
     playCleanChime(1046.5, 0.16, 0.05, 0.1, 2.5);
     playCleanChime(1568.0, 0.2, 0.045, 0.17, 2.5);
   },
   catGlassClose() {
     if (!isCatSoundOn()) return;
     markSfx();
-    // Đóng cửa kính "cạch" + tiếng thở phào mệt lả của mèo quản gia
+    // Đóng cửa kính "cạch" + tiếng thở phào nhẹ của mèo quản gia
     playVoiceStrike("marble", 0.78, 0, 0.72);
-    playPaperBrush(660, 0.26, 0.058, 0.05, 0x7719);
-    playCatMeowVoice({ delay: 0.09, fStart: 460, fPeak: 500, fEnd: 320, dur: 0.48, peakAt: 0.2, breathy: true, gain: 0.11 });
+    playPaperBrush(660, 0.22, 0.05, 0.05, 0x7719);
+    playCatMeowVoice({ delay: 0.09, fStart: 600, fPeak: 680, fEnd: 490, dur: 0.44, peakAt: 0.22, breathy: true, gain: 0.105 });
   },
   catKeyTap() {
     if (!isCatSoundOn()) return;
@@ -5354,4 +5288,4 @@ function addBatchVolumesToSection(section, { from, to, priceMode, coverInput, pa
   }
   return count;
 }
-/* tusach-core-v75 */
+/* tusach-core-v78 */

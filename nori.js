@@ -7230,8 +7230,8 @@ function ensureBudgetCatLoop() {
           squash: petSq,
           tilt: petTilt,
           earDroop: 0.22 * pm + strainEarVal * (1 - pm),
-          skipHat: true,
-          skipVisor: pm > 0.35 || isDarthVaderNori(),
+          skipHat: pm > 0.35,
+          skipVisor: pm > 0.35,
           showShadow: false,
           extraPass: strainRem > 0.05 ? (mode, pal, outlineCol, rx, ry) => drawStrainPaws(mode, pal, outlineCol, rx, ry, strainRem) : null,
           faceDraw: pm > 0.25 ? drawPettingHappyFace : (c, pal) => (isStrainMode ? drawStrainEffortFace(c, pal, isPullMode ? -1 : 1) : drawFrugalFace(c, pal)),
@@ -7326,8 +7326,6 @@ function ensureBudgetCatLoop() {
               : isStrainMode
               ? 0.22 * (1 - upStrainMix) + strainEarVal * upStrainMix
               : 0.4,
-            skipHat: true,
-            skipVisor: isDarthVaderNori(),
             showShadow: false,
             extraPass: upStrainMix > 0.08 ? (mode, pal, outlineCol, rx, ry) => drawStrainPaws(mode, pal, outlineCol, rx, ry, upStrainMix) : null,
             faceDraw: !isExitingBelly
@@ -7393,8 +7391,6 @@ function ensureBudgetCatLoop() {
           faceDir: 0.36 * blend,
           squash: Math.sin(elapsed * 16) * 0.03 * activeCount,
           earDroop: 0,
-          skipHat: true,
-          skipVisor: isDarthVaderNori(),
           showShadow: false,
           extraPass: (mode, pal, outlineCol, rx, ry) => {
             if (blend < 0.04) return;
@@ -7482,8 +7478,6 @@ function ensureBudgetCatLoop() {
           squash: curSq,
           earDroop: curEarDroop,
           tilt: curTilt,
-          skipHat: true,
-          skipVisor: isDarthVaderNori(),
           showShadow: false,
           extraPass: (mode, pal, outlineCol, rx, ry) => {
             if (strainRem > 0.05) {
@@ -7649,8 +7643,6 @@ function ensureBudgetCatLoop() {
           earDroop: 0.45 + 0.14 * holdMix,
           tilt: (-0.12 + shakeWave * 0.05 * shakeEnv) * holdMix,
           squash: (-0.04 + Math.abs(shakeWave) * 0.03 * shakeEnv) * holdMix,
-          skipHat: true,
-          skipVisor: isDarthVaderNori(),
           showShadow: false,
           extraPass: (mode, pal, outlineCol, rx, ry) => {
             if (holdMix < 0.05) return;
@@ -7786,8 +7778,6 @@ function ensureBudgetCatLoop() {
           y: catY,
           faceDir: 0,
           earDroop: 0,
-          skipHat: !isChiikawaSurface(),
-          skipVisor: isDarthVaderNori(),
           showShadow: false,
           showSaber: true,
           saberSide: 1,
@@ -7812,8 +7802,6 @@ function ensureBudgetCatLoop() {
           squash: pullSqVal,
           earDroop: pullEarVal,
           tilt: pullTiltVal,
-          skipHat: true,
-          skipVisor: isDarthVaderNori(),
           showShadow: false,
           extraPass: (mode, pal, outlineCol, rx, ry) => drawStrainPaws(mode, pal, outlineCol, rx, ry, 1.0),
           faceDraw: (c, pal) => drawStrainEffortFace(c, pal, -1),
@@ -7836,8 +7824,6 @@ function ensureBudgetCatLoop() {
           tilt: pushTiltVal,
           gait: budgetCat.clock * 10,
           moveMix: 0.35 * pushPulse,
-          skipHat: true,
-          skipVisor: isDarthVaderNori(),
           showShadow: false,
           extraPass: (mode, pal, outlineCol, rx, ry) => drawStrainPaws(mode, pal, outlineCol, rx, ry, 1.0),
           faceDraw: (c, pal) => drawStrainEffortFace(c, pal, 1),
@@ -7852,8 +7838,6 @@ function ensureBudgetCatLoop() {
           x: cx,
           y: groundY,
           earDroop: 0.45,
-          skipHat: true,
-          skipVisor: isDarthVaderNori(),
           showShadow: false,
           showSaber: true,
           saberSide: -1,
@@ -8686,4 +8670,4 @@ resizeCatCanvas();
 nori.x = getGroupCenterX(filters.bookGroup || "all");
 nori.targetX = nori.x;
 ensureCatLoop();
-/* tusach-nori-v77 */
+/* tusach-nori-v78 */
