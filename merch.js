@@ -1,0 +1,4227 @@
+/* merch.js — Tab 2: Quà & Đồ, Quả cầu 3D, Mèo & Hạt bụi Tủ kính */
+"use strict";
+
+/* ===== merch.js ===== */
+
+// ============================
+// TAB 2: QUÀ & ĐỒ (Truyện tranh/Sách có quà -> Thống kê số lượng quà -> Tên, ảnh, giá...)
+// ============================
+const MERCH_STATUSES = ["Đã có", "Đang săn"];
+
+let cabinetAnimId = null;
+let cabinetIsOpen = false;
+let cabinetHoverTime = 0;
+let cabinetRotY = 0.28;
+let cabinetRotX = -0.14;
+let cabinetVelY = 0;
+let cabinetVelX = 0;
+let cabinetDragging = false;
+let cabinetActiveStage = null;
+let cabinetActiveSpecs = [];
+let cabinetPage = 0;
+let cabinetItemHalf = 37;
+const CAB_PAGE_SIZE = 36;
+
+function isCabinetViewActive() {
+  if (document.hidden) return false;
+  if (typeof modalBackdrop !== "undefined" && modalBackdrop && modalBackdrop.classList.contains("open")) return false;
+  const merchView = document.getElementById("view-merch");
+  return Boolean(merchView && merchView.classList.contains("active"));
+}
+
+function stopCabinetOrbit() {
+  if (cabinetAnimId !== null) {
+    cancelAnimationFrame(cabinetAnimId);
+    cabinetAnimId = null;
+  }
+}
+
+let cabinetStageW = 320;
+let cabinetStageH = 376;
+let cabinetNeedsLayout = true;
+let cabinetSelectedEl = null;
+let cabinetLastSelKey = "";
+let cabinetCurrentSelectedSpec = null;
+
+function updateCabinetSelectedLine(bestSp) {
+  const lineEl = cabinetSelectedEl || document.getElementById("cabinetSelectedLine");
+  if (!lineEl || !lineEl.isConnected) return;
+  cabinetSelectedEl = lineEl;
+  if (!cabinetIsOpen || !bestSp) {
+    lineEl.classList.add("is-hidden");
+    lineEl.classList.remove("is-clickable");
+    lineEl.innerHTML = "";
+    lineEl.dataset.cabItem = "";
+    cabinetLastSelKey = cabinetIsOpen ? "" : "__closed__";
+    return;
+  }
+  const key = `${bestSp.cabKey || ""}|1`;
+  if (cabinetLastSelKey === key) return;
+  cabinetLastSelKey = key;
+  lineEl.classList.remove("is-hidden");
+  lineEl.classList.add("is-clickable");
+  lineEl.dataset.cabItem = bestSp.cabKey || "";
+  lineEl.innerHTML = `Đang chọn: <span class="cab-sel-name">${esc(bestSp.itemName || "")}</span>${
+    bestSp.groupTitle ? ` — <span>${esc(bestSp.groupTitle)}</span>` : ""
+  }`;
+}
+
+function layoutCabinetItems(stageEl, specs) {
+  const sw = cabinetStageW || 320;
+  const sh = cabinetStageH || 376;
+  const cx = sw * 0.5;
+  const cy = sh * 0.47;
+  const isWide = sw >= 540;
+  const radiusY = isWide
+    ? Math.max(122, Math.min(sh * 0.35, 162))
+    : Math.max(78, Math.min(sw * 0.34, sh * 0.32, 124));
+  const radiusX = isWide
+    ? Math.max(radiusY * 1.15, Math.min(sw * 0.34, 275))
+    : radiusY;
+  const radiusZ = isWide ? Math.min(185, radiusX * 0.72) : radiusY;
+  const perspDist = isWide ? 680 : 460;
+  const cosY = Math.cos(cabinetRotY);
+  const sinY = Math.sin(cabinetRotY);
+  const cosX = Math.cos(cabinetRotX);
+  const sinX = Math.sin(cabinetRotX);
+
+  let bestIdx = -1;
+  let bestZ = -Infinity;
+
+  for (let i = 0; i < specs.length; i++) {
+    const sp = specs[i];
+    const x1 = sp.ux * cosY + sp.uz * sinY;
+    const z1 = -sp.ux * sinY + sp.uz * cosY;
+    const y2 = sp.uy * cosX - z1 * sinX;
+    const z2 = sp.uy * sinX + z1 * cosX;
+
+    if (z2 > bestZ) {
+      bestZ = z2;
+      bestIdx = i;
+    }
+
+    const depth = (z2 + 1) * 0.5;
+    const persp = perspDist / (perspDist - z2 * radiusZ);
+    const px = cx + x1 * radiusX * persp;
+    const py = cy + y2 * radiusY * persp;
+    const scale = isWide ? 0.68 + depth * 0.54 : 0.62 + depth * 0.46;
+    const alpha = (0.42 + depth * 0.58).toFixed(2);
+    const zIdx = 10 + Math.round(depth * 90);
+
+    sp.el.style.transform = `translate3d(${(px - cabinetItemHalf).toFixed(1)}px, ${(py - cabinetItemHalf).toFixed(1)}px, 0) scale(${scale.toFixed(3)})`;
+    if (sp._lastZ !== zIdx) {
+      sp._lastZ = zIdx;
+      sp.el.style.zIndex = String(zIdx);
+    }
+    if (sp._lastA !== alpha) {
+      sp._lastA = alpha;
+      sp.el.style.opacity = alpha;
+    }
+    const isFront = depth > 0.76;
+    if (sp._lastFront !== isFront) {
+      sp._lastFront = isFront;
+      sp.el.classList.toggle("is-front", isFront);
+    }
+  }
+
+  for (let i = 0; i < specs.length; i++) {
+    const isSel = i === bestIdx;
+    if (specs[i]._lastSel !== isSel) {
+      specs[i]._lastSel = isSel;
+      specs[i].el.classList.toggle("is-selected", isSel);
+    }
+  }
+  cabinetCurrentSelectedSpec = bestIdx >= 0 ? specs[bestIdx] : null;
+  updateCabinetSelectedLine(cabinetCurrentSelectedSpec);
+}
+
+// Mèo Nori quản gia đi trên thanh gỗ đáy tủ kính
+// - Mở tủ: chạy ra giữa, quay lưng vẫy đuôi đẩy 2 cánh cửa mở rồi quay về chỗ ngồi
+// - Đóng tủ: chạy sang mép phải nắm lấy cánh cửa kính, rồi dùng 1 tay kéo lê dần về giữa (cánh cửa bám khít đúng tay mèo theo công thức arccos!)
+const cabCat = {
+  canvas: null,
+  ctx: null,
+  hitEl: null,
+  frameEl: null,
+  doorL: null,
+  doorR: null,
+  w: 0,
+  h: 50,
+  dpr: 1,
+  x: 0,
+  dir: -1,
+  phase: "sit", // "sit" | "toCenter" | "openAct" | "toRightEdge" | "grabPause" | "pullClose" | "closeRest" | "return"
+  timer: 0,
+  gait: 0,
+  clock: 0,
+  blinkT: 2.4,
+  blinkDur: 0,
+  mood: "normal", // "normal" | "happy" | "curious" | "sparkle" | "sleepy" | "proud"
+  moodTimer: 5.5,
+  lookDir: 0,
+  onActionCb: null,
+  acted: false,
+  isPetting: false,
+  bellyTimer: 0,
+  fxCD: 0,
+  dustCD: 0,
+  sweatCD: 0,
+  dizzyTimer: 0,
+  spinAccum: 0,
+  watchDir: 0,
+  watchY: 0,
+  watchMix: 0,
+  ptrActive: false,
+  ptrNormX: 0,
+  ptrNormY: 0,
+  evalNod: 0,
+  evalCD: 0,
+  lastEvalKey: "",
+  wipeCD: 8.0,
+  wipeTargetX: 0,
+  wipeSide: 1,
+  wipeYOff: 0,
+  wipeDuration: 1.95,
+  wipeSqueakCount: 0,
+  pounceCD: 2.6,
+  pounceTargetX: 0,
+  pounceMoteSide: -1,
+  pounceBackView: false,
+  pounceRunTime: 0,
+  knockLookDir: 0,
+  gearDrop: { mix: 0, dir: -1, bounceT: 0, returning: false },
+  particles: [],
+  _lastHitX: -1,
+  _safetyTimer: null,
+};
+
+function spawnCabCatParticle(kind, x, y, extra = {}) {
+  if (!Array.isArray(cabCat.particles)) cabCat.particles = [];
+  if (cabCat.particles.length > 22) cabCat.particles.shift();
+  cabCat.particles.push({
+    kind,
+    x,
+    y,
+    vx: extra.vx || 0,
+    vy: extra.vy || 0,
+    age: 0,
+    life: extra.life || 0.88,
+    size: extra.size || 4.2,
+    text: extra.text || "",
+    color: extra.color || "",
+  });
+}
+
+function drawCabCatParticles(ctx, outlineCol, onlyDust = false) {
+  const list = cabCat.particles || [];
+  if (!list.length) return;
+  const isDark = typeof isDarkTheme === "function" && isDarkTheme();
+  for (let i = 0; i < list.length; i++) {
+    const p = list[i];
+    if (onlyDust ? p.kind !== "dust" : p.kind === "dust") continue;
+    const a = Math.max(0, 1 - p.age / p.life);
+    if (a <= 0.02) continue;
+    if (p.kind === "dust") {
+      if (typeof isSciFiSurface === "function" && isSciFiSurface()) {
+        const sp = getSciFiPropPalette();
+        const sz = p.size * (0.58 + (1 - a) * 0.42);
+        ctx.fillStyle = `rgba(${sp.saberRgb || sp.ledRgb}, ${(a * 0.72).toFixed(2)})`;
+        ctx.fillRect(p.x - sz * 0.5, p.y - sz * 0.5, sz, sz);
+      } else if (typeof isChiikawaSurface === "function" && isChiikawaSurface()) {
+        const cp = getChiikawaPropPalette();
+        ctx.fillStyle = `rgba(${cp.sparkRgb}, ${(a * 0.72).toFixed(2)})`;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.size * (0.55 + (1 - a) * 0.45), 0, Math.PI * 2);
+        ctx.fill();
+        if (a > 0.35 && typeof drawNoriSparkle === "function") {
+          drawNoriSparkle(ctx, p.x, p.y - 1, p.size * 0.72, a * 0.88);
+        }
+
+    } else if (typeof isLotrSurface === "function" && isLotrSurface()) {
+        const lp = getLotrPropPalette();
+        ctx.fillStyle = `rgba(${lp.emberRgb}, ${(a * 0.72).toFixed(2)})`;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.size * (0.52 + (1 - a) * 0.45), 0, Math.PI * 2);
+        ctx.fill();
+        if (a > 0.38 && typeof drawNoriSparkle === "function") {
+          drawNoriSparkle(ctx, p.x, p.y - 1, p.size * 0.65, a * 0.82);
+        }
+      } else if (typeof isWizardSurface === "function" && isWizardSurface()) {
+        const wp = getWizardPropPalette();
+        ctx.fillStyle = `rgba(${wp.magicRgb}, ${(a * 0.62).toFixed(2)})`;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.size * (0.55 + (1 - a) * 0.45), 0, Math.PI * 2);
+        ctx.fill();
+        if (a > 0.35 && typeof drawNoriSparkle === "function") {
+          drawNoriSparkle(ctx, p.x, p.y - 1, p.size * 0.7, a * 0.85);
+        }
+      } else {
+        ctx.fillStyle = isDark
+          ? `rgba(225, 220, 212, ${(a * 0.34).toFixed(2)})`
+          : `rgba(140, 130, 118, ${(a * 0.34).toFixed(2)})`;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.size * (0.7 + (1 - a) * 0.7), 0, Math.PI * 2);
+        ctx.fill();
+      }
+    } else if (p.kind === "heart") {
+      if (typeof drawNoriHeart === "function") {
+        drawNoriHeart(ctx, p.x, p.y, p.size * (0.85 + (1 - a) * 0.25), outlineCol, a);
+      }
+    } else if (p.kind === "star") {
+      if (typeof drawNoriSparkle === "function") {
+        drawNoriSparkle(ctx, p.x, p.y, p.size * (0.72 + Math.sin(p.age * 14) * 0.25), a);
+      }
+    } else if (p.kind === "sweat") {
+      ctx.save();
+      ctx.globalAlpha = a;
+      ctx.fillStyle = "#9BE5FF";
+      ctx.strokeStyle = outlineCol;
+      ctx.lineWidth = 1.05;
+      ctx.beginPath();
+      ctx.moveTo(p.x, p.y - p.size * 1.3);
+      ctx.quadraticCurveTo(p.x + p.size, p.y, p.x, p.y + p.size);
+      ctx.quadraticCurveTo(p.x - p.size, p.y, p.x, p.y - p.size * 1.3);
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+    } else if (p.kind === "note" || p.kind === "exclaim") {
+      ctx.save();
+      ctx.globalAlpha = a;
+      ctx.fillStyle = p.color || "#FF7B89";
+      ctx.font = p.kind === "exclaim" ? '700 11px "Be Vietnam Pro", sans-serif' : '700 10.5px "Be Vietnam Pro", sans-serif';
+      ctx.textAlign = "center";
+      ctx.fillText(p.text || "♪", p.x, p.y);
+      ctx.restore();
+    } else if (p.kind === "glint") {
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.globalAlpha = Math.sin(Math.min(1, p.age / p.life) * Math.PI) * 0.95;
+      const gs = p.size * (0.7 + 0.5 * Math.sin((p.age / p.life) * Math.PI));
+      ctx.strokeStyle = "#FFFDF4";
+      ctx.lineWidth = 1.45;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(0, -gs);
+      ctx.lineTo(0, gs);
+      ctx.moveTo(-gs, 0);
+      ctx.lineTo(gs, 0);
+      ctx.stroke();
+      ctx.restore();
+    }
+  }
+}
+
+function clearDoorPullInline() {
+  if (cabCat.frameEl) cabCat.frameEl.classList.remove("is-pulling-close");
+  if (cabCat.doorL) {
+    cabCat.doorL.style.transform = "";
+    cabCat.doorL.style.opacity = "";
+  }
+  if (cabCat.doorR) {
+    cabCat.doorR.style.transform = "";
+    cabCat.doorR.style.opacity = "";
+  }
+}
+
+function setDoorAngleDeg(angDeg) {
+  const ang = Math.max(0, Math.min(104, angDeg));
+  const op = 0.35 + 0.65 * (1 - ang / 104);
+  if (cabCat.frameEl) cabCat.frameEl.classList.add("is-pulling-close");
+  if (cabCat.doorL) {
+    cabCat.doorL.style.transform = `rotateY(${(-ang).toFixed(2)}deg)`;
+    cabCat.doorL.style.opacity = op.toFixed(2);
+  }
+  if (cabCat.doorR) {
+    cabCat.doorR.style.transform = `rotateY(${ang.toFixed(2)}deg)`;
+    cabCat.doorR.style.opacity = op.toFixed(2);
+  }
+}
+
+// Tính góc cửa khi mép cửa phải chạm chính xác mép phải tủ (W) có tính phối cảnh CSS perspective: 980px
+function getCabinetEdgeAngleDeg(stageWOverride = 0) {
+  const w = stageWOverride || cabCat.w || cabinetStageW || 320;
+  const halfW = Math.max(1, w * 0.5);
+  return (Math.atan2(980, halfW) * 180) / Math.PI;
+}
+
+// Khóa mép cánh cửa phải bám CHÍNH XÁC từng pixel theo tọa độ bàn tay (handX) trên cả Mobile lẫn PC rộng!
+function setDoorAngleFromHand(handX, stageWOverride = 0) {
+  const P = 980;
+  const w = stageWOverride || cabCat.w || cabinetStageW || 320;
+  const halfW = Math.max(1, w * 0.5);
+  const u = Math.max(0, Math.min(1, (handX - halfW) / halfW));
+  const A = P;
+  const B = u * halfW;
+  const C = P * (1 - u);
+  const R = Math.hypot(A, B);
+  const phi = Math.atan2(B, A);
+  const th = Math.acos(Math.max(-1, Math.min(1, C / R))) - phi;
+  const angDeg = Math.max(0, (th * 180) / Math.PI);
+  setDoorAngleDeg(angDeg);
+  return angDeg;
+}
+
+function fireCabCatCallbackOnce() {
+  if (cabCat._safetyTimer) {
+    clearTimeout(cabCat._safetyTimer);
+    cabCat._safetyTimer = null;
+  }
+  if (cabCat.acted) return;
+  cabCat.acted = true;
+  clearDoorPullInline();
+  if (typeof cabCat.onActionCb === "function") {
+    const cb = cabCat.onActionCb;
+    cabCat.onActionCb = null;
+    cb();
+  }
+}
+
+function syncCabinetCatSize(force = false) {
+  if (!cabCat.canvas) return false;
+  if (!force && cabCat.w >= 40) return true;
+  const cw = Math.round(cabCat.canvas.clientWidth || 0);
+  if (cw < 40) return false;
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  if (cw === cabCat.w && cabCat.dpr === dpr && cabCat.canvas.width === Math.round(cw * dpr)) {
+    return true;
+  }
+  const prevW = cabCat.w;
+  const wasHome = cabCat.phase === "sit" || prevW < 40;
+  cabCat.w = cw;
+  cabCat.h = 50;
+  cabCat.dpr = dpr;
+  cabCat.canvas.width = Math.round(cw * dpr);
+  cabCat.canvas.height = Math.round(50 * dpr);
+  if (wasHome) {
+    cabCat.x = cw - 44;
+  } else {
+    cabCat.x = Math.max(20, Math.min(cw - 16, (cabCat.x / prevW) * cw));
+  }
+  cabCat._lastHitX = -1;
+  syncCabinetCatHit();
+  return true;
+}
+
+function syncCabinetCatHit() {
+  if (!cabCat.hitEl || cabCat.w < 40) return;
+  const hx = Math.max(0, Math.min(cabCat.w - 72, Math.round(cabCat.x - 36)));
+  if (cabCat._lastHitX !== hx) {
+    cabCat._lastHitX = hx;
+    cabCat.hitEl.style.transform = `translate3d(${hx}px, 0, 0)`;
+  }
+}
+
+// Hạt bụi lấp lánh tối ưu GPU (pre-render sprite 1 lần, 0 createRadialGradient trong rAF, tự tắt khi tủ đóng!)
+const cabDust = {
+  canvas: null,
+  ctx: null,
+  w: 0,
+  h: 0,
+  dpr: 1,
+  clock: 0,
+  accum: 0,
+  motes: [],
+  sprites: {},
+};
+
+function getDustSprite(key, isStar = false) {
+  const ck = key + (isStar ? "_s" : "");
+  if (cabDust.sprites[ck]) return cabDust.sprites[ck];
+  const sc = document.createElement("canvas");
+  sc.width = 28;
+  sc.height = 28;
+  const sctx = sc.getContext("2d");
+
+  if (key === "light") {
+    // Tone Giấy ấm: hạt sáng kim sa & ngôi sao 4 cánh trắng-vàng nắng trong trẻo (không pha nâu đục)
+    if (isStar) {
+      // Quầng nắng vàng tươi mềm dịu
+      const g = sctx.createRadialGradient(14, 14, 0, 14, 14, 12.5);
+      g.addColorStop(0, "rgba(255,255,255,0.98)");
+      g.addColorStop(0.32, "rgba(255,242,168,0.68)");
+      g.addColorStop(0.68, "rgba(255,220,96,0.22)");
+      g.addColorStop(1, "rgba(255,220,96,0)");
+      sctx.fillStyle = g;
+      sctx.fillRect(0, 0, 28, 28);
+
+      // Ngôi sao 4 cánh ✦ thanh mảnh sắc gọn (lõi trắng tinh + viền ánh vàng tươi rực sáng)
+      sctx.save();
+      sctx.translate(14, 14);
+      sctx.beginPath();
+      sctx.moveTo(0, -11.5);
+      sctx.quadraticCurveTo(0.8, -0.8, 11.5, 0);
+      sctx.quadraticCurveTo(0.8, 0.8, 0, 11.5);
+      sctx.quadraticCurveTo(-0.8, 0.8, -11.5, 0);
+      sctx.quadraticCurveTo(-0.8, -0.8, 0, -11.5);
+      sctx.closePath();
+      sctx.fillStyle = "#FFFFFF";
+      sctx.fill();
+      sctx.strokeStyle = "rgba(255,204,58,0.85)";
+      sctx.lineWidth = 1.05;
+      sctx.stroke();
+      sctx.restore();
+    } else {
+      // Hạt kim sa nhỏ trong veo: lõi trắng sáng + hào quang vàng nắng nhẹ, cực sạch
+      const g = sctx.createRadialGradient(14, 14, 0, 14, 14, 11.5);
+      g.addColorStop(0, "rgba(255,255,255,0.98)");
+      g.addColorStop(0.28, "rgba(255,244,180,0.78)");
+      g.addColorStop(0.58, "rgba(255,214,82,0.34)");
+      g.addColorStop(1, "rgba(255,214,82,0)");
+      sctx.fillStyle = g;
+      sctx.fillRect(0, 0, 28, 28);
+
+      // Chấm sáng trắng tinh ở tâm
+      sctx.fillStyle = "#FFFFFF";
+      sctx.beginPath();
+      sctx.arc(14, 14, 2.2, 0, Math.PI * 2);
+      sctx.fill();
+    }
+    cabDust.sprites[ck] = sc;
+    return sc;
+  }
+
+  if (key.startsWith("scifi_")) {
+    const isScifiLight = key === "scifi_light" || key === "scifi_sand";
+    const rgb = key === "scifi_mid" ? "56,189,248" : key === "scifi_dark" ? "255,46,58" : key === "scifi_sand" ? "245,158,11" : "217,38,38";
+    const g = sctx.createRadialGradient(14, 14, 0, 14, 14, 12.5);
+    g.addColorStop(0, "rgba(255,255,255,0.96)");
+    g.addColorStop(0.28, `rgba(${rgb},${isScifiLight ? 0.78 : 0.68})`);
+    g.addColorStop(0.65, `rgba(${rgb},0.20)`);
+    g.addColorStop(1, `rgba(${rgb},0)`);
+    sctx.fillStyle = g;
+    sctx.fillRect(0, 0, 28, 28);
+    if (isStar) {
+      // Hạt năng lượng hình thoi/chữ thập sắc kiểu Hologram
+      sctx.strokeStyle = isScifiLight ? `rgba(${rgb},0.92)` : "rgba(255,255,255,0.88)";
+      sctx.lineWidth = 1.3;
+      sctx.beginPath();
+      sctx.moveTo(14, 5); sctx.lineTo(14, 23);
+      sctx.moveTo(5, 14); sctx.lineTo(23, 14);
+      sctx.stroke();
+    } else {
+      sctx.fillStyle = "#FFFFFF";
+      sctx.fillRect(12.5, 12.5, 3, 3);
+    }
+    cabDust.sprites[ck] = sc;
+    return sc;
+  }
+
+  if (key.startsWith("chiikawa_")) {
+    const isCkDark = key === "chiikawa_dark" || key === "chiikawa_mid";
+    const rgb = isCkDark ? "132,204,255" : "248,146,172";
+    const g = sctx.createRadialGradient(14, 14, 0, 14, 14, 12.5);
+    g.addColorStop(0, "rgba(255,255,255,0.98)");
+    g.addColorStop(0.34, `rgba(${rgb},0.76)`);
+    g.addColorStop(0.70, `rgba(${rgb},0.20)`);
+    g.addColorStop(1, `rgba(${rgb},0)`);
+    sctx.fillStyle = g;
+    sctx.fillRect(0, 0, 28, 28);
+    if (isStar) {
+      sctx.save();
+      sctx.translate(14, 14);
+      sctx.beginPath();
+      sctx.moveTo(0, -10.5);
+      sctx.quadraticCurveTo(1.2, -1.2, 10.5, 0);
+      sctx.quadraticCurveTo(1.2, 1.2, 0, 10.5);
+      sctx.quadraticCurveTo(-1.2, 1.2, -10.5, 0);
+      sctx.quadraticCurveTo(-1.2, -1.2, 0, -10.5);
+      sctx.closePath();
+      sctx.fillStyle = "#FFFFFF";
+      sctx.fill();
+      sctx.strokeStyle = `rgba(${rgb},0.85)`;
+      sctx.lineWidth = 1.0;
+      sctx.stroke();
+      sctx.restore();
+    } else {
+      sctx.fillStyle = "#FFFFFF";
+      sctx.beginPath();
+      sctx.arc(14, 14, 2.3, 0, Math.PI * 2);
+      sctx.fill();
+    }
+    cabDust.sprites[ck] = sc;
+    return sc;
+  }
+
+    if (key.startsWith("lotr_")) {
+    const isLtDark = key === "lotr_dark";
+    const isLtMid = key === "lotr_mid";
+    const rgb = isLtDark ? "255,112,38" : isLtMid ? "196,230,255" : "248,214,104";
+    const g = sctx.createRadialGradient(14, 14, 0, 14, 14, 13);
+    g.addColorStop(0, isLtDark ? "rgba(255,244,186,0.98)" : "rgba(255,255,252,0.98)");
+    g.addColorStop(0.32, `rgba(${rgb},0.82)`);
+    g.addColorStop(0.68, `rgba(${rgb},0.24)`);
+    g.addColorStop(1, `rgba(${rgb},0)`);
+    sctx.fillStyle = g;
+    sctx.fillRect(0, 0, 28, 28);
+    if (isStar) {
+      sctx.save();
+      sctx.translate(14, 14);
+      sctx.beginPath();
+      sctx.moveTo(0, -10.5);
+      sctx.quadraticCurveTo(1.0, -1.0, 10.5, 0);
+      sctx.quadraticCurveTo(1.0, 1.0, 0, 10.5);
+      sctx.quadraticCurveTo(-1.0, 1.0, -10.5, 0);
+      sctx.quadraticCurveTo(-1.0, -1.0, 0, -10.5);
+      sctx.closePath();
+      sctx.fillStyle = isLtDark ? "#FFE8A4" : "#FFFFFF";
+      sctx.fill();
+      sctx.restore();
+    } else {
+      sctx.fillStyle = isLtDark ? "#FFD684" : "#FFFDF6";
+      sctx.beginPath();
+      sctx.arc(14, 14, 2.2, 0, Math.PI * 2);
+      sctx.fill();
+    }
+    cabDust.sprites[ck] = sc;
+    return sc;
+  }
+
+  if (key.startsWith("wizard_")) {
+    const isWzMid = key === "wizard_mid";
+    const isWzEme = key === "wizard_emerald";
+    const isWzDark = key === "wizard_dark";
+    const rgb = isWzEme ? "138,236,186" : isWzMid ? "184,224,255" : isWzDark ? "255,196,86" : "255,216,74";
+    const g = sctx.createRadialGradient(14, 14, 0, 14, 14, 13);
+    g.addColorStop(0, "rgba(255,255,250,0.98)");
+    g.addColorStop(0.32, `rgba(${rgb},0.78)`);
+    g.addColorStop(0.68, `rgba(${rgb},0.22)`);
+    g.addColorStop(1, `rgba(${rgb},0)`);
+    sctx.fillStyle = g;
+    sctx.fillRect(0, 0, 28, 28);
+    if (isStar) {
+      sctx.save();
+      sctx.translate(14, 14);
+      sctx.beginPath();
+      sctx.moveTo(0, -11.5);
+      sctx.quadraticCurveTo(1.1, -1.1, 11.5, 0);
+      sctx.quadraticCurveTo(1.1, 1.1, 0, 11.5);
+      sctx.quadraticCurveTo(-1.1, 1.1, -11.5, 0);
+      sctx.quadraticCurveTo(-1.1, -1.1, 0, -11.5);
+      sctx.closePath();
+      sctx.fillStyle = "#FFFFFF";
+      sctx.fill();
+      sctx.restore();
+    } else {
+      sctx.fillStyle = "#FFFDF4";
+      sctx.beginPath();
+      sctx.arc(14, 14, 2.2, 0, Math.PI * 2);
+      sctx.fill();
+    }
+    cabDust.sprites[ck] = sc;
+    return sc;
+  }
+
+  const g = sctx.createRadialGradient(14, 14, 0, 14, 14, 13.5);
+  const rgb = key === "mid" ? "238,248,255" : "255,238,186";
+  // Hạt bụi mờ ảo kiểu bokeh mềm nhẹ (bỏ lõi trắng gắt)
+  g.addColorStop(0, "rgba(255,255,255,0.72)");
+  g.addColorStop(0.24, `rgba(${rgb},0.42)`);
+  g.addColorStop(0.54, `rgba(${rgb},0.16)`);
+  g.addColorStop(0.82, `rgba(${rgb},0.04)`);
+  g.addColorStop(1, `rgba(${rgb},0)`);
+  sctx.fillStyle = g;
+  sctx.fillRect(0, 0, 28, 28);
+  if (isStar) {
+    // Tia sáng dịu mềm thay vì vạch chữ thập sắc cứng
+    const hg = sctx.createLinearGradient(4, 14, 24, 14);
+    hg.addColorStop(0, `rgba(${rgb},0)`);
+    hg.addColorStop(0.5, "rgba(255,255,255,0.48)");
+    hg.addColorStop(1, `rgba(${rgb},0)`);
+    sctx.fillStyle = hg;
+    sctx.fillRect(4, 13.2, 20, 1.6);
+    const vg = sctx.createLinearGradient(14, 4, 14, 24);
+    vg.addColorStop(0, `rgba(${rgb},0)`);
+    vg.addColorStop(0.5, "rgba(255,255,255,0.48)");
+    vg.addColorStop(1, `rgba(${rgb},0)`);
+    sctx.fillStyle = vg;
+    sctx.fillRect(13.2, 4, 1.6, 20);
+  }
+  cabDust.sprites[ck] = sc;
+  return sc;
+}
+
+function initCabinetDust(canvasEl) {
+  cabDust.canvas = canvasEl || null;
+  cabDust.ctx = canvasEl ? canvasEl.getContext("2d") : null;
+  cabDust.w = 0;
+  cabDust.h = 0;
+  cabDust.clock = 0;
+  cabDust.accum = 0;
+  cabDust.motes = [];
+  if (!canvasEl) return;
+
+  const count = 96;
+  for (let i = 0; i < count; i++) {
+    cabDust.motes.push({
+      t: Math.random(),
+      spread: (Math.random() * 2 - 1) * 0.98,
+      speed: 0.012 + Math.random() * 0.025,
+      swayPhase: Math.random() * Math.PI * 2,
+      swayFreq: 0.45 + Math.random() * 0.95,
+      swayAmp: 4 + Math.random() * 9,
+      twinklePhase: Math.random() * Math.PI * 2,
+      twinkleFreq: 1.6 + Math.random() * 2.8,
+      r: 0.72 + Math.random() * 1.15,
+      isStar: i % 3 === 0,
+    });
+  }
+  syncCabinetDustSize(true);
+}
+
+function syncCabinetDustSize(force = false) {
+  if (!cabDust.canvas) return false;
+  if (!force && cabDust.w >= 40 && cabDust.h >= 40) return true;
+  const cw = Math.round(cabDust.canvas.clientWidth || 0);
+  const ch = Math.round(cabDust.canvas.clientHeight || 0);
+  if (cw < 40 || ch < 40) return false;
+  const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+  if (cw === cabDust.w && ch === cabDust.h && cabDust.dpr === dpr) return true;
+  cabDust.w = cw;
+  cabDust.h = ch;
+  cabDust.dpr = dpr;
+  cabDust.canvas.width = Math.round(cw * dpr);
+  cabDust.canvas.height = Math.round(ch * dpr);
+  return true;
+}
+
+function updateAndDrawCabinetDust(dt) {
+  if (!cabinetIsOpen) return;
+  const canvas = cabDust.canvas;
+  const ctx = cabDust.ctx;
+  if (!canvas || !ctx || !canvas.isConnected) return;
+  if (typeof isRichFx === "function" && !isRichFx()) return;
+  if (!syncCabinetDustSize(false)) return;
+
+  cabDust.accum += dt;
+  if (cabDust.accum < 0.024) return;
+  const stepDt = cabDust.accum;
+  cabDust.accum = 0;
+
+  cabDust.clock += stepDt;
+  ctx.setTransform(cabDust.dpr, 0, 0, cabDust.dpr, 0, 0);
+  ctx.clearRect(0, 0, cabDust.w, cabDust.h);
+
+  const curThemeAttr = document.documentElement.getAttribute("data-theme");
+  const curSurfAttr = document.documentElement.getAttribute("data-surface");
+  const isSciFiCab = curSurfAttr === "scifi";
+  const isWizardCab = curSurfAttr === "wizard";
+  const isLotrCab = curSurfAttr === "lotr";
+  const isChiikawaCab = curSurfAttr === "chiikawa";
+  const baseKey = curThemeAttr === "emerald" ? "emerald" : curThemeAttr === "sand" ? "sand" : curThemeAttr === "ice" ? "ice" : curThemeAttr === "midnight" ? "mid" : curThemeAttr === "dark" ? "dark" : "light";
+  const spriteKey = isSciFiCab ? `scifi_${baseKey}` : isWizardCab ? `wizard_${baseKey}` : isLotrCab ? `lotr_${baseKey}` : isChiikawaCab ? `chiikawa_${baseKey}` : baseKey;
+  const spriteDot = getDustSprite(spriteKey, false);
+  const spriteStar = getDustSprite(spriteKey, true);
+  const w = cabDust.w;
+  const h = cabDust.h;
+
+  const isLightDust = (baseKey === "light" || baseKey === "sand" || baseKey === "ice") && !isWizardCab && !isLotrCab;
+  ctx.save();
+  ctx.globalCompositeOperation = isLightDust ? "source-over" : "lighter";
+  for (let i = 0; i < cabDust.motes.length; i++) {
+    const m = cabDust.motes[i];
+    m.t += m.speed * (isSciFiCab || (isLotrCab && baseKey === "dark") ? 1.45 : 1.0) * stepDt;
+    if (m.t > 1) {
+      m.t -= 1;
+      m.spread = (Math.random() * 2 - 1) * 0.98;
+    }
+
+    // Sci-Fi, Phù thủy & Trung Địa: tàn lửa Mordor / đom đóm Anduin / bụi phép thuật bay ngược từ đáy lên!
+    const riseUp = isSciFiCab || isWizardCab || isLotrCab;
+    const coneHalfW = riseUp ? w * (0.24 + m.t * 0.26) : w * (0.37 + m.t * 0.14);
+    const sway = Math.sin(cabDust.clock * m.swayFreq + m.swayPhase) * (isSciFiCab ? m.swayAmp * 0.55 : m.swayAmp);
+    const px = w * 0.5 + m.spread * coneHalfW + sway;
+    const py = riseUp ? h * 0.90 - m.t * (h * 0.84) : 6 + m.t * (h * 0.86);
+
+    const vFade = Math.sin(Math.min(1, m.t) * Math.PI);
+    const rawPulse = 0.5 + 0.5 * Math.sin(cabDust.clock * m.twinkleFreq + m.twinklePhase);
+    const alpha = isLightDust
+      ? Math.min(0.95, vFade * (0.34 + 0.62 * rawPulse * rawPulse))
+      : Math.min(0.68, vFade * (0.24 + 0.44 * rawPulse));
+    if (alpha < 0.04) continue;
+
+    const useStar = m.isStar && rawPulse > (isLightDust ? 0.44 : 0.62);
+    const sz = isLightDust
+      ? m.r * (useStar ? 8.8 + rawPulse * 4.2 : 4.2 + rawPulse * 2.4)
+      : m.r * (useStar ? 8.2 + rawPulse * 3.2 : 6.0 + rawPulse * 3.0);
+    ctx.globalAlpha = alpha;
+    ctx.drawImage(useStar ? spriteStar : spriteDot, px - sz * 0.5, py - sz * 0.5, sz, sz);
+  }
+  ctx.restore();
+}
+
+function initCabinetCat(canvasEl, hitEl, frameEl) {
+  if (cabCat._safetyTimer) {
+    clearTimeout(cabCat._safetyTimer);
+    cabCat._safetyTimer = null;
+  }
+  cabCat.canvas = canvasEl || null;
+  cabCat.ctx = canvasEl ? canvasEl.getContext("2d") : null;
+  cabCat.hitEl = hitEl || null;
+  cabCat.frameEl = frameEl || null;
+  cabCat.doorL = frameEl ? frameEl.querySelector(".cabinet-door-left") : null;
+  cabCat.doorR = frameEl ? frameEl.querySelector(".cabinet-door-right") : null;
+  cabCat.phase = "sit";
+  cabCat.timer = 0;
+  cabCat.mood = "normal";
+  cabCat.moodTimer = 5.5 + Math.random() * 3.0;
+  cabCat.lookDir = 0;
+  cabCat.acted = false;
+  cabCat.onActionCb = null;
+  cabCat._lastHitX = -1;
+  cabCat.w = 0;
+  cabCat.x = 0;
+  cabCat.dir = -1;
+  cabCat.fxCD = 0.25;
+  cabCat.dustCD = 0;
+  cabCat.sweatCD = 0;
+  cabCat.dizzyTimer = 0;
+  cabCat.spinAccum = 0;
+  cabCat.watchDir = 0;
+  cabCat.watchY = 0;
+  cabCat.watchMix = 0;
+  cabCat.ptrActive = false;
+  cabCat.ptrNormX = 0;
+  cabCat.ptrNormY = 0;
+  cabCat.evalNod = 0;
+  cabCat.evalCD = 0;
+  cabCat.lastEvalKey = "";
+  cabCat.wipeCD = 6.5 + Math.random() * 4.0;
+  cabCat.wipeTargetX = 0;
+  cabCat.wipeSide = 1;
+  cabCat.wipeYOff = 0;
+  cabCat.wipeSqueakCount = 0;
+  cabCat.pounceCD = 2.2 + Math.random() * 2.3;
+  cabCat.pounceTargetX = 0;
+  cabCat.pounceMoteSide = -1;
+  cabCat.pounceBackView = false;
+  cabCat.pounceRunTime = 0;
+  cabCat.knockLookDir = 0;
+  cabCat.gearDrop = { mix: 0, dir: -1, bounceT: 0, returning: false };
+  cabCat.particles = [];
+  clearDoorPullInline();
+  if (canvasEl) syncCabinetCatSize(true);
+}
+
+function triggerCabinetCatAction(actionType, onAct, extra = {}) {
+  if (!cabCat.canvas || state.catEnabled === false) {
+    if (typeof onAct === "function") onAct();
+    return;
+  }
+  syncCabinetCatSize(true);
+  if (cabCat.w < 40) {
+    if (typeof onAct === "function") onAct();
+    return;
+  }
+  const interruptible =
+    cabCat.phase === "sit" ||
+    cabCat.phase === "return" ||
+    cabCat.phase === "toWipe" ||
+    cabCat.phase === "wiping" ||
+    cabCat.phase === "toPounce" ||
+    cabCat.phase === "pounceDust";
+  if (!interruptible) {
+    return;
+  }
+  cabCat.isPetting = false;
+  cabCat.bellyTimer = 0;
+  cabCat.dizzyTimer = 0;
+  cabCat.spinAccum = 0;
+  cabCat.timer = 0;
+  cabCat.acted = false;
+  cabCat._resetDt = true;
+  cabCat.onActionCb = onAct;
+
+  if (actionType === "close") {
+    // Đóng tủ: chạy sang sát mép phải lấy cánh cửa trước rồi mới kéo về giữa!
+    cabCat.phase = "toRightEdge";
+    SFX.catStep(false);
+  } else if (actionType === "knockOpen") {
+    // Chạm mặt kính lúc tủ đóng -> giật mình quay phắt đầu rồi chạy ra mở tủ luôn!
+    const knockX = typeof extra.knockX === "number" ? extra.knockX : cabCat.w * 0.5;
+    cabCat.knockLookDir = knockX < cabCat.x - 4 ? -1 : knockX > cabCat.x + 4 ? 1 : -1;
+    cabCat.phase = "knockStartle";
+    spawnCabCatParticle("exclaim", cabCat.x, 11, { vx: 0, vy: -9, life: 0.65, text: "?!", color: "#FF6874" });
+    if (typeof SFX.catKnock === "function") SFX.catKnock();
+    else SFX.catMeow("question");
+  } else {
+    // Mở tủ: chạy ra giữa rồi quay lưng đẩy mở
+    cabCat.phase = "toCenter";
+    SFX.catStep(false);
+  }
+
+  resumeCabinetOrbitIfVisible();
+  if (cabCat._safetyTimer) clearTimeout(cabCat._safetyTimer);
+  cabCat._safetyTimer = setTimeout(() => {
+    if (!cabCat.acted) {
+      fireCabCatCallbackOnce();
+      cabCat.phase = "sit";
+      cabCat.x = cabCat.w - 44;
+      syncCabinetCatHit();
+    }
+  }, 5400);
+}
+
+function updateAndDrawCabinetCat(dt) {
+  const canvas = cabCat.canvas;
+  const ctx = cabCat.ctx;
+  if (!canvas || !ctx || !canvas.isConnected) return;
+  if (!syncCabinetCatSize(false)) return;
+  const hasCabParticles = Array.isArray(cabCat.particles) && cabCat.particles.length > 0;
+  const isSpinActive = cabinetIsOpen && (cabinetDragging || Math.abs(cabinetVelY) > 0.08 || Math.abs(cabinetVelX) > 0.08);
+  const cabGearMoving = Boolean(
+    cabCat.gearDrop &&
+    ((cabCat.gearDrop.mix > 0.005 && cabCat.gearDrop.mix < 0.995) ||
+      (cabCat.gearDrop.bounceT > 0 && cabCat.gearDrop.bounceT < 1))
+  );
+  const isIdleSit =
+    cabCat.phase === "sit" &&
+    !cabCat.isPetting &&
+    cabCat.bellyTimer <= 0 &&
+    cabCat.dizzyTimer <= 0 &&
+    cabCat.evalNod <= 0 &&
+    !cabCat.ptrActive &&
+    cabCat.watchMix < 0.02 &&
+    !isSpinActive &&
+    !hasCabParticles &&
+    !cabGearMoving &&
+    cabCat.mood === "normal";
+  if (isIdleSit) {
+    cabCat._idleAcc = (cabCat._idleAcc || 0) + dt;
+    if (cabCat._idleAcc < 0.04) return;
+    dt = cabCat._idleAcc;
+    cabCat._idleAcc = 0;
+  } else {
+    cabCat._idleAcc = 0;
+  }
+  if (state.catEnabled === false) {
+    ctx.setTransform(cabCat.dpr, 0, 0, cabCat.dpr, 0, 0);
+    ctx.clearRect(0, 0, cabCat.w, cabCat.h);
+    return;
+  }
+
+  cabCat.clock += dt;
+  if (cabCat.bellyTimer > 0 && !cabCat.isPetting) {
+    cabCat.bellyTimer = Math.max(0, cabCat.bellyTimer - dt);
+  }
+  cabCat.blinkT -= dt;
+  if (cabCat.blinkT <= 0) {
+    cabCat.blinkDur = 0.13;
+    cabCat.blinkT = 2.4 + Math.random() * 2.6;
+  }
+  if (cabCat.blinkDur > 0) cabCat.blinkDur -= dt;
+
+  // Cập nhật vật lý hạt sao / tim / nốt nhạc / bụi chạy / mồ hôi y hệt mèo kệ sách
+  if (Array.isArray(cabCat.particles)) {
+    for (let i = cabCat.particles.length - 1; i >= 0; i--) {
+      const p = cabCat.particles[i];
+      p.age += dt;
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      if (p.kind === "sweat") p.vy += 120 * dt;
+      if (p.kind === "dust") {
+        p.vx *= 0.91;
+        p.vy *= 0.91;
+      }
+      if (p.age >= p.life) cabCat.particles.splice(i, 1);
+    }
+  }
+
+  if (cabCat.evalNod > 0) cabCat.evalNod = Math.max(0, cabCat.evalNod - dt);
+  if (cabCat.evalCD > 0) cabCat.evalCD = Math.max(0, cabCat.evalCD - dt);
+  if (cabCat.dizzyTimer > 0) cabCat.dizzyTimer = Math.max(0, cabCat.dizzyTimer - dt);
+
+  const smoothCab = (cur, tgt, spd) => cur + (tgt - cur) * (1 - Math.exp(-spd * dt));
+
+  // Chu kỳ đổi biểu cảm dịu nhẹ, đồng bộ mắt theo tay lên/xuống/trái/phải, đánh giá món, lau kính random & vồ bụi sáng!
+  const isNightCabSleep = cabCat.phase === "sit" && !cabCat.isPetting && cabCat.bellyTimer <= 0 && typeof isLateNightHour === "function" && isLateNightHour();
+  const shouldCabDropGear =
+    (cabCat.phase === "sit" && !cabCat.isPetting && cabCat.bellyTimer > 0.28) ||
+    isNightCabSleep ||
+    (cabCat.phase === "sit" && cabCat.isPetting && typeof isDarthVaderNori === "function" && isDarthVaderNori());
+  if (typeof stepNoriGearDrop === "function") {
+    stepNoriGearDrop(cabCat.gearDrop, shouldCabDropGear, dt, cabCat.x, cabCat.w);
+  }
+  const cabGearDetached = Boolean(cabCat.gearDrop && cabCat.gearDrop.mix > 0.005);
+  if (cabCat.phase === "sit" && !cabCat.isPetting && cabCat.bellyTimer <= 0 && !isNightCabSleep) {
+    // 1. Theo dõi chính xác vị trí tay/con trỏ (cả lên cao lẫn xuống thấp!) + chóng mặt @_@ nếu xoay quá nhanh!
+    const spinSpeed = Math.abs(cabinetVelY) + Math.abs(cabinetVelX) * 0.45;
+    if (cabCat.ptrActive) {
+      cabCat.watchMix = smoothCab(cabCat.watchMix, 1, 14);
+      cabCat.watchDir = smoothCab(cabCat.watchDir, cabCat.ptrNormX, 16);
+      cabCat.watchY = smoothCab(cabCat.watchY, cabCat.ptrNormY, 16);
+    } else if (cabinetIsOpen && spinSpeed > 0.35) {
+      cabCat.watchMix = smoothCab(cabCat.watchMix, 1, 10);
+      const tgtWatchDir = Math.abs(cabinetVelY) > 0.15 ? Math.max(-1, Math.min(1, cabinetVelY * 0.42)) : cabCat.watchDir * 0.92;
+      const tgtWatchY = Math.abs(cabinetVelX) > 0.15 ? Math.max(-1, Math.min(1, -cabinetVelX * 0.48)) : cabCat.watchY * 0.92;
+      cabCat.watchDir = smoothCab(cabCat.watchDir, tgtWatchDir, 10);
+      cabCat.watchY = smoothCab(cabCat.watchY, tgtWatchY, 10);
+    } else if (cabCat.evalNod > 0) {
+      cabCat.watchMix = smoothCab(cabCat.watchMix, 0.72, 9);
+      cabCat.watchDir = smoothCab(cabCat.watchDir, -0.45, 9);
+      cabCat.watchY = smoothCab(cabCat.watchY, -0.62, 9);
+    } else {
+      cabCat.watchMix = smoothCab(cabCat.watchMix, 0, 7);
+      cabCat.watchDir = smoothCab(cabCat.watchDir, 0, 7);
+      cabCat.watchY = smoothCab(cabCat.watchY, 0, 7);
+    }
+
+    if (cabinetIsOpen && (cabinetDragging || spinSpeed > 0.35)) {
+      if (spinSpeed > 3.6) {
+        cabCat.spinAccum += (spinSpeed - 3.2) * dt;
+      } else {
+        cabCat.spinAccum = Math.max(0, cabCat.spinAccum - dt * 2.4);
+      }
+      if (cabCat.spinAccum >= 7.5 && cabCat.dizzyTimer <= 0) {
+        cabCat.dizzyTimer = 2.15;
+        cabCat.spinAccum = 0;
+        cabCat.mood = "normal";
+        cabCat.moodTimer = 5.5;
+        if (typeof SFX.catDizzy === "function") SFX.catDizzy();
+      }
+    } else {
+      cabCat.spinAccum = Math.max(0, cabCat.spinAccum - dt * 3.8);
+    }
+
+    // 2. Đánh giá món quà đang đứng trước mặt khi dừng xoay quả cầu 3D (có nhịp nghỉ để không spam)
+    if (
+      cabinetIsOpen &&
+      cabCat.dizzyTimer <= 0 &&
+      cabCat.evalCD <= 0 &&
+      !cabinetDragging &&
+      Math.abs(cabinetVelY) < 0.08 &&
+      Math.abs(cabinetVelX) < 0.08 &&
+      cabinetCurrentSelectedSpec &&
+      cabinetCurrentSelectedSpec.cabKey &&
+      cabinetCurrentSelectedSpec.cabKey !== cabCat.lastEvalKey
+    ) {
+      cabCat.lastEvalKey = cabinetCurrentSelectedSpec.cabKey;
+      cabCat.evalCD = 2.4;
+      const evPrice = Number(cabinetCurrentSelectedSpec.price) || 0;
+      const evQty = Number(cabinetCurrentSelectedSpec.qty) || 1;
+      const evStatus = cabinetCurrentSelectedSpec.status || "Đã có";
+      cabCat.evalNod = 0.34;
+      cabCat.fxCD = 0.5;
+      if (evStatus === "Đang săn") {
+        cabCat.mood = "curious";
+        cabCat.lookDir = -1;
+        cabCat.moodTimer = 2.4;
+      } else if (evPrice >= 200000 || evQty >= 3) {
+        cabCat.mood = "love";
+        cabCat.lookDir = -1;
+        cabCat.moodTimer = 2.7;
+        spawnCabCatParticle("heart", cabCat.x, 13, { vx: 0, vy: -15, life: 0.95, size: 4.8 });
+        spawnCabCatParticle("star", cabCat.x - 14, 15, { vx: -7, vy: -12, life: 0.85, size: 4.1 });
+        spawnCabCatParticle("star", cabCat.x + 14, 15, { vx: 7, vy: -12, life: 0.85, size: 4.1 });
+      } else if (evPrice >= 80000 || evQty >= 2) {
+        cabCat.mood = "sparkle";
+        cabCat.lookDir = -1;
+        cabCat.moodTimer = 2.5;
+        spawnCabCatParticle("star", cabCat.x - 15, 16, { vx: -6, vy: -12, life: 0.88, size: 4.2 });
+        spawnCabCatParticle("star", cabCat.x + 15, 15, { vx: 6, vy: -13, life: 0.9, size: 4.4 });
+      } else {
+        cabCat.mood = "happy";
+        cabCat.lookDir = -1;
+        cabCat.moodTimer = 2.1;
+        spawnCabCatParticle("note", cabCat.x - 13, 16, { vx: -6, vy: -12, life: 0.9, text: "♪", color: "#FF7B89" });
+        spawnCabCatParticle("star", cabCat.x + 14, 16, { vx: 5, vy: -11, life: 0.82, size: 3.6 });
+      }
+    }
+
+    // 3. Tự đi lau kính ở 1 vị trí NGẪU NHIÊN trong tầm với (khắp chiều ngang tủ, cao/thấp ngẫu nhiên)
+    if (!cabinetIsOpen && !cabCat.ptrActive && cabCat.w >= 110) {
+      cabCat.wipeCD -= dt;
+      if (cabCat.wipeCD <= 0) {
+        cabCat.wipeCD = 14 + Math.random() * 10;
+        const minWX = 28;
+        const maxWX = Math.max(minWX, cabCat.w - 28);
+        let pickX = minWX + Math.random() * (maxWX - minWX);
+        for (let tries = 0; tries < 6 && maxWX - minWX > 70; tries++) {
+          if (Math.abs(pickX - cabCat.x) >= 34) break;
+          pickX = minWX + Math.random() * (maxWX - minWX);
+        }
+        cabCat.wipeTargetX = pickX;
+        cabCat.wipeSide = pickX < 54 ? 1 : pickX > cabCat.w - 54 ? -1 : (Math.random() < 0.5 ? -1 : 1);
+        cabCat.wipeYOff = -3.2 + Math.random() * 5.2;
+        cabCat.phase = "toWipe";
+        cabCat.timer = 0;
+        cabCat.mood = "normal";
+      }
+    }
+
+    // 4. Đuổi bắt sao sáng ngẫu nhiên trong tầm với khi tủ đang mở (tần suất cao, random quay mặt/lưng, không nhìn theo tay!)
+    if (cabinetIsOpen && cabCat.dizzyTimer <= 0 && !cabinetDragging && Math.abs(cabinetVelY) < 0.35 && Math.abs(cabinetVelX) < 0.35 && cabCat.evalNod <= 0) {
+      cabCat.pounceCD -= dt;
+      if (cabCat.pounceCD <= 0) {
+        cabCat.pounceCD = 3.2 + Math.random() * 3.6;
+        const minPX = 34;
+        const maxPX = Math.max(minPX, cabCat.w - 34);
+        let pickX = cabCat.x;
+        if (maxPX - minPX > 24 && Math.random() < 0.82) {
+          pickX = minPX + Math.random() * (maxPX - minPX);
+          for (let tries = 0; tries < 6 && maxPX - minPX > 70; tries++) {
+            if (Math.abs(pickX - cabCat.x) >= 32) break;
+            pickX = minPX + Math.random() * (maxPX - minPX);
+          }
+        }
+        cabCat.pounceTargetX = Math.max(minPX, Math.min(maxPX, pickX));
+        cabCat.pounceMoteSide =
+          cabCat.pounceTargetX < 56
+            ? 1
+            : cabCat.pounceTargetX > cabCat.w - 56
+            ? -1
+            : Math.random() < 0.5
+            ? -1
+            : 1;
+        cabCat.pounceBackView = false;
+        cabCat.pounceRunTime = 0;
+        cabCat.ptrActive = false;
+        cabCat.watchMix = 0;
+        cabCat.watchDir = 0;
+        cabCat.watchY = 0;
+        cabCat.timer = 0;
+        cabCat.mood = "normal";
+        cabCat.phase = Math.abs(cabCat.pounceTargetX - cabCat.x) > 10 ? "toPounce" : "pounceDust";
+      }
+    }
+
+    // 5. Biểu cảm rảnh: giữ nghỉ "normal" lâu hơn giữa mỗi lần đổi biểu cảm, giữ nguyên số lượng hạt tim & sao!
+    if (cabCat.phase === "sit" && cabCat.dizzyTimer <= 0 && !isSpinActive && !cabCat.ptrActive) {
+      cabCat.moodTimer -= dt;
+      if (cabCat.moodTimer <= 0) {
+        if (cabCat.mood !== "normal") {
+          cabCat.mood = "normal";
+          cabCat.lookDir = 0;
+          cabCat.moodTimer = 5.5 + Math.random() * 4.5;
+        } else {
+          const moods = cabinetIsOpen
+            ? ["love", "sparkle", "happy", "curious", "blep"]
+            : ["sparkle", "love", "happy", "curious", "blep", "sleepy"];
+          const nextMood = moods[Math.floor(Math.random() * moods.length)];
+          cabCat.mood = nextMood;
+          cabCat.lookDir = nextMood === "curious" ? (Math.random() < 0.5 ? -1 : 1) : 0;
+          cabCat.moodTimer = 2.5 + Math.random() * 1.9;
+          cabCat.fxCD = 0.45;
+          if (nextMood === "love") {
+            spawnCabCatParticle("heart", cabCat.x, 14, { vx: 0, vy: -14, life: 0.92, size: 4.8 });
+          } else if (nextMood === "sparkle") {
+            spawnCabCatParticle("star", cabCat.x - 15, 16, { vx: -6, vy: -11, life: 0.85, size: 3.9 });
+            spawnCabCatParticle("star", cabCat.x + 15, 15, { vx: 6, vy: -13, life: 0.9, size: 4.4 });
+          } else if (nextMood === "happy") {
+            spawnCabCatParticle("note", cabCat.x + 14, 17, { vx: 7, vy: -13, life: 0.95, text: "♪", color: "#FF7B89" });
+            spawnCabCatParticle("star", cabCat.x - 14, 16, { vx: -5, vy: -11, life: 0.82, size: 3.7 });
+          } else if (nextMood === "blep") {
+            spawnCabCatParticle("star", cabCat.x + 14, 16, { vx: 5, vy: -10, life: 0.8, size: 3.6 });
+          }
+        }
+      }
+      cabCat.fxCD -= dt;
+      if (cabCat.fxCD <= 0) {
+        if (cabCat.mood === "love") {
+          cabCat.fxCD = 0.55;
+          spawnCabCatParticle("heart", cabCat.x + (Math.random() - 0.5) * 18, 15, { vx: (Math.random() - 0.5) * 9, vy: -14, life: 0.85, size: 4.3 });
+        } else if (cabCat.mood === "sparkle") {
+          cabCat.fxCD = 0.52;
+          spawnCabCatParticle("star", cabCat.x + (Math.random() - 0.5) * 24, 17, { vx: (Math.random() - 0.5) * 8, vy: -11, life: 0.82, size: 3.9 });
+        } else if (cabCat.mood === "happy") {
+          cabCat.fxCD = 0.56;
+          if (Math.random() < 0.62) {
+            spawnCabCatParticle("note", cabCat.x + (Math.random() > 0.5 ? 14 : -14), 17, { vx: (Math.random() - 0.5) * 8, vy: -12, life: 0.88, text: "♪", color: "#FF7B89" });
+          } else {
+            spawnCabCatParticle("star", cabCat.x + (Math.random() - 0.5) * 22, 16, { vx: (Math.random() - 0.5) * 7, vy: -11, life: 0.82, size: 3.7 });
+          }
+        } else if (cabCat.mood === "proud") {
+          cabCat.fxCD = 0.48;
+          spawnCabCatParticle(Math.random() < 0.55 ? "star" : "heart", cabCat.x + (Math.random() - 0.5) * 20, 16, { vx: (Math.random() - 0.5) * 8, vy: -13, life: 0.85, size: 4.1 });
+        } else {
+          cabCat.fxCD = 0.4;
+        }
+      }
+    }
+  } else if (cabCat.phase === "sit" && (cabCat.isPetting || cabCat.bellyTimer > 0)) {
+    cabCat.fxCD -= dt;
+    if (cabCat.fxCD <= 0) {
+      if (cabCat.isPetting) {
+        cabCat.fxCD = 0.32;
+        spawnCabCatParticle(Math.random() < 0.72 ? "heart" : "star", cabCat.x + (Math.random() - 0.5) * 20, 15, {
+          vx: (Math.random() - 0.5) * 11,
+          vy: -14,
+          life: 0.86,
+          size: 4.4,
+        });
+      } else {
+        cabCat.fxCD = 0.46;
+        if (Math.random() < 0.65) {
+          spawnCabCatParticle("heart", cabCat.x + (Math.random() - 0.5) * 22, 16, { vx: (Math.random() - 0.5) * 10, vy: -14, life: 0.88, size: 4.3 });
+        } else {
+          spawnCabCatParticle("star", cabCat.x + (Math.random() - 0.5) * 24, 17, { vx: (Math.random() - 0.5) * 8, vy: -12, life: 0.82, size: 3.8 });
+        }
+      }
+    }
+  } else if (cabCat.phase === "closeRest") {
+    cabCat.mood = "proud";
+    cabCat.moodTimer = 2.6;
+  } else if (cabCat.phase === "openAct") {
+    cabCat.mood = "sparkle";
+    cabCat.moodTimer = 3.0;
+  }
+
+  const homeX = cabCat.w - 44;
+  const pawReachX = 19; // Khớp đúng đầu bàn tay phải khi nghiêng người kéo (-0.18 rad)
+  const grabX = cabCat.w - pawReachX; // Đứng sát mép phải sao cho tay vừa chạm đúng mép cửa ở W
+  const pullEndX = cabCat.w * 0.5 - pawReachX; // Kéo đến khi bàn tay phải (x + pawReachX) chạm đúng tâm W/2
+  const midX = cabCat.w * 0.5;
+  const runSpeed = Math.max(190, cabCat.w * 0.56);
+  const pullSpeed = Math.max(112, cabCat.w * 0.30);
+
+  const stepCabGait = (inc, isFast = false) => {
+    const prev = Math.floor(cabCat.gait / 2.6);
+    cabCat.gait += inc;
+    if (Math.floor(cabCat.gait / 2.6) > prev) {
+      SFX.catRunStep(Boolean(isFast));
+    }
+  };
+
+  if (cabCat.phase === "sit" && !cabCat.isPetting && cabCat.bellyTimer <= 0 && Math.abs(cabCat.x - homeX) > 6) {
+    cabCat.phase = "return";
+    cabCat.timer = 0;
+  }
+
+  if (cabCat.phase === "knockStartle") {
+    cabCat.timer += dt;
+    if (cabCat.timer >= 0.36) {
+      cabCat.phase = "toCenter";
+      cabCat.timer = 0;
+      SFX.catStep(false);
+    }
+  } else if (cabCat.phase === "toWipe") {
+    const dx = cabCat.wipeTargetX - cabCat.x;
+    cabCat.dir = dx >= 0 ? 1 : -1;
+    const step = runSpeed * 0.72 * dt;
+    stepCabGait(dt * 14);
+    if (Math.abs(dx) <= step) {
+      cabCat.x = cabCat.wipeTargetX;
+      cabCat.phase = "wiping";
+      cabCat.timer = 0;
+      cabCat.wipeDuration = 1.95;
+      cabCat.wipeSqueakCount = 0;
+    } else {
+      cabCat.x += cabCat.dir * step;
+    }
+  } else if (cabCat.phase === "wiping") {
+    cabCat.timer += dt;
+    const ws = cabCat.wipeSide || 1;
+    const wyOff = cabCat.wipeYOff || 0;
+    if (cabCat.wipeSqueakCount === 0 && cabCat.timer >= 0.34) {
+      cabCat.wipeSqueakCount = 1;
+      if (typeof SFX.catGlassSqueak === "function") SFX.catGlassSqueak();
+      spawnCabCatParticle("glint", cabCat.x + ws * 13, 25 + wyOff, { vx: 0, vy: -3, life: 0.55, size: 4.5 });
+    } else if (cabCat.wipeSqueakCount === 1 && cabCat.timer >= 1.15) {
+      cabCat.wipeSqueakCount = 2;
+      if (typeof SFX.catGlassSqueak === "function") SFX.catGlassSqueak();
+      spawnCabCatParticle("glint", cabCat.x + ws * 16, 29 + wyOff, { vx: 0, vy: -3, life: 0.55, size: 4.2 });
+    }
+    if (cabCat.timer >= cabCat.wipeDuration) {
+      spawnCabCatParticle("star", cabCat.x - 13, 15, { vx: -7, vy: -12, life: 0.85, size: 4.0 });
+      spawnCabCatParticle("star", cabCat.x + 15, 14, { vx: 7, vy: -13, life: 0.88, size: 4.3 });
+      cabCat.mood = "proud";
+      cabCat.moodTimer = 2.6;
+      cabCat.phase = "return";
+      cabCat.timer = 0;
+    }
+  } else if (cabCat.phase === "toPounce") {
+    cabCat.watchMix = 0;
+    cabCat.watchDir = 0;
+    cabCat.watchY = 0;
+    cabCat.pounceRunTime += dt;
+    const dx = cabCat.pounceTargetX - cabCat.x;
+    cabCat.dir = dx >= 0 ? 1 : -1;
+    const step = runSpeed * 0.92 * dt;
+    stepCabGait(dt * 17);
+    if (Math.abs(dx) <= step) {
+      cabCat.x = cabCat.pounceTargetX;
+      cabCat.phase = "pounceDust";
+      cabCat.timer = 0;
+    } else {
+      cabCat.x += cabCat.dir * step;
+    }
+  } else if (cabCat.phase === "pounceDust") {
+    cabCat.watchMix = 0;
+    cabCat.watchDir = 0;
+    cabCat.watchY = 0;
+    const prevT = cabCat.timer;
+    cabCat.timer += dt;
+    if (prevT < 0.44 && cabCat.timer >= 0.44) {
+      SFX.catStep(false);
+    }
+    if (prevT < 0.62 && cabCat.timer >= 0.62) {
+      const mSide = cabCat.pounceMoteSide || -1;
+      spawnCabCatParticle("star", cabCat.x + mSide * 16, 14, { vx: mSide * 14, vy: -16, life: 0.72, size: 3.5 });
+    }
+    if (cabCat.timer >= 1.55) {
+      cabCat.timer = 0;
+      cabCat.mood = "blep";
+      cabCat.moodTimer = 1.6;
+      cabCat.phase = Math.abs(cabCat.x - homeX) > 10 ? "return" : "sit";
+    }
+  } else if (cabCat.phase === "toCenter") {
+    const dx = midX - cabCat.x;
+    cabCat.dir = dx >= 0 ? 1 : -1;
+    const step = runSpeed * dt;
+    stepCabGait(dt * 18);
+    if (Math.abs(dx) <= step) {
+      cabCat.x = midX;
+      cabCat.phase = "openAct";
+      cabCat.timer = 0;
+    } else {
+      cabCat.x += cabCat.dir * step;
+    }
+  } else if (cabCat.phase === "openAct") {
+    cabCat.timer += dt;
+    if (!cabCat.acted && cabCat.timer >= 0.16) {
+      fireCabCatCallbackOnce();
+      spawnCabCatParticle("star", cabCat.x - 16, 15, { vx: -12, vy: -14, life: 0.9, size: 4.5 });
+      spawnCabCatParticle("star", cabCat.x + 16, 15, { vx: 12, vy: -14, life: 0.9, size: 4.5 });
+      spawnCabCatParticle("heart", cabCat.x, 12, { vx: 0, vy: -16, life: 0.95, size: 4.8 });
+    }
+    if (cabCat.timer >= 0.46) {
+      cabCat.phase = "return";
+      cabCat.timer = 0;
+    }
+  } else if (cabCat.phase === "toRightEdge") {
+    // BƯỚC 1: Đi sang bên phải để lấy cánh cửa kính
+    const dx = grabX - cabCat.x;
+    cabCat.dir = dx >= 0 ? 1 : -1;
+    const step = runSpeed * dt;
+    stepCabGait(dt * 18, true);
+    if (Math.abs(dx) <= step) {
+      cabCat.x = grabX;
+      cabCat.dir = 1;
+      cabCat.phase = "grabPause";
+      cabCat.timer = 0;
+    } else {
+      cabCat.x += cabCat.dir * step;
+    }
+  } else if (cabCat.phase === "grabPause") {
+    // BƯỚC 2: Vươn tay bám khít đúng mép cánh cửa kính ở vách phải rồi bắt đầu kéo
+    cabCat.timer += dt;
+    const p = Math.min(1, cabCat.timer / 0.18);
+    const edgeAng = getCabinetEdgeAngleDeg();
+    setDoorAngleDeg(edgeAng + 4 * (1 - p));
+    if (cabCat.timer >= 0.18) {
+      setDoorAngleDeg(edgeAng);
+      cabCat.phase = "pullClose";
+      cabCat.timer = 0;
+      cabCat.sweatCD = 0.15;
+      SFX.catMeow("effort");
+    }
+  } else if (cabCat.phase === "pullClose") {
+    // BƯỚC 3: Kéo cánh tủ từ mép phải về giữa bằng 1 tay — cánh cửa bám chặt đúng tọa độ bàn tay!
+    cabCat.timer += dt;
+    cabCat.dir = -1;
+    const tugFactor = 0.72 + Math.abs(Math.sin(cabCat.timer * 7.5)) * 0.56;
+    const step = pullSpeed * tugFactor * dt;
+    stepCabGait(dt * 12, false);
+    cabCat.sweatCD -= dt;
+    if (cabCat.sweatCD <= 0) {
+      cabCat.sweatCD = 0.42;
+      spawnCabCatParticle("sweat", cabCat.x - 12, 22, { vx: -16, vy: -24, life: 0.58, size: 2.5 });
+    }
+
+    if (cabCat.x - step <= pullEndX) {
+      cabCat.x = pullEndX;
+      setDoorAngleDeg(0);
+      fireCabCatCallbackOnce();
+      cabCat.phase = "closeRest";
+      cabCat.timer = 0;
+      spawnCabCatParticle("star", cabCat.x - 14, 15, { vx: -9, vy: -13, life: 0.88, size: 4.2 });
+      spawnCabCatParticle("heart", cabCat.x + 12, 13, { vx: 8, vy: -15, life: 0.92, size: 4.5 });
+    } else {
+      cabCat.x -= step;
+      setDoorAngleFromHand(cabCat.x + pawReachX);
+    }
+  } else if (cabCat.phase === "closeRest") {
+    cabCat.timer += dt;
+    if (cabCat.timer >= 0.22) {
+      cabCat.phase = "return";
+      cabCat.timer = 0;
+    }
+  } else if (cabCat.phase === "return") {
+    const dx = homeX - cabCat.x;
+    cabCat.dir = dx >= 0 ? 1 : -1;
+    const step = runSpeed * 0.94 * dt;
+    stepCabGait(dt * 16, true);
+    if (Math.abs(dx) <= step) {
+      cabCat.x = homeX;
+      cabCat.dir = -1;
+      cabCat.phase = "sit";
+      cabCat.timer = 0;
+    } else {
+      cabCat.x += cabCat.dir * step;
+    }
+  }
+
+  syncCabinetCatHit();
+
+  ctx.setTransform(cabCat.dpr, 0, 0, cabCat.dpr, 0, 0);
+  ctx.clearRect(0, 0, cabCat.w, cabCat.h);
+
+  const palNow = (typeof CAT_COLORS !== "undefined" && typeof getNoriColorKey === "function" && CAT_COLORS[getNoriColorKey()]) || {
+    body: "#59CBF0",
+    belly: "#FFFFFF",
+    ink: "#363740",
+    eye: "#2C2D35",
+    eyeShine: "#FFFFFF",
+    mouthLine: "#2C2D35",
+    pink: "#FF7B89",
+    cheek: "#FF9AA6",
+    isBlack: false,
+  };
+  const outlineNow = (typeof isDarkTheme === "function" && isDarkTheme() && palNow.inkDark) ? palNow.inkDark : palNow.ink;
+
+  // Bụi chạy nhẹ phía sau khi Nori chạy mở/đóng tủ hoặc đi lau kính
+  if (cabCat.phase === "toCenter" || cabCat.phase === "toRightEdge" || cabCat.phase === "return" || cabCat.phase === "toWipe" || cabCat.phase === "toPounce") {
+    cabCat.dustCD -= dt;
+    if (cabCat.dustCD <= 0) {
+      cabCat.dustCD = 0.14;
+      spawnCabCatParticle("dust", cabCat.x - cabCat.dir * 14, cabCat.h - 5, {
+        vx: -cabCat.dir * (18 + Math.random() * 10),
+        vy: -6 - Math.random() * 5,
+        life: 0.34,
+        size: 2.3 + Math.random() * 1.1,
+      });
+    }
+  }
+
+  drawCabCatParticles(ctx, outlineNow, true);
+
+  const drawCabGearOverlay = (anchorY = cabCat.h - 4, faceShiftX = 0) => {
+    if (!cabGearDetached || typeof drawNoriDroppedGear !== "function") return;
+    drawNoriDroppedGear(ctx, {
+      gear: cabCat.gearDrop,
+      catX: cabCat.x,
+      groundY: cabCat.h - 4,
+      headX: cabCat.x - 0.6,
+      headY: anchorY - 9.7 * 1.84,
+      faceX: cabCat.x + faceShiftX,
+      faceY: anchorY - 9.7 * 1.14,
+      clock: cabCat.clock,
+      outlineCol: outlineNow,
+      canvasW: cabCat.w,
+    });
+  };
+
+  // Đang xoa đầu -> bê nguyên nhịp lắc lư hưởng thụ + tim/sao viền nét y hệt con kệ sách
+  if (cabCat.phase === "sit" && cabCat.isPetting && typeof drawExactNoriBase === "function") {
+    const petSq = -0.1 + Math.sin(cabCat.clock * 3.0) * 0.022;
+    const petTilt = Math.sin(cabCat.clock * 6.8) * 0.055;
+    drawExactNoriBase(ctx, {
+      x: cabCat.x,
+      y: cabCat.h - 4,
+      faceDir: 0,
+      squash: petSq,
+      tilt: petTilt,
+      earDroop: 0.22,
+      showShadow: true,
+      skipHat: cabGearDetached,
+      skipVisor: cabGearDetached,
+      chiikawaChar: "momonga",
+      faceDraw: drawPettingHappyFace,
+    });
+    drawCabGearOverlay(cabCat.h - 4, 0);
+    drawCabCatParticles(ctx, outlineNow, false);
+    return;
+  }
+  if (cabCat.phase === "sit" && cabCat.bellyTimer > 0 && typeof drawExactBellyUpNori === "function") {
+    const bElapsed = Math.max(0, 3.4 - cabCat.bellyTimer);
+    const bIn = Math.min(1, bElapsed / 0.26);
+    const bOut = Math.min(1, cabCat.bellyTimer / 0.30);
+    const bEnv = bIn * bOut;
+    drawExactBellyUpNori(ctx, {
+      x: cabCat.x,
+      y: cabCat.h - 4,
+      clock: cabCat.clock,
+      isPetting: false,
+      scaleX: 1 + (1 - bEnv) * 0.12,
+      scaleY: 0.88 + bEnv * 0.12,
+      chiikawaChar: "momonga",
+    });
+    drawCabGearOverlay(cabCat.h - 4, 0);
+    drawCabCatParticles(ctx, outlineNow, false);
+    return;
+  }
+
+  // Sau 23h: Bé mèo quản gia nằm ngủ dẹt đội mũ ngủ y hệt tab Tủ sách (chạm vào vẫn dậy mở/đóng tủ bình thường!)
+  if (
+    cabCat.phase === "sit" &&
+    typeof isLateNightHour === "function" &&
+    isLateNightHour() &&
+    typeof drawExactSleepingNori === "function"
+  ) {
+    drawExactSleepingNori(ctx, {
+      x: cabCat.x,
+      y: cabCat.h - 4,
+      clock: cabCat.clock,
+      showShadow: true,
+      zColor: "255, 245, 220",
+      chiikawaChar: "momonga",
+    });
+    drawCabGearOverlay(cabCat.h - 4, 0);
+    return;
+  }
+
+  const isMomongaCab = typeof isChiikawaSurface === "function" && isChiikawaSurface() && typeof getChiikawaCharPalette === "function";
+  const pal = isMomongaCab ? getChiikawaCharPalette("momonga") : palNow;
+  const outlineCol = isMomongaCab ? pal.ink : outlineNow;
+  const groundY = cabCat.h - 4;
+  const isRunning = cabCat.phase === "toCenter" || cabCat.phase === "toRightEdge" || cabCat.phase === "return" || cabCat.phase === "toWipe" || cabCat.phase === "toPounce";
+  const isOpening = cabCat.phase === "openAct";
+  const isGrabbing = cabCat.phase === "grabPause";
+  const isPulling = cabCat.phase === "pullClose";
+  const isWiping = cabCat.phase === "wiping";
+  const isPouncing = cabCat.phase === "pounceDust";
+
+  const isStartled = cabCat.phase === "knockStartle";
+  const isDizzy = cabCat.phase === "sit" && cabCat.dizzyTimer > 0;
+  const isDizzyShake = isDizzy && cabCat.dizzyTimer <= 0.36;
+
+  // Nhịp vồ bụi sáng (0..0.44 thu mình, 0.44..0.92 nhảy vồ, 0.92..1.55 đáp xuống tỉnh bơ)
+  const pT = isPouncing ? cabCat.timer : 0;
+  const pCrouch = isPouncing && pT < 0.44 ? Math.min(1, pT / 0.22) : 0;
+  const pJump = isPouncing && pT >= 0.44 && pT <= 0.92 ? Math.sin(((pT - 0.44) / 0.48) * Math.PI) : 0;
+  const pLand = isPouncing && pT > 0.92 && pT < 1.18 ? Math.sin(((pT - 0.92) / 0.26) * Math.PI) : 0;
+  const startleHop = isStartled ? Math.sin(Math.min(1, cabCat.timer / 0.30) * Math.PI) * 8.2 : 0;
+  const evalNodHop = cabCat.phase === "sit" && cabCat.evalNod > 0 ? Math.sin((cabCat.evalNod / 0.34) * Math.PI) * 2.2 : 0;
+
+  const pullShake = isPulling
+    ? Math.sin(cabCat.timer * 44) * 0.65
+    : isDizzyShake
+    ? Math.sin(cabCat.dizzyTimer * 56) * 2.1
+    : pCrouch > 0
+    ? Math.sin(pT * 30) * 0.9 * pCrouch
+    : 0;
+  const bounce = isRunning
+    ? Math.abs(Math.sin(cabCat.gait)) * 2.2
+    : isOpening
+    ? Math.sin(Math.min(1, cabCat.timer / 0.35) * Math.PI) * 2.2
+    : isPulling
+    ? Math.abs(Math.sin(cabCat.gait)) * 1.0
+    : isStartled
+    ? startleHop
+    : isPouncing
+    ? pJump * 12.2
+    : isWiping
+    ? Math.abs(Math.sin(cabCat.timer * 9.5)) * 0.7
+    : evalNodHop + Math.sin(cabCat.clock * 2.8) * 0.4;
+  const grabP = isGrabbing ? Math.min(1, cabCat.timer / 0.18) : 0;
+  const tilt = isRunning
+    ? cabCat.dir * 0.07
+    : isPulling
+    ? -0.18
+    : isGrabbing
+    ? -0.18 * grabP
+    : isWiping
+    ? Math.sin(cabCat.timer * 9.5) * 0.075
+    : isPouncing
+    ? (pJump > 0 ? (cabCat.pounceMoteSide || -1) * 0.14 * pJump : 0)
+    : isDizzy && !isDizzyShake
+    ? Math.sin(cabCat.clock * 12) * 0.12
+    : cabCat.phase === "sit" && cabCat.watchMix > 0.05
+    ? cabCat.watchDir * 0.09 * cabCat.watchMix
+    : 0;
+  const cabSquash = isPouncing
+    ? -0.15 * pCrouch + 0.12 * pJump - 0.14 * pLand
+    : isStartled
+    ? Math.sin(Math.min(1, cabCat.timer / 0.30) * Math.PI) * 0.12
+    : 0;
+
+  // Khóa tọa độ bàn tay theo công thức hình học (tránh gọi getBoundingClientRect() mỗi frame gây forced reflow trên iOS!)
+  const realDoorEdgeX = Math.max(cabCat.w * 0.5, Math.min(cabCat.w - 0.5, cabCat.x + pawReachX));
+
+  ctx.save();
+  ctx.translate(cabCat.x + pullShake, groundY - bounce);
+  ctx.rotate(tilt);
+  if (cabSquash !== 0) {
+    ctx.scale(1 - cabSquash * 0.72, 1 + cabSquash);
+  }
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
+
+  // Bóng mờ dưới chân trên thanh gỗ
+  ctx.fillStyle = "rgba(0,0,0,0.34)";
+  ctx.beginPath();
+  ctx.ellipse(0, 1.5 + bounce * 0.35, isRunning || isPulling ? 15.5 : 16.5, 2.5, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  // TỶ LỆ, TAI, VÒNG LÔNG BỤNG & MẮT BÊ NGUYÊN 100% TỪ CON MÈO BÊN TỦ SÁCH!
+  const rx = isRunning || isPulling ? 17.6 : 16.6;
+  const ry = isOpening ? 10.2 : isPulling ? 9.5 : 9.7;
+  const watchEar = cabCat.phase === "sit" && !isDizzy && cabCat.watchMix > 0.05
+    ? (cabCat.watchY > 0 ? cabCat.watchY * 0.14 : cabCat.watchY * 0.05) * cabCat.watchMix
+    : 0;
+  const earDroop = isPulling ? 0.35 : isDizzy ? 0.30 : isStartled ? -0.14 : isRunning ? 0.18 : watchEar;
+
+  const traceBody = () => {
+    if (isMomongaCab && typeof traceChiikawaBody === "function") {
+      traceChiikawaBody(ctx, "momonga", rx * 0.96, ry * 1.02);
+      return;
+    }
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.bezierCurveTo(rx * 0.9, 0, rx * 1.12, -ry * 0.24, rx * 1.02, -ry * 0.96);
+    ctx.bezierCurveTo(rx * 0.92, -ry * 1.66, rx * 0.55, -ry * 1.92, 0, -ry * 1.92);
+    ctx.bezierCurveTo(-rx * 0.55, -ry * 1.92, -rx * 0.92, -ry * 1.66, -rx * 1.02, -ry * 0.96);
+    ctx.bezierCurveTo(-rx * 1.12, -ry * 0.24, -rx * 0.9, 0, 0, 0);
+    ctx.closePath();
+  };
+
+  const traceEar = (side) => {
+    if (isMomongaCab && typeof traceChiikawaEar === "function") {
+      traceChiikawaEar(ctx, "momonga", side, rx * 0.96, ry * 1.02, earDroop);
+      return;
+    }
+    const bx1 = side * rx * 0.2;
+    const bx2 = side * rx * 0.86;
+    const by1 = -ry * 1.64;
+    const by2 = -ry * 1.16;
+    const tx = side * rx * (0.64 + earDroop * 0.12);
+    const ty = -ry * 2.38 + earDroop * 4.0;
+    ctx.beginPath();
+    ctx.moveTo(bx1, by1);
+    ctx.quadraticCurveTo(side * rx * 0.42, ty - 0.5, tx, ty);
+    ctx.quadraticCurveTo(side * rx * 0.92, ty + 1.3, bx2, by2);
+    ctx.closePath();
+  };
+
+  const paintPass = (mode) => {
+    const apply = () => {
+      if (mode === "outline") {
+        ctx.fillStyle = outlineCol;
+        ctx.strokeStyle = outlineCol;
+        ctx.lineWidth = 4.2;
+        ctx.stroke();
+        ctx.fill();
+      } else {
+        ctx.fillStyle = pal.body;
+        ctx.fill();
+      }
+    };
+
+    traceEar(-1);
+    apply();
+    traceEar(1);
+    apply();
+
+    if (isRunning) {
+      const s1 = Math.sin(cabCat.gait) * 2.2;
+      const s2 = Math.sin(cabCat.gait + Math.PI) * 2.2;
+      [
+        { x: -9.2 + s1 * 0.55, y: -0.9 - Math.max(0, s1) * 0.8 },
+        { x: -4.4 + s2 * 0.55, y: -0.9 - Math.max(0, s2) * 0.8 },
+        { x: 4.4 + s1 * 0.55, y: -0.9 - Math.max(0, s1) * 0.8 },
+        { x: 9.2 + s2 * 0.55, y: -0.9 - Math.max(0, s2) * 0.8 },
+      ].forEach((p) => {
+        ctx.beginPath();
+        ctx.ellipse(p.x, p.y, 2.2, 2.7, 0, 0, Math.PI * 2);
+        apply();
+      });
+    } else if (isOpening) {
+      const reach = Math.sin(Math.min(1, cabCat.timer / 0.3) * Math.PI) * 3.8;
+      [-1, 1].forEach((side) => {
+        ctx.save();
+        ctx.translate(side * (rx * 0.82 + reach * 0.55), -ry * 1.35 - reach * 0.45);
+        ctx.rotate(side * 0.6);
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 2.3, 3.8, 0, 0, Math.PI * 2);
+        apply();
+        ctx.restore();
+      });
+    } else if (isGrabbing || isPulling) {
+      // Bàn tay phải khóa chặt đúng tọa độ mép cánh cửa kính thực tế (realDoorEdgeX), tự quy đổi qua góc nghiêng thân!
+      const relWx = realDoorEdgeX - (cabCat.x + pullShake);
+      const relWy = -12.4;
+      const cosNT = Math.cos(-tilt);
+      const sinNT = Math.sin(-tilt);
+      const localTipX = Math.max(12.0, Math.min(26.5, relWx * cosNT - relWy * sinNT));
+      const localTipY = relWx * sinNT + relWy * cosNT;
+      const armBaseX = rx * 0.62;
+      const armBaseY = -ry * 0.96;
+      const armMidX = (armBaseX + localTipX) * 0.5;
+      const armMidY = (armBaseY + localTipY) * 0.5;
+      const armLen = Math.max(6.2, Math.hypot(localTipX - armBaseX, localTipY - armBaseY));
+      const armAng = Math.atan2(localTipY - armBaseY, localTipX - armBaseX);
+      ctx.save();
+      ctx.translate(armMidX, armMidY);
+      ctx.rotate(armAng);
+      ctx.beginPath();
+      ctx.ellipse(0, 0, Math.max(3.4, armLen * 0.5 - 1.5), 2.55, 0, 0, Math.PI * 2);
+      apply();
+      ctx.restore();
+      // Đủ 4 chân bước ghì nặng y hệt con mèo gốc
+      for (let k = 0; k < 4; k++) {
+        const frac = (k / 3) * 2 - 1;
+        const ph = cabCat.gait + k * 1.45;
+        const sx = isPulling ? Math.sin(ph) * 1.8 : 0;
+        ctx.beginPath();
+        ctx.ellipse(frac * (rx * 0.62) + sx, 0.35, 2.25, 2.75, 0, 0, Math.PI * 2);
+        apply();
+      }
+    } else {
+      // ĐỨNG ĐỦ 4 CHÂN Y HỆT CON MÈO GỐC Ở TỦ SÁCH!
+      for (let k = 0; k < 4; k++) {
+        const frac = (k / 3) * 2 - 1;
+        ctx.beginPath();
+        ctx.ellipse(frac * (rx * 0.62), 0.35, 2.25, 2.75, 0, 0, Math.PI * 2);
+        apply();
+      }
+      // Tay lau kính lúc tủ đóng (tự xoay trái/phải & tầm cao/thấp theo vị trí ngẫu nhiên)
+      if (isWiping) {
+        const ws = cabCat.wipeSide || 1;
+        const wyOff = cabCat.wipeYOff || 0;
+        const scrubX = ws * (rx * 0.76 + Math.cos(cabCat.timer * 10.5) * 4.2);
+        const scrubY = -ry * 1.12 + wyOff + Math.sin(cabCat.timer * 10.5) * 2.9;
+        ctx.save();
+        ctx.translate(scrubX, scrubY);
+        ctx.rotate(ws * (0.65 + Math.cos(cabCat.timer * 10.5) * 0.32));
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 2.35, 4.3, 0, 0, Math.PI * 2);
+        apply();
+        ctx.restore();
+      }
+      // Hai tay giơ vồ hạt bụi sáng khi nhảy
+      if (isPouncing && pJump > 0.12) {
+        const mSide = cabCat.pounceMoteSide || -1;
+        const swat = Math.sin(pT * 32) * 1.8;
+        ctx.save();
+        ctx.translate(mSide * (rx * 0.88), -ry * 1.38 - pJump * 2.5 + swat);
+        ctx.rotate(mSide * 0.72);
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 2.3, 4.4, 0, 0, Math.PI * 2);
+        apply();
+        ctx.restore();
+        ctx.save();
+        ctx.translate(-mSide * (rx * 0.72), -ry * 1.12 - pJump * 1.8 - swat);
+        ctx.rotate(-mSide * 0.55);
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 2.15, 3.8, 0, 0, Math.PI * 2);
+        apply();
+        ctx.restore();
+      }
+      // Giơ 2 tay vẫy vui vẻ / tung tim y hệt mèo kệ sách!
+      if (cabCat.phase === "sit" && !isDizzy && cabCat.watchMix < 0.18 && (cabCat.mood === "love" || cabCat.mood === "happy")) {
+        const armWave = Math.sin(cabCat.clock * 16) * 1.6;
+        ctx.beginPath();
+        ctx.moveTo(-rx * 0.76, -ry * 0.46);
+        ctx.quadraticCurveTo(-rx * 1.24, -ry * 0.84 + armWave, -rx * 1.0, -ry * 1.12 + armWave);
+        ctx.quadraticCurveTo(-rx * 0.8, -ry * 0.96 + armWave, -rx * 0.66, -ry * 0.6);
+        ctx.closePath();
+        apply();
+
+        ctx.beginPath();
+        ctx.moveTo(rx * 0.76, -ry * 0.46);
+        ctx.quadraticCurveTo(rx * 1.24, -ry * 0.84 - armWave, rx * 1.0, -ry * 1.12 - armWave);
+        ctx.quadraticCurveTo(rx * 0.8, -ry * 0.96 - armWave, rx * 0.66, -ry * 0.6);
+        ctx.closePath();
+        apply();
+      }
+    }
+
+    traceBody();
+    apply();
+  };
+
+  // Khăn lau kính (hoặc Đũa phép làm phép Scourgify bắn tia sao ở theme Phù thủy!)
+  if (isWiping) {
+    const ws = cabCat.wipeSide || 1;
+    const wyOff = cabCat.wipeYOff || 0;
+    const clothX = ws * (rx * 0.98 + Math.cos(cabCat.timer * 10.5) * 4.4);
+    const clothY = -ry * 1.36 + wyOff + Math.sin(cabCat.timer * 10.5) * 3.0;
+    ctx.save();
+    ctx.translate(clothX, clothY);
+    if (typeof isSciFiSurface === "function" && isSciFiSurface()) {
+      // Quẹt kiếm Laser Lightsaber phát sáng cùng màu theme Star Wars!
+      const sp = getSciFiPropPalette();
+      ctx.rotate(ws * (0.48 + Math.sin(cabCat.timer * 10.5) * 0.34));
+      ctx.strokeStyle = sp.metalDark;
+      ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      ctx.moveTo(-ws * 4.4, 3.6);
+      ctx.lineTo(-ws * 1.4, 1.2);
+      ctx.stroke();
+      ctx.strokeStyle = sp.rim;
+      ctx.lineWidth = 1.4;
+      ctx.stroke();
+      ctx.strokeStyle = `rgba(${sp.saberRgb || sp.ledRgb}, 0.50)`;
+      ctx.lineWidth = 5.0;
+      ctx.beginPath();
+      ctx.moveTo(-ws * 1.2, 1.0);
+      ctx.lineTo(ws * 7.4, -6.0);
+      ctx.stroke();
+      ctx.strokeStyle = sp.saber || sp.led;
+      ctx.lineWidth = 2.6;
+      ctx.stroke();
+      ctx.strokeStyle = "#FFFFFF";
+      ctx.lineWidth = 1.1;
+      ctx.stroke();
+    } else if (typeof isLotrSurface === "function" && isLotrSurface()) {
+      // Lọ ánh sáng Galadriel (Phial of Galadriel) phát sáng xanh bạc quét kính!
+      ctx.rotate(ws * (0.35 + Math.sin(cabCat.timer * 10.5) * 0.25));
+      ctx.fillStyle = "#D8F2FF";
+      ctx.strokeStyle = outlineCol;
+      ctx.lineWidth = 1.15;
+      ctx.beginPath();
+      ctx.moveTo(0, -4.6);
+      ctx.quadraticCurveTo(3.2, -1.0, 2.2, 3.6);
+      ctx.quadraticCurveTo(0, 5.2, -2.2, 3.6);
+      ctx.quadraticCurveTo(-3.2, -1.0, 0, -4.6);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = "#FFFFFF";
+      ctx.beginPath();
+      ctx.arc(0, 0.2, 1.5, 0, Math.PI * 2);
+      ctx.fill();
+      if (typeof drawNoriSparkle === "function") {
+        drawNoriSparkle(ctx, ws * 3.8, -3.2, 3.5, 0.95);
+      }
+    } else if (typeof isWizardSurface === "function" && isWizardSurface()) {
+      const wp = getWizardPropPalette();
+      ctx.rotate(ws * (0.45 + Math.sin(cabCat.timer * 10.5) * 0.34));
+      // Đũa phép gỗ sồi chạm khắc + đầu đũa lóe bùa Scourgify
+      ctx.strokeStyle = wp.wand;
+      ctx.lineWidth = 2.0;
+      ctx.beginPath();
+      ctx.moveTo(-ws * 4.2, 3.2);
+      ctx.lineTo(ws * 4.6, -3.6);
+      ctx.stroke();
+      ctx.fillStyle = wp.lumos;
+      ctx.beginPath();
+      ctx.arc(ws * 4.8, -3.8, 2.0, 0, Math.PI * 2);
+      ctx.fill();
+      if (typeof drawNoriSparkle === "function") {
+        drawNoriSparkle(ctx, ws * 5.2, -4.0, 3.4, 0.95);
+      }
+    } else {
+      ctx.rotate(ws * Math.sin(cabCat.timer * 10.5) * 0.28);
+      ctx.fillStyle = "#FFF8E4";
+      ctx.strokeStyle = outlineCol;
+      ctx.lineWidth = 1.45;
+      ctx.beginPath();
+      ctx.roundRect(-5.0, -3.6, 10.0, 7.2, 2.2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.strokeStyle = "#E6B87A";
+      ctx.lineWidth = 0.9;
+      ctx.beginPath();
+      ctx.moveTo(-2.7, -1.2);
+      ctx.lineTo(2.7, -1.2);
+      ctx.moveTo(-2.1, 1.2);
+      ctx.lineTo(2.1, 1.2);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  if (isMomongaCab && !isOpening && !isWiping && typeof drawChiikawaBackLayer === "function") {
+    drawChiikawaBackLayer(ctx, "momonga", rx * 0.96, ry * 1.02, outlineCol, cabCat.clock, cabCat.dir || 1, false);
+  }
+  paintPass("outline");
+  paintPass("fill");
+
+  // 2 trái tim nhỏ trên 2 tay khi tung tim ("love") y hệt mèo kệ sách!
+  if (cabCat.phase === "sit" && !isDizzy && cabCat.watchMix < 0.18 && cabCat.mood === "love" && typeof drawNoriHeart === "function") {
+    const armWave = Math.sin(cabCat.clock * 16) * 1.6;
+    const ha = Math.min(1, cabCat.moodTimer * 1.5);
+    drawNoriHeart(ctx, -rx * 1.15, -ry * 1.24 + armWave, 3.1, outlineCol, ha);
+    drawNoriHeart(ctx, rx * 1.15, -ry * 1.24 - armWave, 3.1, outlineCol, ha);
+  }
+
+  if (isOpening || isWiping) {
+    if (typeof drawNoriWizardScarf === "function") {
+      drawNoriWizardScarf(ctx, rx, ry, 0, outlineCol, cabCat.clock, true);
+    }
+    if (typeof drawNoriLotrCloak === "function") {
+      drawNoriLotrCloak(ctx, rx, ry, 0, outlineCol, cabCat.clock, true);
+    }
+
+    if (typeof drawNoriDarthVaderSuit === "function") {
+      drawNoriDarthVaderSuit(ctx, rx, ry, 0, outlineCol, cabCat.clock, true);
+    }
+    if (!cabGearDetached && typeof drawNoriWizardHat === "function") {
+      drawNoriWizardHat(ctx, rx, ry, outlineCol, cabCat.clock, 0);
+    }
+    if (!cabGearDetached && typeof drawNoriLotrRing === "function") {
+      drawNoriLotrRing(ctx, rx, ry, outlineCol, cabCat.clock, 0);
+    }
+    if (!cabGearDetached && typeof drawNoriDarthVaderHelmet === "function") {
+      drawNoriDarthVaderHelmet(ctx, 0, ry, cabCat.clock, true);
+    }
+    // Quay lưng về phía màn hình: Momonga vẫy chiếc đuôi bông xanh lơ siêu to!
+    if (isMomongaCab && typeof drawChiikawaBackLayer === "function") {
+      drawChiikawaBackLayer(ctx, "momonga", rx * 0.96, ry * 1.02, outlineCol, cabCat.clock, 1, true);
+    } else {
+      const wag = isOpening
+        ? Math.sin(cabCat.timer * 24) * 0.38
+        : Math.sin(cabCat.timer * 10.5) * 0.32;
+      ctx.save();
+      ctx.translate(0, -3.2);
+      ctx.rotate(wag);
+      ctx.fillStyle = pal.body;
+      ctx.strokeStyle = outlineCol;
+      ctx.lineWidth = 2.0;
+      ctx.beginPath();
+      ctx.ellipse(0, 1.5, 2.4, 4.1, 0.25, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    if (isOpening && cabCat.acted) {
+      const a = Math.max(0, 1 - (cabCat.timer - 0.16) / 0.3);
+      ctx.strokeStyle = "#FFE8A3";
+      ctx.globalAlpha = a;
+      ctx.lineWidth = 1.6;
+      [-1, 1].forEach((side) => {
+        const sx = side * 20;
+        const sy = -ry * 1.75;
+        ctx.beginPath();
+        ctx.moveTo(sx, sy - 4);
+        ctx.lineTo(sx, sy + 4);
+        ctx.moveTo(sx - 4, sy);
+        ctx.lineTo(sx + 4, sy);
+        ctx.stroke();
+      });
+    }
+  } else {
+    const isSit = cabCat.phase === "sit";
+    const mood = cabCat.mood || "normal";
+    const isWatching = isSit && !isDizzy && cabCat.watchMix > 0.14;
+    const lookX = isRunning
+      ? cabCat.dir * 3.4
+      : isGrabbing
+      ? 3.0
+      : isPulling
+      ? -3.0
+      : isStartled
+      ? cabCat.knockLookDir * 3.2
+      : isPouncing
+      ? (pT < 0.95 ? (cabCat.pounceMoteSide || -1) * 2.8 : 0)
+      : isSit && cabCat.watchMix > 0.05
+      ? cabCat.watchDir * 3.5 * cabCat.watchMix
+      : isSit && mood === "curious"
+      ? cabCat.lookDir * 2.4
+      : 0;
+    const lookY = isPouncing && pT < 0.92
+      ? -1.6 - pJump * 0.8
+      : isSit && cabCat.watchMix > 0.05
+      ? cabCat.watchY * 2.6 * cabCat.watchMix
+      : 0;
+
+    // VÒNG LÔNG BỤNG KHÁC MÀU Y HỆT BÊN TỦ SÁCH (vẽ nửa elip trực tiếp, bỏ ctx.clip() tránh stencil GPU!)
+    ctx.fillStyle = pal.belly;
+    ctx.beginPath();
+    ctx.ellipse(lookX * 0.55, 0, rx * 0.45, ry * 0.55, 0, Math.PI, 0);
+    ctx.closePath();
+    ctx.fill();
+
+    if (typeof drawNoriWizardScarf === "function") {
+      drawNoriWizardScarf(ctx, rx, ry, lookX, outlineCol, cabCat.clock, false);
+    }
+    if (typeof drawNoriLotrCloak === "function") {
+      drawNoriLotrCloak(ctx, rx, ry, lookX, outlineCol, cabCat.clock, false);
+    }
+    if (isMomongaCab && typeof drawChiikawaHeadMarkings === "function") {
+      drawChiikawaHeadMarkings(ctx, "momonga", rx * 0.96, ry * 1.02, lookX, outlineCol, earDroop, false);
+    }
+    if (typeof drawNoriDarthVaderSuit === "function") {
+      drawNoriDarthVaderSuit(ctx, rx, ry, lookX, outlineCol, cabCat.clock, false);
+    }
+    if (!cabGearDetached && typeof drawNoriWizardHat === "function") {
+      drawNoriWizardHat(ctx, rx, ry, outlineCol, cabCat.clock, 0);
+    }
+    if (!cabGearDetached && typeof drawNoriLotrRing === "function") {
+      drawNoriLotrRing(ctx, rx, ry, outlineCol, cabCat.clock, 0);
+    }
+
+    // KHUÔN MẶT Y HỆT BÊN TỦ SÁCH (faceY = -ry * 1.14)
+    ctx.save();
+    ctx.translate(lookX, -ry * 1.14 + lookY);
+
+    // Má hồng ửng nhẹ (thêm nét gạch /// & lông mày chuẩn Momonga!)
+    if (isMomongaCab && typeof drawChiikawaCheeks === "function") {
+      drawChiikawaCheeks(ctx, isPulling ? 0.92 : 0.76, 1);
+      if (!isPulling && !isDizzy && typeof drawChiikawaBrows === "function") drawChiikawaBrows(ctx, "momonga", outlineCol);
+    } else {
+      ctx.fillStyle = pal.cheek;
+      ctx.globalAlpha = isPulling ? 0.85 : 0.48;
+      ctx.beginPath();
+      ctx.ellipse(-8.4, 1.6, isPulling ? 2.4 : 2.0, 1.2, 0, 0, Math.PI * 2);
+      ctx.ellipse(8.4, 1.6, isPulling ? 2.4 : 2.0, 1.2, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.globalAlpha = 1;
+    }
+
+    ctx.strokeStyle = pal.mouthLine;
+    ctx.fillStyle = pal.eye;
+    ctx.lineWidth = 1.65;
+
+    if (cabCat.isPetting) {
+      drawPettingHappyFace(ctx, pal);
+    } else if (isStartled) {
+      // GIẬT MÌNH KHI NGƯỜI DÙNG GÕ KÍNH: mắt tròn mở to + miệng 'o' ngỡ ngàng!
+      [-5.8, 5.8].forEach((ex) => {
+        ctx.fillStyle = pal.isBlack ? "#FFFDF7" : pal.eye;
+        ctx.beginPath();
+        ctx.ellipse(ex, -0.4, 2.35, 2.65, 0, 0, Math.PI * 2);
+        ctx.fill();
+        if (pal.isBlack) {
+          ctx.fillStyle = "#1D1F28";
+          ctx.beginPath();
+          ctx.ellipse(ex + cabCat.knockLookDir * 0.35, -0.4, 1.45, 1.65, 0, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.fillStyle = "#FFFFFF";
+        ctx.beginPath();
+        ctx.arc(ex - 0.75, -1.25, 0.9, 0, Math.PI * 2);
+        ctx.fill();
+      });
+      ctx.fillStyle = pal.pink || "#FF7B89";
+      ctx.strokeStyle = pal.mouthLine;
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.ellipse(0, 2.0, 2.1, 2.5, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    } else if (isDizzy) {
+      // CHÓNG MẶT KHI XOAY QUẢ CẦU 3D QUÁ NHANH: mắt xoáy @_@ rồi lắc đầu > < tỉnh lại!
+      ctx.strokeStyle = pal.mouthLine;
+      if (isDizzyShake) {
+        ctx.lineWidth = 1.75;
+        ctx.beginPath();
+        ctx.moveTo(-7.4, -1.6); ctx.lineTo(-4.4, -0.1); ctx.lineTo(-7.4, 1.4);
+        ctx.moveTo(7.4, -1.6); ctx.lineTo(4.4, -0.1); ctx.lineTo(7.4, 1.4);
+        ctx.stroke();
+      } else {
+        const spinA = cabCat.clock * 12;
+        [-5.8, 5.8].forEach((ex, idx) => {
+          ctx.save();
+          ctx.translate(ex, -0.2);
+          ctx.rotate(idx === 0 ? spinA : -spinA);
+          ctx.lineWidth = 1.35;
+          ctx.beginPath();
+          for (let a = 0; a <= Math.PI * 3.1; a += 0.35) {
+            const rr = 0.28 + (a / (Math.PI * 3.1)) * 2.15;
+            const px = Math.cos(a) * rr;
+            const py = Math.sin(a) * rr;
+            if (a === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          }
+          ctx.stroke();
+          ctx.restore();
+        });
+      }
+      ctx.lineWidth = 1.45;
+      ctx.beginPath();
+      ctx.moveTo(-3.0, 2.1);
+      ctx.quadraticCurveTo(-1.5, 1.0, 0, 2.0);
+      ctx.quadraticCurveTo(1.5, 3.0, 3.0, 1.9);
+      ctx.stroke();
+    } else if (isPouncing && pT < 0.95) {
+      // SĂN HẠT BỤI SÁNG: mắt mở to long lanh tập trung + miệng w nhỏ
+      const mSide = cabCat.pounceMoteSide || -1;
+      [-5.8, 5.8].forEach((ex) => {
+        const ey = -0.35;
+        if (pal.isBlack) {
+          ctx.fillStyle = "#FFFDF7";
+          ctx.beginPath();
+          ctx.ellipse(ex, ey, 2.4, 2.65, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = "#1D1F28";
+          ctx.beginPath();
+          ctx.ellipse(ex + mSide * 0.45, ey - 0.3, 1.5, 1.68, 0, 0, Math.PI * 2);
+          ctx.fill();
+        } else {
+          ctx.fillStyle = pal.eye;
+          ctx.beginPath();
+          ctx.ellipse(ex, ey, 2.35, 2.6, 0, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.fillStyle = "#FFFFFF";
+        ctx.beginPath();
+        ctx.arc(ex - 0.7, ey - 0.9, 0.92, 0, Math.PI * 2);
+        ctx.arc(ex + 0.65, ey + 0.7, 0.45, 0, Math.PI * 2);
+        ctx.fill();
+      });
+      ctx.strokeStyle = pal.mouthLine;
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(-2.4, 0.8);
+      ctx.quadraticCurveTo(-1.2, 2.4, 0, 1.1);
+      ctx.quadraticCurveTo(1.2, 2.4, 2.4, 0.8);
+      ctx.stroke();
+    } else if (isPulling) {
+      // BIỂU CẢM GỒNG KÉO NẶNG RÕ NÉT
+      ctx.beginPath();
+      ctx.moveTo(-7.6, -2.0);
+      ctx.lineTo(-4.4, -0.3);
+      ctx.lineTo(-7.6, 1.4);
+      ctx.moveTo(7.6, -2.0);
+      ctx.lineTo(4.4, -0.3);
+      ctx.lineTo(7.6, 1.4);
+      ctx.stroke();
+
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(-3.1, 2.2);
+      ctx.quadraticCurveTo(-1.5, 0.8, 0, 2.0);
+      ctx.quadraticCurveTo(1.5, 3.2, 3.1, 1.8);
+      ctx.stroke();
+
+      const swY = -5.8 + ((cabCat.timer * 9) % 4.5);
+      ctx.fillStyle = "#6ED0FF";
+      ctx.strokeStyle = "#266899";
+      ctx.lineWidth = 1.0;
+      ctx.beginPath();
+      ctx.moveTo(-11.2, swY - 3.0);
+      ctx.quadraticCurveTo(-13.6, swY + 1.2, -11.2, swY + 2.4);
+      ctx.quadraticCurveTo(-8.8, swY + 1.2, -11.2, swY - 3.0);
+      ctx.fill();
+      ctx.stroke();
+    } else if (cabCat.blinkDur > 0) {
+      ctx.strokeStyle = pal.mouthLine;
+      ctx.lineWidth = 1.7;
+      ctx.beginPath();
+      ctx.moveTo(-7.4, 0);
+      ctx.lineTo(-4.2, 0);
+      ctx.moveTo(4.2, 0);
+      ctx.lineTo(7.4, 0);
+      ctx.stroke();
+      ctx.lineWidth = 1.55;
+      ctx.beginPath();
+      ctx.moveTo(-2.85, 0.6);
+      ctx.quadraticCurveTo(-1.425, 2.7, 0, 1.0);
+      ctx.quadraticCurveTo(1.425, 2.7, 2.85, 0.6);
+      ctx.stroke();
+    } else if (isSit && !isWatching && mood === "love") {
+      // TUNG TIM: mắt > < cười tít + miệng cười hồng rạng rỡ y hệt mèo kệ sách!
+      ctx.strokeStyle = pal.mouthLine;
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.moveTo(-7.6, -1.8);
+      ctx.lineTo(-4.8, -0.1);
+      ctx.lineTo(-7.6, 1.6);
+      ctx.moveTo(7.6, -1.8);
+      ctx.lineTo(4.8, -0.1);
+      ctx.lineTo(7.6, 1.6);
+      ctx.stroke();
+
+      ctx.fillStyle = pal.pink || "#FF7B89";
+      ctx.strokeStyle = pal.mouthLine;
+      ctx.lineWidth = 1.45;
+      ctx.beginPath();
+      ctx.moveTo(-3.0, 0.2);
+      ctx.quadraticCurveTo(-1.5, 2.0, 0, 0.3);
+      ctx.quadraticCurveTo(1.5, 2.0, 3.0, 0.2);
+      ctx.bezierCurveTo(2.8, 4.6, -2.8, 4.6, -3.0, 0.2);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+    } else if (isSit && !isWatching && mood === "blep") {
+      // LÈ LƯỠI NHÁY MẮT (> o) y hệt mèo kệ sách!
+      ctx.strokeStyle = pal.mouthLine;
+      ctx.lineWidth = 1.75;
+      ctx.beginPath();
+      ctx.moveTo(-7.4, -1.4);
+      ctx.lineTo(-4.7, -0.1);
+      ctx.lineTo(-7.4, 1.2);
+      ctx.stroke();
+
+      if (pal.isBlack) {
+        ctx.fillStyle = "#FFFDF7";
+        ctx.beginPath();
+        ctx.ellipse(5.8, -0.2, 2.15, 2.4, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#1D1F28";
+        ctx.beginPath();
+        ctx.ellipse(5.8, -0.2, 1.33, 1.56, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#FFFFFF";
+        ctx.beginPath();
+        ctx.arc(5.1, -0.98, 0.65, 0, Math.PI * 2);
+        ctx.fill();
+      } else {
+        ctx.fillStyle = pal.eye;
+        ctx.beginPath();
+        ctx.ellipse(5.8, -0.2, 2.05, 2.3, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = pal.eyeShine || "#FFFFFF";
+        ctx.beginPath();
+        ctx.arc(5.14, -0.98, 0.65, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      ctx.strokeStyle = pal.mouthLine;
+      ctx.lineWidth = 1.55;
+      ctx.beginPath();
+      ctx.moveTo(-2.8, 0.45);
+      ctx.quadraticCurveTo(-1.4, 2.55, 0, 0.85);
+      ctx.quadraticCurveTo(1.4, 2.55, 2.8, 0.45);
+      ctx.stroke();
+
+      const lick = Math.sin(cabCat.clock * 14) * 0.4;
+      ctx.fillStyle = pal.pink || "#FF7B89";
+      ctx.strokeStyle = pal.mouthLine;
+      ctx.lineWidth = 1.3;
+      ctx.beginPath();
+      ctx.ellipse(2.0 + lick, 2.5, 1.7, 2.0, 0.25, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    } else if (((isSit && !isWatching) || cabCat.phase === "closeRest") && (mood === "happy" || mood === "proud")) {
+      // MẮT CƯỜI VUI VẺ / TỰ HÀO (^ ^) + MIỆNG CƯỜI HÁ NHẸ
+      ctx.strokeStyle = pal.mouthLine;
+      ctx.lineWidth = 1.85;
+      ctx.beginPath();
+      ctx.arc(-5.8, 0.6, 2.3, Math.PI * 1.15, Math.PI * 1.85);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(5.8, 0.6, 2.3, Math.PI * 1.15, Math.PI * 1.85);
+      ctx.stroke();
+
+      ctx.fillStyle = pal.pink || "#FF7B89";
+      ctx.beginPath();
+      ctx.arc(0, 1.5, 2.1, 0, Math.PI);
+      ctx.fill();
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(-2.85, 0.8);
+      ctx.quadraticCurveTo(-1.425, 2.8, 0, 1.1);
+      ctx.quadraticCurveTo(1.425, 2.8, 2.85, 0.8);
+      ctx.stroke();
+    } else if (isSit && !isWatching && mood === "sleepy") {
+      // MẮT LIM DIM + NGÁP NHẸ BUỒN NGỦ
+      ctx.strokeStyle = pal.mouthLine;
+      ctx.lineWidth = 1.7;
+      ctx.beginPath();
+      ctx.arc(-5.8, -0.4, 2.1, Math.PI * 0.15, Math.PI * 0.85);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(5.8, -0.4, 2.1, Math.PI * 0.15, Math.PI * 0.85);
+      ctx.stroke();
+
+      const yawnR = 1.35 + Math.abs(Math.sin(cabCat.clock * 2.1)) * 0.85;
+      ctx.fillStyle = pal.pink || "#FF7B89";
+      ctx.beginPath();
+      ctx.ellipse(0, 2.1, yawnR * 0.9, yawnR, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.lineWidth = 1.3;
+      ctx.stroke();
+    } else {
+      // MẮT TRÒN (đồng bộ di chuyển 2D lên/xuống/trái/phải theo tay người dùng!)
+      const isSparkle = (isSit && !isWatching && mood === "sparkle") || isRunning;
+      const rX = isSparkle ? 2.2 : 2.05;
+      const rY = isSparkle ? 2.45 : 2.3;
+      const fDir = isRunning
+        ? cabCat.dir
+        : isGrabbing
+        ? 1
+        : isWatching
+        ? cabCat.watchDir * cabCat.watchMix
+        : (isSit && mood === "curious" ? cabCat.lookDir : 0);
+      const fDirY = isWatching ? cabCat.watchY * cabCat.watchMix : 0;
+      [-5.8, 5.8].forEach((ex) => {
+        const ey = -0.2;
+        if (pal.isBlack) {
+          ctx.fillStyle = "#FFFDF7";
+          ctx.beginPath();
+          ctx.ellipse(ex, ey, rX * 1.05, rY * 1.05, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = "#1D1F28";
+          ctx.beginPath();
+          ctx.ellipse(ex + fDir * 0.58, ey + fDirY * 0.68, rX * 0.65, rY * 0.68, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = "#FFFFFF";
+          ctx.beginPath();
+          ctx.arc(ex - rX * 0.28 + fDir * 0.42, ey - rY * 0.28 + fDirY * 0.52, isSparkle ? 0.85 : 0.65, 0, Math.PI * 2);
+          ctx.fill();
+        } else {
+          const eShiftX = fDir * 0.48;
+          const eShiftY = fDirY * 0.65;
+          ctx.fillStyle = pal.eye;
+          ctx.beginPath();
+          ctx.ellipse(ex + eShiftX, ey + eShiftY, rX, rY, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = pal.eyeShine || "#FFFFFF";
+          ctx.beginPath();
+          ctx.arc(ex + eShiftX - rX * 0.28 + fDir * 0.28, ey + eShiftY - rY * 0.28 + fDirY * 0.34, isSparkle ? 0.85 : 0.65, 0, Math.PI * 2);
+          ctx.fill();
+          if (isSparkle) {
+            ctx.beginPath();
+            ctx.arc(ex + eShiftX + rX * 0.28, ey + eShiftY + rY * 0.32, 0.45, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+      });
+
+      ctx.strokeStyle = pal.mouthLine;
+      ctx.lineWidth = 1.55;
+      if (isSit && !isWatching && mood === "curious") {
+        // Miệng "o" nhỏ ngơ ngác + dấu ? nhỏ
+        ctx.beginPath();
+        ctx.arc(0, 1.8, 1.35, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.fillStyle = "#FFE8A3";
+        ctx.font = "bold 9px sans-serif";
+        ctx.fillText("?", cabCat.lookDir >= 0 ? 11 : -15, -7.5);
+      } else {
+        ctx.beginPath();
+        ctx.moveTo(-2.85, 0.6);
+        ctx.quadraticCurveTo(-1.425, 2.7, 0, 1.0);
+        ctx.quadraticCurveTo(1.425, 2.7, 2.85, 0.6);
+        ctx.stroke();
+      }
+    }
+    if (!cabGearDetached && typeof drawNoriSciFiVisor === "function") {
+      drawNoriSciFiVisor(ctx, cabCat.clock);
+    }
+    if (typeof drawNoriWizardFaceGear === "function") {
+      drawNoriWizardFaceGear(ctx, pal, cabCat.clock);
+    }
+    ctx.restore();
+
+    if (!cabGearDetached && typeof drawNoriDarthVaderHelmet === "function") {
+      drawNoriDarthVaderHelmet(ctx, lookX, ry, cabCat.clock, false);
+    }
+
+    // Kiếm Laser Lightsaber cùng màu theme Star Wars trên tay Nori Tủ Kính!
+    if (typeof drawNoriLightsaber === "function" && typeof isSciFiSurface === "function" && isSciFiSurface()) {
+      // Khi đang nắm mép cửa kính bên phải để kéo đóng -> chuyển kiếm sang tay trái (-1) để khỏi đụng cửa!
+      const sSide =
+        isGrabbing || isPulling
+          ? -1
+          : isPouncing
+          ? (cabCat.pounceMoteSide || -1)
+          : isRunning
+          ? cabCat.dir
+          : -1;
+      const sSwing =
+        isPouncing && pJump > 0.1
+          ? sSide * (-0.42 + Math.sin(pT * 28) * 0.25)
+          : isSit && (mood === "love" || mood === "happy" || mood === "proud")
+          ? Math.sin(cabCat.clock * 14) * 0.26
+          : 0;
+      drawNoriLightsaber(ctx, {
+        rx,
+        ry,
+        side: sSide,
+        clock: cabCat.clock,
+        swing: sSwing,
+        length: 17.0,
+        moveMix: isRunning ? 1 : 0,
+        pawColor: pal.body,
+        outlineCol,
+      });
+    }
+
+  }
+
+  ctx.restore();
+
+  // 2 ngôi sao vàng xoay vòng trên đầu lúc Nori chóng mặt @_@
+  if (isDizzy && !isDizzyShake && typeof drawNoriSparkle === "function") {
+    for (let s = 0; s < 2; s++) {
+      const ang = cabCat.clock * 7.5 + s * Math.PI;
+      const sx = cabCat.x + Math.cos(ang) * 14.5;
+      const sy = groundY - 29 + Math.sin(ang) * 3.4;
+      drawNoriSparkle(ctx, sx, sy, 3.5 + Math.sin(ang) * 0.6, 0.92);
+    }
+  }
+
+  // Hạt sao sáng vàng lơ lửng trêu Nori khi chạy tới (toPounce) & lúc vồ sao (pounceDust)
+  const isToPounce = cabCat.phase === "toPounce";
+  if (isToPounce || (isPouncing && pT < 0.86)) {
+    const mSide = cabCat.pounceMoteSide || -1;
+    const anchorX = isToPounce ? cabCat.pounceTargetX : cabCat.x;
+    let mx = anchorX + mSide * 15 + Math.sin(cabCat.clock * 8) * 2.2;
+    let my = isToPounce
+      ? 7 + Math.min(1, cabCat.pounceRunTime / 0.55) * 6 + Math.cos(cabCat.clock * 6) * 1.4
+      : 13 + Math.min(1, pT / 0.45) * 7 + Math.cos(cabCat.clock * 6) * 1.4;
+    let mAlpha = isToPounce
+      ? Math.min(0.95, 0.25 + cabCat.pounceRunTime * 2.4)
+      : cabCat.pounceRunTime > 0
+      ? 0.95
+      : Math.min(0.95, 0.25 + pT * 5);
+    if (isPouncing && pT > 0.56) {
+      const escP = (pT - 0.56) / 0.30;
+      mx += mSide * escP * 24;
+      my -= escP * 18;
+      mAlpha = Math.max(0, 1 - escP);
+    }
+    if (mAlpha > 0.04) {
+      ctx.save();
+      ctx.globalAlpha = mAlpha;
+      if (typeof isSciFiSurface === "function" && isSciFiSurface()) {
+        // Quả cầu tập huấn Jedi Training Remote (Marksman-H) bay lơ lửng trêu Nori!
+        const sp = getSciFiPropPalette();
+        const mg = ctx.createRadialGradient(mx, my, 0.5, mx, my, 9.0);
+        mg.addColorStop(0, `rgba(${sp.coreRgb || "255, 255, 255"}, 0.85)`);
+        mg.addColorStop(0.45, `rgba(${sp.ledRgb}, 0.36)`);
+        mg.addColorStop(1, `rgba(${sp.ledRgb}, 0)`);
+        ctx.fillStyle = mg;
+        ctx.beginPath(); ctx.arc(mx, my, 9.0, 0, Math.PI * 2); ctx.fill();
+
+        const sg = ctx.createRadialGradient(mx - 1.2, my - 1.2, 0.4, mx, my, 3.8);
+        sg.addColorStop(0, "#E4ECF6");
+        sg.addColorStop(0.6, "#8899AE");
+        sg.addColorStop(1, "#394658");
+        ctx.fillStyle = sg;
+        ctx.strokeStyle = "#141C28";
+        ctx.lineWidth = 0.85;
+        ctx.beginPath(); ctx.arc(mx, my, 3.6, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        // Rãnh xích đạo & các mắt bắn laser đỏ/xanh đặc trưng
+        ctx.strokeStyle = "rgba(20,28,40,0.65)";
+        ctx.lineWidth = 0.7;
+        ctx.beginPath(); ctx.moveTo(mx - 3.4, my); ctx.lineTo(mx + 3.4, my); ctx.stroke();
+        ctx.fillStyle = sp.led;
+        ctx.beginPath();
+        ctx.arc(mx - 1.3, my - 1.3, 0.9, 0, Math.PI * 2);
+        ctx.arc(mx + 1.5, my + 1.1, 0.85, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (typeof isChiikawaSurface === "function" && isChiikawaSurface()) {
+        const cp = getChiikawaPropPalette();
+        const mg = ctx.createRadialGradient(mx, my, 0.5, mx, my, 9.0);
+        mg.addColorStop(0, "rgba(255,255,255,0.94)");
+        mg.addColorStop(0.5, `rgba(${cp.sparkRgb},0.36)`);
+        mg.addColorStop(1, `rgba(${cp.sparkRgb},0)`);
+        ctx.fillStyle = mg;
+        ctx.beginPath(); ctx.arc(mx, my, 9.0, 0, Math.PI * 2); ctx.fill();
+        // Quả đào hồng chín mọng bay trêu Momonga!
+        ctx.fillStyle = "#FFB6C8";
+        ctx.strokeStyle = outlineCol;
+        ctx.lineWidth = 0.95;
+        ctx.beginPath();
+        ctx.moveTo(mx, my - 3.8);
+        ctx.bezierCurveTo(mx + 4.8, my - 4.0, mx + 4.8, my + 3.0, mx, my + 4.2);
+        ctx.bezierCurveTo(mx - 4.8, my + 3.0, mx - 4.8, my - 4.0, mx, my - 3.8);
+        ctx.fill(); ctx.stroke();
+        ctx.fillStyle = "#6FC998";
+        ctx.beginPath(); ctx.ellipse(mx + 2.0, my - 4.0, 2.2, 1.1, -0.45, 0, Math.PI * 2); ctx.fill();
+      } else if (typeof isLotrSurface === "function" && isLotrSurface()) {
+        // Con bướm đêm trắng phát sáng của Gandalf vỗ cánh trêu Nori!
+        const flap = Math.sin(cabCat.clock * 32) * 0.55;
+        const mg = ctx.createRadialGradient(mx, my, 0.5, mx, my, 9.0);
+        mg.addColorStop(0, "rgba(232, 248, 255, 0.92)");
+        mg.addColorStop(0.48, "rgba(154, 214, 255, 0.36)");
+        mg.addColorStop(1, "rgba(154, 214, 255, 0)");
+        ctx.fillStyle = mg;
+        ctx.beginPath();
+        ctx.arc(mx, my, 9.0, 0, Math.PI * 2);
+        ctx.fill();
+        [-1, 1].forEach((side) => {
+          ctx.save();
+          ctx.translate(mx + side * 1.4, my);
+          ctx.rotate(side * (-0.25 + flap));
+          ctx.fillStyle = "rgba(244, 250, 255, 0.94)";
+          ctx.strokeStyle = "rgba(96, 134, 178, 0.72)";
+          ctx.lineWidth = 0.7;
+          ctx.beginPath();
+          ctx.ellipse(side * 3.4, -1.0, 3.8, 2.2, side * -0.22, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+          ctx.restore();
+        });
+        ctx.fillStyle = "#5B6A7A";
+        ctx.beginPath();
+        ctx.ellipse(mx, my + 0.4, 1.1, 2.5, 0, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (typeof isWizardSurface === "function" && isWizardSurface()) {
+        // Trái bóng Golden Snitch vàng có đôi cánh trắng vỗ phành phạch trêu Nori!
+        const flap = Math.sin(cabCat.clock * 38) * 0.55;
+        const mg = ctx.createRadialGradient(mx, my, 0.5, mx, my, 8.5);
+        mg.addColorStop(0, "rgba(255, 248, 200, 0.92)");
+        mg.addColorStop(0.45, "rgba(255, 208, 86, 0.36)");
+        mg.addColorStop(1, "rgba(255, 208, 86, 0)");
+        ctx.fillStyle = mg;
+        ctx.beginPath();
+        ctx.arc(mx, my, 8.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        // 2 cánh trắng mảnh vỗ nhanh 2 bên bóng Snitch
+        [-1, 1].forEach((side) => {
+          ctx.save();
+          ctx.translate(mx + side * 2.2, my - 0.5);
+          ctx.rotate(side * (-0.35 + flap));
+          ctx.fillStyle = "rgba(255, 253, 248, 0.92)";
+          ctx.strokeStyle = "rgba(120, 92, 42, 0.72)";
+          ctx.lineWidth = 0.75;
+          ctx.beginPath();
+          ctx.ellipse(side * 3.8, -0.6, 4.1, 1.55, side * -0.18, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+          ctx.restore();
+        });
+
+        // Thân bóng vàng Snitch
+        const sg = ctx.createRadialGradient(mx - 0.8, my - 0.8, 0.3, mx, my, 2.9);
+        sg.addColorStop(0, "#FFF9D6");
+        sg.addColorStop(0.55, "#F2BE3E");
+        sg.addColorStop(1, "#A87416");
+        ctx.fillStyle = sg;
+        ctx.strokeStyle = "#4A3210";
+        ctx.lineWidth = 0.85;
+        ctx.beginPath();
+        ctx.arc(mx, my, 2.7, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      } else {
+        const mg = ctx.createRadialGradient(mx, my, 0.5, mx, my, 7.5);
+        mg.addColorStop(0, "rgba(255, 255, 245, 0.98)");
+        mg.addColorStop(0.35, "rgba(255, 232, 145, 0.72)");
+        mg.addColorStop(1, "rgba(255, 220, 120, 0)");
+        ctx.fillStyle = mg;
+        ctx.beginPath();
+        ctx.arc(mx, my, 7.5, 0, Math.PI * 2);
+        ctx.fill();
+        if (typeof drawNoriSparkle === "function") {
+          drawNoriSparkle(ctx, mx, my, 3.0, mAlpha);
+        }
+      }
+      ctx.restore();
+    }
+  }
+
+  drawCabGearOverlay(groundY - bounce, 0);
+  drawCabCatParticles(ctx, outlineCol, false);
+}
+
+function resumeCabinetOrbitIfVisible() {
+  if (cabinetAnimId !== null) return;
+  if (!cabinetActiveStage || !cabinetActiveStage.isConnected || !cabinetActiveSpecs.length) return;
+  if ((state.merchView || "list") !== "gallery") return;
+  if (!isCabinetViewActive()) return;
+
+  const stageEl = cabinetActiveStage;
+  const specs = cabinetActiveSpecs;
+  cabinetStageW = stageEl.clientWidth || 320;
+  cabinetStageH = stageEl.clientHeight || 376;
+  cabinetNeedsLayout = true;
+  refreshCabinetStaticBg();
+  syncCabinetCatSize();
+  let lastTs = performance.now();
+
+  const tick = (now) => {
+    if (!stageEl.isConnected || !isCabinetViewActive()) {
+      cabinetAnimId = null;
+      return;
+    }
+    const isIdleClosed =
+      !cabinetIsOpen &&
+      !cabinetDragging &&
+      !cabinetNeedsLayout &&
+      Math.abs(cabinetVelY) < 0.001 &&
+      Math.abs(cabinetVelX) < 0.001 &&
+      cabCat.phase === "sit" &&
+      !cabCat.isPetting &&
+      cabCat.bellyTimer <= 0 &&
+      cabCat.dizzyTimer <= 0 &&
+      cabCat.evalNod <= 0 &&
+      !cabCat.ptrActive &&
+      cabCat.watchMix < 0.02 &&
+      cabCat.mood === "normal" &&
+      (!cabCat.gearDrop || cabCat.gearDrop.mix <= 0.005 || (cabCat.gearDrop.mix >= 0.995 && (cabCat.gearDrop.bounceT <= 0 || cabCat.gearDrop.bounceT >= 1))) &&
+      (!cabCat.particles || cabCat.particles.length === 0);
+    if (isIdleClosed && now - lastTs < 48) {
+      cabCat._wasIdleClosed = true;
+      cabinetAnimId = requestAnimationFrame(tick);
+      return;
+    }
+    const rawDt = (now - lastTs) / 1000;
+    const capDt = cabCat._resetDt || (!isIdleClosed && cabCat._wasIdleClosed) ? 0.016 : (isIdleClosed ? 0.055 : 0.033);
+    const dt = Math.min(capDt, Math.max(0.004, rawDt));
+    cabCat._resetDt = false;
+    cabCat._wasIdleClosed = isIdleClosed;
+    lastTs = now;
+
+    // Chỉ cập nhật 17 thẻ 3D khi đang kéo hoặc có quán tính -> siêu mượt 60fps trên iPhone!
+    if (!cabinetDragging && (Math.abs(cabinetVelY) > 0.001 || Math.abs(cabinetVelX) > 0.001)) {
+      cabinetRotY += cabinetVelY * dt;
+      cabinetRotX = Math.max(-1.18, Math.min(1.18, cabinetRotX + cabinetVelX * dt));
+      const damp = Math.exp(-5.6 * dt);
+      cabinetVelY *= damp;
+      cabinetVelX *= damp;
+      if (Math.abs(cabinetVelY) < 0.004) cabinetVelY = 0;
+      if (Math.abs(cabinetVelX) < 0.004) cabinetVelX = 0;
+      cabinetNeedsLayout = true;
+    }
+
+    if (cabinetNeedsLayout) {
+      layoutCabinetItems(stageEl, specs);
+      cabinetNeedsLayout = false;
+    }
+
+    updateAndDrawCabinetDust(dt);
+    updateAndDrawCabinetCat(dt);
+    cabinetAnimId = requestAnimationFrame(tick);
+  };
+  cabinetAnimId = requestAnimationFrame(tick);
+}
+
+function startCabinetOrbit(stageEl, itemEls) {
+  stopCabinetOrbit();
+  cabinetActiveStage = null;
+  cabinetActiveSpecs = [];
+  if (!stageEl || !itemEls.length) return;
+  const n = itemEls.length;
+  const goldenAngle = Math.PI * (3 - Math.sqrt(5));
+
+  // Xếp các món quà đều quanh mặt cầu 3D (Fibonacci Sphere)
+  const specs = itemEls.map((el, i) => {
+    let ux = 0;
+    let uy = 0;
+    let uz = 0.35;
+    if (n === 1) {
+      ux = 0; uy = 0; uz = 0.35;
+    } else if (n === 2) {
+      const side = i === 0 ? -1 : 1;
+      ux = side * 0.78;
+      uy = side * 0.1;
+      uz = -side * 0.56;
+    } else {
+      const y = 1 - ((i + 0.5) * 2) / n;
+      const r = Math.sqrt(Math.max(0, 1 - y * y));
+      const theta = goldenAngle * i;
+      ux = Math.cos(theta) * r;
+      uy = y * 0.92;
+      uz = Math.sin(theta) * r;
+    }
+    return {
+      el,
+      cabKey: el.dataset.cabItem || "",
+      itemName: el.dataset.cabName || "",
+      groupTitle: el.dataset.cabGroup || "",
+      price: Number(el.dataset.cabPrice) || 0,
+      qty: Math.max(1, Number(el.dataset.cabQty) || 1),
+      status: el.dataset.cabStatus || "Đã có",
+      ux,
+      uy,
+      uz,
+      phase: i * 1.15,
+      bobFreq: 1.35 + (i % 3) * 0.22,
+    };
+  });
+
+  cabinetActiveStage = stageEl;
+  cabinetActiveSpecs = specs;
+  cabinetStageW = stageEl.clientWidth || 320;
+  cabinetStageH = stageEl.clientHeight || 376;
+  refreshCabinetStaticBg();
+  layoutCabinetItems(stageEl, specs);
+  cabinetNeedsLayout = false;
+  resumeCabinetOrbitIfVisible();
+}
+
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) stopCabinetOrbit();
+  else resumeCabinetOrbitIfVisible();
+});
+
+function findLinkedSeriesForGiftGroup(g) {
+  if (!g || !g.title) return null;
+  if (typeof findMatchingSeriesByTitle === "function") {
+    return findMatchingSeriesByTitle(g.title);
+  }
+  const clean = normVN(g.title);
+  const compact = clean.replace(/\s+/g, "");
+  return (state.series || []).find((s) => {
+    const st = normVN(s.title);
+    return st === clean || st.replace(/\s+/g, "") === compact;
+  }) || null;
+}
+
+function getGiftGroupCoverSrc(g) {
+  if (!g) return "";
+  if (g.customCover) {
+    const custom = resolveImg(g.cover);
+    if (custom) return custom;
+  }
+  const linked = findLinkedSeriesForGiftGroup(g);
+  const seriesCover = linked ? resolveImg(linked.cover) : "";
+  if (seriesCover) return seriesCover;
+  const ownCover = resolveImg(g.cover);
+  if (ownCover) return ownCover;
+  const firstGiftImg = (g.gifts || []).find((x) => resolveImg(x.image))?.image || "";
+  return resolveImg(firstGiftImg);
+}
+
+function getGiftGroupCoverPosY(g) {
+  if (!g) return 25;
+  if (g.customPosY) return getCoverPosY(g);
+  const linked = findLinkedSeriesForGiftGroup(g);
+  if (linked && resolveImg(linked.cover)) return getCoverPosY(linked);
+  return getCoverPosY(g);
+}
+
+function getPinnedGiftHunts() {
+  return (state.pinned || []).filter((p) => p && (p.type === "gift" || p.type === "fes"));
+}
+
+function getPinnedGiftHuntsForGroup(g) {
+  if (!g) return [];
+  const linked = findLinkedSeriesForGiftGroup(g);
+  const gNorm = normVN(g.title);
+  const gComp = gNorm.replace(/\s+/g, "");
+  return getPinnedGiftHunts().filter((p) => {
+    if (linked && p.linkedSeriesId && p.linkedSeriesId === linked.id) return true;
+    const refTitle = p.linkedSeriesTitle || p.title || "";
+    const pNorm = normVN(refTitle);
+    const pComp = pNorm.replace(/\s+/g, "");
+    if (!pComp || !gComp) return false;
+    return pNorm === gNorm || pComp === gComp || (pComp.length >= 4 && gComp.length >= 4 && (pComp.includes(gComp) || gComp.includes(pComp)));
+  });
+}
+
+function renderMerch() {
+  const kpiEl = document.getElementById("giftSummaryKpis");
+  const container = document.getElementById("merchContainer");
+  const q = normVN(filters.merchSearch);
+
+  // Thống kê tổng toàn bộ quà (đồng bộ cả quà đang săn từ tab Săn kèo)
+  let totalQtyAll = 0;
+  let totalTypesAll = 0;
+  let totalSpentAll = 0;
+  let totalOwnedAll = 0;
+  let totalHuntAll = 0;
+
+  state.giftGroups.forEach((g) => {
+    const st = getGroupGiftStats(g);
+    totalQtyAll += st.qty;
+    totalTypesAll += st.itemCount;
+    totalSpentAll += st.spent;
+    totalOwnedAll += st.owned;
+    totalHuntAll += st.hunting;
+  });
+
+  const pinnedGiftHunts = getPinnedGiftHunts();
+  totalHuntAll += pinnedGiftHunts.length;
+
+  kpiEl.innerHTML = `
+    <div class="gift-kpi">
+      <div class="gift-kpi-label">Tổng số quà</div>
+      <div class="gift-kpi-val mono">${totalQtyAll}</div>
+      <div class="small-muted" style="font-size:10.5px;">${totalTypesAll} loại món</div>
+    </div>
+    <div class="gift-kpi">
+      <div class="gift-kpi-label">Bộ có quà</div>
+      <div class="gift-kpi-val mono">${state.giftGroups.length}</div>
+      <div class="small-muted" style="font-size:10.5px;">Truyện & sách</div>
+    </div>
+    <div class="gift-kpi">
+      <div class="gift-kpi-label">Tiền quà</div>
+      <div class="gift-kpi-val mono">${fmtMoney(totalSpentAll)}</div>
+      <div class="small-muted" style="font-size:10.5px;">Tổng đã chi</div>
+    </div>`;
+
+  document.getElementById("merchStatusSummary").textContent =
+    `Đã có ${totalOwnedAll} · Săn ${totalHuntAll}`;
+
+  let list = state.giftGroups.filter((g) => {
+    if (filters.merchPub !== "Tất cả" && !matchPublisherFilter(g.publisher, filters.merchPub)) {
+      return false;
+    }
+    if (q) {
+      const giftNames = (g.gifts || []).map((it) => `${it.name} ${it.note || ""}`).join(" ");
+      const hay = normVN(`${g.title} ${g.publisher} ${g.note || ""} ${giftNames}`);
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+
+  if (filters.merchSort === "name") {
+    list = [...list].sort((a, b) => VI_COLLATOR.compare(a.title || "", b.title || ""));
+  } else if (filters.merchSort === "qty") {
+    const qtyMap = new Map(list.map((g) => [g.id, getGroupGiftStats(g).qty]));
+    list = [...list].sort((a, b) => (qtyMap.get(b.id) || 0) - (qtyMap.get(a.id) || 0));
+  } else if (filters.merchSort === "spent") {
+    const spMap = new Map(list.map((g) => [g.id, getGroupGiftStats(g).spent]));
+    list = [...list].sort((a, b) => (spMap.get(b.id) || 0) - (spMap.get(a.id) || 0));
+  }
+
+  const filteredQty = list.reduce((a, g) => a + getGroupGiftStats(g).qty, 0);
+  document.getElementById("merchCountLabel").textContent = `${list.length} bộ có quà · ${filteredQty} quà`;
+
+  if (!list.length) {
+    container.innerHTML = `
+      <div class="empty">
+        ${state.giftGroups.length ? '<canvas class="search-cat-canvas" data-search-cat="1" aria-hidden="true"></canvas>' : ""}
+        <div class="empty-title">${state.giftGroups.length ? "Không tìm thấy truyện/quà phù hợp" : "Chưa có truyện tranh hay sách có quà nào"}</div>
+        <div class="empty-desc">Tạo từng đầu truyện tranh/sách có quà, rồi bấm vào để thêm tên quà, ảnh quà, số lượng và giá tiền.</div>
+        ${state.giftGroups.length ? "" : `<button class="btn btn-primary" id="emptyAddGiftGroupBtn">+ Tạo truyện có quà đầu tiên</button>`}
+      </div>`;
+    const btn = document.getElementById("emptyAddGiftGroupBtn");
+    if (btn) btn.addEventListener("click", () => openGiftGroupForm());
+    if (typeof mountSearchMagnifierCat === "function") mountSearchMagnifierCat(container);
+    return;
+  }
+
+  const merchMode = state.merchView || "list";
+  document.querySelectorAll("#merchViewSeg button").forEach((b) =>
+    b.classList.toggle("active", b.dataset.mmode === merchMode)
+  );
+
+  stopCabinetOrbit();
+  cabinetActiveStage = null;
+  cabinetActiveSpecs = [];
+  if (merchMode === "gallery") {
+    const allCards = [];
+    list.forEach((g) => {
+      (g.gifts || []).forEach((it) => {
+        if (q) {
+          const hay = normVN(`${g.title} ${g.publisher} ${it.name} ${it.note || ""} ${it.source || ""}`);
+          if (!hay.includes(q)) return;
+        }
+        allCards.push({ g, it });
+      });
+    });
+
+    if (!allCards.length) {
+      container.innerHTML = `
+        <div class="empty">
+          <div class="empty-title">Tủ kính chưa có món quà nào</div>
+          <div class="empty-desc">Bấm vào từng bộ ở chế độ Danh sách hoặc tạo mới để thêm ảnh standee, postcard, shikishi vào trưng bày nhé.</div>
+          <button class="btn btn-sm btn-primary" id="switchBackMerchListBtn">Về Danh sách bộ</button>
+        </div>`;
+      const sb = container.querySelector("#switchBackMerchListBtn");
+      if (sb) {
+        sb.addEventListener("click", () => {
+          state.merchView = "list";
+          saveState();
+          renderMerch();
+        });
+      }
+      return;
+    }
+
+    const totalCabPages = Math.max(1, Math.ceil(allCards.length / CAB_PAGE_SIZE));
+    if (cabinetPage >= totalCabPages) cabinetPage = totalCabPages - 1;
+    if (cabinetPage < 0) cabinetPage = 0;
+    const pageStart = cabinetPage * CAB_PAGE_SIZE;
+    const pageCards = allCards.slice(pageStart, pageStart + CAB_PAGE_SIZE);
+    const cabItemSz = pageCards.length >= 29 ? 56 : pageCards.length >= 19 ? 64 : 74;
+    cabinetItemHalf = cabItemSz * 0.5;
+
+    const missingCabRefs = [];
+    pageCards.forEach(({ g, it }) => {
+      if (it.image && typeof it.image === "string" && it.image.startsWith("img:") && !resolveImg(it.image)) {
+        missingCabRefs.push(it.image);
+      }
+      if (g.cover && typeof g.cover === "string" && g.cover.startsWith("img:") && !resolveImg(g.cover)) {
+        missingCabRefs.push(g.cover);
+      }
+    });
+    if (missingCabRefs.length) {
+      window._cabImgLoadGen = (window._cabImgLoadGen || 0) + 1;
+      const myGen = window._cabImgLoadGen;
+      ensureImgKeysLoaded(missingCabRefs).then((loaded) => {
+        if (loaded > 0 && myGen === window._cabImgLoadGen && (state.merchView || "list") === "gallery") {
+          renderMerch();
+        }
+      });
+    }
+
+    const itemsHtml = pageCards
+      .map(({ g, it }) => {
+        const imgSrc = resolveImg(it.image) || getGiftGroupCoverSrc(g);
+        const qty = Math.max(1, Number(it.quantity) || 1);
+        return `
+          <button type="button" class="cabinet-item" data-cab-item="${esc(g.id + "::" + it.id)}" data-cab-name="${esc(it.name)}" data-cab-group="${esc(g.title)}" data-cab-price="${Number(it.price) || 0}" data-cab-qty="${qty}" data-cab-status="${esc(it.status || "Đã có")}" title="${esc(it.name)} — ${esc(g.title)}">
+            <span class="cabinet-item-media">
+              ${
+                imgSrc
+                  ? `<img src="${esc(imgSrc)}" alt="${esc(it.name)}" loading="lazy" decoding="async" />`
+                  : `<span class="cabinet-item-fallback">${esc(it.name)}</span>`
+              }
+              ${qty > 1 ? `<span class="cabinet-item-qty mono">x${qty}</span>` : ""}
+            </span>
+          </button>`;
+      })
+      .join("");
+
+    const getCabinetHintText = () => {
+      if (cabinetIsOpen) {
+        return state.catEnabled === false
+          ? "Vuốt giữa để xoay 3D · Kéo mép cửa vào trong để đóng"
+          : "Vuốt để xoay quả cầu 3D · Chạm Nori để đóng";
+      }
+      return state.catEnabled === false
+        ? "Tủ đang đóng · Kéo cửa ra hoặc chạm vào tủ để mở"
+        : "Tủ đang đóng · Chạm kính hoặc Nori để mở";
+    };
+
+    const cabPagerHtml =
+      totalCabPages > 1
+        ? `<div class="cab-pager">
+             <button type="button" class="btn btn-sm" id="cabPrevPageBtn" style="height:26px;" ${cabinetPage <= 0 ? "disabled" : ""}>‹ Tủ trước</button>
+             <span class="mono small-muted">Tủ ${cabinetPage + 1}/${totalCabPages} · ${pageCards.length}/${allCards.length} món</span>
+             <button type="button" class="btn btn-sm" id="cabNextPageBtn" style="height:26px;" ${cabinetPage >= totalCabPages - 1 ? "disabled" : ""}>Tủ sau ›</button>
+           </div>`
+        : "";
+
+    container.innerHTML = `
+      <div class="cabinet-wrap" style="--cab-item-sz:${cabItemSz}px;">
+        <div class="cabinet-frame ${cabinetIsOpen ? "is-open" : ""} ${state.catEnabled === false ? "no-cat" : ""}" id="giftCabinetFrame">
+          <div class="cabinet-stage" id="giftCabinetStage">
+            <img class="cabinet-static-bg" id="cabinetStaticBg" src="${buildCabinetStaticBgUrl(document.documentElement.getAttribute("data-theme") || state.theme || "light", 0, 0, getUiSurfaceId())}" alt="" decoding="async" />
+            <canvas class="cabinet-dust-canvas" id="cabinetDustCanvas" aria-hidden="true"></canvas>
+            ${itemsHtml}
+            <div class="cabinet-doors" id="giftCabinetDoors">
+              <div class="cabinet-door cabinet-door-left"><span class="cabinet-handle"></span></div>
+              <div class="cabinet-door cabinet-door-right"><span class="cabinet-handle"></span></div>
+            </div>
+            <div class="cabinet-edge-grip cabinet-edge-grip-left" data-edge-grip="left" aria-hidden="true"><span></span></div>
+            <div class="cabinet-edge-grip cabinet-edge-grip-right" data-edge-grip="right" aria-hidden="true"><span></span></div>
+          </div>
+          <canvas class="cabinet-cat-canvas" id="cabinetCatCanvas" aria-hidden="true"></canvas>
+          <button type="button" class="cabinet-cat-hit" id="cabinetCatHit" aria-label="Chạm Nori để mở hoặc đóng tủ kính" style="${state.catEnabled === false ? "display:none;" : ""}"></button>
+        </div>
+        <div class="cabinet-selected-line ${cabinetIsOpen ? "" : "is-hidden"}" id="cabinetSelectedLine"></div>
+        ${cabPagerHtml}
+        <div class="cabinet-sub-tip small-muted" id="cabinetStateHint">${getCabinetHintText()}</div>
+      </div>`;
+
+    const frameEl = container.querySelector("#giftCabinetFrame");
+    const stageEl = container.querySelector("#giftCabinetStage");
+    const catHitEl = container.querySelector("#cabinetCatHit");
+    const stateHint = container.querySelector("#cabinetStateHint");
+    const selLineEl = container.querySelector("#cabinetSelectedLine");
+    cabinetSelectedEl = selLineEl;
+    cabinetLastSelKey = "";
+
+    const syncDoorUI = () => {
+      frameEl.classList.toggle("is-open", cabinetIsOpen);
+      frameEl.classList.toggle("no-cat", state.catEnabled === false);
+      if (!cabinetIsOpen) {
+        cabinetDragging = false;
+        cabinetVelY = 0;
+        cabinetVelX = 0;
+        stageEl.classList.remove("is-dragging");
+      }
+      stateHint.textContent = getCabinetHintText();
+      cabinetLastSelKey = "";
+      cabinetNeedsLayout = true;
+      if (cabinetActiveSpecs.length) {
+        const curSel = cabinetActiveSpecs.find((sp) => sp._lastSel) || cabinetActiveSpecs[0];
+        updateCabinetSelectedLine(curSel);
+      }
+    };
+
+    if (selLineEl) {
+      selLineEl.addEventListener("click", () => {
+        if (!cabinetIsOpen || !selLineEl.dataset.cabItem) return;
+        const [gid, iid] = selLineEl.dataset.cabItem.split("::");
+        const g = state.giftGroups.find((x) => x.id === gid);
+        const it = g && (g.gifts || []).find((x) => x.id === iid);
+        if (g && it) {
+          SFX.openBook();
+          openGiftItemForm(gid, iid);
+        }
+      });
+    }
+
+    initCabinetDust(container.querySelector("#cabinetDustCanvas"));
+    initCabinetCat(container.querySelector("#cabinetCatCanvas"), catHitEl, frameEl);
+
+    const setCabinetOpen = (openVal, opts = {}) => {
+      if (cabinetIsOpen === openVal) return;
+      if (openVal) {
+        const act = opts.fromKnock ? "knockOpen" : "open";
+        triggerCabinetCatAction(
+          act,
+          () => {
+            cabinetIsOpen = true;
+            cabCat.lastEvalKey = "";
+            cabCat.pounceCD = 1.8 + Math.random() * 2.2;
+            if (state.catEnabled !== false && isCatSoundOn()) SFX.catGlassOpen();
+            else SFX.openBook();
+            syncDoorUI();
+          },
+          opts
+        );
+      } else {
+        triggerCabinetCatAction("close", () => {
+          cabinetIsOpen = false;
+          cabCat.lastEvalKey = "";
+          cabCat.dizzyTimer = 0;
+          cabCat.spinAccum = 0;
+          cabCat.ptrActive = false;
+          cabCat.wipeCD = 8.5 + Math.random() * 6.0;
+          if (state.catEnabled !== false && isCatSoundOn()) SFX.catGlassClose();
+          else SFX.close();
+          syncDoorUI();
+        });
+      }
+    };
+
+    if (catHitEl) {
+      let lastCatTapTs = 0;
+      bindUniversalCatPetting(catHitEl, {
+        stopProp: true,
+        onTap: () => {
+          const now = performance.now();
+          if (now - lastCatTapTs < 260) return;
+          lastCatTapTs = now;
+          setCabinetOpen(!cabinetIsOpen);
+        },
+        onPetStart: () => {
+          if (cabCat.phase === "toWipe" || cabCat.phase === "wiping" || cabCat.phase === "toPounce" || cabCat.phase === "pounceDust") {
+            cabCat.phase = "sit";
+            cabCat.timer = 0;
+          }
+          cabCat.dizzyTimer = 0;
+          cabCat.isPetting = true;
+          cabCat.bellyTimer = 0;
+          cabCat.fxCD = 0.06;
+          spawnCabCatParticle("heart", cabCat.x, 14, { vx: 0, vy: -15, life: 0.9, size: 4.8 });
+          resumeCabinetOrbitIfVisible();
+        },
+        onPetEnd: () => {
+          cabCat.isPetting = false;
+          cabCat.bellyTimer = 3.4;
+          cabCat.fxCD = 0.25;
+          spawnCabCatParticle("heart", cabCat.x - 10, 16, { vx: -7, vy: -15, life: 0.95, size: 4.5 });
+          spawnCabCatParticle("heart", cabCat.x + 10, 14, { vx: 7, vy: -17, life: 1.0, size: 4.8 });
+          spawnCabCatParticle("star", cabCat.x, 12, { vx: 0, vy: -13, life: 0.88, size: 3.9 });
+        },
+      });
+    }
+
+    // Kéo tay xoay khối cầu 3D (có quán tính) + khi ẩn Nori cho phép kéo trực tiếp 2 cánh cửa kính đóng/mở bằng tay!
+    let activePtrId = null;
+    let startX = 0;
+    let startY = 0;
+    let lastX = 0;
+    let lastY = 0;
+    let lastMoveTs = 0;
+    let didDrag = false;
+    let downTarget = null;
+    let doorDragMode = ""; // "" | "close" | "open"
+    let doorDragSide = ""; // "left" | "right"
+    let doorDragPendingSide = "";
+    let doorStageRect = null;
+    let doorCurAng = 0;
+    let doorLastVelX = 0;
+
+    const releaseManualDoor = (targetOpen) => {
+      // Gỡ class is-pulling-close trước khi xoá inline transform để Safari tự chạy transition đóng/mở mượt từ góc tay đang cầm!
+      if (cabCat.frameEl) {
+        cabCat.frameEl.classList.remove("is-pulling-close");
+        void cabCat.frameEl.offsetWidth;
+      }
+      if (cabCat.doorL) {
+        cabCat.doorL.style.transform = "";
+        cabCat.doorL.style.opacity = "";
+      }
+      if (cabCat.doorR) {
+        cabCat.doorR.style.transform = "";
+        cabCat.doorR.style.opacity = "";
+      }
+      const changed = cabinetIsOpen !== targetOpen;
+      cabinetIsOpen = targetOpen;
+      if (changed) {
+        if (targetOpen) SFX.openBook();
+        else SFX.close();
+      }
+      syncDoorUI();
+    };
+
+    let knockPtrId = null;
+    let knockStartX = 0;
+    let knockStartY = 0;
+    let knockRelX = 0;
+    let knockRelY = 0;
+
+    const spawnGlassKnockRing = (rx, ry) => {
+      const ring = document.createElement("span");
+      ring.className = "cabinet-knock-ring";
+      ring.style.left = `${Math.round(rx)}px`;
+      ring.style.top = `${Math.round(ry)}px`;
+      stageEl.appendChild(ring);
+      setTimeout(() => { try { ring.remove(); } catch {} }, 540);
+    };
+
+    const syncCabCatPointer = (clientX, clientY, rectOverride = null) => {
+      if (state.catEnabled === false) return;
+      if (cabCat.phase === "toPounce" || cabCat.phase === "pounceDust") return;
+      const rect = rectOverride || doorStageRect || stageEl.getBoundingClientRect();
+      const sw = Math.max(1, rect.width);
+      const sh = Math.max(1, rect.height);
+      const relX = clientX - rect.left;
+      const relY = clientY - rect.top;
+      const catX = cabCat.w >= 40 ? cabCat.x : sw - 44;
+      const midY = sh * 0.50;
+      const rawY = relY < midY
+        ? (relY - midY) / Math.max(60, midY)
+        : (relY - midY) / Math.max(50, sh * 0.40);
+      cabCat.ptrActive = true;
+      cabCat.ptrNormX = Math.max(-1, Math.min(1, (relX - catX) / Math.max(85, sw * 0.35)));
+      cabCat.ptrNormY = Math.max(-1, Math.min(1, rawY));
+    };
+
+    stageEl.addEventListener("pointerdown", (e) => {
+      if (activePtrId !== null) return;
+      const rect = stageEl.getBoundingClientRect();
+      const relX = e.clientX - rect.left;
+      const relY = e.clientY - rect.top;
+      const sw = Math.max(1, rect.width);
+      if (state.catEnabled !== false) {
+        syncCabCatPointer(e.clientX, e.clientY, rect);
+      }
+
+      if (!cabinetIsOpen) {
+        // Khi tủ đóng & có Nori: ghi nhận cú chạm nhẹ (gõ kính) mà vẫn giữ nguyên vuốt dọc cuộn trang!
+        if (state.catEnabled !== false) {
+          knockPtrId = e.pointerId;
+          knockStartX = e.clientX;
+          knockStartY = e.clientY;
+          knockRelX = relX;
+          knockRelY = relY;
+          return;
+        }
+        activePtrId = e.pointerId;
+        startX = lastX = e.clientX;
+        startY = lastY = e.clientY;
+        lastMoveTs = performance.now();
+        didDrag = false;
+        doorDragMode = "";
+        doorDragSide = relX < sw * 0.5 ? "left" : "right";
+        doorDragPendingSide = "";
+        doorStageRect = rect;
+        doorCurAng = 0;
+        doorLastVelX = 0;
+        return;
+      }
+
+      activePtrId = e.pointerId;
+      startX = lastX = e.clientX;
+      startY = lastY = e.clientY;
+      lastMoveTs = performance.now();
+      didDrag = false;
+      downTarget = e.target;
+      doorDragMode = "";
+      doorDragSide = "";
+      doorDragPendingSide = "";
+      doorStageRect = rect;
+      doorLastVelX = 0;
+      cabinetVelY = 0;
+      cabinetVelX = 0;
+
+      // Khi ẩn Nori & tủ đang mở: chạm mép trái/phải hoặc tay nắm mép cửa để kéo đóng tủ kính!
+      if (state.catEnabled === false) {
+        const gripEl = e.target && e.target.closest ? e.target.closest("[data-edge-grip]") : null;
+        if (gripEl) {
+          doorDragMode = "close";
+          doorDragSide = gripEl.dataset.edgeGrip === "left" ? "left" : "right";
+          doorCurAng = getCabinetEdgeAngleDeg(sw);
+          setDoorAngleDeg(doorCurAng);
+        } else if (relX <= 36) {
+          doorDragPendingSide = "left";
+        } else if (relX >= sw - 36) {
+          doorDragPendingSide = "right";
+        }
+      }
+      stageEl.setPointerCapture?.(e.pointerId);
+    });
+
+    stageEl.addEventListener("pointermove", (e) => {
+      if (state.catEnabled !== false) {
+        if (e.pointerId === activePtrId || e.pointerId === knockPtrId || e.pointerType === "mouse") {
+          syncCabCatPointer(e.clientX, e.clientY, e.pointerId === activePtrId ? doorStageRect : null);
+        }
+      }
+      if (e.pointerId !== activePtrId) return;
+      const now = performance.now();
+      const dt = Math.max(0.008, (now - lastMoveTs) / 1000);
+      const dx = e.clientX - lastX;
+      const dy = e.clientY - lastY;
+      const totalDx = e.clientX - startX;
+      const totalDy = e.clientY - startY;
+      const totalDist = Math.hypot(totalDx, totalDy);
+
+      if (!cabinetIsOpen) {
+        if (!doorDragMode && totalDist > 8) {
+          if (Math.abs(totalDx) > Math.abs(totalDy) * 1.15) {
+            doorDragMode = "open";
+            doorDragSide = totalDx < 0 ? "left" : "right";
+            didDrag = true;
+            stageEl.setPointerCapture?.(e.pointerId);
+          } else {
+            // Vuốt dọc để cuộn trang bình thường
+            didDrag = true;
+            return;
+          }
+        }
+        if (doorDragMode === "open" && doorStageRect) {
+          e.preventDefault();
+          const sw = Math.max(1, doorStageRect.width);
+          const relX = e.clientX - doorStageRect.left;
+          const handX = doorDragSide === "right" ? relX : (sw - relX);
+          doorCurAng = setDoorAngleFromHand(handX, sw);
+          doorLastVelX = dx / dt;
+          lastMoveTs = now;
+          lastX = e.clientX;
+          lastY = e.clientY;
+        }
+        return;
+      }
+
+      // Kiểm tra nếu người dùng bắt đầu kéo từ sát mép trái/phải vào giữa để đóng cửa (khi ẩn Nori)
+      if (!didDrag && doorDragPendingSide && totalDist > 6) {
+        const inward = (doorDragPendingSide === "right" && totalDx < -4) || (doorDragPendingSide === "left" && totalDx > 4);
+        if (inward && Math.abs(totalDx) >= Math.abs(totalDy) * 0.85) {
+          doorDragMode = "close";
+          doorDragSide = doorDragPendingSide;
+          didDrag = true;
+        }
+        doorDragPendingSide = "";
+      }
+
+      if (doorDragMode === "close" && doorStageRect) {
+        e.preventDefault();
+        didDrag = true;
+        const sw = Math.max(1, doorStageRect.width);
+        const relX = e.clientX - doorStageRect.left;
+        const handX = doorDragSide === "right" ? relX : (sw - relX);
+        doorCurAng = setDoorAngleFromHand(handX, sw);
+        doorLastVelX = dx / dt;
+        lastMoveTs = now;
+        lastX = e.clientX;
+        lastY = e.clientY;
+        return;
+      }
+
+      if (!didDrag && totalDist > 6) {
+        didDrag = true;
+        cabinetDragging = true;
+        stageEl.classList.add("is-dragging");
+      }
+      if (!didDrag) return;
+      e.preventDefault();
+
+      lastMoveTs = now;
+      lastX = e.clientX;
+      lastY = e.clientY;
+
+      const dRotY = dx * 0.0092;
+      const dRotX = -dy * 0.0082;
+      cabinetRotY += dRotY;
+      cabinetRotX = Math.max(-1.18, Math.min(1.18, cabinetRotX + dRotX));
+      cabinetVelY = Math.max(-6, Math.min(6, dRotY / dt));
+      cabinetVelX = Math.max(-5, Math.min(5, dRotX / dt));
+
+      cabinetNeedsLayout = true;
+    });
+
+    const finishDrag = (e, isCancel) => {
+      if (e.pointerId !== activePtrId) return;
+      activePtrId = null;
+      cabinetDragging = false;
+      stageEl.classList.remove("is-dragging");
+      if (performance.now() - lastMoveTs > 90) {
+        cabinetVelY = 0;
+        cabinetVelX = 0;
+        doorLastVelX = 0;
+      }
+
+      if (doorDragMode === "close") {
+        const sw = (doorStageRect && doorStageRect.width) || cabinetStageW || 320;
+        const edgeAng = Math.max(20, getCabinetEdgeAngleDeg(sw));
+        const closedRatio = 1 - doorCurAng / edgeAng;
+        const inwardFlick = (doorDragSide === "right" && doorLastVelX < -240) || (doorDragSide === "left" && doorLastVelX > 240);
+        const shouldClose = !isCancel && (closedRatio >= 0.3 || (closedRatio > 0.1 && inwardFlick));
+        doorDragMode = "";
+        doorDragSide = "";
+        doorDragPendingSide = "";
+        doorStageRect = null;
+        downTarget = null;
+        releaseManualDoor(!shouldClose);
+        return;
+      }
+
+      if (doorDragMode === "open") {
+        const sw = (doorStageRect && doorStageRect.width) || cabinetStageW || 320;
+        const edgeAng = Math.max(20, getCabinetEdgeAngleDeg(sw));
+        const openRatio = doorCurAng / edgeAng;
+        const outwardFlick = (doorDragSide === "right" && doorLastVelX > 240) || (doorDragSide === "left" && doorLastVelX < -240);
+        const shouldOpen = !isCancel && (openRatio >= 0.28 || (openRatio > 0.08 && outwardFlick));
+        doorDragMode = "";
+        doorDragSide = "";
+        doorDragPendingSide = "";
+        doorStageRect = null;
+        downTarget = null;
+        releaseManualDoor(shouldOpen);
+        return;
+      }
+
+      doorDragPendingSide = "";
+      doorStageRect = null;
+
+      if (!didDrag && !isCancel) {
+        if (!cabinetIsOpen) {
+          if (state.catEnabled === false) setCabinetOpen(true);
+        } else {
+          const itemBtn = downTarget && downTarget.closest ? downTarget.closest(".cabinet-item") : null;
+          if (itemBtn && itemBtn.dataset.cabItem) {
+            const [gid, iid] = itemBtn.dataset.cabItem.split("::");
+            const g = state.giftGroups.find((x) => x.id === gid);
+            const it = g && (g.gifts || []).find((x) => x.id === iid);
+            if (g && it) {
+              SFX.openBook();
+              openGiftItemForm(gid, iid);
+            }
+          }
+        }
+      }
+      downTarget = null;
+    };
+
+    stageEl.addEventListener("pointerup", (e) => {
+      if (e.pointerType !== "mouse") cabCat.ptrActive = false;
+      if (knockPtrId !== null && e.pointerId === knockPtrId) {
+        knockPtrId = null;
+        if (!cabinetIsOpen && state.catEnabled !== false) {
+          const moved = Math.hypot(e.clientX - knockStartX, e.clientY - knockStartY);
+          if (moved < 10) {
+            ensureAudioCtx();
+            spawnGlassKnockRing(knockRelX, knockRelY);
+            setCabinetOpen(true, { fromKnock: true, knockX: knockRelX });
+          }
+        }
+        return;
+      }
+      finishDrag(e, false);
+    });
+    stageEl.addEventListener("pointercancel", (e) => {
+      cabCat.ptrActive = false;
+      if (knockPtrId !== null && e.pointerId === knockPtrId) {
+        knockPtrId = null;
+        return;
+      }
+      finishDrag(e, true);
+    });
+    stageEl.addEventListener("pointerleave", (e) => {
+      if (activePtrId === null && knockPtrId === null) {
+        cabCat.ptrActive = false;
+      }
+    });
+    stageEl.addEventListener(
+      "wheel",
+      (e) => {
+        if (!cabinetIsOpen) return;
+        e.preventDefault();
+        const dx = Math.abs(e.deltaX) > 0.5 ? e.deltaX : e.shiftKey ? e.deltaY : e.deltaY * 0.85;
+        const dy = Math.abs(e.deltaX) > 0.5 ? e.deltaY * 0.55 : 0;
+        cabinetVelY = Math.max(-5.5, Math.min(5.5, cabinetVelY + dx * 0.012));
+        cabinetVelX = Math.max(-4.5, Math.min(4.5, cabinetVelX - dy * 0.01));
+        cabinetNeedsLayout = true;
+        resumeCabinetOrbitIfVisible();
+      },
+      { passive: false }
+    );
+
+    const prevCabBtn = container.querySelector("#cabPrevPageBtn");
+    if (prevCabBtn) {
+      prevCabBtn.addEventListener("click", () => {
+        if (cabinetPage <= 0) return;
+        cabinetPage--;
+        SFX.filter();
+        renderMerch();
+      });
+    }
+    const nextCabBtn = container.querySelector("#cabNextPageBtn");
+    if (nextCabBtn) {
+      nextCabBtn.addEventListener("click", () => {
+        if (cabinetPage >= totalCabPages - 1) return;
+        cabinetPage++;
+        SFX.filter();
+        renderMerch();
+      });
+    }
+
+    const itemEls = [...stageEl.querySelectorAll(".cabinet-item")];
+    startCabinetOrbit(stageEl, itemEls);
+    return;
+  }
+
+  const hasAnyGiftCover = list.some((g) => Boolean(getGiftGroupCoverSrc(g)));
+  const editGiftPos = Boolean(window._merchListCropEditMode) && hasAnyGiftCover;
+  const giftPosBarHtml = hasAnyGiftCover
+    ? `<div class="list-pos-bar">
+         <span>${editGiftPos ? "Kéo thanh trượt từng dòng để chỉnh góc ảnh" : `${list.length} bộ có quà`}</span>
+         <button type="button" class="btn btn-pos-toggle ${editGiftPos ? "btn-primary" : ""}" id="toggleMerchPosEditBtn">${editGiftPos ? "✓ Xong" : "Chỉnh góc ảnh"}</button>
+       </div>`
+    : "";
+
+  container.innerHTML = `${giftPosBarHtml}<div class="merch-list">${list
+    .map((g, idx) => {
+      const st = getGroupGiftStats(g);
+      const groupPinnedHunts = getPinnedGiftHuntsForGroup(g);
+      const groupHuntTotal = st.hunting + groupPinnedHunts.length;
+      const thumbSrc = getGiftGroupCoverSrc(g);
+      const posY = getGiftGroupCoverPosY(g);
+      const cardHtml = `
+        <div class="gift-group-card ${idx < 18 ? "fx-card-in" : ""} ${thumbSrc ? "has-bg-cover" : ""} ${editGiftPos && thumbSrc ? "is-pos-editing" : ""}" ${idx < 18 ? `style="--stagger:${idx}"` : ""} data-open-group="${esc(g.id)}">
+          ${thumbSrc ? `<div class="row-bg-cover"><img src="${esc(thumbSrc)}" style="object-position:center ${posY}%;" alt="" loading="lazy" decoding="async" /></div>` : ""}
+          <div style="flex:1; min-width:0;">
+            <div class="row-text-scrim">
+              <div style="font-size:13.5px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${esc(g.title)}</div>
+              <div class="small-muted" style="margin-top:2px;">${esc(g.publisher)} · ${st.qty} quà${groupHuntTotal ? ` · Đang săn ${groupHuntTotal}` : ""}</div>
+            </div>
+          </div>
+          <div class="row-text-scrim is-right" style="text-align:right; align-items:flex-end; flex-shrink:0;">
+            <div class="mono" style="font-size:13px; font-weight:600;">${fmtMoney(st.spent)}</div>
+            <div class="small-muted" style="margin-top:2px;">Mở →</div>
+          </div>
+        </div>`;
+      if (editGiftPos && thumbSrc) {
+        return `
+          <div class="row-pos-group">
+            ${cardHtml}
+            <div class="row-pos-ctrl" data-mpos-ctrl="1">
+              <span class="row-pos-lbl mono" data-mpos-val="${esc(g.id)}">${posY}%</span>
+              <input type="range" class="row-pos-slider" min="0" max="100" value="${posY}" data-mpos-group="${esc(g.id)}" aria-label="Chỉnh góc ảnh ${esc(g.title)}" />
+              <button type="button" class="row-pos-reset" data-mpos-reset="${esc(g.id)}" title="Đồng bộ lại góc ảnh bộ truyện">↺</button>
+            </div>
+          </div>`;
+      }
+      return cardHtml;
+    })
+    .join("")}</div>`;
+
+  const toggleMerchPosBtn = container.querySelector("#toggleMerchPosEditBtn");
+  if (toggleMerchPosBtn) {
+    toggleMerchPosBtn.addEventListener("click", () => {
+      window._merchListCropEditMode = !window._merchListCropEditMode;
+      SFX.filter();
+      renderMerch();
+    });
+  }
+
+  if (editGiftPos) {
+    container.querySelectorAll("[data-mpos-ctrl]").forEach((ctrl) => {
+      ctrl.addEventListener("click", (e) => e.stopPropagation());
+      ctrl.addEventListener("pointerdown", (e) => e.stopPropagation());
+    });
+    container.querySelectorAll("[data-mpos-group]").forEach((slider) => {
+      const gid = slider.dataset.mposGroup;
+      const grp = slider.closest(".row-pos-group");
+      const img = grp ? grp.querySelector(".row-bg-cover img") : null;
+      const lbl = grp ? grp.querySelector(`[data-mpos-val="${gid}"]`) : null;
+      slider.addEventListener("input", () => {
+        const val = Math.max(0, Math.min(100, Math.round(Number(slider.value) || 0)));
+        if (img) img.style.objectPosition = `center ${val}%`;
+        if (lbl) lbl.textContent = `${val}%`;
+      });
+      slider.addEventListener("change", () => {
+        const val = Math.max(0, Math.min(100, Math.round(Number(slider.value) || 0)));
+        const item = state.giftGroups.find((x) => x.id === gid);
+        if (item) {
+          item.coverPosY = val;
+          item.customPosY = true;
+          saveState();
+          SFX.filter();
+        }
+      });
+    });
+    container.querySelectorAll("[data-mpos-reset]").forEach((btn) => {
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const gid = btn.dataset.mposReset;
+        const item = state.giftGroups.find((x) => x.id === gid);
+        if (item) {
+          item.customPosY = false;
+          const syncedPos = getGiftGroupCoverPosY(item);
+          item.coverPosY = syncedPos;
+          const grp = btn.closest(".row-pos-group");
+          const img = grp ? grp.querySelector(".row-bg-cover img") : null;
+          const lbl = grp ? grp.querySelector(`[data-mpos-val="${gid}"]`) : null;
+          const slider = grp ? grp.querySelector(`[data-mpos-group="${gid}"]`) : null;
+          if (img) img.style.objectPosition = `center ${syncedPos}%`;
+          if (lbl) lbl.textContent = `${syncedPos}%`;
+          if (slider) slider.value = String(syncedPos);
+          saveState();
+          SFX.filter();
+        }
+      });
+    });
+  }
+
+  container.querySelectorAll("[data-open-group]").forEach((el) => {
+    el.addEventListener("click", () => {
+      if (window._merchListCropEditMode) return;
+      SFX.openBook();
+      openGiftGroupDetail(el.dataset.openGroup);
+    });
+  });
+}
+
+// Tạo / Sửa đầu Truyện tranh / Sách có quà
+async function openGiftGroupForm(groupId = null) {
+  const modalTok = claimModalOpenToken();
+  const g = groupId ? state.giftGroups.find((x) => x.id === groupId) : null;
+  if (g) {
+    const linked = findLinkedSeriesForGiftGroup(g);
+    await ensureImgKeysLoaded([g.cover, linked?.cover]);
+    if (!isModalOpenTokenCurrent(modalTok)) return;
+  }
+  let currentCover = g ? getGiftGroupCoverSrc(g) : "";
+  let currentCoverPosY = g ? getGiftGroupCoverPosY(g) : 25;
+  let isCustomCover = Boolean(g?.customCover);
+  let isCustomPosY = Boolean(g?.customPosY);
+
+  // Chọn nhanh bằng ảnh bìa truyện giống bên Săn kèo (ưu tiên bộ chưa có bên tab Quà)
+  const existingTitles = new Set(state.giftGroups.map((x) => normVN(x.title)));
+  const shelfSuggestions = !g
+    ? [...(state.series || [])]
+        .filter((s) => !existingTitles.has(normVN(s.title)))
+        .sort((a, b) => VI_COLLATOR.compare(a.title || "", b.title || ""))
+    : [];
+
+  const html = `
+    <form id="giftGroupForm" class="form-grid">
+      ${
+        shelfSuggestions.length
+          ? `<div class="field">
+               <label>Chọn ảnh bộ truyện có sẵn (hoặc Bộ mới)</label>
+               <div class="pin-cover-strip" id="ggCoverStrip">
+                 <button type="button" class="pin-cov-item active" data-pick-shelf="__new__">
+                   <span class="pin-cov-box">+</span>
+                   <span class="pin-cov-lbl">Bộ mới</span>
+                 </button>
+                 ${shelfSuggestions
+                   .map((s) => {
+                     const cSrc = resolveImg(s.cover);
+                     return `
+                       <button type="button" class="pin-cov-item" data-pick-shelf="${esc(s.id)}" title="${esc(s.title)}">
+                         <span class="pin-cov-box">${
+                           cSrc
+                             ? `<img src="${esc(cSrc)}" alt="" loading="lazy" decoding="async" />`
+                             : `<span class="mono">${esc((s.title || "?").slice(0, 2).toUpperCase())}</span>`
+                         }</span>
+                         <span class="pin-cov-lbl">${esc(s.title)}</span>
+                       </button>`;
+                   })
+                   .join("")}
+               </div>
+             </div>`
+          : ""
+      }
+      <div class="field">
+        <label>Tên truyện tranh / sách có quà *</label>
+        <input name="title" id="ggTitleInput" required value="${esc(g?.title || "")}" placeholder="VD: Dungeon Meshi, Chainsaw Man, Rừng Na Uy..." />
+      </div>
+      <div class="form-row-2">
+        <div class="field">
+          <label>Nhà xuất bản</label>
+          ${renderPublisherSelectFieldHtml({ name: "publisher", id: "ggPubSelect", selected: g?.publisher || getSafeDefaultPublisher() })}
+        </div>
+        <div class="field">
+          <label>Ngày mua / nhận</label>
+          <input name="date" id="ggDateInput" type="date" value="${esc(g?.createdAt || todayISO())}" />
+        </div>
+      </div>
+      <div class="field">
+        <label>Ảnh đại diện bộ (tuỳ chọn)</label>
+        <div class="cover-preview-wrap">
+          <div class="cover-preview" id="ggCoverPreview">
+            ${currentCover ? `<img src="${esc(currentCover)}" alt="" />` : "Chưa có"}
+          </div>
+          <div style="flex:1; min-width:0; display:flex; flex-direction:column; gap:6px;">
+            <label class="bai-dropzone bai-dropzone-sm">
+              <span class="dz-title">Kéo & thả ảnh vào đây</span>
+              <span class="dz-sub">Hoặc chạm để chọn ảnh bìa</span>
+              <input type="file" id="ggCoverInput" accept="image/*" style="display:none;" />
+            </label>
+            <div style="display:flex; flex-wrap:wrap; gap:6px;">
+              <button type="button" class="btn btn-sm btn-danger" id="clearGgCoverBtn" style="${currentCover ? "" : "display:none;"}">Xoá ảnh</button>
+              <button type="button" class="btn btn-sm" id="undoGgCoverBtn" style="display:none;">Hoàn tác ảnh</button>
+            </div>
+          </div>
+        </div>
+        <div class="row-pos-editor" id="ggCoverPosWrap" style="${currentCover ? "" : "display:none;"}">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:5px;">
+            <span class="small-muted" style="font-size:11px; font-weight:600;">Góc ảnh khi xem dạng Danh sách (kéo hoặc trượt)</span>
+            <span class="mono small-muted" id="ggCoverPosVal">${currentCoverPosY}%</span>
+          </div>
+          <div class="row-pos-preview has-bg-cover" id="ggCoverPosPreview">
+            <div class="row-bg-cover"><img id="ggCoverPosImg" src="${esc(currentCover)}" style="object-position:center ${currentCoverPosY}%;" alt="" /></div>
+            <div class="row-text-scrim" style="min-width:0;">
+              <div id="ggCoverPosTitle" style="font-weight:600; font-size:13px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${esc(g?.title || "Tên bộ có quà")}</div>
+              <div class="small-muted" style="font-size:11px;">Kéo lên/xuống để chọn góc ảnh</div>
+            </div>
+          </div>
+          <div class="row-pos-editor-bar">
+            <span class="small-muted">Trên</span>
+            <input type="range" id="ggCoverPosSlider" min="0" max="100" value="${currentCoverPosY}" />
+            <span class="small-muted">Dưới</span>
+            <button type="button" class="btn btn-sm" id="ggCoverPosReset" style="height:24px; font-size:11px; padding:0 7px;">Mặc định</button>
+          </div>
+        </div>
+      </div>
+      <div class="field">
+        <label>Ghi chú</label>
+        <input name="note" value="${esc(g?.note || "")}" placeholder="VD: Bộ săn nhiều standee & postcard Fes..." />
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-sm" id="cancelGgBtn">Huỷ</button>
+        <button type="submit" class="btn btn-sm btn-primary">${g ? "Lưu thay đổi" : "Tạo & thêm quà"}</button>
+      </div>
+    </form>`;
+
+  openModal(g ? "Sửa truyện/sách có quà" : "Tạo truyện tranh / sách có quà", html, (body) => {
+    const titleInput = body.querySelector("#ggTitleInput");
+    const pubSel = body.querySelector("#ggPubSelect");
+    wirePublisherSelectField(body);
+    const previewEl = body.querySelector("#ggCoverPreview");
+    const clearBtn = body.querySelector("#clearGgCoverBtn");
+
+    const ggPosWrap = body.querySelector("#ggCoverPosWrap");
+    const ggPosPreview = body.querySelector("#ggCoverPosPreview");
+    const ggPosImg = body.querySelector("#ggCoverPosImg");
+    const ggPosSlider = body.querySelector("#ggCoverPosSlider");
+    const ggPosValEl = body.querySelector("#ggCoverPosVal");
+    const ggPosTitleEl = body.querySelector("#ggCoverPosTitle");
+    const ggPosResetBtn = body.querySelector("#ggCoverPosReset");
+
+    const syncGgPosUI = (val) => {
+      currentCoverPosY = Math.max(0, Math.min(100, Math.round(Number(val) || 0)));
+      if (ggPosImg) ggPosImg.style.objectPosition = `center ${currentCoverPosY}%`;
+      if (ggPosSlider) ggPosSlider.value = String(currentCoverPosY);
+      if (ggPosValEl) ggPosValEl.textContent = `${currentCoverPosY}%`;
+    };
+
+    if (ggPosSlider) {
+      ggPosSlider.addEventListener("input", () => {
+        isCustomPosY = true;
+        syncGgPosUI(ggPosSlider.value);
+      });
+    }
+    if (ggPosResetBtn) {
+      ggPosResetBtn.addEventListener("click", () => {
+        isCustomPosY = false;
+        const linked = g ? findLinkedSeriesForGiftGroup(g) : null;
+        syncGgPosUI(linked && resolveImg(linked.cover) ? getCoverPosY(linked) : 25);
+      });
+    }
+    if (titleInput && ggPosTitleEl) {
+      titleInput.addEventListener("input", () => {
+        ggPosTitleEl.textContent = titleInput.value.trim() || "Tên bộ có quà";
+      });
+    }
+    if (ggPosPreview) {
+      let dragStartY = 0;
+      let dragStartPos = currentCoverPosY;
+      let dragging = false;
+      ggPosPreview.addEventListener("pointerdown", (e) => {
+        dragging = true;
+        dragStartY = e.clientY;
+        dragStartPos = currentCoverPosY;
+        ggPosPreview.setPointerCapture?.(e.pointerId);
+      });
+      ggPosPreview.addEventListener("pointermove", (e) => {
+        if (!dragging) return;
+        isCustomPosY = true;
+        const dy = e.clientY - dragStartY;
+        syncGgPosUI(dragStartPos - dy * 0.75);
+      });
+      const endDrag = () => { dragging = false; };
+      ggPosPreview.addEventListener("pointerup", endDrag);
+      ggPosPreview.addEventListener("pointercancel", endDrag);
+    }
+
+    const setGgPreview = (url) => {
+      currentCover = url || "";
+      previewEl.innerHTML = currentCover ? `<img src="${esc(currentCover)}" alt="" />` : "Chưa có";
+      clearBtn.style.display = currentCover ? "" : "none";
+      if (ggPosWrap) ggPosWrap.style.display = currentCover ? "" : "none";
+      if (ggPosImg) ggPosImg.src = currentCover || "";
+    };
+
+    const ggCoverStrip = body.querySelector("#ggCoverStrip");
+    if (titleInput) {
+      titleInput.addEventListener("input", () => {
+        delete titleInput.dataset.autoFilled;
+      });
+    }
+    if (ggCoverStrip) {
+      ggCoverStrip.addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-pick-shelf]");
+        if (!btn) return;
+        SFX.filter();
+        ggCoverStrip.querySelectorAll(".pin-cov-item").forEach((el) => el.classList.toggle("active", el === btn));
+        const sid = btn.dataset.pickShelf;
+        if (sid === "__new__") {
+          if (titleInput.dataset.autoFilled === "1") {
+            titleInput.value = "";
+            delete titleInput.dataset.autoFilled;
+            if (ggPosTitleEl) ggPosTitleEl.textContent = "Tên bộ có quà";
+          }
+          if (!isCustomCover) setGgPreview("");
+          titleInput.focus();
+          return;
+        }
+        const s = state.series.find((x) => x.id === sid);
+        if (!s) return;
+        titleInput.value = s.title;
+        titleInput.dataset.autoFilled = "1";
+        if (ggPosTitleEl) ggPosTitleEl.textContent = s.title;
+        setPublisherSelectValue(pubSel, s.publisher || "Khác");
+        isCustomCover = false;
+        isCustomPosY = false;
+        if (s.cover) {
+          syncGgPosUI(getCoverPosY(s));
+          setGgPreview(resolveImg(s.cover));
+        } else {
+          setGgPreview("");
+        }
+        showToast(`Đã chọn từ Tủ sách: ${s.title}`);
+      });
+    }
+
+    const undoGgCoverBtn = body.querySelector("#undoGgCoverBtn");
+    let clearedGgBackup = "";
+    let clearedGgWasCustom = false;
+
+    clearBtn.addEventListener("click", () => {
+      if (currentCover) {
+        clearedGgBackup = currentCover;
+        clearedGgWasCustom = isCustomCover;
+      }
+      isCustomCover = false;
+      setGgPreview("");
+      if (undoGgCoverBtn && clearedGgBackup) undoGgCoverBtn.style.display = "";
+      showToast("Đã xoá ảnh riêng — sẽ tự đồng bộ theo ảnh bộ truyện nếu có.");
+    });
+
+    if (undoGgCoverBtn) {
+      undoGgCoverBtn.addEventListener("click", () => {
+        if (!clearedGgBackup) return;
+        isCustomCover = clearedGgWasCustom;
+        setGgPreview(clearedGgBackup);
+        clearedGgBackup = "";
+        clearedGgWasCustom = false;
+        undoGgCoverBtn.style.display = "none";
+        showToast("Đã khôi phục ảnh.");
+      });
+    }
+
+    body.querySelector("#ggCoverInput").addEventListener("change", async (e) => {
+      const file = e.target.files?.[0];
+      e.target.value = "";
+      if (!file) return;
+      const cropped = await openImageCropper(file, { ratio: 2 / 3, maxW: 760, maxH: 1140, quality: 0.85, title: "Cắt ảnh đại diện bộ quà" });
+      if (cropped) {
+        isCustomCover = true;
+        setGgPreview(cropped);
+        if (undoGgCoverBtn) undoGgCoverBtn.style.display = "none";
+      }
+    });
+
+    body.querySelector("#cancelGgBtn").addEventListener("click", async () => {
+      if (typeof checkModalDiscardConfirmed === "function" && !(await checkModalDiscardConfirmed())) return;
+      if (g) openGiftGroupDetail(g.id);
+      else closeModal();
+    });
+
+    body.querySelector("#giftGroupForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const title = fd.get("title").trim();
+      if (!title) return;
+      const resolvedPub = resolvePublisherSelectValue(pubSel, "Khác");
+      const chosenGgDate = String(fd.get("date") || "").trim() || todayISO();
+      if (g) {
+        pushUndo(`sửa bộ quà "${g.title}"`);
+        g.title = title;
+        g.publisher = resolvedPub;
+        g.note = fd.get("note").trim();
+        g.createdAt = chosenGgDate;
+        g.cover = isCustomCover ? currentCover : "";
+        g.customCover = isCustomCover && Boolean(currentCover);
+        g.coverPosY = currentCoverPosY;
+        g.customPosY = isCustomPosY;
+        saveState();
+        renderMerch();
+        renderSpending();
+        openGiftGroupDetail(g.id);
+        showToast("Đã cập nhật.", { undoable: true });
+      } else {
+        pushUndo(`tạo bộ quà "${title}"`);
+        const newG = {
+          id: uid(),
+          title,
+          publisher: resolvedPub,
+          cover: isCustomCover ? currentCover : "",
+          customCover: isCustomCover && Boolean(currentCover),
+          coverPosY: currentCoverPosY,
+          customPosY: isCustomPosY,
+          note: fd.get("note").trim(),
+          createdAt: chosenGgDate,
+          gifts: [],
+        };
+        state.giftGroups.unshift(newG);
+        saveState();
+        renderMerch();
+        openGiftItemForm(newG.id);
+        showToast(`Đã tạo "${title}" — nhập luôn món quà đầu tiên nhé.`, { undoable: true });
+      }
+    });
+  });
+}
+
+// Chi tiết 1 Truyện tranh / Sách có quà: Thống kê số lượng quà + danh sách quà + thêm/sửa quà
+async function openGiftGroupDetail(groupId, filterStatus = "Tất cả") {
+  const modalTok = claimModalOpenToken();
+  const g = state.giftGroups.find((x) => x.id === groupId);
+  if (!g) return;
+  const linkedPinnedHunts = getPinnedGiftHuntsForGroup(g);
+  const linkedSeries = findLinkedSeriesForGiftGroup(g);
+  await ensureImgKeysLoaded([
+    g.cover,
+    linkedSeries?.cover,
+    ...(g.gifts || []).map((it) => it.image),
+    ...linkedPinnedHunts.map((p) => p.image),
+  ]);
+  if (!isModalOpenTokenCurrent(modalTok)) return;
+  const st = getGroupGiftStats(g);
+  const totalGroupHunt = st.hunting + linkedPinnedHunts.length;
+  const shownGifts = (g.gifts || []).filter((it) => filterStatus === "Tất cả" || it.status === filterStatus);
+  const showPinnedHunts = (filterStatus === "Tất cả" || filterStatus === "Đang săn") ? linkedPinnedHunts : [];
+  const syncedCoverSrc = getGiftGroupCoverSrc(g);
+
+  const pinnedHuntCardsHtml = showPinnedHunts
+    .map((p) => {
+      const pImg = resolveImg(p.image);
+      return `
+        <div class="merch-card" style="border-left:3px solid var(--accent);">
+          ${
+            pImg
+              ? `<div class="merch-thumb" style="cursor:default;"><img src="${esc(pImg)}" alt="${esc(p.title)}" loading="lazy" decoding="async" /></div>`
+              : ""
+          }
+          <div class="merch-main">
+            <div class="merch-title">${esc(p.gift || p.title)}</div>
+            ${p.gift && p.title && p.gift !== p.title ? `<div class="merch-sub">${esc(p.title)}</div>` : ""}
+            <div class="merch-meta">
+              <span class="tag tag-accent">Từ Săn kèo</span>
+              ${p.releaseDate ? `<span class="small-muted mono">${esc(p.releaseDate)}</span>` : ""}
+            </div>
+          </div>
+          <div class="merch-right">
+            <button type="button" class="btn btn-sm btn-primary" style="height:24px; font-size:11px; padding:0 8px;" data-import-group-pin="${esc(p.id)}">Đã mua →</button>
+            <div class="mono" style="font-size:12.5px; font-weight:600;">${fmtMoney(p.estPrice || 0)}</div>
+          </div>
+        </div>`;
+    })
+    .join("");
+
+  const listHtml = shownGifts.length || showPinnedHunts.length
+    ? `<div class="merch-list" style="margin-top:8px;">${shownGifts
+        .map((it) => {
+          const qty = Math.max(1, Number(it.quantity) || 1);
+          return `
+            <div class="merch-card">
+              ${
+                resolveImg(it.image)
+                  ? `<button type="button" class="merch-thumb" data-zoom-gift="${esc(it.id)}" title="Xem ảnh lớn">
+                       <img src="${esc(resolveImg(it.image))}" alt="${esc(it.name)}" loading="lazy" decoding="async" />
+                     </button>`
+                  : ""
+              }
+              <div class="merch-main" data-edit-gift="${esc(it.id)}" style="cursor:pointer;">
+                <div class="merch-title">
+                  ${esc(it.name)}
+                  ${qty > 1 ? `<span class="tag tag-accent mono" style="margin-left:4px;">x${qty}</span>` : ""}
+                </div>
+                ${it.note ? `<div class="merch-sub">${esc(it.note)}</div>` : ""}
+                <div class="merch-meta">
+                  <span class="tag">${esc(it.source)}</span>
+                  <span class="small-muted mono">${esc(it.date || "")}</span>
+                </div>
+              </div>
+              <div class="merch-right">
+                <button type="button" class="status-cycle" data-cycle-gift="${esc(it.id)}" data-status="${esc(it.status)}">${esc(it.status)}</button>
+                <div class="mono" style="font-size:13px; font-weight:600;">${fmtMoney(it.price)}</div>
+              </div>
+            </div>`;
+        })
+        .join("")}${pinnedHuntCardsHtml}</div>`
+    : `<div class="empty" style="padding:18px; margin-top:8px;">
+         <div class="empty-title" style="font-size:13px;">${(g.gifts || []).length || linkedPinnedHunts.length ? "Không có quà ở trạng thái này" : "Chưa thêm món quà nào"}</div>
+         <div class="empty-desc" style="margin-bottom:0;">Bấm <strong>+ Thêm quà</strong> để lưu tên quà, ảnh quà, số lượng và giá tiền.</div>
+       </div>`;
+
+  const html = `
+    <div style="display:flex; gap:12px; align-items:flex-start;">
+      <div class="cover-preview" style="width:56px; height:82px; border-left:3px solid ${pubColorVar(g.publisher)}">
+        ${syncedCoverSrc ? `<img src="${esc(syncedCoverSrc)}" alt="" />` : `<span class="mono" style="text-align:center; padding:3px;">${esc(g.publisher)}</span>`}
+      </div>
+      <div style="flex:1; min-width:0;">
+        <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
+          <div style="font-size:15px; font-weight:700; line-height:1.3; min-width:0;">${esc(g.title)}</div>
+          <div class="view-menu-wrap" id="giftGroupActionsWrap">
+            <button type="button" class="btn btn-sm crumb-icon-btn" id="giftGroupActionsToggleBtn" title="Tuỳ chọn bộ quà" aria-label="Tuỳ chọn bộ quà" aria-expanded="false">
+              <svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.6" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none"/><circle cx="12" cy="19" r="1.6" fill="currentColor" stroke="none"/></svg>
+            </button>
+            <div class="view-pop sec-action-pop" id="giftGroupActionsMenu">
+              <button type="button" id="editGiftGroupBtn">
+                <svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                <span>Sửa thông tin</span>
+              </button>
+              <div class="sec-pop-sep"></div>
+              <button type="button" class="is-danger" id="delGiftGroupBtn">
+                <svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+                <span>Xoá bộ quà</span>
+              </button>
+            </div>
+          </div>
+        </div>
+        <div style="display:flex; flex-wrap:wrap; gap:5px; margin-top:5px;">
+          <span class="tag">${esc(g.publisher)}</span>
+          <span class="tag tag-accent mono">${st.qty} quà (${st.itemCount} loại)</span>
+          ${linkedPinnedHunts.length ? `<span class="tag mono">Săn kèo +${linkedPinnedHunts.length}</span>` : ""}
+        </div>
+        <div class="mono small-muted" style="margin-top:6px;">
+          Tổng tiền quà: <strong>${fmtMoney(st.spent)}</strong><br/>
+          Đã có ${st.owned} · Đang săn ${totalGroupHunt}
+        </div>
+      </div>
+    </div>
+    ${g.note ? `<div class="small-muted concave-subbox" style="margin-top:8px; padding:7px 9px;">${esc(g.note)}</div>` : ""}
+
+    <div class="divider"></div>
+    <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
+      <span class="panel-title">Danh sách quà</span>
+      <button type="button" class="btn btn-sm btn-primary" id="addGiftItemBtn">+ Thêm quà</button>
+    </div>
+
+    <div class="chip-row" id="groupStatusChips">
+      ${["Tất cả", "Đã có", "Đang săn"]
+        .map((stLabel) => `<button type="button" class="chip ${filterStatus === stLabel ? "active" : ""}" data-gs="${stLabel}">${stLabel}</button>`)
+        .join("")}
+    </div>
+
+    ${listHtml}`;
+
+  let cleanupGgMenu = null;
+  openModal(`Quà — ${g.title}`, html, (body) => {
+    const ggActWrap = body.querySelector("#giftGroupActionsWrap");
+    const ggActBtn = body.querySelector("#giftGroupActionsToggleBtn");
+    const ggActMenu = body.querySelector("#giftGroupActionsMenu");
+    const closeGgMenu = () => {
+      if (ggActMenu) ggActMenu.classList.remove("open");
+      if (ggActBtn) {
+        ggActBtn.classList.remove("is-open");
+        ggActBtn.setAttribute("aria-expanded", "false");
+      }
+    };
+    if (ggActBtn && ggActMenu) {
+      ggActBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const willOpen = !ggActMenu.classList.contains("open");
+        ggActMenu.classList.toggle("open", willOpen);
+        ggActBtn.classList.toggle("is-open", willOpen);
+        ggActBtn.setAttribute("aria-expanded", willOpen ? "true" : "false");
+        SFX.filter();
+      });
+      const onDocClick = (e) => {
+        if (ggActWrap && !ggActWrap.contains(e.target)) closeGgMenu();
+      };
+      document.addEventListener("click", onDocClick);
+      cleanupGgMenu = () => document.removeEventListener("click", onDocClick);
+    }
+
+    const ggAmbSrc = syncedCoverSrc;
+    const ggFbRgb = pubFallbackRGB(g.publisher);
+    body.classList.add("has-ambient");
+    body.style.setProperty("--amb-rgb", ggFbRgb.join(","));
+    if (ggAmbSrc) {
+      extractDominantColor(ggAmbSrc, g.publisher).then((rgb) => {
+        if (body.isConnected) body.style.setProperty("--amb-rgb", rgb.join(","));
+      });
+    }
+    body.querySelector("#addGiftItemBtn").addEventListener("click", () => openGiftItemForm(groupId));
+    body.querySelector("#editGiftGroupBtn").addEventListener("click", () => {
+      closeGgMenu();
+      openGiftGroupForm(groupId);
+    });
+    body.querySelector("#delGiftGroupBtn").addEventListener("click", async () => {
+      closeGgMenu();
+      if (!(await appConfirm(`Xoá "${g.title}" cùng toàn bộ ${st.qty} quà bên trong?`, { danger: true }))) return;
+      pushUndo(`xoá bộ quà "${g.title}"`);
+      state.giftGroups = state.giftGroups.filter((x) => x.id !== groupId);
+      saveState();
+      renderMerch();
+      renderSpending();
+      closeModal();
+      SFX.del();
+      showToast(`Đã xoá bộ quà "${g.title}".`, { undoable: true });
+    });
+
+    body.querySelectorAll("#groupStatusChips [data-gs]").forEach((chip) => {
+      chip.addEventListener("click", () => openGiftGroupDetail(groupId, chip.dataset.gs));
+    });
+
+    body.querySelectorAll("[data-zoom-gift]").forEach((btn) => {
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const it = (g.gifts || []).find((x) => x.id === btn.dataset.zoomGift);
+        if (resolveImg(it?.image)) {
+          openImageLightbox(resolveImg(it.image), `${it.name} (${g.title}) · ${fmtMoney(it.price)}`, () =>
+            openGiftGroupDetail(groupId, filterStatus)
+          );
+        }
+      });
+    });
+
+    body.querySelectorAll("[data-cycle-gift]").forEach((btn) => {
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const it = (g.gifts || []).find((x) => x.id === btn.dataset.cycleGift);
+        if (!it) return;
+        const nextIdx = (MERCH_STATUSES.indexOf(it.status) + 1) % MERCH_STATUSES.length;
+        it.status = MERCH_STATUSES[nextIdx];
+        SFX.status(nextIdx);
+        saveState();
+        renderMerch();
+        openGiftGroupDetail(groupId, filterStatus);
+        showToast(`Đổi trạng thái -> ${it.status}`);
+      });
+    });
+
+    body.querySelectorAll("[data-edit-gift]").forEach((el) => {
+      el.addEventListener("click", () => openGiftItemForm(groupId, el.dataset.editGift));
+    });
+    body.querySelectorAll("[data-import-group-pin]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const pinItem = (state.pinned || []).find((x) => x.id === btn.dataset.importGroupPin);
+        if (pinItem && typeof openQuickImportFromNews === "function") {
+          openQuickImportFromNews({ ...pinItem, price: pinItem.estPrice || 0, series: pinItem.title });
+        }
+      });
+    });
+  }, () => {
+    if (typeof cleanupGgMenu === "function") cleanupGgMenu();
+  });
+}
+
+// Thêm / Sửa từng món quà trong Truyện tranh/Sách có quà
+async function openGiftItemForm(groupId, giftId = null) {
+  const modalTok = claimModalOpenToken();
+  const g = state.giftGroups.find((x) => x.id === groupId);
+  if (!g) return;
+  const it = giftId ? (g.gifts || []).find((x) => x.id === giftId) : null;
+  await ensureImgKeysLoaded([it?.image, g.cover]);
+  if (!isModalOpenTokenCurrent(modalTok)) return;
+  let currentImage = resolveImg(it?.image || "");
+
+  const html = `
+    <form id="giftItemForm" class="form-grid">
+      <div class="field">
+        <label>Tên quà *</label>
+        <input name="name" required value="${esc(it?.name || "")}" placeholder="VD: Standee Acrylic Laios, Shikishi Fes, Bookmark PVC..." />
+      </div>
+
+      <div class="field">
+        <label>Ảnh quà (chọn từ ảnh iPhone — tự nén nhẹ)</label>
+        <div class="cover-preview-wrap">
+          <div class="merch-preview" id="giftImgPreview" style="cursor:${currentImage ? "zoom-in" : "default"};">
+            ${currentImage ? `<img src="${esc(currentImage)}" alt="" />` : "Chưa có"}
+          </div>
+          <div style="flex:1; min-width:0; display:flex; flex-direction:column; gap:6px;">
+            <label class="bai-dropzone bai-dropzone-sm">
+              <span class="dz-title">Kéo & thả ảnh vào đây</span>
+              <span class="dz-sub">Hoặc chạm để chọn ảnh quà</span>
+              <input type="file" id="giftImgInput" accept="image/*" style="display:none;" />
+            </label>
+            <div style="display:flex; flex-wrap:wrap; gap:6px;">
+              <button type="button" class="btn btn-sm btn-danger" id="clearGiftImgBtn" style="${currentImage ? "" : "display:none;"}">Xoá ảnh</button>
+              <button type="button" class="btn btn-sm" id="undoGiftImgBtn" style="display:none;">Hoàn tác ảnh</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-row-2">
+        <div class="field">
+          <label>Số lượng *</label>
+          <input name="quantity" type="number" min="1" required value="${it?.quantity ?? 1}" />
+        </div>
+        <div class="field">
+          <label>Giá tiền (VNĐ, 0 nếu kèm sách)</label>
+          <input name="price" type="number" min="0" value="${it?.price ?? 0}" />
+        </div>
+      </div>
+
+      <div class="form-row-2">
+        <div class="field">
+          <label>Nguồn gốc</label>
+          <select name="source">
+            ${["Kèm bản ĐB", "Mua thêm / Pass", "Săn tại Fes"]
+              .map((sc) => `<option value="${sc}" ${it?.source === sc ? "selected" : ""}>${sc}</option>`)
+              .join("")}
+          </select>
+        </div>
+        <div class="field">
+          <label>Trạng thái</label>
+          <select name="status">
+            ${MERCH_STATUSES.map((st) => `<option value="${st}" ${it?.status === st ? "selected" : ""}>${st}</option>`).join("")}
+          </select>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Ngày mua / nhận (đồng bộ Kỷ niệm)</label>
+        <input name="date" id="giftDateInput" type="date" value="${esc(it?.date || (!(g.gifts || []).length && g.createdAt ? g.createdAt : todayISO()))}" />
+      </div>
+      <label class="check-inline">
+        <input type="checkbox" id="giftLegacyChk" ${it?.isLegacy ? "checked" : ""} />
+        <span>Mua / nhận từ trước (không tính vào hạn mức tháng & Kỷ niệm Tháng/Năm)</span>
+      </label>
+
+      <div class="field">
+        <label>Ghi chú</label>
+        <input name="note" value="${esc(it?.note || "")}" placeholder="Tình trạng, shop mua, kèm tập mấy, sự kiện Fes..." />
+      </div>
+
+      <div class="modal-actions" style="justify-content:space-between;">
+        <div>
+          ${it ? `<button type="button" class="btn btn-sm btn-danger" id="delGiftItemBtn">Xoá quà</button>` : ""}
+        </div>
+        <div style="display:flex; gap:8px;">
+          <button type="button" class="btn btn-sm" id="backGiftGroupBtn">Quay lại</button>
+          <button type="submit" class="btn btn-sm btn-primary">${it ? "Lưu" : "Thêm quà"}</button>
+        </div>
+      </div>
+    </form>`;
+
+  openModal(`${g.title} — ${it ? "Sửa quà" : "Thêm quà mới"}`, html, (body) => {
+    const previewEl = body.querySelector("#giftImgPreview");
+    const clearBtn = body.querySelector("#clearGiftImgBtn");
+
+    const applyGiftItemAmbient = (imgUrl) => {
+      const fbRgb = pubFallbackRGB(g.publisher);
+      body.classList.add("has-ambient");
+      body.style.setProperty("--amb-rgb", fbRgb.join(","));
+      const src = imgUrl || resolveImg(g.cover);
+      if (src) {
+        extractDominantColor(src, g.publisher).then((rgb) => {
+          if (body.isConnected) body.style.setProperty("--amb-rgb", rgb.join(","));
+        });
+      }
+    };
+    applyGiftItemAmbient(currentImage);
+
+    const setGiftPreview = (url) => {
+      currentImage = url || "";
+      previewEl.innerHTML = currentImage ? `<img src="${esc(currentImage)}" alt="" />` : "Chưa có";
+      previewEl.style.cursor = currentImage ? "zoom-in" : "default";
+      clearBtn.style.display = currentImage ? "" : "none";
+      applyGiftItemAmbient(currentImage);
+    };
+
+    previewEl.addEventListener("click", () => {
+      if (!currentImage) return;
+      openFormImgOverlay(currentImage);
+    });
+
+    const undoGiftImgBtn = body.querySelector("#undoGiftImgBtn");
+    const giftLegacyChk = body.querySelector("#giftLegacyChk");
+    const giftDateInput = body.querySelector("#giftDateInput");
+    let clearedGiftImgBackup = "";
+
+    let giftDateTouched = false;
+    if (giftDateInput) {
+      giftDateInput.addEventListener("change", () => { giftDateTouched = true; });
+    }
+
+    clearBtn.addEventListener("click", () => {
+      if (currentImage) clearedGiftImgBackup = currentImage;
+      setGiftPreview("");
+      if (undoGiftImgBtn && clearedGiftImgBackup) undoGiftImgBtn.style.display = "";
+      showToast("Đã xoá ảnh quà — bấm 'Hoàn tác ảnh' nếu lỡ tay.");
+    });
+
+    if (undoGiftImgBtn) {
+      undoGiftImgBtn.addEventListener("click", () => {
+        if (!clearedGiftImgBackup) return;
+        setGiftPreview(clearedGiftImgBackup);
+        clearedGiftImgBackup = "";
+        undoGiftImgBtn.style.display = "none";
+        showToast("Đã khôi phục ảnh quà.");
+      });
+    }
+
+    body.querySelector("#giftImgInput").addEventListener("change", async (e) => {
+      const file = e.target.files?.[0];
+      e.target.value = "";
+      if (!file) return;
+      const cropped = await openImageCropper(file, { ratio: 1, maxW: 760, maxH: 760, quality: 0.85, title: "Cắt ảnh quà" });
+      if (cropped) {
+        setGiftPreview(cropped);
+        if (undoGiftImgBtn) undoGiftImgBtn.style.display = "none";
+      }
+    });
+
+    body.querySelector("#backGiftGroupBtn").addEventListener("click", () => openGiftGroupDetail(groupId));
+
+    const delBtn = body.querySelector("#delGiftItemBtn");
+    if (delBtn) {
+      delBtn.addEventListener("click", async () => {
+        if (!(await appConfirm(`Xoá quà "${it.name}"?`, { danger: true }))) return;
+        pushUndo(`xoá quà "${it.name}"`);
+        g.gifts = (g.gifts || []).filter((x) => x.id !== giftId);
+        saveState();
+        renderMerch();
+        renderSpending();
+        openGiftGroupDetail(groupId);
+        SFX.del();
+      showToast(`Đã xoá "${it.name}".`, { undoable: true });
+      });
+    }
+
+    body.querySelector("#giftItemForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const chosenGiftDate = fd.get("date") || todayISO();
+      const baselineGiftDate = it ? (it.date || "") : todayISO();
+      const giftIsLegacyVal = Boolean(giftLegacyChk && giftLegacyChk.checked);
+      const rec = {
+        id: it?.id || uid(),
+        name: fd.get("name").trim(),
+        quantity: Math.max(1, Math.round(Number(fd.get("quantity")) || 1)),
+        price: Math.max(0, Number(fd.get("price")) || 0),
+        source: fd.get("source"),
+        status: fd.get("status"),
+        date: chosenGiftDate,
+        dateCustom: !giftIsLegacyVal && Boolean(giftDateTouched || it?.dateCustom || (chosenGiftDate !== baselineGiftDate)),
+        isLegacy: giftIsLegacyVal,
+        image: currentImage,
+        note: fd.get("note").trim(),
+      };
+      if (!rec.name) return;
+      g.gifts = g.gifts || [];
+      if (it) {
+        pushUndo(`sửa quà "${it.name}"`);
+        const idx = g.gifts.findIndex((x) => x.id === giftId);
+        g.gifts[idx] = rec;
+      } else {
+        pushUndo(`thêm quà "${rec.name}"`);
+        g.gifts.unshift(rec);
+      }
+      saveState();
+      renderMerch();
+      renderSpending();
+      openGiftGroupDetail(groupId);
+      if (!it) { SFX.success(); spawnCelebration(undefined, undefined, 14); } else SFX.pop();
+      showToast(it ? "Đã cập nhật quà." : `Đã thêm "${rec.name}".`);
+    });
+  });
+}
+/* tusach-merch-v68 */
