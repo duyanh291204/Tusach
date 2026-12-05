@@ -1592,24 +1592,28 @@ function updateAndDrawCabinetCat(dt) {
     ctx.closePath();
   };
 
+  const isVaderFullCab = !isMomongaCab && typeof isDarthVaderNori === "function" && isDarthVaderNori() && !cabGearDetached;
   const paintPass = (mode) => {
     const apply = () => {
       if (mode === "outline") {
-        ctx.fillStyle = outlineCol;
-        ctx.strokeStyle = outlineCol;
+        const oCol = isVaderFullCab ? "#4A556B" : outlineCol;
+        ctx.fillStyle = oCol;
+        ctx.strokeStyle = oCol;
         ctx.lineWidth = 4.2;
         ctx.stroke();
         ctx.fill();
       } else {
-        ctx.fillStyle = pal.body;
+        ctx.fillStyle = isVaderFullCab ? "#11141C" : pal.body;
         ctx.fill();
       }
     };
 
-    traceEar(-1);
-    apply();
-    traceEar(1);
-    apply();
+    if (!isVaderFullCab) {
+      traceEar(-1);
+      apply();
+      traceEar(1);
+      apply();
+    }
 
     if (isRunning) {
       const s1 = Math.sin(cabCat.gait) * 2.2;
@@ -1844,7 +1848,7 @@ function updateAndDrawCabinetCat(dt) {
     }
 
     if (typeof drawNoriDarthVaderSuit === "function") {
-      drawNoriDarthVaderSuit(ctx, rx, ry, 0, outlineCol, cabCat.clock, true);
+      drawNoriDarthVaderSuit(ctx, rx, ry, 0, outlineCol, cabCat.clock, true, isVaderFullCab);
     }
     if (!cabGearDetached && typeof drawNoriWizardHat === "function") {
       drawNoriWizardHat(ctx, rx, ry, outlineCol, cabCat.clock, 0);
@@ -1855,10 +1859,10 @@ function updateAndDrawCabinetCat(dt) {
     if (!cabGearDetached && typeof drawNoriDarthVaderHelmet === "function") {
       drawNoriDarthVaderHelmet(ctx, 0, ry, cabCat.clock, true);
     }
-    // Quay lưng về phía màn hình: Momonga vẫy chiếc đuôi bông xanh lơ siêu to!
+    // Quay lưng về phía màn hình: Momonga vẫy đuôi bông; Vader áo choàng trùm kín không lòi đuôi mèo
     if (isMomongaCab && typeof drawChiikawaBackLayer === "function") {
       drawChiikawaBackLayer(ctx, "momonga", rx * 0.96, ry * 1.02, outlineCol, cabCat.clock, 1, true);
-    } else {
+    } else if (!isVaderFullCab) {
       const wag = isOpening
         ? Math.sin(cabCat.timer * 24) * 0.38
         : Math.sin(cabCat.timer * 10.5) * 0.32;
@@ -1916,12 +1920,14 @@ function updateAndDrawCabinetCat(dt) {
       ? cabCat.watchY * 2.6 * cabCat.watchMix
       : 0;
 
-    // VÒNG LÔNG BỤNG KHÁC MÀU Y HỆT BÊN TỦ SÁCH (vẽ nửa elip trực tiếp, bỏ ctx.clip() tránh stencil GPU!)
-    ctx.fillStyle = pal.belly;
-    ctx.beginPath();
-    ctx.ellipse(lookX * 0.55, 0, rx * 0.45, ry * 0.55, 0, Math.PI, 0);
-    ctx.closePath();
-    ctx.fill();
+    // VÒNG LÔNG BỤNG KHÁC MÀU Y HỆT BÊN TỦ SÁCH (ẩn khi giáp Darth Vader trùm kín toàn thân)
+    if (!isVaderFullCab) {
+      ctx.fillStyle = pal.belly;
+      ctx.beginPath();
+      ctx.ellipse(lookX * 0.55, 0, rx * 0.45, ry * 0.55, 0, Math.PI, 0);
+      ctx.closePath();
+      ctx.fill();
+    }
 
     if (typeof drawNoriWizardScarf === "function") {
       drawNoriWizardScarf(ctx, rx, ry, lookX, outlineCol, cabCat.clock, false);
@@ -1933,7 +1939,7 @@ function updateAndDrawCabinetCat(dt) {
       drawChiikawaHeadMarkings(ctx, "momonga", rx * 0.96, ry * 1.02, lookX, outlineCol, earDroop, false);
     }
     if (typeof drawNoriDarthVaderSuit === "function") {
-      drawNoriDarthVaderSuit(ctx, rx, ry, lookX, outlineCol, cabCat.clock, false);
+      drawNoriDarthVaderSuit(ctx, rx, ry, lookX, outlineCol, cabCat.clock, false, isVaderFullCab);
     }
     if (!cabGearDetached && typeof drawNoriWizardHat === "function") {
       drawNoriWizardHat(ctx, rx, ry, outlineCol, cabCat.clock, 0);
@@ -1942,7 +1948,8 @@ function updateAndDrawCabinetCat(dt) {
       drawNoriLotrRing(ctx, rx, ry, outlineCol, cabCat.clock, 0);
     }
 
-    // KHUÔN MẶT Y HỆT BÊN TỦ SÁCH (faceY = -ry * 1.14)
+    // KHUÔN MẶT Y HỆT BÊN TỦ SÁCH (ẩn khi mặt nạ giáp Darth Vader trùm kín)
+    if (!isVaderFullCab) {
     ctx.save();
     ctx.translate(lookX, -ry * 1.14 + lookY);
 
@@ -2295,6 +2302,7 @@ function updateAndDrawCabinetCat(dt) {
       drawNoriWizardFaceGear(ctx, pal, cabCat.clock);
     }
     ctx.restore();
+    }
 
     if (!cabGearDetached && typeof drawNoriDarthVaderHelmet === "function") {
       drawNoriDarthVaderHelmet(ctx, lookX, ry, cabCat.clock, false);
@@ -4233,4 +4241,4 @@ async function openGiftItemForm(groupId, giftId = null) {
     });
   });
 }
-/* tusach-merch-v71 */
+/* tusach-merch-v72 */

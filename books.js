@@ -4179,4 +4179,4 @@ function openImageLightbox(imgSrc, caption, onBack = null, opts = null) {
     }
   });
 }
-/* tusach-books-v71 */
+/* tusach-books-v72 */

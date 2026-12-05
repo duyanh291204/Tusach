@@ -1143,7 +1143,7 @@ function drawNoriBellyUp(ctx, pal, outlineCol, groundY, wobbleX, scaleX, scaleY)
 
 // 2-Pass Silhouette Union: tai + thân + chân trước/sau RÕ RÀNG (không bao giờ giống bạch tuộc!)
 function paintNoriUnifiedSilhouette(ctx, geom, mode, pal, outlineCol) {
-  const { rx, ry, earDroop, legVis, showArms, armWave, paws } = geom;
+  const { rx, ry, earDroop, legVis, showArms, armWave, paws, hideEars = false } = geom;
 
   const drawShape = () => {
     if (mode === "outline") {
@@ -1160,11 +1160,13 @@ function paintNoriUnifiedSilhouette(ctx, geom, mode, pal, outlineCol) {
     }
   };
 
-  // 1. Hai tai bầu dính liền đầu
-  traceNoriEar(ctx, -1, rx, ry, earDroop);
-  drawShape();
-  traceNoriEar(ctx, 1, rx, ry, earDroop);
-  drawShape();
+  // 1. Hai tai bầu dính liền đầu (ẩn khi giáp Darth Vader trùm kín toàn thân)
+  if (!hideEars) {
+    traceNoriEar(ctx, -1, rx, ry, earDroop);
+    drawShape();
+    traceNoriEar(ctx, 1, rx, ry, earDroop);
+    drawShape();
+  }
 
   // 2. Chân trước / chân sau rõ ràng (dính liền thân 100%)
   if (legVis > 0.05) {
@@ -1341,13 +1343,19 @@ function drawNoriScene() {
     nori.sleepMix < 0.25 &&
     nori.moveMix < 0.3;
   const armWave = Math.sin(nori.clock * 18) * 1.7;
-  const geom = { rx, ry, earDroop, legVis, showArms, armWave, paws };
+  const isVaderFull = isDarthVaderNori() && !gearDetached && nori.sleepMix < 0.55 && !nori.isPetting;
+  const geom = { rx, ry, earDroop, legVis, showArms, armWave, paws, hideEars: isVaderFull };
 
   if (_isCkMain) {
     // Dùng chung 4 chân múp y hệt Momonga & Nori
     const ckGeom = { rx: rx * 0.96, ry: ry * 1.02, earDroop, legVis, showArms, armWave, paws };
     paintChiikawaUnifiedSilhouette(ctx, "chiikawa", ckGeom, "outline", pal, outlineCol);
     paintChiikawaUnifiedSilhouette(ctx, "chiikawa", ckGeom, "fill", pal, outlineCol);
+  } else if (isVaderFull) {
+    // Theme Star Wars (Death Star): giáp đen Darth Vader trùm kín toàn thân (cả chân & thân đều là giáp đen)
+    const vaderSilPal = { ...pal, body: "#11141C" };
+    paintNoriUnifiedSilhouette(ctx, geom, "outline", vaderSilPal, "#4A556B");
+    paintNoriUnifiedSilhouette(ctx, geom, "fill", vaderSilPal, "#4A556B");
   } else {
     // PASS 1: VIỀN NGOÀI LIỀN MẠCH TOÀN KHỐI
     paintNoriUnifiedSilhouette(ctx, geom, "outline", pal, outlineCol);
@@ -1356,21 +1364,23 @@ function drawNoriScene() {
     paintNoriUnifiedSilhouette(ctx, geom, "fill", pal, outlineCol);
   }
 
-  // PASS 3: BỤNG TRẮNG MÚP (vẽ trực tiếp nửa elip gọn sạch, bỏ ctx.clip() tránh cấp phát stencil GPU mỗi frame!)
+  // PASS 3: BỤNG TRẮNG MÚP (ẩn khi giáp Darth Vader trùm kín cả con mèo)
   const faceShift = nori.faceDir * 3.4;
-  ctx.fillStyle = pal.belly;
-  ctx.beginPath();
-  ctx.ellipse(faceShift * 0.55, 0, rx * 0.45, ry * 0.55, 0, Math.PI, 0);
-  ctx.closePath();
-  ctx.fill();
+  if (!isVaderFull) {
+    ctx.fillStyle = pal.belly;
+    ctx.beginPath();
+    ctx.ellipse(faceShift * 0.55, 0, rx * 0.45, ry * 0.55, 0, Math.PI, 0);
+    ctx.closePath();
+    ctx.fill();
+  }
 
-  // Khăn choàng Hogwarts (Phù thủy) · Áo choàng Lórien (Trung Địa) · Áo choàng & Chest Box Darth Vader (Star Wars: Death Star)
+  // Khăn choàng Hogwarts (Phù thủy) · Áo choàng Lórien (Trung Địa) · Giáp & Áo choàng Darth Vader trùm kín (Star Wars: Death Star)
   if (isWizardSurface()) {
     drawNoriWizardScarf(ctx, rx, ry, faceShift, outlineCol, nori.clock, false);
   } else if (isLotrSurface()) {
     drawNoriLotrCloak(ctx, rx, ry, faceShift, outlineCol, nori.clock, false);
   } else if (isDarthVaderNori()) {
-    drawNoriDarthVaderSuit(ctx, rx, ry, faceShift, outlineCol, nori.clock, false);
+    drawNoriDarthVaderSuit(ctx, rx, ry, faceShift, outlineCol, nori.clock, false, isVaderFull);
   }
 
   // 2 trái tim trên tay khi tung tim ("love")
@@ -1419,7 +1429,8 @@ function drawNoriScene() {
     drawNoriLotrRing(ctx, rx, ry, outlineCol, nori.clock, 0);
   }
 
-  // PASS 4: KHUÔN MẶT NORI BIỂU CẢM
+  // PASS 4: KHUÔN MẶT NORI BIỂU CẢM (bỏ qua khi mặt nạ giáp Darth Vader trùm kín toàn thân)
+  if (!isVaderFull) {
   const faceY = (_isCkMain ? -ry * 1.05 : -ry * 1.14) + nori.sleepMix * 1.8 + nori.tiredMix * 2.0;
   ctx.save();
   ctx.translate(faceShift, faceY);
@@ -1588,9 +1599,14 @@ function drawNoriScene() {
     drawNoriEye(5.8, -0.25, 2.45, 2.7, true);
     drawNoriMouthW(0.7, 2.15, true);
   } else if (nori.expr === "question") {
-    drawNoriEye(-5.8, -0.25, 2.2, 2.5, false);
-    drawNoriEye(5.8, -0.1, 1.65, 1.85, false);
-    drawNoriMouthW(0.8, 2.4);
+    if (_isCkMain) {
+      drawNoriEye(-5.35, -0.25, 2.2, 2.48, false);
+      drawNoriEye(5.35, -0.25, 2.2, 2.48, false);
+    } else {
+      drawNoriEye(-5.8, -0.2, 2.05, 2.3, false);
+      drawNoriEye(5.8, -0.2, 2.05, 2.3, false);
+    }
+    drawNoriMouthW(_isCkMain ? 0.65 : 0.8, _isCkMain ? 1.95 : 2.15);
   } else if (nori.expr === "blep") {
     ctx.strokeStyle = pal.mouthLine;
     ctx.lineWidth = 1.75;
@@ -1663,6 +1679,7 @@ function drawNoriScene() {
   }
 
   ctx.restore(); // end face
+  }
 
   // Đội mũ Darth Vader (chỉ ở theme Death Star, khi thức & không đang bị xoa đầu)
   if (isDarthVaderNori() && !gearDetached && nori.sleepMix < 0.55 && !nori.isPetting) {
@@ -2132,12 +2149,12 @@ function drawNoriSciFiVisor(ctx, clock = 0, opts = null) {
 // DARTH VADER NORI (CHỈ BIẾN HÌNH KHI Ở PHE DEATH STAR) & KIẾM LASER LIGHTSABER CÙNG MÀU THEME
 // =========================================================================
 
-// Áo choàng đen Sith + Hộp điều khiển sự sống trên ngực Darth Vader
-function drawNoriDarthVaderSuit(ctx, rx, ry, faceShift, outlineCol, clock = 0, backView = false) {
+// Áo choàng đen Sith + Giáp vai + Đai lưng + Hộp điều khiển sự sống TRÙM KÍN TOÀN THÂN Darth Vader
+function drawNoriDarthVaderSuit(ctx, rx, ry, faceShift, outlineCol, clock = 0, backView = false, fullCover = true) {
   if (!isDarthVaderNori()) return;
-  const yNeck = -ry * 0.56;
-  const xHalf = rx * 1.02;
-  const shift = backView ? 0 : faceShift * 0.5;
+  const yNeck = fullCover ? -ry * 1.02 : -ry * 0.56;
+  const xHalf = rx * 1.08;
+  const shift = backView ? 0 : faceShift * 0.45;
   const sway = Math.sin(clock * 4.2) * 0.65;
 
   ctx.save();
@@ -2145,66 +2162,142 @@ function drawNoriDarthVaderSuit(ctx, rx, ry, faceShift, outlineCol, clock = 0, b
   ctx.lineJoin = "round";
 
   if (backView) {
-    // Góc quay lưng: Tấm áo choàng đen Sith rủ rộng phủ kín lưng + ánh bóng gợn vải
-    ctx.fillStyle = "#11131A";
-    ctx.strokeStyle = "#485266";
-    ctx.lineWidth = 1.25;
+    // Góc quay lưng: Áo choàng đen Sith trùm kín toàn bộ lưng, 2 bên hông và sát chân
+    const capeG = ctx.createLinearGradient(0, -ry * 1.35, 0, 2.2);
+    capeG.addColorStop(0, "#1A1E2A");
+    capeG.addColorStop(0.55, "#10131B");
+    capeG.addColorStop(1, "#090B10");
+    ctx.fillStyle = capeG;
+    ctx.strokeStyle = "#525E75";
+    ctx.lineWidth = 1.4;
     ctx.beginPath();
-    ctx.moveTo(-xHalf * 0.90, yNeck - 1.5);
-    ctx.quadraticCurveTo(0, yNeck + 1.5, xHalf * 0.90, yNeck - 1.5);
-    ctx.quadraticCurveTo(xHalf * 1.08 + sway * 0.5, yNeck + 4.2, xHalf * 0.88 + sway * 0.6, yNeck + 8.0);
-    ctx.quadraticCurveTo(0, yNeck + 9.2, -xHalf * 0.88 + sway * 0.4, yNeck + 8.0);
-    ctx.quadraticCurveTo(-xHalf * 1.08 + sway * 0.3, yNeck + 4.2, -xHalf * 0.90, yNeck - 1.5);
+    ctx.moveTo(-xHalf * 0.92, -ry * 1.24);
+    ctx.quadraticCurveTo(0, -ry * 1.42, xHalf * 0.92, -ry * 1.24);
+    ctx.bezierCurveTo(xHalf * 1.15, -ry * 0.68, xHalf * 1.14 + sway * 0.4, -ry * 0.12, xHalf * 1.04 + sway * 0.6, 2.0);
+    ctx.quadraticCurveTo(0, 3.0, -xHalf * 1.04 + sway * 0.4, 2.0);
+    ctx.bezierCurveTo(-xHalf * 1.14 + sway * 0.2, -ry * 0.12, -xHalf * 1.15, -ry * 0.68, -xHalf * 0.92, -ry * 1.24);
     ctx.closePath();
     ctx.fill();
     ctx.stroke();
 
-    // Đường gấp sáng mảnh trên áo choàng đen
+    // Đường gấp vải sáng nhẹ trên áo choàng đen
     ctx.strokeStyle = "rgba(180, 198, 224, 0.22)";
-    ctx.lineWidth = 0.9;
+    ctx.lineWidth = 0.95;
     ctx.beginPath();
-    ctx.moveTo(-xHalf * 0.38, yNeck + 1.2);
-    ctx.quadraticCurveTo(-xHalf * 0.44, yNeck + 5.0, -xHalf * 0.32, yNeck + 7.2);
-    ctx.moveTo(xHalf * 0.34, yNeck + 1.2);
-    ctx.quadraticCurveTo(xHalf * 0.40, yNeck + 5.0, xHalf * 0.28, yNeck + 7.2);
+    ctx.moveTo(-xHalf * 0.44, -ry * 0.95);
+    ctx.quadraticCurveTo(-xHalf * 0.52, -ry * 0.25, -xHalf * 0.38, 1.5);
+    ctx.moveTo(0, -ry * 1.02);
+    ctx.quadraticCurveTo(sway * 0.3, -ry * 0.25, sway * 0.4, 1.9);
+    ctx.moveTo(xHalf * 0.44, -ry * 0.95);
+    ctx.quadraticCurveTo(xHalf * 0.52, -ry * 0.25, xHalf * 0.38, 1.5);
     ctx.stroke();
     ctx.restore();
     return;
   }
 
-  // Hai vạt áo choàng đen bóng ôm 2 bên vai & sườn Nori
-  ctx.fillStyle = "#12151D";
-  ctx.strokeStyle = "#4A5468";
-  ctx.lineWidth = 1.15;
-  ctx.beginPath();
-  ctx.moveTo(-xHalf * 0.94, yNeck - 1.6);
-  ctx.quadraticCurveTo(-xHalf * 0.42 + shift * 0.4, yNeck + 1.2, shift, yNeck + 1.8);
-  ctx.quadraticCurveTo(xHalf * 0.42 + shift * 0.4, yNeck + 1.2, xHalf * 0.94, yNeck - 1.6);
-  ctx.quadraticCurveTo(xHalf * 1.04, yNeck + 3.4, xHalf * 0.86, yNeck + 6.4);
-  ctx.quadraticCurveTo(xHalf * 0.52, yNeck + 4.8, shift + 4.4, yNeck + 2.6);
-  ctx.lineTo(shift - 4.4, yNeck + 2.6);
-  ctx.quadraticCurveTo(-xHalf * 0.52, yNeck + 4.8, -xHalf * 0.86, yNeck + 6.4);
-  ctx.quadraticCurveTo(-xHalf * 1.04, yNeck + 3.4, -xHalf * 0.94, yNeck - 1.6);
-  ctx.closePath();
-  ctx.fill();
-  ctx.stroke();
+  if (fullCover) {
+    // 1. Áo choàng đen Sith trùm kín 100% toàn bộ thân, 2 bên hông và sát đáy chân mèo
+    const capeG = ctx.createLinearGradient(0, -ry * 1.32, 0, 2.2);
+    capeG.addColorStop(0, "#1C212E");
+    capeG.addColorStop(0.45, "#11141C");
+    capeG.addColorStop(1, "#090B10");
+    ctx.fillStyle = capeG;
+    ctx.strokeStyle = "#525E75";
+    ctx.lineWidth = 1.45;
+    ctx.beginPath();
+    ctx.moveTo(-xHalf * 0.92, -ry * 1.20);
+    ctx.quadraticCurveTo(shift * 0.5, -ry * 1.44, xHalf * 0.92, -ry * 1.20);
+    ctx.bezierCurveTo(xHalf * 1.16, -ry * 0.70, xHalf * 1.16 + sway * 0.35, -ry * 0.14, xHalf * 1.04 + sway * 0.45, 1.9);
+    ctx.quadraticCurveTo(shift * 0.4, 2.7, -xHalf * 1.04 + sway * 0.3, 1.9);
+    ctx.bezierCurveTo(-xHalf * 1.16 + sway * 0.2, -ry * 0.14, -xHalf * 1.16, -ry * 0.70, -xHalf * 0.92, -ry * 1.20);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
 
-  // Dây xích bạc khóa cổ áo choàng Sith
-  ctx.strokeStyle = "#9BA8BE";
-  ctx.lineWidth = 1.1;
-  ctx.beginPath();
-  ctx.moveTo(shift - 4.4, yNeck + 1.6);
-  ctx.quadraticCurveTo(shift, yNeck + 2.8, shift + 4.4, yNeck + 1.6);
-  ctx.stroke();
+    // 2. Giáp vai có vân sọc đặc trưng (Shoulder Pauldrons) hai bên cổ/vai
+    [-1, 1].forEach((side) => {
+      ctx.fillStyle = "#202634";
+      ctx.strokeStyle = "#5E6B84";
+      ctx.lineWidth = 1.05;
+      ctx.beginPath();
+      ctx.moveTo(shift + side * 4.2, -ry * 1.06);
+      ctx.quadraticCurveTo(side * xHalf * 0.78, -ry * 1.18, side * xHalf * 1.04, -ry * 0.64);
+      ctx.quadraticCurveTo(side * xHalf * 0.94, -ry * 0.38, shift + side * 6.8, -ry * 0.50);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
 
-  // Hộp điều khiển sự sống (Chest Box) đặc trưng Darth Vader ngay giữa ngực/bụng!
+      // Nếp gấp vải áo choàng 2 bên sườn
+      ctx.strokeStyle = "rgba(176, 194, 224, 0.20)";
+      ctx.lineWidth = 0.9;
+      ctx.beginPath();
+      ctx.moveTo(side * xHalf * 0.78, -ry * 0.44);
+      ctx.quadraticCurveTo(side * xHalf * 0.88, -ry * 0.08, side * xHalf * 0.74, 1.45);
+      ctx.stroke();
+    });
+
+    // 3. Khối giáp ngực tối liền khối + Dây xích bạc cổ áo choàng
+    ctx.fillStyle = "#141822";
+    ctx.beginPath();
+    ctx.moveTo(shift - 8.2, -ry * 0.86);
+    ctx.lineTo(shift + 8.2, -ry * 0.86);
+    ctx.lineTo(shift + 9.4, 1.4);
+    ctx.quadraticCurveTo(shift, 2.0, shift - 9.4, 1.4);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.strokeStyle = "#A4B2C8";
+    ctx.lineWidth = 1.1;
+    ctx.beginPath();
+    ctx.moveTo(shift - 5.2, -ry * 0.82);
+    ctx.quadraticCurveTo(shift, -ry * 0.68, shift + 5.2, -ry * 0.82);
+    ctx.stroke();
+
+    // 4. Đai lưng chiến thuật (Utility Belt) & khóa bạc ở phần bụng dưới
+    ctx.fillStyle = "#1E2432";
+    ctx.strokeStyle = "#5B677E";
+    ctx.lineWidth = 0.85;
+    ctx.beginPath();
+    ctx.roundRect(shift - 8.6, -1.0, 17.2, 2.1, 0.7);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = "#9BA8C0";
+    ctx.fillRect(shift - 1.6, -0.75, 3.2, 1.6);
+    ctx.fillStyle = "#3A4458";
+    ctx.fillRect(shift - 6.8, -0.7, 2.6, 1.5);
+    ctx.fillRect(shift + 4.2, -0.7, 2.6, 1.5);
+  } else {
+    // Chế độ cởi mũ (khi ngủ / được xoa đầu): áo choàng đen vẫn phủ kín thân dưới & vai nhưng để hở mặt mèo
+    ctx.fillStyle = "#12151D";
+    ctx.strokeStyle = "#4E5A70";
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.moveTo(-xHalf * 0.96, yNeck - 1.2);
+    ctx.quadraticCurveTo(-xHalf * 0.42 + shift * 0.4, yNeck + 1.2, shift, yNeck + 1.8);
+    ctx.quadraticCurveTo(xHalf * 0.42 + shift * 0.4, yNeck + 1.2, xHalf * 0.96, yNeck - 1.2);
+    ctx.quadraticCurveTo(xHalf * 1.10, yNeck + 3.8, xHalf * 0.96, 1.5);
+    ctx.quadraticCurveTo(shift, 2.2, -xHalf * 0.96, 1.5);
+    ctx.quadraticCurveTo(-xHalf * 1.10, yNeck + 3.8, -xHalf * 0.96, yNeck - 1.2);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.strokeStyle = "#9BA8BE";
+    ctx.lineWidth = 1.1;
+    ctx.beginPath();
+    ctx.moveTo(shift - 4.4, yNeck + 1.6);
+    ctx.quadraticCurveTo(shift, yNeck + 2.8, shift + 4.4, yNeck + 1.6);
+    ctx.stroke();
+  }
+
+  // 5. Hộp điều khiển sự sống (Chest Box) đặc trưng Darth Vader ngay chính giữa ngực!
   const bx = shift;
-  const by = -3.4;
+  const by = fullCover ? -3.8 : -2.6;
   ctx.fillStyle = "#171B24";
-  ctx.strokeStyle = "#6C788E";
+  ctx.strokeStyle = "#76849E";
   ctx.lineWidth = 0.95;
   ctx.beginPath();
-  ctx.roundRect(bx - 4.2, by - 2.6, 8.4, 5.2, 1.1);
+  ctx.roundRect(bx - 4.3, by - 2.35, 8.6, 4.7, 1.0);
   ctx.fill();
   ctx.stroke();
 
@@ -2212,15 +2305,15 @@ function drawNoriDarthVaderSuit(ctx, rx, ry, faceShift, outlineCol, clock = 0, b
   const blink = 0.72 + 0.28 * Math.sin(clock * 6.5);
   ctx.globalAlpha = blink;
   ctx.fillStyle = "#FF2E3A";
-  ctx.fillRect(bx - 3.0, by - 1.6, 1.8, 1.5);
+  ctx.fillRect(bx - 3.1, by - 1.45, 1.85, 1.4);
   ctx.fillStyle = "#38BDF8";
-  ctx.fillRect(bx - 0.8, by - 1.6, 1.8, 1.5);
+  ctx.fillRect(bx - 0.9, by - 1.45, 1.85, 1.4);
   ctx.fillStyle = "#34D399";
-  ctx.fillRect(bx + 1.4, by - 1.6, 1.6, 1.5);
+  ctx.fillRect(bx + 1.3, by - 1.45, 1.75, 1.4);
   ctx.globalAlpha = 1;
   ctx.fillStyle = "#A4B2C8";
-  ctx.fillRect(bx - 2.8, by + 0.7, 2.2, 1.0);
-  ctx.fillRect(bx + 0.6, by + 0.7, 2.2, 1.0);
+  ctx.fillRect(bx - 2.9, by + 0.65, 2.2, 0.95);
+  ctx.fillRect(bx + 0.7, by + 0.65, 2.2, 0.95);
 
   ctx.restore();
 }
@@ -2363,11 +2456,12 @@ function drawNoriDarthVaderHelmetShape(ctx, clock = 0, opts = null) {
   ctx.restore();
 }
 
-// Đội mũ Darth Vader lên đầu Nori (chỉ khi ở theme Death Star!)
+// Đội mũ Darth Vader trùm kín toàn bộ đầu Nori (chỉ khi ở theme Death Star!)
 function drawNoriDarthVaderHelmet(ctx, faceShift, ry, clock = 0, backView = false) {
   if (!isDarthVaderNori()) return;
   ctx.save();
-  ctx.translate(backView ? 0 : faceShift * 0.85, -ry * 1.24);
+  ctx.translate(backView ? 0 : faceShift * 0.65, -ry * 1.34);
+  ctx.scale(1.12, 1.08);
   drawNoriDarthVaderHelmetShape(ctx, clock, { backView });
   ctx.restore();
 }
@@ -3405,6 +3499,7 @@ function drawExactNoriBase(ctx, opts) {
     });
   }
 
+  const isVaderFull = !_ckChar && isDarthVaderNori() && !skipHat && !skipVisor;
   if (_ckChar) {
     const ckClk = typeof nori !== "undefined" ? nori.clock : 0;
     const ckGeom = { rx: rx * 0.96, ry: ry * 1.02, earDroop, legVis: 1, showArms: false, armWave: 0, paws };
@@ -3414,6 +3509,13 @@ function drawExactNoriBase(ctx, opts) {
     paintChiikawaUnifiedSilhouette(ctx, _ckChar, ckGeom, "fill", pal, outlineCol);
     if (typeof extraPass === "function") extraPass("fill", pal, outlineCol, ckGeom.rx, ckGeom.ry);
     drawChiikawaHeadMarkings(ctx, _ckChar, ckGeom.rx, ckGeom.ry, faceDir * 3.4, outlineCol, earDroop, false);
+  } else if (isVaderFull) {
+    const vaderSilPal = { ...pal, body: "#11141C" };
+    const geom = { rx, ry, earDroop, legVis: 1, showArms: false, armWave: 0, paws, hideEars: true };
+    paintNoriUnifiedSilhouette(ctx, geom, "outline", vaderSilPal, "#4A556B");
+    if (typeof extraPass === "function") extraPass("outline", vaderSilPal, "#4A556B", rx, ry);
+    paintNoriUnifiedSilhouette(ctx, geom, "fill", vaderSilPal, "#4A556B");
+    if (typeof extraPass === "function") extraPass("fill", vaderSilPal, "#4A556B", rx, ry);
   } else {
     const geom = { rx, ry, earDroop, legVis: 1, showArms: false, armWave: 0, paws };
     paintNoriUnifiedSilhouette(ctx, geom, "outline", pal, outlineCol);
@@ -3422,16 +3524,18 @@ function drawExactNoriBase(ctx, opts) {
     if (typeof extraPass === "function") extraPass("fill", pal, outlineCol, rx, ry);
   }
 
-  // Vòng lông bụng khác màu y hệt nori.js (vẽ trực tiếp nửa elip, bỏ ctx.clip() nhẹ GPU!)
+  // Vòng lông bụng khác màu y hệt nori.js (ẩn khi giáp Darth Vader trùm kín cả con mèo)
   const faceShift = faceDir * 3.4;
   const clkNow = typeof nori !== "undefined" ? nori.clock : 0;
-  ctx.fillStyle = pal.belly;
-  ctx.beginPath();
-  ctx.ellipse(faceShift * 0.55, 0, rx * 0.45, ry * 0.55, 0, Math.PI, 0);
-  ctx.closePath();
-  ctx.fill();
+  if (!isVaderFull) {
+    ctx.fillStyle = pal.belly;
+    ctx.beginPath();
+    ctx.ellipse(faceShift * 0.55, 0, rx * 0.45, ry * 0.55, 0, Math.PI, 0);
+    ctx.closePath();
+    ctx.fill();
+  }
 
-  // Khăn choàng & Mũ phù thủy · Áo choàng Lórien & Nhẫn Chúa · Giáp & Mũ Darth Vader (Death Star)
+  // Khăn choàng & Mũ phù thủy · Áo choàng Lórien & Nhẫn Chúa · Giáp & Mũ Darth Vader trùm kín (Death Star)
   if (isWizardSurface()) {
     drawNoriWizardScarf(ctx, rx, ry, faceShift, outlineCol, clkNow, false);
     if (!skipHat) drawNoriWizardHat(ctx, rx, ry, outlineCol, clkNow, 0);
@@ -3439,26 +3543,28 @@ function drawExactNoriBase(ctx, opts) {
     drawNoriLotrCloak(ctx, rx, ry, faceShift, outlineCol, clkNow, false);
     if (!skipHat) drawNoriLotrRing(ctx, rx, ry, outlineCol, clkNow, 0);
   } else if (isDarthVaderNori()) {
-    drawNoriDarthVaderSuit(ctx, rx, ry, faceShift, outlineCol, clkNow, false);
+    drawNoriDarthVaderSuit(ctx, rx, ry, faceShift, outlineCol, clkNow, false, isVaderFull);
   }
 
-  // Khuôn mặt y hệt nori.js (hạ nhẹ riêng cho Chiikawa đúng tỷ lệ đầu mochi Nagano)
-  ctx.save();
-  ctx.translate(faceShift, _ckChar === "chiikawa" ? -ry * 1.05 : -ry * 1.14);
-  if (typeof faceDraw === "function") {
-    faceDraw(ctx, pal, outlineCol);
-  } else {
-    drawExactNoriDefaultFace(ctx, pal, faceDir, false);
+  // Khuôn mặt (hạ nhẹ riêng cho Chiikawa & Usagi đúng tỷ lệ đầu mochi Nagano; ẩn khi Vader đeo mũ kín)
+  if (!isVaderFull) {
+    ctx.save();
+    ctx.translate(faceShift, _ckChar === "chiikawa" ? -ry * 1.05 : _ckChar === "usagi" ? -ry * 1.03 : -ry * 1.14);
+    if (typeof faceDraw === "function") {
+      faceDraw(ctx, pal, outlineCol);
+    } else {
+      drawExactNoriDefaultFace(ctx, pal, faceDir, false);
+    }
+    if (_ckChar) {
+      drawChiikawaCheeks(ctx, 0.76, _ckChar === "usagi" ? 0.92 : 1, _ckChar);
+      drawChiikawaBrows(ctx, _ckChar, outlineCol);
+    }
+    if (!skipVisor) drawNoriSciFiVisor(ctx, clkNow);
+    drawNoriWizardFaceGear(ctx, pal, clkNow);
+    ctx.restore();
   }
-  if (_ckChar) {
-    drawChiikawaCheeks(ctx, 0.76, 1);
-    drawChiikawaBrows(ctx, _ckChar, outlineCol);
-  }
-  if (!skipVisor) drawNoriSciFiVisor(ctx, clkNow);
-  drawNoriWizardFaceGear(ctx, pal, clkNow);
-  ctx.restore();
 
-  if (isDarthVaderNori() && !skipHat && !skipVisor) {
+  if (isVaderFull) {
     drawNoriDarthVaderHelmet(ctx, faceShift, ry, clkNow, false);
   }
 
@@ -3546,40 +3652,45 @@ function getChiikawaCharPalette(charId = "chiikawa") {
 }
 
 // Vẽ má hồng ửng + 3 gạch hồng /// chuẩn nét vẽ tay Nagano
-function drawChiikawaCheeks(ctx, alpha = 0.72, scale = 1) {
+function drawChiikawaCheeks(ctx, alpha = 0.72, scale = 1, charId = "") {
   ctx.save();
-  [-8.3, 8.3].forEach((cx0) => {
+  const cheekX = charId === "usagi" ? 7.65 : 8.3;
+  const cheekY = charId === "usagi" ? 1.45 : 1.8;
+  [-cheekX, cheekX].forEach((cx0) => {
     ctx.fillStyle = "#F8A0B2";
     ctx.globalAlpha = alpha * 0.62;
     ctx.beginPath();
-    ctx.ellipse(cx0, 1.8, 2.35 * scale, 1.35 * scale, 0, 0, Math.PI * 2);
+    ctx.ellipse(cx0, cheekY, 2.35 * scale, 1.35 * scale, 0, 0, Math.PI * 2);
     ctx.fill();
     ctx.strokeStyle = "#E87A92";
     ctx.globalAlpha = alpha * 0.92;
     ctx.lineWidth = 0.75;
     [-1.1, 0, 1.1].forEach((dx) => {
       ctx.beginPath();
-      ctx.moveTo(cx0 + dx + 0.35, 1.0);
-      ctx.lineTo(cx0 + dx - 0.35, 2.55);
+      ctx.moveTo(cx0 + dx + 0.35, cheekY - 0.8);
+      ctx.lineTo(cx0 + dx - 0.35, cheekY + 0.75);
       ctx.stroke();
     });
   });
   ctx.restore();
 }
 
-// Vẽ lông mày đặc trưng từng nhân vật Chiikawa (BỎ lông mày Chiikawa · giữ nguyên Usagi & Momonga)
+// Vẽ lông mày đặc trưng từng nhân vật Chiikawa (BỎ lông mày Chiikawa · căn chuẩn tỷ lệ Usagi & giữ Momonga)
 function drawChiikawaBrows(ctx, charId, inkCol = "#3D302B") {
   if (charId === "chiikawa") return;
   ctx.save();
   ctx.strokeStyle = inkCol;
   ctx.lineCap = "round";
   if (charId === "usagi") {
+    // Lông mày cong mềm nhỏ gọn đúng tỷ lệ mặt Usagi (không phình to chạm đỉnh đầu)
     ctx.lineWidth = 1.2;
     ctx.beginPath();
-    ctx.arc(-5.6, -1.6, 4.1, 1.18 * Math.PI, 1.78 * Math.PI);
+    ctx.moveTo(-6.7, -3.35);
+    ctx.quadraticCurveTo(-5.05, -4.35, -3.45, -3.35);
     ctx.stroke();
     ctx.beginPath();
-    ctx.arc(5.6, -1.6, 4.1, 1.22 * Math.PI, 1.82 * Math.PI);
+    ctx.moveTo(3.45, -3.35);
+    ctx.quadraticCurveTo(5.05, -4.35, 6.7, -3.35);
     ctx.stroke();
   } else if (charId === "momonga") {
     ctx.lineWidth = 1.15;
@@ -4157,21 +4268,20 @@ function drawAnokoSearchCharacter(ctx, opts = {}) {
   ctx.ellipse(0, 1.4, rx * 0.94, 2.2, 0, 0, Math.PI * 2);
   ctx.fill();
 
-  // 2. ĐUÔI RỒNG XANH LÁ (vẽ phía sau lưng Anoko, ngược phía kính lúp, vẫy mượt theo nhịp!)
+  // 2. ĐUÔI RỒNG XANH LÁ (thu ngắn gọn cân đối với thân Anoko, vẫy mượt theo nhịp!)
   ctx.save();
-  ctx.translate(tailSide * rx * 0.62, -ry * 0.42);
+  ctx.translate(tailSide * rx * 0.58, -ry * 0.42);
   ctx.rotate(tailSide * (0.04 + tailWag));
   ctx.scale(tailSide, 1);
 
-  // 4 gai sống lưng xanh đậm dọc mép trên đuôi rồng
+  // 3 gai sống lưng xanh đậm gọn dọc mép trên đuôi rồng
   ctx.fillStyle = pal.tailSpine || "#5D8E52";
   ctx.strokeStyle = ink;
   ctx.lineWidth = 1.65;
   [
-    [[5.2, -3.6], [7.2, -7.2], [9.8, -4.4]],
-    [[10.0, -4.7], [12.5, -8.8], [14.8, -5.8]],
-    [[14.6, -6.2], [17.0, -10.5], [18.9, -7.8]],
-    [[18.4, -8.5], [20.2, -12.6], [21.6, -10.3]],
+    [[4.0, -3.4], [5.5, -6.5], [7.6, -4.1]],
+    [[7.8, -4.4], [9.7, -7.8], [11.5, -5.3]],
+    [[11.3, -5.8], [13.2, -9.2], [14.7, -7.1]],
   ].forEach(([p0, p1, p2]) => {
     ctx.beginPath();
     ctx.moveTo(p0[0], p0[1]);
@@ -4182,14 +4292,14 @@ function drawAnokoSearchCharacter(ctx, opts = {}) {
     ctx.stroke();
   });
 
-  // Thân đuôi rồng uốn cong
+  // Thân đuôi rồng uốn cong gọn gàng
   const traceDragonTail = () => {
     ctx.beginPath();
-    ctx.moveTo(0, -3.8);
-    ctx.bezierCurveTo(7.5, -3.2, 15.5, -5.8, 20.5, -11.5);
-    ctx.quadraticCurveTo(23.2, -14.8, 24.4, -17.0);
-    ctx.quadraticCurveTo(25.8, -15.8, 24.4, -11.2);
-    ctx.bezierCurveTo(22.2, -3.5, 13.5, 2.8, 0, 2.6);
+    ctx.moveTo(0, -3.6);
+    ctx.bezierCurveTo(5.6, -3.1, 11.2, -4.8, 14.8, -8.8);
+    ctx.quadraticCurveTo(16.7, -11.0, 17.6, -12.6);
+    ctx.quadraticCurveTo(18.6, -11.6, 17.5, -8.2);
+    ctx.bezierCurveTo(15.8, -2.5, 9.8, 2.5, 0, 2.4);
     ctx.closePath();
   };
   traceDragonTail();
@@ -4203,28 +4313,27 @@ function drawAnokoSearchCharacter(ctx, opts = {}) {
   ctx.fillStyle = pal.tailBelly || "#D4E6AA";
   ctx.beginPath();
   ctx.moveTo(0, -0.4);
-  ctx.bezierCurveTo(8.5, 0.2, 16.5, -2.5, 24.2, -11.4);
-  ctx.lineTo(26.5, -9.5);
-  ctx.lineTo(18.0, 5.5);
-  ctx.lineTo(-2.0, 5.0);
+  ctx.bezierCurveTo(6.2, 0.1, 12.0, -1.8, 17.4, -8.4);
+  ctx.lineTo(19.2, -7.0);
+  ctx.lineTo(13.0, 4.8);
+  ctx.lineTo(-2.0, 4.5);
   ctx.closePath();
   ctx.fill();
 
   ctx.strokeStyle = ink;
   ctx.lineWidth = 1.15;
   ctx.beginPath();
-  ctx.moveTo(1.2, -0.3);
-  ctx.bezierCurveTo(9.0, 0.2, 16.8, -2.6, 23.8, -11.2);
+  ctx.moveTo(1.0, -0.3);
+  ctx.bezierCurveTo(6.6, 0.1, 12.2, -1.9, 17.1, -8.2);
   ctx.stroke();
 
   // Các vằn đốt bụng rồng
   ctx.lineWidth = 1.05;
   [
-    [5.8, -0.1, 6.6, 2.8],
-    [10.4, -0.5, 11.4, 2.2],
-    [14.8, -1.8, 16.1, 0.8],
-    [18.8, -4.4, 20.2, -2.2],
-    [21.8, -7.8, 23.1, -6.1],
+    [4.4, -0.1, 5.1, 2.6],
+    [7.8, -0.4, 8.6, 2.1],
+    [11.2, -1.5, 12.2, 0.9],
+    [14.2, -3.8, 15.3, -1.8],
   ].forEach(([x1, y1, x2, y2]) => {
     ctx.beginPath();
     ctx.moveTo(x1, y1);
@@ -4542,7 +4651,8 @@ function drawChiikawaDesk(ctx, lx, ly, clock, leftSlap = 0, rightSlap = 0, isCel
 
 function drawExactNoriDefaultFace(ctx, pal, faceDir = 0, blink = false, eyeOverride = null, forceWhiteRim = false) {
   const isCk = pal && pal.id === "chiikawa";
-  if (!isCk) {
+  const isUsagi = pal && pal.id === "usagi";
+  if (!isCk && !isUsagi) {
     ctx.fillStyle = pal.cheek;
     ctx.globalAlpha = 0.48;
     ctx.beginPath();
@@ -4562,11 +4672,11 @@ function drawExactNoriDefaultFace(ctx, pal, faceDir = 0, blink = false, eyeOverr
     ctx.lineTo(7.4, 0);
     ctx.stroke();
   } else {
-    const rX = isCk ? 2.2 : 2.05;
-    const rY = isCk ? 2.48 : 2.3;
-    const exOff = isCk ? 5.35 : 5.8;
+    const rX = isCk ? 2.2 : isUsagi ? 1.92 : 2.05;
+    const rY = isCk ? 2.48 : isUsagi ? 2.12 : 2.3;
+    const exOff = isCk ? 5.35 : isUsagi ? 5.05 : 5.8;
     [-exOff, exOff].forEach((ex) => {
-      const ey = isCk ? -0.25 : -0.2;
+      const ey = isCk ? -0.25 : isUsagi ? -0.35 : -0.2;
       if (pal.isBlack || forceWhiteRim) {
         ctx.fillStyle = "#FFFDF7";
         ctx.beginPath();
@@ -4594,9 +4704,9 @@ function drawExactNoriDefaultFace(ctx, pal, faceDir = 0, blink = false, eyeOverr
         ctx.beginPath();
         ctx.arc(ex - rX * 0.32, ey - rY * 0.34, 0.65, 0, Math.PI * 2);
         ctx.fill();
-        if (isCk) {
+        if (isCk || isUsagi) {
           ctx.beginPath();
-          ctx.arc(ex + rX * 0.28, ey + rY * 0.34, 0.42, 0, Math.PI * 2);
+          ctx.arc(ex + rX * 0.28, ey + rY * 0.34, isUsagi ? 0.36 : 0.42, 0, Math.PI * 2);
           ctx.fill();
         }
       }
@@ -4706,7 +4816,7 @@ function drawExactSleepingNori(ctx, opts) {
   } else if (isLotrSurface()) {
     drawNoriLotrCloak(ctx, rx, ry, 0, outlineCol, clock, false);
   } else if (isDarthVaderNori()) {
-    drawNoriDarthVaderSuit(ctx, rx, ry, 0, outlineCol, clock, false);
+    drawNoriDarthVaderSuit(ctx, rx, ry, 0, outlineCol, clock, false, false);
   }
 
   // Mũ ngủ xanh kèm cục bông trắng (hoặc mũ ngủ phù thủy / mũ ngủ xanh rêu Trung Địa)
@@ -6795,6 +6905,35 @@ function ensureBudgetCatLoop() {
       const { outlineCol: propInk } = getExactNoriPalette();
 
       const drawRichHappyFace = (c, pal) => {
+        if (pal && pal.id === "usagi") {
+          // Usagi đúng tỷ lệ Nagano: mắt tròn mở sáng (không nhắm tít), miệng cười ω vừa phải tự nhiên
+          const rX = 1.92;
+          const rY = 2.12;
+          [-5.05, 5.05].forEach((ex) => {
+            const ey = -0.35;
+            c.fillStyle = pal.eye;
+            c.beginPath();
+            c.ellipse(ex, ey, rX, rY, 0, 0, Math.PI * 2);
+            c.fill();
+            c.fillStyle = pal.eyeShine || "#FFFFFF";
+            c.beginPath();
+            c.arc(ex - rX * 0.30, ey - rY * 0.32, 0.65, 0, Math.PI * 2);
+            c.fill();
+            c.beginPath();
+            c.arc(ex + rX * 0.28, ey + rY * 0.32, 0.36, 0, Math.PI * 2);
+            c.fill();
+          });
+          c.strokeStyle = pal.mouthLine;
+          c.lineWidth = 1.45;
+          c.lineCap = "round";
+          c.lineJoin = "round";
+          c.beginPath();
+          c.moveTo(-2.25, 0.75);
+          c.bezierCurveTo(-1.95, 2.2, -0.32, 2.1, 0, 0.78);
+          c.bezierCurveTo(0.32, 2.1, 1.95, 2.2, 2.25, 0.75);
+          c.stroke();
+          return;
+        }
         c.fillStyle = pal.cheek;
         c.globalAlpha = 0.82;
         c.beginPath();
@@ -8489,4 +8628,4 @@ resizeCatCanvas();
 nori.x = getGroupCenterX(filters.bookGroup || "all");
 nori.targetX = nori.x;
 ensureCatLoop();
-/* tusach-nori-v71 */
+/* tusach-nori-v72 */
