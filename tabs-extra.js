@@ -4062,4 +4062,4 @@ document.getElementById("importFileInput").addEventListener("change", async (e) 
     showToast("File sao lưu không hợp lệ hoặc quá nặng với RAM trình duyệt.");
   }
 });
-/* tusach-tabs-extra-v70 */
+/* tusach-tabs-extra-v71 */

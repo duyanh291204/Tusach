@@ -4233,4 +4233,4 @@ async function openGiftItemForm(groupId, giftId = null) {
     });
   });
 }
-/* tusach-merch-v70 */
+/* tusach-merch-v71 */

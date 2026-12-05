@@ -2453,4 +2453,4 @@ document.getElementById("openTimelapseBtn")?.addEventListener("click", () => {
   SFX.openBook();
   openTimelapseModal();
 });
-/* tusach-memories-v70 */
+/* tusach-memories-v71 */

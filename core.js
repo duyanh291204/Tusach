@@ -4880,4 +4880,4 @@ function addBatchVolumesToSection(section, { from, to, priceMode, coverInput, pa
   }
   return count;
 }
-/* tusach-core-v70 */
+/* tusach-core-v71 */
