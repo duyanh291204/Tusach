@@ -5,9 +5,7 @@ const _cabBgCache = new Map();
 const MAX_CAB_BG_CACHE = 8;
 
 function _storeCabinetBgCache(cacheKey, canvas) {
-  const rawUrl = typeof encodeCanvasOptimal === "function"
-    ? encodeCanvasOptimal(canvas, 0.90)
-    : canvas.toDataURL("image/jpeg", 0.90);
+  const rawUrl = canvas.toDataURL("image/png");
   const url = typeof dataUrlToBlobUrl === "function" ? dataUrlToBlobUrl(rawUrl) : rawUrl;
   releaseCanvas(canvas);
   if (_cabBgCache.has(cacheKey)) {
@@ -37,8 +35,8 @@ function getCabinetBgDims(stageW, stageH) {
   const defH = typeof window !== "undefined" && window.innerWidth >= 720 ? 460 : 376;
   const rawW = Number(stageW) >= 120 ? Number(stageW) : defW;
   const rawH = Number(stageH) >= 120 ? Number(stageH) : defH;
-  const w = Math.max(320, Math.min(1280, Math.round(rawW / 16) * 16));
-  const h = Math.max(340, Math.min(560, Math.round(rawH / 16) * 16));
+  const w = Math.max(280, Math.min(1280, Math.round(rawW)));
+  const h = Math.max(300, Math.min(600, Math.round(rawH)));
   return { w, h };
 }
 
@@ -129,9 +127,9 @@ function buildCabinetStaticBgUrl(themeId, stageW, stageH, surfaceId) {
   const surf = (rawSurf === "scifi" || rawSurf === "manga" || rawSurf === "wizard" || rawSurf === "lotr" || rawSurf === "chiikawa") ? rawSurf : "classic";
   const { w, h } = getCabinetBgDims(stageW, stageH);
   const rawDpr = typeof window !== "undefined" ? (window.devicePixelRatio || 2) : 2;
-  const isPcCab = typeof IS_IOS_SAFARI_ENV !== "undefined" ? !IS_IOS_SAFARI_ENV : (typeof window !== "undefined" && window.innerWidth >= 680);
-  const bgDpr = isPcCab ? Math.min(2.5, Math.max(2, rawDpr)) : Math.min(2, Math.max(1, Math.round(rawDpr)));
-  const cacheKey = `${surf}_${key}_${w}x${h}@${bgDpr}`;
+  const bgDpr = Math.min(3, Math.max(2, Number(rawDpr) || 2));
+  const dprTag = bgDpr.toFixed(2);
+  const cacheKey = `${surf}_${key}_${w}x${h}@${dprTag}`;
   if (_cabBgCache.has(cacheKey)) {
     const hit = _cabBgCache.get(cacheKey);
     _cabBgCache.delete(cacheKey);
@@ -143,6 +141,10 @@ function buildCabinetStaticBgUrl(themeId, stageW, stageH, surfaceId) {
   c.height = Math.round(h * bgDpr);
   const ctx = c.getContext("2d");
   ctx.setTransform(bgDpr, 0, 0, bgDpr, 0, 0);
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = "high";
+  ctx.lineJoin = "round";
+  ctx.lineCap = "round";
 
   const isDark = key === "dark";
   const isMid = key === "midnight";
@@ -3080,14 +3082,17 @@ function refreshCabinetStaticBg() {
   const img = document.getElementById("cabinetStaticBg");
   if (!img) return;
   const stage = document.getElementById("giftCabinetStage");
-  const sw = stage ? stage.clientWidth : 0;
-  const sh = stage ? stage.clientHeight : 0;
+  const rect = stage ? stage.getBoundingClientRect() : null;
+  const sw = (rect && rect.width >= 120) ? rect.width : (stage ? stage.clientWidth : 0);
+  const sh = (rect && rect.height >= 120) ? rect.height : (stage ? stage.clientHeight : 0);
   const themeId = document.documentElement.getAttribute("data-theme") || state.theme || "light";
   const surfId = (typeof getUiSurfaceId === "function" ? getUiSurfaceId() : (document.documentElement.getAttribute("data-surface") || "classic"));
+  const rawDpr = typeof window !== "undefined" ? (window.devicePixelRatio || 2) : 2;
+  const bgDpr = Math.min(3, Math.max(2, Number(rawDpr) || 2)).toFixed(2);
   const { w, h } = getCabinetBgDims(sw, sh);
-  const sig = `${surfId}_${themeId}_${w}x${h}`;
+  const sig = `${surfId}_${themeId}_${w}x${h}@${bgDpr}`;
   if (img.dataset.bgSig === sig && img.getAttribute("src")) return;
   img.dataset.bgSig = sig;
   img.src = buildCabinetStaticBgUrl(themeId, sw, sh, surfId);
 }
-/* tusach-cabinet-scenes-v101 */
+/* tusach-cabinet-scenes-v102 */

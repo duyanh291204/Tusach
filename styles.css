@@ -7045,14 +7045,20 @@ body.kb-open .fab-wrap {
 }
 
 
-/* Tối ưu độ sắc nét ảnh bìa, ảnh quà & tủ kính 3D trên màn hình PC */
+/* Tối ưu độ sắc nét ảnh bìa & ảnh quà (tránh -webkit-optimize-contrast trên nền tủ kính vì gây răng cưa trên iOS Safari) */
 .book-cover img,
 .merch-thumb img,
-.gift-item-img,
+.gift-item-img {
+  image-rendering: auto;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
 .cabinet-static-bg,
 .cabinet-door-left::after,
 .cabinet-door-right::after {
-  image-rendering: -webkit-optimize-contrast;
+  image-rendering: auto;
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
+  transform: translateZ(0);
 }

@@ -3083,7 +3083,7 @@ function renderMerch() {
       <div class="cabinet-wrap" style="--cab-item-sz:${cabItemSz}px;">
         <div class="cabinet-frame ${cabinetIsOpen ? "is-open" : ""} ${state.catEnabled === false ? "no-cat" : ""}" id="giftCabinetFrame">
           <div class="cabinet-stage" id="giftCabinetStage">
-            <img class="cabinet-static-bg" id="cabinetStaticBg" src="${buildCabinetStaticBgUrl(document.documentElement.getAttribute("data-theme") || state.theme || "light", 0, 0, getUiSurfaceId())}" alt="" decoding="async" />
+            <img class="cabinet-static-bg" id="cabinetStaticBg" src="" alt="" decoding="async" />
             <canvas class="cabinet-dust-canvas" id="cabinetDustCanvas" aria-hidden="true"></canvas>
             ${itemsHtml}
             <div class="cabinet-doors" id="giftCabinetDoors">
@@ -4500,4 +4500,4 @@ async function openGiftItemForm(groupId, giftId = null) {
     });
   });
 }
-/* tusach-merch-v101 */
+/* tusach-merch-v102 */
