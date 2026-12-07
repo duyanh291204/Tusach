@@ -546,7 +546,8 @@ function getDustSprite(key, isStar = false) {
     if (key.startsWith("lotr_")) {
     const isLtDark = key === "lotr_dark";
     const isLtMid = key === "lotr_mid";
-    const rgb = isLtDark ? "255,112,38" : isLtMid ? "196,230,255" : "248,214,104";
+    const isLtIce = key === "lotr_ice";
+    const rgb = isLtDark ? "255,112,38" : isLtIce ? "214,234,255" : isLtMid ? "196,230,255" : "248,214,104";
     const g = sctx.createRadialGradient(14, 14, 0, 14, 14, 13);
     g.addColorStop(0, isLtDark ? "rgba(255,244,186,0.98)" : "rgba(255,255,252,0.98)");
     g.addColorStop(0.32, `rgba(${rgb},0.82)`);
@@ -1330,7 +1331,7 @@ function updateAndDrawCabinetCat(dt) {
       cabCat.phase = "pullClose";
       cabCat.timer = 0;
       cabCat.sweatCD = 0.15;
-      SFX.catMeow("effort", "momonga");
+      SFX.catMeow("effort", typeof isLotrSurface === "function" && isLotrSurface() && typeof getLotrCharForSlot === "function" ? getLotrCharForSlot("cabinet") : "momonga");
     }
   } else if (cabCat.phase === "pullClose") {
     // BƯỚC 3: Kéo cánh tủ từ mép phải về giữa bằng 1 tay — cánh cửa bám chặt đúng tọa độ bàn tay!
@@ -1427,6 +1428,104 @@ function updateAndDrawCabinetCat(dt) {
       canvasW: cabCat.w,
     });
   };
+
+  // Chủ đề Trung Địa (LOTR): dàn linh vật Tủ kính riêng theo 4 vùng đất (Bilbo · Gandalf Trắng · Gandalf Xám · Balrog)
+  if (typeof isLotrSurface === "function" && isLotrSurface() && typeof drawLotrChibiCharacter === "function") {
+    const lotrCabChar = typeof getLotrCharForSlot === "function" ? getLotrCharForSlot("cabinet") : "bilbo";
+    const isCabSleep = cabCat.phase === "sit" && !cabCat.isPetting && cabCat.bellyTimer <= 0 && typeof isLateNightHour === "function" && isLateNightHour();
+    const isCabBelly = cabCat.phase === "sit" && !cabCat.isPetting && cabCat.bellyTimer > 0;
+    const isCabRun = cabCat.phase === "toCenter" || cabCat.phase === "toRightEdge" || cabCat.phase === "return" || cabCat.phase === "toWipe" || cabCat.phase === "toPounce";
+    const isCabBack = cabCat.phase === "openAct" || cabCat.phase === "wiping";
+    const isCabPull = cabCat.phase === "pullClose" || cabCat.phase === "grabPause";
+    const isCabPounce = cabCat.phase === "pounceDust";
+    const pT = isCabPounce ? cabCat.timer : 0;
+    const pJump = isCabPounce && pT >= 0.44 && pT <= 0.92 ? Math.sin(((pT - 0.44) / 0.48) * Math.PI) : 0;
+    const bounceL = isCabRun
+      ? Math.abs(Math.sin(cabCat.gait)) * 2.2
+      : cabCat.phase === "openAct"
+      ? Math.sin(Math.min(1, cabCat.timer / 0.35) * Math.PI) * 2.2
+      : isCabPounce
+      ? pJump * 11.5
+      : cabCat.phase === "knockStartle"
+      ? Math.sin(Math.min(1, cabCat.timer / 0.3) * Math.PI) * 7.5
+      : Math.sin(cabCat.clock * 2.8) * 0.4;
+    const tiltL = isCabRun
+      ? cabCat.dir * 0.08
+      : isCabPull
+      ? -0.16
+      : cabCat.isPetting
+      ? Math.sin(cabCat.clock * 6.8) * 0.06
+      : cabCat.dizzyTimer > 0
+      ? Math.sin(cabCat.clock * 12) * 0.12
+      : 0;
+    const exprL = cabCat.isPetting
+      ? "pet"
+      : cabCat.dizzyTimer > 0
+      ? "dizzy"
+      : isCabPull
+      ? "effort"
+      : cabCat.phase === "knockStartle"
+      ? "gasp"
+      : (cabCat.mood || "normal");
+
+    drawLotrChibiCharacter(ctx, lotrCabChar, {
+      x: cabCat.x,
+      y: cabCat.h - 4 - bounceL,
+      dir: cabCat.dir || -1,
+      faceDir: isCabRun ? cabCat.dir : cabCat.phase === "sit" && cabCat.watchMix > 0.08 ? cabCat.watchDir : 0,
+      gait: cabCat.gait,
+      moveMix: isCabRun ? 1 : 0,
+      tilt: tiltL,
+      squash: cabCat.isPetting ? -0.09 : 0,
+      clock: cabCat.clock,
+      expr: exprL,
+      blink: cabCat.blinkDur > 0,
+      showShadow: true,
+      backView: isCabBack,
+      sleeping: isCabSleep,
+      bellyUp: isCabBelly,
+      isPetting: cabCat.isPetting,
+      showArms: cabCat.mood === "love" || cabCat.mood === "happy" || cabCat.phase === "openAct",
+      armWave: Math.sin(cabCat.clock * 16) * 1.5,
+      armPose: cabCat.phase === "wiping" ? "wipe" : cabCat.phase === "openAct" ? "open" : "",
+      wipeSide: cabCat.wipeSide || 1,
+      wipeTimer: cabCat.timer || 0,
+      wipeYOff: cabCat.wipeYOff || 0,
+      zColor: "255, 245, 220",
+    });
+
+    // Bướm đêm trắng phát sáng của Gandalf bay trêu khi đuổi bắt trong Tủ kính!
+    if (cabCat.phase === "toPounce" || (isCabPounce && pT < 0.86)) {
+      const mSide = cabCat.pounceMoteSide || -1;
+      const anchorX = cabCat.phase === "toPounce" ? cabCat.pounceTargetX : cabCat.x;
+      let mx = anchorX + mSide * 15 + Math.sin(cabCat.clock * 8) * 2.2;
+      let my = cabCat.phase === "toPounce" ? 11 + Math.cos(cabCat.clock * 6) * 1.4 : 15 + Math.cos(cabCat.clock * 6) * 1.4;
+      if (isCabPounce && pT > 0.56) {
+        const escP = (pT - 0.56) / 0.30;
+        mx += mSide * escP * 22;
+        my -= escP * 16;
+      }
+      const flap = Math.sin(cabCat.clock * 32) * 0.55;
+      ctx.save();
+      [-1, 1].forEach((side) => {
+        ctx.save();
+        ctx.translate(mx + side * 1.4, my);
+        ctx.rotate(side * (-0.25 + flap));
+        ctx.fillStyle = "rgba(244, 250, 255, 0.94)";
+        ctx.strokeStyle = "rgba(96, 134, 178, 0.72)";
+        ctx.lineWidth = 0.7;
+        ctx.beginPath();
+        ctx.ellipse(side * 3.4, -1.0, 3.8, 2.2, side * -0.22, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+      });
+      ctx.restore();
+    }
+
+    drawCabCatParticles(ctx, outlineNow, false);
+    return;
+  }
 
   // Đang xoa đầu -> bê nguyên nhịp lắc lư hưởng thụ + tim/sao viền nét y hệt con kệ sách
   if (cabCat.phase === "sit" && cabCat.isPetting && typeof drawExactNoriBase === "function") {
@@ -3107,7 +3206,7 @@ function renderMerch() {
     if (catHitEl) {
       let lastCatTapTs = 0;
       bindUniversalCatPetting(catHitEl, {
-        charId: "momonga",
+        charId: () => (typeof isLotrSurface === "function" && isLotrSurface() && typeof getLotrCharForSlot === "function" ? getLotrCharForSlot("cabinet") : "momonga"),
         stopProp: true,
         onTap: () => {
           const now = performance.now();
@@ -4430,4 +4529,4 @@ async function openGiftItemForm(groupId, giftId = null) {
     });
   });
 }
-/* tusach-merch-v97 */
+/* tusach-merch-v98 */

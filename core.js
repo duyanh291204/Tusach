@@ -3261,6 +3261,297 @@ function playChiikawaCharPurr(charId = "chiikawa", duration = 0.6) {
   }
 }
 
+// =========================================================================
+// ÂM THANH TRUNG ĐỊA (LORD OF THE RINGS — ĐÀN HẠC TIÊN · ĐÁ MORIA · TÙ VÀ GONDOR · GIỌNG NHÂN VẬT)
+// =========================================================================
+function isLotrAudioActive() {
+  return typeof getUiSurfaceId === "function" && getUiSurfaceId() === "lotr";
+}
+
+function getLotrAudioRealm() {
+  const th = (typeof window !== "undefined" && window._cachedTheme) || state?.theme || "light";
+  if (th === "ice") return "minas";
+  if (th === "midnight") return "rivendell";
+  if (th === "dark") return "mordor";
+  return "shire";
+}
+
+// Đàn hạc Tiên tộc (Elven Harp — Rivendell / Shire)
+function playLotrHarpPluck(freq = 440, dur = 0.24, gain = 0.082, delay = 0) {
+  if (!isSoundOn()) return;
+  runWithAudioCtx((ctx) => {
+    try {
+      const now = ctx.currentTime + delay;
+      const tEnd = now + dur;
+      const o1 = ctx.createOscillator();
+      const o2 = ctx.createOscillator();
+      o1.type = "triangle";
+      o2.type = "sine";
+      o1.frequency.setValueAtTime(freq, now);
+      o2.frequency.setValueAtTime(freq * 2, now);
+
+      const lp = ctx.createBiquadFilter();
+      lp.type = "lowpass";
+      lp.frequency.setValueAtTime(Math.min(4800, freq * 5.2), now);
+      lp.frequency.exponentialRampToValueAtTime(Math.max(420, freq * 1.6), tEnd);
+
+      const g1 = ctx.createGain();
+      g1.gain.setValueAtTime(0.0001, now);
+      g1.gain.linearRampToValueAtTime(gain, now + 0.005);
+      g1.gain.exponentialRampToValueAtTime(0.0001, tEnd);
+
+      const g2 = ctx.createGain();
+      g2.gain.setValueAtTime(0.0001, now);
+      g2.gain.linearRampToValueAtTime(gain * 0.26, now + 0.003);
+      g2.gain.exponentialRampToValueAtTime(0.0001, now + Math.min(0.11, dur * 0.55));
+
+      o1.connect(lp);
+      lp.connect(g1);
+      o2.connect(g2);
+      g1.connect(ctx.destination);
+      g2.connect(ctx.destination);
+
+      o1.start(now);
+      o2.start(now);
+      o1.stop(tEnd + 0.02);
+      o2.stop(tEnd + 0.02);
+    } catch {}
+  });
+}
+
+// Đá cổ Moria / Khối đá Minas Tirith trầm chắc
+function playLotrStoneClick(pitch = 1.0, delay = 0, gain = 0.13) {
+  if (!isSoundOn()) return;
+  playModalResonance({
+    delay,
+    f1: 215 * pitch,
+    f2: 112 * pitch,
+    bodyDur: 0.036,
+    gain,
+    wave: "sine",
+    noiseDur: 0.018,
+    decayPow: 3.0,
+    seed: 0x4c4f5452,
+    modes: [
+      { freq: 860 * pitch, q: 4.5, amp: 0.85 },
+      { freq: 1840 * pitch, q: 5.5, amp: 0.42 },
+    ],
+  });
+}
+
+// Tù và Gondor / Kèn đồng Trung Địa (Horn of Gondor — ấm, vang hùng tráng)
+function playLotrHornNote(freq = 220, dur = 0.32, gain = 0.078, delay = 0) {
+  if (!isSoundOn()) return;
+  runWithAudioCtx((ctx) => {
+    try {
+      const now = ctx.currentTime + delay;
+      const tEnd = now + dur;
+      const o1 = ctx.createOscillator();
+      const o2 = ctx.createOscillator();
+      o1.type = "sawtooth";
+      o2.type = "triangle";
+      o1.frequency.setValueAtTime(freq * 0.985, now);
+      o1.frequency.exponentialRampToValueAtTime(freq, now + 0.04);
+      o2.frequency.setValueAtTime(freq * 0.5, now);
+
+      const lp = ctx.createBiquadFilter();
+      lp.type = "lowpass";
+      lp.frequency.setValueAtTime(620, now);
+      lp.frequency.linearRampToValueAtTime(1420, now + Math.min(0.08, dur * 0.35));
+      lp.frequency.exponentialRampToValueAtTime(520, tEnd);
+      lp.Q.value = 1.6;
+
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(0.0001, now);
+      g.gain.linearRampToValueAtTime(gain, now + 0.038);
+      g.gain.setValueAtTime(gain * 0.84, now + dur * 0.68);
+      g.gain.exponentialRampToValueAtTime(0.0001, tEnd);
+
+      const gSub = ctx.createGain();
+      gSub.gain.value = 0.35;
+
+      o1.connect(lp);
+      o2.connect(gSub);
+      gSub.connect(lp);
+      lp.connect(g);
+      g.connect(ctx.destination);
+
+      o1.start(now);
+      o2.start(now);
+      o1.stop(tEnd + 0.025);
+      o2.stop(tEnd + 0.025);
+    } catch {}
+  });
+}
+
+// Tiếng trống trận Moria / Mordor (Deep War Drum)
+function playLotrDrumThud(freq = 92, dur = 0.16, gain = 0.14, delay = 0) {
+  if (!isSoundOn()) return;
+  runWithAudioCtx((ctx) => {
+    try {
+      const now = ctx.currentTime + delay;
+      const tEnd = now + dur;
+      const osc = ctx.createOscillator();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(freq, now);
+      osc.frequency.exponentialRampToValueAtTime(Math.max(36, freq * 0.48), tEnd);
+
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(0.0001, now);
+      g.gain.linearRampToValueAtTime(gain, now + 0.006);
+      g.gain.exponentialRampToValueAtTime(0.0001, tEnd);
+
+      osc.connect(g);
+      g.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(tEnd + 0.02);
+    } catch {}
+  });
+}
+
+// Tiếng sáo trúc / tin-whistle Shire êm dịu (cho Hobbit: Frodo, Bilbo, Samwise)
+function playLotrShireFlute(f1 = 587.33, f2 = 659.25, dur = 0.22, gain = 0.075, delay = 0) {
+  if (!isCatSoundOn()) return;
+  runWithAudioCtx((ctx) => {
+    try {
+      const now = ctx.currentTime + delay;
+      const tMid = now + dur * 0.45;
+      const tEnd = now + dur;
+      const osc = ctx.createOscillator();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(f1, now);
+      osc.frequency.exponentialRampToValueAtTime(Math.max(220, f2), tMid);
+      osc.frequency.exponentialRampToValueAtTime(Math.max(200, f2 * 0.99), tEnd);
+
+      const vib = ctx.createOscillator();
+      const vibG = ctx.createGain();
+      vib.frequency.value = 5.6;
+      vibG.gain.value = 5.5;
+      vib.connect(vibG);
+      vibG.connect(osc.frequency);
+
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(0.0001, now);
+      g.gain.linearRampToValueAtTime(gain, now + 0.032);
+      g.gain.setValueAtTime(gain * 0.85, now + dur * 0.7);
+      g.gain.exponentialRampToValueAtTime(0.0001, tEnd);
+
+      osc.connect(g);
+      g.connect(ctx.destination);
+      osc.start(now);
+      vib.start(now);
+      osc.stop(tEnd + 0.02);
+      vib.stop(tEnd + 0.02);
+    } catch {}
+  });
+}
+
+// Âm thanh đặc trưng từng nhân vật Trung Địa (không đè tiếng, chuẩn chất phim)
+let _lotrVoiceCycle = 0;
+function playLotrCharVoice(charId = "", mood = "normal") {
+  if (!isCatSoundOn()) return;
+  const realm = getLotrAudioRealm();
+  let cid = charId || "";
+  if (!cid) {
+    cid = realm === "minas" ? "aragorn" : realm === "rivendell" ? "legolas" : realm === "mordor" ? "witchking" : "frodo";
+  }
+  const cyc = _lotrVoiceCycle++;
+
+  if (cid === "frodo") {
+    // Frodo: tiếng sáo Shire nhẹ + lấp lánh kiếm Sting xanh lam!
+    if (mood === "happy" || mood === "celebrate") {
+      playLotrShireFlute(587.33, 783.99, 0.2, 0.072, 0);
+      playCleanChime(1174.66, 0.22, 0.055, 0.14, 2.0);
+    } else if (mood === "pout" || mood === "sad" || mood === "tired") {
+      playLotrShireFlute(523.25, 440.0, 0.28, 0.068, 0);
+    } else if (mood === "question") {
+      playLotrShireFlute(493.88, 659.25, 0.22, 0.07, 0);
+      playCleanChime(1318.5, 0.16, 0.045, 0.12, 2.5);
+    } else {
+      const notes = [[587.33, 659.25], [659.25, 783.99], [523.25, 587.33]];
+      const [a, b] = notes[cyc % notes.length];
+      playLotrShireFlute(a, b, 0.22, 0.072, 0);
+      playCleanChime(b * 2, 0.15, 0.036, 0.1, 2.0);
+    }
+    return;
+  }
+
+  if (cid === "bilbo") {
+    // Bilbo Baggins: ấm cúng sáo Shire + lách tách đồng vàng Erebor
+    if (mood === "happy" || mood === "open" || mood === "celebrate") {
+      playLotrShireFlute(523.25, 659.25, 0.18, 0.072, 0);
+      playLotrShireFlute(659.25, 783.99, 0.22, 0.074, 0.15);
+    } else if (mood === "sleepy" || mood === "snuggle") {
+      playLotrShireFlute(493.88, 392.0, 0.34, 0.064, 0);
+    } else if (mood === "effort") {
+      playLotrStoneClick(0.88, 0, 0.1);
+      playLotrShireFlute(440, 392, 0.24, 0.062, 0.05);
+    } else {
+      playLotrShireFlute(523.25, 587.33, 0.2, 0.07, 0);
+      playLotrHarpPluck(783.99, 0.2, 0.055, 0.12);
+    }
+    return;
+  }
+
+  if (cid === "sam") {
+    // Samwise Gamgee: tiếng chảo gang "boong" vui tai + nốt sáo ấm áp
+    playModalResonance({
+      f1: 320, f2: 280, bodyDur: 0.09, gain: 0.11, wave: "triangle",
+      noiseDur: 0.015, seed: 0x53414d01,
+      modes: [{ freq: 940, q: 7.5, amp: 0.9 }, { freq: 1780, q: 8.5, amp: 0.52 }],
+    });
+    playLotrShireFlute(440, mood === "sad" ? 392 : 523.25, 0.22, 0.068, 0.07);
+    return;
+  }
+
+  if (cid === "gollum") {
+    // Gollum: tiếng rít khàn "Precious..." nhẹ + leng keng Nhẫn Chúa!
+    playPaperBrush(2150, 0.15, 0.048, 0, 0x474f4c01);
+    playCatMeowVoice({ delay: 0.03, fStart: 540, fPeak: 680, fEnd: 420, dur: 0.26, peakAt: 0.34, breathy: true, vibHz: 18, vibDepth: 18, gain: 0.088 });
+    playCleanChime(1760, 0.24, 0.042, 0.16, 2.75);
+    return;
+  }
+
+  if (cid === "legolas") {
+    // Legolas: tiếng dây cung Tiên bật sắc + hợp âm đàn hạc Rivendell
+    playLotrHarpPluck(659.25, 0.18, 0.076, 0);
+    playLotrHarpPluck(880.0, 0.22, 0.072, 0.065);
+    playLotrHarpPluck(1174.66, 0.28, 0.064, 0.13);
+    return;
+  }
+
+  if (cid === "aragorn") {
+    // Aragorn / Elessar: tiếng rút kiếm Andúril + quãng 5 Tù và Gondor hào hùng
+    playCleanChime(1480, 0.16, 0.046, 0, 2.6);
+    if (mood === "happy" || mood === "celebrate") {
+      playLotrHornNote(220.0, 0.22, 0.072, 0.04);
+      playLotrHornNote(329.63, 0.34, 0.078, 0.2);
+    } else {
+      playLotrHornNote(246.94, 0.28, 0.072, 0.05);
+    }
+    return;
+  }
+
+  if (cid === "gandalf" || cid === "gandalfWhite") {
+    // Gandalf Xám / Trắng: tiếng gõ gậy gỗ/pha lê uy nghiêm + chuông phép Istari
+    playLotrStoneClick(cid === "gandalfWhite" ? 1.18 : 0.92, 0, 0.11);
+    playLotrHarpPluck(cid === "gandalfWhite" ? 587.33 : 440.0, 0.28, 0.074, 0.06);
+    playCleanChime(cid === "gandalfWhite" ? 1174.66 : 880.0, 0.26, 0.055, 0.14, 2.0);
+    return;
+  }
+
+  if (cid === "balrog" || cid === "witchking") {
+    // Balrog / Witch-king: trống lửa trầm + tiếng rít lưỡi dao Morgul / roi lửa!
+    playLotrDrumThud(cid === "balrog" ? 78 : 88, 0.22, 0.14, 0);
+    playPaperBrush(cid === "balrog" ? 780 : 1950, 0.18, 0.055, 0.04, 0x4d4f5201);
+    playLotrHornNote(cid === "balrog" ? 130.81 : 164.81, 0.32, 0.074, 0.06);
+    return;
+  }
+
+  playLotrHarpPluck(523.25, 0.24, 0.074, 0);
+  playLotrHarpPluck(659.25, 0.26, 0.068, 0.09);
+}
+
 function getSectionVoice(sectionKey) {
   return FIXED_SOUND_MAP[sectionKey] || "marble";
 }
@@ -3483,6 +3774,10 @@ const SFX = {
     const v = getSectionVoice("book");
     if (v === "off") return;
     markSfx();
+    if (isLotrAudioActive()) {
+      playLotrStoneClick(1.04, 0, 0.12);
+      return;
+    }
     playVoiceStrike(v, 1.0, 0, 0.92);
   },
 
@@ -3492,6 +3787,12 @@ const SFX = {
     markSfx();
     const t = Math.max(2, Number(total) || 4);
     const ratio = Math.max(0, Math.min(1, idx / (t - 1)));
+    if (isLotrAudioActive()) {
+      const scale = [392.0, 440.0, 523.25, 587.33, 659.25, 783.99];
+      const f = scale[Math.min(scale.length - 1, Math.round(ratio * (scale.length - 1)))];
+      playLotrHarpPluck(f, 0.24, 0.078, 0);
+      return;
+    }
     const pitch = 0.94 + ratio * 0.30;
     playVoiceStrike("console", pitch, 0, 0.92);
   },
@@ -3501,6 +3802,10 @@ const SFX = {
     const v = getSectionVoice("filter");
     if (v === "off") return;
     markSfx();
+    if (isLotrAudioActive()) {
+      playLotrStoneClick(1.22, 0, 0.11);
+      return;
+    }
     playVoiceStrike(v, 1.26, 0, 0.86);
   },
 
@@ -3509,6 +3814,24 @@ const SFX = {
     const v = getSectionVoice("tabs");
     if (v === "off") return;
     markSfx();
+    if (isLotrAudioActive()) {
+      if (tabName === "books") {
+        playPaperBrush(880, 0.05, 0.04, 0, 0x4c01);
+        playLotrHarpPluck(392.0, 0.26, 0.076, 0.01);
+      } else if (tabName === "merch") {
+        playLotrHarpPluck(523.25, 0.24, 0.072, 0);
+        playCleanChime(1046.5, 0.18, 0.052, 0.05, 2.0);
+      } else if (tabName === "news") {
+        playPaperBrush(1420, 0.06, 0.045, 0, 0x4c02);
+        playLotrHarpPluck(587.33, 0.24, 0.074, 0.015);
+      } else if (tabName === "spending") {
+        playLotrStoneClick(1.12, 0, 0.11);
+        playLotrHornNote(261.63, 0.22, 0.064, 0.02);
+      } else {
+        playLotrHarpPluck(440.0, 0.22, 0.072, 0);
+      }
+      return;
+    }
     if (tabName === "books") {
       // Tủ sách: trầm ấm chắc tay (bìa sách)
       playPaperBrush(920, 0.045, 0.036, 0, 0x3101);
@@ -3535,6 +3858,12 @@ const SFX = {
     const v = getSectionVoice("book");
     if (v === "off") return;
     markSfx();
+    if (isLotrAudioActive()) {
+      playPaperBrush(960, 0.05, 0.04, 0, 0x4c03);
+      playLotrHarpPluck(440.0, 0.22, 0.07, 0);
+      playLotrHarpPluck(587.33, 0.26, 0.072, 0.055);
+      return;
+    }
     playVoiceStrike(v, 0.92, 0, 0.9);
     playVoiceStrike(v, 1.2, 0.042, 0.85);
   },
@@ -3591,6 +3920,13 @@ const SFX = {
     const v = getSectionVoice("save");
     if (v === "off") return;
     markSfx();
+    if (isLotrAudioActive()) {
+      playLotrHarpPluck(392.0, 0.22, 0.07, 0);
+      playLotrHarpPluck(523.25, 0.26, 0.076, 0.06);
+      playLotrHornNote(261.63, 0.30, 0.066, 0.04);
+      playLotrHarpPluck(783.99, 0.36, 0.072, 0.13);
+      return;
+    }
     playVoiceStrike(v, 0.96, 0, 0.95);
     playVoiceStrike(v, 1.26, 0.055, 0.88);
     playCleanChime(523.25, 0.12, 0.07, 0.045, 2.0);
@@ -3602,6 +3938,11 @@ const SFX = {
     const v = getSectionVoice("del");
     if (v === "off") return;
     markSfx();
+    if (isLotrAudioActive()) {
+      playLotrDrumThud(96, 0.14, 0.13, 0);
+      playLotrDrumThud(68, 0.18, 0.14, 0.075);
+      return;
+    }
     playVoiceStrike(v, 0.95, 0, 1.0);
     playVoiceStrike(v, 0.68, 0.056, 1.05);
   },
@@ -3757,6 +4098,12 @@ const SFX = {
       playChiikawaCharSound(charId || "chiikawa", mood);
       return;
     }
+    if (isLotrAudioActive()) {
+      const lotrMap = { chiikawa: "frodo", hachiware: "gandalf", usagi: "bilbo", momonga: "", anoko: "frodo" };
+      const mapped = charId && lotrMap.hasOwnProperty(charId) ? lotrMap[charId] : charId;
+      playLotrCharVoice(mapped, mood);
+      return;
+    }
     if (mood === "happy" || mood === "celebrate") {
       playCatMeowVoice({ fStart: 720, fPeak: 1160, fEnd: 920, dur: 0.24, peakAt: 0.45, gain: 0.12 });
       playCatMeowVoice({ delay: 0.22, fStart: 800, fPeak: 1280, fEnd: 1000, dur: 0.3, peakAt: 0.42, gain: 0.125 });
@@ -3822,6 +4169,12 @@ const SFX = {
       playChiikawaCharPurr(charId || "chiikawa", duration);
       return;
     }
+    if (isLotrAudioActive()) {
+      playLotrHarpPluck(329.63, 0.28, 0.055, 0);
+      playLotrHarpPluck(392.0, 0.30, 0.052, 0.16);
+      playLotrHarpPluck(493.88, 0.34, 0.048, 0.32);
+      return;
+    }
     playCatPurrVoice(duration, 0);
   },
   catWake(charId = "") {
@@ -3832,6 +4185,10 @@ const SFX = {
     markSfx();
     if (isChiikawaAudioActive()) {
       playChiikawaCharSound(charId || "chiikawa", "tired");
+      return;
+    }
+    if (isLotrAudioActive()) {
+      playLotrCharVoice("", "tired");
       return;
     }
     const v = this._catTiredIdx++ % 2;
@@ -3851,6 +4208,12 @@ const SFX = {
       playCleanChime(1568.0, 0.14, 0.042, 0.30, 2.0);
       return;
     }
+    if (isLotrAudioActive()) {
+      playLotrCharVoice("bilbo", "happy");
+      playCleanChime(1318.5, 0.14, 0.055, 0.12, 2.0);
+      playCleanChime(1760.0, 0.2, 0.06, 0.20, 2.0);
+      return;
+    }
     playCatMeowVoice({ fStart: 700, fPeak: 1140, fEnd: 860, dur: 0.3, peakAt: 0.42, gain: 0.12 });
     playCleanChime(1318.5, 0.12, 0.06, 0.14, 2.0);
     playCleanChime(1760.0, 0.18, 0.065, 0.21, 2.0);
@@ -3861,6 +4224,14 @@ const SFX = {
     if (isChiikawaAudioActive()) {
       playChiikawaCharSound("momonga", "open");
       playCleanChime(1568.0, 0.15, 0.036, 0.32, 2.4);
+      return;
+    }
+    if (isLotrAudioActive()) {
+      const r = getLotrAudioRealm();
+      const cabChar = r === "minas" ? "gandalfWhite" : r === "rivendell" ? "gandalf" : r === "mordor" ? "balrog" : "bilbo";
+      playLotrStoneClick(0.92, 0, 0.12);
+      playLotrCharVoice(cabChar, "open");
+      playCleanChime(1174.66, 0.22, 0.045, 0.16, 2.0);
       return;
     }
     playCatMeowVoice({ fStart: 680, fPeak: 1140, fEnd: 880, dur: 0.3, peakAt: 0.44, gain: 0.12 });
@@ -3874,6 +4245,11 @@ const SFX = {
       playChiikawaCharSound("momonga", "snuggle");
       return;
     }
+    if (isLotrAudioActive()) {
+      playLotrStoneClick(0.76, 0, 0.14);
+      playLotrDrumThud(86, 0.15, 0.11, 0.04);
+      return;
+    }
     playVoiceStrike("marble", 0.78, 0, 0.72);
     playPaperBrush(660, 0.22, 0.05, 0.05, 0x7719);
     playCatMeowVoice({ delay: 0.09, fStart: 600, fPeak: 680, fEnd: 490, dur: 0.44, peakAt: 0.22, breathy: true, gain: 0.105 });
@@ -3881,6 +4257,10 @@ const SFX = {
   catKeyTap() {
     if (!isCatSoundOn()) return;
     markSfx();
+    if (isLotrAudioActive()) {
+      playLotrCharVoice(getLotrAudioRealm() === "minas" ? "gandalfWhite" : "gandalf", "happy");
+      return;
+    }
     playVoiceStrike("tactile", 1.32, 0, 0.6);
     playVoiceStrike("tactile", 1.44, 0.055, 0.55);
     if (isChiikawaAudioActive()) {
@@ -3902,6 +4282,11 @@ const SFX = {
       playChiikawaCharSound("momonga", "knock");
       return;
     }
+    if (isLotrAudioActive()) {
+      playLotrStoneClick(1.28, 0, 0.12);
+      playLotrStoneClick(1.40, 0.09, 0.10);
+      return;
+    }
     playVoiceStrike("marble", 1.55, 0, 0.44);
     playVoiceStrike("marble", 1.68, 0.085, 0.40);
     playCatMeowVoice({ delay: 0.14, fStart: 640, fPeak: 1140, fEnd: 940, dur: 0.22, peakAt: 0.54, gain: 0.105 });
@@ -3911,6 +4296,12 @@ const SFX = {
     markSfx();
     if (isChiikawaAudioActive()) {
       playChiikawaCharSound("momonga", "dizzy");
+      return;
+    }
+    if (isLotrAudioActive()) {
+      playLotrHarpPluck(587.33, 0.15, 0.065, 0);
+      playLotrHarpPluck(493.88, 0.16, 0.062, 0.08);
+      playLotrHarpPluck(392.0, 0.22, 0.06, 0.16);
       return;
     }
     playCatMeowVoice({ fStart: 540, fPeak: 760, fEnd: 450, dur: 0.36, peakAt: 0.36, breathy: true, gain: 0.09 });
@@ -4341,11 +4732,12 @@ const SURFACE_THEME_PALETTES = {
     ],
   },
   lotr: {
-    groupLabel: "Vùng đất (Lord of the Rings)",
+    groupLabel: "4 Vùng đất (Lord of the Rings)",
     items: [
       { id: "light", label: "The Shire", bg: "#ECE6D4", dot: "#2C6E44", ink: "#1E2820", dark: false },
-      { id: "dark", label: "Mordor", bg: "#0D0A09", dot: "#E47A26", ink: "#FFCB6B", dark: true },
+      { id: "ice", label: "Minas Tirith", bg: "#EEF1F5", dot: "#4A6A8F", ink: "#182230", dark: false },
       { id: "midnight", label: "Rivendell", bg: "#060D1A", dot: "#8BC2F5", ink: "#ECF4FD", dark: true },
+      { id: "dark", label: "Mordor", bg: "#0D0A09", dot: "#E47A26", ink: "#FFCB6B", dark: true },
     ],
   },
   chiikawa: {
@@ -5696,4 +6088,4 @@ function addBatchVolumesToSection(section, { from, to, priceMode, coverInput, pa
   }
   return count;
 }
-/* tusach-core-v97 */
+/* tusach-core-v98 */
