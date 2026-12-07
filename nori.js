@@ -3400,8 +3400,8 @@ function drawNoriLotrRingShape(ctx, outlineCol, clock = 0, isDropped = false) {
 
   // 4. Nét chữ lửa Tengwar phát sáng dọc mặt trước Chiếc Nhẫn (rực cháy nhất ở Mordor / Đèn bàn!)
   ctx.strokeStyle = lp.runeGlow;
-  ctx.lineWidth = lp.isDark ? 1.15 : 0.85;
-  ctx.globalAlpha = lp.isDark ? (0.72 + 0.28 * pulse) : (0.45 + 0.30 * pulse);
+  ctx.lineWidth = lp.isDark ? 1.22 : 0.92;
+  ctx.globalAlpha = lp.isDark ? (0.78 + 0.22 * pulse) : (0.52 + 0.32 * pulse);
   ctx.beginPath();
   ctx.moveTo(-4.8, -0.3); ctx.quadraticCurveTo(-3.4, 0.8, -2.2, 0.2);
   ctx.moveTo(-1.1, 0.9); ctx.quadraticCurveTo(0.1, 1.5, 1.3, 0.8);
@@ -9450,4 +9450,4 @@ resizeCatCanvas();
 nori.x = getGroupCenterX(filters.bookGroup || "all");
 nori.targetX = nori.x;
 ensureCatLoop();
-/* tusach-nori-v96 */
+/* tusach-nori-v97 */

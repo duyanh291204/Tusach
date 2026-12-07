@@ -727,6 +727,30 @@ function buildCabinetStaticBgUrl(themeId, stageW, stageH, surfaceId) {
         ctx.moveTo(sx, sy - 3); ctx.lineTo(sx, sy + 3);
         ctx.stroke();
       }
+      // Trăng lưỡi liềm bạc Rivendell / Lothlórien lơ lửng trên bầu trời sao
+      const moonX = cx + Math.min(w * 0.16, 62);
+      const moonY = fy * 0.19;
+      const moonHalo = ctx.createRadialGradient(moonX, moonY, 2, moonX, moonY, 26);
+      moonHalo.addColorStop(0, "rgba(235, 248, 255, 0.42)");
+      moonHalo.addColorStop(0.5, "rgba(154, 212, 255, 0.14)");
+      moonHalo.addColorStop(1, "rgba(154, 212, 255, 0)");
+      ctx.fillStyle = moonHalo;
+      ctx.beginPath();
+      ctx.arc(moonX, moonY, 26, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.save();
+      ctx.translate(moonX, moonY);
+      ctx.rotate(-0.38);
+      ctx.fillStyle = "#F0F8FF";
+      ctx.beginPath();
+      ctx.arc(0, 0, 7.2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = pal.sky1;
+      ctx.beginPath();
+      ctx.arc(3.1, -1.6, 6.2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
     } else if (isDark) {
       [
         { x: cx - w * 0.14, y: fy * 0.16, r: w * 0.26, a: 0.52 },
@@ -741,13 +765,44 @@ function buildCabinetStaticBgUrl(themeId, stageW, stageH, surfaceId) {
         ctx.fillRect(0, 0, w, fy * 0.56);
       });
     } else {
-      // Dải mây hoàng hôn ngang mảnh nhẹ kiểu poster tranh in cổ điển
-      ctx.fillStyle = "rgba(246, 238, 206, 0.24)";
+      // Dải mây hoàng hôn ngang mảnh nhẹ & tia nắng chiều hắt qua khe hẻm Anduin
+      ctx.fillStyle = "rgba(246, 238, 206, 0.26)";
       ctx.beginPath();
       ctx.ellipse(cx + w * 0.04, fy * 0.56, w * 0.32, 12, -0.03, 0, Math.PI * 2);
       ctx.ellipse(cx - w * 0.08, fy * 0.44, w * 0.22, 8, 0.02, 0, Math.PI * 2);
       ctx.fill();
     }
+
+    // Luồng tia sáng điện ảnh (Volumetric Sunbeams / Firelight Shafts) xuyên xuống hẻm sông Anduin!
+    ctx.save();
+    [-0.12, 0.02, 0.14].forEach((off, bIdx) => {
+      const topX = cx + w * off;
+      const botX = cx + w * (off * 1.9 + 0.04);
+      const halfW = (bIdx === 1 ? 26 : 16) * (w > 540 ? 1.4 : 1);
+      const beamG = ctx.createLinearGradient(topX, fy * 0.12, botX, fy);
+      if (isDark) {
+        beamG.addColorStop(0, "rgba(255, 118, 36, 0)");
+        beamG.addColorStop(0.45, "rgba(255, 128, 44, 0.08)");
+        beamG.addColorStop(1, "rgba(255, 166, 72, 0.18)");
+      } else if (isMid) {
+        beamG.addColorStop(0, "rgba(180, 224, 255, 0)");
+        beamG.addColorStop(0.45, "rgba(196, 232, 255, 0.07)");
+        beamG.addColorStop(1, "rgba(222, 244, 255, 0.15)");
+      } else {
+        beamG.addColorStop(0, "rgba(255, 246, 206, 0)");
+        beamG.addColorStop(0.45, "rgba(255, 244, 198, 0.11)");
+        beamG.addColorStop(1, "rgba(255, 248, 214, 0.24)");
+      }
+      ctx.fillStyle = beamG;
+      ctx.beginPath();
+      ctx.moveTo(topX - halfW * 0.35, fy * 0.12);
+      ctx.lineTo(topX + halfW * 0.35, fy * 0.12);
+      ctx.lineTo(botX + halfW, fy);
+      ctx.lineTo(botX - halfW, fy);
+      ctx.closePath();
+      ctx.fill();
+    });
+    ctx.restore();
 
     // 2. DÃY NÚI MỜ SƯƠNG PHÍA XA TRONG KHE HẺM (HOẶC MOUNT DOOM Ở MORDOR)
     if (isDark) {
@@ -785,13 +840,35 @@ function buildCabinetStaticBgUrl(themeId, stageW, stageH, surfaceId) {
       ctx.closePath();
       ctx.fill();
 
-      const craterG = ctx.createRadialGradient(cx + 1, peakY + 2, 2, cx + 1, peakY + 2, 24);
-      craterG.addColorStop(0, "rgba(255, 248, 196, 0.96)");
-      craterG.addColorStop(0.32, "rgba(255, 138, 42, 0.78)");
+      const craterG = ctx.createRadialGradient(cx + 1, peakY + 2, 2, cx + 1, peakY + 2, 28);
+      craterG.addColorStop(0, "rgba(255, 248, 196, 0.98)");
+      craterG.addColorStop(0.32, "rgba(255, 138, 42, 0.82)");
+      craterG.addColorStop(0.68, "rgba(228, 64, 16, 0.30)");
       craterG.addColorStop(1, "rgba(228, 64, 16, 0)");
       ctx.fillStyle = craterG;
       ctx.beginPath();
-      ctx.arc(cx + 1, peakY + 2, 24, 0, Math.PI * 2);
+      ctx.arc(cx + 1, peakY + 2, 28, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Con Mắt Rực Lửa (Eye of Sauron) thu nhỏ lơ lửng trên đỉnh Barad-dûr phía xa
+      const eyeY = peakY - 18;
+      const eyeGlow = ctx.createRadialGradient(cx, eyeY, 1, cx, eyeY, 16);
+      eyeGlow.addColorStop(0, "rgba(255, 232, 132, 0.92)");
+      eyeGlow.addColorStop(0.45, "rgba(255, 98, 22, 0.45)");
+      eyeGlow.addColorStop(1, "rgba(255, 64, 12, 0)");
+      ctx.fillStyle = eyeGlow;
+      ctx.beginPath();
+      ctx.ellipse(cx, eyeY, 16, 9, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#FF9A2E";
+      ctx.beginPath();
+      ctx.moveTo(cx - 7.5, eyeY);
+      ctx.quadraticCurveTo(cx, eyeY - 4.4, cx + 7.5, eyeY);
+      ctx.quadraticCurveTo(cx, eyeY + 4.4, cx - 7.5, eyeY);
+      ctx.fill();
+      ctx.fillStyle = "#160705";
+      ctx.beginPath();
+      ctx.ellipse(cx, eyeY, 1.05, 3.3, 0, 0, Math.PI * 2);
       ctx.fill();
 
       ctx.lineCap = "round";
@@ -1461,7 +1538,23 @@ function buildCabinetStaticBgUrl(themeId, stageW, stageH, surfaceId) {
       ctx.quadraticCurveTo(0, 0.2, -9, -1.2);
       ctx.closePath();
       ctx.fill();
-      // 3 bóng người ngồi trong thuyền
+      // Mũi thuyền thiên nga Tiên tộc Lothlórien uốn cong thanh thoát
+      ctx.strokeStyle = pal.vInk;
+      ctx.lineWidth = 1.35;
+      ctx.beginPath();
+      ctx.moveTo(-8.5, -1.0);
+      ctx.quadraticCurveTo(-11.2, -3.8, -9.6, -5.6);
+      ctx.stroke();
+      // Đèn lồng sao Tiên tộc nhỏ tỏa sáng ấm ở mũi thuyền
+      const lantG = ctx.createRadialGradient(-9.6, -5.6, 0.3, -9.6, -5.6, 5.2);
+      lantG.addColorStop(0, isDark ? "rgba(255, 224, 130, 0.95)" : isMid ? "rgba(224, 246, 255, 0.95)" : "rgba(255, 248, 200, 0.95)");
+      lantG.addColorStop(1, "rgba(255, 240, 180, 0)");
+      ctx.fillStyle = lantG;
+      ctx.beginPath();
+      ctx.arc(-9.6, -5.6, 5.2, 0, Math.PI * 2);
+      ctx.fill();
+      // 3 bóng thành viên Hội Đồng Nhẫn ngồi trong thuyền
+      ctx.fillStyle = pal.vInk;
       ctx.beginPath();
       ctx.arc(-3.5, -2.5, 1.5, 0, Math.PI * 2);
       ctx.arc(0, -3.0, 1.6, 0, Math.PI * 2);
