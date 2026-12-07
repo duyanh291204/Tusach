@@ -1723,9 +1723,12 @@ function updateAndDrawCabinetCat(dt) {
     : 0;
   const earDroop = isPulling ? 0.35 : isDizzy ? 0.30 : isStartled ? -0.14 : isRunning ? 0.18 : watchEar;
 
+  const ckCabD = isMomongaCab && typeof getChiikawaRoundDims === "function"
+    ? getChiikawaRoundDims(rx, ry)
+    : { rx: rx * 0.78, ry: ry * 1.18 };
   const traceBody = () => {
     if (isMomongaCab && typeof traceChiikawaBody === "function") {
-      traceChiikawaBody(ctx, "momonga", rx * 0.96, ry * 1.02);
+      traceChiikawaBody(ctx, "momonga", ckCabD.rx, ckCabD.ry);
       return;
     }
     ctx.beginPath();
@@ -1740,7 +1743,7 @@ function updateAndDrawCabinetCat(dt) {
   const traceEar = (side) => {
     if (isMomongaCab && typeof traceChiikawaEar === "function") {
       const mTw = typeof getChiikawaEarTwitch === "function" ? getChiikawaEarTwitch("momonga", side, cabCat.clock) : 0;
-      traceChiikawaEar(ctx, "momonga", side, rx * 0.96, ry * 1.02, earDroop + mTw);
+      traceChiikawaEar(ctx, "momonga", side, ckCabD.rx, ckCabD.ry, earDroop + mTw);
       return;
     }
     const bx1 = side * rx * 0.2;
@@ -1782,14 +1785,15 @@ function updateAndDrawCabinetCat(dt) {
     if (isRunning) {
       const s1 = Math.sin(cabCat.gait) * 2.2;
       const s2 = Math.sin(cabCat.gait + Math.PI) * 2.2;
+      const pSc = isMomongaCab ? 0.74 : 1;
       [
-        { x: -9.2 + s1 * 0.55, y: -0.9 - Math.max(0, s1) * 0.8 },
-        { x: -4.4 + s2 * 0.55, y: -0.9 - Math.max(0, s2) * 0.8 },
-        { x: 4.4 + s1 * 0.55, y: -0.9 - Math.max(0, s1) * 0.8 },
-        { x: 9.2 + s2 * 0.55, y: -0.9 - Math.max(0, s2) * 0.8 },
+        { x: (-9.2 + s1 * 0.55) * pSc, y: -0.9 - Math.max(0, s1) * 0.8 },
+        { x: (-4.4 + s2 * 0.55) * pSc, y: -0.9 - Math.max(0, s2) * 0.8 },
+        { x: (4.4 + s1 * 0.55) * pSc, y: -0.9 - Math.max(0, s1) * 0.8 },
+        { x: (9.2 + s2 * 0.55) * pSc, y: -0.9 - Math.max(0, s2) * 0.8 },
       ].forEach((p) => {
         ctx.beginPath();
-        ctx.ellipse(p.x, p.y, 2.2, 2.7, 0, 0, Math.PI * 2);
+        ctx.ellipse(p.x, p.y, isMomongaCab ? 2.0 : 2.2, isMomongaCab ? 2.35 : 2.7, 0, 0, Math.PI * 2);
         apply();
       });
     } else if (isOpening) {
@@ -1824,21 +1828,21 @@ function updateAndDrawCabinetCat(dt) {
       ctx.ellipse(0, 0, Math.max(3.4, armLen * 0.5 - 1.5), 2.55, 0, 0, Math.PI * 2);
       apply();
       ctx.restore();
-      // Đủ 4 chân bước ghì nặng y hệt con mèo gốc
+      const pRx = isMomongaCab ? ckCabD.rx * 0.58 : rx * 0.62;
       for (let k = 0; k < 4; k++) {
         const frac = (k / 3) * 2 - 1;
         const ph = cabCat.gait + k * 1.45;
         const sx = isPulling ? Math.sin(ph) * 1.8 : 0;
         ctx.beginPath();
-        ctx.ellipse(frac * (rx * 0.62) + sx, 0.35, 2.25, 2.75, 0, 0, Math.PI * 2);
+        ctx.ellipse(frac * pRx + sx, 0.35, isMomongaCab ? 2.0 : 2.25, isMomongaCab ? 2.35 : 2.75, 0, 0, Math.PI * 2);
         apply();
       }
     } else {
-      // ĐỨNG ĐỦ 4 CHÂN Y HỆT CON MÈO GỐC Ở TỦ SÁCH!
+      const pRx = isMomongaCab ? ckCabD.rx * 0.58 : rx * 0.62;
       for (let k = 0; k < 4; k++) {
         const frac = (k / 3) * 2 - 1;
         ctx.beginPath();
-        ctx.ellipse(frac * (rx * 0.62), 0.35, 2.25, 2.75, 0, 0, Math.PI * 2);
+        ctx.ellipse(frac * pRx, 0.35, isMomongaCab ? 2.0 : 2.25, isMomongaCab ? 2.35 : 2.75, 0, 0, Math.PI * 2);
         apply();
       }
       // Tay lau kính lúc tủ đóng (tự xoay trái/phải & tầm cao/thấp theo vị trí ngẫu nhiên)
@@ -1874,42 +1878,29 @@ function updateAndDrawCabinetCat(dt) {
         apply();
         ctx.restore();
       }
-      // Momonga "Hãy khen ta đi!" (Tập 25 & 118): 2 bàn tay nhỏ cong úp sát 2 bên má làm nũng!
+      // Momonga "Hãy khen ta đi!" (Tập 25 & 118): đúng 1 đôi tay nhỏ cong úp sát 2 bên má làm nũng!
       if (isMomongaCab && cabCat.phase === "sit" && !isDizzy && cabCat.watchMix < 0.18 && cabCat.mood === "cuteBeg") {
-        const begBob = Math.sin(cabCat.clock * 12) * 0.85;
-        [-1, 1].forEach((side) => {
+        const flut = Math.sin(cabCat.clock * 14) * 0.85;
+        [-1, 1].forEach((s) => {
           ctx.save();
-          ctx.translate(side * (rx * 0.44), -ry * 0.78 + begBob);
-          ctx.rotate(side * -0.45);
+          ctx.translate(s * ckCabD.rx * 0.84, -ckCabD.ry * 0.80 + (s < 0 ? flut : -flut));
+          ctx.rotate(s * -0.50);
           ctx.beginPath();
-          ctx.ellipse(0, 0, 2.35, 3.4, 0, 0, Math.PI * 2);
+          ctx.ellipse(0, 0, 2.2, 3.3, 0, 0, Math.PI * 2);
           apply();
           ctx.restore();
         });
       }
       // Momonga ăn vạ ("Iya da!"): giơ 2 tay đập nhịp bành bạch!
       if (isMomongaCab && cabCat.phase === "sit" && !isDizzy && cabCat.watchMix < 0.18 && cabCat.mood === "tantrum") {
-        const flail = Math.sin(cabCat.clock * 26) * 2.2;
+        const flail = Math.sin(cabCat.clock * 26) * 2.0;
         [-1, 1].forEach((side) => {
           ctx.beginPath();
-          ctx.moveTo(side * rx * 0.74, -ry * 0.56);
-          ctx.quadraticCurveTo(side * rx * 1.24, -ry * 0.96 + side * flail, side * rx * 1.02, -ry * 1.24 + side * flail);
-          ctx.quadraticCurveTo(side * rx * 0.78, -ry * 1.02 + side * flail, side * rx * 0.66, -ry * 0.68);
+          ctx.moveTo(side * ckCabD.rx * 0.78, -ckCabD.ry * 0.56);
+          ctx.quadraticCurveTo(side * ckCabD.rx * 1.28, -ckCabD.ry * 0.94 + side * flail, side * ckCabD.rx * 1.06, -ckCabD.ry * 1.20 + side * flail);
+          ctx.quadraticCurveTo(side * ckCabD.rx * 0.82, -ckCabD.ry * 0.98 + side * flail, side * ckCabD.rx * 0.70, -ckCabD.ry * 0.68);
           ctx.closePath();
           apply();
-        });
-      }
-      // Momonga giơ 2 cục tay tròn sát má kiểu làm nũng "burikko" ("Khen ta đi!" Tập 25/68/118)
-      if (isMomongaCab && cabCat.phase === "sit" && !isDizzy && cabCat.watchMix < 0.18 && cabCat.mood === "cuteBeg") {
-        const flut = Math.sin(cabCat.clock * 14) * 0.9;
-        [-1, 1].forEach((s) => {
-          ctx.save();
-          ctx.translate(s * rx * 0.78, -ry * 0.86 + (s < 0 ? flut : -flut));
-          ctx.rotate(s * -0.52);
-          ctx.beginPath();
-          ctx.ellipse(0, 0, 2.35, 3.6, 0, 0, Math.PI * 2);
-          apply();
-          ctx.restore();
         });
       }
       // Giơ 2 tay vẫy vui vẻ / tung tim y hệt mèo kệ sách!
@@ -2046,7 +2037,7 @@ function updateAndDrawCabinetCat(dt) {
 
   if (isMomongaCab && !isOpening && !isWiping && typeof drawChiikawaBackLayer === "function") {
     const tailClk = (cabCat.mood === "cuteBeg" || cabCat.mood === "tantrum") ? cabCat.clock * 2.7 : cabCat.clock;
-    drawChiikawaBackLayer(ctx, "momonga", rx * 0.96, ry * 1.02, outlineCol, tailClk, cabCat.dir || 1, false);
+    drawChiikawaBackLayer(ctx, "momonga", ckCabD.rx, ckCabD.ry, outlineCol, tailClk, cabCat.dir || 1, false);
   }
   if (lotrCabRole && typeof drawNoriLotrBackProp === "function") {
     drawNoriLotrBackProp(ctx, lotrCabRole, rx, ry, outlineCol, cabCat.clock, cabCat.dir || 1, isOpening || isWiping);
@@ -2054,7 +2045,7 @@ function updateAndDrawCabinetCat(dt) {
   paintPass("outline");
   paintPass("fill");
   if (isMomongaCab && typeof paintChiikawaMochiShading === "function") {
-    paintChiikawaMochiShading(ctx, "momonga", rx * 0.96, ry * 1.02);
+    paintChiikawaMochiShading(ctx, "momonga", ckCabD.rx, ckCabD.ry);
   }
 
   // 2 trái tim nhỏ trên 2 tay khi tung tim ("love") y hệt mèo kệ sách!
@@ -2087,7 +2078,7 @@ function updateAndDrawCabinetCat(dt) {
     }
     // Quay lưng về phía màn hình: Momonga vẫy đuôi bông; Vader áo choàng trùm kín không lòi đuôi mèo
     if (isMomongaCab && typeof drawChiikawaBackLayer === "function") {
-      drawChiikawaBackLayer(ctx, "momonga", rx * 0.96, ry * 1.02, outlineCol, cabCat.clock, 1, true);
+      drawChiikawaBackLayer(ctx, "momonga", ckCabD.rx, ckCabD.ry, outlineCol, cabCat.clock, 1, true);
     } else if (!isVaderFullCab) {
       const wag = isOpening
         ? Math.sin(cabCat.timer * 24) * 0.38
@@ -2146,8 +2137,8 @@ function updateAndDrawCabinetCat(dt) {
       ? cabCat.watchY * 2.6 * cabCat.watchMix
       : 0;
 
-    // VÒNG LÔNG BỤNG KHÁC MÀU Y HỆT BÊN TỦ SÁCH (ẩn khi giáp Darth Vader trùm kín toàn thân)
-    if (!isVaderFullCab) {
+    // VÒNG LÔNG BỤNG KHÁC MÀU Y HỆT BÊN TỦ SÁCH (ẩn khi giáp Darth Vader hoặc Momonga đã có bóng mochi riêng)
+    if (!isVaderFullCab && !isMomongaCab) {
       ctx.fillStyle = pal.belly;
       ctx.beginPath();
       ctx.ellipse(lookX * 0.55, 0, rx * 0.45, ry * 0.55, 0, Math.PI, 0);
@@ -2162,7 +2153,7 @@ function updateAndDrawCabinetCat(dt) {
       drawNoriLotrCloak(ctx, rx, ry, lookX, outlineCol, cabCat.clock, false);
     }
     if (isMomongaCab && typeof drawChiikawaHeadMarkings === "function") {
-      drawChiikawaHeadMarkings(ctx, "momonga", rx * 0.96, ry * 1.02, lookX, outlineCol, earDroop, false);
+      drawChiikawaHeadMarkings(ctx, "momonga", ckCabD.rx, ckCabD.ry, lookX * 0.75, outlineCol, earDroop, false);
     }
     if (typeof drawNoriDarthVaderSuit === "function") {
       drawNoriDarthVaderSuit(ctx, rx, ry, lookX, outlineCol, cabCat.clock, false, isVaderFullCab);
@@ -2177,7 +2168,7 @@ function updateAndDrawCabinetCat(dt) {
     // KHUÔN MẶT Y HỆT BÊN TỦ SÁCH (ẩn khi mặt nạ giáp Darth Vader trùm kín)
     if (!isVaderFullCab) {
     ctx.save();
-    ctx.translate(lookX, (isMomongaCab ? -ry * 1.04 : -ry * 1.14) + lookY);
+    ctx.translate(isMomongaCab ? lookX * 0.75 : lookX, (isMomongaCab ? -ckCabD.ry * 0.94 : -ry * 1.14) + lookY);
 
     // Má hồng ửng nhẹ (thêm nét gạch /// & lông mày chuẩn Momonga!)
     if (isMomongaCab && typeof drawChiikawaCheeks === "function") {
@@ -2444,9 +2435,9 @@ function updateAndDrawCabinetCat(dt) {
       drawCabMouthW(isMomongaCab ? 0.6 : 0.75, isMomongaCab ? 2.28 : 2.7, true);
     } else if (isMomongaCab && isSit && !isWatching && mood === "cuteBeg") {
       // MẶT LÀM NŨNG "ĐÁNG YÊU TỰ NHIÊN" (Tập 25, 68, 118): mắt sao 4 cánh lấp lánh ngay trong con ngươi + miệng cười ω nhỏ xinh!
-      [-5.15, 5.15].forEach((ex) => {
+      [-4.55, 4.55].forEach((ex) => {
         if (typeof drawChiikawaExactEye === "function") {
-          drawChiikawaExactEye(ctx, pal, ex, -0.30, 2.52, 2.68, true, true);
+          drawChiikawaExactEye(ctx, pal, ex, -0.22, 2.30, 2.35, true, true);
           return;
         }
         ctx.fillStyle = pal.eye;
@@ -2462,11 +2453,11 @@ function updateAndDrawCabinetCat(dt) {
       drawCabMouthW(0.55, 2.2, true);
     } else if (isMomongaCab && isSit && !isWatching && mood === "tantrum") {
       // MẶT ĂN VẠ ĐANH ĐÁ ("Iya da!"): mắt híp cau có sắc cạnh + miệng mím dỗi + dấu gân cáu đỏ nhịp đập!
-      [-5.15, 5.15].forEach((ex, idx) => {
+      [-4.55, 4.55].forEach((ex, idx) => {
         const s = idx === 0 ? -1 : 1;
         ctx.fillStyle = pal.eye;
         ctx.beginPath();
-        ctx.ellipse(ex, 0.15, 2.0, 1.85, 0, 0, Math.PI * 2);
+        ctx.ellipse(ex, 0.15, 1.95, 1.82, 0, 0, Math.PI * 2);
         ctx.fill();
         ctx.fillStyle = "#FFFFFF";
         ctx.beginPath();
@@ -2529,10 +2520,10 @@ function updateAndDrawCabinetCat(dt) {
       [-5.8, 5.8].forEach((ex) => {
         const ey = -0.25;
         if (isMomongaCab && typeof drawChiikawaExactEye === "function") {
-          const mEx = ex < 0 ? -5.15 : 5.15;
-          const eShiftX = fDir * 0.44;
-          const eShiftY = fDirY * 0.62;
-          drawChiikawaExactEye(ctx, pal, mEx + eShiftX, ey + eShiftY, isSparkle ? 2.48 : 2.38, isSparkle ? 2.66 : 2.52, isSparkle);
+          const mEx = ex < 0 ? -4.55 : 4.55;
+          const eShiftX = fDir * 0.36;
+          const eShiftY = fDirY * 0.55;
+          drawChiikawaExactEye(ctx, pal, mEx + eShiftX, ey + eShiftY, isSparkle ? 2.32 : 2.22, isSparkle ? 2.36 : 2.22, isSparkle);
           return;
         }
         if (pal.isBlack) {
@@ -4659,4 +4650,4 @@ async function openGiftItemForm(groupId, giftId = null) {
     });
   });
 }
-/* tusach-merch-v106 */
+/* tusach-merch-v107 */
