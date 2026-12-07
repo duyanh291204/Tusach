@@ -6901,41 +6901,142 @@ html[data-surface="lotr"],
   font-variant-numeric: lining-nums tabular-nums;
 }
 
-/* 8. TỦ KÍNH 3D — 4 CỬA RIÊNG BIỆT TÁCH ĐÔI THEO TỪNG VÙNG ĐẤT */
+/* 8. TỦ KÍNH 3D — 4 CỬA, LỚP HẮT SÁNG NỔI TRÊN NỀN (.cabinet-stage::after) & THẺ VẬT PHẨM ĐỒNG BỘ 4 VÙNG (v104) */
 [data-surface="lotr"] .cabinet-frame {
   border-radius: 10px;
   background: var(--lt-plank);
   border: 2px solid var(--lt-gold);
   box-shadow:
+    inset 0 1px 0 rgba(255, 246, 206, 0.34),
     inset 0 0 0 1.5px var(--lt-gold-soft),
     0 12px 30px var(--lt-sh);
 }
 
+[data-theme="ice"][data-surface="lotr"] .cabinet-frame {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.56),
+    inset 0 0 0 1.5px rgba(206, 228, 250, 0.46),
+    0 12px 30px rgba(24, 42, 66, 0.24);
+}
+
+[data-theme="midnight"][data-surface="lotr"] .cabinet-frame {
+  box-shadow:
+    inset 0 1px 0 rgba(204, 236, 255, 0.44),
+    inset 0 0 0 1.5px rgba(138, 198, 252, 0.38),
+    0 0 24px rgba(114, 184, 250, 0.18),
+    0 14px 32px rgba(2, 6, 16, 0.72);
+}
+
+[data-theme="dark"][data-surface="lotr"] .cabinet-frame {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 164, 82, 0.38),
+    inset 0 0 0 1.5px rgba(232, 102, 34, 0.42),
+    0 0 24px rgba(232, 78, 20, 0.22),
+    0 14px 32px rgba(0, 0, 0, 0.80);
+}
+
+/* Hộc tủ kính + lớp ::after nằm TRÊN nền PNG (z-index: 150) để viền hắt sáng nội cảnh thực sự hiển thị! */
 [data-surface="lotr"] .cabinet-stage {
   border-radius: 6px;
   border: 1.5px solid var(--lt-gold-soft);
-  background: #120E0C;
+  background: #152321;
+  box-shadow: none;
 }
 
 [data-theme="ice"][data-surface="lotr"] .cabinet-stage {
   background: #1C293B;
+  border-color: rgba(164, 200, 236, 0.56);
 }
 
+[data-theme="midnight"][data-surface="lotr"] .cabinet-stage {
+  background: #061022;
+  border-color: rgba(154, 208, 255, 0.46);
+}
+
+[data-theme="dark"][data-surface="lotr"] .cabinet-stage {
+  background: #120706;
+  border-color: rgba(242, 118, 42, 0.52);
+}
+
+[data-surface="lotr"] .cabinet-stage::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 150;
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 246, 206, 0.42),
+    inset 0 16px 32px rgba(242, 212, 134, 0.14),
+    inset 0 -16px 24px rgba(10, 20, 18, 0.48),
+    inset 12px 0 22px rgba(12, 22, 18, 0.28),
+    inset -12px 0 22px rgba(12, 22, 18, 0.28);
+}
+
+[data-theme="ice"][data-surface="lotr"] .cabinet-stage::after {
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.72),
+    inset 0 18px 34px rgba(212, 234, 255, 0.20),
+    inset 0 -16px 26px rgba(18, 30, 46, 0.44),
+    inset 12px 0 22px rgba(28, 48, 72, 0.22),
+    inset -12px 0 22px rgba(28, 48, 72, 0.22);
+}
+
+[data-theme="midnight"][data-surface="lotr"] .cabinet-stage::after {
+  box-shadow:
+    inset 0 1.5px 0 rgba(214, 240, 255, 0.54),
+    inset 0 20px 38px rgba(132, 198, 255, 0.18),
+    inset 0 -18px 28px rgba(4, 10, 24, 0.64),
+    inset 16px 0 28px rgba(255, 206, 118, 0.10),
+    inset -16px 0 28px rgba(255, 206, 118, 0.10);
+}
+
+[data-theme="dark"][data-surface="lotr"] .cabinet-stage::after {
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 152, 66, 0.36),
+    inset 0 -24px 40px rgba(255, 108, 28, 0.30),
+    inset 0 14px 28px rgba(212, 52, 14, 0.14),
+    inset 14px 0 24px rgba(8, 3, 3, 0.54),
+    inset -14px 0 24px rgba(8, 3, 3, 0.54);
+}
+
+/* Kính 2 cánh cửa tủ đồng bộ sắc độ + vệt phản quang chéo mềm 4 vùng đất */
 [data-surface="lotr"] .cabinet-door {
   overflow: hidden;
   background-image:
-    linear-gradient(150deg, rgba(242, 248, 255, 0.14) 0%, rgba(12, 16, 22, 0.60) 54%, rgba(255, 236, 198, 0.10) 100%);
+    linear-gradient(124deg, transparent 22%, rgba(255, 250, 228, 0.11) 36%, transparent 50%),
+    linear-gradient(148deg, rgba(255, 248, 218, 0.22) 0%, rgba(22, 34, 30, 0.54) 52%, rgba(244, 216, 138, 0.14) 100%);
   border-color: var(--lt-gold-soft);
+  box-shadow: inset 0 0 18px rgba(248, 224, 152, 0.12);
 }
 
 [data-theme="ice"][data-surface="lotr"] .cabinet-door {
   background-image:
-    linear-gradient(150deg, rgba(255, 255, 255, 0.30) 0%, rgba(36, 54, 78, 0.44) 54%, rgba(226, 240, 255, 0.22) 100%);
+    linear-gradient(124deg, transparent 22%, rgba(255, 255, 255, 0.22) 36%, transparent 50%),
+    linear-gradient(148deg, rgba(255, 255, 255, 0.36) 0%, rgba(38, 60, 88, 0.40) 52%, rgba(222, 238, 255, 0.26) 100%);
+  box-shadow: inset 0 0 18px rgba(226, 242, 255, 0.20);
+}
+
+[data-theme="midnight"][data-surface="lotr"] .cabinet-door {
+  background-image:
+    linear-gradient(124deg, transparent 22%, rgba(206, 236, 255, 0.13) 36%, transparent 50%),
+    linear-gradient(148deg, rgba(194, 232, 255, 0.20) 0%, rgba(8, 18, 38, 0.64) 54%, rgba(255, 216, 138, 0.12) 100%);
+  box-shadow: inset 0 0 20px rgba(144, 206, 255, 0.16);
 }
 
 [data-theme="dark"][data-surface="lotr"] .cabinet-door {
   background-image:
-    linear-gradient(150deg, rgba(255, 148, 68, 0.12) 0%, rgba(14, 8, 7, 0.72) 55%, rgba(255, 118, 42, 0.10) 100%);
+    linear-gradient(124deg, transparent 22%, rgba(255, 178, 96, 0.10) 36%, transparent 50%),
+    linear-gradient(148deg, rgba(255, 154, 68, 0.16) 0%, rgba(14, 7, 6, 0.74) 54%, rgba(255, 102, 28, 0.16) 100%);
+  box-shadow: inset 0 0 20px rgba(255, 114, 34, 0.18);
+}
+
+[data-surface="lotr"] .cabinet-door-left {
+  border-right-color: var(--lt-gold-soft);
+}
+
+[data-surface="lotr"] .cabinet-door-right {
+  border-left-color: rgba(0, 0, 0, 0.44);
 }
 
 [data-surface="lotr"] .cabinet-door-left::after,
@@ -6972,14 +7073,32 @@ html[data-surface="lotr"],
   z-index: 3;
 }
 
+[data-surface="lotr"] .cabinet-edge-grip span {
+  background: var(--lt-metal);
+  border: 1px solid rgba(24, 16, 8, 0.52);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.52), 0 0 8px var(--lt-light-a);
+}
+
+/* Thẻ vật phẩm 3D & nhãn số lượng đồng bộ đủ 4 vùng đất Trung Địa */
 [data-surface="lotr"] .cabinet-item {
   border-radius: 8px;
+  background: #F6EFE0;
   border: 1.5px solid var(--lt-gold-soft);
+  box-shadow: 0 8px 20px rgba(14, 24, 18, 0.42);
+}
+
+[data-surface="lotr"] .cabinet-item-media {
+  background: linear-gradient(145deg, #FAF5E6 0%, #E7DCC0 100%);
+}
+
+[data-surface="lotr"] .cabinet-item-fallback {
+  color: #1E2820;
 }
 
 [data-theme="ice"][data-surface="lotr"] .cabinet-item {
   background: #F7FAFE;
-  border-color: rgba(74, 106, 143, 0.48);
+  border-color: rgba(74, 106, 143, 0.52);
+  box-shadow: 0 8px 20px rgba(18, 32, 52, 0.34);
 }
 
 [data-theme="ice"][data-surface="lotr"] .cabinet-item-media {
@@ -6988,6 +7107,42 @@ html[data-surface="lotr"],
 
 [data-theme="ice"][data-surface="lotr"] .cabinet-item-fallback {
   color: #182230;
+}
+
+[data-theme="midnight"][data-surface="lotr"] .cabinet-item {
+  background: rgba(12, 24, 46, 0.94);
+  border-color: rgba(154, 208, 255, 0.38);
+  box-shadow: 0 10px 24px rgba(2, 6, 18, 0.62);
+}
+
+[data-theme="midnight"][data-surface="lotr"] .cabinet-item-media {
+  background: linear-gradient(145deg, #162B4E 0%, #0A152A 100%);
+}
+
+[data-theme="midnight"][data-surface="lotr"] .cabinet-item-fallback {
+  color: #ECF4FD;
+}
+
+[data-theme="dark"][data-surface="lotr"] .cabinet-item {
+  background: rgba(24, 14, 12, 0.95);
+  border-color: rgba(232, 114, 42, 0.42);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.68);
+}
+
+[data-theme="dark"][data-surface="lotr"] .cabinet-item-media {
+  background: linear-gradient(145deg, #281713 0%, #140B09 100%);
+}
+
+[data-theme="dark"][data-surface="lotr"] .cabinet-item-fallback {
+  color: #F4E8D8;
+}
+
+[data-surface="lotr"] .cabinet-item-qty {
+  border-radius: 4px;
+  background: var(--lt-plaque-bg);
+  color: var(--lt-plaque-ink);
+  border: 1px solid var(--lt-gold);
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.44);
 }
 
 [data-surface="lotr"] .cabinet-item.is-front {
@@ -8084,4 +8239,4 @@ html[data-surface="chiikawa"],
   border: 1.5px solid var(--ck-stroke);
   box-shadow: 0 2.5px 0 var(--ck-sh);
 }
-/* tusach-themes-v101 */
+/* tusach-themes-v104 */

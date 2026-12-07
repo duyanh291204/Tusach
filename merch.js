@@ -543,36 +543,100 @@ function getDustSprite(key, isStar = false) {
     return sc;
   }
 
-    if (key.startsWith("lotr_")) {
+  if (key.startsWith("lotr_")) {
     const isLtDark = key === "lotr_dark";
     const isLtMid = key === "lotr_mid";
     const isLtIce = key === "lotr_ice";
-    const rgb = isLtDark ? "255,112,38" : isLtIce ? "214,234,255" : isLtMid ? "196,230,255" : "248,214,104";
+    // Chất hạt chuẩn nghệ thuật cho từng vùng Trung Địa (v104):
+    // - Mordor (dark): tàn lửa than hồng dài xéo (ember streak) — KHÔNG dùng hình ngôi sao!
+    // - Rivendell (mid): đom đóm xanh trăng Ithildin (dot) xen lẫn ánh đèn vàng ấm (star)
+    // - Minas Tirith (ice): cánh hoa Bạch Thụ / bông tuyết trắng viền xanh lam mảnh nổi trên trời sáng
+    // - Anduin (light): hạt bụi nắng mật ong ấm có hào quang hổ phách rõ trên nền hẻm sông
+    if (isLtDark) {
+      const g = sctx.createRadialGradient(14, 14, 0, 14, 14, 13);
+      g.addColorStop(0, "rgba(255,244,182,0.96)");
+      g.addColorStop(0.30, "rgba(255,112,28,0.82)");
+      g.addColorStop(0.68, "rgba(218,48,12,0.24)");
+      g.addColorStop(1, "rgba(218,48,12,0)");
+      sctx.fillStyle = g;
+      sctx.fillRect(0, 0, 28, 28);
+      sctx.save();
+      sctx.translate(14, 14);
+      sctx.rotate(isStar ? -0.42 : 0.28);
+      sctx.fillStyle = isStar ? "#FFF2B2" : "#FFD078";
+      sctx.beginPath();
+      sctx.ellipse(0, 0, isStar ? 1.5 : 1.7, isStar ? 5.8 : 3.4, 0, 0, Math.PI * 2);
+      sctx.fill();
+      sctx.restore();
+      cabDust.sprites[ck] = sc;
+      return sc;
+    }
+
+    const rgb = isLtIce ? "118,162,214" : isLtMid ? (isStar ? "255,204,112" : "182,226,255") : "216,158,44";
     const g = sctx.createRadialGradient(14, 14, 0, 14, 14, 13);
-    g.addColorStop(0, isLtDark ? "rgba(255,244,186,0.98)" : "rgba(255,255,252,0.98)");
-    g.addColorStop(0.32, `rgba(${rgb},0.82)`);
-    g.addColorStop(0.68, `rgba(${rgb},0.24)`);
-    g.addColorStop(1, `rgba(${rgb},0)`);
+    if (isLtIce) {
+      g.addColorStop(0, "rgba(255,255,255,0.98)");
+      g.addColorStop(0.36, "rgba(222,240,255,0.88)");
+      g.addColorStop(0.70, "rgba(110,152,204,0.34)");
+      g.addColorStop(1, "rgba(110,152,204,0)");
+    } else if (!isLtMid) {
+      g.addColorStop(0, "rgba(255,250,224,0.98)");
+      g.addColorStop(0.34, "rgba(244,196,80,0.88)");
+      g.addColorStop(0.70, "rgba(192,132,32,0.32)");
+      g.addColorStop(1, "rgba(192,132,32,0)");
+    } else {
+      g.addColorStop(0, isStar ? "rgba(255,248,214,0.98)" : "rgba(255,255,254,0.98)");
+      g.addColorStop(0.34, `rgba(${rgb},0.84)`);
+      g.addColorStop(0.70, `rgba(${rgb},0.26)`);
+      g.addColorStop(1, `rgba(${rgb},0)`);
+    }
     sctx.fillStyle = g;
     sctx.fillRect(0, 0, 28, 28);
-    if (isStar) {
+
+    if (isLtIce && isStar) {
+      // Cánh hoa Bạch Thụ Gondor mềm mại
+      sctx.save();
+      sctx.translate(14, 14);
+      sctx.rotate(-0.48);
+      sctx.fillStyle = "#FFFFFF";
+      sctx.strokeStyle = "rgba(74,110,154,0.44)";
+      sctx.lineWidth = 0.75;
+      sctx.beginPath();
+      sctx.moveTo(0, -6.2);
+      sctx.quadraticCurveTo(3.8, -1.2, 0, 6.2);
+      sctx.quadraticCurveTo(-3.8, -1.2, 0, -6.2);
+      sctx.closePath();
+      sctx.fill();
+      sctx.stroke();
+      sctx.restore();
+    } else if (isStar) {
       sctx.save();
       sctx.translate(14, 14);
       sctx.beginPath();
-      sctx.moveTo(0, -10.5);
-      sctx.quadraticCurveTo(1.0, -1.0, 10.5, 0);
-      sctx.quadraticCurveTo(1.0, 1.0, 0, 10.5);
-      sctx.quadraticCurveTo(-1.0, 1.0, -10.5, 0);
-      sctx.quadraticCurveTo(-1.0, -1.0, 0, -10.5);
+      sctx.moveTo(0, -9.8);
+      sctx.quadraticCurveTo(1.0, -1.0, 9.8, 0);
+      sctx.quadraticCurveTo(1.0, 1.0, 0, 9.8);
+      sctx.quadraticCurveTo(-1.0, 1.0, -9.8, 0);
+      sctx.quadraticCurveTo(-1.0, -1.0, 0, -9.8);
       sctx.closePath();
-      sctx.fillStyle = isLtDark ? "#FFE8A4" : "#FFFFFF";
+      sctx.fillStyle = isLtMid ? "#FFF0BC" : "#FFF5C8";
       sctx.fill();
+      if (!isLtMid) {
+        sctx.strokeStyle = "rgba(164,114,24,0.38)";
+        sctx.lineWidth = 0.7;
+        sctx.stroke();
+      }
       sctx.restore();
     } else {
-      sctx.fillStyle = isLtDark ? "#FFD684" : "#FFFDF6";
+      sctx.fillStyle = isLtIce ? "#FFFFFF" : isLtMid ? "#F0FAFF" : "#FFF6CC";
       sctx.beginPath();
-      sctx.arc(14, 14, 2.2, 0, Math.PI * 2);
+      sctx.arc(14, 14, isLtIce ? 2.5 : 2.3, 0, Math.PI * 2);
       sctx.fill();
+      if (isLtIce) {
+        sctx.strokeStyle = "rgba(86,126,174,0.44)";
+        sctx.lineWidth = 0.65;
+        sctx.stroke();
+      }
     }
     cabDust.sprites[ck] = sc;
     return sc;
@@ -716,22 +780,33 @@ function updateAndDrawCabinetDust(dt) {
   const w = cabDust.w;
   const h = cabDust.h;
 
-  const isLightDust = (baseKey === "light" || baseKey === "sand" || baseKey === "ice") && !isWizardCab && !isLotrCab;
+  const isLotrDark = isLotrCab && baseKey === "dark";
+  const isLotrMid = isLotrCab && baseKey === "mid";
+  const isLotrIce = isLotrCab && baseKey === "ice";
+  const isLotrLight = isLotrCab && !isLotrDark && !isLotrMid && !isLotrIce;
+  const isLightDust = ((baseKey === "light" || baseKey === "sand" || baseKey === "ice") && !isWizardCab && !isLotrCab) || isLotrIce || isLotrLight;
   ctx.save();
   ctx.globalCompositeOperation = isLightDust ? "source-over" : "lighter";
   for (let i = 0; i < cabDust.motes.length; i++) {
     const m = cabDust.motes[i];
-    m.t += m.speed * (isSciFiCab || (isLotrCab && baseKey === "dark") ? 1.45 : 1.0) * stepDt;
+    const speedMul = isLotrDark ? 1.55 : isLotrMid ? 0.68 : isLotrIce ? 0.82 : isLotrLight ? 0.66 : isSciFiCab ? 1.45 : 1.0;
+    m.t += m.speed * speedMul * stepDt;
     if (m.t > 1) {
       m.t -= 1;
       m.spread = (Math.random() * 2 - 1) * 0.98;
     }
 
-    // Sci-Fi, Phù thủy & Trung Địa: tàn lửa Mordor / đom đóm Anduin / bụi phép thuật bay ngược từ đáy lên!
-    const riseUp = isSciFiCab || isWizardCab || isLotrCab;
+    // Hướng bay riêng theo từng vùng đất:
+    // - Mordor (dark): tàn lửa bốc mạnh từ đáy dung nham lên
+    // - Rivendell (mid): đom đóm sao bay lơ lửng dâng nhẹ
+    // - Minas Tirith (ice): tuyết / cánh hoa Bạch Thụ rơi nghiêng theo gió núi
+    // - Anduin (light): bụi nắng vàng rơi chéo nhẹ qua hẻm sông
+    const riseUp = isSciFiCab || isWizardCab || isLotrDark || isLotrMid;
     const coneHalfW = riseUp ? w * (0.24 + m.t * 0.26) : w * (0.37 + m.t * 0.14);
-    const sway = Math.sin(cabDust.clock * m.swayFreq + m.swayPhase) * (isSciFiCab ? m.swayAmp * 0.55 : m.swayAmp);
-    const px = w * 0.5 + m.spread * coneHalfW + sway;
+    const swayMul = isSciFiCab ? 0.55 : isLotrMid ? 1.25 : isLotrDark ? 1.15 : 1.0;
+    const sway = Math.sin(cabDust.clock * m.swayFreq + m.swayPhase) * (m.swayAmp * swayMul);
+    const windDrift = isLotrIce ? (m.t - 0.5) * w * 0.22 : isLotrLight ? (m.t - 0.5) * w * 0.14 : 0;
+    const px = w * 0.5 + m.spread * coneHalfW + sway + windDrift;
     const py = riseUp ? h * 0.90 - m.t * (h * 0.84) : 6 + m.t * (h * 0.86);
 
     const vFade = Math.sin(Math.min(1, m.t) * Math.PI);
@@ -4500,4 +4575,4 @@ async function openGiftItemForm(groupId, giftId = null) {
     });
   });
 }
-/* tusach-merch-v102 */
+/* tusach-merch-v104 */
