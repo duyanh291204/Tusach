@@ -3831,6 +3831,12 @@ const SFX = {
     markSfx();
     const t = Math.max(2, Number(total) || 4);
     const ratio = Math.max(0, Math.min(1, idx / (t - 1)));
+    if (isChiikawaAudioActive()) {
+      const scale = [523.25, 587.33, 659.25, 783.99, 880.0, 1046.5];
+      const f = scale[Math.min(scale.length - 1, Math.round(ratio * (scale.length - 1)))];
+      playCleanChime(f, 0.085, 0.052, 0, 2.0);
+      return;
+    }
     if (isLotrAudioActive()) {
       const scale = [392.0, 440.0, 523.25, 587.33, 659.25, 783.99];
       const f = scale[Math.min(scale.length - 1, Math.round(ratio * (scale.length - 1)))];
@@ -3858,6 +3864,13 @@ const SFX = {
     const v = getSectionVoice("tabs");
     if (v === "off") return;
     markSfx();
+    if (isChiikawaAudioActive()) {
+      const fMap = { books: 587.33, merch: 659.25, news: 783.99, spending: 880.0 };
+      const f = fMap[tabName] || 659.25;
+      playVoiceStrike("console", 1.06, 0, 0.45);
+      playCleanChime(f, 0.09, 0.048, 0.012, 2.0);
+      return;
+    }
     if (isLotrAudioActive()) {
       if (tabName === "books") {
         playPaperBrush(880, 0.05, 0.04, 0, 0x4c01);
@@ -3902,6 +3915,12 @@ const SFX = {
     const v = getSectionVoice("book");
     if (v === "off") return;
     markSfx();
+    if (isChiikawaAudioActive()) {
+      playPaperBrush(1180, 0.042, 0.032, 0, 0x3199);
+      playCleanChime(659.25, 0.075, 0.045, 0.008, 2.0);
+      playCleanChime(880.0, 0.095, 0.048, 0.052, 2.0);
+      return;
+    }
     if (isLotrAudioActive()) {
       playPaperBrush(960, 0.05, 0.04, 0, 0x4c03);
       playLotrHarpPluck(440.0, 0.22, 0.07, 0);
@@ -3964,6 +3983,14 @@ const SFX = {
     const v = getSectionVoice("save");
     if (v === "off") return;
     markSfx();
+    if (isChiikawaAudioActive()) {
+      // 3 nốt glockenspiel pastel cực ngắn (~0.25s) kiểu chuyển cảnh tập Chiikawa
+      if (audioCtx) _stopActiveCkVoices(audioCtx);
+      playCleanChime(1318.51, 0.12, 0.056, 0, 2.0);
+      playCleanChime(1661.22, 0.13, 0.058, 0.075, 2.0);
+      playCleanChime(1975.53, 0.22, 0.064, 0.15, 2.0);
+      return;
+    }
     if (isLotrAudioActive()) {
       playLotrHarpPluck(392.0, 0.22, 0.07, 0);
       playLotrHarpPluck(523.25, 0.26, 0.076, 0.06);
@@ -4656,7 +4683,9 @@ function spawnCelebration(originX, originY, count = 14) {
   if (!isRichFx()) return;
   const cx = typeof originX === "number" ? originX : window.innerWidth / 2;
   const cy = typeof originY === "number" ? originY : window.innerHeight * 0.42;
-  const colors = ["#9E472A", "#2F5D50", "#CCA05C", "#CE6E4E", "#62A08D", "#D9A84E"];
+  const colors = typeof getUiSurfaceId === "function" && getUiSurfaceId() === "chiikawa"
+    ? ["#F28CA3", "#F2C44E", "#7EC8F6", "#68BC7E", "#FFACC0", "#FFE27A"]
+    : ["#9E472A", "#2F5D50", "#CCA05C", "#CE6E4E", "#62A08D", "#D9A84E"];
   for (let i = 0; i < count; i++) {
     const p = document.createElement("span");
     p.className = "fx-particle";
@@ -4783,10 +4812,12 @@ const SURFACE_THEME_PALETTES = {
     ],
   },
   chiikawa: {
-    groupLabel: "Chế độ (Chiikawa)",
+    groupLabel: "4 Nhân vật (Chiikawa)",
     items: [
-      { id: "light", label: "Sáng", bg: "#FFFBF2", dot: "#F28CA3", ink: "#4A3832", dark: false },
-      { id: "dark", label: "Tối", bg: "#131926", dot: "#68B5F0", ink: "#EEF5FF", dark: true },
+      { id: "light", label: "Chiikawa", bg: "#FFFBF2", dot: "#F28CA3", ink: "#362A29", dark: false },
+      { id: "sand", label: "Usagi", bg: "#FDF6DF", dot: "#F2C44E", ink: "#3B2B22", dark: false },
+      { id: "ice", label: "Momonga", bg: "#F2F9FF", dot: "#7EC8F6", ink: "#30282A", dark: false },
+      { id: "dark", label: "Hachiware", bg: "#131926", dot: "#68B5F0", ink: "#EEF5FF", dark: true },
     ],
   },
 };
@@ -6130,4 +6161,4 @@ function addBatchVolumesToSection(section, { from, to, priceMode, coverInput, pa
   }
   return count;
 }
-/* tusach-core-v101 */
+/* tusach-core-v106 */
