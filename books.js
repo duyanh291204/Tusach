@@ -368,7 +368,22 @@ function renderBooks(opts = {}) {
               const imgEl = en.target;
               gObs.unobserve(imgEl);
               const tKey = imgEl.dataset.thumbKey;
-              if (!tKey || imgBlobUrlCache.has(tKey) || imgThumbBlobUrlCache.has(tKey)) return;
+              if (!tKey) return;
+              if (!IS_IOS_SAFARI_ENV) {
+                if (imgBlobUrlCache.has(tKey)) {
+                  const fullNow = imgBlobUrlCache.get(tKey);
+                  if (fullNow && imgEl.src !== fullNow) imgEl.src = fullNow;
+                  return;
+                }
+                if (typeof ensureImgKeysLoaded === "function") {
+                  ensureImgKeysLoaded([tKey]).then(() => {
+                    const fullUrl = imgBlobUrlCache.get(tKey);
+                    if (fullUrl && imgEl.isConnected) imgEl.src = fullUrl;
+                  });
+                }
+                return;
+              }
+              if (imgBlobUrlCache.has(tKey) || imgThumbBlobUrlCache.has(tKey)) return;
               ensureThumbForKeyAsync(tKey).then((thUrl) => {
                 if (thUrl && imgEl.isConnected && !imgBlobUrlCache.has(tKey)) imgEl.src = thUrl;
               });

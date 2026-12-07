@@ -162,7 +162,18 @@ const IS_IOS_SAFARI_ENV =
   typeof navigator !== "undefined" &&
   (/iPad|iPhone|iPod/.test(navigator.userAgent) ||
     (navigator.platform === "MacIntel" && (navigator.maxTouchPoints || 0) > 1));
-const MAX_IMG_BLOB_CACHE = IS_IOS_SAFARI_ENV ? 260 : 600;
+
+// Độ phân giải siêu nét thích ứng thiết bị: PC/Desktop khoẻ -> supersampling 2.5x–3x để nét mảnh & ảnh không bao giờ mờ!
+function getAppRenderDpr(maxCap = 3) {
+  const raw = typeof window !== "undefined" ? (window.devicePixelRatio || 1) : 1;
+  const isDesktopLike = !IS_IOS_SAFARI_ENV && (typeof window === "undefined" || window.innerWidth >= 680 || raw < 2);
+  if (isDesktopLike) {
+    return Math.min(Math.max(raw, 2.5), maxCap);
+  }
+  return Math.min(raw, 2);
+}
+
+const MAX_IMG_BLOB_CACHE = IS_IOS_SAFARI_ENV ? 260 : 900;
 const imgThumbBlobUrlCache = new Map();
 const MAX_THUMB_BLOB_CACHE = IS_IOS_SAFARI_ENV ? 180 : 360;
 const _thumbPendingSet = new Set();
@@ -218,7 +229,7 @@ function clearImgThumbBlobCache(key = null) {
   imgThumbBlobUrlCache.clear();
 }
 
-function generateThumbDataUrl(dataUrl, maxSide = 260, quality = 0.78) {
+function generateThumbDataUrl(dataUrl, maxSide = 480, quality = 0.88) {
   return new Promise((resolve) => {
     if (!dataUrl || typeof dataUrl !== "string" || !dataUrl.startsWith("data:image/")) return resolve("");
     const img = new Image();
@@ -257,7 +268,7 @@ function resolveImgThumb(ref) {
   if (!ref) return "";
   if (typeof ref === "string" && ref.startsWith("img:")) {
     const key = ref.slice(4);
-    if (imgBlobUrlCache.has(key)) {
+    if (imgBlobUrlCache.has(key) || !IS_IOS_SAFARI_ENV) {
       return resolveImg(ref);
     }
     const th = imgThumbBlobUrlCache.get(key);
@@ -280,13 +291,13 @@ async function ensureThumbForKeyAsync(key) {
   if (_thumbPendingSet.has(cleanKey)) return "";
   _thumbPendingSet.add(cleanKey);
   try {
-    let rawTh = await idbGet("th:" + cleanKey).catch(() => "");
+    let rawTh = await idbGet("th2:" + cleanKey).catch(() => "");
     if (!rawTh || typeof rawTh !== "string" || !rawTh.startsWith("data:image/")) {
       const fullRaw = await getImageDataUrlAsync(cleanKey);
       if (!fullRaw) return "";
-      rawTh = await generateThumbDataUrl(fullRaw, 260, 0.78);
+      rawTh = await generateThumbDataUrl(fullRaw, 480, 0.88);
       if (rawTh) {
-        try { await idbSet("th:" + cleanKey, rawTh); } catch {}
+        try { await idbSet("th2:" + cleanKey, rawTh); } catch {}
       }
     }
     if (rawTh) {
@@ -5252,7 +5263,7 @@ function openImageCropper(file, opts = {}) {
           const rect = wrap.getBoundingClientRect();
           stageW = Math.max(220, Math.round(rect.width));
           stageH = Math.max(220, Math.round(rect.height));
-          const dpr = Math.min(window.devicePixelRatio || 1, 2);
+          const dpr = typeof getAppRenderDpr === "function" ? getAppRenderDpr(3) : Math.min(window.devicePixelRatio || 1, 2);
           canvas.width = Math.round(stageW * dpr);
           canvas.height = Math.round(stageH * dpr);
           ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -5685,4 +5696,4 @@ function addBatchVolumesToSection(section, { from, to, priceMode, coverInput, pa
   }
   return count;
 }
-/* tusach-core-v93 */
+/* tusach-core-v96 */

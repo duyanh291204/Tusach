@@ -288,7 +288,7 @@ function resizeCatCanvas() {
   const nextW = Math.round(rect.width);
   if (nextW < 40) return;
   const nextH = 41;
-  const nextDpr = Math.min(window.devicePixelRatio || 1, 2);
+  const nextDpr = typeof getAppRenderDpr === "function" ? getAppRenderDpr(3) : Math.min(window.devicePixelRatio || 1, 2);
   const pxW = Math.round(nextW * nextDpr);
   const pxH = Math.round(nextH * nextDpr);
   if (catCanvas.width === pxW && catCanvas.height === pxH && nori.w === nextW && nori.dpr === nextDpr) {
@@ -7550,7 +7550,7 @@ function ensureBudgetCatLoop() {
     const cw = Math.round(canvas.clientWidth || 0);
     if (cw >= 40) {
       const ch = 50;
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const dpr = typeof getAppRenderDpr === "function" ? getAppRenderDpr(3) : Math.min(window.devicePixelRatio || 1, 2);
       if (canvas.width !== Math.round(cw * dpr) || canvas.height !== Math.round(ch * dpr)) {
         canvas.width = Math.round(cw * dpr);
         canvas.height = Math.round(ch * dpr);
@@ -8706,7 +8706,7 @@ function ensureHunterCatLoop() {
 
     const cw = Math.round(canvas.clientWidth || 0);
     if (cw >= 40) {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const dpr = typeof getAppRenderDpr === "function" ? getAppRenderDpr(3) : Math.min(window.devicePixelRatio || 1, 2);
       if (canvas.width !== Math.round(cw * dpr) || canvas.height !== Math.round(40 * dpr)) {
         canvas.width = Math.round(cw * dpr);
         canvas.height = Math.round(40 * dpr);
@@ -9022,7 +9022,7 @@ function startModalCelebrateCat() {
   if (!cvs) return;
   cvs.classList.add("show");
   setTimeout(() => SFX.catMeow("happy", "hachiware"), 120);
-  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const dpr = typeof getAppRenderDpr === "function" ? getAppRenderDpr(3) : Math.min(window.devicePixelRatio || 1, 2);
   cvs.width = Math.round(144 * dpr);
   cvs.height = Math.round(44 * dpr);
   const ctx = cvs.getContext("2d");
@@ -9196,7 +9196,7 @@ function mountSearchMagnifierCat(container) {
   const canvas = container.querySelector("[data-search-cat]");
   if (!canvas) return;
 
-  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const dpr = typeof getAppRenderDpr === "function" ? getAppRenderDpr(3) : Math.min(window.devicePixelRatio || 1, 2);
   canvas.width = Math.round(220 * dpr);
   canvas.height = Math.round(54 * dpr);
   const ctx = canvas.getContext("2d");
@@ -9450,4 +9450,4 @@ resizeCatCanvas();
 nori.x = getGroupCenterX(filters.bookGroup || "all");
 nori.targetX = nori.x;
 ensureCatLoop();
-/* tusach-nori-v95 */
+/* tusach-nori-v96 */

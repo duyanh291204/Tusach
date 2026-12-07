@@ -107,7 +107,9 @@ function layoutCabinetItems(stageEl, specs) {
     const alpha = (0.42 + depth * 0.58).toFixed(2);
     const zIdx = 10 + Math.round(depth * 90);
 
-    sp.el.style.transform = `translate3d(${(px - cabinetItemHalf).toFixed(1)}px, ${(py - cabinetItemHalf).toFixed(1)}px, 0) scale(${scale.toFixed(3)})`;
+    const snapX = cabinetDragging ? (px - cabinetItemHalf).toFixed(1) : Math.round(px - cabinetItemHalf);
+    const snapY = cabinetDragging ? (py - cabinetItemHalf).toFixed(1) : Math.round(py - cabinetItemHalf);
+    sp.el.style.transform = `translate3d(${snapX}px, ${snapY}px, 0) scale(${scale.toFixed(3)})`;
     if (sp._lastZ !== zIdx) {
       sp._lastZ = zIdx;
       sp.el.style.zIndex = String(zIdx);
@@ -380,7 +382,7 @@ function syncCabinetCatSize(force = false) {
   if (!force && cabCat.w >= 40) return true;
   const cw = Math.round(cabCat.canvas.clientWidth || 0);
   if (cw < 40) return false;
-  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const dpr = typeof getAppRenderDpr === "function" ? getAppRenderDpr(3) : Math.min(window.devicePixelRatio || 1, 2);
   if (cw === cabCat.w && cabCat.dpr === dpr && cabCat.canvas.width === Math.round(cw * dpr)) {
     return true;
   }
@@ -673,7 +675,7 @@ function syncCabinetDustSize(force = false) {
   const cw = Math.round(cabDust.canvas.clientWidth || 0);
   const ch = Math.round(cabDust.canvas.clientHeight || 0);
   if (cw < 40 || ch < 40) return false;
-  const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+  const dpr = typeof getAppRenderDpr === "function" ? getAppRenderDpr(2.5) : Math.min(window.devicePixelRatio || 1, 1.5);
   if (cw === cabDust.w && ch === cabDust.h && cabDust.dpr === dpr) return true;
   cabDust.w = cw;
   cabDust.h = ch;
@@ -4428,4 +4430,4 @@ async function openGiftItemForm(groupId, giftId = null) {
     });
   });
 }
-/* tusach-merch-v95 */
+/* tusach-merch-v96 */

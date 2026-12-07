@@ -7043,3 +7043,16 @@ body.kb-open .fab-wrap {
 .fab-wrap {
   transition: transform 0.2s ease, opacity 0.2s ease;
 }
+
+
+/* Tối ưu độ sắc nét ảnh bìa, ảnh quà & tủ kính 3D trên màn hình PC */
+.book-cover img,
+.merch-thumb img,
+.gift-item-img,
+.cabinet-static-bg,
+.cabinet-door-left::after,
+.cabinet-door-right::after {
+  image-rendering: -webkit-optimize-contrast;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}

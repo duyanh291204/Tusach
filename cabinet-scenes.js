@@ -37,8 +37,8 @@ function getCabinetBgDims(stageW, stageH) {
   const defH = typeof window !== "undefined" && window.innerWidth >= 720 ? 460 : 376;
   const rawW = Number(stageW) >= 120 ? Number(stageW) : defW;
   const rawH = Number(stageH) >= 120 ? Number(stageH) : defH;
-  const w = Math.max(320, Math.min(960, Math.round(rawW / 16) * 16));
-  const h = Math.max(340, Math.min(500, Math.round(rawH / 16) * 16));
+  const w = Math.max(320, Math.min(1280, Math.round(rawW / 16) * 16));
+  const h = Math.max(340, Math.min(560, Math.round(rawH / 16) * 16));
   return { w, h };
 }
 
@@ -129,7 +129,8 @@ function buildCabinetStaticBgUrl(themeId, stageW, stageH, surfaceId) {
   const surf = (rawSurf === "scifi" || rawSurf === "manga" || rawSurf === "wizard" || rawSurf === "lotr" || rawSurf === "chiikawa") ? rawSurf : "classic";
   const { w, h } = getCabinetBgDims(stageW, stageH);
   const rawDpr = typeof window !== "undefined" ? (window.devicePixelRatio || 2) : 2;
-  const bgDpr = Math.min(2, Math.max(1, Math.round(rawDpr)));
+  const isPcCab = typeof IS_IOS_SAFARI_ENV !== "undefined" ? !IS_IOS_SAFARI_ENV : (typeof window !== "undefined" && window.innerWidth >= 680);
+  const bgDpr = isPcCab ? Math.min(2.5, Math.max(2, rawDpr)) : Math.min(2, Math.max(1, Math.round(rawDpr)));
   const cacheKey = `${surf}_${key}_${w}x${h}@${bgDpr}`;
   if (_cabBgCache.has(cacheKey)) {
     const hit = _cabBgCache.get(cacheKey);
