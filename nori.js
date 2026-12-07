@@ -287,7 +287,7 @@ function resizeCatCanvas() {
   const rect = (bookGroupSwitchEl || catStage).getBoundingClientRect();
   const nextW = Math.round(rect.width);
   if (nextW < 40) return;
-  const nextH = 41;
+  const nextH = typeof isChiikawaSurface === "function" && isChiikawaSurface() ? 48 : 41;
   const nextDpr = Math.min(window.devicePixelRatio || 1, 2);
   const pxW = Math.round(nextW * nextDpr);
   const pxH = Math.round(nextH * nextDpr);
@@ -1213,7 +1213,7 @@ function drawNoriScene() {
   const _isCkMain = isChiikawaSurface();
   const pal = _isCkMain ? getChiikawaCharPalette("chiikawa") : (CAT_COLORS[getNoriColorKey()] || CAT_COLORS.blue);
   const outlineCol = _isCkMain ? pal.ink : (isDark ? pal.inkDark : pal.ink);
-  const groundY = 37.5; // khung gọn sát ngay mép trên thanh Tất cả / Truyện / Sách
+  const groundY = _isCkMain ? 45.0 : 37.5; // khung gọn sát mép trên thanh Tất cả / Truyện / Sách
 
   ctx.save();
   ctx.setTransform(nori.dpr, 0, 0, nori.dpr, 0, 0);
@@ -1302,6 +1302,40 @@ function drawNoriScene() {
     } else {
       drawNoriBellyUp(ctx, pal, outlineCol, groundY, wobbleX, bSx, bSy);
     }
+  } else if (_isCkMain) {
+    const ckExpr =
+      nori.expr === "pet"
+        ? "pet"
+        : nori.sleepMix > 0.55
+        ? "sleep"
+        : nori.tiredMix > 0.5
+        ? "tired"
+        : nori.expr || "normal";
+    const showWave =
+      (nori.expr === "love" || nori.expr === "gasp" || nori.expr === "happy") &&
+      nori.tiredMix < 0.25 &&
+      nori.sleepMix < 0.25 &&
+      nori.moveMix < 0.3;
+    drawChiikawaExactCharacter(ctx, "chiikawa", {
+      x: nori.x + wobbleX,
+      y: groundY + nori.hopY - moveBob,
+      scale: 0.205,
+      scaleX,
+      scaleY,
+      tilt: nori.tilt,
+      faceDir: nori.faceDir,
+      gait: nori.gait,
+      moveMix: nori.moveMix,
+      earDroop: nori.sleepMix * 0.45 + nori.tiredMix * 0.72 + nori.moveMix * 0.18 + (nori.expr === "pout" ? 0.16 : 0) + (nori.isPetting ? 0.22 : 0),
+      clock: nori.clock,
+      expr: ckExpr,
+      blink: nori.blinkDur > 0,
+      armMode: showWave ? "wave" : "idle",
+      showHearts: showWave && nori.expr === "love",
+      heartAlpha: Math.min(1, nori.exprTimer * 1.5),
+      sleepMix: nori.sleepMix,
+      showNightCap: nori.sleepMix > 0.55 && isLateNightHour(),
+    });
   } else {
   ctx.save();
   const legVis = Math.max(0, 1 - nori.sleepMix * 1.25 - nori.tiredMix * 1.05);
@@ -3484,9 +3518,41 @@ function drawExactNoriBase(ctx, opts) {
     extraPass = null,
     faceDraw = null,
     chiikawaChar = null,
+    ckExpr = "normal",
+    ckArmMode = "idle",
+    ckArmSide = 1,
+    ckArmPhase = 0,
+    ckSweatSide = 0,
+    ckYawnOpen = 0,
+    ckScale = 0.205,
   } = opts || {};
 
   const _ckChar = isChiikawaSurface() ? (chiikawaChar || "chiikawa") : null;
+  if (_ckChar && typeof drawChiikawaExactCharacter === "function") {
+    const ckClk = typeof nori !== "undefined" ? nori.clock : 0;
+    drawChiikawaExactCharacter(ctx, _ckChar, {
+      x,
+      y,
+      scale: ckScale,
+      scaleX,
+      scaleY,
+      tilt,
+      squash,
+      faceDir,
+      gait,
+      moveMix,
+      earDroop,
+      clock: ckClk,
+      expr: ckExpr,
+      armMode: ckArmMode,
+      armSide: ckArmSide,
+      armPhase: ckArmPhase,
+      showShadow,
+      sweatSide: ckSweatSide,
+      yawnOpen: ckYawnOpen,
+    });
+    return;
+  }
   const { pal, outlineCol } = _ckChar
     ? (() => { const cp = getChiikawaCharPalette(_ckChar); return { pal: cp, outlineCol: cp.ink }; })()
     : getExactNoriPalette();
@@ -3676,6 +3742,881 @@ function getChiikawaCharPalette(charId = "chiikawa") {
     };
   }
   return base;
+}
+
+
+// =========================================================================
+// VẼ 1:1 Y XÌ ĐÚC 4 NHÂN VẬT CHIIKAWA · MOMONGA · USAGI · HACHIWARE
+// (Hệ tọa độ gốc chuẩn 156px từ ảnh mẫu: tâm cx = 0, bàn chân y = 0, scale = 0.205)
+// =========================================================================
+function getChiikawaExactPalette(charId = "chiikawa") {
+  const ink = "#362A29";
+  if (charId === "usagi") {
+    return {
+      id: "usagi",
+      ink,
+      body: "#FDF2D4",
+      earIn: "#EFC9C9",
+      cheek: "#F0B6B8",
+      cheekLine: "#473332",
+      pink: "#F28A9E",
+    };
+  }
+  if (charId === "momonga") {
+    return {
+      id: "momonga",
+      ink,
+      body: "#FFFFFF",
+      earIn: "#D2E6F0",
+      tail: "#BFE0F0",
+      noseDot: "#CFE5EE",
+      cheek: "#F2B8C0",
+      cheekLine: "#473332",
+      pink: "#F28A9E",
+    };
+  }
+  if (charId === "hachiware") {
+    return {
+      id: "hachiware",
+      ink,
+      body: "#FFFFFF",
+      blue: "#89A8BD",
+      cheek: "#F2B8C0",
+      cheekLine: "#473332",
+      pink: "#F28A9E",
+    };
+  }
+  return {
+    id: "chiikawa",
+    ink,
+    body: "#FFFFFF",
+    cheek: "#F2B8C0",
+    cheekLine: "#473332",
+    pink: "#F28A9E",
+  };
+}
+
+// Mắt 3 tầng chuẩn Nagano (vòng tròn viền nâu + mảng trắng sáng nửa trên + đồng tử nâu giữa + khe trắng cong dưới)
+function drawCk1to1Eye(ctx, ex, ey, rX, rY, ink, isMomonga = false, sparkly = false) {
+  ctx.save();
+  ctx.fillStyle = "#FFFFFF";
+  ctx.beginPath();
+  ctx.ellipse(ex, ey, rX, rY, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.save();
+  ctx.beginPath();
+  ctx.ellipse(ex, ey, rX, rY, 0, 0, Math.PI * 2);
+  ctx.clip();
+
+  ctx.fillStyle = ink;
+  if (isMomonga) {
+    ctx.beginPath();
+    ctx.ellipse(ex, ey + rY * 0.16, rX * 1.12, rY * 0.44, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "#FFFFFF";
+    ctx.beginPath();
+    ctx.ellipse(ex, ey - rY * 0.36, rX * 0.78, rY * 0.48, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.ellipse(ex, ey + rY * 0.68, rX * 0.72, rY * 0.34, 0, 0, Math.PI * 2);
+    ctx.fill();
+  } else {
+    ctx.beginPath();
+    ctx.ellipse(ex, ey + rY * 0.12, rX * 1.08, rY * 0.62, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "#FFFFFF";
+    ctx.beginPath();
+    ctx.ellipse(ex, ey - rY * 0.36, rX * 0.64, rY * 0.36, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.ellipse(ex, ey + rY * 0.60, rX * 0.56, rY * 0.28, 0, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  if (sparkly) {
+    ctx.fillStyle = "#FFFFFF";
+    ctx.beginPath();
+    ctx.arc(ex - rX * 0.34, ey - rY * 0.34, rX * 0.24, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.restore();
+
+  ctx.strokeStyle = ink;
+  ctx.lineWidth = 4.6;
+  ctx.beginPath();
+  ctx.ellipse(ex, ey, rX, rY, 0, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.restore();
+}
+
+// Vẽ toàn bộ nhân vật Chiikawa / Momonga / Usagi / Hachiware đúng tỷ lệ 1:1 ảnh gốc
+function drawChiikawaExactCharacter(ctx, charId, opts = {}) {
+  const {
+    x = 0,
+    y = 0,
+    scale = 0.205,
+    scaleX = 1,
+    scaleY = 1,
+    tilt = 0,
+    squash = 0,
+    faceDir = 0,
+    lookY = 0,
+    gait = 0,
+    moveMix = 0,
+    earDroop = 0,
+    clock = 0,
+    backView = false,
+    expr = "normal",
+    blink = false,
+    armMode = "idle",
+    armSide = 1,
+    armTargetX = 0,
+    armTargetY = 0,
+    armPhase = 0,
+    showShadow = false,
+    showHearts = false,
+    heartAlpha = 1,
+    sweatSide = 0,
+    yawnOpen = 0,
+    dizzyShake = false,
+    knockDir = 0,
+    sleepMix = 0,
+    showNightCap = false,
+  } = opts || {};
+
+  const cid = charId || "chiikawa";
+  const p = getChiikawaExactPalette(cid);
+  const ink = p.ink;
+  const effSx = scaleX * (1 - squash * 0.65);
+  const effSy = scaleY * (1 + squash);
+
+  ctx.save();
+  ctx.translate(x, y);
+
+  if (showShadow) {
+    ctx.fillStyle = "rgba(54, 42, 41, 0.22)";
+    ctx.beginPath();
+    ctx.ellipse(0, 1.4, 14.5 * Math.abs(effSx), 2.2, 0, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  ctx.rotate(tilt);
+  ctx.scale(scale * effSx, scale * effSy);
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
+
+  const lw = 6.2;
+  const d = Math.max(-0.2, Math.min(0.8, earDroop || 0));
+
+  // 1. ĐUÔI XANH BÔNG TO MOMONGA (không đóng viền kín, chỉ tia lông tua rua quanh mép ngoài)
+  const drawMomongaTail = (isBack) => {
+    if (cid !== "momonga") return;
+    const wag = Math.sin(clock * (isBack ? 11.5 : 4.2)) * (isBack ? 0.14 : 0.06);
+    ctx.save();
+    if (isBack) {
+      ctx.translate(0, -34);
+      ctx.rotate(wag);
+      ctx.fillStyle = p.tail;
+      ctx.beginPath();
+      ctx.moveTo(0, 12);
+      ctx.bezierCurveTo(-48, 8, -56, -54, -22, -88);
+      ctx.quadraticCurveTo(0, -104, 22, -88);
+      ctx.bezierCurveTo(56, -54, 48, 8, 0, 12);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = 5.0;
+      const spikes = [
+        [-41, -12, -52, -16], [-45, -34, -56, -40], [-42, -56, -52, -64],
+        [-30, -76, -38, -86], [-12, -90, -16, -102], [0, -94, 0, -106],
+        [12, -90, 16, -102], [30, -76, 38, -86], [42, -56, 52, -64],
+        [45, -34, 56, -40], [41, -12, 52, -16],
+      ];
+      spikes.forEach(([x1, y1, x2, y2]) => {
+        ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+      });
+      ctx.restore();
+      return;
+    }
+    const side = faceDir < -0.25 ? -1 : 1;
+    ctx.translate(side * 44, -26);
+    ctx.rotate(side * wag);
+    ctx.fillStyle = p.tail;
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.bezierCurveTo(side * 38, 2, side * 72, -30, side * 74, -76);
+    ctx.bezierCurveTo(side * 74, -106, side * 46, -122, side * 18, -112);
+    ctx.bezierCurveTo(side * 4, -106, side * -4, -78, 0, 0);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.strokeStyle = ink;
+    ctx.lineWidth = 4.8;
+    const rays = [
+      [16, -112, 16, -124], [30, -116, 35, -128], [46, -113, 55, -123],
+      [60, -102, 71, -109], [69, -86, 81, -89], [73, -68, 84, -67],
+      [69, -50, 79, -46], [61, -34, 70, -28], [49, -20, 56, -12],
+      [33, -9, 38, 0], [16, -3, 18, 6],
+    ];
+    rays.forEach(([x1, y1, x2, y2]) => {
+      ctx.beginPath();
+      ctx.moveTo(side * x1, y1);
+      ctx.lineTo(side * x2, y2);
+      ctx.stroke();
+    });
+    ctx.restore();
+  };
+
+  if (!backView) drawMomongaTail(false);
+
+  // 2. BƯỚC CHÂN & THÂN + TAI ĐỨNG 1:1 ẢNH GỐC
+  const stepL = moveMix > 0.02 ? Math.sin(gait) * 8.5 * moveMix : 0;
+  const stepR = moveMix > 0.02 ? Math.sin(gait + Math.PI) * 8.5 * moveMix : 0;
+  const liftL = moveMix > 0.02 ? Math.max(0, -Math.cos(gait)) * 7.0 * moveMix : 0;
+  const liftR = moveMix > 0.02 ? Math.max(0, -Math.cos(gait + Math.PI)) * 7.0 * moveMix : 0;
+  const hideLegs = sleepMix > 0.55;
+
+  const traceStandingBody = () => {
+    ctx.beginPath();
+    if (hideLegs) {
+      ctx.moveTo(0, -4);
+      ctx.bezierCurveTo(46, -4, 76, -24, 78, -68);
+      ctx.bezierCurveTo(78, -114, 54, -148, 0, -148);
+      ctx.bezierCurveTo(-54, -148, -78, -114, -78, -68);
+      ctx.bezierCurveTo(-76, -24, -46, -4, 0, -4);
+      ctx.closePath();
+      return;
+    }
+    ctx.moveTo(0, -13);
+    ctx.quadraticCurveTo(20, -13, 35.5 + stepR * 0.4, -14 - liftR * 0.4);
+    ctx.bezierCurveTo(35.5 + stepR, -3 - liftR, 37.5 + stepR, -liftR, 41.5 + stepR, -liftR);
+    ctx.bezierCurveTo(46 + stepR, -liftR, 48 + stepR, -4 - liftR, 48 + stepR * 0.4, -16 - liftR * 0.3);
+    ctx.bezierCurveTo(49, -30, 50, -48, 54, -64);
+
+    if (cid === "momonga") {
+      ctx.quadraticCurveTo(62, -69, 65, -76);
+      ctx.lineTo(73, -80);
+      ctx.lineTo(66, -88);
+      ctx.lineTo(77, -94);
+      ctx.lineTo(68, -102);
+      ctx.lineTo(77, -110);
+      ctx.lineTo(66, -116);
+      ctx.lineTo(71, -124);
+      ctx.lineTo(61, -128);
+      ctx.bezierCurveTo(56, -144, 38, -155, 0, -155);
+      ctx.bezierCurveTo(-38, -155, -56, -144, -61, -128);
+      ctx.lineTo(-71, -124);
+      ctx.lineTo(-66, -116);
+      ctx.lineTo(-77, -110);
+      ctx.lineTo(-68, -102);
+      ctx.lineTo(-77, -94);
+      ctx.lineTo(-66, -88);
+      ctx.lineTo(-73, -80);
+      ctx.lineTo(-65, -76);
+      ctx.quadraticCurveTo(-62, -69, -54, -64);
+    } else {
+      ctx.bezierCurveTo(71, -72, 78, -86, 78, -102);
+      ctx.bezierCurveTo(78, -132, 54, -156, 0, -156);
+      ctx.bezierCurveTo(-54, -156, -78, -132, -78, -102);
+      ctx.bezierCurveTo(-78, -86, -71, -72, -54, -64);
+    }
+
+    ctx.bezierCurveTo(-50, -48, -49, -30, -48 + stepL * 0.4, -16 - liftL * 0.3);
+    ctx.bezierCurveTo(-48 + stepL, -4 - liftL, -46 + stepL, -liftL, -41.5 + stepL, -liftL);
+    ctx.bezierCurveTo(-37.5 + stepL, -liftL, -35.5 + stepL, -3 - liftL, -35.5 + stepL * 0.4, -14 - liftL * 0.4);
+    ctx.quadraticCurveTo(-20, -13, 0, -13);
+    ctx.closePath();
+  };
+
+  const drawEarsLayer = (pass) => {
+    const droopY = d * 12;
+    const droopX = d * 7;
+    [-1, 1].forEach((side) => {
+      ctx.beginPath();
+      if (cid === "chiikawa") {
+        ctx.moveTo(side * 28, -150 + droopY * 0.4);
+        ctx.bezierCurveTo(side * 28, -169 + droopY, side * (46 + droopX), -173 + droopY, side * (47 + droopX), -158 + droopY * 0.7);
+        ctx.bezierCurveTo(side * (48 + droopX), -152 + droopY * 0.5, side * 46, -146 + droopY * 0.3, side * 43, -144);
+      } else if (cid === "usagi") {
+        ctx.moveTo(side * 6, -155 + droopY * 0.3);
+        ctx.bezierCurveTo(side * 5, -182 + droopY * 0.6, side * (6 + droopX * 0.5), -214 + droopY, side * (16 + droopX), -215 + droopY);
+        ctx.bezierCurveTo(side * (27 + droopX), -216 + droopY, side * (30 + droopX * 0.8), -186 + droopY * 0.6, side * 25, -154 + droopY * 0.2);
+      } else if (cid === "momonga") {
+        ctx.moveTo(side * 30, -149 + droopY * 0.3);
+        ctx.bezierCurveTo(side * 30, -172 + droopY * 0.8, side * (38 + droopX * 0.5), -184 + droopY, side * (50 + droopX), -183 + droopY);
+        ctx.bezierCurveTo(side * (64 + droopX), -181 + droopY, side * (66 + droopX * 0.8), -158 + droopY * 0.6, side * 55, -138 + droopY * 0.3);
+      } else if (cid === "hachiware") {
+        ctx.moveTo(side * 19, -153 + droopY * 0.3);
+        ctx.quadraticCurveTo(side * (33 + droopX * 0.4), -175 + droopY, side * (41 + droopX * 0.8), -175 + droopY);
+        ctx.quadraticCurveTo(side * (50 + droopX * 0.6), -162 + droopY * 0.6, side * 53, -140 + droopY * 0.2);
+      }
+
+      if (pass === "fill") {
+        ctx.closePath();
+        ctx.fillStyle = cid === "hachiware" ? p.blue : p.body;
+        ctx.fill();
+      } else {
+        ctx.strokeStyle = ink;
+        ctx.lineWidth = lw;
+        ctx.stroke();
+      }
+    });
+  };
+
+  drawEarsLayer("fill");
+  traceStandingBody();
+  ctx.fillStyle = p.body;
+  ctx.fill();
+
+  if (cid === "hachiware") {
+    ctx.save();
+    traceStandingBody();
+    ctx.clip();
+    ctx.fillStyle = p.blue;
+    if (backView) {
+      ctx.beginPath();
+      ctx.moveTo(-85, -185);
+      ctx.lineTo(85, -185);
+      ctx.lineTo(85, -122);
+      ctx.quadraticCurveTo(0, -110, -85, -122);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = 5.4;
+      ctx.beginPath();
+      ctx.moveTo(-85, -122);
+      ctx.quadraticCurveTo(0, -110, 85, -122);
+      ctx.stroke();
+    } else {
+      const sh = Math.max(-14, Math.min(14, faceDir * 10));
+      ctx.beginPath();
+      ctx.moveTo(-85, -185);
+      ctx.lineTo(85, -185);
+      ctx.lineTo(74, -129);
+      ctx.bezierCurveTo(46, -127, 18 + sh * 0.35, -133, sh, -148);
+      ctx.bezierCurveTo(-18 + sh * 0.35, -133, -46, -127, -74, -129);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = 5.2;
+      ctx.beginPath();
+      ctx.moveTo(-74, -129);
+      ctx.bezierCurveTo(-46, -127, -18 + sh * 0.35, -133, sh, -148);
+      ctx.bezierCurveTo(18 + sh * 0.35, -133, 46, -127, 74, -129);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  if (cid === "usagi" && !backView) {
+    const droopY = d * 12;
+    const droopX = d * 7;
+    ctx.fillStyle = p.earIn;
+    [-1, 1].forEach((side) => {
+      ctx.beginPath();
+      ctx.moveTo(side * 12, -158 + droopY * 0.3);
+      ctx.bezierCurveTo(side * 11, -180 + droopY * 0.6, side * (12 + droopX * 0.6), -206 + droopY, side * (17 + droopX), -207 + droopY);
+      ctx.bezierCurveTo(side * (23 + droopX), -207 + droopY, side * (24 + droopX * 0.7), -182 + droopY * 0.6, side * 20, -158 + droopY * 0.2);
+      ctx.closePath();
+      ctx.fill();
+    });
+  } else if (cid === "momonga" && !backView) {
+    const droopY = d * 12;
+    const droopX = d * 7;
+    [-1, 1].forEach((side) => {
+      ctx.fillStyle = p.earIn;
+      ctx.beginPath();
+      ctx.ellipse(side * (47 + droopX * 0.7), -160 + droopY * 0.7, 7.5, 13.5, side * 0.14, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = 4.2;
+      ctx.beginPath();
+      ctx.moveTo(side * (37 + droopX * 0.5), -164 + droopY * 0.7);
+      ctx.quadraticCurveTo(side * (42 + droopX * 0.6), -160 + droopY * 0.7, side * (44 + droopX * 0.6), -150 + droopY * 0.6);
+      ctx.moveTo(side * (37 + droopX * 0.5), -158 + droopY * 0.6);
+      ctx.lineTo(side * (44 + droopX * 0.6), -156 + droopY * 0.6);
+      ctx.moveTo(side * (38 + droopX * 0.5), -152 + droopY * 0.6);
+      ctx.lineTo(side * (45 + droopX * 0.6), -150 + droopY * 0.5);
+      ctx.stroke();
+    });
+  }
+
+  traceStandingBody();
+  ctx.strokeStyle = ink;
+  ctx.lineWidth = lw;
+  ctx.stroke();
+
+  [-1, 1].forEach((side) => {
+    ctx.fillStyle = cid === "hachiware" ? p.blue : p.body;
+    ctx.beginPath();
+    if (cid === "chiikawa") {
+      ctx.ellipse(side * 36, -148, 8.5, 6.0, side * 0.22, 0, Math.PI * 2);
+    } else if (cid === "usagi") {
+      ctx.ellipse(side * 16, -153, 10.5, 5.5, side * 0.12, 0, Math.PI * 2);
+    } else if (cid === "momonga") {
+      ctx.ellipse(side * 42, -144, 13.0, 7.5, side * 0.35, 0, Math.PI * 2);
+    } else if (cid === "hachiware") {
+      ctx.ellipse(side * 36, -146, 15.5, 8.5, side * 0.32, 0, Math.PI * 2);
+    }
+    ctx.fill();
+  });
+  drawEarsLayer("stroke");
+
+  // 3. HAI TAY NGẮN ĐẶC TRƯNG
+  const drawStubbyArm = (side, ox, oy, ang, len = 24, thick = 11) => {
+    ctx.save();
+    ctx.translate(ox, oy);
+    ctx.rotate(ang);
+    ctx.fillStyle = p.body;
+    ctx.strokeStyle = ink;
+    ctx.lineWidth = lw;
+    ctx.beginPath();
+    ctx.moveTo(-thick * 0.48, 0);
+    ctx.bezierCurveTo(-thick * 0.58, len * 0.72, -thick * 0.38, len, 0, len);
+    ctx.bezierCurveTo(thick * 0.38, len, thick * 0.58, len * 0.72, thick * 0.48, 0);
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+  };
+
+  if (!hideLegs) {
+    if (armMode === "wave") {
+      const wv = Math.sin(clock * 16) * 0.25;
+      drawStubbyArm(-1, -54, -56, 2.25 + wv, 25, 11.5);
+      drawStubbyArm(1, 54, -56, -2.25 - wv, 25, 11.5);
+      if (showHearts && typeof drawNoriHeart === "function") {
+        ctx.save();
+        ctx.scale(1 / scale, 1 / scale);
+        const hWave = Math.sin(clock * 16) * 1.6;
+        drawNoriHeart(ctx, -16.5, -18.5 + hWave, 3.0, ink, heartAlpha);
+        drawNoriHeart(ctx, 16.5, -18.5 - hWave, 3.0, ink, heartAlpha);
+        ctx.restore();
+      }
+    } else if (armMode === "open") {
+      const reach = Math.sin(Math.min(1, armPhase / 0.3) * Math.PI) * 14;
+      drawStubbyArm(-1, -55, -60 - reach * 0.5, 2.45, 26 + reach * 0.4, 11.5);
+      drawStubbyArm(1, 55, -60 - reach * 0.5, -2.45, 26 + reach * 0.4, 11.5);
+    } else if (armMode === "wipe") {
+      const ws = armSide || 1;
+      const scAng = ws * (-2.35 + Math.cos(clock * 10.5) * 0.35);
+      drawStubbyArm(ws, ws * 53, -58 + Math.sin(clock * 10.5) * 8, scAng, 27, 11.5);
+      drawStubbyArm(-ws, -ws * 52, -59, -ws * 0.14, 22, 11);
+    } else if (armMode === "grab") {
+      const tx = Math.max(58, Math.min(126, armTargetX / scale));
+      const ty = (armTargetY || -12.4) / scale;
+      const ax = 50, ay = -56;
+      const alen = Math.max(24, Math.hypot(tx - ax, ty - ay));
+      const aang = Math.atan2(ty - ay, tx - ax) - Math.PI * 0.5;
+      drawStubbyArm(1, ax, ay, aang, alen, 11.5);
+      drawStubbyArm(-1, -52, -59, 0.18, 22, 11);
+    } else if (armMode === "push" || armMode === "pull") {
+      const ps = armMode === "push" ? -1 : 1;
+      drawStubbyArm(ps, ps * 50, -64, ps * 1.48, 28, 11.5);
+      drawStubbyArm(ps, ps * 48, -46, ps * 1.56, 26, 11);
+    } else if (armMode === "type") {
+      const lSlap = Math.sin(armPhase) > 0 ? 1 : 0;
+      const rSlap = lSlap ? 0 : 1;
+      drawStubbyArm(1, 49, -62 + lSlap * 8, -1.25 - lSlap * 0.25, 26, 11);
+      drawStubbyArm(1, 51, -46 + rSlap * 8, -1.32 - rSlap * 0.25, 25, 11);
+      drawStubbyArm(-1, -52, -59, 0.12, 22, 11);
+    } else if (armMode === "pounce") {
+      const ms = armSide || -1;
+      const swat = Math.sin(armPhase * 30) * 0.28;
+      drawStubbyArm(ms, ms * 54, -62, ms * (-2.35 + swat), 28, 11.5);
+      drawStubbyArm(-ms, -ms * 52, -58, -ms * (-1.95 - swat), 24, 11);
+    } else if (armMode === "count") {
+      const fl = Math.sin(armPhase * 16) * 0.28;
+      drawStubbyArm(1, 52, -56, -1.55 + fl, 26, 11);
+      drawStubbyArm(-1, -52, -59, 0.12, 22, 11);
+    } else if (armMode === "noodle") {
+      const cs = armSide || -1;
+      drawStubbyArm(cs, cs * 50, -60, cs * -1.45, 26, 11);
+      drawStubbyArm(cs, cs * 48, -46, cs * -1.65, 24, 10.5);
+      drawStubbyArm(-cs, -cs * 52, -59, -cs * 0.12, 22, 11);
+    } else if (armMode === "wallet") {
+      const sh = Math.sin(armPhase * 28) * 0.18;
+      drawStubbyArm(-1, -50, -62, 1.55 + sh, 26, 11);
+      drawStubbyArm(-1, -48, -46, 1.45 - sh, 24, 10.5);
+      drawStubbyArm(1, 52, -59, -0.12, 22, 11);
+    } else {
+      const swL = moveMix > 0.02 ? Math.sin(gait + Math.PI) * 0.26 * moveMix : 0;
+      const swR = moveMix > 0.02 ? Math.sin(gait) * 0.26 * moveMix : 0;
+      drawStubbyArm(-1, -52, -59, 0.14 + swL, 22, 11);
+      drawStubbyArm(1, 52, -59, -0.14 + swR, 22, 11);
+    }
+  }
+
+  if (showNightCap) {
+    ctx.save();
+    ctx.translate(-8, -154);
+    ctx.rotate(-0.18);
+    ctx.fillStyle = "#89A8BD";
+    ctx.strokeStyle = ink;
+    ctx.lineWidth = 5.5;
+    ctx.beginPath();
+    ctx.moveTo(-24, 6);
+    ctx.quadraticCurveTo(-4, -34, 34, -16);
+    ctx.quadraticCurveTo(16, -2, 22, 7);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = "#FFFFFF";
+    ctx.beginPath();
+    ctx.arc(36, -16, 9, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  // 4. MẶT SAU HOẶC KHUÔN MẶT 1:1 ẢNH GỐC
+  if (backView) {
+    drawMomongaTail(true);
+    ctx.restore();
+    return;
+  }
+
+  const fx = Math.max(-14, Math.min(14, faceDir * 13));
+  const fy = (hideLegs ? 14 : 0) + Math.max(-10, Math.min(10, lookY * 9));
+
+  ctx.save();
+  ctx.translate(fx, fy);
+
+  if (cid === "momonga") {
+    ctx.fillStyle = p.noseDot;
+    ctx.beginPath();
+    ctx.ellipse(0, -108, 7.2, 8.2, 0, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // Má hồng oval + 4 gạch chéo //// chuẩn ảnh gốc
+  if (sleepMix < 0.85) {
+    const blushA = expr === "pet" || expr === "love" || expr === "pout" || expr === "happy" ? 0.96 : 0.84;
+    [-41.5, 41.5].forEach((cx0) => {
+      const cy0 = -94;
+      ctx.fillStyle = p.cheek;
+      ctx.globalAlpha = blushA * 0.72;
+      ctx.beginPath();
+      ctx.ellipse(cx0, cy0, 14.5, 8.5, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.strokeStyle = p.cheekLine;
+      ctx.globalAlpha = blushA * 0.92;
+      ctx.lineWidth = 3.2;
+      [-8.7, -2.9, 2.9, 8.7].forEach((dx) => {
+        ctx.beginPath();
+        ctx.moveTo(cx0 + dx + 1.8, cy0 - 4.8);
+        ctx.lineTo(cx0 + dx - 1.8, cy0 + 4.8);
+        ctx.stroke();
+      });
+    });
+    ctx.globalAlpha = 1;
+  }
+
+  // Lông mày chuẩn 4 nhân vật
+  if (expr !== "pet" && expr !== "sleep" && expr !== "pout" && expr !== "tired" && expr !== "strain" && expr !== "dizzy") {
+    ctx.strokeStyle = ink;
+    if (cid === "chiikawa") {
+      ctx.lineWidth = 4.6;
+      ctx.beginPath();
+      ctx.moveTo(-26, -126); ctx.lineTo(-17, -126);
+      ctx.moveTo(17, -126); ctx.lineTo(26, -126);
+      ctx.stroke();
+    } else if (cid === "usagi") {
+      ctx.lineWidth = 4.6;
+      ctx.beginPath();
+      ctx.moveTo(-43, -121);
+      ctx.quadraticCurveTo(-36, -138, -21, -141);
+      ctx.moveTo(21, -141);
+      ctx.quadraticCurveTo(36, -138, 43, -121);
+      ctx.stroke();
+    } else if (cid === "hachiware") {
+      ctx.lineWidth = 4.4;
+      ctx.beginPath();
+      ctx.moveTo(-23, -125); ctx.lineTo(-19, -125);
+      ctx.moveTo(19, -125); ctx.lineTo(23, -125);
+      ctx.stroke();
+    } else if (cid === "momonga") {
+      ctx.lineWidth = 4.2;
+      ctx.beginPath();
+      ctx.moveTo(-16, -123); ctx.lineTo(-11, -121);
+      ctx.moveTo(11, -121); ctx.lineTo(16, -123);
+      ctx.stroke();
+    }
+  }
+
+  // Miệng ω + nét dọc đỉnh giữa + gạch cằm bé xíu chuẩn 1:1 ảnh gốc
+  const draw1to1MouthW = (my = -95, openSmile = false, skipChin = false) => {
+    ctx.strokeStyle = ink;
+    if (openSmile) {
+      ctx.fillStyle = p.pink;
+      ctx.lineWidth = 4.2;
+      ctx.beginPath();
+      ctx.moveTo(-7.2, my + 5.5);
+      ctx.bezierCurveTo(-6.8, my + 16.5, 6.8, my + 16.5, 7.2, my + 5.5);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+    }
+    ctx.lineWidth = 4.6;
+    ctx.beginPath();
+    ctx.moveTo(0, my - 3.6);
+    ctx.lineTo(0, my + 1.5);
+    ctx.moveTo(-11.5, my + 2.5);
+    ctx.bezierCurveTo(-11.0, my + 11.2, -1.6, my + 11.0, 0, my + 1.5);
+    ctx.bezierCurveTo(1.6, my + 11.0, 11.0, my + 11.2, 11.5, my + 2.5);
+    ctx.stroke();
+
+    if (!openSmile && !skipChin) {
+      ctx.lineWidth = 4.0;
+      ctx.beginPath();
+      ctx.moveTo(-3.2, my + 14.5);
+      ctx.quadraticCurveTo(0, my + 16.2, 3.2, my + 14.5);
+      ctx.stroke();
+    }
+  };
+
+  const exPos = cid === "momonga" ? 24.5 : cid === "usagi" ? 21.5 : 22.8;
+  const eyPos = -109.5;
+  const eyeRX = cid === "momonga" ? 12.2 : cid === "usagi" ? 8.8 : 9.6;
+  const eyeRY = cid === "momonga" ? 11.2 : cid === "usagi" ? 8.6 : 9.4;
+
+  if (expr === "pet") {
+    ctx.strokeStyle = ink;
+    ctx.lineWidth = 5.4;
+    ctx.beginPath();
+    ctx.arc(-exPos, eyPos - 5, 9.5, 0.16 * Math.PI, 0.84 * Math.PI);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(exPos, eyPos - 5, 9.5, 0.16 * Math.PI, 0.84 * Math.PI);
+    ctx.stroke();
+    draw1to1MouthW(-89, false, false);
+  } else if (expr === "sleep") {
+    ctx.strokeStyle = ink;
+    ctx.lineWidth = 5.2;
+    ctx.beginPath();
+    ctx.arc(-exPos, eyPos - 4, 9.2, 0.16 * Math.PI, 0.84 * Math.PI);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(exPos, eyPos - 4, 9.2, 0.16 * Math.PI, 0.84 * Math.PI);
+    ctx.stroke();
+    draw1to1MouthW(-89, false, false);
+    const bubR = 8.5 + (Math.sin(clock * 2.4) * 0.5 + 0.5) * 9.0;
+    ctx.fillStyle = "rgba(180, 232, 255, 0.60)";
+    ctx.strokeStyle = ink;
+    ctx.lineWidth = 3.8;
+    ctx.beginPath();
+    ctx.arc(17, -92, bubR, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+  } else if (expr === "love") {
+    ctx.strokeStyle = ink;
+    ctx.lineWidth = 5.8;
+    ctx.beginPath();
+    ctx.moveTo(-exPos - 7, eyPos - 7); ctx.lineTo(-exPos + 5, eyPos); ctx.lineTo(-exPos - 7, eyPos + 7);
+    ctx.moveTo(exPos + 7, eyPos - 7); ctx.lineTo(exPos - 5, eyPos); ctx.lineTo(exPos + 7, eyPos + 7);
+    ctx.stroke();
+    draw1to1MouthW(-95, true);
+  } else if (expr === "happy" || expr === "proud" || expr === "celebrate") {
+    ctx.strokeStyle = ink;
+    ctx.lineWidth = 5.6;
+    ctx.beginPath();
+    ctx.arc(-exPos, eyPos + 5, 9.5, 1.15 * Math.PI, 1.85 * Math.PI);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(exPos, eyPos + 5, 9.5, 1.15 * Math.PI, 1.85 * Math.PI);
+    ctx.stroke();
+    draw1to1MouthW(-95, true);
+  } else if (expr === "blep") {
+    ctx.strokeStyle = ink;
+    ctx.lineWidth = 5.6;
+    ctx.beginPath();
+    ctx.moveTo(-exPos - 7, eyPos - 6); ctx.lineTo(-exPos + 5, eyPos); ctx.lineTo(-exPos - 7, eyPos + 6);
+    ctx.stroke();
+    drawCk1to1Eye(ctx, exPos, eyPos, eyeRX, eyeRY, ink, cid === "momonga", false);
+    draw1to1MouthW(-95, false, true);
+    const lick = Math.sin(clock * 14) * 1.8;
+    ctx.fillStyle = p.pink;
+    ctx.strokeStyle = ink;
+    ctx.lineWidth = 4.2;
+    ctx.beginPath();
+    ctx.ellipse(7.5 + lick, -86, 6.2, 7.6, 0.22, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+  } else if (expr === "pout") {
+    drawCk1to1Eye(ctx, -exPos, eyPos + 1, eyeRX * 0.94, eyeRY * 0.94, ink, cid === "momonga", false);
+    drawCk1to1Eye(ctx, exPos, eyPos + 1, eyeRX * 0.94, eyeRY * 0.94, ink, cid === "momonga", false);
+    ctx.strokeStyle = ink;
+    ctx.lineWidth = 5.2;
+    ctx.beginPath();
+    ctx.moveTo(-exPos - 9, eyPos - 15); ctx.lineTo(-exPos + 6, eyPos - 9);
+    ctx.moveTo(exPos + 9, eyPos - 15); ctx.lineTo(exPos - 6, eyPos - 9);
+    ctx.moveTo(-8.5, -86);
+    ctx.quadraticCurveTo(0, -94, 8.5, -86);
+    ctx.stroke();
+  } else if (expr === "gasp" || expr === "startled") {
+    drawCk1to1Eye(ctx, -exPos, eyPos - 1, eyeRX * 1.08, eyeRY * 1.08, ink, cid === "momonga", true);
+    drawCk1to1Eye(ctx, exPos, eyPos - 1, eyeRX * 1.08, eyeRY * 1.08, ink, cid === "momonga", true);
+    ctx.fillStyle = p.pink;
+    ctx.strokeStyle = ink;
+    ctx.lineWidth = 4.6;
+    ctx.beginPath();
+    ctx.ellipse(0, -89, 7.2, 8.8, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+  } else if (expr === "tired") {
+    ctx.strokeStyle = ink;
+    ctx.lineWidth = 5.2;
+    if (yawnOpen > 0.05) {
+      if (yawnOpen > 0.35) {
+        ctx.beginPath();
+        ctx.moveTo(-exPos - 7, eyPos - 6); ctx.lineTo(-exPos + 5, eyPos); ctx.lineTo(-exPos - 7, eyPos + 6);
+        ctx.moveTo(exPos + 7, eyPos - 6); ctx.lineTo(exPos - 5, eyPos); ctx.lineTo(exPos + 7, eyPos + 6);
+        ctx.stroke();
+      } else {
+        ctx.beginPath();
+        ctx.arc(-exPos, eyPos - 3, 9.0, 0.16 * Math.PI, 0.84 * Math.PI);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(exPos, eyPos - 3, 9.0, 0.16 * Math.PI, 0.84 * Math.PI);
+        ctx.stroke();
+      }
+      ctx.fillStyle = p.pink;
+      ctx.lineWidth = 4.6;
+      ctx.beginPath();
+      ctx.ellipse(0, -88 + yawnOpen * 2, 6.5 + yawnOpen * 6, 4.5 + yawnOpen * 9, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    } else {
+      ctx.beginPath();
+      ctx.moveTo(-exPos - 6, eyPos - 6); ctx.lineTo(-exPos + 6, eyPos + 6);
+      ctx.moveTo(-exPos + 6, eyPos - 6); ctx.lineTo(-exPos - 6, eyPos + 6);
+      ctx.moveTo(exPos - 6, eyPos - 6); ctx.lineTo(exPos + 6, eyPos + 6);
+      ctx.moveTo(exPos + 6, eyPos - 6); ctx.lineTo(exPos - 6, eyPos + 6);
+      ctx.stroke();
+      const pant = Math.abs(Math.sin(clock * 12));
+      ctx.fillStyle = p.pink;
+      ctx.lineWidth = 4.6;
+      ctx.beginPath();
+      ctx.ellipse(0, -87 + pant * 4, 8.5, 7.5 + pant * 4, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    }
+  } else if (expr === "dizzy") {
+    ctx.strokeStyle = ink;
+    if (dizzyShake) {
+      ctx.lineWidth = 5.6;
+      ctx.beginPath();
+      ctx.moveTo(-exPos - 7, eyPos - 6); ctx.lineTo(-exPos + 5, eyPos); ctx.lineTo(-exPos - 7, eyPos + 6);
+      ctx.moveTo(exPos + 7, eyPos - 6); ctx.lineTo(exPos - 5, eyPos); ctx.lineTo(exPos + 7, eyPos + 6);
+      ctx.stroke();
+    } else {
+      const spinA = clock * 12;
+      [-exPos, exPos].forEach((ex, idx) => {
+        ctx.save();
+        ctx.translate(ex, eyPos);
+        ctx.rotate(idx === 0 ? spinA : -spinA);
+        ctx.lineWidth = 4.6;
+        ctx.beginPath();
+        for (let a = 0; a <= Math.PI * 3.1; a += 0.35) {
+          const rr = 1.2 + (a / (Math.PI * 3.1)) * 9.2;
+          const px = Math.cos(a) * rr, py = Math.sin(a) * rr;
+          if (a === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+        ctx.restore();
+      });
+    }
+    ctx.lineWidth = 4.8;
+    ctx.beginPath();
+    ctx.moveTo(-10, -89);
+    ctx.quadraticCurveTo(-5, -94, 0, -89);
+    ctx.quadraticCurveTo(5, -84, 10, -89);
+    ctx.stroke();
+  } else if (expr === "strain") {
+    ctx.strokeStyle = ink;
+    ctx.lineWidth = 5.6;
+    ctx.beginPath();
+    ctx.moveTo(-exPos - 7, eyPos - 7); ctx.lineTo(-exPos + 5, eyPos); ctx.lineTo(-exPos - 7, eyPos + 7);
+    ctx.moveTo(exPos + 7, eyPos - 7); ctx.lineTo(exPos - 5, eyPos); ctx.lineTo(exPos + 7, eyPos + 7);
+    ctx.stroke();
+    ctx.lineWidth = 4.8;
+    ctx.beginPath();
+    ctx.moveTo(-9, -86);
+    ctx.quadraticCurveTo(0, -94, 9, -86);
+    ctx.stroke();
+  } else if (expr === "frugal") {
+    drawCk1to1Eye(ctx, -exPos, eyPos, eyeRX, eyeRY, ink, cid === "momonga", false);
+    drawCk1to1Eye(ctx, exPos, eyPos, eyeRX, eyeRY, ink, cid === "momonga", false);
+    ctx.strokeStyle = ink;
+    ctx.lineWidth = 4.8;
+    ctx.beginPath();
+    ctx.moveTo(-10, -89);
+    ctx.quadraticCurveTo(-5, -94, 0, -89);
+    ctx.quadraticCurveTo(5, -84, 10, -89);
+    ctx.stroke();
+  } else if (expr === "teary") {
+    drawCk1to1Eye(ctx, -exPos, eyPos, eyeRX, eyeRY, ink, cid === "momonga", false);
+    drawCk1to1Eye(ctx, exPos, eyPos, eyeRX, eyeRY, ink, cid === "momonga", false);
+    ctx.fillStyle = "#7AD8FF";
+    ctx.beginPath();
+    ctx.arc(-exPos - 4, eyPos + 5.5, 4.8, 0, Math.PI * 2);
+    ctx.arc(exPos - 4, eyPos + 5.5, 4.8, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = ink;
+    ctx.lineWidth = 4.8;
+    ctx.beginPath();
+    ctx.moveTo(-10, -86);
+    ctx.quadraticCurveTo(-5, -93, 0, -88);
+    ctx.quadraticCurveTo(5, -93, 10, -86);
+    ctx.stroke();
+  } else if (expr === "chew") {
+    drawCk1to1Eye(ctx, -exPos, eyPos, eyeRX, eyeRY, ink, cid === "momonga", false);
+    drawCk1to1Eye(ctx, exPos, eyPos, eyeRX, eyeRY, ink, cid === "momonga", false);
+    const chY = Math.sin(clock * 14) * 2.5;
+    draw1to1MouthW(-95 + chY, false, false);
+  } else if (expr === "sparkle") {
+    drawCk1to1Eye(ctx, -exPos, eyPos, eyeRX * 1.06, eyeRY * 1.06, ink, cid === "momonga", true);
+    drawCk1to1Eye(ctx, exPos, eyPos, eyeRX * 1.06, eyeRY * 1.06, ink, cid === "momonga", true);
+    draw1to1MouthW(-95, true);
+  } else {
+    if (blink) {
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = 5.4;
+      ctx.beginPath();
+      ctx.moveTo(-exPos - 8, eyPos); ctx.lineTo(-exPos + 8, eyPos);
+      ctx.moveTo(exPos - 8, eyPos); ctx.lineTo(exPos + 8, eyPos);
+      ctx.stroke();
+    } else {
+      drawCk1to1Eye(ctx, -exPos, eyPos, eyeRX, eyeRY, ink, cid === "momonga", false);
+      drawCk1to1Eye(ctx, exPos, eyPos, eyeRX, eyeRY, ink, cid === "momonga", false);
+    }
+    if (expr === "curious") {
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = 4.8;
+      ctx.beginPath();
+      ctx.arc(0, -90, 5.5, 0, Math.PI * 2);
+      ctx.stroke();
+    } else {
+      draw1to1MouthW(-95, false, false);
+    }
+  }
+
+  if (sweatSide) {
+    const swX = sweatSide * 54;
+    const swY = -126 + ((clock * 28) % 18);
+    ctx.fillStyle = "#7AD8FF";
+    ctx.strokeStyle = "#266899";
+    ctx.lineWidth = 3.6;
+    ctx.beginPath();
+    ctx.moveTo(swX, swY - 10);
+    ctx.quadraticCurveTo(swX - 8, swY + 4, swX, swY + 9);
+    ctx.quadraticCurveTo(swX + 8, swY + 4, swX, swY - 10);
+    ctx.fill();
+    ctx.stroke();
+  }
+
+  ctx.restore();
+  ctx.restore();
 }
 
 // Vẽ má hồng ửng + 3 gạch hồng /// chuẩn nét vẽ tay Nagano
@@ -4339,38 +5280,18 @@ function drawChiikawaSleeping(ctx, charId, opts = {}) {
     ctx.fill();
   }
 
-  ctx.save();
-  ctx.scale(scaleX, scaleY);
-  if (charId === "momonga") {
-    drawChiikawaBackLayer(ctx, "momonga", rx, ry, outlineCol, clock, 1, false);
-  }
-  const geom = { rx, ry, earDroop: 0.42, legVis: 0, showArms: false, armWave: 0, paws: [] };
-  paintChiikawaUnifiedSilhouette(ctx, charId, geom, "outline", pal, outlineCol);
-  paintChiikawaUnifiedSilhouette(ctx, charId, geom, "fill", pal, outlineCol);
-  drawChiikawaHeadMarkings(ctx, charId, rx, ry, 0, outlineCol, 0.42, false);
-
-  // Khuôn mặt ngủ yên bình + bong bóng mũi
-  ctx.save();
-  ctx.translate(0, -ry * 1.12 + 1.6);
-  drawChiikawaCheeks(ctx, 0.55, 0.9);
-  ctx.strokeStyle = pal.mouthLine;
-  ctx.lineWidth = 1.5;
-  ctx.beginPath();
-  ctx.arc(-5.2, -0.65, 2.0, 0.15 * Math.PI, 0.85 * Math.PI);
-  ctx.stroke();
-  ctx.beginPath();
-  ctx.arc(5.2, -0.65, 2.0, 0.15 * Math.PI, 0.85 * Math.PI);
-  ctx.stroke();
-  drawChiikawaMouth(ctx, pal, { type: "w", my: charId === "chiikawa" ? 1.4 : 1.55, w: charId === "chiikawa" ? 1.8 : 2.0, withChin: charId === "chiikawa" });
-  const bubR = 1.7 + (Math.sin(clock * 2.4) * 0.5 + 0.5) * 1.9;
-  ctx.fillStyle = "rgba(180, 232, 255, 0.58)";
-  ctx.strokeStyle = pal.mouthLine;
-  ctx.lineWidth = 0.95;
-  ctx.beginPath();
-  ctx.arc(3.8, 1.1, bubR, 0, Math.PI * 2);
-  ctx.fill(); ctx.stroke();
-  ctx.restore();
-  ctx.restore();
+  drawChiikawaExactCharacter(ctx, charId, {
+    x: 0,
+    y: 0,
+    scale: 0.195,
+    scaleX: scaleX * 0.96,
+    scaleY: scaleY * 0.92,
+    earDroop: 0.42,
+    clock,
+    expr: "sleep",
+    sleepMix: 1,
+    showNightCap: typeof isLateNightHour === "function" && isLateNightHour(),
+  });
 
   const zBaseCol = zColor || (typeof isDarkTheme === "function" && isDarkTheme() ? "226, 238, 255" : "90, 72, 54");
   for (let i = 0; i < 2; i++) {
@@ -6952,7 +7873,8 @@ function ensureBudgetCatLoop() {
 
     const cw = Math.round(canvas.clientWidth || 0);
     if (cw >= 40) {
-      const ch = 50;
+      const isCkB = isChiikawaSurface();
+      const ch = isCkB ? 56 : 50;
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       if (canvas.width !== Math.round(cw * dpr) || canvas.height !== Math.round(ch * dpr)) {
         canvas.width = Math.round(cw * dpr);
@@ -7005,9 +7927,9 @@ function ensureBudgetCatLoop() {
       const pullEarVal = 0.34 + pullHeave * 0.14;
       const pullShiftX = -pullHeave * 1.4 + pullShake;
 
-      const baseGroundY = 44.6;
-      const pushGroundY = 44.2;
-      const pullGroundY = 43.2;
+      const baseGroundY = isCkB ? 51.2 : 44.6;
+      const pushGroundY = isCkB ? 50.8 : 44.2;
+      const pullGroundY = isCkB ? 50.0 : 43.2;
 
       const strainTiltVal = isPullMode ? pullTiltVal : isPushMode ? pushTiltVal : 0;
       const strainSqVal = isPullMode ? pullSqVal : isPushMode ? pushSqVal : 0;
@@ -7341,6 +8263,9 @@ function ensureBudgetCatLoop() {
         }
         drawExactNoriBase(ctx, {
           chiikawaChar: budgetCkChar,
+          ckExpr: pm > 0.25 ? "pet" : isStrainMode ? "strain" : "frugal",
+          ckArmMode: strainRem > 0.25 ? (isPullMode ? "pull" : "push") : "idle",
+          ckSweatSide: pm <= 0.25 && isStrainMode ? (isPullMode ? -1 : 1) : 0,
           x: petX,
           y: petY,
           faceDir: strainFaceDir * strainRem,
@@ -7431,6 +8356,8 @@ function ensureBudgetCatLoop() {
             : -0.12 * (1 - exitP) * (1 - upStrainMix) + strainSqVal * upStrainMix;
           drawExactNoriBase(ctx, {
             chiikawaChar: budgetCkChar,
+            ckExpr: !isExitingBelly ? "pet" : r < 0.5 ? "normal" : isStrainMode ? "strain" : "teary",
+            ckArmMode: upStrainMix > 0.15 ? (isPullMode ? "pull" : "push") : "idle",
             x: standX,
             y: standY,
             faceDir: strainFaceDir * upStrainMix,
@@ -7503,6 +8430,9 @@ function ensureBudgetCatLoop() {
 
         drawExactNoriBase(ctx, {
           chiikawaChar: budgetCkChar,
+          ckExpr: activeCount > 0.25 ? "happy" : "normal",
+          ckArmMode: blend > 0.08 ? "count" : "idle",
+          ckArmPhase: elapsed,
           x: cx,
           y: baseGroundY - bob,
           faceDir: 0.36 * blend,
@@ -7604,6 +8534,9 @@ function ensureBudgetCatLoop() {
 
         drawExactNoriBase(ctx, {
           chiikawaChar: budgetCkChar,
+          ckExpr: blend < 0.25 ? (isStrainMode ? "strain" : "frugal") : slurpLift > 0.32 ? "gasp" : "teary",
+          ckArmMode: blend > 0.1 ? "noodle" : (isPullMode ? "pull" : "push"),
+          ckArmSide: cupSide,
           x: curX,
           y: curY,
           faceDir: strainFaceDir * strainRem + cupSide * 0.48 * blend,
@@ -7773,6 +8706,9 @@ function ensureBudgetCatLoop() {
 
         drawExactNoriBase(ctx, {
           chiikawaChar: budgetCkChar,
+          ckExpr: "teary",
+          ckArmMode: holdMix > 0.08 ? "wallet" : "idle",
+          ckArmPhase: elapsed,
           x: cx + shakeX * 0.18,
           y: baseGroundY,
           faceDir: -0.82 * holdMix,
@@ -7905,7 +8841,7 @@ function ensureBudgetCatLoop() {
         drawExactSleepingNori(ctx, {
           chiikawaChar: budgetCkChar,
           x: cx,
-          y: 46.8,
+          y: isCkB ? 52.8 : 46.8,
           clock: budgetCat.clock,
           showShadow: false,
         });
@@ -7914,6 +8850,7 @@ function ensureBudgetCatLoop() {
         const catY = groundY;
         drawExactNoriBase(ctx, {
           chiikawaChar: budgetCkChar,
+          ckExpr: "normal",
           x: cx,
           y: catY,
           faceDir: 0,
@@ -7936,6 +8873,9 @@ function ensureBudgetCatLoop() {
         drawStrainMarks(catX, catY, -1, pullHeave, 1.0);
         drawExactNoriBase(ctx, {
           chiikawaChar: budgetCkChar,
+          ckExpr: "strain",
+          ckArmMode: "pull",
+          ckSweatSide: -1,
           x: catX,
           y: catY,
           faceDir: 0.78,
@@ -7947,7 +8887,7 @@ function ensureBudgetCatLoop() {
           faceDraw: (c, pal) => drawStrainEffortFace(c, pal, -1),
         });
         const billX = catX + Math.sin(pullTiltVal) * (isChiikawaSurface() ? 23.0 : 21.5);
-        const billY = catY - Math.cos(pullTiltVal) * (isChiikawaSurface() ? 24.4 : 22.8) - pullSqVal * 12;
+        const billY = catY - Math.cos(pullTiltVal) * (isChiikawaSurface() ? 36.2 : 22.8) - pullSqVal * 12;
         drawThinCashMini(ctx, billX, billY, pullTiltVal * 0.92 + pullHeave * 0.05, propInk, 1.0, 1.0, budgetCat.clock * 5.2);
       } else if (isPushMode) {
         // 50%–~84%: Nori đứng ngay bên phải mép thanh hạn mức, tì cả 2 tay thẳng vào thành thanh đẩy ngược về bên trái, trên đầu vẫn đội tờ tiền mỏng!
@@ -7956,6 +8896,9 @@ function ensureBudgetCatLoop() {
         drawStrainMarks(catX, catY, 1, pushPulse, 1.0);
         drawExactNoriBase(ctx, {
           chiikawaChar: budgetCkChar,
+          ckExpr: "strain",
+          ckArmMode: "push",
+          ckSweatSide: 1,
           x: catX,
           y: catY,
           faceDir: -0.82,
@@ -7969,12 +8912,13 @@ function ensureBudgetCatLoop() {
           faceDraw: (c, pal) => drawStrainEffortFace(c, pal, 1),
         });
         const billX = catX + Math.sin(pushTiltVal) * (isChiikawaSurface() ? 23.0 : 21.5);
-        const billY = catY - Math.cos(pushTiltVal) * (isChiikawaSurface() ? 24.4 : 22.8) - pushSqVal * 12;
+        const billY = catY - Math.cos(pushTiltVal) * (isChiikawaSurface() ? 36.2 : 22.8) - pushSqVal * 12;
         drawThinCashMini(ctx, billX, billY, pushTiltVal * 0.92 - pushPulse * 0.04, propInk, 1.0, 1.0, budgetCat.clock * 4.8);
       } else {
         // >= 100% (TĨNH): Đứng bên trong khoang hạn mức đỏ, đội ví da rỗng mắt rưng rưng
         drawExactNoriBase(ctx, {
           chiikawaChar: budgetCkChar,
+          ckExpr: "teary",
           x: cx,
           y: groundY,
           earDroop: 0.45,
@@ -8084,17 +9028,19 @@ function ensureHunterCatLoop() {
 
     const cw = Math.round(canvas.clientWidth || 0);
     if (cw >= 40) {
+      const isCkH = isChiikawaSurface();
+      const chH = isCkH ? 48 : 40;
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      if (canvas.width !== Math.round(cw * dpr) || canvas.height !== Math.round(40 * dpr)) {
+      if (canvas.width !== Math.round(cw * dpr) || canvas.height !== Math.round(chH * dpr)) {
         canvas.width = Math.round(cw * dpr);
-        canvas.height = Math.round(40 * dpr);
+        canvas.height = Math.round(chH * dpr);
       }
       const ctx = canvas.getContext("2d");
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      ctx.clearRect(0, 0, cw, 40);
+      ctx.clearRect(0, 0, cw, chH);
 
       const cx = Math.max(42, Math.min(cw - 130, cw * 0.28));
-      const groundY = 35.5;
+      const groundY = isCkH ? 44.0 : 35.5;
       const isPet = hunterCat.isPetting;
       const isCeleb = !isPet && hunterCat.phase === "celebrate";
       const isNightSleepy = typeof isLateNightHour === "function" && isLateNightHour();
@@ -8132,6 +9078,10 @@ function ensureHunterCatLoop() {
 
       drawExactNoriBase(ctx, {
         chiikawaChar: "hachiware",
+        ckExpr: isPet ? "pet" : isTired ? "tired" : isCeleb ? "celebrate" : "normal",
+        ckArmMode: isCeleb ? "wave" : isPet ? "idle" : "type",
+        ckArmPhase: tapCycle,
+        ckYawnOpen: yawnOpen,
         x: cx,
         y: groundY - hopY,
         faceDir: isPet || isCeleb ? 0 : 0.65,
@@ -8391,9 +9341,11 @@ function startModalCelebrateCat() {
   if (!cvs) return;
   cvs.classList.add("show");
   setTimeout(() => SFX.catMeow("happy"), 120);
+  const isCkM = isChiikawaSurface();
+  const chM = isCkM ? 50 : 44;
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
   cvs.width = Math.round(144 * dpr);
-  cvs.height = Math.round(44 * dpr);
+  cvs.height = Math.round(chM * dpr);
   const ctx = cvs.getContext("2d");
   let clock = 0;
   let lastTs = performance.now();
@@ -8409,14 +9361,16 @@ function startModalCelebrateCat() {
     clock += dt;
 
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.clearRect(0, 0, 144, 44);
+    ctx.clearRect(0, 0, 144, chM);
 
     const hop = Math.abs(Math.sin(clock * 7.5)) * 4.5;
-    const groundY = 39.2;
+    const groundY = isCkM ? 45.5 : 39.2;
     const catX = 56;
 
     drawExactNoriBase(ctx, {
-        chiikawaChar: "hachiware",
+      chiikawaChar: "hachiware",
+      ckExpr: "celebrate",
+      ckArmMode: "wave",
       x: catX,
       y: groundY - hop,
       faceDir: 0,
@@ -8818,4 +9772,4 @@ resizeCatCanvas();
 nori.x = getGroupCenterX(filters.bookGroup || "all");
 nori.targetX = nori.x;
 ensureCatLoop();
-/* tusach-nori-v82 */
+/* tusach-nori-v83 */

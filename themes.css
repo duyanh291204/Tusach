@@ -7869,3 +7869,28 @@ html[data-surface="chiikawa"],
   border: 1.5px solid var(--ck-stroke);
   box-shadow: 0 2.5px 0 var(--ck-sh);
 }
+
+
+/* Chiikawa standing characters (1:1 proportions from official reference): headroom so tall ears never clip */
+[data-surface="chiikawa"] .group-switch-stage:not(.no-cat) {
+  padding-top: 41px;
+}
+[data-surface="chiikawa"] .nori-canvas {
+  height: 48px;
+}
+[data-surface="chiikawa"] .nori-hit {
+  height: 43px;
+}
+[data-surface="chiikawa"] .budget-stage-track:not(.no-cat) {
+  height: 56px;
+}
+[data-surface="chiikawa"] .hunter-cat-stage {
+  padding-top: 42px;
+}
+[data-surface="chiikawa"] .hunter-cat-canvas {
+  height: 48px;
+}
+[data-surface="chiikawa"] .modal-cat-canvas {
+  top: -46px;
+  height: 50px;
+}

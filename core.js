@@ -4044,6 +4044,9 @@ function applyTheme() {
   if (appReady && typeof refreshCabinetStaticBg === "function") {
     refreshCabinetStaticBg();
   }
+  if (typeof resizeCatCanvas === "function") {
+    resizeCatCanvas();
+  }
 }
 
 // Modal helpers (with smooth open/close & drill-down step transition)
@@ -5288,4 +5291,4 @@ function addBatchVolumesToSection(section, { from, to, priceMode, coverInput, pa
   }
   return count;
 }
-/* tusach-core-v78 */
+/* tusach-core-v83 */
