@@ -1978,8 +1978,8 @@ function updateAndDrawCabinetCat(dt) {
       if (isMomongaCab && typeof drawChiikawaMouth === "function") {
         drawChiikawaMouth(ctx, pal, {
           type: "w",
-          my: Math.min(my, 0.5),
-          w: Math.min(spread, openSmile ? 1.92 : 1.85),
+          my,
+          w: Math.min(spread, openSmile ? 2.3 : 2.25),
           openSmile,
         });
         return;
@@ -2097,7 +2097,7 @@ function updateAndDrawCabinetCat(dt) {
         ctx.arc(ex + 0.65, ey + 0.7, 0.45, 0, Math.PI * 2);
         ctx.fill();
       });
-      drawCabMouthW(isMomongaCab ? 0.45 : 0.75, isMomongaCab ? 1.85 : 2.65);
+      drawCabMouthW(isMomongaCab ? 0.55 : 0.75, isMomongaCab ? 2.25 : 2.65);
     } else if (isPulling) {
       // BIỂU CẢM GỒNG KÉO NẶNG RÕ NÉT
       ctx.beginPath();
@@ -2139,7 +2139,7 @@ function updateAndDrawCabinetCat(dt) {
       ctx.moveTo(4.2, 0);
       ctx.lineTo(7.4, 0);
       ctx.stroke();
-      drawCabMouthW(isMomongaCab ? 0.45 : 0.8, isMomongaCab ? 1.85 : 2.75);
+      drawCabMouthW(isMomongaCab ? 0.55 : 0.8, isMomongaCab ? 2.25 : 2.75);
     } else if (isSit && !isWatching && mood === "love") {
       // TUNG TIM: mắt > < cười tít + miệng cười hồng rạng rỡ y hệt mèo kệ sách!
       ctx.strokeStyle = pal.mouthLine;
@@ -2153,7 +2153,7 @@ function updateAndDrawCabinetCat(dt) {
       ctx.lineTo(7.6, 1.6);
       ctx.stroke();
 
-      drawCabMouthW(isMomongaCab ? 0.42 : 0.65, isMomongaCab ? 1.92 : 2.7, true);
+      drawCabMouthW(isMomongaCab ? 0.55 : 0.65, isMomongaCab ? 2.3 : 2.7, true);
     } else if (isSit && !isWatching && mood === "blep") {
       // LÈ LƯỠI NHÁY MẮT (> o) y hệt mèo kệ sách!
       ctx.strokeStyle = pal.mouthLine;
@@ -2188,7 +2188,7 @@ function updateAndDrawCabinetCat(dt) {
         ctx.fill();
       }
 
-      drawCabMouthW(isMomongaCab ? 0.42 : 0.45, isMomongaCab ? 1.85 : 2.8);
+      drawCabMouthW(isMomongaCab ? 0.5 : 0.45, isMomongaCab ? 2.25 : 2.8);
 
       const lick = Math.sin(cabCat.clock * 14) * (isMomongaCab ? 0.3 : 0.4);
       ctx.fillStyle = pal.pink || "#FF7B89";
@@ -2209,7 +2209,7 @@ function updateAndDrawCabinetCat(dt) {
       ctx.arc(5.8, 0.6, 2.3, Math.PI * 1.15, Math.PI * 1.85);
       ctx.stroke();
 
-      drawCabMouthW(isMomongaCab ? 0.45 : 0.75, isMomongaCab ? 1.9 : 2.7, true);
+      drawCabMouthW(isMomongaCab ? 0.6 : 0.75, isMomongaCab ? 2.28 : 2.7, true);
     } else if (isSit && !isWatching && mood === "sleepy") {
       // MẮT LIM DIM + NGÁP NHẸ BUỒN NGỦ
       ctx.strokeStyle = pal.mouthLine;
@@ -2286,7 +2286,7 @@ function updateAndDrawCabinetCat(dt) {
         ctx.font = "bold 9px sans-serif";
         ctx.fillText("?", cabCat.lookDir >= 0 ? 11 : -15, -7.5);
       } else {
-        drawCabMouthW(isMomongaCab ? 0.45 : 0.8, isMomongaCab ? 1.85 : 2.75);
+        drawCabMouthW(isMomongaCab ? 0.55 : 0.8, isMomongaCab ? 2.25 : 2.75);
       }
     }
     if (!cabGearDetached && typeof drawNoriSciFiVisor === "function") {
@@ -4317,4 +4317,4 @@ async function openGiftItemForm(groupId, giftId = null) {
     });
   });
 }
-/* tusach-merch-v80 */
+/* tusach-merch-v81 */
