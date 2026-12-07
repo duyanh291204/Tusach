@@ -3540,8 +3540,8 @@ function playLotrCharVoice(charId = "", mood = "normal") {
     return;
   }
 
-  if (cid === "balrog" || cid === "witchking") {
-    // Balrog / Witch-king: trống lửa trầm + tiếng rít lưỡi dao Morgul / roi lửa!
+  if (cid === "balrog" || cid === "witchking" || cid === "mordorFlame" || cid === "mordorMage") {
+    // Balrog / Witch-king / Mordor: trống lửa trầm + tiếng rít lưỡi kiếm lửa / gậy Orthanc!
     playLotrDrumThud(cid === "balrog" ? 78 : 88, 0.22, 0.14, 0);
     playPaperBrush(cid === "balrog" ? 780 : 1950, 0.18, 0.055, 0.04, 0x4d4f5201);
     playLotrHornNote(cid === "balrog" ? 130.81 : 164.81, 0.32, 0.074, 0.06);
@@ -3550,6 +3550,50 @@ function playLotrCharVoice(charId = "", mood = "normal") {
 
   playLotrHarpPluck(523.25, 0.24, 0.074, 0);
   playLotrHarpPluck(659.25, 0.26, 0.068, 0.09);
+}
+
+// Ánh xạ charId (kể cả legacy Chiikawa hoặc rỗng) sang đúng nhân vật Trung Địa của vùng đất hiện tại
+function resolveLotrAudioChar(charId = "") {
+  const realm = getLotrAudioRealm();
+  if (!charId || charId === "chiikawa") {
+    return realm === "minas" ? "aragorn" : realm === "rivendell" ? "legolas" : realm === "mordor" ? "witchking" : "frodo";
+  }
+  if (charId === "hachiware") {
+    return realm === "minas" ? "gandalfWhite" : realm === "mordor" ? "mordorMage" : "gandalf";
+  }
+  if (charId === "usagi") {
+    return realm === "mordor" ? "mordorFlame" : realm === "minas" ? "aragorn" : realm === "rivendell" ? "legolas" : "bilbo";
+  }
+  if (charId === "momonga") {
+    return realm === "minas" ? "gandalfWhite" : realm === "rivendell" ? "gandalf" : realm === "mordor" ? "balrog" : "bilbo";
+  }
+  if (charId === "anoko") {
+    return realm === "mordor" ? "gollum" : realm === "minas" ? "aragorn" : realm === "rivendell" ? "legolas" : "frodo";
+  }
+  return charId;
+}
+
+// Âm đạo cụ Trung Địa gọn nhẹ để đệm cùng tiếng mèo Nori kêu (không đè tiếng mèo)
+function playLotrPropAccent(charId = "") {
+  if (!isCatSoundOn()) return;
+  const cid = resolveLotrAudioChar(charId);
+  if (cid === "sam") {
+    playModalResonance({ f1: 310, f2: 270, bodyDur: 0.08, gain: 0.075, wave: "triangle", noiseDur: 0.012, seed: 0x53414d02, modes: [{ freq: 940, q: 7.5, amp: 0.7 }] });
+  } else if (cid === "aragorn") {
+    playLotrHornNote(246.94, 0.22, 0.048, 0.06);
+  } else if (cid === "legolas") {
+    playLotrHarpPluck(659.25, 0.20, 0.052, 0.04);
+  } else if (cid === "gandalf" || cid === "gandalfWhite") {
+    playLotrStoneClick(cid === "gandalfWhite" ? 1.16 : 0.94, 0, 0.085);
+    playCleanChime(cid === "gandalfWhite" ? 1174.66 : 880.0, 0.16, 0.036, 0.06, 2.0);
+  } else if (cid === "gollum") {
+    playCleanChime(1760.0, 0.18, 0.036, 0.07, 2.6);
+  } else if (cid === "balrog" || cid === "witchking" || cid === "mordorFlame" || cid === "mordorMage") {
+    playLotrDrumThud(cid === "balrog" ? 78 : 88, 0.14, 0.085, 0.02);
+  } else {
+    // Frodo / Bilbo: tiếng lấp lánh kiếm Sting / đồng vàng nhẹ
+    playCleanChime(1174.66, 0.18, 0.036, 0.08, 2.0);
+  }
 }
 
 function getSectionVoice(sectionKey) {
@@ -4099,20 +4143,8 @@ const SFX = {
       return;
     }
     if (isLotrAudioActive()) {
-      // Giữ nguyên tiếng mèo Nori kêu, điểm thêm nhẹ âm đạo cụ Trung Địa (Sting / Chảo gang / Gậy phép / Tù và)
-      const lotrMap = { chiikawa: "frodo", hachiware: "gandalf", usagi: "bilbo", momonga: "", anoko: "frodo" };
-      const mapped = charId && lotrMap.hasOwnProperty(charId) ? lotrMap[charId] : charId;
-      if (mapped === "sam") {
-        playModalResonance({ f1: 310, f2: 270, bodyDur: 0.08, gain: 0.075, wave: "triangle", noiseDur: 0.012, seed: 0x53414d02, modes: [{ freq: 940, q: 7.5, amp: 0.7 }] });
-      } else if (mapped === "aragorn") {
-        playLotrHornNote(246.94, 0.22, 0.048, 0.06);
-      } else if (mapped === "legolas") {
-        playLotrHarpPluck(659.25, 0.20, 0.052, 0.04);
-      } else if (mapped === "balrog" || mapped === "witchking") {
-        playLotrDrumThud(86, 0.14, 0.085, 0.02);
-      } else {
-        playCleanChime(1174.66, 0.18, 0.036, 0.08, 2.0);
-      }
+      // Giữ nguyên tiếng mèo Nori kêu, điểm thêm nhẹ âm đạo cụ Trung Địa theo đúng vùng đất & nhân vật
+      playLotrPropAccent(charId);
       // Tiếp tục chạy tiếng mèo Nori bên dưới!
     }
     if (mood === "happy" || mood === "celebrate") {
@@ -4182,7 +4214,9 @@ const SFX = {
     }
     if (isLotrAudioActive()) {
       playCatPurrVoice(duration, 0);
-      playLotrHarpPluck(392.0, 0.24, 0.032, 0.08);
+      const r = getLotrAudioRealm();
+      const f = r === "mordor" ? 293.66 : r === "minas" ? 440.0 : r === "rivendell" ? 523.25 : 392.0;
+      playLotrHarpPluck(f, 0.24, 0.032, 0.08);
       return;
     }
     playCatPurrVoice(duration, 0);
@@ -4216,10 +4250,7 @@ const SFX = {
       return;
     }
     if (isLotrAudioActive()) {
-      playLotrCharVoice("bilbo", "happy");
-      playCleanChime(1318.5, 0.14, 0.055, 0.12, 2.0);
-      playCleanChime(1760.0, 0.2, 0.06, 0.20, 2.0);
-      return;
+      playLotrPropAccent(charId || "usagi");
     }
     playCatMeowVoice({ fStart: 700, fPeak: 1140, fEnd: 860, dur: 0.3, peakAt: 0.42, gain: 0.12 });
     playCleanChime(1318.5, 0.12, 0.06, 0.14, 2.0);
@@ -4234,12 +4265,8 @@ const SFX = {
       return;
     }
     if (isLotrAudioActive()) {
-      const r = getLotrAudioRealm();
-      const cabChar = r === "minas" ? "gandalfWhite" : r === "rivendell" ? "gandalf" : r === "mordor" ? "balrog" : "bilbo";
-      playLotrStoneClick(0.92, 0, 0.12);
-      playLotrCharVoice(cabChar, "open");
-      playCleanChime(1174.66, 0.22, 0.045, 0.16, 2.0);
-      return;
+      playLotrStoneClick(0.92, 0, 0.11);
+      playLotrPropAccent("momonga");
     }
     playCatMeowVoice({ fStart: 680, fPeak: 1140, fEnd: 880, dur: 0.3, peakAt: 0.44, gain: 0.12 });
     playCleanChime(1046.5, 0.16, 0.05, 0.1, 2.5);
@@ -4253,8 +4280,10 @@ const SFX = {
       return;
     }
     if (isLotrAudioActive()) {
-      playLotrStoneClick(0.76, 0, 0.14);
-      playLotrDrumThud(86, 0.15, 0.11, 0.04);
+      playLotrStoneClick(0.76, 0, 0.12);
+      if (getLotrAudioRealm() === "mordor") playLotrDrumThud(86, 0.14, 0.09, 0.04);
+      playPaperBrush(660, 0.20, 0.045, 0.05, 0x7719);
+      playCatMeowVoice({ delay: 0.09, fStart: 600, fPeak: 680, fEnd: 490, dur: 0.44, peakAt: 0.22, breathy: true, gain: 0.105 });
       return;
     }
     playVoiceStrike("marble", 0.78, 0, 0.72);
@@ -4265,7 +4294,8 @@ const SFX = {
     if (!isCatSoundOn()) return;
     markSfx();
     if (isLotrAudioActive()) {
-      playLotrCharVoice(getLotrAudioRealm() === "minas" ? "gandalfWhite" : "gandalf", "happy");
+      playLotrPropAccent("hachiware");
+      playCatMeowVoice({ delay: 0.09, fStart: 620, fPeak: 1000, fEnd: 760, dur: 0.28, peakAt: 0.42, gain: 0.12 });
       return;
     }
     playVoiceStrike("tactile", 1.32, 0, 0.6);
@@ -4290,8 +4320,9 @@ const SFX = {
       return;
     }
     if (isLotrAudioActive()) {
-      playLotrStoneClick(1.28, 0, 0.12);
-      playLotrStoneClick(1.40, 0.09, 0.10);
+      playLotrStoneClick(1.28, 0, 0.11);
+      playLotrStoneClick(1.40, 0.09, 0.09);
+      playCatMeowVoice({ delay: 0.14, fStart: 640, fPeak: 1140, fEnd: 940, dur: 0.22, peakAt: 0.54, gain: 0.105 });
       return;
     }
     playVoiceStrike("marble", 1.55, 0, 0.44);
@@ -4306,10 +4337,14 @@ const SFX = {
       return;
     }
     if (isLotrAudioActive()) {
-      playLotrHarpPluck(587.33, 0.15, 0.065, 0);
-      playLotrHarpPluck(493.88, 0.16, 0.062, 0.08);
-      playLotrHarpPluck(392.0, 0.22, 0.06, 0.16);
-      return;
+      if (getLotrAudioRealm() === "mordor") {
+        playLotrDrumThud(84, 0.14, 0.08, 0);
+        playLotrStoneClick(0.85, 0.08, 0.075);
+      } else {
+        playLotrHarpPluck(587.33, 0.14, 0.05, 0);
+        playLotrHarpPluck(493.88, 0.15, 0.048, 0.08);
+        playLotrHarpPluck(392.0, 0.20, 0.045, 0.16);
+      }
     }
     playCatMeowVoice({ fStart: 540, fPeak: 760, fEnd: 450, dur: 0.36, peakAt: 0.36, breathy: true, gain: 0.09 });
   },
@@ -6095,4 +6130,4 @@ function addBatchVolumesToSection(section, { from, to, priceMode, coverInput, pa
   }
   return count;
 }
-/* tusach-core-v99 */
+/* tusach-core-v101 */

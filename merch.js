@@ -1443,7 +1443,7 @@ function updateAndDrawCabinetCat(dt) {
       tilt: petTilt,
       earDroop: 0.22,
       showShadow: true,
-      skipHat: cabGearDetached,
+      skipHat: cabGearDetached && lotrCabRole !== "balrog",
       skipVisor: cabGearDetached,
       chiikawaChar: "momonga",
       lotrChar: lotrCabRole,
@@ -1824,25 +1824,42 @@ function updateAndDrawCabinetCat(dt) {
       ctx.lineWidth = 1.1;
       ctx.stroke();
     } else if (typeof isLotrSurface === "function" && isLotrSurface()) {
-      // Lọ ánh sáng Galadriel (Phial of Galadriel) phát sáng xanh bạc quét kính!
+      const lpCab = typeof getLotrPropPalette === "function" ? getLotrPropPalette() : null;
       ctx.rotate(ws * (0.35 + Math.sin(cabCat.timer * 10.5) * 0.25));
-      ctx.fillStyle = "#D8F2FF";
-      ctx.strokeStyle = outlineCol;
-      ctx.lineWidth = 1.15;
-      ctx.beginPath();
-      ctx.moveTo(0, -4.6);
-      ctx.quadraticCurveTo(3.2, -1.0, 2.2, 3.6);
-      ctx.quadraticCurveTo(0, 5.2, -2.2, 3.6);
-      ctx.quadraticCurveTo(-3.2, -1.0, 0, -4.6);
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
-      ctx.fillStyle = "#FFFFFF";
-      ctx.beginPath();
-      ctx.arc(0, 0.2, 1.5, 0, Math.PI * 2);
-      ctx.fill();
-      if (typeof drawNoriSparkle === "function") {
-        drawNoriSparkle(ctx, ws * 3.8, -3.2, 3.5, 0.95);
+      if (lpCab && lpCab.isDark) {
+        // Mordor: Quả cầu lửa dung nham cam đỏ quét kính (không dùng lọ xanh ở núi lửa!)
+        const fg = ctx.createRadialGradient(0, 0, 0.5, 0, 0, 7.2);
+        fg.addColorStop(0, "rgba(255, 240, 146, 0.96)");
+        fg.addColorStop(0.5, "rgba(255, 108, 28, 0.52)");
+        fg.addColorStop(1, "rgba(255, 92, 20, 0)");
+        ctx.fillStyle = fg;
+        ctx.beginPath(); ctx.arc(0, 0, 7.2, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#FF701E";
+        ctx.strokeStyle = "#4A2012";
+        ctx.lineWidth = 1.05;
+        ctx.beginPath(); ctx.arc(0, 0, 3.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = "#FFF094";
+        ctx.beginPath(); ctx.arc(-0.6, -0.6, 1.2, 0, Math.PI * 2); ctx.fill();
+      } else {
+        // Shire / Minas Tirith / Rivendell: Lọ ánh sáng Galadriel phát sáng sao Eärendil!
+        ctx.fillStyle = "#D8F2FF";
+        ctx.strokeStyle = outlineCol;
+        ctx.lineWidth = 1.15;
+        ctx.beginPath();
+        ctx.moveTo(0, -4.6);
+        ctx.quadraticCurveTo(3.2, -1.0, 2.2, 3.6);
+        ctx.quadraticCurveTo(0, 5.2, -2.2, 3.6);
+        ctx.quadraticCurveTo(-3.2, -1.0, 0, -4.6);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = "#FFFFFF";
+        ctx.beginPath();
+        ctx.arc(0, 0.2, 1.5, 0, Math.PI * 2);
+        ctx.fill();
+        if (typeof drawNoriSparkle === "function") {
+          drawNoriSparkle(ctx, ws * 3.8, -3.2, 3.5, 0.95);
+        }
       }
     } else if (typeof isWizardSurface === "function" && isWizardSurface()) {
       const wp = getWizardPropPalette();
@@ -1914,7 +1931,7 @@ function updateAndDrawCabinetCat(dt) {
     if (!cabGearDetached && typeof drawNoriWizardHat === "function") {
       drawNoriWizardHat(ctx, rx, ry, outlineCol, cabCat.clock, 0);
     }
-    if (!cabGearDetached && typeof drawNoriLotrHeadgear === "function") {
+    if ((!cabGearDetached || lotrCabRole === "balrog") && typeof drawNoriLotrHeadgear === "function") {
       drawNoriLotrHeadgear(ctx, lotrCabRole, rx, ry, outlineCol, cabCat.clock, 0);
     }
     if (!cabGearDetached && typeof drawNoriDarthVaderHelmet === "function") {
@@ -2005,7 +2022,7 @@ function updateAndDrawCabinetCat(dt) {
     if (!cabGearDetached && typeof drawNoriWizardHat === "function") {
       drawNoriWizardHat(ctx, rx, ry, outlineCol, cabCat.clock, 0);
     }
-    if (!cabGearDetached && typeof drawNoriLotrHeadgear === "function") {
+    if ((!cabGearDetached || lotrCabRole === "balrog") && typeof drawNoriLotrHeadgear === "function") {
       drawNoriLotrHeadgear(ctx, lotrCabRole, rx, ry, outlineCol, cabCat.clock, 0);
     }
 
@@ -2558,33 +2575,53 @@ function updateAndDrawCabinetCat(dt) {
         ctx.fillStyle = "#6FC998";
         ctx.beginPath(); ctx.ellipse(mx + 2.0, my - 4.0, 2.2, 1.1, -0.45, 0, Math.PI * 2); ctx.fill();
       } else if (typeof isLotrSurface === "function" && isLotrSurface()) {
-        // Con bướm đêm trắng phát sáng của Gandalf vỗ cánh trêu Nori!
-        const flap = Math.sin(cabCat.clock * 32) * 0.55;
-        const mg = ctx.createRadialGradient(mx, my, 0.5, mx, my, 9.0);
-        mg.addColorStop(0, "rgba(232, 248, 255, 0.92)");
-        mg.addColorStop(0.48, "rgba(154, 214, 255, 0.36)");
-        mg.addColorStop(1, "rgba(154, 214, 255, 0)");
-        ctx.fillStyle = mg;
-        ctx.beginPath();
-        ctx.arc(mx, my, 9.0, 0, Math.PI * 2);
-        ctx.fill();
-        [-1, 1].forEach((side) => {
-          ctx.save();
-          ctx.translate(mx + side * 1.4, my);
-          ctx.rotate(side * (-0.25 + flap));
-          ctx.fillStyle = "rgba(244, 250, 255, 0.94)";
-          ctx.strokeStyle = "rgba(96, 134, 178, 0.72)";
-          ctx.lineWidth = 0.7;
+        const lpPnc = typeof getLotrPropPalette === "function" ? getLotrPropPalette() : null;
+        if (lpPnc && lpPnc.isDark) {
+          // Mordor: Đốm lửa tàn tro bập bùng trêu Balrog-Nori!
+          const flk = Math.sin(cabCat.clock * 24) * 1.0;
+          const mg = ctx.createRadialGradient(mx, my, 0.5, mx, my, 9.2);
+          mg.addColorStop(0, "rgba(255, 242, 152, 0.96)");
+          mg.addColorStop(0.48, "rgba(255, 102, 24, 0.46)");
+          mg.addColorStop(1, "rgba(255, 86, 18, 0)");
+          ctx.fillStyle = mg;
+          ctx.beginPath(); ctx.arc(mx, my, 9.2, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = "#FF6E1A";
           ctx.beginPath();
-          ctx.ellipse(side * 3.4, -1.0, 3.8, 2.2, side * -0.22, 0, Math.PI * 2);
+          ctx.moveTo(mx, my - 5.2 - flk * 0.5);
+          ctx.quadraticCurveTo(mx + 3.8, my + 0.5, mx, my + 3.6);
+          ctx.quadraticCurveTo(mx - 3.8, my + 0.5, mx, my - 5.2 - flk * 0.5);
           ctx.fill();
-          ctx.stroke();
-          ctx.restore();
-        });
-        ctx.fillStyle = "#5B6A7A";
-        ctx.beginPath();
-        ctx.ellipse(mx, my + 0.4, 1.1, 2.5, 0, 0, Math.PI * 2);
-        ctx.fill();
+          ctx.fillStyle = "#FFF09A";
+          ctx.beginPath(); ctx.arc(mx, my + 0.6, 1.5, 0, Math.PI * 2); ctx.fill();
+        } else {
+          // Shire / Minas Tirith / Rivendell: Con bướm đêm trắng phát sáng của Gandalf vỗ cánh trêu Nori!
+          const flap = Math.sin(cabCat.clock * 32) * 0.55;
+          const mg = ctx.createRadialGradient(mx, my, 0.5, mx, my, 9.0);
+          mg.addColorStop(0, "rgba(232, 248, 255, 0.92)");
+          mg.addColorStop(0.48, "rgba(154, 214, 255, 0.36)");
+          mg.addColorStop(1, "rgba(154, 214, 255, 0)");
+          ctx.fillStyle = mg;
+          ctx.beginPath();
+          ctx.arc(mx, my, 9.0, 0, Math.PI * 2);
+          ctx.fill();
+          [-1, 1].forEach((side) => {
+            ctx.save();
+            ctx.translate(mx + side * 1.4, my);
+            ctx.rotate(side * (-0.25 + flap));
+            ctx.fillStyle = "rgba(244, 250, 255, 0.94)";
+            ctx.strokeStyle = "rgba(96, 134, 178, 0.72)";
+            ctx.lineWidth = 0.7;
+            ctx.beginPath();
+            ctx.ellipse(side * 3.4, -1.0, 3.8, 2.2, side * -0.22, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+            ctx.restore();
+          });
+          ctx.fillStyle = "#5B6A7A";
+          ctx.beginPath();
+          ctx.ellipse(mx, my + 0.4, 1.1, 2.5, 0, 0, Math.PI * 2);
+          ctx.fill();
+        }
       } else if (typeof isWizardSurface === "function" && isWizardSurface()) {
         // Trái bóng Golden Snitch vàng có đôi cánh trắng vỗ phành phạch trêu Nori!
         const flap = Math.sin(cabCat.clock * 38) * 0.55;
@@ -4463,4 +4500,4 @@ async function openGiftItemForm(groupId, giftId = null) {
     });
   });
 }
-/* tusach-merch-v99 */
+/* tusach-merch-v101 */

@@ -5912,8 +5912,13 @@ html[data-surface="wizard"],
   --lt-cap-ink: #F5DC96;
   --lt-plaque-bg: linear-gradient(180deg, #213427 0%, #142118 100%);
   --lt-plaque-ink: #F6E2A8;
-  --lt-leaf-a: #1E6E46;
-  --lt-leaf-b: #34A36A;
+  --lt-full-bg: var(--lt-leaf-vein), linear-gradient(135deg, #38A86C 0%, #1F6E44 70%, #114229 100%);
+  --lt-full-ink: #F8FBF4;
+  --lt-full-border: rgba(244, 224, 158, 0.92);
+  --lt-full-shadow: 0 1px 2px rgba(8, 24, 14, 0.78);
+  --lt-full-glow: 0 3px 8px rgba(0, 0, 0, 0.44);
+  --lt-full-radius: 2px 13px 2px 13px;
+  --lt-full-radius-sm: 2px 11px 2px 11px;
   --lt-bar-safe: linear-gradient(90deg, #1E7464 0%, #3AC4A4 100%);
   --lt-bar-warn: linear-gradient(90deg, #BC8318 0%, #F2C044 100%);
   --lt-bar-over: linear-gradient(90deg, #982812 0%, #E65C1C 100%);
@@ -5980,8 +5985,13 @@ html[data-surface="wizard"],
   --lt-cap-ink: #EEF5FF;
   --lt-plaque-bg: linear-gradient(180deg, #283A52 0%, #192638 100%);
   --lt-plaque-ink: #F2F7FF;
-  --lt-leaf-a: #246E5A;
-  --lt-leaf-b: #3CA88C;
+  --lt-full-bg: linear-gradient(135deg, #527EAE 0%, #2C4A6E 70%, #172B44 100%);
+  --lt-full-ink: #F5FAFF;
+  --lt-full-border: rgba(220, 236, 252, 0.94);
+  --lt-full-shadow: 0 1px 2px rgba(10, 22, 38, 0.78);
+  --lt-full-glow: 0 3px 8px rgba(24, 44, 72, 0.44), 0 0 6px rgba(168, 206, 246, 0.35);
+  --lt-full-radius: 3px 10px 3px 10px;
+  --lt-full-radius-sm: 2.5px 8px 2.5px 8px;
   --lt-bar-safe: linear-gradient(90deg, #1E7464 0%, #3AC4A4 100%);
   --lt-bar-warn: linear-gradient(90deg, #B88622 0%, #EAC052 100%);
   --lt-bar-over: linear-gradient(90deg, #9C2C24 0%, #DE5244 100%);
@@ -6050,15 +6060,20 @@ html[data-surface="wizard"],
   --lt-cap-ink: #E2F1FF;
   --lt-plaque-bg: linear-gradient(180deg, #13243E 0%, #0A1526 100%);
   --lt-plaque-ink: #E6F3FF;
-  --lt-leaf-a: #1A6E5C;
-  --lt-leaf-b: #3CC2A2;
-  --lt-bar-safe: linear-gradient(90deg, #197A64 0%, #36C8A6 100%);
+  --lt-full-bg: linear-gradient(135deg, #3D84C8 0%, #1D4A7E 70%, #0E2748 100%);
+  --lt-full-ink: #EEF7FF;
+  --lt-full-border: rgba(176, 222, 255, 0.94);
+  --lt-full-shadow: 0 1px 2px rgba(4, 14, 30, 0.82);
+  --lt-full-glow: 0 3px 8px rgba(0, 0, 0, 0.50), 0 0 8px rgba(139, 194, 245, 0.44);
+  --lt-full-radius: 2px 13px 2px 13px;
+  --lt-full-radius-sm: 2px 11px 2px 11px;
+  --lt-bar-safe: linear-gradient(90deg, #1F6896 0%, #52B8EC 100%);
   --lt-bar-warn: linear-gradient(90deg, #BD8A26 0%, #F2C65A 100%);
   --lt-bar-over: linear-gradient(90deg, #9A2838 0%, #E04B56 100%);
   --lt-bar-chart: linear-gradient(90deg, #295A94 0%, #7AB6F0 58%, #DDF0FF 100%);
-  --lt-oath-bg: #10322B;
-  --lt-oath-ink: #72F2C4;
-  --lt-oath-border: #3AD49F;
+  --lt-oath-bg: #102542;
+  --lt-oath-ink: #BBE2FF;
+  --lt-oath-border: #68B2F0;
   --lt-r-shire: #2DA37B;
   --lt-r-gondor: #A8CBEB;
   --lt-r-rohan: #E0B24C;
@@ -6116,15 +6131,20 @@ html[data-surface="wizard"],
   --lt-cap-ink: #FFCF7A;
   --lt-plaque-bg: linear-gradient(180deg, #241612 0%, #140B09 100%);
   --lt-plaque-ink: #FFD584;
-  --lt-leaf-a: #1E6B42;
-  --lt-leaf-b: #35A064;
-  --lt-bar-safe: linear-gradient(90deg, #1E7850 0%, #3AB87E 100%);
+  --lt-full-bg: linear-gradient(135deg, #E8581A 0%, #A42B0E 70%, #481006 100%);
+  --lt-full-ink: #FFEBB4;
+  --lt-full-border: rgba(255, 192, 92, 0.94);
+  --lt-full-shadow: 0 1px 2px rgba(28, 6, 2, 0.88);
+  --lt-full-glow: 0 3px 9px rgba(0, 0, 0, 0.56), 0 0 9px rgba(255, 114, 34, 0.56);
+  --lt-full-radius: 3px 9px 3px 9px;
+  --lt-full-radius-sm: 2.5px 8px 2.5px 8px;
+  --lt-bar-safe: linear-gradient(90deg, #2A6E5C 0%, #4CA48C 100%);
   --lt-bar-warn: linear-gradient(90deg, #C87B18 0%, #F8BC42 100%);
   --lt-bar-over: linear-gradient(90deg, #A4220E 0%, #FF6B24 100%);
   --lt-bar-chart: linear-gradient(90deg, #9E2E12 0%, #E66420 55%, #FFBE54 100%);
-  --lt-oath-bg: #112A22;
-  --lt-oath-ink: #6EF0BC;
-  --lt-oath-border: #36C892;
+  --lt-oath-bg: #2A130C;
+  --lt-oath-ink: #FFD482;
+  --lt-oath-border: #E47A26;
   --lt-r-shire: #328C56;
   --lt-r-gondor: #7890A8;
   --lt-r-rohan: #E4A838;
@@ -6617,50 +6637,58 @@ html[data-surface="lotr"],
   left: 5px;
   height: 22px;
   padding: 0 8px;
-  border-radius: 2px 13px 2px 13px;
+  border-radius: var(--lt-full-radius, 2px 13px 2px 13px);
   display: inline-flex;
   align-items: center;
   justify-content: center;
   transform: rotate(-6deg);
-  background-image: var(--lt-leaf-vein), linear-gradient(135deg, var(--lt-leaf-b) 0%, var(--lt-leaf-a) 72%, #11442B 100%);
-  background-size: 100% 100%, 100% 100%;
+  background-image: var(--lt-full-bg);
+  background-size: 100% 100%;
   background-repeat: no-repeat;
-  color: #F6FCF8;
-  border: 1.4px solid rgba(236, 244, 232, 0.90);
+  color: var(--lt-full-ink);
+  border: 1.4px solid var(--lt-full-border);
   box-shadow:
-    inset 0 1px 2px rgba(255, 255, 255, 0.36),
-    0 3px 8px rgba(0, 0, 0, 0.45);
+    inset 0 1px 2px rgba(255, 255, 255, 0.34),
+    var(--lt-full-glow);
   font-family: var(--lt-serif);
   font-size: 8.2px;
   font-weight: 700;
   letter-spacing: 0.08em;
   line-height: 1;
-  text-shadow: 0 1px 2px rgba(8, 24, 14, 0.78);
+  text-shadow: var(--lt-full-shadow);
 }
 
 [data-surface="lotr"] .hanko-full::after {
   display: none;
 }
 
-[data-surface="lotr"] .hanko-inline {
+[data-surface="lotr"] .hanko-inline,
+[data-theme="dark"][data-surface="lotr"] .hanko-inline,
+[data-theme="midnight"][data-surface="lotr"] .hanko-inline,
+[data-theme="ice"][data-surface="lotr"] .hanko-inline {
   position: relative;
   height: 18px;
   padding: 0 6.5px;
-  border-radius: 2px 11px 2px 11px;
+  border-radius: var(--lt-full-radius-sm, 2px 11px 2px 11px);
   display: inline-flex;
   align-items: center;
   justify-content: center;
   transform: rotate(-4deg);
-  background-image: var(--lt-leaf-vein), linear-gradient(135deg, var(--lt-leaf-b) 0%, var(--lt-leaf-a) 75%, #11442B 100%);
-  background-size: 100% 100%, 100% 100%;
-  color: #F6FCF8;
-  border: 1px solid rgba(228, 242, 228, 0.86);
-  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.34);
+  background: transparent;
+  background-image: var(--lt-full-bg);
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+  color: var(--lt-full-ink);
+  border: 1.1px solid var(--lt-full-border);
+  box-shadow:
+    inset 0 1px 1.5px rgba(255, 255, 255, 0.30),
+    var(--lt-full-glow);
   font-family: var(--lt-serif);
   font-size: 7px;
   font-weight: 700;
   letter-spacing: 0.06em;
   line-height: 1;
+  text-shadow: var(--lt-full-shadow);
 }
 
 /* Ánh sáng Hai Cây Thần (Bạc Telperion + Vàng Laurelin) cho thẻ Limited / Boxset */
@@ -8056,4 +8084,4 @@ html[data-surface="chiikawa"],
   border: 1.5px solid var(--ck-stroke);
   box-shadow: 0 2.5px 0 var(--ck-sh);
 }
-/* tusach-themes-v98 */
+/* tusach-themes-v101 */
