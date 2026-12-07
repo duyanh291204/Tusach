@@ -1608,7 +1608,7 @@ function updateAndDrawCabinetCat(dt) {
       ? "wipe"
       : isGrabbing || isPulling
       ? "grab"
-      : isPouncing && pJump > 0.12
+      : isPouncing
       ? "pounce"
       : isSitM && !isDizzy && cabCat.watchMix < 0.18 && (moodM === "love" || moodM === "happy")
       ? "wave"
@@ -1621,11 +1621,15 @@ function updateAndDrawCabinetCat(dt) {
     const localTipY = relWx * sinNT + (-12.4) * cosNT;
 
     drawChiikawaExactCharacter(ctx, "momonga", {
+      rigId: "momonga_cab",
       x: cabCat.x + pullShake,
       y: groundY - bounce,
       scale: 0.215,
-      tilt,
-      squash: cabSquash,
+      tilt: tilt * 0.55,
+      squash: cabSquash * 0.55,
+      pounceCrouch: pCrouch,
+      pounceJump: pJump,
+      pounceLand: pLand,
       faceDir: lookXM,
       lookY: lookYM,
       gait: cabCat.gait,
@@ -1667,10 +1671,16 @@ function updateAndDrawCabinetCat(dt) {
       ctx.restore();
     }
     if (isSitM && !isWatchingM && moodM === "curious" && !cabCat.isPetting && !isDizzy) {
+      const qx = cabCat.x + (cabCat.lookDir >= 0 ? 14 : -20);
+      const qy = groundY - bounce - 29;
       ctx.save();
-      ctx.fillStyle = "#FFE8A3";
-      ctx.font = "bold 10px sans-serif";
-      ctx.fillText("?", cabCat.x + (cabCat.lookDir >= 0 ? 14 : -20), groundY - bounce - 29);
+      ctx.font = "700 11px sans-serif";
+      ctx.lineWidth = 2.6;
+      ctx.lineJoin = "round";
+      ctx.strokeStyle = "#FFFDFB";
+      ctx.strokeText("?", qx, qy);
+      ctx.fillStyle = "#362A29";
+      ctx.fillText("?", qx, qy);
       ctx.restore();
     }
     if (cabCat.isPetting && typeof drawPettingHeartsOverlay === "function") {
@@ -4460,4 +4470,4 @@ async function openGiftItemForm(groupId, giftId = null) {
     });
   });
 }
-/* tusach-merch-v84 */
+/* tusach-merch-v86 */
