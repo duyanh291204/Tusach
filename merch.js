@@ -1625,8 +1625,8 @@ function updateAndDrawCabinetCat(dt) {
       x: cabCat.x + pullShake,
       y: groundY - bounce,
       scale: 0.215,
-      tilt: tilt * 0.55,
-      squash: cabSquash * 0.55,
+      tilt: tilt * 0.52,
+      squash: cabSquash * 0.52,
       pounceCrouch: pCrouch,
       pounceJump: pJump,
       pounceLand: pLand,
@@ -4470,4 +4470,4 @@ async function openGiftItemForm(groupId, giftId = null) {
     });
   });
 }
-/* tusach-merch-v86 */
+/* tusach-merch-v87 */

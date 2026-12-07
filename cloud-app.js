@@ -1444,9 +1444,11 @@ async function initApp() {
   } catch (e) {
     console.error(e);
   }
-  applyTheme();
-  applyFxLevel();
-  applyCatVisibility();
+  try { applyTheme(); } catch (e) { console.error(e); }
+  try { applyFxLevel(); } catch (e) { console.error(e); }
+  if (typeof applyCatVisibility === "function") {
+    try { applyCatVisibility(); } catch (e) { console.error(e); }
+  }
   if (ok) {
     if (state.cloudLastSyncAt && !state.cloudSyncedFingerprint && typeof computeDataFingerprint === "function") {
       state.cloudSyncedFingerprint = computeDataFingerprint(state);
@@ -1606,11 +1608,11 @@ function updateSettingsBackupDot() {
 if ("serviceWorker" in navigator && location.protocol.indexOf("http") === 0) {
   window.addEventListener("load", () => {
     navigator.serviceWorker
-      .register("./sw.js?v=86", { updateViaCache: "none" })
+      .register("./sw.js?v=87", { updateViaCache: "none" })
       .then((reg) => {
         try { reg.update(); } catch {}
       })
       .catch(() => {});
   });
 }
-/* tusach-cloud-app-v86 */
+/* tusach-cloud-app-v87 */
