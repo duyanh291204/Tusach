@@ -2129,6 +2129,10 @@ function updateAndDrawCabinetCat(dt) {
       const mSide = cabCat.pounceMoteSide || -1;
       [-5.8, 5.8].forEach((ex) => {
         const ey = -0.35;
+        if (isMomongaCab && typeof drawChiikawaExactEye === "function") {
+          drawChiikawaExactEye(ctx, pal, ex + mSide * 0.42, ey - 0.25, 2.48, 2.66, true);
+          return;
+        }
         if (pal.isBlack) {
           ctx.fillStyle = "#FFFDF7";
           ctx.beginPath();
@@ -2264,16 +2268,20 @@ function updateAndDrawCabinetCat(dt) {
 
       drawCabMouthW(isMomongaCab ? 0.6 : 0.75, isMomongaCab ? 2.28 : 2.7, true);
     } else if (isMomongaCab && isSit && !isWatching && mood === "cuteBeg") {
-      // MẶT LÀM NŨNG "ĐÁNG YÊU TỰ NHIÊN" (Tập 25, 68, 118): mắt chấm đen trắng lấp lánh to tròn + miệng cười ω nhỏ xinh!
+      // MẶT LÀM NŨNG "ĐÁNG YÊU TỰ NHIÊN" (Tập 25, 68, 118): mắt chấm đen trắng long lanh ướt át + miệng cười ω nhỏ xinh!
       [-5.6, 5.6].forEach((ex) => {
+        if (typeof drawChiikawaExactEye === "function") {
+          drawChiikawaExactEye(ctx, pal, ex, -0.25, 2.48, 2.66, true);
+          return;
+        }
         ctx.fillStyle = pal.eye;
         ctx.beginPath();
-        ctx.ellipse(ex, -0.25, 2.25, 2.48, 0, 0, Math.PI * 2);
+        ctx.ellipse(ex, -0.25, 2.35, 2.55, 0, 0, Math.PI * 2);
         ctx.fill();
         ctx.fillStyle = "#FFFFFF";
         ctx.beginPath();
-        ctx.arc(ex - 0.72, -1.02, 0.88, 0, Math.PI * 2);
-        ctx.arc(ex + 0.62, 0.58, 0.45, 0, Math.PI * 2);
+        ctx.arc(ex - 0.72, -1.02, 0.92, 0, Math.PI * 2);
+        ctx.arc(ex + 0.62, 0.58, 0.48, 0, Math.PI * 2);
         ctx.fill();
       });
       drawCabMouthW(0.55, 2.2, true);
@@ -2336,6 +2344,12 @@ function updateAndDrawCabinetCat(dt) {
       const fDirY = isWatching ? cabCat.watchY * cabCat.watchMix : 0;
       [-5.8, 5.8].forEach((ex) => {
         const ey = -0.2;
+        if (isMomongaCab && typeof drawChiikawaExactEye === "function") {
+          const eShiftX = fDir * 0.48;
+          const eShiftY = fDirY * 0.65;
+          drawChiikawaExactEye(ctx, pal, ex + eShiftX, ey + eShiftY, isSparkle ? 2.48 : 2.34, isSparkle ? 2.66 : 2.52, isSparkle);
+          return;
+        }
         if (pal.isBlack) {
           ctx.fillStyle = "#FFFDF7";
           ctx.beginPath();
@@ -4414,4 +4428,4 @@ async function openGiftItemForm(groupId, giftId = null) {
     });
   });
 }
-/* tusach-merch-v93 */
+/* tusach-merch-v94 */
