@@ -2896,19 +2896,45 @@ function playCatPurrVoice(duration = 0.6, delay = 0) {
 
 
 // =========================================================================
-// ÂM THANH NHÂN VẬT ANIME CHIIKAWA (KHÔNG TIẾNG NÓI — CHỈ TIẾNG KÊU & HIỆU ỨNG DỄ THƯƠNG!)
-// Chiikawa: tiếng rít bé xíu rụt rè · Momonga: tiếng sóc lém lỉnh + xù đuôi fuwa
-// Usagi: tiếng bật nảy tăng động đàn hồi · Hachiware: tiếng mèo trong trẻo + gõ phím · Anoko: tiếng gừ êm sâu
+// ÂM THANH NHÂN VẬT ANIME CHIIKAWA (ĐƠN ÂM CHỐNG ĐÈ TIẾNG + KHÔNG TIẾNG NÓI!)
+// Mọi âm thanh nhân vật chạy qua kênh đơn âm có fade-out 12ms -> không bao giờ chồng chéo/đè nhau!
 // =========================================================================
 function isChiikawaAudioActive() {
   return typeof getUiSurfaceId === "function" && getUiSurfaceId() === "chiikawa";
+}
+
+let _ckActiveVoices = [];
+let _ckVoiceBusyUntilMs = 0;
+let _lastCkTriggerKey = "";
+let _lastCkTriggerAt = 0;
+
+function _stopActiveCkVoices(ctx) {
+  if (!ctx || !_ckActiveVoices.length) return;
+  const now = ctx.currentTime;
+  for (let i = 0; i < _ckActiveVoices.length; i++) {
+    const v = _ckActiveVoices[i];
+    try {
+      if (v.gain && v.gain.gain) {
+        v.gain.gain.cancelScheduledValues(now);
+        v.gain.gain.setValueAtTime(Math.max(0.0001, v.gain.gain.value || 0.01), now);
+        v.gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.012);
+      }
+      if (v.osc) {
+        v.osc.forEach((o) => {
+          try { o.stop(now + 0.015); } catch {}
+        });
+      }
+    } catch {}
+  }
+  _ckActiveVoices = [];
 }
 
 function playChiikawaChirp(opts = {}) {
   if (!isCatSoundOn()) return;
   runWithAudioCtx((ctx) => {
     try {
-      const now = ctx.currentTime + (opts.delay || 0);
+      const delay = opts.delay || 0;
+      const now = ctx.currentTime + delay;
       const dur = Math.max(0.055, opts.dur || 0.16);
       const fStart = opts.fStart || 840;
       const fPeak = opts.fPeak || 1260;
@@ -2931,6 +2957,7 @@ function playChiikawaChirp(opts = {}) {
       o2.frequency.exponentialRampToValueAtTime(Math.max(360, fPeak * 2), tPeak);
       o2.frequency.exponentialRampToValueAtTime(Math.max(320, fEnd * 2), tEnd);
 
+      const oscList = [o1, o2];
       const vibDepth = opts.vibDepth ?? 0;
       if (vibDepth > 0) {
         const vib = ctx.createOscillator();
@@ -2944,6 +2971,7 @@ function playChiikawaChirp(opts = {}) {
         vibG.connect(o1.frequency);
         vib.start(now);
         vib.stop(tEnd + 0.02);
+        oscList.push(vib);
       }
 
       const lp = ctx.createBiquadFilter();
@@ -2957,7 +2985,7 @@ function playChiikawaChirp(opts = {}) {
       g2.gain.value = opts.warmth ?? 0.12;
 
       const outG = ctx.createGain();
-      const atk = Math.min(0.028, dur * 0.22);
+      const atk = Math.min(0.026, dur * 0.22);
       outG.gain.setValueAtTime(0.0001, now);
       outG.gain.linearRampToValueAtTime(gain, now + atk);
       outG.gain.setValueAtTime(gain * 0.82, now + dur * 0.62);
@@ -2970,145 +2998,231 @@ function playChiikawaChirp(opts = {}) {
       lp.connect(outG);
       outG.connect(ctx.destination);
 
+      const entry = { osc: oscList, gain: outG };
+      _ckActiveVoices.push(entry);
+      o1.onended = () => {
+        const idx = _ckActiveVoices.indexOf(entry);
+        if (idx !== -1) _ckActiveVoices.splice(idx, 1);
+      };
+
       o1.start(now);
       o2.start(now);
-      o1.stop(tEnd + 0.025);
-      o2.stop(tEnd + 0.025);
+      o1.stop(tEnd + 0.02);
+      o2.stop(tEnd + 0.02);
     } catch {}
   });
 }
 
 let _ckVoiceCycle = 0;
-function playChiikawaCharSound(charId = "chiikawa", mood = "normal") {
+let _usagiVoiceIdx = 0;
+function playChiikawaCharSound(charId = "chiikawa", mood = "normal", opts = {}) {
   if (!isCatSoundOn()) return;
   const cid = charId || "chiikawa";
-  const cyc = _ckVoiceCycle++;
+  const nowMs = performance.now();
+  const trigKey = `${cid}:${mood}`;
+  // Chống bắn trùng 2 lần liên tiếp trong < 170ms gây đè tiếng
+  if (trigKey === _lastCkTriggerKey && nowMs - _lastCkTriggerAt < 170) return;
+  if (!opts.force && nowMs < _ckVoiceBusyUntilMs - 40 && nowMs - _lastCkTriggerAt < 140) return;
+  _lastCkTriggerKey = trigKey;
+  _lastCkTriggerAt = nowMs;
 
-  // 1. MOMONGA (Sóc bay lém lỉnh · tiếng kêu sóc kyui-kyui + tiếng xù đuôi bông fuwa!)
+  // Ngắt êm giọng đang kêu dở (12ms fade-out) để âm mới phát ra sạch 100%, không chồng tiếng!
+  if (audioCtx) _stopActiveCkVoices(audioCtx);
+
+  const cyc = _ckVoiceCycle++;
+  const lockFor = (ms) => {
+    _ckVoiceBusyUntilMs = performance.now() + ms;
+  };
+
+  // 1. MOMONGA (Sóc bay lém lỉnh · tiếng kêu sóc kyui-kyui + xù đuôi bông fuwa!)
   if (cid === "momonga") {
     if (mood === "cuteBeg") {
-      playPaperBrush(1420, 0.085, 0.028, 0, 0x9201);
-      playChiikawaChirp({ delay: 0.02, fStart: 900, fPeak: 1460, fEnd: 1320, dur: 0.17, peakAt: 0.52, vibHz: 24, vibDepth: 22, gain: 0.095 });
-      playChiikawaChirp({ delay: 0.17, fStart: 1060, fPeak: 1620, fEnd: 1440, dur: 0.21, peakAt: 0.48, vibHz: 22, vibDepth: 18, gain: 0.092 });
-      playCleanChime(1568.0, 0.12, 0.032, 0.18, 2.2);
+      lockFor(390);
+      playPaperBrush(1420, 0.075, 0.022, 0, 0x9201);
+      playChiikawaChirp({ delay: 0.02, fStart: 900, fPeak: 1460, fEnd: 1320, dur: 0.16, peakAt: 0.52, vibHz: 24, vibDepth: 22, gain: 0.092 });
+      playChiikawaChirp({ delay: 0.17, fStart: 1060, fPeak: 1620, fEnd: 1440, dur: 0.20, peakAt: 0.48, vibHz: 22, vibDepth: 18, gain: 0.090 });
       return;
     }
     if (mood === "tantrum" || mood === "pout") {
-      playPaperBrush(1250, 0.09, 0.032, 0, 0x9202);
-      playChiikawaChirp({ delay: 0.0, fStart: 1220, fPeak: 1340, fEnd: 920, dur: 0.085, peakAt: 0.25, gain: 0.09 });
-      playChiikawaChirp({ delay: 0.095, fStart: 1290, fPeak: 1420, fEnd: 960, dur: 0.085, peakAt: 0.25, gain: 0.092 });
-      playChiikawaChirp({ delay: 0.19, fStart: 1160, fPeak: 1280, fEnd: 820, dur: 0.12, peakAt: 0.22, vibHz: 18, vibDepth: 16, gain: 0.09 });
+      lockFor(330);
+      playChiikawaChirp({ delay: 0.0, fStart: 1220, fPeak: 1340, fEnd: 920, dur: 0.08, peakAt: 0.25, gain: 0.088 });
+      playChiikawaChirp({ delay: 0.095, fStart: 1290, fPeak: 1420, fEnd: 960, dur: 0.08, peakAt: 0.25, gain: 0.090 });
+      playChiikawaChirp({ delay: 0.19, fStart: 1160, fPeak: 1280, fEnd: 820, dur: 0.11, peakAt: 0.22, vibHz: 18, vibDepth: 16, gain: 0.088 });
       return;
     }
     if (mood === "snuggle" || mood === "sleepy") {
-      playPaperBrush(1120, 0.15, 0.034, 0, 0x9203);
-      playChiikawaChirp({ delay: 0.06, fStart: 780, fPeak: 860, fEnd: 580, dur: 0.28, peakAt: 0.28, warmth: 0.08, gain: 0.078 });
+      lockFor(340);
+      playPaperBrush(1120, 0.13, 0.026, 0, 0x9203);
+      playChiikawaChirp({ delay: 0.05, fStart: 780, fPeak: 860, fEnd: 580, dur: 0.26, peakAt: 0.28, warmth: 0.08, gain: 0.076 });
       return;
     }
     if (mood === "knock" || mood === "gasp") {
-      playChiikawaChirp({ fStart: 880, fPeak: 1660, fEnd: 1460, dur: 0.14, peakAt: 0.58, vibHz: 28, vibDepth: 18, gain: 0.098 });
+      lockFor(170);
+      playChiikawaChirp({ fStart: 880, fPeak: 1660, fEnd: 1460, dur: 0.14, peakAt: 0.58, vibHz: 28, vibDepth: 18, gain: 0.095 });
       return;
     }
     if (mood === "dizzy") {
-      playChiikawaChirp({ fStart: 940, fPeak: 660, fEnd: 820, dur: 0.17, peakAt: 0.45, vibHz: 16, vibDepth: 32, gain: 0.085 });
-      playChiikawaChirp({ delay: 0.16, fStart: 800, fPeak: 540, fEnd: 620, dur: 0.20, peakAt: 0.5, vibHz: 14, vibDepth: 28, gain: 0.08 });
+      lockFor(360);
+      playChiikawaChirp({ fStart: 940, fPeak: 660, fEnd: 820, dur: 0.16, peakAt: 0.45, vibHz: 16, vibDepth: 32, gain: 0.082 });
+      playChiikawaChirp({ delay: 0.16, fStart: 800, fPeak: 540, fEnd: 620, dur: 0.18, peakAt: 0.5, vibHz: 14, vibDepth: 28, gain: 0.078 });
       return;
     }
     if (mood === "effort") {
-      playPaperBrush(920, 0.12, 0.032, 0, 0x9204);
-      playChiikawaChirp({ delay: 0.02, fStart: 840, fPeak: 960, fEnd: 660, dur: 0.24, peakAt: 0.3, vibHz: 16, vibDepth: 14, gain: 0.085 });
+      lockFor(280);
+      playChiikawaChirp({ delay: 0.01, fStart: 840, fPeak: 960, fEnd: 660, dur: 0.24, peakAt: 0.3, vibHz: 16, vibDepth: 14, gain: 0.084 });
       return;
     }
     if (mood === "pounce") {
-      playChiikawaChirp({ fStart: 640, fPeak: 1480, fEnd: 1220, dur: 0.13, peakAt: 0.62, gain: 0.09 });
-      playPaperBrush(1680, 0.06, 0.025, 0.04, 0x9205);
+      lockFor(180);
+      playChiikawaChirp({ fStart: 640, fPeak: 1480, fEnd: 1220, dur: 0.14, peakAt: 0.62, gain: 0.09 });
       return;
     }
     if (mood === "happy" || mood === "celebrate" || mood === "proud" || mood === "open") {
-      playPaperBrush(1460, 0.07, 0.024, 0, 0x9206);
-      playChiikawaChirp({ delay: 0.01, fStart: 940, fPeak: 1480, fEnd: 1120, dur: 0.14, peakAt: 0.46, vibHz: 26, vibDepth: 20, gain: 0.095 });
-      playChiikawaChirp({ delay: 0.14, fStart: 1080, fPeak: 1640, fEnd: 1280, dur: 0.18, peakAt: 0.44, vibHz: 26, vibDepth: 20, gain: 0.095 });
+      lockFor(330);
+      playChiikawaChirp({ delay: 0.0, fStart: 940, fPeak: 1480, fEnd: 1120, dur: 0.13, peakAt: 0.46, vibHz: 26, vibDepth: 20, gain: 0.092 });
+      playChiikawaChirp({ delay: 0.13, fStart: 1080, fPeak: 1640, fEnd: 1280, dur: 0.17, peakAt: 0.44, vibHz: 26, vibDepth: 20, gain: 0.092 });
       return;
     }
     const mv = cyc % 3;
     if (mv === 0) {
-      playChiikawaChirp({ fStart: 960, fPeak: 1480, fEnd: 1080, dur: 0.14, peakAt: 0.46, vibHz: 28, vibDepth: 22, gain: 0.092 });
-      playChiikawaChirp({ delay: 0.13, fStart: 1040, fPeak: 1580, fEnd: 1220, dur: 0.16, peakAt: 0.42, vibHz: 26, vibDepth: 18, gain: 0.092 });
+      lockFor(300);
+      playChiikawaChirp({ fStart: 960, fPeak: 1480, fEnd: 1080, dur: 0.13, peakAt: 0.46, vibHz: 28, vibDepth: 22, gain: 0.090 });
+      playChiikawaChirp({ delay: 0.13, fStart: 1040, fPeak: 1580, fEnd: 1220, dur: 0.15, peakAt: 0.42, vibHz: 26, vibDepth: 18, gain: 0.090 });
     } else if (mv === 1) {
-      playPaperBrush(1380, 0.075, 0.024, 0, 0x9207);
-      playChiikawaChirp({ delay: 0.02, fStart: 880, fPeak: 1380, fEnd: 1520, dur: 0.19, peakAt: 0.55, vibHz: 24, vibDepth: 18, gain: 0.092 });
+      lockFor(220);
+      playPaperBrush(1380, 0.07, 0.02, 0, 0x9207);
+      playChiikawaChirp({ delay: 0.02, fStart: 880, fPeak: 1380, fEnd: 1520, dur: 0.18, peakAt: 0.55, vibHz: 24, vibDepth: 18, gain: 0.090 });
     } else {
-      playChiikawaChirp({ fStart: 1020, fPeak: 1560, fEnd: 1180, dur: 0.12, peakAt: 0.45, vibHz: 30, vibDepth: 24, gain: 0.092 });
+      lockFor(160);
+      playChiikawaChirp({ fStart: 1020, fPeak: 1560, fEnd: 1180, dur: 0.13, peakAt: 0.45, vibHz: 30, vibDepth: 24, gain: 0.090 });
     }
     return;
   }
 
-  // 2. USAGI (Tăng động đàn hồi · tiếng bật nảy cao vút vui tai không lời!)
+  // 2. USAGI (Tăng động la hét nhiều nhất phim · 7 kiểu tiếng hét / reo / hú đàn hồi không lời!)
   if (cid === "usagi") {
-    if (mood === "sleepy" || mood === "sad") {
-      playChiikawaChirp({ fStart: 780, fPeak: 920, fEnd: 600, dur: 0.24, peakAt: 0.3, gain: 0.09 });
+    if (mood === "sleepy") {
+      lockFor(280);
+      playChiikawaChirp({ fStart: 820, fPeak: 940, fEnd: 610, dur: 0.25, peakAt: 0.3, gain: 0.088 });
       return;
     }
-    playChiikawaChirp({ fStart: 640, fPeak: 1380, fEnd: 940, dur: 0.13, peakAt: 0.54, vibHz: 24, vibDepth: 24, gain: 0.10 });
-    playChiikawaChirp({ delay: 0.12, fStart: 860, fPeak: 1580, fEnd: 1180, dur: 0.18, peakAt: 0.46, vibHz: 26, vibDepth: 28, gain: 0.10 });
+    if (mood === "sad" || mood === "pout") {
+      lockFor(260);
+      playChiikawaChirp({ fStart: 980, fPeak: 1140, fEnd: 680, dur: 0.23, peakAt: 0.28, vibHz: 18, vibDepth: 20, gain: 0.092 });
+      return;
+    }
+    if (mood === "question") {
+      // Tiếng hú hỏi cao vút kiểu "Haa?!" đặc trưng Usagi
+      lockFor(230);
+      playChiikawaChirp({ fStart: 560, fPeak: 1460, fEnd: 1680, dur: 0.20, peakAt: 0.65, vibHz: 22, vibDepth: 18, gain: 0.098 });
+      return;
+    }
+    // 7 kiểu tiếng hét/reo tăng động xoay vòng của Usagi trong phim!
+    const uv = _usagiVoiceIdx++ % 7;
+    if (uv === 0) {
+      // 1. Tiếng reo vút lên cao ("Yaha!" contour — không lời)
+      lockFor(310);
+      playChiikawaChirp({ fStart: 620, fPeak: 1120, fEnd: 940, dur: 0.10, peakAt: 0.52, gain: 0.094 });
+      playChiikawaChirp({ delay: 0.10, fStart: 920, fPeak: 1680, fEnd: 1360, dur: 0.19, peakAt: 0.46, vibHz: 26, vibDepth: 26, gain: 0.10 });
+    } else if (uv === 1) {
+      // 2. Tiếng hét phấn khích liên thanh 3 nhịp ("Ura-ura-ra!")
+      lockFor(340);
+      playChiikawaChirp({ delay: 0.0, fStart: 780, fPeak: 1160, fEnd: 960, dur: 0.095, peakAt: 0.45, gain: 0.092 });
+      playChiikawaChirp({ delay: 0.10, fStart: 920, fPeak: 1380, fEnd: 1140, dur: 0.095, peakAt: 0.45, gain: 0.095 });
+      playChiikawaChirp({ delay: 0.20, fStart: 1080, fPeak: 1660, fEnd: 1380, dur: 0.13, peakAt: 0.45, vibHz: 28, vibDepth: 22, gain: 0.098 });
+    } else if (uv === 2) {
+      // 3. Tiếng hú bật lò xo cao vút 1 nhịp dài
+      lockFor(260);
+      playChiikawaChirp({ fStart: 540, fPeak: 1620, fEnd: 1240, dur: 0.23, peakAt: 0.55, vibHz: 24, vibDepth: 28, gain: 0.098 });
+    } else if (uv === 3) {
+      // 4. Tiếng rung lưỡi tinh nghịch ("Prrr-ha!")
+      lockFor(300);
+      playChiikawaChirp({ fStart: 780, fPeak: 960, fEnd: 880, dur: 0.13, peakAt: 0.5, vibHz: 32, vibDepth: 32, gain: 0.09 });
+      playChiikawaChirp({ delay: 0.13, fStart: 980, fPeak: 1600, fEnd: 1280, dur: 0.15, peakAt: 0.48, gain: 0.098 });
+    } else if (uv === 4) {
+      // 5. Nhịp bật nảy cao-thấp-cao ("Bura-ha!")
+      lockFor(320);
+      playChiikawaChirp({ delay: 0.0, fStart: 1240, fPeak: 1440, fEnd: 920, dur: 0.11, peakAt: 0.35, gain: 0.094 });
+      playChiikawaChirp({ delay: 0.12, fStart: 860, fPeak: 1660, fEnd: 1340, dur: 0.18, peakAt: 0.50, vibHz: 25, vibDepth: 24, gain: 0.098 });
+    } else if (uv === 5) {
+      // 6. Tiếng hú hỏi ngược tông cực láo ("Haa?!")
+      lockFor(230);
+      playChiikawaChirp({ fStart: 600, fPeak: 1380, fEnd: 1700, dur: 0.20, peakAt: 0.62, vibHz: 22, vibDepth: 20, gain: 0.098 });
+    } else {
+      // 7. Reo vui 2 nốt sáng rực
+      lockFor(290);
+      playChiikawaChirp({ delay: 0.0, fStart: 880, fPeak: 1360, fEnd: 1180, dur: 0.12, peakAt: 0.46, gain: 0.094 });
+      playChiikawaChirp({ delay: 0.12, fStart: 1120, fPeak: 1740, fEnd: 1420, dur: 0.16, peakAt: 0.44, vibHz: 26, vibDepth: 22, gain: 0.098 });
+    }
     return;
   }
 
   // 3. HACHIWARE (Sáng trong, hăng hái & thân thiện!)
   if (cid === "hachiware") {
     if (mood === "sad" || mood === "pout") {
-      playChiikawaChirp({ fStart: 740, fPeak: 820, fEnd: 530, dur: 0.30, peakAt: 0.25, vibHz: 9, vibDepth: 10, gain: 0.092 });
+      lockFor(310);
+      playChiikawaChirp({ fStart: 740, fPeak: 820, fEnd: 530, dur: 0.28, peakAt: 0.25, vibHz: 9, vibDepth: 10, gain: 0.090 });
       return;
     }
     if (mood === "sleepy" || mood === "tired") {
-      playPaperBrush(800, 0.14, 0.028, 0, 0x9211);
-      playChiikawaChirp({ delay: 0.03, fStart: 680, fPeak: 780, fEnd: 510, dur: 0.32, peakAt: 0.24, warmth: 0.07, gain: 0.088 });
+      lockFor(340);
+      playChiikawaChirp({ delay: 0.01, fStart: 680, fPeak: 780, fEnd: 510, dur: 0.30, peakAt: 0.24, warmth: 0.07, gain: 0.086 });
       return;
     }
     if (mood === "happy" || mood === "celebrate") {
-      playChiikawaChirp({ fStart: 700, fPeak: 1160, fEnd: 940, dur: 0.16, peakAt: 0.48, gain: 0.095 });
-      playChiikawaChirp({ delay: 0.15, fStart: 820, fPeak: 1360, fEnd: 1120, dur: 0.20, peakAt: 0.44, gain: 0.098 });
+      lockFor(340);
+      playChiikawaChirp({ fStart: 700, fPeak: 1160, fEnd: 940, dur: 0.15, peakAt: 0.48, gain: 0.092 });
+      playChiikawaChirp({ delay: 0.15, fStart: 820, fPeak: 1360, fEnd: 1120, dur: 0.18, peakAt: 0.44, gain: 0.094 });
       return;
     }
-    playChiikawaChirp({ fStart: 720, fPeak: 1180, fEnd: 920, dur: 0.18, peakAt: 0.46, vibHz: 8, vibDepth: 8, gain: 0.094 });
+    lockFor(200);
+    playChiikawaChirp({ fStart: 720, fPeak: 1180, fEnd: 920, dur: 0.17, peakAt: 0.46, vibHz: 8, vibDepth: 8, gain: 0.092 });
     return;
   }
 
   // 4. ANOKO (Chimera trầm ấm, mềm mại & hơi bí ẩn!)
   if (cid === "anoko") {
-    playChiikawaChirp({ fStart: 420, fPeak: 660, fEnd: 590, dur: 0.26, peakAt: 0.56, vibHz: 7, vibDepth: 8, lpFreq: 1650, warmth: 0.18, gain: 0.095 });
-    playCleanChime(880, 0.16, 0.024, 0.10, 2.0);
+    lockFor(290);
+    playChiikawaChirp({ fStart: 420, fPeak: 660, fEnd: 590, dur: 0.26, peakAt: 0.56, vibHz: 7, vibDepth: 8, lpFreq: 1650, warmth: 0.18, gain: 0.092 });
     return;
   }
 
   // 5. CHIIKAWA (Bé bỏng, mềm mại, hơi nhút nhát · tiếng rít pui-pui đặc trưng!)
   if (mood === "cry" || mood === "sad" || mood === "pout") {
-    playChiikawaChirp({ fStart: 940, fPeak: 1020, fEnd: 700, dur: 0.26, peakAt: 0.24, vibHz: 14, vibDepth: 22, warmth: 0.07, gain: 0.09 });
-    playChiikawaChirp({ delay: 0.22, fStart: 860, fPeak: 920, fEnd: 640, dur: 0.20, peakAt: 0.22, vibHz: 15, vibDepth: 20, warmth: 0.06, gain: 0.08 });
+    lockFor(420);
+    playChiikawaChirp({ fStart: 940, fPeak: 1020, fEnd: 700, dur: 0.24, peakAt: 0.24, vibHz: 14, vibDepth: 22, warmth: 0.07, gain: 0.088 });
+    playChiikawaChirp({ delay: 0.21, fStart: 860, fPeak: 920, fEnd: 640, dur: 0.19, peakAt: 0.22, vibHz: 15, vibDepth: 20, warmth: 0.06, gain: 0.078 });
   } else if (mood === "dance" || mood === "happy" || mood === "celebrate") {
-    playChiikawaChirp({ fStart: 860, fPeak: 1340, fEnd: 1080, dur: 0.13, peakAt: 0.48, gain: 0.094 });
-    playChiikawaChirp({ delay: 0.14, fStart: 960, fPeak: 1480, fEnd: 1200, dur: 0.16, peakAt: 0.45, gain: 0.096 });
+    lockFor(310);
+    playChiikawaChirp({ fStart: 860, fPeak: 1340, fEnd: 1080, dur: 0.13, peakAt: 0.48, gain: 0.092 });
+    playChiikawaChirp({ delay: 0.14, fStart: 960, fPeak: 1480, fEnd: 1200, dur: 0.15, peakAt: 0.45, gain: 0.094 });
   } else if (mood === "brave") {
-    playChiikawaChirp({ fStart: 820, fPeak: 1360, fEnd: 1240, dur: 0.12, peakAt: 0.62, gain: 0.095 });
-    playCleanChime(1318.5, 0.11, 0.032, 0.07, 2.0);
+    lockFor(180);
+    playChiikawaChirp({ fStart: 820, fPeak: 1360, fEnd: 1240, dur: 0.14, peakAt: 0.62, gain: 0.094 });
   } else if (mood === "question") {
-    playChiikawaChirp({ fStart: 780, fPeak: 1020, fEnd: 1360, dur: 0.20, peakAt: 0.58, gain: 0.092 });
+    lockFor(210);
+    playChiikawaChirp({ fStart: 780, fPeak: 1020, fEnd: 1360, dur: 0.19, peakAt: 0.58, gain: 0.090 });
   } else if (mood === "sleepy" || mood === "tired") {
-    playPaperBrush(860, 0.14, 0.026, 0, 0x9221);
-    playChiikawaChirp({ delay: 0.03, fStart: 780, fPeak: 850, fEnd: 560, dur: 0.30, peakAt: 0.24, warmth: 0.06, gain: 0.082 });
+    lockFor(320);
+    playChiikawaChirp({ delay: 0.01, fStart: 780, fPeak: 850, fEnd: 560, dur: 0.29, peakAt: 0.24, warmth: 0.06, gain: 0.080 });
   } else {
     const cv = cyc % 5;
     if (cv === 0) {
-      playChiikawaChirp({ fStart: 840, fPeak: 1300, fEnd: 1020, dur: 0.15, peakAt: 0.48, gain: 0.092 });
+      lockFor(170);
+      playChiikawaChirp({ fStart: 840, fPeak: 1300, fEnd: 1020, dur: 0.15, peakAt: 0.48, gain: 0.090 });
     } else if (cv === 1) {
-      playChiikawaChirp({ fStart: 860, fPeak: 1260, fEnd: 1040, dur: 0.10, peakAt: 0.48, gain: 0.088 });
-      playChiikawaChirp({ delay: 0.11, fStart: 940, fPeak: 1380, fEnd: 1120, dur: 0.13, peakAt: 0.46, gain: 0.092 });
+      lockFor(260);
+      playChiikawaChirp({ fStart: 860, fPeak: 1260, fEnd: 1040, dur: 0.10, peakAt: 0.48, gain: 0.086 });
+      playChiikawaChirp({ delay: 0.11, fStart: 940, fPeak: 1380, fEnd: 1120, dur: 0.13, peakAt: 0.46, gain: 0.090 });
     } else if (cv === 2) {
-      playChiikawaChirp({ fStart: 780, fPeak: 1040, fEnd: 1340, dur: 0.18, peakAt: 0.56, gain: 0.09 });
+      lockFor(200);
+      playChiikawaChirp({ fStart: 780, fPeak: 1040, fEnd: 1340, dur: 0.18, peakAt: 0.56, gain: 0.088 });
     } else if (cv === 3) {
-      playChiikawaChirp({ fStart: 900, fPeak: 1240, fEnd: 880, dur: 0.22, peakAt: 0.36, vibHz: 11, vibDepth: 12, gain: 0.09 });
+      lockFor(230);
+      playChiikawaChirp({ fStart: 900, fPeak: 1240, fEnd: 880, dur: 0.21, peakAt: 0.36, vibHz: 11, vibDepth: 12, gain: 0.088 });
     } else {
-      playChiikawaChirp({ fStart: 880, fPeak: 1420, fEnd: 1140, dur: 0.14, peakAt: 0.50, gain: 0.092 });
+      lockFor(170);
+      playChiikawaChirp({ fStart: 880, fPeak: 1420, fEnd: 1140, dur: 0.14, peakAt: 0.50, gain: 0.090 });
     }
   }
 }
@@ -3116,19 +3230,23 @@ function playChiikawaCharSound(charId = "chiikawa", mood = "normal") {
 function playChiikawaCharPurr(charId = "chiikawa", duration = 0.6) {
   if (!isCatSoundOn()) return;
   const cid = charId || "chiikawa";
+  const nowMs = performance.now();
+  if (nowMs < _ckVoiceBusyUntilMs - 40) return;
+  if (audioCtx) _stopActiveCkVoices(audioCtx);
+  _ckVoiceBusyUntilMs = nowMs + 520;
+
   if (cid === "momonga") {
-    playPaperBrush(1280, 0.14, 0.026, 0, 0x9231);
-    playChiikawaChirp({ delay: 0.04, fStart: 720, fPeak: 880, fEnd: 740, dur: 0.22, peakAt: 0.45, vibHz: 26, vibDepth: 18, lpFreq: 1800, gain: 0.062 });
-    playChiikawaChirp({ delay: 0.28, fStart: 760, fPeak: 940, fEnd: 780, dur: 0.24, peakAt: 0.45, vibHz: 24, vibDepth: 16, lpFreq: 1800, gain: 0.058 });
+    playPaperBrush(1280, 0.12, 0.022, 0, 0x9231);
+    playChiikawaChirp({ delay: 0.03, fStart: 720, fPeak: 880, fEnd: 740, dur: 0.20, peakAt: 0.45, vibHz: 26, vibDepth: 18, lpFreq: 1800, gain: 0.060 });
+    playChiikawaChirp({ delay: 0.26, fStart: 760, fPeak: 940, fEnd: 780, dur: 0.22, peakAt: 0.45, vibHz: 24, vibDepth: 16, lpFreq: 1800, gain: 0.056 });
   } else if (cid === "anoko") {
     playCatPurrVoice(duration, 0);
-    playChiikawaChirp({ delay: 0.08, fStart: 380, fPeak: 460, fEnd: 400, dur: 0.28, peakAt: 0.5, lpFreq: 1200, gain: 0.05 });
   } else if (cid === "usagi") {
-    playChiikawaChirp({ delay: 0.02, fStart: 640, fPeak: 860, fEnd: 720, dur: 0.18, peakAt: 0.45, vibHz: 22, vibDepth: 20, lpFreq: 1900, gain: 0.06 });
-    playChiikawaChirp({ delay: 0.24, fStart: 700, fPeak: 940, fEnd: 780, dur: 0.20, peakAt: 0.45, vibHz: 22, vibDepth: 18, lpFreq: 1900, gain: 0.058 });
+    playChiikawaChirp({ delay: 0.02, fStart: 660, fPeak: 940, fEnd: 780, dur: 0.18, peakAt: 0.45, vibHz: 24, vibDepth: 22, lpFreq: 1950, gain: 0.060 });
+    playChiikawaChirp({ delay: 0.24, fStart: 740, fPeak: 1060, fEnd: 860, dur: 0.20, peakAt: 0.45, vibHz: 24, vibDepth: 20, lpFreq: 1950, gain: 0.058 });
   } else {
-    playChiikawaChirp({ delay: 0.03, fStart: 620, fPeak: 760, fEnd: 640, dur: 0.24, peakAt: 0.45, vibHz: 18, vibDepth: 14, lpFreq: 1750, gain: 0.058 });
-    playChiikawaChirp({ delay: 0.29, fStart: 660, fPeak: 810, fEnd: 670, dur: 0.24, peakAt: 0.45, vibHz: 18, vibDepth: 12, lpFreq: 1750, gain: 0.054 });
+    playChiikawaChirp({ delay: 0.03, fStart: 620, fPeak: 760, fEnd: 640, dur: 0.22, peakAt: 0.45, vibHz: 18, vibDepth: 14, lpFreq: 1750, gain: 0.056 });
+    playChiikawaChirp({ delay: 0.28, fStart: 660, fPeak: 810, fEnd: 670, dur: 0.22, peakAt: 0.45, vibHz: 18, vibDepth: 12, lpFreq: 1750, gain: 0.052 });
   }
 }
 
@@ -3599,6 +3717,7 @@ const SFX = {
   catRunStep(isFast = false) {
     if (!isCatSoundOn()) return;
     const nowMs = performance.now();
+    if (isChiikawaAudioActive() && nowMs < _ckVoiceBusyUntilMs) return;
     const minGap = isFast ? 68 : 102;
     if (nowMs - this._lastRunStepMs < minGap) return;
     this._lastRunStepMs = nowMs;
@@ -3718,8 +3837,7 @@ const SFX = {
     markSfx();
     if (isChiikawaAudioActive()) {
       playChiikawaCharSound(charId || "usagi", "happy");
-      playCleanChime(1318.5, 0.12, 0.055, 0.16, 2.0);
-      playCleanChime(1760.0, 0.17, 0.06, 0.23, 2.0);
+      playCleanChime(1568.0, 0.14, 0.042, 0.30, 2.0);
       return;
     }
     playCatMeowVoice({ fStart: 700, fPeak: 1140, fEnd: 860, dur: 0.3, peakAt: 0.42, gain: 0.12 });
@@ -3731,8 +3849,7 @@ const SFX = {
     markSfx();
     if (isChiikawaAudioActive()) {
       playChiikawaCharSound("momonga", "open");
-      playCleanChime(1174.6, 0.15, 0.044, 0.12, 2.4);
-      playCleanChime(1568.0, 0.18, 0.042, 0.19, 2.4);
+      playCleanChime(1568.0, 0.15, 0.036, 0.32, 2.4);
       return;
     }
     playCatMeowVoice({ fStart: 680, fPeak: 1140, fEnd: 880, dur: 0.3, peakAt: 0.44, gain: 0.12 });
@@ -3742,11 +3859,11 @@ const SFX = {
   catGlassClose() {
     if (!isCatSoundOn()) return;
     markSfx();
-    playVoiceStrike("marble", 0.78, 0, 0.72);
     if (isChiikawaAudioActive()) {
       playChiikawaCharSound("momonga", "snuggle");
       return;
     }
+    playVoiceStrike("marble", 0.78, 0, 0.72);
     playPaperBrush(660, 0.22, 0.05, 0.05, 0x7719);
     playCatMeowVoice({ delay: 0.09, fStart: 600, fPeak: 680, fEnd: 490, dur: 0.44, peakAt: 0.22, breathy: true, gain: 0.105 });
   },
@@ -3770,12 +3887,12 @@ const SFX = {
   catKnock() {
     if (!isCatSoundOn()) return;
     markSfx();
-    playVoiceStrike("marble", 1.55, 0, 0.44);
-    playVoiceStrike("marble", 1.68, 0.085, 0.40);
     if (isChiikawaAudioActive()) {
       playChiikawaCharSound("momonga", "knock");
       return;
     }
+    playVoiceStrike("marble", 1.55, 0, 0.44);
+    playVoiceStrike("marble", 1.68, 0.085, 0.40);
     playCatMeowVoice({ delay: 0.14, fStart: 640, fPeak: 1140, fEnd: 940, dur: 0.22, peakAt: 0.54, gain: 0.105 });
   },
   catDizzy() {
@@ -5568,4 +5685,4 @@ function addBatchVolumesToSection(section, { from, to, priceMode, coverInput, pa
   }
   return count;
 }
-/* tusach-core-v92 */
+/* tusach-core-v93 */

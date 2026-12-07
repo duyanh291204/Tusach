@@ -533,7 +533,7 @@ if (catHitBox) {
       nori.isPetting = false;
       // Xoa đầu xong khoái quá lăn ngửa ra làm nũng!
       triggerNoriExpression("bellyup", 3.4, false);
-      SFX.catPurr(0.34);
+      SFX.catPurr(0.34, "chiikawa");
       return;
     }
     if (wasCancel || state.catEnabled === false) return;
@@ -541,7 +541,7 @@ if (catHitBox) {
     if (nori.state === "tired") {
       nori.wobble = 1.0;
       spawnNoriParticle("sweat", nori.x + 11, 16, { vx: 20, vy: -30, life: 0.58, size: 2.8 });
-      SFX.catTired();
+      SFX.catTired("chiikawa");
       return;
     }
     const wasAsleep = nori.state === "sleep";
@@ -549,7 +549,7 @@ if (catHitBox) {
     if (wasAsleep) nori.state = "idle";
     if (nori.expr === "bellyup") {
       // Chạm bụng lúc đang nằm ngửa -> quẫy chân thích thú kêu "prrr-mew~" bắn tim!
-      SFX.catPurr(0.36);
+      SFX.catPurr(0.36, "chiikawa");
       nori.exprTimer = 3.2;
       nori.squashV = 4.2;
       spawnNoriParticle("heart", nori.x - 11, 11, { vx: -10, vy: -18, life: 0.9, size: 4.8 });
@@ -1537,7 +1537,7 @@ function drawNoriScene() {
         my,
         w: Math.min(spread, openSmile ? 2.25 : 1.9),
         openSmile,
-        withChin: !openSmile && !skipChin,
+        withChin: false,
       });
       return;
     }
@@ -4021,40 +4021,25 @@ function drawChiikawaBackLayer(ctx, charId, rx, ry, outlineCol, clock = 0, dir =
     return;
   }
   if (charId === "usagi") {
-    const side = dir >= 0 ? -1 : 1;
-    const wag = Math.sin(clock * 6.5) * 0.14;
-    ctx.save();
-    ctx.translate(side * (rx * 0.96), -ry * 0.45);
-    ctx.rotate(wag);
-    ctx.fillStyle = "#FFFDFB";
-    ctx.strokeStyle = outlineCol;
-    ctx.lineWidth = 1.55;
-    ctx.beginPath();
-    ctx.arc(0, 0, 3.2, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
-    ctx.lineWidth = 0.95;
-    [[side * 2.6, -2.0, side * 4.2, -2.8], [side * 3.0, 0.2, side * 4.7, 0.4], [side * 2.2, 2.2, side * 3.7, 3.2]].forEach(([x1, y1, x2, y2]) => {
-      ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
-    });
-    ctx.restore();
+    // Usagi không vẽ đuôi theo yêu cầu
     return;
   }
   if (charId === "hachiware") {
+    // Đuôi mèo xanh ngắn gọn dễ thương cho Hachiware
     const side = dir >= 0 ? -1 : 1;
     const wag = Math.sin(clock * 8.5) * 0.22;
     ctx.save();
-    ctx.translate(side * (rx * 0.88), -ry * 0.36);
-    ctx.rotate(side * (0.28 + wag));
+    ctx.translate(side * (rx * 0.86), -ry * 0.38);
+    ctx.rotate(side * (0.34 + wag));
     ctx.fillStyle = "#7AA8C6";
     ctx.strokeStyle = outlineCol;
     ctx.lineWidth = 1.65;
     ctx.lineCap = "round";
     ctx.beginPath();
-    ctx.moveTo(0, -1.2);
-    ctx.quadraticCurveTo(side * 6.8, -3.5, side * 9.2, -1.4);
-    ctx.quadraticCurveTo(side * 9.8, 0.6, side * 7.4, 1.4);
-    ctx.quadraticCurveTo(side * 4.2, 1.8, 0, 1.3);
+    ctx.moveTo(0, -1.1);
+    ctx.quadraticCurveTo(side * 3.6, -2.5, side * 5.1, -1.0);
+    ctx.quadraticCurveTo(side * 5.5, 0.6, side * 4.0, 1.2);
+    ctx.quadraticCurveTo(side * 2.2, 1.4, 0, 1.1);
     ctx.closePath();
     ctx.fill();
     ctx.stroke();
@@ -4798,7 +4783,7 @@ function drawChiikawaSleeping(ctx, charId, opts = {}) {
   ctx.arc(4.1, -0.7, 1.75, 0.14 * Math.PI, 0.86 * Math.PI);
   ctx.stroke();
   if (cid !== "momonga") {
-    drawChiikawaMouth(ctx, pal, { type: "w", my: 1.0, w: 1.65, withChin: cid === "chiikawa" });
+    drawChiikawaMouth(ctx, pal, { type: "w", my: 1.0, w: 1.65, withChin: false });
     const bubR = 1.45 + (breath * 0.5 + 0.5) * 1.65;
     ctx.fillStyle = "rgba(182, 232, 255, 0.62)";
     ctx.strokeStyle = ink;
@@ -5454,7 +5439,7 @@ function drawExactNoriDefaultFace(ctx, pal, faceDir = 0, blink = false, eyeOverr
   ctx.lineCap = "round";
   ctx.lineJoin = "round";
   if (isCk || isUsagi || (typeof isChiikawaSurface === "function" && isChiikawaSurface())) {
-    drawChiikawaMouth(ctx, pal, { type: "w", my: 0.55, w: isCk ? 1.9 : 2.25, withChin: isCk });
+    drawChiikawaMouth(ctx, pal, { type: "w", my: 0.55, w: isCk ? 1.9 : 2.25, withChin: false });
   } else {
     ctx.lineWidth = 1.55;
     ctx.beginPath();
@@ -7457,29 +7442,17 @@ function updateBudgetVaultCat(ratio) {
             budgetCat.tapAction = "countMoney";
             budgetCat.tapDuration = 3.6;
             budgetCat.tapTimer = 3.6;
-            if (typeof playPaperBrush === "function" && isCatSoundOn()) {
-              playPaperBrush(1680, 0.055, 0.048, 0.14, 0x8811);
-              playPaperBrush(1520, 0.055, 0.042, 0.34, 0x8812);
-            }
-            SFX.catCoin();
+            SFX.catCoin("usagi");
           } else if (budgetCat.ratio < 1.0) {
             budgetCat.tapAction = "eatNoodle";
             budgetCat.tapDuration = 4.2;
             budgetCat.tapTimer = 4.2;
             SFX.catMeow("sad", "chiikawa");
-            if (typeof playPaperBrush === "function" && isCatSoundOn()) {
-              playPaperBrush(1280, 0.09, 0.042, 0.42, 0x8831);
-              playPaperBrush(1120, 0.08, 0.036, 1.35, 0x8832);
-            }
           } else {
             budgetCat.tapAction = "shakeWallet";
             budgetCat.tapDuration = 3.8;
             budgetCat.tapTimer = 3.8;
             SFX.catMeow("sad", "hachiware");
-            if (typeof playPaperBrush === "function" && isCatSoundOn()) {
-              playPaperBrush(880, 0.08, 0.05, 0.25, 0x8821);
-              playPaperBrush(960, 0.08, 0.05, 0.48, 0x8822);
-            }
           }
           ensureBudgetCatLoop();
         },
@@ -7495,7 +7468,7 @@ function updateBudgetVaultCat(ratio) {
           budgetCat.isPetting = false;
           budgetCat.bellyDuration = budgetCat.ratio < 0.5 ? 4.0 : budgetCat.ratio < 1.0 ? 3.8 : 3.6;
           budgetCat.bellyTimer = budgetCat.bellyDuration;
-          if (budgetCat.ratio < 0.5) SFX.catCoin();
+          if (budgetCat.ratio < 0.5) SFX.catMeow("happy", "usagi");
         },
       });
     }
@@ -7638,9 +7611,17 @@ function ensureBudgetCatLoop() {
       }
       const cx = budgetCat.curX;
 
+      const isNightSleep = typeof isLateNightHour === "function" && isLateNightHour() && budgetCat.wakeTimer <= 0;
+      if (isChiikawaSurface() && r < 0.5 && !isNightSleep && !budgetCat.isPetting && budgetCat.bellyTimer <= 0 && budgetCat.tapTimer <= 0) {
+        budgetCat._usagiShoutCd = (budgetCat._usagiShoutCd ?? 3.2) - dt;
+        if (budgetCat._usagiShoutCd <= 0) {
+          budgetCat._usagiShoutCd = 5.4 + Math.random() * 2.6;
+          budgetCat.hopTimer = 0.24;
+          SFX.catMeow("normal", "usagi");
+        }
+      }
       const wakeHop = budgetCat.hopTimer > 0 ? Math.sin((budgetCat.hopTimer / 0.24) * Math.PI) * 2.4 : 0;
       const groundY = baseGroundY - wakeHop;
-      const isNightSleep = typeof isLateNightHour === "function" && isLateNightHour() && budgetCat.wakeTimer <= 0;
       const { outlineCol: propInk } = getExactNoriPalette();
 
       const drawRichHappyFace = (c, pal) => {
@@ -9438,4 +9419,4 @@ resizeCatCanvas();
 nori.x = getGroupCenterX(filters.bookGroup || "all");
 nori.targetX = nori.x;
 ensureCatLoop();
-/* tusach-nori-v92 */
+/* tusach-nori-v93 */

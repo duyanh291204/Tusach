@@ -2031,9 +2031,9 @@ function updateAndDrawCabinetCat(dt) {
         drawChiikawaMouth(ctx, pal, {
           type: "w",
           my,
-          w: Math.min(spread, openSmile ? 2.25 : 2.0),
+          w: Math.min(spread, openSmile ? 2.25 : 2.05),
           openSmile,
-          withChin: !openSmile,
+          withChin: false,
         });
         return;
       }
@@ -2129,10 +2129,6 @@ function updateAndDrawCabinetCat(dt) {
       const mSide = cabCat.pounceMoteSide || -1;
       [-5.8, 5.8].forEach((ex) => {
         const ey = -0.35;
-        if (isMomongaCab && typeof drawMomongaSquirrelEye === "function") {
-          drawMomongaSquirrelEye(ctx, pal, ex * 0.97, ey, mSide * 0.7, -0.5, true);
-          return;
-        }
         if (pal.isBlack) {
           ctx.fillStyle = "#FFFDF7";
           ctx.beginPath();
@@ -2268,19 +2264,30 @@ function updateAndDrawCabinetCat(dt) {
 
       drawCabMouthW(isMomongaCab ? 0.6 : 0.75, isMomongaCab ? 2.28 : 2.7, true);
     } else if (isMomongaCab && isSit && !isWatching && mood === "cuteBeg") {
-      // MẶT LÀM NŨNG "ĐÁNG YÊU TỰ NHIÊN" (Tập 25, 68, 118): mắt sóc lấp lánh cực to + miệng cười ω nhỏ xinh!
+      // MẶT LÀM NŨNG "ĐÁNG YÊU TỰ NHIÊN" (Tập 25, 68, 118): mắt chấm đen trắng lấp lánh to tròn + miệng cười ω nhỏ xinh!
       [-5.6, 5.6].forEach((ex) => {
-        if (typeof drawMomongaSquirrelEye === "function") {
-          drawMomongaSquirrelEye(ctx, pal, ex, -0.25, 0, -0.35, true);
-        }
+        ctx.fillStyle = pal.eye;
+        ctx.beginPath();
+        ctx.ellipse(ex, -0.25, 2.25, 2.48, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#FFFFFF";
+        ctx.beginPath();
+        ctx.arc(ex - 0.72, -1.02, 0.88, 0, Math.PI * 2);
+        ctx.arc(ex + 0.62, 0.58, 0.45, 0, Math.PI * 2);
+        ctx.fill();
       });
       drawCabMouthW(0.55, 2.2, true);
     } else if (isMomongaCab && isSit && !isWatching && mood === "tantrum") {
-      // MẶT ĂN VẠ ĐANH ĐÁ ("Iya da!"): mắt sóc nhíu mày cau có + miệng mím dỗi + dấu gân cáu!
+      // MẶT ĂN VẠ ĐANH ĐÁ ("Iya da!"): mắt chấm đen trắng nhíu mày cau có + miệng mím dỗi + dấu gân cáu!
       [-5.6, 5.6].forEach((ex) => {
-        if (typeof drawMomongaSquirrelEye === "function") {
-          drawMomongaSquirrelEye(ctx, pal, ex, 0.05, 0, 0, false);
-        }
+        ctx.fillStyle = pal.eye;
+        ctx.beginPath();
+        ctx.ellipse(ex, 0.05, 1.95, 2.15, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#FFFFFF";
+        ctx.beginPath();
+        ctx.arc(ex - 0.58, -0.62, 0.65, 0, Math.PI * 2);
+        ctx.fill();
       });
       ctx.strokeStyle = pal.mouthLine;
       ctx.lineWidth = 1.45;
@@ -2329,10 +2336,6 @@ function updateAndDrawCabinetCat(dt) {
       const fDirY = isWatching ? cabCat.watchY * cabCat.watchMix : 0;
       [-5.8, 5.8].forEach((ex) => {
         const ey = -0.2;
-        if (isMomongaCab && typeof drawMomongaSquirrelEye === "function") {
-          drawMomongaSquirrelEye(ctx, pal, ex * 0.97, ey, fDir, fDirY, isSparkle);
-          return;
-        }
         if (pal.isBlack) {
           ctx.fillStyle = "#FFFDF7";
           ctx.beginPath();
@@ -4411,4 +4414,4 @@ async function openGiftItemForm(groupId, giftId = null) {
     });
   });
 }
-/* tusach-merch-v92 */
+/* tusach-merch-v93 */
