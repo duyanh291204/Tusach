@@ -1623,7 +1623,7 @@ function updateAndDrawCabinetCat(dt) {
     drawChiikawaExactCharacter(ctx, "momonga", {
       x: cabCat.x + pullShake,
       y: groundY - bounce,
-      scale: 0.205,
+      scale: 0.215,
       tilt,
       squash: cabSquash,
       faceDir: lookXM,
@@ -4460,4 +4460,4 @@ async function openGiftItemForm(groupId, giftId = null) {
     });
   });
 }
-/* tusach-merch-v83 */
+/* tusach-merch-v84 */
