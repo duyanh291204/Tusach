@@ -4099,10 +4099,21 @@ const SFX = {
       return;
     }
     if (isLotrAudioActive()) {
+      // Giữ nguyên tiếng mèo Nori kêu, điểm thêm nhẹ âm đạo cụ Trung Địa (Sting / Chảo gang / Gậy phép / Tù và)
       const lotrMap = { chiikawa: "frodo", hachiware: "gandalf", usagi: "bilbo", momonga: "", anoko: "frodo" };
       const mapped = charId && lotrMap.hasOwnProperty(charId) ? lotrMap[charId] : charId;
-      playLotrCharVoice(mapped, mood);
-      return;
+      if (mapped === "sam") {
+        playModalResonance({ f1: 310, f2: 270, bodyDur: 0.08, gain: 0.075, wave: "triangle", noiseDur: 0.012, seed: 0x53414d02, modes: [{ freq: 940, q: 7.5, amp: 0.7 }] });
+      } else if (mapped === "aragorn") {
+        playLotrHornNote(246.94, 0.22, 0.048, 0.06);
+      } else if (mapped === "legolas") {
+        playLotrHarpPluck(659.25, 0.20, 0.052, 0.04);
+      } else if (mapped === "balrog" || mapped === "witchking") {
+        playLotrDrumThud(86, 0.14, 0.085, 0.02);
+      } else {
+        playCleanChime(1174.66, 0.18, 0.036, 0.08, 2.0);
+      }
+      // Tiếp tục chạy tiếng mèo Nori bên dưới!
     }
     if (mood === "happy" || mood === "celebrate") {
       playCatMeowVoice({ fStart: 720, fPeak: 1160, fEnd: 920, dur: 0.24, peakAt: 0.45, gain: 0.12 });
@@ -4170,9 +4181,8 @@ const SFX = {
       return;
     }
     if (isLotrAudioActive()) {
-      playLotrHarpPluck(329.63, 0.28, 0.055, 0);
-      playLotrHarpPluck(392.0, 0.30, 0.052, 0.16);
-      playLotrHarpPluck(493.88, 0.34, 0.048, 0.32);
+      playCatPurrVoice(duration, 0);
+      playLotrHarpPluck(392.0, 0.24, 0.032, 0.08);
       return;
     }
     playCatPurrVoice(duration, 0);
@@ -4187,10 +4197,7 @@ const SFX = {
       playChiikawaCharSound(charId || "chiikawa", "tired");
       return;
     }
-    if (isLotrAudioActive()) {
-      playLotrCharVoice("", "tired");
-      return;
-    }
+
     const v = this._catTiredIdx++ % 2;
     playPaperBrush(720, 0.2, 0.045, 0, 0x7705 + v);
     if (v === 0) {
@@ -6088,4 +6095,4 @@ function addBatchVolumesToSection(section, { from, to, priceMode, coverInput, pa
   }
   return count;
 }
-/* tusach-core-v98 */
+/* tusach-core-v99 */

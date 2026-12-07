@@ -1413,10 +1413,12 @@ function updateAndDrawCabinetCat(dt) {
 
   drawCabCatParticles(ctx, outlineNow, true);
 
+  const lotrCabRole = (typeof isLotrSurface === "function" && isLotrSurface() && typeof getLotrCharForSlot === "function") ? getLotrCharForSlot("cabinet") : null;
   const drawCabGearOverlay = (anchorY = cabCat.h - 4, faceShiftX = 0) => {
     if (!cabGearDetached || typeof drawNoriDroppedGear !== "function") return;
     drawNoriDroppedGear(ctx, {
       gear: cabCat.gearDrop,
+      lotrChar: lotrCabRole,
       catX: cabCat.x,
       groundY: cabCat.h - 4,
       headX: cabCat.x - 0.6,
@@ -1428,104 +1430,6 @@ function updateAndDrawCabinetCat(dt) {
       canvasW: cabCat.w,
     });
   };
-
-  // Chủ đề Trung Địa (LOTR): dàn linh vật Tủ kính riêng theo 4 vùng đất (Bilbo · Gandalf Trắng · Gandalf Xám · Balrog)
-  if (typeof isLotrSurface === "function" && isLotrSurface() && typeof drawLotrChibiCharacter === "function") {
-    const lotrCabChar = typeof getLotrCharForSlot === "function" ? getLotrCharForSlot("cabinet") : "bilbo";
-    const isCabSleep = cabCat.phase === "sit" && !cabCat.isPetting && cabCat.bellyTimer <= 0 && typeof isLateNightHour === "function" && isLateNightHour();
-    const isCabBelly = cabCat.phase === "sit" && !cabCat.isPetting && cabCat.bellyTimer > 0;
-    const isCabRun = cabCat.phase === "toCenter" || cabCat.phase === "toRightEdge" || cabCat.phase === "return" || cabCat.phase === "toWipe" || cabCat.phase === "toPounce";
-    const isCabBack = cabCat.phase === "openAct" || cabCat.phase === "wiping";
-    const isCabPull = cabCat.phase === "pullClose" || cabCat.phase === "grabPause";
-    const isCabPounce = cabCat.phase === "pounceDust";
-    const pT = isCabPounce ? cabCat.timer : 0;
-    const pJump = isCabPounce && pT >= 0.44 && pT <= 0.92 ? Math.sin(((pT - 0.44) / 0.48) * Math.PI) : 0;
-    const bounceL = isCabRun
-      ? Math.abs(Math.sin(cabCat.gait)) * 2.2
-      : cabCat.phase === "openAct"
-      ? Math.sin(Math.min(1, cabCat.timer / 0.35) * Math.PI) * 2.2
-      : isCabPounce
-      ? pJump * 11.5
-      : cabCat.phase === "knockStartle"
-      ? Math.sin(Math.min(1, cabCat.timer / 0.3) * Math.PI) * 7.5
-      : Math.sin(cabCat.clock * 2.8) * 0.4;
-    const tiltL = isCabRun
-      ? cabCat.dir * 0.08
-      : isCabPull
-      ? -0.16
-      : cabCat.isPetting
-      ? Math.sin(cabCat.clock * 6.8) * 0.06
-      : cabCat.dizzyTimer > 0
-      ? Math.sin(cabCat.clock * 12) * 0.12
-      : 0;
-    const exprL = cabCat.isPetting
-      ? "pet"
-      : cabCat.dizzyTimer > 0
-      ? "dizzy"
-      : isCabPull
-      ? "effort"
-      : cabCat.phase === "knockStartle"
-      ? "gasp"
-      : (cabCat.mood || "normal");
-
-    drawLotrChibiCharacter(ctx, lotrCabChar, {
-      x: cabCat.x,
-      y: cabCat.h - 4 - bounceL,
-      dir: cabCat.dir || -1,
-      faceDir: isCabRun ? cabCat.dir : cabCat.phase === "sit" && cabCat.watchMix > 0.08 ? cabCat.watchDir : 0,
-      gait: cabCat.gait,
-      moveMix: isCabRun ? 1 : 0,
-      tilt: tiltL,
-      squash: cabCat.isPetting ? -0.09 : 0,
-      clock: cabCat.clock,
-      expr: exprL,
-      blink: cabCat.blinkDur > 0,
-      showShadow: true,
-      backView: isCabBack,
-      sleeping: isCabSleep,
-      bellyUp: isCabBelly,
-      isPetting: cabCat.isPetting,
-      showArms: cabCat.mood === "love" || cabCat.mood === "happy" || cabCat.phase === "openAct",
-      armWave: Math.sin(cabCat.clock * 16) * 1.5,
-      armPose: cabCat.phase === "wiping" ? "wipe" : cabCat.phase === "openAct" ? "open" : "",
-      wipeSide: cabCat.wipeSide || 1,
-      wipeTimer: cabCat.timer || 0,
-      wipeYOff: cabCat.wipeYOff || 0,
-      zColor: "255, 245, 220",
-    });
-
-    // Bướm đêm trắng phát sáng của Gandalf bay trêu khi đuổi bắt trong Tủ kính!
-    if (cabCat.phase === "toPounce" || (isCabPounce && pT < 0.86)) {
-      const mSide = cabCat.pounceMoteSide || -1;
-      const anchorX = cabCat.phase === "toPounce" ? cabCat.pounceTargetX : cabCat.x;
-      let mx = anchorX + mSide * 15 + Math.sin(cabCat.clock * 8) * 2.2;
-      let my = cabCat.phase === "toPounce" ? 11 + Math.cos(cabCat.clock * 6) * 1.4 : 15 + Math.cos(cabCat.clock * 6) * 1.4;
-      if (isCabPounce && pT > 0.56) {
-        const escP = (pT - 0.56) / 0.30;
-        mx += mSide * escP * 22;
-        my -= escP * 16;
-      }
-      const flap = Math.sin(cabCat.clock * 32) * 0.55;
-      ctx.save();
-      [-1, 1].forEach((side) => {
-        ctx.save();
-        ctx.translate(mx + side * 1.4, my);
-        ctx.rotate(side * (-0.25 + flap));
-        ctx.fillStyle = "rgba(244, 250, 255, 0.94)";
-        ctx.strokeStyle = "rgba(96, 134, 178, 0.72)";
-        ctx.lineWidth = 0.7;
-        ctx.beginPath();
-        ctx.ellipse(side * 3.4, -1.0, 3.8, 2.2, side * -0.22, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.stroke();
-        ctx.restore();
-      });
-      ctx.restore();
-    }
-
-    drawCabCatParticles(ctx, outlineNow, false);
-    return;
-  }
 
   // Đang xoa đầu -> bê nguyên nhịp lắc lư hưởng thụ + tim/sao viền nét y hệt con kệ sách
   if (cabCat.phase === "sit" && cabCat.isPetting && typeof drawExactNoriBase === "function") {
@@ -1542,6 +1446,8 @@ function updateAndDrawCabinetCat(dt) {
       skipHat: cabGearDetached,
       skipVisor: cabGearDetached,
       chiikawaChar: "momonga",
+      lotrChar: lotrCabRole,
+      lotrPetting: true,
       faceDraw: drawPettingHappyFace,
     });
     drawCabGearOverlay(cabCat.h - 4, 0);
@@ -1980,6 +1886,9 @@ function updateAndDrawCabinetCat(dt) {
     const tailClk = (cabCat.mood === "cuteBeg" || cabCat.mood === "tantrum") ? cabCat.clock * 2.7 : cabCat.clock;
     drawChiikawaBackLayer(ctx, "momonga", rx * 0.96, ry * 1.02, outlineCol, tailClk, cabCat.dir || 1, false);
   }
+  if (lotrCabRole && typeof drawNoriLotrBackProp === "function") {
+    drawNoriLotrBackProp(ctx, lotrCabRole, rx, ry, outlineCol, cabCat.clock, cabCat.dir || 1, isOpening || isWiping);
+  }
   paintPass("outline");
   paintPass("fill");
 
@@ -2005,8 +1914,8 @@ function updateAndDrawCabinetCat(dt) {
     if (!cabGearDetached && typeof drawNoriWizardHat === "function") {
       drawNoriWizardHat(ctx, rx, ry, outlineCol, cabCat.clock, 0);
     }
-    if (!cabGearDetached && typeof drawNoriLotrRing === "function") {
-      drawNoriLotrRing(ctx, rx, ry, outlineCol, cabCat.clock, 0);
+    if (!cabGearDetached && typeof drawNoriLotrHeadgear === "function") {
+      drawNoriLotrHeadgear(ctx, lotrCabRole, rx, ry, outlineCol, cabCat.clock, 0);
     }
     if (!cabGearDetached && typeof drawNoriDarthVaderHelmet === "function") {
       drawNoriDarthVaderHelmet(ctx, 0, ry, cabCat.clock, true);
@@ -2096,8 +2005,8 @@ function updateAndDrawCabinetCat(dt) {
     if (!cabGearDetached && typeof drawNoriWizardHat === "function") {
       drawNoriWizardHat(ctx, rx, ry, outlineCol, cabCat.clock, 0);
     }
-    if (!cabGearDetached && typeof drawNoriLotrRing === "function") {
-      drawNoriLotrRing(ctx, rx, ry, outlineCol, cabCat.clock, 0);
+    if (!cabGearDetached && typeof drawNoriLotrHeadgear === "function") {
+      drawNoriLotrHeadgear(ctx, lotrCabRole, rx, ry, outlineCol, cabCat.clock, 0);
     }
 
     // KHUÔN MẶT Y HỆT BÊN TỦ SÁCH (ẩn khi mặt nạ giáp Darth Vader trùm kín)
@@ -2503,11 +2412,36 @@ function updateAndDrawCabinetCat(dt) {
     if (typeof drawNoriWizardFaceGear === "function") {
       drawNoriWizardFaceGear(ctx, pal, cabCat.clock);
     }
+    if (lotrCabRole && !cabCat.isPetting && !isDizzy && !isPulling && cabCat.blinkDur <= 0 && mood !== "love" && mood !== "happy" && mood !== "proud" && mood !== "sleepy" && typeof drawNoriLotrCreatureEyes === "function") {
+      drawNoriLotrCreatureEyes(ctx, lotrCabRole, lookX * 0.25, cabCat.clock);
+    }
     ctx.restore();
     }
 
     if (!cabGearDetached && typeof drawNoriDarthVaderHelmet === "function") {
       drawNoriDarthVaderHelmet(ctx, lookX, ry, cabCat.clock, false);
+    }
+
+    // Đạo cụ Trung Địa cầm tay cho Nori Tủ Kính (Sting · Gậy Gandalf Xám/Trắng · Roi lửa Balrog)
+    if (lotrCabRole && typeof drawNoriLotrWeapon === "function") {
+      const ltCabSide = isGrabbing || isPulling ? -1 : isPouncing ? (cabCat.pounceMoteSide || -1) : isRunning ? cabCat.dir : -1;
+      const ltCabSwing =
+        isPouncing && pJump > 0.1
+          ? ltCabSide * (-0.38 + Math.sin(pT * 26) * 0.22)
+          : isSit && (mood === "love" || mood === "happy" || mood === "proud")
+          ? Math.sin(cabCat.clock * 14) * 0.24
+          : 0;
+      drawNoriLotrWeapon(ctx, {
+        lotrChar: lotrCabRole,
+        rx,
+        ry,
+        side: ltCabSide,
+        clock: cabCat.clock,
+        swing: ltCabSwing,
+        moveMix: isRunning ? 1 : 0,
+        pawColor: pal.body,
+        outlineCol,
+      });
     }
 
     // Kiếm Laser Lightsaber cùng màu theme Star Wars trên tay Nori Tủ Kính!
@@ -4529,4 +4463,4 @@ async function openGiftItemForm(groupId, giftId = null) {
     });
   });
 }
-/* tusach-merch-v98 */
+/* tusach-merch-v99 */
