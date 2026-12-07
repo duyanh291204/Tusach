@@ -2298,12 +2298,12 @@ function updateAndDrawCabinetCat(dt) {
         ctx.fill();
       });
       ctx.strokeStyle = pal.mouthLine;
-      ctx.lineWidth = 1.45;
+      ctx.lineWidth = 0.90;
       ctx.beginPath();
-      ctx.moveTo(-7.6, -3.1);
-      ctx.lineTo(-3.6, -1.9);
-      ctx.moveTo(7.6, -3.1);
-      ctx.lineTo(3.6, -1.9);
+      ctx.moveTo(-7.4, -3.1);
+      ctx.lineTo(-3.8, -2.0);
+      ctx.moveTo(7.4, -3.1);
+      ctx.lineTo(3.8, -2.0);
       ctx.stroke();
       if (typeof drawChiikawaMouth === "function") {
         drawChiikawaMouth(ctx, pal, { type: "frown", my: 0.65 });
@@ -4428,4 +4428,4 @@ async function openGiftItemForm(groupId, giftId = null) {
     });
   });
 }
-/* tusach-merch-v94 */
+/* tusach-merch-v95 */
