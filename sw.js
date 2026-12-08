@@ -1,21 +1,21 @@
 /* sw.js — Tủ Sách Offline Service Worker (Network-First an toàn, không cắt CSS khi chưa có cache) */
 "use strict";
 
-const CACHE_VER = "tusach-shell-v123";
+const CACHE_VER = "tusach-shell-v124";
 const FONT_CACHE = "tusach-fonts-v1";
 const PRECACHE_URLS = [
   "./",
   "./index.html",
-  "./styles.css?v=123",
-  "./themes.css?v=123",
-  "./core.js?v=123",
-  "./books.js?v=123",
-  "./cabinet-scenes.js?v=123",
-  "./merch.js?v=123",
-  "./tabs-extra.js?v=123",
-  "./nori.js?v=123",
-  "./memories.js?v=123",
-  "./cloud-app.js?v=123",
+  "./styles.css?v=124",
+  "./themes.css?v=124",
+  "./core.js?v=124",
+  "./books.js?v=124",
+  "./cabinet-scenes.js?v=124",
+  "./merch.js?v=124",
+  "./tabs-extra.js?v=124",
+  "./nori.js?v=124",
+  "./memories.js?v=124",
+  "./cloud-app.js?v=124",
   "./manifest.json",
   "./apple-touch-icon.png",
 ];

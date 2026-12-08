@@ -1779,46 +1779,35 @@ function updateAndDrawCabinetCat(dt) {
       : (isOpening || isMomoJoy)
       ? "celebrate"
       : "";
-    if (drawChiikawaSprite(ctx, "momonga", {
-      targetBodyW: 34.5,
-      yOffset: 1.4,
-      flipX: _mFlip,
-      expr: _mExpr,
-      clock: cabCat.clock,
-      gait: cabCat.gait,
-      moveMix: isRunning ? 1 : (isPulling ? 0.65 : 0),
-      armMode: _mArmMode,
-      wipeSide: cabCat.wipeSide || 1,
-      wipeYOff: cabCat.wipeYOff || 0,
-      wipeT: cabCat.timer,
-      pounceSide: cabCat.pounceMoteSide || -1,
-      yawnOpen: _mYawn,
-      dizzyShake: isDizzyShake,
-      sweatSide: -1,
-    })) {
-      // Khăn lau kính pastel viền nâu cacao (#5F443E) khớp chặt đúng đầu tay Momonga!
-      if (isWiping) {
-        const ws = cabCat.wipeSide || 1;
-        const wyOff = cabCat.wipeYOff || 0;
-        const clothX = ws * (13.6 + Math.cos(cabCat.timer * 10.5) * 3.6);
-        const clothY = -11.4 + wyOff + Math.sin(cabCat.timer * 21.0) * 2.0;
-        ctx.save();
-        ctx.translate(clothX, clothY);
-        ctx.rotate(ws * Math.sin(cabCat.timer * 10.5) * 0.30);
-        ctx.fillStyle = "#FFF6E0";
-        ctx.strokeStyle = "#5F443E";
-        ctx.lineWidth = 1.05;
-        ctx.beginPath();
-        ctx.roundRect(-4.6, -3.3, 9.2, 6.6, 2.0);
-        ctx.fill(); ctx.stroke();
-        ctx.strokeStyle = "#E6B87A";
-        ctx.lineWidth = 0.75;
-        ctx.beginPath();
-        ctx.moveTo(-2.4, -1.0); ctx.lineTo(2.4, -1.0);
-        ctx.moveTo(-1.8, 1.1); ctx.lineTo(1.8, 1.1);
-        ctx.stroke();
-        ctx.restore();
-      }
+    const _mUseBack = (isWiping || isOpening) && typeof drawChiikawaSpriteBack === "function";
+    const _mDrawnOk = _mUseBack
+      ? drawChiikawaSpriteBack(ctx, "momonga", {
+          targetBodyW: 34.5,
+          clock: cabCat.clock,
+          armMode: isWiping ? "wipe" : "open",
+          wipeSide: cabCat.wipeSide || 1,
+          wipeYOff: cabCat.wipeYOff || 0,
+          wipeT: cabCat.timer,
+          openT: cabCat.timer,
+        })
+      : drawChiikawaSprite(ctx, "momonga", {
+          targetBodyW: 34.5,
+          yOffset: 1.4,
+          flipX: _mFlip,
+          expr: _mExpr,
+          clock: cabCat.clock,
+          gait: cabCat.gait,
+          moveMix: isRunning ? 1 : (isPulling ? 0.65 : 0),
+          armMode: _mArmMode,
+          wipeSide: cabCat.wipeSide || 1,
+          wipeYOff: cabCat.wipeYOff || 0,
+          wipeT: cabCat.timer,
+          pounceSide: cabCat.pounceMoteSide || -1,
+          yawnOpen: _mYawn,
+          dizzyShake: isDizzyShake,
+          sweatSide: -1,
+        });
+    if (_mDrawnOk) {
       // Xù lông bông "Fuwa-fuwa!" quanh đuôi khi Momonga tự hào
       if (fluffPop > 0.02) {
         ctx.save();
@@ -4857,4 +4846,4 @@ async function openGiftItemForm(groupId, giftId = null) {
     });
   });
 }
-/* tusach-merch-v123 */
+/* tusach-merch-v124 */

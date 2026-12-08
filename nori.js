@@ -4666,7 +4666,7 @@ function drawExactNoriBase(ctx, opts) {
 
   const isVaderFull = !_ckChar && isDarthVaderNori() && !skipHat && !skipVisor;
   if (_ckChar && typeof drawChiikawaSprite === "function") {
-    const _baseW = _ckChar === "usagi" ? 31.5 : (ry < 9.5 ? 30.5 : 34.0);
+    const _baseW = _ckChar === "usagi" ? 29.2 : (ry < 9.5 ? 30.5 : 34.0);
     const _ckClk = opts && opts.chiikawaClock !== undefined ? opts.chiikawaClock : (typeof nori !== "undefined" ? nori.clock : 0);
     let _ckEx = (opts && opts.chiikawaExpr) || "normal";
     if (_ckChar !== "usagi" && _ckEx === "normal" && ((_ckClk + (_ckChar === "hachiware" ? 2.5 : 0.3)) % 3.9) > 3.76) {
@@ -5743,31 +5743,29 @@ function drawChiikawaMochiUPaw(ctx, x0, y0, x1, y1, r, fur, ink, lw = 0.92, hasT
   ctx.lineCap = "round";
   ctx.lineJoin = "round";
 
-  // 1. Lớp ruột màu lông phủ kín đoạn nối với thân (không có đường viền đóng ở gốc -> liền khối 100% chuẩn IMG_8283!)
   ctx.fillStyle = fur;
   ctx.beginPath();
-  ctx.moveTo(-r, -1.05);
+  ctx.moveTo(-r, -1.1);
   ctx.lineTo(-r, len);
   if (hasToe) {
-    ctx.quadraticCurveTo(-r, len + r * 1.05, -r * 0.16, len + r * 0.94);
-    ctx.quadraticCurveTo(0, len + r * 0.52, r * 0.16, len + r * 0.94);
+    ctx.quadraticCurveTo(-r, len + r * 1.05, -r * 0.16, len + r * 0.92);
+    ctx.quadraticCurveTo(0, len + r * 0.52, r * 0.16, len + r * 0.92);
     ctx.quadraticCurveTo(r, len + r * 1.05, r, len);
   } else {
     ctx.arc(0, len, r, Math.PI, 0, true);
   }
-  ctx.lineTo(r, -1.05);
+  ctx.lineTo(r, -1.1);
   ctx.closePath();
   ctx.fill();
 
-  // 2. Nét viền chữ U hở đầu màu nâu cacao (#5B4039) y hệt hình vẽ tay gốc!
   ctx.strokeStyle = ink;
   ctx.lineWidth = lw;
   ctx.beginPath();
   ctx.moveTo(-r, 0);
   ctx.lineTo(-r, len);
   if (hasToe) {
-    ctx.quadraticCurveTo(-r, len + r * 1.05, -r * 0.16, len + r * 0.94);
-    ctx.quadraticCurveTo(0, len + r * 0.52, r * 0.16, len + r * 0.94);
+    ctx.quadraticCurveTo(-r, len + r * 1.05, -r * 0.16, len + r * 0.92);
+    ctx.quadraticCurveTo(0, len + r * 0.52, r * 0.16, len + r * 0.92);
     ctx.quadraticCurveTo(r, len + r * 1.05, r, len);
   } else {
     ctx.arc(0, len, r, Math.PI, 0, true);
@@ -5777,12 +5775,106 @@ function drawChiikawaMochiUPaw(ctx, x0, y0, x1, y1, r, fur, ink, lw = 0.92, hasT
   ctx.restore();
 }
 
-function drawChiikawaSpritePaws(ctx, key, meta, opts, scW) {
+// Tay mochi SIÊU NGẮN chuẩn anime ("có 1 tẹo thôi") mọc liền khít ngay mép thân — tuyệt đối không đứt đoạn, không dài ngoằng!
+function drawChiikawaTinyStubArm(ctx, bx, by, dirAng, stubLen, r, fur, ink, lw = 0.92, hasToe = false, behindBody = false) {
+  ctx.save();
+  ctx.translate(bx, by);
+  ctx.rotate(dirAng - Math.PI * 0.5);
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
+
+  if (behindBody) {
+    // Vẽ phía sau thân sprite: dùng 2 lớp viền + ruột (thân sprite tự đè lên khớp nối -> liền khối 100%)
+    ctx.beginPath();
+    ctx.moveTo(-r, -2.2);
+    ctx.lineTo(-r, stubLen);
+    ctx.arc(0, stubLen, r, Math.PI, 0, true);
+    ctx.lineTo(r, -2.2);
+    ctx.closePath();
+    ctx.strokeStyle = ink;
+    ctx.lineWidth = lw * 2.05;
+    ctx.stroke();
+    ctx.fillStyle = fur;
+    ctx.fill();
+  } else {
+    // Vẽ liền mép thân phía trước: lớp ruột lấn vào trong mép thân 2.2px để xóa gọn đoạn viền giao nhau -> liền khối 100%, không đứt nét!
+    ctx.fillStyle = fur;
+    ctx.beginPath();
+    ctx.moveTo(-r * 1.04, -2.2);
+    ctx.lineTo(-r, stubLen);
+    if (hasToe) {
+      ctx.quadraticCurveTo(-r, stubLen + r * 1.02, -r * 0.16, stubLen + r * 0.90);
+      ctx.quadraticCurveTo(0, stubLen + r * 0.50, r * 0.16, stubLen + r * 0.90);
+      ctx.quadraticCurveTo(r, stubLen + r * 1.02, r, stubLen);
+    } else {
+      ctx.arc(0, stubLen, r, Math.PI, 0, true);
+    }
+    ctx.lineTo(r * 1.04, -2.2);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.strokeStyle = ink;
+    ctx.lineWidth = lw;
+    ctx.beginPath();
+    ctx.moveTo(-r, -0.15);
+    ctx.lineTo(-r, stubLen);
+    if (hasToe) {
+      ctx.quadraticCurveTo(-r, stubLen + r * 1.02, -r * 0.16, stubLen + r * 0.90);
+      ctx.quadraticCurveTo(0, stubLen + r * 0.50, r * 0.16, stubLen + r * 0.90);
+      ctx.quadraticCurveTo(r, stubLen + r * 1.02, r, stubLen);
+    } else {
+      ctx.arc(0, stubLen, r, Math.PI, 0, true);
+    }
+    ctx.lineTo(r, -0.15);
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
+// Dáng chạy y hệt Mèo Nori: 4 mấu chân ngắn tũn lăn tăn phía dưới đáy thân (vẽ phía sau sprite để gọn tròn, không dùng tay chạy lèo khèo!)
+function drawChiikawaNoriRunFeet(ctx, fur, ink, lw, gait, moveMix, scW) {
+  if (moveMix <= 0.04) return;
+  const S = scW;
+  const s1 = Math.sin(gait) * 2.2 * moveMix;
+  const s2 = Math.sin(gait + Math.PI) * 2.2 * moveMix;
+  const xs = [-8.4, -3.7, 3.7, 8.4];
+  const ss = [s1, s2, s1, s2];
+  const rw = 2.02 * S;
+  const rh = 2.42 * S * Math.min(1, moveMix * 1.6);
+
+  ctx.save();
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
+  // Pass 1: Viền nâu cacao liền mạch
+  ctx.fillStyle = ink;
+  ctx.strokeStyle = ink;
+  ctx.lineWidth = lw * 2.15;
+  for (let k = 0; k < 4; k++) {
+    const px = (xs[k] + ss[k] * 0.58) * S;
+    const py = (0.25 - Math.max(0, ss[k]) * 0.85) * S;
+    ctx.beginPath();
+    ctx.ellipse(px, py, rw, rh, 0, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.fill();
+  }
+  // Pass 2: Tô màu lông khớp sprite
+  ctx.fillStyle = fur;
+  for (let k = 0; k < 4; k++) {
+    const px = (xs[k] + ss[k] * 0.58) * S;
+    const py = (0.25 - Math.max(0, ss[k]) * 0.85) * S;
+    ctx.beginPath();
+    ctx.ellipse(px, py, rw, rh, 0, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.restore();
+}
+
+function drawChiikawaSpritePaws(ctx, key, meta, opts, scW, pass = "front") {
   if (opts.hidePaws) return;
   const fur = meta.fur || "#FDFDFD";
   const ink = "#5B4039";
-  const lw = 0.88 * Math.max(0.85, scW);
-  const r = 1.95 * scW;
+  const lw = 0.90 * Math.max(0.84, scW);
+  const r = 1.88 * scW;
   const hasToe = key === "momonga";
 
   const expr = opts.expr || "normal";
@@ -5795,162 +5887,360 @@ function drawChiikawaSpritePaws(ctx, key, meta, opts, scW) {
   const paw = (x0, y0, x1, y1, rad = r) => {
     drawChiikawaMochiUPaw(ctx, x0 * S, y0 * S, x1 * S, y1 * S, rad, fur, ink, lw, hasToe);
   };
+  const stub = (bx, by, ang, len, rad = r * 0.86, behind = false) => {
+    drawChiikawaTinyStubArm(ctx, bx * S, by * S, ang, len * S, rad, fur, ink, lw, hasToe, behind);
+  };
 
-  if (armMode === "type") {
-    // Hachiware đánh máy laptop: chính 2 tay mochi vươn sang bàn phím vỗ phím trái-phải nhịp nhàng!
-    const lSlap = Number(opts.leftSlap) || 0;
-    const rSlap = Number(opts.rightSlap) || 0;
-    paw(6.4, -4.4, 17.6, -3.3 + lSlap * 2.1, r * 0.90);
-    paw(10.8, -5.0, 22.4, -3.5 + rSlap * 2.1, r * 0.90);
+  if (pass === "back") {
+    // 1. Dáng chạy / kéo cửa lùi chân: 4 mấu chân ngắn tũn lăn tăn y hệt Nori phía sau thân!
+    if (moveMix > 0.04) {
+      drawChiikawaNoriRunFeet(ctx, fur, ink, lw, gait, moveMix, S);
+    }
+    // 2. Tay xa (tay sau) cho các hành động vươn sang bên -> vẽ sau thân để tạo chiều sâu tự nhiên, không bao giờ đứt nét!
+    if (armMode === "type") {
+      const rSlap = Number(opts.rightSlap) || 0;
+      stub(14.8, -5.0, -0.05 + rSlap * 0.42, 2.35, r * 0.82, true);
+    } else if (armMode === "pounce") {
+      const side = opts.pounceSide || -1;
+      const swat = Math.sin(clk * 28) * 0.25;
+      stub(side * 15.2, -9.2, side > 0 ? (-0.65 + swat) : (Math.PI + 0.65 - swat), 2.3, r * 0.82, true);
+    } else if (armMode === "push" || armMode === "pull") {
+      const side = armMode === "push" ? -1 : 1;
+      const heave = Math.sin(clk * 11) * 0.08;
+      stub(side * 15.4, -8.2, side > 0 ? (-0.05 + heave) : (Math.PI + 0.05 - heave), 2.1, r * 0.82, true);
+    } else if (armMode === "shakeWallet") {
+      const sh = Math.sin(clk * 26) * 0.24;
+      stub(-15.2, -8.0, Math.PI + 0.15 + sh, 2.2, r * 0.82, true);
+    }
     return;
   }
 
-  if (armMode === "wipe") {
-    // Momonga lau kính: tay bên lau vươn theo đúng tâm khăn lau hình số 8, tay kia tì đất giữ thăng bằng!
-    const ws = opts.wipeSide || 1;
-    const wyOff = opts.wipeYOff || 0;
-    const wt = Number(opts.wipeT) || clk;
-    const clothX = ws * (13.6 + Math.cos(wt * 10.5) * 3.6);
-    const clothY = -11.4 + wyOff + Math.sin(wt * 21.0) * 2.0;
-    paw(-ws * 3.6, -2.6, -ws * 3.8, -0.80);
-    paw(ws * 9.8, -8.2 + wyOff * 0.28, clothX / S, clothY / S, r * 0.94);
+  // ===== PASS "front" =====
+  // Khi đang chạy nhanh (không phải kéo cửa/đánh máy): chỉ dùng 4 chân chạy kiểu Nori ở pass "back", 2 tay nhỏ xíu ôm gọn hai bên hoặc ẩn cho gọn tròn cute!
+  if (moveMix > 0.18 && !armMode) {
+    // Hai mấu tay bé xíu có 1 tẹo hơi nhún theo nhịp chạy giống trong phim Chiikawa!
+    const armBob = Math.sin(gait) * 0.30;
+    stub(-15.2, -6.2, Math.PI - 0.55 + armBob, 1.35, r * 0.78, false);
+    stub(15.2, -6.2, 0.55 - armBob, 1.35, r * 0.78, false);
+    return;
+  }
+
+  if (armMode === "type") {
+    // Hachiware đánh máy laptop: 2 tay SIÊU NGẮN (tay sau ở pass back, tay gần mọc liền mép phải thân) vỗ phím cọc cọc sát bàn phím!
+    const lSlap = Number(opts.leftSlap) || 0;
+    stub(13.4, -3.2, 0.28 + lSlap * 0.44, 2.15, r * 0.84, false);
     return;
   }
 
   if (armMode === "grab" || armMode === "pullDoor") {
-    // Momonga nắm mép cửa tủ kính kéo đóng: tay phải vươn nắm mép cửa, tay trái bám sàn bước dồn lực!
-    const stepX = armMode === "pullDoor" ? Math.sin(gait) * 2.8 : 0;
-    const stepY = armMode === "pullDoor" ? Math.max(0, Math.cos(gait)) * 1.9 : 0;
-    paw(-3.8 + stepX * 0.35, -2.65 - stepY * 0.3, -4.0 + stepX, -0.80 - stepY);
-    paw(10.2, -7.2, 17.8, -8.4, r * 0.94);
+    // Momonga nắm mép cửa tủ kính kéo đóng: tay phải ngắn gọn mọc liền mép phải thân nắm chặt mép kính!
+    stub(15.4, -6.8, -0.10, 2.55, r * 0.86, false);
+    if (armMode === "grab") {
+      paw(-3.8, -2.45, -3.55, -0.85);
+    }
     return;
   }
 
   if (armMode === "pounce") {
-    // Momonga nhảy vồ quả đào: cả 2 tay giơ về phía quả đào quào tới!
+    // Momonga vồ quả đào: tay siêu ngắn giơ quào tới phía quả đào!
     const side = opts.pounceSide || -1;
-    const swat = Math.sin(clk * 28) * 1.4;
-    paw(side * 9.2, -8.6, side * 15.2, -12.8 + swat, r * 0.92);
-    paw(side * 2.8, -5.8, side * 8.6, -9.2 - swat, r * 0.90);
+    const swat = Math.sin(clk * 28) * 0.28;
+    stub(side * 14.8, -6.4, side > 0 ? (-0.42 - swat) : (Math.PI + 0.42 + swat), 2.35, r * 0.84, false);
     return;
   }
 
   if (armMode === "push" || armMode === "pull") {
-    // Chiikawa đẩy/kéo thanh hạn mức: 2 tay tì trực tiếp vào mép thanh!
+    // Chiikawa đẩy/kéo thanh hạn mức: tay ngắn tì thẳng vào mép thanh!
     const side = armMode === "push" ? -1 : 1;
-    const heave = Math.sin(clk * 11) * 0.7;
-    paw(side * 9.8, -8.6, side * 15.6, -9.0 + heave, r * 0.92);
-    paw(side * 9.2, -4.8, side * 14.8, -5.0 + heave, r * 0.90);
+    const heave = Math.sin(clk * 11) * 0.10;
+    stub(side * 14.4, -4.4, side > 0 ? (0.08 + heave) : (Math.PI - 0.08 - heave), 2.15, r * 0.84, false);
     return;
   }
 
   if (armMode === "countMoney") {
-    // Usagi đếm cọc tiền: tay phải vẩy nhịp về phía cọc tiền, tay trái đặt gọn dưới đất!
-    const fl = Math.sin(clk * 16) * 1.6;
-    paw(-3.6, -2.6, -3.8, -0.80);
-    paw(9.6, -6.2, 14.8, -6.6 + fl, r * 0.92);
+    // Usagi đếm cọc tiền: tay phải ngắn vẩy nhịp về phía cọc tiền, tay trái đặt gọn ảnh gốc!
+    const fl = Math.sin(clk * 16) * 0.34;
+    paw(-3.8, -2.45, -3.55, -0.85);
+    stub(14.8, -5.8, 0.10 + fl, 2.15, r * 0.84, false);
     return;
   }
 
   if (armMode === "shakeWallet") {
-    // Hachiware dốc lắc chiếc ví rỗng bên trái!
-    const sh = Math.sin(clk * 26) * 1.8;
-    paw(-9.8, -8.2, -15.4, -9.6 + sh, r * 0.92);
-    paw(-8.8, -4.6, -14.0, -5.6 + sh, r * 0.90);
+    // Hachiware dốc lắc ví rỗng bên trái bằng 2 tay ngắn!
+    const sh = Math.sin(clk * 26) * 0.28;
+    stub(-14.2, -4.6, Math.PI + 0.10 - sh, 2.15, r * 0.84, false);
     return;
   }
 
   if (armMode === "eatNoodle") {
-    // Chiikawa bưng cốc mì xì xụp!
+    // Chiikawa bưng cốc mì: tay ngắn xì xụp, tay kia đặt gọn ảnh gốc!
     const side = opts.cupSide || 1;
-    const bob = Math.sin(clk * 12) * 0.9;
-    paw(-side * 3.6, -2.6, -side * 3.8, -0.80);
-    paw(side * 9.4, -6.2, side * 14.2, -7.4 + bob, r * 0.92);
+    const bob = Math.sin(clk * 12) * 0.18;
+    paw(-side * 3.8, -2.45, -side * 3.55, -0.85);
+    stub(side * 14.6, -5.8, side > 0 ? (-0.12 + bob) : (Math.PI + 0.12 - bob), 2.05, r * 0.84, false);
     return;
   }
 
   if (armMode === "cuteBeg" || expr === "cuteBeg") {
-    // Momonga làm nũng "Khen ta đi!": 2 tay nâng nhẹ sát dưới má phúng phính!
-    const fl = Math.sin(clk * 12) * 0.55;
-    paw(-4.6, -3.4, -5.4, -6.0 + fl, r * 0.92);
-    paw(4.6, -3.4, 5.4, -6.0 - fl, r * 0.92);
+    // Momonga làm nũng "Khen ta đi!": 2 bàn tay bé xíu nâng sát dưới má phúng phính rung rinh!
+    const fl = Math.sin(clk * 12) * 0.42;
+    paw(-4.3, -2.9, -4.8, -4.6 + fl, r * 0.88);
+    paw(4.3, -2.9, 4.8, -4.6 - fl, r * 0.88);
     return;
   }
 
   if (armMode === "tantrum" || expr === "tantrum" || expr === "wail") {
-    // Momonga ăn vạ: 2 tay đập bành bạch luân phiên lên xuống!
-    const lUp = Math.max(0, Math.sin(clk * 24)) * 3.3;
-    const rUp = Math.max(0, Math.sin(clk * 24 + Math.PI)) * 3.3;
-    paw(-3.7, -2.7 - lUp * 0.4, -4.3, -0.80 - lUp);
-    paw(3.7, -2.7 - rUp * 0.4, 4.3, -0.80 - rUp);
+    // Momonga ăn vạ: 2 tay bé xíu đập bành bạch siêu nhanh ngay vị trí gốc!
+    const lUp = Math.max(0, Math.sin(clk * 24)) * 2.2;
+    const rUp = Math.max(0, Math.sin(clk * 24 + Math.PI)) * 2.2;
+    paw(-3.8, -2.45 - lUp * 0.4, -3.65, -0.85 - lUp);
+    paw(3.8, -2.45 - rUp * 0.4, 3.65, -0.85 - rUp);
     return;
   }
 
   if (armMode === "celebrate" || expr === "dance" || expr === "love") {
-    // Giơ 2 tay sang 2 bên vẫy ăn mừng / nhảy Pajama Parties!
+    // Giơ 2 mấu tay SIÊU NGẮN sang 2 bên vẫy ăn mừng / nhảy Pajama Parties chuẩn anime!
     const spd = expr === "dance" ? 12.8 : 15.0;
-    const wv = Math.sin(clk * spd) * 1.9;
-    paw(-9.6, -6.8, -14.0, -10.0 + wv, r * 0.92);
-    paw(9.6, -6.8, 14.0, -10.0 - wv, r * 0.92);
+    const wv = Math.sin(clk * spd) * 0.34;
+    stub(-15.5, -7.0, Math.PI + 0.48 + wv, 2.05, r * 0.84, false);
+    stub(15.5, -7.0, -0.48 - wv, 2.05, r * 0.84, false);
     return;
   }
 
   if (expr === "read" && moveMix < 0.12) {
-    // Chiikawa ôm quyển manga: 2 tay nâng giữ đúng 2 mép trái/phải quyển truyện!
-    const nod = Math.sin(clk * 3.4) * 0.45;
-    paw(-5.5, -2.8, -5.9, -4.4 + nod, r * 0.88);
-    paw(5.5, -2.8, 5.9, -4.4 + nod, r * 0.88);
+    // Chiikawa ôm quyển manga: 2 bàn tay bé xíu kẹp 2 mép sách!
+    const nod = Math.sin(clk * 3.4) * 0.38;
+    paw(-5.4, -2.4, -5.7, -3.8 + nod, r * 0.84);
+    paw(5.4, -2.4, 5.7, -3.8 + nod, r * 0.84);
     return;
   }
 
   if (expr === "brave" && moveMix < 0.12) {
-    // Chiikawa cầm chĩa hồng Sasumata bên phải!
-    const pump = Math.sin(clk * 11) * 0.9;
-    paw(-3.6, -2.6, -3.8, -0.80);
-    paw(9.6, -6.8, 14.2, -8.6 + pump, r * 0.92);
+    // Chiikawa cầm chĩa hồng Sasumata bên phải bằng bàn tay ngắn xíu!
+    const pump = Math.sin(clk * 11) * 0.16;
+    paw(-3.8, -2.45, -3.55, -0.85);
+    stub(15.4, -6.8, -0.22 + pump, 1.95, r * 0.84, false);
     return;
   }
 
   if (expr === "cry" || expr === "waterfall" || expr === "scared") {
-    // Run rẩy thu 2 tay nhỏ lên trước cằm!
-    const sh = Math.sin(clk * 42) * 0.55;
-    paw(-4.3 + sh, -3.1, -4.7 + sh, -5.3, r * 0.90);
-    paw(4.3 - sh, -3.1, 4.7 - sh, -5.3, r * 0.90);
-    return;
-  }
-
-  if (moveMix > 0.04) {
-    // Đi / Chạy: chính 2 tay-chân mochi ở đáy bước đá luân phiên trước-sau và nhấc khỏi mặt đất!
-    const phL = gait;
-    const phR = gait + Math.PI;
-    const sL = Math.sin(phL) * moveMix;
-    const sR = Math.sin(phR) * moveMix;
-    const lLift = Math.max(0, Math.cos(phL)) * 2.7 * moveMix;
-    const rLift = Math.max(0, Math.cos(phR)) * 2.7 * moveMix;
-    paw(-3.6 + sL * 1.4, -2.65 - lLift * 0.35, -3.8 + sL * 4.0, -0.80 - lLift);
-    paw(3.6 + sR * 1.4, -2.65 - rLift * 0.35, 3.8 + sR * 4.0, -0.80 - rLift);
+    // Run rẩy thu 2 bàn tay bé xíu lên trước cằm đúng anime Chiikawa!
+    const sh = Math.sin(clk * 42) * 0.42;
+    paw(-4.0 + sh, -2.65, -4.2 + sh, -4.15, r * 0.86);
+    paw(4.0 - sh, -2.65, 4.2 - sh, -4.15, r * 0.86);
     return;
   }
 
   if (expr === "happy" || expr === "brightSmile" || expr === "joy" || expr === "usagiGrin") {
-    // Vui vẻ / Usagi nhảy "Yaha!": 2 tay nhún vỗ nhẹ nhịp nhàng ngay vị trí gốc!
-    const lPop = Math.max(0, Math.sin(clk * 9.5)) * 1.65;
-    const rPop = Math.max(0, Math.sin(clk * 9.5 + Math.PI)) * 1.65;
-    paw(-3.6, -2.65 - lPop * 0.35, -3.9, -0.80 - lPop);
-    paw(3.6, -2.65 - rPop * 0.35, 3.9, -0.80 - rPop);
+    // Vui vẻ / Usagi nhảy "Yaha!": 2 tay gốc nhún vỗ nhẹ siêu cute ngay vị trí chuẩn IMG_8283!
+    const lPop = Math.max(0, Math.sin(clk * 10.5)) * 1.25;
+    const rPop = Math.max(0, Math.sin(clk * 10.5 + Math.PI)) * 1.25;
+    paw(-3.85, -2.45 - lPop * 0.35, -3.55, -0.85 - lPop);
+    paw(3.85, -2.45 - rPop * 0.35, 3.55, -0.85 - rPop);
     return;
   }
 
   if (expr === "sleep") {
-    // Ngủ: 2 tay thu gọn êm ái sát đáy thân!
-    paw(-3.5, -2.4, -3.6, -1.05, r * 0.92);
-    paw(3.5, -2.4, 3.6, -1.05, r * 0.92);
+    paw(-3.7, -2.25, -3.5, -1.0, r * 0.90);
+    paw(3.7, -2.25, 3.5, -1.0, r * 0.90);
     return;
   }
 
-  // Tư thế đứng/ngồi bình thường: 2 tay chữ U đặt sát đáy thân chuẩn 100% hình vẽ gốc IMG_8283!
-  paw(-3.65, -2.65, -3.80, -0.80);
-  paw(3.65, -2.65, 3.80, -0.80);
+  // Tư thế ngồi im chuẩn 100% ảnh gốc IMG_8283: 2 tay chữ U ngắn mũm mĩm hơi khum vào trong sát đáy thân!
+  paw(-3.85, -2.45, -3.55, -0.85);
+  paw(3.85, -2.45, 3.55, -0.85);
+}
+
+// Góc nhìn QUAY LƯNG chuẩn anime Chiikawa (dùng cho Momonga quay lưng lau tủ kính & đẩy mở cửa tủ!)
+function drawChiikawaSpriteBack(ctx, charId = "momonga", opts = {}) {
+  const key = CHIIKAWA_SPRITE_META[charId] ? charId : "momonga";
+  const meta = CHIIKAWA_SPRITE_META[key];
+  const targetBodyW = opts.targetBodyW ?? 34.5;
+  const S = targetBodyW / 34.5;
+  const clk = Number(opts.clock) || 0;
+  const armMode = opts.armMode || "";
+  const fur = meta.fur || "#FCFCFC";
+  const ink = "#5B4039";
+  const lw = 1.08 * S;
+  const rPaw = 1.60 * S;
+
+  ctx.save();
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
+
+  // 1. Đạo cụ & tay siêu ngắn ở phía TRƯỚC mặt kính (vẽ phía sau lưng nhân vật để tạo đúng góc quay lưng!)
+  if (armMode === "wipe") {
+    const ws = opts.wipeSide || 1;
+    const wyOff = (opts.wipeYOff || 0) * 0.55;
+    const wt = Number(opts.wipeT) || clk;
+    const scrubX = Math.cos(wt * 11.0) * 2.2;
+    const scrubY = Math.sin(wt * 22.0) * 1.4;
+    const clothX = (ws * 15.8 + ws * scrubX) * S;
+    const clothY = (-10.8 + wyOff + scrubY) * S;
+
+    // Khăn lau kính pastel nhỏ xinh áp sát mặt kính
+    ctx.save();
+    ctx.translate(clothX, clothY);
+    ctx.rotate(ws * Math.sin(wt * 11.0) * 0.24);
+    ctx.fillStyle = "#FFF6E0";
+    ctx.strokeStyle = ink;
+    ctx.lineWidth = 0.95 * S;
+    ctx.beginPath();
+    ctx.roundRect(-4.0 * S, -2.8 * S, 8.0 * S, 5.6 * S, 1.6 * S);
+    ctx.fill();
+    ctx.stroke();
+    ctx.strokeStyle = "#E6B87A";
+    ctx.lineWidth = 0.68 * S;
+    ctx.beginPath();
+    ctx.moveTo(-2.0 * S, -0.8 * S); ctx.lineTo(2.0 * S, -0.8 * S);
+    ctx.moveTo(-1.5 * S, 0.9 * S); ctx.lineTo(1.5 * S, 0.9 * S);
+    ctx.stroke();
+    ctx.restore();
+
+    // Bàn tay bé xíu ("có 1 tẹo thôi") của Momonga cầm khăn quẹt kính
+    const armAng = ws > 0 ? (-0.28 + scrubY * 0.14) : (Math.PI + 0.28 - scrubY * 0.14);
+    drawChiikawaTinyStubArm(ctx, ws * 13.8 * S, (-10.4 + wyOff * 0.5) * S, armAng, 2.3 * S, rPaw, fur, ink, lw, key === "momonga", true);
+  } else if (armMode === "open") {
+    const pushOut = Math.sin(Math.min(1, (Number(opts.openT) || 0) / 0.35) * Math.PI);
+    [-1, 1].forEach((side) => {
+      const ang = side > 0 ? (-0.42 - pushOut * 0.25) : (Math.PI + 0.42 + pushOut * 0.25);
+      drawChiikawaTinyStubArm(ctx, side * 14.0 * S, (-10.2 - pushOut * 1.4) * S, ang, (2.1 + pushOut * 0.7) * S, rPaw, fur, ink, lw, key === "momonga", true);
+    });
+  }
+
+  // 2. Đôi chân nhỏ xíu nhún nhẹ theo nhịp lau kính ở đáy lưng
+  const stepShift = armMode === "wipe" ? Math.sin(clk * 11.0) * 0.55 * S : 0;
+  [-4.4, 4.4].forEach((fx, idx) => {
+    const fy = (0.25 - (idx === 0 ? Math.max(0, stepShift) : Math.max(0, -stepShift))) * S;
+    ctx.fillStyle = fur;
+    ctx.strokeStyle = ink;
+    ctx.lineWidth = lw;
+    ctx.beginPath();
+    ctx.ellipse(fx * S, fy, 2.15 * S, 1.72 * S, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+  });
+
+  // 3. Thân bánh bao mochi tròn vo nhìn từ phía sau + 2 tai trắng phía sau (không vẽ mặt!)
+  const traceBackBody = () => {
+    ctx.beginPath();
+    ctx.moveTo(0, 0.8 * S);
+    ctx.bezierCurveTo(10.8 * S, 0.8 * S, 16.4 * S, -2.2 * S, 16.2 * S, -10.8 * S);
+    ctx.bezierCurveTo(16.0 * S, -19.2 * S, 9.8 * S, -23.8 * S, 0, -23.8 * S);
+    ctx.bezierCurveTo(-9.8 * S, -23.8 * S, -16.0 * S, -19.2 * S, -16.2 * S, -10.8 * S);
+    ctx.bezierCurveTo(-16.4 * S, -2.2 * S, -10.8 * S, 0.8 * S, 0, 0.8 * S);
+    ctx.closePath();
+  };
+
+  const traceBackEar = (side) => {
+    ctx.beginPath();
+    if (key === "momonga") {
+      ctx.ellipse(side * 9.8 * S, -23.6 * S, 4.6 * S, 6.0 * S, side * 0.24, 0, Math.PI * 2);
+    } else {
+      ctx.ellipse(side * 9.2 * S, -22.2 * S, 3.0 * S, 3.3 * S, side * 0.18, 0, Math.PI * 2);
+    }
+  };
+
+  // Pass 1: Viền nâu cacao ngoài liền khối (tai + lông má xù + thân)
+  ctx.fillStyle = ink;
+  ctx.strokeStyle = ink;
+  ctx.lineWidth = lw * 2.1;
+  traceBackEar(-1); ctx.stroke(); ctx.fill();
+  traceBackEar(1); ctx.stroke(); ctx.fill();
+  if (key === "momonga") {
+    [-1, 1].forEach((side) => {
+      ctx.beginPath();
+      ctx.moveTo(side * 14.5 * S, -10.8 * S);
+      ctx.lineTo(side * 18.0 * S, -9.2 * S);
+      ctx.lineTo(side * 15.5 * S, -7.2 * S);
+      ctx.lineTo(side * 17.6 * S, -5.4 * S);
+      ctx.lineTo(side * 13.6 * S, -4.6 * S);
+      ctx.closePath();
+      ctx.stroke();
+      ctx.fill();
+    });
+  }
+  traceBackBody(); ctx.stroke(); ctx.fill();
+
+  // Pass 2: Tô trắng kem liền mạch toàn bộ lưng & tai sau
+  ctx.fillStyle = fur;
+  traceBackEar(-1); ctx.fill();
+  traceBackEar(1); ctx.fill();
+  if (key === "momonga") {
+    [-1, 1].forEach((side) => {
+      ctx.beginPath();
+      ctx.moveTo(side * 14.2 * S, -10.8 * S);
+      ctx.lineTo(side * 18.0 * S, -9.2 * S);
+      ctx.lineTo(side * 15.2 * S, -7.2 * S);
+      ctx.lineTo(side * 17.6 * S, -5.4 * S);
+      ctx.lineTo(side * 13.2 * S, -4.6 * S);
+      ctx.closePath();
+      ctx.fill();
+    });
+  }
+  traceBackBody(); ctx.fill();
+
+  // Dải bóng mềm màu oải hương nhạt sát đáy lưng chuẩn sprite Momonga
+  ctx.save();
+  traceBackBody();
+  ctx.clip();
+  ctx.fillStyle = key === "momonga" ? "rgba(222, 224, 240, 0.72)" : "rgba(246, 222, 228, 0.70)";
+  ctx.beginPath();
+  ctx.ellipse(0, 1.4 * S, 16.5 * S, 4.6 * S, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+
+  // 4. Đuôi đặc trưng nằm chính giữa lưng!
+  if (key === "momonga") {
+    // Đuôi bông xù màu xanh pastel to mập vẫy nhịp theo tay lau kính!
+    const wag = Math.sin(clk * (armMode === "wipe" ? 11.5 : 14.0)) * 0.20;
+    const puff = 1 + Math.sin(clk * 4.5) * 0.03;
+    ctx.save();
+    ctx.translate(0, -4.6 * S);
+    ctx.rotate(wag);
+    ctx.scale(puff * S, puff * S);
+    ctx.fillStyle = "#B9DFF5";
+    ctx.strokeStyle = ink;
+    ctx.lineWidth = 1.15;
+    ctx.beginPath();
+    ctx.moveTo(0, 3.6);
+    ctx.bezierCurveTo(-5.8, 3.8, -9.2, 0.6, -9.4, -3.4);
+    ctx.bezierCurveTo(-11.2, -6.2, -9.8, -10.8, -6.6, -12.6);
+    ctx.bezierCurveTo(-4.8, -15.6, -1.2, -16.8, 0.8, -15.4);
+    ctx.bezierCurveTo(3.4, -16.6, 6.8, -14.4, 7.6, -11.4);
+    ctx.bezierCurveTo(10.6, -9.4, 11.0, -5.2, 9.2, -2.4);
+    ctx.bezierCurveTo(9.0, 1.2, 5.4, 3.8, 0, 3.6);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    // Điểm sáng xốp mềm bên trong đuôi bông
+    ctx.fillStyle = "#DFF3FF";
+    ctx.beginPath();
+    ctx.ellipse(-1.2, -7.2, 4.6, 5.2, -0.15, 0, Math.PI * 2);
+    ctx.fill();
+    // 2 nét cong lông xù đặc trưng
+    ctx.strokeStyle = "#8BBCE0";
+    ctx.lineWidth = 0.85;
+    ctx.beginPath();
+    ctx.arc(-4.2, -5.2, 2.0, 0.5, 2.5);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(3.8, -8.2, 1.8, -1.8, 0.6);
+    ctx.stroke();
+    ctx.restore();
+  } else {
+    // Đuôi tròn trắng bé xíu kiểu ảnh anime Chiikawa
+    ctx.fillStyle = fur;
+    ctx.strokeStyle = ink;
+    ctx.lineWidth = lw;
+    ctx.beginPath();
+    ctx.arc(0, -1.4 * S, 2.4 * S, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+  }
+
+  ctx.restore();
+  return true;
 }
 
 function drawChiikawaSprite(ctx, charId = "chiikawa", opts = {}) {
@@ -5972,10 +6262,13 @@ function drawChiikawaSprite(ctx, charId = "chiikawa", opts = {}) {
   const dh = meta.h * sc;
   const dx = -dw * meta.anchorX;
   const dy = -dh + yOffset;
+  const scW = targetBodyW / 34.5;
 
   ctx.save();
   if (alpha < 1) ctx.globalAlpha = alpha;
-  // 1. Vẽ thân & khuôn mặt sprite gốc (lật flipX riêng cho thân/đuôi để không làm ngược hướng tay theo thế giới!)
+  // 1. Pass "back": 4 chân chạy ngắn tũn kiểu Nori + tay xa phía sau thân
+  drawChiikawaSpritePaws(ctx, key, meta, opts, scW, "back");
+  // 2. Thân & khuôn mặt sprite gốc
   ctx.save();
   if (flipX) ctx.scale(-1, 1);
   ctx.imageSmoothingEnabled = true;
@@ -5987,8 +6280,8 @@ function drawChiikawaSprite(ctx, charId = "chiikawa", opts = {}) {
     }
   }
   ctx.restore();
-  // 2. Vẽ đôi tay-chân mochi chữ U hở đầu chuẩn IMG_8283 cử động theo đúng hành động (không bị nhân đôi, không nổi cục rời!)
-  drawChiikawaSpritePaws(ctx, key, meta, opts, targetBodyW / 34.5);
+  // 3. Pass "front": đôi tay chữ U chuẩn IMG_8283 khi ngồi im hoặc tay ngắn siêu cute khi cử động!
+  drawChiikawaSpritePaws(ctx, key, meta, opts, scW, "front");
   ctx.restore();
   return true;
 }
@@ -7558,7 +7851,7 @@ function drawChiikawaDesk(ctx, lx, ly, clock, leftSlap = 0, rightSlap = 0, isCel
   if (!isCeleb && (leftSlap || rightSlap)) {
     ctx.strokeStyle = "#E85A6B";
     ctx.lineWidth = 1.15;
-    const sx = lx + (leftSlap ? 0.5 : 4.6);
+    const sx = lx + (leftSlap ? 0.2 : 3.2);
     const sy = ly - 4.4;
     [[-2.2, -1.8, -3.6, -3.2], [0.2, -2.4, 0.3, -4.3], [2.4, -1.7, 3.8, -3.0]].forEach(([x1, y1, x2, y2]) => {
       ctx.beginPath();
@@ -10361,7 +10654,7 @@ function ensureBudgetCatLoop() {
           chiikawaArmMode: blend > 0.2 ? "countMoney" : "",
           lotrChar: budgetLotrChar,
           x: cx,
-          y: baseGroundY - bob,
+          y: (isChiikawaSurface() ? baseGroundY + 2.8 : baseGroundY) - bob,
           faceDir: 0.36 * blend,
           squash: Math.sin(elapsed * 16) * 0.03 * activeCount,
           earDroop: 0,
@@ -10800,7 +11093,7 @@ function ensureBudgetCatLoop() {
           showShadow: false,
         });
       } else if (r < 0.5) {
-        // Usagi chuẩn anime: nhảy double-hop "Yaha!" đàn hồi + lắc smug "Fufufu" + rung tăng động + vung gậy vàng!
+        // Usagi chuẩn anime: đứng sát đáy khung 50px + nhảy double-hop "Yaha!" gọn trong dòng (không bao giờ bay khỏi khung!)
         const usagiCycle = isChiikawaSurface() ? (budgetCat.clock % 6.2) : 99;
         let usagiDeadpanHop = 0;
         let usagiSq = 0;
@@ -10809,25 +11102,27 @@ function ensureBudgetCatLoop() {
         if (isChiikawaSurface()) {
           if (usagiCycle < 0.34) {
             const p = usagiCycle / 0.34;
-            usagiDeadpanHop = Math.sin(p * Math.PI) * 5.8;
-            usagiSq = Math.sin(p * Math.PI) * 0.13 - (p > 0.85 ? (p - 0.85) * 0.65 : 0);
-            usagiTilt = Math.sin(p * Math.PI) * 0.10;
+            usagiDeadpanHop = Math.sin(p * Math.PI) * 3.2;
+            usagiSq = Math.sin(p * Math.PI) * 0.075 - (p > 0.84 ? (p - 0.84) * 0.45 : 0);
+            usagiTilt = Math.sin(p * Math.PI) * 0.09;
           } else if (usagiCycle >= 0.38 && usagiCycle < 0.72) {
             const p = (usagiCycle - 0.38) / 0.34;
-            usagiDeadpanHop = Math.sin(p * Math.PI) * 4.4;
-            usagiSq = Math.sin(p * Math.PI) * 0.10 - (p > 0.84 ? (p - 0.84) * 0.55 : 0);
-            usagiTilt = -Math.sin(p * Math.PI) * 0.09;
+            usagiDeadpanHop = Math.sin(p * Math.PI) * 2.4;
+            usagiSq = Math.sin(p * Math.PI) * 0.06 - (p > 0.84 ? (p - 0.84) * 0.40 : 0);
+            usagiTilt = -Math.sin(p * Math.PI) * 0.085;
           } else if (usagiCycle >= 3.2 && usagiCycle < 4.5) {
             // Nhún lắc tự đắc "Fufufu"
-            usagiTilt = Math.sin(budgetCat.clock * 7.2) * 0.085;
-            usagiDeadpanHop = Math.abs(Math.sin(budgetCat.clock * 7.2)) * 1.4;
+            usagiTilt = Math.sin(budgetCat.clock * 7.4) * 0.08;
+            usagiDeadpanHop = Math.abs(Math.sin(budgetCat.clock * 7.4)) * 1.1;
           } else if (usagiCycle >= 5.2 && usagiCycle < 5.7) {
             // Rung tăng động năng lượng vô cực kiểu Usagi!
             usagiJitterX = Math.sin(budgetCat.clock * 54) * 1.1;
             usagiSq = -0.04;
           }
         }
-        const catY = groundY - usagiDeadpanHop;
+        const catY = isChiikawaSurface()
+          ? (baseGroundY + 2.8 - wakeHop * 0.45 - usagiDeadpanHop)
+          : (groundY - usagiDeadpanHop);
         const usagiSmug = isChiikawaSurface() && usagiDeadpanHop < 0.8 && (budgetCat.clock % 6.2) >= 2.8 && (budgetCat.clock % 6.2) < 4.8;
         drawExactNoriBase(ctx, {
           chiikawaChar: budgetCkChar,
@@ -11102,7 +11397,7 @@ function ensureHunterCatLoop() {
         ? Math.pow(Math.abs(Math.sin(hunterCat.timer * 10.5)), 0.78) * (isChiikawaSurface() ? 4.4 : 5.5)
         : isTired
         ? -0.4 + yawnOpen * 0.8 + hachiDozeJerk
-        : Math.abs(Math.sin(tapCycle * 0.5)) * (isChiikawaSurface() ? 0.95 : 0.6);
+        : Math.pow(Math.abs(Math.sin(tapCycle * 0.5)), 0.85) * (isChiikawaSurface() ? 1.35 : 0.6);
 
       drawExactNoriBase(ctx, {
         chiikawaChar: "hachiware",
@@ -11291,7 +11586,7 @@ function ensureHunterCatLoop() {
       });
 
       // Laptop mini (hoặc Bàn phím + Màn hình Hologram LED đỏ bay lơ lửng khi ở theme Phi thuyền)
-      const lx = isChiikawaSurface() ? cx + 17.0 : cx + 22;
+      const lx = isChiikawaSurface() ? cx + 14.0 : cx + 22;
       const ly = groundY + 3.2;
       ctx.save();
       if (isSciFiSurface()) {
@@ -11488,7 +11783,7 @@ function startModalCelebrateCat() {
     });
 
     // Laptop mini (hoặc Hologram LED đỏ bay ở theme Phi thuyền) đặt ngay bên cạnh lúc ăn mừng!
-    const lx = isChiikawaSurface() ? catX + 20.5 : catX + 24;
+    const lx = isChiikawaSurface() ? catX + 17.2 : catX + 24;
     const ly = groundY + 3.0;
     ctx.save();
     if (isSciFiSurface()) {
@@ -11862,4 +12157,4 @@ resizeCatCanvas();
 nori.x = getGroupCenterX(filters.bookGroup || "all");
 nori.targetX = nori.x;
 ensureCatLoop();
-/* tusach-nori-v123 */
+/* tusach-nori-v124 */
