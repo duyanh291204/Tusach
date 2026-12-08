@@ -2067,11 +2067,12 @@ function updateAndDrawCabinetCat(dt) {
     (isMomongaSnuggleNow || (typeof isLateNightHour === "function" && isLateNightHour())) &&
     typeof drawExactSleepingNori === "function"
   ) {
+    const _isCkCabSlp = typeof isChiikawaSurface === "function" && isChiikawaSurface();
     drawExactSleepingNori(ctx, {
       x: cabCat.x,
-      y: cabCat.h - 4,
+      y: _isCkCabSlp ? cabCat.h - 0.5 : cabCat.h - 4,
       clock: cabCat.clock,
-      showShadow: true,
+      showShadow: !_isCkCabSlp,
       zColor: "255, 245, 220",
       chiikawaChar: "momonga",
     });
