@@ -531,43 +531,38 @@ function getDustSprite(key, isStar = false) {
     const isCkDark = key === "chiikawa_dark" || key === "chiikawa_mid";
     const isCkSand = key === "chiikawa_sand";
     const isCkIce = key === "chiikawa_ice";
+    const rgb = isCkDark ? "255, 228, 138" : isCkSand ? "246, 186, 68" : isCkIce ? "246, 166, 196" : "248, 186, 98";
     if (isCkIce && isStar) {
       // Cánh hoa đào màu nước mềm bay nhẹ trong gió
+      const g = sctx.createRadialGradient(14, 14, 0, 14, 14, 10.5);
+      g.addColorStop(0, "rgba(255, 240, 246, 0.55)");
+      g.addColorStop(1, "rgba(246, 170, 198, 0)");
+      sctx.fillStyle = g;
+      sctx.fillRect(0, 0, 28, 28);
       sctx.save();
       sctx.translate(14, 14);
-      sctx.rotate(-0.45);
-      sctx.fillStyle = "rgba(250, 188, 208, 0.88)";
+      sctx.rotate(-0.42);
+      sctx.fillStyle = "#FFC8DA";
       sctx.beginPath();
-      sctx.moveTo(0, -5.2);
-      sctx.quadraticCurveTo(3.8, -0.8, 0, 5.2);
-      sctx.quadraticCurveTo(-3.8, -0.8, 0, -5.2);
+      sctx.moveTo(0, -5.6);
+      sctx.quadraticCurveTo(3.9, -0.8, 0, 5.6);
+      sctx.quadraticCurveTo(-3.9, -0.8, 0, -5.6);
       sctx.closePath();
       sctx.fill();
       sctx.restore();
-    } else if (isCkDark) {
-      // Đom đóm vàng ấm rất nhỏ dịu (không hào quang xanh neon!)
-      const g = sctx.createRadialGradient(14, 14, 0, 14, 14, 10.5);
-      g.addColorStop(0, "rgba(255, 248, 206, 0.94)");
-      g.addColorStop(0.38, "rgba(255, 224, 128, 0.45)");
-      g.addColorStop(1, "rgba(255, 224, 128, 0)");
-      sctx.fillStyle = g;
-      sctx.fillRect(0, 0, 28, 28);
-      sctx.fillStyle = "#FFFCE4";
-      sctx.beginPath();
-      sctx.arc(14, 14, isStar ? 2.1 : 1.5, 0, Math.PI * 2);
-      sctx.fill();
     } else {
-      // Bông bồ công anh & hạt nắng cực dịu kiểu anime Doga Kobo
-      const rgb = isCkSand ? "255, 232, 152" : "255, 252, 236";
-      const g = sctx.createRadialGradient(14, 14, 0, 14, 14, 9.5);
-      g.addColorStop(0, "rgba(255, 255, 252, 0.92)");
-      g.addColorStop(0.42, `rgba(${rgb}, 0.44)`);
+      // Hạt bụi nắng bokeh / phấn hoa / đom đóm mềm tự nhiên kiểu anime Doga Kobo
+      const rad = isStar ? 12.2 : 9.6;
+      const g = sctx.createRadialGradient(14, 14, 0, 14, 14, rad);
+      g.addColorStop(0, "rgba(255, 255, 252, 0.96)");
+      g.addColorStop(0.32, `rgba(${rgb}, 0.64)`);
+      g.addColorStop(0.68, `rgba(${rgb}, 0.16)`);
       g.addColorStop(1, `rgba(${rgb}, 0)`);
       sctx.fillStyle = g;
       sctx.fillRect(0, 0, 28, 28);
-      sctx.fillStyle = "rgba(255, 255, 250, 0.92)";
+      sctx.fillStyle = "#FFFDF6";
       sctx.beginPath();
-      sctx.arc(14, 14, isStar ? 2.2 : 1.5, 0, Math.PI * 2);
+      sctx.arc(14, 14, isStar ? 2.4 : 1.7, 0, Math.PI * 2);
       sctx.fill();
     }
     cabDust.sprites[ck] = sc;
@@ -1181,6 +1176,52 @@ function drawLotrAtmosphereOverlay(ctx, w, h, baseKey) {
   ctx.restore();
 }
 
+function drawChiikawaAtmosphereOverlay(ctx, w, h, baseKey) {
+  const cx = w * 0.5;
+  const fh = Math.round(Math.max(54, Math.min(64, h * 0.135)));
+  const fy = h - fh;
+  const t = cabDust.clock;
+  const isCkDark = baseKey === "dark" || baseKey === "mid";
+  const sp = getLotrExtraFxSprites();
+
+  ctx.save();
+  ctx.globalCompositeOperation = "screen";
+  if (isCkDark) {
+    // Hachiware: ánh đèn ấm cửa hang & đèn lồng cắm trại thở cực dịu + mặt suối lấp lánh
+    const pulse = 0.5 + 0.5 * Math.sin(t * 1.9);
+    const hx = Math.max(82, Math.min(w * 0.21, 195));
+    const rcx = w - Math.max(76, Math.min(w * 0.19, 178));
+    ctx.globalAlpha = 0.20 + pulse * 0.16;
+    ctx.drawImage(sp.mdFireGlow, hx - 58, fy - 62, 116, 86);
+    ctx.globalAlpha = 0.18 + (1 - pulse) * 0.14;
+    ctx.drawImage(sp.mdFireGlow, rcx - 56, fy - 68, 92, 82);
+    // Sóng trăng lấp lánh nhẹ trên con suối đêm
+    for (let i = 0; i < 6; i++) {
+      const tw = Math.max(0, Math.sin(t * (1.7 + (i % 3) * 0.6) + i * 2.1));
+      if (tw < 0.25) continue;
+      const gx = w * (0.58 + (i % 3) * 0.05) + Math.sin(t * 0.8 + i) * 3;
+      const gy = fy - 48 + i * 8;
+      ctx.globalAlpha = tw * 0.55;
+      ctx.strokeStyle = "#E6F4FF";
+      ctx.lineWidth = 1.0;
+      ctx.beginPath(); ctx.moveTo(gx - 5, gy); ctx.lineTo(gx + 5, gy); ctx.stroke();
+    }
+  } else {
+    // Chiikawa / Usagi / Momonga: mặt suối lấp lánh nắng dịu & nắng sớm thở nhẹ
+    for (let i = 0; i < 6; i++) {
+      const tw = Math.max(0, Math.sin(t * (1.9 + (i % 3) * 0.55) + i * 1.8));
+      if (tw < 0.28) continue;
+      const gx = cx + Math.sin(i * 2.3) * 16;
+      const gy = fy - 42 + i * 7.2;
+      ctx.globalAlpha = tw * 0.65;
+      ctx.strokeStyle = baseKey === "sand" ? "#FFF7D2" : "#FFFFFF";
+      ctx.lineWidth = 1.05;
+      ctx.beginPath(); ctx.moveTo(gx - 5.5, gy); ctx.lineTo(gx + 5.5, gy); ctx.stroke();
+    }
+  }
+  ctx.restore();
+}
+
 function updateAndDrawCabinetDust(dt) {
   if (!cabinetIsOpen) return;
   const canvas = cabDust.canvas;
@@ -1214,6 +1255,10 @@ function updateAndDrawCabinetDust(dt) {
   // LOTR Minas Tirith / Rivendell / Mordor: phủ lớp ánh sáng & sương/lửa sống động 60fps trước khi vẽ hạt
   if (isLotrCab) {
     drawLotrAtmosphereOverlay(ctx, cabDust.w, cabDust.h, baseKey);
+  }
+  // Chiikawa: gợn nắng/suối & ánh đèn hang Hachiware thở nhẹ 60fps cùng bụi lấp lánh
+  if (isChiikawaCab) {
+    drawChiikawaAtmosphereOverlay(ctx, cabDust.w, cabDust.h, baseKey);
   }
 
   const spriteKey = isSciFiCab ? `scifi_${baseKey}` : isWizardCab ? `wizard_${baseKey}` : isLotrCab ? `lotr_${baseKey}` : isChiikawaCab ? `chiikawa_${baseKey}` : baseKey;
