@@ -1219,8 +1219,8 @@ function updateAndDrawCabinetCat(dt) {
           const isCkCabMood = typeof isChiikawaSurface === "function" && isChiikawaSurface();
           const moods = isCkCabMood
             ? (cabinetIsOpen
-                ? ["cuteBeg", "smug", "happy", "joy", "love", "cozy", "cheeky", "sparkle", "curious", "pout", "tantrum"]
-                : ["cuteBeg", "smug", "happy", "joy", "cozy", "cheeky", "sparkle", "pout", "tantrum", "sleepy", "snuggle"])
+                ? ["cuteBeg", "smug", "happy", "joy", "love", "cozy", "cheeky", "sparkle", "curious", "proud", "tantrum"]
+                : ["cuteBeg", "smug", "happy", "joy", "love", "cozy", "cheeky", "sparkle", "proud", "tantrum"])
             : (cabinetIsOpen
                 ? ["love", "sparkle", "happy", "curious", "blep"]
                 : ["sparkle", "love", "happy", "curious", "blep", "sleepy"]);
@@ -1661,7 +1661,7 @@ function updateAndDrawCabinetCat(dt) {
   const isMomoCuteBeg = isMomongaCab && cabCat.phase === "sit" && cabCat.mood === "cuteBeg" && cabCat.watchMix < 0.18;
   const isMomoJoy = isMomongaCab && cabCat.phase === "sit" && (cabCat.mood === "joy" || cabCat.mood === "happy" || cabCat.mood === "proud") && cabCat.watchMix < 0.18;
   const bounce = isRunning
-    ? (isMomongaCab ? Math.abs(Math.sin(cabCat.gait)) * 0.55 : Math.abs(Math.sin(cabCat.gait)) * 2.2)
+    ? (isMomongaCab ? Math.abs(Math.sin(cabCat.gait)) * 1.45 : Math.abs(Math.sin(cabCat.gait)) * 2.2)
     : isOpening
     ? Math.sin(Math.min(1, cabCat.timer / 0.35) * Math.PI) * (isMomongaCab ? 4.2 : 2.2)
     : isPulling
@@ -1757,9 +1757,11 @@ function updateAndDrawCabinetCat(dt) {
     else if (_mSit && !_mWatching && _mMood === "sparkle") _mExpr = "sparkle";
     else if (_mSit && !_mWatching && _mMood === "curious") _mExpr = "curious";
 
-    // Trong sprite gốc momonga, đuôi bông xanh nằm bên PHẢI -> khi chạy sang phải (dir > 0) phải flipX = true để đuôi bay về phía sau!
+    // Trong sprite gốc momonga, đuôi bông xanh nằm bên PHẢI -> khi chạy sang phải (dir > 0) HOẶC nắm/kéo cửa kính bên phải phải flipX = true để đuôi bay về phía sau (trái), tay phải chạm kính mượt không xuyên qua đuôi!
     const _mFlip = isRunning
       ? cabCat.dir > 0
+      : (isGrabbing || isPulling)
+      ? true
       : isPouncing
       ? (cabCat.pounceMoteSide || -1) > 0
       : false;
@@ -4848,4 +4850,4 @@ async function openGiftItemForm(groupId, giftId = null) {
     });
   });
 }
-/* tusach-merch-v127 */
+/* tusach-merch-v129 */
