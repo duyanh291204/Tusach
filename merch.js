@@ -1715,6 +1715,27 @@ function updateAndDrawCabinetCat(dt) {
   ctx.ellipse(0, 1.5 + bounce * 0.35, isRunning || isPulling ? 15.5 : 16.5, 2.5, 0, 0, Math.PI * 2);
   ctx.fill();
 
+  if (isMomongaCab && typeof drawChiikawaSprite === "function") {
+    const _mFlip = (isRunning && cabCat.dir < 0);
+    if (drawChiikawaSprite(ctx, "momonga", { targetBodyW: 34.5, yOffset: 1.8, flipX: _mFlip })) {
+      ctx.restore();
+      if (isDizzy && !isDizzyShake && typeof drawNoriSparkle === "function") {
+        for (let s = 0; s < 2; s++) {
+          const ang = cabCat.clock * 7.5 + s * Math.PI;
+          const sx = cabCat.x + Math.cos(ang) * 14.5;
+          const sy = groundY - 31 + Math.sin(ang) * 3.4;
+          drawNoriSparkle(ctx, sx, sy, 3.5 + Math.sin(ang) * 0.6, 0.92);
+        }
+      }
+      if (cabCat.pounceMoteAlpha > 0.02 && typeof drawNoriSparkle === "function") {
+        drawNoriSparkle(ctx, cabCat.pounceMoteX, cabCat.pounceMoteY, 4.0 + Math.sin(cabCat.clock * 14) * 0.7, cabCat.pounceMoteAlpha);
+      }
+      drawCabCatParticles(ctx, outlineCol);
+      ctx.restore();
+      return;
+    }
+  }
+
   // TỶ LỆ, TAI, VÒNG LÔNG BỤNG & MẮT BÊ NGUYÊN 100% TỪ CON MÈO BÊN TỦ SÁCH!
   const rx = isRunning || isPulling ? 17.6 : 16.6;
   const ry = isOpening ? 10.2 : isPulling ? 9.5 : 9.7;
@@ -4671,4 +4692,4 @@ async function openGiftItemForm(groupId, giftId = null) {
     });
   });
 }
-/* tusach-merch-v112 */
+/* tusach-merch-v113 */
