@@ -413,11 +413,11 @@ function notifyNoriEvent(evName) {
       triggerNoriExpression(celebrate, 2.2, true);
       spawnNoriParticle("star", nori.x - 14, 11, { vx: -10, vy: -16, life: 0.85, size: 4.2 });
       spawnNoriParticle("heart", nori.x + 14, 10, { vx: 10, vy: -18, life: 0.95, size: 4.8 });
-      setTimeout(() => SFX.catMeow("happy"), 180);
+      setTimeout(() => SFX.catMeow("happy", isChiikawaSurface() ? "chiikawa" : ""), 180);
     }
   } else if (evName === "deleted") {
     triggerNoriExpression("pout", 1.6, false);
-    setTimeout(() => SFX.catMeow("pout"), 160);
+    setTimeout(() => SFX.catMeow("pout", isChiikawaSurface() ? "chiikawa" : ""), 160);
   }
 }
 
@@ -509,7 +509,7 @@ function onNoriTabSwitch(groupName) {
       nori.tiredTimer = 3.6;
       nori.wobble = 1.0;
       nori.squashV = -5.6;
-      SFX.catTired();
+      SFX.catTired(isChiikawaSurface() ? "chiikawa" : "");
       spawnNoriParticle("sweat", nori.x + nori.dir * 12, 16, {
         vx: nori.dir * 22,
         vy: -34,
@@ -775,7 +775,7 @@ function updateNoriPhysics(dt) {
           nori.tiredTimer = 3.6;
           nori.wobble = 1.0;
           nori.squashV = -5.6;
-          SFX.catTired("hachiware");
+          SFX.catTired(isChiikawaSurface() ? "chiikawa" : "");
           if (typeof flushAfterNoriMove === "function") setTimeout(flushAfterNoriMove, 0);
         }
       } else {
@@ -864,15 +864,32 @@ function updateNoriPhysics(dt) {
     stepNoriGearDrop(nori.gearDrop, shouldDropGear, dt, nori.x, nori.w);
   }
 
+  const isCkPhys = isChiikawaSurface();
   let targetTilt = 0;
-  if (isMoving) targetTilt = nori.dir * 0.07;
-  else if (nori.expr === "question") targetTilt = 0.14;
-  else if (nori.expr === "dance") targetTilt = Math.sin(nori.clock * 9.5) * 0.11;
-  else if (nori.expr === "happy" || nori.expr === "pet") targetTilt = Math.sin(nori.clock * 7.5) * 0.075;
-  else if (nori.expr === "pout" || nori.expr === "cry") targetTilt = Math.sin(nori.clock * 28) * 0.028;
-  else if (nori.expr === "brave") targetTilt = _isCkMain && nori.ckWandMood === "scared" ? Math.sin(nori.clock * 26) * 0.032 : Math.sin(nori.clock * 7.5) * 0.065;
-  else if (nori.expr === "read") targetTilt = Math.sin(nori.clock * 3.8) * 0.05;
-  nori.tilt = smooth(nori.tilt, targetTilt, 12);
+  if (isMoving) {
+    targetTilt = isCkPhys
+      ? nori.dir * 0.062 + Math.sin(nori.gait) * 0.088
+      : nori.dir * 0.07;
+  } else if (nori.expr === "question") {
+    targetTilt = isCkPhys ? 0.19 : 0.14;
+  } else if (nori.expr === "dance") {
+    targetTilt = isCkPhys ? Math.sin(nori.clock * 6.4) * 0.145 : Math.sin(nori.clock * 9.5) * 0.11;
+  } else if (nori.expr === "happy" || nori.expr === "brightSmile" || nori.expr === "softSmile" || nori.expr === "pet") {
+    targetTilt = Math.sin(nori.clock * (isCkPhys ? 6.8 : 7.5)) * (isCkPhys ? 0.085 : 0.075);
+  } else if (nori.expr === "chew" && isCkPhys) {
+    targetTilt = Math.sin(nori.clock * 5.2) * 0.058;
+  } else if (nori.expr === "pout" || nori.expr === "cry" || nori.expr === "waterfall" || nori.expr === "scared") {
+    targetTilt = Math.sin(nori.clock * (isCkPhys ? 36 : 28)) * (isCkPhys ? 0.038 : 0.028);
+  } else if (nori.expr === "grimace" && isCkPhys) {
+    targetTilt = -0.055 + Math.sin(nori.clock * 28) * 0.022;
+  } else if (nori.expr === "brave") {
+    targetTilt = isCkPhys && nori.ckWandMood === "scared"
+      ? Math.sin(nori.clock * 34) * 0.042
+      : Math.sin(nori.clock * 7.8) * (isCkPhys ? 0.085 : 0.065);
+  } else if (nori.expr === "read") {
+    targetTilt = Math.sin(nori.clock * 3.4) * 0.055;
+  }
+  nori.tilt = smooth(nori.tilt, targetTilt, isCkPhys ? 13.5 : 12);
 
   // Chỉ cập nhật DOM hitBox khi mèo đứng yên -> 0 thao tác DOM trên toàn trang suốt lúc mèo chạy!
   if (catHitBox && !isMoving) {
@@ -1311,22 +1328,55 @@ function drawNoriScene() {
   ctx.ellipse(nori.x, groundY + 0.5, Math.max(6, shadowRx), 1.8, 0, 0, Math.PI * 2);
   ctx.fill();
 
-  // 3. Co giãn mochi + nhún bước chạy y hệt dáng chạy mèo tủ kính (nảy đều 2.2px, không bị dẹt người)
-  const moveBob = Math.abs(Math.sin(nori.gait)) * 2.2 * nori.moveMix;
-  const chewPulse = nori.expr === "chew" ? Math.sin(nori.clock * 14) * 0.045 : 0;
+  // 3. Co giãn mochi + nhún bước chạy chuẩn anime Doga Kobo (Chiikawa chạy lạch bạch mềm nảy + squash-stretch theo nhịp chân!)
+  const moveBob = _isCkMain
+    ? Math.pow(Math.abs(Math.sin(nori.gait)), 0.76) * 2.85 * nori.moveMix
+    : Math.abs(Math.sin(nori.gait)) * 2.2 * nori.moveMix;
+  const ckRunSq = _isCkMain ? -Math.cos(nori.gait * 2) * 0.052 * nori.moveMix : 0;
+  const ckIdleActive = _isCkMain && nori.moveMix < 0.2 && nori.sleepMix < 0.25 && nori.tiredMix < 0.25 && !nori.isPetting;
+  let ckIdleHop = 0;
+  let ckIdleX = 0;
+  let ckIdleSqY = 0;
+  let ckIdleSqX = 0;
+  if (ckIdleActive) {
+    if (nori.expr === "dance") {
+      // Vũ đạo Pajama Parties 2 nhịp: nhún nảy + lắc hông ngang + đàn hồi mochi!
+      ckIdleHop = Math.pow(Math.abs(Math.sin(nori.clock * 6.4)), 0.82) * 3.8;
+      ckIdleX = Math.sin(nori.clock * 6.4) * 2.6;
+      ckIdleSqY = Math.cos(nori.clock * 12.8) * 0.072;
+      ckIdleSqX = -ckIdleSqY * 0.75;
+    } else if (nori.expr === "happy" || nori.expr === "brightSmile" || nori.expr === "love") {
+      ckIdleHop = Math.pow(Math.abs(Math.sin(nori.clock * 7.2)), 0.85) * 2.0;
+      ckIdleSqY = Math.cos(nori.clock * 14.4) * 0.042;
+      ckIdleSqX = -ckIdleSqY * 0.7;
+    } else if (nori.expr === "cry" || nori.expr === "waterfall" || nori.expr === "scared") {
+      ckIdleSqY = -0.048 + Math.sin(nori.clock * 16) * 0.018;
+      ckIdleSqX = 0.042 - Math.sin(nori.clock * 16) * 0.014;
+    } else if (nori.expr === "question") {
+      ckIdleSqY = 0.036;
+      ckIdleSqX = -0.025;
+    } else if (nori.expr === "chew") {
+      const chBeat = Math.max(0, Math.sin(nori.clock * 11.5));
+      ckIdleSqX = chBeat * 0.062;
+      ckIdleSqY = -chBeat * 0.042;
+    } else if (nori.expr === "brave" && nori.ckWandMood !== "scared") {
+      ckIdleHop = Math.abs(Math.sin(nori.clock * 9.5)) * 1.6;
+    }
+  }
+  const chewPulse = !_isCkMain && nori.expr === "chew" ? Math.sin(nori.clock * 14) * 0.045 : 0;
   const petSquish = nori.isPetting ? -0.1 : 0;
   const breath =
     nori.sleepMix > 0.2
       ? Math.sin(nori.clock * 2.4) * 0.06 * nori.sleepMix
       : nori.tiredMix > 0.2
-      ? Math.sin(nori.clock * 12) * 0.075 * nori.tiredMix
-      : Math.sin(nori.clock * 3.0) * 0.022 * (1 - nori.moveMix * 0.7);
+      ? Math.sin(nori.clock * 10.5) * 0.08 * nori.tiredMix
+      : Math.sin(nori.clock * (_isCkMain ? 2.7 : 3.0)) * (_isCkMain ? 0.026 : 0.022) * (1 - nori.moveMix * 0.7);
   const ckScaredWand = _isCkMain && nori.expr === "brave" && nori.ckWandMood === "scared" && nori.sleepMix < 0.25;
-  const ckCryShiver = _isCkMain && (nori.expr === "cry" || nori.expr === "waterfall" || nori.expr === "scared" || ckScaredWand) && nori.sleepMix < 0.25 ? Math.sin(nori.clock * 48) * (ckScaredWand ? 0.62 : 0.72) : 0;
-  const wobbleX = (nori.wobble > 0 ? Math.sin(nori.clock * 46) * nori.wobble * 2.0 : 0) + ckCryShiver;
+  const ckCryShiver = _isCkMain && (nori.expr === "cry" || nori.expr === "waterfall" || nori.expr === "scared" || ckScaredWand) && nori.sleepMix < 0.25 ? Math.sin(nori.clock * 46) * (ckScaredWand ? 0.68 : 0.82) : 0;
+  const wobbleX = (nori.wobble > 0 ? Math.sin(nori.clock * 46) * nori.wobble * 2.0 : 0) + ckCryShiver + ckIdleX;
 
-  const scaleY = 1 + nori.squash + breath + petSquish - nori.sleepMix * 0.26 - nori.tiredMix * 0.32;
-  const scaleX = 1 - nori.squash * 0.72 - breath * 0.4 - petSquish * 0.8 + chewPulse + nori.sleepMix * 0.2 + nori.tiredMix * 0.24;
+  const scaleY = 1 + nori.squash + ckRunSq + ckIdleSqY + breath + petSquish - nori.sleepMix * 0.26 - nori.tiredMix * 0.32;
+  const scaleX = 1 - nori.squash * 0.72 - ckRunSq * 0.72 + ckIdleSqX - breath * 0.4 - petSquish * 0.8 + chewPulse + nori.sleepMix * 0.2 + nori.tiredMix * 0.24;
 
   const gearMixNow = nori.gearDrop ? nori.gearDrop.mix : 0;
   const gearDetached = gearMixNow > 0.005;
@@ -1343,7 +1393,7 @@ function drawNoriScene() {
   ctx.save();
   const legVis = Math.max(0, 1 - nori.sleepMix * 1.25 - nori.tiredMix * 1.05);
   const legLiftOff = (_isCkMain ? 1.4 : 2.2) * legVis;
-  ctx.translate(nori.x + wobbleX, groundY - legLiftOff + nori.hopY - moveBob);
+  ctx.translate(nori.x + wobbleX, groundY - legLiftOff + nori.hopY - moveBob - ckIdleHop);
   ctx.rotate(nori.tilt);
   ctx.scale(scaleX, scaleY);
   ctx.lineCap = "round";
@@ -1414,31 +1464,36 @@ function drawNoriScene() {
       const ckInk = "#5F443E";
       const ckProp = getChiikawaPropPalette();
       if (nori.moveMix > 0.18) {
-        // Túi đeo chéo gấu hồng chuẩn Tập 28 vắt nhẹ bên sườn
+        // Túi đeo chéo gấu hồng chuẩn Tập 28 đung đưa có độ trễ quán tính theo tốc độ chạy!
         const pSide = -(nori.dir || 1);
+        const pouchLag = Math.max(-0.34, Math.min(0.34, -nori.vx * 0.0011 + Math.sin(nori.gait) * 0.14));
+        const pouchX = pSide * 10.6 + pouchLag * 3.6;
+        const pouchY = -5.8 - Math.abs(Math.sin(nori.gait)) * 1.1;
         ctx.save();
         ctx.strokeStyle = ckInk;
         ctx.lineWidth = 0.85;
         ctx.beginPath();
         ctx.moveTo(-pSide * 7.8, -14.2);
-        ctx.quadraticCurveTo(0, -6.2, pSide * 10.6, -5.8);
+        ctx.quadraticCurveTo(pouchLag * 2.2, -6.2, pouchX, pouchY);
         ctx.stroke();
+        ctx.translate(pouchX, pouchY);
+        ctx.rotate(pouchLag);
         ctx.fillStyle = ckProp.pouch;
         ctx.beginPath();
-        ctx.arc(pSide * 10.6 - 1.9, -7.2, 1.3, 0, Math.PI * 2);
-        ctx.arc(pSide * 10.6 + 1.9, -7.2, 1.3, 0, Math.PI * 2);
+        ctx.arc(-1.9, -1.4, 1.3, 0, Math.PI * 2);
+        ctx.arc(1.9, -1.4, 1.3, 0, Math.PI * 2);
         ctx.fill(); ctx.stroke();
         ctx.beginPath();
-        ctx.roundRect(pSide * 10.6 - 3.2, -6.9, 6.4, 4.8, 2.0);
+        ctx.roundRect(-3.2, -1.1, 6.4, 4.8, 2.0);
         ctx.fill(); ctx.stroke();
         ctx.fillStyle = "#FFFFFF";
-        ctx.beginPath(); ctx.arc(pSide * 10.6, -4.6, 0.95, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(0, 1.2, 0.95, 0, Math.PI * 2); ctx.fill();
         ctx.restore();
       } else if (nori.expr === "brave") {
-        // Cây chĩa hồng Sasumata nét vẽ cacao mảnh đồng bộ ảnh gốc (nhún vui hoặc run nhẹ lúc sợ!)
+        // Cây chĩa hồng Sasumata nét vẽ cacao mảnh (run rẩy khi sợ / giơ nhún lấp lánh khi lấy hết can đảm!)
         const isScaredW = nori.ckWandMood === "scared";
-        const pumpY = isScaredW ? Math.sin(nori.clock * 32) * 0.5 : Math.abs(Math.sin(nori.clock * 11)) * 1.8;
-        const shakeR = isScaredW ? Math.sin(nori.clock * 38) * 0.08 : 0;
+        const pumpY = isScaredW ? Math.sin(nori.clock * 32) * 0.55 : Math.pow(Math.abs(Math.sin(nori.clock * 9.5)), 0.78) * 2.4;
+        const shakeR = isScaredW ? Math.sin(nori.clock * 38) * 0.10 : Math.sin(nori.clock * 9.5) * 0.08;
         ctx.save();
         ctx.translate(15.6, -15.0 - pumpY);
         ctx.rotate(0.18 + shakeR);
@@ -1455,12 +1510,36 @@ function drawNoriScene() {
         ctx.strokeStyle = ckProp.weapon;
         ctx.lineWidth = 1.1;
         ctx.stroke();
+        if (!isScaredW && typeof drawNoriSparkle === "function") {
+          const glA = 0.55 + 0.42 * Math.sin(nori.clock * 12);
+          drawNoriSparkle(ctx, 3.4, -10.8, 2.3, glA);
+        }
+        ctx.restore();
+      } else if ((nori.expr === "cry" || nori.expr === "waterfall") && nori.moveMix < 0.15) {
+        // Giọt nước mắt trong suốt bắn nhẹ hai bên má kiểu anime Chiikawa!
+        ctx.save();
+        for (let td = 0; td < 2; td++) {
+          const side = td === 0 ? -1 : 1;
+          const tp = (nori.clock * 2.1 + td * 0.48) % 1;
+          const tx = side * (9.5 + tp * 8.2);
+          const ty = -14.5 - Math.sin(tp * Math.PI) * 3.8 + tp * tp * 9.5;
+          const ta = Math.sin(tp * Math.PI) * 0.88;
+          ctx.globalAlpha = ta;
+          ctx.fillStyle = "#AEE3FF";
+          ctx.strokeStyle = "#4A8DB8";
+          ctx.lineWidth = 0.75;
+          ctx.beginPath();
+          ctx.ellipse(tx, ty, 1.55, 1.15, side * 0.45, 0, Math.PI * 2);
+          ctx.fill(); ctx.stroke();
+        }
         ctx.restore();
       } else if (nori.expr === "read" && nori.moveMix < 0.15) {
-        // Quyển manga mở pastel nhỏ xinh + 2 bàn tay trắng viền cacao kẹp 2 bên bìa!
-        const nod = Math.sin(nori.clock * 3.8) * 0.45;
+        // Quyển manga mở pastel nhỏ xinh + nhịp lật trang nhẹ mỗi ~1.5s!
+        const pagePulse = (nori.clock % 1.55) < 0.18 ? Math.sin(((nori.clock % 1.55) / 0.18) * Math.PI) : 0;
+        const nod = Math.sin(nori.clock * 3.4) * 0.45 - pagePulse * 0.75;
         ctx.save();
         ctx.translate(0, -3.2 + nod);
+        ctx.rotate(pagePulse * 0.06);
         ctx.fillStyle = ckProp.weapon;
         ctx.strokeStyle = ckInk;
         ctx.lineWidth = 0.90;
@@ -6866,14 +6945,16 @@ function drawAnokoSearchCharacter(ctx, opts = {}) {
 
   const pal = getChiikawaCharPalette("anoko");
   const ink = pal.ink;
-  const bounce = moveMix ? Math.abs(Math.sin(gait)) * 1.8 : 0;
-  const tilt = isPetting ? Math.sin(clock * 6.8) * 0.05 : moveMix ? dir * 0.045 : 0;
-  const sq = isPetting ? -0.08 + Math.sin(clock * 3.0) * 0.02 : 0;
+  const bounce = moveMix ? Math.pow(Math.abs(Math.sin(gait)), 0.76) * 2.55 : 0;
+  const stepSq = moveMix ? -Math.cos(gait * 2) * 0.052 : Math.sin(clock * 2.8) * 0.022;
+  const extraSq = opts && typeof opts.extraSq === "number" ? opts.extraSq : 0;
+  const tilt = isPetting ? Math.sin(clock * 6.8) * 0.065 : moveMix ? dir * 0.068 + Math.sin(gait) * 0.045 : Math.sin(clock * 2.2) * 0.025;
+  const sq = (isPetting ? -0.085 + Math.sin(clock * 3.0) * 0.022 : stepSq) + extraSq;
   const rx = 13.6;
   const ry = 12.2;
-  const wave = Math.sin(clock * (isPetting ? 12 : 4.2)) * 0.16;
+  const wave = Math.sin(clock * (isPetting ? 12 : moveMix ? 8.5 : 4.2)) * 0.18;
   const tailSide = optTailSide === 1 || optTailSide === -1 ? optTailSide : (dir >= 0 ? -1 : 1);
-  const tailWag = Math.sin(clock * (isPetting ? 10.5 : 4.2)) * 0.14;
+  const tailWag = Math.sin(clock * (isPetting ? 11.5 : moveMix ? 9.2 : 4.6)) * (isPetting ? 0.24 : moveMix ? 0.21 : 0.14);
 
   ctx.save();
   ctx.translate(x, y - bounce);
@@ -10502,15 +10583,43 @@ function ensureBudgetCatLoop() {
           showShadow: false,
         });
       } else if (r < 0.5) {
-        const usagiHopPhase = isChiikawaSurface() ? (budgetCat.clock % 8.4) : 99;
-        const usagiDeadpanHop = usagiHopPhase < 0.42 ? Math.sin((usagiHopPhase / 0.42) * Math.PI) * 5.2 : 0;
+        // Usagi chuẩn anime: nhảy double-hop "Yaha!" đàn hồi + lắc smug "Fufufu" + rung tăng động + vung gậy vàng!
+        const usagiCycle = isChiikawaSurface() ? (budgetCat.clock % 6.2) : 99;
+        let usagiDeadpanHop = 0;
+        let usagiSq = 0;
+        let usagiTilt = 0;
+        let usagiJitterX = 0;
+        if (isChiikawaSurface()) {
+          if (usagiCycle < 0.34) {
+            const p = usagiCycle / 0.34;
+            usagiDeadpanHop = Math.sin(p * Math.PI) * 5.8;
+            usagiSq = Math.sin(p * Math.PI) * 0.13 - (p > 0.85 ? (p - 0.85) * 0.65 : 0);
+            usagiTilt = Math.sin(p * Math.PI) * 0.10;
+          } else if (usagiCycle >= 0.38 && usagiCycle < 0.72) {
+            const p = (usagiCycle - 0.38) / 0.34;
+            usagiDeadpanHop = Math.sin(p * Math.PI) * 4.4;
+            usagiSq = Math.sin(p * Math.PI) * 0.10 - (p > 0.84 ? (p - 0.84) * 0.55 : 0);
+            usagiTilt = -Math.sin(p * Math.PI) * 0.09;
+          } else if (usagiCycle >= 3.2 && usagiCycle < 4.5) {
+            // Nhún lắc tự đắc "Fufufu"
+            usagiTilt = Math.sin(budgetCat.clock * 7.2) * 0.085;
+            usagiDeadpanHop = Math.abs(Math.sin(budgetCat.clock * 7.2)) * 1.4;
+          } else if (usagiCycle >= 5.2 && usagiCycle < 5.7) {
+            // Rung tăng động năng lượng vô cực kiểu Usagi!
+            usagiJitterX = Math.sin(budgetCat.clock * 54) * 1.1;
+            usagiSq = -0.04;
+          }
+        }
         const catY = groundY - usagiDeadpanHop;
-        const usagiSmug = isChiikawaSurface() && usagiDeadpanHop < 0.5 && (budgetCat.clock % 7.0) > 4.2;
+        const usagiSmug = isChiikawaSurface() && usagiDeadpanHop < 0.8 && (budgetCat.clock % 6.2) >= 2.8 && (budgetCat.clock % 6.2) < 4.8;
         if (isChiikawaSurface()) {
           const stX = Math.max(12, cx - 22);
+          const staffWave = usagiDeadpanHop > 0.5
+            ? -0.22 - usagiDeadpanHop * 0.065
+            : -0.22 + Math.sin(budgetCat.clock * 4.2) * 0.05;
           ctx.save();
-          ctx.translate(stX, groundY - 2);
-          ctx.rotate(-0.22);
+          ctx.translate(stX, groundY - 2 - usagiDeadpanHop * 0.45);
+          ctx.rotate(staffWave);
           ctx.strokeStyle = propInk;
           ctx.lineWidth = 2.8;
           ctx.lineCap = "round";
@@ -10539,11 +10648,12 @@ function ensureBudgetCatLoop() {
           })(),
           chiikawaClock: budgetCat.clock,
           lotrChar: budgetLotrChar,
-          x: cx,
+          x: cx + usagiJitterX,
           y: catY,
           faceDir: 0,
-          tilt: usagiSmug ? Math.sin(budgetCat.clock * 4.5) * 0.045 : 0,
-          earDroop: usagiDeadpanHop > 1 ? -0.14 : 0,
+          squash: usagiSq,
+          tilt: usagiTilt,
+          earDroop: usagiDeadpanHop > 1 ? -0.16 : 0,
           showShadow: false,
           showSaber: true,
           saberSide: 1,
@@ -10622,14 +10732,18 @@ function ensureBudgetCatLoop() {
         const billY = catY - Math.cos(pushTiltVal) * (isChiikawaSurface() ? 24.4 : 22.8) - pushSqVal * 12;
         drawThinCashMini(ctx, billX, billY, pushTiltVal * 0.92 - pushPulse * 0.04, propInk, 1.0, 1.0, budgetCat.clock * 4.8);
       } else {
-        // >= 100% (TĨNH): Đứng bên trong khoang hạn mức đỏ, đội ví da rỗng mắt rưng rưng
+        // >= 100%: Hachiware rầu rĩ thở dài + run nhẹ bên chiếc túi pochette rỗng!
+        const brokeSigh = isChiikawaSurface() ? Math.sin(budgetCat.clock * 2.1) : 0;
+        const brokeShiver = isChiikawaSurface() && (budgetCat.clock % 4.6) > 3.8 ? Math.sin(budgetCat.clock * 38) * 0.55 : 0;
         drawExactNoriBase(ctx, {
           chiikawaChar: budgetCkChar,
           chiikawaExpr: Math.floor(budgetCat.clock / 4.2) % 3 === 2 ? "shy" : "sweatNervous",
           chiikawaClock: budgetCat.clock,
           lotrChar: budgetLotrChar,
-          x: cx,
+          x: cx + brokeShiver,
           y: groundY,
+          squash: isChiikawaSurface() ? -0.04 + brokeSigh * 0.025 : 0,
+          tilt: isChiikawaSurface() ? -0.04 + brokeSigh * 0.03 : 0,
           earDroop: 0.45,
           showShadow: false,
           showSaber: true,
@@ -10637,7 +10751,7 @@ function ensureBudgetCatLoop() {
           faceDraw: drawTearyBrokeFace,
         });
         if (isChiikawaSurface()) {
-          drawLeatherWalletMini(ctx, Math.max(14, cx - 22), groundY - 4.2, -0.22, propInk, 0.92, 1);
+          drawLeatherWalletMini(ctx, Math.max(14, cx - 22), groundY - 4.2, -0.22 + brokeSigh * 0.06, propInk, 0.92, 1);
         } else {
           const wx = cx;
           const wy = groundY - 21.5;
@@ -10776,13 +10890,22 @@ function ensureHunterCatLoop() {
         ? Math.max(0, Math.sin(hunterCat.timer * 2.2))
         : Math.max(0, Math.sin(hunterCat.clock * 1.15) - 0.35) / 0.65;
       const yawnOpen = isTired ? Math.pow(yawnWave, 0.75) : 0;
+      const hachiDozePhase = isChiikawaSurface() && isTired ? (hunterCat.clock % 3.2) : 0;
+      const hachiDozeDroop = hachiDozePhase < 2.2
+        ? Math.pow(hachiDozePhase / 2.2, 1.8) * 0.24
+        : hachiDozePhase < 2.45
+        ? (1 - (hachiDozePhase - 2.2) / 0.25) * 0.24 - 0.06
+        : 0;
+      const hachiDozeJerk = isChiikawaSurface() && isTired && hachiDozePhase >= 2.2 && hachiDozePhase < 2.55
+        ? Math.sin(((hachiDozePhase - 2.2) / 0.35) * Math.PI) * 2.4
+        : 0;
       const hopY = isPet
         ? 0
         : isCeleb
-        ? Math.abs(Math.sin(hunterCat.timer * 10)) * (isChiikawaSurface() ? 3.5 : 5.5)
+        ? Math.pow(Math.abs(Math.sin(hunterCat.timer * 10.5)), 0.78) * (isChiikawaSurface() ? 4.4 : 5.5)
         : isTired
-        ? -0.4 + yawnOpen * 0.8
-        : Math.abs(Math.sin(tapCycle * 0.5)) * 0.6;
+        ? -0.4 + yawnOpen * 0.8 + hachiDozeJerk
+        : Math.abs(Math.sin(tapCycle * 0.5)) * (isChiikawaSurface() ? 0.95 : 0.6);
 
       drawExactNoriBase(ctx, {
         chiikawaChar: "hachiware",
@@ -10811,9 +10934,9 @@ function ensureHunterCatLoop() {
         showSaber: isCeleb,
         saberSide: -1,
         saberSwing: Math.sin(hunterCat.timer * 18) * 0.32,
-        squash: isPet ? -0.1 + Math.sin(hunterCat.clock * 3.0) * 0.022 : (isTired && isChiikawaSurface() && hunterCat.phase === "tired" && hunterCat.timer < 1.65) ? -0.22 : isTired ? yawnOpen * 0.08 : 0,
+        squash: isPet ? -0.1 + Math.sin(hunterCat.clock * 3.0) * 0.022 : (isTired && isChiikawaSurface() && hunterCat.phase === "tired" && hunterCat.timer < 1.65) ? -0.22 : isTired ? (isChiikawaSurface() ? -hachiDozeDroop * 0.38 + hachiDozeJerk * 0.04 : yawnOpen * 0.08) : (isChiikawaSurface() ? (isCeleb ? Math.cos(hunterCat.timer * 21) * 0.06 : -Math.abs(Math.sin(tapCycle * 0.5)) * 0.032) : 0),
         earDroop: isPet ? 0.22 : (isTired && isChiikawaSurface() && hunterCat.phase === "tired" && hunterCat.timer < 1.65) ? 0.62 : isTired ? 0.28 + yawnOpen * 0.22 : 0,
-        tilt: isPet ? Math.sin(hunterCat.clock * 6.8) * 0.055 : (isTired && isChiikawaSurface() && hunterCat.phase === "tired" && hunterCat.timer < 1.65) ? 0.26 : isTired ? -0.05 * yawnOpen : 0,
+        tilt: isPet ? Math.sin(hunterCat.clock * 6.8) * 0.055 : (isTired && isChiikawaSurface() && hunterCat.phase === "tired" && hunterCat.timer < 1.65) ? 0.26 : isTired ? (isChiikawaSurface() ? hachiDozeDroop : -0.05 * yawnOpen) : (isChiikawaSurface() ? (isCeleb ? Math.sin(hunterCat.timer * 10.5) * 0.12 : Math.sin(tapCycle * 0.5) * 0.035) : 0),
         showShadow: false,
         extraPass: (mode, pal, outlineCol, rx, ry) => {
           const applyShape = () => {
@@ -11315,12 +11438,14 @@ function mountSearchMagnifierCat(container) {
     ctx.clearRect(0, 0, 220, 54);
 
     if (pounceT > 0) pounceT = Math.max(0, pounceT - dt);
-    const pounceArc = pounceT > 0 ? Math.sin((pounceT / 0.44) * Math.PI) : 0;
+    const pounceP = pounceT > 0 ? 1 - pounceT / 0.44 : 0;
+    const pounceArc = pounceT > 0 ? (pounceP < 0.18 ? 0 : Math.sin(((pounceP - 0.18) / 0.82) * Math.PI)) : 0;
+    const pounceSq = pounceT > 0 ? (pounceP < 0.18 ? -0.14 * (pounceP / 0.18) : pounceArc * 0.13 - (pounceP > 0.88 ? (pounceP - 0.88) * 1.1 : 0)) : 0;
     const lookDir = isPetting || (pauseT > 0 && pounceT <= 0) ? 0 : (pounceT > 0 ? 0.9 : dir * 0.85);
     const isBlink = (clock % 3.6) > 3.47;
     const bounce = moveMix ? Math.abs(Math.sin(gait)) * 1.8 : 0;
     if (isChiikawaSurface()) {
-      drawAnokoSearchCharacter(ctx, { x: x + pounceArc * 7.5, y: 48 - pounceArc * 9.5, dir, gait: pounceT > 0 ? clock * 24 : gait, moveMix: pounceT > 0 ? 1 : moveMix, lookDir, clock, isPetting, isBlink, tailSide: pauseT > 0 ? -1 : -dir });
+      drawAnokoSearchCharacter(ctx, { x: x + pounceArc * 7.5, y: 48 - pounceArc * 9.8, dir, gait: pounceT > 0 ? clock * 24 : gait, moveMix: pounceT > 0 ? 1 : moveMix, lookDir, clock, isPetting, isBlink, extraSq: pounceSq, tailSide: pauseT > 0 ? -1 : -dir });
     } else {
       drawExactNoriBase(ctx, {
         lotrChar: getLotrCharForSlot("search"),
@@ -11536,4 +11661,4 @@ resizeCatCanvas();
 nori.x = getGroupCenterX(filters.bookGroup || "all");
 nori.targetX = nori.x;
 ensureCatLoop();
-/* tusach-nori-v120 */
+/* tusach-nori-v121 */

@@ -1657,48 +1657,70 @@ function updateAndDrawCabinetCat(dt) {
     : pCrouch > 0
     ? Math.sin(pT * 30) * 0.9 * pCrouch
     : 0;
+  const isMomoTantrum = isMomongaCab && cabCat.phase === "sit" && (cabCat.mood === "tantrum" || cabCat.mood === "wail") && cabCat.watchMix < 0.18;
+  const isMomoCuteBeg = isMomongaCab && cabCat.phase === "sit" && cabCat.mood === "cuteBeg" && cabCat.watchMix < 0.18;
+  const isMomoJoy = isMomongaCab && cabCat.phase === "sit" && (cabCat.mood === "joy" || cabCat.mood === "happy" || cabCat.mood === "proud") && cabCat.watchMix < 0.18;
   const bounce = isRunning
-    ? Math.abs(Math.sin(cabCat.gait)) * 2.2
+    ? (isMomongaCab ? Math.pow(Math.abs(Math.sin(cabCat.gait)), 0.74) * 3.0 : Math.abs(Math.sin(cabCat.gait)) * 2.2)
     : isOpening
-    ? Math.sin(Math.min(1, cabCat.timer / 0.35) * Math.PI) * 2.2
+    ? Math.sin(Math.min(1, cabCat.timer / 0.35) * Math.PI) * (isMomongaCab ? 4.2 : 2.2)
     : isPulling
     ? Math.abs(Math.sin(cabCat.gait)) * 1.0
     : isStartled
     ? startleHop
     : isPouncing
-    ? pJump * 12.2
+    ? pJump * (isMomongaCab ? 13.4 : 12.2)
     : isWiping
-    ? Math.abs(Math.sin(cabCat.timer * 9.5)) * 0.7
-    : (isMomongaCab && cabCat.phase === "sit" && cabCat.mood === "tantrum" && cabCat.watchMix < 0.18
-        ? Math.abs(Math.sin(cabCat.clock * 24)) * 2.1
-        : evalNodHop + Math.sin(cabCat.clock * 2.8) * 0.4);
+    ? Math.abs(Math.sin(cabCat.timer * 9.5)) * 0.85
+    : isMomoTantrum
+    ? Math.pow(Math.abs(Math.sin(cabCat.clock * 22)), 0.8) * 2.7
+    : isMomoCuteBeg
+    ? Math.abs(Math.sin(cabCat.clock * 6.2)) * 1.45
+    : isMomoJoy
+    ? Math.abs(Math.sin(cabCat.clock * 7.8)) * 1.85
+    : evalNodHop + Math.sin(cabCat.clock * 2.8) * 0.4;
   const grabP = isGrabbing ? Math.min(1, cabCat.timer / 0.18) : 0;
   const tilt = isRunning
-    ? cabCat.dir * 0.07
+    ? (isMomongaCab ? cabCat.dir * 0.075 + Math.sin(cabCat.gait) * 0.08 : cabCat.dir * 0.07)
+    : isOpening && isMomongaCab
+    ? Math.sin(cabCat.clock * 14) * 0.11
     : isPulling
     ? -0.18
     : isGrabbing
     ? -0.18 * grabP
     : isWiping
-    ? Math.sin(cabCat.timer * 9.5) * 0.075
+    ? Math.sin(cabCat.timer * 9.5) * 0.085
     : isPouncing
-    ? (pJump > 0 ? (cabCat.pounceMoteSide || -1) * 0.14 * pJump : 0)
+    ? (pJump > 0 ? (cabCat.pounceMoteSide || -1) * 0.16 * pJump : 0)
     : isDizzy && !isDizzyShake
     ? Math.sin(cabCat.clock * 12) * 0.12
+    : isMomoCuteBeg
+    ? Math.sin(cabCat.clock * 6.2) * 0.115
+    : isMomoTantrum
+    ? Math.sin(cabCat.clock * 22) * 0.095
+    : isMomoJoy
+    ? Math.sin(cabCat.clock * 7.8) * 0.075
     : cabCat.phase === "sit" && cabCat.watchMix > 0.05
     ? cabCat.watchDir * 0.09 * cabCat.watchMix
     : 0;
   const cabSquash = isPouncing
-    ? -0.15 * pCrouch + 0.12 * pJump - 0.14 * pLand
+    ? -0.16 * pCrouch + 0.14 * pJump - 0.15 * pLand
     : isStartled
-    ? Math.sin(Math.min(1, cabCat.timer / 0.30) * Math.PI) * 0.12
+    ? Math.sin(Math.min(1, cabCat.timer / 0.30) * Math.PI) * 0.13
+    : isMomongaCab && isRunning
+    ? -Math.cos(cabCat.gait * 2) * 0.055
+    : isMomoTantrum
+    ? -Math.cos(cabCat.clock * 44) * 0.068
+    : isMomoCuteBeg
+    ? Math.sin(cabCat.clock * 12.4) * 0.036
     : 0;
 
   // Khóa tọa độ bàn tay theo công thức hình học (tránh gọi getBoundingClientRect() mỗi frame gây forced reflow trên iOS!)
   const realDoorEdgeX = Math.max(cabCat.w * 0.5, Math.min(cabCat.w - 0.5, cabCat.x + pawReachX));
 
   ctx.save();
-  ctx.translate(cabCat.x + pullShake, groundY - bounce);
+  const momoWobbleX = isMomoTantrum ? Math.sin(cabCat.clock * 32) * 1.05 : 0;
+  ctx.translate(cabCat.x + pullShake + momoWobbleX, groundY - bounce);
   ctx.rotate(tilt);
   const fluffPop = isMomongaCab && cabCat.fluffTimer > 0
     ? Math.sin(Math.min(1, cabCat.fluffTimer / 1.5) * Math.PI) * 0.13
@@ -1735,7 +1757,12 @@ function updateAndDrawCabinetCat(dt) {
     else if (_mSit && !_mWatching && _mMood === "sparkle") _mExpr = "sparkle";
     else if (_mSit && !_mWatching && _mMood === "curious") _mExpr = "curious";
 
-    const _mFlip = (isRunning && cabCat.dir < 0);
+    // Trong sprite gốc momonga, đuôi bông xanh nằm bên PHẢI -> khi chạy sang phải (dir > 0) phải flipX = true để đuôi bay về phía sau!
+    const _mFlip = isRunning
+      ? cabCat.dir > 0
+      : isPouncing
+      ? (cabCat.pounceMoteSide || -1) > 0
+      : false;
     const _mYawn = _mExpr === "tired" ? Math.abs(Math.sin(cabCat.clock * 2.1)) * 0.72 : 0;
     if (drawChiikawaSprite(ctx, "momonga", {
       targetBodyW: 34.5,
@@ -1747,15 +1774,15 @@ function updateAndDrawCabinetCat(dt) {
       dizzyShake: isDizzyShake,
       sweatSide: -1,
     })) {
-      // Khăn lau kính pastel viền nâu cacao (#5F443E) khi Momonga lau tủ kính!
+      // Khăn lau kính pastel viền nâu cacao (#5F443E) lau số 8 khi Momonga lau tủ kính!
       if (isWiping) {
         const ws = cabCat.wipeSide || 1;
         const wyOff = cabCat.wipeYOff || 0;
-        const clothX = ws * (15.5 + Math.cos(cabCat.timer * 10.5) * 4.2);
-        const clothY = -14.0 + wyOff + Math.sin(cabCat.timer * 10.5) * 2.8;
+        const clothX = ws * (15.5 + Math.cos(cabCat.timer * 10.5) * 4.4);
+        const clothY = -14.0 + wyOff + Math.sin(cabCat.timer * 21.0) * 2.4;
         ctx.save();
         ctx.translate(clothX, clothY);
-        ctx.rotate(ws * Math.sin(cabCat.timer * 10.5) * 0.28);
+        ctx.rotate(ws * Math.sin(cabCat.timer * 10.5) * 0.30);
         ctx.fillStyle = "#FFF6E0";
         ctx.strokeStyle = "#5F443E";
         ctx.lineWidth = 1.05;
@@ -1770,7 +1797,30 @@ function updateAndDrawCabinetCat(dt) {
         ctx.stroke();
         ctx.restore();
       }
-      ctx.restore();
+      // Xù lông bông "Fuwa-fuwa!" quanh đuôi khi Momonga tự hào
+      if (fluffPop > 0.02) {
+        ctx.save();
+        ctx.fillStyle = "rgba(218, 240, 255, 0.85)";
+        ctx.strokeStyle = "#6CA8D6";
+        ctx.lineWidth = 0.7;
+        for (let ft = 0; ft < 4; ft++) {
+          const ang = cabCat.clock * 4 + ft * (Math.PI * 0.5);
+          const fx = Math.cos(ang) * (17 + fluffPop * 32);
+          const fy = -13 + Math.sin(ang) * (11 + fluffPop * 18);
+          ctx.beginPath();
+          ctx.arc(fx, fy, 1.9 * (0.6 + fluffPop * 3), 0, Math.PI * 2);
+          ctx.fill(); ctx.stroke();
+        }
+        ctx.restore();
+      }
+      // Hào quang lấp lánh khi Momonga làm nũng "Khen ta đi!" (Tập 25 & 118)
+      if (isMomoCuteBeg && typeof drawNoriSparkle === "function") {
+        const spA = 0.58 + 0.38 * Math.sin(cabCat.clock * 9);
+        drawNoriSparkle(ctx, -16.5, -22 + Math.sin(cabCat.clock * 6) * 1.4, 2.9, spA);
+        drawNoriSparkle(ctx, 16.5, -20 + Math.cos(cabCat.clock * 6) * 1.4, 2.5, spA * 0.9);
+      }
+      ctx.restore(); // Đóng đúng 1 lần ctx.save() ở đầu drawCabinetCat!
+
       if (isDizzy && !isDizzyShake && typeof drawNoriSparkle === "function") {
         for (let s = 0; s < 2; s++) {
           const ang = cabCat.clock * 7.5 + s * Math.PI;
@@ -1779,11 +1829,52 @@ function updateAndDrawCabinetCat(dt) {
           drawNoriSparkle(ctx, sx, sy, 3.5 + Math.sin(ang) * 0.6, 0.92);
         }
       }
-      if (cabCat.pounceMoteAlpha > 0.02 && typeof drawNoriSparkle === "function") {
-        drawNoriSparkle(ctx, cabCat.pounceMoteX, cabCat.pounceMoteY, 4.0 + Math.sin(cabCat.clock * 14) * 0.7, cabCat.pounceMoteAlpha);
+
+      // Quả đào hồng chín mọng bay trêu Momonga khi chạy tới (toPounce) & lúc vồ (pounceDust)!
+      const isToPounceM = cabCat.phase === "toPounce";
+      if (isToPounceM || (isPouncing && pT < 0.86)) {
+        const mSide = cabCat.pounceMoteSide || -1;
+        const anchorX = isToPounceM ? cabCat.pounceTargetX : cabCat.x;
+        let mx = anchorX + mSide * 15 + Math.sin(cabCat.clock * 8) * 2.2;
+        let my = isToPounceM
+          ? 7 + Math.min(1, cabCat.pounceRunTime / 0.55) * 6 + Math.cos(cabCat.clock * 6) * 1.4
+          : 13 + Math.min(1, pT / 0.45) * 7 + Math.cos(cabCat.clock * 6) * 1.4;
+        let mAlpha = isToPounceM
+          ? Math.min(0.95, 0.25 + cabCat.pounceRunTime * 2.4)
+          : cabCat.pounceRunTime > 0
+          ? 0.95
+          : Math.min(0.95, 0.25 + pT * 5);
+        if (isPouncing && pT > 0.56) {
+          const escP = (pT - 0.56) / 0.30;
+          mx += mSide * escP * 24;
+          my -= escP * 18;
+          mAlpha = Math.max(0, 1 - escP);
+        }
+        if (mAlpha > 0.04) {
+          const cp = typeof getChiikawaPropPalette === "function" ? getChiikawaPropPalette() : { sparkRgb: "242,140,163" };
+          ctx.save();
+          ctx.globalAlpha = mAlpha;
+          const mg = ctx.createRadialGradient(mx, my, 0.5, mx, my, 9.0);
+          mg.addColorStop(0, "rgba(255,255,255,0.94)");
+          mg.addColorStop(0.5, `rgba(${cp.sparkRgb},0.36)`);
+          mg.addColorStop(1, `rgba(${cp.sparkRgb},0)`);
+          ctx.fillStyle = mg;
+          ctx.beginPath(); ctx.arc(mx, my, 9.0, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = "#FFB6C8";
+          ctx.strokeStyle = outlineCol;
+          ctx.lineWidth = 0.95;
+          ctx.beginPath();
+          ctx.moveTo(mx, my - 3.8);
+          ctx.bezierCurveTo(mx + 4.8, my - 4.0, mx + 4.8, my + 3.0, mx, my + 4.2);
+          ctx.bezierCurveTo(mx - 4.8, my + 3.0, mx - 4.8, my - 4.0, mx, my - 3.8);
+          ctx.fill(); ctx.stroke();
+          ctx.fillStyle = "#6FC998";
+          ctx.beginPath(); ctx.ellipse(mx + 2.0, my - 4.0, 2.2, 1.1, -0.45, 0, Math.PI * 2); ctx.fill();
+          ctx.restore();
+        }
       }
+
       drawCabCatParticles(ctx, outlineCol);
-      ctx.restore();
       return;
     }
   }
@@ -4744,4 +4835,4 @@ async function openGiftItemForm(groupId, giftId = null) {
     });
   });
 }
-/* tusach-merch-v120 */
+/* tusach-merch-v121 */
