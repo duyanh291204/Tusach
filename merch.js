@@ -1219,8 +1219,8 @@ function updateAndDrawCabinetCat(dt) {
           const isCkCabMood = typeof isChiikawaSurface === "function" && isChiikawaSurface();
           const moods = isCkCabMood
             ? (cabinetIsOpen
-                ? ["love", "sparkle", "happy", "curious", "blep", "cuteBeg", "tantrum"]
-                : ["sparkle", "love", "happy", "curious", "blep", "sleepy", "cuteBeg", "tantrum", "snuggle"])
+                ? ["love", "sparkle", "happy", "curious", "blep", "cuteBeg", "tantrum", "smug", "pout", "cozy", "joy"]
+                : ["sparkle", "love", "happy", "curious", "blep", "sleepy", "cuteBeg", "tantrum", "smug", "pout", "cozy", "joy", "snuggle"])
             : (cabinetIsOpen
                 ? ["love", "sparkle", "happy", "curious", "blep"]
                 : ["sparkle", "love", "happy", "curious", "blep", "sleepy"]);
@@ -1730,8 +1730,7 @@ function updateAndDrawCabinetCat(dt) {
     else if (_mSit && !_mWatching && _mMood === "love") _mExpr = "love";
     else if (_mSit && !_mWatching && _mMood === "blep") _mExpr = "blep";
     else if (((_mSit && !_mWatching) || cabCat.phase === "closeRest") && (_mMood === "happy" || _mMood === "proud")) _mExpr = "happy";
-    else if (_mSit && !_mWatching && _mMood === "cuteBeg") _mExpr = "cuteBeg";
-    else if (_mSit && !_mWatching && _mMood === "tantrum") _mExpr = "tantrum";
+    else if (_mSit && !_mWatching && (_mMood === "cuteBeg" || _mMood === "tantrum" || _mMood === "smug" || _mMood === "pout" || _mMood === "cozy" || _mMood === "joy")) _mExpr = _mMood;
     else if (_mSit && !_mWatching && _mMood === "sleepy") _mExpr = "tired";
     else if (_mSit && !_mWatching && _mMood === "sparkle") _mExpr = "sparkle";
     else if (_mSit && !_mWatching && _mMood === "curious") _mExpr = "curious";
@@ -4745,4 +4744,4 @@ async function openGiftItemForm(groupId, giftId = null) {
     });
   });
 }
-/* tusach-merch-v116 */
+/* tusach-merch-v117 */
