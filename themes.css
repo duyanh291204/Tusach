@@ -8115,13 +8115,6 @@ html[data-surface="chiikawa"],
   border: 1.5px solid var(--ck-stroke);
   box-shadow: none;
 }
-[data-surface="chiikawa"] .cabinet-static-bg {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: center 56%;
-  transition: opacity 0.28s ease;
-}
 
 [data-surface="chiikawa"] .cabinet-stage::after {
   content: "";
