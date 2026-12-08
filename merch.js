@@ -1268,10 +1268,7 @@ function updateAndDrawCabinetDust(dt) {
   if (isLotrCab) {
     drawLotrAtmosphereOverlay(ctx, cabDust.w, cabDust.h, baseKey);
   }
-  // Chiikawa: gợn nắng/suối & ánh đèn hang Hachiware thở nhẹ 60fps cùng bụi lấp lánh
-  if (isChiikawaCab) {
-    drawChiikawaAtmosphereOverlay(ctx, cabDust.w, cabDust.h, baseKey);
-  }
+  // Chiikawa: bầu trời/ánh đèn đã chuyển sang WebGL Shader (v145), chỉ giữ hạt bụi/đom đóm nhẹ ở canvas này
 
   const spriteKey = isSciFiCab ? `scifi_${baseKey}` : isWizardCab ? `wizard_${baseKey}` : isLotrCab ? `lotr_${baseKey}` : isChiikawaCab ? `chiikawa_${baseKey}` : baseKey;
   const spriteDot = getDustSprite(spriteKey, false);
@@ -3549,6 +3546,9 @@ function resumeCabinetOrbitIfVisible() {
       cabinetNeedsLayout = false;
     }
 
+    if (typeof updateChiikawaCab4Layer === "function") {
+      updateChiikawaCab4Layer(dt, cabinetRotY, cabinetRotX, cabinetIsOpen);
+    }
     updateAndDrawCabinetDust(dt);
     updateAndDrawCabinetCat(dt);
     cabinetAnimId = requestAnimationFrame(tick);
@@ -3886,6 +3886,7 @@ function renderMerch() {
         <div class="cabinet-frame ${cabinetIsOpen ? "is-open" : ""} ${state.catEnabled === false ? "no-cat" : ""}" id="giftCabinetFrame">
           <div class="cabinet-stage" id="giftCabinetStage">
             <img class="cabinet-static-bg" id="cabinetStaticBg" src="" alt="" decoding="async" />
+            <div class="cabinet-ck4-stage" id="cabinetCk4Stage" aria-hidden="true"></div>
             <canvas class="cabinet-dust-canvas" id="cabinetDustCanvas" aria-hidden="true"></canvas>
             ${itemsHtml}
             <div class="cabinet-doors" id="giftCabinetDoors">
