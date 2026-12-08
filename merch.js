@@ -2069,9 +2069,7 @@ function updateAndDrawCabinetCat(dt) {
   }
   paintPass("outline");
   paintPass("fill");
-  if (isMomongaCab && typeof paintChiikawaMochiShading === "function") {
-    paintChiikawaMochiShading(ctx, "momonga", ckCabD.rx, ckCabD.ry);
-  }
+
 
   // 2 trái tim nhỏ trên 2 tay khi tung tim ("love") y hệt mèo kệ sách!
   if (cabCat.phase === "sit" && !isDizzy && cabCat.watchMix < 0.18 && cabCat.mood === "love" && typeof drawNoriHeart === "function") {
@@ -4673,4 +4671,4 @@ async function openGiftItemForm(groupId, giftId = null) {
     });
   });
 }
-/* tusach-merch-v109 */
+/* tusach-merch-v110 */
