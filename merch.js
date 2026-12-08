@@ -1716,8 +1716,61 @@ function updateAndDrawCabinetCat(dt) {
   ctx.fill();
 
   if (isMomongaCab && typeof drawChiikawaSprite === "function") {
+    const _mSit = cabCat.phase === "sit";
+    const _mMood = cabCat.mood || "normal";
+    const _mWatching = _mSit && !isDizzy && cabCat.watchMix > 0.14;
+    let _mExpr = "normal";
+    if (cabCat.isPetting) _mExpr = "pet";
+    else if (isStartled) _mExpr = "gasp";
+    else if (isDizzy) _mExpr = "dizzy";
+    else if (isPouncing && pT < 0.95) _mExpr = "sparkle";
+    else if (isPulling || isGrabbing) _mExpr = "strain";
+    else if (isOpening || isWiping) _mExpr = "happy";
+    else if (cabCat.blinkDur > 0) _mExpr = "blink";
+    else if (_mSit && !_mWatching && _mMood === "love") _mExpr = "love";
+    else if (_mSit && !_mWatching && _mMood === "blep") _mExpr = "blep";
+    else if (((_mSit && !_mWatching) || cabCat.phase === "closeRest") && (_mMood === "happy" || _mMood === "proud")) _mExpr = "happy";
+    else if (_mSit && !_mWatching && _mMood === "cuteBeg") _mExpr = "cuteBeg";
+    else if (_mSit && !_mWatching && _mMood === "tantrum") _mExpr = "tantrum";
+    else if (_mSit && !_mWatching && _mMood === "sleepy") _mExpr = "tired";
+    else if (_mSit && !_mWatching && _mMood === "sparkle") _mExpr = "sparkle";
+    else if (_mSit && !_mWatching && _mMood === "curious") _mExpr = "curious";
+
     const _mFlip = (isRunning && cabCat.dir < 0);
-    if (drawChiikawaSprite(ctx, "momonga", { targetBodyW: 34.5, yOffset: 1.8, flipX: _mFlip })) {
+    const _mYawn = _mExpr === "tired" ? Math.abs(Math.sin(cabCat.clock * 2.1)) * 0.72 : 0;
+    if (drawChiikawaSprite(ctx, "momonga", {
+      targetBodyW: 34.5,
+      yOffset: 1.8,
+      flipX: _mFlip,
+      expr: _mExpr,
+      clock: cabCat.clock,
+      yawnOpen: _mYawn,
+      dizzyShake: isDizzyShake,
+      sweatSide: -1,
+    })) {
+      // Khăn lau kính pastel viền nâu cacao (#5F443E) khi Momonga lau tủ kính!
+      if (isWiping) {
+        const ws = cabCat.wipeSide || 1;
+        const wyOff = cabCat.wipeYOff || 0;
+        const clothX = ws * (15.5 + Math.cos(cabCat.timer * 10.5) * 4.2);
+        const clothY = -14.0 + wyOff + Math.sin(cabCat.timer * 10.5) * 2.8;
+        ctx.save();
+        ctx.translate(clothX, clothY);
+        ctx.rotate(ws * Math.sin(cabCat.timer * 10.5) * 0.28);
+        ctx.fillStyle = "#FFF6E0";
+        ctx.strokeStyle = "#5F443E";
+        ctx.lineWidth = 1.05;
+        ctx.beginPath();
+        ctx.roundRect(-4.6, -3.3, 9.2, 6.6, 2.0);
+        ctx.fill(); ctx.stroke();
+        ctx.strokeStyle = "#E6B87A";
+        ctx.lineWidth = 0.75;
+        ctx.beginPath();
+        ctx.moveTo(-2.4, -1.0); ctx.lineTo(2.4, -1.0);
+        ctx.moveTo(-1.8, 1.1); ctx.lineTo(1.8, 1.1);
+        ctx.stroke();
+        ctx.restore();
+      }
       ctx.restore();
       if (isDizzy && !isDizzyShake && typeof drawNoriSparkle === "function") {
         for (let s = 0; s < 2; s++) {
@@ -4692,4 +4745,4 @@ async function openGiftItemForm(groupId, giftId = null) {
     });
   });
 }
-/* tusach-merch-v113 */
+/* tusach-merch-v114 */
