@@ -911,7 +911,7 @@ function initCabinetCat(canvasEl, hitEl, frameEl) {
   cabCat.wipeYOff = 0;
   cabCat.wipeSqueakCount = 0;
   cabCat.fluffTimer = 0;
-  cabCat.pounceCD = 2.2 + Math.random() * 2.3;
+  cabCat.pounceCD = 6.5 + Math.random() * 5.0;
   cabCat.pounceTargetX = 0;
   cabCat.pounceMoteSide = -1;
   cabCat.pounceBackView = false;
@@ -1175,7 +1175,7 @@ function updateAndDrawCabinetCat(dt) {
     if (cabinetIsOpen && cabCat.dizzyTimer <= 0 && !cabinetDragging && Math.abs(cabinetVelY) < 0.35 && Math.abs(cabinetVelX) < 0.35 && cabCat.evalNod <= 0) {
       cabCat.pounceCD -= dt;
       if (cabCat.pounceCD <= 0) {
-        cabCat.pounceCD = 3.2 + Math.random() * 3.6;
+        cabCat.pounceCD = 8.0 + Math.random() * 6.5;
         const minPX = 34;
         const maxPX = Math.max(minPX, cabCat.w - 34);
         let pickX = cabCat.x;
@@ -1393,21 +1393,21 @@ function updateAndDrawCabinetCat(dt) {
     cabCat.watchY = 0;
     const prevT = cabCat.timer;
     cabCat.timer += dt;
-    if (prevT < 0.44 && cabCat.timer >= 0.44) {
+    if (prevT < 0.32 && cabCat.timer >= 0.32) {
       if (typeof isChiikawaSurface === "function" && isChiikawaSurface() && typeof SFX.catSquirrelFx === "function") {
         SFX.catSquirrelFx("pounce");
       } else {
         SFX.catStep(false);
       }
     }
-    if (prevT < 0.62 && cabCat.timer >= 0.62) {
+    if (prevT < 0.56 && cabCat.timer >= 0.56) {
       const mSide = cabCat.pounceMoteSide || -1;
-      spawnCabCatParticle("star", cabCat.x + mSide * 16, 14, { vx: mSide * 14, vy: -16, life: 0.72, size: 3.5 });
+      spawnCabCatParticle("star", cabCat.x + mSide * 16, 15, { vx: mSide * 12, vy: -14, life: 0.72, size: 3.5 });
     }
-    if (cabCat.timer >= 1.55) {
+    if (cabCat.timer >= 1.42) {
       cabCat.timer = 0;
-      cabCat.mood = "blep";
-      cabCat.moodTimer = 1.6;
+      cabCat.mood = "cheeky";
+      cabCat.moodTimer = 1.8;
       cabCat.phase = Math.abs(cabCat.x - homeX) > 10 ? "return" : "sit";
     }
   } else if (cabCat.phase === "toCenter") {
@@ -1642,11 +1642,11 @@ function updateAndDrawCabinetCat(dt) {
   const isDizzy = cabCat.phase === "sit" && cabCat.dizzyTimer > 0;
   const isDizzyShake = isDizzy && cabCat.dizzyTimer <= 0.36;
 
-  // Nhịp vồ bụi sáng (0..0.44 thu mình, 0.44..0.92 nhảy vồ, 0.92..1.55 đáp xuống tỉnh bơ)
+  // Nhịp vồ quả đào tự nhiên (0..0.32 nhún lấy đà mắt dõi theo, 0.32..0.82 bật chéo mềm tới quả đào, 0.82..1.45 tiếp đất êm)
   const pT = isPouncing ? cabCat.timer : 0;
-  const pCrouch = isPouncing && pT < 0.44 ? Math.min(1, pT / 0.22) : 0;
-  const pJump = isPouncing && pT >= 0.44 && pT <= 0.92 ? Math.sin(((pT - 0.44) / 0.48) * Math.PI) : 0;
-  const pLand = isPouncing && pT > 0.92 && pT < 1.18 ? Math.sin(((pT - 0.92) / 0.26) * Math.PI) : 0;
+  const pCrouch = isPouncing && pT < 0.32 ? Math.sin((pT / 0.32) * Math.PI * 0.5) : 0;
+  const pJump = isPouncing && pT >= 0.32 && pT <= 0.82 ? Math.sin(((pT - 0.32) / 0.50) * Math.PI) : 0;
+  const pLand = isPouncing && pT > 0.82 && pT < 1.08 ? Math.sin(((pT - 0.82) / 0.26) * Math.PI) : 0;
   const startleHop = isStartled ? Math.sin(Math.min(1, cabCat.timer / 0.30) * Math.PI) * 8.2 : 0;
   const evalNodHop = cabCat.phase === "sit" && cabCat.evalNod > 0 ? Math.sin((cabCat.evalNod / 0.34) * Math.PI) * 2.2 : 0;
 
@@ -1654,8 +1654,8 @@ function updateAndDrawCabinetCat(dt) {
     ? Math.sin(cabCat.timer * 44) * 0.65
     : isDizzyShake
     ? Math.sin(cabCat.dizzyTimer * 56) * 2.1
-    : pCrouch > 0
-    ? Math.sin(pT * 30) * 0.9 * pCrouch
+    : isPouncing && pJump > 0
+    ? (cabCat.pounceMoteSide || -1) * pJump * 5.6
     : 0;
   const isMomoTantrum = isMomongaCab && cabCat.phase === "sit" && (cabCat.mood === "tantrum" || cabCat.mood === "wail") && cabCat.watchMix < 0.18;
   const isMomoCuteBeg = isMomongaCab && cabCat.phase === "sit" && cabCat.mood === "cuteBeg" && cabCat.watchMix < 0.18;
@@ -1669,7 +1669,7 @@ function updateAndDrawCabinetCat(dt) {
     : isStartled
     ? startleHop
     : isPouncing
-    ? pJump * (isMomongaCab ? 13.4 : 12.2)
+    ? pJump * (isMomongaCab ? 8.6 : 11.2)
     : isWiping
     ? Math.abs(Math.sin(cabCat.timer * 9.5)) * 0.85
     : isMomoTantrum
@@ -1704,7 +1704,7 @@ function updateAndDrawCabinetCat(dt) {
     ? cabCat.watchDir * 0.09 * cabCat.watchMix
     : 0;
   const cabSquash = isPouncing
-    ? -0.16 * pCrouch + 0.14 * pJump - 0.15 * pLand
+    ? (isMomongaCab ? (-0.09 * pCrouch + 0.08 * pJump - 0.08 * pLand) : (-0.16 * pCrouch + 0.14 * pJump - 0.15 * pLand))
     : isStartled
     ? Math.sin(Math.min(1, cabCat.timer / 0.30) * Math.PI) * 0.13
     : isMomongaCab && isRunning
@@ -1745,7 +1745,7 @@ function updateAndDrawCabinetCat(dt) {
     if (cabCat.isPetting) _mExpr = "pet";
     else if (isStartled) _mExpr = "gasp";
     else if (isDizzy) _mExpr = "dizzy";
-    else if (isPouncing && pT < 0.95) _mExpr = "sparkle";
+    else if (isPouncing) _mExpr = pT < 0.32 ? "gasp" : (pT < 0.85 ? "joy" : "cheeky");
     else if (isPulling || isGrabbing) _mExpr = "strain";
     else if (isOpening || isWiping) _mExpr = "happy";
     else if (cabCat.blinkDur > 0) _mExpr = "blink";
@@ -1795,8 +1795,8 @@ function updateAndDrawCabinetCat(dt) {
           yOffset: 1.4,
           flipX: _mFlip,
           expr: _mExpr,
-          faceDir: isRunning ? cabCat.dir * 0.55 : (_mWatching ? cabCat.watchDir * cabCat.watchMix * 0.85 : 0),
-          lookY: _mWatching ? cabCat.watchY * cabCat.watchMix * 0.65 : 0,
+          faceDir: isRunning ? cabCat.dir * 0.55 : (isPouncing ? (cabCat.pounceMoteSide || -1) * 0.68 : (_mWatching ? cabCat.watchDir * cabCat.watchMix * 0.85 : 0)),
+          lookY: isPouncing && pT < 0.85 ? -0.48 : (_mWatching ? cabCat.watchY * cabCat.watchMix * 0.65 : 0),
           clock: cabCat.clock,
           gait: cabCat.gait,
           moveMix: isRunning ? 1 : (isPulling ? 0.65 : 0),
@@ -3499,7 +3499,7 @@ function renderMerch() {
           () => {
             cabinetIsOpen = true;
             cabCat.lastEvalKey = "";
-            cabCat.pounceCD = 1.8 + Math.random() * 2.2;
+            cabCat.pounceCD = 5.0 + Math.random() * 4.5;
             if (state.catEnabled !== false && isCatSoundOn()) SFX.catGlassOpen();
             else SFX.openBook();
             syncDoorUI();
@@ -4848,4 +4848,4 @@ async function openGiftItemForm(groupId, giftId = null) {
     });
   });
 }
-/* tusach-merch-v126 */
+/* tusach-merch-v127 */
