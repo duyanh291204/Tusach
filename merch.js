@@ -1796,12 +1796,12 @@ function updateAndDrawCabinetCat(dt) {
       dizzyShake: isDizzyShake,
       sweatSide: -1,
     })) {
-      // Khăn lau kính pastel viền nâu cacao (#5F443E) lau số 8 khi Momonga lau tủ kính!
+      // Khăn lau kính pastel viền nâu cacao (#5F443E) khớp chặt đúng đầu tay Momonga!
       if (isWiping) {
         const ws = cabCat.wipeSide || 1;
         const wyOff = cabCat.wipeYOff || 0;
-        const clothX = ws * (15.5 + Math.cos(cabCat.timer * 10.5) * 4.4);
-        const clothY = -14.0 + wyOff + Math.sin(cabCat.timer * 21.0) * 2.4;
+        const clothX = ws * (13.6 + Math.cos(cabCat.timer * 10.5) * 3.6);
+        const clothY = -11.4 + wyOff + Math.sin(cabCat.timer * 21.0) * 2.0;
         ctx.save();
         ctx.translate(clothX, clothY);
         ctx.rotate(ws * Math.sin(cabCat.timer * 10.5) * 0.30);
@@ -4857,4 +4857,4 @@ async function openGiftItemForm(groupId, giftId = null) {
     });
   });
 }
-/* tusach-merch-v122 */
+/* tusach-merch-v123 */
