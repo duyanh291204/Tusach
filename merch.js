@@ -1219,8 +1219,8 @@ function updateAndDrawCabinetCat(dt) {
           const isCkCabMood = typeof isChiikawaSurface === "function" && isChiikawaSurface();
           const moods = isCkCabMood
             ? (cabinetIsOpen
-                ? ["love", "sparkle", "happy", "curious", "blep", "cuteBeg", "tantrum", "wail", "smug", "pout", "cozy", "joy"]
-                : ["sparkle", "love", "happy", "curious", "blep", "sleepy", "cuteBeg", "tantrum", "wail", "smug", "pout", "cozy", "joy", "snuggle"])
+                ? ["cuteBeg", "smug", "happy", "joy", "love", "cozy", "cheeky", "sparkle", "curious", "pout", "tantrum"]
+                : ["cuteBeg", "smug", "happy", "joy", "cozy", "cheeky", "sparkle", "pout", "tantrum", "sleepy", "snuggle"])
             : (cabinetIsOpen
                 ? ["love", "sparkle", "happy", "curious", "blep"]
                 : ["sparkle", "love", "happy", "curious", "blep", "sleepy"]);
@@ -1661,7 +1661,7 @@ function updateAndDrawCabinetCat(dt) {
   const isMomoCuteBeg = isMomongaCab && cabCat.phase === "sit" && cabCat.mood === "cuteBeg" && cabCat.watchMix < 0.18;
   const isMomoJoy = isMomongaCab && cabCat.phase === "sit" && (cabCat.mood === "joy" || cabCat.mood === "happy" || cabCat.mood === "proud") && cabCat.watchMix < 0.18;
   const bounce = isRunning
-    ? (isMomongaCab ? Math.pow(Math.abs(Math.sin(cabCat.gait)), 0.74) * 3.0 : Math.abs(Math.sin(cabCat.gait)) * 2.2)
+    ? (isMomongaCab ? Math.abs(Math.sin(cabCat.gait)) * 0.55 : Math.abs(Math.sin(cabCat.gait)) * 2.2)
     : isOpening
     ? Math.sin(Math.min(1, cabCat.timer / 0.35) * Math.PI) * (isMomongaCab ? 4.2 : 2.2)
     : isPulling
@@ -1681,7 +1681,7 @@ function updateAndDrawCabinetCat(dt) {
     : evalNodHop + Math.sin(cabCat.clock * 2.8) * 0.4;
   const grabP = isGrabbing ? Math.min(1, cabCat.timer / 0.18) : 0;
   const tilt = isRunning
-    ? (isMomongaCab ? cabCat.dir * 0.075 + Math.sin(cabCat.gait) * 0.08 : cabCat.dir * 0.07)
+    ? cabCat.dir * 0.07
     : isOpening && isMomongaCab
     ? Math.sin(cabCat.clock * 14) * 0.11
     : isPulling
@@ -1708,7 +1708,7 @@ function updateAndDrawCabinetCat(dt) {
     : isStartled
     ? Math.sin(Math.min(1, cabCat.timer / 0.30) * Math.PI) * 0.13
     : isMomongaCab && isRunning
-    ? -Math.cos(cabCat.gait * 2) * 0.055
+    ? 0
     : isMomoTantrum
     ? -Math.cos(cabCat.clock * 44) * 0.068
     : isMomoCuteBeg
@@ -1752,7 +1752,7 @@ function updateAndDrawCabinetCat(dt) {
     else if (_mSit && !_mWatching && _mMood === "love") _mExpr = "love";
     else if (_mSit && !_mWatching && _mMood === "blep") _mExpr = "blep";
     else if (((_mSit && !_mWatching) || cabCat.phase === "closeRest") && (_mMood === "happy" || _mMood === "proud")) _mExpr = "happy";
-    else if (_mSit && !_mWatching && (_mMood === "cuteBeg" || _mMood === "tantrum" || _mMood === "wail" || _mMood === "smug" || _mMood === "pout" || _mMood === "cozy" || _mMood === "joy")) _mExpr = _mMood;
+    else if (_mSit && !_mWatching && (_mMood === "cuteBeg" || _mMood === "tantrum" || _mMood === "wail" || _mMood === "smug" || _mMood === "pout" || _mMood === "cozy" || _mMood === "joy" || _mMood === "cheeky")) _mExpr = _mMood;
     else if (_mSit && !_mWatching && _mMood === "sleepy") _mExpr = "tired";
     else if (_mSit && !_mWatching && _mMood === "sparkle") _mExpr = "sparkle";
     else if (_mSit && !_mWatching && _mMood === "curious") _mExpr = "curious";
@@ -1795,6 +1795,8 @@ function updateAndDrawCabinetCat(dt) {
           yOffset: 1.4,
           flipX: _mFlip,
           expr: _mExpr,
+          faceDir: isRunning ? cabCat.dir * 0.55 : (_mWatching ? cabCat.watchDir * cabCat.watchMix * 0.85 : 0),
+          lookY: _mWatching ? cabCat.watchY * cabCat.watchMix * 0.65 : 0,
           clock: cabCat.clock,
           gait: cabCat.gait,
           moveMix: isRunning ? 1 : (isPulling ? 0.65 : 0),
@@ -4846,4 +4848,4 @@ async function openGiftItemForm(groupId, giftId = null) {
     });
   });
 }
-/* tusach-merch-v124 */
+/* tusach-merch-v126 */
