@@ -531,55 +531,44 @@ function getDustSprite(key, isStar = false) {
     const isCkDark = key === "chiikawa_dark" || key === "chiikawa_mid";
     const isCkSand = key === "chiikawa_sand";
     const isCkIce = key === "chiikawa_ice";
-    const rgb = isCkDark ? "132,204,255" : isCkSand ? "242,188,58" : isCkIce ? "126,200,246" : "248,146,172";
-    const g = sctx.createRadialGradient(14, 14, 0, 14, 14, 12.5);
-    g.addColorStop(0, "rgba(255,255,255,0.98)");
-    g.addColorStop(0.36, `rgba(${rgb},0.82)`);
-    g.addColorStop(0.72, `rgba(${rgb},0.22)`);
-    g.addColorStop(1, `rgba(${rgb},0)`);
-    sctx.fillStyle = g;
-    sctx.fillRect(0, 0, 28, 28);
     if (isCkIce && isStar) {
+      // Cánh hoa đào màu nước mềm bay nhẹ trong gió
       sctx.save();
       sctx.translate(14, 14);
-      sctx.rotate(-0.42);
-      sctx.fillStyle = "#FFBFD0";
-      sctx.strokeStyle = "rgba(216,104,132,0.55)";
-      sctx.lineWidth = 0.85;
+      sctx.rotate(-0.45);
+      sctx.fillStyle = "rgba(250, 188, 208, 0.88)";
       sctx.beginPath();
-      sctx.moveTo(0, -6.2);
-      sctx.quadraticCurveTo(4.6, -1.0, 0, 6.2);
-      sctx.quadraticCurveTo(-4.6, -1.0, 0, -6.2);
+      sctx.moveTo(0, -5.2);
+      sctx.quadraticCurveTo(3.8, -0.8, 0, 5.2);
+      sctx.quadraticCurveTo(-3.8, -0.8, 0, -5.2);
       sctx.closePath();
       sctx.fill();
-      sctx.stroke();
       sctx.restore();
-    } else if (isStar) {
-      sctx.save();
-      sctx.translate(14, 14);
+    } else if (isCkDark) {
+      // Đom đóm vàng ấm rất nhỏ dịu (không hào quang xanh neon!)
+      const g = sctx.createRadialGradient(14, 14, 0, 14, 14, 10.5);
+      g.addColorStop(0, "rgba(255, 248, 206, 0.94)");
+      g.addColorStop(0.38, "rgba(255, 224, 128, 0.45)");
+      g.addColorStop(1, "rgba(255, 224, 128, 0)");
+      sctx.fillStyle = g;
+      sctx.fillRect(0, 0, 28, 28);
+      sctx.fillStyle = "#FFFCE4";
       sctx.beginPath();
-      sctx.moveTo(0, -10.5);
-      sctx.quadraticCurveTo(1.2, -1.2, 10.5, 0);
-      sctx.quadraticCurveTo(1.2, 1.2, 0, 10.5);
-      sctx.quadraticCurveTo(-1.2, 1.2, -10.5, 0);
-      sctx.quadraticCurveTo(-1.2, -1.2, 0, -10.5);
-      sctx.closePath();
-      sctx.fillStyle = isCkSand ? "#FFF8CE" : "#FFFFFF";
+      sctx.arc(14, 14, isStar ? 2.1 : 1.5, 0, Math.PI * 2);
       sctx.fill();
-      sctx.strokeStyle = `rgba(${rgb},0.88)`;
-      sctx.lineWidth = 1.05;
-      sctx.stroke();
-      sctx.restore();
     } else {
-      sctx.fillStyle = isCkIce ? "#FFFFFF" : isCkSand ? "#FFF4B8" : "#FFFFFF";
+      // Bông bồ công anh & hạt nắng cực dịu kiểu anime Doga Kobo
+      const rgb = isCkSand ? "255, 232, 152" : "255, 252, 236";
+      const g = sctx.createRadialGradient(14, 14, 0, 14, 14, 9.5);
+      g.addColorStop(0, "rgba(255, 255, 252, 0.92)");
+      g.addColorStop(0.42, `rgba(${rgb}, 0.44)`);
+      g.addColorStop(1, `rgba(${rgb}, 0)`);
+      sctx.fillStyle = g;
+      sctx.fillRect(0, 0, 28, 28);
+      sctx.fillStyle = "rgba(255, 255, 250, 0.92)";
       sctx.beginPath();
-      sctx.arc(14, 14, 2.4, 0, Math.PI * 2);
+      sctx.arc(14, 14, isStar ? 2.2 : 1.5, 0, Math.PI * 2);
       sctx.fill();
-      if (!isCkDark) {
-        sctx.strokeStyle = `rgba(${rgb},0.55)`;
-        sctx.lineWidth = 0.7;
-        sctx.stroke();
-      }
     }
     cabDust.sprites[ck] = sc;
     return sc;
@@ -1249,7 +1238,7 @@ function updateAndDrawCabinetDust(dt) {
       m.spread = (Math.random() * 2 - 1) * 0.98;
     }
 
-    const isCkRise = isChiikawaCab && (baseKey === "ice" || baseKey === "dark" || baseKey === "mid");
+    const isCkRise = isChiikawaCab && (baseKey === "dark" || baseKey === "mid");
     const riseUp = isSciFiCab || isWizardCab || isLotrDark || isLotrMid || isCkRise;
     const coneHalfW = riseUp ? w * (0.24 + m.t * 0.26) : w * (0.37 + m.t * 0.14);
     const swayMul = isSciFiCab ? 0.55 : isLotrMid ? 1.25 : isLotrDark ? 1.15 : 1.0;
