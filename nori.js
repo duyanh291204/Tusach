@@ -4807,6 +4807,12 @@ function _preloadChiikawaSprites() {
     if (!CHIIKAWA_BLANK_IMGS[k]) {
       const bm = new Image();
       bm.decoding = "async";
+      bm.onload = () => {
+        if (typeof drawNoriScene === "function" && typeof isChiikawaSurface === "function" && isChiikawaSurface()) drawNoriScene();
+        if (typeof drawCabinetCat === "function" && typeof isChiikawaSurface === "function" && isChiikawaSurface()) {
+          try { drawCabinetCat(); } catch (_) {}
+        }
+      };
       bm.src = CHIIKAWA_SPRITE_META[k].blankSrc;
       CHIIKAWA_BLANK_IMGS[k] = bm;
     }
@@ -4863,6 +4869,12 @@ function _preloadChiikawaDecals() {
     if (CHIIKAWA_DECAL_IMGS[k]) return;
     const im = new Image();
     im.decoding = "async";
+    im.onload = () => {
+      if (typeof drawNoriScene === "function" && typeof isChiikawaSurface === "function" && isChiikawaSurface()) drawNoriScene();
+      if (typeof drawCabinetCat === "function" && typeof isChiikawaSurface === "function" && isChiikawaSurface()) {
+        try { drawCabinetCat(); } catch (_) {}
+      }
+    };
     im.src = CHIIKAWA_FACE_DECALS[k].src;
     CHIIKAWA_DECAL_IMGS[k] = im;
   });
@@ -4946,6 +4958,725 @@ function drawChiikawaFaceDecal(ctx, charId, expr, dx, dy, dw, dh, clk = 0) {
     ctx.beginPath();
     ctx.arc(dx + dw * 0.49, dy + dh * 0.67, bubR, 0, Math.PI * 2);
     ctx.fill(); ctx.stroke();
+  }
+  ctx.restore();
+  return true;
+}
+
+// Vẽ biểu cảm CHUẨN 100% NÉT VẼ NAGANO / CHIIKAWA (đối chiếu trực tiếp từ 10 bảng biểu cảm gốc — v115!)
+// - Nét mực nâu cacao #5F443E dày ấm đúng nét sprite gốc (0.85–1.05px), KHÔNG vẽ kiểu anime đại trà!
+// - Chiikawa: khóc phun thác nước mắt 2 bên / rưng rưng Nendoroid (mày ~ ~ + || + miệng vuông run + 2 chấm cằm ..) / cười rưng rưng cảm động / cắn môi cố gắng
+// - Momonga: ăn vạ mắt dẹt ngấn nước chảy ròng + miệng ziczac / làm nũng mắt lim dim / cáu kỉnh híp mí
+// - Usagi: mắt tròn mở tỉnh bơ mọi lúc + miệng cười mở U đặc trưng ("Yaha!") / miệng mỉm cong láo / mỏ chu
+// - Hachiware: cười mắt cong nông ấm áp + miệng mở U + thẹn má hồng sống mũi ///
+function drawChiikawaSpriteExpr(ctx, key, meta, dx, dy, dw, dh, opts = {}) {
+  const expr = opts.expr || "normal";
+  const clk = opts.clock ?? (typeof nori !== "undefined" ? nori.clock : 0);
+  const yawnOpen = opts.yawnOpen ?? 0;
+  const dizzyShake = Boolean(opts.dizzyShake);
+  const sweatSide = opts.sweatSide ?? -1;
+
+  const u = (opts.targetBodyW ?? 34.5) / 34.5;
+  const ink = "#5F443E";
+  const pink = "#F596A8";
+  const blush = "#FFA8BA";
+  const tearFill = "#B6E8FF";
+
+  const lx = dx + meta.eyeLx * dw;
+  const rx = dx + meta.eyeRx * dw;
+  const ey = dy + meta.eyeY * dh;
+  const eRx = meta.eyeRxN * dw;
+  const eRy = meta.eyeRyN * dh;
+  const by = dy + meta.browY * dh;
+  const mx = dx + meta.mouthX * dw;
+  const my = dy + meta.mouthY * dh;
+  const cy = dy + meta.chinY * dh;
+  const isMomo = key === "momonga";
+  const isUsagi = key === "usagi";
+  const isHachi = key === "hachiware";
+
+  // Độ dày nét chuẩn đồng bộ tuyệt đối với nét vẽ trên sprite gốc!
+  const lwMain = 0.90 * u;
+  const lwBrow = 0.78 * u;
+  const lwThin = 0.66 * u;
+
+  ctx.save();
+  ctx.strokeStyle = ink;
+  ctx.fillStyle = ink;
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
+
+  // Helper 1: Đôi mắt gốc chuẩn Nagano (oval cacao + mảng trắng bầu nửa trên + vệt sáng cong nửa dưới)
+  const drawNaganoEye = (ex, eyeYPos, rxSc = 1, rySc = 1, watery = false) => {
+    const rX = eRx * rxSc;
+    const rY = eRy * rySc;
+    ctx.save();
+    ctx.fillStyle = ink;
+    ctx.beginPath();
+    ctx.ellipse(ex, eyeYPos, rX, rY, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Mảng sáng trắng bầu nửa trên đúng 100% mắt gốc
+    ctx.fillStyle = "#FFFFFF";
+    ctx.beginPath();
+    ctx.ellipse(ex, eyeYPos - rY * 0.25, rX * 0.56, rY * 0.36, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    if (watery) {
+      // Mắt ngấn nước lung linh (2 đốm trắng rưng rưng + viền dưới ánh xanh nước!)
+      ctx.fillStyle = "#FFFFFF";
+      ctx.beginPath();
+      ctx.ellipse(ex - rX * 0.16, eyeYPos + rY * 0.36, rX * 0.30, rY * 0.22, 0, 0, Math.PI * 2);
+      ctx.ellipse(ex + rX * 0.28, eyeYPos + rY * 0.32, rX * 0.20, rY * 0.18, 0, 0, Math.PI * 2);
+      ctx.fill();
+    } else {
+      // Vệt sáng trắng mảnh nửa dưới đúng sprite gốc
+      ctx.beginPath();
+      ctx.ellipse(ex, eyeYPos + rY * 0.44, rX * 0.44, rY * 0.16, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  };
+
+  // Helper 2: Lông mày mặc định đúng từng đứa trên ảnh gốc (độ đậm khớp nét gốc!)
+  const drawDefaultBrows = (yOff = 0) => {
+    ctx.save();
+    ctx.strokeStyle = ink;
+    ctx.lineWidth = lwBrow;
+    ctx.lineCap = "round";
+    if (isUsagi) {
+      // Lông mày cong dài gốc của Usagi đã giữ nguyên sắc nét trên usagi_blank!
+      ctx.restore();
+      return;
+    } else if (isMomo) {
+      ctx.beginPath();
+      ctx.moveTo(dx + 0.344 * dw, dy + 0.472 * dh + yOff);
+      ctx.lineTo(dx + 0.368 * dw, dy + 0.496 * dh + yOff);
+      ctx.moveTo(dx + 0.519 * dw, dy + 0.472 * dh + yOff);
+      ctx.lineTo(dx + 0.495 * dw, dy + 0.496 * dh + yOff);
+      ctx.stroke();
+    } else if (isHachi) {
+      ctx.beginPath();
+      ctx.moveTo(lx - 0.58 * u, by + yOff);
+      ctx.lineTo(lx + 0.58 * u, by + yOff);
+      ctx.moveTo(rx - 0.58 * u, by + yOff);
+      ctx.lineTo(rx + 0.58 * u, by + yOff);
+      ctx.stroke();
+    } else {
+      ctx.beginPath();
+      ctx.moveTo(lx - 1.35 * u, by + 0.28 * u + yOff);
+      ctx.quadraticCurveTo(lx, by - 0.32 * u + yOff, lx + 1.25 * u, by + 0.08 * u + yOff);
+      ctx.moveTo(rx + 1.35 * u, by + 0.28 * u + yOff);
+      ctx.quadraticCurveTo(rx, by - 0.32 * u + yOff, rx - 1.25 * u, by + 0.08 * u + yOff);
+      ctx.stroke();
+    }
+    ctx.restore();
+  };
+
+  // Helper 3: Lông mày lượn sóng chuẩn Nagano (~ ~) + 2 vạch nhíu nhỏ giữa trán (||) — đúng ảnh Nendoroid & bảng biểu cảm!
+  const drawNaganoWavyBrows = (withStressTicks = true) => {
+    const wy = isUsagi ? ey - eRy * 1.75 : isMomo ? by - 0.5 * u : by + 0.1 * u;
+    ctx.save();
+    ctx.strokeStyle = ink;
+    ctx.lineWidth = lwBrow;
+    ctx.beginPath();
+    // Mày trái uốn lượn sóng nhẹ hướng lên vào giữa
+    ctx.moveTo(lx - 1.45 * u, wy + 0.35 * u);
+    ctx.bezierCurveTo(lx - 0.70 * u, wy - 0.65 * u, lx + 0.35 * u, wy + 0.55 * u, lx + 1.25 * u, wy - 0.38 * u);
+    // Mày phải đối xứng
+    ctx.moveTo(rx + 1.45 * u, wy + 0.35 * u);
+    ctx.bezierCurveTo(rx + 0.70 * u, wy - 0.65 * u, rx - 0.35 * u, wy + 0.55 * u, rx - 1.25 * u, wy - 0.38 * u);
+    ctx.stroke();
+    if (withStressTicks && !isMomo) {
+      ctx.lineWidth = lwThin;
+      ctx.beginPath();
+      ctx.moveTo(mx - 0.55 * u, wy - 0.28 * u);
+      ctx.lineTo(mx - 0.45 * u, wy + 0.52 * u);
+      ctx.moveTo(mx + 0.55 * u, wy - 0.28 * u);
+      ctx.lineTo(mx + 0.45 * u, wy + 0.52 * u);
+      ctx.stroke();
+    }
+    ctx.restore();
+  };
+
+  // Helper 4: Lông mày thẳng xếch quyết tâm / cắn môi (\ /) + 2 vạch nhíu nhỏ (||)
+  const drawNaganoFirmBrows = (withTicks = false) => {
+    const fy = isUsagi ? ey - eRy * 1.65 : by + 0.15 * u;
+    ctx.save();
+    ctx.strokeStyle = ink;
+    ctx.lineWidth = lwBrow;
+    ctx.beginPath();
+    ctx.moveTo(lx - 1.30 * u, fy - 0.40 * u);
+    ctx.lineTo(lx + 1.15 * u, fy + 0.35 * u);
+    ctx.moveTo(rx + 1.30 * u, fy - 0.40 * u);
+    ctx.lineTo(rx - 1.15 * u, fy + 0.35 * u);
+    ctx.stroke();
+    if (withTicks && !isMomo) {
+      ctx.lineWidth = lwThin;
+      ctx.beginPath();
+      ctx.moveTo(mx - 0.50 * u, fy - 0.25 * u);
+      ctx.lineTo(mx - 0.45 * u, fy + 0.45 * u);
+      ctx.moveTo(mx + 0.50 * u, fy - 0.25 * u);
+      ctx.lineTo(mx + 0.45 * u, fy + 0.45 * u);
+      ctx.stroke();
+    }
+    ctx.restore();
+  };
+
+  // Helper 5: Mắt cười cong nông chuẩn Nagano (IMG_8284, IMG_8287, IMG_8293 — nét ngắn, đậm, cong RẤT NHẸ!)
+  const drawNaganoSmileEyes = (withHappyTear = false) => {
+    ctx.save();
+    ctx.strokeStyle = ink;
+    ctx.lineWidth = 0.96 * u;
+    [lx, rx].forEach((ex, idx) => {
+      const s = idx === 0 ? -1 : 1;
+      ctx.beginPath();
+      ctx.moveTo(ex - eRx * 0.90, ey + eRy * 0.12);
+      ctx.quadraticCurveTo(ex, ey - eRy * 0.36, ex + eRx * 0.90, ey + eRy * 0.12);
+      ctx.stroke();
+      if (withHappyTear) {
+        // Giọt lệ cảm động hình vòng cung nhỏ treo ngay khóe mắt ngoài (y hệt IMG_8287 góc dưới phải & thú bông IMG_8286!)
+        const tx = ex + s * eRx * 0.58;
+        ctx.fillStyle = tearFill;
+        ctx.lineWidth = 0.72 * u;
+        ctx.beginPath();
+        ctx.moveTo(tx - 0.55 * u, ey + eRy * 0.10);
+        ctx.quadraticCurveTo(tx, ey + eRy * 1.18, tx + 0.55 * u, ey + eRy * 0.10);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        ctx.lineWidth = 0.96 * u;
+      }
+    });
+    ctx.restore();
+  };
+
+  // Helper 6: Bộ miệng chuẩn 100% Nagano (nét dày ấm đồng bộ mặt gốc!)
+  const drawNaganoMouth = (mType = "w", yOff = 0) => {
+    const mY = my + yOff;
+    const sp = 2.15 * u;
+    ctx.save();
+    ctx.strokeStyle = ink;
+    ctx.fillStyle = pink;
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+    ctx.lineWidth = lwMain;
+
+    if (mType === "openSmile") {
+      // Miệng cười mở chuẩn IMG_8284, IMG_8293, IMG_8297: môi trên ω sắc nét + khoang hồng chữ U hẹp sâu + nét cằm ︶!
+      const mw = 1.92 * u;
+      ctx.beginPath();
+      ctx.moveTo(mx - mw * 0.62, mY + 0.08 * u);
+      ctx.bezierCurveTo(mx - mw * 0.58, mY + 2.55 * u, mx + mw * 0.58, mY + 2.55 * u, mx + mw * 0.62, mY + 0.08 * u);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(mx - mw, mY - 0.14 * u);
+      ctx.quadraticCurveTo(mx - mw * 0.52, mY + 0.88 * u, mx, mY - 0.24 * u);
+      ctx.quadraticCurveTo(mx + mw * 0.52, mY + 0.88 * u, mx + mw, mY - 0.14 * u);
+      ctx.stroke();
+      // Nét cằm nhỏ ︶ chuẩn Nagano
+      ctx.lineWidth = lwThin;
+      ctx.beginPath();
+      ctx.moveTo(mx - 0.65 * u, mY + 3.05 * u);
+      ctx.quadraticCurveTo(mx, mY + 3.38 * u, mx + 0.65 * u, mY + 3.05 * u);
+      ctx.stroke();
+    } else if (mType === "wailBox") {
+      // Miệng khóc òa / run rẩy hình hộp vỏ sò chuẩn IMG_8285 Nendoroid & IMG_8289!
+      const bw = 1.95 * u;
+      ctx.fillStyle = "#FFF7F8";
+      ctx.beginPath();
+      ctx.moveTo(mx - bw * 0.72, mY - 0.02 * u);
+      ctx.lineTo(mx - bw * 0.82, mY + 1.85 * u);
+      ctx.quadraticCurveTo(mx, mY + 2.15 * u, mx + bw * 0.82, mY + 1.85 * u);
+      ctx.lineTo(mx + bw * 0.72, mY - 0.02 * u);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      // Môi trên ω mếu nhô đỉnh giữa
+      ctx.beginPath();
+      ctx.moveTo(mx - bw, mY - 0.12 * u);
+      ctx.quadraticCurveTo(mx - bw * 0.52, mY + 0.75 * u, mx, mY - 0.34 * u);
+      ctx.quadraticCurveTo(mx + bw * 0.52, mY + 0.75 * u, mx + bw, mY - 0.12 * u);
+      ctx.stroke();
+      // 2 chấm cằm rung nhỏ (..) đúng Nendoroid IMG_8285!
+      ctx.fillStyle = ink;
+      ctx.beginPath();
+      ctx.arc(mx - 0.48 * u, mY + 2.68 * u, 0.34 * u, 0, Math.PI * 2);
+      ctx.arc(mx + 0.48 * u, mY + 2.68 * u, 0.34 * u, 0, Math.PI * 2);
+      ctx.fill();
+    } else if (mType === "clenchW") {
+      // Miệng cắn môi / nhăn nhó đặc trưng IMG_8289 hàng 3 & Momonga ăn vạ IMG_8292!
+      const cw = 2.25 * u;
+      ctx.beginPath();
+      ctx.moveTo(mx - cw, mY + 0.52 * u);
+      ctx.quadraticCurveTo(mx - cw * 0.62, mY + 0.95 * u, mx - cw * 0.34, mY + 0.32 * u);
+      ctx.quadraticCurveTo(mx, mY - 0.36 * u, mx + cw * 0.34, mY + 0.32 * u);
+      ctx.quadraticCurveTo(mx + cw * 0.62, mY + 0.95 * u, mx + cw, mY + 0.52 * u);
+      ctx.stroke();
+      ctx.lineWidth = lwThin;
+      ctx.beginPath();
+      ctx.moveTo(mx - 0.62 * u, cy + yOff);
+      ctx.quadraticCurveTo(mx, cy + 0.30 * u + yOff, mx + 0.62 * u, cy + yOff);
+      ctx.stroke();
+    } else if (mType === "smirk") {
+      // Miệng cười mỉm cong khóe láo kiểu Usagi IMG_8297 góc trên trái!
+      ctx.beginPath();
+      ctx.moveTo(mx - sp, mY - 0.14 * u);
+      ctx.quadraticCurveTo(mx - sp * 0.52, mY + 0.95 * u, mx, mY - 0.22 * u);
+      ctx.quadraticCurveTo(mx + sp * 0.52, mY + 0.95 * u, mx + sp, mY - 0.14 * u);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(mx + 0.28 * u, mY + 0.85 * u, 0.62 * u, -0.25 * Math.PI, 0.85 * Math.PI);
+      ctx.stroke();
+    } else if (mType === "o") {
+      ctx.beginPath();
+      ctx.ellipse(mx, mY + 0.58 * u, 1.12 * u, 1.35 * u, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    } else if (mType === "yawn") {
+      const yr = 0.72 + yawnOpen * 0.88;
+      ctx.beginPath();
+      ctx.ellipse(mx, mY + 0.58 * u, (1.02 + yawnOpen * 0.52) * u, yr * 1.42 * u, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    } else if (mType === "frown") {
+      const fw = 1.65 * u;
+      ctx.beginPath();
+      ctx.moveTo(mx - fw, mY + 0.72 * u);
+      ctx.quadraticCurveTo(mx, mY - 0.18 * u, mx + fw, mY + 0.72 * u);
+      ctx.stroke();
+    } else {
+      // Miệng ω chuẩn sprite gốc + nét cằm ︶ gọn gàng!
+      ctx.beginPath();
+      ctx.moveTo(mx - sp, mY - 0.12 * u);
+      ctx.quadraticCurveTo(mx - sp * 0.52, mY + 1.00 * u, mx, mY - 0.22 * u);
+      ctx.quadraticCurveTo(mx + sp * 0.52, mY + 1.00 * u, mx + sp, mY - 0.12 * u);
+      ctx.stroke();
+      ctx.fillStyle = ink;
+      ctx.beginPath();
+      ctx.arc(mx, mY - 0.45 * u, 0.46 * u, 0, Math.PI * 2);
+      ctx.fill();
+      if (mType !== "noChin") {
+        ctx.lineWidth = lwThin;
+        ctx.beginPath();
+        ctx.moveTo(mx - 0.68 * u, cy + yOff);
+        ctx.quadraticCurveTo(mx, cy + 0.34 * u + yOff, mx + 0.68 * u, cy + yOff);
+        ctx.stroke();
+      }
+    }
+    ctx.restore();
+  };
+
+  // Helper 7: Má hồng sống mũi /// cực dễ thương của Hachiware (IMG_8293 góc dưới trái!)
+  const drawNoseBlush = () => {
+    const ny = ey + eRy * 0.15;
+    ctx.save();
+    ctx.fillStyle = blush;
+    ctx.globalAlpha = 0.84;
+    ctx.beginPath();
+    ctx.ellipse(mx, ny, 2.0 * u, 1.35 * u, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = ink;
+    ctx.globalAlpha = 0.85;
+    ctx.lineWidth = 0.58 * u;
+    [-0.78, 0, 0.78].forEach((ox) => {
+      ctx.beginPath();
+      ctx.moveTo(mx + ox * u + 0.20 * u, ny - 0.55 * u);
+      ctx.lineTo(mx + ox * u - 0.20 * u, ny + 0.52 * u);
+      ctx.stroke();
+    });
+    ctx.restore();
+  };
+
+  // Helper 8: Đổ nước mắt kiểu Nagano (fountain ngang 2 bên hoặc thác dọc chảy dài — IMG_8289!)
+  const drawNaganoTearFountain = (mode = "splash") => {
+    ctx.save();
+    ctx.fillStyle = tearFill;
+    ctx.strokeStyle = ink;
+    ctx.lineWidth = 0.72 * u;
+    const pulse = Math.sin(clk * 14) * 0.22 * u;
+    [lx, rx].forEach((ex, idx) => {
+      const s = idx === 0 ? -1 : 1;
+      if (mode === "splash") {
+        // Phun 2 tia nước mắt hình giọt cong văng mạnh sang 2 bên (IMG_8289 hàng trên giữa!)
+        ctx.beginPath();
+        ctx.moveTo(ex + s * eRx * 0.45, ey + eRy * 0.35);
+        ctx.quadraticCurveTo(ex + s * (eRx * 1.9 + pulse), ey + eRy * 0.30, ex + s * (eRx * 2.35 + pulse), ey + eRy * 1.55);
+        ctx.quadraticCurveTo(ex + s * (eRx * 1.75 + pulse), ey + eRy * 1.95, ex + s * (eRx * 1.35 + pulse), ey + eRy * 1.25);
+        ctx.quadraticCurveTo(ex + s * (eRx * 1.15 + pulse), ey + eRy * 2.10, ex + s * (eRx * 0.75), ey + eRy * 1.45);
+        ctx.quadraticCurveTo(ex + s * eRx * 0.35, ey + eRy * 0.85, ex + s * eRx * 0.45, ey + eRy * 0.35);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+      } else if (mode === "puddle") {
+        // Vũng nước mắt mếu máo đọng sát mí dưới (đúng Nendoroid IMG_8285 cầm Sasumata!)
+        ctx.beginPath();
+        ctx.moveTo(ex - eRx * 0.88, ey + eRy * 0.25);
+        ctx.quadraticCurveTo(ex - eRx * 0.65, ey + eRy * 1.45 + pulse * 0.5, ex - eRx * 0.15, ey + eRy * 0.95);
+        ctx.quadraticCurveTo(ex + eRx * 0.25, ey + eRy * 1.52 - pulse * 0.5, ex + eRx * 0.88, ey + eRy * 0.30);
+        ctx.quadraticCurveTo(ex, ey + eRy * 0.65, ex - eRx * 0.88, ey + eRy * 0.25);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+      } else {
+        // Hai dòng thác nước mắt chảy dọc thẳng xuống (IMG_8289 hàng 2 phải — cho Hachiware hết tiền!)
+        const tx = ex + s * eRx * 0.35;
+        ctx.beginPath();
+        ctx.moveTo(tx - 0.52 * u, ey + eRy * 0.45);
+        ctx.lineTo(tx - 0.72 * u, ey + eRy * 2.75 + pulse);
+        ctx.quadraticCurveTo(tx, ey + eRy * 3.25 + pulse, tx + 0.72 * u, ey + eRy * 2.75 + pulse);
+        ctx.lineTo(tx + 0.52 * u, ey + eRy * 0.45);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+      }
+    });
+    ctx.restore();
+  };
+
+  // ==========================================================================
+  // BẢNG BIỂU CẢM CHUẨN TỪNG NHÂN VẬT THEO ĐÚNG NGUYÊN TÁC NAGANO
+  // ==========================================================================
+
+  if (expr === "blink") {
+    drawDefaultBrows(0.25 * u);
+    ctx.lineWidth = lwMain;
+    [lx, rx].forEach((ex) => {
+      ctx.beginPath();
+      ctx.moveTo(ex - eRx * 0.85, ey + 0.05 * u);
+      ctx.quadraticCurveTo(ex, ey + eRy * 0.36, ex + eRx * 0.85, ey + 0.05 * u);
+      ctx.stroke();
+    });
+    drawNaganoMouth("w");
+  } else if (expr === "pet") {
+    // Xoa đầu: mắt nhắm cong mềm mãn nguyện (IMG_8287 trên trái / IMG_8289 hàng 4 phải) + miệng ω dễ thương!
+    drawDefaultBrows(-0.2 * u);
+    drawNaganoSmileEyes(false);
+    drawNaganoMouth("w");
+  } else if (expr === "sleep") {
+    drawDefaultBrows(0.32 * u);
+    ctx.lineWidth = lwMain;
+    [lx, rx].forEach((ex) => {
+      ctx.beginPath();
+      ctx.moveTo(ex - eRx * 0.85, ey + 0.1 * u);
+      ctx.quadraticCurveTo(ex, ey + eRy * 0.58, ex + eRx * 0.85, ey + 0.1 * u);
+      ctx.stroke();
+    });
+    drawNaganoMouth("w", 0.2 * u);
+    const bubR = (1.35 + (Math.sin(clk * 2.4) * 0.5 + 0.5) * 1.4) * u;
+    ctx.fillStyle = "rgba(182, 232, 255, 0.60)";
+    ctx.strokeStyle = ink;
+    ctx.lineWidth = lwThin;
+    ctx.beginPath();
+    ctx.arc(mx + 2.4 * u, my + 0.35 * u, bubR, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = "rgba(255, 255, 255, 0.88)";
+    ctx.beginPath();
+    ctx.arc(mx + 2.4 * u - bubR * 0.28, my + 0.35 * u - bubR * 0.28, bubR * 0.28, 0, Math.PI * 2);
+    ctx.fill();
+  } else if (expr === "happy" || expr === "dance") {
+    if (isUsagi) {
+      // Usagi (IMG_8297/8298): lúc vui vẫn mở mắt tròn tinh nghịch + miệng mở U cười to!
+      drawDefaultBrows(-0.22 * u);
+      drawNaganoEye(lx, ey, 1.0, 1.0, false);
+      drawNaganoEye(rx, ey, 1.0, 1.0, false);
+      drawNaganoMouth("openSmile");
+    } else {
+      // Chiikawa / Hachiware / Momonga: mắt cười cong nông ấm áp (IMG_8284 & IMG_8293) + miệng mở U!
+      drawDefaultBrows(-0.30 * u);
+      drawNaganoSmileEyes(false);
+      drawNaganoMouth("openSmile");
+    }
+  } else if (expr === "love") {
+    // Biểu cảm CẢM ĐỘNG CƯỜI RƯNG RƯNG đặc sản Nagano (IMG_8287 góc dưới phải & thú bông IMG_8286)!
+    drawDefaultBrows(-0.22 * u);
+    drawNaganoSmileEyes(true);
+    drawNaganoMouth("openSmile");
+  } else if (expr === "cry") {
+    // Biểu cảm KHÓC ÒA PHUN NƯỚC MẮT kinh điển của Nagano (IMG_8289)!
+    drawNaganoWavyBrows(true);
+    drawNaganoEye(lx, ey, 1.02, 1.04, true);
+    drawNaganoEye(rx, ey, 1.02, 1.04, true);
+    drawNaganoTearFountain(isHachi ? "waterfall" : "splash");
+    drawNaganoMouth("wailBox");
+  } else if (expr === "scared") {
+    // Biểu cảm SỢ RUN CẦM SASUMATA y hệt 100% Nendoroid IMG_8285: mày ~ ~ + || + vũng lệ đọng mí dưới + miệng hộp run + 2 chấm cằm ..!
+    drawNaganoWavyBrows(true);
+    drawNaganoEye(lx, ey, 1.02, 1.04, true);
+    drawNaganoEye(rx, ey, 1.02, 1.04, true);
+    drawNaganoTearFountain("puddle");
+    drawNaganoMouth("wailBox");
+  } else if (expr === "brave") {
+    // Chiikawa lấy can đảm / cầm gậy vui vẻ (IMG_8287 dưới trái & IMG_8289 hàng 3 phải): mày thẳng xếch nhẹ + mắt sáng + miệng cười mở!
+    drawNaganoFirmBrows(false);
+    drawNaganoEye(lx, ey, 1.02, 1.04, false);
+    drawNaganoEye(rx, ey, 1.02, 1.04, false);
+    drawNaganoMouth("openSmile");
+  } else if (expr === "sparkle") {
+    // Phấn khích long lanh (KHÔNG nhét sao vào con ngươi — vẽ sao 4 cánh nhỏ nổi ngoài 2 bên má chuẩn phong cách gốc!)
+    drawDefaultBrows(-0.25 * u);
+    drawNaganoEye(lx, ey, 1.04, 1.06, false);
+    drawNaganoEye(rx, ey, 1.04, 1.06, false);
+    drawNaganoMouth("openSmile");
+    if (typeof drawNoriSparkle === "function") {
+      drawNoriSparkle(ctx, dx + dw * 0.08, dy + dh * 0.34, 2.2 * u, 0.92);
+      drawNoriSparkle(ctx, dx + dw * 0.92, dy + dh * 0.30, 1.8 * u, 0.88);
+    }
+  } else if (expr === "cuteBeg") {
+    // MOMONGA LÀM NŨNG ("Khen ta đi!" — IMG_8292 hàng 3 cột 2 & hàng 4 cột 3):
+    // Mắt cười dịu mềm hoặc mắt bầu long lanh + mày cong dễ thương + miệng mở nhỏ đáng yêu + tia sao bên ngoài!
+    const softClosed = Math.sin(clk * 2.2) > 0.15;
+    if (softClosed) {
+      drawNaganoSmileEyes(false);
+    } else {
+      drawNaganoEye(lx, ey, 1.06, 1.08, true);
+      drawNaganoEye(rx, ey, 1.06, 1.08, true);
+    }
+    ctx.lineWidth = lwThin;
+    ctx.beginPath();
+    ctx.moveTo(lx - 1.0 * u, by - 0.1 * u);
+    ctx.quadraticCurveTo(lx, by - 0.65 * u, lx + 0.95 * u, by - 0.15 * u);
+    ctx.moveTo(rx - 0.95 * u, by - 0.15 * u);
+    ctx.quadraticCurveTo(rx, by - 0.65 * u, rx + 1.0 * u, by - 0.1 * u);
+    ctx.stroke();
+    drawNaganoMouth("openSmile");
+    if (typeof drawNoriSparkle === "function") {
+      drawNoriSparkle(ctx, dx + dw * 0.06, dy + dh * 0.36, 2.1 * u, 0.9);
+      drawNoriSparkle(ctx, dx + dw * 0.80, dy + dh * 0.24, 1.9 * u, 0.9);
+    }
+  } else if (expr === "tantrum") {
+    // MOMONGA ĂN VẠ ĐÚNG 100% IMG_8292 (hàng 2 cột 2, hàng 4 cột 1 & thú bông góc dưới phải!):
+    // Mắt bầu dẹt nằm ngang chứa đầy nước mắt rưng rưng + 2 vệt lệ tràn xuống má + mày nhíu xếch + miệng nhăn ziczac!
+    drawNaganoFirmBrows(false);
+    [lx, rx].forEach((ex, idx) => {
+      const s = idx === 0 ? -1 : 1;
+      // Mí mắt bẹp ngang chứa nước mắt trong suốt
+      ctx.fillStyle = "#FFFFFF";
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = lwMain;
+      ctx.beginPath();
+      ctx.ellipse(ex, ey + 0.15 * u, eRx * 1.02, eRy * 0.62, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      // Tròng mắt nâu nhỏ nằm trên mặt nước mắt
+      ctx.fillStyle = ink;
+      ctx.beginPath();
+      ctx.ellipse(ex, ey + 0.05 * u, eRx * 0.54, eRy * 0.36, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#FFFFFF";
+      ctx.beginPath();
+      ctx.ellipse(ex, ey - 0.08 * u, eRx * 0.26, eRy * 0.16, 0, 0, Math.PI * 2);
+      ctx.fill();
+      // Dòng nước mắt xanh chảy tràn từ khóe mắt xuống sát má hồng
+      ctx.fillStyle = tearFill;
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = lwThin;
+      ctx.beginPath();
+      ctx.moveTo(ex + s * eRx * 0.35, ey + eRy * 0.52);
+      ctx.quadraticCurveTo(ex + s * eRx * 0.65, ey + eRy * 1.48, ex + s * eRx * 0.22, ey + eRy * 1.62);
+      ctx.quadraticCurveTo(ex - s * eRx * 0.12, ey + eRy * 1.42, ex + s * eRx * 0.05, ey + eRy * 0.56);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+    });
+    drawNaganoMouth("clenchW");
+  } else if (expr === "pout" || expr === "frugal") {
+    // Biểu cảm CẮN MÔI CỐ GẮNG / NHĂN NHÓ đúng IMG_8289 hàng 3 giữa (mày \ / + || + mắt rưng rưng + miệng cắn môi nhăn)!
+    drawNaganoFirmBrows(true);
+    drawNaganoEye(lx, ey, 1.0, 1.0, true);
+    drawNaganoEye(rx, ey, 1.0, 1.0, true);
+    drawNaganoTearFountain("puddle");
+    drawNaganoMouth("clenchW");
+  } else if (expr === "gasp" || expr === "curious") {
+    drawDefaultBrows(-0.35 * u);
+    drawNaganoEye(lx, ey, 1.04, 1.06, false);
+    drawNaganoEye(rx, ey, 1.04, 1.06, false);
+    drawNaganoMouth("o");
+  } else if (expr === "blep") {
+    if (isUsagi) {
+      // Usagi lém lỉnh (IMG_8297 trên trái): mắt mở sáng + miệng cười mỉm cong khóe!
+      drawDefaultBrows();
+      drawNaganoEye(lx, ey, 1.0, 1.0, false);
+      drawNaganoEye(rx, ey, 1.0, 1.0, false);
+      drawNaganoMouth("smirk");
+    } else if (isMomo) {
+      // Momonga dỗi hờn liếc mắt (IMG_8290 hàng 1 cột 2): mí mắt ngang nửa kín + miệng nhỏ xíu!
+      drawDefaultBrows(0.2 * u);
+      [lx, rx].forEach((ex) => {
+        drawNaganoEye(ex, ey + 0.18 * u, 0.96, 0.85, false);
+        ctx.fillStyle = meta.fur;
+        ctx.fillRect(ex - eRx * 1.05, ey - eRy * 0.95, eRx * 2.1, eRy * 0.72);
+        ctx.strokeStyle = ink;
+        ctx.lineWidth = lwMain;
+        ctx.beginPath();
+        ctx.moveTo(ex - eRx * 0.95, ey - eRy * 0.22);
+        ctx.lineTo(ex + eRx * 0.95, ey - eRy * 0.22);
+        ctx.stroke();
+      });
+      drawNaganoMouth("w");
+    } else {
+      // Chiikawa / Hachiware nháy mắt 1 bên + cười mở cực xinh!
+      drawDefaultBrows(-0.15 * u);
+      ctx.lineWidth = lwMain;
+      ctx.beginPath();
+      ctx.moveTo(lx - eRx * 0.85, ey + eRy * 0.10);
+      ctx.quadraticCurveTo(lx, ey - eRy * 0.34, lx + eRx * 0.85, ey + eRy * 0.10);
+      ctx.stroke();
+      drawNaganoEye(rx, ey, 1.0, 1.0, false);
+      drawNaganoMouth("openSmile");
+    }
+  } else if (expr === "focusBlep") {
+    // Hachiware tập trung / ngại ngùng đáng yêu (IMG_8293 góc dưới trái: má hồng sống mũi /// giữa 2 mắt!)
+    drawDefaultBrows();
+    drawNaganoEye(lx, ey, 1.0, 1.0, false);
+    drawNaganoEye(rx, ey, 1.0, 1.0, false);
+    drawNoseBlush();
+    drawNaganoMouth("w");
+  } else if (expr === "chew") {
+    drawDefaultBrows();
+    drawNaganoEye(lx, ey, 0.98, 0.98, false);
+    drawNaganoEye(rx, ey, 0.98, 0.98, false);
+    const chY = Math.sin(clk * 14) * 0.42 * u;
+    drawNaganoMouth("w", chY);
+  } else if (expr === "read") {
+    drawDefaultBrows(0.25 * u);
+    drawNaganoEye(lx, ey + 0.42 * u, 0.96, 0.92, false);
+    drawNaganoEye(rx, ey + 0.42 * u, 0.96, 0.92, false);
+    drawNaganoMouth("w", 0.20 * u);
+  } else if (expr === "question") {
+    drawDefaultBrows(-0.25 * u);
+    drawNaganoEye(lx, ey, 1.0, 1.0, false);
+    drawNaganoEye(rx, ey, 1.0, 1.0, false);
+    drawNaganoMouth("w");
+  } else if (expr === "usagiGrin") {
+    // Usagi hét "Yaha! / Una!" (IMG_8297 trên phải & dưới trái): mắt tròn mở tỉnh bơ + miệng cười U hồng đặc trưng!
+    drawDefaultBrows(-0.22 * u);
+    drawNaganoEye(lx, ey, 1.02, 1.02, false);
+    drawNaganoEye(rx, ey, 1.02, 1.02, false);
+    drawNaganoMouth("openSmile");
+  } else if (expr === "strain") {
+    // Gồng kéo/đẩy: mắt nhắm căng gọn + miệng cắn môi nhăn chuẩn Nagano + giọt mồ hôi!
+    drawNaganoFirmBrows(false);
+    ctx.lineWidth = lwMain;
+    ctx.beginPath();
+    ctx.moveTo(lx - eRx * 0.72, ey - eRy * 0.48);
+    ctx.lineTo(lx + eRx * 0.52, ey);
+    ctx.lineTo(lx - eRx * 0.72, ey + eRy * 0.48);
+    ctx.moveTo(rx + eRx * 0.72, ey - eRy * 0.48);
+    ctx.lineTo(rx - eRx * 0.52, ey);
+    ctx.lineTo(rx + eRx * 0.72, ey + eRy * 0.48);
+    ctx.stroke();
+    drawNaganoMouth("clenchW");
+    const sx = sweatSide < 0 ? lx - eRx * 1.85 : rx + eRx * 1.85;
+    const sy = ey - eRy * 1.2 + ((clk * 4.5) % 2.0) * u;
+    ctx.fillStyle = tearFill;
+    ctx.strokeStyle = ink;
+    ctx.lineWidth = lwThin;
+    ctx.beginPath();
+    ctx.moveTo(sx, sy - 1.4 * u);
+    ctx.quadraticCurveTo(sx - 1.1 * u, sy + 0.5 * u, sx, sy + 1.2 * u);
+    ctx.quadraticCurveTo(sx + 1.1 * u, sy + 0.5 * u, sx, sy - 1.4 * u);
+    ctx.fill();
+    ctx.stroke();
+  } else if (expr === "tired") {
+    // Mệt buồn ngủ / ngáp (mắt lim dim cong dịu + giọt nước mắt ngáp nhỏ ở khóe mắt + miệng ngáp 'o' — KHÔNG sọc trán anime!)
+    drawNaganoWavyBrows(false);
+    ctx.lineWidth = lwMain;
+    [lx, rx].forEach((ex, idx) => {
+      const s = idx === 0 ? -1 : 1;
+      ctx.beginPath();
+      ctx.moveTo(ex - eRx * 0.85, ey + 0.1 * u);
+      ctx.quadraticCurveTo(ex, ey + eRy * 0.52, ex + eRx * 0.85, ey + 0.1 * u);
+      ctx.stroke();
+      if (yawnOpen > 0.35) {
+        const tx = ex + s * eRx * 0.62;
+        ctx.fillStyle = tearFill;
+        ctx.lineWidth = lwThin;
+        ctx.beginPath();
+        ctx.moveTo(tx - 0.48 * u, ey + eRy * 0.25);
+        ctx.quadraticCurveTo(tx, ey + eRy * 1.15, tx + 0.48 * u, ey + eRy * 0.25);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        ctx.lineWidth = lwMain;
+      }
+    });
+    drawNaganoMouth("yawn");
+  } else if (expr === "dizzy") {
+    ctx.strokeStyle = ink;
+    if (dizzyShake) {
+      ctx.lineWidth = lwMain;
+      ctx.beginPath();
+      ctx.moveTo(lx - eRx * 0.72, ey - eRy * 0.48);
+      ctx.lineTo(lx + eRx * 0.52, ey);
+      ctx.lineTo(lx - eRx * 0.72, ey + eRy * 0.48);
+      ctx.moveTo(rx + eRx * 0.72, ey - eRy * 0.48);
+      ctx.lineTo(rx - eRx * 0.52, ey);
+      ctx.lineTo(rx + eRx * 0.72, ey + eRy * 0.48);
+      ctx.stroke();
+    } else {
+      const spinA = clk * 12;
+      [lx, rx].forEach((ex, idx) => {
+        ctx.save();
+        ctx.translate(ex, ey);
+        ctx.rotate(idx === 0 ? spinA : -spinA);
+        ctx.lineWidth = lwBrow;
+        ctx.beginPath();
+        const maxR = Math.min(eRx, eRy) * 0.88;
+        for (let a = 0; a <= Math.PI * 3.0; a += 0.36) {
+          const rr = 0.20 * u + (a / (Math.PI * 3.0)) * maxR;
+          const px = Math.cos(a) * rr;
+          const py = Math.sin(a) * rr;
+          if (a === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+        ctx.restore();
+      });
+    }
+    drawNaganoMouth("clenchW");
+  } else {
+    drawDefaultBrows();
+    drawNaganoEye(lx, ey, 1.0, 1.0, false);
+    drawNaganoEye(rx, ey, 1.0, 1.0, false);
+    drawNaganoMouth("w");
+  }
+  ctx.restore();
+}
+
+function drawChiikawaSprite(ctx, charId = "chiikawa", opts = {}) {
+  const key = CHIIKAWA_SPRITE_META[charId] ? charId : "chiikawa";
+  const meta = CHIIKAWA_SPRITE_META[key];
+  const expr = opts.expr || "normal";
+  const useBlank = expr !== "normal";
+  const blankImg = CHIIKAWA_BLANK_IMGS[key];
+  const origImg = CHIIKAWA_SPRITE_IMGS[key];
+  const img = (useBlank && blankImg && blankImg.complete && blankImg.naturalWidth) ? blankImg : origImg;
+  if (!img || !img.complete || !img.naturalWidth) return false;
+
+  const targetBodyW = opts.targetBodyW ?? 34.5;
+  const yOffset = opts.yOffset ?? 1.4;
+  const flipX = Boolean(opts.flipX);
+  const alpha = opts.alpha ?? 1;
+  const sc = targetBodyW / meta.bodyW;
+  const dw = meta.w * sc;
+  const dh = meta.h * sc;
+  const dx = -dw * meta.anchorX;
+  const dy = -dh + yOffset;
+
+  ctx.save();
+  if (alpha < 1) ctx.globalAlpha = alpha;
+  if (flipX) ctx.scale(-1, 1);
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = "high";
+  ctx.drawImage(img, dx, dy, dw, dh);
+  if (useBlank && img === blankImg) {
+    if (!drawChiikawaFaceDecal(ctx, key, expr, dx, dy, dw, dh, opts.clock ?? 0)) {
+      drawChiikawaSpriteExpr(ctx, key, meta, dx, dy, dw, dh, opts);
+    }
   }
   ctx.restore();
   return true;
@@ -10800,4 +11531,4 @@ resizeCatCanvas();
 nori.x = getGroupCenterX(filters.bookGroup || "all");
 nori.targetX = nori.x;
 ensureCatLoop();
-/* tusach-nori-v118 */
+/* tusach-nori-v119 */
