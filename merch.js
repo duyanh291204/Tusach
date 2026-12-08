@@ -1177,65 +1177,87 @@ function drawLotrAtmosphereOverlay(ctx, w, h, baseKey) {
 }
 
 function drawChiikawaAtmosphereOverlay(ctx, w, h, baseKey) {
-  const cx = w * 0.5;
-  const fh = Math.round(Math.max(54, Math.min(64, h * 0.135)));
-  const fy = h - fh;
   const t = cabDust.clock;
   const isCkDark = baseKey === "dark" || baseKey === "mid";
   const sp = getLotrExtraFxSprites();
+  const isWide = w >= 540;
+
+  // Map normalized image coords (1280x720) -> visible stage coords matching object-fit: cover; object-position: center 56%
+  const imgRatio = 16 / 9;
+  const stageRatio = w / Math.max(1, h);
+  let drawW = w, drawH = h, offX = 0, offY = 0;
+  if (stageRatio > imgRatio) {
+    drawW = w;
+    drawH = w / imgRatio;
+    offY = (h - drawH) * 0.56;
+  } else {
+    drawH = h;
+    drawW = h * imgRatio;
+    offX = (w - drawW) * 0.5;
+  }
+  const mapPt = (nx, ny) => [offX + nx * drawW, offY + ny * drawH];
 
   ctx.save();
   ctx.globalCompositeOperation = "screen";
   if (isCkDark) {
-    // Hachiware: ánh đèn ấm cửa hang & đèn lồng cắm trại thở cực dịu + mặt suối lấp lánh
-    const pulse = 0.5 + 0.5 * Math.sin(t * 1.9);
-    const hx = Math.max(82, Math.min(w * 0.21, 195));
-    const rcx = w - Math.max(76, Math.min(w * 0.19, 178));
-    ctx.globalAlpha = 0.20 + pulse * 0.16;
-    ctx.drawImage(sp.mdFireGlow, hx - 58, fy - 62, 116, 86);
-    ctx.globalAlpha = 0.18 + (1 - pulse) * 0.14;
-    ctx.drawImage(sp.mdFireGlow, rcx - 56, fy - 68, 92, 82);
-    for (let i = 0; i < 6; i++) {
-      const tw = Math.max(0, Math.sin(t * (1.7 + (i % 3) * 0.6) + i * 2.1));
-      if (tw < 0.25) continue;
-      const gx = w * (0.58 + (i % 3) * 0.05) + Math.sin(t * 0.8 + i) * 3;
-      const gy = fy - 48 + i * 8;
-      ctx.globalAlpha = tw * 0.55;
-      ctx.strokeStyle = "#E6F4FF";
-      ctx.lineWidth = 1.0;
-      ctx.beginPath(); ctx.moveTo(gx - 5, gy); ctx.lineTo(gx + 5, gy); ctx.stroke();
+    // Hachiware đêm sao (chiikawa-bg-dark.webp): đèn lồng hiên + cửa sổ thở ấm áp + ánh trăng dịu
+    const pulse = 0.5 + 0.5 * Math.sin(t * 2.0);
+    const [lx, ly] = mapPt(0.321, 0.368);
+    const [wx, wy] = mapPt(0.172, 0.418);
+    const [mx, my] = mapPt(0.72, 0.17);
+    if (lx > -40 && lx < w + 40) {
+      ctx.globalAlpha = 0.22 + pulse * 0.18;
+      ctx.drawImage(sp.mdFireGlow, lx - 56, ly - 56, 112, 112);
+    }
+    if (wx > -40 && wx < w + 40) {
+      ctx.globalAlpha = 0.14 + (1 - pulse) * 0.12;
+      ctx.drawImage(sp.mdFireGlow, wx - 48, wy - 48, 96, 96);
+    }
+    if (mx > -40 && mx < w + 40) {
+      ctx.globalAlpha = 0.14 + pulse * 0.08;
+      ctx.drawImage(sp.rvMist, mx - 54, my - 54, 108, 108);
     }
   } else if (baseKey === "sand") {
-    // Usagi: đèn lồng quán Ramen 郎 thở ấm áp + ánh hoàng hôn mật ong dịu
-    const pulse = 0.5 + 0.5 * Math.sin(t * 2.1);
-    ctx.globalAlpha = 0.16 + pulse * 0.14;
-    ctx.drawImage(sp.mdFireGlow, w * 0.52 - 42, fy * 0.79 - 46, 84, 72);
-    ctx.globalAlpha = 0.14 + (1 - pulse) * 0.10;
-    ctx.drawImage(sp.mtBeam, w * 0.27 - 58, 0, 128, fy * 0.94);
-  } else if (baseKey === "ice") {
-    // Momonga: sóng nước lấp lánh dọc dòng suối pha lê từ chân thác ra tận sàn tủ + ánh đèn đá Toro
-    const pulse = 0.5 + 0.5 * Math.sin(t * 1.8);
+    // Usagi Tiệm bánh & Tháp Pancake (chiikawa-bg-sand.webp): nắng vàng mật ong thở dịu trên tháp bánh
+    const pulse = 0.5 + 0.5 * Math.sin(t * 1.7);
+    const [px, py] = mapPt(0.75, 0.58);
     ctx.globalAlpha = 0.14 + pulse * 0.10;
-    ctx.drawImage(sp.mdFireGlow, w * 0.69 - 24, fy * 0.79 - 32, 48, 44);
-    for (let i = 0; i < 8; i++) {
-      const tw = Math.max(0, Math.sin(t * (1.8 + (i % 3) * 0.55) + i * 1.7));
-      if (tw < 0.26) continue;
-      const frac = i / 7;
-      const gx = w * (0.43 + frac * 0.08) + Math.sin(t * 0.9 + i * 2.1) * 8;
-      const gy = fy * 0.84 + frac * (fh + fy * 0.12);
-      ctx.globalAlpha = tw * 0.68;
+    ctx.drawImage(sp.mtBeam, w * 0.52 - 72, 0, isWide ? 180 : 120, h * 0.88);
+    if (px > -30 && px < w + 30) {
+      ctx.globalAlpha = 0.12 + (1 - pulse) * 0.10;
+      ctx.drawImage(sp.mdFireGlow, px - 52, py - 46, 104, 92);
+    }
+  } else if (baseKey === "ice") {
+    // Momonga Thác nước & Suối trong (chiikawa-bg-ice.webp): hơi sương thác & tia nắng lấp lánh trên mặt suối
+    const pulse = 0.5 + 0.5 * Math.sin(t * 1.8);
+    const [wx, wy] = mapPt(0.22, 0.72);
+    if (wx > -50 && wx < w + 50) {
+      ctx.globalAlpha = 0.22 + pulse * 0.14;
+      ctx.drawImage(sp.rvMist, wx - 56, wy - 36, 112, 72);
+    }
+    const glints = [[0.24, 0.78], [0.29, 0.83], [0.36, 0.91], [0.46, 0.94], [0.54, 0.96], [0.20, 0.72]];
+    for (let i = 0; i < glints.length; i++) {
+      const tw = Math.max(0, Math.sin(t * (2.1 + (i % 3) * 0.6) + i * 1.9));
+      if (tw < 0.25) continue;
+      const [gx, gy] = mapPt(glints[i][0], glints[i][1]);
+      if (gx < 4 || gx > w - 4 || gy < 4 || gy > h - 4) continue;
+      ctx.globalAlpha = tw * 0.78;
       ctx.strokeStyle = "#FFFFFF";
-      ctx.lineWidth = 1.05;
-      ctx.beginPath(); ctx.moveTo(gx - 6, gy); ctx.lineTo(gx + 6, gy); ctx.stroke();
+      ctx.lineWidth = 1.15;
+      ctx.beginPath(); ctx.moveTo(gx - 5.5, gy); ctx.lineTo(gx + 5.5, gy); ctx.stroke();
     }
   } else {
-    // Chiikawa: tia nắng sớm thở dịu trên đồng cỏ & ánh cửa sổ ấm nhà sữa chua
-    const pulse = 0.5 + 0.5 * Math.sin(t * 1.6);
-    ctx.globalAlpha = 0.16 + pulse * 0.12;
-    ctx.drawImage(sp.mtBeam, w * 0.56 - 68, 0, 136, fy * 0.94);
-    const hx = Math.max(78, Math.min(w * 0.20, 186));
-    ctx.globalAlpha = 0.12 + (1 - pulse) * 0.10;
-    ctx.drawImage(sp.mdFireGlow, hx - 22, fy - 42, 68, 54);
+    // Chiikawa Quán Ramen 郎 (chiikawa-bg-light.webp): ánh sáng dịu ở 2 đèn lồng đỏ & nắng đồng cỏ
+    const pulse = 0.5 + 0.5 * Math.sin(t * 2.1);
+    [[0.098, 0.45], [0.428, 0.445]].forEach(([nx, ny], idx) => {
+      const [lx, ly] = mapPt(nx, ny);
+      if (lx > -30 && lx < w + 30) {
+        ctx.globalAlpha = 0.16 + (idx === 0 ? pulse : 1 - pulse) * 0.12;
+        ctx.drawImage(sp.mdFireGlow, lx - 38, ly - 38, 76, 76);
+      }
+    });
+    ctx.globalAlpha = 0.11 + pulse * 0.08;
+    ctx.drawImage(sp.mtBeam, w * 0.62 - 64, 0, isWide ? 160 : 110, h * 0.86);
   }
   ctx.restore();
 }

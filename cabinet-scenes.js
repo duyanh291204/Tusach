@@ -5878,6 +5878,18 @@ function buildCabinetStaticBgUrl(themeId, stageW, stageH, surfaceId) {
   return _storeCabinetBgCache(cacheKey, c);
 }
 
+const CHIIKAWA_CABINET_BG_MAP = {
+  light: "./chiikawa-bg-light.webp?v=141",
+  sand: "./chiikawa-bg-sand.webp?v=141",
+  ice: "./chiikawa-bg-ice.webp?v=141",
+  dark: "./chiikawa-bg-dark.webp?v=141",
+  midnight: "./chiikawa-bg-dark.webp?v=141",
+};
+
+function getChiikawaCabinetBgUrl(themeId) {
+  return CHIIKAWA_CABINET_BG_MAP[themeId] || CHIIKAWA_CABINET_BG_MAP.light;
+}
+
 function refreshCabinetStaticBg() {
   const img = document.getElementById("cabinetStaticBg");
   if (!img) return;
@@ -5887,6 +5899,37 @@ function refreshCabinetStaticBg() {
   const sh = (rect && rect.height >= 120) ? rect.height : (stage ? stage.clientHeight : 0);
   const themeId = document.documentElement.getAttribute("data-theme") || state.theme || "light";
   const surfId = (typeof getUiSurfaceId === "function" ? getUiSurfaceId() : (document.documentElement.getAttribute("data-surface") || "classic"));
+
+  if (surfId === "chiikawa") {
+    const assetUrl = getChiikawaCabinetBgUrl(themeId);
+    const sig = `chiikawa_webp_${themeId}_v141`;
+    if (img.dataset.bgSig === sig && img.getAttribute("src")) return;
+    img.dataset.bgSig = sig;
+    img.onerror = () => {
+      img.onerror = null;
+      img.style.opacity = "1";
+      img.src = buildCabinetStaticBgUrl(themeId, sw, sh, surfId);
+    };
+    const hadSrc = Boolean(img.getAttribute("src"));
+    if (hadSrc) {
+      img.style.opacity = "0";
+      img.onload = () => {
+        img.onload = null;
+        img.style.opacity = "1";
+      };
+    } else {
+      img.style.opacity = "1";
+    }
+    img.src = assetUrl;
+    if (img.complete && img.naturalWidth > 0) {
+      img.style.opacity = "1";
+    }
+    return;
+  }
+
+  img.onerror = null;
+  img.onload = null;
+  img.style.opacity = "";
   const rawDpr = typeof window !== "undefined" ? (window.devicePixelRatio || 2) : 2;
   const bgDpr = Math.min(3, Math.max(2, Number(rawDpr) || 2)).toFixed(2);
   const { w, h } = getCabinetBgDims(sw, sh);
@@ -5895,4 +5938,4 @@ function refreshCabinetStaticBg() {
   img.dataset.bgSig = sig;
   img.src = buildCabinetStaticBgUrl(themeId, sw, sh, surfId);
 }
-/* tusach-cabinet-scenes-v140 */
+/* tusach-cabinet-scenes-v141 */
