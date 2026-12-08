@@ -1764,12 +1764,34 @@ function updateAndDrawCabinetCat(dt) {
       ? (cabCat.pounceMoteSide || -1) > 0
       : false;
     const _mYawn = _mExpr === "tired" ? Math.abs(Math.sin(cabCat.clock * 2.1)) * 0.72 : 0;
+    const _mArmMode = isWiping
+      ? "wipe"
+      : isPulling
+      ? "pullDoor"
+      : isGrabbing
+      ? "grab"
+      : isPouncing && pJump > 0.1
+      ? "pounce"
+      : isMomoCuteBeg
+      ? "cuteBeg"
+      : isMomoTantrum
+      ? "tantrum"
+      : (isOpening || isMomoJoy)
+      ? "celebrate"
+      : "";
     if (drawChiikawaSprite(ctx, "momonga", {
       targetBodyW: 34.5,
-      yOffset: 1.8,
+      yOffset: 1.4,
       flipX: _mFlip,
       expr: _mExpr,
       clock: cabCat.clock,
+      gait: cabCat.gait,
+      moveMix: isRunning ? 1 : (isPulling ? 0.65 : 0),
+      armMode: _mArmMode,
+      wipeSide: cabCat.wipeSide || 1,
+      wipeYOff: cabCat.wipeYOff || 0,
+      wipeT: cabCat.timer,
+      pounceSide: cabCat.pounceMoteSide || -1,
       yawnOpen: _mYawn,
       dizzyShake: isDizzyShake,
       sweatSide: -1,
@@ -4835,4 +4857,4 @@ async function openGiftItemForm(groupId, giftId = null) {
     });
   });
 }
-/* tusach-merch-v121 */
+/* tusach-merch-v122 */
