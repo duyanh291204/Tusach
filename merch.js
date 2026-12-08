@@ -1050,6 +1050,148 @@ function updateAndDrawArgonathLiveFx(ctx, w, h, stepDt) {
   ctx.restore();
 }
 
+function getLotrExtraFxSprites() {
+  if (cabDust._lotrExtraSprites) return cabDust._lotrExtraSprites;
+  const makeSoftGlow = (r, stops) => {
+    const sc = document.createElement("canvas");
+    sc.width = r * 2;
+    sc.height = r * 2;
+    const sctx = sc.getContext("2d");
+    const g = sctx.createRadialGradient(r, r, 1, r, r, r);
+    stops.forEach(([pos, col]) => g.addColorStop(pos, col));
+    sctx.fillStyle = g;
+    sctx.fillRect(0, 0, r * 2, r * 2);
+    return sc;
+  };
+  const makeBeam = (stops) => {
+    const sc = document.createElement("canvas");
+    sc.width = 160;
+    sc.height = 240;
+    const sctx = sc.getContext("2d");
+    const g = sctx.createLinearGradient(80, 0, 80, 240);
+    stops.forEach(([pos, col]) => g.addColorStop(pos, col));
+    sctx.fillStyle = g;
+    sctx.beginPath();
+    sctx.moveTo(64, 0); sctx.lineTo(96, 0); sctx.lineTo(154, 240); sctx.lineTo(6, 240);
+    sctx.closePath();
+    sctx.fill();
+    sctx.globalCompositeOperation = "destination-in";
+    const hg = sctx.createLinearGradient(0, 0, 160, 0);
+    hg.addColorStop(0, "rgba(0,0,0,0)");
+    hg.addColorStop(0.24, "rgba(0,0,0,0.85)");
+    hg.addColorStop(0.5, "rgba(0,0,0,1)");
+    hg.addColorStop(0.76, "rgba(0,0,0,0.85)");
+    hg.addColorStop(1, "rgba(0,0,0,0)");
+    sctx.fillStyle = hg;
+    sctx.fillRect(0, 0, 160, 240);
+    return sc;
+  };
+  cabDust._lotrExtraSprites = {
+    mtBeam: makeBeam([
+      [0, "rgba(255, 250, 232, 0)"],
+      [0.24, "rgba(255, 248, 224, 0.20)"],
+      [0.68, "rgba(220, 238, 255, 0.06)"],
+      [1, "rgba(220, 238, 255, 0)"],
+    ]),
+    rvMist: makeSoftGlow(64, [
+      [0, "rgba(218, 242, 255, 0.34)"],
+      [0.55, "rgba(148, 206, 255, 0.12)"],
+      [1, "rgba(148, 206, 255, 0)"],
+    ]),
+    mdFireGlow: makeSoftGlow(64, [
+      [0, "rgba(255, 226, 128, 0.42)"],
+      [0.38, "rgba(255, 108, 24, 0.24)"],
+      [0.75, "rgba(204, 42, 12, 0.08)"],
+      [1, "rgba(204, 42, 12, 0)"],
+    ]),
+    mdEyeBeam: makeBeam([
+      [0, "rgba(255, 184, 68, 0)"],
+      [0.18, "rgba(255, 164, 52, 0.26)"],
+      [0.62, "rgba(232, 78, 18, 0.09)"],
+      [1, "rgba(232, 78, 18, 0)"],
+    ]),
+  };
+  return cabDust._lotrExtraSprites;
+}
+
+function drawLotrAtmosphereOverlay(ctx, w, h, baseKey) {
+  const sp = getLotrExtraFxSprites();
+  const cx = w * 0.5;
+  const fh = Math.round(Math.max(54, Math.min(64, h * 0.135)));
+  const fy = h - fh;
+  const t = cabDust.clock;
+
+  ctx.save();
+  ctx.globalCompositeOperation = "screen";
+  if (baseKey === "ice") {
+    // Minas Tirith: tia nắng bình minh thở nhẹ + hào quang đài lửa hiệu Gondor nhấp nháy
+    const cycle = (t / 13.0) * Math.PI * 2;
+    [-0.12, 0.04].forEach((off, idx) => {
+      const pulse = 0.45 + 0.55 * Math.sin(cycle + idx * 2.3);
+      const rw = Math.min(w * 0.36, 170);
+      const dx = cx + w * off + Math.sin(cycle * 0.5 + idx) * 12;
+      ctx.globalAlpha = pulse * 0.72;
+      ctx.drawImage(sp.mtBeam, dx - rw * 0.5, 0, rw, fy * 0.96);
+    });
+    // Lửa hiệu Gondor lập lòe trên 2 đỉnh Bạch Sơn
+    [[w * 0.09, fy * 0.37], [w * 0.80, fy * 0.28]].forEach(([bx, by], idx) => {
+      const flk = 0.55 + 0.45 * Math.sin(t * 7.5 + idx * 2.1);
+      const sz = 28 + flk * 10;
+      ctx.globalAlpha = flk * 0.65;
+      ctx.drawImage(sp.mdFireGlow, bx - sz * 0.5, by - sz * 0.5, sz, sz);
+    });
+  } else if (baseKey === "mid") {
+    // Rivendell: sương thác Bruinen trôi chậm + ánh trăng lấp lánh trên mặt hồ
+    const drift1 = Math.sin(t * 0.38) * 12;
+    const drift2 = Math.cos(t * 0.32) * 10;
+    ctx.globalAlpha = 0.55;
+    ctx.drawImage(sp.rvMist, w * 0.35 - 70 + drift1, fy - 38, 140, 44);
+    ctx.drawImage(sp.rvMist, w * 0.65 - 70 - drift2, fy - 38, 140, 44);
+    ctx.globalAlpha = 0.42;
+    ctx.drawImage(sp.rvMist, cx - 110 + drift2 * 0.6, fy - 24, 220, 36);
+    // Đốm sáng phản chiếu lấp lánh trên hồ trăng Bruinen
+    for (let i = 0; i < 10; i++) {
+      const tw = Math.max(0, Math.sin(t * (1.8 + (i % 3) * 0.7) + i * 1.9));
+      if (tw < 0.2) continue;
+      const gx = cx + Math.sin(i * 2.4) * Math.min(w * 0.22, 110);
+      const gy = fy + 6 + ((i + 0.5) / 10) * (fh - 10);
+      ctx.globalAlpha = tw * 0.65;
+      ctx.strokeStyle = i % 3 === 0 ? "#FFE8A8" : "#E6F6FF";
+      ctx.lineWidth = 1.0;
+      ctx.beginPath();
+      ctx.moveTo(gx - 6, gy); ctx.lineTo(gx + 6, gy);
+      ctx.stroke();
+    }
+  } else if (baseKey === "dark") {
+    // Mordor: nhịp thở lửa của miệng Mount Doom, Con Mắt Sauron & tia quét chậm + rực lửa sàn dung nham
+    const firePulse = 0.55 + 0.45 * Math.sin(t * 2.4);
+    const mdX = w * 0.25, mdY = fy * 0.29;
+    const mdSz = 110 + firePulse * 24;
+    ctx.globalAlpha = 0.48 + firePulse * 0.34;
+    ctx.drawImage(sp.mdFireGlow, mdX - mdSz * 0.5, mdY - mdSz * 0.5, mdSz, mdSz);
+
+    const bdX = w * 0.76, eyeY = fy * 0.20 + 2;
+    const eyePulse = 0.55 + 0.45 * Math.sin(t * 1.9 + 1.2);
+    const eyeSz = 88 + eyePulse * 20;
+    ctx.globalAlpha = 0.42 + eyePulse * 0.36;
+    ctx.drawImage(sp.mdFireGlow, bdX - eyeSz * 0.5, eyeY - eyeSz * 0.5, eyeSz, eyeSz);
+
+    // Chùm tia quét chậm từ Con Mắt Sauron (chu kỳ ~11s)
+    ctx.save();
+    ctx.translate(bdX, eyeY);
+    ctx.rotate(0.46 + Math.sin(t * 0.55) * 0.22);
+    ctx.globalAlpha = 0.36 + eyePulse * 0.30;
+    ctx.drawImage(sp.mdEyeBeam, -72, 0, 144, fy * 0.92);
+    ctx.restore();
+
+    // Hơi nóng rực hắt lên từ mặt sàn dung nham ở giữa
+    const lavaSzW = Math.min(w * 0.62, 340);
+    ctx.globalAlpha = 0.28 + firePulse * 0.24;
+    ctx.drawImage(sp.mdFireGlow, cx - lavaSzW * 0.5, fy - 24, lavaSzW, fh + 32);
+  }
+  ctx.restore();
+}
+
 function updateAndDrawCabinetDust(dt) {
   if (!cabinetIsOpen) return;
   const canvas = cabDust.canvas;
@@ -1079,6 +1221,10 @@ function updateAndDrawCabinetDust(dt) {
   if (isLotrCab && baseKey === "light") {
     updateAndDrawArgonathLiveFx(ctx, cabDust.w, cabDust.h, stepDt);
     return;
+  }
+  // LOTR Minas Tirith / Rivendell / Mordor: phủ lớp ánh sáng & sương/lửa sống động 60fps trước khi vẽ hạt
+  if (isLotrCab) {
+    drawLotrAtmosphereOverlay(ctx, cabDust.w, cabDust.h, baseKey);
   }
 
   const spriteKey = isSciFiCab ? `scifi_${baseKey}` : isWizardCab ? `wizard_${baseKey}` : isLotrCab ? `lotr_${baseKey}` : isChiikawaCab ? `chiikawa_${baseKey}` : baseKey;
