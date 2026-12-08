@@ -3670,50 +3670,131 @@ function buildCabinetStaticBgUrl(themeId, stageW, stageH, surfaceId) {
       ctx.lineWidth = 1.3;
       ctx.stroke();
 
-      // NHÀ HANG ĐÁ ẤM CÚNG CỦA HACHIWARE bên trái + đèn lồng & đống lửa nhỏ phát sáng!
-      const hx = w * 0.21, hy = fy - 34;
+      // HANG ĐÁ TỰ NHIÊN TRONG VÁCH ĐỒI CỦA HACHIWARE bên trái (đúng nguyên tác Chiikawa — hang khoét vào núi đá, thùng carton làm bàn, đệm xanh & chĩa xanh!)
+      const hx = w * 0.19, hy = fy - 24;
       ctx.save(); ctx.translate(hx, hy);
-      // Vòm hang đá lớn
-      const caveG = ctx.createLinearGradient(0, -34, 0, 14);
-      caveG.addColorStop(0, "#2E466E");
-      caveG.addColorStop(1, "#192B48");
-      ctx.fillStyle = caveG;
-      ctx.strokeStyle = "#5278AD";
+      // 1. Vách núi đá & triền đất nối liền từ mép trái (không phải nhà vòm đứng lẻ!)
+      const cliffG = ctx.createLinearGradient(-hx, -46, 36, 18);
+      cliffG.addColorStop(0, "#243A5E");
+      cliffG.addColorStop(0.55, "#1B2E4E");
+      cliffG.addColorStop(1, "#111E36");
+      ctx.fillStyle = cliffG;
+      ctx.strokeStyle = "rgba(130, 186, 240, 0.34)";
       ctx.lineWidth = 1.25;
       ctx.beginPath();
-      ctx.moveTo(-28, 12);
-      ctx.quadraticCurveTo(-29, -24, -4, -30);
-      ctx.quadraticCurveTo(24, -34, 29, 12);
+      ctx.moveTo(-hx - 4, 22);
+      ctx.lineTo(-hx - 4, -36);
+      ctx.quadraticCurveTo(-hx * 0.45, -48, -14, -42);
+      ctx.quadraticCurveTo(8, -46, 26, -30);
+      ctx.quadraticCurveTo(42, -16, 48, 8);
+      ctx.quadraticCurveTo(52, 16, 56, 22);
       ctx.closePath();
-      ctx.fill(); ctx.stroke();
-      // Cửa hang vòm ánh đèn ấm tỏa mạnh ra ngoài
-      const fireSpill = ctx.createRadialGradient(0, 2, 2, 0, 2, 34);
-      fireSpill.addColorStop(0, "rgba(255,222,126,0.92)");
-      fireSpill.addColorStop(0.45, "rgba(255,176,84,0.34)");
-      fireSpill.addColorStop(1, "rgba(255,160,72,0)");
-      ctx.fillStyle = fireSpill;
-      ctx.beginPath(); ctx.arc(0, 2, 34, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = "#FFDC82";
-      ctx.strokeStyle = "#486896";
+      ctx.fill();
+      ctx.stroke();
+
+      // Lớp vân đá gồ ghề tạo chiều sâu vách hang tự nhiên
+      ctx.fillStyle = "rgba(11, 22, 42, 0.46)";
+      ctx.beginPath();
+      ctx.moveTo(-30, -24);
+      ctx.quadraticCurveTo(-18, -36, 6, -34);
+      ctx.quadraticCurveTo(28, -28, 38, 12);
+      ctx.lineTo(28, 16);
+      ctx.quadraticCurveTo(22, -20, 2, -26);
+      ctx.quadraticCurveTo(-18, -26, -28, 14);
+      ctx.closePath();
+      ctx.fill();
+
+      // Thảm cỏ đêm rủ xuống từ đỉnh vách đá trên miệng hang
+      ctx.fillStyle = "#1E3B56";
+      ctx.beginPath();
+      ctx.moveTo(-hx - 2, -35);
+      ctx.quadraticCurveTo(-hx * 0.45, -47, -14, -41);
+      ctx.quadraticCurveTo(8, -45, 25, -29);
+      ctx.quadraticCurveTo(16, -24, 9, -28);
+      ctx.quadraticCurveTo(1, -21, -7, -27);
+      ctx.quadraticCurveTo(-16, -21, -25, -26);
+      ctx.quadraticCurveTo(-hx * 0.55, -28, -hx - 2, -24);
+      ctx.closePath();
+      ctx.fill();
+
+      // 2. Miệng hang khoét sâu tự nhiên (viền đá lởm chởm + hốc đá tối bên ngoài, lòng hang sáng ấm sâu bên trong!)
+      const caveSpill = ctx.createRadialGradient(2, 4, 2, 2, 4, 42);
+      caveSpill.addColorStop(0, "rgba(255, 214, 122, 0.72)");
+      caveSpill.addColorStop(0.45, "rgba(255, 174, 86, 0.24)");
+      caveSpill.addColorStop(1, "rgba(255, 160, 72, 0)");
+      ctx.fillStyle = caveSpill;
+      ctx.beginPath(); ctx.arc(2, 4, 42, 0, Math.PI * 2); ctx.fill();
+
+      // Vành đá hốc hang tối (tạo cảm giác ăn sâu vào lòng núi)
+      ctx.fillStyle = "#0E1A30";
+      ctx.strokeStyle = "#3E6292";
       ctx.lineWidth = 1.2;
       ctx.beginPath();
-      ctx.moveTo(-12, 12); ctx.lineTo(-12, -4);
-      ctx.arc(0, -4, 12, Math.PI, 0);
-      ctx.lineTo(12, 12); ctx.closePath();
-      ctx.fill(); ctx.stroke();
-      // Rèm cửa xanh pastel nhỏ & bàn thấp bên trong hang
-      ctx.fillStyle = "rgba(104,181,240,0.45)";
-      ctx.beginPath(); ctx.moveTo(-11, -4); ctx.quadraticCurveTo(-6, 1, -11, 5); ctx.closePath(); ctx.fill();
-      ctx.beginPath(); ctx.moveTo(11, -4); ctx.quadraticCurveTo(6, 1, 11, 5); ctx.closePath(); ctx.fill();
-      ctx.fillStyle = "#8C5E3C";
-      ctx.fillRect(-5.5, 6.5, 11, 3.2);
-      // Chĩa xanh Sasumata của Hachiware dựng bên cửa hang
+      ctx.moveTo(-22, 16);
+      ctx.quadraticCurveTo(-24, -10, -10, -21);
+      ctx.quadraticCurveTo(3, -27, 17, -18);
+      ctx.quadraticCurveTo(27, -7, 25, 16);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Lòng hang ấm bên trong (clip trong hốc hang)
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(-18, 16);
+      ctx.quadraticCurveTo(-19, -6, -8, -16);
+      ctx.quadraticCurveTo(3, -21, 14, -14);
+      ctx.quadraticCurveTo(21, -5, 20, 16);
+      ctx.closePath();
+      const innerG = ctx.createRadialGradient(1, -2, 2, 1, 2, 24);
+      innerG.addColorStop(0, "#FFF0B8");
+      innerG.addColorStop(0.55, "#F2B864");
+      innerG.addColorStop(1, "#7B5138");
+      ctx.fillStyle = innerG;
+      ctx.fill();
+      ctx.clip();
+
+      // Nền đất phẳng trong hang
+      ctx.fillStyle = "#8C684C";
+      ctx.fillRect(-20, 9.5, 42, 8);
+      // Thùng carton huyền thoại làm bàn của Hachiware ở giữa hang!
+      ctx.fillStyle = "#D4A36A";
+      ctx.strokeStyle = "#5D3E26";
+      ctx.lineWidth = 0.9;
+      ctx.fillRect(-6.5, 4.2, 12.5, 6.8);
+      ctx.strokeRect(-6.5, 4.2, 12.5, 6.8);
+      ctx.beginPath(); ctx.moveTo(-6.5, 6.2); ctx.lineTo(6.0, 6.2); ctx.stroke();
+      // Đệm ngủ xanh pastel gấp gọn góc trái hang
+      ctx.fillStyle = "#6BB6EB";
+      ctx.beginPath(); ctx.roundRect(-16.5, 6.4, 8.2, 4.2, 1.8); ctx.fill();
+      ctx.stroke();
+      // Bóng đèn ấm treo sát trần hang
+      ctx.strokeStyle = "#4A3428";
+      ctx.lineWidth = 0.85;
+      ctx.beginPath(); ctx.moveTo(0.5, -20); ctx.lineTo(0.5, -12.5); ctx.stroke();
+      ctx.fillStyle = "#FFF9D8";
+      ctx.beginPath(); ctx.arc(0.5, -11.2, 2.3, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+
+      // 3. Các tảng đá cuội chèn tự nhiên hai bên miệng hang + lối đá bước vào
+      const drawBoulder = (bx, by, rxB, ryB, col = "#243B60") => {
+        ctx.fillStyle = col;
+        ctx.strokeStyle = "#486C9E";
+        ctx.lineWidth = 1.05;
+        ctx.beginPath();
+        ctx.ellipse(bx, by, rxB, ryB, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      };
+      drawBoulder(-23, 13, 8.2, 5.4, "#22375B");
+      drawBoulder(-15, 16, 5.4, 3.2, "#1A2C4A");
+      drawBoulder(25, 12.5, 8.8, 5.8, "#253C62");
+      drawBoulder(34, 15.5, 6.2, 3.8, "#1B2E4D");
+      // Chĩa xanh Sasumata của Hachiware tựa vào vách đá bên phải miệng hang
       ctx.strokeStyle = "#7BC8F6";
-      ctx.lineWidth = 1.7;
-      ctx.beginPath(); ctx.moveTo(18, 12); ctx.lineTo(23, -10); ctx.stroke();
-      ctx.beginPath(); ctx.arc(23.6, -12, 3.2, 0.25, Math.PI - 0.15); ctx.stroke();
-      // Đèn lồng treo trước hang
-      drawPaperLantern(-19, -8, 0.72, "#FFE596", "255,214,112");
+      ctx.lineWidth = 1.75;
+      ctx.beginPath(); ctx.moveTo(19, 14); ctx.lineTo(25, -8); ctx.stroke();
+      ctx.beginPath(); ctx.arc(25.8, -10.2, 3.2, 0.25, Math.PI - 0.15); ctx.stroke();
       ctx.restore();
 
       // Cây cầu gỗ nhỏ & suối phản chiếu ánh trăng bên phải

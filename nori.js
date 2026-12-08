@@ -326,7 +326,7 @@ function spawnNoriParticle(kind, x, y, extra = {}) {
   });
 }
 
-const CHIIKAWA_IDLE_EXPRS = ["happy", "love", "softSmile", "brightSmile", "sparkle", "dance", "brave", "read", "chew", "question", "blep", "bellyup"];
+const CHIIKAWA_IDLE_EXPRS = ["happy", "love", "softSmile", "brightSmile", "sparkle", "dance", "brave", "read", "chew", "question", "blep", "shy", "gasp", "grimace", "bellyup"];
 function pickRandomNoriExpr() {
   const src = typeof isChiikawaSurface === "function" && isChiikawaSurface() ? CHIIKAWA_IDLE_EXPRS : NORI_IDLE_EXPRS;
   const pool = src.filter((e) => e !== nori.lastExpr);
@@ -368,17 +368,24 @@ function triggerNoriExpression(kind = "", duration = 1.9, withHop = false) {
     spawnNoriParticle("note", nori.x + 13, 12, { vx: 6, vy: -13, life: 0.9, text: "♪", color: "#F28CA3" });
   } else if (chosen === "brave") {
     const _rW = Math.random();
-    nori.ckWandMood = _rW < 0.50 ? "scared" : _rW < 0.78 ? "brave" : "happy";
-    nori.exprTimer = Math.max(duration, 2.3);
+    nori.ckWandMood = _rW < 0.12 ? "scared" : _rW < 0.56 ? "brave" : "happy";
+    nori.exprTimer = Math.max(duration, 2.4);
     if (nori.ckWandMood === "happy") {
       nori.hopV = -74;
       nori.squashV = 3.6;
       spawnNoriParticle("star", nori.x + 13, 10, { vx: 6, vy: -14, life: 0.85, size: 4.2 });
+    } else if (nori.ckWandMood === "brave") {
+      nori.hopV = -46;
+      nori.squashV = 2.4;
+      spawnNoriParticle("star", nori.x + 12, 10, { vx: 5, vy: -12, life: 0.8, size: 3.6 });
     } else {
-      nori.hopV = -32;
-      nori.squashV = -1.6;
-      spawnNoriParticle("sweat", nori.x - 12, 11, { vx: -7, vy: -11, life: 0.85, size: 3.4 });
+      nori.hopV = -28;
+      nori.squashV = -1.4;
+      spawnNoriParticle("sweat", nori.x - 12, 11, { vx: -7, vy: -11, life: 0.85, size: 3.2 });
     }
+  } else if (chosen === "shy") {
+    nori.exprTimer = Math.max(duration, 2.2);
+    spawnNoriParticle("heart", nori.x + 11, 11, { vx: 5, vy: -12, life: 0.85, size: 3.8 });
   } else if (chosen === "read") {
     nori.exprTimer = Math.max(duration, 3.2);
     spawnNoriParticle("note", nori.x + 12, 12, { vx: 5, vy: -11, life: 0.85, text: "♪", color: "#F28CA3" });
@@ -727,8 +734,8 @@ function updateNoriPhysics(dt) {
       nori.squashV = wasRunning ? -4.8 : -2.5;
       if (wasRunning) {
         triggerNoriExpression("love", 1.15, false);
-      } else if (isOverMonthlyBudget() && Math.random() < 0.45) {
-        triggerNoriExpression("pout", 1.6, false);
+      } else if (isOverMonthlyBudget() && Math.random() < (isChiikawaSurface() ? 0.14 : 0.45)) {
+        triggerNoriExpression(isChiikawaSurface() ? (Math.random() < 0.55 ? "grimace" : "question") : "pout", 1.6, false);
       } else if (Math.random() < 0.35) {
         triggerNoriExpression("", 1.5, false);
       }
@@ -814,8 +821,8 @@ function updateNoriPhysics(dt) {
     } else if (!lateNight || nori.idleTimer < sleepDelay - 1.0) {
       nori.exprCooldown -= dt;
       if (nori.exprCooldown <= 0) {
-        if (isOverMonthlyBudget() && Math.random() < 0.35) {
-          triggerNoriExpression(isChiikawaSurface() ? (Math.random() < 0.5 ? "scared" : "pout") : "pout", 1.9, false);
+        if (isOverMonthlyBudget() && Math.random() < (isChiikawaSurface() ? 0.10 : 0.35)) {
+          triggerNoriExpression(isChiikawaSurface() ? (Math.random() < 0.25 ? "scared" : Math.random() < 0.65 ? "grimace" : "question") : "pout", 1.9, false);
         } else {
           triggerNoriExpression("", 1.85, false);
         }
@@ -1443,12 +1450,15 @@ function drawNoriScene() {
     else if (nori.expr === "sparkle") _ckMainExpr = "sparkle";
     else if (nori.expr === "question") _ckMainExpr = "question";
     else if (nori.expr === "blep") _ckMainExpr = "blep";
+    else if (nori.expr === "shy") _ckMainExpr = "shy";
     else if (nori.expr === "pout") _ckMainExpr = "pout";
     else if (nori.expr === "gasp") _ckMainExpr = "gasp";
     else if (nori.expr === "chew") _ckMainExpr = "chew";
     else if (nori.expr === "read" && nori.moveMix < 0.15) _ckMainExpr = "read";
     else if (nori.blinkDur > 0) _ckMainExpr = "blink";
   }
+  const _ckHoldWand = (nori.expr === "brave" || nori.expr === "scared") && nori.moveMix < 0.15 && nori.sleepMix < 0.25 && nori.tiredMix < 0.25 && !nori.isPetting;
+  const _ckWandScared = nori.expr === "scared" || (nori.expr === "brave" && nori.ckWandMood === "scared");
   const _ckSpriteDrawn = _isCkMain && drawChiikawaSprite(ctx, "chiikawa", {
     targetBodyW: 34.5,
     yOffset: 1.6,
@@ -1457,6 +1467,8 @@ function drawNoriScene() {
     clock: nori.clock,
     gait: nori.gait,
     moveMix: nori.moveMix,
+    armMode: _ckHoldWand ? "holdWand" : "",
+    wandScared: _ckWandScared,
     yawnOpen: nori.tiredMix > 0.5 ? Math.abs(Math.sin(nori.clock * 12)) * 0.55 : 0,
   });
   if (_ckSpriteDrawn) {
@@ -1489,32 +1501,6 @@ function drawNoriScene() {
         ctx.fill(); ctx.stroke();
         ctx.fillStyle = "#FFFFFF";
         ctx.beginPath(); ctx.arc(0, 1.2, 0.95, 0, Math.PI * 2); ctx.fill();
-        ctx.restore();
-      } else if (nori.expr === "brave") {
-        // Cây chĩa hồng Sasumata nét vẽ cacao mảnh (run rẩy khi sợ / giơ nhún lấp lánh khi lấy hết can đảm!)
-        const isScaredW = nori.ckWandMood === "scared";
-        const pumpY = isScaredW ? Math.sin(nori.clock * 32) * 0.55 : Math.pow(Math.abs(Math.sin(nori.clock * 9.5)), 0.78) * 2.4;
-        const shakeR = isScaredW ? Math.sin(nori.clock * 38) * 0.10 : Math.sin(nori.clock * 9.5) * 0.08;
-        ctx.save();
-        ctx.translate(15.6, -15.0 - pumpY);
-        ctx.rotate(0.18 + shakeR);
-        ctx.lineCap = "round";
-        ctx.strokeStyle = ckInk;
-        ctx.lineWidth = 2.25;
-        ctx.beginPath(); ctx.moveTo(0, 7.2); ctx.lineTo(0, -6.2); ctx.stroke();
-        ctx.strokeStyle = ckProp.weapon;
-        ctx.lineWidth = 1.15;
-        ctx.beginPath(); ctx.moveTo(0, 7.2); ctx.lineTo(0, -6.2); ctx.stroke();
-        ctx.strokeStyle = ckInk;
-        ctx.lineWidth = 2.15;
-        ctx.beginPath(); ctx.moveTo(-3.4, -9.8); ctx.quadraticCurveTo(-3.4, -6.0, 0, -6.0); ctx.quadraticCurveTo(3.4, -6.0, 3.4, -9.8); ctx.stroke();
-        ctx.strokeStyle = ckProp.weapon;
-        ctx.lineWidth = 1.1;
-        ctx.stroke();
-        if (!isScaredW && typeof drawNoriSparkle === "function") {
-          const glA = 0.55 + 0.42 * Math.sin(nori.clock * 12);
-          drawNoriSparkle(ctx, 3.4, -10.8, 2.3, glA);
-        }
         ctx.restore();
       } else if ((nori.expr === "cry" || nori.expr === "waterfall") && nori.moveMix < 0.15) {
         // Giọt nước mắt trong suốt bắn nhẹ hai bên má kiểu anime Chiikawa!
@@ -5038,20 +5024,20 @@ function resolveChiikawaDecalKey(charId, expr) {
     if (expr === "sweatNervous" || expr === "cry" || expr === "scared" || expr === "pout" || expr === "frugal") return "hw_sweatNervous";
     return "hw_normal";
   }
-  // CHIIKAWA ONLY (11 mặt gốc từ IMG_8289 & IMG_8287 + mặt chuẩn IMG_8283!)
-  if (expr === "normal" || expr === "read" || expr === "chew" || expr === "question") return "ck_normal";
+  // CHIIKAWA ONLY (12 mặt gốc từ ảnh nguồn + bổ sung loạt biểu cảm vector sắc nét: blep, chew, shy, gasp, sparkle, read, question, pout!)
+  if (expr === "blep" || expr === "chew" || expr === "shy" || expr === "gasp" || expr === "sparkle" || expr === "read" || expr === "question" || expr === "pout") return null;
+  if (expr === "normal") return "ck_normal";
   if (expr === "cry") return "ck_cry";
   if (expr === "waterfall") return "ck_waterfall";
-  if (expr === "teary") return "ck_teary";
+  if (expr === "teary" || expr === "frugal") return "ck_teary";
   if (expr === "scared") return "ck_scared";
   if (expr === "grimace" || expr === "strain") return "ck_grimace";
-  if (expr === "pout" || expr === "frugal") return "ck_teary";
   if (expr === "brave") return "ck_brave";
   if (expr === "happy" || expr === "dance") return "ck_happy";
   if (expr === "pet" || expr === "sleep" || expr === "tired") return "ck_pet";
   if (expr === "love") return "ck_love";
   if (expr === "softSmile") return "ck_softSmile";
-  if (expr === "brightSmile" || expr === "sparkle" || expr === "blep" || expr === "gasp") return "ck_brightSmile";
+  if (expr === "brightSmile") return "ck_brightSmile";
   return "ck_normal";
 }
 
@@ -5949,13 +5935,21 @@ function drawChiikawaSpriteExpr(ctx, key, meta, dx, dy, dw, dh, opts = {}) {
       ctx.quadraticCurveTo(lx, ey - eRy * 0.32, lx + eRx * 0.80, ey + eRy * 0.08);
       ctx.stroke();
       drawNaganoEye(rx, ey, 1.0, 1.0, false);
-      drawNaganoMouth("openSmile");
+      drawNaganoMouth("lick");
     }
   } else if (expr === "chew") {
-    drawDefaultBrows();
+    drawDefaultBrows(-0.08 * u);
     drawCharDefaultEyes(0.98, 0.98, false);
-    const chY = Math.sin(clk * 14) * 0.38 * u;
-    drawNaganoMouth("w", chY);
+    const chBeat = Math.sin(clk * 13);
+    const puff = 1 + Math.abs(chBeat) * 0.22;
+    ctx.fillStyle = blush;
+    ctx.globalAlpha = 0.68;
+    ctx.beginPath();
+    ctx.ellipse(lx - eRx * 1.18, ey + eRy * 1.18, 2.15 * u * puff, 1.25 * u * puff, 0, 0, Math.PI * 2);
+    ctx.ellipse(rx + eRx * 1.18, ey + eRy * 1.18, 2.15 * u * puff, 1.25 * u * puff, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.globalAlpha = 1;
+    drawNaganoMouth("w", chBeat * 0.42 * u);
   } else if (expr === "read") {
     drawDefaultBrows(0.22 * u);
     drawNaganoEye(lx, ey + 0.42 * u, 0.96, 0.92, false);
@@ -6359,11 +6353,61 @@ function drawChiikawaSpritePaws(ctx, key, meta, opts, scW, pass = "front") {
     return;
   }
 
-  if (expr === "brave" && moveMix < 0.12) {
-    // Chiikawa cầm chĩa hồng Sasumata bên phải bằng bàn tay ngắn xíu!
-    const pump = Math.sin(clk * 11) * 0.16;
-    paw(-3.8, -2.45, -3.55, -0.85);
-    stub(15.4, -6.8, -0.22 + pump, 1.95, r * 0.84, false);
+  if ((armMode === "holdWand" || expr === "brave") && moveMix < 0.15) {
+    // Chiikawa cầm chĩa hồng Sasumata DÍNH CHẶT trong bàn tay phải (cả lúc quyết tâm, vui vẻ lẫn khi sợ run rẩy!)
+    const isScaredW = Boolean(opts.wandScared) || expr === "scared";
+    const pumpY = isScaredW
+      ? Math.sin(clk * 34) * 0.45
+      : Math.pow(Math.abs(Math.sin(clk * 9.5)), 0.78) * 1.65;
+    const shakeR = isScaredW
+      ? Math.sin(clk * 38) * 0.085
+      : Math.sin(clk * 9.5) * 0.07;
+    const armAng = isScaredW
+      ? (-0.18 + Math.sin(clk * 34) * 0.07)
+      : (-0.28 - pumpY * 0.12);
+    const armBx = 13.8;
+    const armBy = -6.6 - pumpY * 0.42;
+    const armLen = 2.05;
+    const gripX = (armBx + Math.cos(armAng) * (armLen + 0.55)) * S;
+    const gripY = (armBy + Math.sin(armAng) * (armLen + 0.55)) * S;
+    const ckProp = typeof getChiikawaPropPalette === "function" ? getChiikawaPropPalette() : { weapon: "#F28CA3" };
+
+    // 1. Vẽ thân gậy Sasumata neo đúng tâm điểm cầm (gripX, gripY)
+    ctx.save();
+    ctx.translate(gripX, gripY);
+    ctx.rotate((isScaredW ? 0.06 : 0.16) + shakeR);
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+    ctx.strokeStyle = ink;
+    ctx.lineWidth = 2.25 * S;
+    ctx.beginPath(); ctx.moveTo(0, 4.6 * S); ctx.lineTo(0, -9.8 * S); ctx.stroke();
+    ctx.strokeStyle = ckProp.weapon;
+    ctx.lineWidth = 1.15 * S;
+    ctx.beginPath(); ctx.moveTo(0, 4.6 * S); ctx.lineTo(0, -9.8 * S); ctx.stroke();
+    ctx.strokeStyle = ink;
+    ctx.lineWidth = 2.15 * S;
+    ctx.beginPath();
+    ctx.moveTo(-3.2 * S, -13.2 * S);
+    ctx.quadraticCurveTo(-3.2 * S, -9.6 * S, 0, -9.6 * S);
+    ctx.quadraticCurveTo(3.2 * S, -9.6 * S, 3.2 * S, -13.2 * S);
+    ctx.stroke();
+    ctx.strokeStyle = ckProp.weapon;
+    ctx.lineWidth = 1.1 * S;
+    ctx.stroke();
+    if (!isScaredW && typeof drawNoriSparkle === "function") {
+      const glA = 0.55 + 0.42 * Math.sin(clk * 12);
+      drawNoriSparkle(ctx, 3.2 * S, -14.0 * S, 2.2 * S, glA);
+    }
+    ctx.restore();
+
+    // 2. Vẽ tay trái + tay phải nắm CHẶT đè trực tiếp lên thân gậy ngay tại (gripX, gripY) -> dính liền 100%!
+    if (isScaredW) {
+      const sh = Math.sin(clk * 42) * 0.36;
+      paw(-4.0 + sh, -2.65, -4.2 + sh, -4.15, r * 0.86);
+    } else {
+      paw(-3.8, -2.45, -3.55, -0.85);
+    }
+    stub(armBx, armBy, armAng, armLen, r * 0.86, false);
     return;
   }
 
@@ -9463,19 +9507,34 @@ function drawLeatherWalletMini(ctx, x, y, rot, outlineCol, scale = 1, alpha = 1)
   if (alpha <= 0.02 || scale <= 0.05) return;
   const effScale = Math.max(0.32, scale);
   if (isChiikawaSurface()) {
-    // Túi đeo chéo Pochette Chiikawa dốc ngược rỗng tuếch (>= 100% hạn mức!)
+    // Ví da gập mini rỗng tuếch của Hachiware đặt trên đầu (>= 100% hạn mức!)
     const cp = getChiikawaPropPalette();
+    const inkW = "#5B4039";
     ctx.save();
     ctx.globalAlpha = alpha;
     ctx.translate(x, y);
     ctx.rotate(rot);
     ctx.scale(effScale, effScale);
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+    // Thân ví gập bo tròn mềm tông pastel đồng bộ theme Chiikawa
     ctx.fillStyle = cp.pouch;
-    ctx.strokeStyle = outlineCol;
-    ctx.lineWidth = 1.3;
-    ctx.beginPath(); ctx.roundRect(-6.8, -5.2, 13.6, 10.4, 3.6); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = "#FFFFFF";
-    ctx.beginPath(); ctx.arc(0, 0, 1.8, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = inkW;
+    ctx.lineWidth = 1.25;
+    ctx.beginPath(); ctx.roundRect(-7.2, -4.6, 14.4, 9.2, 2.8); ctx.fill(); ctx.stroke();
+    // Đường chỉ may tinh tế trên mép ví
+    ctx.strokeStyle = "rgba(255, 255, 255, 0.55)";
+    ctx.lineWidth = 0.75;
+    ctx.setLineDash([1.6, 1.4]);
+    ctx.beginPath(); ctx.roundRect(-5.7, -3.2, 11.4, 6.4, 1.8); ctx.stroke();
+    ctx.setLineDash([]);
+    // Nắp khóa gài ngang + cúc bấm kem sáng ở giữa
+    ctx.fillStyle = cp.weaponHi || "#FFF6F8";
+    ctx.strokeStyle = inkW;
+    ctx.lineWidth = 1.05;
+    ctx.beginPath(); ctx.roundRect(1.8, -1.7, 5.8, 3.4, 1.4); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = inkW;
+    ctx.beginPath(); ctx.arc(4.2, 0, 0.85, 0, Math.PI * 2); ctx.fill();
     ctx.restore();
     return;
   }
@@ -10856,9 +10915,10 @@ function ensureBudgetCatLoop() {
           drawThinCashMini(ctx, petX + Math.sin(petTilt) * 21.5, petY - Math.cos(petTilt) * 22.8 + pm * 2.1, petTilt * 0.95, propInk, 1.0, 1.0, budgetCat.clock * 4.2);
           drawSparseBillsBed(ctx, petX, 48.2, pm, propInk, budgetCat.clock, "front");
         } else {
-          const wx = petX + Math.sin(petTilt) * 20.5;
-          const wy = petY - Math.cos(petTilt) * 21.5 + pm * 2.1;
-          drawLeatherWalletMini(ctx, wx, wy, petTilt * 0.95, propInk, 1.0, 1.0);
+          const wDist = _isCkB ? 27.6 : 21.5;
+          const wx = petX + Math.sin(petTilt) * (_isCkB ? 26.8 : 20.5);
+          const wy = petY - Math.cos(petTilt) * wDist + pm * 2.1;
+          drawLeatherWalletMini(ctx, wx, wy, petTilt * 0.95, propInk, _isCkB ? 0.92 : 1.0, 1.0);
         }
         if (pm > 0.15) {
           ctx.save();
@@ -11354,8 +11414,8 @@ function ensureBudgetCatLoop() {
           },
         });
 
-        const idleWx = _isCkB ? Math.max(14, cx - 22) : cx;
-        const idleWy = _isCkB ? baseGroundY - 4.2 : baseGroundY - 21.5;
+        const idleWx = cx;
+        const idleWy = _isCkB ? baseGroundY - 27.8 : baseGroundY - 21.5;
         const leftWx = cx - 24.5;
         const leftWy = _isCkB ? 33.6 : 30.8;
         const arcUp = Math.sin(holdMix * Math.PI) * 4.2;
@@ -11600,7 +11660,11 @@ function ensureBudgetCatLoop() {
           faceDraw: drawTearyBrokeFace,
         });
         if (isChiikawaSurface()) {
-          drawLeatherWalletMini(ctx, Math.max(14, cx - 22), groundY - 4.2, -0.22 + brokeSigh * 0.06, propInk, 0.92, 1);
+          const hwTilt = -0.03 + brokeSigh * 0.02;
+          const hwSq = -0.03 + brokeSigh * 0.02;
+          const wx = cx + Math.sin(hwTilt) * 27.2;
+          const wy = groundY - Math.cos(hwTilt) * (27.8 + hwSq * 18);
+          drawLeatherWalletMini(ctx, wx, wy, hwTilt * 0.95, propInk, 0.92, 1);
         } else {
           const wx = cx;
           const wy = groundY - 21.5;
