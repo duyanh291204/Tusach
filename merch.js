@@ -1195,7 +1195,6 @@ function drawChiikawaAtmosphereOverlay(ctx, w, h, baseKey) {
     ctx.drawImage(sp.mdFireGlow, hx - 58, fy - 62, 116, 86);
     ctx.globalAlpha = 0.18 + (1 - pulse) * 0.14;
     ctx.drawImage(sp.mdFireGlow, rcx - 56, fy - 68, 92, 82);
-    // Sóng trăng lấp lánh nhẹ trên con suối đêm
     for (let i = 0; i < 6; i++) {
       const tw = Math.max(0, Math.sin(t * (1.7 + (i % 3) * 0.6) + i * 2.1));
       if (tw < 0.25) continue;
@@ -1206,18 +1205,37 @@ function drawChiikawaAtmosphereOverlay(ctx, w, h, baseKey) {
       ctx.lineWidth = 1.0;
       ctx.beginPath(); ctx.moveTo(gx - 5, gy); ctx.lineTo(gx + 5, gy); ctx.stroke();
     }
-  } else {
-    // Chiikawa / Usagi / Momonga: mặt suối lấp lánh nắng dịu & nắng sớm thở nhẹ
-    for (let i = 0; i < 6; i++) {
-      const tw = Math.max(0, Math.sin(t * (1.9 + (i % 3) * 0.55) + i * 1.8));
-      if (tw < 0.28) continue;
-      const gx = cx + Math.sin(i * 2.3) * 16;
-      const gy = fy - 42 + i * 7.2;
-      ctx.globalAlpha = tw * 0.65;
-      ctx.strokeStyle = baseKey === "sand" ? "#FFF7D2" : "#FFFFFF";
+  } else if (baseKey === "sand") {
+    // Usagi: đèn lồng quán Ramen 郎 thở ấm áp + ánh hoàng hôn mật ong dịu
+    const pulse = 0.5 + 0.5 * Math.sin(t * 2.1);
+    ctx.globalAlpha = 0.16 + pulse * 0.14;
+    ctx.drawImage(sp.mdFireGlow, w * 0.52 - 42, fy * 0.79 - 46, 84, 72);
+    ctx.globalAlpha = 0.14 + (1 - pulse) * 0.10;
+    ctx.drawImage(sp.mtBeam, w * 0.27 - 58, 0, 128, fy * 0.94);
+  } else if (baseKey === "ice") {
+    // Momonga: sóng nước lấp lánh dọc dòng suối pha lê từ chân thác ra tận sàn tủ + ánh đèn đá Toro
+    const pulse = 0.5 + 0.5 * Math.sin(t * 1.8);
+    ctx.globalAlpha = 0.14 + pulse * 0.10;
+    ctx.drawImage(sp.mdFireGlow, w * 0.69 - 24, fy * 0.79 - 32, 48, 44);
+    for (let i = 0; i < 8; i++) {
+      const tw = Math.max(0, Math.sin(t * (1.8 + (i % 3) * 0.55) + i * 1.7));
+      if (tw < 0.26) continue;
+      const frac = i / 7;
+      const gx = w * (0.43 + frac * 0.08) + Math.sin(t * 0.9 + i * 2.1) * 8;
+      const gy = fy * 0.84 + frac * (fh + fy * 0.12);
+      ctx.globalAlpha = tw * 0.68;
+      ctx.strokeStyle = "#FFFFFF";
       ctx.lineWidth = 1.05;
-      ctx.beginPath(); ctx.moveTo(gx - 5.5, gy); ctx.lineTo(gx + 5.5, gy); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(gx - 6, gy); ctx.lineTo(gx + 6, gy); ctx.stroke();
     }
+  } else {
+    // Chiikawa: tia nắng sớm thở dịu trên đồng cỏ & ánh cửa sổ ấm nhà sữa chua
+    const pulse = 0.5 + 0.5 * Math.sin(t * 1.6);
+    ctx.globalAlpha = 0.16 + pulse * 0.12;
+    ctx.drawImage(sp.mtBeam, w * 0.56 - 68, 0, 136, fy * 0.94);
+    const hx = Math.max(78, Math.min(w * 0.20, 186));
+    ctx.globalAlpha = 0.12 + (1 - pulse) * 0.10;
+    ctx.drawImage(sp.mdFireGlow, hx - 22, fy - 42, 68, 54);
   }
   ctx.restore();
 }
