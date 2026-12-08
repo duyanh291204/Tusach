@@ -2178,7 +2178,7 @@ function updateAndDrawCabinetCat(dt) {
       drawNoriLotrCloak(ctx, rx, ry, lookX, outlineCol, cabCat.clock, false);
     }
     if (isMomongaCab && typeof drawChiikawaHeadMarkings === "function") {
-      drawChiikawaHeadMarkings(ctx, "momonga", ckCabD.rx, ckCabD.ry, lookX * 0.75, outlineCol, earDroop, false);
+      drawChiikawaHeadMarkings(ctx, "momonga", ckCabD.rx, ckCabD.ry, 0, outlineCol, earDroop, false);
     }
     if (typeof drawNoriDarthVaderSuit === "function") {
       drawNoriDarthVaderSuit(ctx, rx, ry, lookX, outlineCol, cabCat.clock, false, isVaderFullCab);
@@ -2193,7 +2193,7 @@ function updateAndDrawCabinetCat(dt) {
     // KHUÔN MẶT Y HỆT BÊN TỦ SÁCH (ẩn khi mặt nạ giáp Darth Vader trùm kín)
     if (!isVaderFullCab) {
     ctx.save();
-    ctx.translate(isMomongaCab ? lookX * 0.75 : lookX, (isMomongaCab ? -ckCabD.ry * 0.90 : -ry * 1.14) + lookY);
+    ctx.translate(isMomongaCab ? 0 : lookX, isMomongaCab ? -ckCabD.ry * 0.90 : -ry * 1.14 + lookY);
 
     // Má hồng ửng nhẹ (thêm nét gạch /// & lông mày chuẩn Momonga!)
     if (isMomongaCab && typeof drawChiikawaCheeks === "function") {
@@ -2321,7 +2321,8 @@ function updateAndDrawCabinetCat(dt) {
       [-5.8, 5.8].forEach((ex) => {
         const ey = -0.35;
         if (isMomongaCab && typeof drawChiikawaExactEye === "function") {
-          drawChiikawaExactEye(ctx, pal, ex + mSide * 0.42, ey - 0.25, 2.48, 2.66, true);
+          const pEx = ex < 0 ? -4.9 : 4.9;
+          drawChiikawaExactEye(ctx, pal, pEx, -0.95, 2.22, 2.28, true);
           return;
         }
         if (pal.isBlack) {
@@ -2460,9 +2461,9 @@ function updateAndDrawCabinetCat(dt) {
       drawCabMouthW(isMomongaCab ? 0.6 : 0.75, isMomongaCab ? 2.28 : 2.7, true);
     } else if (isMomongaCab && isSit && !isWatching && mood === "cuteBeg") {
       // MẶT LÀM NŨNG "ĐÁNG YÊU TỰ NHIÊN" (Tập 25, 68, 118): mắt sao 4 cánh lấp lánh ngay trong con ngươi + miệng cười ω nhỏ xinh!
-      [-4.95, 4.95].forEach((ex) => {
+      [-4.90, 4.90].forEach((ex) => {
         if (typeof drawChiikawaExactEye === "function") {
-          drawChiikawaExactEye(ctx, pal, ex, -0.95, 2.05, 2.12, true, true);
+          drawChiikawaExactEye(ctx, pal, ex, -0.95, 2.24, 2.30, true, true);
           return;
         }
         ctx.fillStyle = pal.eye;
@@ -2497,12 +2498,12 @@ function updateAndDrawCabinetCat(dt) {
         ctx.fill();
       });
       ctx.strokeStyle = pal.mouthLine;
-      ctx.lineWidth = 1.05;
+      ctx.lineWidth = 0.68;
       ctx.beginPath();
-      ctx.moveTo(-7.2, -2.8);
-      ctx.lineTo(-3.3, -1.4);
-      ctx.moveTo(7.2, -2.8);
-      ctx.lineTo(3.3, -1.4);
+      ctx.moveTo(-6.2, -3.5);
+      ctx.lineTo(-3.4, -2.2);
+      ctx.moveTo(6.2, -3.5);
+      ctx.lineTo(3.4, -2.2);
       ctx.stroke();
       if (typeof drawChiikawaMouth === "function") {
         drawChiikawaMouth(ctx, pal, { type: "frown", my: 0.65 });
@@ -2544,10 +2545,8 @@ function updateAndDrawCabinetCat(dt) {
       [-5.8, 5.8].forEach((ex) => {
         const ey = -0.25;
         if (isMomongaCab && typeof drawChiikawaExactEye === "function") {
-          const mEx = ex < 0 ? -4.95 : 4.95;
-          const eShiftX = fDir * 0.36;
-          const eShiftY = fDirY * 0.55;
-          drawChiikawaExactEye(ctx, pal, mEx + eShiftX, -0.95 + eShiftY, isSparkle ? 2.05 : 1.98, isSparkle ? 2.12 : 2.05, isSparkle);
+          const mEx = ex < 0 ? -4.90 : 4.90;
+          drawChiikawaExactEye(ctx, pal, mEx, -0.95, isSparkle ? 2.24 : 2.18, isSparkle ? 2.30 : 2.24, isSparkle);
           return;
         }
         if (pal.isBlack) {
@@ -4674,4 +4673,4 @@ async function openGiftItemForm(groupId, giftId = null) {
     });
   });
 }
-/* tusach-merch-v108 */
+/* tusach-merch-v109 */

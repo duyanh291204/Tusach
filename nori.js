@@ -171,7 +171,8 @@ const nori = {
   lastSwitchAt: 0,
 
   // Sticker expression & event reaction
-  expr: "none",        // "none" | "sparkle" | "question" | "blep" | "pout" | "gasp" | "love" | "happy" | "chew" | "pet"
+  expr: "none",
+  ckWandMood: "happy",        // "none" | "sparkle" | "question" | "blep" | "pout" | "gasp" | "love" | "happy" | "chew" | "pet"
   exprTimer: 0,
   exprCooldown: 1.5,
   lastExpr: "",
@@ -360,10 +361,17 @@ function triggerNoriExpression(kind = "", duration = 1.9, withHop = false) {
     nori.exprTimer = Math.max(duration, 2.3);
     spawnNoriParticle("sweat", nori.x + 12, 15, { vx: 12, vy: -22, life: 0.65, size: 2.5 });
   } else if (chosen === "brave") {
-    nori.exprTimer = Math.max(duration, 2.1);
-    nori.hopV = -78;
-    nori.squashV = 3.8;
-    spawnNoriParticle("star", nori.x + 13, 10, { vx: 6, vy: -14, life: 0.85, size: 4.2 });
+    nori.ckWandMood = Math.random() < 0.5 ? "happy" : "scared";
+    nori.exprTimer = Math.max(duration, 2.3);
+    if (nori.ckWandMood === "happy") {
+      nori.hopV = -74;
+      nori.squashV = 3.6;
+      spawnNoriParticle("star", nori.x + 13, 10, { vx: 6, vy: -14, life: 0.85, size: 4.2 });
+    } else {
+      nori.hopV = -32;
+      nori.squashV = -1.6;
+      spawnNoriParticle("sweat", nori.x - 12, 11, { vx: -7, vy: -11, life: 0.85, size: 3.4 });
+    }
   } else if (chosen === "read") {
     nori.exprTimer = Math.max(duration, 3.2);
     spawnNoriParticle("note", nori.x + 12, 12, { vx: 5, vy: -11, life: 0.85, text: "♪", color: "#F28CA3" });
@@ -855,7 +863,7 @@ function updateNoriPhysics(dt) {
   else if (nori.expr === "dance") targetTilt = Math.sin(nori.clock * 9.5) * 0.11;
   else if (nori.expr === "happy" || nori.expr === "pet") targetTilt = Math.sin(nori.clock * 7.5) * 0.075;
   else if (nori.expr === "pout" || nori.expr === "cry") targetTilt = Math.sin(nori.clock * 28) * 0.028;
-  else if (nori.expr === "brave") targetTilt = -0.06;
+  else if (nori.expr === "brave") targetTilt = _isCkMain && nori.ckWandMood === "scared" ? Math.sin(nori.clock * 26) * 0.032 : Math.sin(nori.clock * 7.5) * 0.065;
   else if (nori.expr === "read") targetTilt = Math.sin(nori.clock * 3.8) * 0.05;
   nori.tilt = smooth(nori.tilt, targetTilt, 12);
 
@@ -1306,7 +1314,8 @@ function drawNoriScene() {
       : nori.tiredMix > 0.2
       ? Math.sin(nori.clock * 12) * 0.075 * nori.tiredMix
       : Math.sin(nori.clock * 3.0) * 0.022 * (1 - nori.moveMix * 0.7);
-  const ckCryShiver = _isCkMain && nori.expr === "cry" && nori.sleepMix < 0.25 ? Math.sin(nori.clock * 48) * 0.72 : 0;
+  const ckScaredWand = _isCkMain && nori.expr === "brave" && nori.ckWandMood === "scared" && nori.sleepMix < 0.25;
+  const ckCryShiver = _isCkMain && (nori.expr === "cry" || ckScaredWand) && nori.sleepMix < 0.25 ? Math.sin(nori.clock * 48) * (ckScaredWand ? 0.62 : 0.72) : 0;
   const wobbleX = (nori.wobble > 0 ? Math.sin(nori.clock * 46) * nori.wobble * 2.0 : 0) + ckCryShiver;
 
   const scaleY = 1 + nori.squash + breath + petSquish - nori.sleepMix * 0.26 - nori.tiredMix * 0.32;
@@ -1379,7 +1388,7 @@ function drawNoriScene() {
     const ckGeom = { rx: ckD.rx, ry: ckD.ry, earDroop, legVis, showArms: showArms || ckRunArms || ckCryArms, armWave, paws: ckPaws, ckArmMode, clock: nori.clock };
     paintChiikawaUnifiedSilhouette(ctx, "chiikawa", ckGeom, "outline", pal, outlineCol);
     paintChiikawaUnifiedSilhouette(ctx, "chiikawa", ckGeom, "fill", pal, outlineCol);
-    drawChiikawaHeadMarkings(ctx, "chiikawa", ckGeom.rx, ckGeom.ry, nori.faceDir * 2.5, outlineCol, earDroop, false);
+    drawChiikawaHeadMarkings(ctx, "chiikawa", ckGeom.rx, ckGeom.ry, 0, outlineCol, earDroop, false);
   } else if (isVaderFull) {
     // Theme Star Wars (Death Star): giáp đen Darth Vader trùm kín toàn thân (cả chân & thân đều là giáp đen)
     const vaderSilPal = { ...pal, body: "#11141C" };
@@ -1397,7 +1406,7 @@ function drawNoriScene() {
   }
 
   // PASS 3: BỤNG TRẮNG MÚP (ẩn khi giáp Darth Vader hoặc Chiikawa đã có bóng mochi riêng)
-  const faceShift = nori.faceDir * (_isCkMain ? 2.5 : 3.4);
+  const faceShift = _isCkMain ? 0 : nori.faceDir * 3.4;
   if (!isVaderFull && !_isCkMain) {
     ctx.fillStyle = pal.belly;
     ctx.beginPath();
@@ -1439,10 +1448,12 @@ function drawNoriScene() {
       ctx.beginPath(); ctx.arc(pSide * rx * 0.66, -ry * 0.28, 1.1, 0, Math.PI * 2); ctx.fill();
       ctx.restore();
     } else if (nori.expr === "brave") {
-      const pumpY = Math.abs(Math.sin(nori.clock * 11)) * 2.0;
+      const isScaredW = nori.ckWandMood === "scared";
+      const pumpY = isScaredW ? Math.sin(nori.clock * 32) * 0.6 : Math.abs(Math.sin(nori.clock * 11)) * 2.0;
+      const shakeR = isScaredW ? Math.sin(nori.clock * 38) * 0.10 : 0;
       ctx.save();
       ctx.translate(rx * 0.78, -ry * 1.62 - pumpY);
-      ctx.rotate(0.18);
+      ctx.rotate(0.18 + shakeR);
       ctx.strokeStyle = outlineCol;
       ctx.lineWidth = 2.6;
       ctx.beginPath(); ctx.moveTo(0, 7.5); ctx.lineTo(0, -7.2); ctx.stroke();
@@ -1745,81 +1756,133 @@ function drawNoriScene() {
       ctx.restore();
     });
     ctx.strokeStyle = pal.mouthLine;
-    ctx.lineWidth = 0.88;
+    ctx.lineWidth = 0.58;
     ctx.beginPath();
-    ctx.moveTo(-6.4, -3.0);
-    ctx.quadraticCurveTo(-5.0, -3.1, -3.7, -4.1);
-    ctx.moveTo(6.4, -3.0);
-    ctx.quadraticCurveTo(5.0, -3.1, 3.7, -4.1);
+    ctx.moveTo(-6.2, -3.5);
+    ctx.quadraticCurveTo(-4.9, -3.6, -3.7, -4.4);
+    ctx.moveTo(6.2, -3.5);
+    ctx.quadraticCurveTo(4.9, -3.6, 3.7, -4.4);
     ctx.stroke();
     drawChiikawaMouth(ctx, pal, { type: "teary", my: 0.65 });
   } else if (nori.expr === "brave") {
-    drawNoriEye(-5.0, -0.95, 1.98, 2.08, true);
-    drawNoriEye(5.0, -0.95, 1.98, 2.08, true);
-    ctx.strokeStyle = pal.mouthLine;
-    ctx.lineWidth = 0.88;
-    ctx.beginPath();
-    ctx.moveTo(-6.9, -4.1);
-    ctx.lineTo(-4.2, -3.3);
-    ctx.moveTo(6.9, -4.1);
-    ctx.lineTo(4.2, -3.3);
-    ctx.stroke();
-    drawNoriMouthW(0.88, 1.85);
+    if (nori.ckWandMood === "scared") {
+      // Cầm gậy hồng nhưng SỢ RUN RẨY chuẩn tính cách Chiikawa: mắt long lanh rưng rưng + mày lo lắng mỏng + mồ hôi + miệng run!
+      [-4.9, 4.9].forEach((ex) => {
+        drawNoriEye(ex, -0.95, 2.15, 2.22, false);
+        ctx.fillStyle = "rgba(155, 226, 255, 0.88)";
+        ctx.beginPath();
+        ctx.ellipse(ex, 0.65, 1.55, 0.68, 0, 0, Math.PI * 2);
+        ctx.fill();
+      });
+      ctx.strokeStyle = pal.mouthLine;
+      ctx.lineWidth = 0.58;
+      ctx.beginPath();
+      ctx.moveTo(-6.2, -3.5);
+      ctx.quadraticCurveTo(-4.9, -3.7, -3.7, -4.4);
+      ctx.moveTo(6.2, -3.5);
+      ctx.quadraticCurveTo(4.9, -3.7, 3.7, -4.4);
+      ctx.stroke();
+      // Giọt mồ hôi xanh nhỏ bên thái dương trái
+      const swY = -4.2 + Math.sin(nori.clock * 9) * 0.6;
+      ctx.fillStyle = "#8EDBFF";
+      ctx.strokeStyle = "#3A78A8";
+      ctx.lineWidth = 0.65;
+      ctx.beginPath();
+      ctx.moveTo(-9.2, swY - 1.6);
+      ctx.quadraticCurveTo(-10.5, swY + 0.7, -9.2, swY + 1.4);
+      ctx.quadraticCurveTo(-7.9, swY + 0.7, -9.2, swY - 1.6);
+      ctx.fill();
+      ctx.stroke();
+      drawChiikawaMouth(ctx, pal, { type: "wavy", my: 0.75 });
+    } else {
+      // Cầm gậy hồng CƯỜI TƯƠI vui vẻ chuẩn phim ("Yatta! / Ei! Oh!"): mắt long lanh + mày cong mỏng dịu + miệng cười mở hồng!
+      drawNoriEye(-4.9, -0.95, 2.18, 2.25, true);
+      drawNoriEye(4.9, -0.95, 2.18, 2.25, true);
+      drawChiikawaBrows(ctx, "chiikawa", outlineCol);
+      drawNoriMouthW(0.65, 1.95, true);
+    }
   } else if (nori.expr === "sparkle") {
-    drawNoriEye(-5.8, -0.25, 2.45, 2.7, true);
-    drawNoriEye(5.8, -0.25, 2.45, 2.7, true);
-    drawNoriMouthW(_isCkMain ? 0.6 : 0.75, _isCkMain ? 2.28 : 2.7, true);
+    if (_isCkMain) {
+      drawNoriEye(-4.9, -0.95, 2.22, 2.30, true);
+      drawNoriEye(4.9, -0.95, 2.22, 2.30, true);
+    } else {
+      drawNoriEye(-5.8, -0.25, 2.45, 2.7, true);
+      drawNoriEye(5.8, -0.25, 2.45, 2.7, true);
+    }
+    drawNoriMouthW(_isCkMain ? 0.65 : 0.75, _isCkMain ? 1.95 : 2.7, true);
   } else if (nori.expr === "question") {
     if (_isCkMain) {
-      drawNoriEye(-5.0, -0.95, 1.95, 2.05, false);
-      drawNoriEye(5.0, -0.95, 1.95, 2.05, false);
+      drawNoriEye(-4.9, -0.95, 2.15, 2.22, false);
+      drawNoriEye(4.9, -0.95, 2.15, 2.22, false);
     } else {
       drawNoriEye(-5.8, -0.2, 2.05, 2.3, false);
       drawNoriEye(5.8, -0.2, 2.05, 2.3, false);
     }
-    drawNoriMouthW(_isCkMain ? 0.92 : 0.8, _isCkMain ? 1.85 : 2.7);
+    drawNoriMouthW(_isCkMain ? 0.85 : 0.8, _isCkMain ? 1.75 : 2.7);
   } else if (nori.expr === "blep") {
     ctx.strokeStyle = pal.mouthLine;
-    ctx.lineWidth = 1.75;
+    ctx.lineWidth = _isCkMain ? 1.55 : 1.75;
     ctx.beginPath();
-    ctx.moveTo(-7.4, -1.4);
-    ctx.lineTo(-4.7, -0.1);
-    ctx.lineTo(-7.4, 1.2);
+    if (_isCkMain) {
+      ctx.moveTo(-6.3, -2.0);
+      ctx.lineTo(-3.9, -0.9);
+      ctx.lineTo(-6.3, 0.2);
+    } else {
+      ctx.moveTo(-7.4, -1.4);
+      ctx.lineTo(-4.7, -0.1);
+      ctx.lineTo(-7.4, 1.2);
+    }
     ctx.stroke();
-    drawNoriEye(5.8, -0.2, 2.05, 2.3, false);
-    drawNoriMouthW(_isCkMain ? 0.5 : 0.45, _isCkMain ? 1.9 : 2.8, false, true);
-    const lick = Math.sin(nori.clock * 14) * (_isCkMain ? 0.3 : 0.4);
+    if (_isCkMain) {
+      drawNoriEye(4.9, -0.95, 2.15, 2.22, false);
+    } else {
+      drawNoriEye(5.8, -0.2, 2.05, 2.3, false);
+    }
+    drawNoriMouthW(_isCkMain ? 0.7 : 0.45, _isCkMain ? 1.75 : 2.8, false, true);
+    const lick = Math.sin(nori.clock * 14) * (_isCkMain ? 0.28 : 0.4);
     ctx.fillStyle = pal.pink;
     ctx.strokeStyle = pal.mouthLine;
-    ctx.lineWidth = _isCkMain ? 1.18 : 1.3;
+    ctx.lineWidth = _isCkMain ? 1.12 : 1.3;
     ctx.beginPath();
-    ctx.ellipse((_isCkMain ? 1.45 : 2.0) + lick, _isCkMain ? 2.0 : 2.5, _isCkMain ? 1.25 : 1.7, _isCkMain ? 1.55 : 2.0, 0.22, 0, Math.PI * 2);
+    ctx.ellipse((_isCkMain ? 1.35 : 2.0) + lick, _isCkMain ? 2.85 : 2.5, _isCkMain ? 1.15 : 1.7, _isCkMain ? 1.40 : 2.0, 0.22, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
   } else if (nori.expr === "pout") {
-    drawNoriEye(-5.6, 0.0, 1.9, 2.1, false);
-    drawNoriEye(5.6, 0.0, 1.9, 2.1, false);
-    ctx.strokeStyle = pal.mouthLine;
-    ctx.lineWidth = _isCkMain ? 0.90 : 1.65;
-    ctx.beginPath();
-    ctx.moveTo(-7.4, -2.9);
-    ctx.lineTo(-4.1, -1.8);
-    ctx.moveTo(7.4, -2.9);
-    ctx.lineTo(4.1, -1.8);
     if (_isCkMain) {
+      // Chiikawa không hung dữ: khi bị chọc nhiều sẽ phụng phịu mếu máo nhút nhát (mày lo lắng mỏng / \)!
+      drawNoriEye(-4.9, -0.95, 2.10, 2.18, false);
+      drawNoriEye(4.9, -0.95, 2.10, 2.18, false);
+      ctx.strokeStyle = pal.mouthLine;
+      ctx.lineWidth = 0.58;
+      ctx.beginPath();
+      ctx.moveTo(-6.2, -3.5);
+      ctx.quadraticCurveTo(-4.9, -3.7, -3.7, -4.4);
+      ctx.moveTo(6.2, -3.5);
+      ctx.quadraticCurveTo(4.9, -3.7, 3.7, -4.4);
       ctx.stroke();
-      drawChiikawaMouth(ctx, pal, { type: "frown", my: 0.85 });
+      drawChiikawaMouth(ctx, pal, { type: "wavy", my: 0.8 });
     } else {
+      drawNoriEye(-5.6, 0.0, 1.9, 2.1, false);
+      drawNoriEye(5.6, 0.0, 1.9, 2.1, false);
+      ctx.strokeStyle = pal.mouthLine;
+      ctx.lineWidth = 1.65;
+      ctx.beginPath();
+      ctx.moveTo(-7.4, -2.9);
+      ctx.lineTo(-4.1, -1.8);
+      ctx.moveTo(7.4, -2.9);
+      ctx.lineTo(4.1, -1.8);
       ctx.moveTo(-2.2, 2.0);
       ctx.quadraticCurveTo(0, 0.3, 2.2, 2.0);
       ctx.stroke();
     }
   } else if (nori.expr === "gasp") {
-    drawNoriEye(-6.0, -0.35, 2.1, 2.4, true);
-    drawNoriEye(6.0, -0.35, 2.1, 2.4, true);
     if (_isCkMain) {
-      drawChiikawaMouth(ctx, pal, { type: "o", my: 0.5 });
+      drawNoriEye(-4.9, -0.95, 2.18, 2.26, true);
+      drawNoriEye(4.9, -0.95, 2.18, 2.26, true);
+      drawChiikawaMouth(ctx, pal, { type: "o", my: 0.65 });
     } else {
+      drawNoriEye(-6.0, -0.35, 2.1, 2.4, true);
+      drawNoriEye(6.0, -0.35, 2.1, 2.4, true);
       ctx.fillStyle = pal.pink;
       ctx.strokeStyle = pal.mouthLine;
       ctx.lineWidth = 1.45;
@@ -1829,10 +1892,15 @@ function drawNoriScene() {
       ctx.stroke();
     }
   } else if (nori.expr === "chew") {
-    drawNoriEye(-6.1, -0.25, 2.0, 2.2, false);
-    drawNoriEye(6.1, -0.25, 2.0, 2.2, false);
+    if (_isCkMain) {
+      drawNoriEye(-4.9, -0.95, 2.10, 2.18, false);
+      drawNoriEye(4.9, -0.95, 2.10, 2.18, false);
+    } else {
+      drawNoriEye(-6.1, -0.25, 2.0, 2.2, false);
+      drawNoriEye(6.1, -0.25, 2.0, 2.2, false);
+    }
     const chY = Math.sin(nori.clock * 14) * 0.65;
-    drawNoriMouthW(_isCkMain ? 0.6 + chY * 0.65 : 0.6 + chY, _isCkMain ? 2.22 : 2.5);
+    drawNoriMouthW(_isCkMain ? 0.65 + chY * 0.55 : 0.6 + chY, _isCkMain ? 1.85 : 2.5);
   } else {
     if (nori.blinkDur > 0) {
       ctx.strokeStyle = pal.mouthLine;
@@ -1844,11 +1912,11 @@ function drawNoriScene() {
       ctx.lineTo(7.4, 0);
       ctx.stroke();
     } else if (_isCkMain && nori.expr === "read" && nori.moveMix < 0.15) {
-      drawNoriEye(-5.0, -0.35, 1.92, 1.90, false);
-      drawNoriEye(5.0, -0.35, 1.92, 1.90, false);
+      drawNoriEye(-4.9, -0.35, 2.08, 2.08, false);
+      drawNoriEye(4.9, -0.35, 2.08, 2.08, false);
     } else if (_isCkMain) {
-      drawNoriEye(-5.0, -0.95, 1.95, 2.05, false);
-      drawNoriEye(5.0, -0.95, 1.95, 2.05, false);
+      drawNoriEye(-4.9, -0.95, 2.15, 2.22, false);
+      drawNoriEye(4.9, -0.95, 2.15, 2.22, false);
     } else {
       drawNoriEye(-5.8, -0.2, 2.05, 2.3, false);
       drawNoriEye(5.8, -0.2, 2.05, 2.3, false);
@@ -1926,7 +1994,7 @@ function drawNoriScene() {
     ctx.textAlign = "center";
     ctx.fillText("?", 0, 0);
     ctx.restore();
-  } else if (nori.expr === "pout" && nori.exprTimer > 0) {
+  } else if (!_isCkMain && nori.expr === "pout" && nori.exprTimer > 0) {
     const pulse = 1 + Math.sin(nori.clock * 16) * 0.12;
     drawAngerMark(ctx, rx * 0.92, -ry * 1.88, 3.8 * pulse, Math.min(1, nori.exprTimer * 2));
   } else if (_isCkMain && (nori.expr === "cry" || nori.expr === "dance") && nori.exprTimer > 0) {
@@ -4423,7 +4491,7 @@ function drawExactNoriBase(ctx, opts) {
     if (typeof extraPass === "function") extraPass("outline", pal, outlineCol, ckGeom.rx, ckGeom.ry);
     paintChiikawaUnifiedSilhouette(ctx, _ckChar, ckGeom, "fill", pal, outlineCol);
     if (typeof extraPass === "function") extraPass("fill", pal, outlineCol, ckGeom.rx, ckGeom.ry);
-    drawChiikawaHeadMarkings(ctx, _ckChar, ckGeom.rx, ckGeom.ry, faceDir * 2.4, outlineCol, earDroop, false);
+    drawChiikawaHeadMarkings(ctx, _ckChar, ckGeom.rx, ckGeom.ry, 0, outlineCol, earDroop, false);
   } else if (isVaderFull) {
     const vaderSilPal = { ...pal, body: "#11141C" };
     const geom = { rx, ry, earDroop, legVis: 1, showArms: false, armWave: 0, paws, hideEars: true };
@@ -4443,7 +4511,7 @@ function drawExactNoriBase(ctx, opts) {
   }
 
   // Vòng lông bụng khác màu y hệt nori.js (ẩn khi giáp Darth Vader hoặc nhân vật Chiikawa đã phủ bóng mochi riêng)
-  const faceShift = faceDir * (_ckChar ? 2.4 : 3.4);
+  const faceShift = _ckChar ? 0 : faceDir * 3.4;
   const clkNow = typeof nori !== "undefined" ? nori.clock : 0;
   if (!isVaderFull && !_ckChar) {
     ctx.fillStyle = pal.belly;
@@ -4697,79 +4765,84 @@ function drawChiikawaCheeks(ctx, alpha = 0.80, scale = 1, charId = "") {
   ctx.restore();
 }
 
-// Đôi mắt long lanh chuẩn 100% anime: chấm trắng bầu mềm nằm NỬA TRÊN lòng mắt nâu đậm (KHÔNG tạo vòng tròn rỗng o.o!)
-function drawChiikawaExactEye(ctx, pal, ex, ey, rX = 1.95, rY = 2.05, sparkly = false, starPupil = false) {
+// Đôi mắt long lanh chuẩn Nagano (trả lại mảng trắng bầu nửa trên + vệt sáng cong mảnh ôm mí dưới cực long lanh, KHÔNG chấm lệch ngoài!)
+function drawChiikawaExactEye(ctx, pal, ex, ey, rX = 2.15, rY = 2.22, sparkly = false, starPupil = false) {
   ctx.save();
-  const rxC = Math.min(sparkly ? Math.max(rX, 2.05) : rX, 2.12);
-  const ryC = Math.min(sparkly ? Math.max(rY, 2.15) : rY, 2.22);
+  const rxC = sparkly ? Math.max(rX, 2.22) : rX;
+  const ryC = sparkly ? Math.max(rY, 2.28) : rY;
   ctx.fillStyle = (pal && pal.eye) || "#362A29";
   ctx.beginPath();
   ctx.ellipse(ex, ey, rxC, ryC, 0, 0, Math.PI * 2);
   ctx.fill();
 
+  // Mảng phản sáng trắng bầu lớn cân đối nửa trên lòng mắt
+  ctx.fillStyle = (pal && pal.eyeShine) || "#FFFFFF";
+  ctx.beginPath();
+  ctx.ellipse(ex, ey - ryC * 0.33, rxC * 0.62, ryC * 0.39, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Vệt sáng cong mảnh ôm sát viền dưới lòng mắt tạo độ long lanh ướt át
+  ctx.strokeStyle = (pal && pal.eyeShine) || "#FFFFFF";
+  ctx.lineWidth = sparkly ? 0.68 : 0.58;
+  ctx.lineCap = "round";
+  ctx.beginPath();
+  ctx.arc(ex, ey + ryC * 0.14, rxC * 0.60, 0.22 * Math.PI, 0.78 * Math.PI);
+  ctx.stroke();
+
   if (starPupil) {
     ctx.fillStyle = "#FFFFFF";
-    const sr = Math.min(rxC, ryC) * 0.70;
+    const sr = Math.min(rxC, ryC) * 0.56;
     ctx.beginPath();
     ctx.moveTo(ex, ey - sr);
-    ctx.quadraticCurveTo(ex + sr * 0.22, ey - sr * 0.22, ex + sr, ey);
-    ctx.quadraticCurveTo(ex + sr * 0.22, ey + sr * 0.22, ex, ey + sr);
-    ctx.quadraticCurveTo(ex - sr * 0.22, ey + sr * 0.22, ex - sr, ey);
-    ctx.quadraticCurveTo(ex - sr * 0.22, ey - sr * 0.22, ex, ey - sr);
+    ctx.quadraticCurveTo(ex + sr * 0.2, ey - sr * 0.2, ex + sr, ey);
+    ctx.quadraticCurveTo(ex + sr * 0.2, ey + sr * 0.2, ex, ey + sr);
+    ctx.quadraticCurveTo(ex - sr * 0.2, ey + sr * 0.2, ex - sr, ey);
+    ctx.quadraticCurveTo(ex - sr * 0.2, ey - sr * 0.2, ex, ey - sr);
     ctx.closePath();
     ctx.fill();
-  } else {
-    ctx.fillStyle = (pal && pal.eyeShine) || "#FFFFFF";
-    ctx.beginPath();
-    ctx.ellipse(ex, ey - ryC * 0.26, rxC * 0.42, ryC * 0.35, 0, 0, Math.PI * 2);
-    ctx.fill();
-    if (sparkly) {
-      ctx.beginPath();
-      ctx.arc(ex + rxC * 0.28, ey + ryC * 0.38, 0.38, 0, Math.PI * 2);
-      ctx.fill();
-    }
   }
   ctx.restore();
 }
 
-// Vẽ lông mày đặc trưng từng nhân vật Chiikawa (thoáng cao trên mắt, tuyệt đối không chạm mái Hachiware!)
+// Vẽ lông mày SIÊU MỎNG đặc trưng từng nhân vật (Momonga trả lại mày hơi trợn đanh đá đúng tính cách!)
 function drawChiikawaBrows(ctx, charId, inkCol = "#362A29") {
   ctx.save();
   ctx.strokeStyle = inkCol;
   ctx.lineCap = "round";
   if (charId === "chiikawa") {
-    ctx.lineWidth = 0.85;
+    ctx.lineWidth = 0.56;
     ctx.beginPath();
-    ctx.moveTo(-5.95, -4.15);
-    ctx.quadraticCurveTo(-4.95, -4.40, -3.95, -4.15);
+    ctx.moveTo(-5.80, -4.15);
+    ctx.quadraticCurveTo(-4.90, -4.34, -4.00, -4.15);
     ctx.stroke();
     ctx.beginPath();
-    ctx.moveTo(3.95, -4.15);
-    ctx.quadraticCurveTo(4.95, -4.40, 5.95, -4.15);
+    ctx.moveTo(4.00, -4.15);
+    ctx.quadraticCurveTo(4.90, -4.34, 5.80, -4.15);
     ctx.stroke();
   } else if (charId === "usagi") {
-    ctx.lineWidth = 0.88;
+    ctx.lineWidth = 0.60;
     ctx.beginPath();
-    ctx.moveTo(-6.20, -2.85);
-    ctx.quadraticCurveTo(-4.55, -4.65, -2.95, -3.75);
+    ctx.moveTo(-6.00, -2.95);
+    ctx.quadraticCurveTo(-4.45, -4.55, -2.95, -3.70);
     ctx.stroke();
     ctx.beginPath();
-    ctx.moveTo(2.95, -3.75);
-    ctx.quadraticCurveTo(4.55, -4.65, 6.20, -2.85);
+    ctx.moveTo(2.95, -3.70);
+    ctx.quadraticCurveTo(4.45, -4.55, 6.00, -2.95);
     ctx.stroke();
   } else if (charId === "momonga") {
-    ctx.lineWidth = 0.78;
+    // Mày sóc mảnh hơi trợn xếch vào giữa (chuẩn tính cách tinh nghịch đanh đá của Momonga!)
+    ctx.lineWidth = 0.62;
     ctx.beginPath();
-    ctx.moveTo(-5.75, -3.85);
-    ctx.quadraticCurveTo(-4.90, -4.15, -4.05, -3.80);
-    ctx.moveTo(5.75, -3.85);
-    ctx.quadraticCurveTo(4.90, -4.15, 4.05, -3.80);
+    ctx.moveTo(-5.45, -4.10);
+    ctx.lineTo(-3.55, -3.32);
+    ctx.moveTo(5.45, -4.10);
+    ctx.lineTo(3.55, -3.32);
     ctx.stroke();
   } else if (charId === "hachiware") {
     ctx.fillStyle = inkCol;
     ctx.beginPath();
-    ctx.arc(-4.95, -3.80, 0.56, 0, Math.PI * 2);
-    ctx.arc(4.95, -3.80, 0.56, 0, Math.PI * 2);
+    ctx.arc(-4.90, -3.85, 0.44, 0, Math.PI * 2);
+    ctx.arc(4.90, -3.85, 0.44, 0, Math.PI * 2);
     ctx.fill();
   }
   ctx.restore();
@@ -5972,8 +6045,8 @@ function drawAnokoSearchCharacter(ctx, opts = {}) {
   ctx.bezierCurveTo(2.4, -7.2, 7.2, -5.8, 6.6, -1.6);
   ctx.stroke();
 
-  // 4. KHUÔN MẶT ANOKO CHUẨN TẬP 330
-  const faceShift = lookDir * 2.6;
+  // 4. KHUÔN MẶT ANOKO CHUẨN TẬP 330 (khóa tâm gọn, không lệch mắt ra ngoài viền)
+  const faceShift = 0;
   ctx.save();
   ctx.translate(faceShift, -ry * 1.18);
 
@@ -6049,7 +6122,7 @@ function drawAnokoSearchCharacter(ctx, opts = {}) {
       ctx.ellipse(0, 0, 3.45, 2.65, 0, 0, Math.PI * 2);
       ctx.clip();
 
-      const ix = inward + lookDir * 0.45;
+      const ix = inward;
       ctx.fillStyle = pal.iris || "#C2BBC4";
       ctx.strokeStyle = ink;
       ctx.lineWidth = 1.15;
@@ -6214,13 +6287,14 @@ function drawExactNoriDefaultFace(ctx, pal, faceDir = 0, blink = false, eyeOverr
     ctx.lineTo(7.0, 0);
     ctx.stroke();
   } else {
-    const rX = isCk ? 1.95 : isUsagi ? 1.65 : isCkSurf ? 1.92 : 2.05;
-    const rY = isCk ? 2.05 : isUsagi ? 1.75 : isCkSurf ? 2.02 : 2.3;
-    const exOff = isCk ? 5.0 : isUsagi ? 4.40 : isCkSurf ? 5.0 : 5.8;
+    const rX = isCk ? 2.15 : isUsagi ? 1.88 : isCkSurf ? 2.12 : 2.05;
+    const rY = isCk ? 2.22 : isUsagi ? 1.98 : isCkSurf ? 2.20 : 2.3;
+    const exOff = isCk ? 4.90 : isUsagi ? 4.45 : isCkSurf ? 4.90 : 5.8;
     [-exOff, exOff].forEach((ex) => {
       const ey = isCk || isUsagi || isCkSurf ? -0.95 : -0.25;
       if (isCk || isUsagi || isCkSurf) {
-        drawChiikawaExactEye(ctx, pal, ex + (isCk || isUsagi ? 0 : faceDir * 0.30), ey, rX, rY, false);
+        // Không đẩy mắt lệch ra ngoài trong theme Chiikawa!
+        drawChiikawaExactEye(ctx, pal, ex, ey, rX, rY, false);
         return;
       }
       if (pal.isBlack || forceWhiteRim) {
@@ -8481,8 +8555,8 @@ function ensureBudgetCatLoop() {
 
       const drawRichHappyFace = (c, pal, isChaoticGrin = false) => {
         if (pal && pal.id === "usagi") {
-          [-4.40, 4.40].forEach((ex) => {
-            drawChiikawaExactEye(c, pal, ex, -0.95, 1.65, 1.75, false);
+          [-4.45, 4.45].forEach((ex) => {
+            drawChiikawaExactEye(c, pal, ex, -0.95, 1.88, 1.98, false);
           });
           drawChiikawaMouth(c, pal, isChaoticGrin
             ? { type: "usagiGrin", my: 0.48, w: 2.25 }
@@ -8525,9 +8599,9 @@ function ensureBudgetCatLoop() {
           c.globalAlpha = 1;
         }
 
-        const rX = isCkFrugal ? 1.95 : 2.0;
-        const rY = isCkFrugal ? 2.05 : 2.2;
-        [isCkFrugal ? -5.0 : -5.7, isCkFrugal ? 5.0 : 5.7].forEach((ex) => {
+        const rX = isCkFrugal ? 2.15 : 2.0;
+        const rY = isCkFrugal ? 2.22 : 2.2;
+        [isCkFrugal ? -4.90 : -5.7, isCkFrugal ? 4.90 : 5.7].forEach((ex) => {
           const ey = isCkFrugal ? -0.95 : -0.15;
           if (isCkFrugal) {
             drawChiikawaExactEye(c, pal, ex, ey, rX, rY, false);
@@ -8596,8 +8670,8 @@ function ensureBudgetCatLoop() {
           drawChiikawaGloomLines(c, 0, -5.0, 0.92);
         }
         if (isChiikawaSurface()) {
-          [-5.0, 5.0].forEach((ex) => {
-            drawChiikawaExactEye(c, pal, ex, -0.95, 1.92, 2.02, false);
+          [-4.90, 4.90].forEach((ex) => {
+            drawChiikawaExactEye(c, pal, ex, -0.95, 2.12, 2.20, false);
             c.fillStyle = "rgba(148, 222, 255, 0.92)";
             c.beginPath();
             c.ellipse(ex, 1.25, 1.55, 0.72, 0, 0, Math.PI * 2);
@@ -10385,4 +10459,4 @@ resizeCatCanvas();
 nori.x = getGroupCenterX(filters.bookGroup || "all");
 nori.targetX = nori.x;
 ensureCatLoop();
-/* tusach-nori-v108 */
+/* tusach-nori-v109 */
