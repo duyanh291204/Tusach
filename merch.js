@@ -1957,6 +1957,28 @@ function drawWizardAtmosphereOverlay(ctx, w, h, baseKey) {
     ctx.beginPath(); ctx.arc(snX, snY, 1.9, 0, Math.PI * 2); ctx.fill();
     ctx.restore();
 
+    // Hào quang lửa thở nhẹ quanh Phượng Hoàng Fawkes + Vệt phản chiếu cửa sổ Đại Sảnh Đường gợn lăn tăn trên Hồ Đen!
+    const fwkP = 0.5 + 0.5 * Math.sin(t * 2.5);
+    const fwkX = M.gFawkesX || (cx + archHW * 0.34);
+    const fwkY = M.gFawkesY || (fy * 0.27);
+    const fwkSz = 56 + fwkP * 18;
+    ctx.globalAlpha = 0.28 + fwkP * 0.28;
+    ctx.drawImage(sp.candleGlow, fwkX - fwkSz * 0.5, fwkY - fwkSz * 0.5, fwkSz, fwkSz);
+
+    ctx.save();
+    clipWindowArch(0.42);
+    for (let i = 0; i < 7; i++) {
+      const tw = Math.max(0, Math.sin(t * (1.8 + (i % 3) * 0.6) + i * 2.3));
+      if (tw < 0.22) continue;
+      const gx = cx + Math.sin(i * 2.6) * (archHW * 0.44);
+      const gy = fy * 0.855 + ((i + 0.5) / 7) * (fy * 0.12);
+      ctx.globalAlpha = tw * 0.52;
+      ctx.strokeStyle = "#FFE69C";
+      ctx.lineWidth = 0.95;
+      ctx.beginPath(); ctx.moveTo(gx - 7, gy); ctx.lineTo(gx + 7, gy); ctx.stroke();
+    }
+    ctx.restore();
+
     const pPulse = 0.5 + 0.5 * Math.sin(t * 1.8);
     ctx.globalAlpha = 0.24 + pPulse * 0.18;
     ctx.drawImage(sp.candleGlow, px - 68, py - 24, 136, 48);
