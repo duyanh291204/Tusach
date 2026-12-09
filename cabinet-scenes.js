@@ -227,52 +227,55 @@ function getChiikawaSceneMetrics(w, h) {
   const isWide = w >= 540;
   const unit = Math.min(fy / 318, w / 350, 1.38);
 
-  // --- ĐỢT 1: CHIIKAWA (light) v166 — ĐẬP BỐ CỤC ĐƯỜNG CHÉO MỚI 100%: THUNG LŨNG CỐI XAY GIÓ, NHÀ VÒM MUCHAU-MA & GÓC LAO ĐỘNG-ĂN VẶT CANON 340 TẬP ---
-  const sunX = cx + Math.min(w * 0.22, fy * 0.52);
-  const sunY = fy * 0.18;
-  const spread = Math.min(w * 0.325, fy * 0.80);
+  // --- ĐỢT 1: CHIIKAWA (light) v169 — PROMPT V3.1: ĐẦY ĐẶN CANON & PHÓNG TO MẬP TRÒN (>= 22px) · LIỀN MẠCH HORIZON (0 CẮT fy!) ---
+  const spread = Math.min(w * 0.335, fy * 0.82);
+  const sunX = cx + Math.min(w * 0.21, fy * 0.48);
+  const sunY = fy * 0.17;
 
-  // Tầng xa trái: Cối xay gió đồng cỏ cánh vải kem (cánh xoay 60fps từ sprite pre-render) + Máy gắp UFO Catcher
-  const windmillX = Math.max(44 * unit, cx - spread * 0.72);
-  const windmillY = fy * 0.555;
-  const windmillSc = unit * 0.88;
-  const ufoBaseX = cx - spread * 0.28;
-  const ufoBaseY = fy * 0.21;
+  // Tầng xa-trung trái: Cối xay gió đồng cỏ cánh vải kem (cánh xoay 60fps từ sprite pre-render, không viền nặng)
+  const windmillX = Math.max(46 * unit, cx - spread * 0.56);
+  const windmillY = fy * 0.585;
+  const windmillSc = unit * 0.90;
 
-  // Hero Phải-Trên (gò cỏ cao bên phải): Nhà Vòm Trắng Muchau-ma Yogurt (Tập 24) mập tròn phồng + ống khói + dây phơi Pajama hồng
-  const domeSc = unit * 1.16;
-  const domeX = Math.min(w - 50 * domeSc, cx + spread * 0.90);
-  const domeY = fy * 0.735;
-  const winX = domeX + 13.5 * domeSc;
-  const winY = domeY - 12.5 * domeSc;
-  const chimneyX = domeX - 18.0 * domeSc;
-  const chimneyY = domeY - 34.5 * domeSc;
+  // Hero 1 (Phải): Nhà Vòm Trắng Muchau-ma Yogurt (Tập 24) cắm sâu vào đỉnh gò cỏ phải + ống khói + cửa sổ 4 ô ấm
+  const domeSc = Math.min(unit * 1.22, w / 292, 1.46);
+  const domeX = Math.min(w - 52 * domeSc, cx + spread * 0.86);
+  const domeY = fy * 0.775;
+  const winX = domeX - 10.0 * domeSc;
+  const winY = domeY - 19.0 * domeSc;
+  const chimneyX = domeX + 20.0 * domeSc;
+  const chimneyY = domeY - 46.0 * domeSc;
 
-  // Hero Trái-Dưới (tiền cảnh đường chéo): Bảng Khu Lao Động 労働 bo phồng + Sasumata hồng + Túi gấu + Giỏ cỏ + Sách Cấp 5 + Đồng hồ báo thức
-  const boardSc = unit * 1.12;
-  const boardX = Math.max(44 * boardSc, cx - spread * 0.92);
-  const boardY = fy * 0.870;
+  // Hero 2 (Trái): Cây Hoa Anh Đào Cổ Thụ Tapered Spline bám rễ sâu tại rìa trái
+  const treeSc = Math.min(unit * 1.12, 1.38);
+  const treeX = Math.max(16 * treeSc, cx - spread * 1.14);
+  const treeBaseY = fy + 4;
 
-  // Trung cảnh trái-giữa: Tháp Bánh Hotcake Khổng Lồ 3 tầng bơ chảy mật ong (Tập 1) — chừa thoáng tâm cầu 3D!
-  const hotcakeSc = unit * 1.08;
-  const hotcakeX = Math.min(Math.max(boardX + 58 * unit, cx - spread * 0.30), cx - 12 * unit);
-  const hotcakeY = fy * 0.895;
+  // Cụm 1 (Tiền cảnh Trái dưới tán đào): Bảng Khu Lao Động 労働 + Sasumata hồng lớn + Túi Gấu Hồng (Tập 28) + Sách Cấp 5 (5級) phóng to mập tròn!
+  const boardSc = Math.min(unit * 1.06, 1.30);
+  const boardX = Math.max(48 * boardSc, cx - spread * 0.88);
+  const boardY = fy * 0.925;
 
-  // Mặt sàn (fy -> h): Trái là thềm đá đặt Butamen + Đồng hồ cát 3p + Yakult + Bánh quy Tabekko; Phải là tượng Clear Color Pierrot + Hũ Muchau-ma; Giữa-phải là Vũng nước sương phản chiếu lật trục Y!
-  const picnicX = Math.max(42 * unit, cx - spread * 0.78);
-  const picnicY = fy + fh * 0.44;
-  const cPicnicHalfW = 36 * unit * 0.96;
+  // Cụm 2 (Trung cảnh trái-giữa): Tháp Bánh Hotcake Khổng Lồ 3 tầng bơ chảy mật ong (Tập 1, phóng to mập tròn >= 36px!)
+  const hotcakeSc = Math.min(unit * 1.08, 1.32);
+  const hotcakeX = Math.min(Math.max(boardX + 54 * unit, cx - spread * 0.34), cx - 18 * unit);
+  const hotcakeY = fy * 0.935;
 
-  const pierrotX = Math.min(w - 28 * unit, cx + spread * 0.92);
-  const pierrotY = fy + fh * 0.62;
-  const cPierrotHalfW = 16 * unit * 0.96;
+  // Mặt sàn liền mạch (fy -> h): Trái = Thềm đá ăn vặt (Butamen + Đồng hồ cát 3p + Yakult phóng to >= 22px); Giữa = Vũng nước sương phản chiếu lật trục Y; Phải = Tượng Clear Color Pierrot + Hũ Muchau-ma!
+  const picnicX = Math.max(48 * unit, cx - spread * 0.78);
+  const picnicY = fy + fh * 0.52;
+  const cPicnicHalfW = 38 * unit;
+
+  const pierrotX = Math.min(w - 34 * unit, cx + spread * 0.88);
+  const pierrotY = fy + fh * 0.58;
+  const cPierrotHalfW = 22 * unit;
 
   const cPudLeftMin = picnicX + cPicnicHalfW + 8 * unit;
   const cPudRightMax = pierrotX - cPierrotHalfW - 8 * unit;
-  const cAvailPudW = Math.max(52 * unit, cPudRightMax - cPudLeftMin);
+  const cAvailPudW = Math.max(56 * unit, cPudRightMax - cPudLeftMin);
   const puddleX = (cPudLeftMin + cPudRightMax) * 0.5;
-  const puddleY = fy + fh * 0.52;
-  const puddleRx = Math.min(cAvailPudW * 0.48, 92 * unit);
+  const puddleY = fy + fh * 0.53;
+  const puddleRx = Math.min(cAvailPudW * 0.48, 102 * unit);
   const puddleRy = fh * 0.34;
 
   // --- ĐỢT 2: USAGI (sand) v166 — PHỐI CẢNH 1 TỤ ĐIỂM: HẺM CHỢ ẨM THỰC HOÀNG HÔN, QUÁN MÌ ROU (郎) & KHO BÁU ĐỒ ĂN HỖN LOẠN USAGI ---
@@ -420,12 +423,12 @@ function getChiikawaSceneMetrics(w, h) {
     sunX, sunY, spread,
     windmillX, windmillY, windmillSc,
     domeX, domeY, domeSc, winX, winY, chimneyX, chimneyY,
+    treeX, treeBaseY, treeSc,
     boardX, boardY, boardSc,
     hotcakeX, hotcakeY, hotcakeSc,
     picnicX, picnicY,
     puddleX, puddleY, puddleRx, puddleRy,
     pierrotX, pierrotY,
-    ufoBaseX, ufoBaseY,
     uSunX, uSunY, uAlleyHalf,
     uRouX, uRouY, uRouSc, uSignX, uSignY, uRamenX, uRamenY, uLanternLX, uLanternLY,
     uFeastX, uFeastY, uFeastSc, uPuddingX, uPuddingY, uCookerX, uCookerY, uChestX, uChestY, uRockX, uRockY,
@@ -7372,7 +7375,7 @@ function buildCabinetStaticBgUrl(themeId, stageW, stageH, surfaceId) {
 
 
   // =========================================================================
-  // 0D. PHONG CÁCH CHIIKAWA v148 — KHÔI PHỤC NỀN v135 + MÂY MÀU NƯỚC & ÁNH SÁNG VOLUMETRIC PHỐI HỢP 4 THẾ GIỚI
+  // 0D. PHONG CÁCH CHIIKAWA v169 — HỆ B STORYBOOK ILLUSTRATION (PROMPT V3.1: ĐẦY ĐẶN CANON · CHUNKY PROPS >= 22px · LIỀN MẠCH!)
   //     (CHIIKAWA · USAGI · MOMONGA · HACHIWARE)
   // =========================================================================
   if (surf === "chiikawa") {
@@ -7382,7 +7385,6 @@ function buildCabinetStaticBgUrl(themeId, stageW, stageH, surfaceId) {
     const isCkIce = key === "ice";
     const ink = isCkDark ? "#203352" : isCkSand ? "#4D3324" : "#4A3634";
 
-    // --- Shared Storybook Lighting, Depth & Natural Terrain Helpers ---
     const drawSparkle4 = (sx, sy, r, col = "#FFFDF0", glowRgb = "255,244,186", a = 0.92) => {
       ctx.save();
       ctx.translate(sx, sy);
@@ -7405,110 +7407,6 @@ function buildCabinetStaticBgUrl(themeId, stageW, stageH, surfaceId) {
       ctx.restore();
     };
 
-    // Mây bông màu nước đa múi không viền cứng (bắt sáng đúng hướng Mặt trời / Trăng & nhuốm màu khí quyển)
-    const drawCkPainterlyCloud = (clx, cly, sc, opts = {}) => {
-      const {
-        topCol = "#FFFFFF",
-        midCol = "#F8FAFF",
-        botCol = "#D8E8F8",
-        shadeCol = "rgba(176,204,236,0.36)",
-        bounceCol = "rgba(255,244,230,0.22)",
-        rimCol = "rgba(255,254,242,0.90)",
-        glowRgb = "255,248,224",
-        glowAlpha = 0.36,
-        sunDir = 1,
-        alpha = 0.96,
-        variant = 0,
-      } = opts;
-      const puffs =
-        variant === 1
-          ? [
-              [-30, 5.5, 11.5], [-17, -2.2, 15.8], [-1, -9.0, 18.2],
-              [15, -3.5, 15.2], [29, 4.5, 11.2], [1, 5.8, 16.5],
-              [-15, 6.8, 12.6], [16, 6.2, 12.6],
-            ]
-          : variant === 2
-          ? [
-              [-24, 4.8, 10.8], [-11, -4.6, 14.6], [4, -7.2, 16.4],
-              [18, -1.6, 13.4], [27, 5.2, 9.6], [2, 5.8, 14.2],
-              [-12, 6.2, 11.2],
-            ]
-          : [
-              [-33, 5.8, 12.2], [-19, -3.6, 16.6], [-2, -10.8, 19.6],
-              [15, -5.2, 16.2], [29, 3.0, 12.6], [37, 7.2, 9.0],
-              [-13, 7.2, 13.6], [8, 7.2, 14.6], [23, 7.4, 11.6],
-            ];
-
-      ctx.save();
-      ctx.translate(clx, cly);
-      ctx.scale(sc, sc);
-      ctx.globalAlpha = alpha;
-
-      // 1. Quầng khí quyển mềm phía nguồn sáng sau lưng đám mây
-      const hg = ctx.createRadialGradient(sunDir * 8, -11, 3, sunDir * 4, -5, 50);
-      hg.addColorStop(0, `rgba(${glowRgb}, ${glowAlpha.toFixed(3)})`);
-      hg.addColorStop(0.55, `rgba(${glowRgb}, ${(glowAlpha * 0.28).toFixed(3)})`);
-      hg.addColorStop(1, `rgba(${glowRgb}, 0)`);
-      ctx.fillStyle = hg;
-      ctx.beginPath();
-      ctx.ellipse(sunDir * 4, -5, 50, 29, 0, 0, Math.PI * 2);
-      ctx.fill();
-
-      // 2. Đường bao đám mây liền khối mềm mại
-      const traceCloudSilhouette = () => {
-        ctx.beginPath();
-        for (let i = 0; i < puffs.length; i++) {
-          const [px, py, pr] = puffs[i];
-          ctx.moveTo(px + pr, py);
-          ctx.arc(px, py, pr, 0, Math.PI * 2);
-        }
-        ctx.ellipse(1, 9.4, variant === 2 ? 26.5 : 34, 8.6, 0, 0, Math.PI * 2);
-      };
-
-      const bodyG = ctx.createLinearGradient(0, -29, 0, 18);
-      bodyG.addColorStop(0, topCol);
-      bodyG.addColorStop(0.52, midCol);
-      bodyG.addColorStop(1, botCol);
-      traceCloudSilhouette();
-      ctx.fillStyle = bodyG;
-      ctx.fill();
-
-      // 3. Đổ khối bụng mây mềm nhiều múi + ánh phản xạ mặt đất dịu (ambient bounce)
-      ctx.save();
-      traceCloudSilhouette();
-      ctx.clip();
-      const underG = ctx.createLinearGradient(0, 0, 0, 18);
-      underG.addColorStop(0, "rgba(0,0,0,0)");
-      underG.addColorStop(0.42, shadeCol);
-      underG.addColorStop(0.84, shadeCol);
-      underG.addColorStop(1, bounceCol);
-      ctx.fillStyle = underG;
-      ctx.beginPath();
-      ctx.ellipse(-13, 11.4, 22, 9.5, -0.05, 0, Math.PI * 2);
-      ctx.ellipse(11, 10.8, 24, 9.5, 0.05, 0, Math.PI * 2);
-      ctx.fill();
-
-      // 4. Viền bắt sáng rim-light mềm trên đỉnh các múi mây hướng về nguồn sáng
-      const topPuffs = puffs.slice(0, 5);
-      for (let i = 0; i < topPuffs.length; i++) {
-        const [px, py, pr] = topPuffs[i];
-        const rg = ctx.createRadialGradient(
-          px + sunDir * pr * 0.25, py - pr * 0.38, 0.5,
-          px + sunDir * pr * 0.12, py - pr * 0.20, pr * 0.86
-        );
-        rg.addColorStop(0, rimCol);
-        rg.addColorStop(0.52, "rgba(255,255,255,0.12)");
-        rg.addColorStop(1, "rgba(255,255,255,0)");
-        ctx.fillStyle = rg;
-        ctx.beginPath();
-        ctx.arc(px + sunDir * pr * 0.12, py - pr * 0.20, pr * 0.86, 0, Math.PI * 2);
-        ctx.fill();
-      }
-      ctx.restore();
-      ctx.restore();
-    };
-
-    // Dải mây tầng cao mảnh (cirrus wisps) tạo độ sâu bầu trời trên cả PC rộng lẫn iPhone
     const drawCkCirrusWisps = (wisps, rgb, maxA = 0.26) => {
       ctx.save();
       for (let i = 0; i < wisps.length; i++) {
@@ -7530,17 +7428,6 @@ function buildCabinetStaticBgUrl(themeId, stageW, stageH, surfaceId) {
       ctx.restore();
     };
 
-    // Sương khí quyển chân đồi mềm (tách lớp tầng xa - trung - gần tự nhiên)
-    const drawCkValleyHaze = (yCenter, halfH, rgb, alpha = 0.24) => {
-      const hg = ctx.createLinearGradient(0, yCenter - halfH, 0, yCenter + halfH);
-      hg.addColorStop(0, `rgba(${rgb}, 0)`);
-      hg.addColorStop(0.5, `rgba(${rgb}, ${alpha.toFixed(3)})`);
-      hg.addColorStop(1, `rgba(${rgb}, 0)`);
-      ctx.fillStyle = hg;
-      ctx.fillRect(0, yCenter - halfH, w, halfH * 2);
-    };
-
-    // Hệ ánh sáng volumetric 4 tầng feather 4 chiều (0 mép tam giác cứng!) phối hợp đúng vị trí nguồn sáng
     const drawCkCoordinatedLight = (cfg) => {
       const {
         sunX = cx,
@@ -7550,10 +7437,9 @@ function buildCabinetStaticBgUrl(themeId, stageW, stageH, surfaceId) {
         beamRgb = "255,248,220",
         beamAlpha = 0.22,
         rays = [-0.30, -0.10, 0.10, 0.28],
-        topGlowAlpha = 0.26,
+        topGlowAlpha = 0.24,
       } = cfg;
 
-      // Dựng 1 mẫu tia sáng feather mềm 4 cạnh trên canvas phụ nhỏ -> xoay & rọi từ nguồn sáng
       const rayC = document.createElement("canvas");
       rayC.width = 140;
       rayC.height = 240;
@@ -7584,7 +7470,6 @@ function buildCabinetStaticBgUrl(themeId, stageW, stageH, surfaceId) {
 
       ctx.save();
       ctx.globalCompositeOperation = "screen";
-
       for (let i = 0; i < rays.length; i++) {
         const off = rays[i];
         const endX = sunX + off * w * 1.12;
@@ -7603,7 +7488,6 @@ function buildCabinetStaticBgUrl(themeId, stageW, stageH, surfaceId) {
       }
       if (typeof releaseCanvas === "function") releaseCanvas(rayC);
 
-      // Luồng sáng đỉnh tủ loang tròn mềm hòa quyện bầu trời (bỏ thanh ngang cứng)
       ctx.globalAlpha = 1;
       const topG = ctx.createRadialGradient(cx, -10, 6, cx, 12, Math.max(w * 0.56, 230));
       topG.addColorStop(0, `rgba(${coreRgb}, ${topGlowAlpha.toFixed(3)})`);
@@ -7615,9 +7499,9 @@ function buildCabinetStaticBgUrl(themeId, stageW, stageH, surfaceId) {
       ctx.restore();
     };
 
-    const drawDaisy = (dx, dy, r = 3.2, petalCol = "#FFFFFF", centerCol = "#F8CB48") => {
+    const drawDaisy = (dx, dy, r = 3.2, petalCol = "#FFFDF8", centerCol = "#F8CB48") => {
       ctx.save(); ctx.translate(dx, dy);
-      ctx.strokeStyle = "rgba(74,54,52,0.34)";
+      ctx.strokeStyle = "rgba(104,76,66,0.28)";
       ctx.lineWidth = 0.7;
       ctx.fillStyle = petalCol;
       for (let a = 0; a < 5; a++) {
@@ -7628,24 +7512,6 @@ function buildCabinetStaticBgUrl(themeId, stageW, stageH, surfaceId) {
       }
       ctx.fillStyle = centerCol;
       ctx.beginPath(); ctx.arc(0, 0, r * 0.66, 0, Math.PI * 2); ctx.fill();
-      ctx.restore();
-    };
-
-    const drawTulip = (tx, ty, sc = 1, col = "#FF9EB8") => {
-      ctx.save(); ctx.translate(tx, ty); ctx.scale(sc, sc);
-      ctx.strokeStyle = "#5DA862";
-      ctx.lineWidth = 1.4;
-      ctx.beginPath(); ctx.moveTo(0, 0); ctx.quadraticCurveTo(1.5, -5, 0, -10); ctx.stroke();
-      ctx.fillStyle = "#76BF74";
-      ctx.beginPath(); ctx.ellipse(-3, -3.5, 3.2, 1.3, -0.5, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = col;
-      ctx.strokeStyle = "rgba(74,54,52,0.45)";
-      ctx.lineWidth = 0.9;
-      ctx.beginPath();
-      ctx.moveTo(-4.2, -13); ctx.lineTo(-2, -10.5); ctx.lineTo(0, -14); ctx.lineTo(2, -10.5); ctx.lineTo(4.2, -13);
-      ctx.quadraticCurveTo(4.5, -8, 0, -8); ctx.quadraticCurveTo(-4.5, -8, -4.2, -13);
-      ctx.closePath();
-      ctx.fill(); ctx.stroke();
       ctx.restore();
     };
 
@@ -7676,38 +7542,6 @@ function buildCabinetStaticBgUrl(themeId, stageW, stageH, surfaceId) {
       ctx.restore();
     };
 
-    const drawMiniRedShroom = (mx, my, sc = 1) => {
-      ctx.save(); ctx.translate(mx, my); ctx.scale(sc, sc);
-      ctx.fillStyle = "#FFF8EE"; ctx.strokeStyle = ink; ctx.lineWidth = 0.95;
-      ctx.beginPath(); ctx.roundRect(-2.2, -5.5, 4.4, 6.5, 1.8); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = "#F47B96";
-      ctx.beginPath(); ctx.arc(0, -5.2, 6.5, Math.PI, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = "#FFFDF8";
-      ctx.beginPath(); ctx.arc(-2.5, -8.2, 1.2, 0, Math.PI * 2); ctx.arc(2.2, -7.8, 1.0, 0, Math.PI * 2); ctx.fill();
-      ctx.restore();
-    };
-
-    const drawPaperLantern = (lx, ly, sc, bodyCol, glowRgb) => {
-      ctx.save(); ctx.translate(lx, ly); ctx.scale(sc, sc);
-      const lg = ctx.createRadialGradient(0, 2, 1, 0, 2, 19);
-      lg.addColorStop(0, `rgba(${glowRgb}, 0.78)`);
-      lg.addColorStop(0.5, `rgba(${glowRgb}, 0.28)`);
-      lg.addColorStop(1, `rgba(${glowRgb}, 0)`);
-      ctx.fillStyle = lg;
-      ctx.beginPath(); ctx.arc(0, 2, 19, 0, Math.PI * 2); ctx.fill();
-      ctx.strokeStyle = ink;
-      ctx.lineWidth = 1.05;
-      ctx.beginPath(); ctx.moveTo(0, -7); ctx.lineTo(0, -3.5); ctx.stroke();
-      ctx.fillStyle = bodyCol;
-      ctx.beginPath(); ctx.ellipse(0, 2, 5.2, 6.2, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = "rgba(255,255,240,0.72)";
-      ctx.beginPath(); ctx.ellipse(-1.4, 0.8, 1.6, 3.2, -0.15, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = "#5B4039";
-      ctx.fillRect(-2.6, -4.6, 5.2, 1.8);
-      ctx.fillRect(-2.2, 7.2, 4.4, 1.6);
-      ctx.restore();
-    };
-
     const drawPineTree = (tx, ty, sc, col1, col2) => {
       ctx.save(); ctx.translate(tx, ty); ctx.scale(sc, sc);
       ctx.fillStyle = col2;
@@ -7723,147 +7557,6 @@ function buildCabinetStaticBgUrl(themeId, stageW, stageH, surfaceId) {
         ctx.quadraticCurveTo(-hw * 0.65, yB - 4, 0, yB - 13);
         ctx.closePath();
         ctx.fill();
-      }
-      ctx.restore();
-    };
-
-    // Nền mặt đất tự nhiên (cỏ, rêu, đá cuội, hoa lá) thay thế hoàn toàn nền ô vuông caro
-    const drawNaturalGroundFloor = (mode) => {
-      ctx.save();
-      ctx.beginPath();
-      ctx.rect(0, fy, w, fh);
-      ctx.clip();
-
-      const gGrad = ctx.createLinearGradient(0, fy, 0, h);
-      if (mode === "hachiware") {
-        gGrad.addColorStop(0, "#10203A");
-        gGrad.addColorStop(0.45, "#0B1629");
-        gGrad.addColorStop(1, "#060D1A");
-      } else if (mode === "usagi") {
-        gGrad.addColorStop(0, "#B2E274");
-        gGrad.addColorStop(0.48, "#96CC56");
-        gGrad.addColorStop(1, "#7CB43E");
-      } else if (mode === "momonga") {
-        gGrad.addColorStop(0, "#96DAB4");
-        gGrad.addColorStop(0.48, "#7CC8A0");
-        gGrad.addColorStop(1, "#62B28A");
-      } else {
-        gGrad.addColorStop(0, "#9EDB7C");
-        gGrad.addColorStop(0.48, "#82C864");
-        gGrad.addColorStop(1, "#68B04C");
-      }
-      ctx.fillStyle = gGrad;
-      ctx.fillRect(0, fy, w, fh);
-
-      // Các dải gợn đồi cỏ / rêu mềm tự nhiên tạo chiều sâu (không kẻ ô vuông)
-      ctx.fillStyle = mode === "hachiware" ? "rgba(22, 44, 76, 0.42)" : "rgba(255, 255, 240, 0.16)";
-      ctx.beginPath();
-      ctx.ellipse(cx - w * 0.24, fy + fh * 0.34, w * 0.28, fh * 0.22, -0.05, 0, Math.PI * 2);
-      ctx.ellipse(cx + w * 0.26, fy + fh * 0.42, w * 0.26, fh * 0.20, 0.06, 0, Math.PI * 2);
-      ctx.fill();
-
-      // Vầng sáng tự nhiên trên bãi cỏ ngay dưới trung tâm tủ kính
-      const sunPool = ctx.createRadialGradient(cx, fy + fh * 0.48, 8, cx, fy + fh * 0.50, Math.min(w * 0.46, 200));
-      if (mode === "hachiware") {
-        sunPool.addColorStop(0, "rgba(116, 208, 255, 0.22)");
-        sunPool.addColorStop(0.6, "rgba(116, 208, 255, 0.07)");
-        sunPool.addColorStop(1, "rgba(116, 208, 255, 0)");
-      } else if (mode === "momonga") {
-        sunPool.addColorStop(0, "rgba(232, 248, 255, 0.36)");
-        sunPool.addColorStop(0.6, "rgba(255, 224, 238, 0.14)");
-        sunPool.addColorStop(1, "rgba(255, 224, 238, 0)");
-      } else {
-        sunPool.addColorStop(0, "rgba(255, 250, 214, 0.40)");
-        sunPool.addColorStop(0.6, "rgba(255, 244, 186, 0.14)");
-        sunPool.addColorStop(1, "rgba(255, 244, 186, 0)");
-      }
-      ctx.fillStyle = sunPool;
-      ctx.fillRect(0, fy, w, fh);
-
-      if (mode === "hachiware") {
-        // Lối đá phiến đêm & rêu ánh trăng dẫn từ hang đá ra giữa bãi
-        const stones = [
-          [w * 0.18, fy + fh * 0.22, 11, 4.4, -0.08],
-          [w * 0.25, fy + fh * 0.38, 13, 5.0, 0.05],
-          [w * 0.34, fy + fh * 0.54, 14, 5.2, -0.04],
-          [w * 0.45, fy + fh * 0.64, 12, 4.6, 0.06],
-          [w * 0.64, fy + fh * 0.52, 11, 4.2, -0.06],
-          [w * 0.78, fy + fh * 0.36, 12, 4.6, 0.08],
-        ];
-        stones.forEach(([sx, sy, rx, ry, rot]) => {
-          drawPebbleStone(sx, sy, rx, ry, rot, "#1D3254", "rgba(154,214,255,0.28)", "#365682");
-        });
-        // Bụi cỏ đêm & đốm sao rơi trên rêu
-        [0.09, 0.15, 0.30, 0.56, 0.71, 0.88].forEach((fx, idx) => {
-          drawGrassTuft(w * fx, fy + fh * (0.30 + (idx % 3) * 0.22), 0.95, "#1E3E62");
-        });
-        [[w * 0.13, fy + fh * 0.48], [w * 0.53, fy + fh * 0.40], [w * 0.84, fy + fh * 0.62]].forEach(([sx, sy]) => {
-          drawSparkle4(sx, sy, 1.6, "#FFFDF2", "140,224,255", 0.82);
-        });
-      } else if (mode === "momonga") {
-        // Phiến đá tuyết trắng xanh + cánh hoa đào rụng + tinh thể nhỏ trên cỏ bạc hà
-        const stones = [
-          [w * 0.20, fy + fh * 0.34, 12, 4.6, -0.06],
-          [w * 0.31, fy + fh * 0.54, 14, 5.2, 0.04],
-          [w * 0.44, fy + fh * 0.66, 13, 4.8, -0.05],
-          [w * 0.62, fy + fh * 0.58, 12, 4.5, 0.06],
-          [w * 0.76, fy + fh * 0.40, 13, 4.8, -0.07],
-        ];
-        stones.forEach(([sx, sy, rx, ry, rot]) => {
-          drawPebbleStone(sx, sy, rx, ry, rot, "#E8F6FF", "#FFFFFF", "rgba(92,148,194,0.48)");
-        });
-        [0.08, 0.16, 0.26, 0.52, 0.69, 0.86, 0.93].forEach((fx, idx) => {
-          drawGrassTuft(w * fx, fy + fh * (0.28 + (idx % 3) * 0.24), 0.92, "#4B9C74");
-        });
-        // Cánh hoa đào rụng rải tự nhiên trên cỏ
-        [
-          [w * 0.14, fy + fh * 0.42], [w * 0.24, fy + fh * 0.68], [w * 0.38, fy + fh * 0.36],
-          [w * 0.50, fy + fh * 0.52], [w * 0.58, fy + fh * 0.72], [w * 0.70, fy + fh * 0.48],
-          [w * 0.83, fy + fh * 0.64], [w * 0.90, fy + fh * 0.34],
-        ].forEach(([px0, py0], idx) => {
-          ctx.save(); ctx.translate(px0, py0); ctx.rotate(idx * 0.75 + 0.2);
-          ctx.fillStyle = idx % 2 === 0 ? "#FFB4CE" : "#FFE0EC";
-          ctx.beginPath(); ctx.ellipse(0, 0, 3.8, 2.0, 0, 0, Math.PI * 2); ctx.fill();
-          ctx.restore();
-        });
-        drawDaisy(w * 0.12, fy + fh * 0.64, 2.8, "#FFFFFF", "#F8C848");
-        drawDaisy(w * 0.87, fy + fh * 0.50, 2.6, "#FFE8F2", "#F8C848");
-      } else if (mode === "usagi") {
-        // Đá cuội vàng kem & cỏ nắng mật ong
-        const stones = [
-          [w * 0.22, fy + fh * 0.34, 12, 4.6, -0.05],
-          [w * 0.34, fy + fh * 0.54, 14, 5.2, 0.06],
-          [w * 0.48, fy + fh * 0.66, 13, 4.8, -0.04],
-          [w * 0.64, fy + fh * 0.52, 12, 4.5, 0.05],
-          [w * 0.78, fy + fh * 0.36, 11, 4.2, -0.06],
-        ];
-        stones.forEach(([sx, sy, rx, ry, rot]) => {
-          drawPebbleStone(sx, sy, rx, ry, rot, "#FFF4D4", "#FFFDF6", "rgba(164,114,42,0.44)");
-        });
-        [0.09, 0.17, 0.29, 0.55, 0.71, 0.85, 0.92].forEach((fx, idx) => {
-          drawGrassTuft(w * fx, fy + fh * (0.28 + (idx % 3) * 0.24), 0.95, "#649C32");
-        });
-        drawDaisy(w * 0.14, fy + fh * 0.58, 3.0, "#FFFDF4", "#F59C2E");
-        drawDaisy(w * 0.73, fy + fh * 0.66, 2.8, "#FFE8EE", "#F8C842");
-        drawDaisy(w * 0.88, fy + fh * 0.48, 2.7, "#FFFDF4", "#F59C2E");
-      } else {
-        // Chiikawa: Lối đá cuội trắng kem uốn lượn trên thảm cỏ hoa cúc
-        const stones = [
-          [w * 0.21, fy + fh * 0.30, 12, 4.5, -0.06],
-          [w * 0.32, fy + fh * 0.48, 14, 5.2, 0.05],
-          [w * 0.45, fy + fh * 0.64, 13, 4.8, -0.04],
-          [w * 0.60, fy + fh * 0.56, 13, 4.8, 0.06],
-          [w * 0.74, fy + fh * 0.40, 12, 4.5, -0.05],
-        ];
-        stones.forEach(([sx, sy, rx, ry, rot]) => {
-          drawPebbleStone(sx, sy, rx, ry, rot, "#FFF8EC", "#FFFFFF", "rgba(122,94,76,0.38)");
-        });
-        [0.08, 0.16, 0.27, 0.52, 0.68, 0.84, 0.92].forEach((fx, idx) => {
-          drawGrassTuft(w * fx, fy + fh * (0.28 + (idx % 3) * 0.24), 0.95, "#539A3C");
-        });
-        drawDaisy(w * 0.13, fy + fh * 0.56, 3.0, "#FFFFFF", "#F8CB48");
-        drawDaisy(w * 0.40, fy + fh * 0.34, 2.7, "#FFE8F0", "#F8CB48");
-        drawDaisy(w * 0.86, fy + fh * 0.58, 3.0, "#FFFFFF", "#F8CB48");
       }
       ctx.restore();
     };
@@ -7917,59 +7610,6 @@ function buildCabinetStaticBgUrl(themeId, stageW, stageH, surfaceId) {
       ctx.strokeStyle = ink;
       ctx.lineWidth = 1.05;
       ctx.beginPath(); ctx.ellipse(5.5, -11.5, 5.2, 2.5, -0.45, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-      ctx.restore();
-    };
-
-    const drawPeachBasket = (bx, by, sc = 1) => {
-      ctx.save(); ctx.translate(bx, by); ctx.scale(sc, sc);
-      drawPeachFruit(-6.5, -9, 0.56, false);
-      drawPeachFruit(6.0, -8.5, 0.54, false);
-      drawPeachFruit(0, -11.5, 0.60, false);
-      ctx.fillStyle = "#D89E66"; ctx.strokeStyle = ink; ctx.lineWidth = 1.15;
-      ctx.beginPath();
-      ctx.moveTo(-13, -6); ctx.lineTo(13, -6); ctx.lineTo(9.5, 6); ctx.lineTo(-9.5, 6);
-      ctx.closePath(); ctx.fill(); ctx.stroke();
-      ctx.strokeStyle = "#9C6638"; ctx.lineWidth = 0.9;
-      ctx.beginPath(); ctx.moveTo(-11.5, -1); ctx.lineTo(11.5, -1); ctx.stroke();
-      ctx.restore();
-    };
-
-    const drawPeachTree = (tx, ty, sc, withLantern = true) => {
-      ctx.save(); ctx.translate(tx, ty); ctx.scale(sc, sc);
-      const treeGlow = ctx.createRadialGradient(0, -34, 6, 0, -34, 50);
-      treeGlow.addColorStop(0, "rgba(255,212,232,0.68)");
-      treeGlow.addColorStop(0.55, "rgba(182,226,255,0.24)");
-      treeGlow.addColorStop(1, "rgba(182,226,255,0)");
-      ctx.fillStyle = treeGlow; ctx.beginPath(); ctx.arc(0, -34, 50, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = "#A26E4E"; ctx.strokeStyle = ink; ctx.lineWidth = 1.4;
-      ctx.beginPath();
-      ctx.moveTo(-7.5, 16); ctx.quadraticCurveTo(-5, -10, -9, -24);
-      ctx.lineTo(9, -24); ctx.quadraticCurveTo(5, -10, 8.5, 16); ctx.closePath();
-      ctx.fill(); ctx.stroke();
-      const canG = ctx.createRadialGradient(-4, -40, 4, 0, -32, 42);
-      canG.addColorStop(0, "#FFF8FA");
-      canG.addColorStop(0.52, "#FFD2E2");
-      canG.addColorStop(1, "#FAAAC5");
-      ctx.fillStyle = canG;
-      ctx.beginPath();
-      ctx.arc(-20, -28, 17, 0, Math.PI * 2);
-      ctx.arc(20, -28, 17, 0, Math.PI * 2);
-      ctx.arc(-8, -44, 19, 0, Math.PI * 2);
-      ctx.arc(11, -41, 17, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.strokeStyle = ink; ctx.lineWidth = 1.25;
-      ctx.beginPath();
-      ctx.arc(-20, -28, 17, Math.PI * 0.55, Math.PI * 1.55);
-      ctx.arc(-8, -44, 19, Math.PI * 1.05, Math.PI * 1.88);
-      ctx.arc(11, -41, 17, Math.PI * 1.25, Math.PI * 1.98);
-      ctx.arc(20, -28, 17, Math.PI * 1.45, Math.PI * 0.45);
-      ctx.stroke();
-      drawPeachFruit(-16, -24, 0.42, false);
-      drawPeachFruit(12, -34, 0.40, false);
-      drawPeachFruit(18, -19, 0.36, false);
-      if (withLantern) {
-        drawPaperLantern(26, -12, 0.72, "#FFD0E2", "255,176,210");
-      }
       ctx.restore();
     };
 
@@ -10479,16 +10119,24 @@ function buildCabinetStaticBgUrl(themeId, stageW, stageH, surfaceId) {
       if (typeof releaseCanvas === "function") releaseCanvas(mGrain);
     } else {
       // =====================================================================
-      // 1. CHIIKAWA (light) v166 — ĐỢT 1 CANON 340 TẬP (ĐẬP MỚI 100%: THUNG LŨNG CỐI XAY GIÓ, NHÀ VÒM MUCHAU-MA, GÓC LAO ĐỘNG & ĐỒ ĂN MẬP TRÒN BÉZIER!)
-      //    (100% đường cong hữu cơ bo phồng kiểu Doga Kobo × Ghibli — 0 hộp cứng góc cạnh ·
-      //     Selective Color-Hold nâu cacao dịu + Light Wrap 2 lớp + Đổ bóng 3 lớp AO/Cast/Bounce ·
-      //     Clipped Micro-Texture bên trong mọi mảng lớn + Mây Alpha-Offset + Komorebi + Vân giấy màu nước!)
+      // 1. CHIIKAWA (light) v169 — ĐỢT 1 PROMPT V3.1 (ĐẦY ĐẶN CANON · PHÓNG TO MẬP TRÒN >= 22px · LIỀN MẠCH HORIZON!)
+      //    • Hero 1 (Phải): Nhà Vòm Trắng Muchau-ma Yogurt (Tập 24, mái dâu gợn, cửa gỗ, cửa sổ 4 ô ấm, ống khói, hàng rào)
+      //    • Hero 2 (Trái): Cây Hoa Anh Đào Cổ Thụ Tapered Spline bám rễ xuyên fy + Cối Xay Gió Đồng Cỏ tầng xa-trung trái (60fps!)
+      //    • Cụm Tiền Cảnh Trái (đồ phóng to >= 22px): Bảng Khu Lao Động 労働 + Sasumata hồng lớn + Túi Gấu Hồng (Tập 28) + Sách Cấp 5 (5級)
+      //    • Cụm Trung Cảnh Trái-Giữa: Tháp Bánh Hotcake Khổng Lồ 3 tầng bơ chảy mật ong bóng kính (Tập 1, >= 38px!)
+      //    • Mặt Sàn Liền Mạch (fy -> h, 0 đường cắt fy!):
+      //      - Trái: Thềm đá phẳng đặt Ly Mì Butamen (>= 24px) + Đồng Hồ Cát 3 Phút (>= 22px) + Chai Yakult (>= 22px)
+      //      - Giữa: Vũng nước sương bình minh phản chiếu lật trục Y (`scale(1, -0.45)`)
+      //      - Phải: Tượng Clear Color Pierrot pha lê (>= 28px, Tập 160) + Hũ Sữa Chua Muchau-ma (>= 22px)
+      //    • Nguồn sáng: Mặt trời bình minh trên-phải `(sunX, sunY)` · Hướng gió thống nhất `windDir = +1`
       // =====================================================================
       const CM = getChiikawaSceneMetrics(w, h);
       const {
-        unit, sunX, sunY, spread,
+        unit, spread, isWide,
+        sunX, sunY,
         windmillX, windmillY, windmillSc,
-        domeX, domeY, domeSc, winX, winY, chimneyX, chimneyY,
+        domeX, domeY, domeSc,
+        treeX, treeBaseY, treeSc,
         boardX, boardY, boardSc,
         hotcakeX, hotcakeY, hotcakeSc,
         picnicX, picnicY,
@@ -10496,115 +10144,92 @@ function buildCabinetStaticBgUrl(themeId, stageW, stageH, surfaceId) {
         pierrotX, pierrotY,
       } = CM;
 
-      let cRng = 0x43484949;
+      let cSeed = 0x43484949;
       const cRand = () => {
-        cRng = (cRng * 1664525 + 1013904223) >>> 0;
-        return cRng / 4294967296;
+        cSeed = (cSeed * 1664525 + 1013904223) >>> 0;
+        return cSeed / 4294967296;
       };
+      const cNoise = (t, off = 0) =>
+        Math.sin(t * 5.8 + off) * 0.52 +
+        Math.sin(t * 13.7 + off * 1.9) * 0.30 +
+        Math.cos(t * 25.3 + off * 2.4) * 0.18;
 
-      const holdBrown = "rgba(86, 56, 44, 0.42)";
-      const holdSoft = "rgba(116, 78, 66, 0.26)";
+      // Colored-lineart Hệ B (chỉ dùng cho trung/tiền cảnh; hậu cảnh xa 0% viền!)
+      const lineWood = "rgba(116, 74, 58, 0.52)";
+      const lineDome = "rgba(118, 98, 92, 0.42)";
+      const linePink = "rgba(164, 78, 98, 0.48)";
+      const lineWarm = "rgba(142, 78, 42, 0.48)";
+      const lineStone = "rgba(96, 104, 92, 0.40)";
+      const lineCrystal = "rgba(96, 152, 198, 0.52)";
 
-      // Helper 1: Hình khối bo phồng kiểu bánh mochi / gỗ vẽ tay (thay thế hoàn toàn fillRect/roundRect thẳng cứng!)
-      const tracePuffyBox = (x, y, bw, bh, bulge = 0.08) => {
+      const traceSoftPlump = (x, y, bw, bh, bulge = 0.08) => {
         const bx = bw * bulge;
         const by = bh * bulge;
-        const r = Math.min(bw, bh) * 0.22;
+        const r = Math.min(bw, bh) * 0.24;
         ctx.beginPath();
         ctx.moveTo(x + r, y);
         ctx.quadraticCurveTo(x + bw * 0.5, y - by, x + bw - r, y);
-        ctx.quadraticCurveTo(x + bw + bx * 0.35, y, x + bw, y + r);
+        ctx.quadraticCurveTo(x + bw + bx * 0.3, y, x + bw, y + r);
         ctx.quadraticCurveTo(x + bw + bx, y + bh * 0.5, x + bw, y + bh - r);
-        ctx.quadraticCurveTo(x + bw + bx * 0.35, y + bh, x + bw - r, y + bh);
+        ctx.quadraticCurveTo(x + bw + bx * 0.3, y + bh, x + bw - r, y + bh);
         ctx.quadraticCurveTo(x + bw * 0.5, y + bh + by, x + r, y + bh);
-        ctx.quadraticCurveTo(x - bx * 0.35, y + bh, x, y + bh - r);
+        ctx.quadraticCurveTo(x - bx * 0.3, y + bh, x, y + bh - r);
         ctx.quadraticCurveTo(x - bx, y + bh * 0.5, x, y + r);
-        ctx.quadraticCurveTo(x - bx * 0.35, y, x + r, y);
+        ctx.quadraticCurveTo(x - bx * 0.3, y, x + r, y);
         ctx.closePath();
       };
 
-      // Helper 2: Tapered Spline mượt tính vector pháp tuyến dọc đường cong Bézier (cành đào, quai túi, thân cây)
-      const cSampleCubic = (p0, c1, c2, p1, steps = 16) => {
-        const pts = [];
-        for (let i = 0; i <= steps; i++) {
-          const t = i / steps, it = 1 - t;
-          pts.push([
-            it * it * it * p0[0] + 3 * it * it * t * c1[0] + 3 * it * t * t * c2[0] + t * t * t * p1[0],
-            it * it * it * p0[1] + 3 * it * it * t * c1[1] + 3 * it * t * t * c2[1] + t * t * t * p1[1],
-          ]);
-        }
-        return pts;
-      };
-      const cTraceTapered = (pts, wStart, wEnd) => {
+      const traceTaperedBranch = (pts, widths) => {
         const n = pts.length;
-        const left = [], right = [];
+        if (n < 2) return;
+        const L = [];
+        const R = [];
         for (let i = 0; i < n; i++) {
-          const prev = pts[Math.max(0, i - 1)];
-          const next = pts[Math.min(n - 1, i + 1)];
-          const tx = next[0] - prev[0], ty = next[1] - prev[1];
-          const len = Math.hypot(tx, ty) || 1;
-          const nx = -ty / len, ny = tx / len;
-          const u = i / (n - 1);
-          const hw = (wStart * (1 - u) + wEnd * u) * 0.5;
-          left.push([pts[i][0] + nx * hw, pts[i][1] + ny * hw]);
-          right.push([pts[i][0] - nx * hw, pts[i][1] - ny * hw]);
+          const p0 = pts[Math.max(0, i - 1)];
+          const p1 = pts[Math.min(n - 1, i + 1)];
+          let tx = p1[0] - p0[0];
+          let ty = p1[1] - p0[1];
+          const d = Math.hypot(tx, ty) || 1;
+          tx /= d; ty /= d;
+          const nx = -ty, ny = tx;
+          const hw = widths[i] * 0.5;
+          L.push([pts[i][0] + nx * hw, pts[i][1] + ny * hw]);
+          R.push([pts[i][0] - nx * hw, pts[i][1] - ny * hw]);
         }
         ctx.beginPath();
-        ctx.moveTo(left[0][0], left[0][1]);
+        ctx.moveTo(L[0][0], L[0][1]);
         for (let i = 1; i < n - 1; i++) {
-          ctx.quadraticCurveTo(left[i][0], left[i][1], (left[i][0] + left[i + 1][0]) * 0.5, (left[i][1] + left[i + 1][1]) * 0.5);
+          ctx.quadraticCurveTo(L[i][0], L[i][1], (L[i][0] + L[i + 1][0]) * 0.5, (L[i][1] + L[i + 1][1]) * 0.5);
         }
-        ctx.lineTo(left[n - 1][0], left[n - 1][1]);
-        ctx.lineTo(right[n - 1][0], right[n - 1][1]);
+        ctx.lineTo(L[n - 1][0], L[n - 1][1]);
+        ctx.quadraticCurveTo(pts[n - 1][0], pts[n - 1][1], R[n - 1][0], R[n - 1][1]);
         for (let i = n - 2; i >= 1; i--) {
-          ctx.quadraticCurveTo(right[i][0], right[i][1], (right[i][0] + right[i - 1][0]) * 0.5, (right[i][1] + right[i - 1][1]) * 0.5);
+          ctx.quadraticCurveTo(R[i][0], R[i][1], (R[i][0] + R[i - 1][0]) * 0.5, (R[i][1] + R[i - 1][1]) * 0.5);
         }
-        ctx.lineTo(right[0][0], right[0][1]);
+        ctx.lineTo(R[0][0], R[0][1]);
         ctx.closePath();
       };
 
-      // Helper 3: Đổ bóng 3 lớp dính chặt mặt đất (Contact AO xanh rêu thẳm + Cast Shadow kéo ngược mặt trời trên-phải + Bounce)
-      const drawMeadowShadow3 = (sx, sy, rxB, ryB, castLen = 24) => {
-        ctx.save();
-        ctx.translate(sx - castLen * 0.44, sy + ryB * 0.36);
-        const cG = ctx.createRadialGradient(0, 0, rxB * 0.14, 0, 0, rxB + castLen * 0.68);
-        cG.addColorStop(0, "rgba(48, 92, 66, 0.34)");
-        cG.addColorStop(0.56, "rgba(56, 102, 74, 0.16)");
-        cG.addColorStop(1, "rgba(56, 102, 74, 0)");
-        ctx.fillStyle = cG;
-        ctx.beginPath(); ctx.ellipse(0, 0, rxB + castLen * 0.64, ryB * 1.24, -0.06, 0, Math.PI * 2); ctx.fill();
-        ctx.restore();
-
-        const aoG = ctx.createRadialGradient(sx, sy, rxB * 0.10, sx, sy, rxB * 1.04);
-        aoG.addColorStop(0, "rgba(32, 68, 52, 0.58)");
-        aoG.addColorStop(0.60, "rgba(42, 82, 60, 0.28)");
-        aoG.addColorStop(1, "rgba(42, 82, 60, 0)");
-        ctx.fillStyle = aoG;
-        ctx.beginPath(); ctx.ellipse(sx, sy + 0.8, rxB * 1.04, ryB * 0.66, 0, 0, Math.PI * 2); ctx.fill();
+      const sampleCubic = (p0, c1, c2, p1, steps = 12) => {
+        const out = [];
+        for (let i = 0; i <= steps; i++) {
+          const t = i / steps;
+          const it = 1 - t;
+          out.push([
+            it*it*it*p0[0] + 3*it*it*t*c1[0] + 3*it*t*t*c2[0] + t*t*t*p1[0],
+            it*it*it*p0[1] + 3*it*it*t*c1[1] + 3*it*t*t*c2[1] + t*t*t*p1[1],
+          ]);
+        }
+        return out;
       };
 
-      // Helper 4: Sương elip mềm tách lớp xa – trung – gần
-      const drawDawnMist = (mx, my, rxM, ryM, rgb, alpha) => {
-        ctx.save();
-        ctx.translate(mx, my);
-        ctx.scale(1, ryM / Math.max(1, rxM));
-        const mg = ctx.createRadialGradient(0, 0, 2, 0, 0, rxM);
-        mg.addColorStop(0, `rgba(${rgb}, ${alpha.toFixed(3)})`);
-        mg.addColorStop(0.55, `rgba(${rgb}, ${(alpha * 0.36).toFixed(3)})`);
-        mg.addColorStop(1, `rgba(${rgb}, 0)`);
-        ctx.fillStyle = mg;
-        ctx.beginPath(); ctx.arc(0, 0, rxM, 0, Math.PI * 2); ctx.fill();
-        ctx.restore();
-      };
-
-      // Helper 5: Mây Cumulus bình minh Offscreen + Alpha-Offset Backlit Rim Light (bồng bềnh, 0 hình tròn đều!)
-      const drawDawnAlphaCloud = (clx, cly, sc, variant = 0, sunDir = 1, alpha = 0.94) => {
+      const drawDayAlphaCloud = (clx, cly, sc, variant = 0, alpha = 0.92) => {
         const puffs =
           variant === 1
-            ? [[-56, 12, 19], [-38, 4, 25], [-18, -7, 31], [4, -12, 29], [24, -4, 25], [44, 6, 19], [58, 12, 14], [-24, 13, 22], [2, 12, 26], [26, 13, 22]]
+            ? [[-56, 12, 18], [-38, 4, 24], [-18, -7, 30], [4, -12, 28], [24, -4, 24], [44, 6, 19], [58, 12, 14], [-24, 13, 22], [2, 12, 26], [26, 13, 22]]
             : variant === 2
-            ? [[-46, 11, 17], [-26, 3, 23], [-6, -8, 27], [16, -3, 23], [34, 6, 17], [48, 11, 13], [-14, 12, 20], [10, 12, 21]]
-            : [[-60, 12, 19], [-42, 4, 26], [-20, -5, 30], [2, -14, 34], [24, -7, 28], [42, 3, 22], [58, 10, 16], [-30, 13, 22], [-4, 13, 27], [22, 13, 24]];
+            ? [[-46, 11, 16], [-26, 3, 22], [-6, -8, 26], [16, -3, 22], [34, 6, 17], [48, 11, 13], [-14, 12, 20], [10, 12, 21]]
+            : [[-60, 12, 18], [-42, 4, 25], [-20, -5, 29], [2, -14, 34], [24, -7, 27], [42, 3, 22], [58, 10, 16], [-30, 13, 22], [-4, 13, 27], [22, 13, 24]];
         const cw = 260, ch = 128, cx0 = 130, cy0 = 74;
 
         const maskC = document.createElement("canvas");
@@ -10614,12 +10239,9 @@ function buildCabinetStaticBgUrl(themeId, stageW, stageH, surfaceId) {
         for (let i = 0; i < puffs.length; i++) {
           const [px0, py0, pr] = puffs[i];
           const pg = mctx.createRadialGradient(px0, py0, pr * 0.14, px0, py0, pr * 1.18);
-          pg.addColorStop(0, "rgba(255,255,255,1)");
-          pg.addColorStop(0.54, "rgba(255,255,255,0.92)");
-          pg.addColorStop(0.82, "rgba(255,255,255,0.42)");
-          pg.addColorStop(1, "rgba(255,255,255,0)");
-          mctx.fillStyle = pg;
-          mctx.beginPath(); mctx.arc(px0, py0, pr * 1.18, 0, Math.PI * 2); mctx.fill();
+          pg.addColorStop(0, "rgba(255,255,255,1)"); pg.addColorStop(0.54, "rgba(255,255,255,0.92)");
+          pg.addColorStop(0.82, "rgba(255,255,255,0.42)"); pg.addColorStop(1, "rgba(255,255,255,0)");
+          mctx.fillStyle = pg; mctx.beginPath(); mctx.arc(px0, py0, pr * 1.18, 0, Math.PI * 2); mctx.fill();
         }
         mctx.globalCompositeOperation = "destination-in";
         const cutG = mctx.createLinearGradient(0, -54, 0, 32);
@@ -10632,10 +10254,10 @@ function buildCabinetStaticBgUrl(themeId, stageW, stageH, surfaceId) {
         const rctx = rimC.getContext("2d");
         rctx.drawImage(maskC, 0, 0);
         rctx.globalCompositeOperation = "source-in";
-        rctx.fillStyle = "rgba(255, 253, 232, 0.98)";
+        rctx.fillStyle = "rgba(255, 253, 236, 0.96)";
         rctx.fillRect(0, 0, cw, ch);
         rctx.globalCompositeOperation = "destination-out";
-        rctx.drawImage(maskC, -sunDir * 4.0, 5.2);
+        rctx.drawImage(maskC, -4.0, 5.2);
 
         const bodyC = document.createElement("canvas");
         bodyC.width = cw; bodyC.height = ch;
@@ -10643,1048 +10265,747 @@ function buildCabinetStaticBgUrl(themeId, stageW, stageH, surfaceId) {
         bctx.drawImage(maskC, 0, 0);
         bctx.globalCompositeOperation = "source-in";
         const bG = bctx.createLinearGradient(0, cy0 - 44, 0, cy0 + 24);
-        bG.addColorStop(0, "#FFFFFF");
-        bG.addColorStop(0.48, "#FFF8EE"); // Terminator kem đào dịu
-        bG.addColorStop(0.84, "#C4DEF2"); // Bóng xanh trời pastel (không xám!)
-        bG.addColorStop(1, "#D8EEDB");    // Bounce Light xanh đồng cỏ hắt dưới bụng mây!
+        bG.addColorStop(0, "#FFFDF9");
+        bG.addColorStop(0.55, "#F6F9FD");
+        bG.addColorStop(0.86, "#DCEAF6");
+        bG.addColorStop(1, "#EEF3E8");
         bctx.fillStyle = bG; bctx.fillRect(0, 0, cw, ch);
 
-        const drawW = cw * sc * 0.74, drawH = ch * sc * 0.74;
+        const drawW = cw * sc * 0.66, drawH = ch * sc * 0.66;
         const dx0 = clx - drawW * 0.5, dy0 = cly - drawH * 0.56;
         ctx.save();
         ctx.globalAlpha = alpha;
-        ctx.save();
-        ctx.globalCompositeOperation = "screen";
-        ctx.translate(clx + sunDir * 5 * sc, cly - 5 * sc);
-        ctx.scale(1, 0.48);
-        const hg = ctx.createRadialGradient(0, 0, 6 * sc, 0, 0, 74 * sc);
-        hg.addColorStop(0, "rgba(255,248,214,0.44)"); hg.addColorStop(0.55, "rgba(255,226,184,0.16)"); hg.addColorStop(1, "rgba(255,226,184,0)");
-        ctx.fillStyle = hg; ctx.beginPath(); ctx.arc(0, 0, 74 * sc, 0, Math.PI * 2); ctx.fill();
-        ctx.restore();
-
         ctx.drawImage(bodyC, dx0, dy0, drawW, drawH);
-        ctx.save();
         ctx.globalCompositeOperation = "screen";
-        ctx.globalAlpha = alpha * 0.48;
-        ctx.drawImage(rimC, dx0 - drawW * 0.02 + sunDir * 1.2, dy0 - drawH * 0.02 - 1.4, drawW * 1.04, drawH * 1.04);
-        ctx.globalAlpha = alpha * 0.88;
+        ctx.globalAlpha = alpha * 0.84;
         ctx.drawImage(rimC, dx0, dy0, drawW, drawH);
-        ctx.restore();
         ctx.restore();
         if (typeof releaseCanvas === "function") {
           releaseCanvas(maskC); releaseCanvas(rimC); releaseCanvas(bodyC);
         }
       };
 
-      // Helper 6: Cây tán bông 4 tầng lá Ghibli (thân cong dày Tapered + bóng râm -> thân lá -> chỏm nắng -> lấm tấm rìa tán + SSS!)
-      const drawFluffyGhibliTree = (tx, ty, sc, style = "meadow") => {
+      const drawMeadowShadow = (sx, sy, rxS, ryS, castDx = -14) => {
         ctx.save();
-        ctx.translate(tx, ty);
-        ctx.scale(sc, sc);
-        drawMeadowShadow3(0, 4, 24, 5.8, 18);
-
-        // Thân cây uốn cong mềm có rễ bám cỏ
-        const trPts = cSampleCubic([0, 4], [-2.5, -8], [-1.5, -18], [0, -28], 10);
-        const trG = ctx.createLinearGradient(-7, -28, 8, 4);
-        trG.addColorStop(0, "#7E5640"); trG.addColorStop(0.55, "#A67658"); trG.addColorStop(1, "#D6AA82");
-        ctx.fillStyle = trG;
-        cTraceTapered(trPts, 10.5, 4.8);
-        ctx.fill();
-        ctx.strokeStyle = holdSoft; ctx.lineWidth = 0.85; ctx.stroke();
-
-        // Tán cây 4 tầng khối bông bất đối xứng (không tròn cứng!)
-        const isSak = style === "sakura";
-        const cShadow = isSak ? "#DC8CA8" : "#4E9254";
-        const cMid    = isSak ? "#FFB6CE" : "#78BE64";
-        const cTerm   = isSak ? "#FFD6E6" : "#A6DB72";
-        const cSun    = isSak ? "#FFF5F8" : "#D4F28E";
-
-        const lobes = [
-          [-16, -24, 15.5, 12.0], [16, -25, 16.0, 12.2],
-          [-8, -37, 17.5, 14.0],  [10, -35, 16.8, 13.5],
-          [0, -45, 15.0, 12.0],   [0, -24, 17.0, 11.8],
-        ];
-        const traceCanopy = () => {
-          ctx.beginPath();
-          for (let i = 0; i < lobes.length; i++) {
-            const [lx, ly, lrx, lry] = lobes[i];
-            ctx.moveTo(lx + lrx, ly);
-            ctx.ellipse(lx, ly, lrx, lry, 0, 0, Math.PI * 2);
-          }
-        };
-        const canG = ctx.createRadialGradient(10, -44, 4, -4, -30, 36);
-        canG.addColorStop(0, cSun);
-        canG.addColorStop(0.38, cTerm);
-        canG.addColorStop(0.72, cMid);
-        canG.addColorStop(1, cShadow);
-        traceCanopy(); ctx.fillStyle = canG; ctx.fill();
-
-        // Clipped Micro-Texture: 3 tầng cụm lá bông bên trong tán + ánh SSS rìa đón nắng phải-trên
-        ctx.save();
-        traceCanopy(); ctx.clip();
-        ctx.fillStyle = isSak ? "rgba(182, 92, 128, 0.24)" : "rgba(42, 96, 56, 0.24)";
-        [[-14, -18, 12, 8], [2, -16, 13, 7], [-18, -32, 11, 8]].forEach(([bx, by, brx, bry]) => {
-          ctx.beginPath(); ctx.ellipse(bx, by, brx, bry, 0, 0, Math.PI * 2); ctx.fill();
-        });
-        ctx.fillStyle = isSak ? "rgba(255, 250, 252, 0.56)" : "rgba(226, 252, 156, 0.48)";
-        [[12, -38, 11, 8], [4, -47, 10, 7], [18, -28, 9, 6.5]].forEach(([hx, hy, hrx, hry]) => {
-          ctx.beginPath(); ctx.ellipse(hx, hy, hrx, hry, -0.2, 0, Math.PI * 2); ctx.fill();
-        });
+        ctx.translate(sx + castDx * 0.45, sy + ryS * 0.30);
+        const cg = ctx.createRadialGradient(0, 0, rxS * 0.14, 0, 0, rxS + Math.abs(castDx) * 0.68);
+        cg.addColorStop(0, "rgba(56, 98, 66, 0.36)");
+        cg.addColorStop(0.55, "rgba(72, 118, 76, 0.16)");
+        cg.addColorStop(1, "rgba(72, 118, 76, 0)");
+        ctx.fillStyle = cg;
+        ctx.beginPath(); ctx.ellipse(0, 0, rxS + Math.abs(castDx) * 0.65, ryS * 1.18, -0.05, 0, Math.PI * 2); ctx.fill();
         ctx.restore();
 
-        // Chấm lá nhỏ lấm tấm rìa tán cho mềm mại hữu cơ
-        for (let li = 0; li < 12; li++) {
-          const ang = (li / 12) * Math.PI * 2;
-          const lr = 24 + (li % 3) * 4;
-          const lx = Math.cos(ang) * lr * 0.96;
-          const ly = -33 + Math.sin(ang) * lr * 0.72;
-          ctx.fillStyle = lx > 0 ? cSun : cMid;
-          ctx.beginPath(); ctx.ellipse(lx, ly, 3.0 + (li % 2), 2.1, ang, 0, Math.PI * 2); ctx.fill();
-        }
-        ctx.restore();
-      };
-
-      // Helper 7: Bông hoa đào 5 cánh bầu tròn mềm (thay thế chấm tròn đơn điệu!)
-      const drawPlumpSakura = (fx, fy0, fr, rot = 0) => {
-        ctx.save();
-        ctx.translate(fx, fy0);
-        ctx.rotate(rot);
-        ctx.fillStyle = "#FFDCE8";
-        for (let p = 0; p < 5; p++) {
-          ctx.save();
-          ctx.rotate((p * Math.PI * 2) / 5);
-          ctx.beginPath();
-          ctx.moveTo(0, 0);
-          ctx.bezierCurveTo(-fr * 0.55, -fr * 0.45, -fr * 0.45, -fr * 1.15, 0, -fr * 0.95);
-          ctx.bezierCurveTo(fr * 0.45, -fr * 1.15, fr * 0.55, -fr * 0.45, 0, 0);
-          ctx.closePath();
-          ctx.fill();
-          ctx.restore();
-        }
-        ctx.fillStyle = "#F48BA8";
-        ctx.beginPath(); ctx.arc(0, 0, fr * 0.24, 0, Math.PI * 2); ctx.fill();
-        ctx.restore();
-      };
-
-      // Helper 8: Cụm cỏ đồng cỏ uốn cong mềm 5 ngọn
-      const drawSoftGrass = (gx, gy, sc = 1, col = "#6CB854") => {
-        ctx.save(); ctx.translate(gx, gy); ctx.scale(sc, sc);
-        ctx.strokeStyle = col; ctx.lineWidth = 1.45;
-        ctx.beginPath();
-        ctx.moveTo(-4.5, 0); ctx.quadraticCurveTo(-7.2, -5.5, -8.8, -7.2);
-        ctx.moveTo(-1.8, 0); ctx.quadraticCurveTo(-2.8, -6.5, -3.6, -9.2);
-        ctx.moveTo(1.2, 0);  ctx.quadraticCurveTo(1.8, -7.2, 2.2, -10.2);
-        ctx.moveTo(4.2, 0);  ctx.quadraticCurveTo(6.6, -5.0, 8.0, -6.8);
-        ctx.stroke();
-        ctx.restore();
+        const ao = ctx.createRadialGradient(sx, sy, rxS * 0.10, sx, sy, rxS * 1.02);
+        ao.addColorStop(0, "rgba(44, 78, 56, 0.48)");
+        ao.addColorStop(0.60, "rgba(62, 104, 68, 0.22)");
+        ao.addColorStop(1, "rgba(62, 104, 68, 0)");
+        ctx.fillStyle = ao;
+        ctx.beginPath(); ctx.ellipse(sx, sy + 0.8, rxS * 1.02, ryS * 0.62, 0, 0, Math.PI * 2); ctx.fill();
       };
 
       // =====================================================================
-      // LỚP 1: BẦU TRỜI XANH PASTEL BÌNH MINH 6 MỐC + MẶT TRỜI SỚM 3 TẦNG
+      // LỚP 1: BẦU TRỜI XANH PASTEL BÌNH MINH 6 MỐC + MẶT TRỜI SỚM TRÊN-PHẢI
       // =====================================================================
-      const skyG = ctx.createLinearGradient(0, 0, 0, fy);
-      skyG.addColorStop(0, "#64B0EC");
-      skyG.addColorStop(0.22, "#8ACDF6");
-      skyG.addColorStop(0.46, "#B7E5FB");
-      skyG.addColorStop(0.70, "#DEF5FD");
-      skyG.addColorStop(0.88, "#FFF8E4");
-      skyG.addColorStop(1, "#FFEBD8");
+      const skyG = ctx.createLinearGradient(0, 0, 0, fy * 0.88);
+      skyG.addColorStop(0, "#7AC2F4");
+      skyG.addColorStop(0.22, "#9DD4FA");
+      skyG.addColorStop(0.46, "#C5E7FC");
+      skyG.addColorStop(0.70, "#E3F4FA");
+      skyG.addColorStop(0.88, "#F7F3DE");
+      skyG.addColorStop(1, "#FEF4DC");
       ctx.fillStyle = skyG;
-      ctx.fillRect(0, 0, w, fy);
+      ctx.fillRect(0, 0, w, h);
 
-      ctx.save();
-      ctx.globalCompositeOperation = "screen";
-      const sunHalo = ctx.createRadialGradient(sunX, sunY, 6, sunX, sunY, Math.max(w * 0.56, 250));
-      sunHalo.addColorStop(0, "rgba(255,255,244,0.98)");
-      sunHalo.addColorStop(0.22, "rgba(255,246,196,0.68)");
-      sunHalo.addColorStop(0.54, "rgba(255,222,172,0.24)");
-      sunHalo.addColorStop(1, "rgba(255,222,172,0)");
+      const sunHalo = ctx.createRadialGradient(sunX, sunY, 4, sunX, sunY, Math.max(w * 0.34, 175));
+      sunHalo.addColorStop(0, "rgba(255, 253, 236, 0.96)");
+      sunHalo.addColorStop(0.20, "rgba(255, 244, 198, 0.62)");
+      sunHalo.addColorStop(0.52, "rgba(255, 230, 176, 0.18)");
+      sunHalo.addColorStop(1, "rgba(255, 230, 176, 0)");
       ctx.fillStyle = sunHalo;
       ctx.fillRect(0, 0, w, fy);
-      ctx.restore();
+
+      ctx.fillStyle = "#FFFDF4";
+      ctx.beginPath(); ctx.arc(sunX, sunY, 13.5 * unit, 0, Math.PI * 2); ctx.fill();
 
       // =====================================================================
-      // LỚP 2: MÂY CIRRUS TẦNG CAO & MÂY CUMULUS ALPHA-OFFSET (CHỪA THOÁNG TÂM CẦU 3D!)
+      // LỚP 2: MÂY CIRRUS & MÂY CUMULUS ALPHA-OFFSET
       // =====================================================================
       drawCkCirrusWisps([
-        [cx - spread * 0.72, fy * 0.12, Math.min(w * 0.24, 175), 7.5, -0.04, 0.88],
-        [cx + spread * 0.68, fy * 0.14, Math.min(w * 0.22, 165), 7.0, 0.03, 0.84],
-        [cx + spread * 0.06, fy * 0.26, Math.min(w * 0.28, 200), 8.5, -0.02, 0.58],
-      ], "255,254,244", 0.36);
+        [cx - spread * 0.54, fy * 0.12, Math.min(w * 0.24, 140), 7.5, -0.05, 0.82],
+        [cx + spread * 0.56, fy * 0.11, Math.min(w * 0.22, 130), 7.0, 0.03, 0.72],
+      ], "255,253,246", 0.36);
 
-      const cClSc = Math.min(unit * 1.02, 1.30);
-      drawDawnAlphaCloud(cx - spread * 0.88, fy * 0.22, 1.06 * cClSc, 0, 1, 0.94);
-      drawDawnAlphaCloud(cx + spread * 0.88, fy * 0.21, 1.02 * cClSc, 1, -1, 0.94);
-      drawDawnAlphaCloud(cx - spread * 0.14, fy * 0.12, 0.72 * cClSc, 2, 1, 0.84);
-      if (CM.isWide) {
-        drawDawnAlphaCloud(w * 0.08, fy * 0.29, 0.86 * cClSc, 1, 1, 0.80);
-        drawDawnAlphaCloud(w * 0.92, fy * 0.28, 0.84 * cClSc, 2, -1, 0.78);
+      const clSc = Math.min(unit * 0.96, 1.24);
+      drawDayAlphaCloud(cx - spread * 0.42, fy * 0.24, 0.96 * clSc, 0, 0.92);
+      drawDayAlphaCloud(cx + spread * 0.68, fy * 0.27, 0.88 * clSc, 1, 0.88);
+      if (isWide) {
+        drawDayAlphaCloud(w * 0.09, fy * 0.19, 0.82 * clSc, 2, 0.80);
+        drawDayAlphaCloud(w * 0.92, fy * 0.18, 0.84 * clSc, 2, 0.80);
       }
 
       // =====================================================================
-      // LỚP 3: RẶNG NÚI XANH-XÁM HÒA 65% SƯƠNG + ĐỒI XA & CỐI XAY GIÓ ĐỒNG CỎ (TẦNG XA TRÁI)
+      // LỚP 3: NÚI XA HÒA SƯƠNG 65% (0 VIỀN) + ĐỒI XA & CỐI XAY GIÓ ĐỒNG CỎ + THẢM CỎ LIỀN MẠCH XUỐNG h!
       // =====================================================================
-      const farMtG = ctx.createLinearGradient(0, fy * 0.42, 0, fy * 0.76);
-      farMtG.addColorStop(0, "rgba(136, 178, 206, 0.56)");
-      farMtG.addColorStop(0.58, "rgba(174, 212, 224, 0.44)");
-      farMtG.addColorStop(1, "rgba(232, 246, 236, 0.20)");
+      const farMtG = ctx.createLinearGradient(0, fy * 0.44, 0, fy * 0.78);
+      farMtG.addColorStop(0, "rgba(148, 188, 206, 0.58)");
+      farMtG.addColorStop(0.55, "rgba(180, 212, 214, 0.44)");
+      farMtG.addColorStop(1, "rgba(232, 240, 224, 0.14)");
       ctx.fillStyle = farMtG;
       ctx.beginPath();
-      ctx.moveTo(0, fy);
-      ctx.lineTo(0, fy * 0.56);
-      ctx.bezierCurveTo(w * 0.18, fy * 0.44, cx - spread * 0.32, fy * 0.54, cx + spread * 0.06, fy * 0.62);
-      ctx.bezierCurveTo(cx + spread * 0.46, fy * 0.48, w * 0.82, fy * 0.52, w, fy * 0.58);
-      ctx.lineTo(w, fy); ctx.closePath(); ctx.fill();
+      ctx.moveTo(-2, fy);
+      for (let i = 0; i <= 30; i++) {
+        const u = i / 30;
+        const dip = Math.exp(-Math.pow((u - 0.48) / 0.24, 2)) * (fy * 0.09);
+        const py0 = fy * 0.55 + dip + cNoise(u * 3.8, 1.3) * (fy * 0.046);
+        ctx.lineTo(u * w, py0);
+      }
+      ctx.lineTo(w + 2, fy);
+      ctx.closePath(); ctx.fill();
 
-      // Đồi xa màu xanh bạc hà nắng dịu — mở đường chéo đi lên về phía gò nhà bên phải
-      const distHillG = ctx.createLinearGradient(0, fy * 0.52, 0, fy * 0.84);
-      distHillG.addColorStop(0, "#B2DC9E");
-      distHillG.addColorStop(0.55, "#92CC82");
-      distHillG.addColorStop(1, "#78BA6E");
-      ctx.fillStyle = distHillG;
+      const mistG = ctx.createLinearGradient(0, fy * 0.55, 0, fy * 0.76);
+      mistG.addColorStop(0, "rgba(255, 250, 232, 0)");
+      mistG.addColorStop(0.5, "rgba(255, 250, 234, 0.46)");
+      mistG.addColorStop(1, "rgba(255, 250, 234, 0)");
+      ctx.fillStyle = mistG;
+      ctx.fillRect(0, fy * 0.55, w, fy * 0.21);
+
+      // Đồi xa nâng đỡ Cối Xay Gió (0 viền!)
+      const farHillG = ctx.createLinearGradient(0, fy * 0.58, 0, fy * 0.88);
+      farHillG.addColorStop(0, "#BBE08E");
+      farHillG.addColorStop(0.55, "#9ACE74");
+      farHillG.addColorStop(1, "#80BA62");
+      ctx.fillStyle = farHillG;
       ctx.beginPath();
-      ctx.moveTo(0, fy);
-      ctx.lineTo(0, fy * 0.61);
-      ctx.bezierCurveTo(w * 0.22, fy * 0.51, cx - spread * 0.20, fy * 0.64, cx + spread * 0.16, fy * 0.70);
-      ctx.bezierCurveTo(cx + spread * 0.54, fy * 0.64, w * 0.82, fy * 0.56, w, fy * 0.62);
-      ctx.lineTo(w, fy); ctx.closePath(); ctx.fill();
+      ctx.moveTo(-2, fy + 10);
+      for (let i = 0; i <= 24; i++) {
+        const u = i / 24;
+        const py0 = fy * 0.67 - Math.exp(-Math.pow((u * w - windmillX) / (115 * unit), 2)) * (fy * 0.085) + cNoise(u * 2.4, 4.1) * (fy * 0.014);
+        ctx.lineTo(u * w, py0);
+      }
+      ctx.lineTo(w + 2, fy + 10);
+      ctx.closePath(); ctx.fill();
 
-      // CỐI XAY GIÓ ĐỒNG CỎ MẬP TRÒN TRÊN ĐỒI XA BÊN TRÁI (cánh vải kem xoay 60fps ở merch.js!)
+      // CỐI XAY GIÓ ĐỒNG CỎ TẦNG XA-TRUNG TRÁI (bám chắc sườn đồi xa; cánh vải kem xoay 60fps từ merch.js!)
       ctx.save();
       ctx.translate(windmillX, windmillY);
       ctx.scale(windmillSc, windmillSc);
-      ctx.globalAlpha = 0.86;
-      // Bóng đổ mềm chân cối xay
-      ctx.fillStyle = "rgba(66, 118, 86, 0.28)";
-      ctx.beginPath(); ctx.ellipse(-5, 3.5, 16, 4.2, -0.06, 0, Math.PI * 2); ctx.fill();
-      // Thân tháp cối xay thuôn tròn mềm (trắng kem -> cam đào terminator -> bóng lam pastel)
-      const wmBodyG = ctx.createLinearGradient(-11, -30, 12, 4);
-      wmBodyG.addColorStop(0, "#C2D2DF");
-      wmBodyG.addColorStop(0.45, "#F6EFE4");
-      wmBodyG.addColorStop(0.76, "#FFF7EA");
-      wmBodyG.addColorStop(1, "#FFFFFF");
+      const wmBodyG = ctx.createLinearGradient(-13, -18, 13, -18);
+      wmBodyG.addColorStop(0, "#D4DCE2");
+      wmBodyG.addColorStop(0.55, "#F6F1E6");
+      wmBodyG.addColorStop(1, "#FFF8E4");
       ctx.fillStyle = wmBodyG;
       ctx.beginPath();
-      ctx.moveTo(-11.5, 3);
-      ctx.bezierCurveTo(-11.0, -10, -9.2, -21, -7.8, -29);
-      ctx.quadraticCurveTo(0, -32.5, 7.8, -29);
-      ctx.bezierCurveTo(9.2, -21, 11.0, -10, 11.5, 3);
-      ctx.quadraticCurveTo(0, 5.2, -11.5, 3);
+      ctx.moveTo(-13.5, 8); ctx.quadraticCurveTo(-11.5, -14, -8.5, -29);
+      ctx.lineTo(8.5, -29); ctx.quadraticCurveTo(11.5, -14, 13.5, 8);
       ctx.closePath(); ctx.fill();
-      ctx.strokeStyle = holdSoft; ctx.lineWidth = 0.8; ctx.stroke();
-      // Mái vòm ngói đất nung tròn mập kiểu Ghibli
-      const wmRoofG = ctx.createLinearGradient(-10, -40, 10, -27);
-      wmRoofG.addColorStop(0, "#B86652"); wmRoofG.addColorStop(0.55, "#E0846A"); wmRoofG.addColorStop(1, "#F6B08E");
+      // Mái chóp đỏ đất hòa sương dịu (0 stroke đen!)
+      const wmRoofG = ctx.createLinearGradient(-10, -40, 10, -28);
+      wmRoofG.addColorStop(0, "#D47C76"); wmRoofG.addColorStop(1, "#F0A092");
       ctx.fillStyle = wmRoofG;
       ctx.beginPath();
-      ctx.moveTo(-10.5, -27.5);
-      ctx.bezierCurveTo(-9.5, -36.5, -3.5, -40.5, 0, -41.0);
-      ctx.bezierCurveTo(3.5, -40.5, 9.5, -36.5, 10.5, -27.5);
-      ctx.quadraticCurveTo(0, -25.2, -10.5, -27.5);
+      ctx.moveTo(-10.5, -28.5); ctx.quadraticCurveTo(0, -42, 10.5, -28.5);
       ctx.closePath(); ctx.fill();
-      // Ô cửa sổ tròn nhỏ sáng ấm + chỏm trục gỗ giữa nơi gắn 4 cánh xoay 60fps
-      ctx.fillStyle = "#FFE89A";
-      ctx.beginPath(); ctx.arc(0, -11, 2.8, 0, Math.PI * 2); ctx.fill();
-      ctx.strokeStyle = holdSoft; ctx.lineWidth = 0.7; ctx.stroke();
-      ctx.fillStyle = "#8C5A40";
-      ctx.beginPath(); ctx.arc(0, -27.5, 3.0, 0, Math.PI * 2); ctx.fill();
-      // Cánh tĩnh mờ dự phòng (cánh chính xoay mượt trong merch.js)
-      ctx.strokeStyle = "rgba(136, 92, 64, 0.24)"; ctx.lineWidth = 1.4;
-      ctx.beginPath();
-      ctx.moveTo(-16, -34); ctx.lineTo(16, -21);
-      ctx.moveTo(-6, -44); ctx.lineTo(6, -11);
-      ctx.stroke();
+      // Cửa sổ vòm nhỏ sáng ấm & trục gắn cánh quạt
+      ctx.fillStyle = "#FFEAB0";
+      ctx.beginPath(); ctx.arc(0, -14, 2.8, Math.PI, 0); ctx.lineTo(2.8, -10); ctx.lineTo(-2.8, -10); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = "#8C5A3E";
+      ctx.beginPath(); ctx.arc(0, -27.5, 2.4, 0, Math.PI * 2); ctx.fill();
       ctx.restore();
 
-      // Lớp sương khí quyển elip 1 tách đồi cối xay xa với thung lũng chính
-      drawDawnMist(cx, fy * 0.69, Math.max(w * 0.56, 330), fy * 0.11, "244,252,248", 0.54);
+      // THẢM ĐỒNG CỎ CHÍNH CHẠY LIỀN MẠCH TỪ TRÊN fy XUYÊN XUỐNG TẬN ĐÁY h (1 HORIZON LINE DUY NHẤT — 0 CẮT fy!)
+      const hillYAt = (x) => {
+        const rightMound = Math.exp(-Math.pow((x - domeX) / Math.max(80, 115 * unit), 2)) * (fy * 0.09);
+        const leftMound = Math.exp(-Math.pow((x - treeX) / Math.max(75, 110 * unit), 2)) * (fy * 0.055);
+        return fy * 0.805 - rightMound - leftMound;
+      };
 
-      // =====================================================================
-      // LỚP 4: ĐỒI ĐỒNG CỎ CHÉO + KOMOREBI + HERO 1 (NHÀ VÒM MUCHAU-MA) + HERO 2 (HOTCAKE) + HERO 3 (BẢNG LAO ĐỘNG & ĐỒ CANON)
-      // =====================================================================
-      const mainHillG = ctx.createLinearGradient(0, fy * 0.68, 0, fy);
-      mainHillG.addColorStop(0, "#C2EB8C");
-      mainHillG.addColorStop(0.42, "#9EDB6E");
-      mainHillG.addColorStop(0.82, "#7AC454");
-      mainHillG.addColorStop(1, "#62AC44");
-      ctx.fillStyle = mainHillG;
+      const meadowG = ctx.createLinearGradient(0, fy * 0.69, 0, h);
+      meadowG.addColorStop(0, "#B7E07E");
+      meadowG.addColorStop(0.32, "#9DD06B");
+      meadowG.addColorStop(0.68, "#86BE5B");
+      meadowG.addColorStop(1, "#6EA64A");
+      ctx.fillStyle = meadowG;
       ctx.beginPath();
-      ctx.moveTo(0, fy);
-      ctx.lineTo(0, fy * 0.80);
-      ctx.bezierCurveTo(cx - spread * 0.44, fy * 0.78, cx + spread * 0.10, fy * 0.75, domeX - 42 * domeSc, domeY - 4 * domeSc);
-      ctx.bezierCurveTo(domeX + 8 * domeSc, domeY - 14 * domeSc, w * 0.88, fy * 0.68, w, fy * 0.72);
-      ctx.lineTo(w, fy); ctx.closePath(); ctx.fill();
-
-      // Đốm nắng Komorebi loang vàng dịu trải chéo trên sườn đồi cỏ
-      [
-        [cx - spread * 0.58, fy * 0.84, 38 * unit, 10 * unit, -0.06],
-        [cx - spread * 0.12, fy * 0.82, 46 * unit, 11 * unit, -0.03],
-        [domeX - 28 * domeSc, fy * 0.81, 40 * unit, 10 * unit, 0.05],
-        [domeX + 30 * domeSc, fy * 0.82, 34 * unit, 9 * unit, 0.08],
-      ].forEach(([kx, ky, krx, kry, krot]) => {
-        ctx.save(); ctx.translate(kx, ky); ctx.rotate(krot); ctx.scale(1, kry / Math.max(1, krx));
-        const kg = ctx.createRadialGradient(0, 0, 2, 0, 0, krx);
-        kg.addColorStop(0, "rgba(255, 252, 208, 0.44)");
-        kg.addColorStop(0.6, "rgba(244, 248, 178, 0.18)");
-        kg.addColorStop(1, "rgba(244, 248, 178, 0)");
-        ctx.fillStyle = kg; ctx.beginPath(); ctx.arc(0, 0, krx, 0, Math.PI * 2); ctx.fill();
-        ctx.restore();
-      });
-
-      // Viền nắng sớm mềm dọc sống đồi cỏ
-      ctx.save(); ctx.globalCompositeOperation = "screen";
-      ctx.strokeStyle = "rgba(255, 252, 214, 0.62)"; ctx.lineWidth = 1.6;
-      ctx.beginPath();
-      ctx.moveTo(0, fy * 0.80);
-      ctx.bezierCurveTo(cx - spread * 0.44, fy * 0.78, cx + spread * 0.10, fy * 0.75, domeX - 42 * domeSc, domeY - 4 * domeSc);
-      ctx.bezierCurveTo(domeX + 8 * domeSc, domeY - 14 * domeSc, w * 0.88, fy * 0.68, w, fy * 0.72);
-      ctx.stroke();
-      ctx.restore();
-
-      // Cây tán bông 4 tầng Ghibli bao quanh gò nhà Chiikawa
-      drawFluffyGhibliTree(domeX + 42 * domeSc, domeY + 4 * domeSc, 0.94 * unit, "sakura");
-      drawFluffyGhibliTree(domeX - 46 * domeSc, domeY + 2 * domeSc, 0.78 * unit, "meadow");
-      if (CM.isWide) {
-        drawFluffyGhibliTree(Math.min(w - 30, domeX + 96 * unit), fy * 0.79, 0.88 * unit, "meadow");
+      ctx.moveTo(-2, h + 2);
+      for (let i = 0; i <= 32; i++) {
+        const x = (i / 32) * w;
+        ctx.lineTo(x, hillYAt(x));
       }
+      ctx.lineTo(w + 2, h + 2);
+      ctx.closePath(); ctx.fill();
 
-      // Lối bậc đá cuội tròn mập uốn lượn từ cửa Nhà Vòm dẫn xuống vũng nước & thềm cỏ
-      [
-        [domeX - 6 * domeSc,  domeY + 14 * domeSc, 12.5 * unit, 4.4 * unit, -0.10],
-        [domeX - 24 * domeSc, domeY + 24 * domeSc, 11.2 * unit, 4.0 * unit, -0.16],
-        [domeX - 44 * domeSc, domeY + 34 * domeSc, 10.6 * unit, 3.8 * unit, -0.12],
-        [domeX - 66 * domeSc, fy - 12 * unit,      11.0 * unit, 3.8 * unit, -0.06],
-      ].forEach(([px0, py0, rx0, ry0, rot0]) => {
-        ctx.save(); ctx.translate(px0, py0); ctx.rotate(rot0);
-        ctx.fillStyle = "rgba(42, 86, 58, 0.24)";
-        ctx.beginPath(); ctx.ellipse(-1.4, 2.0, rx0 * 1.06, ry0 * 0.98, 0, 0, Math.PI * 2); ctx.fill();
-        const stG = ctx.createRadialGradient(rx0 * 0.25, -ry0 * 0.3, 0.8, 0, 0, rx0);
-        stG.addColorStop(0, "#FFFDF6"); stG.addColorStop(0.62, "#E4E8E6"); stG.addColorStop(1, "#BAC6CC");
-        ctx.fillStyle = stG; ctx.strokeStyle = holdSoft; ctx.lineWidth = 0.75;
-        ctx.beginPath(); ctx.ellipse(0, 0, rx0, ry0, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-        ctx.restore();
-      });
+      const meadowLightG = ctx.createRadialGradient(cx + spread * 0.14, fy * 0.88, 10, cx + spread * 0.06, fy * 0.90, Math.max(w * 0.42, 220));
+      meadowLightG.addColorStop(0, "rgba(255, 249, 206, 0.36)");
+      meadowLightG.addColorStop(0.55, "rgba(244, 242, 186, 0.14)");
+      meadowLightG.addColorStop(1, "rgba(244, 242, 186, 0)");
+      ctx.fillStyle = meadowLightG;
+      ctx.fillRect(0, fy * 0.72, w, h - fy * 0.72);
 
-      // ---- HERO 1 (PHẢI-TRÊN): NHÀ VÒM TRẮNG MUCHAU-MA YOGURT (TẬP 24) + HÀNG RÀO CONG + DÂY PHƠI PAJAMA HỒNG (TẬP 46–50) + HÒM THƯ ĐỎ ----
+      // Lối mòn đất kem ấm uốn cong mềm từ cửa Nhà Vòm vòng qua thung lũng xuống tận sàn tiền cảnh
+      const pathG = ctx.createLinearGradient(domeX, domeY, puddleX - 24 * unit, h);
+      pathG.addColorStop(0, "rgba(244, 228, 194, 0.86)");
+      pathG.addColorStop(0.55, "rgba(236, 214, 174, 0.74)");
+      pathG.addColorStop(1, "rgba(218, 194, 152, 0.44)");
+      ctx.fillStyle = pathG;
+      ctx.beginPath();
+      ctx.moveTo(domeX - 18 * domeSc, domeY + 1 * domeSc);
+      ctx.bezierCurveTo(domeX - 42 * unit, fy * 0.88, cx + 18 * unit, fy * 0.94, cx - 18 * unit, h + 2);
+      ctx.lineTo(cx + 34 * unit, h + 2);
+      ctx.bezierCurveTo(cx + 46 * unit, fy * 0.94, domeX - 10 * unit, fy * 0.89, domeX - 2 * domeSc, domeY + 2 * domeSc);
+      ctx.closePath(); ctx.fill();
+
+      // =====================================================================
+      // LỚP 4A — HERO 1 (PHẢI): NHÀ VÒM TRẮNG MUCHAU-MA YOGURT (Tập 24 · SHADING 5 BƯỚC!)
+      // =====================================================================
+      drawMeadowShadow(domeX, domeY + 1.5 * domeSc, 46 * domeSc, 11.5 * domeSc, -18 * domeSc);
+
       ctx.save();
       ctx.translate(domeX, domeY);
       ctx.scale(domeSc, domeSc);
 
-      // Đổ bóng 3 lớp dưới nhà vòm
-      drawMeadowShadow3(-2, 8.0, 38, 7.6, 32);
-
-      // Hàng rào gỗ trắng bo tròn mập uốn cong 2 bên sườn gò (không dùng hình chữ nhật cứng!)
-      const drawFencePost = (fx, fy0, fh0) => {
-        const fpG = ctx.createLinearGradient(fx - 2.6, fy0 - fh0, fx + 2.6, fy0);
-        fpG.addColorStop(0, "#D4E0EC"); fpG.addColorStop(0.55, "#FFFDF8"); fpG.addColorStop(1, "#FFFFFF");
-        ctx.fillStyle = fpG; ctx.strokeStyle = holdSoft; ctx.lineWidth = 0.7;
-        tracePuffyBox(fx - 2.6, fy0 - fh0, 5.2, fh0, 0.14);
-        ctx.fill(); ctx.stroke();
+      const drawFencePost = (fx, fBaseY, fH) => {
+        ctx.fillStyle = "#D6A679"; ctx.strokeStyle = lineWood; ctx.lineWidth = 1.05;
+        traceSoftPlump(fx - 2.3, fBaseY - fH, 4.6, fH + 3, 0.10); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = "rgba(255, 246, 222, 0.48)";
+        ctx.fillRect(fx + 0.3, fBaseY - fH + 1.5, 1.3, fH - 3);
       };
-      // Thanh ngang rào cong nối 2 bên nhà
-      ctx.strokeStyle = "#F6F4EE"; ctx.lineWidth = 2.6;
-      ctx.beginPath();
-      ctx.moveTo(-48, 2); ctx.quadraticCurveTo(-36, -1, -26, 2);
-      ctx.moveTo(26, 2);  ctx.quadraticCurveTo(38, 0, 50, 4);
-      ctx.stroke();
-      [[-46, 9, 13], [-36, 8, 13.5], [32, 9, 13.5], [43, 10, 13]].forEach(([fx, fy0, fh0]) => drawFencePost(fx, fy0, fh0));
+      ctx.fillStyle = "#C99568"; ctx.strokeStyle = lineWood; ctx.lineWidth = 0.95;
+      traceSoftPlump(-55, -8.5, 19, 3.0, 0.08); ctx.fill(); ctx.stroke();
+      drawFencePost(-53, 3.5, 14.5);
+      drawFencePost(-43, 3.0, 15.0);
 
-      // Dây phơi nhỏ căng từ hông trái nhà vòm sang cọc gỗ phơi BỘ PAJAMA HỒNG TAI TRÒN CỦA CHIIKAWA (Canon Tập 46–50!)
-      ctx.strokeStyle = holdBrown; ctx.lineWidth = 0.85;
-      ctx.beginPath(); ctx.moveTo(-29, -15); ctx.quadraticCurveTo(-40, -11, -48, -14); ctx.stroke();
+      // Ống khói đá bo mềm bên sườn phải-trên mái vòm
       ctx.save();
-      ctx.translate(-39, -12.5);
-      ctx.rotate(0.06);
-      // Mũ trùm tai tròn hồng + thân bộ pajama liền thân mập tròn 2 cúc trắng!
-      const pjG = ctx.createLinearGradient(-5, -2, 6, 12);
-      pjG.addColorStop(0, "#F296B6"); pjG.addColorStop(0.55, "#FFB6CE"); pjG.addColorStop(1, "#FFDCE8");
-      ctx.fillStyle = pjG; ctx.strokeStyle = holdSoft; ctx.lineWidth = 0.7;
-      ctx.beginPath();
-      ctx.arc(-2.6, -0.8, 1.8, 0, Math.PI * 2); ctx.arc(2.6, -0.8, 1.8, 0, Math.PI * 2); ctx.fill();
-      ctx.beginPath();
-      ctx.moveTo(-3.6, 0.5);
-      ctx.bezierCurveTo(-6.2, 3.0, -5.8, 8.5, -4.2, 11.5);
-      ctx.quadraticCurveTo(-2.0, 12.2, -0.5, 9.5);
-      ctx.lineTo(0.5, 9.5);
-      ctx.quadraticCurveTo(2.0, 12.2, 4.2, 11.5);
-      ctx.bezierCurveTo(5.8, 8.5, 6.2, 3.0, 3.6, 0.5);
-      ctx.closePath(); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = "#FFFDF8";
-      ctx.beginPath(); ctx.arc(0, 3.6, 0.8, 0, Math.PI * 2); ctx.arc(0, 6.2, 0.8, 0, Math.PI * 2); ctx.fill();
+      ctx.translate(16.2, -37.5);
+      ctx.rotate(0.14);
+      const chimG = ctx.createLinearGradient(-5, -10, 5, 6);
+      chimG.addColorStop(0, "#D4B6A4"); chimG.addColorStop(0.55, "#F2E2D4"); chimG.addColorStop(1, "#FFF8EE");
+      ctx.fillStyle = chimG; ctx.strokeStyle = lineDome; ctx.lineWidth = 1.1;
+      traceSoftPlump(-4.8, -9.5, 9.6, 15.5, 0.12); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#B88C78";
+      traceSoftPlump(-6.0, -11.5, 12.0, 4.0, 0.15); ctx.fill(); ctx.stroke();
       ctx.restore();
 
-      // Ống khói tròn mập màu kem-đất nung nhô nghiêng bên vai trái mái vòm (tỏa khói 60fps!)
-      ctx.save();
-      ctx.translate(-18.0, -31.5);
-      ctx.rotate(-0.22);
-      const chmG = ctx.createLinearGradient(-4, -5, 4, 6);
-      chmG.addColorStop(0, "#C88874"); chmG.addColorStop(0.55, "#E8B09A"); chmG.addColorStop(1, "#FCE0D0");
-      ctx.fillStyle = chmG; ctx.strokeStyle = holdSoft; ctx.lineWidth = 0.75;
-      tracePuffyBox(-4.2, -5.0, 8.4, 11.0, 0.12); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = "#FFF3E8";
-      ctx.beginPath(); ctx.ellipse(0, -5.0, 5.2, 2.0, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-      ctx.restore();
-
-      // Thềm nền xám tròn phồng mềm của nhà Chiikawa (Tập 1–10 & 24)
-      const baseG = ctx.createLinearGradient(-36, 4, 36, 13);
-      baseG.addColorStop(0, "#9CAAB6"); baseG.addColorStop(0.52, "#CFD8DF"); baseG.addColorStop(1, "#F2F6F8");
-      ctx.fillStyle = baseG;
-      ctx.beginPath(); ctx.ellipse(0, 7.6, 36.2, 7.8, 0, 0, Math.PI * 2); ctx.fill();
-      ctx.strokeStyle = holdSoft; ctx.lineWidth = 0.85; ctx.stroke();
-
-      // Khối Vòm Trắng Muchau-ma Mập Phồng kiểu Bánh Mochi (Terminator hồng đào -> bóng lam pastel + Bounce cỏ xanh!)
-      const traceDomeShell = () => {
-        ctx.beginPath();
-        ctx.moveTo(-33.0, 6.6);
-        ctx.bezierCurveTo(-35.2, -16.5, -23.0, -38.5, 0, -39.2);
-        ctx.bezierCurveTo(23.0, -38.5, 35.2, -16.5, 33.0, 6.6);
-        ctx.quadraticCurveTo(0, 11.4, -33.0, 6.6);
-        ctx.closePath();
-      };
-      const domeG = ctx.createRadialGradient(15, -25, 3, -4, -14, 48);
-      domeG.addColorStop(0, "#FFFFFF");
-      domeG.addColorStop(0.38, "#FFFBF2");
-      domeG.addColorStop(0.62, "#FDE8DC"); // Terminator hồng đào ấm
-      domeG.addColorStop(0.86, "#C4D8EC"); // Bóng lạnh pastel sạch
-      domeG.addColorStop(1, "#A8C2DC");
-      traceDomeShell(); ctx.fillStyle = domeG; ctx.fill();
-
-      // Clipped Micro-Texture bên trong tường vòm: ánh bounce cỏ xanh + hạt vữa màu nước mịn
-      ctx.save();
-      traceDomeShell(); ctx.clip();
-      const bounceG = ctx.createLinearGradient(0, -4, 0, 12);
-      bounceG.addColorStop(0, "rgba(166,226,128,0)");
-      bounceG.addColorStop(1, "rgba(150,218,116,0.36)");
-      ctx.fillStyle = bounceG; ctx.fillRect(-36, -4, 72, 18);
-      for (let ti = 0; ti < 46; ti++) {
-        const tx0 = -32 + cRand() * 64;
-        const ty0 = -37 + cRand() * 46;
-        ctx.fillStyle = ti % 2 === 0 ? "rgba(255,255,255,0.36)" : "rgba(130,152,180,0.12)";
-        ctx.beginPath(); ctx.arc(tx0, ty0, 0.7 + cRand() * 0.9, 0, Math.PI * 2); ctx.fill();
-      }
-      ctx.restore();
-
-      // Selective Color-Hold bên trái khuất sáng + Light Wrap 2 lớp bên phải đón nắng
-      ctx.strokeStyle = holdBrown; ctx.lineWidth = 1.05;
-      ctx.beginPath(); ctx.moveTo(-33.0, 6.6); ctx.bezierCurveTo(-35.2, -16.5, -23.0, -38.5, 0, -39.2); ctx.stroke();
-      ctx.save(); ctx.globalCompositeOperation = "screen";
-      ctx.strokeStyle = "rgba(255,248,214,0.36)"; ctx.lineWidth = 3.4;
-      ctx.beginPath(); ctx.moveTo(1, -39.1); ctx.bezierCurveTo(23.0, -38.4, 35.0, -16.4, 32.8, 6.4); ctx.stroke();
-      ctx.strokeStyle = "rgba(255,254,242,0.92)"; ctx.lineWidth = 1.15;
-      ctx.beginPath(); ctx.moveTo(1, -39.1); ctx.bezierCurveTo(23.0, -38.4, 35.0, -16.4, 32.8, 6.4); ctx.stroke();
-      ctx.restore();
-
-      // Khung hốc cửa vòm nhô mềm + Cánh cửa gỗ kem đào bo phồng + tay nắm tròn vàng
-      ctx.fillStyle = "rgba(116,138,170,0.30)";
-      ctx.beginPath();
-      ctx.moveTo(-17.8, 8.6); ctx.bezierCurveTo(-18.6, -11.5, -13.2, -15.6, -7.2, -15.6);
-      ctx.bezierCurveTo(-1.2, -15.6, 2.2, -11.5, 1.4, 8.6); ctx.closePath(); ctx.fill();
-
-      const archFrmG = ctx.createLinearGradient(-16, -14, 2, 8);
-      archFrmG.addColorStop(0, "#DCE4EC"); archFrmG.addColorStop(0.55, "#FFFFFF"); archFrmG.addColorStop(1, "#F6EFE6");
-      ctx.fillStyle = archFrmG; ctx.strokeStyle = holdSoft; ctx.lineWidth = 0.8;
-      ctx.beginPath();
-      ctx.moveTo(-15.8, 8.4); ctx.bezierCurveTo(-16.4, -10.8, -11.8, -14.6, -7.0, -14.6);
-      ctx.bezierCurveTo(-2.2, -14.6, 1.6, -10.8, 1.0, 8.4); ctx.closePath(); ctx.fill(); ctx.stroke();
-
-      const drG = ctx.createLinearGradient(-13.4, -11, -1, 8);
-      drG.addColorStop(0, "#D4AE8B"); drG.addColorStop(0.58, "#ECC8A4"); drG.addColorStop(1, "#F8DEC2");
-      ctx.fillStyle = drG; ctx.strokeStyle = holdBrown; ctx.lineWidth = 0.8;
-      ctx.beginPath();
-      ctx.moveTo(-13.0, 8.0); ctx.bezierCurveTo(-13.4, -8.5, -10.2, -11.8, -7.0, -11.8);
-      ctx.bezierCurveTo(-3.8, -11.8, -1.0, -8.5, -1.4, 8.0); ctx.closePath(); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = "#FFE584"; ctx.strokeStyle = holdBrown; ctx.lineWidth = 0.5;
-      ctx.beginPath(); ctx.arc(-3.6, -0.5, 1.45, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-
-      // Biển tên hình mặt Chiikawa to rõ mập tròn gắn bên trái cửa (Tập 24!)
-      ctx.save();
-      ctx.translate(-22.5, -7.5);
-      ctx.fillStyle = "rgba(92,108,136,0.26)";
-      ctx.beginPath(); ctx.ellipse(-0.6, 1.0, 5.4, 4.4, 0, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = "#FFFDF6"; ctx.strokeStyle = holdBrown; ctx.lineWidth = 0.85;
-      ctx.beginPath(); ctx.arc(-3.2, -3.0, 1.75, 0, Math.PI * 2); ctx.arc(3.2, -3.0, 1.75, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-      ctx.beginPath(); ctx.ellipse(0, 0, 5.2, 4.2, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = "#4A3634";
-      ctx.beginPath(); ctx.arc(-1.7, -0.4, 0.62, 0, Math.PI * 2); ctx.arc(1.7, -0.4, 0.62, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = "#FFA4B8";
-      ctx.beginPath(); ctx.arc(-2.9, 0.7, 0.75, 0, Math.PI * 2); ctx.arc(2.9, 0.7, 0.75, 0, Math.PI * 2); ctx.fill();
-      ctx.restore();
-
-      // Cửa sổ 4 ô vuông bo phồng sáng ấm (hé thấy bàn tròn hồng & bình hoa buộc ruy-băng xanh Tập 161–164!)
-      ctx.save(); ctx.globalCompositeOperation = "screen";
-      const wBloom = ctx.createRadialGradient(13.5, -12.5, 2, 13.5, -12.5, 22);
-      wBloom.addColorStop(0, "rgba(255,248,196,0.88)"); wBloom.addColorStop(0.45, "rgba(255,216,120,0.34)"); wBloom.addColorStop(1, "rgba(255,204,104,0)");
-      ctx.fillStyle = wBloom; ctx.beginPath(); ctx.arc(13.5, -12.5, 22, 0, Math.PI * 2); ctx.fill();
-      ctx.restore();
-      ctx.fillStyle = "#C69572";
-      tracePuffyBox(6.8, -19.2, 13.4, 13.4, 0.08); ctx.fill();
-      const wInG = ctx.createLinearGradient(8.0, -18.0, 19.0, -7.0);
-      wInG.addColorStop(0, "#FFFDF2"); wInG.addColorStop(0.65, "#FFE89A"); wInG.addColorStop(1, "#F6BE68");
-      ctx.fillStyle = wInG;
-      tracePuffyBox(8.2, -17.8, 10.6, 10.6, 0.07); ctx.fill();
-      // Mép bàn tròn hồng & bình hoa buộc ruy-băng xanh bên trong cửa sổ!
-      ctx.fillStyle = "rgba(246,158,184,0.78)";
-      ctx.beginPath(); ctx.ellipse(13.5, -7.8, 4.2, 1.6, 0, Math.PI, 0); ctx.fill();
-      ctx.fillStyle = "#8CD2FA"; ctx.fillRect(12.2, -11.4, 2.6, 2.6);
-      ctx.strokeStyle = "#B4805C"; ctx.lineWidth = 1.1;
-      ctx.beginPath();
-      ctx.moveTo(13.5, -18.0); ctx.lineTo(13.5, -7.0);
-      ctx.moveTo(8.0, -12.5);  ctx.lineTo(19.0, -12.5);
-      ctx.stroke();
-
-      // Hòm thư đỏ tròn mập đặt ngay bên phải lối vào nhà vòm
-      ctx.save();
-      ctx.translate(29.5, 8.5);
-      drawMeadowShadow3(0, 3.5, 6.2, 2.2, 6);
-      ctx.fillStyle = "#B48260"; tracePuffyBox(-1.6, -7.5, 3.2, 11.2, 0.12); ctx.fill();
-      const mbG = ctx.createRadialGradient(2.2, -11.5, 0.8, 0, -9.5, 7.2);
-      mbG.addColorStop(0, "#FF9AA4"); mbG.addColorStop(0.55, "#EA5B6C"); mbG.addColorStop(1, "#B63A4C");
-      ctx.fillStyle = mbG; ctx.strokeStyle = holdBrown; ctx.lineWidth = 0.75;
-      ctx.beginPath();
-      ctx.moveTo(-5.4, -7.0); ctx.bezierCurveTo(-5.8, -13.5, -2.8, -15.2, 0, -15.2);
-      ctx.bezierCurveTo(2.8, -15.2, 5.8, -13.5, 5.4, -7.0);
-      ctx.quadraticCurveTo(0, -5.8, -5.4, -7.0); ctx.closePath(); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = "#FFF8E8"; ctx.beginPath(); ctx.roundRect(-3.0, -11.2, 6.0, 1.8, 0.9); ctx.fill();
-      ctx.restore();
-      ctx.restore();
-
-      // ---- HERO 2 (TRUNG CẢNH LỆCH TRÁI): THÁP BÁNH HOTCAKE KHỔNG LỒ 3 TẦNG BƠ CHẢY MẬT ONG (TẬP 1 — RENDER ĐỒ ĂN CỰC SÂU!) ----
-      ctx.save();
-      ctx.translate(hotcakeX, hotcakeY);
-      ctx.scale(hotcakeSc, hotcakeSc);
-      drawMeadowShadow3(-2, 7.0, 32, 7.2, 24);
-
-      // Đĩa sứ trắng kem bóng loáng đặt bánh Hotcake
-      const plG = ctx.createLinearGradient(-32, 1, 32, 9);
-      plG.addColorStop(0, "#BCCEDB"); plG.addColorStop(0.45, "#F5F8FA"); plG.addColorStop(1, "#FFFFFF");
-      ctx.fillStyle = plG; ctx.strokeStyle = holdSoft; ctx.lineWidth = 0.85;
-      ctx.beginPath(); ctx.ellipse(0, 5.4, 31.5, 7.4, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-
-      // 3 tầng bánh Hotcake tròn phồng mềm kiểu bánh xốp Nhật Bản (clip vân xốp bánh + viền nướng vàng nâu!)
-      [
-        { py: 0.4,  rw: 26.2, rh: 8.4 },
-        { py: -7.8, rw: 24.4, rh: 8.0 },
-        { py: -15.6, rw: 22.4, rh: 7.6 },
-      ].forEach(({ py: py0, rw, rh }, idx) => {
-        // Thành bánh phồng mềm màu vàng kem ấm
-        const sideG = ctx.createLinearGradient(-rw, py0, rw, py0);
-        sideG.addColorStop(0, "#E0A864"); sideG.addColorStop(0.48, "#FCE2A8"); sideG.addColorStop(1, "#FFF5D4");
-        ctx.fillStyle = sideG;
-        ctx.beginPath();
-        ctx.ellipse(0, py0 + 3.2, rw, rh * 0.78, 0, 0, Math.PI);
-        ctx.bezierCurveTo(-rw - 1.2, py0 + 1.5, -rw - 1.0, py0 - 0.5, -rw, py0);
-        ctx.ellipse(0, py0, rw, rh * 0.78, 0, Math.PI, 0, true);
-        ctx.bezierCurveTo(rw + 1.0, py0 - 0.5, rw + 1.2, py0 + 1.5, rw, py0 + 3.2);
-        ctx.closePath(); ctx.fill();
-        ctx.strokeStyle = holdSoft; ctx.lineWidth = 0.75; ctx.stroke();
-
-        // Mặt bánh nướng vàng mật ong chuyển gradient + Clipped lỗ khí bánh xốp!
-        const topG = ctx.createRadialGradient(rw * 0.24, py0 - rh * 0.22, 1.5, 0, py0, rw * 1.04);
-        topG.addColorStop(0, "#F6BE64");
-        topG.addColorStop(0.54, "#D68236"); // Terminator caramel rực
-        topG.addColorStop(1, "#9E5220");
-        ctx.fillStyle = topG;
-        ctx.beginPath(); ctx.ellipse(0, py0, rw * 0.96, rh * 0.72, 0, 0, Math.PI * 2); ctx.fill();
-
-        ctx.save();
-        ctx.beginPath(); ctx.ellipse(0, py0, rw * 0.94, rh * 0.70, 0, 0, Math.PI * 2); ctx.clip();
-        for (let bi = 0; bi < 16; bi++) {
-          const bx0 = (cRand() * 2 - 1) * rw * 0.8;
-          const by0 = py0 + (cRand() * 2 - 1) * rh * 0.52;
-          ctx.fillStyle = bi % 2 === 0 ? "rgba(116,48,14,0.22)" : "rgba(255,232,164,0.24)";
-          ctx.beginPath(); ctx.arc(bx0, by0, 0.8 + cRand() * 0.8, 0, Math.PI * 2); ctx.fill();
-        }
-        ctx.restore();
+      // Khói bếp bay chéo sang phải theo windDir = +1
+      [[23, -52, 6.2, 0.46], [31, -60, 8.8, 0.34], [41, -67, 11.2, 0.22]].forEach(([kx, ky, kr, ka]) => {
+        const kg = ctx.createRadialGradient(kx, ky, 1, kx, ky, kr);
+        kg.addColorStop(0, `rgba(255, 253, 246, ${ka})`); kg.addColorStop(1, "rgba(255, 253, 246, 0)");
+        ctx.fillStyle = kg; ctx.beginPath(); ctx.arc(kx, ky, kr, 0, Math.PI * 2); ctx.fill();
       });
 
-      // Mật ong hổ phách đặc óng ánh chảy thành giọt tròn mập xuống 3 tầng bánh + Specular bóng kính!
-      const syTopY = -15.6;
-      const syrG = ctx.createLinearGradient(-16, syTopY - 6, 16, 4);
-      syrG.addColorStop(0, "#FFE284"); syrG.addColorStop(0.42, "#E88B24"); syrG.addColorStop(1, "#9E4612");
-      ctx.fillStyle = syrG;
-      ctx.beginPath();
-      ctx.moveTo(-17.5, syTopY - 0.5);
-      ctx.bezierCurveTo(-11, syTopY - 6.8, 12, syTopY - 6.6, 17.5, syTopY - 0.5);
-      ctx.bezierCurveTo(20, syTopY + 5.5, 16.5, syTopY + 14.5, 13.8, syTopY + 13.5);
-      ctx.bezierCurveTo(11.5, syTopY + 12.2, 12.2, syTopY + 5.2, 8.6, syTopY + 6.4);
-      ctx.bezierCurveTo(6.2, syTopY + 7.2, 7.6, syTopY + 18.8, 3.2, syTopY + 18.5);
-      ctx.bezierCurveTo(-0.5, syTopY + 18.2, 1.4, syTopY + 7.8, -4.6, syTopY + 7.0);
-      ctx.bezierCurveTo(-8.4, syTopY + 6.5, -7.2, syTopY + 14.2, -11.4, syTopY + 13.4);
-      ctx.bezierCurveTo(-15.0, syTopY + 12.8, -14.5, syTopY + 4.8, -17.5, syTopY - 0.5);
-      ctx.closePath(); ctx.fill();
+      const traceDomeShell = () => {
+        ctx.beginPath();
+        ctx.moveTo(-40, 4);
+        ctx.bezierCurveTo(-43, -22, -30, -49, 0, -50);
+        ctx.bezierCurveTo(30, -49, 43, -22, 40, 4);
+        ctx.quadraticCurveTo(0, 7.5, -40, 4);
+        ctx.closePath();
+      };
 
-      // Vệt highlight bóng loáng trên giọt mật ong
-      ctx.strokeStyle = "rgba(255,253,234,0.88)"; ctx.lineWidth = 1.45;
-      ctx.beginPath();
-      ctx.moveTo(4.5, syTopY - 2.6); ctx.quadraticCurveTo(11, syTopY - 1.8, 14.2, syTopY + 4.0);
-      ctx.moveTo(3.2, syTopY + 9.0); ctx.lineTo(3.6, syTopY + 15.2);
-      ctx.stroke();
-
-      // Khối Bơ Vàng Bo Tròn Phồng Đang Tan Chảy trên đỉnh Hotcake!
-      ctx.fillStyle = "rgba(255, 224, 110, 0.72)";
-      ctx.beginPath(); ctx.ellipse(-0.4, syTopY - 0.8, 9.6, 3.6, 0.06, 0, Math.PI * 2); ctx.fill();
-      const btrG = ctx.createLinearGradient(-7.5, syTopY - 7.5, 7.5, syTopY);
-      btrG.addColorStop(0, "#FFFCE2"); btrG.addColorStop(0.55, "#FFE274"); btrG.addColorStop(1, "#F2B83E");
-      ctx.fillStyle = btrG; ctx.strokeStyle = holdSoft; ctx.lineWidth = 0.75;
-      tracePuffyBox(-7.4, syTopY - 7.4, 14.8, 6.8, 0.16); ctx.fill(); ctx.stroke();
+      ctx.save();
+      traceDomeShell();
+      const domeBaseG = ctx.createLinearGradient(-42, -26, 40, -14);
+      domeBaseG.addColorStop(0, "#E4E6EE"); domeBaseG.addColorStop(0.32, "#F7F3EA");
+      domeBaseG.addColorStop(0.74, "#FFFBF2"); domeBaseG.addColorStop(1, "#FFF6DE");
+      ctx.fillStyle = domeBaseG; ctx.fill();
+      ctx.clip();
+      const domeShG = ctx.createRadialGradient(-30, -12, 4, -26, -14, 42);
+      domeShG.addColorStop(0, "rgba(154, 174, 206, 0.34)"); domeShG.addColorStop(0.6, "rgba(176, 188, 212, 0.14)"); domeShG.addColorStop(1, "rgba(176, 188, 212, 0)");
+      ctx.fillStyle = domeShG; ctx.fillRect(-45, -52, 90, 62);
+      const domeAoG = ctx.createLinearGradient(0, -4, 0, 7);
+      domeAoG.addColorStop(0, "rgba(104, 146, 86, 0)"); domeAoG.addColorStop(1, "rgba(96, 138, 76, 0.36)");
+      ctx.fillStyle = domeAoG; ctx.fillRect(-44, -4, 88, 12);
+      const domeRimG = ctx.createRadialGradient(28, -32, 3, 24, -26, 36);
+      domeRimG.addColorStop(0, "rgba(255, 252, 224, 0.72)"); domeRimG.addColorStop(0.55, "rgba(255, 244, 198, 0.24)"); domeRimG.addColorStop(1, "rgba(255, 244, 198, 0)");
+      ctx.fillStyle = domeRimG; ctx.fillRect(-44, -52, 88, 60);
+      ctx.fillStyle = "rgba(244, 152, 174, 0.22)";
+      ctx.beginPath(); ctx.moveTo(-42, -5.5); ctx.quadraticCurveTo(0, -1.5, 42, -5.5); ctx.lineTo(42, 6); ctx.lineTo(-42, 6); ctx.closePath(); ctx.fill();
       ctx.restore();
 
-      // Lớp sương khí quyển elip 2 tách trung cảnh với tiền cảnh trái
-      drawDawnMist(cx, fy * 0.86, Math.max(w * 0.56, 330), fy * 0.08, "255,250,228", 0.26);
+      traceDomeShell();
+      ctx.strokeStyle = lineDome; ctx.lineWidth = 1.25; ctx.stroke();
+      ctx.strokeStyle = "rgba(255, 253, 236, 0.90)"; ctx.lineWidth = 1.3;
+      ctx.beginPath(); ctx.moveTo(4, -49.5); ctx.bezierCurveTo(28, -48, 41, -22, 39.2, 2); ctx.stroke();
 
-      // ---- HERO 3 (TRÁI-DƯỚI TIỀN CẢNH): BẢNG KHU LAO ĐỘNG (労働) BO PHỒNG + SASUMATA HỒNG + TÚI GẤU + GIỎ CỎ + SÁCH CẤP 5 + ĐỒNG HỒ BÁO THỨC ----
+      const capG = ctx.createLinearGradient(-28, -53, 28, -32);
+      capG.addColorStop(0, "#E4869E"); capG.addColorStop(0.45, "#F6A8BC"); capG.addColorStop(1, "#FFC6D4");
+      ctx.fillStyle = capG; ctx.strokeStyle = linePink; ctx.lineWidth = 1.15;
+      ctx.beginPath();
+      ctx.moveTo(-29, -35); ctx.bezierCurveTo(-24, -52, -10, -56, 0, -56); ctx.bezierCurveTo(10, -56, 24, -52, 29, -35);
+      ctx.quadraticCurveTo(19, -30.5, 10, -33.5); ctx.quadraticCurveTo(0, -29.5, -10, -33.5); ctx.quadraticCurveTo(-19, -30.5, -29, -35);
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.strokeStyle = "rgba(255, 250, 244, 0.82)"; ctx.lineWidth = 1.15;
+      ctx.beginPath(); ctx.moveTo(2, -54.5); ctx.bezierCurveTo(13, -53.5, 22, -48, 27, -36); ctx.stroke();
+
+      ctx.save();
+      ctx.translate(14, 3);
+      ctx.fillStyle = "rgba(96, 62, 48, 0.22)";
+      ctx.beginPath(); ctx.moveTo(-10.8, 1.5); ctx.lineTo(-10.8, -14.5); ctx.arc(0, -14.5, 10.8, Math.PI, 0); ctx.lineTo(10.8, 1.5); ctx.closePath(); ctx.fill();
+      const doorG = ctx.createLinearGradient(-9, -24, 9, 2);
+      doorG.addColorStop(0, "#B87C56"); doorG.addColorStop(0.55, "#CE9268"); doorG.addColorStop(1, "#E0AA7E");
+      ctx.fillStyle = doorG; ctx.strokeStyle = lineWood; ctx.lineWidth = 1.15;
+      ctx.beginPath(); ctx.moveTo(-8.8, 1.2); ctx.lineTo(-8.8, -13.5); ctx.arc(0, -13.5, 8.8, Math.PI, 0); ctx.lineTo(8.8, 1.2); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.strokeStyle = "rgba(116, 74, 58, 0.28)"; ctx.lineWidth = 0.85;
+      ctx.beginPath(); ctx.moveTo(-3.0, -21); ctx.lineTo(-3.0, 0.8); ctx.moveTo(3.0, -21); ctx.lineTo(3.0, 0.8); ctx.stroke();
+      ctx.fillStyle = "#FFE698"; ctx.beginPath(); ctx.arc(-5.4, -9.2, 1.5, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+
+      ctx.save();
+      ctx.translate(-10.0, -19.0);
+      const winAmb = ctx.createRadialGradient(0, 0, 3, 0, 0, 22);
+      winAmb.addColorStop(0, "rgba(255, 232, 148, 0.52)"); winAmb.addColorStop(0.55, "rgba(255, 206, 110, 0.16)"); winAmb.addColorStop(1, "rgba(255, 206, 110, 0)");
+      ctx.fillStyle = winAmb; ctx.beginPath(); ctx.arc(0, 0, 22, 0, Math.PI * 2); ctx.fill();
+      const wGlassG = ctx.createRadialGradient(-2, -2, 1, 0, 0, 9.5);
+      wGlassG.addColorStop(0, "#FFFBE0"); wGlassG.addColorStop(0.65, "#FFE394"); wGlassG.addColorStop(1, "#F4B95A");
+      ctx.fillStyle = wGlassG; ctx.strokeStyle = lineWood; ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.arc(0, 0, 8.6, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.lineWidth = 1.25;
+      ctx.beginPath(); ctx.moveTo(-8.4, 0); ctx.lineTo(8.4, 0); ctx.moveTo(0, -8.4); ctx.lineTo(0, 8.4); ctx.stroke();
+      ctx.fillStyle = "#D49B6E"; ctx.lineWidth = 1.0;
+      traceSoftPlump(-10.5, 7.6, 21, 3.6, 0.12); ctx.fill(); ctx.stroke();
+      ctx.restore();
+
+      ctx.fillStyle = "#8DC662";
+      [[-34, 4, 9, 4.2], [-18, 5, 8, 3.6], [28, 4.5, 10, 4.4], [38, 3.5, 7, 3.4]].forEach(([gx0, gy0, rx0, ry0]) => {
+        ctx.beginPath(); ctx.ellipse(gx0, gy0, rx0, ry0, 0, Math.PI, 0); ctx.fill();
+      });
+      ctx.restore();
+
+      // =====================================================================
+      // LỚP 4B — HERO 2 (TRÁI): CÂY HOA ANH ĐÀO CỔ THỤ TAPERED SPLINE
+      // =====================================================================
+      drawMeadowShadow(treeX + 8 * treeSc, fy + 2, 40 * treeSc, 10 * treeSc, -10 * treeSc);
+
+      ctx.save();
+      ctx.translate(treeX, treeBaseY);
+      ctx.scale(treeSc, treeSc);
+
+      const trunkPts = sampleCubic([0, 6], [-8, -48], [-16, -108], [-4, -172], 14);
+      const trunkW = trunkPts.map((_, i) => 28 * Math.pow(1 - i / (trunkPts.length - 1), 0.65) + 7.2);
+      const brMainPts = sampleCubic([-8, -118], [24, -142], [66, -160], [112, -156], 12);
+      const brMainW = brMainPts.map((_, i) => 12.5 * Math.pow(1 - i / (brMainPts.length - 1), 0.78) + 2.2);
+      const brHighPts = sampleCubic([-6, -152], [30, -178], [74, -194], [130, -196], 12);
+      const brHighW = brHighPts.map((_, i) => 10.0 * Math.pow(1 - i / (brHighPts.length - 1), 0.80) + 1.8);
+      const brLeftPts = sampleCubic([-10, -106], [-34, -124], [-58, -138], [-82, -136], 10);
+      const brLeftW = brLeftPts.map((_, i) => 11.0 * Math.pow(1 - i / (brLeftPts.length - 1), 0.8) + 2.4);
+
+      const barkG = ctx.createLinearGradient(-20, -120, 26, -60);
+      barkG.addColorStop(0, "#754F44"); barkG.addColorStop(0.55, "#946858"); barkG.addColorStop(1, "#B88870");
+
+      [[brLeftPts, brLeftW], [brHighPts, brHighW], [brMainPts, brMainW], [trunkPts, trunkW]].forEach(([pts, ws]) => {
+        traceTaperedBranch(pts, ws);
+        ctx.fillStyle = barkG; ctx.fill();
+        ctx.strokeStyle = lineWood; ctx.lineWidth = 1.1; ctx.stroke();
+      });
+
+      const canopyClusters = [
+        [-52, -158, 44, 30], [-14, -182, 54, 36], [36, -188, 50, 34],
+        [84, -184, 44, 28], [120, -176, 34, 22], [16, -152, 44, 26],
+        [66, -156, 40, 24], [104, -150, 28, 18],
+      ];
+      if (treeX > 65) canopyClusters.push([-88, -148, 42, 28], [-118, -162, 40, 26]);
+
+      canopyClusters.forEach(([cx0, cy0, rx0, ry0]) => {
+        const gA = ctx.createRadialGradient(cx0 - rx0 * 0.15, cy0 + ry0 * 0.35, 3, cx0, cy0 + ry0 * 0.2, rx0);
+        gA.addColorStop(0, "rgba(226, 144, 174, 0.92)"); gA.addColorStop(0.70, "rgba(210, 128, 162, 0.78)"); gA.addColorStop(1, "rgba(210, 128, 162, 0)");
+        ctx.fillStyle = gA; ctx.beginPath(); ctx.ellipse(cx0, cy0 + 5, rx0 * 1.04, ry0 * 0.96, 0, 0, Math.PI * 2); ctx.fill();
+      });
+      canopyClusters.forEach(([cx0, cy0, rx0, ry0]) => {
+        const gB = ctx.createRadialGradient(cx0 + rx0 * 0.22, cy0 - ry0 * 0.22, 2, cx0, cy0, rx0);
+        gB.addColorStop(0, "rgba(255, 224, 236, 0.96)"); gB.addColorStop(0.58, "rgba(252, 186, 210, 0.90)"); gB.addColorStop(1, "rgba(244, 158, 188, 0)");
+        ctx.fillStyle = gB; ctx.beginPath(); ctx.ellipse(cx0, cy0, rx0, ry0, 0, 0, Math.PI * 2); ctx.fill();
+      });
+      canopyClusters.slice(1, 7).forEach(([cx0, cy0, rx0, ry0]) => {
+        const gC = ctx.createRadialGradient(cx0 + rx0 * 0.30, cy0 - ry0 * 0.30, 1, cx0 + rx0 * 0.20, cy0 - ry0 * 0.20, rx0 * 0.65);
+        gC.addColorStop(0, "rgba(255, 252, 242, 0.90)"); gC.addColorStop(0.55, "rgba(255, 236, 240, 0.42)"); gC.addColorStop(1, "rgba(255, 236, 240, 0)");
+        ctx.fillStyle = gC; ctx.beginPath(); ctx.ellipse(cx0 + rx0 * 0.18, cy0 - ry0 * 0.18, rx0 * 0.66, ry0 * 0.56, 0, 0, Math.PI * 2); ctx.fill();
+      });
+
+      ctx.fillStyle = "#76B652";
+      [[-14, 2, 12, 5], [4, 3, 14, 5.5], [16, 2, 10, 4.5]].forEach(([gx0, gy0, rx0, ry0]) => {
+        ctx.beginPath(); ctx.ellipse(gx0, gy0, rx0, ry0, 0, Math.PI, 0); ctx.fill();
+      });
+      ctx.restore();
+
+      // =====================================================================
+      // LỚP 4C — CỤM 1 (TIỀN CẢNH TRÁI): BẢNG LAO ĐỘNG 労働 + SASUMATA HỒNG + TÚI GẤU HỒNG (>= 24px) + SÁCH CẤP 5 (>= 24px)!
+      // =====================================================================
+      drawMeadowShadow(boardX + 4 * boardSc, boardY + 6 * boardSc, 32 * boardSc, 7.2 * boardSc, -12 * boardSc);
+
       ctx.save();
       ctx.translate(boardX, boardY);
       ctx.scale(boardSc, boardSc);
-      drawMeadowShadow3(-2, 11.0, 36, 7.0, 28);
 
-      // 2 cột trụ gỗ tròn phồng có vân gỗ clip bên trong
-      [-18.5, 13.8].forEach((px0) => {
-        const pg = ctx.createLinearGradient(px0, 0, px0 + 5.2, 0);
-        pg.addColorStop(0, "#7C523B"); pg.addColorStop(0.56, "#B67E56"); pg.addColorStop(1, "#E4B686");
-        ctx.fillStyle = pg; ctx.strokeStyle = holdBrown; ctx.lineWidth = 0.8;
-        tracePuffyBox(px0, -15, 5.2, 26.5, 0.14); ctx.fill(); ctx.stroke();
-      });
+      // 1. Bảng Gỗ Khu Lao Động (労働)
+      const postG = ctx.createLinearGradient(-16, -24, 16, 10);
+      postG.addColorStop(0, "#B88056"); postG.addColorStop(0.55, "#CE966A"); postG.addColorStop(1, "#DFA87A");
+      ctx.fillStyle = postG; ctx.strokeStyle = lineWood; ctx.lineWidth = 1.15;
+      traceSoftPlump(-16.5, -24, 5.6, 33, 0.08); ctx.fill(); ctx.stroke();
+      traceSoftPlump(10.9, -24, 5.6, 33, 0.08); ctx.fill(); ctx.stroke();
 
-      // Khung bảng gỗ Khu Lao Động bo phồng mềm (clipped thớ gỗ uốn lượn!)
-      const traceBdPuffy = () => tracePuffyBox(-27.5, -43.5, 55.0, 32.5, 0.07);
-      const bdG = ctx.createLinearGradient(-28, -44, 28, -10);
-      bdG.addColorStop(0, "#966040"); bdG.addColorStop(0.54, "#CA9060"); bdG.addColorStop(1, "#E8BA88");
-      traceBdPuffy(); ctx.fillStyle = bdG; ctx.fill();
       ctx.save();
-      traceBdPuffy(); ctx.clip();
-      ctx.strokeStyle = "rgba(92,54,32,0.18)"; ctx.lineWidth = 0.8;
-      for (let gy0 = -40; gy0 < -12; gy0 += 4.2) {
-        ctx.beginPath(); ctx.moveTo(-29, gy0); ctx.bezierCurveTo(-8, gy0 - 1.5, 10, gy0 + 1.5, 29, gy0); ctx.stroke();
-      }
-      ctx.restore();
-      traceBdPuffy(); ctx.strokeStyle = holdBrown; ctx.lineWidth = 0.9; ctx.stroke();
-
-      // Mặt bảng sâu bên trong bo tròn
-      ctx.fillStyle = "#845338";
-      tracePuffyBox(-24.2, -40.2, 48.4, 26.2, 0.05); ctx.fill();
-
-      // Mái gỗ cong dày mềm như bánh quy + viền nắng Light Wrap bên phải
-      const rfG = ctx.createLinearGradient(-32, -54, 32, -40);
-      rfG.addColorStop(0, "#7E4C34"); rfG.addColorStop(0.55, "#B0724C"); rfG.addColorStop(1, "#E0A472");
-      ctx.fillStyle = rfG; ctx.strokeStyle = holdBrown; ctx.lineWidth = 0.85;
-      ctx.beginPath();
-      ctx.moveTo(-32.5, -41.0);
-      ctx.bezierCurveTo(-22, -46.5, -9, -52.5, 0, -54.0);
-      ctx.bezierCurveTo(9, -52.5, 22, -46.5, 32.5, -41.0);
-      ctx.quadraticCurveTo(33.2, -38.5, 30.0, -38.2);
-      ctx.quadraticCurveTo(0, -40.6, -30.0, -38.2);
-      ctx.quadraticCurveTo(-33.2, -38.5, -32.5, -41.0);
-      ctx.closePath(); ctx.fill(); ctx.stroke();
-      ctx.save(); ctx.globalCompositeOperation = "screen";
-      ctx.strokeStyle = "rgba(255,250,218,0.84)"; ctx.lineWidth = 1.15;
-      ctx.beginPath(); ctx.moveTo(0, -53.8); ctx.bezierCurveTo(9, -52.3, 22, -46.3, 32.2, -41.0); ctx.stroke();
-      ctx.restore();
-
-      // Biển "労働" bo phồng trắng kem trên đỉnh mái
-      ctx.fillStyle = "#FFF9E8"; ctx.strokeStyle = holdBrown; ctx.lineWidth = 0.8;
-      tracePuffyBox(-11.2, -51.0, 22.4, 8.6, 0.14); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = "#5A3A2E"; ctx.font = '700 5.8px "Be Vietnam Pro", sans-serif'; ctx.textAlign = "center";
-      ctx.fillText("労働", 0, -44.8);
-
-      // 3 Thẻ việc làm bo tròn mềm chuẩn Canon: 討伐 (Diệt quái - hồng) · 草むしり (Nhổ cỏ - xanh lá) · シール (Dán nhãn - xanh trời)
-      [
-        [-21.2, -37.5, 13.0, 19.2, "#FFEAF0", "#E87296", "討伐", -0.05],
-        [-6.5,  -36.8, 13.0, 19.0, "#EDFBE4", "#66B45A", "草むしり", 0.02],
-        [8.2,   -37.4, 13.0, 18.6, "#E6F4FF", "#68AEE8", "シール", -0.04],
-      ].forEach(([qx, qy, qw, qh, qc, pinCol, lbl, qrot]) => {
-        ctx.save(); ctx.translate(qx + qw * 0.5, qy + qh * 0.5); ctx.rotate(qrot);
-        ctx.fillStyle = "rgba(54,28,18,0.26)";
-        tracePuffyBox(-qw * 0.5 + 1.0, -qh * 0.5 + 1.2, qw, qh, 0.08); ctx.fill();
-        ctx.fillStyle = qc;
-        tracePuffyBox(-qw * 0.5, -qh * 0.5, qw, qh, 0.08); ctx.fill();
-        ctx.fillStyle = pinCol; ctx.beginPath(); ctx.arc(0, -qh * 0.5 + 2.4, 1.45, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = "#5A3E35"; ctx.font = '700 3.9px "Be Vietnam Pro", sans-serif'; ctx.textAlign = "center";
-        ctx.fillText(lbl, 0, -0.2);
-        ctx.strokeStyle = "rgba(116,84,72,0.34)"; ctx.lineWidth = 0.7;
-        ctx.beginPath();
-        ctx.moveTo(-qw * 0.30, 3.0); ctx.lineTo(qw * 0.30, 3.0);
-        ctx.moveTo(-qw * 0.30, 5.8); ctx.lineTo(qw * 0.18, 5.8);
-        ctx.stroke();
-        ctx.restore();
-      });
-
-      // 1. Cây SASUMATA HỒNG PASTEL mập tròn có highlight bóng (Tập 18) dựng nghiêng cạnh phải bảng
-      ctx.save();
-      ctx.translate(23.5, 11.2);
-      ctx.rotate(0.20);
-      ctx.strokeStyle = "#E882A4"; ctx.lineWidth = 3.2;
-      ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, -36); ctx.stroke();
-      ctx.strokeStyle = "rgba(255,246,250,0.82)"; ctx.lineWidth = 1.05;
-      ctx.beginPath(); ctx.moveTo(0.8, -1); ctx.lineTo(0.8, -35); ctx.stroke();
-      ctx.strokeStyle = "#E882A4"; ctx.lineWidth = 2.9;
-      ctx.beginPath(); ctx.arc(0, -41.5, 5.8, 0.22, Math.PI - 0.22); ctx.stroke();
-      ctx.lineWidth = 1.65;
-      ctx.beginPath();
-      ctx.moveTo(-5.3, -43.0); ctx.lineTo(-3.0, -41.2);
-      ctx.moveTo(5.3, -43.0);  ctx.lineTo(3.0, -41.2);
-      ctx.stroke();
-      ctx.restore();
-
-      // 2. TÚI ĐEO CHÉO GẤU HỒNG POCHETTE (Tập 28) — phóng to mập tròn xoe cạnh chân cột trái!
-      ctx.save();
-      ctx.translate(-19.5, 4.8);
-      ctx.rotate(-0.10);
-      ctx.fillStyle = "rgba(42,88,60,0.38)";
-      ctx.beginPath(); ctx.ellipse(-0.6, 6.4, 9.6, 2.8, 0, 0, Math.PI * 2); ctx.fill();
-      ctx.strokeStyle = "#E890AE"; ctx.lineWidth = 1.35;
-      ctx.beginPath(); ctx.moveTo(-6.8, -2.5); ctx.quadraticCurveTo(0, -13.0, 6.8, -2.5); ctx.stroke();
-      const bagG = ctx.createRadialGradient(2.8, -2.6, 1.2, 0, 0, 10.6);
-      bagG.addColorStop(0, "#FFE4EE"); bagG.addColorStop(0.55, "#F69AB8"); bagG.addColorStop(1, "#D66B90");
-      ctx.fillStyle = bagG; ctx.strokeStyle = holdBrown; ctx.lineWidth = 0.85;
-      ctx.beginPath(); ctx.arc(-5.6, -5.6, 2.8, 0, Math.PI * 2); ctx.arc(5.6, -5.6, 2.8, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-      ctx.beginPath(); ctx.ellipse(0, 0, 8.8, 6.8, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = "#FFF2F6"; ctx.beginPath(); ctx.ellipse(0, 1.5, 3.6, 2.5, 0, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = "#5A3E35";
-      ctx.beginPath(); ctx.arc(-2.6, -0.8, 0.72, 0, Math.PI * 2); ctx.arc(2.6, -0.8, 0.72, 0, Math.PI * 2); ctx.arc(0, 1.0, 0.72, 0, Math.PI * 2); ctx.fill();
-      ctx.restore();
-
-      // 3. GIỎ MÂY ĐAN BẦU BĨNH ĐỰNG CỎ VỪA NHỔ (kết hợp từ prompt + nghề Nhổ Cỏ của Chiikawa!)
-      ctx.save();
-      ctx.translate(-3.5, 7.6);
-      ctx.fillStyle = "rgba(42,88,60,0.34)";
-      ctx.beginPath(); ctx.ellipse(-0.6, 4.4, 11.2, 3.0, 0, 0, Math.PI * 2); ctx.fill();
-      // Cỏ xanh mướt & bông cúc trắng tràn miệng giỏ mây
-      ctx.fillStyle = "#76C45C";
-      ctx.beginPath();
-      ctx.arc(-4.5, -5.5, 4.6, 0, Math.PI * 2); ctx.arc(0.5, -7.0, 5.2, 0, Math.PI * 2); ctx.arc(5.2, -5.2, 4.2, 0, Math.PI * 2); ctx.fill();
-      drawDaisy(-2.2, -7.8, 2.2, "#FFFFFF", "#F8CA48");
-      drawDaisy(4.0, -6.5, 1.9, "#FFE8F0", "#F8CA48");
-      // Quai giỏ cong mềm
-      ctx.strokeStyle = "#B67E4A"; ctx.lineWidth = 1.5;
-      ctx.beginPath(); ctx.arc(0, -5.2, 8.8, Math.PI * 1.08, Math.PI * 1.92); ctx.stroke();
-      // Thân giỏ mây bầu tròn có Clipped vân đan chéo!
-      const traceBsk = () => {
-        ctx.beginPath();
-        ctx.moveTo(-9.6, -4.6); ctx.bezierCurveTo(-10.4, 1.8, -7.2, 4.8, 0, 5.0);
-        ctx.bezierCurveTo(7.2, 4.8, 10.4, 1.8, 9.6, -4.6);
-        ctx.quadraticCurveTo(0, -3.2, -9.6, -4.6); ctx.closePath();
-      };
-      const bskG = ctx.createLinearGradient(-10, -5, 10, 5);
-      bskG.addColorStop(0, "#B47A46"); bskG.addColorStop(0.55, "#DEAA70"); bskG.addColorStop(1, "#F4CA92");
-      traceBsk(); ctx.fillStyle = bskG; ctx.fill();
-      ctx.save(); traceBsk(); ctx.clip();
-      ctx.strokeStyle = "rgba(104,62,28,0.30)"; ctx.lineWidth = 0.75;
-      for (let wi = -8; wi <= 8; wi += 3.6) {
-        ctx.beginPath(); ctx.moveTo(wi, -5); ctx.lineTo(wi - 2, 6); ctx.stroke();
-      }
-      ctx.beginPath(); ctx.moveTo(-10, -1.0); ctx.lineTo(10, -1.0); ctx.moveTo(-10, 2.2); ctx.lineTo(10, 2.2); ctx.stroke();
-      ctx.restore();
-      traceBsk(); ctx.strokeStyle = holdBrown; ctx.lineWidth = 0.8; ctx.stroke();
-      ctx.restore();
-
-      // 4. SÁCH ÔN THI NHỔ CỎ CẤP 5 BÌA XANH LÁ (Tập 57/328) + ĐỒNG HỒ BÁO THỨC HỒNG TAI CHUÔNG VÀNG (Tập 222) — PHÓNG TO MẬP TRÒN!
-      ctx.save();
-      ctx.translate(10.8, 9.8);
-      ctx.fillStyle = "rgba(42,88,60,0.36)";
-      ctx.beginPath(); ctx.ellipse(-0.4, 3.6, 12.2, 3.2, 0, 0, Math.PI * 2); ctx.fill();
-      // Sách dày bo tròn góc nằm nghiêng (có gáy cong + sticker sao nổi 3D Tập 245!)
-      ctx.fillStyle = "#FFFDF4"; ctx.strokeStyle = holdSoft; ctx.lineWidth = 0.7;
-      ctx.beginPath();
-      ctx.moveTo(-10.5, 1.5); ctx.quadraticCurveTo(0, 3.4, 9.5, 2.8);
-      ctx.quadraticCurveTo(11.5, 1.2, 11.2, -0.5); ctx.quadraticCurveTo(0, -1.6, -8.5, -2.0);
-      ctx.closePath(); ctx.fill(); ctx.stroke();
-      const bkG = ctx.createLinearGradient(-10, -4, 11, 2);
-      bkG.addColorStop(0, "#5BB062"); bkG.addColorStop(0.62, "#84CE74"); bkG.addColorStop(1, "#B4E89A");
-      ctx.fillStyle = bkG; ctx.strokeStyle = holdBrown; ctx.lineWidth = 0.8;
-      ctx.beginPath();
-      ctx.moveTo(-10.5, -0.5); ctx.quadraticCurveTo(0, 1.4, 9.5, 0.8);
-      ctx.quadraticCurveTo(11.8, -1.6, 11.0, -3.8); ctx.quadraticCurveTo(0, -5.2, -8.4, -5.0);
-      ctx.closePath(); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = "#FFFDF6"; ctx.font = '700 4.0px "Be Vietnam Pro", sans-serif'; ctx.textAlign = "center";
-      ctx.fillText("5級", -0.5, -1.3);
-      // Sticker trái tim hồng nổi 3D (Tập 245!) dán góc bìa
-      ctx.fillStyle = "#FF8EB4"; ctx.beginPath(); ctx.arc(5.8, -1.8, 1.4, 0, Math.PI * 2); ctx.fill();
-      ctx.restore();
-
-      // Đồng hồ báo thức hồng tai chuông vàng (Tập 222 — to tròn mập!)
-      ctx.save();
-      ctx.translate(22.2, 7.0);
-      ctx.fillStyle = "rgba(42,88,60,0.36)";
-      ctx.beginPath(); ctx.ellipse(0, 5.8, 6.8, 2.0, 0, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = "#F6C444"; ctx.strokeStyle = holdBrown; ctx.lineWidth = 0.75;
-      ctx.beginPath(); ctx.arc(-4.2, -4.8, 2.4, 0, Math.PI * 2); ctx.arc(4.2, -4.8, 2.4, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-      const clG = ctx.createRadialGradient(1.8, -1.8, 0.8, 0, 0, 6.4);
-      clG.addColorStop(0, "#FFD8E6"); clG.addColorStop(0.55, "#F694B6"); clG.addColorStop(1, "#D6668E");
-      ctx.fillStyle = clG;
-      ctx.beginPath(); ctx.arc(0, 0, 6.0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = "#FFFDF6";
-      ctx.beginPath(); ctx.arc(0, 0, 4.3, 0, Math.PI * 2); ctx.fill();
-      ctx.strokeStyle = "#5A3A2E"; ctx.lineWidth = 0.9;
-      ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, -2.6); ctx.moveTo(0, 0); ctx.lineTo(2.0, 0.9); ctx.stroke();
-      ctx.restore();
-      ctx.restore();
-
-      // =====================================================================
-      // LỚP 5: KHUNG CÀNH HOA ANH ĐÀO GÓC TRÊN-TRÁI (TAPERED SPLINE + HOA 5 CÁNH BẦU) & SÀN CỎ HOA CÚC PHẢN CHIẾU LẬT TRỤC Y
-      // =====================================================================
-      ctx.save();
-      const bSpan = Math.min(w * 0.34, 174 * unit);
-      const bMain = cSampleCubic([-6, 16 * unit], [bSpan * 0.34, 18 * unit], [bSpan * 0.68, 30 * unit], [bSpan, 46 * unit], 14);
-      const bSub  = cSampleCubic([bSpan * 0.38, 22 * unit], [bSpan * 0.48, 36 * unit], [bSpan * 0.44, 48 * unit], [bSpan * 0.54, 58 * unit], 10);
-      const brG = ctx.createLinearGradient(0, 12 * unit, bSpan, 50 * unit);
-      brG.addColorStop(0, "#6E4638"); brG.addColorStop(0.58, "#94644E"); brG.addColorStop(1, "#BC8C70");
-      ctx.fillStyle = brG;
-      cTraceTapered(bMain, 7.2 * unit, 1.5 * unit); ctx.fill();
-      cTraceTapered(bSub, 3.8 * unit, 1.0 * unit); ctx.fill();
-
-      // Cụm tán hoa đào bông dày + hoa 5 cánh bầu + xuyên sáng SSS góc trên-trái
-      [
-        [bSpan * 0.14, 15 * unit, 16.5 * unit],
-        [bSpan * 0.38, 21 * unit, 17.5 * unit],
-        [bSpan * 0.64, 31 * unit, 14.2 * unit],
-        [bSpan * 0.88, 42 * unit, 11.0 * unit],
-        [bSpan * 0.46, 46 * unit, 12.0 * unit],
-      ].forEach(([fx0, fy0, fr], idx) => {
-        ctx.fillStyle = "rgba(224, 134, 162, 0.72)";
-        ctx.beginPath(); ctx.ellipse(fx0 - fr * 0.10, fy0 + fr * 0.14, fr * 0.96, fr * 0.74, -0.15, 0, Math.PI * 2); ctx.fill();
-        const cg = ctx.createRadialGradient(fx0 + fr * 0.24, fy0 - fr * 0.24, fr * 0.1, fx0, fy0, fr);
-        cg.addColorStop(0, "#FFF9FA"); cg.addColorStop(0.52, "#FFD2E0"); cg.addColorStop(1, "#F698B6");
-        ctx.fillStyle = cg;
-        ctx.beginPath();
-        ctx.arc(fx0 - fr * 0.30, fy0 + fr * 0.08, fr * 0.58, 0, Math.PI * 2);
-        ctx.arc(fx0 + fr * 0.24, fy0 - fr * 0.10, fr * 0.64, 0, Math.PI * 2);
-        ctx.arc(fx0, fy0 - fr * 0.28, fr * 0.54, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.save(); ctx.globalCompositeOperation = "screen";
-        ctx.fillStyle = "rgba(255,252,240,0.54)";
-        ctx.beginPath(); ctx.arc(fx0 + fr * 0.26, fy0 - fr * 0.22, fr * 0.36, 0, Math.PI * 2); ctx.fill();
-        ctx.restore();
-        drawPlumpSakura(fx0 + (idx % 2 === 0 ? 4 : -4) * unit, fy0 + 2 * unit, 4.2 * unit, idx * 0.6);
-      });
-      ctx.restore();
-
-      // ---- MẶT SÀN (fy -> h): THẢM CỎ TỰ NHIÊN + VŨNG NƯỚC SƯƠNG PHẢN CHIẾU LẬT TRỤC Y + CỤM ĂN VẶT TO MẬP + CLEAR COLOR PIERROT! ----
-      ctx.save();
-      ctx.beginPath();
-      ctx.rect(0, fy, w, fh);
+      traceSoftPlump(-22, -48, 44, 29, 0.08);
+      const bFaceG = ctx.createLinearGradient(-22, -48, 22, -19);
+      bFaceG.addColorStop(0, "#E4BE8A"); bFaceG.addColorStop(0.45, "#F6DFB6"); bFaceG.addColorStop(1, "#FFF0D0");
+      ctx.fillStyle = bFaceG; ctx.fill();
       ctx.clip();
+      ctx.fillStyle = "rgba(134, 86, 56, 0.24)"; ctx.fillRect(-24, -49, 48, 6.5);
+      ctx.fillStyle = "#FFFDF6"; ctx.strokeStyle = "rgba(146,104,78,0.34)"; ctx.lineWidth = 0.8;
+      traceSoftPlump(-16.5, -34, 14, 11.5, 0.06); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#FFEAF0";
+      traceSoftPlump(1.5, -33.5, 14.5, 11, 0.06); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#F07892";
+      ctx.beginPath(); ctx.arc(-9.5, -32.2, 1.5, 0, Math.PI * 2); ctx.arc(8.8, -31.8, 1.5, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
 
-      const flG = ctx.createLinearGradient(0, fy, 0, h);
-      flG.addColorStop(0, "#8FD264");
-      flG.addColorStop(0.48, "#74BA52");
-      flG.addColorStop(1, "#5AA03E");
-      ctx.fillStyle = flG;
-      ctx.fillRect(0, fy, w, fh);
+      traceSoftPlump(-22, -48, 44, 29, 0.08);
+      ctx.strokeStyle = lineWood; ctx.lineWidth = 1.25; ctx.stroke();
 
-      // Đốm nắng Komorebi loang vàng trên sàn cỏ
-      const komoFloor = ctx.createRadialGradient(cx + spread * 0.12, fy + fh * 0.42, 8, cx, fy + fh * 0.46, Math.min(w * 0.48, 230));
-      komoFloor.addColorStop(0, "rgba(255, 252, 206, 0.42)");
-      komoFloor.addColorStop(0.55, "rgba(242, 248, 174, 0.16)");
-      komoFloor.addColorStop(1, "rgba(242, 248, 174, 0)");
-      ctx.fillStyle = komoFloor;
-      ctx.fillRect(0, fy, w, fh);
+      ctx.fillStyle = "#C6885E"; ctx.strokeStyle = lineWood; ctx.lineWidth = 1.15;
+      ctx.beginPath();
+      ctx.moveTo(-25.5, -46.5); ctx.quadraticCurveTo(0, -56.5, 25.5, -46.5);
+      ctx.lineTo(23.5, -42.5); ctx.quadraticCurveTo(0, -50.5, -23.5, -42.5);
+      ctx.closePath(); ctx.fill(); ctx.stroke();
 
-      // VŨNG NƯỚC SƯƠNG SỚM PHẢN CHIẾU LẬT TRỤC Y (`scale(1, -0.45)`) — nằm gọn giữa thềm ăn vặt & Pierrot!
-      const traceDewPuddle = () => {
+      ctx.fillStyle = "#6E4232";
+      ctx.font = '700 11.5px "Be Vietnam Pro", sans-serif';
+      ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillText("労働", 0, -40.8);
+
+      // 2. Cây Sasumata Hồng Pastel lớn (>= 48px — Tập 18) dựng tựa cạnh phải bảng
+      ctx.save();
+      ctx.translate(21.5, 6.5);
+      ctx.rotate(0.24);
+      const poleG = ctx.createLinearGradient(-2.6, 0, 2.6, 0);
+      poleG.addColorStop(0, "#E48BA4"); poleG.addColorStop(0.55, "#FFB6CA"); poleG.addColorStop(1, "#FFE4EC");
+      ctx.fillStyle = poleG; ctx.strokeStyle = linePink; ctx.lineWidth = 1.1;
+      traceSoftPlump(-2.4, -44, 4.8, 46, 0.14); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#FFF7F9";
+      traceSoftPlump(-3.2, -46.5, 6.4, 4.2, 0.14); ctx.fill(); ctx.stroke();
+      ctx.strokeStyle = linePink; ctx.lineWidth = 4.6; ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(-9.2, -57.5); ctx.bezierCurveTo(-10.5, -49.5, -5.5, -45.5, 0, -45.5); ctx.bezierCurveTo(5.5, -45.5, 10.5, -49.5, 9.2, -57.5);
+      ctx.stroke();
+      ctx.strokeStyle = "#FFC4D4"; ctx.lineWidth = 2.6; ctx.stroke();
+      ctx.strokeStyle = "rgba(255, 250, 252, 0.84)"; ctx.lineWidth = 1.0;
+      ctx.beginPath(); ctx.moveTo(0.8, -45.8); ctx.bezierCurveTo(5.6, -46.0, 9.8, -49.8, 9.0, -57.0); ctx.stroke();
+      ctx.restore();
+
+      // 3. TÚI ĐEO CHÉO GẤU HỒNG POCHETTE PHÓNG TO MẬP TRÒN (`24 × 22px` — Tập 28!) đặt chắc ở chân trái bảng!
+      ctx.save();
+      ctx.translate(-14.5, 2.5);
+      // Dây đeo cong mềm tựa vào cột bảng
+      ctx.strokeStyle = "#D47A92"; ctx.lineWidth = 1.8;
+      ctx.beginPath(); ctx.moveTo(-6, -12); ctx.bezierCurveTo(-12, -24, 4, -26, 7, -11); ctx.stroke();
+      // 2 tai gấu tròn mập
+      ctx.fillStyle = "#FFB4C8"; ctx.strokeStyle = linePink; ctx.lineWidth = 1.1;
+      ctx.beginPath(); ctx.arc(-7.8, -12.8, 4.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.arc(7.8, -12.8, 4.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      // Thân túi mặt gấu tròn phồng + Shading trong clip()
+      const bagG = ctx.createRadialGradient(3, -8, 2, 0, -5, 13);
+      bagG.addColorStop(0, "#FFE2EC"); bagG.addColorStop(0.58, "#FFB6CA"); bagG.addColorStop(1, "#E486A0");
+      ctx.fillStyle = bagG;
+      ctx.beginPath(); ctx.ellipse(0, -5.0, 11.8, 9.6, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      // Mõm kem + mắt & mũi gấu rõ nét
+      ctx.fillStyle = "#FFF4F7";
+      ctx.beginPath(); ctx.ellipse(0, -2.8, 4.8, 3.4, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#5E383C";
+      ctx.beginPath(); ctx.arc(-4.0, -6.2, 1.35, 0, Math.PI * 2); ctx.arc(4.0, -6.2, 1.35, 0, Math.PI * 2); ctx.arc(0, -3.5, 1.4, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+
+      // 4. SÁCH ÔN THI NHỔ CỎ CẤP 5 BÌA XANH LÁ PHÓNG TO (`24 × 19px` — Tập 57/328) tựa ngay chân phải bảng!
+      ctx.save();
+      ctx.translate(6.5, 3.0);
+      ctx.rotate(-0.14);
+      const bkG = ctx.createLinearGradient(-11, -18, 11, 2);
+      bkG.addColorStop(0, "#5EB474"); bkG.addColorStop(0.55, "#80D292"); bkG.addColorStop(1, "#A8E8B4");
+      ctx.fillStyle = bkG; ctx.strokeStyle = "rgba(52, 112, 66, 0.56)"; ctx.lineWidth = 1.15;
+      traceSoftPlump(-11.0, -18.5, 22.0, 20.0, 0.08); ctx.fill(); ctx.stroke();
+      // Gáy sách trắng kem + nhãn trắng ghi 「5級」 (10.5px sắc nét!)
+      ctx.fillStyle = "#FFFDF6";
+      traceSoftPlump(-7.6, -15.2, 15.6, 11.2, 0.08); ctx.fill();
+      ctx.fillStyle = "#3E7A4E";
+      ctx.font = '700 10.5px "Be Vietnam Pro", sans-serif';
+      ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillText("5級", 0.2, -9.4);
+      ctx.restore();
+
+      // Bụi cỏ ôm chân bảng, túi gấu & sách khóa bám đất 100%
+      ctx.fillStyle = "#76B852";
+      [[-20, 7.5, 8.5, 4.0], [0, 8.0, 10.0, 4.2], [18, 7.5, 9.5, 4.0]].forEach(([gx0, gy0, rx0, ry0]) => {
+        ctx.beginPath(); ctx.ellipse(gx0, gy0, rx0, ry0, 0, Math.PI, 0); ctx.fill();
+      });
+      ctx.restore();
+
+      // =====================================================================
+      // LỚP 4D — CỤM 2 (TRUNG CẢNH TRÁI-GIỮA): THÁP BÁNH HOTCAKE KHỔNG LỒ 3 TẦNG BƠ CHẢY MẬT ONG (Tập 1, >= 42px!)
+      // =====================================================================
+      drawMeadowShadow(hotcakeX, hotcakeY + 3 * hotcakeSc, 29 * hotcakeSc, 6.8 * hotcakeSc, -10 * hotcakeSc);
+
+      ctx.save();
+      ctx.translate(hotcakeX, hotcakeY);
+      ctx.scale(hotcakeSc, hotcakeSc);
+
+      // Đĩa sứ trắng lớn đặt chắc trên cỏ (`52 × 12px`)
+      const hcPlateG = ctx.createLinearGradient(-26, -2, 26, 4);
+      hcPlateG.addColorStop(0, "#E4E8EC"); hcPlateG.addColorStop(0.55, "#FFFFFF"); hcPlateG.addColorStop(1, "#F4F0E4");
+      ctx.fillStyle = hcPlateG; ctx.strokeStyle = lineDome; ctx.lineWidth = 1.15;
+      ctx.beginPath(); ctx.ellipse(0, 1.2, 26.0, 6.2, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+      // 3 tầng bánh Hotcake mập phồng xếp chồng có viền nướng nâu vàng & mặt bánh sáng mật ong!
+      [
+        { y: -4.2, rx: 21.5, h: 9.2 },
+        { y: -12.6, rx: 19.6, h: 8.8 },
+        { y: -20.8, rx: 17.8, h: 8.4 },
+      ].forEach((layer) => {
+        const sideG = ctx.createLinearGradient(-layer.rx, layer.y, layer.rx, layer.y);
+        sideG.addColorStop(0, "#E6B472"); sideG.addColorStop(0.55, "#FBE0A4"); sideG.addColorStop(1, "#FFF2C8");
+        ctx.fillStyle = sideG; ctx.strokeStyle = lineWarm; ctx.lineWidth = 1.1;
+        traceSoftPlump(-layer.rx, layer.y - layer.h * 0.5, layer.rx * 2, layer.h, 0.14);
+        ctx.fill(); ctx.stroke();
+
+        const topG = ctx.createRadialGradient(layer.rx * 0.2, layer.y - layer.h * 0.45, 2, 0, layer.y - layer.h * 0.35, layer.rx);
+        topG.addColorStop(0, "#F6B862"); topG.addColorStop(0.70, "#DC8E42"); topG.addColorStop(1, "#B86A2A");
+        ctx.fillStyle = topG;
+        ctx.beginPath(); ctx.ellipse(0, layer.y - layer.h * 0.44, layer.rx * 0.94, 4.6, 0, 0, Math.PI * 2); ctx.fill();
+      });
+
+      // Dòng siro mật ong hổ phách bóng kính chảy tràn xuống 3 tầng bánh!
+      const syrG = ctx.createLinearGradient(-12, -26, 12, -2);
+      syrG.addColorStop(0, "#FFF0A2"); syrG.addColorStop(0.35, "#F4A42C"); syrG.addColorStop(1, "#C46218");
+      ctx.fillStyle = syrG;
+      ctx.beginPath();
+      ctx.moveTo(-12.5, -24.5);
+      ctx.bezierCurveTo(-6, -27.5, 6, -27.5, 13.0, -24.0);
+      ctx.quadraticCurveTo(15.5, -18.5, 12.2, -13.0);
+      ctx.quadraticCurveTo(9.2, -18.0, 5.5, -17.5);
+      ctx.quadraticCurveTo(4.2, -7.5, 0.5, -6.2);
+      ctx.quadraticCurveTo(-2.8, -8.5, -3.5, -17.0);
+      ctx.quadraticCurveTo(-8.5, -15.0, -10.5, -9.8);
+      ctx.quadraticCurveTo(-14.5, -14.5, -12.5, -24.5);
+      ctx.closePath(); ctx.fill();
+
+      // Miếng bơ vuông vàng kem tan chảy trên đỉnh tháp bánh + Specular highlight
+      ctx.fillStyle = "#FFF4A6"; ctx.strokeStyle = "rgba(182, 126, 42, 0.55)"; ctx.lineWidth = 1.0;
+      traceSoftPlump(-7.2, -31.0, 14.4, 7.6, 0.14); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "rgba(255, 255, 248, 0.82)";
+      ctx.beginPath(); ctx.ellipse(2.2, -29.0, 3.8, 1.4, -0.15, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+
+      // =====================================================================
+      // LỚP 5: MẶT SÀN LIỀN MẠCH (fy -> h):
+      //   • TRÁI: Thềm Đá Ăn Vặt phóng to (Butamen >= 24px · Đồng hồ cát 3p >= 22px · Yakult >= 22px)
+      //   • GIỮA: Vũng Nước Sương Bình Minh phản chiếu lật trục Y (`scale(1, -0.45)`)
+      //   • PHẢI: Tượng Clear Color Pierrot pha lê (>= 28px, Tập 160) & Hũ Sữa Chua Muchau-ma (>= 22px)!
+      // =====================================================================
+      // 5A. Vũng nước sương bình minh (vẽ trước để đá và đồ 2 bên ôm tự nhiên!)
+      const traceMorningPuddle = () => {
         ctx.beginPath();
         ctx.moveTo(puddleX - puddleRx, puddleY);
-        ctx.bezierCurveTo(puddleX - puddleRx * 0.88, puddleY - puddleRy * 1.08, puddleX + puddleRx * 0.48, puddleY - puddleRy * 1.06, puddleX + puddleRx, puddleY - puddleRy * 0.12);
-        ctx.bezierCurveTo(puddleX + puddleRx * 1.02, puddleY + puddleRy * 0.94, puddleX - puddleRx * 0.40, puddleY + puddleRy * 1.08, puddleX - puddleRx, puddleY);
+        ctx.bezierCurveTo(
+          puddleX - puddleRx * 0.96, puddleY - puddleRy * 1.08,
+          puddleX - puddleRx * 0.16, puddleY - puddleRy * 0.92,
+          puddleX + puddleRx * 0.22, puddleY - puddleRy * 1.04
+        );
+        ctx.bezierCurveTo(
+          puddleX + puddleRx * 0.88, puddleY - puddleRy * 1.12,
+          puddleX + puddleRx * 1.06, puddleY - puddleRy * 0.20,
+          puddleX + puddleRx * 0.96, puddleY + puddleRy * 0.36
+        );
+        ctx.bezierCurveTo(
+          puddleX + puddleRx * 0.82, puddleY + puddleRy * 1.06,
+          puddleX - puddleRx * 0.28, puddleY + puddleRy * 1.08,
+          puddleX - puddleRx * 0.78, puddleY + puddleRy * 0.78
+        );
+        ctx.bezierCurveTo(
+          puddleX - puddleRx * 1.05, puddleY + puddleRy * 0.56,
+          puddleX - puddleRx * 1.02, puddleY + puddleRy * 0.20,
+          puddleX - puddleRx, puddleY
+        );
         ctx.closePath();
       };
-      ctx.save();
-      traceDewPuddle();
-      const pudWaterG = ctx.createLinearGradient(puddleX, puddleY - puddleRy, puddleX, puddleY + puddleRy);
-      pudWaterG.addColorStop(0, "#7EC8EE");
-      pudWaterG.addColorStop(0.50, "#BCE8FA");
-      pudWaterG.addColorStop(1, "#6EB4DC");
-      ctx.fillStyle = pudWaterG; ctx.fill();
-      ctx.clip();
 
       ctx.save();
-      ctx.translate(puddleX, puddleY - puddleRy * 0.34);
+      traceMorningPuddle();
+      ctx.strokeStyle = "rgba(84, 134, 68, 0.34)";
+      ctx.lineWidth = 3.0;
+      ctx.stroke();
+
+      ctx.clip();
+      const pudBaseG = ctx.createLinearGradient(0, puddleY - puddleRy, 0, puddleY + puddleRy);
+      pudBaseG.addColorStop(0, "#A9DAF8"); pudBaseG.addColorStop(0.52, "#CFEAF9"); pudBaseG.addColorStop(1, "#F6F0D8");
+      ctx.fillStyle = pudBaseG;
+      ctx.fillRect(puddleX - puddleRx * 1.2, puddleY - puddleRy * 1.2, puddleRx * 2.4, puddleRy * 2.4);
+
+      ctx.save();
+      ctx.translate(0, puddleY - puddleRy * 0.35);
       ctx.scale(1, -0.45);
-      const refSkyG = ctx.createRadialGradient((sunX - puddleX) * 0.4, -54, 6, 0, -34, puddleRx * 1.2);
-      refSkyG.addColorStop(0, "rgba(255,254,230,0.88)");
-      refSkyG.addColorStop(0.48, "rgba(255,238,196,0.46)");
-      refSkyG.addColorStop(1, "rgba(136,204,244,0)");
-      ctx.fillStyle = refSkyG; ctx.fillRect(-puddleRx * 1.2, -130, puddleRx * 2.4, 130);
-      // Bóng trắng Nhà Vòm & ánh vàng cửa sổ 4 ô phản chiếu trên mặt nước!
-      const refDomeX = Math.min(puddleRx * 0.62, (domeX - puddleX) * 0.52);
-      ctx.fillStyle = "rgba(255,252,246,0.68)";
-      ctx.beginPath(); ctx.arc(refDomeX, -22, 24 * unit, 0, Math.PI); ctx.fill();
-      const refWinG = ctx.createRadialGradient(refDomeX + 8 * unit, -24, 2, refDomeX + 8 * unit, -24, 18);
-      refWinG.addColorStop(0, "rgba(255,238,144,0.82)"); refWinG.addColorStop(1, "rgba(255,220,114,0)");
-      ctx.fillStyle = refWinG; ctx.beginPath(); ctx.arc(refDomeX + 8 * unit, -24, 18, 0, Math.PI * 2); ctx.fill();
+      const refSakG = ctx.createRadialGradient(puddleX - puddleRx * 0.50, -16, 4, puddleX - puddleRx * 0.50, -16, puddleRx * 0.65);
+      refSakG.addColorStop(0, "rgba(252, 186, 210, 0.54)"); refSakG.addColorStop(1, "rgba(252, 186, 210, 0)");
+      ctx.fillStyle = refSakG; ctx.beginPath(); ctx.arc(puddleX - puddleRx * 0.50, -16, puddleRx * 0.65, 0, Math.PI * 2); ctx.fill();
+      const refDomeG = ctx.createRadialGradient(puddleX + puddleRx * 0.44, -18, 4, puddleX + puddleRx * 0.44, -18, puddleRx * 0.56);
+      refDomeG.addColorStop(0, "rgba(255, 250, 232, 0.66)"); refDomeG.addColorStop(0.58, "rgba(246, 174, 194, 0.28)"); refDomeG.addColorStop(1, "rgba(246, 174, 194, 0)");
+      ctx.fillStyle = refDomeG; ctx.beginPath(); ctx.arc(puddleX + puddleRx * 0.44, -18, puddleRx * 0.56, 0, Math.PI * 2); ctx.fill();
+      const refSunG = ctx.createRadialGradient(puddleX + puddleRx * 0.16, -24, 2, puddleX + puddleRx * 0.16, -24, puddleRx * 0.46);
+      refSunG.addColorStop(0, "rgba(255, 254, 236, 0.84)"); refSunG.addColorStop(1, "rgba(255, 250, 212, 0)");
+      ctx.fillStyle = refSunG; ctx.beginPath(); ctx.arc(puddleX + puddleRx * 0.16, -24, puddleRx * 0.46, 0, Math.PI * 2); ctx.fill();
       ctx.restore();
 
-      for (let ri = 0; ri < 7; ri++) {
-        const tR = (ri + 0.5) / 7;
-        const ry0 = puddleY - puddleRy * 0.66 + tR * (puddleRy * 1.38);
-        const rw0 = (14 + (ri % 3) * 9) * (0.7 + (1 - Math.abs(tR - 0.5)) * 0.55);
-        const rxOff = Math.sin(ri * 2.5) * puddleRx * 0.34;
-        ctx.strokeStyle = ri % 2 === 0 ? "rgba(255,254,238,0.68)" : "rgba(222,248,255,0.50)";
-        ctx.lineWidth = 0.95;
+      for (let i = 0; i < 8; i++) {
+        const tR = (i + 0.4) / 8;
+        const ry = (puddleY - puddleRy * 0.72) + tR * (puddleRy * 1.48);
+        const rxOff = Math.sin(i * 2.4) * puddleRx * 0.44;
+        const rLen = (6 + tR * 12) * unit;
+        ctx.strokeStyle = i % 2 === 0 ? "rgba(255, 254, 246, 0.76)" : "rgba(222, 242, 254, 0.54)";
+        ctx.lineWidth = 0.85 + tR * 0.45;
         ctx.beginPath();
-        ctx.moveTo(puddleX + rxOff - rw0 * 0.5, ry0);
-        ctx.quadraticCurveTo(puddleX + rxOff, ry0 + (ri % 2 === 0 ? 0.9 : -0.9), puddleX + rxOff + rw0 * 0.5, ry0);
+        ctx.moveTo(puddleX + rxOff - rLen * 0.5, ry);
+        ctx.quadraticCurveTo(puddleX + rxOff, ry + (i % 2 === 0 ? 0.9 : -0.9), puddleX + rxOff + rLen * 0.5, ry);
         ctx.stroke();
       }
       ctx.restore();
-      traceDewPuddle();
-      ctx.strokeStyle = "rgba(255, 253, 240, 0.50)"; ctx.lineWidth = 1.1; ctx.stroke();
 
-      // ---- THỀM ĐÁ SÂN VƯỜN BÊN TRÁI SÀN: CỤM ĂN VẶT CANON PHÓNG TO MẬP TRÒN (BUTAMEN + ĐỒNG HỒ CÁT 3P + YAKULT + HỘP BÁNH QUY TABEKKO — Tập 7 & 9!) ----
+      // 5B. THỀM ĐÁ ĂN VẶT BÊN TRÁI (`picnicX, picnicY`): Ly Mì Butamen (>= 24px) + Đồng Hồ Cát 3 Phút (>= 22px) + Chai Yakult (>= 22px)!
       ctx.save();
       ctx.translate(picnicX, picnicY);
-      ctx.scale(unit * 0.96, unit * 0.96);
-      // Phiến đá sân vườn tròn mập + 3 lớp bóng
-      ctx.fillStyle = "rgba(32, 72, 48, 0.34)";
-      ctx.beginPath(); ctx.ellipse(-2.0, 5.8, 35.5, 9.2, -0.03, 0, Math.PI * 2); ctx.fill();
-      const slabG = ctx.createRadialGradient(8, -2, 3, 0, 2, 35);
-      slabG.addColorStop(0, "#FFFDF6"); slabG.addColorStop(0.62, "#E4E6E2"); slabG.addColorStop(1, "#BAC4C8");
-      ctx.fillStyle = slabG; ctx.strokeStyle = holdSoft; ctx.lineWidth = 0.85;
-      ctx.beginPath(); ctx.ellipse(0, 2.2, 34.0, 8.4, -0.03, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.scale(unit, unit);
 
-      // 1. Hộp Bánh Quy Động Vật Tabekko Doubutsu (Tập 9) nghiêng dễ thương phía sau-trái
-      ctx.save();
-      ctx.translate(-22.5, -2.5); ctx.rotate(-0.14);
-      ctx.fillStyle = "rgba(42,84,56,0.28)";
-      ctx.beginPath(); ctx.ellipse(0, 4.8, 7.6, 2.2, 0, 0, Math.PI * 2); ctx.fill();
-      const tbG = ctx.createLinearGradient(-6, -8, 6, 4);
-      tbG.addColorStop(0, "#FFB4C8"); tbG.addColorStop(0.6, "#FFDCE6"); tbG.addColorStop(1, "#FFF6F8");
-      ctx.fillStyle = tbG; ctx.strokeStyle = holdBrown; ctx.lineWidth = 0.75;
-      tracePuffyBox(-6.2, -8.4, 12.4, 12.4, 0.12); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = "#F6CA52"; ctx.beginPath(); ctx.ellipse(0, -2.2, 3.6, 2.8, 0, 0, Math.PI * 2); ctx.fill();
-      ctx.restore();
+      // Phiến đá dẹt tự nhiên rộng đỡ trọn cả 3 món ăn vặt (Contact AO + mặt đá ấm!)
+      drawPebbleStone(0, 4.5, 39, 12.5, -0.02, "#F2E6D2", "#FFFBF2", lineStone);
 
-      // 2. Ly Mì Butamen vàng-đỏ mập tròn (nắp đậy chờ 3 phút — Tập 9!)
+      // 1. Ly Mì Butamen Vàng-Đỏ mập tròn (Tập 9 — 24 × 24px, nắp đậy chờ 3 phút!)
       ctx.save();
-      ctx.translate(-7.5, -1.5);
-      ctx.fillStyle = "rgba(42,84,56,0.34)";
-      ctx.beginPath(); ctx.ellipse(0, 4.6, 8.4, 2.4, 0, 0, Math.PI * 2); ctx.fill();
-      const cupG = ctx.createLinearGradient(-7.5, -8, 7.5, 4);
-      cupG.addColorStop(0, "#EAB83C"); cupG.addColorStop(0.55, "#FBE074"); cupG.addColorStop(1, "#FFF4B2");
-      ctx.fillStyle = cupG; ctx.strokeStyle = holdBrown; ctx.lineWidth = 0.8;
+      ctx.translate(-16.5, 2.5);
+      ctx.fillStyle = "rgba(74, 52, 42, 0.24)";
+      ctx.beginPath(); ctx.ellipse(0, 1.5, 11.5, 3.2, 0, 0, Math.PI * 2); ctx.fill();
+      const btG = ctx.createLinearGradient(-11, -10, 11, -10);
+      btG.addColorStop(0, "#E4B238"); btG.addColorStop(0.55, "#FFE066"); btG.addColorStop(1, "#FFF4A8");
+      ctx.fillStyle = btG; ctx.strokeStyle = lineWarm; ctx.lineWidth = 1.1;
       ctx.beginPath();
-      ctx.moveTo(-7.8, -8.5); ctx.quadraticCurveTo(0, -7.2, 7.8, -8.5);
-      ctx.bezierCurveTo(8.0, -3.0, 6.6, 2.4, 5.4, 4.2);
-      ctx.quadraticCurveTo(0, 5.4, -5.4, 4.2);
-      ctx.bezierCurveTo(-6.6, 2.4, -8.0, -3.0, -7.8, -8.5);
-      ctx.closePath(); ctx.fill(); ctx.stroke();
-      // Dải băng đỏ đặc trưng ly Butamen
-      ctx.fillStyle = "#EA5A6E";
-      ctx.beginPath();
-      ctx.moveTo(-7.2, -4.6); ctx.quadraticCurveTo(0, -3.5, 7.2, -4.6);
-      ctx.lineTo(6.6, -1.4); ctx.quadraticCurveTo(0, -0.3, -6.6, -1.4); ctx.closePath(); ctx.fill();
-      // Nắp giấy tròn phồng đậy miệng ly
+      ctx.moveTo(-9.0, 0.5); ctx.lineTo(-11.5, -18.5); ctx.lineTo(11.5, -18.5); ctx.lineTo(9.0, 0.5);
+      ctx.quadraticCurveTo(0, 2.8, -9.0, 0.5); ctx.closePath(); ctx.fill(); ctx.stroke();
+      // Dải băng đỏ đặc trưng ly Butamen + mặt chú heo hồng tròn dễ nhận ra
+      ctx.fillStyle = "#E65246";
+      ctx.fillRect(-10.2, -13.5, 20.4, 6.2);
+      ctx.fillStyle = "#FFC8D2";
+      ctx.beginPath(); ctx.ellipse(0, -10.4, 5.4, 4.0, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#E65246";
+      ctx.beginPath(); ctx.arc(-1.8, -10.4, 0.8, 0, Math.PI * 2); ctx.arc(1.8, -10.4, 0.8, 0, Math.PI * 2); ctx.fill();
+      // Nắp đậy trắng kem tròn
       ctx.fillStyle = "#FFFDF6";
-      ctx.beginPath(); ctx.ellipse(0, -8.5, 8.2, 2.4, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.ellipse(0, -18.5, 12.0, 3.4, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
       ctx.restore();
 
-      // 3. Đồng Hồ Cát 3 Phút canh mì (Tập 9 — 2 bầu thủy tinh cong rõ cát vàng!)
+      // 2. Đồng Hồ Cát 3 Phút Canh Mì (Tập 9 — cao 23px, 2 bầu thủy tinh cong rõ cát vàng!)
       ctx.save();
-      ctx.translate(8.2, -1.5);
-      ctx.fillStyle = "rgba(42,84,56,0.30)";
-      ctx.beginPath(); ctx.ellipse(0, 4.6, 5.4, 1.8, 0, 0, Math.PI * 2); ctx.fill();
-      // Bầu thủy tinh hình số 8 mềm
-      ctx.fillStyle = "rgba(222, 246, 255, 0.78)"; ctx.strokeStyle = holdSoft; ctx.lineWidth = 0.75;
+      ctx.translate(4.5, 3.5);
+      ctx.fillStyle = "rgba(74, 52, 42, 0.22)";
+      ctx.beginPath(); ctx.ellipse(0, 1.2, 7.5, 2.4, 0, 0, Math.PI * 2); ctx.fill();
+      // 2 bầu thủy tinh trong xanh nhạt
+      ctx.fillStyle = "rgba(226, 246, 255, 0.78)"; ctx.strokeStyle = lineCrystal; ctx.lineWidth = 1.05;
       ctx.beginPath();
-      ctx.moveTo(-3.8, -8.8); ctx.bezierCurveTo(-4.2, -4.2, -1.2, -3.4, -1.0, -2.2);
-      ctx.bezierCurveTo(-1.2, -1.0, -4.2, -0.2, -3.8, 3.8);
-      ctx.lineTo(3.8, 3.8);
-      ctx.bezierCurveTo(4.2, -0.2, 1.2, -1.0, 1.0, -2.2);
-      ctx.bezierCurveTo(1.2, -3.4, 4.2, -4.2, 3.8, -8.8);
-      ctx.closePath(); ctx.fill(); ctx.stroke();
-      // Cát vàng đang chảy xuống bầu dưới
-      ctx.fillStyle = "#F4BE44";
-      ctx.beginPath(); ctx.moveTo(-2.6, 3.5); ctx.quadraticCurveTo(0, -0.4, 2.6, 3.5); ctx.closePath(); ctx.fill();
-      ctx.beginPath(); ctx.moveTo(-2.0, -6.8); ctx.quadraticCurveTo(0, -4.4, 2.0, -6.8); ctx.closePath(); ctx.fill();
-      // Nắp gỗ tròn mập trên & dưới
-      ctx.fillStyle = "#C48858"; ctx.strokeStyle = holdBrown; ctx.lineWidth = 0.75;
-      tracePuffyBox(-4.6, -10.4, 9.2, 2.2, 0.16); ctx.fill(); ctx.stroke();
-      tracePuffyBox(-4.6, 3.4, 9.2, 2.2, 0.16); ctx.fill(); ctx.stroke();
+      ctx.moveTo(-6.2, -19.5); ctx.bezierCurveTo(-6.2, -12, -1.6, -11, -1.6, -9.8);
+      ctx.bezierCurveTo(-1.6, -8.5, -6.2, -7.5, -6.2, 0);
+      ctx.lineTo(6.2, 0); ctx.bezierCurveTo(6.2, -7.5, 1.6, -8.5, 1.6, -9.8);
+      ctx.bezierCurveTo(1.6, -11, 6.2, -12, 6.2, -19.5); ctx.closePath(); ctx.fill(); ctx.stroke();
+      // Cát vàng ấm ở bầu trên & dưới
+      ctx.fillStyle = "#F4BE52";
+      ctx.beginPath(); ctx.moveTo(-4.0, -15.5); ctx.lineTo(4.0, -15.5); ctx.lineTo(0, -10.4); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(-5.0, -0.6); ctx.quadraticCurveTo(0, -6.8, 5.0, -0.6); ctx.closePath(); ctx.fill();
+      // Đế gỗ trên & dưới bo tròn
+      ctx.fillStyle = "#C88B5E"; ctx.strokeStyle = lineWood; ctx.lineWidth = 1.0;
+      traceSoftPlump(-7.6, -21.8, 15.2, 3.0, 0.14); ctx.fill(); ctx.stroke();
+      traceSoftPlump(-7.6, -0.8, 15.2, 3.0, 0.14); ctx.fill(); ctx.stroke();
       ctx.restore();
 
-      // 4. Chai Sữa Chua YAKULT eo thắt nắp đỏ (Tập 7 — mập tròn nhận ra ngay!)
+      // 3. Chai Sữa Chua Yakult Eo Thắt Nắp Đỏ (Tập 7 — cao 23px mập tròn rõ dáng!)
       ctx.save();
-      ctx.translate(21.2, -1.5);
-      ctx.fillStyle = "rgba(42,84,56,0.32)";
-      ctx.beginPath(); ctx.ellipse(0, 4.5, 5.2, 1.8, 0, 0, Math.PI * 2); ctx.fill();
-      const ykG = ctx.createLinearGradient(-4.5, -8, 4.5, 4);
-      ykG.addColorStop(0, "#E8D2BE"); ykG.addColorStop(0.55, "#FFF4E4"); ykG.addColorStop(1, "#FFFFFF");
-      ctx.fillStyle = ykG; ctx.strokeStyle = holdBrown; ctx.lineWidth = 0.8;
+      ctx.translate(21.5, 2.2);
+      ctx.fillStyle = "rgba(74, 52, 42, 0.22)";
+      ctx.beginPath(); ctx.ellipse(0, 1.2, 7.2, 2.3, 0, 0, Math.PI * 2); ctx.fill();
+      const yakG = ctx.createLinearGradient(-6.5, -10, 6.5, -10);
+      yakG.addColorStop(0, "#EADCC8"); yakG.addColorStop(0.55, "#FFFDF6"); yakG.addColorStop(1, "#FFF8E4");
+      ctx.fillStyle = yakG; ctx.strokeStyle = lineDome; ctx.lineWidth = 1.05;
       ctx.beginPath();
-      ctx.moveTo(-3.4, -7.8);
-      ctx.bezierCurveTo(-4.4, -4.2, -2.2, -3.4, -2.8, -1.2);
-      ctx.bezierCurveTo(-4.6, 0.6, -4.4, 3.4, -3.2, 4.2);
-      ctx.quadraticCurveTo(0, 5.0, 3.2, 4.2);
-      ctx.bezierCurveTo(4.4, 3.4, 4.6, 0.6, 2.8, -1.2);
-      ctx.bezierCurveTo(2.2, -3.4, 4.4, -4.2, 3.4, -7.8);
-      ctx.closePath(); ctx.fill(); ctx.stroke();
-      // Nắp bạc đỏ & chữ đỏ ngang thân
-      ctx.fillStyle = "#EA4E5E";
-      tracePuffyBox(-3.6, -9.8, 7.2, 2.4, 0.18); ctx.fill();
-      ctx.fillRect(-3.1, -1.2, 6.2, 2.2);
+      ctx.moveTo(-5.8, 0.4); ctx.bezierCurveTo(-6.6, -4.5, -4.0, -9.0, -4.6, -13.2);
+      ctx.bezierCurveTo(-5.4, -16.2, -5.0, -19.2, -4.0, -20.5);
+      ctx.lineTo(4.0, -20.5); ctx.bezierCurveTo(5.0, -19.2, 5.4, -16.2, 4.6, -13.2);
+      ctx.bezierCurveTo(4.0, -9.0, 6.6, -4.5, 5.8, 0.4);
+      ctx.quadraticCurveTo(0, 2.2, -5.8, 0.4); ctx.closePath(); ctx.fill(); ctx.stroke();
+      // Băng chữ đỏ Yakult + nắp giấy bạc đỏ đặc trưng
+      ctx.fillStyle = "#E44A4A";
+      ctx.fillRect(-5.0, -8.5, 10.0, 4.2);
+      ctx.fillStyle = "#F04646"; ctx.strokeStyle = "rgba(148, 36, 36, 0.56)"; ctx.lineWidth = 0.95;
+      traceSoftPlump(-4.8, -22.8, 9.6, 3.2, 0.18); ctx.fill(); ctx.stroke();
       ctx.restore();
       ctx.restore();
 
-      // ---- GÓC SÀN PHẢI: TƯỢNG CLEAR COLOR PIERROT PHA LÊ (TẬP 93–95) + HŨ SỮA CHUA MUCHAU-MA (TẬP 24) & HOA CÚC! ----
+      // 5C. GÓC PHẢI SÀN (`pierrotX, pierrotY`): TƯỢNG CLEAR COLOR PIERROT PHA LÊ (>= 28px, Tập 160) & HŨ SỮA CHUA MUCHAU-MA (>= 22px)!
       ctx.save();
       ctx.translate(pierrotX, pierrotY);
-      ctx.scale(unit * 0.96, unit * 0.96);
-      ctx.fillStyle = "rgba(32, 74, 52, 0.34)";
-      ctx.beginPath(); ctx.ellipse(-1.0, 3.4, 13.5, 3.4, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.scale(unit, unit);
 
-      // Hũ sữa chua Muchau-ma nhỏ đặt bên trái tượng Pierrot
+      // 1. Tượng Clear Color Pierrot pha lê trong suốt (cao 30px!)
       ctx.save();
-      ctx.translate(-9.8, 0.2);
-      ctx.fillStyle = "#FFFDF6"; ctx.strokeStyle = holdSoft; ctx.lineWidth = 0.75;
-      tracePuffyBox(-4.2, -7.2, 8.4, 9.2, 0.14); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = "#FF9AB8";
-      ctx.beginPath(); ctx.ellipse(0, -7.2, 4.8, 1.8, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-      ctx.restore();
-
-      // Tượng Chú Hề Pha Lê Trong Suốt (Clear Color Pierrot — cao ~23px, khúc xạ xanh-hồng lấp lánh!)
-      ctx.save();
-      ctx.translate(3.2, 0);
-      ctx.save(); ctx.globalCompositeOperation = "screen";
-      const prAura = ctx.createRadialGradient(0, -9, 1, 0, -9, 18);
-      prAura.addColorStop(0, "rgba(232,250,255,0.88)"); prAura.addColorStop(0.50, "rgba(182,226,255,0.34)"); prAura.addColorStop(1, "rgba(182,226,255,0)");
-      ctx.fillStyle = prAura; ctx.beginPath(); ctx.arc(0, -9, 18, 0, Math.PI * 2); ctx.fill();
-      ctx.restore();
-      const prG = ctx.createLinearGradient(-7, -20, 7, 3);
-      prG.addColorStop(0, "rgba(255,255,255,0.95)");
-      prG.addColorStop(0.45, "rgba(184,234,255,0.78)");
-      prG.addColorStop(0.82, "rgba(255,204,230,0.72)");
-      prG.addColorStop(1, "rgba(156,210,248,0.84)");
-      ctx.fillStyle = prG; ctx.strokeStyle = "rgba(116,164,204,0.68)"; ctx.lineWidth = 0.9;
-      // Thân váy phồng + cổ bèo tròn + đầu tròn + mũ chóp chú hề có quả bông!
+      ctx.translate(4, 0);
+      ctx.fillStyle = "rgba(56, 98, 72, 0.28)";
+      ctx.beginPath(); ctx.ellipse(0, 1.8, 10.5, 3.4, 0, 0, Math.PI * 2); ctx.fill();
+      // Thân hình chóp bầu pha lê xanh băng-hồng khúc xạ ánh sáng
+      const prG = ctx.createLinearGradient(-9, -24, 9, 0);
+      prG.addColorStop(0, "rgba(255, 255, 255, 0.88)");
+      prG.addColorStop(0.45, "rgba(182, 232, 255, 0.72)");
+      prG.addColorStop(0.82, "rgba(255, 198, 224, 0.68)");
+      prG.addColorStop(1, "rgba(142, 204, 248, 0.78)");
+      ctx.fillStyle = prG; ctx.strokeStyle = lineCrystal; ctx.lineWidth = 1.1;
       ctx.beginPath();
-      ctx.moveTo(-6.2, 2.6); ctx.bezierCurveTo(-5.8, -6.5, -3.2, -9.2, 0, -9.4);
-      ctx.bezierCurveTo(3.2, -9.2, 5.8, -6.5, 6.2, 2.6); ctx.quadraticCurveTo(0, 4.0, -6.2, 2.6);
-      ctx.closePath(); ctx.fill(); ctx.stroke();
-      ctx.beginPath(); ctx.ellipse(0, -8.8, 5.6, 2.0, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-      ctx.beginPath(); ctx.arc(0, -12.6, 4.0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-      ctx.beginPath(); ctx.moveTo(-3.6, -15.6); ctx.quadraticCurveTo(0.8, -22.2, 2.4, -21.2); ctx.lineTo(3.6, -15.6); ctx.closePath(); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = "#FFFFFF";
-      ctx.beginPath(); ctx.arc(2.4, -21.4, 1.3, 0, Math.PI * 2); ctx.fill();
-      ctx.strokeStyle = "rgba(255,255,255,0.92)"; ctx.lineWidth = 1.05;
-      ctx.beginPath(); ctx.moveTo(-2.4, -5.2); ctx.quadraticCurveTo(-1.2, -1.5, -1.6, 0.8); ctx.stroke();
+      ctx.moveTo(-8.5, 1.0); ctx.bezierCurveTo(-10.0, -7.5, -5.5, -13.0, 0, -13.5);
+      ctx.bezierCurveTo(5.5, -13.0, 10.0, -7.5, 8.5, 1.0);
+      ctx.quadraticCurveTo(0, 3.2, -8.5, 1.0); ctx.closePath(); ctx.fill(); ctx.stroke();
+      // Đầu cầu pha lê + mũ chóp chú hề Pierrot!
+      ctx.beginPath(); ctx.arc(0, -18.2, 6.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(-5.2, -22.2); ctx.quadraticCurveTo(1.5, -31.5, 5.2, -22.2); ctx.closePath(); ctx.fill(); ctx.stroke();
+      // Vệt sáng pha lê trắng bóng
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.92)"; ctx.lineWidth = 1.3;
+      ctx.beginPath(); ctx.arc(-1.8, -19.0, 3.2, Math.PI * 1.1, Math.PI * 1.55); ctx.stroke();
+      ctx.restore();
+
+      // 2. Hũ Sữa Chua Muchau-ma Yogurt (Tập 24 — 20 × 22px!) đặt bên trái Pierrot
+      ctx.save();
+      ctx.translate(-15.5, 2.2);
+      ctx.fillStyle = "rgba(56, 98, 72, 0.24)";
+      ctx.beginPath(); ctx.ellipse(0, 1.4, 9.5, 2.8, 0, 0, Math.PI * 2); ctx.fill();
+      const ygG = ctx.createLinearGradient(-8.5, -10, 8.5, -10);
+      ygG.addColorStop(0, "#E4E8EE"); ygG.addColorStop(0.55, "#FFFDF8"); ygG.addColorStop(1, "#FFF6E2");
+      ctx.fillStyle = ygG; ctx.strokeStyle = lineDome; ctx.lineWidth = 1.05;
+      ctx.beginPath();
+      ctx.moveTo(-7.0, 0.6); ctx.lineTo(-9.0, -15.5); ctx.lineTo(9.0, -15.5); ctx.lineTo(7.0, 0.6);
+      ctx.quadraticCurveTo(0, 2.6, -7.0, 0.6); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#F6A8BC"; ctx.strokeStyle = linePink; ctx.lineWidth = 1.0;
+      ctx.beginPath(); ctx.ellipse(0, -15.5, 9.6, 3.0, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "rgba(244, 152, 174, 0.42)";
+      ctx.fillRect(-7.8, -9.5, 15.6, 4.4);
       ctx.restore();
       ctx.restore();
 
-      // Cụm cỏ mềm & hoa cúc trắng-vàng rải tự nhiên dọc 2 rìa sàn cỏ
-      [0.06, 0.14, 0.36, 0.66, 0.88, 0.95].forEach((fx0, idx) => {
-        drawSoftGrass(w * fx0, fy + fh * (0.34 + (idx % 3) * 0.22), 0.94 * unit, idx % 2 === 0 ? "#4D9438" : "#5AA642");
-      });
-      drawDaisy(w * 0.08, fy + fh * 0.68, 3.2 * unit, "#FFFFFF", "#F8CB48");
-      drawDaisy(w * 0.92, fy + fh * 0.42, 2.9 * unit, "#FFEAF2", "#F8CB48");
-      ctx.restore();
+      // Vài bụi cỏ & hoa cúc tự nhiên rải bất đối xứng quanh bờ
+      [
+        [w * 0.12, fy + fh * 0.24, 0.95],
+        [w * 0.30, fy + fh * 0.82, 1.02],
+        [w * 0.74, fy + fh * 0.26, 0.92],
+        [w * 0.92, fy + fh * 0.78, 1.06],
+      ].forEach(([gx, gy, gsc]) => drawGrassTuft(gx, gy, gsc * unit, "#5FA046"));
+      drawDaisy(w * 0.08, fy + fh * 0.64, 3.0 * unit, "#FFFDF8", "#F8CB48");
+      drawDaisy(w * 0.78, fy + fh * 0.76, 3.1 * unit, "#FFF2F6", "#F8CB48");
+      drawDaisy(w * 0.93, fy + fh * 0.32, 2.6 * unit, "#FFFDF8", "#F8CB48");
 
       // =====================================================================
-      // LỚP 6: CHÙM TIA NẮNG BAN MAI VOLUMETRIC FEATHER 4 CẠNH + VÂN GIẤY MÀU NƯỚC HẬU KỲ
+      // LỚP 6: CHÙM TIA NẮNG BAN MAI VOLUMETRIC FEATHER 4 CẠNH + VÂN GIẤY MÀU NƯỚC 128×128
       // =====================================================================
       drawCkCoordinatedLight({
         sunX, sunY,
-        coreRgb: "255,254,234", haloRgb: "255,226,184", beamRgb: "255,248,220",
-        beamAlpha: 0.21, rays: [-0.50, -0.28, -0.06, 0.14], topGlowAlpha: 0.20,
+        coreRgb: "255,253,234", haloRgb: "255,232,196", beamRgb: "255,248,218",
+        beamAlpha: 0.22, rays: [-0.46, -0.22, -0.02], topGlowAlpha: 0.20,
       });
 
       const cGrain = document.createElement("canvas");
@@ -11693,16 +11014,16 @@ function buildCabinetStaticBgUrl(themeId, stageW, stageH, surfaceId) {
       const cgImg = cgctx.createImageData(128, 128);
       const cgd = cgImg.data;
       for (let gi = 0; gi < cgd.length; gi += 4) {
-        const v = Math.floor(110 + cRand() * 36);
-        cgd[gi] = v + 4;
-        cgd[gi + 1] = v + 2;
-        cgd[gi + 2] = v - 2;
+        const v = Math.floor(114 + cRand() * 28);
+        cgd[gi] = v + 2;
+        cgd[gi + 1] = v + 1;
+        cgd[gi + 2] = v - 1;
         cgd[gi + 3] = 255;
       }
       cgctx.putImageData(cgImg, 0, 0);
       ctx.save();
       ctx.globalCompositeOperation = "overlay";
-      ctx.globalAlpha = 0.045;
+      ctx.globalAlpha = 0.038;
       const cgPat = ctx.createPattern(cGrain, "repeat");
       if (cgPat) {
         ctx.fillStyle = cgPat;
@@ -11712,15 +11033,10 @@ function buildCabinetStaticBgUrl(themeId, stageW, stageH, surfaceId) {
       if (typeof releaseCanvas === "function") releaseCanvas(cGrain);
     }
 
-    // Viền chân tường tự nhiên + vignette chiều sâu mềm quanh rìa tủ kính
-    ctx.fillStyle = ink;
-    ctx.globalAlpha = isCkDark ? 0.36 : 0.22;
-    ctx.fillRect(0, fy - 0.5, w, 1.2);
-    ctx.globalAlpha = 1;
-
-    const vigG = ctx.createRadialGradient(cx, h * 0.48, Math.min(w, h) * 0.34, cx, h * 0.50, Math.max(w, h) * 0.72);
+    // Vignette chiều sâu dịu quanh rìa tủ kính (ĐÃ BỎ ĐƯỜNG CẮT CỨNG `fy - 0.5` ĐỂ NỀN & SÀN LIỀN MẠCH 100%!)
+    const vigG = ctx.createRadialGradient(cx, h * 0.48, Math.min(w, h) * 0.36, cx, h * 0.50, Math.max(w, h) * 0.76);
     vigG.addColorStop(0, "rgba(0,0,0,0)");
-    vigG.addColorStop(1, isCkDark ? "rgba(4,10,24,0.42)" : "rgba(74,48,38,0.14)");
+    vigG.addColorStop(1, isCkDark ? "rgba(4,10,24,0.40)" : "rgba(74,54,44,0.12)");
     ctx.fillStyle = vigG;
     ctx.fillRect(0, 0, w, h);
 
