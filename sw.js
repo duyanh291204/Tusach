@@ -1,7 +1,7 @@
 /* sw.js — Tủ Sách Offline Service Worker (Network-First an toàn, không cắt CSS khi chưa có cache) */
 "use strict";
 
-const CACHE_VER = "tusach-shell-v151";
+const CACHE_VER = "tusach-shell-v152";
 const FONT_CACHE = "tusach-fonts-v1";
 const PRECACHE_URLS = [
   "./",
@@ -10,8 +10,8 @@ const PRECACHE_URLS = [
   "./themes.css?v=150",
   "./core.js?v=150",
   "./books.js?v=142",
-  "./cabinet-scenes.js?v=151",
-  "./merch.js?v=150",
+  "./cabinet-scenes.js?v=152",
+  "./merch.js?v=152",
   "./tabs-extra.js?v=142",
   "./nori.js?v=151",
   "./memories.js?v=142",

@@ -946,61 +946,101 @@ function getLotrCloudSprites() {
   if (cabDust._lotrCloudSprites) return cabDust._lotrCloudSprites;
   const makeCloud = (topCol, botCol, rimCol, litBottom = false) => {
     const sc = document.createElement("canvas");
-    sc.width = 200;
-    sc.height = 82;
+    sc.width = 220;
+    sc.height = 84;
     const c = sc.getContext("2d");
-    const puffs = [
-      [46, 48, 22], [74, 35, 28], [106, 28, 30],
-      [138, 37, 25], [160, 48, 18], [98, 52, 26], [68, 53, 21],
-    ];
-    const g = c.createLinearGradient(0, 6, 0, 72);
-    g.addColorStop(0, topCol);
-    g.addColorStop(0.56, topCol);
-    g.addColorStop(1, botCol);
-    c.fillStyle = g;
-    c.beginPath();
-    for (let i = 0; i < puffs.length; i++) {
-      const [px, py, pr] = puffs[i];
-      c.moveTo(px + pr, py);
-      c.arc(px, py, pr, 0, Math.PI * 2);
-    }
-    c.ellipse(104, 56, 58, 14, 0, 0, Math.PI * 2);
-    c.fill();
-
-    const rPuffs = litBottom ? [puffs[0], puffs[4], puffs[5], puffs[6]] : [puffs[1], puffs[2], puffs[3]];
-    for (let i = 0; i < rPuffs.length; i++) {
-      const [px, py, pr] = rPuffs[i];
-      const oy = litBottom ? pr * 0.34 : -pr * 0.34;
-      const rg = c.createRadialGradient(px, py + oy, 1, px, py + oy * 0.65, pr * 0.80);
-      rg.addColorStop(0, rimCol);
-      rg.addColorStop(1, "rgba(255,255,255,0)");
-      c.fillStyle = rg;
-      c.beginPath();
-      c.arc(px, py + oy * 0.65, pr * 0.80, 0, Math.PI * 2);
-      c.fill();
-    }
-
-    c.globalCompositeOperation = "destination-in";
     c.save();
-    c.translate(102, 44);
-    c.scale(1.0, 42 / 96);
-    const mg = c.createRadialGradient(0, 0, 18, 0, 0, 94);
-    mg.addColorStop(0, "rgba(0,0,0,1)");
-    mg.addColorStop(0.68, "rgba(0,0,0,0.82)");
-    mg.addColorStop(1, "rgba(0,0,0,0)");
-    c.fillStyle = mg;
-    c.beginPath();
-    c.arc(0, 0, 94, 0, Math.PI * 2);
+    c.translate(110, 46);
+    c.lineCap = "round";
+    c.lineJoin = "round";
+
+    const traceTop = () => {
+      c.moveTo(-88, 9);
+      c.bezierCurveTo(-68, 5, -50, -9, -24, -14);
+      c.bezierCurveTo(-4, -22, 16, -21, 34, -11);
+      c.bezierCurveTo(52, -12, 68, -2, 88, 9);
+    };
+    const traceBot = (rev = true) => {
+      if (rev) {
+        c.bezierCurveTo(60, 15, 24, 13, -6, 14);
+        c.bezierCurveTo(-36, 15, -66, 13, -88, 9);
+      } else {
+        c.moveTo(-88, 9);
+        c.bezierCurveTo(-66, 13, -36, 15, -6, 14);
+        c.bezierCurveTo(24, 13, 60, 15, 88, 9);
+      }
+    };
+    const traceFull = () => {
+      c.beginPath();
+      traceTop();
+      traceBot(true);
+      c.closePath();
+    };
+
+    // Lớp sương rìa mềm bao ngoài
+    c.save();
+    c.scale(1.04, 1.12);
+    c.globalAlpha = 0.28;
+    traceFull();
+    c.fillStyle = topCol;
     c.fill();
     c.restore();
+
+    // Thân mây chính mượt mà
+    const g = c.createLinearGradient(0, -24, 0, 16);
+    g.addColorStop(0, topCol);
+    g.addColorStop(0.55, topCol);
+    g.addColorStop(1, botCol);
+    traceFull();
+    c.fillStyle = g;
+    c.fill();
+
+    // Đường viền sáng mảnh liền mạch (Continuous Silver/Gold/Lava Lining — 0 chấm tròn sâu róm!)
+    c.save();
+    traceFull();
+    c.clip();
+    const rimG = c.createLinearGradient(-88, 0, 88, 0);
+    rimG.addColorStop(0, "rgba(255,255,255,0)");
+    rimG.addColorStop(0.22, rimCol);
+    rimG.addColorStop(0.76, rimCol);
+    rimG.addColorStop(1, "rgba(255,255,255,0)");
+    [
+      { lw: 7.0, a: 0.20, dy: litBottom ? -1.2 : 1.4 },
+      { lw: 3.0, a: 0.42, dy: litBottom ? -0.5 : 0.6 },
+      { lw: 1.2, a: 0.80, dy: 0 },
+    ].forEach((rp) => {
+      c.save();
+      c.translate(0, rp.dy);
+      c.globalAlpha = rp.a;
+      c.strokeStyle = rimG;
+      c.lineWidth = rp.lw;
+      c.beginPath();
+      if (litBottom) traceBot(false);
+      else traceTop();
+      c.stroke();
+      c.restore();
+    });
+    c.restore();
+    c.restore();
+
+    // Feather mềm 2 đầu đuôi mây tan vào bầu trời
+    c.globalCompositeOperation = "destination-in";
+    const hMask = c.createLinearGradient(0, 0, 220, 0);
+    hMask.addColorStop(0, "rgba(0,0,0,0)");
+    hMask.addColorStop(0.16, "rgba(0,0,0,0.88)");
+    hMask.addColorStop(0.50, "rgba(0,0,0,1)");
+    hMask.addColorStop(0.84, "rgba(0,0,0,0.88)");
+    hMask.addColorStop(1, "rgba(0,0,0,0)");
+    c.fillStyle = hMask;
+    c.fillRect(0, 0, 220, 84);
     return sc;
   };
 
   cabDust._lotrCloudSprites = {
-    argonath: makeCloud("rgba(255,252,238,0.84)", "rgba(176,196,184,0.52)", "rgba(255,248,224,0.88)", false),
-    minas:    makeCloud("rgba(255,253,246,0.88)", "rgba(178,204,230,0.54)", "rgba(255,250,232,0.92)", false),
-    rivendell:makeCloud("rgba(50,86,138,0.52)",   "rgba(14,28,56,0.34)",    "rgba(222,242,255,0.58)", false),
-    mordor:   makeCloud("rgba(18,6,6,0.72)",      "rgba(72,20,10,0.56)",    "rgba(255,134,42,0.62)",  true),
+    argonath: makeCloud("rgba(255,252,238,0.80)", "rgba(176,196,184,0.46)", "rgba(255,250,230,0.92)", false),
+    minas:    makeCloud("rgba(255,253,246,0.84)", "rgba(178,204,230,0.48)", "rgba(255,252,236,0.94)", false),
+    rivendell:makeCloud("rgba(46,82,134,0.52)",   "rgba(14,28,56,0.34)",    "rgba(232,248,255,0.78)", false),
+    mordor:   makeCloud("rgba(18,6,6,0.74)",      "rgba(72,20,10,0.56)",    "rgba(255,148,54,0.78)",  true),
   };
   return cabDust._lotrCloudSprites;
 }
@@ -1715,24 +1755,60 @@ function getWizardLiveFxSprites() {
     return cv;
   };
 
-  const makeCloud = (topC, botC) => {
+  const makeCloud = (topC, botC, rimC = "rgba(255,250,234,0.72)", litBot = false) => {
     const cv = document.createElement("canvas");
-    cv.width = 128; cv.height = 56;
+    cv.width = 180; cv.height = 68;
     const x = cv.getContext("2d");
-    const g = x.createLinearGradient(0, 8, 0, 50);
+    x.save();
+    x.translate(90, 38);
+    x.lineCap = "round";
+    x.lineJoin = "round";
+    const traceTop = () => {
+      x.moveTo(-72, 7);
+      x.bezierCurveTo(-54, 4, -38, -8, -16, -12);
+      x.bezierCurveTo(2, -17, 20, -14, 34, -7);
+      x.bezierCurveTo(48, -6, 60, 1, 74, 7);
+    };
+    const traceBot = (rev = true) => {
+      if (rev) {
+        x.bezierCurveTo(48, 12, 18, 10, -8, 11);
+        x.bezierCurveTo(-34, 12, -56, 10, -72, 7);
+      } else {
+        x.moveTo(-72, 7);
+        x.bezierCurveTo(-56, 10, -34, 12, -8, 11);
+        x.bezierCurveTo(18, 10, 48, 12, 74, 7);
+      }
+    };
+    const g = x.createLinearGradient(0, -18, 0, 14);
     g.addColorStop(0, topC);
     g.addColorStop(1, botC);
+    x.beginPath(); traceTop(); traceBot(true); x.closePath();
     x.fillStyle = g;
-    [[34, 34, 15], [54, 24, 19], [74, 28, 17], [92, 35, 13], [62, 38, 22]].forEach(([px, py, pr]) => {
-      x.beginPath(); x.arc(px, py, pr, 0, Math.PI * 2); x.fill();
-    });
+    x.fill();
+
+    // Viền sáng mảnh liên tục 1 nét mượt (0 chấm bi!)
+    const rg = x.createLinearGradient(-72, 0, 74, 0);
+    rg.addColorStop(0, "rgba(255,255,255,0)");
+    rg.addColorStop(0.24, rimC);
+    rg.addColorStop(0.76, rimC);
+    rg.addColorStop(1, "rgba(255,255,255,0)");
+    x.strokeStyle = rg;
+    x.lineWidth = 2.2;
+    x.beginPath();
+    if (litBot) traceBot(false);
+    else traceTop();
+    x.stroke();
+    x.restore();
+
     x.globalCompositeOperation = "destination-in";
-    const m = x.createRadialGradient(64, 32, 10, 64, 32, 58);
-    m.addColorStop(0, "rgba(0,0,0,1)");
-    m.addColorStop(0.70, "rgba(0,0,0,0.62)");
-    m.addColorStop(1, "rgba(0,0,0,0)");
-    x.fillStyle = m;
-    x.fillRect(0, 0, 128, 56);
+    const hm = x.createLinearGradient(0, 0, 180, 0);
+    hm.addColorStop(0, "rgba(0,0,0,0)");
+    hm.addColorStop(0.18, "rgba(0,0,0,0.88)");
+    hm.addColorStop(0.50, "rgba(0,0,0,1)");
+    hm.addColorStop(0.82, "rgba(0,0,0,0.88)");
+    hm.addColorStop(1, "rgba(0,0,0,0)");
+    x.fillStyle = hm;
+    x.fillRect(0, 0, 180, 68);
     return cv;
   };
 
@@ -1763,9 +1839,9 @@ function getWizardLiveFxSprites() {
     beamEmerald: makeBeam("184,255,226", "52,196,138"),
     beamMoon: makeBeam("236,248,255", "134,194,252"),
     beamSun: makeBeam("255,252,216", "248,208,92"),
-    cloudTwilight: makeCloud("rgba(248,186,120,0.22)", "rgba(116,42,46,0.08)"),
-    cloudNight: makeCloud("rgba(176,220,255,0.22)", "rgba(26,52,96,0.06)"),
-    cloudMorning: makeCloud("rgba(255,252,236,0.36)", "rgba(246,218,148,0.12)"),
+    cloudTwilight: makeCloud("rgba(92,34,42,0.34)", "rgba(226,120,62,0.24)", "rgba(255,226,144,0.72)", true),
+    cloudNight: makeCloud("rgba(42,78,132,0.34)", "rgba(14,28,58,0.18)", "rgba(226,244,255,0.72)", false),
+    cloudMorning: makeCloud("rgba(255,253,242,0.48)", "rgba(232,198,132,0.20)", "rgba(255,254,244,0.84)", false),
     bubble: makeBubble(),
   };
   return cabDust._wzLiveSprites;
@@ -1785,17 +1861,34 @@ function drawWizardAtmosphereOverlay(ctx, w, h, baseKey) {
   const { cx, fh, fy, archHW, archTop, px, py } = M;
   const t = cabDust.clock;
 
+  const clipWindowArch = (springRatio = 0.45) => {
+    const springY = archTop + Math.min((fy - archTop) * springRatio, archHW * 0.96);
+    ctx.beginPath();
+    ctx.moveTo(cx - archHW, fy);
+    ctx.lineTo(cx - archHW, springY);
+    ctx.quadraticCurveTo(cx - archHW, archTop + (springY - archTop) * 0.24, cx, archTop);
+    ctx.quadraticCurveTo(cx + archHW, archTop + (springY - archTop) * 0.24, cx + archHW, springY);
+    ctx.lineTo(cx + archHW, fy);
+    ctx.closePath();
+    ctx.clip();
+  };
+
   ctx.save();
   ctx.globalCompositeOperation = "screen";
 
   if (baseKey === "dark") {
+    // Mây hoàng hôn trôi CHỈ TRONG KHUNG CỬA VÒM (không bay đè lên tường đá & cờ nhà!)
+    ctx.save();
+    clipWindowArch(0.42);
+    ctx.globalCompositeOperation = "source-over";
     for (let i = 0; i < 2; i++) {
-      const span = archHW * 2.2;
-      const cx0 = (cx - archHW * 1.1) + (((t * (4.5 + i * 2.2) + i * span * 0.52) % span));
-      const cy0 = fy * (0.18 + i * 0.12);
-      ctx.globalAlpha = 0.42;
-      ctx.drawImage(sp.cloudTwilight, cx0 - 68, cy0 - 24, 136, 48);
+      const span = archHW * 2.5;
+      const cx0 = (cx - archHW * 1.25) + (((t * (4.2 + i * 2.0) + i * span * 0.54) % span));
+      const cy0 = fy * (0.17 + i * 0.11);
+      ctx.globalAlpha = 0.38;
+      ctx.drawImage(sp.cloudTwilight, cx0 - 82, cy0 - 28, 164, 58);
     }
+    ctx.restore();
 
     const sunCycle = (t / 12.0) * Math.PI * 2;
     [-0.14, 0.12].forEach((off, idx) => {
@@ -1806,7 +1899,7 @@ function drawWizardAtmosphereOverlay(ctx, w, h, baseKey) {
       ctx.save();
       ctx.translate(M.gSunX, M.gSunY);
       ctx.rotate(ang);
-      ctx.globalAlpha = pulse * 0.46;
+      ctx.globalAlpha = pulse * 0.44;
       ctx.drawImage(sp.beamGold, -76, 0, 152, len);
       ctx.restore();
     });
@@ -1899,25 +1992,18 @@ function drawWizardAtmosphereOverlay(ctx, w, h, baseKey) {
       ctx.beginPath(); ctx.moveTo(gx - 8, gy); ctx.lineTo(gx + 8, gy); ctx.stroke();
     }
   } else if (baseKey === "mid") {
+    ctx.save();
+    clipWindowArch(0.48);
+    ctx.globalCompositeOperation = "source-over";
     for (let i = 0; i < 2; i++) {
-      const span = archHW * 2.2;
-      const cx0 = (cx - archHW * 1.1) + (((t * (3.8 + i * 1.8) + i * span * 0.48) % span));
-      const cy0 = fy * (0.22 + i * 0.14);
-      ctx.globalAlpha = 0.42;
-      ctx.drawImage(sp.cloudNight, cx0 - 66, cy0 - 22, 132, 46);
+      const span = archHW * 2.5;
+      const cx0 = (cx - archHW * 1.25) + (((t * (3.6 + i * 1.7) + i * span * 0.48) % span));
+      const cy0 = fy * (0.20 + i * 0.13);
+      ctx.globalAlpha = 0.38;
+      ctx.drawImage(sp.cloudNight, cx0 - 78, cy0 - 26, 156, 56);
     }
 
-    const mCycle = (t / 14.0) * Math.PI * 2;
-    const mtx = cx + Math.sin(mCycle * 0.5) * 26;
-    const mang = Math.atan2(fy - M.rMoonY, mtx - M.rMoonX) - Math.PI * 0.5;
-    const mlen = Math.hypot(mtx - M.rMoonX, fy - M.rMoonY);
-    ctx.save();
-    ctx.translate(M.rMoonX, M.rMoonY);
-    ctx.rotate(mang);
-    ctx.globalAlpha = 0.38 + 0.26 * (0.5 + 0.5 * Math.sin(mCycle));
-    ctx.drawImage(sp.beamMoon, -74, 0, 148, mlen);
-    ctx.restore();
-
+    // Sao băng lướt chéo bên ngoài vòm Đài Thiên Văn
     const shootT = t % 6.5;
     if (shootT < 0.85) {
       const p = shootT / 0.85;
@@ -1928,33 +2014,55 @@ function drawWizardAtmosphereOverlay(ctx, w, h, baseKey) {
       sg.addColorStop(0, "rgba(220,242,255,0)");
       sg.addColorStop(1, "rgba(255,255,255,0.95)");
       ctx.strokeStyle = sg;
-      ctx.lineWidth = 1.65;
+      ctx.lineWidth = 1.6;
       ctx.globalAlpha = Math.sin(p * Math.PI);
-      ctx.beginPath();
-      ctx.moveTo(sx1 - tailLen, sy1 - tailLen * 0.42);
-      ctx.lineTo(sx1, sy1);
-      ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(sx1 - tailLen, sy1 - tailLen * 0.42); ctx.lineTo(sx1, sy1); ctx.stroke();
     }
 
-    const doeP = 0.5 + 0.5 * Math.sin(t * 2.1);
-    const doeSz = 42 + doeP * 14;
-    ctx.globalAlpha = 0.36 + doeP * 0.32;
-    ctx.drawImage(sp.silverGlow, M.rDoeX - doeSz * 0.5, (M.rDoeY - 6) - doeSz * 0.5, doeSz, doeSz);
+    // Đốm phản quang trăng bạc lấp lánh trên mặt hồ đóng băng
+    const moonColX = M.rMoonX * 0.78 + cx * 0.22;
+    for (let i = 0; i < 6; i++) {
+      const tw = Math.max(0, Math.sin(t * (1.7 + (i % 3) * 0.6) + i * 2.2));
+      if (tw < 0.25) continue;
+      const gx = moonColX + Math.sin(i * 2.5) * (archHW * 0.18);
+      const gy = fy * 0.84 + ((i + 0.5) / 6) * (fy * 0.13);
+      ctx.globalAlpha = tw * 0.58;
+      ctx.strokeStyle = "#E6F6FF";
+      ctx.lineWidth = 0.95;
+      ctx.beginPath(); ctx.moveTo(gx - 6, gy); ctx.lineTo(gx + 6, gy); ctx.stroke();
+    }
+    ctx.restore();
 
+    const mCycle = (t / 14.0) * Math.PI * 2;
+    const mtx = cx + Math.sin(mCycle * 0.5) * 26;
+    const mang = Math.atan2(fy - M.rMoonY, mtx - M.rMoonX) - Math.PI * 0.5;
+    const mlen = Math.hypot(mtx - M.rMoonX, fy - M.rMoonY);
+    ctx.save();
+    ctx.translate(M.rMoonX, M.rMoonY);
+    ctx.rotate(mang);
+    ctx.globalAlpha = 0.36 + 0.26 * (0.5 + 0.5 * Math.sin(mCycle));
+    ctx.drawImage(sp.beamMoon, -74, 0, 148, mlen);
+    ctx.restore();
+
+    const pP = 0.5 + 0.5 * Math.sin(t * 2.1);
     const dmX = Math.min(w - 30, cx + Math.min(w * 0.38, 168));
-    ctx.globalAlpha = 0.34 + (1 - doeP) * 0.28;
+    ctx.globalAlpha = 0.34 + (1 - pP) * 0.28;
     ctx.drawImage(sp.silverGlow, dmX - 18, fy + fh * 0.58 - 24, 36, 36);
 
-    ctx.globalAlpha = 0.24 + doeP * 0.16;
+    ctx.globalAlpha = 0.24 + pP * 0.16;
     ctx.drawImage(sp.silverGlow, px - 68, py - 24, 136, 48);
   } else {
+    ctx.save();
+    clipWindowArch(0.50);
+    ctx.globalCompositeOperation = "source-over";
     for (let i = 0; i < 2; i++) {
-      const span = archHW * 2.2;
-      const cx0 = (cx - archHW * 1.1) + (((t * (4.2 + i * 1.9) + i * span * 0.50) % span));
-      const cy0 = fy * (0.20 + i * 0.13);
-      ctx.globalAlpha = 0.44;
-      ctx.drawImage(sp.cloudMorning, cx0 - 68, cy0 - 22, 136, 46);
+      const span = archHW * 2.5;
+      const cx0 = (cx - archHW * 1.25) + (((t * (4.0 + i * 1.8) + i * span * 0.50) % span));
+      const cy0 = fy * (0.19 + i * 0.12);
+      ctx.globalAlpha = 0.40;
+      ctx.drawImage(sp.cloudMorning, cx0 - 80, cy0 - 26, 160, 56);
     }
+    ctx.restore();
 
     const sCycle = (t / 13.5) * Math.PI * 2;
     [-0.10, 0.18].forEach((off, idx) => {
@@ -1965,7 +2073,7 @@ function drawWizardAtmosphereOverlay(ctx, w, h, baseKey) {
       ctx.save();
       ctx.translate(M.hSunX, M.hSunY);
       ctx.rotate(ang);
-      ctx.globalAlpha = pulse * 0.44;
+      ctx.globalAlpha = pulse * 0.42;
       ctx.drawImage(sp.beamSun, -78, 0, 156, len);
       ctx.restore();
     });
