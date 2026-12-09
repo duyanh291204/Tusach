@@ -1983,30 +1983,56 @@ function drawWizardAtmosphereOverlay(ctx, w, h, baseKey) {
     ctx.globalAlpha = 0.24 + pPulse * 0.18;
     ctx.drawImage(sp.candleGlow, px - 68, py - 24, 136, 48);
   } else if (baseKey === "emerald") {
+    const sMainHW = M.sMainHW || archHW;
+    ctx.save();
+    const sSpringY = archTop + Math.min((fy - archTop) * 0.44, sMainHW * 0.96);
+    ctx.beginPath();
+    ctx.moveTo(cx - sMainHW, fy);
+    ctx.lineTo(cx - sMainHW, sSpringY);
+    ctx.quadraticCurveTo(cx - sMainHW, archTop + (sSpringY - archTop) * 0.24, cx, archTop);
+    ctx.quadraticCurveTo(cx + sMainHW, archTop + (sSpringY - archTop) * 0.24, cx + sMainHW, sSpringY);
+    ctx.lineTo(cx + sMainHW, fy);
+    ctx.closePath();
+    ctx.clip();
+
     const cCycle = (t / 9.5) * Math.PI * 2;
     [-0.26, -0.06, 0.14, 0.30].forEach((off, idx) => {
       const pulse = 0.38 + 0.62 * (0.5 + 0.5 * Math.sin(cCycle + idx * 1.7));
-      const tx = cx + archHW * off + Math.sin(t * 0.85 + idx * 1.3) * 18;
+      const tx = cx + sMainHW * off + Math.sin(t * 0.85 + idx * 1.3) * 16;
       const ang = Math.atan2(fy - M.sSurfaceY, tx - M.sSunX) - Math.PI * 0.5;
       const len = Math.hypot(tx - M.sSunX, fy - M.sSurfaceY);
       ctx.save();
-      ctx.translate(M.sSunX + Math.sin(t * 0.6 + idx) * 10, M.sSurfaceY);
+      ctx.translate(M.sSunX + Math.sin(t * 0.6 + idx) * 8, M.sSurfaceY);
       ctx.rotate(ang);
-      ctx.globalAlpha = pulse * 0.52;
+      ctx.globalAlpha = pulse * 0.50;
       ctx.drawImage(sp.beamEmerald, -64, 0, 128, len);
       ctx.restore();
     });
+
+    const brP = 0.5 + 0.5 * Math.sin(t * 2.3);
+    const brX = M.sBrazierX || (cx - sMainHW * 0.36);
+    const brY = fy * 0.86 - 20 * (M.unit || 1);
+    const brSz = 56 + brP * 18;
+    ctx.globalAlpha = 0.32 + brP * 0.28;
+    ctx.drawImage(sp.emeraldGlow, brX - brSz * 0.5, brY - brSz * 0.5, brSz, brSz);
+
+    const bEyeX = (M.sBasiliskX || cx) - 22.8 * (M.unit || 1);
+    const bEyeY = (M.sBasiliskY || fy * 0.64) - 26.2 * (M.unit || 1);
+    const eyeP = 0.45 + 0.55 * Math.sin(t * 3.1 + 1.1);
+    ctx.globalAlpha = 0.32 + eyeP * 0.38;
+    ctx.drawImage(sp.candleGlow, bEyeX - 8, bEyeY - 8, 16, 16);
 
     ctx.save();
     ctx.globalCompositeOperation = "source-over";
     for (let i = 0; i < 10; i++) {
       const prog = ((t * (0.065 + (i % 4) * 0.018)) + i * 0.137) % 1;
-      const bx = cx + (Math.sin(i * 4.7) * 0.72) * archHW + Math.sin(t * 1.6 + i) * 6;
+      const bx = cx + (Math.sin(i * 4.7) * 0.78) * sMainHW + Math.sin(t * 1.6 + i) * 5;
       const by = fy - 8 - prog * (fy - archTop - 20);
-      const bSz = 5.5 + (i % 3) * 3.2;
-      ctx.globalAlpha = Math.sin(prog * Math.PI) * 0.72;
+      const bSz = 5.0 + (i % 3) * 3.0;
+      ctx.globalAlpha = Math.sin(prog * Math.PI) * 0.70;
       ctx.drawImage(sp.bubble, bx - bSz * 0.5, by - bSz * 0.5, bSz, bSz);
     }
+    ctx.restore();
     ctx.restore();
 
     [M.sTorchL, M.sTorchR].forEach(([tx, ty], idx) => {
@@ -2057,6 +2083,39 @@ function drawWizardAtmosphereOverlay(ctx, w, h, baseKey) {
       ctx.beginPath(); ctx.moveTo(sx1 - tailLen, sy1 - tailLen * 0.42); ctx.lineTo(sx1, sy1); ctx.stroke();
     }
 
+    // Vòng Thiên Cầu Astrolabe đồng cổ xoay chậm 60fps cùng 3 hành tinh phát sáng quanh quỹ đạo!
+    ctx.save();
+    ctx.translate(cx, archTop + fy * 0.28);
+    ctx.globalCompositeOperation = "screen";
+    const astR = Math.min(archHW * 0.66, fy * 0.26);
+    ctx.save();
+    ctx.rotate(t * 0.08);
+    ctx.strokeStyle = "rgba(232,190,112,0.22)";
+    ctx.lineWidth = 0.9;
+    ctx.setLineDash([5, 9]);
+    ctx.beginPath(); ctx.arc(0, 0, astR * 0.86, 0, Math.PI * 2); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.restore();
+    // 3 nút sao hành tinh quay chậm trên các vòng elip Thiên Cầu
+    [
+      { rx: astR * 0.96, ry: astR * 0.32, tilt: -0.22, spd: 0.28, ph: 0.4, col: "#FFE6A4", r: 1.8 },
+      { rx: astR * 0.42, ry: astR * 0.96, tilt: 0.18,  spd: -0.21, ph: 2.2, col: "#C8EAFF", r: 1.5 },
+      { rx: astR * 0.86, ry: astR * 0.86, tilt: 0.0,   spd: 0.14, ph: 4.1, col: "#FFF4CE", r: 1.4 },
+    ].forEach((orb) => {
+      const ang = t * orb.spd + orb.ph;
+      const lx = Math.cos(ang) * orb.rx;
+      const ly = Math.sin(ang) * orb.ry;
+      const ct = Math.cos(orb.tilt), st = Math.sin(orb.tilt);
+      const px0 = lx * ct - ly * st;
+      const py0 = lx * st + ly * ct;
+      ctx.globalAlpha = 0.62;
+      ctx.drawImage(sp.silverGlow, px0 - 7, py0 - 7, 14, 14);
+      ctx.globalAlpha = 0.92;
+      ctx.fillStyle = orb.col;
+      ctx.beginPath(); ctx.arc(px0, py0, orb.r, 0, Math.PI * 2); ctx.fill();
+    });
+    ctx.restore();
+
     // Đốm phản quang trăng bạc lấp lánh trên mặt hồ đóng băng
     const moonColX = M.rMoonX * 0.78 + cx * 0.22;
     for (let i = 0; i < 6; i++) {
@@ -2101,6 +2160,34 @@ function drawWizardAtmosphereOverlay(ctx, w, h, baseKey) {
       ctx.globalAlpha = 0.56;
       ctx.drawImage(sp.cloudMorning, cx0 - 92, cy0 - 36, 184, 80);
     }
+
+    // Hào quang nắng sớm thở nhẹ sau Bằng mã Buckbeak & trên mái vòm Nhà kính Victorian!
+    ctx.globalCompositeOperation = "screen";
+    const bkP = 0.5 + 0.5 * Math.sin(t * 2.2);
+    const bkX = M.hBuckbeakX || (cx - archHW * 0.18);
+    const bkY = M.hBuckbeakY || (fy * 0.34);
+    const bkSz = 62 + bkP * 18;
+    ctx.globalAlpha = 0.26 + bkP * 0.22;
+    ctx.drawImage(sp.honeyGlow, bkX - bkSz * 0.5, (bkY - 6) - bkSz * 0.5, bkSz, bkSz);
+
+    const ghX = M.hGlassX || (cx - archHW * 0.44);
+    const ghY = (M.hGlassY || fy * 0.69) - 14 * (M.unit || 1);
+    const ghSz = 44 + (1 - bkP) * 14;
+    ctx.globalAlpha = 0.26 + (1 - bkP) * 0.22;
+    ctx.drawImage(sp.honeyGlow, ghX - ghSz * 0.5, ghY - ghSz * 0.5, ghSz, ghSz);
+
+    // Đốm nắng lấp lánh chạy dọc dòng suối mật ong trong thung lũng
+    for (let i = 0; i < 6; i++) {
+      const tw = Math.max(0, Math.sin(t * (1.8 + (i % 3) * 0.6) + i * 2.1));
+      if (tw < 0.22) continue;
+      const frac = (i + 0.4) / 6;
+      const gx = cx + Math.sin(frac * Math.PI * 2) * 10;
+      const gy = fy * 0.67 + frac * (fy * 0.25);
+      ctx.globalAlpha = tw * 0.56;
+      ctx.strokeStyle = "#FFFCE4";
+      ctx.lineWidth = 0.95;
+      ctx.beginPath(); ctx.moveTo(gx - 5.5, gy); ctx.lineTo(gx + 5.5, gy); ctx.stroke();
+    }
     ctx.restore();
 
     const sCycle = (t / 13.5) * Math.PI * 2;
@@ -2125,7 +2212,6 @@ function drawWizardAtmosphereOverlay(ctx, w, h, baseKey) {
     });
 
     const cpP = 0.5 + 0.5 * Math.sin(t * 2.4);
-
     ctx.globalAlpha = 0.22 + cpP * 0.16;
     ctx.drawImage(sp.honeyGlow, px - 68, py - 24, 136, 48);
   }
@@ -6236,4 +6322,4 @@ async function openGiftItemForm(groupId, giftId = null) {
     });
   });
 }
-/* tusach-merch-v149 */
+/* tusach-merch-v158 */
