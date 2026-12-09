@@ -531,39 +531,58 @@ function getDustSprite(key, isStar = false) {
     const isCkDark = key === "chiikawa_dark" || key === "chiikawa_mid";
     const isCkSand = key === "chiikawa_sand";
     const isCkIce = key === "chiikawa_ice";
-    const rgb = isCkDark ? "255, 228, 138" : isCkSand ? "246, 186, 68" : isCkIce ? "246, 166, 196" : "248, 186, 98";
-    if (isCkIce && isStar) {
-      // Cánh hoa đào màu nước mềm bay nhẹ trong gió
-      const g = sctx.createRadialGradient(14, 14, 0, 14, 14, 10.5);
-      g.addColorStop(0, "rgba(255, 240, 246, 0.55)");
-      g.addColorStop(1, "rgba(246, 170, 198, 0)");
-      sctx.fillStyle = g;
-      sctx.fillRect(0, 0, 28, 28);
+    const rgb = isCkDark ? "132,216,255" : isCkSand ? "246,192,64" : isCkIce ? "140,210,252" : "248,154,182";
+    const g = sctx.createRadialGradient(14, 14, 0, 14, 14, 12.5);
+    g.addColorStop(0, "rgba(255,255,255,0.98)");
+    g.addColorStop(0.34, `rgba(${rgb},0.82)`);
+    g.addColorStop(0.70, `rgba(${rgb},0.22)`);
+    g.addColorStop(1, `rgba(${rgb},0)`);
+    sctx.fillStyle = g;
+    sctx.fillRect(0, 0, 28, 28);
+    if ((isCkIce || (!isCkDark && !isCkSand)) && isStar) {
+      // Cánh hoa anh đào (Chiikawa) & hoa đào tuyết (Momonga) bay mềm
       sctx.save();
       sctx.translate(14, 14);
-      sctx.rotate(-0.42);
-      sctx.fillStyle = "#FFC8DA";
+      sctx.rotate(isCkIce ? -0.45 : 0.35);
+      sctx.fillStyle = isCkIce ? "#FFC6D8" : "#FFB4CB";
+      sctx.strokeStyle = isCkIce ? "rgba(210,112,146,0.48)" : "rgba(218,108,138,0.48)";
+      sctx.lineWidth = 0.8;
       sctx.beginPath();
-      sctx.moveTo(0, -5.6);
-      sctx.quadraticCurveTo(3.9, -0.8, 0, 5.6);
-      sctx.quadraticCurveTo(-3.9, -0.8, 0, -5.6);
+      sctx.moveTo(0, -6.2);
+      sctx.quadraticCurveTo(4.6, -1.0, 0, 6.2);
+      sctx.quadraticCurveTo(-4.6, -1.0, 0, -6.2);
       sctx.closePath();
       sctx.fill();
+      sctx.stroke();
+      sctx.restore();
+    } else if (isStar) {
+      // Ngôi sao 4 cánh mật ong (Usagi) & sao đêm cực quang (Hachiware)
+      sctx.save();
+      sctx.translate(14, 14);
+      sctx.beginPath();
+      sctx.moveTo(0, -10.5);
+      sctx.quadraticCurveTo(1.2, -1.2, 10.5, 0);
+      sctx.quadraticCurveTo(1.2, 1.2, 0, 10.5);
+      sctx.quadraticCurveTo(-1.2, 1.2, -10.5, 0);
+      sctx.quadraticCurveTo(-1.2, -1.2, 0, -10.5);
+      sctx.closePath();
+      sctx.fillStyle = isCkSand ? "#FFF8CC" : "#F0FAFF";
+      sctx.fill();
+      sctx.strokeStyle = `rgba(${rgb},0.85)`;
+      sctx.lineWidth = 1.0;
+      sctx.stroke();
       sctx.restore();
     } else {
-      // Hạt bụi nắng bokeh / phấn hoa / đom đóm mềm tự nhiên kiểu anime Doga Kobo
-      const rad = isStar ? 12.2 : 9.6;
-      const g = sctx.createRadialGradient(14, 14, 0, 14, 14, rad);
-      g.addColorStop(0, "rgba(255, 255, 252, 0.96)");
-      g.addColorStop(0.32, `rgba(${rgb}, 0.64)`);
-      g.addColorStop(0.68, `rgba(${rgb}, 0.16)`);
-      g.addColorStop(1, `rgba(${rgb}, 0)`);
-      sctx.fillStyle = g;
-      sctx.fillRect(0, 0, 28, 28);
-      sctx.fillStyle = "#FFFDF6";
+      // Hạt sáng nắng (Chiikawa), phấn mật ong (Usagi), tinh thể tuyết (Momonga), đom đóm ấm (Hachiware)
+      sctx.fillStyle = isCkDark ? "#FFF2B2" : isCkSand ? "#FFF4B8" : "#FFFFFF";
       sctx.beginPath();
-      sctx.arc(14, 14, isStar ? 2.4 : 1.7, 0, Math.PI * 2);
+      sctx.arc(14, 14, isCkDark ? 2.6 : 2.35, 0, Math.PI * 2);
       sctx.fill();
+      if (!isCkDark) {
+        sctx.strokeStyle = `rgba(${rgb},0.50)`;
+        sctx.lineWidth = 0.65;
+        sctx.stroke();
+      }
     }
     cabDust.sprites[ck] = sc;
     return sc;
@@ -1176,60 +1195,317 @@ function drawLotrAtmosphereOverlay(ctx, w, h, baseKey) {
   ctx.restore();
 }
 
+function getChiikawaLiveFxSprites() {
+  if (cabDust._ckLiveSprites) return cabDust._ckLiveSprites;
+
+  // Pre-render cụm mây bông màu nước bán trong suốt (0 gradient trong rAF -> 60fps iPhone)
+  const makeSoftCloud = (topCol, botCol, rimCol) => {
+    const sc = document.createElement("canvas");
+    sc.width = 180;
+    sc.height = 76;
+    const c = sc.getContext("2d");
+    const puffs = [
+      [44, 46, 20], [68, 34, 26], [96, 28, 28],
+      [124, 36, 24], [144, 46, 17], [90, 48, 24], [64, 50, 19],
+    ];
+    const g = c.createLinearGradient(0, 6, 0, 66);
+    g.addColorStop(0, topCol);
+    g.addColorStop(0.58, topCol);
+    g.addColorStop(1, botCol);
+    c.fillStyle = g;
+    c.beginPath();
+    for (let i = 0; i < puffs.length; i++) {
+      const [px, py, pr] = puffs[i];
+      c.moveTo(px + pr, py);
+      c.arc(px, py, pr, 0, Math.PI * 2);
+    }
+    c.ellipse(94, 53, 52, 13, 0, 0, Math.PI * 2);
+    c.fill();
+
+    for (let i = 1; i <= 3; i++) {
+      const [px, py, pr] = puffs[i];
+      const rg = c.createRadialGradient(px, py - pr * 0.35, 1, px, py - pr * 0.22, pr * 0.78);
+      rg.addColorStop(0, rimCol);
+      rg.addColorStop(1, "rgba(255,255,255,0)");
+      c.fillStyle = rg;
+      c.beginPath();
+      c.arc(px, py - pr * 0.22, pr * 0.78, 0, Math.PI * 2);
+      c.fill();
+    }
+
+    c.globalCompositeOperation = "destination-in";
+    const mg = c.createRadialGradient(92, 42, 18, 92, 42, 84);
+    mg.addColorStop(0, "rgba(0,0,0,1)");
+    mg.addColorStop(0.68, "rgba(0,0,0,0.82)");
+    mg.addColorStop(1, "rgba(0,0,0,0)");
+    c.fillStyle = mg;
+    c.fillRect(0, 0, 180, 76);
+    return sc;
+  };
+
+  // Pre-render tia sáng volumetric feather 4 chiều
+  const makeSoftRay = (rgbA, rgbB) => {
+    const sc = document.createElement("canvas");
+    sc.width = 160;
+    sc.height = 260;
+    const rctx = sc.getContext("2d");
+    const rg = rctx.createLinearGradient(80, 0, 80, 260);
+    rg.addColorStop(0, `rgba(${rgbA}, 0)`);
+    rg.addColorStop(0.18, `rgba(${rgbA}, 0.26)`);
+    rg.addColorStop(0.62, `rgba(${rgbB}, 0.09)`);
+    rg.addColorStop(1, `rgba(${rgbB}, 0)`);
+    rctx.fillStyle = rg;
+    rctx.beginPath();
+    rctx.moveTo(64, 0);
+    rctx.lineTo(96, 0);
+    rctx.lineTo(154, 260);
+    rctx.lineTo(6, 260);
+    rctx.closePath();
+    rctx.fill();
+    rctx.globalCompositeOperation = "destination-in";
+    const hg = rctx.createLinearGradient(0, 0, 160, 0);
+    hg.addColorStop(0, "rgba(0,0,0,0)");
+    hg.addColorStop(0.24, "rgba(0,0,0,0.86)");
+    hg.addColorStop(0.50, "rgba(0,0,0,1)");
+    hg.addColorStop(0.76, "rgba(0,0,0,0.86)");
+    hg.addColorStop(1, "rgba(0,0,0,0)");
+    rctx.fillStyle = hg;
+    rctx.fillRect(0, 0, 160, 260);
+    return sc;
+  };
+
+  const makeGlow = (c0, c1, c2) => {
+    const sc = document.createElement("canvas");
+    sc.width = 128;
+    sc.height = 128;
+    const gctx = sc.getContext("2d");
+    const g = gctx.createRadialGradient(64, 64, 2, 64, 64, 62);
+    g.addColorStop(0, c0);
+    g.addColorStop(0.45, c1);
+    g.addColorStop(1, c2);
+    gctx.fillStyle = g;
+    gctx.fillRect(0, 0, 128, 128);
+    return sc;
+  };
+
+  const aurora = document.createElement("canvas");
+  aurora.width = 320;
+  aurora.height = 110;
+  const actx = aurora.getContext("2d");
+  const ag = actx.createLinearGradient(0, 10, 320, 100);
+  ag.addColorStop(0, "rgba(94,234,212,0)");
+  ag.addColorStop(0.28, "rgba(94,234,212,0.28)");
+  ag.addColorStop(0.58, "rgba(139,192,255,0.22)");
+  ag.addColorStop(0.80, "rgba(167,139,250,0.20)");
+  ag.addColorStop(1, "rgba(167,139,250,0)");
+  actx.fillStyle = ag;
+  actx.beginPath();
+  actx.moveTo(0, 58);
+  actx.bezierCurveTo(90, 16, 210, 74, 320, 26);
+  actx.lineTo(320, 82);
+  actx.bezierCurveTo(210, 106, 90, 62, 0, 96);
+  actx.closePath();
+  actx.fill();
+  actx.globalCompositeOperation = "destination-in";
+  const am = actx.createRadialGradient(160, 55, 18, 160, 55, 158);
+  am.addColorStop(0, "rgba(0,0,0,1)");
+  am.addColorStop(0.65, "rgba(0,0,0,0.65)");
+  am.addColorStop(1, "rgba(0,0,0,0)");
+  actx.fillStyle = am;
+  actx.fillRect(0, 0, 320, 110);
+
+  cabDust._ckLiveSprites = {
+    cloudLight: makeSoftCloud("rgba(255,255,255,0.92)", "rgba(218,236,252,0.66)", "rgba(255,252,232,0.85)"),
+    cloudSand:  makeSoftCloud("rgba(255,252,236,0.92)", "rgba(248,200,126,0.64)", "rgba(255,254,232,0.90)"),
+    cloudIce:   makeSoftCloud("rgba(255,255,255,0.94)", "rgba(222,226,252,0.66)", "rgba(255,244,250,0.88)"),
+    cloudDark:  makeSoftCloud("rgba(56,94,146,0.54)",   "rgba(18,34,64,0.34)",    "rgba(214,240,255,0.52)"),
+    rayLight:   makeSoftRay("255,252,226", "255,222,216"),
+    raySand:    makeSoftRay("255,250,208", "255,204,96"),
+    rayIce:     makeSoftRay("255,255,255", "202,234,255"),
+    rayDark:    makeSoftRay("218,242,255", "118,194,252"),
+    glowWarm:   makeGlow("rgba(255,244,186,0.85)", "rgba(255,192,94,0.34)", "rgba(255,180,82,0)"),
+    glowPink:   makeGlow("rgba(255,232,244,0.82)", "rgba(255,182,214,0.32)", "rgba(255,182,214,0)"),
+    glowCool:   makeGlow("rgba(232,248,255,0.82)", "rgba(136,216,255,0.32)", "rgba(136,216,255,0)"),
+    glowMint:   makeGlow("rgba(186,255,228,0.82)", "rgba(116,238,206,0.30)", "rgba(116,238,206,0)"),
+    aurora,
+  };
+  return cabDust._ckLiveSprites;
+}
+
 function drawChiikawaAtmosphereOverlay(ctx, w, h, baseKey) {
   const t = cabDust.clock;
   const isCkDark = baseKey === "dark" || baseKey === "mid";
-  const sp = getLotrExtraFxSprites();
+  const isCkSand = baseKey === "sand";
+  const isCkIce = baseKey === "ice";
+  const sp = getChiikawaLiveFxSprites();
   const isWide = w >= 540;
-  const unit = Math.min(h, w * 1.05);
+  const cx = w * 0.5;
+  const fh = Math.round(Math.max(54, Math.min(64, h * 0.135)));
+  const fy = h - fh;
+  const scLand = Math.min(w / 350, fy / 300, 1.32);
 
+  // 1. MÂY BÔNG TẦNG CAO TRÔI SIÊU CHẬM PHỐI HỢP 4 THẾ GIỚI
+  const cloudSprite = isCkDark ? sp.cloudDark : isCkSand ? sp.cloudSand : isCkIce ? sp.cloudIce : sp.cloudLight;
+  const cloudSpecs = isCkDark
+    ? [
+        { seed: 0.12, y: fy * 0.13, cw: isWide ? 148 : 96, spd: 3.2, a: 0.34 },
+        { seed: 0.64, y: fy * 0.27, cw: isWide ? 124 : 84, spd: 2.2, a: 0.28 },
+      ]
+    : [
+        { seed: 0.08, y: fy * 0.10, cw: isWide ? 156 : 102, spd: 4.0, a: isCkIce ? 0.34 : 0.30 },
+        { seed: 0.56, y: fy * 0.23, cw: isWide ? 132 : 88,  spd: 2.7, a: 0.25 },
+        { seed: 0.84, y: fy * 0.07, cw: isWide ? 112 : 76,  spd: 4.9, a: 0.20 },
+      ];
+  ctx.save();
+  for (let i = 0; i < cloudSpecs.length; i++) {
+    const cl = cloudSpecs[i];
+    const span = w + cl.cw * 1.4;
+    const px = ((cl.seed * span + t * cl.spd) % span) - cl.cw * 0.7;
+    const ch = cl.cw * (76 / 180);
+    const bob = Math.sin(t * 0.45 + i * 2.1) * 2.0;
+    ctx.globalAlpha = cl.a;
+    ctx.drawImage(cloudSprite, px, cl.y + bob, cl.cw, ch);
+  }
+  ctx.restore();
+
+  // 2. ÁNH SÁNG VOLUMETRIC, ĐÈN CẢNH VẬT & PHẢN QUANG MẶT NƯỚC KHỚP TỌA ĐỘ v135
   ctx.save();
   ctx.globalCompositeOperation = "screen";
-  if (isCkDark) {
-    // Hachiware: ánh đèn ấm trong hang đá Hachiware thở nhẹ + hào quang trăng lưỡi liềm
-    const pulse = 0.5 + 0.5 * Math.sin(t * 1.85);
-    const caveW = Math.min(w * 0.54, unit * 0.56);
-    const caveH = caveW * (419 / 500);
-    const glowX = caveW * 0.42;
-    const glowY = h - caveH * 0.42;
-    ctx.globalAlpha = 0.22 + pulse * 0.16;
-    ctx.drawImage(sp.mdFireGlow, glowX - 64, glowY - 56, 128, 112);
+  const rayCycle = (t / 13.5) * Math.PI * 2;
+  const pulse = 0.5 + 0.5 * Math.sin(t * 1.75);
+  const pulse2 = 0.5 + 0.5 * Math.sin(t * 1.35 + 1.9);
 
-    const moonX = w * (isWide ? 0.80 : 0.76);
-    const moonY = h * 0.19;
-    ctx.globalAlpha = 0.14 + (1 - pulse) * 0.09;
-    ctx.drawImage(sp.rvMist, moonX - 54, moonY - 54, 108, 108);
-  } else if (baseKey === "sand") {
-    // Usagi: nắng mật ong thở nhẹ trên đồng cỏ & đồi Pudding
-    const pulse = 0.5 + 0.5 * Math.sin(t * 1.65);
-    ctx.globalAlpha = 0.14 + pulse * 0.10;
-    ctx.drawImage(sp.mtBeam, w * 0.48 - 70, 0, isWide ? 180 : 120, h * 0.88);
-    ctx.globalAlpha = 0.10 + (1 - pulse) * 0.08;
-    ctx.drawImage(sp.mdFireGlow, w * 0.80 - 52, h * 0.72 - 42, 104, 84);
-  } else if (baseKey === "ice") {
-    // Momonga: tia nắng lấp lánh trên dòng suối xanh trong dưới cầu gỗ
-    const stTopX = w * (isWide ? 0.44 : 0.40);
-    const stBotX = w * (isWide ? 0.31 : 0.22);
+  if (isCkDark) {
+    // HACHIWARE: Cực quang thở mềm + ánh trăng + lửa ấm hang đá + nấm sinh học + sao băng
+    ctx.globalAlpha = 0.24 + 0.14 * Math.sin(t * 0.55);
+    const aurW = Math.min(w * 0.96, 480);
+    ctx.drawImage(sp.aurora, cx - aurW * 0.5 + Math.sin(t * 0.25) * 14, fy * 0.16, aurW, fy * 0.38);
+
+    const mx = cx + w * 0.26;
+    const my = fy * 0.19;
+    ctx.globalAlpha = 0.18 + 0.12 * pulse2;
+    ctx.drawImage(sp.rayDark, mx - (isWide ? 95 : 62), 0, isWide ? 165 : 108, fy * 0.95);
+    ctx.globalAlpha = 0.22 + 0.12 * (1 - pulse);
+    ctx.drawImage(sp.glowCool, mx - 54, my - 54, 108, 108);
+
+    // Ánh lửa ấm cửa hang đá Hachiware (hx = w * 0.21, hy = fy - 14)
+    const cavePulse = 0.5 + 0.35 * Math.sin(t * 2.4) + 0.15 * Math.sin(t * 6.2);
+    ctx.globalAlpha = 0.32 + cavePulse * 0.20;
+    ctx.drawImage(sp.glowWarm, w * 0.21 - 56, (fy - 14) - 52, 112, 104);
+
+    // Nấm phát sáng sinh học thở nhẹ 2 bên
+    ctx.globalAlpha = 0.22 + pulse * 0.14;
+    ctx.drawImage(sp.glowMint, w * 0.06 - 30, (fy - 8) - 30, 60, 60);
+    ctx.drawImage(sp.glowMint, w * 0.78 - 34, (fy - 10) - 34, 68, 68);
+
+    // Lấp lánh suối trăng bên phải (rxS = w * 0.76)
+    for (let i = 0; i < 5; i++) {
+      const tw = Math.max(0, Math.sin(t * (1.8 + (i % 3) * 0.45) + i * 1.7));
+      if (tw < 0.22) continue;
+      const f = (i + 0.3) / 5;
+      const gx = w * 0.76 + (f - 0.4) * 14 + Math.sin(t * 0.8 + i) * 3;
+      const gy = fy - 24 + f * 20;
+      ctx.globalAlpha = tw * 0.72;
+      ctx.strokeStyle = "#DCEFFF";
+      ctx.lineWidth = 1.05;
+      ctx.beginPath(); ctx.moveTo(gx - 5, gy); ctx.lineTo(gx + 5, gy); ctx.stroke();
+    }
+
+    // Sao băng thỉnh thoảng xẹt qua bầu trời đêm (chu kỳ 6.8s)
+    const metCycle = t % 6.8;
+    if (metCycle < 0.85) {
+      const p = metCycle / 0.85;
+      const fade = Math.sin(p * Math.PI);
+      const x1 = w * 0.18 + p * w * 0.34;
+      const y1 = fy * 0.10 + p * fy * 0.20;
+      const x0 = x1 - 38;
+      const y0 = y1 - 20;
+      const mg = ctx.createLinearGradient(x0, y0, x1, y1);
+      mg.addColorStop(0, "rgba(182,232,255,0)");
+      mg.addColorStop(0.65, `rgba(186,236,255,${(0.45 * fade).toFixed(2)})`);
+      mg.addColorStop(1, `rgba(255,254,234,${(0.95 * fade).toFixed(2)})`);
+      ctx.globalAlpha = 1;
+      ctx.strokeStyle = mg;
+      ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
+    }
+  } else if (isCkSand) {
+    // USAGI: Tia nắng hoàng hôn mật ong quét chậm + đèn quầy lễ hội & đồi pudding ấm áp
+    const rw = isWide ? 185 : 122;
+    ctx.globalAlpha = 0.22 + 0.14 * (0.5 + 0.5 * Math.sin(rayCycle));
+    ctx.drawImage(sp.raySand, cx - rw * 0.52 + Math.sin(rayCycle * 0.5) * 14, 0, rw, fy * 0.98);
+    ctx.globalAlpha = 0.16 + 0.12 * (0.5 + 0.5 * Math.sin(rayCycle + 2.2));
+    ctx.drawImage(sp.raySand, cx + w * 0.14 - rw * 0.4 + Math.cos(rayCycle * 0.5) * 10, 0, rw * 0.85, fy * 0.94);
+
+    ctx.globalAlpha = 0.22 + pulse * 0.14;
+    ctx.drawImage(sp.glowWarm, w * 0.44 - 44, fy * 0.75 - 40, 88, 80);
+    ctx.globalAlpha = 0.18 + pulse2 * 0.12;
+    ctx.drawImage(sp.glowWarm, w * 0.80 - 52, (fy - 34 * scLand) - 48, 104, 96);
+
+    for (let i = 0; i < 5; i++) {
+      const tw = Math.max(0, Math.sin(t * (2.0 + (i % 3) * 0.5) + i * 1.9));
+      if (tw < 0.24) continue;
+      const f = (i + 0.35) / 5;
+      const gx = cx + (f - 0.35) * 18 + Math.sin(t * 0.9 + i) * 3;
+      const gy = fy * 0.78 + f * (fy * 0.20);
+      ctx.globalAlpha = tw * 0.76;
+      ctx.strokeStyle = "#FFFCE0";
+      ctx.lineWidth = 1.1;
+      ctx.beginPath(); ctx.moveTo(gx - 5.5, gy); ctx.lineTo(gx + 5.5, gy); ctx.stroke();
+    }
+  } else if (isCkIce) {
+    // MOMONGA: Luồng sáng pha lê xanh-hồng quét dịu + đình hoa đào + quả đào tiên + sương thác + hồ gương
+    const rw = isWide ? 180 : 118;
+    ctx.globalAlpha = 0.20 + 0.14 * (0.5 + 0.5 * Math.sin(rayCycle));
+    ctx.drawImage(sp.rayIce, cx - rw * 0.56 + Math.sin(rayCycle * 0.5) * 12, 0, rw, fy * 0.96);
+    ctx.globalAlpha = 0.15 + 0.11 * (0.5 + 0.5 * Math.sin(rayCycle + 2.4));
+    ctx.drawImage(sp.rayLight, cx + w * 0.12 - rw * 0.4, 0, rw * 0.82, fy * 0.92);
+
+    ctx.globalAlpha = 0.22 + pulse * 0.14;
+    ctx.drawImage(sp.glowPink, (cx + w * 0.01) - 44, fy * 0.72 - 42, 88, 84);
+    ctx.globalAlpha = 0.22 + pulse2 * 0.14;
+    ctx.drawImage(sp.glowPink, w * 0.82 - 42, (fy - 24) - 42, 84, 84);
+    ctx.globalAlpha = 0.20 + pulse * 0.12;
+    ctx.drawImage(sp.glowCool, w * 0.65 - 38, fy * 0.86 - 26, 76, 52);
+
     for (let i = 0; i < 6; i++) {
-      const tw = Math.max(0, Math.sin(t * (2.0 + (i % 3) * 0.55) + i * 1.8));
-      if (tw < 0.25) continue;
-      const f = (i + 0.4) / 6;
-      const gx = stTopX + (stBotX - stTopX) * f + Math.sin(t * 0.9 + i * 2.1) * 5;
-      const gy = h * (0.81 + f * 0.16);
-      ctx.globalAlpha = tw * 0.78;
+      const tw = Math.max(0, Math.sin(t * (2.1 + (i % 3) * 0.55) + i * 1.6));
+      if (tw < 0.24) continue;
+      const f = (i - 2.5) / 3;
+      const gx = w * 0.62 + f * 24 + Math.sin(t * 0.85 + i * 1.9) * 3.5;
+      const gy = fy - 15 + (i % 3) * 3.8;
+      ctx.globalAlpha = tw * 0.84;
+      ctx.strokeStyle = "#FFFFFF";
+      ctx.lineWidth = 1.15;
+      ctx.beginPath(); ctx.moveTo(gx - 5.5, gy); ctx.lineTo(gx + 5.5, gy); ctx.stroke();
+    }
+  } else {
+    // CHIIKAWA: Tia nắng bình minh quét chậm + ánh cửa sổ ấm nhà nấm + đèn lồng + suối nắng
+    const rw = isWide ? 182 : 120;
+    ctx.globalAlpha = 0.22 + 0.14 * (0.5 + 0.5 * Math.sin(rayCycle));
+    ctx.drawImage(sp.rayLight, cx + w * 0.08 - rw * 0.5 + Math.sin(rayCycle * 0.5) * 14, 0, rw, fy * 0.96);
+    ctx.globalAlpha = 0.15 + 0.11 * (0.5 + 0.5 * Math.sin(rayCycle + 2.3));
+    ctx.drawImage(sp.rayLight, cx - w * 0.14 - rw * 0.4, 0, rw * 0.82, fy * 0.92);
+
+    // Khớp chuẩn cửa sổ tròn ấm của nhà bánh quy mái nấm (hx = w * 0.21, hy = fy - 38)
+    const winX = w * 0.21 + 10.5 * 1.26 * scLand;
+    const winY = (fy - 38) - 4 * 1.26 * scLand;
+    ctx.globalAlpha = 0.24 + pulse * 0.16;
+    ctx.drawImage(sp.glowWarm, winX - 42, winY - 40, 84, 80);
+    ctx.globalAlpha = 0.18 + pulse2 * 0.12;
+    ctx.drawImage(sp.glowPink, (w * 0.80 + 26 * 1.18 * scLand) - 36, (fy - 22 - 15 * 1.18 * scLand) - 36, 72, 72);
+
+    for (let i = 0; i < 5; i++) {
+      const tw = Math.max(0, Math.sin(t * (2.0 + (i % 3) * 0.5) + i * 1.8));
+      if (tw < 0.24) continue;
+      const f = (i + 0.3) / 5;
+      const gx = cx + (f - 0.35) * 18 + Math.sin(t * 0.9 + i) * 3;
+      const gy = fy * 0.82 + f * (fy * 0.16);
+      ctx.globalAlpha = tw * 0.82;
       ctx.strokeStyle = "#FFFFFF";
       ctx.lineWidth = 1.1;
       ctx.beginPath(); ctx.moveTo(gx - 5.5, gy); ctx.lineTo(gx + 5.5, gy); ctx.stroke();
     }
-  } else {
-    // Chiikawa: tia nắng sớm dịu trên đồng cỏ & ánh cửa sổ ấm nhà nấm hồng
-    const pulse = 0.5 + 0.5 * Math.sin(t * 1.6);
-    ctx.globalAlpha = 0.12 + pulse * 0.09;
-    ctx.drawImage(sp.mtBeam, w * 0.56 - 68, 0, isWide ? 170 : 115, h * 0.88);
-    const hsW = Math.min(w * 0.34, unit * 0.33);
-    const hsX = Math.max(8, w * (isWide ? 0.06 : 0.04));
-    ctx.globalAlpha = 0.10 + (1 - pulse) * 0.08;
-    ctx.drawImage(sp.mdFireGlow, hsX + hsW * 0.15 - 32, h * 0.76 - 28, 64, 56);
   }
   ctx.restore();
 }
@@ -1268,8 +1544,10 @@ function updateAndDrawCabinetDust(dt) {
   if (isLotrCab) {
     drawLotrAtmosphereOverlay(ctx, cabDust.w, cabDust.h, baseKey);
   }
-  // Chiikawa v146: toàn bộ ánh sáng logic & hạt theo cảnh chạy thẳng trên #cabinetCkArtFx (không vẽ trùng ở đây!)
-  if (isChiikawaCab) return;
+  // Chiikawa v148: mây trôi, ánh sáng volumetric & phản quang mặt nước 4 thế giới 60fps trước khi vẽ hạt
+  if (isChiikawaCab) {
+    drawChiikawaAtmosphereOverlay(ctx, cabDust.w, cabDust.h, baseKey);
+  }
 
   const spriteKey = isSciFiCab ? `scifi_${baseKey}` : isWizardCab ? `wizard_${baseKey}` : isLotrCab ? `lotr_${baseKey}` : isChiikawaCab ? `chiikawa_${baseKey}` : baseKey;
   const spriteDot = getDustSprite(spriteKey, false);
@@ -1285,6 +1563,7 @@ function updateAndDrawCabinetDust(dt) {
   ctx.save();
   ctx.globalCompositeOperation = isLightDust ? "source-over" : "lighter";
   for (let i = 0; i < cabDust.motes.length; i++) {
+    if (isChiikawaCab && i % 3 === 2) continue;
     const m = cabDust.motes[i];
     const speedMul = isLotrDark ? 1.55 : isLotrMid ? 0.68 : isLotrIce ? 0.82 : isLotrLight ? 0.66 : isSciFiCab ? 1.45 : 1.0;
     m.t += m.speed * speedMul * stepDt;
@@ -1298,7 +1577,7 @@ function updateAndDrawCabinetDust(dt) {
     const coneHalfW = riseUp ? w * (0.24 + m.t * 0.26) : w * (0.37 + m.t * 0.14);
     const swayMul = isSciFiCab ? 0.55 : isLotrMid ? 1.25 : isLotrDark ? 1.15 : 1.0;
     const sway = Math.sin(cabDust.clock * m.swayFreq + m.swayPhase) * (m.swayAmp * swayMul);
-    const windDrift = isLotrIce ? (m.t - 0.5) * w * 0.22 : isLotrLight ? (m.t - 0.5) * w * 0.14 : 0;
+    const windDrift = isLotrIce ? (m.t - 0.5) * w * 0.22 : isLotrLight ? (m.t - 0.5) * w * 0.14 : (isChiikawaCab && (baseKey === "ice" || baseKey === "light")) ? (m.t - 0.5) * w * 0.16 : 0;
     const px = w * 0.5 + m.spread * coneHalfW + sway + windDrift;
     const py = riseUp ? h * 0.90 - m.t * (h * 0.84) : 6 + m.t * (h * 0.86);
 
@@ -3547,9 +3826,6 @@ function resumeCabinetOrbitIfVisible() {
       cabinetNeedsLayout = false;
     }
 
-    if (typeof updateChiikawaCab4Layer === "function") {
-      updateChiikawaCab4Layer(dt, cabinetRotY, cabinetRotX, cabinetIsOpen);
-    }
     updateAndDrawCabinetDust(dt);
     updateAndDrawCabinetCat(dt);
     cabinetAnimId = requestAnimationFrame(tick);
@@ -3887,7 +4163,6 @@ function renderMerch() {
         <div class="cabinet-frame ${cabinetIsOpen ? "is-open" : ""} ${state.catEnabled === false ? "no-cat" : ""}" id="giftCabinetFrame">
           <div class="cabinet-stage" id="giftCabinetStage">
             <img class="cabinet-static-bg" id="cabinetStaticBg" src="" alt="" decoding="async" />
-            <div class="cabinet-ck4-stage" id="cabinetCk4Stage" aria-hidden="true"></div>
             <canvas class="cabinet-dust-canvas" id="cabinetDustCanvas" aria-hidden="true"></canvas>
             ${itemsHtml}
             <div class="cabinet-doors" id="giftCabinetDoors">
@@ -5305,4 +5580,4 @@ async function openGiftItemForm(groupId, giftId = null) {
     });
   });
 }
-/* tusach-merch-v147 */
+/* tusach-merch-v148 */
