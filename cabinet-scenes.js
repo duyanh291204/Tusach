@@ -4792,404 +4792,53 @@ function buildCabinetStaticBgUrl(themeId, stageW, stageH, surfaceId) {
 
 
 // =========================================================================
-// CHIIKAWA 4-LAYER HYBRID CABINET ENGINE (v145)
-// Layer 1: WebGL GLSL Fragment Shader (Sky gradient, drifting FBM clouds, twinkling stars, SDF crescent moon, warm hearth glow)
-// Layer 2: Python-baked seamless 128x128 cold-press watercolor cotton paper grain (soft-light CSS texture)
-// Layer 3: Crisp 5-tier SVG Shadowbox (tier1, tier2, heroL, heroR, tier4) with live GPU translate3d parallax
-// Layer 4: CSS 3D Display-Case Depth Vignette & Dynamic Glass Reflection Sheen (NO blur — 100% crisp!)
+// CHIIKAWA v146 — SMART-LIGHTING ARTWORK CABINET ENGINE
+// - Static crisp WebP artwork (1440x1080, object-fit: cover, 0 blur, 0 parallax)
+// - Logic-based 60fps lighting & particles locked to exact % coordinates of original art
 // =========================================================================
-const CK4_SVG_SCENES = {
-  dark: {
-    tier1: `<svg viewBox="0 0 900 400" preserveAspectRatio="xMidYMax slice" xmlns="http://www.w3.org/2000/svg">
-      <defs><linearGradient id="ck4_d_t1" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#1E3352"/><stop offset="55%" stop-color="#14243B"/><stop offset="100%" stop-color="#0C1728"/></linearGradient></defs>
-      <path d="M-40 420 L-40 312 Q95 282 215 300 Q345 318 465 292 Q595 266 725 295 Q825 314 940 288 L940 420 Z" fill="url(#ck4_d_t1)"/>
-      <path d="M-40 312 Q95 282 215 300 Q345 318 465 292 Q595 266 725 295 Q825 314 940 288" fill="none" stroke="#5382B8" stroke-opacity="0.46" stroke-width="1.35"/>
-      <path d="M-40 420 L-40 326 Q140 302 300 320 Q470 338 640 310 Q790 290 940 312 L940 420 Z" fill="#122238" fill-opacity="0.88"/>
-    </svg>`,
-    tier2: `<svg viewBox="0 0 900 400" preserveAspectRatio="xMidYMax slice" xmlns="http://www.w3.org/2000/svg">
-      <defs><linearGradient id="ck4_d_t2" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#182D46"/><stop offset="52%" stop-color="#112136"/><stop offset="100%" stop-color="#091321"/></linearGradient></defs>
-      <path d="M-40 332 Q145 316 295 335 Q465 352 625 326 Q775 300 940 324 L940 348 L-40 348 Z" fill="#050A14" fill-opacity="0.48"/>
-      <path d="M-40 420 L-40 336 Q145 320 295 339 Q465 356 625 330 Q775 304 940 328 L940 420 Z" fill="url(#ck4_d_t2)"/>
-      <path d="M-40 336 Q145 320 295 339 Q465 356 625 330 Q775 304 940 328" fill="none" stroke="#6496CE" stroke-opacity="0.52" stroke-width="1.35"/>
-      <g fill="#0E1D30" stroke="#4D79AC" stroke-opacity="0.38" stroke-width="0.9">
-        <path d="M108 330 L116 306 L124 330 Z M120 329 L131 297 L142 329 Z"/>
-        <path d="M746 318 L757 288 L768 318 Z M763 317 L773 295 L783 317 Z M786 315 L799 282 L812 315 Z"/>
-      </g>
-    </svg>`,
-    heroL: `<svg viewBox="0 0 242 198" xmlns="http://www.w3.org/2000/svg">
-      <defs>
-        <linearGradient id="ck4_d_rock" x1="0" y1="0" x2="0.8" y2="1"><stop offset="0%" stop-color="#223754"/><stop offset="55%" stop-color="#16263C"/><stop offset="100%" stop-color="#0E192A"/></linearGradient>
-        <radialGradient id="ck4_d_hearth" cx="47%" cy="64%" r="60%"><stop offset="0%" stop-color="#FCE09E"/><stop offset="32%" stop-color="#E09E50"/><stop offset="68%" stop-color="#8A542C"/><stop offset="100%" stop-color="#33211B"/></radialGradient>
-        <linearGradient id="ck4_d_floor" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#AD7846"/><stop offset="100%" stop-color="#614027"/></linearGradient>
-      </defs>
-      <path d="M-18 202 L-18 62 Q22 24 76 22 Q138 20 176 70 Q204 106 224 202 Z" fill="#040912" fill-opacity="0.54"/>
-      <path d="M-18 202 L-18 68 Q22 30 74 28 Q134 26 172 76 Q198 110 218 202 Z" fill="url(#ck4_d_rock)" stroke="#6D9FD4" stroke-opacity="0.56" stroke-width="1.5"/>
-      <path d="M-18 202 L-18 82 Q36 46 84 48 Q134 50 164 94 Q184 126 198 202 Z" fill="#15263D" stroke="#4D79AD" stroke-opacity="0.38" stroke-width="1.1"/>
-      <path d="M18 46 Q52 38 92 44 M136 58 Q158 72 174 96" fill="none" stroke="#6D9FD4" stroke-opacity="0.28" stroke-width="1.1" stroke-linecap="round"/>
-      <path d="M22 178 Q18 106 44 76 Q74 48 114 62 Q148 76 156 128 L160 178 Z" fill="url(#ck4_d_hearth)"/>
-      <path d="M22 178 Q18 106 44 76 Q74 48 114 62 Q148 76 156 128 L148 130 Q139 86 110 74 Q76 62 51 86 Q30 112 31 178 Z" fill="#101826" fill-opacity="0.68"/>
-      <path d="M22 162 Q90 151 159 162 L162 184 Q90 188 20 184 Z" fill="url(#ck4_d_floor)"/>
-      <ellipse cx="92" cy="186" rx="64" ry="9" fill="#D99B52" fill-opacity="0.24"/>
-      <g transform="translate(34, 128)">
-        <rect x="0" y="12" width="28" height="20" rx="2" fill="#8F5E34" stroke="#362012" stroke-width="1.25"/>
-        <path d="M0 12 L6 6 L34 6 L28 12 Z" fill="#B27B48" stroke="#362012" stroke-width="1.15"/>
-        <path d="M28 12 L34 6 L34 26 L28 32 Z" fill="#6B4423" stroke="#362012" stroke-width="1.15"/>
-        <line x1="7" y1="18" x2="21" y2="18" stroke="#5A381D" stroke-width="1"/>
-        <rect x="15" y="-1" width="8" height="8" rx="1.4" fill="#EEF6FC" stroke="#362012" stroke-width="1"/>
-        <path d="M23 1 Q26 1 26 3.2 Q26 5.5 23 5.5" fill="none" stroke="#362012" stroke-width="1"/>
-        <circle cx="8" cy="3" r="5.5" fill="#FFE89C" fill-opacity="0.46"/>
-        <rect x="6" y="2" width="4" height="5" rx="1" fill="#FFF7D6" stroke="#6E4A24" stroke-width="0.8"/>
-      </g>
-      <g transform="translate(66, 142)">
-        <path d="M0 17 Q18 9 48 11 Q59 12 61 19 L56 26 Q26 28 0 24 Z" fill="#ECE6DA" stroke="#473022" stroke-width="1.25"/>
-        <path d="M14 11 Q35 8 56 14 L52 23 Q30 24 12 20 Z" fill="#6FA4D4" stroke="#354F72" stroke-width="1.15"/>
-        <path d="M22 12 L20 21 M34 12 L32 22 M46 14 L44 22" stroke="#9AC6EC" stroke-opacity="0.55" stroke-width="1.1"/>
-        <ellipse cx="10" cy="13" rx="8" ry="4.6" fill="#FFFDF7" stroke="#473022" stroke-width="1.15"/>
-      </g>
-      <g transform="translate(128, 88) rotate(13)">
-        <rect x="4.2" y="0" width="3.6" height="30" rx="1" fill="#4A2E1B" stroke="#24140B" stroke-width="0.95"/>
-        <rect x="3" y="-7" width="6" height="8" rx="1.3" fill="#3B2314" stroke="#24140B" stroke-width="0.95"/>
-        <circle cx="2.5" cy="-4.5" r="0.9" fill="#E8D8B8"/><circle cx="9.5" cy="-4.5" r="0.9" fill="#E8D8B8"/>
-        <circle cx="2.5" cy="-1.5" r="0.9" fill="#E8D8B8"/><circle cx="9.5" cy="-1.5" r="0.9" fill="#E8D8B8"/>
-        <path d="M6 28 C12.8 28 15 33.5 12.2 39 C16.6 43 17.6 52.5 11.8 57 C8 59.6 4 59.6 0.2 57 C-5.6 52.5 -4.6 43 -0.2 39 C-3 33.5 -0.8 28 6 28 Z" fill="#CF823E" stroke="#341C0E" stroke-width="1.25"/>
-        <path d="M6 30 C11 30 12.6 34 10.6 38.5 C14.2 42 15 50 10.4 54" fill="none" stroke="#EAB06E" stroke-opacity="0.5" stroke-width="1"/>
-        <circle cx="6" cy="39" r="3" fill="#26140B"/>
-        <rect x="2.6" y="48.5" width="6.8" height="2.4" rx="0.8" fill="#341C0E"/>
-        <line x1="5.2" y1="2" x2="5.2" y2="48.5" stroke="#F8E7C8" stroke-opacity="0.52" stroke-width="0.55"/>
-        <line x1="6.8" y1="2" x2="6.8" y2="48.5" stroke="#F8E7C8" stroke-opacity="0.52" stroke-width="0.55"/>
-      </g>
-      <path d="M22 178 Q18 106 44 76 Q74 48 114 62 Q148 76 156 128 L160 178" fill="none" stroke="#6496CC" stroke-opacity="0.46" stroke-width="1.35"/>
-      <g fill="#0E1B2D" stroke="#4D7AB0" stroke-opacity="0.46" stroke-width="0.9">
-        <path d="M6 198 L11 174 L16 189 L21 170 L27 198 Z"/>
-        <path d="M154 198 L160 173 L166 188 L172 168 L178 198 Z"/>
-      </g>
-    </svg>`,
-    heroR: `<svg viewBox="0 0 212 148" xmlns="http://www.w3.org/2000/svg">
-      <defs><linearGradient id="ck4_d_r" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#1E3550"/><stop offset="100%" stop-color="#0C1728"/></linearGradient></defs>
-      <path d="M14 152 Q54 104 106 98 Q158 92 222 66 L222 152 Z" fill="#050A14" fill-opacity="0.42"/>
-      <path d="M20 152 Q60 110 110 104 Q162 98 222 72 L222 152 Z" fill="url(#ck4_d_r)" stroke="#6597CE" stroke-opacity="0.52" stroke-width="1.35"/>
-      <path d="M102 120 Q112 96 134 98 Q148 82 170 90 Q190 78 222 90 L222 146 L96 146 Z" fill="#12243A" stroke="#5B8DC4" stroke-opacity="0.44" stroke-width="1.2"/>
-      <path d="M114 100 Q125 93 138 96 M149 86 Q162 84 174 90" fill="none" stroke="#8BC0F4" stroke-opacity="0.38" stroke-width="1.1" stroke-linecap="round"/>
-      <g>
-        <circle cx="76" cy="128" r="2.6" fill="#E4F1FF"/><circle cx="76" cy="128" r="1.0" fill="#F8D87C"/>
-        <circle cx="118" cy="124" r="2.4" fill="#E4F1FF"/><circle cx="118" cy="124" r="0.9" fill="#F8D87C"/>
-        <circle cx="158" cy="114" r="2.8" fill="#E4F1FF"/><circle cx="158" cy="114" r="1.1" fill="#F8D87C"/>
-      </g>
-    </svg>`,
-    tier4: `<svg viewBox="0 0 900 400" preserveAspectRatio="xMidYMax slice" xmlns="http://www.w3.org/2000/svg">
-      <path d="M-40 420 L-40 384 Q140 394 310 388 Q490 382 670 392 Q800 395 940 380 L940 420 Z" fill="#0B1422"/>
-      <path d="M-40 384 Q140 394 310 388 Q490 382 670 392 Q800 395 940 380" fill="none" stroke="#4C78AD" stroke-opacity="0.38" stroke-width="1.1"/>
-      <g fill="#0A1320">
-        <path d="M275 391 L279 378 L283 389 L288 375 L292 391 Z"/>
-        <path d="M510 388 L514 376 L518 386 L523 374 L527 388 Z"/>
-      </g>
-    </svg>`,
-  },
-
+const CK_ART_SCENES = {
   light: {
-    tier1: `<svg viewBox="0 0 900 400" preserveAspectRatio="xMidYMax slice" xmlns="http://www.w3.org/2000/svg">
-      <defs><linearGradient id="ck4_l_t1" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#CFE4C2"/><stop offset="100%" stop-color="#B4D2A4"/></linearGradient></defs>
-      <path d="M-40 420 L-40 326 Q140 296 310 318 Q480 338 660 302 Q800 282 940 314 L940 420 Z" fill="url(#ck4_l_t1)"/>
-      <path d="M-40 326 Q140 296 310 318 Q480 338 660 302 Q800 282 940 314" fill="none" stroke="#859E78" stroke-opacity="0.55" stroke-width="1.35"/>
-    </svg>`,
-    tier2: `<svg viewBox="0 0 900 400" preserveAspectRatio="xMidYMax slice" xmlns="http://www.w3.org/2000/svg">
-      <defs><linearGradient id="ck4_l_t2" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#DCE6B6"/><stop offset="100%" stop-color="#C0D492"/></linearGradient></defs>
-      <path d="M-40 338 Q160 324 340 340 Q520 354 710 330 Q820 316 940 332 L940 348 L-40 348 Z" fill="#6F865C" fill-opacity="0.20"/>
-      <path d="M-40 420 L-40 342 Q160 328 340 344 Q520 358 710 334 Q820 320 940 336 L940 420 Z" fill="url(#ck4_l_t2)"/>
-      <path d="M-40 342 Q160 328 340 344 Q520 358 710 334 Q820 320 940 336" fill="none" stroke="#7A8664" stroke-opacity="0.58" stroke-width="1.3"/>
-      <path d="M565 344 Q615 362 630 378 Q640 392 615 412 L548 412 Q582 390 584 374 Q585 360 555 344 Z" fill="#F2E6C8" stroke="#9A8568" stroke-opacity="0.52" stroke-width="1.15"/>
-    </svg>`,
-    heroL: `<svg viewBox="0 0 192 195" xmlns="http://www.w3.org/2000/svg">
-      <ellipse cx="92" cy="180" rx="70" ry="9" fill="#6E8254" fill-opacity="0.26"/>
-      <rect x="116" y="42" width="16" height="28" rx="3" fill="#F29DB4" stroke="#5A423C" stroke-width="1.6"/>
-      <rect x="113" y="38" width="22" height="7" rx="2.5" fill="#F7B7C8" stroke="#5A423C" stroke-width="1.5"/>
-      <path d="M40 178 Q36 124 46 98 L136 98 Q146 124 142 178 Z" fill="#FFF9ED" stroke="#5A423C" stroke-width="1.8"/>
-      <path d="M40 162 Q91 168 142 162 L142 178 L40 178 Z" fill="#F0E2CA"/>
-      <path d="M18 106 Q16 54 91 46 Q166 54 164 106 Q142 115 118 108 Q91 116 64 108 Q40 115 18 106 Z" fill="#F28FA8" stroke="#5A423C" stroke-width="1.9"/>
-      <path d="M24 94 Q50 56 91 52 Q132 56 158 94 Q130 82 91 84 Q52 82 24 94 Z" fill="#F9B2C4" fill-opacity="0.55"/>
-      <ellipse cx="56" cy="78" rx="11" ry="8" fill="#FFF8EC" fill-opacity="0.90"/>
-      <ellipse cx="94" cy="64" rx="13" ry="9" fill="#FFF8EC" fill-opacity="0.90"/>
-      <ellipse cx="132" cy="82" rx="10" ry="7.5" fill="#FFF8EC" fill-opacity="0.90"/>
-      <path d="M62 178 L62 134 Q62 120 76 120 Q90 120 90 134 L90 178 Z" fill="#C98D5B" stroke="#5A423C" stroke-width="1.6"/>
-      <circle cx="83" cy="149" r="2.6" fill="#FCE59B" stroke="#5A423C" stroke-width="1.1"/>
-      <circle cx="116" cy="140" r="13" fill="#FFF1BD" stroke="#5A423C" stroke-width="1.6"/>
-      <path d="M116 127 V153 M103 140 H129" stroke="#5A423C" stroke-width="1.3"/>
-      <path d="M20 180 Q24 161 40 165 Q48 155 58 170 L58 182 L20 182 Z" fill="#9EC47B" stroke="#5A423C" stroke-width="1.4"/>
-      <path d="M126 180 Q134 160 150 165 Q160 158 168 180 Z" fill="#9EC47B" stroke="#5A423C" stroke-width="1.4"/>
-    </svg>`,
-    heroR: `<svg viewBox="0 0 192 186" xmlns="http://www.w3.org/2000/svg">
-      <ellipse cx="122" cy="172" rx="52" ry="8" fill="#6E8254" fill-opacity="0.24"/>
-      <g fill="#FFFDF8" stroke="#624C44" stroke-width="1.4">
-        <rect x="20" y="144" width="112" height="5" rx="1.5"/>
-        <rect x="20" y="158" width="112" height="5" rx="1.5"/>
-        <path d="M28 174 V136 L33 130 L38 136 V174 Z"/>
-        <path d="M50 174 V136 L55 130 L60 136 V174 Z"/>
-        <path d="M72 174 V136 L77 130 L82 136 V174 Z"/>
-        <path d="M94 174 V136 L99 130 L104 136 V174 Z"/>
-      </g>
-      <path d="M126 174 Q128 136 125 110 L141 110 Q138 136 142 174 Z" fill="#B28460" stroke="#5A423C" stroke-width="1.7"/>
-      <path d="M92 94 Q84 62 112 52 Q126 32 152 46 Q178 52 176 84 Q182 110 156 116 Q132 122 108 114 Q88 110 92 94 Z" fill="#9ECA7E" stroke="#5A423C" stroke-width="1.8"/>
-      <path d="M104 86 Q102 62 124 56 Q138 44 156 58 Q166 72 154 88 Q132 94 104 86 Z" fill="#BCE09E" fill-opacity="0.65"/>
-      <g stroke="#5A423C" stroke-width="1">
-        <circle cx="44" cy="166" r="4.2" fill="#F9BAC9"/><circle cx="44" cy="166" r="1.6" fill="#FBE07A" stroke="none"/>
-        <circle cx="88" cy="169" r="3.8" fill="#FFFDF5"/><circle cx="88" cy="169" r="1.5" fill="#FBE07A" stroke="none"/>
-      </g>
-    </svg>`,
-    tier4: `<svg viewBox="0 0 900 400" preserveAspectRatio="xMidYMax slice" xmlns="http://www.w3.org/2000/svg">
-      <path d="M-40 420 L-40 384 Q150 394 310 388 Q490 382 670 392 Q800 395 940 380 L940 420 Z" fill="#B2CB86"/>
-      <path d="M-40 384 Q150 394 310 388 Q490 382 670 392 Q800 395 940 380" fill="none" stroke="#75885A" stroke-opacity="0.52" stroke-width="1.2"/>
-    </svg>`,
+    url: "./chiikawa-bg-light.webp?v=146",
+    posMob: [0.50, 0.50],
+    posPc:  [0.50, 0.62],
+    aspect: 4 / 3,
   },
-
+  dark: {
+    url: "./chiikawa-bg-dark.webp?v=146",
+    posMob: [0.46, 0.50],
+    posPc:  [0.46, 0.43],
+    aspect: 4 / 3,
+  },
   sand: {
-    tier1: `<svg viewBox="0 0 900 400" preserveAspectRatio="xMidYMax slice" xmlns="http://www.w3.org/2000/svg">
-      <defs><linearGradient id="ck4_s_t1" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#F2E4A0"/><stop offset="100%" stop-color="#E2CE7E"/></linearGradient></defs>
-      <path d="M-40 420 L-40 324 Q150 298 330 318 Q510 336 690 306 Q810 292 940 314 L940 420 Z" fill="url(#ck4_s_t1)"/>
-      <path d="M-40 324 Q150 298 330 318 Q510 336 690 306 Q810 292 940 314" fill="none" stroke="#9E8654" stroke-opacity="0.52" stroke-width="1.3"/>
-    </svg>`,
-    tier2: `<svg viewBox="0 0 900 400" preserveAspectRatio="xMidYMax slice" xmlns="http://www.w3.org/2000/svg">
-      <defs><linearGradient id="ck4_s_t2" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#F4E69E"/><stop offset="100%" stop-color="#E4D282"/></linearGradient></defs>
-      <path d="M-40 336 Q180 322 360 340 Q560 356 740 330 Q840 318 940 334 L940 348 L-40 348 Z" fill="#9E803C" fill-opacity="0.18"/>
-      <path d="M-40 420 L-40 340 Q180 326 360 344 Q560 360 740 334 Q840 322 940 338 L940 420 Z" fill="url(#ck4_s_t2)"/>
-      <path d="M-40 340 Q180 326 360 344 Q560 360 740 334 Q840 322 940 338" fill="none" stroke="#8C7448" stroke-opacity="0.56" stroke-width="1.3"/>
-    </svg>`,
-    heroL: `<svg viewBox="0 0 185 158" xmlns="http://www.w3.org/2000/svg">
-      <ellipse cx="88" cy="144" rx="64" ry="8" fill="#A68A42" fill-opacity="0.26"/>
-      <rect x="40" y="108" width="10" height="34" rx="2" fill="#B57B48" stroke="#5A3E2A" stroke-width="1.6"/>
-      <rect x="126" y="108" width="10" height="34" rx="2" fill="#B57B48" stroke="#5A3E2A" stroke-width="1.6"/>
-      <rect x="24" y="98" width="128" height="13" rx="5" fill="#D49A62" stroke="#5A3E2A" stroke-width="1.8"/>
-      <ellipse cx="88" cy="98" rx="46" ry="9" fill="#FFFDF7" stroke="#5A3E2A" stroke-width="1.6"/>
-      <rect x="52" y="80" width="72" height="15" rx="7" fill="#F2BE68" stroke="#5A3E2A" stroke-width="1.6"/>
-      <rect x="54" y="67" width="68" height="15" rx="7" fill="#F6C876" stroke="#5A3E2A" stroke-width="1.6"/>
-      <rect x="56" y="54" width="64" height="15" rx="7" fill="#FAD286" stroke="#5A3E2A" stroke-width="1.6"/>
-      <path d="M62 56 Q88 51 114 56 Q118 70 112 74 Q107 76 105 66 Q98 78 92 76 Q87 74 86 64 Q78 80 72 76 Q66 72 66 64 Q60 68 62 56 Z" fill="#C9701E" fill-opacity="0.90" stroke="#5A3E2A" stroke-width="1.2"/>
-      <rect x="78" y="46" width="20" height="11" rx="2.5" fill="#FFF19A" stroke="#5A3E2A" stroke-width="1.5"/>
-    </svg>`,
-    heroR: `<svg viewBox="0 0 212 178" xmlns="http://www.w3.org/2000/svg">
-      <ellipse cx="116" cy="162" rx="82" ry="10" fill="#A68A42" fill-opacity="0.28"/>
-      <path d="M38 160 L58 66 Q64 48 116 48 Q168 48 174 66 L194 160 Q116 170 38 160 Z" fill="#F8D268" stroke="#5A3E2A" stroke-width="1.9"/>
-      <path d="M58 66 Q72 54 96 54 L84 158 Q60 158 46 156 Z" fill="#FFE89C" fill-opacity="0.52"/>
-      <path d="M150 56 Q168 58 174 66 L192 158 Q174 161 156 161 Z" fill="#E0AE38" fill-opacity="0.45"/>
-      <path d="M56 78 L60 62 Q66 46 116 46 Q166 46 172 62 L176 78 Q162 86 152 74 Q140 90 128 76 Q114 92 100 76 Q86 88 76 74 Q66 84 56 78 Z" fill="#8B451E" stroke="#4A2410" stroke-width="1.7"/>
-      <ellipse cx="94" cy="58" rx="18" ry="5" fill="#FFF6D6" fill-opacity="0.42"/>
-      <path d="M98 48 Q104 38 116 40 Q128 38 134 48 Q116 52 98 48 Z" fill="#FFFDF6" stroke="#5A3E2A" stroke-width="1.4"/>
-      <path d="M116 39 Q122 22 135 18" fill="none" stroke="#5A3E2A" stroke-width="1.6" stroke-linecap="round"/>
-      <circle cx="116" cy="36" r="9.5" fill="#E85A68" stroke="#5A3E2A" stroke-width="1.6"/>
-      <circle cx="113" cy="33" r="2.6" fill="#FFE6EA"/>
-    </svg>`,
-    tier4: `<svg viewBox="0 0 900 400" preserveAspectRatio="xMidYMax slice" xmlns="http://www.w3.org/2000/svg">
-      <path d="M-40 420 L-40 384 Q150 394 320 388 Q510 382 700 392 Q820 395 940 382 L940 420 Z" fill="#D6C272"/>
-      <path d="M-40 384 Q150 394 320 388 Q510 382 700 392 Q820 395 940 382" fill="none" stroke="#8C7442" stroke-opacity="0.52" stroke-width="1.2"/>
-    </svg>`,
+    url: "./chiikawa-bg-sand.webp?v=146",
+    posMob: [0.48, 0.50],
+    posPc:  [0.48, 0.62],
+    aspect: 4 / 3,
   },
-
   ice: {
-    tier1: `<svg viewBox="0 0 900 400" preserveAspectRatio="xMidYMax slice" xmlns="http://www.w3.org/2000/svg">
-      <defs><linearGradient id="ck4_i_t1" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#D4E6C2"/><stop offset="100%" stop-color="#BBD5A6"/></linearGradient></defs>
-      <path d="M-40 420 L-40 326 Q140 302 310 322 Q480 340 660 306 Q800 286 940 314 L940 420 Z" fill="url(#ck4_i_t1)"/>
-      <path d="M-40 326 Q140 302 310 322 Q480 340 660 306 Q800 286 940 314" fill="none" stroke="#7A8E74" stroke-opacity="0.52" stroke-width="1.3"/>
-    </svg>`,
-    tier2: `<svg viewBox="0 0 900 400" preserveAspectRatio="xMidYMax slice" xmlns="http://www.w3.org/2000/svg">
-      <defs><linearGradient id="ck4_i_t2" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#DCE9C2"/><stop offset="100%" stop-color="#C1D8A4"/></linearGradient></defs>
-      <path d="M-40 420 L-40 342 Q170 326 350 344 Q540 356 730 330 Q830 316 940 334 L940 420 Z" fill="url(#ck4_i_t2)"/>
-      <path d="M-40 342 Q170 326 350 344 Q540 356 730 330 Q830 316 940 334" fill="none" stroke="#6E8268" stroke-opacity="0.56" stroke-width="1.3"/>
-      <!-- Smooth curved stream starting flush from horizon ridge (no pointy beak!) + arched wooden bridge -->
-      <path d="M446 349 Q492 363 482 380 Q468 396 410 412 L326 412 Q398 394 428 377 Q446 364 438 349 Z" fill="#AEE0F6" stroke="#72A4C4" stroke-opacity="0.62" stroke-width="1.2"/>
-      <path d="M448 369 Q462 373 454 380 M388 396 Q410 394 420 402" fill="none" stroke="#FFFFFF" stroke-opacity="0.85" stroke-width="1.5" stroke-linecap="round"/>
-      <g transform="translate(402, 344)">
-        <path d="M0 30 Q46 8 92 30 L86 40 Q46 21 6 40 Z" fill="#C9986A" stroke="#5A4236" stroke-width="1.6"/>
-        <path d="M6 19 Q46 -1 86 19" fill="none" stroke="#5A4236" stroke-width="1.8" stroke-linecap="round"/>
-        <path d="M16 26 V14 M46 16 V6 M76 26 V14" stroke="#5A4236" stroke-width="1.6"/>
-      </g>
-    </svg>`,
-    heroL: `<svg viewBox="0 0 190 198" xmlns="http://www.w3.org/2000/svg">
-      <ellipse cx="86" cy="182" rx="54" ry="8" fill="#748D64" fill-opacity="0.24"/>
-      <path d="M74 182 Q78 136 73 102 L94 102 Q90 136 96 182 Z" fill="#8E6854" stroke="#523C34" stroke-width="1.7"/>
-      <path d="M36 92 Q24 58 58 46 Q74 22 110 34 Q146 38 148 74 Q158 104 128 114 Q96 122 62 114 Q34 110 36 92 Z" fill="#F9B8CE" stroke="#684A4E" stroke-width="1.7"/>
-      <path d="M44 82 Q40 56 68 48 Q84 30 112 42 Q138 46 138 72 Q122 68 94 74 Q66 72 44 82 Z" fill="#FFDCE8" fill-opacity="0.72"/>
-      <circle cx="62" cy="68" r="14" fill="#FFF0F5" fill-opacity="0.58"/>
-      <circle cx="110" cy="62" r="16" fill="#FFF0F5" fill-opacity="0.52"/>
-    </svg>`,
-    heroR: `<svg viewBox="0 0 156 130" xmlns="http://www.w3.org/2000/svg">
-      <ellipse cx="92" cy="116" rx="44" ry="7" fill="#6F865E" fill-opacity="0.24"/>
-      <path d="M48 116 Q46 74 82 68 Q120 64 132 98 Q134 116 118 118 L58 118 Z" fill="#CFD9DF" stroke="#5A666E" stroke-width="1.7"/>
-      <path d="M60 86 Q78 73 102 78" fill="none" stroke="#FFFFFF" stroke-opacity="0.70" stroke-width="2.2" stroke-linecap="round"/>
-      <path d="M26 118 Q30 100 46 104 Q56 96 66 118 Z" fill="#A6C886" stroke="#5E7054" stroke-width="1.3"/>
-      <circle cx="38" cy="110" r="3" fill="#FFD4E2"/><circle cx="52" cy="112" r="2.6" fill="#FFFDF7"/>
-    </svg>`,
-    tier4: `<svg viewBox="0 0 900 400" preserveAspectRatio="xMidYMax slice" xmlns="http://www.w3.org/2000/svg">
-      <path d="M-40 420 L-40 384 Q150 394 320 388 Q510 382 700 392 Q820 395 940 382 L940 420 Z" fill="#B2CC94"/>
-      <path d="M-40 384 Q150 394 320 388 Q510 382 700 392 Q820 395 940 382" fill="none" stroke="#687C5C" stroke-opacity="0.50" stroke-width="1.2"/>
-    </svg>`,
+    url: "./chiikawa-bg-ice.webp?v=146",
+    posMob: [0.48, 0.50],
+    posPc:  [0.48, 0.62],
+    aspect: 4 / 3,
   },
 };
 
-const CK4_GL_VERT = `
-attribute vec2 a_pos;
-varying vec2 v_uv;
-void main() {
-  v_uv = a_pos * 0.5 + 0.5;
-  gl_Position = vec4(a_pos, 0.0, 1.0);
-}`;
-
-const CK4_GL_FRAG = `
-precision mediump float;
-varying vec2 v_uv;
-uniform float u_time;
-uniform vec2 u_res;
-uniform vec2 u_pan;
-uniform float u_mode; // 0=dark(Hachiware), 1=light(Chiikawa), 2=sand(Usagi), 3=ice(Momonga)
-
-float hash21(vec2 p) {
-  p = fract(p * vec2(123.34, 456.21));
-  p += dot(p, p + 45.32);
-  return fract(p.x * p.y);
-}
-
-float vnoise(vec2 p) {
-  vec2 i = floor(p);
-  vec2 f = fract(p);
-  vec2 u = f * f * (3.0 - 2.0 * f);
-  return mix(
-    mix(hash21(i), hash21(i + vec2(1.0, 0.0)), u.x),
-    mix(hash21(i + vec2(0.0, 1.0)), hash21(i + vec2(1.0, 1.0)), u.x),
-    u.y
-  );
-}
-
-float fbm(vec2 p) {
-  float v = 0.0;
-  float a = 0.52;
-  mat2 m = mat2(0.80, -0.60, 0.60, 0.80);
-  for (int i = 0; i < 4; i++) {
-    v += a * vnoise(p);
-    p = m * p * 2.04 + vec2(13.1, 7.7);
-    a *= 0.48;
-  }
-  return v;
-}
-
-void main() {
-  vec2 uv = v_uv;
-  float aspect = u_res.x / max(1.0, u_res.y);
-  vec2 p = vec2((uv.x - 0.5) * aspect, uv.y);
-
-  // Subtle parallax UV for clouds & stars
-  vec2 cUv = vec2(p.x * 1.45 + u_time * 0.018 + u_pan.x * 0.06, uv.y * 2.4 + u_pan.y * 0.03);
-  float n1 = fbm(cUv);
-  float n2 = fbm(cUv * 1.9 - vec2(u_time * 0.011, 0.0));
-  float cloud = smoothstep(0.46, 0.78, n1 * 0.68 + n2 * 0.32);
-  float cloudMask = smoothstep(0.24, 0.54, uv.y) * smoothstep(0.98, 0.72, uv.y);
-
-  vec3 col = vec3(0.0);
-
-  if (u_mode < 0.5) {
-    // 0: HACHIWARE — Deep Moonlit Night Sky + Crisp SDF Crescent Moon + Twinkling Stars + Soft Cave Hearth Spill
-    vec3 topC = vec3(0.031, 0.059, 0.114);
-    vec3 midC = vec3(0.068, 0.125, 0.224);
-    vec3 horC = vec3(0.135, 0.228, 0.365);
-    col = mix(horC, midC, smoothstep(0.15, 0.58, uv.y));
-    col = mix(col, topC, smoothstep(0.55, 0.98, uv.y));
-
-    // Drifting moonlit clouds
-    vec3 cloudCol = mix(vec3(0.16, 0.26, 0.41), vec3(0.29, 0.43, 0.62), smoothstep(0.45, 0.85, uv.x));
-    col = mix(col, cloudCol, cloud * cloudMask * 0.36);
-
-    // Crisp multi-layer twinkling stars (upper 65% of sky)
-    if (uv.y > 0.32) {
-      vec2 sg = vec2(p.x * 16.0 + u_pan.x * 0.18, uv.y * 16.0 + u_pan.y * 0.09);
-      vec2 sid = floor(sg);
-      vec2 sf = fract(sg) - 0.5;
-      float r = hash21(sid);
-      if (r > 0.74) {
-        vec2 off = (vec2(hash21(sid + 11.3), hash21(sid + 27.9)) - 0.5) * 0.62;
-        float d = length(sf - off);
-        float tw = 0.62 + 0.38 * sin(u_time * (1.8 + r * 3.0) + r * 28.0);
-        float star = smoothstep(0.068, 0.012, d) * tw * smoothstep(0.32, 0.48, uv.y);
-        vec3 sCol = r > 0.90 ? vec3(1.0, 0.95, 0.78) : vec3(0.86, 0.94, 1.0);
-        col += sCol * star * 0.95;
-      }
-    }
-
-    // Crisp SDF Crescent Moon at top-right (independent of aspect ratio!)
-    vec2 mCenter = vec2(aspect * 0.31 + u_pan.x * 0.014, 0.82 + u_pan.y * 0.010);
-    vec2 mp = p - mCenter;
-    float md = length(mp);
-    // Atmospheric moonlight halo
-    col += vec3(0.98, 0.92, 0.72) * exp(-md * 7.5) * 0.24;
-    col += vec3(0.44, 0.66, 0.95) * exp(-md * 2.8) * 0.14;
-    // Exact sharp crescent SDF
-    float moonR = 0.064;
-    float dOuter = length(mp) - moonR;
-    float dInner = length(mp - vec2(0.025, 0.016)) - moonR * 0.88;
-    float crescent = smoothstep(0.004, -0.003, max(dOuter, -dInner));
-    vec3 moonFill = mix(vec3(0.99, 0.93, 0.72), vec3(1.0, 0.98, 0.88), smoothstep(-0.04, 0.04, mp.y));
-    col = mix(col, moonFill, crescent);
-
-    // Subtle warm hearth aura radiating behind Hachiware's cave bottom-left
-    vec2 hearthPos = vec2(-aspect * 0.34, 0.18);
-    float hd = length(p - hearthPos);
-    float pulse = 0.88 + 0.12 * sin(u_time * 1.7);
-    col += vec3(0.95, 0.66, 0.30) * exp(-hd * 3.8) * 0.20 * pulse;
-
-  } else if (u_mode < 1.5) {
-    // 1: CHIIKAWA — Crisp Pastel Morning Sky + Soft Drifting Clouds
-    vec3 topC = vec3(0.71, 0.87, 0.94);
-    vec3 midC = vec3(0.83, 0.93, 0.97);
-    vec3 horC = vec3(0.95, 0.98, 0.96);
-    col = mix(horC, midC, smoothstep(0.18, 0.60, uv.y));
-    col = mix(col, topC, smoothstep(0.55, 0.98, uv.y));
-    vec2 sunP = vec2(-aspect * 0.30, 0.84);
-    col += vec3(1.0, 0.97, 0.86) * exp(-length(p - sunP) * 3.2) * 0.24;
-    col = mix(col, vec3(1.0, 0.995, 0.98), cloud * cloudMask * 0.56);
-
-  } else if (u_mode < 2.5) {
-    // 2: USAGI — Warm Honey-Butter Afternoon Sky
-    vec3 topC = vec3(0.98, 0.91, 0.72);
-    vec3 midC = vec3(0.99, 0.95, 0.83);
-    vec3 horC = vec3(0.99, 0.97, 0.90);
-    col = mix(horC, midC, smoothstep(0.18, 0.62, uv.y));
-    col = mix(col, topC, smoothstep(0.55, 0.98, uv.y));
-    vec2 sunP = vec2(aspect * 0.29, 0.83);
-    col += vec3(1.0, 0.95, 0.72) * exp(-length(p - sunP) * 3.0) * 0.28;
-    col = mix(col, vec3(1.0, 0.99, 0.94), cloud * cloudMask * 0.48);
-
-  } else {
-    // 3: MOMONGA — Crisp Spring-Winter Sakura Sky
-    vec3 topC = vec3(0.75, 0.88, 0.94);
-    vec3 midC = vec3(0.86, 0.94, 0.98);
-    vec3 horC = vec3(0.95, 0.98, 0.99);
-    col = mix(horC, midC, smoothstep(0.18, 0.62, uv.y));
-    col = mix(col, topC, smoothstep(0.55, 0.98, uv.y));
-    vec2 sunP = vec2(0.0, 0.86);
-    col += vec3(1.0, 0.96, 0.98) * exp(-length(p - sunP) * 2.8) * 0.22;
-    col = mix(col, vec3(1.0, 0.99, 1.0), cloud * cloudMask * 0.52);
-  }
-
-  gl_FragColor = vec4(col, 1.0);
-}`;
-
-const _ck4State = {
+const _ckArtState = {
   root: null,
-  glCanvas: null,
-  gl: null,
-  prog: null,
-  uTime: null,
-  uRes: null,
-  uPan: null,
-  uMode: null,
-  svgWrap: null,
-  sheenEl: null,
-  els: null,
+  imgEl: null,
+  fxCanvas: null,
+  fxCtx: null,
   themeKey: "",
   active: false,
   clock: 0,
-  glAccum: 0,
-  smPanX: 0,
-  smPanY: 0,
-  lastCssX: 999,
-  lastCssY: 999,
-  glFailed: false,
+  accum: 0,
+  w: 0,
+  h: 0,
+  dpr: 1,
+  posX: 0.5,
+  posY: 0.5,
+  particles: null,
+  drawnOnce: false,
 };
 
 function _ck4ResolveThemeKey(themeId) {
@@ -5199,79 +4848,577 @@ function _ck4ResolveThemeKey(themeId) {
   return "light";
 }
 
-function _ck4InitWebGL(canvas) {
-  if (!canvas) return false;
-  try {
-    const gl = canvas.getContext("webgl", { alpha: false, antialias: false, depth: false, stencil: false, preserveDrawingBuffer: false, powerPreference: "low-power" })
-      || canvas.getContext("experimental-webgl", { alpha: false, antialias: false, depth: false, stencil: false });
-    if (!gl) return false;
-    const compile = (type, src) => {
-      const sh = gl.createShader(type);
-      gl.shaderSource(sh, src);
-      gl.compileShader(sh);
-      if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) {
-        gl.deleteShader(sh);
-        return null;
-      }
-      return sh;
-    };
-    const vs = compile(gl.VERTEX_SHADER, CK4_GL_VERT);
-    const fs = compile(gl.FRAGMENT_SHADER, CK4_GL_FRAG);
-    if (!vs || !fs) return false;
-    const prog = gl.createProgram();
-    gl.attachShader(prog, vs);
-    gl.attachShader(prog, fs);
-    gl.linkProgram(prog);
-    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return false;
-    const buf = gl.createBuffer();
-    gl.bindBuffer(gl.ARRAY_BUFFER, buf);
-    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, -1, 1, 1, -1, 1, 1]), gl.STATIC_DRAW);
-    const aPos = gl.getAttribLocation(prog, "a_pos");
-    gl.useProgram(prog);
-    gl.enableVertexAttribArray(aPos);
-    gl.vertexAttribPointer(aPos, 2, gl.FLOAT, false, 0, 0);
-    _ck4State.gl = gl;
-    _ck4State.prog = prog;
-    _ck4State.uTime = gl.getUniformLocation(prog, "u_time");
-    _ck4State.uRes = gl.getUniformLocation(prog, "u_res");
-    _ck4State.uPan = gl.getUniformLocation(prog, "u_pan");
-    _ck4State.uMode = gl.getUniformLocation(prog, "u_mode");
-    return true;
-  } catch {
-    return false;
+function _ckArtInitParticles(themeKey) {
+  const list = [];
+  if (themeKey === "dark") {
+    // 16 glowing fireflies over right meadow & bushes + 10 rising campfire embers
+    for (let i = 0; i < 16; i++) {
+      list.push({
+        kind: "firefly",
+        x: 0.52 + Math.random() * 0.45,
+        y: 0.48 + Math.random() * 0.44,
+        phase: Math.random() * Math.PI * 2,
+        freq: 1.4 + Math.random() * 1.9,
+        vx: (Math.random() - 0.5) * 0.014,
+        vy: (Math.random() - 0.5) * 0.010,
+        r: 1.6 + Math.random() * 1.5,
+      });
+    }
+    for (let i = 0; i < 10; i++) {
+      list.push({
+        kind: "ember",
+        t: Math.random(),
+        spread: (Math.random() - 0.5) * 0.05,
+        speed: 0.24 + Math.random() * 0.28,
+        sway: Math.random() * Math.PI * 2,
+        r: 1.1 + Math.random() * 1.1,
+      });
+    }
+  } else if (themeKey === "sand") {
+    // 14 campfire embers + 16 sunlit dandelion fluff & warm pollen motes
+    for (let i = 0; i < 14; i++) {
+      list.push({
+        kind: "ember",
+        t: Math.random(),
+        spread: (Math.random() - 0.5) * 0.06,
+        speed: 0.26 + Math.random() * 0.30,
+        sway: Math.random() * Math.PI * 2,
+        r: 1.2 + Math.random() * 1.3,
+      });
+    }
+    for (let i = 0; i < 16; i++) {
+      list.push({
+        kind: "mote",
+        x: Math.random(),
+        y: 0.06 + Math.random() * 0.84,
+        vx: 0.012 + Math.random() * 0.018,
+        vy: -0.004 + Math.random() * 0.008,
+        phase: Math.random() * Math.PI * 2,
+        freq: 1.1 + Math.random() * 1.8,
+        r: 1.4 + Math.random() * 1.8,
+        isFluff: i % 3 === 0,
+      });
+    }
+  } else if (themeKey === "ice") {
+    // 18 drifting dandelion fluff & pearlescent blue fairy sparkles
+    for (let i = 0; i < 18; i++) {
+      list.push({
+        kind: "iceMote",
+        x: Math.random(),
+        y: 0.08 + Math.random() * 0.82,
+        vx: 0.008 + Math.random() * 0.014,
+        vy: -0.005 + Math.random() * 0.010,
+        phase: Math.random() * Math.PI * 2,
+        freq: 1.3 + Math.random() * 1.9,
+        r: 1.3 + Math.random() * 1.6,
+        isFluff: i % 3 === 0,
+      });
+    }
+  } else {
+    // Chiikawa light: 14 soft falling sakura petals + 18 warm golden sun motes
+    for (let i = 0; i < 14; i++) {
+      list.push({
+        kind: "petal",
+        x: Math.random(),
+        y: Math.random(),
+        vx: -0.014 - Math.random() * 0.014,
+        vy: 0.022 + Math.random() * 0.018,
+        rot: Math.random() * Math.PI * 2,
+        vrot: (Math.random() - 0.5) * 2.2,
+        phase: Math.random() * Math.PI * 2,
+        sz: 3.0 + Math.random() * 2.2,
+      });
+    }
+    for (let i = 0; i < 18; i++) {
+      list.push({
+        kind: "sunMote",
+        x: 0.10 + Math.random() * 0.84,
+        y: 0.05 + Math.random() * 0.78,
+        phase: Math.random() * Math.PI * 2,
+        freq: 1.2 + Math.random() * 1.8,
+        vx: (Math.random() - 0.5) * 0.008,
+        vy: -0.006 - Math.random() * 0.008,
+        r: 1.3 + Math.random() * 1.9,
+      });
+    }
   }
+  return list;
 }
 
-function _ck4RenderGlFrame(forceResize = false) {
-  const cvs = _ck4State.glCanvas;
-  if (!cvs || !cvs.isConnected) return;
-  const cw = Math.max(120, Math.round(cvs.clientWidth || 320));
-  const ch = Math.max(120, Math.round(cvs.clientHeight || 376));
+function _ckArtSyncLayout(force = false) {
+  const root = _ckArtState.root;
+  const cvs = _ckArtState.fxCanvas;
+  const img = _ckArtState.imgEl;
+  if (!root || !cvs || !root.isConnected) return false;
+  const cw = Math.max(120, Math.round(root.clientWidth || 320));
+  const ch = Math.max(120, Math.round(root.clientHeight || 376));
   const dpr = Math.min(2, window.devicePixelRatio || 1.5);
-  const pw = Math.round(cw * dpr);
-  const ph = Math.round(ch * dpr);
-  if (forceResize || cvs.width !== pw || cvs.height !== ph) {
-    cvs.width = pw;
-    cvs.height = ph;
+  const sc = CK_ART_SCENES[_ckArtState.themeKey] || CK_ART_SCENES.light;
+  const isWide = (cw / ch) >= 1.25;
+  const pos = isWide ? sc.posPc : sc.posMob;
+  _ckArtState.posX = pos[0];
+  _ckArtState.posY = pos[1];
+  if (img) {
+    const posStr = `${Math.round(pos[0] * 100)}% ${Math.round(pos[1] * 100)}%`;
+    if (img.style.objectPosition !== posStr) img.style.objectPosition = posStr;
   }
-  const gl = _ck4State.gl;
-  if (gl && _ck4State.prog) {
-    const modeVal = _ck4State.themeKey === "dark" ? 0.0 : _ck4State.themeKey === "light" ? 1.0 : _ck4State.themeKey === "sand" ? 2.0 : 3.0;
-    gl.viewport(0, 0, pw, ph);
-    gl.useProgram(_ck4State.prog);
-    gl.uniform1f(_ck4State.uTime, _ck4State.clock);
-    gl.uniform2f(_ck4State.uRes, pw, ph);
-    gl.uniform2f(_ck4State.uPan, _ck4State.smPanX, _ck4State.smPanY);
-    gl.uniform1f(_ck4State.uMode, modeVal);
-    gl.drawArrays(gl.TRIANGLES, 0, 6);
+  if (force || _ckArtState.w !== cw || _ckArtState.h !== ch || _ckArtState.dpr !== dpr || cvs.width !== Math.round(cw * dpr)) {
+    _ckArtState.w = cw;
+    _ckArtState.h = ch;
+    _ckArtState.dpr = dpr;
+    cvs.width = Math.round(cw * dpr);
+    cvs.height = Math.round(ch * dpr);
   }
+  return true;
+}
+
+function _ckArtDrawGlow(ctx, x, y, r, stops, comp = "screen") {
+  if (r <= 1) return;
+  ctx.save();
+  ctx.globalCompositeOperation = comp;
+  const g = ctx.createRadialGradient(x, y, 0.5, x, y, r);
+  for (let i = 0; i < stops.length; i++) g.addColorStop(stops[i][0], stops[i][1]);
+  ctx.fillStyle = g;
+  ctx.beginPath();
+  ctx.arc(x, y, r, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+}
+
+function _ckArtDrawStarSparkle(ctx, x, y, sz, alpha, col = "#FFFDF0") {
+  if (alpha <= 0.03 || sz <= 0.5) return;
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.globalAlpha = Math.min(1, alpha);
+  ctx.globalCompositeOperation = "screen";
+  const g = ctx.createRadialGradient(0, 0, 0.2, 0, 0, sz * 1.45);
+  g.addColorStop(0, "rgba(255,255,255,0.92)");
+  g.addColorStop(0.45, "rgba(255,238,176,0.34)");
+  g.addColorStop(1, "rgba(255,238,176,0)");
+  ctx.fillStyle = g;
+  ctx.beginPath();
+  ctx.arc(0, 0, sz * 1.45, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.fillStyle = col;
+  ctx.beginPath();
+  const inner = sz * 0.16;
+  ctx.moveTo(0, -sz);
+  ctx.quadraticCurveTo(inner, -inner, sz, 0);
+  ctx.quadraticCurveTo(inner, inner, 0, sz);
+  ctx.quadraticCurveTo(-inner, inner, -sz, 0);
+  ctx.quadraticCurveTo(-inner, -inner, 0, -sz);
+  ctx.closePath();
+  ctx.fill();
+  ctx.restore();
+}
+
+function _ckArtDrawSunbeam(ctx, x0, y0, x1, y1, wTop, wBot, colTop, colMid, alpha) {
+  if (alpha <= 0.01) return;
+  const dx = x1 - x0;
+  const dy = y1 - y0;
+  const len = Math.hypot(dx, dy) || 1;
+  const nx = -dy / len;
+  const ny = dx / len;
+  ctx.save();
+  ctx.globalCompositeOperation = "screen";
+  ctx.globalAlpha = alpha;
+  const g = ctx.createLinearGradient(x0, y0, x1, y1);
+  g.addColorStop(0, colTop);
+  g.addColorStop(0.42, colMid);
+  g.addColorStop(1, "rgba(255,255,255,0)");
+  ctx.fillStyle = g;
+  ctx.beginPath();
+  ctx.moveTo(x0 - nx * wTop, y0 - ny * wTop);
+  ctx.lineTo(x0 + nx * wTop, y0 + ny * wTop);
+  ctx.lineTo(x1 + nx * wBot, y1 + ny * wBot);
+  ctx.lineTo(x1 - nx * wBot, y1 - ny * wBot);
+  ctx.closePath();
+  ctx.fill();
+  ctx.restore();
+}
+
+function _ckArtDrawSteam(ctx, x, y, unit, t, count, colRgb, alphaMul = 1) {
+  ctx.save();
+  ctx.lineCap = "round";
+  for (let i = 0; i < count; i++) {
+    const phase = ((t * 0.34 + i / count) % 1);
+    const fade = Math.sin(phase * Math.PI);
+    if (fade <= 0.04) continue;
+    const rise = phase * unit * 0.085;
+    const sway1 = Math.sin(t * 2.1 + i * 2.3) * unit * 0.012;
+    const sway2 = Math.cos(t * 1.7 + i * 1.9) * unit * 0.016;
+    const ox = (i - (count - 1) * 0.5) * unit * 0.014;
+    ctx.strokeStyle = `rgba(${colRgb}, ${(fade * 0.34 * alphaMul).toFixed(3)})`;
+    ctx.lineWidth = Math.max(1.4, unit * 0.0055 * (1 + phase * 0.9));
+    ctx.beginPath();
+    ctx.moveTo(x + ox, y - phase * unit * 0.01);
+    ctx.bezierCurveTo(
+      x + ox + sway1, y - rise * 0.4,
+      x + ox + sway2, y - rise * 0.78,
+      x + ox + sway1 * 0.6, y - rise
+    );
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
+function _ckArtRenderFrame(stepDt) {
+  const ctx = _ckArtState.fxCtx;
+  if (!ctx || !_ckArtSyncLayout(false)) return;
+  const w = _ckArtState.w;
+  const h = _ckArtState.h;
+  const t = _ckArtState.clock;
+  const key = _ckArtState.themeKey || "light";
+  const sc = CK_ART_SCENES[key] || CK_ART_SCENES.light;
+
+  ctx.setTransform(_ckArtState.dpr, 0, 0, _ckArtState.dpr, 0, 0);
+  ctx.clearRect(0, 0, w, h);
+
+  // Exact CSS object-fit: cover projection from normalized [0..1] artwork coordinates -> viewport px
+  const imgAspect = sc.aspect || (4 / 3);
+  const scale = Math.max(w / imgAspect, h);
+  const dispW = scale * imgAspect;
+  const dispH = scale;
+  const offX = (w - dispW) * _ckArtState.posX;
+  const offY = (h - dispH) * _ckArtState.posY;
+  const mx = (nx) => offX + nx * dispW;
+  const my = (ny) => offY + ny * dispH;
+  const u = dispH; // proportional radius unit
+
+  if (!_ckArtState.particles || _ckArtState.particles._theme !== key) {
+    _ckArtState.particles = _ckArtInitParticles(key);
+    _ckArtState.particles._theme = key;
+  }
+  const pts = _ckArtState.particles;
+
+  if (key === "dark") {
+    // =========================================================================
+    // HACHIWARE (ĐÊM) — 2 ĐÈN BÃO + LỬA TRẠI + TRĂNG SAO + KHÓI ẤM + ĐOM ĐÓM
+    // =========================================================================
+    const flk1 = 0.84 + 0.10 * Math.sin(t * 5.2) + 0.06 * Math.sin(t * 11.7 + 1.1);
+    const flk2 = 0.85 + 0.09 * Math.sin(t * 4.6 + 2.0) + 0.06 * Math.cos(t * 9.8);
+    const fireFlk = 0.78 + 0.13 * Math.sin(t * 8.4) + 0.09 * Math.sin(t * 17.3 + 0.7);
+    const moonPulse = 0.86 + 0.14 * Math.sin(t * 1.15);
+
+    // 1. Vầng trăng lưỡi liềm (0.8194, 0.1519) tỏa hào quang bạc-vàng
+    const moonX = mx(0.8194), moonY = my(0.1519);
+    _ckArtDrawGlow(ctx, moonX, moonY, u * 0.24 * moonPulse, [
+      [0, "rgba(255, 250, 214, 0.42)"],
+      [0.32, "rgba(255, 232, 158, 0.22)"],
+      [0.65, "rgba(130, 188, 255, 0.10)"],
+      [1, "rgba(130, 188, 255, 0)"],
+    ]);
+    // 5 ngôi sao sáng nhất bầu trời nhấp nháy lệch pha
+    [
+      [0.2773, 0.0770, 0.015, 0.0],
+      [0.5662, 0.1605, 0.016, 1.3],
+      [0.7110, 0.1093, 0.017, 2.5],
+      [0.6717, 0.2037, 0.013, 3.8],
+      [0.9126, 0.1425, 0.014, 5.1],
+    ].forEach(([sx, sy, szF, ph]) => {
+      const tw = 0.35 + 0.65 * Math.pow(0.5 + 0.5 * Math.sin(t * 2.4 + ph), 1.6);
+      _ckArtDrawStarSparkle(ctx, mx(sx), my(sy), u * szF * (0.75 + tw * 0.45), tw * 0.92, "#FFFDF2");
+    });
+
+    // 2. Ánh đèn bão treo vòm hang (0.3965, 0.4808) & đèn bão trên thùng gỗ (0.2234, 0.6113)
+    const hlX = mx(0.3965), hlY = my(0.4808);
+    _ckArtDrawGlow(ctx, hlX, hlY, u * 0.17 * flk1, [
+      [0, "rgba(255, 250, 206, 0.72)"],
+      [0.26, "rgba(255, 206, 94, 0.42)"],
+      [0.62, "rgba(245, 146, 46, 0.14)"],
+      [1, "rgba(245, 146, 46, 0)"],
+    ]);
+    const clX = mx(0.2234), clY = my(0.6113);
+    _ckArtDrawGlow(ctx, clX, clY, u * 0.18 * flk2, [
+      [0, "rgba(255, 250, 210, 0.76)"],
+      [0.26, "rgba(255, 202, 88, 0.44)"],
+      [0.64, "rgba(242, 138, 42, 0.15)"],
+      [1, "rgba(242, 138, 42, 0)"],
+    ]);
+
+    // 3. Ánh lửa trại bập bùng dưới ấm nước (0.3864, 0.7970) + hắt ấm vòm hang
+    const cfX = mx(0.3864), cfY = my(0.7970);
+    _ckArtDrawGlow(ctx, cfX, cfY, u * 0.24 * fireFlk, [
+      [0, "rgba(255, 246, 178, 0.78)"],
+      [0.22, "rgba(255, 162, 52, 0.48)"],
+      [0.54, "rgba(236, 94, 24, 0.20)"],
+      [1, "rgba(236, 94, 24, 0)"],
+    ]);
+    // Hơi nóng bốc nhẹ từ ấm nước (0.388, 0.705) & bát cơm (0.294, 0.815)
+    _ckArtDrawSteam(ctx, mx(0.386), my(0.708), u, t, 3, "255, 244, 224", 0.92);
+    _ckArtDrawSteam(ctx, mx(0.294), my(0.808), u, t + 1.4, 2, "255, 246, 232", 0.65);
+
+    // 4. Đom đóm phát sáng & tàn lửa bay lên
+    for (let i = 0; i < pts.length; i++) {
+      const p = pts[i];
+      if (p.kind === "firefly") {
+        p.x += (p.vx + Math.sin(t * 0.7 + p.phase) * 0.006) * stepDt;
+        p.y += (p.vy + Math.cos(t * 0.6 + p.phase) * 0.005) * stepDt;
+        if (p.x < 0.48) p.x = 0.96;
+        if (p.x > 0.98) p.x = 0.50;
+        if (p.y < 0.44) p.y = 0.90;
+        if (p.y > 0.94) p.y = 0.48;
+        const glow = Math.pow(0.5 + 0.5 * Math.sin(t * p.freq + p.phase), 1.7);
+        if (glow > 0.08) {
+          const fx = mx(p.x), fy = my(p.y);
+          _ckArtDrawGlow(ctx, fx, fy, p.r * 5.2, [
+            [0, `rgba(255, 255, 210, ${(glow * 0.95).toFixed(2)})`],
+            [0.35, `rgba(222, 248, 128, ${(glow * 0.55).toFixed(2)})`],
+            [1, "rgba(180, 236, 96, 0)"],
+          ]);
+        }
+      } else if (p.kind === "ember") {
+        p.t += p.speed * stepDt;
+        if (p.t > 1) { p.t -= 1; p.spread = (Math.random() - 0.5) * 0.05; }
+        const fade = Math.sin(p.t * Math.PI);
+        const ex = mx(0.3864 + p.spread + Math.sin(t * 3.8 + p.sway) * 0.012);
+        const ey = my(0.792 - p.t * 0.14);
+        _ckArtDrawGlow(ctx, ex, ey, p.r * 3.6, [
+          [0, `rgba(255, 244, 178, ${(fade * 0.95).toFixed(2)})`],
+          [0.45, `rgba(255, 134, 38, ${(fade * 0.65).toFixed(2)})`],
+          [1, "rgba(255, 100, 20, 0)"],
+        ]);
+      }
+    }
+  } else if (key === "sand") {
+    // =========================================================================
+    // USAGI (VÀNG) — NẮNG HOÀNG HÔN + LỬA TRẠI NƯỚNG KHOAI NGÔ + PUDDING GLINT
+    // =========================================================================
+    const sunSw = Math.sin(t * 0.45);
+    const fireFlk = 0.80 + 0.12 * Math.sin(t * 9.2) + 0.08 * Math.sin(t * 18.5 + 1.1);
+
+    // 1. 3 luồng nắng mật ong xiên từ góc trên phải qua tán cây & đồng cỏ
+    _ckArtDrawSunbeam(ctx, mx(0.78 + sunSw * 0.02), my(-0.02), mx(0.45), my(0.72), u * 0.08, u * 0.24, "rgba(255, 246, 198, 0.34)", "rgba(255, 224, 132, 0.14)", 0.85 + 0.15 * Math.sin(t * 0.9));
+    _ckArtDrawSunbeam(ctx, mx(0.62 - sunSw * 0.015), my(-0.02), mx(0.32), my(0.64), u * 0.06, u * 0.18, "rgba(255, 250, 214, 0.28)", "rgba(255, 228, 146, 0.12)", 0.78 + 0.22 * Math.cos(t * 0.75));
+    _ckArtDrawSunbeam(ctx, mx(0.92), my(0.02), mx(0.66), my(0.68), u * 0.07, u * 0.20, "rgba(255, 242, 186, 0.26)", "rgba(255, 216, 118, 0.10)", 0.75 + 0.25 * Math.sin(t * 0.6 + 1.4));
+
+    // 2. Lửa trại nướng bắp & khoai (0.3311, 0.7684) rực cháy + khói nhẹ
+    const cfX = mx(0.3311), cfY = my(0.7684);
+    _ckArtDrawGlow(ctx, cfX, cfY, u * 0.20 * fireFlk, [
+      [0, "rgba(255, 248, 178, 0.74)"],
+      [0.28, "rgba(255, 162, 48, 0.42)"],
+      [0.62, "rgba(242, 98, 22, 0.14)"],
+      [1, "rgba(242, 98, 22, 0)"],
+    ]);
+    _ckArtDrawSteam(ctx, mx(0.334), my(0.665), u, t, 3, "255, 246, 226", 0.78);
+
+    // 3. Lóe sáng nắng trên bánh Pudding (0.7381, 0.6372) & đầu gậy Sasumata vàng (0.1871, 0.4985)
+    const pudGlint = Math.pow(Math.max(0, Math.sin(t * 1.15)), 4);
+    _ckArtDrawStarSparkle(ctx, mx(0.7381), my(0.618), u * 0.024, pudGlint * 0.95, "#FFFDF2");
+    const sasGlint = Math.pow(Math.max(0, Math.sin(t * 0.95 + 2.4)), 4);
+    _ckArtDrawStarSparkle(ctx, mx(0.1871), my(0.478), u * 0.021, sasGlint * 0.90, "#FFF6C8");
+
+    // 4. Tàn lửa bay lên & hạt bồ công anh + bụi nắng vàng trôi ngang
+    for (let i = 0; i < pts.length; i++) {
+      const p = pts[i];
+      if (p.kind === "ember") {
+        p.t += p.speed * stepDt;
+        if (p.t > 1) { p.t -= 1; p.spread = (Math.random() - 0.5) * 0.06; }
+        const fade = Math.sin(p.t * Math.PI);
+        const ex = mx(0.3311 + p.spread + Math.sin(t * 4.2 + p.sway) * 0.014);
+        const ey = my(0.745 - p.t * 0.18);
+        _ckArtDrawGlow(ctx, ex, ey, p.r * 3.8, [
+          [0, `rgba(255, 246, 180, ${(fade * 0.95).toFixed(2)})`],
+          [0.45, `rgba(255, 138, 34, ${(fade * 0.62).toFixed(2)})`],
+          [1, "rgba(255, 110, 20, 0)"],
+        ]);
+      } else {
+        p.x += p.vx * stepDt;
+        p.y += (p.vy + Math.sin(t * p.freq + p.phase) * 0.008) * stepDt;
+        if (p.x > 1.04) p.x = -0.04;
+        if (p.y < 0.04) p.y = 0.88;
+        if (p.y > 0.92) p.y = 0.08;
+        const tw = 0.45 + 0.55 * Math.sin(t * p.freq + p.phase);
+        const px = mx(p.x), py = my(p.y);
+        if (p.isFluff) {
+          ctx.save();
+          ctx.globalAlpha = 0.62 * tw;
+          ctx.fillStyle = "#FFFDF6";
+          ctx.beginPath();
+          ctx.arc(px, py, p.r * 1.15, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        } else {
+          _ckArtDrawGlow(ctx, px, py, p.r * 4.4, [
+            [0, `rgba(255, 252, 224, ${(tw * 0.82).toFixed(2)})`],
+            [0.45, `rgba(255, 214, 102, ${(tw * 0.36).toFixed(2)})`],
+            [1, "rgba(255, 214, 102, 0)"],
+          ]);
+        }
+      }
+    }
+  } else if (key === "ice") {
+    // =========================================================================
+    // MOMONGA (TRẮNG XANH) — NẮNG RỪNG CỔ TÍCH + SUỐI LẤP LÁNH + GƯƠNG SOI + TRÀ
+    // =========================================================================
+    const sunSw = Math.sin(t * 0.42);
+
+    // 1. Luồng nắng xanh-trắng trong trẻo xuyên qua tán rừng xuống hốc cây & cầu gỗ
+    _ckArtDrawSunbeam(ctx, mx(0.68 + sunSw * 0.02), my(-0.02), mx(0.36), my(0.72), u * 0.08, u * 0.22, "rgba(244, 252, 255, 0.36)", "rgba(186, 232, 255, 0.14)", 0.86 + 0.14 * Math.sin(t * 0.85));
+    _ckArtDrawSunbeam(ctx, mx(0.84 - sunSw * 0.015), my(0.02), mx(0.62), my(0.68), u * 0.06, u * 0.17, "rgba(236, 250, 255, 0.30)", "rgba(170, 226, 255, 0.12)", 0.80 + 0.20 * Math.cos(t * 0.7));
+
+    // 2. Dòng suối pha lê lấp lánh trên cả 2 khúc (trên cầu & dưới cầu)
+    const waterPts = [
+      [0.605, 0.492, 0.022, 0.0], [0.642, 0.514, 0.026, 1.1], [0.676, 0.486, 0.018, 2.2],
+      [0.622, 0.532, 0.020, 3.4], [0.768, 0.596, 0.028, 0.6], [0.818, 0.614, 0.032, 1.8],
+      [0.865, 0.626, 0.030, 2.9], [0.916, 0.634, 0.026, 4.1], [0.842, 0.592, 0.022, 5.2],
+      [0.948, 0.648, 0.024, 1.5], [0.794, 0.638, 0.022, 3.7],
+    ];
+    ctx.save();
+    ctx.globalCompositeOperation = "screen";
+    ctx.lineCap = "round";
+    for (let i = 0; i < waterPts.length; i++) {
+      const [wx, wy, wlen, ph] = waterPts[i];
+      const tw = Math.pow(0.5 + 0.5 * Math.sin(t * 2.5 + ph), 2.0);
+      if (tw < 0.15) continue;
+      const px = mx(wx + Math.sin(t * 0.9 + ph) * 0.004);
+      const py = my(wy);
+      const halfL = u * wlen * (0.6 + tw * 0.5);
+      ctx.strokeStyle = `rgba(255, 255, 255, ${(tw * 0.88).toFixed(2)})`;
+      ctx.lineWidth = Math.max(1.2, u * 0.0038);
+      ctx.beginPath();
+      ctx.moveTo(px - halfL, py);
+      ctx.lineTo(px + halfL, py);
+      ctx.stroke();
+      if (tw > 0.72) {
+        _ckArtDrawStarSparkle(ctx, px, py, u * 0.014, (tw - 0.5) * 1.5, "#FFFFFF");
+      }
+    }
+    ctx.restore();
+
+    // 3. Ánh phản quang lấp lánh trên chiếc gương cầm tay (0.1919, 0.6655)
+    const mirX = mx(0.1919), mirY = my(0.6655);
+    const mirPulse = Math.pow(Math.max(0, Math.sin(t * 1.05 + 0.6)), 3);
+    _ckArtDrawGlow(ctx, mirX, mirY, u * 0.075, [
+      [0, `rgba(255, 255, 255, ${(0.22 + mirPulse * 0.42).toFixed(2)})`],
+      [0.5, `rgba(190, 234, 255, ${(0.10 + mirPulse * 0.22).toFixed(2)})`],
+      [1, "rgba(190, 234, 255, 0)"],
+    ]);
+    _ckArtDrawStarSparkle(ctx, mirX - u * 0.010, mirY - u * 0.018, u * 0.024, mirPulse * 0.95, "#FFFFFF");
+
+    // 4. Hơi trà nóng bốc nhẹ từ tách trà (0.542, 0.694) + lóe sáng pudding (0.615, 0.720)
+    _ckArtDrawSteam(ctx, mx(0.534), my(0.685), u, t, 2, "255, 255, 255", 0.78);
+    const pudGlint = Math.pow(Math.max(0, Math.sin(t * 1.2 + 2.1)), 4);
+    _ckArtDrawStarSparkle(ctx, mx(0.615), my(0.710), u * 0.020, pudGlint * 0.92, "#FFFDF4");
+
+    // 5. Hạt bồ công anh & bụi sao xanh pastel bay lơ lửng
+    for (let i = 0; i < pts.length; i++) {
+      const p = pts[i];
+      p.x += p.vx * stepDt;
+      p.y += (p.vy + Math.sin(t * p.freq + p.phase) * 0.007) * stepDt;
+      if (p.x > 1.04) p.x = -0.04;
+      if (p.y < 0.04) p.y = 0.88;
+      if (p.y > 0.92) p.y = 0.08;
+      const tw = 0.42 + 0.58 * Math.sin(t * p.freq + p.phase);
+      const px = mx(p.x), py = my(p.y);
+      if (p.isFluff) {
+        ctx.save();
+        ctx.globalAlpha = 0.68 * tw;
+        ctx.fillStyle = "#FFFFFF";
+        ctx.beginPath();
+        ctx.arc(px, py, p.r * 1.2, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      } else {
+        _ckArtDrawGlow(ctx, px, py, p.r * 4.2, [
+          [0, `rgba(255, 255, 255, ${(tw * 0.88).toFixed(2)})`],
+          [0.45, `rgba(156, 224, 255, ${(tw * 0.44).toFixed(2)})`],
+          [1, "rgba(156, 224, 255, 0)"],
+        ]);
+      }
+    }
+  } else {
+    // =========================================================================
+    // CHIIKAWA (SÁNG KEM HỒNG) — NẮNG SỚM + BÉ SAO HOSHI PHÁT SÁNG + CỬA SỔ + CÁNH HOA ĐÀO
+    // =========================================================================
+    const sunSw = Math.sin(t * 0.42);
+    const starPulse = 0.82 + 0.18 * Math.sin(t * 2.1);
+
+    // 1. Luồng nắng sớm đào-kem rực rỡ quét dịu từ góc trên phải xuống thung lũng nhà vòm
+    _ckArtDrawSunbeam(ctx, mx(0.66 + sunSw * 0.02), my(-0.02), mx(0.42), my(0.70), u * 0.09, u * 0.25, "rgba(255, 248, 214, 0.38)", "rgba(255, 224, 176, 0.15)", 0.88 + 0.12 * Math.sin(t * 0.85));
+    _ckArtDrawSunbeam(ctx, mx(0.54 - sunSw * 0.015), my(-0.02), mx(0.30), my(0.60), u * 0.06, u * 0.18, "rgba(255, 252, 224, 0.30)", "rgba(255, 230, 188, 0.12)", 0.80 + 0.20 * Math.cos(t * 0.72));
+
+    // 2. Bé Sao vàng (Hoshi-san) tại (0.843, 0.704) tỏa hào quang vàng rực rỡ + 3 tia sao nhấp nháy!
+    const stX = mx(0.843), stY = my(0.704);
+    _ckArtDrawGlow(ctx, stX, stY, u * 0.17 * starPulse, [
+      [0, "rgba(255, 252, 206, 0.68)"],
+      [0.32, "rgba(255, 222, 102, 0.36)"],
+      [0.68, "rgba(255, 198, 128, 0.12)"],
+      [1, "rgba(255, 198, 128, 0)"],
+    ]);
+    [
+      [-0.045, -0.025, 0.019, 0.0],
+      [0.046, -0.036, 0.017, 1.8],
+      [-0.056, 0.022, 0.014, 3.4],
+    ].forEach(([dx, dy, szF, ph]) => {
+      const tw = 0.30 + 0.70 * Math.pow(0.5 + 0.5 * Math.sin(t * 2.8 + ph), 1.6);
+      _ckArtDrawStarSparkle(ctx, stX + u * dx, stY + u * dy, u * szF, tw * 0.95, "#FFFDF0");
+    });
+
+    // 3. Ánh sáng ấm dịu qua cửa sổ vòm nhà chính (0.1874, 0.4905)
+    const winPulse = 0.78 + 0.22 * Math.sin(t * 1.45 + 0.8);
+    _ckArtDrawGlow(ctx, mx(0.1874), my(0.4905), u * 0.095 * winPulse, [
+      [0, "rgba(255, 246, 198, 0.46)"],
+      [0.45, "rgba(255, 218, 134, 0.20)"],
+      [1, "rgba(255, 218, 134, 0)"],
+    ]);
+
+    // 4. Lóe sáng nắng trên bánh pudding (0.7513, 0.766) & bình tưới hồng (0.2135, 0.805)
+    const pudG = Math.pow(Math.max(0, Math.sin(t * 1.1 + 0.5)), 4);
+    _ckArtDrawStarSparkle(ctx, mx(0.7513), my(0.760), u * 0.022, pudG * 0.92, "#FFFFFF");
+    const canG = Math.pow(Math.max(0, Math.sin(t * 0.95 + 2.9)), 4);
+    _ckArtDrawStarSparkle(ctx, mx(0.2135), my(0.802), u * 0.018, canG * 0.85, "#FFF6FA");
+
+    // 5. Cánh hoa anh đào hồng phấn rơi chậm + hạt nắng lấp lánh
+    for (let i = 0; i < pts.length; i++) {
+      const p = pts[i];
+      if (p.kind === "petal") {
+        p.x += (p.vx + Math.sin(t * 1.3 + p.phase) * 0.010) * stepDt;
+        p.y += p.vy * stepDt;
+        p.rot += p.vrot * stepDt;
+        if (p.y > 1.05) { p.y = -0.05; p.x = 0.1 + Math.random() * 0.95; }
+        if (p.x < -0.05) { p.x = 1.05; }
+        const px = mx(p.x), py = my(p.y);
+        ctx.save();
+        ctx.translate(px, py);
+        ctx.rotate(p.rot);
+        ctx.globalAlpha = 0.82;
+        ctx.fillStyle = "#FFC5D6";
+        ctx.strokeStyle = "rgba(182, 108, 126, 0.42)";
+        ctx.lineWidth = 0.65;
+        ctx.beginPath();
+        ctx.moveTo(0, -p.sz);
+        ctx.quadraticCurveTo(p.sz * 0.72, -p.sz * 0.15, 0, p.sz);
+        ctx.quadraticCurveTo(-p.sz * 0.72, -p.sz * 0.15, 0, -p.sz);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+      } else {
+        p.x += p.vx * stepDt;
+        p.y += p.vy * stepDt;
+        if (p.y < 0.04) p.y = 0.84;
+        if (p.x < 0.04) p.x = 0.96;
+        if (p.x > 0.96) p.x = 0.04;
+        const tw = 0.35 + 0.65 * Math.sin(t * p.freq + p.phase);
+        const px = mx(p.x), py = my(p.y);
+        _ckArtDrawGlow(ctx, px, py, p.r * 4.5, [
+          [0, `rgba(255, 255, 240, ${(tw * 0.86).toFixed(2)})`],
+          [0.42, `rgba(255, 218, 138, ${(tw * 0.38).toFixed(2)})`],
+          [1, "rgba(255, 218, 138, 0)"],
+        ]);
+      }
+    }
+  }
+  _ckArtState.drawnOnce = true;
 }
 
 function syncChiikawaCab4Layer(themeId, isChiikawaActive) {
   const root = document.getElementById("cabinetCk4Stage");
   const bgImg = document.getElementById("cabinetStaticBg");
   if (!root) return false;
-  _ck4State.active = Boolean(isChiikawaActive);
+  _ckArtState.active = Boolean(isChiikawaActive);
   if (!isChiikawaActive) {
     root.classList.remove("is-active");
     if (bgImg) bgImg.style.display = "";
@@ -5280,89 +5427,47 @@ function syncChiikawaCab4Layer(themeId, isChiikawaActive) {
   if (bgImg) bgImg.style.display = "none";
   root.classList.add("is-active");
 
-  if (_ck4State.root !== root || !root.firstElementChild) {
-    _ck4State.root = root;
-    _ck4State.gl = null;
-    _ck4State.prog = null;
-    _ck4State.themeKey = "";
-    _ck4State.lastCssX = 999;
-    _ck4State.lastCssY = 999;
+  if (_ckArtState.root !== root || !root.querySelector("#cabinetCkArtImg")) {
+    _ckArtState.root = root;
+    _ckArtState.themeKey = "";
+    _ckArtState.drawnOnce = false;
     root.innerHTML = `
-      <canvas class="ck4-gl" id="cabinetCkGlCanvas" aria-hidden="true"></canvas>
-      <div class="ck4-svg-wrap" id="cabinetCkSvgWrap">
-        <div class="ck4-layer ck4-tier1" data-ck4-l="t1"></div>
-        <div class="ck4-layer ck4-tier2" data-ck4-l="t2"></div>
-        <div class="ck4-hero ck4-heroL" data-ck4-l="hl"></div>
-        <div class="ck4-hero ck4-heroR" data-ck4-l="hr"></div>
-        <div class="ck4-layer ck4-tier4" data-ck4-l="t4"></div>
-      </div>
-      <div class="ck4-grain" aria-hidden="true"></div>
+      <img class="ck-art-img" id="cabinetCkArtImg" src="" alt="" decoding="async" />
+      <canvas class="ck-art-fx" id="cabinetCkArtFx" aria-hidden="true"></canvas>
       <div class="ck4-glass-sheen" id="cabinetCkGlassSheen" aria-hidden="true"></div>`;
-    _ck4State.glCanvas = root.querySelector("#cabinetCkGlCanvas");
-    _ck4State.svgWrap = root.querySelector("#cabinetCkSvgWrap");
-    _ck4State.sheenEl = root.querySelector("#cabinetCkGlassSheen");
-    _ck4State.els = {
-      t1: root.querySelector('[data-ck4-l="t1"]'),
-      t2: root.querySelector('[data-ck4-l="t2"]'),
-      hl: root.querySelector('[data-ck4-l="hl"]'),
-      hr: root.querySelector('[data-ck4-l="hr"]'),
-      t4: root.querySelector('[data-ck4-l="t4"]'),
-    };
-    _ck4State.glFailed = !_ck4InitWebGL(_ck4State.glCanvas);
-    if (_ck4State.glFailed && _ck4State.glCanvas) {
-      _ck4State.glCanvas.style.display = "none";
-    }
+    _ckArtState.imgEl = root.querySelector("#cabinetCkArtImg");
+    _ckArtState.fxCanvas = root.querySelector("#cabinetCkArtFx");
+    _ckArtState.fxCtx = _ckArtState.fxCanvas ? _ckArtState.fxCanvas.getContext("2d") : null;
   }
 
   const nextKey = _ck4ResolveThemeKey(themeId);
-  if (_ck4State.themeKey !== nextKey) {
-    _ck4State.themeKey = nextKey;
+  const sc = CK_ART_SCENES[nextKey] || CK_ART_SCENES.light;
+  if (_ckArtState.themeKey !== nextKey) {
+    _ckArtState.themeKey = nextKey;
+    _ckArtState.particles = null;
+    _ckArtState.drawnOnce = false;
     root.dataset.ckTheme = nextKey;
-    const sc = CK4_SVG_SCENES[nextKey] || CK4_SVG_SCENES.dark;
-    if (_ck4State.els) {
-      if (_ck4State.els.t1) _ck4State.els.t1.innerHTML = sc.tier1;
-      if (_ck4State.els.t2) _ck4State.els.t2.innerHTML = sc.tier2;
-      if (_ck4State.els.hl) _ck4State.els.hl.innerHTML = sc.heroL;
-      if (_ck4State.els.hr) _ck4State.els.hr.innerHTML = sc.heroR;
-      if (_ck4State.els.t4) _ck4State.els.t4.innerHTML = sc.tier4;
-    }
+    if (_ckArtState.imgEl) _ckArtState.imgEl.src = sc.url;
   }
-  _ck4RenderGlFrame(true);
+  _ckArtSyncLayout(true);
+  _ckArtRenderFrame(0.016);
   return true;
 }
 
-function updateChiikawaCab4Layer(dt, rotY, rotX, isOpen) {
-  if (!_ck4State.active || !_ck4State.root || !_ck4State.root.isConnected) return;
-  // Map continuous orbit angle smoothly into bounded parallax [-1, 1] via sin
-  const tgtX = Math.sin((Number(rotY) || 0) * 0.85);
-  const tgtY = Math.max(-1, Math.min(1, (Number(rotX) || 0) * 0.95));
-  const k = 1 - Math.exp(-8.5 * Math.min(0.05, Math.max(0.004, dt)));
-  _ck4State.smPanX += (tgtX - _ck4State.smPanX) * k;
-  _ck4State.smPanY += (tgtY - _ck4State.smPanY) * k;
-
-  const px = _ck4State.smPanX;
-  const py = _ck4State.smPanY;
-  const moved = Math.abs(px - _ck4State.lastCssX) > 0.003 || Math.abs(py - _ck4State.lastCssY) > 0.003;
-  if (moved && _ck4State.els) {
-    _ck4State.lastCssX = px;
-    _ck4State.lastCssY = py;
-    if (_ck4State.els.t1) _ck4State.els.t1.style.transform = `translate3d(${(-px * 4.5).toFixed(2)}px, ${(py * 1.4).toFixed(2)}px, 0)`;
-    if (_ck4State.els.t2) _ck4State.els.t2.style.transform = `translate3d(${(-px * 8.5).toFixed(2)}px, ${(py * 2.4).toFixed(2)}px, 0)`;
-    if (_ck4State.els.hl) _ck4State.els.hl.style.transform = `translate3d(${(-px * 12.0).toFixed(2)}px, ${(py * 3.0).toFixed(2)}px, 0)`;
-    if (_ck4State.els.hr) _ck4State.els.hr.style.transform = `translate3d(${(-px * 12.0).toFixed(2)}px, ${(py * 3.0).toFixed(2)}px, 0)`;
-    if (_ck4State.els.t4) _ck4State.els.t4.style.transform = `translate3d(${(-px * 15.0).toFixed(2)}px, ${(py * 3.6).toFixed(2)}px, 0)`;
-    if (_ck4State.sheenEl) _ck4State.sheenEl.style.transform = `translate3d(${(px * 22.0).toFixed(1)}px, 0, 0)`;
+function updateChiikawaCab4Layer(dt, _rotY, _rotX, isOpen) {
+  if (!_ckArtState.active || !_ckArtState.root || !_ckArtState.root.isConnected) return;
+  if (typeof isRichFx === "function" && !isRichFx()) {
+    if (!_ckArtState.drawnOnce) _ckArtRenderFrame(0.016);
+    return;
   }
-
-  // Throttle WebGL shader to ~30fps when open (silky smooth clouds/stars, ultra light battery on iOS Safari!)
-  if (isOpen && !_ck4State.glFailed) {
-    _ck4State.clock += dt;
-    _ck4State.glAccum += dt;
-    if (_ck4State.glAccum >= 0.032 || moved) {
-      _ck4State.glAccum = 0;
-      _ck4RenderGlFrame(false);
-    }
-  }
+  // Static background (0 parallax!). Full 60fps radiant lighting when cabinet open; gentle 15fps when closed.
+  const minStep = isOpen ? 0.016 : 0.065;
+  _ckArtState.accum += dt;
+  if (_ckArtState.accum < minStep && _ckArtState.drawnOnce) return;
+  const stepDt = Math.min(0.08, _ckArtState.accum || 0.016);
+  _ckArtState.accum = 0;
+  _ckArtState.clock += stepDt;
+  _ckArtRenderFrame(stepDt);
 }
 
 function refreshCabinetStaticBg() {
@@ -5390,4 +5495,4 @@ function refreshCabinetStaticBg() {
   img.style.opacity = "";
   img.src = buildCabinetStaticBgUrl(themeId, sw, sh, surfId);
 }
-/* tusach-cabinet-scenes-v145 */
+/* tusach-cabinet-scenes-v146 */

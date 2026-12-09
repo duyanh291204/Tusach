@@ -1268,7 +1268,8 @@ function updateAndDrawCabinetDust(dt) {
   if (isLotrCab) {
     drawLotrAtmosphereOverlay(ctx, cabDust.w, cabDust.h, baseKey);
   }
-  // Chiikawa: bầu trời/ánh đèn đã chuyển sang WebGL Shader (v145), chỉ giữ hạt bụi/đom đóm nhẹ ở canvas này
+  // Chiikawa v146: toàn bộ ánh sáng logic & hạt theo cảnh chạy thẳng trên #cabinetCkArtFx (không vẽ trùng ở đây!)
+  if (isChiikawaCab) return;
 
   const spriteKey = isSciFiCab ? `scifi_${baseKey}` : isWizardCab ? `wizard_${baseKey}` : isLotrCab ? `lotr_${baseKey}` : isChiikawaCab ? `chiikawa_${baseKey}` : baseKey;
   const spriteDot = getDustSprite(spriteKey, false);
@@ -5304,4 +5305,4 @@ async function openGiftItemForm(groupId, giftId = null) {
     });
   });
 }
-/* tusach-merch-v129 */
+/* tusach-merch-v146 */
