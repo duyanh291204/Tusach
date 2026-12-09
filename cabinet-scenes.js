@@ -4792,42 +4792,18 @@ function buildCabinetStaticBgUrl(themeId, stageW, stageH, surfaceId) {
 
 
 // =========================================================================
-// CHIIKAWA v146 — SMART-LIGHTING ARTWORK CABINET ENGINE
-// - Static crisp WebP artwork (1440x1080, object-fit: cover, 0 blur, 0 parallax)
-// - Logic-based 60fps lighting & particles locked to exact % coordinates of original art
+// CHIIKAWA v147 — PURE MULTI-LAYER LUMINOUS CANVAS ENGINE (NO AI IMAGES)
+// - 100% procedural HiDPI Canvas 2D (2 stacked canvases: static backdrop + 60fps live FX)
+// - 7 atmospheric & luminous layers per theme, zero jagged/cluttered drawings, 0 parallax, 0 blur
+// - Seamlessly unifies with the Chiikawa bookshelves, UI palette, and Momonga butler
 // =========================================================================
-const CK_ART_SCENES = {
-  light: {
-    url: "./chiikawa-bg-light.webp?v=146",
-    posMob: [0.50, 0.50],
-    posPc:  [0.50, 0.62],
-    aspect: 4 / 3,
-  },
-  dark: {
-    url: "./chiikawa-bg-dark.webp?v=146",
-    posMob: [0.46, 0.50],
-    posPc:  [0.46, 0.43],
-    aspect: 4 / 3,
-  },
-  sand: {
-    url: "./chiikawa-bg-sand.webp?v=146",
-    posMob: [0.48, 0.50],
-    posPc:  [0.48, 0.62],
-    aspect: 4 / 3,
-  },
-  ice: {
-    url: "./chiikawa-bg-ice.webp?v=146",
-    posMob: [0.48, 0.50],
-    posPc:  [0.48, 0.62],
-    aspect: 4 / 3,
-  },
-};
-
 const _ckArtState = {
   root: null,
-  imgEl: null,
+  bgCanvas: null,
+  bgCtx: null,
   fxCanvas: null,
   fxCtx: null,
+  grainPattern: null,
   themeKey: "",
   active: false,
   clock: 0,
@@ -4835,10 +4811,12 @@ const _ckArtState = {
   w: 0,
   h: 0,
   dpr: 1,
-  posX: 0.5,
-  posY: 0.5,
   particles: null,
+  stars: null,
+  clouds: null,
+  shootingStar: null,
   drawnOnce: false,
+  bgDirty: true,
 };
 
 function _ck4ResolveThemeKey(themeId) {
@@ -4848,135 +4826,42 @@ function _ck4ResolveThemeKey(themeId) {
   return "light";
 }
 
-function _ckArtInitParticles(themeKey) {
-  const list = [];
-  if (themeKey === "dark") {
-    // 16 glowing fireflies over right meadow & bushes + 10 rising campfire embers
-    for (let i = 0; i < 16; i++) {
-      list.push({
-        kind: "firefly",
-        x: 0.52 + Math.random() * 0.45,
-        y: 0.48 + Math.random() * 0.44,
-        phase: Math.random() * Math.PI * 2,
-        freq: 1.4 + Math.random() * 1.9,
-        vx: (Math.random() - 0.5) * 0.014,
-        vy: (Math.random() - 0.5) * 0.010,
-        r: 1.6 + Math.random() * 1.5,
-      });
-    }
-    for (let i = 0; i < 10; i++) {
-      list.push({
-        kind: "ember",
-        t: Math.random(),
-        spread: (Math.random() - 0.5) * 0.05,
-        speed: 0.24 + Math.random() * 0.28,
-        sway: Math.random() * Math.PI * 2,
-        r: 1.1 + Math.random() * 1.1,
-      });
-    }
-  } else if (themeKey === "sand") {
-    // 14 campfire embers + 16 sunlit dandelion fluff & warm pollen motes
-    for (let i = 0; i < 14; i++) {
-      list.push({
-        kind: "ember",
-        t: Math.random(),
-        spread: (Math.random() - 0.5) * 0.06,
-        speed: 0.26 + Math.random() * 0.30,
-        sway: Math.random() * Math.PI * 2,
-        r: 1.2 + Math.random() * 1.3,
-      });
-    }
-    for (let i = 0; i < 16; i++) {
-      list.push({
-        kind: "mote",
-        x: Math.random(),
-        y: 0.06 + Math.random() * 0.84,
-        vx: 0.012 + Math.random() * 0.018,
-        vy: -0.004 + Math.random() * 0.008,
-        phase: Math.random() * Math.PI * 2,
-        freq: 1.1 + Math.random() * 1.8,
-        r: 1.4 + Math.random() * 1.8,
-        isFluff: i % 3 === 0,
-      });
-    }
-  } else if (themeKey === "ice") {
-    // 18 drifting dandelion fluff & pearlescent blue fairy sparkles
-    for (let i = 0; i < 18; i++) {
-      list.push({
-        kind: "iceMote",
-        x: Math.random(),
-        y: 0.08 + Math.random() * 0.82,
-        vx: 0.008 + Math.random() * 0.014,
-        vy: -0.005 + Math.random() * 0.010,
-        phase: Math.random() * Math.PI * 2,
-        freq: 1.3 + Math.random() * 1.9,
-        r: 1.3 + Math.random() * 1.6,
-        isFluff: i % 3 === 0,
-      });
-    }
-  } else {
-    // Chiikawa light: 14 soft falling sakura petals + 18 warm golden sun motes
-    for (let i = 0; i < 14; i++) {
-      list.push({
-        kind: "petal",
-        x: Math.random(),
-        y: Math.random(),
-        vx: -0.014 - Math.random() * 0.014,
-        vy: 0.022 + Math.random() * 0.018,
-        rot: Math.random() * Math.PI * 2,
-        vrot: (Math.random() - 0.5) * 2.2,
-        phase: Math.random() * Math.PI * 2,
-        sz: 3.0 + Math.random() * 2.2,
-      });
-    }
-    for (let i = 0; i < 18; i++) {
-      list.push({
-        kind: "sunMote",
-        x: 0.10 + Math.random() * 0.84,
-        y: 0.05 + Math.random() * 0.78,
-        phase: Math.random() * Math.PI * 2,
-        freq: 1.2 + Math.random() * 1.8,
-        vx: (Math.random() - 0.5) * 0.008,
-        vy: -0.006 - Math.random() * 0.008,
-        r: 1.3 + Math.random() * 1.9,
-      });
-    }
-  }
-  return list;
+function _ckPRNG(seedVal) {
+  let s = seedVal >>> 0;
+  return () => {
+    s = (s + 0x6D2B79F5) >>> 0;
+    let t = Math.imul(s ^ (s >>> 15), 1 | s);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
 }
 
-function _ckArtSyncLayout(force = false) {
-  const root = _ckArtState.root;
-  const cvs = _ckArtState.fxCanvas;
-  const img = _ckArtState.imgEl;
-  if (!root || !cvs || !root.isConnected) return false;
-  const cw = Math.max(120, Math.round(root.clientWidth || 320));
-  const ch = Math.max(120, Math.round(root.clientHeight || 376));
-  const dpr = Math.min(2, window.devicePixelRatio || 1.5);
-  const sc = CK_ART_SCENES[_ckArtState.themeKey] || CK_ART_SCENES.light;
-  const isWide = (cw / ch) >= 1.25;
-  const pos = isWide ? sc.posPc : sc.posMob;
-  _ckArtState.posX = pos[0];
-  _ckArtState.posY = pos[1];
-  if (img) {
-    const posStr = `${Math.round(pos[0] * 100)}% ${Math.round(pos[1] * 100)}%`;
-    if (img.style.objectPosition !== posStr) img.style.objectPosition = posStr;
+function _ckGetPaperGrainCanvas() {
+  if (_ckArtState.grainCanvas) return _ckArtState.grainCanvas;
+  const g = document.createElement("canvas");
+  g.width = 128;
+  g.height = 128;
+  const gctx = g.getContext("2d");
+  const img = gctx.createImageData(128, 128);
+  const d = img.data;
+  const rnd = _ckPRNG(0x434B5637);
+  for (let i = 0; i < d.length; i += 4) {
+    const v = Math.floor(210 + (rnd() - 0.5) * 86);
+    d[i] = v;
+    d[i + 1] = Math.max(0, v - 3);
+    d[i + 2] = Math.max(0, v - 7);
+    d[i + 3] = 255;
   }
-  if (force || _ckArtState.w !== cw || _ckArtState.h !== ch || _ckArtState.dpr !== dpr || cvs.width !== Math.round(cw * dpr)) {
-    _ckArtState.w = cw;
-    _ckArtState.h = ch;
-    _ckArtState.dpr = dpr;
-    cvs.width = Math.round(cw * dpr);
-    cvs.height = Math.round(ch * dpr);
-  }
-  return true;
+  gctx.putImageData(img, 0, 0);
+  _ckArtState.grainCanvas = g;
+  return g;
 }
 
-function _ckArtDrawGlow(ctx, x, y, r, stops, comp = "screen") {
+function _ckDrawGlow(ctx, x, y, r, stops, comp = "screen") {
   if (r <= 1) return;
   ctx.save();
   ctx.globalCompositeOperation = comp;
-  const g = ctx.createRadialGradient(x, y, 0.5, x, y, r);
+  const g = ctx.createRadialGradient(x, y, 0.4, x, y, r);
   for (let i = 0; i < stops.length; i++) g.addColorStop(stops[i][0], stops[i][1]);
   ctx.fillStyle = g;
   ctx.beginPath();
@@ -4985,24 +4870,40 @@ function _ckArtDrawGlow(ctx, x, y, r, stops, comp = "screen") {
   ctx.restore();
 }
 
-function _ckArtDrawStarSparkle(ctx, x, y, sz, alpha, col = "#FFFDF0") {
+function _ckDrawEllipseGlow(ctx, x, y, rx, ry, stops, comp = "screen", rot = 0) {
+  if (rx <= 1 || ry <= 1) return;
+  ctx.save();
+  ctx.translate(x, y);
+  if (rot) ctx.rotate(rot);
+  ctx.scale(1, ry / rx);
+  ctx.globalCompositeOperation = comp;
+  const g = ctx.createRadialGradient(0, 0, 0.5, 0, 0, rx);
+  for (let i = 0; i < stops.length; i++) g.addColorStop(stops[i][0], stops[i][1]);
+  ctx.fillStyle = g;
+  ctx.beginPath();
+  ctx.arc(0, 0, rx, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+}
+
+function _ckDrawStarSparkle(ctx, x, y, sz, alpha, col = "#FFFDF4", haloRgb = "255, 240, 186") {
   if (alpha <= 0.03 || sz <= 0.5) return;
   ctx.save();
   ctx.translate(x, y);
   ctx.globalAlpha = Math.min(1, alpha);
   ctx.globalCompositeOperation = "screen";
-  const g = ctx.createRadialGradient(0, 0, 0.2, 0, 0, sz * 1.45);
-  g.addColorStop(0, "rgba(255,255,255,0.92)");
-  g.addColorStop(0.45, "rgba(255,238,176,0.34)");
-  g.addColorStop(1, "rgba(255,238,176,0)");
+  const g = ctx.createRadialGradient(0, 0, 0.2, 0, 0, sz * 1.6);
+  g.addColorStop(0, "rgba(255,255,255,0.95)");
+  g.addColorStop(0.40, `rgba(${haloRgb}, 0.42)`);
+  g.addColorStop(1, `rgba(${haloRgb}, 0)`);
   ctx.fillStyle = g;
   ctx.beginPath();
-  ctx.arc(0, 0, sz * 1.45, 0, Math.PI * 2);
+  ctx.arc(0, 0, sz * 1.6, 0, Math.PI * 2);
   ctx.fill();
 
   ctx.fillStyle = col;
   ctx.beginPath();
-  const inner = sz * 0.16;
+  const inner = sz * 0.15;
   ctx.moveTo(0, -sz);
   ctx.quadraticCurveTo(inner, -inner, sz, 0);
   ctx.quadraticCurveTo(inner, inner, 0, sz);
@@ -5013,7 +4914,7 @@ function _ckArtDrawStarSparkle(ctx, x, y, sz, alpha, col = "#FFFDF0") {
   ctx.restore();
 }
 
-function _ckArtDrawSunbeam(ctx, x0, y0, x1, y1, wTop, wBot, colTop, colMid, alpha) {
+function _ckDrawSunbeam(ctx, x0, y0, x1, y1, wTop, wBot, colTop, colMid, alpha) {
   if (alpha <= 0.01) return;
   const dx = x1 - x0;
   const dy = y1 - y0;
@@ -5025,7 +4926,7 @@ function _ckArtDrawSunbeam(ctx, x0, y0, x1, y1, wTop, wBot, colTop, colMid, alph
   ctx.globalAlpha = alpha;
   const g = ctx.createLinearGradient(x0, y0, x1, y1);
   g.addColorStop(0, colTop);
-  g.addColorStop(0.42, colMid);
+  g.addColorStop(0.45, colMid);
   g.addColorStop(1, "rgba(255,255,255,0)");
   ctx.fillStyle = g;
   ctx.beginPath();
@@ -5038,29 +4939,1167 @@ function _ckArtDrawSunbeam(ctx, x0, y0, x1, y1, wTop, wBot, colTop, colMid, alph
   ctx.restore();
 }
 
-function _ckArtDrawSteam(ctx, x, y, unit, t, count, colRgb, alphaMul = 1) {
+function _ckDrawPainterlyCloud(ctx, cx, cy, rx, ry, topRgb, midRgb, shadeRgb, alpha = 0.86) {
   ctx.save();
-  ctx.lineCap = "round";
-  for (let i = 0; i < count; i++) {
-    const phase = ((t * 0.34 + i / count) % 1);
-    const fade = Math.sin(phase * Math.PI);
-    if (fade <= 0.04) continue;
-    const rise = phase * unit * 0.085;
-    const sway1 = Math.sin(t * 2.1 + i * 2.3) * unit * 0.012;
-    const sway2 = Math.cos(t * 1.7 + i * 1.9) * unit * 0.016;
-    const ox = (i - (count - 1) * 0.5) * unit * 0.014;
-    ctx.strokeStyle = `rgba(${colRgb}, ${(fade * 0.34 * alphaMul).toFixed(3)})`;
-    ctx.lineWidth = Math.max(1.4, unit * 0.0055 * (1 + phase * 0.9));
+  ctx.globalAlpha = alpha;
+  const puffs = [
+    [-0.56, 0.22, 0.44, 0.46],
+    [-0.24, -0.08, 0.52, 0.62],
+    [0.14, -0.18, 0.56, 0.72],
+    [0.52, 0.08, 0.46, 0.50],
+    [0.74, 0.26, 0.34, 0.36],
+    [-0.02, 0.20, 0.76, 0.44],
+  ];
+  for (let i = 0; i < puffs.length; i++) {
+    const [ox, oy, sx, sy] = puffs[i];
+    const px = cx + ox * rx;
+    const py = cy + oy * ry;
+    const pr = Math.max(rx * sx, ry * sy);
+    ctx.save();
+    ctx.translate(px, py);
+    ctx.scale((rx * sx) / pr, (ry * sy) / pr);
+    const g = ctx.createRadialGradient(-pr * 0.14, -pr * 0.36, pr * 0.08, 0, pr * 0.10, pr);
+    g.addColorStop(0, `rgba(${topRgb}, 0.96)`);
+    g.addColorStop(0.56, `rgba(${midRgb}, 0.68)`);
+    g.addColorStop(0.84, `rgba(${shadeRgb}, 0.22)`);
+    g.addColorStop(1, `rgba(${shadeRgb}, 0)`);
+    ctx.fillStyle = g;
     ctx.beginPath();
-    ctx.moveTo(x + ox, y - phase * unit * 0.01);
-    ctx.bezierCurveTo(
-      x + ox + sway1, y - rise * 0.4,
-      x + ox + sway2, y - rise * 0.78,
-      x + ox + sway1 * 0.6, y - rise
-    );
-    ctx.stroke();
+    ctx.arc(0, 0, pr, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
   }
   ctx.restore();
+}
+
+function _ckDrawSoftHill(ctx, w, h, yFn, gradStops, rimCol = null, rimW = 1.4) {
+  const steps = Math.max(48, Math.round(w / 8));
+  let minY = h;
+  const pts = [];
+  for (let i = 0; i <= steps; i++) {
+    const x = (i / steps) * (w + 8) - 4;
+    const y = yFn(x);
+    if (y < minY) minY = y;
+    pts.push([x, y]);
+  }
+  const g = ctx.createLinearGradient(0, minY, 0, h);
+  for (let i = 0; i < gradStops.length; i++) g.addColorStop(gradStops[i][0], gradStops[i][1]);
+  ctx.beginPath();
+  ctx.moveTo(-4, h + 4);
+  for (let i = 0; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]);
+  ctx.lineTo(w + 4, h + 4);
+  ctx.closePath();
+  ctx.fillStyle = g;
+  ctx.fill();
+
+  if (rimCol) {
+    ctx.save();
+    ctx.strokeStyle = rimCol;
+    ctx.lineWidth = rimW;
+    ctx.lineCap = "round";
+    ctx.beginPath();
+    for (let i = 0; i < pts.length; i++) {
+      if (i === 0) ctx.moveTo(pts[i][0], pts[i][1]);
+      else ctx.lineTo(pts[i][0], pts[i][1]);
+    }
+    ctx.stroke();
+    ctx.restore();
+  }
+}
+
+function _ckDrawSasumata(ctx, x, y, len, angle, fillCol, hiCol, inkCol) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(angle);
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
+
+  const shaftW = Math.max(3.2, len * 0.068);
+  const forkR = len * 0.19;
+  const forkY = -len * 0.80;
+
+  // Soft drop shadow on ground
+  ctx.fillStyle = "rgba(54, 42, 41, 0.14)";
+  ctx.beginPath();
+  ctx.ellipse(0, 1.2, shaftW * 1.4, shaftW * 0.45, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Main shaft + white tape grip at bottom
+  ctx.strokeStyle = inkCol;
+  ctx.lineWidth = shaftW + 2.0;
+  ctx.beginPath();
+  ctx.moveTo(0, 0);
+  ctx.lineTo(0, forkY + forkR * 0.48);
+  ctx.stroke();
+
+  ctx.strokeStyle = fillCol;
+  ctx.lineWidth = shaftW;
+  ctx.beginPath();
+  ctx.moveTo(0, 0);
+  ctx.lineTo(0, forkY + forkR * 0.48);
+  ctx.stroke();
+
+  // White grip tape bottom 18%
+  ctx.strokeStyle = "#FFFDF9";
+  ctx.lineWidth = shaftW * 0.92;
+  ctx.beginPath();
+  ctx.moveTo(0, -1);
+  ctx.lineTo(0, -len * 0.18);
+  ctx.stroke();
+
+  // U-shaped fork prongs
+  const drawU = (lw, col) => {
+    ctx.strokeStyle = col;
+    ctx.lineWidth = lw;
+    ctx.beginPath();
+    ctx.moveTo(-forkR, forkY - forkR * 0.72);
+    ctx.bezierCurveTo(-forkR * 1.05, forkY + forkR * 0.65, forkR * 1.05, forkY + forkR * 0.65, forkR, forkY - forkR * 0.72);
+    ctx.stroke();
+  };
+  drawU(shaftW + 1.9, inkCol);
+  drawU(shaftW * 0.95, fillCol);
+  drawU(shaftW * 0.34, hiCol);
+
+  // Iconic cute outer nubs on prongs (3 per side)
+  [-1, 1].forEach((side) => {
+    for (let k = 0; k < 3; k++) {
+      const ny = forkY - forkR * 0.56 + k * (forkR * 0.36);
+      const nx = side * (forkR * (0.98 + k * 0.03) + shaftW * 0.52);
+      ctx.fillStyle = fillCol;
+      ctx.strokeStyle = inkCol;
+      ctx.lineWidth = 1.0;
+      ctx.beginPath();
+      ctx.arc(nx, ny, shaftW * 0.34, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    }
+  });
+  ctx.restore();
+}
+
+function _ckDrawSoftBlossom(ctx, x, y, r, petalCol, centerCol) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.fillStyle = petalCol;
+  for (let i = 0; i < 5; i++) {
+    const a = (i * Math.PI * 2) / 5 - Math.PI * 0.5;
+    ctx.beginPath();
+    ctx.arc(Math.cos(a) * r * 0.62, Math.sin(a) * r * 0.62, r * 0.44, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.fillStyle = centerCol;
+  ctx.beginPath();
+  ctx.arc(0, 0, r * 0.36, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+}
+
+function _ckDrawCuteStar(ctx, x, y, outerR, innerR) {
+  ctx.save();
+  ctx.translate(x, y);
+  const pts = [];
+  for (let i = 0; i < 10; i++) {
+    const a = -Math.PI * 0.5 + (i * Math.PI) / 5;
+    const rad = i % 2 === 0 ? outerR : innerR;
+    pts.push([Math.cos(a) * rad, Math.sin(a) * rad]);
+  }
+  ctx.beginPath();
+  for (let i = 0; i < 10; i++) {
+    const pPrev = pts[(i + 9) % 10];
+    const pCur = pts[i];
+    const pNext = pts[(i + 1) % 10];
+    const mx1 = (pPrev[0] + pCur[0]) * 0.5;
+    const my1 = (pPrev[1] + pCur[1]) * 0.5;
+    const mx2 = (pCur[0] + pNext[0]) * 0.5;
+    const my2 = (pCur[1] + pNext[1]) * 0.5;
+    if (i === 0) ctx.moveTo(mx1, my1);
+    ctx.quadraticCurveTo(pCur[0], pCur[1], mx2, my2);
+  }
+  ctx.closePath();
+
+  const sg = ctx.createRadialGradient(-outerR * 0.2, -outerR * 0.25, outerR * 0.08, 0, 0, outerR);
+  sg.addColorStop(0, "#FFFDF2");
+  sg.addColorStop(0.45, "#FFE87C");
+  sg.addColorStop(1, "#F4BE42");
+  ctx.fillStyle = sg;
+  ctx.fill();
+  ctx.strokeStyle = "rgba(138, 92, 34, 0.58)";
+  ctx.lineWidth = 1.25;
+  ctx.stroke();
+
+  // Tiny adorable smiling face
+  ctx.fillStyle = "#5A3D28";
+  ctx.beginPath();
+  ctx.arc(-outerR * 0.22, -outerR * 0.02, Math.max(1.1, outerR * 0.085), 0, Math.PI * 2);
+  ctx.arc(outerR * 0.22, -outerR * 0.02, Math.max(1.1, outerR * 0.085), 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = "#5A3D28";
+  ctx.lineWidth = Math.max(0.95, outerR * 0.075);
+  ctx.lineCap = "round";
+  ctx.beginPath();
+  ctx.arc(0, outerR * 0.06, outerR * 0.14, 0.15 * Math.PI, 0.85 * Math.PI);
+  ctx.stroke();
+  ctx.restore();
+}
+
+function _ckArtRenderStaticBackdrop() {
+  const ctx = _ckArtState.bgCtx;
+  if (!ctx) return;
+  const w = _ckArtState.w;
+  const h = _ckArtState.h;
+  const key = _ckArtState.themeKey || "light";
+  const isWide = (w / h) >= 1.25;
+  const u = Math.min(h, w * 0.96);
+  const rnd = _ckPRNG((key.charCodeAt(0) * 9973) ^ (w * 31) ^ (h * 17));
+
+  ctx.setTransform(_ckArtState.dpr, 0, 0, _ckArtState.dpr, 0, 0);
+  ctx.clearRect(0, 0, w, h);
+
+  if (key === "dark") {
+    // =========================================================================
+    // 2. HACHIWARE (DARK) — ĐÊM SAO NGÂN HÀ · CỰC QUANG XANH · HANG ĐÈN ẤM
+    // =========================================================================
+    const skyG = ctx.createLinearGradient(0, 0, 0, h * 0.82);
+    skyG.addColorStop(0.00, "#071022");
+    skyG.addColorStop(0.28, "#0F203E");
+    skyG.addColorStop(0.58, "#1A355E");
+    skyG.addColorStop(0.84, "#2B4F7D");
+    skyG.addColorStop(1.00, "#3D628A");
+    ctx.fillStyle = skyG;
+    ctx.fillRect(0, 0, w, h);
+
+    // Layer 2: Diagonal Milky Way stardust nebula wash
+    _ckDrawEllipseGlow(ctx, w * 0.48, h * 0.28, w * 0.56, h * 0.17, [
+      [0.0, "rgba(136, 198, 255, 0.18)"],
+      [0.45, "rgba(154, 152, 245, 0.10)"],
+      [1.0, "rgba(120, 172, 245, 0)"],
+    ], "screen", -0.24);
+    _ckDrawEllipseGlow(ctx, w * 0.62, h * 0.22, w * 0.34, h * 0.11, [
+      [0.0, "rgba(218, 242, 255, 0.14)"],
+      [0.55, "rgba(116, 206, 255, 0.06)"],
+      [1.0, "rgba(116, 206, 255, 0)"],
+    ], "screen", -0.22);
+
+    // Subtle starry background dust (static micro stars)
+    for (let i = 0; i < 68; i++) {
+      const sx = rnd() * w;
+      const sy = 6 + rnd() * (h * 0.62);
+      const sr = 0.5 + rnd() * 1.15;
+      const col = i % 5 === 0 ? "rgba(255, 246, 212, 0.82)" : i % 3 === 0 ? "rgba(196, 232, 255, 0.72)" : "rgba(255, 255, 255, 0.56)";
+      ctx.fillStyle = col;
+      ctx.beginPath();
+      ctx.arc(sx, sy, sr, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Layer 3: Soft moonlit night clouds framing far edges (center stays clean!)
+    _ckDrawPainterlyCloud(ctx, w * 0.14, h * 0.27, u * 0.26, u * 0.11, "134, 174, 218", "84, 122, 168", "46, 74, 114", 0.42);
+    _ckDrawPainterlyCloud(ctx, w * 0.86, h * 0.36, u * 0.24, u * 0.10, "148, 190, 234", "90, 128, 176", "48, 76, 118", 0.38);
+    if (isWide) {
+      _ckDrawPainterlyCloud(ctx, w * 0.48, h * 0.16, u * 0.18, u * 0.075, "132, 178, 222", "80, 118, 166", "44, 72, 112", 0.28);
+    }
+
+    // Layer 4: Radiant Crescent Moon (upper right, crisp offscreen cutout)
+    const moonX = w * (isWide ? 0.80 : 0.77);
+    const moonY = h * 0.19;
+    const moonR = Math.max(17, u * 0.068);
+    _ckDrawGlow(ctx, moonX, moonY, moonR * 4.4, [
+      [0.0, "rgba(255, 250, 216, 0.38)"],
+      [0.32, "rgba(182, 222, 255, 0.18)"],
+      [0.68, "rgba(116, 178, 245, 0.07)"],
+      [1.0, "rgba(116, 178, 245, 0)"],
+    ]);
+    const mc = document.createElement("canvas");
+    const mSz = Math.ceil(moonR * 3);
+    mc.width = mSz;
+    mc.height = mSz;
+    const mctx = mc.getContext("2d");
+    const mHalf = mSz * 0.5;
+    const mg = mctx.createRadialGradient(mHalf - moonR * 0.2, mHalf - moonR * 0.2, moonR * 0.1, mHalf, mHalf, moonR);
+    mg.addColorStop(0, "#FFFDF0");
+    mg.addColorStop(0.65, "#FDECB4");
+    mg.addColorStop(1, "#F2D27C");
+    mctx.fillStyle = mg;
+    mctx.beginPath();
+    mctx.arc(mHalf, mHalf, moonR, 0, Math.PI * 2);
+    mctx.fill();
+    mctx.globalCompositeOperation = "destination-out";
+    mctx.beginPath();
+    mctx.arc(mHalf - moonR * 0.44, mHalf - moonR * 0.24, moonR * 0.88, 0, Math.PI * 2);
+    mctx.fill();
+    ctx.drawImage(mc, moonX - mHalf, moonY - mHalf);
+
+    // Layer 5: 3 Atmospheric Moonlit Hills + Misty Horizon Separators
+    const farY = (x) => h * (0.64 - 0.048 * Math.sin((x / w) * Math.PI * 1.35 + 0.4) - 0.02 * Math.cos((x / w) * Math.PI * 2.4));
+    _ckDrawSoftHill(ctx, w, h, farY, [
+      [0.0, "#243D60"],
+      [0.6, "#1B304E"],
+      [1.0, "#122138"],
+    ], "rgba(164, 210, 255, 0.22)", 1.1);
+
+    // Soft silver-blue valley mist between far & mid hills
+    _ckDrawEllipseGlow(ctx, w * 0.55, h * 0.68, w * 0.58, h * 0.11, [
+      [0.0, "rgba(162, 214, 255, 0.22)"],
+      [0.6, "rgba(116, 174, 232, 0.08)"],
+      [1.0, "rgba(116, 174, 232, 0)"],
+    ]);
+
+    const midY = (x) => h * (0.72 + 0.036 * Math.sin((x / w) * Math.PI * 1.4 - 0.5));
+    _ckDrawSoftHill(ctx, w, h, midY, [
+      [0.0, "#26465E"],
+      [0.55, "#1D384F"],
+      [1.0, "#14273A"],
+    ], "rgba(182, 224, 255, 0.26)", 1.25);
+
+    const nearY = (x) => h * (0.805 + 0.022 * Math.sin((x / w) * Math.PI * 1.6 + 0.8));
+    _ckDrawSoftHill(ctx, w, h, nearY, [
+      [0.0, "#2B4D5C"],
+      [0.48, "#1F3B4B"],
+      [1.0, "#122434"],
+    ], "rgba(186, 232, 248, 0.24)", 1.2);
+
+    // Layer 6: Hachiware's Minimalist Smooth Rounded Stone Dome Cave (lower-left, ZERO jagged rocks!)
+    const caveCx = w * (isWide ? 0.20 : 0.24);
+    const caveBaseY = nearY(caveCx) + h * 0.085;
+    const caveRx = Math.min(w * 0.21, u * 0.24);
+    const caveRy = caveRx * 0.86;
+
+    // Ground contact shadow + warm golden doorway spill pool on the moonlit grass
+    _ckDrawEllipseGlow(ctx, caveCx + caveRx * 0.22, caveBaseY + caveRy * 0.14, caveRx * 1.05, caveRy * 0.34, [
+      [0.0, "rgba(255, 206, 108, 0.44)"],
+      [0.45, "rgba(242, 148, 52, 0.18)"],
+      [1.0, "rgba(242, 148, 52, 0)"],
+    ], "screen");
+
+    // Smooth dome body
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(caveCx - caveRx, caveBaseY);
+    ctx.bezierCurveTo(
+      caveCx - caveRx * 1.02, caveBaseY - caveRy * 0.86,
+      caveCx - caveRx * 0.48, caveBaseY - caveRy * 1.18,
+      caveCx, caveBaseY - caveRy * 1.16
+    );
+    ctx.bezierCurveTo(
+      caveCx + caveRx * 0.52, caveBaseY - caveRy * 1.16,
+      caveCx + caveRx * 1.02, caveBaseY - caveRy * 0.82,
+      caveCx + caveRx, caveBaseY
+    );
+    ctx.quadraticCurveTo(caveCx, caveBaseY + caveRy * 0.12, caveCx - caveRx, caveBaseY);
+    ctx.closePath();
+
+    const cg = ctx.createRadialGradient(
+      caveCx + caveRx * 0.28, caveBaseY - caveRy * 0.86, caveRx * 0.12,
+      caveCx - caveRx * 0.10, caveBaseY - caveRy * 0.35, caveRx * 1.35
+    );
+    cg.addColorStop(0.0, "#7E9AB8");
+    cg.addColorStop(0.42, "#546F8C");
+    cg.addColorStop(0.82, "#354B66");
+    cg.addColorStop(1.0, "#24354B");
+    ctx.fillStyle = cg;
+    ctx.fill();
+    ctx.strokeStyle = "rgba(196, 228, 255, 0.34)";
+    ctx.lineWidth = 1.4;
+    ctx.stroke();
+
+    // Warm arched cave entrance glowing from inside
+    const doorX = caveCx + caveRx * 0.22;
+    const doorW = caveRx * 0.44;
+    const doorH = caveRy * 0.64;
+    ctx.beginPath();
+    ctx.moveTo(doorX - doorW * 0.5, caveBaseY + 2);
+    ctx.lineTo(doorX - doorW * 0.48, caveBaseY - doorH * 0.54);
+    ctx.quadraticCurveTo(doorX, caveBaseY - doorH * 1.18, doorX + doorW * 0.48, caveBaseY - doorH * 0.54);
+    ctx.lineTo(doorX + doorW * 0.5, caveBaseY + 2);
+    ctx.closePath();
+
+    const dg = ctx.createRadialGradient(doorX, caveBaseY - doorH * 0.36, 2, doorX, caveBaseY - doorH * 0.36, doorH * 1.05);
+    dg.addColorStop(0.0, "#FFF9D8");
+    dg.addColorStop(0.32, "#FFD274");
+    dg.addColorStop(0.68, "#D48436");
+    dg.addColorStop(1.0, "#5C351E");
+    ctx.fillStyle = dg;
+    ctx.fill();
+
+    // Minimalist cozy hint inside doorway: tiny glowing lantern + blue-striped cushion edge
+    ctx.save();
+    ctx.clip();
+    ctx.fillStyle = "#D4E8F8";
+    ctx.beginPath();
+    ctx.ellipse(doorX + doorW * 0.12, caveBaseY - 1, doorW * 0.36, doorH * 0.14, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = "#5B9CE0";
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(doorX - doorW * 0.08, caveBaseY - 2);
+    ctx.lineTo(doorX + doorW * 0.32, caveBaseY - 2);
+    ctx.stroke();
+    // Tiny lantern silhouette
+    const lanX = doorX - doorW * 0.16;
+    const lanY = caveBaseY - doorH * 0.24;
+    ctx.fillStyle = "#FFFCE8";
+    ctx.beginPath();
+    ctx.arc(lanX, lanY, Math.max(2.6, doorW * 0.12), 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+
+    ctx.strokeStyle = "rgba(42, 28, 22, 0.56)";
+    ctx.lineWidth = 1.4;
+    ctx.stroke();
+    ctx.restore();
+
+    // Clean sky-blue Sasumata leaning neatly outside Hachiware's cave
+    _ckDrawSasumata(ctx, caveCx - caveRx * 0.34, caveBaseY + 3, u * 0.175, -0.11, "#7CC6F8", "#DDF4FF", "rgba(32, 48, 72, 0.72)");
+
+    // Layer 7: Subtle Luminous Vitrine Display Pedestal Glow at bottom center
+    _ckDrawEllipseGlow(ctx, w * 0.5, h * 0.90, w * 0.36, h * 0.075, [
+      [0.0, "rgba(146, 214, 255, 0.24)"],
+      [0.55, "rgba(96, 168, 240, 0.09)"],
+      [1.0, "rgba(96, 168, 240, 0)"],
+    ]);
+  } else if (key === "sand") {
+    // =========================================================================
+    // 3. USAGI (SAND) — HOÀNG HÔN MẬT ONG · ĐỒI PUDDING CARAMEN BÓNG PHA LÊ
+    // =========================================================================
+    const skyG = ctx.createLinearGradient(0, 0, 0, h * 0.80);
+    skyG.addColorStop(0.00, "#F5CE86");
+    skyG.addColorStop(0.26, "#FCE0A4");
+    skyG.addColorStop(0.56, "#FFEFBE");
+    skyG.addColorStop(0.84, "#FFF8DC");
+    skyG.addColorStop(1.00, "#FFFDF0");
+    ctx.fillStyle = skyG;
+    ctx.fillRect(0, 0, w, h);
+
+    // Layer 2: Radiant Golden Sun Bloom (upper-left) + dreamy champagne lens halo
+    const sunX = w * 0.20;
+    const sunY = h * 0.18;
+    _ckDrawGlow(ctx, sunX, sunY, u * 0.72, [
+      [0.00, "rgba(255, 254, 236, 0.94)"],
+      [0.18, "rgba(255, 242, 186, 0.56)"],
+      [0.48, "rgba(255, 218, 124, 0.22)"],
+      [1.00, "rgba(255, 218, 124, 0)"],
+    ]);
+    // Soft translucent golden-apricot lens-flare rings along diagonal
+    [
+      [0.34, 0.31, 0.055, 0.16],
+      [0.46, 0.42, 0.088, 0.11],
+      [0.61, 0.56, 0.042, 0.14],
+    ].forEach(([fx, fy, fr, fa]) => {
+      _ckDrawGlow(ctx, w * fx, h * fy, u * fr, [
+        [0.0, `rgba(255, 250, 224, ${(fa * 0.55).toFixed(2)})`],
+        [0.72, `rgba(255, 224, 134, ${fa.toFixed(2)})`],
+        [1.0, "rgba(255, 224, 134, 0)"],
+      ]);
+    });
+
+    // Layer 3: Fluffy Golden-Hour Backlit Clouds
+    _ckDrawPainterlyCloud(ctx, w * 0.14, h * 0.33, u * 0.25, u * 0.11, "255, 254, 244", "255, 242, 204", "238, 198, 132", 0.88);
+    _ckDrawPainterlyCloud(ctx, w * 0.84, h * 0.24, u * 0.28, u * 0.12, "255, 254, 244", "255, 244, 212", "236, 196, 136", 0.84);
+    if (isWide) {
+      _ckDrawPainterlyCloud(ctx, w * 0.52, h * 0.17, u * 0.20, u * 0.08, "255, 254, 246", "255, 246, 218", "238, 204, 148", 0.62);
+    }
+
+    // Layer 4: 3 Layered Honey-Butter Hills with Sunlit Crests & Golden Haze
+    const farY = (x) => h * (0.655 - 0.042 * Math.sin((x / w) * Math.PI * 1.4 + 0.6));
+    _ckDrawSoftHill(ctx, w, h, farY, [
+      [0.0, "#EDD0A0"],
+      [0.6, "#E7C48E"],
+      [1.0, "#DFB87C"],
+    ], "rgba(255, 250, 224, 0.58)", 1.4);
+
+    _ckDrawEllipseGlow(ctx, w * 0.45, h * 0.69, w * 0.56, h * 0.11, [
+      [0.0, "rgba(255, 250, 220, 0.56)"],
+      [0.6, "rgba(255, 232, 166, 0.22)"],
+      [1.0, "rgba(255, 232, 166, 0)"],
+    ]);
+
+    const midY = (x) => h * (0.735 + 0.030 * Math.sin((x / w) * Math.PI * 1.5 - 0.3));
+    _ckDrawSoftHill(ctx, w, h, midY, [
+      [0.0, "#F5DD9E"],
+      [0.55, "#ECD189"],
+      [1.0, "#E0C070"],
+    ], "rgba(255, 252, 232, 0.68)", 1.5);
+
+    const nearY = (x) => h * (0.81 + 0.020 * Math.sin((x / w) * Math.PI * 1.7 + 1.1));
+    _ckDrawSoftHill(ctx, w, h, nearY, [
+      [0.0, "#F8E8AD"],
+      [0.52, "#F0DA92"],
+      [1.0, "#E2C672"],
+    ], "rgba(255, 252, 234, 0.72)", 1.3);
+
+    // Layer 5: Giant Glossy Custard Pudding Dome (lower-right — Canvas 2D's absolute showpiece!)
+    const pudCx = w * (isWide ? 0.78 : 0.75);
+    const pudBaseY = nearY(pudCx) + h * 0.09;
+    const pudBotW = Math.min(w * 0.34, u * 0.38);
+    const pudTopW = pudBotW * 0.66;
+    const pudH = pudBotW * 0.68;
+
+    // Warm golden shadow & bounce light beneath pudding
+    _ckDrawEllipseGlow(ctx, pudCx, pudBaseY + 2, pudBotW * 0.64, pudH * 0.16, [
+      [0.0, "rgba(156, 108, 36, 0.34)"],
+      [0.6, "rgba(156, 108, 36, 0.12)"],
+      [1.0, "rgba(156, 108, 36, 0)"],
+    ], "source-over");
+
+    // Silky smooth butter-custard body
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(pudCx - pudBotW * 0.5, pudBaseY);
+    ctx.bezierCurveTo(
+      pudCx - pudBotW * 0.46, pudBaseY - pudH * 0.45,
+      pudCx - pudTopW * 0.54, pudBaseY - pudH * 0.88,
+      pudCx - pudTopW * 0.46, pudBaseY - pudH
+    );
+    ctx.quadraticCurveTo(pudCx, pudBaseY - pudH * 1.07, pudCx + pudTopW * 0.46, pudBaseY - pudH);
+    ctx.bezierCurveTo(
+      pudCx + pudTopW * 0.54, pudBaseY - pudH * 0.88,
+      pudCx + pudBotW * 0.46, pudBaseY - pudH * 0.45,
+      pudCx + pudBotW * 0.5, pudBaseY
+    );
+    ctx.quadraticCurveTo(pudCx, pudBaseY + pudH * 0.10, pudCx - pudBotW * 0.5, pudBaseY);
+    ctx.closePath();
+
+    const pg = ctx.createLinearGradient(pudCx - pudBotW * 0.5, pudBaseY - pudH, pudCx + pudBotW * 0.5, pudBaseY);
+    pg.addColorStop(0.00, "#FFF9D8");
+    pg.addColorStop(0.32, "#FFE994");
+    pg.addColorStop(0.72, "#F9D062");
+    pg.addColorStop(1.00, "#E4B242");
+    ctx.fillStyle = pg;
+    ctx.fill();
+
+    // Soft vertical left glossy custard sheen
+    ctx.save();
+    ctx.clip();
+    const sheenG = ctx.createLinearGradient(pudCx - pudBotW * 0.40, 0, pudCx - pudBotW * 0.12, 0);
+    sheenG.addColorStop(0, "rgba(255,255,255,0)");
+    sheenG.addColorStop(0.5, "rgba(255,255,250,0.46)");
+    sheenG.addColorStop(1, "rgba(255,255,255,0)");
+    ctx.fillStyle = sheenG;
+    ctx.fillRect(pudCx - pudBotW * 0.42, pudBaseY - pudH, pudBotW * 0.34, pudH * 1.1);
+
+    // Wavy translucent glossy amber-caramel glaze crown
+    const glTopY = pudBaseY - pudH;
+    const glDrop = pudH * 0.34;
+    ctx.beginPath();
+    ctx.moveTo(pudCx - pudBotW * 0.55, glTopY - 8);
+    ctx.lineTo(pudCx + pudBotW * 0.55, glTopY - 8);
+    ctx.lineTo(pudCx + pudBotW * 0.55, glTopY + glDrop * 0.72);
+    ctx.bezierCurveTo(pudCx + pudTopW * 0.36, glTopY + glDrop * 1.28, pudCx + pudTopW * 0.24, glTopY + glDrop * 0.58, pudCx + pudTopW * 0.12, glTopY + glDrop * 0.92);
+    ctx.bezierCurveTo(pudCx + pudTopW * 0.02, glTopY + glDrop * 1.24, pudCx - pudTopW * 0.10, glTopY + glDrop * 0.62, pudCx - pudTopW * 0.22, glTopY + glDrop * 1.15);
+    ctx.bezierCurveTo(pudCx - pudTopW * 0.34, glTopY + glDrop * 1.38, pudCx - pudTopW * 0.44, glTopY + glDrop * 0.64, pudCx - pudBotW * 0.55, glTopY + glDrop * 0.76);
+    ctx.closePath();
+
+    const carG = ctx.createLinearGradient(pudCx, glTopY - 4, pudCx, glTopY + glDrop * 1.35);
+    carG.addColorStop(0.00, "#A24614");
+    carG.addColorStop(0.45, "#C86A22");
+    carG.addColorStop(0.82, "#DF8B32");
+    carG.addColorStop(1.00, "#EFA844");
+    ctx.fillStyle = carG;
+    ctx.fill();
+
+    // Top oval caramel mirror highlight + crisp curved glass-like specular shine
+    ctx.fillStyle = "rgba(255, 224, 152, 0.32)";
+    ctx.beginPath();
+    ctx.ellipse(pudCx, glTopY + pudH * 0.04, pudTopW * 0.42, pudH * 0.095, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.strokeStyle = "rgba(255, 253, 240, 0.88)";
+    ctx.lineWidth = Math.max(2.0, pudTopW * 0.032);
+    ctx.lineCap = "round";
+    ctx.beginPath();
+    ctx.ellipse(pudCx - pudTopW * 0.04, glTopY + pudH * 0.045, pudTopW * 0.32, pudH * 0.06, -0.06, Math.PI * 1.06, Math.PI * 1.62);
+    ctx.stroke();
+    ctx.restore();
+
+    ctx.strokeStyle = "rgba(138, 88, 36, 0.38)";
+    ctx.lineWidth = 1.3;
+    ctx.stroke();
+    ctx.restore();
+
+    // Lower-left: Crisp minimalist golden Usagi Sasumata + 3 delicate white daisies
+    const sasX = w * (isWide ? 0.19 : 0.21);
+    const sasY = nearY(sasX) + h * 0.085;
+    _ckDrawSasumata(ctx, sasX, sasY, u * 0.185, -0.14, "#F8D15A", "#FFF8D2", "rgba(118, 76, 30, 0.65)");
+    _ckDrawSoftBlossom(ctx, sasX + u * 0.075, sasY + 2, 4.6, "#FFFDF8", "#F4BF42");
+    _ckDrawSoftBlossom(ctx, sasX + u * 0.115, sasY - 4, 3.6, "#FFFDF8", "#F4BF42");
+    _ckDrawSoftBlossom(ctx, sasX - u * 0.068, sasY + 5, 3.8, "#FFF5D4", "#EFA834");
+
+    // Layer 6: Warm Luminous Vitrine Pedestal Pool
+    _ckDrawEllipseGlow(ctx, w * 0.5, h * 0.90, w * 0.38, h * 0.08, [
+      [0.0, "rgba(255, 252, 224, 0.52)"],
+      [0.55, "rgba(255, 226, 134, 0.20)"],
+      [1.0, "rgba(255, 226, 134, 0)"],
+    ]);
+  } else if (key === "ice") {
+    // =========================================================================
+    // 4. MOMONGA (ICE) — SUỐI PHA LÊ ÁNH TUYẾT · TÁN ĐÀO MÀU NƯỚC MƠ MÀNG
+    // =========================================================================
+    const skyG = ctx.createLinearGradient(0, 0, 0, h * 0.72);
+    skyG.addColorStop(0.00, "#B7E1FA");
+    skyG.addColorStop(0.32, "#D2EEFD");
+    skyG.addColorStop(0.68, "#EBF8FF");
+    skyG.addColorStop(1.00, "#FFFFFF");
+    ctx.fillStyle = skyG;
+    ctx.fillRect(0, 0, w, h);
+
+    // Layer 2: Ethereal Ice-Prism Aura (upper-right)
+    _ckDrawGlow(ctx, w * 0.76, h * 0.16, u * 0.68, [
+      [0.00, "rgba(255, 255, 255, 0.92)"],
+      [0.25, "rgba(212, 244, 255, 0.48)"],
+      [0.58, "rgba(182, 218, 255, 0.18)"],
+      [1.00, "rgba(182, 218, 255, 0)"],
+    ]);
+
+    // Layer 3: Soft Snow-White Clouds + Dreamy Pastel Sakura Blossom Mist (upper-left corner ONLY, NO ugly trunks!)
+    _ckDrawPainterlyCloud(ctx, w * 0.74, h * 0.24, u * 0.27, u * 0.11, "255, 255, 255", "236, 248, 255", "192, 220, 244", 0.88);
+    _ckDrawPainterlyCloud(ctx, w * 0.34, h * 0.18, u * 0.20, u * 0.085, "255, 255, 255", "240, 250, 255", "202, 226, 246", 0.76);
+
+    // Soft dreamy watercolor sakura blossom cloud framing upper-left corner
+    const sakPuffs = [
+      [0.02, 0.08, 0.19, 0.15, "255, 224, 236", "248, 186, 208"],
+      [0.14, 0.04, 0.16, 0.12, "255, 236, 244", "252, 200, 220"],
+      [0.07, 0.20, 0.14, 0.11, "255, 230, 240", "246, 192, 212"],
+      [0.22, 0.12, 0.11, 0.09, "255, 240, 246", "250, 208, 224"],
+    ];
+    for (let i = 0; i < sakPuffs.length; i++) {
+      const [px, py, prx, pry, c0, c1] = sakPuffs[i];
+      _ckDrawEllipseGlow(ctx, w * px, h * py, u * prx, u * pry, [
+        [0.0, `rgba(${c0}, 0.88)`],
+        [0.58, `rgba(${c1}, 0.46)`],
+        [1.0, `rgba(${c1}, 0)`],
+      ], "source-over");
+    }
+
+    // Layer 4: 3 Misty Periwinkle & Glacial-Mint Hills
+    const farY = (x) => h * (0.58 - 0.046 * Math.sin((x / w) * Math.PI * 1.45 + 0.5));
+    _ckDrawSoftHill(ctx, w, h, farY, [
+      [0.0, "#C3DBF0"],
+      [0.6, "#D3E7F6"],
+      [1.0, "#E5F3FB"],
+    ], "rgba(255, 255, 255, 0.65)", 1.3);
+
+    _ckDrawEllipseGlow(ctx, w * 0.52, h * 0.62, w * 0.58, h * 0.10, [
+      [0.0, "rgba(255, 255, 255, 0.68)"],
+      [0.6, "rgba(218, 242, 255, 0.26)"],
+      [1.0, "rgba(218, 242, 255, 0)"],
+    ]);
+
+    const midY = (x) => h * (0.655 + 0.028 * Math.sin((x / w) * Math.PI * 1.5 - 0.7));
+    _ckDrawSoftHill(ctx, w, h, midY, [
+      [0.0, "#D3EBE6"],
+      [0.6, "#DFEFEA"],
+      [1.0, "#ECF6F2"],
+    ], "rgba(255, 255, 255, 0.72)", 1.4);
+
+    // Layer 5: Crystal Mirror Stream Filling Bottom 30% of Display Case!
+    const waterTopY = h * 0.715;
+    const watG = ctx.createLinearGradient(0, waterTopY, 0, h);
+    watG.addColorStop(0.00, "#E6F7FF");
+    watG.addColorStop(0.28, "#C2E9FC");
+    watG.addColorStop(0.70, "#97D6F5");
+    watG.addColorStop(1.00, "#7AC3EC");
+    ctx.fillStyle = watG;
+    ctx.fillRect(0, waterTopY, w, h - waterTopY);
+
+    // Soft mirror reflection of sakura mist on left water + bright sky light path down center
+    _ckDrawEllipseGlow(ctx, w * 0.16, h * 0.84, w * 0.22, h * 0.09, [
+      [0.0, "rgba(255, 214, 232, 0.36)"],
+      [0.6, "rgba(255, 224, 238, 0.12)"],
+      [1.0, "rgba(255, 224, 238, 0)"],
+    ], "source-over");
+    _ckDrawEllipseGlow(ctx, w * 0.50, h * 0.84, w * 0.38, h * 0.11, [
+      [0.0, "rgba(255, 255, 255, 0.62)"],
+      [0.50, "rgba(218, 246, 255, 0.28)"],
+      [1.0, "rgba(218, 246, 255, 0)"],
+    ], "screen");
+
+    // Soft snowy-mint foreground shore bank curving in from the left
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(-4, h * 0.69);
+    ctx.quadraticCurveTo(w * 0.22, h * 0.70, w * 0.36, h * 0.79);
+    ctx.quadraticCurveTo(w * 0.26, h * 0.87, -4, h * 0.89);
+    ctx.closePath();
+    const shoreG = ctx.createLinearGradient(0, h * 0.69, 0, h * 0.89);
+    shoreG.addColorStop(0, "#EAF7EE");
+    shoreG.addColorStop(1, "#D6ECDF");
+    ctx.fillStyle = shoreG;
+    ctx.fill();
+    ctx.strokeStyle = "rgba(255, 255, 255, 0.78)";
+    ctx.lineWidth = 1.4;
+    ctx.stroke();
+    ctx.restore();
+
+    // Shore bank on far right balancing the frame
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(w + 4, h * 0.695);
+    ctx.quadraticCurveTo(w * 0.84, h * 0.705, w * 0.74, h * 0.765);
+    ctx.quadraticCurveTo(w * 0.85, h * 0.80, w + 4, h * 0.81);
+    ctx.closePath();
+    ctx.fillStyle = "#E4F4EB";
+    ctx.fill();
+    ctx.strokeStyle = "rgba(255, 255, 255, 0.72)";
+    ctx.lineWidth = 1.2;
+    ctx.stroke();
+    ctx.restore();
+
+    // Layer 6: 3 Plump Glossy Pink Peaches resting on a smooth snow-white pebble (lower-left bank)
+    const pebX = w * (isWide ? 0.16 : 0.19);
+    const pebY = h * 0.805;
+    const pebRx = Math.max(22, u * 0.088);
+    const pebRy = pebRx * 0.42;
+
+    // Smooth pale pebble
+    ctx.save();
+    const pebG = ctx.createRadialGradient(pebX - pebRx * 0.2, pebY - pebRy * 0.4, 2, pebX, pebY, pebRx);
+    pebG.addColorStop(0, "#FFFFFF");
+    pebG.addColorStop(0.62, "#E4EEF6");
+    pebG.addColorStop(1, "#C2D5E6");
+    ctx.fillStyle = pebG;
+    ctx.beginPath();
+    ctx.ellipse(pebX, pebY, pebRx, pebRy, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = "rgba(114, 148, 178, 0.36)";
+    ctx.lineWidth = 1.1;
+    ctx.stroke();
+    ctx.restore();
+
+    const drawGlossyPeach = (px, py, pr) => {
+      ctx.save();
+      ctx.translate(px, py);
+      // Leaf
+      ctx.fillStyle = "#88D6AE";
+      ctx.beginPath();
+      ctx.ellipse(pr * 0.48, -pr * 0.78, pr * 0.46, pr * 0.22, -0.45, 0, Math.PI * 2);
+      ctx.fill();
+      // Peach heart-round silhouette
+      ctx.beginPath();
+      ctx.moveTo(0, -pr * 0.86);
+      ctx.bezierCurveTo(pr * 1.12, -pr * 0.90, pr * 1.10, pr * 0.72, 0, pr * 0.94);
+      ctx.bezierCurveTo(-pr * 1.10, pr * 0.72, -pr * 1.12, -pr * 0.90, 0, -pr * 0.86);
+      ctx.closePath();
+      const pchG = ctx.createRadialGradient(-pr * 0.26, -pr * 0.28, pr * 0.08, 0, 0, pr * 1.05);
+      pchG.addColorStop(0.0, "#FFF6F8");
+      pchG.addColorStop(0.38, "#FFC8D8");
+      pchG.addColorStop(0.82, "#F69AB6");
+      pchG.addColorStop(1.0, "#E47E9E");
+      ctx.fillStyle = pchG;
+      ctx.fill();
+      ctx.strokeStyle = "rgba(156, 86, 110, 0.36)";
+      ctx.lineWidth = 1.05;
+      ctx.stroke();
+      // Dewy white specular shine
+      ctx.fillStyle = "rgba(255, 255, 255, 0.82)";
+      ctx.beginPath();
+      ctx.ellipse(-pr * 0.30, -pr * 0.28, pr * 0.22, pr * 0.12, -0.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    };
+    const pr = Math.max(7.2, u * 0.026);
+    drawGlossyPeach(pebX - pr * 0.62, pebY - pebRy * 0.78, pr * 0.96);
+    drawGlossyPeach(pebX + pr * 0.62, pebY - pebRy * 0.72, pr * 0.94);
+    drawGlossyPeach(pebX, pebY - pebRy * 0.98, pr * 1.04);
+
+    // Tiny pastel-blue wildflowers beside the pebble
+    _ckDrawSoftBlossom(ctx, pebX - pebRx * 1.12, pebY + 2, 4.0, "#A8DCFF", "#FFF6C4");
+    _ckDrawSoftBlossom(ctx, pebX + pebRx * 1.08, pebY + 3, 3.6, "#B6E2FF", "#FFF6C4");
+    _ckDrawSoftBlossom(ctx, pebX + pebRx * 1.36, pebY - 3, 3.0, "#FFFDFB", "#9AD4FF");
+
+    // Hairline crystal water horizon shimmer
+    const hrG = ctx.createLinearGradient(0, waterTopY, w, waterTopY);
+    hrG.addColorStop(0, "rgba(255,255,255,0)");
+    hrG.addColorStop(0.5, "rgba(255,255,255,0.82)");
+    hrG.addColorStop(1, "rgba(255,255,255,0)");
+    ctx.fillStyle = hrG;
+    ctx.fillRect(0, waterTopY, w, 1.5);
+  } else {
+    // =========================================================================
+    // 1. CHIIKAWA (LIGHT) — KEM HỒNG SAKURA · CẦU VỒNG SƯƠNG · NHÀ VÒM & SAO VÀNG
+    // =========================================================================
+    const skyG = ctx.createLinearGradient(0, 0, 0, h * 0.78);
+    skyG.addColorStop(0.00, "#FADEE9");
+    skyG.addColorStop(0.28, "#FDEBE2");
+    skyG.addColorStop(0.60, "#FFF5E4");
+    skyG.addColorStop(0.88, "#FFFBF0");
+    skyG.addColorStop(1.00, "#FFFEF8");
+    ctx.fillStyle = skyG;
+    ctx.fillRect(0, 0, w, h);
+
+    // Layer 2: Soft Morning Sun Bloom (upper-right) + Delicate Pastel Rainbow Mist Arc!
+    _ckDrawGlow(ctx, w * 0.74, h * 0.14, u * 0.74, [
+      [0.00, "rgba(255, 254, 240, 0.94)"],
+      [0.24, "rgba(255, 240, 202, 0.52)"],
+      [0.58, "rgba(255, 218, 224, 0.20)"],
+      [1.00, "rgba(255, 218, 224, 0)"],
+    ]);
+
+    // Ultra-delicate pastel rainbow mist arc arching behind the hills
+    ctx.save();
+    ctx.globalCompositeOperation = "screen";
+    const rbCx = w * 0.52;
+    const rbCy = h * 0.82;
+    const rbR = Math.min(w * 0.56, u * 0.72);
+    const rbColors = [
+      "rgba(255, 186, 206, 0.18)",
+      "rgba(255, 222, 168, 0.18)",
+      "rgba(204, 244, 212, 0.15)",
+      "rgba(182, 226, 255, 0.16)",
+    ];
+    for (let i = 0; i < rbColors.length; i++) {
+      ctx.strokeStyle = rbColors[i];
+      ctx.lineWidth = Math.max(6, u * 0.022);
+      ctx.beginPath();
+      ctx.arc(rbCx, rbCy, rbR - i * Math.max(5.5, u * 0.020), Math.PI * 1.12, Math.PI * 1.88);
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    // Layer 3: Fluffy Watercolor Sakura Clouds
+    _ckDrawPainterlyCloud(ctx, w * 0.16, h * 0.25, u * 0.25, u * 0.11, "255, 255, 252", "255, 242, 240", "242, 202, 210", 0.88);
+    _ckDrawPainterlyCloud(ctx, w * 0.84, h * 0.23, u * 0.26, u * 0.11, "255, 255, 252", "255, 246, 236", "244, 206, 206", 0.84);
+    if (isWide) {
+      _ckDrawPainterlyCloud(ctx, w * 0.46, h * 0.16, u * 0.18, u * 0.075, "255, 255, 252", "255, 248, 240", "242, 210, 214", 0.62);
+    }
+
+    // Layer 4: 3 Layered Blush-Sakura & Warm-Cream Hills with Morning Mist
+    const farY = (x) => h * (0.645 - 0.044 * Math.sin((x / w) * Math.PI * 1.45 + 0.3));
+    _ckDrawSoftHill(ctx, w, h, farY, [
+      [0.0, "#F0CED9"],
+      [0.6, "#F5D9E0"],
+      [1.0, "#FAE6E6"],
+    ], "rgba(255, 252, 246, 0.64)", 1.3);
+
+    _ckDrawEllipseGlow(ctx, w * 0.50, h * 0.68, w * 0.56, h * 0.11, [
+      [0.0, "rgba(255, 252, 242, 0.62)"],
+      [0.6, "rgba(255, 234, 224, 0.24)"],
+      [1.0, "rgba(255, 234, 224, 0)"],
+    ]);
+
+    const midY = (x) => h * (0.725 + 0.028 * Math.sin((x / w) * Math.PI * 1.5 - 0.6));
+    _ckDrawSoftHill(ctx, w, h, midY, [
+      [0.0, "#F7E6D8"],
+      [0.55, "#F5EBDA"],
+      [1.0, "#EFEAD4"],
+    ], "rgba(255, 253, 246, 0.72)", 1.4);
+
+    // 1 tiny soft distant white dome house silhouette on the far right hill for world-building depth
+    const distX = w * (isWide ? 0.68 : 0.66);
+    const distY = midY(distX) + 4;
+    const distR = Math.max(10, u * 0.036);
+    ctx.save();
+    ctx.fillStyle = "#FFFDF9";
+    ctx.strokeStyle = "rgba(162, 126, 122, 0.36)";
+    ctx.lineWidth = 1.0;
+    ctx.beginPath();
+    ctx.arc(distX, distY, distR, Math.PI, 0);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = "rgba(182, 148, 146, 0.45)";
+    ctx.beginPath();
+    ctx.arc(distX + distR * 0.22, distY, distR * 0.24, Math.PI, 0);
+    ctx.fill();
+    ctx.restore();
+
+    const nearY = (x) => h * (0.805 + 0.020 * Math.sin((x / w) * Math.PI * 1.65 + 0.9));
+    _ckDrawSoftHill(ctx, w, h, nearY, [
+      [0.0, "#F9F3DF"],
+      [0.55, "#F3EED6"],
+      [1.0, "#EAE6CA"],
+    ], "rgba(255, 253, 246, 0.78)", 1.3);
+
+    // Layer 5: Chiikawa's Minimalist Smooth Creamy-White Yogurt-Prize Dome House (lower-left)
+    const hsCx = w * (isWide ? 0.20 : 0.24);
+    const hsBaseY = nearY(hsCx) + h * 0.09;
+    const hsRx = Math.min(w * 0.20, u * 0.225);
+    const hsRy = hsRx * 0.88;
+
+    // Soft rose-taupe contact shadow
+    _ckDrawEllipseGlow(ctx, hsCx, hsBaseY + 2, hsRx * 1.08, hsRy * 0.16, [
+      [0.0, "rgba(148, 114, 108, 0.24)"],
+      [0.65, "rgba(148, 114, 108, 0.08)"],
+      [1.0, "rgba(148, 114, 108, 0)"],
+    ], "source-over");
+
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(hsCx - hsRx, hsBaseY);
+    ctx.bezierCurveTo(
+      hsCx - hsRx * 1.02, hsBaseY - hsRy * 0.92,
+      hsCx - hsRx * 0.48, hsBaseY - hsRy * 1.22,
+      hsCx, hsBaseY - hsRy * 1.22
+    );
+    ctx.bezierCurveTo(
+      hsCx + hsRx * 0.48, hsBaseY - hsRy * 1.22,
+      hsCx + hsRx * 1.02, hsBaseY - hsRy * 0.92,
+      hsCx + hsRx, hsBaseY
+    );
+    ctx.quadraticCurveTo(hsCx, hsBaseY + hsRy * 0.08, hsCx - hsRx, hsBaseY);
+    ctx.closePath();
+
+    const hsg = ctx.createRadialGradient(
+      hsCx + hsRx * 0.26, hsBaseY - hsRy * 0.84, hsRx * 0.10,
+      hsCx - hsRx * 0.08, hsBaseY - hsRy * 0.35, hsRx * 1.32
+    );
+    hsg.addColorStop(0.0, "#FFFFFF");
+    hsg.addColorStop(0.55, "#FFFBF3");
+    hsg.addColorStop(0.88, "#F2E6DD");
+    hsg.addColorStop(1.0, "#E5D5CE");
+    ctx.fillStyle = hsg;
+    ctx.fill();
+    ctx.strokeStyle = "rgba(132, 98, 94, 0.42)";
+    ctx.lineWidth = 1.35;
+    ctx.stroke();
+
+    // Warm glowing arched window on left face of dome
+    const winX = hsCx - hsRx * 0.44;
+    const winY = hsBaseY - hsRy * 0.46;
+    const winW = hsRx * 0.28;
+    const winH = hsRy * 0.34;
+    ctx.beginPath();
+    ctx.moveTo(winX - winW * 0.5, winY + winH * 0.45);
+    ctx.lineTo(winX - winW * 0.5, winY - winH * 0.10);
+    ctx.quadraticCurveTo(winX, winY - winH * 0.72, winX + winW * 0.5, winY - winH * 0.10);
+    ctx.lineTo(winX + winW * 0.5, winY + winH * 0.45);
+    ctx.closePath();
+    const wg = ctx.createRadialGradient(winX, winY, 1, winX, winY, winH * 0.85);
+    wg.addColorStop(0, "#FFFCE0");
+    wg.addColorStop(0.58, "#FFE28C");
+    wg.addColorStop(1, "#F4BE62");
+    ctx.fillStyle = wg;
+    ctx.fill();
+    ctx.strokeStyle = "rgba(142, 102, 74, 0.58)";
+    ctx.lineWidth = 1.25;
+    ctx.stroke();
+    // Window cross panes
+    ctx.beginPath();
+    ctx.moveTo(winX, winY - winH * 0.40);
+    ctx.lineTo(winX, winY + winH * 0.44);
+    ctx.moveTo(winX - winW * 0.48, winY + winH * 0.06);
+    ctx.lineTo(winX + winW * 0.48, winY + winH * 0.06);
+    ctx.stroke();
+
+    // Soft arched doorway
+    const drX = hsCx + hsRx * 0.32;
+    const drW = hsRx * 0.36;
+    const drH = hsRy * 0.62;
+    ctx.beginPath();
+    ctx.moveTo(drX - drW * 0.5, hsBaseY + 2);
+    ctx.lineTo(drX - drW * 0.48, hsBaseY - drH * 0.54);
+    ctx.quadraticCurveTo(drX, hsBaseY - drH * 1.12, drX + drW * 0.48, hsBaseY - drH * 0.54);
+    ctx.lineTo(drX + drW * 0.5, hsBaseY + 2);
+    ctx.closePath();
+    const drg = ctx.createLinearGradient(drX, hsBaseY - drH, drX, hsBaseY + 2);
+    drg.addColorStop(0, "#BCA6A4");
+    drg.addColorStop(0.65, "#D9C7C2");
+    drg.addColorStop(1, "#F4E8DC");
+    ctx.fillStyle = drg;
+    ctx.fill();
+    ctx.strokeStyle = "rgba(132, 98, 94, 0.48)";
+    ctx.lineWidth = 1.25;
+    ctx.stroke();
+    ctx.restore();
+
+    // Clean iconic Pink Sasumata leaning gently beside Chiikawa's door
+    _ckDrawSasumata(ctx, hsCx - hsRx * 0.04, hsBaseY + 3, u * 0.17, -0.09, "#F699B2", "#FFE4EC", "rgba(128, 78, 92, 0.64)");
+
+    // Lower-right: Smooth pale stone + Radiant Smiling Golden Star (Hoshi-san)
+    const stCx = w * (isWide ? 0.80 : 0.78);
+    const stBaseY = nearY(stCx) + h * 0.09;
+    const stRx = Math.max(19, u * 0.072);
+    const stRy = stRx * 0.46;
+
+    const rkg = ctx.createRadialGradient(stCx - stRx * 0.2, stBaseY - stRy * 0.4, 2, stCx, stBaseY, stRx);
+    rkg.addColorStop(0, "#FAF8F4");
+    rkg.addColorStop(0.60, "#E2DCE0");
+    rkg.addColorStop(1, "#C4BCC4");
+    ctx.fillStyle = rkg;
+    ctx.beginPath();
+    ctx.ellipse(stCx, stBaseY, stRx, stRy, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = "rgba(126, 114, 122, 0.34)";
+    ctx.lineWidth = 1.1;
+    ctx.stroke();
+
+    const starR = Math.max(11.5, u * 0.042);
+    _ckDrawCuteStar(ctx, stCx, stBaseY - stRy * 1.15, starR, starR * 0.56);
+
+    // Subtle pastel blossoms around the stone
+    _ckDrawSoftBlossom(ctx, stCx - stRx * 1.18, stBaseY + 2, 4.0, "#FFC2D4", "#FFE074");
+    _ckDrawSoftBlossom(ctx, stCx + stRx * 1.14, stBaseY + 1, 3.6, "#FFFBF2", "#FFE074");
+    _ckDrawSoftBlossom(ctx, hsCx - hsRx * 1.15, hsBaseY + 3, 3.8, "#FFC2D4", "#FFE074");
+
+    // Layer 6: Luminous Center Vitrine Pedestal Pool
+    _ckDrawEllipseGlow(ctx, w * 0.5, h * 0.90, w * 0.38, h * 0.08, [
+      [0.0, "rgba(255, 253, 240, 0.56)"],
+      [0.55, "rgba(255, 224, 232, 0.22)"],
+      [1.0, "rgba(255, 224, 232, 0)"],
+    ]);
+  }
+
+  // Layer 7 (All themes): Museum Glass Vitrine Top-Center Soft Dome Spotlight + Subtle Watercolor Paper Grain!
+  _ckDrawEllipseGlow(ctx, w * 0.5, -h * 0.02, w * 0.42, h * 0.24, [
+    [0.0, key === "dark" ? "rgba(182, 224, 255, 0.16)" : "rgba(255, 255, 248, 0.44)"],
+    [0.5, key === "dark" ? "rgba(120, 184, 248, 0.06)" : "rgba(255, 250, 232, 0.14)"],
+    [1.0, "rgba(255, 255, 255, 0)"],
+  ], "screen");
+
+  // Procedural cold-press watercolor paper grain (subtle, removes digital banding)
+  ctx.save();
+  ctx.globalAlpha = key === "dark" ? 0.045 : 0.055;
+  ctx.globalCompositeOperation = key === "dark" ? "soft-light" : "multiply";
+  if (!_ckArtState.grainPattern) {
+    _ckArtState.grainPattern = ctx.createPattern(_ckGetPaperGrainCanvas(), "repeat");
+  }
+  if (_ckArtState.grainPattern) {
+    ctx.fillStyle = _ckArtState.grainPattern;
+    ctx.fillRect(0, 0, w, h);
+  }
+  ctx.restore();
+
+  _ckArtState.bgDirty = false;
+}
+
+function _ckArtInitParticles(themeKey) {
+  const list = [];
+  if (themeKey === "dark") {
+    // 22 glowing fireflies across the meadow + 14 floating stardust bokeh
+    for (let i = 0; i < 22; i++) {
+      list.push({
+        kind: "firefly",
+        x: 0.32 + Math.random() * 0.65,
+        y: 0.56 + Math.random() * 0.38,
+        phase: Math.random() * Math.PI * 2,
+        freq: 1.3 + Math.random() * 2.1,
+        vx: (Math.random() - 0.5) * 0.016,
+        vy: (Math.random() - 0.5) * 0.012,
+        r: 1.6 + Math.random() * 1.9,
+      });
+    }
+    for (let i = 0; i < 14; i++) {
+      list.push({
+        kind: "starBokeh",
+        x: Math.random(),
+        y: 0.08 + Math.random() * 0.72,
+        vx: (Math.random() - 0.5) * 0.006,
+        vy: -0.005 - Math.random() * 0.008,
+        phase: Math.random() * Math.PI * 2,
+        freq: 1.0 + Math.random() * 1.6,
+        r: 2.2 + Math.random() * 4.2,
+      });
+    }
+  } else if (themeKey === "sand") {
+    // 20 warm honey bokeh orbs (dual depth) + 12 floating dandelion fluff seeds
+    for (let i = 0; i < 20; i++) {
+      const isNear = i < 7;
+      list.push({
+        kind: "bokeh",
+        x: Math.random(),
+        y: 0.06 + Math.random() * 0.84,
+        vx: (isNear ? 0.014 : 0.007) + Math.random() * 0.008,
+        vy: -0.004 + Math.random() * 0.008,
+        phase: Math.random() * Math.PI * 2,
+        freq: 0.9 + Math.random() * 1.6,
+        r: isNear ? (4.8 + Math.random() * 5.2) : (1.8 + Math.random() * 2.4),
+        isNear,
+      });
+    }
+    for (let i = 0; i < 12; i++) {
+      list.push({
+        kind: "fluff",
+        x: Math.random(),
+        y: 0.12 + Math.random() * 0.76,
+        vx: 0.016 + Math.random() * 0.018,
+        vy: -0.004 + Math.random() * 0.008,
+        phase: Math.random() * Math.PI * 2,
+        freq: 1.4 + Math.random() * 1.4,
+        r: 1.6 + Math.random() * 1.2,
+      });
+    }
+  } else if (themeKey === "ice") {
+    // 14 floating sakura petals + 20 pearlescent cyan/white fairy bokeh
+    for (let i = 0; i < 14; i++) {
+      list.push({
+        kind: "petal",
+        x: Math.random(),
+        y: Math.random(),
+        vx: 0.016 + Math.random() * 0.018,
+        vy: 0.018 + Math.random() * 0.016,
+        rot: Math.random() * Math.PI * 2,
+        vrot: (Math.random() - 0.5) * 2.4,
+        phase: Math.random() * Math.PI * 2,
+        sz: 2.8 + Math.random() * 2.4,
+      });
+    }
+    for (let i = 0; i < 20; i++) {
+      const isNear = i < 7;
+      list.push({
+        kind: "iceBokeh",
+        x: Math.random(),
+        y: 0.06 + Math.random() * 0.84,
+        vx: (Math.random() - 0.5) * 0.009,
+        vy: -0.006 - Math.random() * 0.009,
+        phase: Math.random() * Math.PI * 2,
+        freq: 1.1 + Math.random() * 1.8,
+        r: isNear ? (4.4 + Math.random() * 4.8) : (1.7 + Math.random() * 2.2),
+        isNear,
+      });
+    }
+  } else {
+    // Chiikawa light: 16 falling sakura petals + 20 warm cream-gold bokeh light orbs
+    for (let i = 0; i < 16; i++) {
+      list.push({
+        kind: "petal",
+        x: Math.random(),
+        y: Math.random(),
+        vx: -0.014 - Math.random() * 0.015,
+        vy: 0.020 + Math.random() * 0.016,
+        rot: Math.random() * Math.PI * 2,
+        vrot: (Math.random() - 0.5) * 2.2,
+        phase: Math.random() * Math.PI * 2,
+        sz: 2.8 + Math.random() * 2.4,
+      });
+    }
+    for (let i = 0; i < 20; i++) {
+      const isNear = i < 7;
+      list.push({
+        kind: "bokeh",
+        x: 0.05 + Math.random() * 0.90,
+        y: 0.05 + Math.random() * 0.82,
+        vx: (Math.random() - 0.5) * 0.008,
+        vy: -0.006 - Math.random() * 0.008,
+        phase: Math.random() * Math.PI * 2,
+        freq: 1.0 + Math.random() * 1.7,
+        r: isNear ? (4.6 + Math.random() * 5.0) : (1.8 + Math.random() * 2.3),
+        isNear,
+      });
+    }
+  }
+  list._theme = themeKey;
+  return list;
+}
+
+function _ckArtSyncLayout(force = false) {
+  const root = _ckArtState.root;
+  const bg = _ckArtState.bgCanvas;
+  const fx = _ckArtState.fxCanvas;
+  if (!root || !bg || !fx || !root.isConnected) return false;
+  const cw = Math.max(120, Math.round(root.clientWidth || 320));
+  const ch = Math.max(120, Math.round(root.clientHeight || 376));
+  const dpr = Math.min(2, window.devicePixelRatio || 1.5);
+  if (force || _ckArtState.w !== cw || _ckArtState.h !== ch || _ckArtState.dpr !== dpr || bg.width !== Math.round(cw * dpr)) {
+    _ckArtState.w = cw;
+    _ckArtState.h = ch;
+    _ckArtState.dpr = dpr;
+    bg.width = Math.round(cw * dpr);
+    bg.height = Math.round(ch * dpr);
+    fx.width = Math.round(cw * dpr);
+    fx.height = Math.round(ch * dpr);
+    _ckArtState.bgDirty = true;
+  }
+  if (_ckArtState.bgDirty) _ckArtRenderStaticBackdrop();
+  return true;
 }
 
 function _ckArtRenderFrame(stepDt) {
@@ -5070,343 +6109,387 @@ function _ckArtRenderFrame(stepDt) {
   const h = _ckArtState.h;
   const t = _ckArtState.clock;
   const key = _ckArtState.themeKey || "light";
-  const sc = CK_ART_SCENES[key] || CK_ART_SCENES.light;
+  const isWide = (w / h) >= 1.25;
+  const u = Math.min(h, w * 0.96);
 
   ctx.setTransform(_ckArtState.dpr, 0, 0, _ckArtState.dpr, 0, 0);
   ctx.clearRect(0, 0, w, h);
 
-  // Exact CSS object-fit: cover projection from normalized [0..1] artwork coordinates -> viewport px
-  const imgAspect = sc.aspect || (4 / 3);
-  const scale = Math.max(w / imgAspect, h);
-  const dispW = scale * imgAspect;
-  const dispH = scale;
-  const offX = (w - dispW) * _ckArtState.posX;
-  const offY = (h - dispH) * _ckArtState.posY;
-  const mx = (nx) => offX + nx * dispW;
-  const my = (ny) => offY + ny * dispH;
-  const u = dispH; // proportional radius unit
-
   if (!_ckArtState.particles || _ckArtState.particles._theme !== key) {
     _ckArtState.particles = _ckArtInitParticles(key);
-    _ckArtState.particles._theme = key;
   }
   const pts = _ckArtState.particles;
 
   if (key === "dark") {
     // =========================================================================
-    // HACHIWARE (ĐÊM) — 2 ĐÈN BÃO + LỬA TRẠI + TRĂNG SAO + KHÓI ẤM + ĐOM ĐÓM
+    // HACHIWARE 60FPS: SHIMMERING AURORA · SHOOTING STAR · TWINKLING STARS · LANTERN · FIREFLIES
     // =========================================================================
-    const flk1 = 0.84 + 0.10 * Math.sin(t * 5.2) + 0.06 * Math.sin(t * 11.7 + 1.1);
-    const flk2 = 0.85 + 0.09 * Math.sin(t * 4.6 + 2.0) + 0.06 * Math.cos(t * 9.8);
-    const fireFlk = 0.78 + 0.13 * Math.sin(t * 8.4) + 0.09 * Math.sin(t * 17.3 + 0.7);
-    const moonPulse = 0.86 + 0.14 * Math.sin(t * 1.15);
+    // 1. Shimmering pastel cyan-mint-lavender Aurora Borealis curtains in upper sky
+    ctx.save();
+    ctx.globalCompositeOperation = "screen";
+    const ribbons = [
+      { yBase: h * 0.22, amp: h * 0.036, hCurtain: h * 0.22, speed: 0.55, ph: 0.0, c0: "rgba(96, 224, 255, 0.20)", c1: "rgba(128, 252, 218, 0.09)" },
+      { yBase: h * 0.28, amp: h * 0.028, hCurtain: h * 0.18, speed: 0.42, ph: 2.1, c0: "rgba(170, 152, 255, 0.16)", c1: "rgba(104, 214, 255, 0.06)" },
+    ];
+    for (let r = 0; r < ribbons.length; r++) {
+      const rb = ribbons[r];
+      const breathe = 0.72 + 0.28 * Math.sin(t * 0.75 + rb.ph);
+      ctx.globalAlpha = breathe;
+      const ag = ctx.createLinearGradient(0, rb.yBase - rb.hCurtain, 0, rb.yBase + rb.amp * 1.4);
+      ag.addColorStop(0.0, "rgba(120, 220, 255, 0)");
+      ag.addColorStop(0.55, rb.c1);
+      ag.addColorStop(0.88, rb.c0);
+      ag.addColorStop(1.0, "rgba(120, 220, 255, 0)");
+      ctx.fillStyle = ag;
+      ctx.beginPath();
+      const segs = 28;
+      for (let i = 0; i <= segs; i++) {
+        const fx = i / segs;
+        const x = fx * w;
+        const wave = Math.sin(fx * 5.2 + t * rb.speed + rb.ph) * rb.amp + Math.cos(fx * 9.0 - t * rb.speed * 0.7) * (rb.amp * 0.35);
+        const y = rb.yBase + wave;
+        if (i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      for (let i = segs; i >= 0; i--) {
+        const fx = i / segs;
+        const x = fx * w;
+        const wave = Math.sin(fx * 5.2 + t * rb.speed + rb.ph) * rb.amp;
+        ctx.lineTo(x, rb.yBase + wave - rb.hCurtain * (0.75 + 0.25 * Math.sin(fx * Math.PI)));
+      }
+      ctx.closePath();
+      ctx.fill();
+    }
+    ctx.restore();
 
-    // 1. Vầng trăng lưỡi liềm (0.8194, 0.1519) tỏa hào quang bạc-vàng
-    const moonX = mx(0.8194), moonY = my(0.1519);
-    _ckArtDrawGlow(ctx, moonX, moonY, u * 0.24 * moonPulse, [
-      [0, "rgba(255, 250, 214, 0.42)"],
-      [0.32, "rgba(255, 232, 158, 0.22)"],
-      [0.65, "rgba(130, 188, 255, 0.10)"],
-      [1, "rgba(130, 188, 255, 0)"],
+    // 2. Moon halo gentle breathing + 9 twinkling hero stars
+    const moonX = w * (isWide ? 0.80 : 0.77);
+    const moonY = h * 0.19;
+    const moonPulse = 0.86 + 0.14 * Math.sin(t * 1.15);
+    _ckDrawGlow(ctx, moonX, moonY, u * 0.24 * moonPulse, [
+      [0.0, "rgba(255, 250, 214, 0.32)"],
+      [0.36, "rgba(176, 224, 255, 0.14)"],
+      [1.0, "rgba(176, 224, 255, 0)"],
     ]);
-    // 5 ngôi sao sáng nhất bầu trời nhấp nháy lệch pha
     [
-      [0.2773, 0.0770, 0.015, 0.0],
-      [0.5662, 0.1605, 0.016, 1.3],
-      [0.7110, 0.1093, 0.017, 2.5],
-      [0.6717, 0.2037, 0.013, 3.8],
-      [0.9126, 0.1425, 0.014, 5.1],
+      [0.14, 0.12, 0.017, 0.0], [0.28, 0.09, 0.014, 1.1], [0.42, 0.16, 0.018, 2.2],
+      [0.56, 0.11, 0.015, 3.4], [0.66, 0.23, 0.014, 4.5], [0.90, 0.14, 0.016, 5.2],
+      [0.35, 0.34, 0.013, 1.9], [0.51, 0.31, 0.014, 3.8], [0.87, 0.32, 0.013, 0.7],
     ].forEach(([sx, sy, szF, ph]) => {
-      const tw = 0.35 + 0.65 * Math.pow(0.5 + 0.5 * Math.sin(t * 2.4 + ph), 1.6);
-      _ckArtDrawStarSparkle(ctx, mx(sx), my(sy), u * szF * (0.75 + tw * 0.45), tw * 0.92, "#FFFDF2");
+      const tw = 0.28 + 0.72 * Math.pow(0.5 + 0.5 * Math.sin(t * 2.4 + ph), 1.8);
+      _ckDrawStarSparkle(ctx, w * sx, h * sy, u * szF * (0.72 + tw * 0.42), tw * 0.92, "#FFFDF2", "184, 228, 255");
     });
 
-    // 2. Ánh đèn bão treo vòm hang (0.3965, 0.4808) & đèn bão trên thùng gỗ (0.2234, 0.6113)
-    const hlX = mx(0.3965), hlY = my(0.4808);
-    _ckArtDrawGlow(ctx, hlX, hlY, u * 0.17 * flk1, [
-      [0, "rgba(255, 250, 206, 0.72)"],
-      [0.26, "rgba(255, 206, 94, 0.42)"],
-      [0.62, "rgba(245, 146, 46, 0.14)"],
-      [1, "rgba(245, 146, 46, 0)"],
-    ]);
-    const clX = mx(0.2234), clY = my(0.6113);
-    _ckArtDrawGlow(ctx, clX, clY, u * 0.18 * flk2, [
-      [0, "rgba(255, 250, 210, 0.76)"],
-      [0.26, "rgba(255, 202, 88, 0.44)"],
-      [0.64, "rgba(242, 138, 42, 0.15)"],
-      [1, "rgba(242, 138, 42, 0)"],
+    // 3. Periodic delicate shooting star across upper sky (every ~8.5s)
+    const shootCycle = t % 8.5;
+    if (shootCycle < 0.72) {
+      const p = shootCycle / 0.72;
+      const sx = w * (0.24 + p * 0.42);
+      const sy = h * (0.08 + p * 0.18);
+      const tailLen = u * 0.18 * Math.sin(p * Math.PI);
+      const a = Math.sin(p * Math.PI) * 0.92;
+      ctx.save();
+      ctx.globalCompositeOperation = "screen";
+      const sg = ctx.createLinearGradient(sx, sy, sx - tailLen * 0.92, sy - tailLen * 0.38);
+      sg.addColorStop(0, `rgba(255, 255, 245, ${a.toFixed(2)})`);
+      sg.addColorStop(0.35, `rgba(176, 228, 255, ${(a * 0.55).toFixed(2)})`);
+      sg.addColorStop(1, "rgba(176, 228, 255, 0)");
+      ctx.strokeStyle = sg;
+      ctx.lineWidth = 2.0;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(sx, sy);
+      ctx.lineTo(sx - tailLen * 0.92, sy - tailLen * 0.38);
+      ctx.stroke();
+      _ckDrawStarSparkle(ctx, sx, sy, u * 0.020, a, "#FFFFFF", "190, 232, 255");
+      ctx.restore();
+    }
+
+    // 4. Warm flickering golden lantern glow inside Hachiware's cave doorway
+    const caveCx = w * (isWide ? 0.20 : 0.24);
+    const nearYAtCave = h * (0.805 + 0.022 * Math.sin((caveCx / w) * Math.PI * 1.6 + 0.8));
+    const caveBaseY = nearYAtCave + h * 0.085;
+    const caveRx = Math.min(w * 0.21, u * 0.24);
+    const caveRy = caveRx * 0.86;
+    const doorX = caveCx + caveRx * 0.22;
+    const doorY = caveBaseY - caveRy * 0.24;
+    const flk = 0.86 + 0.09 * Math.sin(t * 4.8) + 0.05 * Math.sin(t * 10.6 + 1.3);
+    _ckDrawGlow(ctx, doorX, doorY, u * 0.22 * flk, [
+      [0.00, "rgba(255, 250, 210, 0.62)"],
+      [0.28, "rgba(255, 202, 92, 0.34)"],
+      [0.64, "rgba(242, 138, 42, 0.12)"],
+      [1.00, "rgba(242, 138, 42, 0)"],
     ]);
 
-    // 3. Ánh lửa trại bập bùng dưới ấm nước (0.3864, 0.7970) + hắt ấm vòm hang
-    const cfX = mx(0.3864), cfY = my(0.7970);
-    _ckArtDrawGlow(ctx, cfX, cfY, u * 0.24 * fireFlk, [
-      [0, "rgba(255, 246, 178, 0.78)"],
-      [0.22, "rgba(255, 162, 52, 0.48)"],
-      [0.54, "rgba(236, 94, 24, 0.20)"],
-      [1, "rgba(236, 94, 24, 0)"],
-    ]);
-    // Hơi nóng bốc nhẹ từ ấm nước (0.388, 0.705) & bát cơm (0.294, 0.815)
-    _ckArtDrawSteam(ctx, mx(0.386), my(0.708), u, t, 3, "255, 244, 224", 0.92);
-    _ckArtDrawSteam(ctx, mx(0.294), my(0.808), u, t + 1.4, 2, "255, 246, 232", 0.65);
-
-    // 4. Đom đóm phát sáng & tàn lửa bay lên
+    // 5. Breathing Fireflies & Floating Stardust Bokeh
     for (let i = 0; i < pts.length; i++) {
       const p = pts[i];
       if (p.kind === "firefly") {
-        p.x += (p.vx + Math.sin(t * 0.7 + p.phase) * 0.006) * stepDt;
-        p.y += (p.vy + Math.cos(t * 0.6 + p.phase) * 0.005) * stepDt;
-        if (p.x < 0.48) p.x = 0.96;
-        if (p.x > 0.98) p.x = 0.50;
-        if (p.y < 0.44) p.y = 0.90;
-        if (p.y > 0.94) p.y = 0.48;
-        const glow = Math.pow(0.5 + 0.5 * Math.sin(t * p.freq + p.phase), 1.7);
-        if (glow > 0.08) {
-          const fx = mx(p.x), fy = my(p.y);
-          _ckArtDrawGlow(ctx, fx, fy, p.r * 5.2, [
-            [0, `rgba(255, 255, 210, ${(glow * 0.95).toFixed(2)})`],
-            [0.35, `rgba(222, 248, 128, ${(glow * 0.55).toFixed(2)})`],
-            [1, "rgba(180, 236, 96, 0)"],
+        p.x += (p.vx + Math.sin(t * 0.75 + p.phase) * 0.007) * stepDt;
+        p.y += (p.vy + Math.cos(t * 0.65 + p.phase) * 0.005) * stepDt;
+        if (p.x < 0.28) p.x = 0.96;
+        if (p.x > 0.98) p.x = 0.30;
+        if (p.y < 0.50) p.y = 0.92;
+        if (p.y > 0.95) p.y = 0.52;
+        const glow = Math.pow(0.5 + 0.5 * Math.sin(t * p.freq + p.phase), 1.6);
+        if (glow > 0.06) {
+          _ckDrawGlow(ctx, w * p.x, h * p.y, p.r * 5.6, [
+            [0.0, `rgba(255, 255, 224, ${(glow * 0.96).toFixed(2)})`],
+            [0.32, `rgba(226, 252, 138, ${(glow * 0.54).toFixed(2)})`],
+            [1.0, "rgba(164, 240, 112, 0)"],
           ]);
         }
-      } else if (p.kind === "ember") {
-        p.t += p.speed * stepDt;
-        if (p.t > 1) { p.t -= 1; p.spread = (Math.random() - 0.5) * 0.05; }
-        const fade = Math.sin(p.t * Math.PI);
-        const ex = mx(0.3864 + p.spread + Math.sin(t * 3.8 + p.sway) * 0.012);
-        const ey = my(0.792 - p.t * 0.14);
-        _ckArtDrawGlow(ctx, ex, ey, p.r * 3.6, [
-          [0, `rgba(255, 244, 178, ${(fade * 0.95).toFixed(2)})`],
-          [0.45, `rgba(255, 134, 38, ${(fade * 0.65).toFixed(2)})`],
-          [1, "rgba(255, 100, 20, 0)"],
+      } else {
+        p.x += p.vx * stepDt;
+        p.y += p.vy * stepDt;
+        if (p.y < 0.04) { p.y = 0.84; p.x = Math.random(); }
+        if (p.x < 0) p.x = 1;
+        if (p.x > 1) p.x = 0;
+        const tw = 0.35 + 0.65 * Math.sin(t * p.freq + p.phase);
+        _ckDrawGlow(ctx, w * p.x, h * p.y, p.r * 2.8, [
+          [0.0, `rgba(232, 248, 255, ${(tw * 0.32).toFixed(2)})`],
+          [0.65, `rgba(148, 214, 255, ${(tw * 0.14).toFixed(2)})`],
+          [1.0, "rgba(148, 214, 255, 0)"],
         ]);
       }
     }
   } else if (key === "sand") {
     // =========================================================================
-    // USAGI (VÀNG) — NẮNG HOÀNG HÔN + LỬA TRẠI NƯỚNG KHOAI NGÔ + PUDDING GLINT
+    // USAGI 60FPS: GOLDEN SUNBEAMS · PUDDING GLOSS SHIMMER · HONEY BOKEH · DANDELION
     // =========================================================================
-    const sunSw = Math.sin(t * 0.45);
-    const fireFlk = 0.80 + 0.12 * Math.sin(t * 9.2) + 0.08 * Math.sin(t * 18.5 + 1.1);
+    const sw = Math.sin(t * 0.44);
+    _ckDrawSunbeam(ctx, w * (0.18 + sw * 0.02), -h * 0.02, w * 0.52, h * 0.76, u * 0.09, u * 0.28, "rgba(255, 252, 224, 0.38)", "rgba(255, 228, 138, 0.15)", 0.85 + 0.15 * Math.sin(t * 0.8));
+    _ckDrawSunbeam(ctx, w * (0.30 - sw * 0.015), -h * 0.02, w * 0.68, h * 0.72, u * 0.06, u * 0.20, "rgba(255, 254, 232, 0.30)", "rgba(255, 224, 132, 0.12)", 0.78 + 0.22 * Math.cos(t * 0.68));
+    _ckDrawSunbeam(ctx, w * 0.08, h * 0.04, w * 0.32, h * 0.74, u * 0.06, u * 0.18, "rgba(255, 248, 212, 0.26)", "rgba(255, 220, 118, 0.10)", 0.75 + 0.25 * Math.sin(t * 0.58 + 1.5));
 
-    // 1. 3 luồng nắng mật ong xiên từ góc trên phải qua tán cây & đồng cỏ
-    _ckArtDrawSunbeam(ctx, mx(0.78 + sunSw * 0.02), my(-0.02), mx(0.45), my(0.72), u * 0.08, u * 0.24, "rgba(255, 246, 198, 0.34)", "rgba(255, 224, 132, 0.14)", 0.85 + 0.15 * Math.sin(t * 0.9));
-    _ckArtDrawSunbeam(ctx, mx(0.62 - sunSw * 0.015), my(-0.02), mx(0.32), my(0.64), u * 0.06, u * 0.18, "rgba(255, 250, 214, 0.28)", "rgba(255, 228, 146, 0.12)", 0.78 + 0.22 * Math.cos(t * 0.75));
-    _ckArtDrawSunbeam(ctx, mx(0.92), my(0.02), mx(0.66), my(0.68), u * 0.07, u * 0.20, "rgba(255, 242, 186, 0.26)", "rgba(255, 216, 118, 0.10)", 0.75 + 0.25 * Math.sin(t * 0.6 + 1.4));
+    // Gently drifting translucent cloud wisp
+    const clX = ((t * 0.008) % 1.36) - 0.18;
+    _ckDrawPainterlyCloud(ctx, w * clX, h * 0.29, u * 0.18, u * 0.068, "255, 254, 244", "255, 244, 210", "242, 206, 144", 0.42);
 
-    // 2. Lửa trại nướng bắp & khoai (0.3311, 0.7684) rực cháy + khói nhẹ
-    const cfX = mx(0.3311), cfY = my(0.7684);
-    _ckArtDrawGlow(ctx, cfX, cfY, u * 0.20 * fireFlk, [
-      [0, "rgba(255, 248, 178, 0.74)"],
-      [0.28, "rgba(255, 162, 48, 0.42)"],
-      [0.62, "rgba(242, 98, 22, 0.14)"],
-      [1, "rgba(242, 98, 22, 0)"],
+    // Glossy caramel pudding shimmer & twinkling star glints!
+    const pudCx = w * (isWide ? 0.78 : 0.75);
+    const nearYAtPud = h * (0.81 + 0.020 * Math.sin((pudCx / w) * Math.PI * 1.7 + 1.1));
+    const pudBaseY = nearYAtPud + h * 0.09;
+    const pudBotW = Math.min(w * 0.34, u * 0.38);
+    const pudH = pudBotW * 0.68;
+    const g1 = Math.pow(Math.max(0, Math.sin(t * 1.25)), 3.2);
+    const g2 = Math.pow(Math.max(0, Math.sin(t * 1.05 + 2.1)), 3.2);
+    _ckDrawGlow(ctx, pudCx - pudBotW * 0.12, pudBaseY - pudH * 0.90, u * 0.085, [
+      [0.0, `rgba(255, 254, 232, ${(0.18 + g1 * 0.42).toFixed(2)})`],
+      [0.5, `rgba(255, 224, 128, ${(0.08 + g1 * 0.18).toFixed(2)})`],
+      [1.0, "rgba(255, 224, 128, 0)"],
     ]);
-    _ckArtDrawSteam(ctx, mx(0.334), my(0.665), u, t, 3, "255, 246, 226", 0.78);
+    _ckDrawStarSparkle(ctx, pudCx - pudBotW * 0.16, pudBaseY - pudH * 0.93, u * 0.032, g1 * 0.96, "#FFFFFF", "255, 228, 124");
+    _ckDrawStarSparkle(ctx, pudCx + pudBotW * 0.14, pudBaseY - pudH * 0.72, u * 0.022, g2 * 0.88, "#FFFDF2", "255, 228, 124");
 
-    // 3. Lóe sáng nắng trên bánh Pudding (0.7381, 0.6372) & đầu gậy Sasumata vàng (0.1871, 0.4985)
-    const pudGlint = Math.pow(Math.max(0, Math.sin(t * 1.15)), 4);
-    _ckArtDrawStarSparkle(ctx, mx(0.7381), my(0.618), u * 0.024, pudGlint * 0.95, "#FFFDF2");
-    const sasGlint = Math.pow(Math.max(0, Math.sin(t * 0.95 + 2.4)), 4);
-    _ckArtDrawStarSparkle(ctx, mx(0.1871), my(0.478), u * 0.021, sasGlint * 0.90, "#FFF6C8");
+    // Sasumata golden glint
+    const sasX = w * (isWide ? 0.19 : 0.21);
+    const sasY = h * (0.81 + 0.020 * Math.sin((sasX / w) * Math.PI * 1.7 + 1.1)) + h * 0.085;
+    const sasG = Math.pow(Math.max(0, Math.sin(t * 0.95 + 3.4)), 3.5);
+    _ckDrawStarSparkle(ctx, sasX - u * 0.022, sasY - u * 0.155, u * 0.025, sasG * 0.92, "#FFFDF2", "255, 224, 118");
 
-    // 4. Tàn lửa bay lên & hạt bồ công anh + bụi nắng vàng trôi ngang
+    // Honey Bokeh Orbs & Floating Dandelion Fluff
     for (let i = 0; i < pts.length; i++) {
       const p = pts[i];
-      if (p.kind === "ember") {
-        p.t += p.speed * stepDt;
-        if (p.t > 1) { p.t -= 1; p.spread = (Math.random() - 0.5) * 0.06; }
-        const fade = Math.sin(p.t * Math.PI);
-        const ex = mx(0.3311 + p.spread + Math.sin(t * 4.2 + p.sway) * 0.014);
-        const ey = my(0.745 - p.t * 0.18);
-        _ckArtDrawGlow(ctx, ex, ey, p.r * 3.8, [
-          [0, `rgba(255, 246, 180, ${(fade * 0.95).toFixed(2)})`],
-          [0.45, `rgba(255, 138, 34, ${(fade * 0.62).toFixed(2)})`],
-          [1, "rgba(255, 110, 20, 0)"],
-        ]);
+      p.x += p.vx * stepDt;
+      p.y += (p.vy + Math.sin(t * p.freq + p.phase) * 0.008) * stepDt;
+      if (p.x > 1.06) p.x = -0.06;
+      if (p.y < 0.04) p.y = 0.88;
+      if (p.y > 0.92) p.y = 0.08;
+      const tw = 0.40 + 0.60 * Math.sin(t * p.freq + p.phase);
+      const px = w * p.x, py = h * p.y;
+      if (p.kind === "fluff") {
+        ctx.save();
+        ctx.globalAlpha = 0.68 * tw;
+        ctx.fillStyle = "#FFFDF6";
+        ctx.beginPath();
+        ctx.arc(px, py, p.r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
       } else {
-        p.x += p.vx * stepDt;
-        p.y += (p.vy + Math.sin(t * p.freq + p.phase) * 0.008) * stepDt;
-        if (p.x > 1.04) p.x = -0.04;
-        if (p.y < 0.04) p.y = 0.88;
-        if (p.y > 0.92) p.y = 0.08;
-        const tw = 0.45 + 0.55 * Math.sin(t * p.freq + p.phase);
-        const px = mx(p.x), py = my(p.y);
-        if (p.isFluff) {
-          ctx.save();
-          ctx.globalAlpha = 0.62 * tw;
-          ctx.fillStyle = "#FFFDF6";
-          ctx.beginPath();
-          ctx.arc(px, py, p.r * 1.15, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.restore();
-        } else {
-          _ckArtDrawGlow(ctx, px, py, p.r * 4.4, [
-            [0, `rgba(255, 252, 224, ${(tw * 0.82).toFixed(2)})`],
-            [0.45, `rgba(255, 214, 102, ${(tw * 0.36).toFixed(2)})`],
-            [1, "rgba(255, 214, 102, 0)"],
-          ]);
-        }
+        const aBase = p.isNear ? 0.26 : 0.64;
+        _ckDrawGlow(ctx, px, py, p.r * (p.isNear ? 2.4 : 3.2), [
+          [0.0, `rgba(255, 254, 240, ${(tw * aBase).toFixed(2)})`],
+          [0.58, `rgba(255, 222, 118, ${(tw * aBase * 0.55).toFixed(2)})`],
+          [1.0, "rgba(255, 214, 102, 0)"],
+        ]);
       }
     }
   } else if (key === "ice") {
     // =========================================================================
-    // MOMONGA (TRẮNG XANH) — NẮNG RỪNG CỔ TÍCH + SUỐI LẤP LÁNH + GƯƠNG SOI + TRÀ
+    // MOMONGA 60FPS: CRYSTAL LIGHT SHAFTS · FLOWING WATER CAUSTICS & GLINTS · SAKURA PETALS · FAIRY BOKEH
     // =========================================================================
-    const sunSw = Math.sin(t * 0.42);
+    const sw = Math.sin(t * 0.42);
+    _ckDrawSunbeam(ctx, w * (0.76 + sw * 0.02), -h * 0.02, w * 0.42, h * 0.78, u * 0.09, u * 0.26, "rgba(255, 255, 255, 0.44)", "rgba(186, 236, 255, 0.16)", 0.86 + 0.14 * Math.sin(t * 0.85));
+    _ckDrawSunbeam(ctx, w * (0.62 - sw * 0.015), -h * 0.02, w * 0.28, h * 0.70, u * 0.06, u * 0.18, "rgba(248, 254, 255, 0.34)", "rgba(176, 230, 255, 0.12)", 0.78 + 0.22 * Math.cos(t * 0.70));
 
-    // 1. Luồng nắng xanh-trắng trong trẻo xuyên qua tán rừng xuống hốc cây & cầu gỗ
-    _ckArtDrawSunbeam(ctx, mx(0.68 + sunSw * 0.02), my(-0.02), mx(0.36), my(0.72), u * 0.08, u * 0.22, "rgba(244, 252, 255, 0.36)", "rgba(186, 232, 255, 0.14)", 0.86 + 0.14 * Math.sin(t * 0.85));
-    _ckArtDrawSunbeam(ctx, mx(0.84 - sunSw * 0.015), my(0.02), mx(0.62), my(0.68), u * 0.06, u * 0.17, "rgba(236, 250, 255, 0.30)", "rgba(170, 226, 255, 0.12)", 0.80 + 0.20 * Math.cos(t * 0.7));
-
-    // 2. Dòng suối pha lê lấp lánh trên cả 2 khúc (trên cầu & dưới cầu)
-    const waterPts = [
-      [0.605, 0.492, 0.022, 0.0], [0.642, 0.514, 0.026, 1.1], [0.676, 0.486, 0.018, 2.2],
-      [0.622, 0.532, 0.020, 3.4], [0.768, 0.596, 0.028, 0.6], [0.818, 0.614, 0.032, 1.8],
-      [0.865, 0.626, 0.030, 2.9], [0.916, 0.634, 0.026, 4.1], [0.842, 0.592, 0.022, 5.2],
-      [0.948, 0.648, 0.024, 1.5], [0.794, 0.638, 0.022, 3.7],
-    ];
+    // Animated Crystal Water Caustic Ribbons + 16 Twinkling Diamond Water Glints!
+    const waterTopY = h * 0.715;
     ctx.save();
     ctx.globalCompositeOperation = "screen";
     ctx.lineCap = "round";
-    for (let i = 0; i < waterPts.length; i++) {
-      const [wx, wy, wlen, ph] = waterPts[i];
-      const tw = Math.pow(0.5 + 0.5 * Math.sin(t * 2.5 + ph), 2.0);
-      if (tw < 0.15) continue;
-      const px = mx(wx + Math.sin(t * 0.9 + ph) * 0.004);
-      const py = my(wy);
-      const halfL = u * wlen * (0.6 + tw * 0.5);
-      ctx.strokeStyle = `rgba(255, 255, 255, ${(tw * 0.88).toFixed(2)})`;
-      ctx.lineWidth = Math.max(1.2, u * 0.0038);
+    for (let r = 0; r < 6; r++) {
+      const f = (r + 0.5) / 6;
+      const wy = waterTopY + f * (h - waterTopY) * 0.88;
+      const shift = Math.sin(t * (0.85 + r * 0.14) + r * 1.4) * w * 0.04;
+      const halfL = w * (0.14 + f * 0.22);
+      const wg = ctx.createLinearGradient(w * 0.5 + shift - halfL, wy, w * 0.5 + shift + halfL, wy);
+      wg.addColorStop(0, "rgba(255,255,255,0)");
+      wg.addColorStop(0.5, `rgba(255, 255, 255, ${(0.22 + (1 - f) * 0.22).toFixed(2)})`);
+      wg.addColorStop(1, "rgba(255,255,255,0)");
+      ctx.strokeStyle = wg;
+      ctx.lineWidth = 1.6 + f * 1.4;
       ctx.beginPath();
-      ctx.moveTo(px - halfL, py);
-      ctx.lineTo(px + halfL, py);
+      ctx.moveTo(w * 0.5 + shift - halfL, wy);
+      ctx.quadraticCurveTo(w * 0.5 + shift, wy + Math.sin(t * 1.4 + r) * 2.4, w * 0.5 + shift + halfL, wy);
       ctx.stroke();
-      if (tw > 0.72) {
-        _ckArtDrawStarSparkle(ctx, px, py, u * 0.014, (tw - 0.5) * 1.5, "#FFFFFF");
+    }
+    const glints = [
+      [0.34, 0.76, 0.0], [0.42, 0.81, 0.9], [0.48, 0.75, 1.8], [0.54, 0.84, 2.7],
+      [0.60, 0.78, 3.6], [0.68, 0.86, 4.5], [0.76, 0.82, 1.2], [0.84, 0.89, 2.4],
+      [0.38, 0.89, 3.9], [0.51, 0.91, 5.1], [0.64, 0.92, 0.6], [0.72, 0.75, 4.1],
+      [0.45, 0.86, 2.1], [0.58, 0.88, 3.3], [0.88, 0.84, 5.5], [0.28, 0.88, 1.5],
+    ];
+    for (let i = 0; i < glints.length; i++) {
+      const [gx, gy, ph] = glints[i];
+      const tw = Math.pow(0.5 + 0.5 * Math.sin(t * 2.5 + ph), 2.2);
+      if (tw < 0.14) continue;
+      const px = w * gx + Math.sin(t * 0.8 + ph) * 3.5;
+      const py = h * gy;
+      const hl = u * (0.016 + tw * 0.022);
+      ctx.strokeStyle = `rgba(255, 255, 255, ${(tw * 0.92).toFixed(2)})`;
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(px - hl, py);
+      ctx.lineTo(px + hl, py);
+      ctx.stroke();
+      if (tw > 0.62) {
+        _ckDrawStarSparkle(ctx, px, py, u * 0.020 * tw, tw * 0.95, "#FFFFFF", "168, 232, 255");
       }
     }
     ctx.restore();
 
-    // 3. Ánh phản quang lấp lánh trên chiếc gương cầm tay (0.1919, 0.6655)
-    const mirX = mx(0.1919), mirY = my(0.6655);
-    const mirPulse = Math.pow(Math.max(0, Math.sin(t * 1.05 + 0.6)), 3);
-    _ckArtDrawGlow(ctx, mirX, mirY, u * 0.075, [
-      [0, `rgba(255, 255, 255, ${(0.22 + mirPulse * 0.42).toFixed(2)})`],
-      [0.5, `rgba(190, 234, 255, ${(0.10 + mirPulse * 0.22).toFixed(2)})`],
-      [1, "rgba(190, 234, 255, 0)"],
-    ]);
-    _ckArtDrawStarSparkle(ctx, mirX - u * 0.010, mirY - u * 0.018, u * 0.024, mirPulse * 0.95, "#FFFFFF");
+    // Dewy shimmer on peaches
+    const pebX = w * (isWide ? 0.16 : 0.19);
+    const pchGlint = Math.pow(Math.max(0, Math.sin(t * 1.15 + 1.2)), 3.2);
+    _ckDrawStarSparkle(ctx, pebX, h * 0.77, u * 0.024, pchGlint * 0.94, "#FFFFFF", "255, 212, 230");
 
-    // 4. Hơi trà nóng bốc nhẹ từ tách trà (0.542, 0.694) + lóe sáng pudding (0.615, 0.720)
-    _ckArtDrawSteam(ctx, mx(0.534), my(0.685), u, t, 2, "255, 255, 255", 0.78);
-    const pudGlint = Math.pow(Math.max(0, Math.sin(t * 1.2 + 2.1)), 4);
-    _ckArtDrawStarSparkle(ctx, mx(0.615), my(0.710), u * 0.020, pudGlint * 0.92, "#FFFDF4");
-
-    // 5. Hạt bồ công anh & bụi sao xanh pastel bay lơ lửng
+    // Sakura Petals & Iridescent Fairy Bokeh
     for (let i = 0; i < pts.length; i++) {
       const p = pts[i];
-      p.x += p.vx * stepDt;
-      p.y += (p.vy + Math.sin(t * p.freq + p.phase) * 0.007) * stepDt;
-      if (p.x > 1.04) p.x = -0.04;
-      if (p.y < 0.04) p.y = 0.88;
-      if (p.y > 0.92) p.y = 0.08;
-      const tw = 0.42 + 0.58 * Math.sin(t * p.freq + p.phase);
-      const px = mx(p.x), py = my(p.y);
-      if (p.isFluff) {
+      if (p.kind === "petal") {
+        p.x += (p.vx + Math.sin(t * 1.2 + p.phase) * 0.010) * stepDt;
+        p.y += p.vy * stepDt;
+        p.rot += p.vrot * stepDt;
+        if (p.y > 1.05) { p.y = -0.05; p.x = Math.random() * 0.65; }
+        if (p.x > 1.05) { p.x = -0.05; }
         ctx.save();
-        ctx.globalAlpha = 0.68 * tw;
-        ctx.fillStyle = "#FFFFFF";
+        ctx.translate(w * p.x, h * p.y);
+        ctx.rotate(p.rot);
+        ctx.globalAlpha = 0.82;
+        ctx.fillStyle = "#FFD0E0";
         ctx.beginPath();
-        ctx.arc(px, py, p.r * 1.2, 0, Math.PI * 2);
+        ctx.moveTo(0, -p.sz);
+        ctx.quadraticCurveTo(p.sz * 0.75, -p.sz * 0.15, 0, p.sz);
+        ctx.quadraticCurveTo(-p.sz * 0.75, -p.sz * 0.15, 0, -p.sz);
+        ctx.closePath();
         ctx.fill();
         ctx.restore();
       } else {
-        _ckArtDrawGlow(ctx, px, py, p.r * 4.2, [
-          [0, `rgba(255, 255, 255, ${(tw * 0.88).toFixed(2)})`],
-          [0.45, `rgba(156, 224, 255, ${(tw * 0.44).toFixed(2)})`],
-          [1, "rgba(156, 224, 255, 0)"],
+        p.x += p.vx * stepDt;
+        p.y += p.vy * stepDt;
+        if (p.y < 0.04) { p.y = 0.88; p.x = Math.random(); }
+        if (p.x < 0) p.x = 1;
+        if (p.x > 1) p.x = 0;
+        const tw = 0.35 + 0.65 * Math.sin(t * p.freq + p.phase);
+        const aBase = p.isNear ? 0.28 : 0.72;
+        _ckDrawGlow(ctx, w * p.x, h * p.y, p.r * (p.isNear ? 2.4 : 3.4), [
+          [0.0, `rgba(255, 255, 255, ${(tw * aBase).toFixed(2)})`],
+          [0.52, `rgba(164, 228, 255, ${(tw * aBase * 0.56).toFixed(2)})`],
+          [1.0, "rgba(164, 228, 255, 0)"],
         ]);
       }
     }
   } else {
     // =========================================================================
-    // CHIIKAWA (SÁNG KEM HỒNG) — NẮNG SỚM + BÉ SAO HOSHI PHÁT SÁNG + CỬA SỔ + CÁNH HOA ĐÀO
+    // CHIIKAWA (LIGHT) 60FPS: PEACH SUNBEAMS · HOSHI-SAN PULSE · WINDOW GLOW · SAKURA PETALS · BOKEH
     // =========================================================================
-    const sunSw = Math.sin(t * 0.42);
-    const starPulse = 0.82 + 0.18 * Math.sin(t * 2.1);
+    const sw = Math.sin(t * 0.42);
+    _ckDrawSunbeam(ctx, w * (0.74 + sw * 0.02), -h * 0.02, w * 0.42, h * 0.74, u * 0.10, u * 0.28, "rgba(255, 252, 228, 0.42)", "rgba(255, 226, 188, 0.16)", 0.86 + 0.14 * Math.sin(t * 0.82));
+    _ckDrawSunbeam(ctx, w * (0.58 - sw * 0.015), -h * 0.02, w * 0.26, h * 0.64, u * 0.06, u * 0.19, "rgba(255, 254, 236, 0.32)", "rgba(255, 232, 200, 0.12)", 0.78 + 0.22 * Math.cos(t * 0.68));
 
-    // 1. Luồng nắng sớm đào-kem rực rỡ quét dịu từ góc trên phải xuống thung lũng nhà vòm
-    _ckArtDrawSunbeam(ctx, mx(0.66 + sunSw * 0.02), my(-0.02), mx(0.42), my(0.70), u * 0.09, u * 0.25, "rgba(255, 248, 214, 0.38)", "rgba(255, 224, 176, 0.15)", 0.88 + 0.12 * Math.sin(t * 0.85));
-    _ckArtDrawSunbeam(ctx, mx(0.54 - sunSw * 0.015), my(-0.02), mx(0.30), my(0.60), u * 0.06, u * 0.18, "rgba(255, 252, 224, 0.30)", "rgba(255, 230, 188, 0.12)", 0.80 + 0.20 * Math.cos(t * 0.72));
+    // Gently drifting pastel morning cloud wisp
+    const clX = 1.18 - ((t * 0.007) % 1.36);
+    _ckDrawPainterlyCloud(ctx, w * clX, h * 0.30, u * 0.19, u * 0.070, "255, 255, 252", "255, 244, 242", "244, 208, 214", 0.46);
 
-    // 2. Bé Sao vàng (Hoshi-san) tại (0.843, 0.704) tỏa hào quang vàng rực rỡ + 3 tia sao nhấp nháy!
-    const stX = mx(0.843), stY = my(0.704);
-    _ckArtDrawGlow(ctx, stX, stY, u * 0.17 * starPulse, [
-      [0, "rgba(255, 252, 206, 0.68)"],
-      [0.32, "rgba(255, 222, 102, 0.36)"],
-      [0.68, "rgba(255, 198, 128, 0.12)"],
-      [1, "rgba(255, 198, 128, 0)"],
+    // Hoshi-san (golden star on right pebble) radiant pulsing aura + 3 orbiting twinkling sparkles!
+    const stCx = w * (isWide ? 0.80 : 0.78);
+    const nearYAtStar = h * (0.805 + 0.020 * Math.sin((stCx / w) * Math.PI * 1.65 + 0.9));
+    const stBaseY = nearYAtStar + h * 0.09;
+    const stRy = Math.max(19, u * 0.072) * 0.46;
+    const starY = stBaseY - stRy * 1.15;
+    const starPulse = 0.84 + 0.16 * Math.sin(t * 2.2);
+    _ckDrawGlow(ctx, stCx, starY, u * 0.18 * starPulse, [
+      [0.00, "rgba(255, 253, 216, 0.68)"],
+      [0.34, "rgba(255, 224, 108, 0.36)"],
+      [0.68, "rgba(255, 198, 134, 0.12)"],
+      [1.00, "rgba(255, 198, 134, 0)"],
     ]);
     [
-      [-0.045, -0.025, 0.019, 0.0],
-      [0.046, -0.036, 0.017, 1.8],
-      [-0.056, 0.022, 0.014, 3.4],
+      [-0.056, -0.028, 0.022, 0.0],
+      [0.054, -0.042, 0.019, 1.9],
+      [-0.042, 0.030, 0.016, 3.6],
     ].forEach(([dx, dy, szF, ph]) => {
-      const tw = 0.30 + 0.70 * Math.pow(0.5 + 0.5 * Math.sin(t * 2.8 + ph), 1.6);
-      _ckArtDrawStarSparkle(ctx, stX + u * dx, stY + u * dy, u * szF, tw * 0.95, "#FFFDF0");
+      const tw = 0.28 + 0.72 * Math.pow(0.5 + 0.5 * Math.sin(t * 2.8 + ph), 1.6);
+      _ckDrawStarSparkle(ctx, stCx + u * dx, starY + u * dy, u * szF, tw * 0.96, "#FFFDF2", "255, 224, 114");
     });
 
-    // 3. Ánh sáng ấm dịu qua cửa sổ vòm nhà chính (0.1874, 0.4905)
-    const winPulse = 0.78 + 0.22 * Math.sin(t * 1.45 + 0.8);
-    _ckArtDrawGlow(ctx, mx(0.1874), my(0.4905), u * 0.095 * winPulse, [
-      [0, "rgba(255, 246, 198, 0.46)"],
-      [0.45, "rgba(255, 218, 134, 0.20)"],
-      [1, "rgba(255, 218, 134, 0)"],
+    // Warm breathing glow from Chiikawa's dome arched window
+    const hsCx = w * (isWide ? 0.20 : 0.24);
+    const nearYAtHs = h * (0.805 + 0.020 * Math.sin((hsCx / w) * Math.PI * 1.65 + 0.9));
+    const hsBaseY = nearYAtHs + h * 0.09;
+    const hsRx = Math.min(w * 0.20, u * 0.225);
+    const hsRy = hsRx * 0.88;
+    const winPulse = 0.80 + 0.20 * Math.sin(t * 1.5 + 0.8);
+    _ckDrawGlow(ctx, hsCx - hsRx * 0.44, hsBaseY - hsRy * 0.46, u * 0.11 * winPulse, [
+      [0.0, "rgba(255, 248, 202, 0.48)"],
+      [0.48, "rgba(255, 218, 132, 0.20)"],
+      [1.0, "rgba(255, 218, 132, 0)"],
     ]);
 
-    // 4. Lóe sáng nắng trên bánh pudding (0.7513, 0.766) & bình tưới hồng (0.2135, 0.805)
-    const pudG = Math.pow(Math.max(0, Math.sin(t * 1.1 + 0.5)), 4);
-    _ckArtDrawStarSparkle(ctx, mx(0.7513), my(0.760), u * 0.022, pudG * 0.92, "#FFFFFF");
-    const canG = Math.pow(Math.max(0, Math.sin(t * 0.95 + 2.9)), 4);
-    _ckArtDrawStarSparkle(ctx, mx(0.2135), my(0.802), u * 0.018, canG * 0.85, "#FFF6FA");
-
-    // 5. Cánh hoa anh đào hồng phấn rơi chậm + hạt nắng lấp lánh
+    // Falling Sakura Petals & Dual-Depth Dreamy Cream-Gold Bokeh Orbs
     for (let i = 0; i < pts.length; i++) {
       const p = pts[i];
       if (p.kind === "petal") {
         p.x += (p.vx + Math.sin(t * 1.3 + p.phase) * 0.010) * stepDt;
         p.y += p.vy * stepDt;
         p.rot += p.vrot * stepDt;
-        if (p.y > 1.05) { p.y = -0.05; p.x = 0.1 + Math.random() * 0.95; }
-        if (p.x < -0.05) { p.x = 1.05; }
-        const px = mx(p.x), py = my(p.y);
+        if (p.y > 1.05) { p.y = -0.05; p.x = 0.15 + Math.random() * 0.90; }
+        if (p.x < -0.05) p.x = 1.05;
         ctx.save();
-        ctx.translate(px, py);
+        ctx.translate(w * p.x, h * p.y);
         ctx.rotate(p.rot);
         ctx.globalAlpha = 0.82;
-        ctx.fillStyle = "#FFC5D6";
-        ctx.strokeStyle = "rgba(182, 108, 126, 0.42)";
-        ctx.lineWidth = 0.65;
+        ctx.fillStyle = "#FFC2D6";
         ctx.beginPath();
         ctx.moveTo(0, -p.sz);
         ctx.quadraticCurveTo(p.sz * 0.72, -p.sz * 0.15, 0, p.sz);
         ctx.quadraticCurveTo(-p.sz * 0.72, -p.sz * 0.15, 0, -p.sz);
         ctx.closePath();
         ctx.fill();
-        ctx.stroke();
         ctx.restore();
       } else {
         p.x += p.vx * stepDt;
         p.y += p.vy * stepDt;
-        if (p.y < 0.04) p.y = 0.84;
-        if (p.x < 0.04) p.x = 0.96;
-        if (p.x > 0.96) p.x = 0.04;
-        const tw = 0.35 + 0.65 * Math.sin(t * p.freq + p.phase);
-        const px = mx(p.x), py = my(p.y);
-        _ckArtDrawGlow(ctx, px, py, p.r * 4.5, [
-          [0, `rgba(255, 255, 240, ${(tw * 0.86).toFixed(2)})`],
-          [0.42, `rgba(255, 218, 138, ${(tw * 0.38).toFixed(2)})`],
-          [1, "rgba(255, 218, 138, 0)"],
+        if (p.y < 0.04) { p.y = 0.86; p.x = 0.06 + Math.random() * 0.88; }
+        if (p.x < 0.02) p.x = 0.98;
+        if (p.x > 0.98) p.x = 0.02;
+        const tw = 0.34 + 0.66 * Math.sin(t * p.freq + p.phase);
+        const aBase = p.isNear ? 0.28 : 0.68;
+        _ckDrawGlow(ctx, w * p.x, h * p.y, p.r * (p.isNear ? 2.4 : 3.2), [
+          [0.0, `rgba(255, 255, 244, ${(tw * aBase).toFixed(2)})`],
+          [0.52, `rgba(255, 218, 148, ${(tw * aBase * 0.52).toFixed(2)})`],
+          [1.0, "rgba(255, 210, 140, 0)"],
         ]);
       }
     }
@@ -5427,27 +6510,29 @@ function syncChiikawaCab4Layer(themeId, isChiikawaActive) {
   if (bgImg) bgImg.style.display = "none";
   root.classList.add("is-active");
 
-  if (_ckArtState.root !== root || !root.querySelector("#cabinetCkArtImg")) {
+  if (_ckArtState.root !== root || !root.querySelector("#cabinetCkArtBg")) {
     _ckArtState.root = root;
     _ckArtState.themeKey = "";
     _ckArtState.drawnOnce = false;
+    _ckArtState.bgDirty = true;
     root.innerHTML = `
-      <img class="ck-art-img" id="cabinetCkArtImg" src="" alt="" decoding="async" />
+      <canvas class="ck-art-bg" id="cabinetCkArtBg" aria-hidden="true"></canvas>
       <canvas class="ck-art-fx" id="cabinetCkArtFx" aria-hidden="true"></canvas>
       <div class="ck4-glass-sheen" id="cabinetCkGlassSheen" aria-hidden="true"></div>`;
-    _ckArtState.imgEl = root.querySelector("#cabinetCkArtImg");
+    _ckArtState.bgCanvas = root.querySelector("#cabinetCkArtBg");
+    _ckArtState.bgCtx = _ckArtState.bgCanvas ? _ckArtState.bgCanvas.getContext("2d") : null;
     _ckArtState.fxCanvas = root.querySelector("#cabinetCkArtFx");
     _ckArtState.fxCtx = _ckArtState.fxCanvas ? _ckArtState.fxCanvas.getContext("2d") : null;
+    _ckArtState.grainPattern = null;
   }
 
   const nextKey = _ck4ResolveThemeKey(themeId);
-  const sc = CK_ART_SCENES[nextKey] || CK_ART_SCENES.light;
   if (_ckArtState.themeKey !== nextKey) {
     _ckArtState.themeKey = nextKey;
     _ckArtState.particles = null;
     _ckArtState.drawnOnce = false;
+    _ckArtState.bgDirty = true;
     root.dataset.ckTheme = nextKey;
-    if (_ckArtState.imgEl) _ckArtState.imgEl.src = sc.url;
   }
   _ckArtSyncLayout(true);
   _ckArtRenderFrame(0.016);
@@ -5460,7 +6545,6 @@ function updateChiikawaCab4Layer(dt, _rotY, _rotX, isOpen) {
     if (!_ckArtState.drawnOnce) _ckArtRenderFrame(0.016);
     return;
   }
-  // Static background (0 parallax!). Full 60fps radiant lighting when cabinet open; gentle 15fps when closed.
   const minStep = isOpen ? 0.016 : 0.065;
   _ckArtState.accum += dt;
   if (_ckArtState.accum < minStep && _ckArtState.drawnOnce) return;
@@ -5495,4 +6579,4 @@ function refreshCabinetStaticBg() {
   img.style.opacity = "";
   img.src = buildCabinetStaticBgUrl(themeId, sw, sh, surfId);
 }
-/* tusach-cabinet-scenes-v146 */
+/* tusach-cabinet-scenes-v147 */

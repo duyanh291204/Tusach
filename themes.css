@@ -8509,7 +8509,7 @@ html[data-surface="chiikawa"],
   transform: translateY(2px);
 }
 
-/* Chiikawa v146: Crisp Static Artwork + Smart-Lighting Canvas (0 blur, 0 parallax) */
+/* Chiikawa v147: Pure Multi-Layer Luminous Canvas Stage (0 AI images, 0 blur, 0 parallax) */
 .cabinet-ck4-stage {
   display: none;
   position: absolute;
@@ -8523,32 +8523,23 @@ html[data-surface="chiikawa"],
   display: block;
 }
 .cabinet-ck4-stage[data-ck-theme="light"] { background: #FFF5E8; }
-.cabinet-ck4-stage[data-ck-theme="dark"]  { background: #122038; }
-.cabinet-ck4-stage[data-ck-theme="sand"]  { background: #F7E8BC; }
-.cabinet-ck4-stage[data-ck-theme="ice"]   { background: #DDEFF6; }
+.cabinet-ck4-stage[data-ck-theme="dark"]  { background: #0B162C; }
+.cabinet-ck4-stage[data-ck-theme="sand"]  { background: #F8E5B0; }
+.cabinet-ck4-stage[data-ck-theme="ice"]   { background: #D4EEFC; }
 
-.cabinet-ck4-stage .ck-art-img {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: 50% 50%;
-  display: block;
-  z-index: 1;
-  user-select: none;
-  -webkit-user-drag: none;
-}
+.cabinet-ck4-stage .ck-art-bg,
 .cabinet-ck4-stage .ck-art-fx {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   display: block;
-  z-index: 2;
   pointer-events: none;
 }
-/* Subtle static display-case diagonal glass reflection (0 parallax, pure crisp glass depth) */
+.cabinet-ck4-stage .ck-art-bg { z-index: 1; }
+.cabinet-ck4-stage .ck-art-fx { z-index: 2; }
+
+/* Subtle static display-case diagonal glass reflection */
 .cabinet-ck4-stage .ck4-glass-sheen {
   position: absolute;
   inset: 0;
@@ -8556,9 +8547,9 @@ html[data-surface="chiikawa"],
   pointer-events: none;
   background: linear-gradient(
     118deg,
-    transparent 20%,
-    rgba(255, 255, 255, 0.06) 44%,
-    rgba(255, 255, 255, 0.14) 48.5%,
+    transparent 18%,
+    rgba(255, 255, 255, 0.05) 43%,
+    rgba(255, 255, 255, 0.14) 48%,
     rgba(255, 255, 255, 0.04) 52%,
     transparent 70%
   );
@@ -8566,44 +8557,45 @@ html[data-surface="chiikawa"],
 .cabinet-ck4-stage[data-ck-theme="dark"] .ck4-glass-sheen {
   background: linear-gradient(
     118deg,
-    transparent 20%,
-    rgba(196, 228, 255, 0.03) 44%,
-    rgba(230, 244, 255, 0.085) 48.5%,
+    transparent 18%,
+    rgba(196, 228, 255, 0.03) 43%,
+    rgba(232, 246, 255, 0.085) 48%,
     rgba(196, 228, 255, 0.025) 52%,
     transparent 70%
   );
 }
+
 /* Crisp recessed display-case 4-wall shadow frame tuned for all 4 Chiikawa worlds */
 [data-surface="chiikawa"] .cabinet-stage::after {
   box-shadow:
-    inset 0 2px 0 rgba(255, 255, 255, 0.84),
-    inset 0 14px 26px rgba(255, 222, 198, 0.22),
-    inset 0 -16px 26px rgba(102, 64, 54, 0.20),
-    inset 12px 0 20px rgba(102, 64, 54, 0.10),
-    inset -12px 0 20px rgba(102, 64, 54, 0.10);
+    inset 0 2px 0 rgba(255, 255, 255, 0.88),
+    inset 0 14px 26px rgba(255, 226, 212, 0.24),
+    inset 0 -16px 26px rgba(112, 74, 68, 0.18),
+    inset 12px 0 20px rgba(112, 74, 68, 0.09),
+    inset -12px 0 20px rgba(112, 74, 68, 0.09);
 }
 [data-theme="sand"][data-surface="chiikawa"] .cabinet-stage::after {
   box-shadow:
-    inset 0 2px 0 rgba(255, 252, 226, 0.86),
-    inset 0 16px 28px rgba(255, 216, 118, 0.24),
-    inset 0 -16px 26px rgba(96, 62, 18, 0.24),
-    inset 12px 0 20px rgba(96, 62, 18, 0.12),
-    inset -12px 0 20px rgba(96, 62, 18, 0.12);
+    inset 0 2px 0 rgba(255, 253, 228, 0.90),
+    inset 0 16px 28px rgba(255, 220, 124, 0.26),
+    inset 0 -16px 26px rgba(108, 72, 22, 0.22),
+    inset 12px 0 20px rgba(108, 72, 22, 0.10),
+    inset -12px 0 20px rgba(108, 72, 22, 0.10);
 }
 [data-theme="ice"][data-surface="chiikawa"] .cabinet-stage::after {
   box-shadow:
-    inset 0 2px 0 rgba(255, 255, 255, 0.88),
-    inset 0 16px 28px rgba(176, 232, 255, 0.26),
-    inset 0 -16px 26px rgba(34, 72, 108, 0.22),
-    inset 12px 0 20px rgba(34, 72, 108, 0.11),
-    inset -12px 0 20px rgba(34, 72, 108, 0.11);
+    inset 0 2px 0 rgba(255, 255, 255, 0.92),
+    inset 0 16px 28px rgba(182, 236, 255, 0.28),
+    inset 0 -16px 26px rgba(34, 76, 114, 0.20),
+    inset 12px 0 20px rgba(34, 76, 114, 0.10),
+    inset -12px 0 20px rgba(34, 76, 114, 0.10);
 }
 [data-theme="dark"][data-surface="chiikawa"] .cabinet-stage::after {
   box-shadow:
-    inset 0 2px 0 rgba(186, 228, 255, 0.44),
-    inset 0 18px 34px rgba(10, 18, 36, 0.44),
+    inset 0 2px 0 rgba(186, 228, 255, 0.46),
+    inset 0 18px 34px rgba(8, 16, 34, 0.46),
     inset 0 -20px 30px rgba(4, 9, 20, 0.62),
     inset 14px 0 26px rgba(4, 10, 22, 0.36),
     inset -14px 0 26px rgba(4, 10, 22, 0.36);
 }
-/* tusach-themes-v146 */
+/* tusach-themes-v147 */
