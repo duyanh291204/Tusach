@@ -3059,7 +3059,7 @@ function getWizardHouseId() {
   return "hufflepuff";
 }
 
-// Hệ thống vai Cosplay Harry Potter cho Mèo béo Nori (GIỮ 100% DÁNG MÈO NORI — CHỈ MANG ĐẶC ĐIỂM & ĐẠO CỤ!)
+// Hệ thống vai Cosplay Harry Potter cho Mèo béo Nori (GIỮ 100% DÁNG MÈO NORI — CHỈ ĐEO PHỤ KIỆN & ĐẠO CỤ GỌN ĐẸP!)
 function getWizardCharForSlot(slot = "main", ratio = 0) {
   const house = getWizardHouseId();
   if (slot === "cabinet") {
@@ -3118,13 +3118,13 @@ function getWizardPropPalette() {
     isEme,
     isDark,
     isHuff,
-    scarfA: isEme ? "#176B41" : isMid ? "#1E4A8E" : isHuff ? "#EAB422" : "#8F1B22",
-    scarfB: isEme ? "#D8E7EC" : isMid ? "#D8A254" : isHuff ? "#231D16" : "#F0C348",
-    hatFill: isEme ? "#0F241A" : isMid ? "#14223B" : isHuff ? "#241E17" : "#2E1315",
+    scarfA: isEme ? "#156B40" : isMid ? "#1E4A8E" : isHuff ? "#EAB422" : "#8F1B22",
+    scarfB: isEme ? "#DCECF2" : isMid ? "#D8A254" : isHuff ? "#231D16" : "#F0C348",
+    hatFill: isEme ? "#0F291D" : isMid ? "#14223B" : isHuff ? "#241E17" : "#2E1315",
     hatShade: isEme ? "#08140E" : isMid ? "#0B1424" : isHuff ? "#14100C" : "#1A0A0B",
-    hatBand: isEme ? "#1D7F4E" : isMid ? "#CE9C50" : isHuff ? "#E8B224" : "#9E1F26",
-    gold: isEme ? "#C6DADF" : isMid ? "#D8AE64" : isHuff ? "#EAB626" : "#ECC048",
-    goldHi: isEme ? "#F2FAFC" : isMid ? "#FFF2D2" : isHuff ? "#FFF6C8" : "#FFF6CC",
+    hatBand: isEme ? "#1B7E4C" : isMid ? "#CE9C50" : isHuff ? "#E8B224" : "#9E1F26",
+    gold: isEme ? "#CFE3EA" : isMid ? "#D8AE64" : isHuff ? "#EAB626" : "#ECC048",
+    goldHi: isEme ? "#F4FCFF" : isMid ? "#FFF2D2" : isHuff ? "#FFF6C8" : "#FFF6CC",
     goldDark: isEme ? "#6A8A92" : isMid ? "#8E682B" : isHuff ? "#9E720C" : "#9B6A18",
     wax: isEme ? "#186E43" : isMid ? "#285399" : isHuff ? "#2A231A" : "#B02026",
     waxHi: isEme ? "#38B274" : isMid ? "#5E8EE0" : isHuff ? "#524634" : "#E6464C",
@@ -3143,7 +3143,8 @@ function getWizardPropPalette() {
   return c.wizardPal;
 }
 
-// Đạo cụ đeo sau lưng Mèo Nori Harry Potter (Chổi Firebolt / Nimbus 2001 · Áo choàng bay · Va-li Newt · Quả Trứng Vàng · Tai cosplay Dobby)
+// Đạo cụ đeo sau lưng Mèo Nori Harry Potter (Chổi Firebolt / Nimbus 2001 · Va-li Newt · Quả Trứng Vàng · Tai cosplay Dobby)
+// (Bỏ mảng áo choàng bệt làm méo dáng thân mèo — áo choàng quay lưng được vẽ gọn gàng ôm vai trong drawNoriWizardScarf!)
 function drawNoriWizardBackProp(ctx, wzChar, rx, ry, outlineCol, clock = 0, dir = 1, backView = false) {
   if (!isWizardSurface()) return;
   const cid = wzChar || getWizardCharForSlot("main");
@@ -3155,6 +3156,7 @@ function drawNoriWizardBackProp(ctx, wzChar, rx, ry, outlineCol, clock = 0, dir 
   ctx.lineJoin = "round";
 
   if (cid === "harry" || cid === "draco") {
+    // Chổi đua Firebolt (Harry: gỗ nâu + vòng vàng) & Nimbus 2001 (Draco: đen bóng + mũi & vòng bạc #19)
     const isDraco = cid === "draco";
     ctx.save();
     ctx.translate(backView ? 0 : -s * 2.2, -ry * 0.95);
@@ -3162,10 +3164,16 @@ function drawNoriWizardBackProp(ctx, wzChar, rx, ry, outlineCol, clock = 0, dir 
     ctx.strokeStyle = outlineCol;
     ctx.lineWidth = 3.4;
     ctx.beginPath(); ctx.moveTo(-13.5, 0); ctx.lineTo(13.5, 0); ctx.stroke();
-    ctx.strokeStyle = isDraco ? "#1C2228" : "#784422";
+    ctx.strokeStyle = isDraco ? "#182420" : "#784422";
     ctx.lineWidth = 1.9;
     ctx.beginPath(); ctx.moveTo(-13.2, 0); ctx.lineTo(13.2, 0); ctx.stroke();
-    ctx.fillStyle = isDraco ? "#262E34" : "#9E6A32";
+    // Mũi bạc sáng trên đầu cán Nimbus 2001
+    if (isDraco) {
+      ctx.strokeStyle = "#E4F4FA";
+      ctx.lineWidth = 1.8;
+      ctx.beginPath(); ctx.moveTo(-13.2, 0); ctx.lineTo(-9.5, 0); ctx.stroke();
+    }
+    ctx.fillStyle = isDraco ? "#20302A" : "#9E6A32";
     ctx.strokeStyle = outlineCol;
     ctx.lineWidth = 1.1;
     ctx.beginPath();
@@ -3175,30 +3183,10 @@ function drawNoriWizardBackProp(ctx, wzChar, rx, ry, outlineCol, clock = 0, dir 
     ctx.lineTo(8.5, 1.5);
     ctx.closePath();
     ctx.fill(); ctx.stroke();
-    ctx.strokeStyle = isDraco ? "#DCEAF0" : "#F0C44C";
+    ctx.strokeStyle = isDraco ? "#DCEEF4" : "#F0C44C";
     ctx.lineWidth = 1.5;
     ctx.beginPath(); ctx.moveTo(9.4, -2.0); ctx.lineTo(9.4, 2.0); ctx.stroke();
     ctx.restore();
-  } else if (cid === "snape" || cid === "lucius" || cid === "dumbledore") {
-    const billow = Math.sin(clock * 4.8) * 1.6;
-    ctx.fillStyle = cid === "dumbledore" ? "#4A1830" : "#12151A";
-    ctx.strokeStyle = outlineCol;
-    ctx.lineWidth = 1.3;
-    ctx.beginPath();
-    ctx.moveTo(-rx * 0.85, -ry * 1.12);
-    ctx.quadraticCurveTo(-rx * 1.24 - billow * 0.5, -ry * 0.30, -rx * 1.16 - billow, 2.0);
-    ctx.quadraticCurveTo(0, 3.6, rx * 1.16 + billow * 0.4, 2.0);
-    ctx.quadraticCurveTo(rx * 1.24 + billow * 0.2, -ry * 0.30, rx * 0.85, -ry * 1.12);
-    ctx.closePath();
-    ctx.fill(); ctx.stroke();
-    if (cid === "dumbledore" || cid === "lucius") {
-      ctx.strokeStyle = cid === "dumbledore" ? "#ECC048" : "#C6DADF";
-      ctx.lineWidth = 1.0;
-      ctx.beginPath();
-      ctx.moveTo(-rx * 1.05 - billow * 0.8, 0.8);
-      ctx.quadraticCurveTo(0, 2.4, rx * 1.05 + billow * 0.3, 0.8);
-      ctx.stroke();
-    }
   } else if (cid === "newt") {
     ctx.save();
     ctx.translate(backView ? 0 : -s * rx * 0.62, -ry * 0.72);
@@ -3253,7 +3241,82 @@ function drawNoriWizardBackProp(ctx, wzChar, rx, ry, outlineCol, clock = 0, dir 
   ctx.restore();
 }
 
-// Khăn choàng / Cổ áo Cosplay Hogwarts cho Mèo Nori (thích ứng từng nhân vật 4 Nhà!)
+// Helper vẽ áo choàng vạt chữ V ôm gọn vai mèo chuẩn tỷ lệ LOTR (siêu sạch, không che bụng béo!)
+function drawSleekWizardCloak(ctx, rx, ry, shift, outlineCol, clock, backView, cfg) {
+  const {
+    fillCol = "#13241C",
+    trimCol = "#D6EAEF",
+    strokeCol = outlineCol,
+    highCollar = false,
+    claspDraw = null,
+  } = cfg;
+  const yNeck = -ry * 0.44;
+  const xHalf = rx * 0.94;
+  const sway = Math.sin(clock * 4.4) * 0.65;
+
+  if (backView) {
+    ctx.fillStyle = fillCol;
+    ctx.strokeStyle = strokeCol;
+    ctx.lineWidth = 1.25;
+    ctx.beginPath();
+    ctx.moveTo(-xHalf * 0.88, yNeck - 1.2);
+    ctx.quadraticCurveTo(0, yNeck + 2.0, xHalf * 0.88, yNeck - 1.2);
+    ctx.quadraticCurveTo(xHalf * 1.02 + sway * 0.45, yNeck + 4.2, xHalf * 0.78 + sway * 0.55, yNeck + 7.0);
+    ctx.quadraticCurveTo(0, yNeck + 8.4, -xHalf * 0.78 + sway * 0.35, yNeck + 7.0);
+    ctx.quadraticCurveTo(-xHalf * 1.02 + sway * 0.25, yNeck + 4.2, -xHalf * 0.88, yNeck - 1.2);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.strokeStyle = trimCol;
+    ctx.lineWidth = 0.9;
+    ctx.beginPath();
+    ctx.moveTo(-xHalf * 0.66 + sway * 0.35, yNeck + 5.6);
+    ctx.quadraticCurveTo(0, yNeck + 7.0, xHalf * 0.66 + sway * 0.45, yNeck + 5.6);
+    ctx.stroke();
+    return;
+  }
+
+  // Hai vạt cổ áo choàng ôm vai gọn gàng, khép chữ V ở giữa cổ để lộ bụng mèo trắng múp
+  ctx.fillStyle = fillCol;
+  ctx.strokeStyle = strokeCol;
+  ctx.lineWidth = 1.25;
+  ctx.beginPath();
+  if (highCollar) {
+    // Cổ áo dựng nhọn nhẹ 2 bên vai (dáng Bậc thầy Độc dược Snape siêu gọn, không cộm!)
+    ctx.moveTo(-xHalf * 0.96, yNeck - 3.6);
+    ctx.quadraticCurveTo(-xHalf * 0.56 + shift * 0.4, yNeck - 0.6, shift, yNeck + 2.0);
+    ctx.quadraticCurveTo(xHalf * 0.56 + shift * 0.4, yNeck - 0.6, xHalf * 0.96, yNeck - 3.6);
+  } else {
+    ctx.moveTo(-xHalf * 0.92, yNeck - 1.8);
+    ctx.quadraticCurveTo(-xHalf * 0.42 + shift * 0.5, yNeck + 1.4, shift, yNeck + 2.1);
+    ctx.quadraticCurveTo(xHalf * 0.42 + shift * 0.5, yNeck + 1.4, xHalf * 0.92, yNeck - 1.8);
+  }
+  ctx.lineTo(xHalf * 0.94, yNeck + 2.3);
+  ctx.quadraticCurveTo(xHalf * 0.46 + shift * 0.4, yNeck + 5.2, shift + 2.4, yNeck + 3.2);
+  ctx.lineTo(shift, yNeck + 4.5);
+  ctx.lineTo(shift - 2.4, yNeck + 3.2);
+  ctx.quadraticCurveTo(-xHalf * 0.46 + shift * 0.4, yNeck + 5.2, -xHalf * 0.94, yNeck + 2.3);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+
+  // Viền chỉ bạc / vàng kim chạy dọc mép áo choàng
+  ctx.strokeStyle = trimCol;
+  ctx.lineWidth = 0.85;
+  ctx.beginPath();
+  ctx.moveTo(-xHalf * 0.80, yNeck + 1.6);
+  ctx.quadraticCurveTo(-xHalf * 0.40 + shift * 0.4, yNeck + 3.9, shift - 2.2, yNeck + 2.5);
+  ctx.moveTo(xHalf * 0.80, yNeck + 1.6);
+  ctx.quadraticCurveTo(xHalf * 0.40 + shift * 0.4, yNeck + 3.9, shift + 2.2, yNeck + 2.5);
+  ctx.stroke();
+
+  if (typeof claspDraw === "function") {
+    claspDraw(shift, yNeck + 2.7);
+  }
+}
+
+// Khăn choàng / Áo choàng Cosplay Hogwarts cho Mèo Nori (gọn sắc nét cho đủ 4 Nhà!)
 function drawNoriWizardScarf(ctx, rx, ry, faceShift, outlineCol, clock = 0, backView = false, wzChar = null) {
   if (!isWizardSurface()) return;
   const cid = wzChar || getWizardCharForSlot("main");
@@ -3267,150 +3330,93 @@ function drawNoriWizardScarf(ctx, rx, ry, faceShift, outlineCol, clock = 0, back
   ctx.lineCap = "round";
   ctx.lineJoin = "round";
 
+  // 1. SNAPE: Áo choàng Bậc thầy Độc dược cổ dựng gọn + viền bạc mảnh + trâm ngọc lục bảo phát sáng!
   if (cid === "snape") {
-    ctx.fillStyle = "#14181E";
-    ctx.strokeStyle = outlineCol;
-    ctx.lineWidth = 1.3;
-    ctx.beginPath();
-    ctx.moveTo(-xHalf * 0.96, yNeck - 2.6);
-    ctx.quadraticCurveTo(shift, yNeck + 1.8, xHalf * 0.96, yNeck - 2.6);
-    ctx.lineTo(xHalf * 0.92, yNeck + 4.4);
-    ctx.quadraticCurveTo(shift, yNeck + 7.2, -xHalf * 0.92, yNeck + 4.4);
-    ctx.closePath();
-    ctx.fill(); ctx.stroke();
-    if (!backView) {
-      ctx.fillStyle = "#8CA4AE";
-      [yNeck + 1.4, yNeck + 3.4, yNeck + 5.2].forEach((by) => {
-        ctx.beginPath(); ctx.arc(shift, by, 0.85, 0, Math.PI * 2); ctx.fill();
-      });
-    }
+    drawSleekWizardCloak(ctx, rx, ry, shift, outlineCol, clock, backView, {
+      fillCol: "#12211B",
+      trimCol: "#BFE0E8",
+      strokeCol: outlineCol,
+      highCollar: true,
+      claspDraw: (bx, by) => {
+        // Trâm bạc khảm viên ngọc lục bảo phát sáng của Bậc thầy Độc dược
+        ctx.fillStyle = "#E6F6FA";
+        ctx.strokeStyle = "#0A2418";
+        ctx.lineWidth = 0.9;
+        ctx.beginPath(); ctx.arc(bx, by, 2.4, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = "#2AE888";
+        ctx.beginPath(); ctx.arc(bx, by, 1.35, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#FFFFFF";
+        ctx.beginPath(); ctx.arc(bx - 0.45, by - 0.45, 0.45, 0, Math.PI * 2); ctx.fill();
+      },
+    });
     ctx.restore();
     return;
   }
 
+  // 2. LUCIUS MALFOY: Áo choàng quý tộc xanh lục đậm viền bạc sáng + Trâm Mề đay Slytherin chữ S!
   if (cid === "lucius") {
-    ctx.fillStyle = "#12161B";
-    ctx.strokeStyle = outlineCol;
-    ctx.lineWidth = 1.3;
-    ctx.beginPath();
-    ctx.moveTo(-xHalf, yNeck - 1.8);
-    ctx.quadraticCurveTo(shift, yNeck + 2.4, xHalf, yNeck - 1.8);
-    ctx.lineTo(xHalf * 0.95, yNeck + 3.6);
-    ctx.quadraticCurveTo(shift, yNeck + 6.4, -xHalf * 0.95, yNeck + 3.6);
-    ctx.closePath();
-    ctx.fill(); ctx.stroke();
-    if (!backView) {
-      ctx.strokeStyle = "#DCEAF0";
-      ctx.lineWidth = 1.45;
-      ctx.beginPath();
-      ctx.moveTo(shift - 3.2, yNeck + 2.6);
-      ctx.lineTo(shift + 3.2, yNeck + 2.6);
-      ctx.stroke();
-      ctx.fillStyle = "#2EE68A";
-      ctx.beginPath(); ctx.arc(shift, yNeck + 2.6, 1.3, 0, Math.PI * 2); ctx.fill();
-    }
+    drawSleekWizardCloak(ctx, rx, ry, shift, outlineCol, clock, backView, {
+      fillCol: "#0D2B1D",
+      trimCol: "#E2F2F8",
+      strokeCol: outlineCol,
+      highCollar: false,
+      claspDraw: (bx, by) => {
+        // Mặt mề đay Slytherin hình bầu dục bạc khảm ngọc xanh lục
+        ctx.fillStyle = "#E6F4F8";
+        ctx.strokeStyle = "#0A2618";
+        ctx.lineWidth = 0.95;
+        ctx.beginPath(); ctx.ellipse(bx, by + 0.3, 2.2, 2.8, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = "#1AC46E";
+        ctx.beginPath(); ctx.arc(bx, by + 0.3, 1.15, 0, Math.PI * 2); ctx.fill();
+      },
+    });
     ctx.restore();
     return;
   }
 
-  if (cid === "dobby") {
-    ctx.fillStyle = "#E8DEC4";
-    ctx.strokeStyle = outlineCol;
-    ctx.lineWidth = 1.25;
-    ctx.beginPath();
-    ctx.moveTo(-xHalf * 0.96, yNeck - 1.4);
-    ctx.quadraticCurveTo(shift, yNeck + 2.2, xHalf * 0.96, yNeck - 1.4);
-    ctx.lineTo(xHalf * 0.92, yNeck + 4.4);
-    ctx.lineTo(shift + 4.2, yNeck + 3.2);
-    ctx.lineTo(shift, yNeck + 5.6);
-    ctx.lineTo(shift - 4.4, yNeck + 3.4);
-    ctx.lineTo(-xHalf * 0.92, yNeck + 4.6);
-    ctx.closePath();
-    ctx.fill(); ctx.stroke();
-    if (!backView) {
-      ctx.strokeStyle = "#A0AEBA";
-      ctx.lineWidth = 1.05;
-      ctx.beginPath(); ctx.ellipse(shift + 3.6, yNeck + 2.0, 2.2, 0.85, 0.4, 0, Math.PI * 2); ctx.stroke();
-    }
-    ctx.restore();
-    return;
-  }
-
-  if (cid === "hagrid") {
-    ctx.fillStyle = "#5C3820";
-    ctx.strokeStyle = outlineCol;
-    ctx.lineWidth = 1.3;
-    ctx.beginPath();
-    ctx.moveTo(-xHalf * 1.02, yNeck - 1.8);
-    ctx.quadraticCurveTo(shift, yNeck + 2.4, xHalf * 1.02, yNeck - 1.8);
-    ctx.lineTo(xHalf * 0.98, yNeck + 4.2);
-    ctx.quadraticCurveTo(shift, yNeck + 7.2, -xHalf * 0.98, yNeck + 4.2);
-    ctx.closePath();
-    ctx.fill(); ctx.stroke();
-    if (!backView) {
-      ctx.fillStyle = "#3E2414";
-      ctx.beginPath();
-      ctx.arc(shift - 3.6, yNeck + 1.8, 3.0, 0, Math.PI * 2);
-      ctx.arc(shift, yNeck + 2.8, 3.4, 0, Math.PI * 2);
-      ctx.arc(shift + 3.6, yNeck + 1.8, 3.0, 0, Math.PI * 2);
-      ctx.fill(); ctx.stroke();
-    }
-    ctx.restore();
-    return;
-  }
-
+  // 3. DUMBLEDORE: Áo choàng đỏ mận thêu chỉ vàng form gọn + chòm râu bạc buộc nơ vàng tinh tế
   if (cid === "dumbledore") {
-    ctx.fillStyle = "#561C34";
-    ctx.strokeStyle = outlineCol;
-    ctx.lineWidth = 1.25;
-    ctx.beginPath();
-    ctx.moveTo(-xHalf, yNeck - 1.6);
-    ctx.quadraticCurveTo(shift, yNeck + 2.2, xHalf, yNeck - 1.6);
-    ctx.lineTo(xHalf * 0.96, yNeck + 2.8);
-    ctx.quadraticCurveTo(shift, yNeck + 5.8, -xHalf * 0.96, yNeck + 2.8);
-    ctx.closePath();
-    ctx.fill(); ctx.stroke();
-    ctx.strokeStyle = "#ECC048";
-    ctx.lineWidth = 0.95;
-    ctx.beginPath();
-    ctx.moveTo(-xHalf * 0.85, yNeck + 2.2);
-    ctx.quadraticCurveTo(shift, yNeck + 4.8, xHalf * 0.85, yNeck + 2.2);
-    ctx.stroke();
-    if (!backView) {
-      ctx.fillStyle = "#EDF2F7";
-      ctx.strokeStyle = outlineCol;
-      ctx.lineWidth = 1.1;
-      ctx.beginPath();
-      ctx.moveTo(shift - 3.8, yNeck - 0.6);
-      ctx.quadraticCurveTo(shift - 4.2, yNeck + 4.2, shift, yNeck + 7.2);
-      ctx.quadraticCurveTo(shift + 4.2, yNeck + 4.2, shift + 3.8, yNeck - 0.6);
-      ctx.closePath();
-      ctx.fill(); ctx.stroke();
-      ctx.fillStyle = "#ECC048";
-      ctx.fillRect(shift - 1.8, yNeck + 4.2, 3.6, 1.4);
-    }
+    drawSleekWizardCloak(ctx, rx, ry, shift, outlineCol, clock, backView, {
+      fillCol: "#5A1C34",
+      trimCol: "#F2C44C",
+      strokeCol: outlineCol,
+      highCollar: false,
+      claspDraw: (bx, by) => {
+        // Chòm râu bạc ngắn gọn buộc dây vàng dưới cằm mèo
+        ctx.fillStyle = "#EFF4FA";
+        ctx.strokeStyle = outlineCol;
+        ctx.lineWidth = 1.05;
+        ctx.beginPath();
+        ctx.moveTo(bx - 3.2, by - 2.4);
+        ctx.quadraticCurveTo(bx - 3.4, by + 1.8, bx, by + 4.4);
+        ctx.quadraticCurveTo(bx + 3.4, by + 1.8, bx + 3.2, by - 2.4);
+        ctx.closePath();
+        ctx.fill(); ctx.stroke();
+        ctx.fillStyle = "#F2C44C";
+        ctx.fillRect(bx - 1.5, by + 1.6, 3.0, 1.3);
+      },
+    });
     ctx.restore();
     return;
   }
 
+  // 4. NEWT SCAMANDER: Áo khoác xanh mòng két vạt V gọn + nơ cổ nâu + đuôi khăn vàng-đen Hufflepuff
   if (cid === "newt") {
-    ctx.fillStyle = "#1E5868";
-    ctx.strokeStyle = outlineCol;
-    ctx.lineWidth = 1.25;
-    ctx.beginPath();
-    ctx.moveTo(-xHalf, yNeck - 1.5);
-    ctx.quadraticCurveTo(shift, yNeck + 2.2, xHalf, yNeck - 1.5);
-    ctx.lineTo(xHalf * 0.96, yNeck + 2.6);
-    ctx.quadraticCurveTo(shift, yNeck + 5.6, -xHalf * 0.96, yNeck + 2.6);
-    ctx.closePath();
-    ctx.fill(); ctx.stroke();
-    if (!backView) {
-      ctx.fillStyle = "#6B3E22";
-      ctx.beginPath();
-      ctx.moveTo(shift, yNeck + 2.0); ctx.lineTo(shift - 3.4, yNeck + 0.4); ctx.lineTo(shift - 3.4, yNeck + 3.6); ctx.closePath();
-      ctx.moveTo(shift, yNeck + 2.0); ctx.lineTo(shift + 3.4, yNeck + 0.4); ctx.lineTo(shift + 3.4, yNeck + 3.6); ctx.closePath();
-      ctx.fill(); ctx.stroke();
-    }
+    drawSleekWizardCloak(ctx, rx, ry, shift, outlineCol, clock, backView, {
+      fillCol: "#1E5B6C",
+      trimCol: "#EAB422",
+      strokeCol: outlineCol,
+      highCollar: false,
+      claspDraw: (bx, by) => {
+        ctx.fillStyle = "#784424";
+        ctx.strokeStyle = outlineCol;
+        ctx.lineWidth = 0.95;
+        ctx.beginPath();
+        ctx.moveTo(bx, by - 0.3); ctx.lineTo(bx - 3.2, by - 1.8); ctx.lineTo(bx - 3.2, by + 1.2); ctx.closePath();
+        ctx.moveTo(bx, by - 0.3); ctx.lineTo(bx + 3.2, by - 1.8); ctx.lineTo(bx + 3.2, by + 1.2); ctx.closePath();
+        ctx.fill(); ctx.stroke();
+      },
+    });
     const tailX = backView ? 4.8 : shift + 5.6;
     ctx.save();
     ctx.translate(tailX, yNeck + 2.4);
@@ -3429,7 +3435,46 @@ function drawNoriWizardScarf(ctx, rx, ry, faceShift, outlineCol, clock = 0, back
     return;
   }
 
-  // Khăn choàng cổ sọc Hogwarts chuẩn 2 màu Nhà
+  // 5. DOBBY: Cổ áo vỏ gối rách màu kem gọn ôm cổ + kim băng bạc (#10, #39)
+  if (cid === "dobby") {
+    drawSleekWizardCloak(ctx, rx, ry, shift, outlineCol, clock, backView, {
+      fillCol: "#E8DEC4",
+      trimCol: "#C4B28C",
+      strokeCol: outlineCol,
+      highCollar: false,
+      claspDraw: (bx, by) => {
+        ctx.strokeStyle = "#8C9CA8";
+        ctx.lineWidth = 1.1;
+        ctx.beginPath(); ctx.ellipse(bx + 1.4, by, 2.2, 0.85, 0.35, 0, Math.PI * 2); ctx.stroke();
+      },
+    });
+    ctx.restore();
+    return;
+  }
+
+  // 6. HAGRID: Cổ áo khoác lông nâu ôm vai gọn + chòm râu xù mini dưới cằm
+  if (cid === "hagrid") {
+    drawSleekWizardCloak(ctx, rx, ry, shift, outlineCol, clock, backView, {
+      fillCol: "#5C3820",
+      trimCol: "#9C6A42",
+      strokeCol: outlineCol,
+      highCollar: false,
+      claspDraw: (bx, by) => {
+        ctx.fillStyle = "#3E2414";
+        ctx.strokeStyle = outlineCol;
+        ctx.lineWidth = 1.0;
+        ctx.beginPath();
+        ctx.arc(bx - 2.6, by - 0.6, 2.4, 0, Math.PI * 2);
+        ctx.arc(bx, by + 0.4, 2.7, 0, Math.PI * 2);
+        ctx.arc(bx + 2.6, by - 0.6, 2.4, 0, Math.PI * 2);
+        ctx.fill(); ctx.stroke();
+      },
+    });
+    ctx.restore();
+    return;
+  }
+
+  // 7. MẶC ĐỊNH: Khăn choàng cổ sọc Hogwarts chuẩn 2 màu Nhà (Harry · Draco · Hermione · Luna · Cedric · Sprout · Weasley · Ravenclaw · Cho)
   ctx.save();
   ctx.beginPath();
   ctx.moveTo(-xHalf, yNeck - 1.5);
@@ -3510,22 +3555,34 @@ function drawNoriWizardScarf(ctx, rx, ry, faceShift, outlineCol, clock = 0, back
       ctx.lineWidth = 0.9;
       ctx.beginPath(); ctx.arc(shift, yNeck + 4.8, 2.4, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
     } else if (cid === "draco") {
-      ctx.fillStyle = "#DCEAF0";
+      // Huy hiệu khiên bạc Huynh trưởng Slytherin cài gọn trên khăn
+      ctx.fillStyle = "#E4F4F8";
       ctx.strokeStyle = "#0F3A24";
-      ctx.lineWidth = 0.8;
-      ctx.beginPath(); ctx.arc(shift - 3.2, yNeck + 4.4, 1.8, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.lineWidth = 0.85;
+      ctx.beginPath();
+      ctx.moveTo(shift - 1.8, yNeck + 3.1);
+      ctx.lineTo(shift + 1.8, yNeck + 3.1);
+      ctx.lineTo(shift + 1.5, yNeck + 5.4);
+      ctx.lineTo(shift, yNeck + 6.5);
+      ctx.lineTo(shift - 1.5, yNeck + 5.4);
+      ctx.closePath();
+      ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#1AC46E";
+      ctx.beginPath(); ctx.arc(shift, yNeck + 4.6, 0.85, 0, Math.PI * 2); ctx.fill();
     }
   }
 
   ctx.restore();
 }
 
+// Mũ / Vương miện / Phụ kiện đỉnh đầu Cosplay Harry Potter (BỎ HẲN TÓC GIẢ DÍNH ĐẦU XẤU Ở SLYTHERIN!)
 function drawNoriWizardHatShape(ctx, outlineCol, wzChar = null, clock = 0) {
   const cid = wzChar || getWizardCharForSlot("main");
   const wp = getWizardPropPalette();
   ctx.lineCap = "round";
   ctx.lineJoin = "round";
 
+  // 1. DUMBLEDORE: Mũ nhung đỏ-tím thêu sao + tua rua vàng (#45)
   if (cid === "dumbledore") {
     ctx.fillStyle = "#4E1932";
     ctx.strokeStyle = outlineCol;
@@ -3546,56 +3603,83 @@ function drawNoriWizardHatShape(ctx, outlineCol, wzChar = null, clock = 0) {
     return;
   }
 
-  if (cid === "draco") {
-    ctx.fillStyle = "#F2EED8";
-    ctx.strokeStyle = outlineCol;
-    ctx.lineWidth = 1.25;
-    ctx.beginPath();
-    ctx.moveTo(-5.8, 2.2);
-    ctx.quadraticCurveTo(-4.8, -2.6, 0.8, -3.2);
-    ctx.quadraticCurveTo(5.8, -3.0, 6.4, 1.2);
-    ctx.quadraticCurveTo(2.4, -0.6, -1.4, 1.4);
-    ctx.quadraticCurveTo(-3.8, 0.4, -5.8, 2.2);
-    ctx.closePath();
-    ctx.fill(); ctx.stroke();
-    ctx.strokeStyle = "#C8BFA2";
-    ctx.lineWidth = 0.85;
-    ctx.beginPath(); ctx.moveTo(-2.5, -1.2); ctx.quadraticCurveTo(1.2, -2.0, 4.2, -0.4); ctx.stroke();
-    return;
-  }
-
-  if (cid === "snape") {
-    ctx.fillStyle = "#161920";
-    ctx.strokeStyle = outlineCol;
-    ctx.lineWidth = 1.25;
-    ctx.beginPath();
-    ctx.moveTo(-6.2, 2.8);
-    ctx.quadraticCurveTo(-5.8, -1.8, 0, -2.2);
-    ctx.quadraticCurveTo(5.8, -1.8, 6.2, 2.8);
-    ctx.quadraticCurveTo(2.6, 0.4, 0, 1.2);
-    ctx.quadraticCurveTo(-2.6, 0.4, -6.2, 2.8);
-    ctx.closePath();
-    ctx.fill(); ctx.stroke();
-    return;
-  }
-
+  // 2. LUCIUS MALFOY (Slytherin): Vương miện Rắn Bạc quý tộc khảm Ngọc Lục Bảo sắc nét (đồng đẳng cấp vương miện Aragorn!)
   if (cid === "lucius") {
-    ctx.fillStyle = "#F4F2E4";
+    const pulse = 0.72 + 0.28 * Math.sin(clock * 4.2);
+    const eg = ctx.createRadialGradient(0, -3.0, 0.5, 0, -3.0, 7.2);
+    eg.addColorStop(0, `rgba(116,246,184,${(0.72 * pulse).toFixed(2)})`);
+    eg.addColorStop(1, "rgba(24,158,92,0)");
+    ctx.fillStyle = eg;
+    ctx.beginPath(); ctx.arc(0, -3.0, 7.2, 0, Math.PI * 2); ctx.fill();
+
+    ctx.fillStyle = "#E8F5FA";
     ctx.strokeStyle = outlineCol;
     ctx.lineWidth = 1.25;
     ctx.beginPath();
-    ctx.moveTo(-6.6, 2.6);
-    ctx.quadraticCurveTo(-5.4, -2.4, 0, -2.6);
-    ctx.quadraticCurveTo(5.4, -2.4, 6.6, 2.6);
-    ctx.quadraticCurveTo(2.4, 0.2, 0, 1.0);
-    ctx.quadraticCurveTo(-2.4, 0.2, -6.6, 2.6);
+    ctx.moveTo(-7.0, 0.8);
+    ctx.lineTo(-8.8, -5.4);
+    ctx.lineTo(-3.8, -2.0);
+    ctx.lineTo(0, -7.2);
+    ctx.lineTo(3.8, -2.0);
+    ctx.lineTo(8.8, -5.4);
+    ctx.lineTo(7.0, 0.8);
+    ctx.quadraticCurveTo(0, 2.0, -7.0, 0.8);
     ctx.closePath();
     ctx.fill(); ctx.stroke();
-    ctx.fillStyle = "#14181E";
-    ctx.fillRect(-2.0, -2.8, 4.0, 1.5);
+
+    // Viên Ngọc Lục Bảo hình thoi sáng giữa vương miện
+    ctx.fillStyle = "#1FD47A";
+    ctx.strokeStyle = "#082416";
+    ctx.lineWidth = 0.75;
+    ctx.beginPath();
+    ctx.moveTo(0, -5.0); ctx.lineTo(1.8, -2.4); ctx.lineTo(0, 0.2); ctx.lineTo(-1.8, -2.4); ctx.closePath();
+    ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#E8FFF3";
+    ctx.beginPath(); ctx.arc(-0.4, -3.0, 0.55, 0, Math.PI * 2); ctx.fill();
     return;
   }
 
+  // 3. SNAPE (Slytherin): Mũ phù thủy Bậc thầy Độc dược (đen huyền ánh lục + dải bạc + ghim lọ Độc dược phát sáng!)
+  if (cid === "snape") {
+    ctx.fillStyle = "#101B16";
+    ctx.strokeStyle = outlineCol;
+    ctx.lineWidth = 1.45;
+    ctx.beginPath();
+    ctx.ellipse(0, 0.9, 9.2, 2.35, 0, 0, Math.PI * 2);
+    ctx.fill(); ctx.stroke();
+
+    ctx.fillStyle = "#101B16";
+    ctx.beginPath();
+    ctx.moveTo(-5.5, 0.4);
+    ctx.quadraticCurveTo(-3.6, -5.8, 1.4, -9.8);
+    ctx.quadraticCurveTo(4.0, -10.0, 5.4, -7.6);
+    ctx.quadraticCurveTo(2.4, -6.8, 3.6, -3.2);
+    ctx.quadraticCurveTo(4.7, -1.0, 5.5, 0.4);
+    ctx.closePath();
+    ctx.fill(); ctx.stroke();
+
+    // Dải ruy-băng bạc đậm & ghim viên ngọc Độc dược xanh lục bảo phát sáng
+    ctx.fillStyle = "#264638";
+    ctx.beginPath();
+    ctx.moveTo(-5.0, -0.4); ctx.quadraticCurveTo(0, 0.7, 5.0, -0.4);
+    ctx.lineTo(4.6, -2.3); ctx.quadraticCurveTo(0, -1.2, -4.6, -2.3);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = "#C8E0E8";
+    ctx.lineWidth = 0.75;
+    ctx.beginPath(); ctx.moveTo(-4.7, -2.2); ctx.quadraticCurveTo(0, -1.2, 4.7, -2.2); ctx.stroke();
+
+    // Viên ngọc / lọ thuốc nhỏ màu xanh lục sáng ở chính giữa đai mũ
+    ctx.fillStyle = "#36EE92";
+    ctx.strokeStyle = outlineCol;
+    ctx.lineWidth = 0.85;
+    ctx.beginPath(); ctx.arc(0, -1.2, 1.65, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#FFFFFF";
+    ctx.beginPath(); ctx.arc(-0.45, -1.65, 0.5, 0, Math.PI * 2); ctx.fill();
+    return;
+  }
+
+  // 4. RAVENCLAW SCHOLAR: Vương miện Diadem cánh đại bàng nạm đá Sapphire phát sáng (#208)
   if (cid === "ravenclawScholar") {
     const pulse = 0.72 + 0.28 * Math.sin(clock * 4.5);
     const sg = ctx.createRadialGradient(0, -3.2, 0.5, 0, -3.2, 7.2);
@@ -3622,6 +3706,7 @@ function drawNoriWizardHatShape(ctx, outlineCol, wzChar = null, clock = 0) {
     return;
   }
 
+  // 5. LUNA LOVEGOOD: Mũ Đầu Sư Tử mini cổ vũ Quidditch (#142)
   if (cid === "luna") {
     ctx.fillStyle = "#D97A22";
     ctx.strokeStyle = outlineCol;
@@ -3644,6 +3729,7 @@ function drawNoriWizardHatShape(ctx, outlineCol, wzChar = null, clock = 0) {
     return;
   }
 
+  // 6. SPROUT: Bịt tai lông dày nhổ Mandrake (#17)
   if (cid === "sprout") {
     ctx.strokeStyle = "#3E2C16";
     ctx.lineWidth = 2.1;
@@ -3661,6 +3747,7 @@ function drawNoriWizardHatShape(ctx, outlineCol, wzChar = null, clock = 0) {
     return;
   }
 
+  // 7. CHO CHANG: Nơ lụa xanh Ravenclaw
   if (cid === "cho") {
     ctx.fillStyle = "#2A64B8";
     ctx.strokeStyle = outlineCol;
@@ -3676,6 +3763,8 @@ function drawNoriWizardHatShape(ctx, outlineCol, wzChar = null, clock = 0) {
 
   if (cid === "dobby") return;
 
+  // 8. MŨ PHÙ THỦY NHỌN HOGWARTS (Harry · Draco · Hermione · Weasley · Newt · Cedric · Hagrid)
+  // Riêng Draco có vành viền chỉ bạc + khóa bạc đính ngọc lục bảo cực sắc nét!
   ctx.fillStyle = cid === "hagrid" ? "#4A2E1B" : wp.hatFill;
   ctx.strokeStyle = outlineCol;
   ctx.lineWidth = 1.45;
@@ -3710,6 +3799,10 @@ function drawNoriWizardHatShape(ctx, outlineCol, wzChar = null, clock = 0) {
   ctx.fillRect(-1.4, -2.1, 2.8, 2.1);
   ctx.strokeRect(-1.4, -2.1, 2.8, 2.1);
 
+  if (cid === "draco") {
+    ctx.fillStyle = "#2AE888";
+    ctx.beginPath(); ctx.arc(0, -1.05, 0.75, 0, Math.PI * 2); ctx.fill();
+  }
   ctx.fillStyle = wp.goldHi;
   ctx.beginPath();
   ctx.arc(0.4, -5.0, 0.85, 0, Math.PI * 2);
@@ -3720,11 +3813,11 @@ function drawNoriWizardHat(ctx, rx, ry, outlineCol, clock = 0, tiltExtra = 0, wz
   if (!isWizardSurface()) return;
   const cid = wzChar || getWizardCharForSlot("main");
   if (cid === "dobby") return;
-  const isHairOrBands = cid === "draco" || cid === "snape" || cid === "lucius" || cid === "sprout" || cid === "ravenclawScholar" || cid === "cho";
-  const sway = isHairOrBands ? 0 : Math.sin(clock * 2.6) * 0.035;
+  const isCentered = cid === "lucius" || cid === "sprout" || cid === "ravenclawScholar" || cid === "cho";
+  const sway = isCentered ? 0 : Math.sin(clock * 2.6) * 0.035;
   ctx.save();
-  ctx.translate(isHairOrBands ? 0 : -0.6, isHairOrBands ? -ry * 1.72 : -ry * 1.84);
-  ctx.rotate((isHairOrBands ? 0 : -0.11) + sway + tiltExtra);
+  ctx.translate(isCentered ? 0 : -0.6, isCentered ? -ry * 1.76 : -ry * 1.84);
+  ctx.rotate((isCentered ? 0 : -0.11) + sway + tiltExtra);
   drawNoriWizardHatShape(ctx, outlineCol, cid, clock);
   ctx.restore();
 }
@@ -3804,7 +3897,7 @@ function drawNoriDroppedGear(ctx, opts) {
 
   if (isWz) {
     const wzDropRole = (opts && opts.wizardChar) || getWizardCharForSlot("main");
-    if (wzDropRole === "draco" || wzDropRole === "snape" || wzDropRole === "lucius" || wzDropRole === "dobby") return;
+    if (wzDropRole === "dobby") return;
     const sx = headX;
     const sy = headY;
     const ex = Math.max(16, Math.min(canvasW - 16, catX + dir * 25.0));
@@ -4077,6 +4170,7 @@ function drawNoriWizardWeapon(ctx, opts = null) {
     const tipRgb =
       isElder ? "255,250,214" :
       cid === "harry" && alert ? "255,96,74" :
+      cid === "snape" ? "168,242,226" :
       isDarkWand ? "96,242,168" :
       (cid === "luna" || cid === "ravenclawScholar" || cid === "cho") ? "174,224,255" :
       wp.magicRgb;
