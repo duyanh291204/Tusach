@@ -3262,6 +3262,69 @@ function playChiikawaCharPurr(charId = "chiikawa", duration = 0.6) {
 }
 
 // =========================================================================
+// ÂM THANH HARRY POTTER v150 (CELESTA PHÉP THUẬT · TIẾNG VUNG ĐŨA LUMOS · CHUÔNG THÁP HOGWARTS)
+// =========================================================================
+function isWizardAudioActive() {
+  return typeof getUiSurfaceId === "function" && getUiSurfaceId() === "wizard";
+}
+
+function getWizardAudioHouse() {
+  const th = (typeof window !== "undefined" && window._cachedTheme) || state?.theme || "light";
+  if (th === "emerald") return "slytherin";
+  if (th === "midnight") return "ravenclaw";
+  if (th === "dark") return "gryffindor";
+  return "hufflepuff";
+}
+
+// Tiếng đàn Celesta pha lê đặc trưng Hogwarts (tầng 1 trong trẻo + bồi âm chuông thủy tinh)
+function playWizardCelesta(freq = 659.25, dur = 0.28, gain = 0.068, delay = 0) {
+  if (!isSoundOn()) return;
+  runWithAudioCtx((ctx) => {
+    try {
+      const now = ctx.currentTime + delay;
+      const tEnd = now + dur;
+      const o1 = ctx.createOscillator();
+      const o2 = ctx.createOscillator();
+      o1.type = "sine";
+      o2.type = "triangle";
+      o1.frequency.setValueAtTime(freq, now);
+      o2.frequency.setValueAtTime(freq * 2.0, now);
+
+      const g1 = ctx.createGain();
+      g1.gain.setValueAtTime(0.0001, now);
+      g1.gain.linearRampToValueAtTime(gain, now + 0.004);
+      g1.gain.exponentialRampToValueAtTime(0.0001, tEnd);
+
+      const g2 = ctx.createGain();
+      g2.gain.setValueAtTime(0.0001, now);
+      g2.gain.linearRampToValueAtTime(gain * 0.28, now + 0.002);
+      g2.gain.exponentialRampToValueAtTime(0.0001, now + Math.min(0.11, dur * 0.45));
+
+      o1.connect(g1);
+      o2.connect(g2);
+      g1.connect(ctx.destination);
+      g2.connect(ctx.destination);
+      o1.start(now);
+      o2.start(now);
+      o1.stop(tEnd + 0.02);
+      o2.stop(tEnd + 0.02);
+    } catch {}
+  });
+}
+
+// Tiếng vung đũa phép + tia sáng Lumos / Alohomora nhẹ nhàng
+function playWizardWandSpark(up = true, gain = 0.052, delay = 0) {
+  if (!isSoundOn()) return;
+  const h = getWizardAudioHouse();
+  const base = h === "slytherin" ? 587.33 : h === "ravenclaw" ? 659.25 : h === "hufflepuff" ? 523.25 : 622.25;
+  const notes = up ? [base, base * 1.25, base * 1.5] : [base * 1.5, base * 1.18, base * 0.9];
+  playPaperBrush(up ? 1950 : 1280, 0.065, 0.024, delay, 0x485001);
+  notes.forEach((f, idx) => {
+    playWizardCelesta(f, 0.16 + idx * 0.04, gain * (0.78 + idx * 0.10), delay + idx * 0.036);
+  });
+}
+
+// =========================================================================
 // ÂM THANH TRUNG ĐỊA (LORD OF THE RINGS — ĐÀN HẠC TIÊN · ĐÁ MORIA · TÙ VÀ GONDOR · GIỌNG NHÂN VẬT)
 // =========================================================================
 function isLotrAudioActive() {
@@ -3818,6 +3881,10 @@ const SFX = {
     const v = getSectionVoice("book");
     if (v === "off") return;
     markSfx();
+    if (isWizardAudioActive()) {
+      playWizardCelesta(987.77, 0.14, 0.046, 0);
+      return;
+    }
     if (isLotrAudioActive()) {
       playLotrStoneClick(1.04, 0, 0.12);
       return;
@@ -3837,6 +3904,12 @@ const SFX = {
       playCleanChime(f, 0.085, 0.052, 0, 2.0);
       return;
     }
+    if (isWizardAudioActive()) {
+      const scale = [493.88, 659.25, 783.99, 739.99, 987.77, 1174.66];
+      const f = scale[Math.min(scale.length - 1, Math.round(ratio * (scale.length - 1)))];
+      playWizardCelesta(f, 0.24, 0.056, 0);
+      return;
+    }
     if (isLotrAudioActive()) {
       const scale = [392.0, 440.0, 523.25, 587.33, 659.25, 783.99];
       const f = scale[Math.min(scale.length - 1, Math.round(ratio * (scale.length - 1)))];
@@ -3852,6 +3925,10 @@ const SFX = {
     const v = getSectionVoice("filter");
     if (v === "off") return;
     markSfx();
+    if (isWizardAudioActive()) {
+      playWizardCelesta(1174.66, 0.12, 0.042, 0);
+      return;
+    }
     if (isLotrAudioActive()) {
       playLotrStoneClick(1.22, 0, 0.11);
       return;
@@ -3869,6 +3946,14 @@ const SFX = {
       const f = fMap[tabName] || 659.25;
       playVoiceStrike("console", 1.06, 0, 0.45);
       playCleanChime(f, 0.09, 0.048, 0.012, 2.0);
+      return;
+    }
+    if (isWizardAudioActive()) {
+      const fMap = { books: 659.25, merch: 783.99, news: 880.0, spending: 987.77 };
+      const f = fMap[tabName] || 659.25;
+      playPaperBrush(1180, 0.045, 0.028, 0, 0x485002);
+      playWizardCelesta(f, 0.24, 0.056, 0.008);
+      if (tabName === "merch") playWizardCelesta(f * 1.5, 0.20, 0.040, 0.055);
       return;
     }
     if (isLotrAudioActive()) {
@@ -3919,6 +4004,12 @@ const SFX = {
       playPaperBrush(1180, 0.042, 0.032, 0, 0x3199);
       playCleanChime(659.25, 0.075, 0.045, 0.008, 2.0);
       playCleanChime(880.0, 0.095, 0.048, 0.052, 2.0);
+      return;
+    }
+    if (isWizardAudioActive()) {
+      playPaperBrush(1060, 0.048, 0.032, 0, 0x485003);
+      playWizardCelesta(659.25, 0.18, 0.052, 0);
+      playWizardCelesta(987.77, 0.24, 0.056, 0.048);
       return;
     }
     if (isLotrAudioActive()) {
@@ -3991,6 +4082,13 @@ const SFX = {
       playCleanChime(1975.53, 0.22, 0.064, 0.15, 2.0);
       return;
     }
+    if (isWizardAudioActive()) {
+      playWizardCelesta(493.88, 0.18, 0.052, 0);
+      playWizardCelesta(659.25, 0.20, 0.056, 0.055);
+      playWizardCelesta(783.99, 0.22, 0.058, 0.11);
+      playWizardCelesta(987.77, 0.34, 0.062, 0.17);
+      return;
+    }
     if (isLotrAudioActive()) {
       playLotrHarpPluck(392.0, 0.22, 0.07, 0);
       playLotrHarpPluck(523.25, 0.26, 0.076, 0.06);
@@ -4009,6 +4107,10 @@ const SFX = {
     const v = getSectionVoice("del");
     if (v === "off") return;
     markSfx();
+    if (isWizardAudioActive()) {
+      playWizardWandSpark(false, 0.044, 0);
+      return;
+    }
     if (isLotrAudioActive()) {
       playLotrDrumThud(96, 0.14, 0.13, 0);
       playLotrDrumThud(68, 0.18, 0.14, 0.075);
@@ -4169,6 +4271,9 @@ const SFX = {
       playChiikawaCharSound(charId || "chiikawa", mood);
       return;
     }
+    if (isWizardAudioActive()) {
+      playWizardCelesta(mood === "happy" || mood === "celebrate" ? 987.77 : 783.99, 0.16, 0.028, 0.02);
+    }
     if (isLotrAudioActive()) {
       // Giữ nguyên tiếng mèo Nori kêu, điểm thêm nhẹ âm đạo cụ Trung Địa theo đúng vùng đất & nhân vật
       playLotrPropAccent(charId);
@@ -4239,6 +4344,11 @@ const SFX = {
       playChiikawaCharPurr(charId || "chiikawa", duration);
       return;
     }
+    if (isWizardAudioActive()) {
+      playCatPurrVoice(duration, 0);
+      playWizardCelesta(659.25, 0.24, 0.026, 0.08);
+      return;
+    }
     if (isLotrAudioActive()) {
       playCatPurrVoice(duration, 0);
       const r = getLotrAudioRealm();
@@ -4291,6 +4401,9 @@ const SFX = {
       playCleanChime(1568.0, 0.15, 0.036, 0.32, 2.4);
       return;
     }
+    if (isWizardAudioActive()) {
+      playWizardWandSpark(true, 0.048, 0);
+    }
     if (isLotrAudioActive()) {
       playLotrStoneClick(0.92, 0, 0.11);
       playLotrPropAccent("momonga");
@@ -4304,6 +4417,11 @@ const SFX = {
     markSfx();
     if (isChiikawaAudioActive()) {
       playChiikawaCharSound("momonga", "snuggle");
+      return;
+    }
+    if (isWizardAudioActive()) {
+      playWizardWandSpark(false, 0.042, 0);
+      playCatMeowVoice({ delay: 0.09, fStart: 600, fPeak: 680, fEnd: 490, dur: 0.44, peakAt: 0.22, breathy: true, gain: 0.105 });
       return;
     }
     if (isLotrAudioActive()) {

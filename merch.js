@@ -691,10 +691,25 @@ function getDustSprite(key, isStar = false) {
     const isWzMid = key === "wizard_mid";
     const isWzEme = key === "wizard_emerald";
     const isWzDark = key === "wizard_dark";
-    const rgb = isWzEme ? "138,236,186" : isWzMid ? "184,224,255" : isWzDark ? "255,196,86" : "255,216,74";
-    const g = sctx.createRadialGradient(14, 14, 0, 14, 14, 13);
-    g.addColorStop(0, "rgba(255,255,250,0.98)");
-    g.addColorStop(0.32, `rgba(${rgb},0.78)`);
+    if (isWzEme && !isStar) {
+      const bg = sctx.createRadialGradient(14, 14, 1, 14, 14, 12);
+      bg.addColorStop(0, "rgba(186,255,224,0.16)");
+      bg.addColorStop(0.65, "rgba(116,236,178,0.42)");
+      bg.addColorStop(1, "rgba(64,196,136,0)");
+      sctx.fillStyle = bg;
+      sctx.beginPath(); sctx.arc(14, 14, 12, 0, Math.PI * 2); sctx.fill();
+      sctx.strokeStyle = "rgba(218,255,238,0.88)";
+      sctx.lineWidth = 1.35;
+      sctx.beginPath(); sctx.arc(14, 14, 6.4, 0, Math.PI * 2); sctx.stroke();
+      sctx.fillStyle = "rgba(255,255,255,0.92)";
+      sctx.beginPath(); sctx.arc(11.6, 11.6, 1.85, 0, Math.PI * 2); sctx.fill();
+      cabDust.sprites[ck] = sc;
+      return sc;
+    }
+    const rgb = isWzEme ? "128,242,184" : isWzMid ? "178,224,255" : isWzDark ? "255,186,74" : "255,216,74";
+    const g = sctx.createRadialGradient(14, 14, 0, 14, 14, 13.5);
+    g.addColorStop(0, isWzDark ? "rgba(255,250,218,0.98)" : "rgba(255,255,252,0.98)");
+    g.addColorStop(0.32, `rgba(${rgb},0.80)`);
     g.addColorStop(0.68, `rgba(${rgb},0.22)`);
     g.addColorStop(1, `rgba(${rgb},0)`);
     sctx.fillStyle = g;
@@ -703,20 +718,24 @@ function getDustSprite(key, isStar = false) {
       sctx.save();
       sctx.translate(14, 14);
       sctx.beginPath();
-      sctx.moveTo(0, -11.5);
-      sctx.quadraticCurveTo(1.1, -1.1, 11.5, 0);
-      sctx.quadraticCurveTo(1.1, 1.1, 0, 11.5);
-      sctx.quadraticCurveTo(-1.1, 1.1, -11.5, 0);
-      sctx.quadraticCurveTo(-1.1, -1.1, 0, -11.5);
+      sctx.moveTo(0, -11.8);
+      sctx.quadraticCurveTo(1.2, -1.2, 11.8, 0);
+      sctx.quadraticCurveTo(1.2, 1.2, 0, 11.8);
+      sctx.quadraticCurveTo(-1.2, 1.2, -11.8, 0);
+      sctx.quadraticCurveTo(-1.2, -1.2, 0, -11.8);
       sctx.closePath();
-      sctx.fillStyle = "#FFFFFF";
+      sctx.fillStyle = isWzDark ? "#FFF8DC" : "#FFFFFF";
       sctx.fill();
       sctx.restore();
+    } else if (isWzDark) {
+      sctx.fillStyle = "#FFF5CC";
+      sctx.beginPath(); sctx.ellipse(14, 14, 2.2, 3.0, 0.25, 0, Math.PI * 2); sctx.fill();
+    } else if (!isWzMid) {
+      sctx.fillStyle = "#FFFBE2";
+      sctx.beginPath(); sctx.ellipse(14, 14, 2.6, 1.8, -0.35, 0, Math.PI * 2); sctx.fill();
     } else {
-      sctx.fillStyle = "#FFFDF4";
-      sctx.beginPath();
-      sctx.arc(14, 14, 2.2, 0, Math.PI * 2);
-      sctx.fill();
+      sctx.fillStyle = "#F4FAFF";
+      sctx.beginPath(); sctx.arc(14, 14, 2.1, 0, Math.PI * 2); sctx.fill();
     }
     cabDust.sprites[ck] = sc;
     return sc;
@@ -1654,6 +1673,321 @@ function drawChiikawaAtmosphereOverlay(ctx, w, h, baseKey) {
   ctx.restore();
 }
 
+function getWizardLiveFxSprites() {
+  if (cabDust._wzLiveSprites) return cabDust._wzLiveSprites;
+
+  const makeGlow = (sz, c0, c1, c2) => {
+    const cv = document.createElement("canvas");
+    cv.width = sz; cv.height = sz;
+    const x = cv.getContext("2d");
+    const r = sz * 0.5;
+    const g = x.createRadialGradient(r, r, 1, r, r, r);
+    g.addColorStop(0, c0);
+    g.addColorStop(0.45, c1);
+    g.addColorStop(1, c2);
+    x.fillStyle = g;
+    x.fillRect(0, 0, sz, sz);
+    return cv;
+  };
+
+  const makeBeam = (rgb0, rgb1) => {
+    const cv = document.createElement("canvas");
+    cv.width = 120; cv.height = 220;
+    const x = cv.getContext("2d");
+    const g = x.createLinearGradient(60, 0, 60, 220);
+    g.addColorStop(0, `rgba(${rgb0}, 0)`);
+    g.addColorStop(0.16, `rgba(${rgb0}, 0.42)`);
+    g.addColorStop(0.58, `rgba(${rgb1}, 0.16)`);
+    g.addColorStop(1, `rgba(${rgb1}, 0)`);
+    x.fillStyle = g;
+    x.beginPath();
+    x.moveTo(46, 0); x.lineTo(74, 0); x.lineTo(116, 220); x.lineTo(4, 220); x.closePath();
+    x.fill();
+    x.globalCompositeOperation = "destination-in";
+    const hm = x.createLinearGradient(0, 0, 120, 0);
+    hm.addColorStop(0, "rgba(0,0,0,0)");
+    hm.addColorStop(0.25, "rgba(0,0,0,0.86)");
+    hm.addColorStop(0.50, "rgba(0,0,0,1)");
+    hm.addColorStop(0.75, "rgba(0,0,0,0.86)");
+    hm.addColorStop(1, "rgba(0,0,0,0)");
+    x.fillStyle = hm;
+    x.fillRect(0, 0, 120, 220);
+    return cv;
+  };
+
+  const makeCloud = (topC, botC) => {
+    const cv = document.createElement("canvas");
+    cv.width = 128; cv.height = 56;
+    const x = cv.getContext("2d");
+    const g = x.createLinearGradient(0, 8, 0, 50);
+    g.addColorStop(0, topC);
+    g.addColorStop(1, botC);
+    x.fillStyle = g;
+    [[34, 34, 15], [54, 24, 19], [74, 28, 17], [92, 35, 13], [62, 38, 22]].forEach(([px, py, pr]) => {
+      x.beginPath(); x.arc(px, py, pr, 0, Math.PI * 2); x.fill();
+    });
+    x.globalCompositeOperation = "destination-in";
+    const m = x.createRadialGradient(64, 32, 10, 64, 32, 58);
+    m.addColorStop(0, "rgba(0,0,0,1)");
+    m.addColorStop(0.70, "rgba(0,0,0,0.62)");
+    m.addColorStop(1, "rgba(0,0,0,0)");
+    x.fillStyle = m;
+    x.fillRect(0, 0, 128, 56);
+    return cv;
+  };
+
+  const makeBubble = () => {
+    const cv = document.createElement("canvas");
+    cv.width = 24; cv.height = 24;
+    const x = cv.getContext("2d");
+    const g = x.createRadialGradient(12, 12, 1, 12, 12, 9);
+    g.addColorStop(0, "rgba(180,255,224,0.08)");
+    g.addColorStop(0.75, "rgba(138,242,190,0.34)");
+    g.addColorStop(1, "rgba(138,242,190,0)");
+    x.fillStyle = g;
+    x.beginPath(); x.arc(12, 12, 9, 0, Math.PI * 2); x.fill();
+    x.strokeStyle = "rgba(218,255,238,0.72)";
+    x.lineWidth = 1.1;
+    x.beginPath(); x.arc(12, 12, 6.2, 0, Math.PI * 2); x.stroke();
+    x.fillStyle = "rgba(255,255,255,0.9)";
+    x.beginPath(); x.arc(9.8, 9.8, 1.5, 0, Math.PI * 2); x.fill();
+    return cv;
+  };
+
+  cabDust._wzLiveSprites = {
+    candleGlow: makeGlow(64, "rgba(255,248,204,0.88)", "rgba(255,178,64,0.34)", "rgba(255,140,36,0)"),
+    emeraldGlow: makeGlow(72, "rgba(216,255,236,0.82)", "rgba(74,224,154,0.32)", "rgba(24,128,82,0)"),
+    silverGlow: makeGlow(72, "rgba(240,250,255,0.88)", "rgba(148,208,255,0.34)", "rgba(78,136,226,0)"),
+    honeyGlow: makeGlow(72, "rgba(255,252,216,0.88)", "rgba(248,202,76,0.34)", "rgba(226,164,34,0)"),
+    beamGold: makeBeam("255,236,174", "242,158,64"),
+    beamEmerald: makeBeam("184,255,226", "52,196,138"),
+    beamMoon: makeBeam("236,248,255", "134,194,252"),
+    beamSun: makeBeam("255,252,216", "248,208,92"),
+    cloudTwilight: makeCloud("rgba(248,186,120,0.22)", "rgba(116,42,46,0.08)"),
+    cloudNight: makeCloud("rgba(176,220,255,0.22)", "rgba(26,52,96,0.06)"),
+    cloudMorning: makeCloud("rgba(255,252,236,0.36)", "rgba(246,218,148,0.12)"),
+    bubble: makeBubble(),
+  };
+  return cabDust._wzLiveSprites;
+}
+
+function drawWizardAtmosphereOverlay(ctx, w, h, baseKey) {
+  const sp = getWizardLiveFxSprites();
+  const M = typeof getWizardSceneMetrics === "function"
+    ? getWizardSceneMetrics(w, h)
+    : {
+        cx: w * 0.5, fh: 58, fy: h - 58, archHW: w * 0.40, archTop: 10, px: w * 0.5, py: h - 28,
+        gSunX: w * 0.36, gSunY: h * 0.32, gTorchL: [26, h * 0.38], gTorchR: [w - 26, h * 0.38], gCandles: [],
+        sSurfaceY: h * 0.10, sSunX: w * 0.42, sTorchL: [26, h * 0.40], sTorchR: [w - 26, h * 0.40],
+        rMoonX: w * 0.68, rMoonY: h * 0.18, rDoeX: w * 0.35, rDoeY: h * 0.62,
+        hSunX: w * 0.30, hSunY: h * 0.15, hLanternL: [42, h * 0.26], hLanternR: [w - 42, h * 0.26],
+      };
+  const { cx, fh, fy, archHW, archTop, px, py } = M;
+  const t = cabDust.clock;
+
+  ctx.save();
+  ctx.globalCompositeOperation = "screen";
+
+  if (baseKey === "dark") {
+    for (let i = 0; i < 2; i++) {
+      const span = archHW * 2.2;
+      const cx0 = (cx - archHW * 1.1) + (((t * (4.5 + i * 2.2) + i * span * 0.52) % span));
+      const cy0 = fy * (0.18 + i * 0.12);
+      ctx.globalAlpha = 0.42;
+      ctx.drawImage(sp.cloudTwilight, cx0 - 68, cy0 - 24, 136, 48);
+    }
+
+    const sunCycle = (t / 12.0) * Math.PI * 2;
+    [-0.14, 0.12].forEach((off, idx) => {
+      const pulse = 0.45 + 0.55 * Math.sin(sunCycle + idx * 2.4);
+      const tx = cx + archHW * off + Math.sin(sunCycle * 0.5 + idx) * 14;
+      const ang = Math.atan2(fy - M.gSunY, tx - M.gSunX) - Math.PI * 0.5;
+      const len = Math.hypot(tx - M.gSunX, fy - M.gSunY);
+      ctx.save();
+      ctx.translate(M.gSunX, M.gSunY);
+      ctx.rotate(ang);
+      ctx.globalAlpha = pulse * 0.46;
+      ctx.drawImage(sp.beamGold, -76, 0, 152, len);
+      ctx.restore();
+    });
+
+    const candles = M.gCandles || [];
+    for (let i = 0; i < candles.length; i++) {
+      const [ccx, ccy, csc, phase] = candles[i];
+      const flk = 0.60 + 0.40 * Math.sin(t * (5.2 + (i % 3) * 1.3) + phase) * Math.cos(t * 2.1 + i);
+      const sz = (24 + flk * 10) * csc;
+      ctx.globalAlpha = 0.44 + flk * 0.34;
+      ctx.drawImage(sp.candleGlow, ccx - sz * 0.5, (ccy - 9.5 * csc) - sz * 0.5, sz, sz);
+    }
+
+    [M.gTorchL, M.gTorchR].forEach(([tx, ty], idx) => {
+      const flk = 0.58 + 0.42 * Math.sin(t * 7.8 + idx * 2.7);
+      const sz = 54 + flk * 18;
+      ctx.globalAlpha = 0.42 + flk * 0.28;
+      ctx.drawImage(sp.candleGlow, tx - sz * 0.5, (ty - 13) - sz * 0.5, sz, sz);
+    });
+
+    const snX = cx + Math.sin(t * 0.72) * (archHW * 0.62);
+    const snY = fy * 0.36 + Math.sin(t * 1.44) * (fy * 0.11);
+    const wingFlap = Math.sin(t * 36) * 0.45;
+    ctx.globalAlpha = 0.58;
+    ctx.drawImage(sp.candleGlow, snX - 11, snY - 11, 22, 22);
+    ctx.save();
+    ctx.globalCompositeOperation = "source-over";
+    ctx.globalAlpha = 0.92;
+    [-1, 1].forEach((side) => {
+      ctx.save();
+      ctx.translate(snX + side * 1.6, snY - 0.3);
+      ctx.rotate(side * (-0.30 + wingFlap));
+      ctx.fillStyle = "rgba(255,253,242,0.90)";
+      ctx.beginPath(); ctx.ellipse(side * 2.8, -0.4, 3.0, 1.05, side * -0.15, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    });
+    ctx.fillStyle = "#F6CA48";
+    ctx.beginPath(); ctx.arc(snX, snY, 1.9, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+
+    const pPulse = 0.5 + 0.5 * Math.sin(t * 1.8);
+    ctx.globalAlpha = 0.24 + pPulse * 0.18;
+    ctx.drawImage(sp.candleGlow, px - 68, py - 24, 136, 48);
+  } else if (baseKey === "emerald") {
+    const cCycle = (t / 9.5) * Math.PI * 2;
+    [-0.26, -0.06, 0.14, 0.30].forEach((off, idx) => {
+      const pulse = 0.38 + 0.62 * (0.5 + 0.5 * Math.sin(cCycle + idx * 1.7));
+      const tx = cx + archHW * off + Math.sin(t * 0.85 + idx * 1.3) * 18;
+      const ang = Math.atan2(fy - M.sSurfaceY, tx - M.sSunX) - Math.PI * 0.5;
+      const len = Math.hypot(tx - M.sSunX, fy - M.sSurfaceY);
+      ctx.save();
+      ctx.translate(M.sSunX + Math.sin(t * 0.6 + idx) * 10, M.sSurfaceY);
+      ctx.rotate(ang);
+      ctx.globalAlpha = pulse * 0.52;
+      ctx.drawImage(sp.beamEmerald, -64, 0, 128, len);
+      ctx.restore();
+    });
+
+    ctx.save();
+    ctx.globalCompositeOperation = "source-over";
+    for (let i = 0; i < 10; i++) {
+      const prog = ((t * (0.065 + (i % 4) * 0.018)) + i * 0.137) % 1;
+      const bx = cx + (Math.sin(i * 4.7) * 0.72) * archHW + Math.sin(t * 1.6 + i) * 6;
+      const by = fy - 8 - prog * (fy - archTop - 20);
+      const bSz = 5.5 + (i % 3) * 3.2;
+      ctx.globalAlpha = Math.sin(prog * Math.PI) * 0.72;
+      ctx.drawImage(sp.bubble, bx - bSz * 0.5, by - bSz * 0.5, bSz, bSz);
+    }
+    ctx.restore();
+
+    [M.sTorchL, M.sTorchR].forEach(([tx, ty], idx) => {
+      const flk = 0.55 + 0.45 * Math.sin(t * 7.2 + idx * 2.5);
+      const sz = 56 + flk * 18;
+      ctx.globalAlpha = 0.44 + flk * 0.28;
+      ctx.drawImage(sp.emeraldGlow, tx - sz * 0.5, (ty - 13) - sz * 0.5, sz, sz);
+    });
+    const cdX = Math.max(30, cx - Math.min(w * 0.38, 168));
+    const cdP = 0.5 + 0.5 * Math.sin(t * 2.4);
+    ctx.globalAlpha = 0.30 + cdP * 0.22;
+    ctx.drawImage(sp.emeraldGlow, cdX - 24, fy + fh * 0.58 - 34, 48, 44);
+
+    for (let i = 0; i < 7; i++) {
+      const tw = Math.max(0, Math.sin(t * (1.6 + (i % 3) * 0.6) + i * 2.1));
+      if (tw < 0.18) continue;
+      const gx = cx + Math.sin(i * 2.8) * Math.min(w * 0.28, 128);
+      const gy = fy + 6 + ((i + 0.5) / 7) * (fh - 10);
+      ctx.globalAlpha = tw * 0.48;
+      ctx.strokeStyle = "#A4F8CE";
+      ctx.lineWidth = 1.0;
+      ctx.beginPath(); ctx.moveTo(gx - 8, gy); ctx.lineTo(gx + 8, gy); ctx.stroke();
+    }
+  } else if (baseKey === "mid") {
+    for (let i = 0; i < 2; i++) {
+      const span = archHW * 2.2;
+      const cx0 = (cx - archHW * 1.1) + (((t * (3.8 + i * 1.8) + i * span * 0.48) % span));
+      const cy0 = fy * (0.22 + i * 0.14);
+      ctx.globalAlpha = 0.42;
+      ctx.drawImage(sp.cloudNight, cx0 - 66, cy0 - 22, 132, 46);
+    }
+
+    const mCycle = (t / 14.0) * Math.PI * 2;
+    const mtx = cx + Math.sin(mCycle * 0.5) * 26;
+    const mang = Math.atan2(fy - M.rMoonY, mtx - M.rMoonX) - Math.PI * 0.5;
+    const mlen = Math.hypot(mtx - M.rMoonX, fy - M.rMoonY);
+    ctx.save();
+    ctx.translate(M.rMoonX, M.rMoonY);
+    ctx.rotate(mang);
+    ctx.globalAlpha = 0.38 + 0.26 * (0.5 + 0.5 * Math.sin(mCycle));
+    ctx.drawImage(sp.beamMoon, -74, 0, 148, mlen);
+    ctx.restore();
+
+    const shootT = t % 6.5;
+    if (shootT < 0.85) {
+      const p = shootT / 0.85;
+      const sx1 = (cx - archHW * 0.52) + p * (archHW * 0.96);
+      const sy1 = (archTop + 26) + p * (fy * 0.34);
+      const tailLen = 34 * Math.sin(p * Math.PI);
+      const sg = ctx.createLinearGradient(sx1 - tailLen, sy1 - tailLen * 0.42, sx1, sy1);
+      sg.addColorStop(0, "rgba(220,242,255,0)");
+      sg.addColorStop(1, "rgba(255,255,255,0.95)");
+      ctx.strokeStyle = sg;
+      ctx.lineWidth = 1.65;
+      ctx.globalAlpha = Math.sin(p * Math.PI);
+      ctx.beginPath();
+      ctx.moveTo(sx1 - tailLen, sy1 - tailLen * 0.42);
+      ctx.lineTo(sx1, sy1);
+      ctx.stroke();
+    }
+
+    const doeP = 0.5 + 0.5 * Math.sin(t * 2.1);
+    const doeSz = 42 + doeP * 14;
+    ctx.globalAlpha = 0.36 + doeP * 0.32;
+    ctx.drawImage(sp.silverGlow, M.rDoeX - doeSz * 0.5, (M.rDoeY - 6) - doeSz * 0.5, doeSz, doeSz);
+
+    const dmX = Math.min(w - 30, cx + Math.min(w * 0.38, 168));
+    ctx.globalAlpha = 0.34 + (1 - doeP) * 0.28;
+    ctx.drawImage(sp.silverGlow, dmX - 18, fy + fh * 0.58 - 24, 36, 36);
+
+    ctx.globalAlpha = 0.24 + doeP * 0.16;
+    ctx.drawImage(sp.silverGlow, px - 68, py - 24, 136, 48);
+  } else {
+    for (let i = 0; i < 2; i++) {
+      const span = archHW * 2.2;
+      const cx0 = (cx - archHW * 1.1) + (((t * (4.2 + i * 1.9) + i * span * 0.50) % span));
+      const cy0 = fy * (0.20 + i * 0.13);
+      ctx.globalAlpha = 0.44;
+      ctx.drawImage(sp.cloudMorning, cx0 - 68, cy0 - 22, 136, 46);
+    }
+
+    const sCycle = (t / 13.5) * Math.PI * 2;
+    [-0.10, 0.18].forEach((off, idx) => {
+      const pulse = 0.42 + 0.58 * Math.sin(sCycle + idx * 2.2);
+      const tx = cx + archHW * off + Math.sin(sCycle * 0.5 + idx) * 16;
+      const ang = Math.atan2(fy - M.hSunY, tx - M.hSunX) - Math.PI * 0.5;
+      const len = Math.hypot(tx - M.hSunX, fy - M.hSunY);
+      ctx.save();
+      ctx.translate(M.hSunX, M.hSunY);
+      ctx.rotate(ang);
+      ctx.globalAlpha = pulse * 0.44;
+      ctx.drawImage(sp.beamSun, -78, 0, 156, len);
+      ctx.restore();
+    });
+
+    [M.hLanternL, M.hLanternR].forEach(([lx, ly], idx) => {
+      const flk = 0.55 + 0.45 * Math.sin(t * 3.4 + idx * 2.2);
+      const sz = 52 + flk * 16;
+      ctx.globalAlpha = 0.36 + flk * 0.24;
+      ctx.drawImage(sp.honeyGlow, lx - sz * 0.5, ly - sz * 0.5, sz, sz);
+    });
+
+    const cpX = Math.min(w - 30, cx + Math.min(w * 0.38, 168));
+    const cpP = 0.5 + 0.5 * Math.sin(t * 2.6);
+    ctx.globalAlpha = 0.34 + cpP * 0.32;
+    ctx.drawImage(sp.honeyGlow, cpX - 20, fy + fh * 0.58 - 24, 40, 40);
+
+    ctx.globalAlpha = 0.22 + cpP * 0.16;
+    ctx.drawImage(sp.honeyGlow, px - 68, py - 24, 136, 48);
+  }
+  ctx.restore();
+}
+
 function updateAndDrawCabinetDust(dt) {
   if (!cabinetIsOpen) return;
   const canvas = cabDust.canvas;
@@ -1692,6 +2026,10 @@ function updateAndDrawCabinetDust(dt) {
   if (isChiikawaCab) {
     drawChiikawaAtmosphereOverlay(ctx, cabDust.w, cabDust.h, baseKey);
   }
+  // Harry Potter v150: nến bay, caustics Hồ Đen, sao băng Thiên Văn & tia nắng Nhà kính 60fps
+  if (isWizardCab) {
+    drawWizardAtmosphereOverlay(ctx, cabDust.w, cabDust.h, baseKey);
+  }
 
   const spriteKey = isSciFiCab ? `scifi_${baseKey}` : isWizardCab ? `wizard_${baseKey}` : isLotrCab ? `lotr_${baseKey}` : isChiikawaCab ? `chiikawa_${baseKey}` : baseKey;
   const spriteDot = getDustSprite(spriteKey, false);
@@ -1709,7 +2047,7 @@ function updateAndDrawCabinetDust(dt) {
   for (let i = 0; i < cabDust.motes.length; i++) {
     if (isChiikawaCab && i % 3 === 2) continue;
     const m = cabDust.motes[i];
-    const speedMul = isLotrDark ? 1.55 : isLotrMid ? 0.68 : isLotrIce ? 0.82 : isLotrLight ? 0.66 : isSciFiCab ? 1.45 : 1.0;
+    const speedMul = isLotrDark ? 1.55 : isLotrMid ? 0.68 : isLotrIce ? 0.82 : isLotrLight ? 0.66 : isSciFiCab ? 1.45 : (isWizardCab && baseKey === "dark") ? 1.18 : (isWizardCab && baseKey === "emerald") ? 0.88 : (isWizardCab && baseKey === "light") ? 0.78 : 1.0;
     m.t += m.speed * speedMul * stepDt;
     if (m.t > 1) {
       m.t -= 1;
@@ -1717,7 +2055,7 @@ function updateAndDrawCabinetDust(dt) {
     }
 
     const isCkRise = isChiikawaCab && (baseKey === "dark" || baseKey === "mid");
-    const riseUp = isSciFiCab || isWizardCab || isLotrDark || isLotrMid || isCkRise;
+    const riseUp = isSciFiCab || (isWizardCab && baseKey !== "light") || isLotrDark || isLotrMid || isCkRise;
     const coneHalfW = riseUp ? w * (0.24 + m.t * 0.26) : w * (0.37 + m.t * 0.14);
     const swayMul = isSciFiCab ? 0.55 : isLotrMid ? 1.25 : isLotrDark ? 1.15 : 1.0;
     const sway = Math.sin(cabDust.clock * m.swayFreq + m.swayPhase) * (m.swayAmp * swayMul);
@@ -2415,11 +2753,13 @@ function updateAndDrawCabinetCat(dt) {
   drawCabCatParticles(ctx, outlineNow, true);
 
   const lotrCabRole = (typeof isLotrSurface === "function" && isLotrSurface() && typeof getLotrCharForSlot === "function") ? getLotrCharForSlot("cabinet") : null;
+  const wzCabRole = (typeof isWizardSurface === "function" && isWizardSurface() && typeof getWizardCharForSlot === "function") ? getWizardCharForSlot("cabinet") : null;
   const drawCabGearOverlay = (anchorY = cabCat.h - 4, faceShiftX = 0) => {
     if (!cabGearDetached || typeof drawNoriDroppedGear !== "function") return;
     drawNoriDroppedGear(ctx, {
       gear: cabCat.gearDrop,
       lotrChar: lotrCabRole,
+      wizardChar: wzCabRole,
       catX: cabCat.x,
       groundY: cabCat.h - 4,
       headX: cabCat.x - 0.6,
@@ -2448,6 +2788,7 @@ function updateAndDrawCabinetCat(dt) {
       skipVisor: cabGearDetached,
       chiikawaChar: "momonga",
       lotrChar: lotrCabRole,
+      wizardChar: wzCabRole,
       lotrPetting: true,
       faceDraw: drawPettingHappyFace,
     });
@@ -2468,6 +2809,7 @@ function updateAndDrawCabinetCat(dt) {
       scaleX: 1 + (1 - bEnv) * 0.12,
       scaleY: 0.88 + bEnv * 0.12,
       chiikawaChar: "momonga",
+      wizardChar: wzCabRole,
     });
     drawCabGearOverlay(cabCat.h - 4, 0);
     drawCabCatParticles(ctx, outlineNow, false);
@@ -3120,6 +3462,9 @@ function updateAndDrawCabinetCat(dt) {
   if (lotrCabRole && typeof drawNoriLotrBackProp === "function") {
     drawNoriLotrBackProp(ctx, lotrCabRole, rx, ry, outlineCol, cabCat.clock, cabCat.dir || 1, isOpening || isWiping);
   }
+  if (wzCabRole && typeof drawNoriWizardBackProp === "function") {
+    drawNoriWizardBackProp(ctx, wzCabRole, rx, ry, outlineCol, cabCat.clock, cabCat.dir || 1, isOpening || isWiping);
+  }
   paintPass("outline");
   paintPass("fill");
 
@@ -3134,7 +3479,7 @@ function updateAndDrawCabinetCat(dt) {
 
   if (isOpening || isWiping) {
     if (typeof drawNoriWizardScarf === "function") {
-      drawNoriWizardScarf(ctx, rx, ry, 0, outlineCol, cabCat.clock, true);
+      drawNoriWizardScarf(ctx, rx, ry, 0, outlineCol, cabCat.clock, true, wzCabRole);
     }
     if (typeof drawNoriLotrCloak === "function") {
       drawNoriLotrCloak(ctx, rx, ry, 0, outlineCol, cabCat.clock, true);
@@ -3144,7 +3489,7 @@ function updateAndDrawCabinetCat(dt) {
       drawNoriDarthVaderSuit(ctx, rx, ry, 0, outlineCol, cabCat.clock, true, isVaderFullCab);
     }
     if (!cabGearDetached && typeof drawNoriWizardHat === "function") {
-      drawNoriWizardHat(ctx, rx, ry, outlineCol, cabCat.clock, 0);
+      drawNoriWizardHat(ctx, rx, ry, outlineCol, cabCat.clock, 0, wzCabRole);
     }
     if ((!cabGearDetached || lotrCabRole === "balrog") && typeof drawNoriLotrHeadgear === "function") {
       drawNoriLotrHeadgear(ctx, lotrCabRole, rx, ry, outlineCol, cabCat.clock, 0);
@@ -3223,7 +3568,7 @@ function updateAndDrawCabinetCat(dt) {
     }
 
     if (typeof drawNoriWizardScarf === "function") {
-      drawNoriWizardScarf(ctx, rx, ry, lookX, outlineCol, cabCat.clock, false);
+      drawNoriWizardScarf(ctx, rx, ry, lookX, outlineCol, cabCat.clock, false, wzCabRole);
     }
     if (typeof drawNoriLotrCloak === "function") {
       drawNoriLotrCloak(ctx, rx, ry, lookX, outlineCol, cabCat.clock, false);
@@ -3235,7 +3580,7 @@ function updateAndDrawCabinetCat(dt) {
       drawNoriDarthVaderSuit(ctx, rx, ry, lookX, outlineCol, cabCat.clock, false, isVaderFullCab);
     }
     if (!cabGearDetached && typeof drawNoriWizardHat === "function") {
-      drawNoriWizardHat(ctx, rx, ry, outlineCol, cabCat.clock, 0);
+      drawNoriWizardHat(ctx, rx, ry, outlineCol, cabCat.clock, 0, wzCabRole);
     }
     if ((!cabGearDetached || lotrCabRole === "balrog") && typeof drawNoriLotrHeadgear === "function") {
       drawNoriLotrHeadgear(ctx, lotrCabRole, rx, ry, outlineCol, cabCat.clock, 0);
@@ -3650,7 +3995,7 @@ function updateAndDrawCabinetCat(dt) {
       drawNoriSciFiVisor(ctx, cabCat.clock);
     }
     if (typeof drawNoriWizardFaceGear === "function") {
-      drawNoriWizardFaceGear(ctx, pal, cabCat.clock);
+      drawNoriWizardFaceGear(ctx, pal, cabCat.clock, wzCabRole);
     }
     if (lotrCabRole && !cabCat.isPetting && !isDizzy && !isPulling && cabCat.blinkDur <= 0 && mood !== "love" && mood !== "happy" && mood !== "proud" && mood !== "sleepy" && typeof drawNoriLotrCreatureEyes === "function") {
       drawNoriLotrCreatureEyes(ctx, lotrCabRole, lookX * 0.25, cabCat.clock);
@@ -3660,6 +4005,29 @@ function updateAndDrawCabinetCat(dt) {
 
     if (!cabGearDetached && typeof drawNoriDarthVaderHelmet === "function") {
       drawNoriDarthVaderHelmet(ctx, lookX, ry, cabCat.clock, false);
+    }
+
+    // Đũa phép & Đạo cụ Harry Potter cầm tay cho Nori Tủ Kính (Đũa Cơm Nguội · Đũa Snape · Đũa Ravenclaw · Đũa Cedric)
+    if (wzCabRole && typeof drawNoriWizardWeapon === "function") {
+      const wzCabSide = isGrabbing || isPulling ? -1 : isPouncing ? (cabCat.pounceMoteSide || -1) : isRunning ? cabCat.dir : -1;
+      const wzCabSwing =
+        isPouncing && pJump > 0.1
+          ? wzCabSide * (-0.38 + Math.sin(pT * 26) * 0.22)
+          : isSit && (mood === "love" || mood === "happy" || mood === "proud")
+          ? Math.sin(cabCat.clock * 14) * 0.24
+          : 0;
+      drawNoriWizardWeapon(ctx, {
+        wizardChar: wzCabRole,
+        rx,
+        ry,
+        side: wzCabSide,
+        clock: cabCat.clock,
+        swing: wzCabSwing,
+        moveMix: isRunning ? 1 : 0,
+        alert: isPouncing || mood === "happy" || mood === "love",
+        pawColor: pal.body,
+        outlineCol,
+      });
     }
 
     // Đạo cụ Trung Địa cầm tay cho Nori Tủ Kính (Sting · Gậy Gandalf Xám/Trắng · Roi lửa Balrog)

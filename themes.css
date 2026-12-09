@@ -5564,9 +5564,25 @@ html[data-surface="wizard"],
 
 [data-surface="wizard"] .shelf-spine-main::after {
   background:
-    linear-gradient(180deg, rgba(232, 192, 108, 0.50) 0px, rgba(232, 192, 108, 0.50) 1.5px, transparent 1.5px, transparent calc(100% - 28px), rgba(232, 192, 108, 0.40) calc(100% - 28px), rgba(232, 192, 108, 0.40) calc(100% - 26.5px), transparent calc(100% - 26.5px)),
-    linear-gradient(90deg, rgba(255, 246, 218, 0.14) 0%, transparent 18%, transparent 82%, rgba(0, 0, 0, 0.28) 100%);
-  box-shadow: none;
+    linear-gradient(180deg,
+      rgba(232, 192, 108, 0.56) 0px, rgba(232, 192, 108, 0.56) 1.5px, transparent 1.5px,
+      transparent 16px, rgba(232, 192, 108, 0.28) 16px, rgba(0, 0, 0, 0.34) 17.5px, transparent 19px,
+      transparent calc(100% - 44px), rgba(232, 192, 108, 0.28) calc(100% - 44px), rgba(0, 0, 0, 0.34) calc(100% - 42.5px), transparent calc(100% - 41px),
+      transparent calc(100% - 28px), rgba(232, 192, 108, 0.48) calc(100% - 28px), rgba(232, 192, 108, 0.48) calc(100% - 26.5px), transparent calc(100% - 26.5px)
+    ),
+    linear-gradient(90deg, rgba(255, 246, 218, 0.16) 0%, transparent 18%, transparent 80%, rgba(0, 0, 0, 0.34) 100%);
+  box-shadow: inset 0 0 8px rgba(0, 0, 0, 0.22);
+}
+
+[data-theme="emerald"][data-surface="wizard"] .shelf-spine-main::after {
+  background:
+    linear-gradient(180deg,
+      rgba(204, 228, 236, 0.54) 0px, rgba(204, 228, 236, 0.54) 1.5px, transparent 1.5px,
+      transparent 16px, rgba(164, 226, 198, 0.28) 16px, rgba(0, 0, 0, 0.36) 17.5px, transparent 19px,
+      transparent calc(100% - 44px), rgba(164, 226, 198, 0.28) calc(100% - 44px), rgba(0, 0, 0, 0.36) calc(100% - 42.5px), transparent calc(100% - 41px),
+      transparent calc(100% - 28px), rgba(204, 228, 236, 0.46) calc(100% - 28px), rgba(204, 228, 236, 0.46) calc(100% - 26.5px), transparent calc(100% - 26.5px)
+    ),
+    linear-gradient(90deg, rgba(226, 248, 240, 0.14) 0%, transparent 18%, transparent 80%, rgba(0, 0, 0, 0.36) 100%);
 }
 
 /* Đầu gáy NXB bọc da sô-cô-la cổ + chữ vàng nhũ kim sang trọng */
@@ -5591,32 +5607,155 @@ html[data-surface="wizard"],
   font-variant-numeric: lining-nums tabular-nums;
 }
 
-/* 8. TỦ KÍNH 3D — CỬA KÍNH LƯỚI CHÌ + CON DẤU BẢO BỐI TỬ THẦN TÁCH ĐÔI KHI MỞ CỬA! */
+/* 8. TỦ KÍNH 3D HARRY POTTER v150 — 4 BỐI CẢNH NHÀ HOGWARTS · VIỀN HẮT SÁNG NỘI CẢNH (z-index: 150) · CỬA KÍNH GHÉP CHÌ 4 NHÀ */
 [data-surface="wizard"] .cabinet-frame {
   border-radius: 10px;
-  background: var(--wz-plank);
+  background: linear-gradient(155deg, #4B3A1E 0%, #2D2312 52%, #19130A 100%);
   border: 2px solid var(--wz-gold);
   box-shadow:
-    inset 0 0 0 2px rgba(255, 232, 178, 0.14),
-    0 12px 28px var(--wz-sh);
+    inset 0 1px 0 rgba(255, 244, 198, 0.38),
+    inset 0 0 0 2px rgba(255, 224, 128, 0.14),
+    0 14px 32px rgba(24, 16, 6, 0.46);
 }
 
+[data-theme="dark"][data-surface="wizard"] .cabinet-frame {
+  background: linear-gradient(155deg, #541B22 0%, #310E13 52%, #180609 100%);
+  border-color: #EBB844;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 224, 146, 0.32),
+    inset 0 0 0 2px rgba(235, 184, 68, 0.16),
+    0 14px 34px rgba(8, 2, 3, 0.78);
+}
+
+[data-theme="emerald"][data-surface="wizard"] .cabinet-frame {
+  background: linear-gradient(155deg, #163A2A 0%, #0C2319 52%, #05110B 100%);
+  border-color: #B8CFD6;
+  box-shadow:
+    inset 0 1px 0 rgba(226, 248, 242, 0.28),
+    inset 0 0 0 2px rgba(138, 236, 186, 0.14),
+    0 14px 34px rgba(1, 8, 4, 0.80);
+}
+
+[data-theme="midnight"][data-surface="wizard"] .cabinet-frame {
+  background: linear-gradient(155deg, #1D3562 0%, #112140 52%, #071024 100%);
+  border-color: #D8A256;
+  box-shadow:
+    inset 0 1px 0 rgba(224, 240, 255, 0.28),
+    inset 0 0 0 2px rgba(216, 162, 86, 0.16),
+    0 14px 34px rgba(2, 5, 14, 0.80);
+}
+
+/* Hộc tủ kính + lớp ::after nằm TRÊN nền PNG (z-index: 150) để tạo chiều sâu & hắt sáng nội cảnh 4 Nhà! */
 [data-surface="wizard"] .cabinet-stage {
   border-radius: 6px;
   border: 1.5px solid var(--wz-gold-soft);
-  background: #1B100A;
+  background: #241A0C;
+  box-shadow: none;
+}
+
+[data-theme="dark"][data-surface="wizard"] .cabinet-stage {
+  background: #140507;
+  border-color: rgba(238, 192, 76, 0.56);
+}
+
+[data-theme="emerald"][data-surface="wizard"] .cabinet-stage {
+  background: #04110B;
+  border-color: rgba(182, 224, 214, 0.50);
+}
+
+[data-theme="midnight"][data-surface="wizard"] .cabinet-stage {
+  background: #040918;
+  border-color: rgba(218, 168, 94, 0.54);
+}
+
+[data-surface="wizard"] .cabinet-stage::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 150;
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 252, 224, 0.54),
+    inset 0 18px 34px rgba(255, 224, 118, 0.18),
+    inset 0 -16px 26px rgba(20, 14, 6, 0.46),
+    inset 12px 0 22px rgba(32, 24, 10, 0.28),
+    inset -12px 0 22px rgba(32, 24, 10, 0.28);
+}
+
+[data-theme="dark"][data-surface="wizard"] .cabinet-stage::after {
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 232, 158, 0.46),
+    inset 0 18px 36px rgba(255, 192, 82, 0.16),
+    inset 0 -18px 30px rgba(12, 3, 4, 0.62),
+    inset 16px 0 28px rgba(255, 152, 54, 0.14),
+    inset -16px 0 28px rgba(255, 152, 54, 0.14);
+}
+
+[data-theme="emerald"][data-surface="wizard"] .cabinet-stage::after {
+  box-shadow:
+    inset 0 1.5px 0 rgba(196, 255, 228, 0.44),
+    inset 0 20px 38px rgba(92, 226, 162, 0.18),
+    inset 0 -18px 30px rgba(2, 10, 6, 0.66),
+    inset 16px 0 28px rgba(56, 206, 138, 0.13),
+    inset -16px 0 28px rgba(56, 206, 138, 0.13);
+}
+
+[data-theme="midnight"][data-surface="wizard"] .cabinet-stage::after {
+  box-shadow:
+    inset 0 1.5px 0 rgba(226, 242, 255, 0.48),
+    inset 0 20px 38px rgba(146, 204, 255, 0.18),
+    inset 0 -18px 30px rgba(3, 8, 22, 0.66),
+    inset 14px 0 26px rgba(218, 168, 94, 0.10),
+    inset -14px 0 26px rgba(218, 168, 94, 0.10);
 }
 
 [data-surface="wizard"] .cabinet-door {
   overflow: hidden;
   background-image:
-    repeating-linear-gradient(45deg, transparent 0px, transparent 21px, rgba(218, 172, 82, 0.24) 21px, rgba(218, 172, 82, 0.24) 22.5px),
-    repeating-linear-gradient(-45deg, transparent 0px, transparent 21px, rgba(218, 172, 82, 0.24) 21px, rgba(218, 172, 82, 0.24) 22.5px),
-    linear-gradient(145deg, rgba(255, 246, 222, 0.18) 0%, rgba(22, 14, 10, 0.50) 55%, rgba(255, 240, 206, 0.14) 100%);
+    linear-gradient(124deg, transparent 22%, rgba(255, 250, 224, 0.14) 36%, transparent 50%),
+    repeating-linear-gradient(45deg, transparent 0px, transparent 21px, rgba(240, 192, 68, 0.24) 21px, rgba(240, 192, 68, 0.24) 22.4px),
+    repeating-linear-gradient(-45deg, transparent 0px, transparent 21px, rgba(240, 192, 68, 0.24) 21px, rgba(240, 192, 68, 0.24) 22.4px),
+    linear-gradient(148deg, rgba(255, 246, 206, 0.24) 0%, rgba(36, 26, 12, 0.46) 54%, rgba(244, 206, 98, 0.18) 100%);
   border-color: var(--wz-gold-soft);
+  box-shadow: inset 0 0 18px rgba(255, 226, 128, 0.16);
 }
 
-/* Vòng tròn Gia huy Nhà Hogwarts ghép khít giữa 2 cánh cửa khi đóng, tách đôi khi mở tủ! */
+[data-theme="dark"][data-surface="wizard"] .cabinet-door {
+  background-image:
+    linear-gradient(124deg, transparent 22%, rgba(255, 226, 152, 0.12) 36%, transparent 50%),
+    repeating-linear-gradient(45deg, transparent 0px, transparent 21px, rgba(235, 184, 68, 0.23) 21px, rgba(235, 184, 68, 0.23) 22.4px),
+    repeating-linear-gradient(-45deg, transparent 0px, transparent 21px, rgba(235, 184, 68, 0.23) 21px, rgba(235, 184, 68, 0.23) 22.4px),
+    linear-gradient(148deg, rgba(255, 212, 134, 0.16) 0%, rgba(26, 7, 10, 0.64) 54%, rgba(182, 42, 46, 0.18) 100%);
+  box-shadow: inset 0 0 20px rgba(255, 186, 74, 0.16);
+}
+
+[data-theme="emerald"][data-surface="wizard"] .cabinet-door {
+  background-image:
+    linear-gradient(124deg, transparent 22%, rgba(196, 255, 228, 0.12) 36%, transparent 50%),
+    repeating-linear-gradient(45deg, transparent 0px, transparent 21px, rgba(168, 226, 204, 0.22) 21px, rgba(168, 226, 204, 0.22) 22.4px),
+    repeating-linear-gradient(-45deg, transparent 0px, transparent 21px, rgba(168, 226, 204, 0.22) 21px, rgba(168, 226, 204, 0.22) 22.4px),
+    linear-gradient(148deg, rgba(186, 248, 218, 0.15) 0%, rgba(5, 22, 15, 0.64) 54%, rgba(56, 184, 122, 0.16) 100%);
+  box-shadow: inset 0 0 20px rgba(124, 236, 180, 0.16);
+}
+
+[data-theme="midnight"][data-surface="wizard"] .cabinet-door {
+  background-image:
+    linear-gradient(124deg, transparent 22%, rgba(214, 238, 255, 0.14) 36%, transparent 50%),
+    repeating-linear-gradient(45deg, transparent 0px, transparent 21px, rgba(216, 166, 90, 0.23) 21px, rgba(216, 166, 90, 0.23) 22.4px),
+    repeating-linear-gradient(-45deg, transparent 0px, transparent 21px, rgba(216, 166, 90, 0.23) 21px, rgba(216, 166, 90, 0.23) 22.4px),
+    linear-gradient(148deg, rgba(192, 226, 255, 0.16) 0%, rgba(6, 15, 36, 0.66) 54%, rgba(216, 164, 86, 0.14) 100%);
+  box-shadow: inset 0 0 20px rgba(146, 204, 255, 0.16);
+}
+
+[data-surface="wizard"] .cabinet-door-left {
+  border-right-color: var(--wz-gold-soft);
+}
+
+[data-surface="wizard"] .cabinet-door-right {
+  border-left-color: rgba(0, 0, 0, 0.44);
+}
+
 [data-surface="wizard"] .cabinet-door-left::after,
 [data-surface="wizard"] .cabinet-door-right::after {
   content: "";
@@ -5630,7 +5769,7 @@ html[data-surface="wizard"],
   background-repeat: no-repeat;
   pointer-events: none;
   opacity: 0.96;
-  filter: drop-shadow(0 0 10px var(--wz-light-a));
+  filter: drop-shadow(0 0 11px var(--wz-light-a));
 }
 
 [data-surface="wizard"] .cabinet-door-left::after {
@@ -5639,41 +5778,6 @@ html[data-surface="wizard"],
 
 [data-surface="wizard"] .cabinet-door-right::after {
   left: -60px;
-}
-
-[data-theme="emerald"][data-surface="wizard"] .cabinet-item {
-  background: rgba(12, 34, 24, 0.94);
-  box-shadow: 0 10px 22px rgba(2, 10, 6, 0.56);
-}
-
-[data-theme="emerald"][data-surface="wizard"] .cabinet-item-media {
-  background: linear-gradient(145deg, #133626 0%, #091B13 100%);
-}
-
-[data-theme="emerald"][data-surface="wizard"] .cabinet-item-fallback {
-  color: #ECF8F2;
-}
-
-[data-theme="emerald"][data-surface="wizard"] .cabinet-item-qty {
-  background: rgba(8, 24, 16, 0.88);
-  color: #ECF8F2;
-  border: 1px solid rgba(180, 212, 220, 0.35);
-}
-
-[data-theme="emerald"][data-surface="wizard"] .cabinet-door {
-  background-image:
-    repeating-linear-gradient(45deg, transparent 0px, transparent 21px, rgba(164, 226, 198, 0.22) 21px, rgba(164, 226, 198, 0.22) 22.5px),
-    repeating-linear-gradient(-45deg, transparent 0px, transparent 21px, rgba(164, 226, 198, 0.22) 21px, rgba(164, 226, 198, 0.22) 22.5px),
-    linear-gradient(145deg, rgba(210, 246, 228, 0.14) 0%, rgba(6, 22, 15, 0.56) 55%, rgba(196, 232, 216, 0.12) 100%);
-}
-
-[data-theme="emerald"][data-surface="wizard"] .modal-body.has-ambient {
-  background: linear-gradient(
-    180deg,
-    rgba(var(--amb-rgb, 38, 166, 103), 0.22) 0%,
-    rgba(var(--amb-rgb, 38, 166, 103), 0.11) 48%,
-    rgba(var(--amb-rgb, 38, 166, 103), 0.04) 100%
-  );
 }
 
 [data-surface="wizard"] .cabinet-handle {
@@ -5685,19 +5789,103 @@ html[data-surface="wizard"],
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.55);
 }
 
+[data-surface="wizard"] .cabinet-edge-grip span {
+  background: var(--wz-brass);
+  box-shadow: 0 1px 6px rgba(0, 0, 0, 0.52), 0 0 0 1px rgba(255, 244, 204, 0.30);
+}
+
 [data-surface="wizard"] .cabinet-item {
-  border-radius: 8px;
-  border: 1.5px solid var(--wz-gold-soft);
+  border-radius: 9px;
+  background: rgba(254, 246, 214, 0.96);
+  border: 1.5px solid rgba(232, 180, 42, 0.68);
+  box-shadow: 0 10px 22px rgba(32, 22, 8, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.55);
+}
+
+[data-surface="wizard"] .cabinet-item-media {
+  background: linear-gradient(145deg, #FFF9DF 0%, #ECD58C 100%);
+}
+
+[data-surface="wizard"] .cabinet-item-fallback {
+  color: #261E10;
+}
+
+[data-theme="dark"][data-surface="wizard"] .cabinet-item {
+  background: rgba(36, 12, 16, 0.95);
+  border-color: rgba(235, 184, 68, 0.56);
+  box-shadow: 0 10px 22px rgba(8, 2, 3, 0.62);
+}
+
+[data-theme="dark"][data-surface="wizard"] .cabinet-item-media {
+  background: linear-gradient(145deg, #3A1318 0%, #1C080B 100%);
+}
+
+[data-theme="dark"][data-surface="wizard"] .cabinet-item-fallback {
+  color: #FDF2E2;
+}
+
+[data-theme="dark"][data-surface="wizard"] .cabinet-item-qty {
+  background: rgba(24, 6, 9, 0.90);
+  color: #FFE49E;
+  border: 1px solid rgba(235, 184, 68, 0.42);
+}
+
+[data-theme="emerald"][data-surface="wizard"] .cabinet-item {
+  background: rgba(10, 32, 22, 0.95);
+  border-color: rgba(182, 220, 214, 0.52);
+  box-shadow: 0 10px 22px rgba(2, 10, 6, 0.62);
+}
+
+[data-theme="emerald"][data-surface="wizard"] .cabinet-item-media {
+  background: linear-gradient(145deg, #133626 0%, #091B13 100%);
+}
+
+[data-theme="emerald"][data-surface="wizard"] .cabinet-item-fallback {
+  color: #ECF8F2;
+}
+
+[data-theme="emerald"][data-surface="wizard"] .cabinet-item-qty {
+  background: rgba(6, 22, 15, 0.90);
+  color: #E6F8F0;
+  border: 1px solid rgba(180, 212, 220, 0.38);
+}
+
+[data-theme="midnight"][data-surface="wizard"] .cabinet-item {
+  background: rgba(12, 24, 52, 0.95);
+  border-color: rgba(216, 162, 86, 0.54);
+  box-shadow: 0 10px 22px rgba(2, 5, 14, 0.64);
+}
+
+[data-theme="midnight"][data-surface="wizard"] .cabinet-item-media {
+  background: linear-gradient(145deg, #162E5E 0%, #0A1530 100%);
+}
+
+[data-theme="midnight"][data-surface="wizard"] .cabinet-item-fallback {
+  color: #EDF4FE;
+}
+
+[data-theme="midnight"][data-surface="wizard"] .cabinet-item-qty {
+  background: rgba(7, 16, 36, 0.90);
+  color: #F6D896;
+  border: 1px solid rgba(216, 162, 86, 0.42);
+}
+
+[data-theme="emerald"][data-surface="wizard"] .modal-body.has-ambient {
+  background: linear-gradient(
+    180deg,
+    rgba(var(--amb-rgb, 38, 166, 103), 0.22) 0%,
+    rgba(var(--amb-rgb, 38, 166, 103), 0.11) 48%,
+    rgba(var(--amb-rgb, 38, 166, 103), 0.04) 100%
+  );
 }
 
 [data-surface="wizard"] .cabinet-item.is-front {
   border-color: var(--wz-gold-hi);
-  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.48), 0 0 14px var(--wz-candle-glow);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.48), 0 0 15px var(--wz-candle-glow);
 }
 
 [data-surface="wizard"] .cabinet-item.is-selected {
   border-color: var(--wz-gold-hi);
-  box-shadow: 0 12px 26px rgba(0, 0, 0, 0.56), 0 0 18px var(--wz-candle-glow);
+  box-shadow: 0 12px 26px rgba(0, 0, 0, 0.56), 0 0 19px var(--wz-candle-glow);
 }
 
 [data-surface="wizard"] .cabinet-selected-line:not(.is-hidden) {
@@ -5709,6 +5897,7 @@ html[data-surface="wizard"],
   font-family: var(--wz-serif);
   font-size: 14.5px;
   font-weight: 700;
+  box-shadow: 0 4px 12px var(--wz-sh);
 }
 
 [data-surface="wizard"] .cabinet-selected-line .cab-sel-name {
