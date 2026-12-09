@@ -227,24 +227,23 @@ function getChiikawaSceneMetrics(w, h) {
   const boardY = fy * 0.875;
   const boardSc = unit * 1.04;
 
-  // Hotcake khổng lồ bơ chảy nằm lệch trái-trong (kẹp sau tiền cảnh, vẫn chừa thoáng tâm cx, fy*0.45!)
-  const hotcakeX = cx - spread * 0.44;
+  // Hotcake khổng lồ bơ chảy nằm lệch trái-trong (chừa khoảng thoáng sạch với Bảng Lao Động & tâm cầu 3D!)
+  const hotcakeX = cx - spread * 0.36;
   const hotcakeY = fy * 0.885;
   const hotcakeSc = unit * 0.96;
 
-  // Ly mì Butamen + đồng hồ cát 3p + Yakult đặt trên thềm đá tiền cảnh trái-dưới
-  const picnicX = cx - spread * 0.62;
+  // Ly mì Butamen + đồng hồ cát 3p + Yakult (trái sàn) & Tượng Clear Color Pierrot (phải sàn) — khóa sạch mép Vũng nước sương!
+  const picnicX = Math.max(28 * unit, cx - spread * 0.72);
   const picnicY = fy + fh * 0.36;
-
-  // Vũng nước sương sớm phản chiếu lật trục Y lệch nhẹ sang phải-giữa trên mặt sàn
-  const puddleX = cx + spread * 0.24;
-  const puddleY = fy + fh * 0.50;
-  const puddleRx = Math.min(w * 0.19, 86 * unit);
-  const puddleRy = fh * 0.33;
-
-  // Tượng Clear Color Pierrot (Tập 93-95) nhỏ tinh tế ở góc sàn phải
-  const pierrotX = Math.min(w - 28 * unit, cx + spread * 0.86);
+  const pierrotX = Math.min(w - 22 * unit, cx + spread * 0.90);
   const pierrotY = fy + fh * 0.58;
+  const cPicnicR = picnicX + 24 * unit * 0.96;
+  const cPierrotL = pierrotX - 10 * unit * 0.92;
+  const cAvailPudW = Math.max(56 * unit, (cPierrotL - 8 * unit) - (cPicnicR + 8 * unit));
+  const puddleX = (cPicnicR + 8 * unit + cPierrotL - 8 * unit) * 0.5;
+  const puddleY = fy + fh * 0.50;
+  const puddleRx = Math.min(cAvailPudW * 0.48, 88 * unit);
+  const puddleRy = fh * 0.33;
 
   // Máy gắp thú UFO Catcher chong chóng 4 cánh bay tầng trời xa bên trái
   const ufoBaseX = cx - spread * 0.68;
@@ -271,8 +270,9 @@ function getChiikawaSceneMetrics(w, h) {
   const uPuddingY = uFeastY - 2 * uFeastSc;
   const uCookerX = uFeastX - 42 * uFeastSc;
   const uCookerY = uFeastY + 2 * uFeastSc;
-  const uRockX = uFeastX - 18 * uFeastSc;
+  const uRockX = Math.min(w - 28 * unit, uFeastX - 12 * uFeastSc);
   const uRockY = fy + fh * 0.34;
+  const uDngX = Math.max(24 * unit, cx - spread * 0.90);
   const uStaffTip1X = uFeastX + 31 * uFeastSc;
   const uStaffTip1Y = uFeastY - 66 * uFeastSc;
   const uStaffTip2X = uFeastX + 14 * uFeastSc;
@@ -280,9 +280,12 @@ function getChiikawaSceneMetrics(w, h) {
   const uLanternRX = uFeastX - 24 * uFeastSc;
   const uLanternRY = uFeastY - 70 * uFeastSc;
 
-  const uPuddleX = cx - Math.min(w * 0.02, 12);
+  const uDngR = uDngX + 18 * unit * 0.94;
+  const uRockL = uRockX - 22 * unit * 0.96;
+  const uAvailPudW = Math.max(62 * unit, (uRockL - 8 * unit) - (uDngR + 8 * unit));
+  const uPuddleX = (uDngR + 8 * unit + uRockL - 8 * unit) * 0.5;
   const uPuddleY = fy + fh * 0.52;
-  const uPuddleRx = Math.min(w * 0.24, 118 * unit);
+  const uPuddleRx = Math.min(uAvailPudW * 0.48, 118 * unit);
   const uPuddleRy = fh * 0.34;
 
   // --- ĐỢT 3: MOMONGA (ice) — TIỆM SÁCH CŨ 古本 KANI-CHAN, BIỂN KEM TƯƠI & BÓNG DEKATSUYO XA ---
@@ -309,9 +312,13 @@ function getChiikawaSceneMetrics(w, h) {
   const mChimeX = w - Math.min(w * 0.18, 92 * unit);
   const mChimeY = 48 * unit;
 
-  const mMirrorX = cx + Math.min(w * 0.10, spread * 0.34);
+  const mDeckW = Math.min(w * 0.34, mShopX + 38 * mShopSc);
+  const mMirrorLeftMin = mDeckW + 10 * unit;
+  const mMirrorRightMax = w - 16 * unit;
+  const mAvailMirW = Math.max(72 * unit, mMirrorRightMax - mMirrorLeftMin);
+  const mMirrorX = (mMirrorLeftMin + mMirrorRightMax) * 0.5;
   const mMirrorY = fy + fh * 0.52;
-  const mMirrorRx = Math.min(w * 0.30, 148 * unit);
+  const mMirrorRx = Math.min(mAvailMirW * 0.47, 148 * unit);
   const mMirrorRy = fh * 0.36;
 
   // --- ĐỢT 4: HACHIWARE (dark/midnight) v164 — KHÓA CỨNG MỌI ĐỒ VẬT BÁM SÁT VÁCH & SÀN HANG ĐÁ (0 LƠ LỬNG, 0 RƠI XUỐNG HỒ!) ---
@@ -364,13 +371,13 @@ function getChiikawaSceneMetrics(w, h) {
     uRouX, uRouY, uRouSc, uSignX, uSignY, uRamenX, uRamenY, uLanternLX, uLanternLY,
     uFeastX, uFeastY, uFeastSc, uPuddingX, uPuddingY, uCookerX, uCookerY, uRockX, uRockY,
     uStaffTip1X, uStaffTip1Y, uStaffTip2X, uStaffTip2Y, uLanternRX, uLanternRY,
-    uPuddleX, uPuddleY, uPuddleRx, uPuddleRy,
+    uDngX, uPuddleX, uPuddleY, uPuddleRx, uPuddleRy,
     // --- ĐỢT 3: MOMONGA (ice) — TIỆM SÁCH CŨ 古本 KANI-CHAN, BIỂN KEM TƯƠI & BÓNG DEKATSUYO XA ---
     mSunX, mSunY,
     mShopX, mShopY, mShopSc, mLanternX, mLanternY, mCurryX, mCurryY, mLoupeX, mLoupeY,
     mCreamX, mCreamY, mCreamSc, mShroomX, mShroomY,
     mDekaX, mDekaY, mChimeX, mChimeY,
-    mMirrorX, mMirrorY, mMirrorRx, mMirrorRy,
+    mDeckW, mMirrorX, mMirrorY, mMirrorRx, mMirrorRy,
     // --- ĐỢT 4: HACHIWARE (dark/midnight) — GÓC NHÌN TỪ TRONG HANG ĐÁ ẤM RA HỒ ĐÊM SAO BĂNG ---
     hMoonX, hMoonY, hCaveOpenHW, hCaveLeftX, hCaveRightX, hCaveTopY,
     hBulbX, hBulbY, hTableX, hTableY, hTableSc, hRamenX, hRamenY, hCamX, hCamY, hGuitarX, hGuitarY,
@@ -7773,7 +7780,7 @@ function buildCabinetStaticBgUrl(themeId, stageW, stageH, surfaceId) {
         unit, spread, uSunX, uSunY, uAlleyHalf,
         uRouX, uRouY, uRouSc, uSignX, uSignY, uRamenX, uRamenY, uLanternLX, uLanternLY,
         uFeastX, uFeastY, uFeastSc, uPuddingX, uPuddingY, uCookerX, uCookerY, uRockX, uRockY,
-        uLanternRX, uLanternRY, uPuddleX, uPuddleY, uPuddleRx, uPuddleRy,
+        uLanternRX, uLanternRY, uDngX, uPuddleX, uPuddleY, uPuddleRx, uPuddleRy,
       } = UM;
 
       let uRng = 0x55534147;
@@ -8402,11 +8409,11 @@ function buildCabinetStaticBgUrl(themeId, stageW, stageH, surfaceId) {
       };
       ctx.save();
       traceUsagiPuddle();
-      const upudG = ctx.createLinearGradient(uPuddleX, uPuddleY - uPuddleRy, uPuddleX, uPuddleY + uPuddleRy);
-      upudG.addColorStop(0, "#C96A36");
-      upudG.addColorStop(0.50, "#F4B858");
-      upudG.addColorStop(1, "#8A4226");
-      ctx.fillStyle = upudG; ctx.fill();
+      const uPudG = ctx.createLinearGradient(uPuddleX, uPuddleY - uPuddleRy, uPuddleX, uPuddleY + uPuddleRy);
+      uPudG.addColorStop(0, "#C96A36");
+      uPudG.addColorStop(0.50, "#F4B858");
+      uPudG.addColorStop(1, "#8A4226");
+      ctx.fillStyle = uPudG; ctx.fill();
       ctx.clip();
 
       // Phản chiếu lật trục Y (`scale(1, -0.45)`) của Mặt trời lặn, ánh bảng 郎 vàng & đèn lồng đỏ!
@@ -8481,8 +8488,8 @@ function buildCabinetStaticBgUrl(themeId, stageW, stageH, surfaceId) {
       ctx.fillStyle = "#D63A2E"; ctx.beginPath(); ctx.arc(9.2, -7.6, 1.3, 0, Math.PI * 2); ctx.fill();
       ctx.restore();
 
-      // Khay gỗ nhỏ bên trái sàn đặt xiên 3 viên kẹo Mochi Dango của Usagi (Canon Tập 10!)
-      const dngX = Math.max(30 * unit, cx - spread * 0.84);
+      // Khay gỗ nhỏ bên trái sàn đặt xiên 3 viên kẹo Mochi Dango của Usagi (Canon Tập 10 — tách gọn khỏi vũng nước!)
+      const dngX = uDngX;
       const dngY = fy + fh * 0.56;
       ctx.save();
       ctx.translate(dngX, dngY);
@@ -8547,7 +8554,7 @@ function buildCabinetStaticBgUrl(themeId, stageW, stageH, surfaceId) {
         mShopX, mShopY, mShopSc, mLanternX, mLanternY,
         mCreamX, mCreamY, mCreamSc, mShroomX, mShroomY,
         mDekaX, mDekaY, mChimeX, mChimeY,
-        mMirrorX, mMirrorY, mMirrorRx, mMirrorRy,
+        mDeckW, mMirrorX, mMirrorY, mMirrorRx, mMirrorRy,
       } = MM;
 
       let mRng = 0x4D4F4D4F;
@@ -9111,7 +9118,7 @@ function buildCabinetStaticBgUrl(themeId, stageW, stageH, surfaceId) {
       ctx.save();
       ctx.translate(mChimeX, mChimeY);
       ctx.strokeStyle = "rgba(114, 152, 198, 0.72)"; ctx.lineWidth = 0.9;
-      ctx.beginPath(); ctx.moveTo(0, -18 * unit); ctx.lineTo(0, 0); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(0, -23 * unit); ctx.lineTo(0, 0); ctx.stroke();
       const chG = ctx.createRadialGradient(-2, 2, 0.8, 0, 3, 7 * unit);
       chG.addColorStop(0, "rgba(255,255,255,0.95)"); chG.addColorStop(0.55, "rgba(202,238,255,0.78)"); chG.addColorStop(1, "rgba(154,202,248,0.55)");
       ctx.fillStyle = chG; ctx.strokeStyle = "rgba(104,154,204,0.68)"; ctx.lineWidth = 0.9;
@@ -9136,7 +9143,7 @@ function buildCabinetStaticBgUrl(themeId, stageW, stageH, surfaceId) {
       ctx.fillRect(0, fy, w, fh);
 
       // Thềm ván gỗ ấm bên trái sàn dưới chân sạp sách Kani-chan (có rãnh ván phối cảnh & bóng AO!)
-      const deckW = Math.min(w * 0.38, cx - spread * 0.14);
+      const deckW = mDeckW;
       const dkG = ctx.createLinearGradient(0, fy, deckW, h);
       dkG.addColorStop(0, "#B88C70"); dkG.addColorStop(0.6, "#D6AE8E"); dkG.addColorStop(1, "#A87C60");
       ctx.fillStyle = dkG;
@@ -10722,4 +10729,4 @@ if (typeof window !== "undefined" && !window._tusachCabResizeBound) {
     }, 140);
   });
 }
-/* tusach-cabinet-scenes-v164 */
+/* tusach-cabinet-scenes-v165 */
