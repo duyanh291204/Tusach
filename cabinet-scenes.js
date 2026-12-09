@@ -8402,11 +8402,11 @@ function buildCabinetStaticBgUrl(themeId, stageW, stageH, surfaceId) {
       };
       ctx.save();
       traceUsagiPuddle();
-      const pudG = ctx.createLinearGradient(uPuddleX, uPuddleY - uPuddleRy, uPuddleX, uPuddleY + uPuddleRy);
-      pudG.addColorStop(0, "#C96A36");
-      pudG.addColorStop(0.50, "#F4B858");
-      pudG.addColorStop(1, "#8A4226");
-      ctx.fillStyle = pudG; ctx.fill();
+      const upudG = ctx.createLinearGradient(uPuddleX, uPuddleY - uPuddleRy, uPuddleX, uPuddleY + uPuddleRy);
+      upudG.addColorStop(0, "#C96A36");
+      upudG.addColorStop(0.50, "#F4B858");
+      upudG.addColorStop(1, "#8A4226");
+      ctx.fillStyle = upudG; ctx.fill();
       ctx.clip();
 
       // Phản chiếu lật trục Y (`scale(1, -0.45)`) của Mặt trời lặn, ánh bảng 郎 vàng & đèn lồng đỏ!
