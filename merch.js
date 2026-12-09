@@ -944,103 +944,96 @@ function syncCabinetDustSize(force = false) {
 
 function getLotrCloudSprites() {
   if (cabDust._lotrCloudSprites) return cabDust._lotrCloudSprites;
-  const makeCloud = (topCol, botCol, rimCol, litBottom = false) => {
+  const makeCloud = (topCol, botCol, rimCol, glowRgb, litBottom = false) => {
+    const cw = 260, ch = 118;
+    const cx0 = cw * 0.5, cy0 = ch * 0.58;
+    const puffs = [
+      [-64, 11, 18], [-44, 3, 25], [-20, -6, 30], [4, -12, 32],
+      [28, -5, 27], [48, 4, 22], [66, 11, 16],
+      [-32, 13, 24], [-4, 12, 27], [22, 12, 24], [44, 13, 19],
+    ];
+
+    const maskC = document.createElement("canvas");
+    maskC.width = cw; maskC.height = ch;
+    const mctx = maskC.getContext("2d");
+    mctx.translate(cx0, cy0);
+    for (let i = 0; i < puffs.length; i++) {
+      const [px0, py0, pr] = puffs[i];
+      const pg = mctx.createRadialGradient(px0, py0, pr * 0.14, px0, py0, pr * 1.18);
+      pg.addColorStop(0, "rgba(255,255,255,1)");
+      pg.addColorStop(0.52, "rgba(255,255,255,0.92)");
+      pg.addColorStop(0.80, "rgba(255,255,255,0.44)");
+      pg.addColorStop(1, "rgba(255,255,255,0)");
+      mctx.fillStyle = pg;
+      mctx.beginPath(); mctx.arc(px0, py0, pr * 1.18, 0, Math.PI * 2); mctx.fill();
+    }
+    mctx.globalCompositeOperation = "destination-in";
+    const baseCut = mctx.createLinearGradient(0, -52, 0, 30);
+    baseCut.addColorStop(0, "rgba(0,0,0,1)");
+    baseCut.addColorStop(0.76, "rgba(0,0,0,1)");
+    baseCut.addColorStop(0.92, "rgba(0,0,0,0.42)");
+    baseCut.addColorStop(1, "rgba(0,0,0,0)");
+    mctx.fillStyle = baseCut;
+    mctx.fillRect(-cx0, -cy0, cw, ch);
+
+    const rimC = document.createElement("canvas");
+    rimC.width = cw; rimC.height = ch;
+    const rctx = rimC.getContext("2d");
+    rctx.drawImage(maskC, 0, 0);
+    rctx.globalCompositeOperation = "source-in";
+    rctx.fillStyle = rimCol;
+    rctx.fillRect(0, 0, cw, ch);
+    rctx.globalCompositeOperation = "destination-out";
+    rctx.drawImage(maskC, 0, litBottom ? -5.0 : 5.4);
+
+    const bodyC = document.createElement("canvas");
+    bodyC.width = cw; bodyC.height = ch;
+    const bctx = bodyC.getContext("2d");
+    bctx.drawImage(maskC, 0, 0);
+    bctx.globalCompositeOperation = "source-in";
+    const bg = bctx.createLinearGradient(0, cy0 - 44, 0, cy0 + 22);
+    bg.addColorStop(0, topCol);
+    bg.addColorStop(0.55, topCol);
+    bg.addColorStop(1, botCol);
+    bctx.fillStyle = bg;
+    bctx.fillRect(0, 0, cw, ch);
+
     const sc = document.createElement("canvas");
-    sc.width = 220;
-    sc.height = 84;
+    sc.width = cw; sc.height = ch;
     const c = sc.getContext("2d");
-    c.save();
-    c.translate(110, 46);
-    c.lineCap = "round";
-    c.lineJoin = "round";
 
-    const traceTop = () => {
-      c.moveTo(-88, 9);
-      c.bezierCurveTo(-68, 5, -50, -9, -24, -14);
-      c.bezierCurveTo(-4, -22, 16, -21, 34, -11);
-      c.bezierCurveTo(52, -12, 68, -2, 88, 9);
-    };
-    const traceBot = (rev = true) => {
-      if (rev) {
-        c.bezierCurveTo(60, 15, 24, 13, -6, 14);
-        c.bezierCurveTo(-36, 15, -66, 13, -88, 9);
-      } else {
-        c.moveTo(-88, 9);
-        c.bezierCurveTo(-66, 13, -36, 15, -6, 14);
-        c.bezierCurveTo(24, 13, 60, 15, 88, 9);
-      }
-    };
-    const traceFull = () => {
-      c.beginPath();
-      traceTop();
-      traceBot(true);
-      c.closePath();
-    };
-
-    // Lớp sương rìa mềm bao ngoài
+    // Soft atmospheric glow behind drifting cloud
     c.save();
-    c.scale(1.04, 1.12);
-    c.globalAlpha = 0.28;
-    traceFull();
-    c.fillStyle = topCol;
-    c.fill();
+    c.translate(cx0, cy0 + (litBottom ? 8 : -7));
+    c.scale(1.0, 0.45);
+    const hg = c.createRadialGradient(0, 0, 8, 0, 0, 82);
+    hg.addColorStop(0, `rgba(${glowRgb}, 0.34)`);
+    hg.addColorStop(0.52, `rgba(${glowRgb}, 0.12)`);
+    hg.addColorStop(1, `rgba(${glowRgb}, 0)`);
+    c.fillStyle = hg;
+    c.beginPath(); c.arc(0, 0, 82, 0, Math.PI * 2); c.fill();
     c.restore();
 
-    // Thân mây chính mượt mà
-    const g = c.createLinearGradient(0, -24, 0, 16);
-    g.addColorStop(0, topCol);
-    g.addColorStop(0.55, topCol);
-    g.addColorStop(1, botCol);
-    traceFull();
-    c.fillStyle = g;
-    c.fill();
-
-    // Đường viền sáng mảnh liền mạch (Continuous Silver/Gold/Lava Lining — 0 chấm tròn sâu róm!)
+    c.drawImage(bodyC, 0, 0);
     c.save();
-    traceFull();
-    c.clip();
-    const rimG = c.createLinearGradient(-88, 0, 88, 0);
-    rimG.addColorStop(0, "rgba(255,255,255,0)");
-    rimG.addColorStop(0.22, rimCol);
-    rimG.addColorStop(0.76, rimCol);
-    rimG.addColorStop(1, "rgba(255,255,255,0)");
-    [
-      { lw: 7.0, a: 0.20, dy: litBottom ? -1.2 : 1.4 },
-      { lw: 3.0, a: 0.42, dy: litBottom ? -0.5 : 0.6 },
-      { lw: 1.2, a: 0.80, dy: 0 },
-    ].forEach((rp) => {
-      c.save();
-      c.translate(0, rp.dy);
-      c.globalAlpha = rp.a;
-      c.strokeStyle = rimG;
-      c.lineWidth = rp.lw;
-      c.beginPath();
-      if (litBottom) traceBot(false);
-      else traceTop();
-      c.stroke();
-      c.restore();
-    });
-    c.restore();
+    c.globalCompositeOperation = "screen";
+    c.globalAlpha = 0.85;
+    c.drawImage(rimC, 0, 0);
     c.restore();
 
-    // Feather mềm 2 đầu đuôi mây tan vào bầu trời
-    c.globalCompositeOperation = "destination-in";
-    const hMask = c.createLinearGradient(0, 0, 220, 0);
-    hMask.addColorStop(0, "rgba(0,0,0,0)");
-    hMask.addColorStop(0.16, "rgba(0,0,0,0.88)");
-    hMask.addColorStop(0.50, "rgba(0,0,0,1)");
-    hMask.addColorStop(0.84, "rgba(0,0,0,0.88)");
-    hMask.addColorStop(1, "rgba(0,0,0,0)");
-    c.fillStyle = hMask;
-    c.fillRect(0, 0, 220, 84);
+    if (typeof releaseCanvas === "function") {
+      releaseCanvas(maskC);
+      releaseCanvas(rimC);
+      releaseCanvas(bodyC);
+    }
     return sc;
   };
 
   cabDust._lotrCloudSprites = {
-    argonath: makeCloud("rgba(255,252,238,0.80)", "rgba(176,196,184,0.46)", "rgba(255,250,230,0.92)", false),
-    minas:    makeCloud("rgba(255,253,246,0.84)", "rgba(178,204,230,0.48)", "rgba(255,252,236,0.94)", false),
-    rivendell:makeCloud("rgba(46,82,134,0.52)",   "rgba(14,28,56,0.34)",    "rgba(232,248,255,0.78)", false),
-    mordor:   makeCloud("rgba(18,6,6,0.74)",      "rgba(72,20,10,0.56)",    "rgba(255,148,54,0.78)",  true),
+    argonath: makeCloud("rgba(255,252,238,0.82)", "rgba(176,196,184,0.46)", "rgba(255,252,232,0.96)", "255,236,188", false),
+    minas:    makeCloud("rgba(255,253,246,0.86)", "rgba(178,204,230,0.48)", "rgba(255,254,240,0.96)", "255,244,210", false),
+    rivendell:makeCloud("rgba(46,82,134,0.54)",   "rgba(14,28,56,0.34)",    "rgba(238,250,255,0.92)", "174,224,255", false),
+    mordor:   makeCloud("rgba(18,6,6,0.78)",      "rgba(72,20,10,0.58)",    "rgba(255,176,78,0.92)",  "255,112,34",  true),
   };
   return cabDust._lotrCloudSprites;
 }
@@ -1070,7 +1063,7 @@ function drawLotrDriftingClouds(ctx, w, fy, t, mode) {
     const cl = specs[i];
     const span = w + cl.cw * 1.45;
     const px = ((cl.seed * span + t * cl.spd) % span) - cl.cw * 0.72;
-    const ch = cl.cw * (82 / 200);
+    const ch = cl.cw * (112 / 260);
     const bob = Math.sin(t * 0.42 + i * 2.1) * 2.0;
     ctx.globalAlpha = cl.a;
     ctx.drawImage(sprite, px, cl.y + bob, cl.cw, ch);
@@ -1755,60 +1748,84 @@ function getWizardLiveFxSprites() {
     return cv;
   };
 
-  const makeCloud = (topC, botC, rimC = "rgba(255,250,234,0.72)", litBot = false) => {
+  const makeCloud = (topC, botC, rimC = "rgba(255,252,236,0.95)", glowRgb = "255,232,168", litBot = false) => {
+    const cw = 220, ch = 104;
+    const cx0 = cw * 0.5, cy0 = ch * 0.58;
+    const puffs = [
+      [-52, 9, 15], [-34, 2, 22], [-12, -7, 26], [10, -10, 26],
+      [30, -3, 22], [48, 5, 17], [60, 10, 12],
+      [-24, 11, 20], [0, 10, 23], [24, 11, 20],
+    ];
+    const maskC = document.createElement("canvas");
+    maskC.width = cw; maskC.height = ch;
+    const mctx = maskC.getContext("2d");
+    mctx.translate(cx0, cy0);
+    for (let i = 0; i < puffs.length; i++) {
+      const [px0, py0, pr] = puffs[i];
+      const pg = mctx.createRadialGradient(px0, py0, pr * 0.14, px0, py0, pr * 1.18);
+      pg.addColorStop(0, "rgba(255,255,255,1)");
+      pg.addColorStop(0.52, "rgba(255,255,255,0.92)");
+      pg.addColorStop(0.80, "rgba(255,255,255,0.44)");
+      pg.addColorStop(1, "rgba(255,255,255,0)");
+      mctx.fillStyle = pg;
+      mctx.beginPath(); mctx.arc(px0, py0, pr * 1.18, 0, Math.PI * 2); mctx.fill();
+    }
+    mctx.globalCompositeOperation = "destination-in";
+    const baseCut = mctx.createLinearGradient(0, -46, 0, 26);
+    baseCut.addColorStop(0, "rgba(0,0,0,1)");
+    baseCut.addColorStop(0.76, "rgba(0,0,0,1)");
+    baseCut.addColorStop(0.92, "rgba(0,0,0,0.40)");
+    baseCut.addColorStop(1, "rgba(0,0,0,0)");
+    mctx.fillStyle = baseCut;
+    mctx.fillRect(-cx0, -cy0, cw, ch);
+
+    const rimCvs = document.createElement("canvas");
+    rimCvs.width = cw; rimCvs.height = ch;
+    const rctx = rimCvs.getContext("2d");
+    rctx.drawImage(maskC, 0, 0);
+    rctx.globalCompositeOperation = "source-in";
+    rctx.fillStyle = rimC;
+    rctx.fillRect(0, 0, cw, ch);
+    rctx.globalCompositeOperation = "destination-out";
+    rctx.drawImage(maskC, 0, litBot ? -4.4 : 4.8);
+
+    const bodyC = document.createElement("canvas");
+    bodyC.width = cw; bodyC.height = ch;
+    const bctx = bodyC.getContext("2d");
+    bctx.drawImage(maskC, 0, 0);
+    bctx.globalCompositeOperation = "source-in";
+    const bg = bctx.createLinearGradient(0, cy0 - 38, 0, cy0 + 20);
+    bg.addColorStop(0, topC);
+    bg.addColorStop(1, botC);
+    bctx.fillStyle = bg;
+    bctx.fillRect(0, 0, cw, ch);
+
     const cv = document.createElement("canvas");
-    cv.width = 180; cv.height = 68;
+    cv.width = cw; cv.height = ch;
     const x = cv.getContext("2d");
     x.save();
-    x.translate(90, 38);
-    x.lineCap = "round";
-    x.lineJoin = "round";
-    const traceTop = () => {
-      x.moveTo(-72, 7);
-      x.bezierCurveTo(-54, 4, -38, -8, -16, -12);
-      x.bezierCurveTo(2, -17, 20, -14, 34, -7);
-      x.bezierCurveTo(48, -6, 60, 1, 74, 7);
-    };
-    const traceBot = (rev = true) => {
-      if (rev) {
-        x.bezierCurveTo(48, 12, 18, 10, -8, 11);
-        x.bezierCurveTo(-34, 12, -56, 10, -72, 7);
-      } else {
-        x.moveTo(-72, 7);
-        x.bezierCurveTo(-56, 10, -34, 12, -8, 11);
-        x.bezierCurveTo(18, 10, 48, 12, 74, 7);
-      }
-    };
-    const g = x.createLinearGradient(0, -18, 0, 14);
-    g.addColorStop(0, topC);
-    g.addColorStop(1, botC);
-    x.beginPath(); traceTop(); traceBot(true); x.closePath();
-    x.fillStyle = g;
-    x.fill();
-
-    // Viền sáng mảnh liên tục 1 nét mượt (0 chấm bi!)
-    const rg = x.createLinearGradient(-72, 0, 74, 0);
-    rg.addColorStop(0, "rgba(255,255,255,0)");
-    rg.addColorStop(0.24, rimC);
-    rg.addColorStop(0.76, rimC);
-    rg.addColorStop(1, "rgba(255,255,255,0)");
-    x.strokeStyle = rg;
-    x.lineWidth = 2.2;
-    x.beginPath();
-    if (litBot) traceBot(false);
-    else traceTop();
-    x.stroke();
+    x.translate(cx0, cy0 + (litBot ? 6 : -6));
+    x.scale(1.0, 0.46);
+    const hg = x.createRadialGradient(0, 0, 6, 0, 0, 72);
+    hg.addColorStop(0, `rgba(${glowRgb}, 0.34)`);
+    hg.addColorStop(0.52, `rgba(${glowRgb}, 0.12)`);
+    hg.addColorStop(1, `rgba(${glowRgb}, 0)`);
+    x.fillStyle = hg;
+    x.beginPath(); x.arc(0, 0, 72, 0, Math.PI * 2); x.fill();
     x.restore();
 
-    x.globalCompositeOperation = "destination-in";
-    const hm = x.createLinearGradient(0, 0, 180, 0);
-    hm.addColorStop(0, "rgba(0,0,0,0)");
-    hm.addColorStop(0.18, "rgba(0,0,0,0.88)");
-    hm.addColorStop(0.50, "rgba(0,0,0,1)");
-    hm.addColorStop(0.82, "rgba(0,0,0,0.88)");
-    hm.addColorStop(1, "rgba(0,0,0,0)");
-    x.fillStyle = hm;
-    x.fillRect(0, 0, 180, 68);
+    x.drawImage(bodyC, 0, 0);
+    x.save();
+    x.globalCompositeOperation = "screen";
+    x.globalAlpha = 0.86;
+    x.drawImage(rimCvs, 0, 0);
+    x.restore();
+
+    if (typeof releaseCanvas === "function") {
+      releaseCanvas(maskC);
+      releaseCanvas(rimCvs);
+      releaseCanvas(bodyC);
+    }
     return cv;
   };
 
@@ -1839,9 +1856,9 @@ function getWizardLiveFxSprites() {
     beamEmerald: makeBeam("184,255,226", "52,196,138"),
     beamMoon: makeBeam("236,248,255", "134,194,252"),
     beamSun: makeBeam("255,252,216", "248,208,92"),
-    cloudTwilight: makeCloud("rgba(92,34,42,0.34)", "rgba(226,120,62,0.24)", "rgba(255,226,144,0.72)", true),
-    cloudNight: makeCloud("rgba(42,78,132,0.34)", "rgba(14,28,58,0.18)", "rgba(226,244,255,0.72)", false),
-    cloudMorning: makeCloud("rgba(255,253,242,0.48)", "rgba(232,198,132,0.20)", "rgba(255,254,244,0.84)", false),
+    cloudTwilight: makeCloud("rgba(86,30,40,0.44)", "rgba(218,112,56,0.32)", "rgba(255,238,168,0.98)", "255,184,84", true),
+    cloudNight: makeCloud("rgba(38,74,128,0.44)", "rgba(12,26,56,0.26)", "rgba(240,250,255,0.98)", "174,224,255", false),
+    cloudMorning: makeCloud("rgba(255,253,244,0.56)", "rgba(232,198,132,0.26)", "rgba(255,255,248,0.98)", "255,238,166", false),
     bubble: makeBubble(),
   };
   return cabDust._wzLiveSprites;
@@ -1885,8 +1902,8 @@ function drawWizardAtmosphereOverlay(ctx, w, h, baseKey) {
       const span = archHW * 2.5;
       const cx0 = (cx - archHW * 1.25) + (((t * (4.2 + i * 2.0) + i * span * 0.54) % span));
       const cy0 = fy * (0.17 + i * 0.11);
-      ctx.globalAlpha = 0.38;
-      ctx.drawImage(sp.cloudTwilight, cx0 - 82, cy0 - 28, 164, 58);
+      ctx.globalAlpha = 0.56;
+      ctx.drawImage(sp.cloudTwilight, cx0 - 94, cy0 - 38, 188, 82);
     }
     ctx.restore();
 
@@ -1976,10 +1993,9 @@ function drawWizardAtmosphereOverlay(ctx, w, h, baseKey) {
       ctx.globalAlpha = 0.44 + flk * 0.28;
       ctx.drawImage(sp.emeraldGlow, tx - sz * 0.5, (ty - 13) - sz * 0.5, sz, sz);
     });
-    const cdX = Math.max(30, cx - Math.min(w * 0.38, 168));
-    const cdP = 0.5 + 0.5 * Math.sin(t * 2.4);
-    ctx.globalAlpha = 0.30 + cdP * 0.22;
-    ctx.drawImage(sp.emeraldGlow, cdX - 24, fy + fh * 0.58 - 34, 48, 44);
+    const cdP = 0.5 + 0.5 * Math.sin(t * 2.1);
+    ctx.globalAlpha = 0.22 + cdP * 0.16;
+    ctx.drawImage(sp.emeraldGlow, px - 68, py - 24, 136, 48);
 
     for (let i = 0; i < 7; i++) {
       const tw = Math.max(0, Math.sin(t * (1.6 + (i % 3) * 0.6) + i * 2.1));
@@ -1999,8 +2015,8 @@ function drawWizardAtmosphereOverlay(ctx, w, h, baseKey) {
       const span = archHW * 2.5;
       const cx0 = (cx - archHW * 1.25) + (((t * (3.6 + i * 1.7) + i * span * 0.48) % span));
       const cy0 = fy * (0.20 + i * 0.13);
-      ctx.globalAlpha = 0.38;
-      ctx.drawImage(sp.cloudNight, cx0 - 78, cy0 - 26, 156, 56);
+      ctx.globalAlpha = 0.54;
+      ctx.drawImage(sp.cloudNight, cx0 - 90, cy0 - 36, 180, 78);
     }
 
     // Sao băng lướt chéo bên ngoài vòm Đài Thiên Văn
@@ -2045,9 +2061,10 @@ function drawWizardAtmosphereOverlay(ctx, w, h, baseKey) {
     ctx.restore();
 
     const pP = 0.5 + 0.5 * Math.sin(t * 2.1);
-    const dmX = Math.min(w - 30, cx + Math.min(w * 0.38, 168));
-    ctx.globalAlpha = 0.34 + (1 - pP) * 0.28;
-    ctx.drawImage(sp.silverGlow, dmX - 18, fy + fh * 0.58 - 24, 36, 36);
+    // Hào quang thở nhẹ & luồng sương bạc sống động quanh Thần Hộ Mệnh Hươu Đực (#63)
+    const patSz = 66 + pP * 18;
+    ctx.globalAlpha = 0.32 + pP * 0.30;
+    ctx.drawImage(sp.silverGlow, M.rDoeX + 4 - patSz * 0.5, (M.rDoeY - 18) - patSz * 0.5, patSz, patSz);
 
     ctx.globalAlpha = 0.24 + pP * 0.16;
     ctx.drawImage(sp.silverGlow, px - 68, py - 24, 136, 48);
@@ -2059,8 +2076,8 @@ function drawWizardAtmosphereOverlay(ctx, w, h, baseKey) {
       const span = archHW * 2.5;
       const cx0 = (cx - archHW * 1.25) + (((t * (4.0 + i * 1.8) + i * span * 0.50) % span));
       const cy0 = fy * (0.19 + i * 0.12);
-      ctx.globalAlpha = 0.40;
-      ctx.drawImage(sp.cloudMorning, cx0 - 80, cy0 - 26, 160, 56);
+      ctx.globalAlpha = 0.56;
+      ctx.drawImage(sp.cloudMorning, cx0 - 92, cy0 - 36, 184, 80);
     }
     ctx.restore();
 
@@ -2085,10 +2102,7 @@ function drawWizardAtmosphereOverlay(ctx, w, h, baseKey) {
       ctx.drawImage(sp.honeyGlow, lx - sz * 0.5, ly - sz * 0.5, sz, sz);
     });
 
-    const cpX = Math.min(w - 30, cx + Math.min(w * 0.38, 168));
-    const cpP = 0.5 + 0.5 * Math.sin(t * 2.6);
-    ctx.globalAlpha = 0.34 + cpP * 0.32;
-    ctx.drawImage(sp.honeyGlow, cpX - 20, fy + fh * 0.58 - 24, 40, 40);
+    const cpP = 0.5 + 0.5 * Math.sin(t * 2.4);
 
     ctx.globalAlpha = 0.22 + cpP * 0.16;
     ctx.drawImage(sp.honeyGlow, px - 68, py - 24, 136, 48);
