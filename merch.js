@@ -1428,6 +1428,178 @@ function getLotrExtraFxSprites() {
       [0.45, "rgba(54, 18, 13, 0.34)"],
       [1, "rgba(22, 8, 9, 0)"],
     ]),
+    mtSmokePuff: makeSoftGlow(36, [
+      [0, "rgba(182, 196, 214, 0.42)"],
+      [0.52, "rgba(214, 226, 240, 0.18)"],
+      [1, "rgba(214, 226, 240, 0)"],
+    ]),
+    mtBirdSprite: (() => {
+      const bc = document.createElement("canvas");
+      bc.width = 28; bc.height = 14;
+      const bctx = bc.getContext("2d");
+      bctx.translate(14, 7);
+      bctx.fillStyle = "#243B58";
+      bctx.beginPath();
+      bctx.moveTo(0, 0.6);
+      bctx.quadraticCurveTo(-5.0, -3.8, -12.0, -1.4);
+      bctx.quadraticCurveTo(-5.8, -0.5, -1.5, 2.0);
+      bctx.lineTo(0, 3.6);
+      bctx.lineTo(1.5, 2.0);
+      bctx.quadraticCurveTo(5.8, -0.5, 12.0, -1.4);
+      bctx.quadraticCurveTo(5.0, -3.8, 0, 0.6);
+      bctx.closePath();
+      bctx.fill();
+      return bc;
+    })(),
+    mtGlint4: (() => {
+      const sc = document.createElement("canvas");
+      sc.width = 24; sc.height = 24;
+      const gctx = sc.getContext("2d");
+      gctx.translate(12, 12);
+      const gg = gctx.createRadialGradient(0, 0, 0.5, 0, 0, 11);
+      gg.addColorStop(0, "rgba(255,254,246,0.96)");
+      gg.addColorStop(0.32, "rgba(222,240,255,0.58)");
+      gg.addColorStop(1, "rgba(180,214,248,0)");
+      gctx.fillStyle = gg; gctx.beginPath(); gctx.arc(0, 0, 11, 0, Math.PI * 2); gctx.fill();
+      gctx.fillStyle = "#FFFFFF";
+      gctx.beginPath();
+      gctx.moveTo(0, -9.5); gctx.quadraticCurveTo(0.9, -0.9, 9.5, 0);
+      gctx.quadraticCurveTo(0.9, 0.9, 0, 9.5); gctx.quadraticCurveTo(-0.9, 0.9, -9.5, 0);
+      gctx.quadraticCurveTo(-0.9, -0.9, 0, -9.5); gctx.closePath(); gctx.fill();
+      return sc;
+    })(),
+    rvLeafAmber: (() => {
+      const lc = document.createElement("canvas");
+      lc.width = 18; lc.height = 18;
+      const c = lc.getContext("2d");
+      c.translate(9, 9);
+      c.rotate(0.32);
+      const g = c.createLinearGradient(0, -6, 0, 6);
+      g.addColorStop(0, "#FFE498");
+      g.addColorStop(0.55, "#E08B3C");
+      g.addColorStop(1, "#8A3E22");
+      c.fillStyle = g;
+      c.beginPath();
+      c.moveTo(0, -6.2);
+      c.bezierCurveTo(3.8, -2.5, 4.0, 2.5, 0, 6.2);
+      c.bezierCurveTo(-4.0, 2.5, -3.8, -2.5, 0, -6.2);
+      c.closePath();
+      c.fill();
+      return lc;
+    })(),
+    rvLeafRusset: (() => {
+      const lc = document.createElement("canvas");
+      lc.width = 18; lc.height = 18;
+      const c = lc.getContext("2d");
+      c.translate(9, 9);
+      c.rotate(-0.26);
+      const g = c.createLinearGradient(0, -6, 0, 6);
+      g.addColorStop(0, "#F6B46A");
+      g.addColorStop(0.55, "#B84C2C");
+      g.addColorStop(1, "#5C2224");
+      c.fillStyle = g;
+      c.beginPath();
+      c.moveTo(0, -6.0);
+      c.bezierCurveTo(4.2, -2.8, 3.8, 2.8, 0, 6.0);
+      c.bezierCurveTo(-3.8, 2.8, -4.2, -2.8, 0, -6.0);
+      c.closePath();
+      c.fill();
+      return lc;
+    })(),
+    rvRapidRibbon: (() => {
+      const sc = document.createElement("canvas");
+      sc.width = 64; sc.height = 12;
+      const c = sc.getContext("2d");
+      const g = c.createLinearGradient(0, 6, 64, 6);
+      g.addColorStop(0, "rgba(206, 236, 255, 0)");
+      g.addColorStop(0.30, "rgba(218, 244, 255, 0.48)");
+      g.addColorStop(0.52, "rgba(255, 255, 255, 0.84)");
+      g.addColorStop(0.76, "rgba(182, 224, 255, 0.42)");
+      g.addColorStop(1, "rgba(182, 224, 255, 0)");
+      c.fillStyle = g;
+      c.beginPath(); c.ellipse(32, 6, 30, 1.9, 0, 0, Math.PI * 2); c.fill();
+      return sc;
+    })(),
+    rvMeteor: (() => {
+      const mc = document.createElement("canvas");
+      mc.width = 64; mc.height = 12;
+      const c = mc.getContext("2d");
+      const g = c.createLinearGradient(0, 6, 62, 6);
+      g.addColorStop(0, "rgba(164,218,255,0)");
+      g.addColorStop(0.62, "rgba(196,236,255,0.52)");
+      g.addColorStop(1, "rgba(255,254,242,0.98)");
+      c.strokeStyle = g;
+      c.lineWidth = 1.8;
+      c.lineCap = "round";
+      c.beginPath(); c.moveTo(2, 6); c.lineTo(59, 6); c.stroke();
+      c.fillStyle = "#FFFFFF";
+      c.beginPath(); c.arc(59, 6, 1.6, 0, Math.PI * 2); c.fill();
+      return mc;
+    })(),
+    mdFellbeast: (() => {
+      const fc = document.createElement("canvas");
+      fc.width = 48; fc.height = 28;
+      const c = fc.getContext("2d");
+      c.translate(24, 14);
+      c.fillStyle = "#0E0507";
+      c.beginPath();
+      c.moveTo(-2, 0);
+      c.quadraticCurveTo(-10, -10, -21, -5.5);
+      c.quadraticCurveTo(-16, -2.5, -18, 1.5);
+      c.quadraticCurveTo(-12.5, -0.8, -11.5, 3.0);
+      c.quadraticCurveTo(-6.5, 0.5, -2.5, 2.8);
+      c.quadraticCurveTo(-0.5, 8.2, 1.2, 12.6);
+      c.lineTo(2.4, 10.6);
+      c.quadraticCurveTo(1.6, 6.8, 2.6, 2.8);
+      c.quadraticCurveTo(6.5, 0.5, 11.5, 3.0);
+      c.quadraticCurveTo(12.5, -0.8, 18, 1.5);
+      c.quadraticCurveTo(16, -2.5, 21, -5.5);
+      c.quadraticCurveTo(10, -10, 2, 0);
+      c.lineTo(1.6, -6.2); c.lineTo(4.4, -9.8); c.lineTo(1.8, -8.8);
+      c.lineTo(0.2, -11.4); c.lineTo(-1.2, -8.4); c.lineTo(-1.8, -4.0);
+      c.closePath();
+      c.fill();
+      c.strokeStyle = "rgba(255, 148, 52, 0.68)";
+      c.lineWidth = 0.85;
+      c.beginPath();
+      c.moveTo(-20, -5.2); c.quadraticCurveTo(-10, -9.2, -2, -0.2);
+      c.moveTo(20, -5.2);  c.quadraticCurveTo(10, -9.2, 2, -0.2);
+      c.stroke();
+      return fc;
+    })(),
+    mdAshStreak: (() => {
+      const ac = document.createElement("canvas");
+      ac.width = 72; ac.height = 10;
+      const c = ac.getContext("2d");
+      const g = c.createLinearGradient(0, 5, 72, 5);
+      g.addColorStop(0, "rgba(180, 62, 22, 0)");
+      g.addColorStop(0.35, "rgba(232, 106, 36, 0.34)");
+      g.addColorStop(0.60, "rgba(255, 198, 96, 0.52)");
+      g.addColorStop(1, "rgba(180, 62, 22, 0)");
+      c.fillStyle = g;
+      c.beginPath(); c.ellipse(36, 5, 34, 1.4, 0, 0, Math.PI * 2); c.fill();
+      return ac;
+    })(),
+    mdBoltSprite: (() => {
+      const bc = document.createElement("canvas");
+      bc.width = 48; bc.height = 56;
+      const c = bc.getContext("2d");
+      const pts = [[10, 50], [18, 36], [14, 27], [26, 13], [38, 6]];
+      c.lineCap = "round"; c.lineJoin = "round";
+      c.strokeStyle = "rgba(255, 142, 44, 0.45)";
+      c.lineWidth = 4.2;
+      c.beginPath();
+      pts.forEach(([x, y], i) => { if (i === 0) c.moveTo(x, y); else c.lineTo(x, y); });
+      c.stroke();
+      c.strokeStyle = "rgba(255, 248, 206, 0.96)";
+      c.lineWidth = 1.25;
+      c.stroke();
+      c.beginPath();
+      c.moveTo(18, 36); c.lineTo(30, 31); c.lineTo(37, 33);
+      c.moveTo(14, 27); c.lineTo(6, 19);
+      c.stroke();
+      return bc;
+    })(),
   };
   return cabDust._lotrExtraSprites;
 }
@@ -1446,7 +1618,7 @@ function drawLotrAtmosphereOverlay(ctx, w, h, baseKey) {
   ctx.save();
   ctx.globalCompositeOperation = "screen";
   if (baseKey === "ice") {
-    // MINAS TIRITH v168 (Canon): Tia nắng bình minh + Chuỗi 3 đài lửa hiệu Gondor chạy 1 tuyến về Tây Bắc (bên phải) với nhịp lập lòe hữu cơ + Sương sớm Pelennor (0 đèn pha quanh Bạch Thụ!)
+    // MINAS TIRITH v181 ULTRA (Canon): Tia nắng bình minh + 3 Đại bàng/Chim biển bay lượn + Chuỗi 3 đài lửa hiệu Gondor có khói bay windDir = +1 + Sương sớm Pelennor & Ánh lóe cẩm thạch (0 đèn pha quanh Bạch Thụ!)
     const uI = M.unit || 1;
     const cycle = (t / 13.5) * Math.PI * 2;
     [-0.14, 0.08].forEach((off, idx) => {
@@ -1462,21 +1634,71 @@ function drawLotrAtmosphereOverlay(ctx, w, h, baseKey) {
       ctx.drawImage(sp.mtBeam, -rw * 0.5, 0, rw, len);
       ctx.restore();
     });
-    // Chuỗi 3 đài lửa báo hiệu Gondor (Amon Dîn -> Eilenach -> Nardol) lập lòe tự nhiên theo tổng sóng lệch tần
+
+    // 3 Đại bàng phương Bắc / chim biển sải cánh chậm qua bầu trời bình minh Bạch Sơn
+    ctx.save();
+    ctx.globalCompositeOperation = "source-over";
+    [
+      { seed: 0.14, yF: 0.21, spd: 9.2, sc: 0.54, flapSpd: 3.6, a: 0.72 },
+      { seed: 0.58, yF: 0.15, spd: 7.0, sc: 0.38, flapSpd: 4.3, a: 0.56 },
+      { seed: 0.82, yF: 0.27, spd: 6.0, sc: 0.34, flapSpd: 4.0, a: 0.48 },
+    ].forEach((bd, idx) => {
+      const bx = ((bd.seed * (w + 40) + t * bd.spd) % (w + 40)) - 20;
+      const by = fy * bd.yF + Math.sin(t * 0.68 + idx * 2.1) * 5.0 * uI;
+      const flapY = 0.46 + 0.54 * Math.abs(Math.cos(t * bd.flapSpd + idx * 1.6));
+      const bw = 24 * bd.sc * uI;
+      const bh = 12 * bd.sc * uI;
+      ctx.save();
+      ctx.translate(bx, by);
+      ctx.rotate(Math.cos(t * 0.68 + idx * 2.1) * 0.07);
+      ctx.scale(1, flapY);
+      ctx.globalAlpha = bd.a * Math.sin(Math.max(0, Math.min(1, (bx + 20) / (w + 40))) * Math.PI);
+      ctx.drawImage(sp.mtBirdSprite, -bw * 0.5, -bh * 0.5, bw, bh);
+      ctx.restore();
+    });
+    ctx.restore();
+
+    // Chuỗi 3 đài lửa báo hiệu Gondor (Amon Dîn -> Eilenach -> Nardol): khói bay chéo windDir = +1 + lửa lập lòe tự nhiên
     const bList = M.mtBeacons || [[M.beaconL[0], M.beaconL[1], 1.0], [M.beaconR[0], M.beaconR[1], 0.72]];
+    ctx.save();
+    ctx.globalCompositeOperation = "source-over";
+    bList.forEach(([bx, by, bSc], idx) => {
+      for (let si = 0; si < 2; si++) {
+        const pr = ((t * (0.20 + idx * 0.03)) + si * 0.5 + idx * 0.27) % 1;
+        const sx0 = bx + pr * (28 * bSc * uI);
+        const sy0 = (by - 2) - pr * (16 * bSc * uI) + Math.sin(t * 1.4 + si * 3 + idx) * 1.6;
+        const sSz = (9 + pr * 18) * bSc * uI;
+        ctx.globalAlpha = Math.sin(pr * Math.PI) * 0.44 * bSc;
+        ctx.drawImage(sp.mtSmokePuff, sx0 - sSz * 0.5, sy0 - sSz * 0.5, sSz, sSz);
+      }
+    });
+    ctx.restore();
+
     bList.forEach(([bx, by, bSc], idx) => {
       const flk = 0.52 + 0.28 * Math.sin(t * 3.1 + idx * 1.7) + 0.14 * Math.sin(t * 7.3 + idx * 2.9) + 0.06 * Math.sin(t * 13.1 + idx);
       const sz = (24 * bSc + 6 + flk * 10 * bSc) * uI;
       ctx.globalAlpha = (0.38 + flk * 0.42) * bSc;
       ctx.drawImage(sp.mdFireGlow, bx - sz * 0.5, by - sz * 0.5, sz, sz);
     });
+
     // Dải sương bình minh trôi rất chậm dọc chân thành Pelennor & sườn Mindolluin
     const mistDrift = Math.sin(t * 0.28) * 18;
     const mW = Math.min(w * 0.72, 420);
     ctx.globalAlpha = 0.26;
     ctx.drawImage(sp.rvMist, cx - mW * 0.5 + mistDrift, fy - 34, mW, 44);
+
+    // 4 điểm sáng bình minh lóe dịu trên huy hiệu 7 sao khảm bạc & sàn cẩm thạch sân thượng Gondor
+    for (let s = 0; s < 4; s++) {
+      const spTw = Math.pow(Math.max(0, Math.sin(t * (1.35 + s * 0.34) + s * 2.1)), 5);
+      if (spTw < 0.08) continue;
+      const gx = cx + (s - 1.5) * Math.min(w * 0.15, 76);
+      const gy = fy + fh * (0.28 + (s % 2) * 0.34);
+      const gSz = (8.0 + spTw * 8.5) * uI;
+      ctx.globalAlpha = spTw * 0.86;
+      ctx.drawImage(sp.mtGlint4, gx - gSz * 0.5, gy - gSz * 0.5, gSz, gSz);
+    }
   } else if (baseKey === "mid") {
-    // RIVENDELL v168 (Canon): Ánh trăng thở từ rvMoonX + Sương thác Bruinen + Đèn Điện Tiên ấm + DÒNG SUỐI XIẾT BRUINEN (bọt trắng chảy xuôi qua ghềnh đá & phản chiếu đèn Tiên chảy vỡ trên sóng!)
+    // RIVENDELL v182 ULTRA (Canon): Ánh trăng thở từ rvMoonX + Sao băng & Sao kim cương đêm Imladris + Sương thác Bruinen + Đèn Điện Tiên ấm + Lá sồi/dẻ gai thu lật 3D + DÒNG SUỐI XIẾT BRUINEN (0 gradient/shadowBlur trong rAF!)
     const uR = M.unit || 1;
     const cycle = (t / 14.5) * Math.PI * 2;
     const rw = Math.min(w * 0.34, 180);
@@ -1490,7 +1712,33 @@ function drawLotrAtmosphereOverlay(ctx, w, h, baseKey) {
     ctx.drawImage(sp.rvBeam, -rw * 0.5, 0, rw, len);
     ctx.restore();
 
-    // Bụi nước sương thác Bruinen trôi nhẹ theo gió
+    // 1. 6 ngôi sao kim cương nhấp nháy & 1 chu kỳ sao băng mảnh lướt qua đỉnh Hẻm Sương Mù
+    for (let s = 0; s < 6; s++) {
+      const spTw = Math.pow(Math.max(0, Math.sin(t * (1.2 + s * 0.31) + s * 2.15)), 5);
+      if (spTw < 0.08) continue;
+      const sx = w * (0.10 + ((s * 0.167) % 0.80));
+      const sy = fy * (0.09 + ((s * 0.11) % 0.28));
+      const sSz = (7.2 + spTw * 7.8) * uR;
+      ctx.globalAlpha = spTw * 0.88;
+      ctx.drawImage(sp.mtGlint4, sx - sSz * 0.5, sy - sSz * 0.5, sSz, sSz);
+    }
+    const metT = (t + 2.4) % 9.5;
+    if (metT < 0.78) {
+      const mp = metT / 0.78;
+      const mx0 = (cx - w * 0.24) + mp * (w * 0.46);
+      const my0 = fy * 0.09 + mp * (fy * 0.16);
+      const mAng = Math.atan2(fy * 0.16, w * 0.46);
+      const mW = 46 * uR;
+      const mH = 9.5 * uR;
+      ctx.save();
+      ctx.translate(mx0, my0);
+      ctx.rotate(mAng);
+      ctx.globalAlpha = Math.sin(mp * Math.PI) * 0.92;
+      ctx.drawImage(sp.rvMeteor, -mW, -mH * 0.5, mW, mH);
+      ctx.restore();
+    }
+
+    // 2. Bụi nước sương thác Bruinen trôi nhẹ theo gió
     const drift1 = Math.sin(t * 0.42) * 12;
     const drift2 = Math.cos(t * 0.36) * 10;
     ctx.globalAlpha = 0.56;
@@ -1500,14 +1748,33 @@ function drawLotrAtmosphereOverlay(ctx, w, h, baseKey) {
     const midMistW = Math.min(w * 0.62, M.canyonHalf * 2.4);
     ctx.drawImage(sp.rvMist, cx - midMistW * 0.5 + drift2 * 0.6, fy - 24, midMistW, 38);
 
-    // Ánh đèn ấm thở hữu cơ ở các Điện Tiên (Last Homely House)
+    // 3. Ánh đèn ấm thở hữu cơ ở các Điện Tiên (Last Homely House)
     const warmP = 0.5 + 0.34 * Math.sin(t * 1.55) + 0.16 * Math.sin(t * 3.7 + 0.8);
     ctx.globalAlpha = 0.22 + warmP * 0.15;
     ctx.drawImage(sp.warmHalo, M.sanctLL[0] - 46, M.sanctLL[1] - 32, 92, 92);
     ctx.globalAlpha = 0.22 + (1 - warmP) * 0.15;
     ctx.drawImage(sp.warmHalo, M.sanctLR[0] - 46, M.sanctLR[1] - 32, 92, 92);
 
-    // Bọt trắng sủi nhịp nhanh quanh các ghềnh đá trên dòng suối xiết Bruinen
+    // 4. 10 chiếc lá sồi/dẻ gai mùa thu Imladris lật 3D bay chéo êm theo gió đêm (windDir = +1)
+    ctx.save();
+    ctx.globalCompositeOperation = "source-over";
+    for (let i = 0; i < 10; i++) {
+      const prog = ((t * (0.036 + (i % 4) * 0.009)) + i * 0.107) % 1;
+      const lx0 = ((w * (0.03 + i * 0.098) + prog * w * 0.38 + Math.sin(t * (1.1 + (i % 3) * 0.3) + i * 1.9) * 14) % (w + 24)) - 12;
+      const ly0 = fy * 0.18 + prog * (h - fy * 0.20) + Math.cos(t * 1.4 + i) * 5;
+      const lSz = (6.4 + (i % 3) * 1.8) * uR;
+      const flipY = 0.36 + 0.64 * Math.abs(Math.cos(t * (1.6 + (i % 3) * 0.5) + i * 1.3));
+      ctx.save();
+      ctx.translate(lx0, ly0);
+      ctx.rotate(t * (0.75 + (i % 3) * 0.32) + i * 1.2);
+      ctx.scale(1, flipY);
+      ctx.globalAlpha = Math.sin(prog * Math.PI) * 0.78;
+      ctx.drawImage(i % 2 === 0 ? sp.rvLeafAmber : sp.rvLeafRusset, -lSz * 0.5, -lSz * 0.5, lSz, lSz);
+      ctx.restore();
+    }
+    ctx.restore();
+
+    // 5. Bọt trắng sủi nhịp nhanh quanh các ghềnh đá trên dòng suối xiết Bruinen
     const rRocks = M.rvRapidRocks || [];
     for (let ri = 0; ri < rRocks.length; ri++) {
       const [rx0, ry0, rsc] = rRocks[ri];
@@ -1518,8 +1785,19 @@ function drawLotrAtmosphereOverlay(ctx, w, h, baseKey) {
       ctx.drawImage(sp.rvMist, rx0 - fw * 0.5, ry0 - fh0 * 0.35, fw, fh0);
     }
 
-    // Dòng chảy xiết Bruinen: 14 vệt sóng bọt bạc & vệt đèn Tiên vàng vỡ chảy xuôi dòng liên tục (fy -> h)!
+    // 6. Dòng chảy xiết Bruinen: 8 vệt bọt pre-render (rvRapidRibbon) + 14 nét sóng bọt bạc & đèn Tiên vàng vỡ chảy xuôi dòng (fy -> h)!
     const streamSpan = Math.min(w * 0.38, M.canyonHalf * 1.48);
+    for (let i = 0; i < 8; i++) {
+      const pr = ((t * (0.24 + (i % 3) * 0.05)) + i * 0.129) % 1;
+      const persp = pr * pr * 0.55 + pr * 0.45;
+      const lane = Math.sin(i * 2.31) * 0.76;
+      const rx0 = cx + lane * streamSpan * (0.34 + persp * 0.72) + Math.sin(t * 2.4 + i) * 2.8;
+      const ry0 = fy + 4 + persp * (fh - 8);
+      const rw0 = (14 + persp * 30) * uR;
+      const rh0 = (2.8 + persp * 4.4) * uR;
+      ctx.globalAlpha = Math.sin(pr * Math.PI) * 0.46;
+      ctx.drawImage(sp.rvRapidRibbon, rx0 - rw0 * 0.5, ry0 - rh0 * 0.5, rw0, rh0);
+    }
     for (let i = 0; i < 14; i++) {
       const pr = ((t * (0.30 + (i % 4) * 0.06)) + i * 0.071) % 1;
       const gy = fy + 3 + pr * (fh - 6);
@@ -1537,7 +1815,7 @@ function drawLotrAtmosphereOverlay(ctx, w, h, baseKey) {
       ctx.stroke();
     }
   } else if (baseKey === "dark") {
-    // MORDOR v168 (Canon): Nhịp thở bất đối xứng (tổng sóng lệch tần vô tỷ) cho Orodruin, Sammath Naur, hố lò rèn Gorgoroth & Con Mắt Sauron + Khói tro bay windDir = +1 (0 gradient/shadowBlur trong rAF!)
+    // MORDOR v183 ULTRA (Canon): Cột khói tro bay windDir = +1 + Chớp sét núi lửa phân nhánh + 2 Fellbeast Nazgûl vỗ cánh tuần tra + Nhịp thở Orodruin/Sammath Naur/Lò rèn Gorgoroth + Con Mắt Sauron quét + Gió bão tro lướt sàn (0 gradient/shadowBlur trong rAF!)
     const uM = M.unit || 1;
     const fireFlicker = 0.52 + 0.28 * Math.sin(t * 2.1) + 0.14 * Math.sin(t * 5.3 + 0.7) + 0.06 * Math.sin(t * 11.7);
     const eyeFlicker = 0.54 + 0.26 * Math.sin(t * 1.7 + 1.1) + 0.14 * Math.sin(t * 4.7 + 2.3) + 0.06 * Math.sin(t * 9.9);
@@ -1554,34 +1832,57 @@ function drawLotrAtmosphereOverlay(ctx, w, h, baseKey) {
       ctx.globalAlpha = Math.sin(pr * Math.PI) * 0.44;
       ctx.drawImage(sp.mdAshPlume, sx0 - sW * 0.5, sy0 - sH * 0.5, sW, sH);
     }
+
+    // 2. 2 Fellbeast (Thú bay Nazgûl) vỗ cánh tuần tra chậm giữa Mount Doom & Barad-dûr
+    [
+      { seed: 0.18, yF: 0.25, spd: 8.2, sc: 0.62, flapSpd: 3.1, a: 0.86 },
+      { seed: 0.68, yF: 0.34, spd: 6.4, sc: 0.42, flapSpd: 3.8, a: 0.68 },
+    ].forEach((fb, idx) => {
+      const fx0 = ((fb.seed * (w + 60) + t * fb.spd) % (w + 60)) - 30;
+      const fy0 = fy * fb.yF + Math.sin(t * 0.72 + idx * 2.4) * 6.5 * uM;
+      const flapY = 0.58 + 0.42 * Math.abs(Math.cos(t * fb.flapSpd + idx * 1.9));
+      const fw = 44 * fb.sc * uM;
+      const fh0 = 26 * fb.sc * uM;
+      ctx.save();
+      ctx.translate(fx0, fy0);
+      ctx.rotate(Math.cos(t * 0.72 + idx * 2.4) * 0.09);
+      ctx.scale(1, flapY);
+      ctx.globalAlpha = fb.a * Math.sin(Math.max(0, Math.min(1, (fx0 + 30) / (w + 60))) * Math.PI);
+      ctx.drawImage(sp.mdFellbeast, -fw * 0.5, -fh0 * 0.5, fw, fh0);
+      ctx.restore();
+    });
     ctx.restore();
 
-    // 2. Nhịp thở rực nóng miệng Mount Doom + chớp sét núi lửa thoáng qua trong cột tro
+    // 3. Nhịp thở rực nóng miệng Mount Doom + chớp sét núi lửa phân nhánh thoáng qua trong cột tro
     const mdSz = (108 + fireFlicker * 28) * uM;
     ctx.globalAlpha = 0.46 + fireFlicker * 0.36;
     ctx.drawImage(sp.mdFireGlow, M.mdX - mdSz * 0.5, M.mdPeakY - mdSz * 0.5, mdSz, mdSz);
 
-    const flashPhase = (t * 0.42) % 1;
-    if (flashPhase > 0.92 && flashPhase < 0.96) {
-      const fA = Math.sin(((flashPhase - 0.92) / 0.04) * Math.PI);
-      const flSz = 74 * uM;
-      ctx.globalAlpha = fA * 0.48;
-      ctx.drawImage(sp.warmHalo, (M.mdX + 22 * uM) - flSz * 0.5, (M.mdPeakY - 26 * uM) - flSz * 0.5, flSz, flSz);
+    const flashPhase = (t * 0.38) % 1;
+    if (flashPhase > 0.91 && flashPhase < 0.965) {
+      const fA = Math.sin(((flashPhase - 0.91) / 0.055) * Math.PI);
+      const flSz = 78 * uM;
+      ctx.globalAlpha = fA * 0.52;
+      ctx.drawImage(sp.warmHalo, (M.mdX + 20 * uM) - flSz * 0.5, (M.mdPeakY - 26 * uM) - flSz * 0.5, flSz, flSz);
+      const bW = 42 * uM;
+      const bH = 48 * uM;
+      ctx.globalAlpha = fA * 0.92;
+      ctx.drawImage(sp.mdBoltSprite, (M.mdX + 2 * uM), (M.mdPeakY - bH), bW, bH);
     }
 
-    // 3. Cửa hang Sammath Naur (Cracks of Doom) & hố lò rèn Orc mờ xa trên cao nguyên Gorgoroth
-    const snSz = (32 + fireFlicker * 10) * uM;
-    ctx.globalAlpha = 0.36 + fireFlicker * 0.28;
+    // 4. Cửa hang Sammath Naur (Cracks of Doom) & hố lò rèn Orc mờ xa trên cao nguyên Gorgoroth
+    const snSz = (34 + fireFlicker * 11) * uM;
+    ctx.globalAlpha = 0.38 + fireFlicker * 0.30;
     ctx.drawImage(sp.mdFireGlow, M.sammathX - snSz * 0.5, M.sammathY - snSz * 0.5, snSz, snSz);
 
     const fPitY = (M.gorgHorizonY || fy * 0.77) + (fy - (M.gorgHorizonY || fy * 0.77)) * 0.40;
-    const fpSz = (52 + (1 - fireFlicker) * 14) * uM;
-    ctx.globalAlpha = 0.20 + (1 - fireFlicker) * 0.16;
+    const fpSz = (54 + (1 - fireFlicker) * 14) * uM;
+    ctx.globalAlpha = 0.22 + (1 - fireFlicker) * 0.16;
     ctx.drawImage(sp.mdFireGlow, M.mgX - fpSz * 0.5, fPitY - fpSz * 0.36, fpSz, fpSz * 0.72);
 
-    // 4. Con Mắt Sauron & chùm tia quét chậm xoay quanh eyeBaseAngle qua bình nguyên Gorgoroth
-    const eyeSz = (88 + eyeFlicker * 24) * uM;
-    ctx.globalAlpha = 0.44 + eyeFlicker * 0.38;
+    // 5. Con Mắt Sauron & chùm tia quét chậm xoay quanh eyeBaseAngle qua bình nguyên Gorgoroth
+    const eyeSz = (92 + eyeFlicker * 24) * uM;
+    ctx.globalAlpha = 0.46 + eyeFlicker * 0.38;
     ctx.drawImage(sp.mdFireGlow, M.bdX - eyeSz * 0.5, M.eyeY - eyeSz * 0.5, eyeSz, eyeSz);
 
     ctx.save();
@@ -1592,10 +1893,20 @@ function drawLotrAtmosphereOverlay(ctx, w, h, baseKey) {
     ctx.drawImage(sp.mdEyeBeam, -76, 0, 152, beamLen);
     ctx.restore();
 
-    // 5. Hơi địa nhiệt hắt dịu lên từ vết nứt đá bazan trên sàn Gorgoroth
+    // 6. Hơi địa nhiệt hắt dịu & 6 vệt gió bão tro nóng lướt ngang sát sàn bazan Gorgoroth (windDir = +1)
     const floorGlowW = Math.min(w * 0.52, 320);
-    ctx.globalAlpha = 0.20 + fireFlicker * 0.16;
+    ctx.globalAlpha = 0.22 + fireFlicker * 0.16;
     ctx.drawImage(sp.mdFireGlow, cx - floorGlowW * 0.5, fy - 14, floorGlowW, fh + 22);
+
+    for (let i = 0; i < 6; i++) {
+      const pr = ((t * (0.16 + (i % 3) * 0.045)) + i * 0.173) % 1;
+      const sx0 = -40 + pr * (w + 80);
+      const sy0 = fy * 0.86 + (i % 3) * (fh * 0.34) + Math.sin(t * 1.6 + i * 2.1) * 3.0;
+      const sw0 = (38 + (i % 3) * 20) * uM;
+      const sh0 = (4.5 + (i % 2) * 2.2) * uM;
+      ctx.globalAlpha = Math.sin(pr * Math.PI) * 0.38;
+      ctx.drawImage(sp.mdAshStreak, sx0 - sw0 * 0.5, sy0 - sh0 * 0.5, sw0, sh0);
+    }
   }
   ctx.restore();
 }
@@ -7492,4 +7803,4 @@ async function openGiftItemForm(groupId, giftId = null) {
     });
   });
 }
-/* tusach-merch-v180 */
+/* tusach-merch-v183 */
