@@ -3477,197 +3477,6 @@ function getWizardLiveFxSprites() {
     cloudNight: makeCloud("rgba(38,74,128,0.44)", "rgba(12,26,56,0.26)", "rgba(240,250,255,0.98)", "174,224,255", false),
     cloudMorning: makeCloud("rgba(255,253,244,0.56)", "rgba(232,198,132,0.26)", "rgba(255,255,248,0.98)", "255,238,166", false),
     bubble: makeBubble(),
-    fawkesFrames: (() => {
-      // 24-frame biomechanical Phoenix Fawkes (128x96):
-      //   Frames 0..15: Asymmetric wingbeat (fast power downstroke with air-load camber + wrist-led folded recovery upstroke)
-      //   Frames 16..23: Majestic dihedral soaring glide with subtle wind-current feather micro-motion
-      const frames = [];
-      for (let f = 0; f < 24; f++) {
-        const isGlide = f >= 16;
-        let wristAng, tipLag, fold, sweepFwd, ph;
-        if (!isGlide) {
-          const u = f / 16;
-          ph = u * Math.PI * 2;
-          if (u < 0.40) {
-            const s = u / 0.40;
-            const e = 0.5 - 0.5 * Math.cos(s * Math.PI);
-            wristAng = -0.95 + e * 1.75;
-            tipLag = -0.38 * Math.sin(s * Math.PI); // Outer primaries flex upward under air resistance
-            fold = 0.08 * (1 - Math.sin(s * Math.PI));
-            sweepFwd = -0.15 + e * 0.48;
-          } else {
-            const s = (u - 0.40) / 0.60;
-            const e = 0.5 - 0.5 * Math.cos(s * Math.PI);
-            wristAng = 0.80 - e * 1.75;
-            tipLag = 0.62 * Math.sin(s * Math.PI);   // Wrist lifts first, outer wing lags & folds backward
-            fold = 0.46 * Math.sin(s * Math.PI);
-            sweepFwd = 0.33 - e * 0.48;
-          }
-        } else {
-          const g = (f - 16) / 8;
-          ph = g * Math.PI * 2;
-          wristAng = -0.22 + Math.sin(ph) * 0.07;
-          tipLag = -0.14 + Math.cos(ph) * 0.06;
-          fold = 0.05;
-          sweepFwd = 0.14 + Math.sin(ph) * 0.03;
-        }
-
-        const bob = isGlide ? Math.sin(ph) * 0.9 : -Math.sin(wristAng) * 2.4;
-        const fc = document.createElement("canvas");
-        fc.width = 128; fc.height = 96;
-        const c = fc.getContext("2d");
-        c.translate(64, 48 + bob);
-        c.lineCap = "round"; c.lineJoin = "round";
-
-        // Soft warm fire aura behind Fawkes
-        const au = c.createRadialGradient(2, -2, 2, 2, -2, 42);
-        au.addColorStop(0, "rgba(255, 244, 178, 0.50)");
-        au.addColorStop(0.45, "rgba(255, 142, 42, 0.18)");
-        au.addColorStop(1, "rgba(220, 52, 24, 0)");
-        c.fillStyle = au;
-        c.beginPath(); c.arc(2, -2, 42, 0, Math.PI * 2); c.fill();
-
-        // 1. 3 TAPERED SILK-FIRE TAIL RIBBONS (-X) flowing organically from tail base
-        [
-          { y0: 1.8, len: 48, amp: 4.4, lag: 0.0, w0: 2.8, c0: "#FFF4AC", c1: "#E84C24" },
-          { y0: 3.4, len: 40, amp: 5.2, lag: 0.85, w0: 2.1, c0: "#FFD464", c1: "#D4361E" },
-          { y0: 4.6, len: 31, amp: 4.0, lag: 1.7, w0: 1.6, c0: "#FFB446", c1: "#B82418" },
-        ].forEach((tp) => {
-          const wAmp = isGlide ? tp.amp * 0.55 : tp.amp;
-          const y1 = tp.y0 + 1.0 + Math.sin(ph - 1.0 - tp.lag) * wAmp * 0.6;
-          const y2 = tp.y0 + 3.2 + Math.sin(ph - 2.2 - tp.lag) * wAmp;
-          const tg = c.createLinearGradient(-5, tp.y0, -tp.len, y2);
-          tg.addColorStop(0, tp.c0); tg.addColorStop(0.58, tp.c1); tg.addColorStop(1, "#FFF4B2");
-          c.fillStyle = tg;
-          c.beginPath();
-          c.moveTo(-5, tp.y0 - tp.w0 * 0.5);
-          c.quadraticCurveTo(-tp.len * 0.52, y1 - tp.w0 * 0.32, -tp.len, y2);
-          c.quadraticCurveTo(-tp.len * 0.52, y1 + tp.w0 * 0.36, -5, tp.y0 + tp.w0 * 0.5);
-          c.closePath();
-          c.fill();
-          c.fillStyle = "#FFF7C2";
-          c.beginPath(); c.ellipse(-tp.len, y2, 2.5, 1.35, -0.32, 0, Math.PI * 2); c.fill();
-        });
-
-        // Helper for 2-jointed articulated wing (Shoulder -> Carpal Wrist -> Splayed Primary Feathers)
-        const drawArticulatedWing = (isNear) => {
-          const dShift = isNear ? 0 : -0.26;
-          const wA = wristAng + dShift;
-          const tA = wA + tipLag * (isNear ? 1.0 : 0.85);
-          const fld = isNear ? fold : Math.min(0.55, fold + 0.08);
-          const swp = sweepFwd + (isNear ? 0 : -0.08);
-
-          const shX = isNear ? 7.5 : 8.5;
-          const shY = isNear ? -1.5 : -3.2;
-          const innerL = (isNear ? 19.5 : 16.5) * (1 - fld * 0.24);
-          const outerL = (isNear ? 25.5 : 21.5) * (1 - fld * 0.32);
-
-          const wrX = shX + swp * 14.0 - Math.sin(Math.abs(wA)) * 2.8;
-          const wrY = shY + Math.sin(wA) * innerL;
-          const tipX = wrX - (4.8 + fld * 13.5) + swp * 8.0;
-          const tipY = wrY + Math.sin(tA) * outerL;
-
-          // Splay factor: primaries spread wide on downstroke/glide, tuck neatly on folded upstroke
-          const splay = Math.max(0.25, 1.0 - fld * 1.45);
-          const p1X = tipX + 3.2 * splay + fld * 2.0;
-          const p1Y = tipY - Math.sin(tA) * (4.8 * splay);
-          const p2X = tipX + 6.8 * splay + fld * 3.5;
-          const p2Y = tipY - Math.sin(tA) * (9.5 * splay);
-          const p3X = tipX + 10.2 * splay + fld * 4.5;
-          const p3Y = tipY - Math.sin(tA) * (13.8 * splay);
-          const secX = (shX + wrX) * 0.5 - 5.5;
-          const secY = (shY + wrY) * 0.5 + (wA >= 0 ? -3.2 : 4.2);
-
-          const wg = c.createLinearGradient(shX, shY, tipX, tipY);
-          if (isNear) {
-            wg.addColorStop(0, "#B41E18");
-            wg.addColorStop(0.42, "#EE7C24");
-            wg.addColorStop(0.80, "#FFDC6C");
-            wg.addColorStop(1, "#FFFAD8");
-          } else {
-            wg.addColorStop(0, "#8E1614");
-            wg.addColorStop(0.55, "#CC5220");
-            wg.addColorStop(1, "#F6C868");
-          }
-
-          c.fillStyle = wg;
-          c.beginPath();
-          c.moveTo(shX + 1.5, shY - 0.5);
-          // Leading edge: shoulder -> carpal wrist -> outermost primary tip
-          c.quadraticCurveTo((shX + wrX) * 0.5 + 2.5, (shY + wrY) * 0.5 - 2.0, wrX, wrY);
-          c.quadraticCurveTo((wrX + tipX) * 0.5 + 1.8, (wrY + tipY) * 0.5 - 1.2, tipX, tipY);
-          // Separated primary flight feather fingers
-          c.quadraticCurveTo(tipX - 1.2, (tipY + p1Y) * 0.52, p1X, p1Y);
-          c.quadraticCurveTo((p1X + p2X) * 0.5 - 1.6, (p1Y + p2Y) * 0.52, p2X, p2Y);
-          c.quadraticCurveTo((p2X + p3X) * 0.5 - 1.4, (p2Y + p3Y) * 0.52, p3X, p3Y);
-          // Trailing secondary coverts curving smoothly back into body
-          c.quadraticCurveTo(secX, secY, -5.5, shY + 3.2);
-          c.closePath();
-          c.fill();
-
-          if (isNear) {
-            // Inner covert feather ridge + luminous golden leading edge
-            c.strokeStyle = "rgba(138, 22, 18, 0.36)";
-            c.lineWidth = 0.85;
-            c.beginPath();
-            c.moveTo(shX - 1, shY + 1.5);
-            c.quadraticCurveTo(wrX - 2, wrY + 2.2, p2X - 2, p2Y);
-            c.stroke();
-
-            c.strokeStyle = "rgba(255, 251, 210, 0.94)";
-            c.lineWidth = 1.15;
-            c.beginPath();
-            c.moveTo(shX + 1.2, shY - 0.6);
-            c.quadraticCurveTo((shX + wrX) * 0.5 + 2.5, (shY + wrY) * 0.5 - 2.0, wrX, wrY);
-            c.quadraticCurveTo((wrX + tipX) * 0.5 + 1.8, (wrY + tipY) * 0.5 - 1.2, tipX, tipY);
-            c.stroke();
-          }
-        };
-
-        // 2. FAR WING
-        drawArticulatedWing(false);
-
-        // 3. SLEEK RAPTOR-PHOENIX BODY, ARCHED NECK, AQUILINE BEAK & FLOWING CREST (+X)
-        const nkY = isGlide ? -0.6 : -1.5 + Math.sin(ph + 0.55) * 1.1;
-        const bG = c.createRadialGradient(7, -2, 1, 3, 0, 16);
-        bG.addColorStop(0, "#FFF7C2"); bG.addColorStop(0.46, "#F08628"); bG.addColorStop(1, "#AD2018");
-        c.fillStyle = bG;
-        c.beginPath();
-        c.moveTo(-9, 2.2);
-        c.quadraticCurveTo(-1, -3.6, 8, -3.2);
-        c.bezierCurveTo(12.5, -6.2 + nkY * 0.5, 16.2, -9.6 + nkY, 20.4, -8.6 + nkY);
-        c.bezierCurveTo(23.2, -8.0 + nkY, 24.8, -6.4 + nkY, 25.8, -5.0 + nkY); // Aquiline beak tip
-        c.bezierCurveTo(23.4, -5.4 + nkY, 21.4, -5.2 + nkY, 19.6, -4.6 + nkY);
-        c.bezierCurveTo(16.6, -3.4 + nkY * 0.6, 14.5, 0.4, 10.6, 3.0);
-        c.quadraticCurveTo(2, 5.4, -9, 2.2);
-        c.closePath();
-        c.fill();
-
-        // Flowing golden head crest plumes trailing in the airstream
-        const crestWave = Math.sin(ph - 0.8) * 1.1;
-        c.strokeStyle = "#FFF5AE"; c.lineWidth = 1.05;
-        c.beginPath();
-        c.moveTo(19.2, -8.8 + nkY);
-        c.quadraticCurveTo(14.8, -12.6 + nkY + crestWave * 0.5, 10.2, -11.6 + nkY + crestWave);
-        c.moveTo(18.2, -8.2 + nkY);
-        c.quadraticCurveTo(13.8, -10.6 + nkY + crestWave * 0.4, 9.8, -9.4 + nkY + crestWave * 0.8);
-        c.stroke();
-
-        // 4. NEAR WING
-        drawArticulatedWing(true);
-
-        // Luminous beak & throat rim
-        c.strokeStyle = "rgba(255, 250, 206, 0.90)";
-        c.lineWidth = 0.95;
-        c.beginPath();
-        c.moveTo(20.4, -8.6 + nkY);
-        c.bezierCurveTo(23.2, -8.0 + nkY, 24.8, -6.4 + nkY, 25.8, -5.0 + nkY);
-        c.stroke();
-
-        frames.push(fc);
-      }
-      return frames;
-    })(),
     candleWax: (() => {
       const cc = document.createElement("canvas");
       cc.width = 16; cc.height = 36;
@@ -3784,54 +3593,16 @@ function drawWizardAtmosphereOverlay(ctx, w, h, baseKey) {
       }
     }
 
-    // 2. Phượng hoàng Fawkes 24-frame (vỗ cánh bất đối xứng + lượn nghiêng hình số 8 trên bầu trời Hogwarts + tàn lửa rơi!)
+    // 2. Hào quang lửa thở ấm quanh Phượng hoàng Fawkes Bézier gốc
     {
-      const orb = t * 0.25;
-      const rx = archHW * 0.62;
-      const ry = fy * 0.082;
-      const fwkX = cx + Math.sin(orb) * rx;
-      const fwkY = fy * 0.25 + Math.sin(orb * 2.0) * ry - Math.cos(orb) * (fy * 0.022);
-      const vx = Math.cos(orb) * rx * 0.25;
-      const vy = (Math.cos(orb * 2.0) * 2.0 * ry + Math.sin(orb) * (fy * 0.022)) * 0.25;
-      const dir = vx >= 0 ? 1 : -1;
-      const turnEase = Math.min(1, Math.abs(Math.cos(orb)) * 2.2); // Slows & banks gracefully at turnarounds
-      const pitch = Math.atan2(vy, Math.abs(vx) + 14) * 0.72 * turnEase;
-      const depthSc = 0.85 + 0.16 * Math.cos(orb); // Subtle 3D perspective depth as Fawkes circles
-
-      // Alternate 3-4 strong wingbeats (climbing/cruising) with majestic soaring glides (16..23)
-      const phrase = (t * 0.22) % 1;
-      let fIdx;
-      if (phrase < 0.62) {
-        // 3 full asymmetric wingbeats in 62% of phrase (~1.08 Hz natural large-bird cadence, 16 smooth frames/beat)
-        const beatU = ((phrase / 0.62) * 3) % 1;
-        fIdx = Math.floor(beatU * 16) % 16;
-      } else {
-        // Majestic soaring glide across the sunset sky
-        const glideU = (phrase - 0.62) / 0.38;
-        fIdx = 16 + (Math.floor(glideU * 8) % 8);
-      }
-
-      // 5 glowing phoenix ember sparks drifting behind Fawkes's tail plumes
+      const fwkP = 0.5 + 0.5 * Math.sin(t * 2.5);
+      const fwkX = M.gFawkesX || (cx + archHW * 0.34);
+      const fwkY = M.gFawkesY || (fy * 0.27);
+      const fwkSz = (56 + fwkP * 18) * uG;
       ctx.save();
       ctx.globalCompositeOperation = "screen";
-      for (let ei = 0; ei < 5; ei++) {
-        const ep = ((t * 0.65) + ei * 0.20) % 1;
-        const ex0 = fwkX - dir * (16 + ep * 34) * uG * depthSc + Math.sin(t * 3.2 + ei * 2.1) * 3.0;
-        const ey0 = fwkY + (2 + ep * 11) * uG * depthSc + Math.cos(t * 2.6 + ei) * 2.2;
-        const eSz = (6.5 - ep * 3.5) * uG * depthSc;
-        ctx.globalAlpha = Math.sin(ep * Math.PI) * 0.68;
-        ctx.drawImage(sp.candleGlow, ex0 - eSz * 0.5, ey0 - eSz * 0.5, eSz, eSz);
-      }
-      ctx.restore();
-
-      const fW = 84 * uG * depthSc;
-      const fH = 63 * uG * depthSc;
-      ctx.save();
-      ctx.translate(fwkX, fwkY);
-      ctx.scale(dir, 1);
-      ctx.rotate(pitch);
-      ctx.globalAlpha = 0.95;
-      ctx.drawImage(sp.fawkesFrames[fIdx], -fW * 0.5, -fH * 0.5, fW, fH);
+      ctx.globalAlpha = 0.28 + fwkP * 0.28;
+      ctx.drawImage(sp.candleGlow, fwkX - fwkSz * 0.5, fwkY - fwkSz * 0.5, fwkSz, fwkSz);
       ctx.restore();
     }
 
@@ -8273,4 +8044,4 @@ async function openGiftItemForm(groupId, giftId = null) {
     });
   });
 }
-/* tusach-merch-v186 */
+/* tusach-merch-v187 */
