@@ -1433,23 +1433,59 @@ function getLotrExtraFxSprites() {
       [0.52, "rgba(214, 226, 240, 0.18)"],
       [1, "rgba(214, 226, 240, 0)"],
     ]),
-    mtBirdSprite: (() => {
-      const bc = document.createElement("canvas");
-      bc.width = 28; bc.height = 14;
-      const bctx = bc.getContext("2d");
-      bctx.translate(14, 7);
-      bctx.fillStyle = "#243B58";
-      bctx.beginPath();
-      bctx.moveTo(0, 0.6);
-      bctx.quadraticCurveTo(-5.0, -3.8, -12.0, -1.4);
-      bctx.quadraticCurveTo(-5.8, -0.5, -1.5, 2.0);
-      bctx.lineTo(0, 3.6);
-      bctx.lineTo(1.5, 2.0);
-      bctx.quadraticCurveTo(5.8, -0.5, 12.0, -1.4);
-      bctx.quadraticCurveTo(5.0, -3.8, 0, 0.6);
-      bctx.closePath();
-      bctx.fill();
-      return bc;
+    mtBirdFrames: (() => {
+      const frames = [];
+      for (let f = 0; f < 6; f++) {
+        const ph = (f / 6) * Math.PI * 2;
+        const flap = Math.sin(ph);
+        const bc = document.createElement("canvas");
+        bc.width = 32; bc.height = 24;
+        const c = bc.getContext("2d");
+        c.translate(16, 12);
+        // Far wing (slightly behind & phase-offset)
+        const fTipY = -Math.sin(ph - 0.35) * 8.5 - 1.5;
+        c.fillStyle = "#3A587A";
+        c.beginPath();
+        c.moveTo(1, -0.8);
+        c.quadraticCurveTo(-2, fTipY * 0.7 - 1, -7.5, fTipY);
+        c.quadraticCurveTo(-3, fTipY * 0.35 + 0.5, -1.5, 0.4);
+        c.closePath(); c.fill();
+        // Body + head + tail (side-profile flying right +X)
+        c.fillStyle = "#1E3450";
+        c.beginPath();
+        c.moveTo(7.5, -0.4);
+        c.quadraticCurveTo(3.5, -2.0, -2.0, -0.6);
+        c.lineTo(-8.5, 1.4);
+        c.lineTo(-7.2, 2.6);
+        c.quadraticCurveTo(-1.0, 1.8, 4.2, 1.2);
+        c.closePath(); c.fill();
+        // Near wing (articulated sweep)
+        const nElbowY = -flap * 4.2 - 0.6;
+        const nTipY = -Math.sin(ph + 0.25) * 9.8;
+        const nTipX = -3.5 - Math.cos(ph) * 2.2;
+        c.fillStyle = "#243B58";
+        c.beginPath();
+        c.moveTo(2.2, 0.0);
+        c.quadraticCurveTo(0.2, nElbowY, nTipX, nTipY);
+        c.quadraticCurveTo(-3.2, nElbowY * 0.55 + 1.8, -2.6, 0.8);
+        c.closePath(); c.fill();
+        frames.push(bc);
+      }
+      return frames;
+    })(),
+    mtBlossomPetal: (() => {
+      const pc = document.createElement("canvas");
+      pc.width = 14; pc.height = 14;
+      const c = pc.getContext("2d");
+      c.translate(7, 7);
+      c.rotate(0.4);
+      c.fillStyle = "#FFFDF8";
+      c.beginPath();
+      c.moveTo(0, -4.5);
+      c.bezierCurveTo(2.8, -1.8, 2.6, 2.2, 0, 4.5);
+      c.bezierCurveTo(-2.6, 2.2, -2.8, -1.8, 0, -4.5);
+      c.closePath(); c.fill();
+      return pc;
     })(),
     mtGlint4: (() => {
       const sc = document.createElement("canvas");
@@ -1536,36 +1572,119 @@ function getLotrExtraFxSprites() {
       c.beginPath(); c.arc(59, 6, 1.6, 0, Math.PI * 2); c.fill();
       return mc;
     })(),
-    mdFellbeast: (() => {
-      const fc = document.createElement("canvas");
-      fc.width = 48; fc.height = 28;
-      const c = fc.getContext("2d");
-      c.translate(24, 14);
-      c.fillStyle = "#0E0507";
-      c.beginPath();
-      c.moveTo(-2, 0);
-      c.quadraticCurveTo(-10, -10, -21, -5.5);
-      c.quadraticCurveTo(-16, -2.5, -18, 1.5);
-      c.quadraticCurveTo(-12.5, -0.8, -11.5, 3.0);
-      c.quadraticCurveTo(-6.5, 0.5, -2.5, 2.8);
-      c.quadraticCurveTo(-0.5, 8.2, 1.2, 12.6);
-      c.lineTo(2.4, 10.6);
-      c.quadraticCurveTo(1.6, 6.8, 2.6, 2.8);
-      c.quadraticCurveTo(6.5, 0.5, 11.5, 3.0);
-      c.quadraticCurveTo(12.5, -0.8, 18, 1.5);
-      c.quadraticCurveTo(16, -2.5, 21, -5.5);
-      c.quadraticCurveTo(10, -10, 2, 0);
-      c.lineTo(1.6, -6.2); c.lineTo(4.4, -9.8); c.lineTo(1.8, -8.8);
-      c.lineTo(0.2, -11.4); c.lineTo(-1.2, -8.4); c.lineTo(-1.8, -4.0);
-      c.closePath();
-      c.fill();
-      c.strokeStyle = "rgba(255, 148, 52, 0.68)";
-      c.lineWidth = 0.85;
-      c.beginPath();
-      c.moveTo(-20, -5.2); c.quadraticCurveTo(-10, -9.2, -2, -0.2);
-      c.moveTo(20, -5.2);  c.quadraticCurveTo(10, -9.2, 2, -0.2);
-      c.stroke();
-      return fc;
+    mdFellbeastFrames: (() => {
+      // 8-frame true side-profile / 3/4 Nazgûl Fellbeast flying right (+X) with articulated bat wings, serpentine neck, rider & whipping tail!
+      const frames = [];
+      for (let f = 0; f < 8; f++) {
+        const ph = (f / 8) * Math.PI * 2;
+        const flap = Math.sin(ph);           // +1 = upstroke, -1 = downstroke
+        const sweep = Math.cos(ph);          // forward/back wing sweep
+        const bodyBob = -flap * 2.2;         // body rises on downstroke, dips on upstroke
+        const fc = document.createElement("canvas");
+        fc.width = 76; fc.height = 64;
+        const c = fc.getContext("2d");
+        c.translate(38, 34 + bodyBob);
+        c.lineCap = "round"; c.lineJoin = "round";
+
+        // 1. FAR WING (darker silhouette, slightly behind & phase-delayed)
+        const fPh = ph - 0.32;
+        const fElbowX = 5 + Math.cos(fPh) * 3.0;
+        const fElbowY = -4 - Math.sin(fPh) * 11.5;
+        const fTipX = -6 + Math.cos(fPh) * 6.5;
+        const fTipY = -3 - Math.sin(fPh + 0.35) * 21.5;
+        c.fillStyle = "#1A090B";
+        c.beginPath();
+        c.moveTo(4, -2);
+        c.quadraticCurveTo(fElbowX, fElbowY, fTipX, fTipY);
+        c.quadraticCurveTo(fTipX - 4, fTipY * 0.52 + 2, -4, -1);
+        c.closePath();
+        c.fill();
+
+        // 2. WHIPPING TAIL (-X) with travelling wave
+        const t1y = 2.5 + Math.sin(ph - 1.0) * 3.8;
+        const t2y = 3.5 + Math.sin(ph - 2.2) * 5.8;
+        c.strokeStyle = "#0B0406";
+        c.lineWidth = 2.4;
+        c.beginPath();
+        c.moveTo(-6, 1.5);
+        c.quadraticCurveTo(-17, t1y, -31, t2y);
+        c.stroke();
+        c.strokeStyle = "rgba(255, 132, 42, 0.42)";
+        c.lineWidth = 0.7;
+        c.beginPath();
+        c.moveTo(-6, 2.3);
+        c.quadraticCurveTo(-17, t1y + 0.9, -29, t2y + 0.6);
+        c.stroke();
+
+        // 3. BODY + SERPENTINE NECK + HORNED HEAD (+X) + NAZGÛL RIDER
+        const neckY = -3.0 + Math.sin(ph + 0.5) * 1.6;
+        c.fillStyle = "#0A0406";
+        c.beginPath();
+        c.moveTo(-8, 1.8);
+        c.quadraticCurveTo(-2, -3.2, 6, -2.6);
+        // Long arched neck stretching forward
+        c.quadraticCurveTo(13, -6.2 + neckY * 0.5, 21, -4.5 + neckY);
+        // Horned reptilian head & open jaws
+        c.lineTo(27.5, -2.5 + neckY);
+        c.lineTo(23.5, -1.2 + neckY);
+        c.lineTo(26.2, 0.2 + neckY);
+        c.lineTo(20.5, -0.4 + neckY);
+        c.quadraticCurveTo(13, -1.8 + neckY * 0.5, 6, 2.2);
+        c.quadraticCurveTo(-1, 4.2, -8, 1.8);
+        c.closePath();
+        c.fill();
+
+        // Cloaked Nazgûl rider hunched on the shoulders
+        c.fillStyle = "#060204";
+        c.beginPath();
+        c.moveTo(1, -2.5);
+        c.lineTo(3.5, -9.2);
+        c.lineTo(7.2, -7.8);
+        c.lineTo(6.2, -2.2);
+        c.closePath();
+        c.fill();
+
+        // 4. NEAR WING (articulated leathery bat wing with 3 scalloped bays & fiery under-rim!)
+        const nElbowX = 2.5 + sweep * 4.2;
+        const nElbowY = -1.5 - flap * 13.5;
+        const nTipX = -11.5 + sweep * 8.5;
+        const nTipY = -1.0 - Math.sin(ph + 0.42) * 25.5;
+        const nMid1X = (nTipX + nElbowX) * 0.45 - 6.5;
+        const nMid1Y = nTipY * 0.62 + 4.5;
+        const nMid2X = -9.5 + sweep * 2.5;
+        const nMid2Y = nTipY * 0.30 + 6.0;
+
+        c.fillStyle = "#0E0507";
+        c.beginPath();
+        c.moveTo(4.5, -0.5);
+        c.quadraticCurveTo(nElbowX, nElbowY, nTipX, nTipY);
+        // Scalloped bat-wing trailing edge
+        c.quadraticCurveTo(nTipX - 1.5, (nTipY + nMid1Y) * 0.55, nMid1X, nMid1Y);
+        c.quadraticCurveTo((nMid1X + nMid2X) * 0.5, (nMid1Y + nMid2Y) * 0.5 - 2.2, nMid2X, nMid2Y);
+        c.quadraticCurveTo(-6.5, nMid2Y * 0.5 + 1.5, -4.5, 1.8);
+        c.closePath();
+        c.fill();
+
+        // Subtle wing finger struts & fiery orange under-rim from Mount Doom lava below
+        c.strokeStyle = "rgba(255, 146, 52, 0.72)";
+        c.lineWidth = 0.95;
+        c.beginPath();
+        c.moveTo(4.5, 2.2);
+        c.quadraticCurveTo(13, -1.2 + neckY * 0.5, 24.5, -0.2 + neckY);
+        c.moveTo(4.0, -0.2);
+        c.quadraticCurveTo(nElbowX, nElbowY + 0.8, nTipX, nTipY);
+        c.stroke();
+
+        c.strokeStyle = "rgba(255, 110, 34, 0.36)";
+        c.lineWidth = 0.65;
+        c.beginPath();
+        c.moveTo(nElbowX, nElbowY); c.lineTo(nMid1X, nMid1Y);
+        c.moveTo(nElbowX, nElbowY); c.lineTo(nMid2X, nMid2Y);
+        c.stroke();
+
+        frames.push(fc);
+      }
+      return frames;
     })(),
     mdAshStreak: (() => {
       const ac = document.createElement("canvas");
@@ -1635,27 +1754,39 @@ function drawLotrAtmosphereOverlay(ctx, w, h, baseKey) {
       ctx.restore();
     });
 
-    // 3 Đại bàng phương Bắc / chim biển sải cánh chậm qua bầu trời bình minh Bạch Sơn
+    // 3 Đại bàng phương Bắc sải cánh 6-frame thực tế qua bầu trời bình minh Bạch Sơn
     ctx.save();
     ctx.globalCompositeOperation = "source-over";
     [
-      { seed: 0.14, yF: 0.21, spd: 9.2, sc: 0.54, flapSpd: 3.6, a: 0.72 },
-      { seed: 0.58, yF: 0.15, spd: 7.0, sc: 0.38, flapSpd: 4.3, a: 0.56 },
-      { seed: 0.82, yF: 0.27, spd: 6.0, sc: 0.34, flapSpd: 4.0, a: 0.48 },
+      { seed: 0.14, yF: 0.21, spd: 11.5, sc: 0.68, flapHz: 1.55, a: 0.76 },
+      { seed: 0.58, yF: 0.15, spd: 8.8,  sc: 0.48, flapHz: 1.85, a: 0.60 },
+      { seed: 0.82, yF: 0.27, spd: 7.4,  sc: 0.42, flapHz: 1.70, a: 0.50 },
     ].forEach((bd, idx) => {
-      const bx = ((bd.seed * (w + 40) + t * bd.spd) % (w + 40)) - 20;
-      const by = fy * bd.yF + Math.sin(t * 0.68 + idx * 2.1) * 5.0 * uI;
-      const flapY = 0.46 + 0.54 * Math.abs(Math.cos(t * bd.flapSpd + idx * 1.6));
-      const bw = 24 * bd.sc * uI;
-      const bh = 12 * bd.sc * uI;
+      const bx = ((bd.seed * (w + 48) + t * bd.spd) % (w + 48)) - 24;
+      const by = fy * bd.yF + Math.sin(t * 0.68 + idx * 2.1) * 5.5 * uI;
+      const fIdx = Math.floor((t * bd.flapHz + idx * 0.37) * 6) % 6;
+      const bw = 28 * bd.sc * uI;
+      const bh = 21 * bd.sc * uI;
       ctx.save();
       ctx.translate(bx, by);
-      ctx.rotate(Math.cos(t * 0.68 + idx * 2.1) * 0.07);
-      ctx.scale(1, flapY);
-      ctx.globalAlpha = bd.a * Math.sin(Math.max(0, Math.min(1, (bx + 20) / (w + 40))) * Math.PI);
-      ctx.drawImage(sp.mtBirdSprite, -bw * 0.5, -bh * 0.5, bw, bh);
+      ctx.rotate(Math.cos(t * 0.68 + idx * 2.1) * 0.08);
+      ctx.globalAlpha = bd.a * Math.sin(Math.max(0, Math.min(1, (bx + 24) / (w + 48))) * Math.PI);
+      ctx.drawImage(sp.mtBirdFrames[fIdx], -bw * 0.5, -bh * 0.5, bw, bh);
       ctx.restore();
     });
+    // 8 cánh hoa Bạch Thụ trắng bạc bay nhẹ theo gió sớm (windDir = +1)
+    for (let i = 0; i < 8; i++) {
+      const pr = ((t * (0.042 + (i % 3) * 0.011)) + i * 0.131) % 1;
+      const px0 = ((w * (0.05 + i * 0.12) + pr * w * 0.42 + Math.sin(t * 1.3 + i * 1.9) * 12) % (w + 20)) - 10;
+      const py0 = fy * 0.14 + pr * (fy * 0.82) + Math.cos(t * 1.5 + i) * 4;
+      const pSz = (5.2 + (i % 3) * 1.4) * uI;
+      ctx.save();
+      ctx.translate(px0, py0);
+      ctx.rotate(t * (0.9 + (i % 3) * 0.3) + i);
+      ctx.globalAlpha = Math.sin(pr * Math.PI) * 0.68;
+      ctx.drawImage(sp.mtBlossomPetal, -pSz * 0.5, -pSz * 0.5, pSz, pSz);
+      ctx.restore();
+    }
     ctx.restore();
 
     // Chuỗi 3 đài lửa báo hiệu Gondor (Amon Dîn -> Eilenach -> Nardol): khói bay chéo windDir = +1 + lửa lập lòe tự nhiên
@@ -1833,22 +1964,27 @@ function drawLotrAtmosphereOverlay(ctx, w, h, baseKey) {
       ctx.drawImage(sp.mdAshPlume, sx0 - sW * 0.5, sy0 - sH * 0.5, sW, sH);
     }
 
-    // 2. 2 Fellbeast (Thú bay Nazgûl) vỗ cánh tuần tra chậm giữa Mount Doom & Barad-dûr
+    // 2. 3 Fellbeast (Thú bay Nazgûl) bay tuần tra 8-frame vỗ cánh thực tế 3 tầng chiều sâu giữa Orodruin & Barad-dûr!
     [
-      { seed: 0.18, yF: 0.25, spd: 8.2, sc: 0.62, flapSpd: 3.1, a: 0.86 },
-      { seed: 0.68, yF: 0.34, spd: 6.4, sc: 0.42, flapSpd: 3.8, a: 0.68 },
+      { seed: 0.14, yF: 0.26, spd: 14.5, dir: 1,  sc: 0.72, flapHz: 1.05, a: 0.90 },
+      { seed: 0.64, yF: 0.35, spd: 11.2, dir: -1, sc: 0.52, flapHz: 1.25, a: 0.74 },
+      { seed: 0.42, yF: 0.18, spd: 8.6,  dir: 1,  sc: 0.36, flapHz: 1.40, a: 0.56 },
     ].forEach((fb, idx) => {
-      const fx0 = ((fb.seed * (w + 60) + t * fb.spd) % (w + 60)) - 30;
-      const fy0 = fy * fb.yF + Math.sin(t * 0.72 + idx * 2.4) * 6.5 * uM;
-      const flapY = 0.58 + 0.42 * Math.abs(Math.cos(t * fb.flapSpd + idx * 1.9));
-      const fw = 44 * fb.sc * uM;
-      const fh0 = 26 * fb.sc * uM;
+      const span = w + 96;
+      const rawProg = ((fb.seed + (t * fb.spd) / span) % 1 + 1) % 1;
+      const fx0 = fb.dir > 0 ? (-48 + rawProg * span) : (w + 48 - rawProg * span);
+      const glideWave = Math.sin(t * 0.62 + idx * 2.3);
+      const fy0 = fy * fb.yF + glideWave * 7.5 * uM;
+      const fIdx = Math.floor((t * fb.flapHz + idx * 0.31) * 8) % 8;
+      const pitch = Math.cos(t * 0.62 + idx * 2.3) * 0.11;
+      const fw = 68 * fb.sc * uM;
+      const fh0 = 57 * fb.sc * uM;
       ctx.save();
       ctx.translate(fx0, fy0);
-      ctx.rotate(Math.cos(t * 0.72 + idx * 2.4) * 0.09);
-      ctx.scale(1, flapY);
-      ctx.globalAlpha = fb.a * Math.sin(Math.max(0, Math.min(1, (fx0 + 30) / (w + 60))) * Math.PI);
-      ctx.drawImage(sp.mdFellbeast, -fw * 0.5, -fh0 * 0.5, fw, fh0);
+      ctx.scale(fb.dir, 1);
+      ctx.rotate(pitch);
+      ctx.globalAlpha = fb.a * Math.sin(rawProg * Math.PI);
+      ctx.drawImage(sp.mdFellbeastFrames[fIdx], -fw * 0.5, -fh0 * 0.5, fw, fh0);
       ctx.restore();
     });
     ctx.restore();
@@ -7803,4 +7939,4 @@ async function openGiftItemForm(groupId, giftId = null) {
     });
   });
 }
-/* tusach-merch-v183 */
+/* tusach-merch-v184 */

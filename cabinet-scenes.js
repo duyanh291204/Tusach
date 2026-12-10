@@ -1664,8 +1664,20 @@ function buildCabinetStaticBgUrl(themeId, stageW, stageH, surfaceId) {
       pelSun.addColorStop(1, "rgba(255, 242, 204, 0)");
       ctx.fillStyle = pelSun;
       ctx.fillRect(0, fy * 0.56, w * 0.6, fy * 0.44);
+      // Ánh sông Anduin / Osgiliath lấp lánh xa phía Đông (trái) trong sương sớm Pelennor
+      const osgG = ctx.createLinearGradient(0, fy * 0.68, w * 0.28, fy * 0.84);
+      osgG.addColorStop(0, "rgba(255, 246, 218, 0.46)");
+      osgG.addColorStop(0.55, "rgba(202, 224, 244, 0.26)");
+      osgG.addColorStop(1, "rgba(140, 176, 210, 0)");
+      ctx.strokeStyle = osgG;
+      ctx.lineWidth = 3.2 * unit;
+      ctx.beginPath();
+      ctx.moveTo(0, fy * 0.70);
+      ctx.bezierCurveTo(w * 0.09, fy * 0.72, w * 0.16, fy * 0.77, w * 0.26, fy * 0.81);
+      ctx.stroke();
+
       // Bóng rừng rậm nhỏ & đồi bậc chân thành Pelennor
-      ctx.fillStyle = "rgba(28, 44, 62, 0.36)";
+      ctx.fillStyle = "rgba(28, 44, 62, 0.40)";
       ctx.beginPath();
       ctx.moveTo(0, fy);
       ctx.quadraticCurveTo(w * 0.18, fy * 0.74, cx - citadelW * 0.44, fy * 0.86);
@@ -1676,6 +1688,17 @@ function buildCabinetStaticBgUrl(themeId, stageW, stageH, surfaceId) {
       ctx.quadraticCurveTo(w * 0.82, fy * 0.73, cx + citadelW * 0.44, fy * 0.86);
       ctx.lineTo(cx + citadelW * 0.44, fy);
       ctx.closePath(); ctx.fill();
+
+      // Con đường Đá lớn (Great Road of Gondor) uốn lượn từ cánh đồng Pelennor hướng thẳng vào Đại Cổng
+      ctx.strokeStyle = "rgba(22, 34, 52, 0.45)";
+      ctx.lineWidth = 7.0 * unit;
+      ctx.beginPath();
+      ctx.moveTo(cx - citadelW * 0.62, fy + 2);
+      ctx.quadraticCurveTo(cx - citadelW * 0.30, fy * 0.89, cx, fy + 2);
+      ctx.stroke();
+      ctx.strokeStyle = "rgba(226, 232, 238, 0.38)";
+      ctx.lineWidth = 3.2 * unit;
+      ctx.stroke();
       ctx.restore();
 
       drawLotrSoftWisps([
@@ -1712,37 +1735,50 @@ function buildCabinetStaticBgUrl(themeId, stageW, stageH, surfaceId) {
         const isFirstOuterWall = t === tierCount - 1; // Tầng 1 ngoài cùng = tường đá đen bất hoại (Canon sách!)
         const archLift = (6.5 + (1 - frac) * 4.2) * gS;
 
-        // 1. Kiến trúc nhà vòm, tháp chuông & hành lang Gondor phía sau từng vòng tường
+        // 1. Kiến trúc nhà vòm, điện sảnh, hành lang vòm & tháp chuông Gondor đa tầng phía sau từng vòng tường
         if (t >= 1) {
-          const bldgCount = Math.max(7, Math.round(tw / (14 * gS)));
+          const bldgCount = Math.max(9, Math.round(tw / (11.5 * gS)));
           for (let b = 0; b < bldgCount; b++) {
             const u = (b + 0.5) / bldgCount;
-            const bx = cx - tw * 0.455 + u * (tw * 0.91);
-            if (Math.abs(bx - cx) < 17 * gS) continue;
+            const bx = cx - tw * 0.465 + u * (tw * 0.93);
+            if (Math.abs(bx - cx) < 16.5 * gS) continue;
             const curveY = yTop + 4 - 4 * u * (1 - u) * archLift;
             const isTower = (b + t * 2) % 5 === 0;
-            const bh = (isTower ? (13 + (b % 5) * 1.8) : (6.5 + ((b * 7 + t * 5) % 8))) * gS;
-            const bw = (isTower ? 4.8 : (6.8 + ((b * 3 + t) % 4.5))) * gS;
+            const isDomeHall = !isTower && (b + t) % 3 === 0;
+            const bh = (isTower ? (14.5 + (b % 4) * 2.1) : isDomeHall ? (8.5 + (b % 3) * 1.8) : (6.8 + ((b * 7 + t * 5) % 7))) * gS;
+            const bw = (isTower ? 5.0 : isDomeHall ? 8.6 : (6.6 + ((b * 3 + t) % 4.0))) * gS;
             const isRightShade = u > 0.52;
 
-            // Khối nhà 2 mặt sáng/tối tách rõ ánh nắng bình minh
-            ctx.fillStyle = isRightShade ? "#9CB4CE" : "#FFFDF8";
-            ctx.fillRect(bx - bw * 0.5, curveY - bh, bw * 0.52, bh + 3);
-            ctx.fillStyle = isRightShade ? "#6E88A6" : "#C8D9EB";
-            ctx.fillRect(bx + bw * 0.02, curveY - bh, bw * 0.48, bh + 3);
+            // Khối nhà 2 mặt sáng/tối tách rõ ánh nắng bình minh ấm vs bóng lam
+            ctx.fillStyle = isRightShade ? "#9BB3CE" : "#FFFDF8";
+            ctx.fillRect(bx - bw * 0.5, curveY - bh, bw * 0.52, bh + 3.5);
+            ctx.fillStyle = isRightShade ? "#6A84A2" : "#C4D6E8";
+            ctx.fillRect(bx + bw * 0.02, curveY - bh, bw * 0.48, bh + 3.5);
 
-            // Mái vòm / chóp nhọn đá phiến Gondor
-            ctx.fillStyle = isRightShade ? "#496380" : "#7090B2";
-            if ((b + t) % 3 === 0 && !isTower) {
-              ctx.beginPath(); ctx.arc(bx, curveY - bh, bw * 0.52, Math.PI, 0); ctx.fill();
-              ctx.strokeStyle = "rgba(255, 252, 240, 0.45)"; ctx.lineWidth = 0.6;
-              ctx.beginPath(); ctx.arc(bx, curveY - bh, bw * 0.50, Math.PI, Math.PI * 1.48); ctx.stroke();
+            // Cửa sổ vòm nhỏ trên tháp & điện sảnh tạo cảm giác thành phố sống động
+            if (isTower || isDomeHall) {
+              ctx.fillStyle = isRightShade ? "rgba(255, 224, 146, 0.72)" : "rgba(42, 66, 96, 0.48)";
+              ctx.fillRect(bx - 0.8 * gS, curveY - bh + 2.4 * gS, 1.5 * gS, 3.2 * gS);
+            }
+
+            // Mái vòm tròn có đỉnh nhọn / mái chóp đá phiến xanh-lam Gondor
+            ctx.fillStyle = isRightShade ? "#445E7C" : "#6C8DB0";
+            if (isDomeHall) {
+              ctx.beginPath(); ctx.arc(bx, curveY - bh, bw * 0.50, Math.PI, 0); ctx.fill();
+              ctx.strokeStyle = "rgba(255, 252, 240, 0.58)"; ctx.lineWidth = 0.65;
+              ctx.beginPath(); ctx.arc(bx, curveY - bh, bw * 0.48, Math.PI, Math.PI * 1.48); ctx.stroke();
+              // Chóp nhọn nhỏ trên đỉnh mái vòm
+              ctx.beginPath(); ctx.moveTo(bx, curveY - bh - bw * 0.50); ctx.lineTo(bx, curveY - bh - bw * 0.50 - 2.6 * gS); ctx.stroke();
             } else {
+              const spireH = (isTower ? 8.2 : 4.4) * gS;
               ctx.beginPath();
               ctx.moveTo(bx - bw * 0.58, curveY - bh);
-              ctx.lineTo(bx, curveY - bh - (isTower ? 7.2 : 4.2) * gS);
+              ctx.lineTo(bx, curveY - bh - spireH);
               ctx.lineTo(bx + bw * 0.58, curveY - bh);
               ctx.closePath(); ctx.fill();
+              // Viền nắng sớm dọc cạnh trái chóp mái
+              ctx.strokeStyle = "rgba(255, 252, 242, 0.52)"; ctx.lineWidth = 0.6;
+              ctx.beginPath(); ctx.moveTo(bx - bw * 0.56, curveY - bh); ctx.lineTo(bx, curveY - bh - spireH); ctx.stroke();
             }
           }
         }
@@ -2017,18 +2053,24 @@ function buildCabinetStaticBgUrl(themeId, stageW, stageH, surfaceId) {
       const towerBaseY = topCitadelY - 3 * gS;
       const towerTopY = Math.max(15, towerBaseY - 64 * gS);
 
-      // 2 tháp phụ Sân Đài Phun Nước hai bên có trụ chống mảnh
-      [-15.5 * gS, 15.5 * gS].forEach((ox) => {
-        ctx.fillStyle = ox < 0 ? "#F6FAFE" : "#96B0CC";
-        ctx.fillRect(cx + ox - 3.2 * gS, towerBaseY - 22 * gS, 3.3 * gS, 22 * gS);
-        ctx.fillStyle = ox < 0 ? "#C4D6E8" : "#647E9C";
-        ctx.fillRect(cx + ox + 0.1 * gS, towerBaseY - 22 * gS, 3.1 * gS, 22 * gS);
-        ctx.fillStyle = ox < 0 ? "#86A4C4" : "#4A6482";
+      // 2 cặp tháp phụ & trụ chống bay Gothic ôm chân Sân Đài Phun Nước
+      [[-17.5 * gS, 24], [17.5 * gS, 24], [-11.5 * gS, 32], [11.5 * gS, 32]].forEach(([ox, h0], idx) => {
+        const bw0 = (idx < 2 ? 3.2 : 2.2) * gS;
+        ctx.fillStyle = ox < 0 ? "#F8FBFF" : "#96B0CC";
+        ctx.fillRect(cx + ox - bw0, towerBaseY - h0 * gS, bw0 * 1.05, h0 * gS);
+        ctx.fillStyle = ox < 0 ? "#C4D6E8" : "#5E7896";
+        ctx.fillRect(cx + ox + bw0 * 0.05, towerBaseY - h0 * gS, bw0 * 0.95, h0 * gS);
+        ctx.fillStyle = ox < 0 ? "#82A0C2" : "#455F7E";
         ctx.beginPath();
-        ctx.moveTo(cx + ox - 3.8 * gS, towerBaseY - 22 * gS);
-        ctx.lineTo(cx + ox, towerBaseY - 31.5 * gS);
-        ctx.lineTo(cx + ox + 3.8 * gS, towerBaseY - 22 * gS);
+        ctx.moveTo(cx + ox - bw0 * 1.2, towerBaseY - h0 * gS);
+        ctx.lineTo(cx + ox, towerBaseY - (h0 + (idx < 2 ? 9.5 : 8.0)) * gS);
+        ctx.lineTo(cx + ox + bw0 * 1.2, towerBaseY - h0 * gS);
         ctx.closePath(); ctx.fill();
+        ctx.strokeStyle = "rgba(255, 253, 245, 0.56)"; ctx.lineWidth = 0.65;
+        ctx.beginPath();
+        ctx.moveTo(cx + ox - bw0 * 1.15, towerBaseY - h0 * gS);
+        ctx.lineTo(cx + ox, towerBaseY - (h0 + (idx < 2 ? 9.5 : 8.0)) * gS);
+        ctx.stroke();
       });
 
       // Tháp Trắng Ecthelion 2 diện sáng/tối + vân đá cẩm thạch + gờ vòng đá & cửa sổ lancet bắt nắng!
@@ -2143,10 +2185,7 @@ function buildCabinetStaticBgUrl(themeId, stageW, stageH, surfaceId) {
         alpha: 0.22, targets: [-0.28, -0.06, 0.16, 0.36], raySpread: 0.24,
       });
 
-      // Bầy chim / Đại bàng phương Bắc tạo cảm giác công trình khổng lồ
-      drawSoaringBird(cx - citadelW * 0.36, fy * 0.23, 0.54, -0.14, "#2A4260", 0.72);
-      drawSoaringBird(cx - citadelW * 0.24, fy * 0.17, 0.36, -0.06, "#365476", 0.60);
-      drawSoaringBird(cx + citadelW * 0.28, fy * 0.20, 0.46, 0.12, "#2A4260", 0.66);
+      // Bầy chim / Đại bàng phương Bắc bay 6-frame sống động ở merch.js!
 
       // Sương sớm chân tường đen Pelennor
       drawLotrSoftWisps([[cx, fy * 0.96, Math.min(w * 0.55, 360), fy * 0.08, 0, 1.0]], "244,248,254", 0.40);
@@ -4067,11 +4106,8 @@ function buildCabinetStaticBgUrl(themeId, stageW, stageH, surfaceId) {
       ctx.closePath(); ctx.fill(); ctx.stroke();
 
       // =====================================================================
-      // LỚP 4C: BẦY FELLBEAST NAZGÛL 3 TẦNG CHIỀU SÂU & VÁCH ĐÁ OBSIDIAN PHỦ VÂN ĐÓNG KHUNG TIỀN CẢNH
+      // LỚP 4C: VÁCH ĐÁ OBSIDIAN PHỦ VÂN ĐÓNG KHUNG TIỀN CẢNH (Toàn bộ bầy Fellbeast bay sống động 8-frame ở merch.js!)
       // =====================================================================
-      drawFellbeast(cx + (bdX - cx) * 0.06, fy * 0.27, 0.68 * unit, -0.16, "#0B0507", "rgba(255, 148, 52, 0.66)");
-      drawFellbeast(cx - (cx - mdX) * 0.24, fy * 0.19, 0.36 * unit, 0.12, "#19090B", "rgba(255, 118, 38, 0.44)");
-      drawFellbeast(bdX - (bdX - cx) * 0.44, fy * 0.38, 0.48 * unit, -0.06, "#100608", "rgba(255, 134, 44, 0.56)");
 
       const cragW = Math.min(w * 0.135, 92);
       [true, false].forEach((isL) => {
@@ -14637,4 +14673,4 @@ if (typeof window !== "undefined" && !window._tusachCabResizeBound) {
     }, 140);
   });
 }
-/* tusach-cabinet-scenes-v183 */
+/* tusach-cabinet-scenes-v184 */
