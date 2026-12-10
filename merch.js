@@ -4161,6 +4161,344 @@ function getWizardLiveFxSprites() {
       }
       return frames;
     })(),
+    buckbeakFrames: (() => {
+      // 24-frame 3D-projected Hippogriff Buckbeak (188x140, facing RIGHT +X):
+      //   ZERO seagull vibes: massive storm-slate dappled horse hindquarters (muscular thigh, hock, black hooves & thick waving horse tail),
+      //   layered feathered silver-white eagle chest & neck-ruff hackles, swept-back Hippogriff ear-tufts, steep hooked amber eagle beak,
+      //   scaled ochre eagle forelegs with curved black talons, and broad barred dark-slate & silver raptor wings (7 slotted primaries)!
+      //   Frames 0..15: Powerful asymmetric eagle-hippogriff wingbeat; Frames 16..23: Majestic dihedral soaring glide!
+      const frames = [];
+      const proj = (x, y, z) => [x - 0.32 * z, -y + 0.25 * z];
+
+      for (let f = 0; f < 24; f++) {
+        const isGlide = f >= 16;
+        let elev, tipFlex, bend, sweep, ph;
+        if (!isGlide) {
+          const u = f / 16;
+          ph = u * Math.PI * 2;
+          if (u < 0.45) {
+            const s = u / 0.45;
+            const e = 0.5 - 0.5 * Math.cos(s * Math.PI);
+            elev = 0.74 - e * 1.32;
+            tipFlex = 0.30 * Math.sin(s * Math.PI);
+            bend = 0.05 * (1 - Math.sin(s * Math.PI));
+            sweep = -0.22 + e * 0.58;
+          } else {
+            const s = (u - 0.45) / 0.55;
+            const e = 0.5 - 0.5 * Math.cos(s * Math.PI);
+            elev = -0.58 + e * 1.32;
+            tipFlex = -0.42 * Math.sin(s * Math.PI);
+            bend = 0.36 * Math.sin(s * Math.PI);
+            sweep = 0.36 - e * 0.58;
+          }
+        } else {
+          const g = (f - 16) / 8;
+          ph = g * Math.PI * 2;
+          elev = 0.20 + 0.04 * Math.sin(ph);
+          tipFlex = 0.14 + 0.03 * Math.cos(ph);
+          bend = 0.04;
+          sweep = 0.06 + 0.025 * Math.sin(ph);
+        }
+
+        const bob = isGlide ? Math.sin(ph) * 0.7 : -Math.sin(elev) * 2.1;
+        const fc = document.createElement("canvas");
+        fc.width = 188; fc.height = 140;
+        const c = fc.getContext("2d");
+        c.translate(96, 74 + bob);
+        c.lineCap = "round"; c.lineJoin = "round";
+
+        // Soft golden morning backlight aura behind Buckbeak
+        const au = c.createRadialGradient(2, -4, 4, 2, -4, 58);
+        au.addColorStop(0, "rgba(255, 252, 224, 0.38)");
+        au.addColorStop(0.50, "rgba(255, 226, 134, 0.14)");
+        au.addColorStop(1, "rgba(246, 194, 82, 0)");
+        c.fillStyle = au;
+        c.beginPath(); c.arc(2, -4, 58, 0, Math.PI * 2); c.fill();
+
+        const drawRaptorWing = (side) => {
+          const isNear = side > 0;
+          const sh3 = [7.5, 4.5, side * 5.0];
+          const L1 = 23.0;
+          const wr3 = [
+            sh3[0] + 1.5 + sweep * 4.5,
+            sh3[1] + Math.sin(elev) * L1,
+            sh3[2] + side * Math.cos(elev) * L1,
+          ];
+          const L2 = 29.0 * (1 - bend * 0.20);
+          const oElev = elev + tipFlex;
+          const tip3 = [
+            wr3[0] - 10.5 - bend * 7.5 + sweep * 2.5,
+            wr3[1] + Math.sin(oElev) * L2,
+            wr3[2] + side * Math.cos(oElev) * L2,
+          ];
+          const rootB3 = [-13.0, 2.0, side * 4.2];
+          const midB3 = [wr3[0] - 19.5, wr3[1] - 2.2, wr3[2] * 0.86];
+
+          const [shX, shY] = proj(sh3[0], sh3[1], sh3[2]);
+          const [wrX, wrY] = proj(wr3[0], wr3[1], wr3[2]);
+          const [tipX, tipY] = proj(tip3[0], tip3[1], tip3[2]);
+          const [rbX, rbY] = proj(rootB3[0], rootB3[1], rootB3[2]);
+          const [mbX, mbY] = proj(midB3[0], midB3[1], midB3[2]);
+
+          // A. 7 Broad slotted eagle primary flight feathers (silver base -> storm grey -> dark charcoal tips!)
+          const nPrim = 7;
+          for (let i = nPrim - 1; i >= 0; i--) {
+            const u = i / (nPrim - 1);
+            const bx3 = wr3[0] - 1.5 - u * 8.5;
+            const by3 = wr3[1] - u * 1.4;
+            const bz3 = wr3[2] * (1 - u * 0.14);
+            const flen = L2 * (1.03 - u * 0.28);
+            const felev = oElev - u * 0.14 * (elev >= 0 ? 1.0 : -0.45);
+            const fx3 = wr3[0] - 10.5 - bend * 7.5 - u * 13.5 + sweep * (2.5 - u * 1.6);
+            const fy3 = wr3[1] + Math.sin(felev) * flen * (1 - u * 0.16);
+            const fz3 = wr3[2] + side * Math.cos(felev) * flen * (1 - u * 0.24);
+
+            const [pbX, pbY] = proj(bx3, by3, bz3);
+            const [pfX, pfY] = proj(fx3, fy3, fz3);
+            const dx = pfX - pbX, dy = pfY - pbY;
+            const ln = Math.hypot(dx, dy) || 1;
+            const nx = -dy / ln, ny = dx / ln;
+            const fw = (isNear ? 3.45 : 2.90) - u * 0.26;
+
+            const fg = c.createLinearGradient(pbX, pbY, pfX, pfY);
+            if (isNear) {
+              fg.addColorStop(0.0, "#D6DFE6");
+              fg.addColorStop(0.42, "#73808F");
+              fg.addColorStop(0.82, "#38424F");
+              fg.addColorStop(1.0, "#232A35");
+            } else {
+              fg.addColorStop(0.0, "#A3B0BC");
+              fg.addColorStop(0.55, "#546170");
+              fg.addColorStop(1.0, "#262E3A");
+            }
+            c.fillStyle = fg;
+            c.beginPath();
+            c.moveTo(pbX + nx * fw * 0.48, pbY + ny * fw * 0.48);
+            c.quadraticCurveTo(pbX + dx * 0.55 + nx * fw, pbY + dy * 0.55 + ny * fw, pfX, pfY);
+            c.quadraticCurveTo(pbX + dx * 0.55 - nx * fw, pbY + dy * 0.55 - ny * fw, pbX - nx * fw * 0.48, pbY - ny * fw * 0.48);
+            c.closePath();
+            c.fill();
+          }
+
+          // B. Broad dark-slate & silver raptor wing deck (heavy coverts, zero flat gull triangle!)
+          const dg = c.createLinearGradient(shX, shY, mbX, mbY);
+          if (isNear) {
+            dg.addColorStop(0.0, "#EDF1F4");
+            dg.addColorStop(0.40, "#8B98A8");
+            dg.addColorStop(1.0, "#3F4B5A");
+          } else {
+            dg.addColorStop(0.0, "#B8C3CE");
+            dg.addColorStop(0.50, "#606E7E");
+            dg.addColorStop(1.0, "#303A48");
+          }
+          c.fillStyle = dg;
+          c.beginPath();
+          c.moveTo(shX, shY);
+          c.quadraticCurveTo((shX + wrX) * 0.5 + 1.5, (shY + wrY) * 0.5 - 1.5, wrX, wrY);
+          c.quadraticCurveTo((wrX + mbX) * 0.5, (wrY + mbY) * 0.5, mbX, mbY);
+          c.quadraticCurveTo((mbX + rbX) * 0.5, (mbY + rbY) * 0.5 + 2.0, rbX, rbY);
+          c.closePath();
+          c.fill();
+
+          if (isNear) {
+            // Subtle darker raptor covert barring
+            c.strokeStyle = "rgba(32, 40, 50, 0.36)";
+            c.lineWidth = 1.0;
+            c.beginPath();
+            c.moveTo(shX - 3, shY + 2.2);
+            c.quadraticCurveTo((shX + wrX) * 0.5 - 4, (shY + wrY) * 0.5 + 3.2, (wrX + mbX) * 0.5, (wrY + mbY) * 0.5);
+            c.stroke();
+            // Warm dawn sunlight rim along leading wing edge
+            c.strokeStyle = "rgba(255, 250, 214, 0.94)";
+            c.lineWidth = 1.3;
+            c.beginPath();
+            c.moveTo(shX, shY);
+            c.quadraticCurveTo((shX + wrX) * 0.5 + 1.5, (shY + wrY) * 0.5 - 1.5, wrX, wrY);
+            c.quadraticCurveTo((wrX + tipX) * 0.5, (wrY + tipY) * 0.5 - 0.8, tipX, tipY);
+            c.stroke();
+          }
+        };
+
+        // 1. FAR WING (behind body)
+        drawRaptorWing(-1);
+
+        // 2. THICK FLOWING EQUINE HORSE TAIL (waving smoothly behind muscular rump!)
+        const tw1 = Math.sin(ph - 1.0) * 3.0;
+        const tw2 = Math.sin(ph - 2.2) * 4.6;
+        const tailG = c.createLinearGradient(-22, 2, -52, 16);
+        tailG.addColorStop(0, "#4B5664"); tailG.addColorStop(0.55, "#788594"); tailG.addColorStop(1, "#D0D9E2");
+        c.fillStyle = tailG;
+        c.beginPath();
+        c.moveTo(-23, 1.2);
+        c.bezierCurveTo(-33, 0.4 + tw1 * 0.4, -44, 6.2 + tw1, -52, 14.8 + tw2);
+        c.bezierCurveTo(-43, 13.8 + tw2 * 0.8, -38, 11.8 + tw1, -44, 18.6 + tw2);
+        c.bezierCurveTo(-35, 14.5 + tw1 * 0.8, -29, 9.8 + tw1 * 0.5, -21, 6.4);
+        c.closePath();
+        c.fill();
+
+        // 3. FAR HIND HORSE LEG + BLACK HOOF
+        const legSw = Math.sin(ph) * (1.2 ? (isGlide ? 1.2 : 2.6) : 2.6);
+        c.fillStyle = "#505C6B";
+        c.beginPath();
+        c.moveTo(-17, 4.5);
+        c.bezierCurveTo(-20, 10.6, -27, 13.6, -31 + legSw * 0.6, 18.8);
+        c.lineTo(-36 + legSw, 23.0);
+        c.lineTo(-33.0 + legSw, 24.6);
+        c.lineTo(-27.2 + legSw * 0.6, 19.8);
+        c.bezierCurveTo(-22.5, 14.6, -14.5, 11.6, -11.0, 6.2);
+        c.closePath(); c.fill();
+        c.fillStyle = "#1B1E24";
+        c.beginPath();
+        c.moveTo(-34.4 + legSw, 21.8); c.lineTo(-37.2 + legSw, 23.2);
+        c.lineTo(-34.0 + legSw, 25.1); c.lineTo(-32.0 + legSw, 23.5);
+        c.closePath(); c.fill();
+
+        // 4. FAR EAGLE FORELEG (golden-ochre scaled leg tucked under chest)
+        c.fillStyle = "#AC7B2E";
+        c.beginPath();
+        c.moveTo(11, 4.5); c.lineTo(16.2, 11.5); c.lineTo(13.6, 16.6);
+        c.lineTo(10.8, 15.6); c.lineTo(12.8, 11.2); c.lineTo(8.0, 5.5);
+        c.closePath(); c.fill();
+
+        // 5. TWO-TONE HIPPOGRIFF BODY: Muscular storm-grey dappled horse rear + proud silver-white feathered eagle front!
+        const nkY = isGlide ? -0.8 : -1.5 + Math.sin(ph + 0.5) * 1.1;
+        const bodyG = c.createLinearGradient(-25, -4, 32, 4);
+        bodyG.addColorStop(0.0, "#5B6978");
+        bodyG.addColorStop(0.46, "#8391A0");
+        bodyG.addColorStop(0.65, "#DDE5EC");
+        bodyG.addColorStop(1.0, "#FDFBF2");
+        c.fillStyle = bodyG;
+        c.beginPath();
+        c.moveTo(-24.0, 2.4);
+        c.bezierCurveTo(-26.0, -2.6, -19.5, -6.8, -10.5, -6.0);
+        c.bezierCurveTo(-3.2, -5.2, 3.5, -6.2, 9.2, -8.6);
+        c.bezierCurveTo(15.2, -11.6 + nkY * 0.5, 19.6, -17.0 + nkY, 25.6, -16.0 + nkY);
+        // Distinctive swept-back Buckbeak Hippogriff ear-tufts!
+        c.lineTo(18.0, -19.6 + nkY);
+        c.lineTo(22.4, -15.0 + nkY);
+        c.bezierCurveTo(26.6, -15.4 + nkY, 30.0, -14.2 + nkY, 32.0, -11.8 + nkY);
+        c.bezierCurveTo(30.0, -9.2 + nkY, 27.0, -8.2 + nkY, 23.6, -7.2 + nkY);
+        c.bezierCurveTo(21.6, -4.0 + nkY * 0.5, 22.0, 1.6, 18.0, 6.0);
+        c.bezierCurveTo(12.2, 9.4, 4.4, 9.0, -4.0, 8.0);
+        c.bezierCurveTo(-11.8, 7.4, -19.8, 8.4, -24.0, 2.4);
+        c.closePath();
+        c.fill();
+
+        // Layered feathered eagle neck-ruff collar separating silver eagle front from grey dappled horse barrel!
+        c.fillStyle = "rgba(244, 248, 252, 0.88)";
+        c.beginPath();
+        c.moveTo(11.5, -7.8 + nkY * 0.3);
+        c.lineTo(6.2, -4.2); c.lineTo(9.4, -1.6); c.lineTo(4.6, 1.8);
+        c.lineTo(8.8, 3.8);  c.lineTo(5.6, 7.2); c.lineTo(13.8, 6.8);
+        c.bezierCurveTo(17.2, 3.5, 18.0, -2.5, 15.5, -7.0 + nkY * 0.3);
+        c.closePath();
+        c.fill();
+
+        // Subtle dappled-grey horse flank spots (classic Buckbeak grey-dapple coat!)
+        c.fillStyle = "rgba(224, 232, 240, 0.30)";
+        [[-14, -1.5, 2.2], [-18, 2.2, 2.0], [-10, 2.6, 1.8], [-6, -1.0, 1.7]].forEach(([dx0, dy0, dr]) => {
+          c.beginPath(); c.arc(dx0, dy0, dr, 0, Math.PI * 2); c.fill();
+        });
+
+        // Heavy steep-hooked golden-amber eagle beak + fierce orange-amber raptor eye
+        c.fillStyle = "#E4A632";
+        c.strokeStyle = "#3B2810"; c.lineWidth = 0.85;
+        c.beginPath();
+        c.moveTo(29.6, -13.8 + nkY);
+        c.bezierCurveTo(35.0, -14.0 + nkY, 38.6, -11.4 + nkY, 38.0, -7.4 + nkY);
+        c.bezierCurveTo(35.2, -9.2 + nkY, 32.2, -9.2 + nkY, 29.4, -9.0 + nkY);
+        c.closePath();
+        c.fill(); c.stroke();
+        // Fierce orange-amber eye under dark eagle brow
+        c.fillStyle = "#F58E18";
+        c.beginPath(); c.arc(27.2, -12.1 + nkY, 1.48, 0, Math.PI * 2); c.fill();
+        c.fillStyle = "#160E08";
+        c.beginPath(); c.arc(27.4, -12.1 + nkY, 0.72, 0, Math.PI * 2); c.fill();
+        c.strokeStyle = "#4A525C"; c.lineWidth = 0.85;
+        c.beginPath(); c.moveTo(24.8, -13.4 + nkY); c.lineTo(29.2, -12.8 + nkY); c.stroke();
+
+        // 6. NEAR HIND HORSE LEG + CRISP HOCK + BLACK EQUINE HOOF
+        c.fillStyle = "#728090";
+        c.beginPath();
+        c.moveTo(-14.5, 4.2);
+        c.bezierCurveTo(-16.5, 11.4, -22.5, 15.0, -25.5 - legSw * 0.5, 20.8);
+        c.lineTo(-30.4 - legSw * 0.8, 26.2);
+        c.lineTo(-27.2 - legSw * 0.8, 27.8);
+        c.lineTo(-21.0 - legSw * 0.5, 21.8);
+        c.bezierCurveTo(-16.8, 16.2, -10.0, 12.2, -7.2, 5.8);
+        c.closePath(); c.fill();
+        c.fillStyle = "#171A20";
+        c.beginPath();
+        c.moveTo(-29.0 - legSw * 0.8, 24.8); c.lineTo(-31.8 - legSw * 0.8, 26.4);
+        c.lineTo(-28.6 - legSw * 0.8, 28.4); c.lineTo(-26.4 - legSw * 0.8, 26.6);
+        c.closePath(); c.fill();
+
+        // 7. NEAR EAGLE FORELEG + 3 SPREAD CURVED BLACK TALONS!
+        c.fillStyle = "#DDA23C";
+        c.beginPath();
+        c.moveTo(8.8, 5.2); c.lineTo(14.0, 13.0); c.lineTo(11.2, 18.8);
+        c.lineTo(8.2, 17.8); c.lineTo(10.5, 12.6); c.lineTo(5.6, 6.2);
+        c.closePath(); c.fill();
+        c.strokeStyle = "#1E1914"; c.lineWidth = 1.25;
+        [[15.6, 19.8], [12.0, 22.0], [7.6, 20.6]].forEach(([tx, ty]) => {
+          c.beginPath();
+          c.moveTo(10.0, 18.0);
+          c.quadraticCurveTo((10.0 + tx) * 0.5, (18.0 + ty) * 0.5 - 1.1, tx, ty);
+          c.stroke();
+        });
+
+        // 8. NEAR RAPTOR WING (foreground)
+        drawRaptorWing(+1);
+
+        // Dawn sun rim highlight across eagle crown & horse back
+        c.strokeStyle = "rgba(255, 252, 216, 0.86)";
+        c.lineWidth = 1.05;
+        c.beginPath();
+        c.moveTo(22.4, -15.0 + nkY);
+        c.quadraticCurveTo(27.2, -15.6 + nkY, 31.8, -12.0 + nkY);
+        c.stroke();
+
+        frames.push(fc);
+      }
+      return frames;
+    })(),
+    herbLeaf: (() => {
+      const lc = document.createElement("canvas");
+      lc.width = 18; lc.height = 18;
+      const c = lc.getContext("2d");
+      c.translate(9, 9);
+      c.rotate(0.35);
+      const lg = c.createLinearGradient(0, -6.5, 0, 6.5);
+      lg.addColorStop(0, "#D6EE84"); lg.addColorStop(0.55, "#74A842"); lg.addColorStop(1, "#3A6424");
+      c.fillStyle = lg;
+      c.beginPath();
+      c.moveTo(0, -6.5);
+      c.bezierCurveTo(4.0, -2.5, 4.0, 2.5, 0, 6.5);
+      c.bezierCurveTo(-4.0, 2.5, -4.0, -2.5, 0, -6.5);
+      c.closePath(); c.fill();
+      c.strokeStyle = "rgba(255, 250, 198, 0.58)"; c.lineWidth = 0.65;
+      c.beginPath(); c.moveTo(0, -5.0); c.lineTo(0, 5.5); c.stroke();
+      return lc;
+    })(),
+    dandelionSeed: (() => {
+      const dc = document.createElement("canvas");
+      dc.width = 20; dc.height = 20;
+      const c = dc.getContext("2d");
+      c.translate(10, 10);
+      const g = c.createRadialGradient(0, -2, 0.4, 0, -2, 8.5);
+      g.addColorStop(0, "rgba(255,254,238,0.88)");
+      g.addColorStop(0.55, "rgba(255,240,168,0.34)");
+      g.addColorStop(1, "rgba(255,240,168,0)");
+      c.fillStyle = g; c.beginPath(); c.arc(0, -2, 8.5, 0, Math.PI * 2); c.fill();
+      c.strokeStyle = "rgba(255,253,240,0.90)"; c.lineWidth = 0.8;
+      for (let a = -3; a <= 3; a++) {
+        const ang = -Math.PI * 0.5 + a * 0.34;
+        c.beginPath(); c.moveTo(0, 0); c.lineTo(Math.cos(ang) * 5.6, Math.sin(ang) * 5.6); c.stroke();
+      }
+      c.beginPath(); c.moveTo(0, 0); c.lineTo(0, 5.6); c.stroke();
+      c.fillStyle = "#D6B25E"; c.beginPath(); c.ellipse(0, 6.0, 0.9, 1.4, 0, 0, Math.PI * 2); c.fill();
+      return dc;
+    })(),
     causticRibbon: (() => {
       const cc = document.createElement("canvas");
       cc.width = 160; cc.height = 30;
@@ -4502,44 +4840,44 @@ function drawWizardAtmosphereOverlay(ctx, w, h, baseKey) {
     ctx.globalAlpha = 0.34 + brP * 0.28;
     ctx.drawImage(sp.emeraldGlow, brX - brSz * 0.5, brY - brSz * 0.5, brSz, brSz);
 
-    // 4B. TỬ XÀ BASILISK KHỔNG LỒ (bodyLen = 640*uS — dài gấp 2.25×, thân cuộn sóng lê-vi-a-tan vắt ngang suốt khung vòm Hồ Đen + đầu rồng rắn dữ tợn 184x136, 0 gradient trong rAF!)
+    // 4B. TỬ XÀ BASILISK KHỔNG LỒ (bodyLen = 430*uS — dài chuẩn 1.5× bản gốc, thân cuộn sóng S-curve lực lưỡng + đầu rồng rắn dữ tợn 184x136, 0 gradient trong rAF!)
     {
-      const bDur = 32.0;
-      const bTime = t + 7.7; // Mở tủ là thấy đầu Tử xà gầm gừ ngay giữa-phải vòm Hồ Đen kéo theo hàng trăm px thân giáp dài vô tận phía sau!
+      const bDur = 26.5;
+      const bTime = t + 8.6; // Mở tủ là thấy đầu Tử xà gầm gừ giữa-phải vòm Hồ Đen kéo theo 430px thân giáp cuộn sóng phía sau!
       const bPassIdx = Math.floor(bTime / bDur);
       const bp = (bTime % bDur) / bDur;
       const bDir = bPassIdx % 2 === 0 ? 1 : -1;
 
-      const bodyLen = 640 * uS; // Đại mãng xà khổng lồ: dài hơn 2× toàn bộ chiều rộng khung vòm kính!
-      const nPts = 92;
-      const bSpan = sMainHW * 2.0 + bodyLen + 130 * uS;
+      const bodyLen = 430 * uS; // Chuẩn 1.5× bản cũ (285 -> 430), vừa vắt ngang đầy khung vòm mà đuôi không lê thê quá lâu!
+      const nPts = 64;
+      const bSpan = sMainHW * 2.0 + bodyLen + 120 * uS;
       const bSpeed = bSpan / bDur;
       const headX = bDir > 0
-        ? (cx - sMainHW - 65 * uS + bp * bSpan)
-        : (cx + sMainHW + 65 * uS - bp * bSpan);
+        ? (cx - sMainHW - 60 * uS + bp * bSpan)
+        : (cx + sMainHW + 60 * uS - bp * bSpan);
       const baseY = fy * 0.61;
-      const kWave = 0.028 / uS;            // Bước sóng đại xà dài uy lực (~2.85 vòng uốn S-curve dọc 640px thân!)
+      const kWave = 0.031 / uS;            // Bước sóng đại xà uy lực (~2.15 vòng uốn S-curve dọc 430px thân!)
       const slipW = kWave * bSpeed * 0.22; // Sóng khóa theo tọa độ nước + trượt đẩy nước 22% tự nhiên
       const stepS = bodyLen / (nPts - 1);
-      const rMax = 15.0 * uS;              // Thân to bệ vệ lực lưỡng (~30-37px đường kính), giữ dày suốt 78% chiều dài rồi mới thuôn đuôi roi!
+      const rMax = 14.8 * uS;              // Thân to bệ vệ lực lưỡng (~30-36px đường kính), giữ dày suốt 76% chiều dài rồi thuôn đuôi roi!
 
-      // 1. Dựng đường xương sống đại xà 92 đốt uốn sóng mượt
+      // 1. Dựng đường xương sống đại xà 64 đốt uốn sóng mượt
       const bPts = new Array(nPts);
       for (let i = 0; i < nPts; i++) {
         const u = i / (nPts - 1); // 0 = cổ, 1 = chóp đuôi roi
         const wx = headX - bDir * (i * stepS);
-        const ampY = (6.8 + 13.8 * Math.pow(u, 0.56)) * uS;
+        const ampY = (6.6 + 13.0 * Math.pow(u, 0.58)) * uS;
         const ph = kWave * (bDir * wx) + slipW * bTime;
         const wy = baseY + Math.sin(ph) * ampY;
 
         let girth;
-        if (u < 0.05) {
-          girth = 0.86 + 0.14 * (u / 0.05);
-        } else if (u < 0.78) {
-          girth = 1.00 - 0.10 * ((u - 0.05) / 0.73);
+        if (u < 0.06) {
+          girth = 0.86 + 0.14 * (u / 0.06);
+        } else if (u < 0.76) {
+          girth = 1.00 - 0.09 * ((u - 0.06) / 0.70);
         } else {
-          const t2 = (u - 0.78) / 0.22;
-          girth = 0.90 * Math.pow(1 - t2, 1.38) + 0.04;
+          const t2 = (u - 0.76) / 0.24;
+          girth = 0.91 * Math.pow(1 - t2, 1.36) + 0.04;
         }
         bPts[i] = { x: wx, y: wy, r: rMax * girth, u };
       }
@@ -4560,11 +4898,11 @@ function drawWizardAtmosphereOverlay(ctx, w, h, baseKey) {
       ctx.save();
       ctx.globalCompositeOperation = "source-over";
 
-      // 3. 6 bong bóng nước cuộn nổi dọc các khúc thân đại xà rẽ nước qua
-      for (let wi = 0; wi < 6; wi++) {
-        const refIdx = Math.min(nPts - 4, 8 + wi * 13);
+      // 3. 5 bong bóng nước cuộn nổi dọc các khúc thân đại xà rẽ nước qua
+      for (let wi = 0; wi < 5; wi++) {
+        const refIdx = Math.min(nPts - 4, 7 + wi * 11);
         const refPt = bPts[refIdx];
-        const wp = ((t * 0.38) + wi * 0.17) % 1;
+        const wp = ((t * 0.38) + wi * 0.20) % 1;
         const wx0 = refPt.x - bDir * (wp * 24 * uS) + Math.sin(t * 2.1 + wi * 1.9) * 3.0;
         const wy0 = refPt.y - wp * (24 * uS) + Math.cos(t * 1.7 + wi) * 2.2;
         const wSz = (5.0 - wp * 2.0) * uS;
@@ -4572,16 +4910,16 @@ function drawWizardAtmosphereOverlay(ctx, w, h, baseKey) {
         ctx.drawImage(sp.bubble, wx0 - wSz * 0.5, wy0 - wSz * 0.5, wSz, wSz);
       }
 
-      // 4. Hàng gai sống lưng rồng sắc nhọn vuốt ngược dày đặc dọc sống lưng đại xà
+      // 4. Hàng gai sống lưng rồng sắc nhọn vuốt ngược dọc sống lưng đại xà
       ctx.globalAlpha = 0.92;
-      for (let i = 2; i <= nPts - 9; i += 2) {
+      for (let i = 2; i <= nPts - 8; i += 2) {
         const p0 = bPts[i], p1 = bPts[i + 1];
         const n0 = bNorms[i], n1 = bNorms[i + 1];
-        const spH = (8.6 * Math.pow(1 - p0.u, 0.66) + 1.5) * uS;
+        const spH = (8.4 * Math.pow(1 - p0.u, 0.66) + 1.5) * uS;
         const bx0 = p0.x + n0.nx * p0.r * 0.76, by0 = p0.y + n0.ny * p0.r * 0.76;
         const bx1 = p1.x + n1.nx * p1.r * 0.76, by1 = p1.y + n1.ny * p1.r * 0.76;
-        const tipX = bx0 + n0.nx * spH + n0.tx * (spH * 1.28);
-        const tipY = by0 + n0.ny * spH + n0.ty * (spH * 1.28);
+        const tipX = bx0 + n0.nx * spH + n0.tx * (spH * 1.26);
+        const tipY = by0 + n0.ny * spH + n0.ty * (spH * 1.26);
         ctx.fillStyle = "#082D20";
         ctx.beginPath();
         ctx.moveTo(bx0, by0); ctx.lineTo(tipX, tipY); ctx.lineTo(bx1, by1);
@@ -4607,15 +4945,15 @@ function drawWizardAtmosphereOverlay(ctx, w, h, baseKey) {
       };
 
       ctx.globalAlpha = 0.92;
-      fillRibbon(1.00, -1.00, "#041610"); // Bụng tối sâu tạo khối trụ 3D
-      fillRibbon(0.98, -0.52, "#0A2E21"); // Hông dưới tối
-      fillRibbon(0.96, -0.10, "#145A41"); // Thân lục bảo giáp săn chắc
-      fillRibbon(0.94,  0.34, "#2D9468"); // Sống lưng bắt ánh sáng nước
-      fillRibbon(0.91,  0.66, "#9CF6CE"); // Viền caustic sáng trên lưng
+      fillRibbon(1.00, -1.00, "#041610");
+      fillRibbon(0.98, -0.52, "#0A2E21");
+      fillRibbon(0.96, -0.10, "#145A41");
+      fillRibbon(0.94,  0.34, "#2D9468");
+      fillRibbon(0.91,  0.66, "#9CF6CE");
 
-      // 6. Hai hàng vảy giáp kim cương so le sắc nét dọc hông đại xà (0 kẻ sọc ngang kiểu sâu/giun!)
+      // 6. Hai hàng vảy giáp kim cương so le sắc nét dọc hông đại xà
       ctx.fillStyle = "rgba(162, 248, 210, 0.44)";
-      for (let i = 2; i <= nPts - 11; i++) {
+      for (let i = 2; i <= nPts - 10; i++) {
         const p0 = bPts[i], p1 = bPts[i + 1];
         const n0 = bNorms[i];
         const fRow = (i & 1) === 0 ? 0.46 : 0.10;
@@ -4635,8 +4973,8 @@ function drawWizardAtmosphereOverlay(ctx, w, h, baseKey) {
 
       // 7. Đầu Tử xà Basilisk rồng rắn dữ tợn (184x136) khớp khít cổ giáp & xoay mượt theo hướng sóng đầu!
       const hPt = bPts[0];
-      const fdx = bPts[0].x - bPts[3].x;
-      const fdy = bPts[0].y - bPts[3].y;
+      const fdx = bPts[0].x - bPts[2].x;
+      const fdy = bPts[0].y - bPts[2].y;
       const hAng = Math.max(-0.30, Math.min(0.30, Math.atan2(fdy, bDir * fdx) * 0.72));
       const hSc = 0.80 * uS;
       ctx.save();
@@ -5141,48 +5479,144 @@ function drawWizardAtmosphereOverlay(ctx, w, h, baseKey) {
     ctx.globalAlpha = 0.24 + pP * 0.16;
     ctx.drawImage(sp.silverGlow, px - 68, py - 24, 136, 48);
   } else {
+    // HUFFLEPUFF v198 ULTRA (0 gradient/shadowBlur trong rAF!):
+    //   • Mây bình minh trôi + Bằng mã Buckbeak 24-frame 3D (thân ngựa xám vằn 4 chân guốc/vuốt + đầu đại bàng có mào tai + cánh chim săn mồi xòe 7 lông) bay lượn 60fps!
+    //   • Đốm sáng Nhà kính Victorian + Sóng nắng lấp lánh dọc Suối mật ong + Lá thảo mộc 3D & Bông bồ công anh trôi trong gió sớm
+    //   • Tia nắng Volumetric + 2 Đèn lồng đồng Thảo Dược Học lập lòe ấm & Hào quang bệ trung tâm!
+    const uH = M.unit || 1;
     ctx.save();
     clipWindowArch(0.50);
     ctx.globalCompositeOperation = "source-over";
     for (let i = 0; i < 2; i++) {
       const span = archHW * 2.5;
-      const cx0 = (cx - archHW * 1.25) + (((t * (4.0 + i * 1.8) + i * span * 0.50) % span));
+      const cx0 = (cx - archHW * 1.25) + (((t * (3.8 + i * 1.7) + i * span * 0.50) % span));
       const cy0 = fy * (0.19 + i * 0.12);
       ctx.globalAlpha = 0.56;
       ctx.drawImage(sp.cloudMorning, cx0 - 92, cy0 - 36, 184, 80);
     }
 
-    // Hào quang nắng sớm thở nhẹ sau Bằng mã Buckbeak & trên mái vòm Nhà kính Victorian!
-    ctx.globalCompositeOperation = "screen";
-    const bkP = 0.5 + 0.5 * Math.sin(t * 2.2);
-    const bkX = M.hBuckbeakX || (cx - archHW * 0.18);
-    const bkY = M.hBuckbeakY || (fy * 0.34);
-    const bkSz = 62 + bkP * 18;
-    ctx.globalAlpha = 0.26 + bkP * 0.22;
-    ctx.drawImage(sp.honeyGlow, bkX - bkSz * 0.5, (bkY - 6) - bkSz * 0.5, bkSz, bkSz);
+    // 1. HERO CREATURE: BẰNG MÃ BUCKBEAK 24-FRAME 3D BAY VỖ CÁNH & LƯỢN BÌNH MINH (đổi chiều ngoài khung clip không giật lật!)
+    {
+      const passDur = 17.5;
+      const passTime = t + 6.4; // Mở tủ là thấy Buckbeak đang sải cánh oai vệ ngang bầu trời mật ong!
+      const passIdx = Math.floor(passTime / passDur);
+      const p = (passTime % passDur) / passDur;
+      const dir = passIdx % 2 === 0 ? 1 : -1;
+      const span = archHW * 2.65;
+      const bkX = dir > 0 ? (cx - span * 0.5 + p * span) : (cx + span * 0.5 - p * span);
+      const bkY = fy * 0.305 - Math.sin(p * Math.PI) * (fy * 0.048) + Math.sin(p * Math.PI * 2.6) * (fy * 0.020);
+      const dyDp = -Math.cos(p * Math.PI) * Math.PI * (fy * 0.048) + Math.cos(p * Math.PI * 2.6) * Math.PI * 2.6 * (fy * 0.020);
+      const pitch = Math.max(-0.18, Math.min(0.18, Math.atan2(dyDp, span) * 1.15));
 
+      // Nhịp bay Bằng mã: 3 sải cánh nặng uy lực (58%) -> lướt gió sải rộng kiêu hãnh (42%)
+      const phrase = (t * 0.19) % 1;
+      let fIdx;
+      if (phrase < 0.58) {
+        const beatU = ((phrase / 0.58) * 3) % 1;
+        fIdx = Math.floor(beatU * 16) % 16;
+      } else {
+        const glideU = (phrase - 0.58) / 0.42;
+        fIdx = 16 + (Math.floor(glideU * 8) % 8);
+      }
+
+      // Quầng nắng sớm & 5 đốm phấn sáng trôi nhẹ theo sải cánh Buckbeak (screen blend)
+      ctx.save();
+      ctx.globalCompositeOperation = "screen";
+      const bkAuSz = (72 + Math.sin(t * 2.1) * 12) * uH;
+      ctx.globalAlpha = 0.26;
+      ctx.drawImage(sp.honeyGlow, bkX - bkAuSz * 0.5, bkY - bkAuSz * 0.5, bkAuSz, bkAuSz);
+      for (let pi = 0; pi < 5; pi++) {
+        const pp = ((t * 0.50) + pi * 0.20) % 1;
+        const px0 = bkX - dir * (22 + pp * 40) * uH + Math.sin(t * 2.6 + pi * 1.9) * 3.0;
+        const py0 = bkY + (3 + pp * 10) * uH + Math.cos(t * 2.1 + pi) * 2.2;
+        const pSz = (6.2 - pp * 3.2) * uH;
+        ctx.globalAlpha = Math.sin(pp * Math.PI) * 0.62;
+        ctx.drawImage(sp.honeyGlow, px0 - pSz * 0.5, py0 - pSz * 0.5, pSz, pSz);
+      }
+      ctx.restore();
+
+      const bW = 104 * uH;
+      const bH = 77.4 * uH;
+      ctx.save();
+      ctx.translate(bkX, bkY);
+      ctx.scale(dir, 1);
+      ctx.rotate(pitch);
+      ctx.globalAlpha = 0.98;
+      ctx.drawImage(sp.buckbeakFrames[fIdx], -bW * 0.5, -bH * 0.5, bW, bH);
+      ctx.restore();
+    }
+
+    // 2. 5 Hạt bồ công anh & 7 lá thảo mộc xanh-vàng lật 3D bay chéo êm theo gió bình minh (windDir = +1)
+    for (let i = 0; i < 5; i++) {
+      const dp = ((t * (0.032 + (i % 3) * 0.008)) + i * 0.21) % 1;
+      const dx0 = (cx - archHW) + dp * (archHW * 2.15);
+      const dy0 = fy * (0.34 + (i % 3) * 0.19) + Math.sin(t * 1.35 + i * 2.2) * 12 * uH;
+      const dSz = (10.2 + (i % 2) * 2.8) * uH;
+      ctx.save();
+      ctx.translate(dx0, dy0);
+      ctx.rotate(Math.sin(t * 1.2 + i) * 0.28 + 0.22);
+      ctx.globalAlpha = Math.sin(dp * Math.PI) * 0.78;
+      ctx.drawImage(sp.dandelionSeed, -dSz * 0.5, -dSz * 0.5, dSz, dSz);
+      ctx.restore();
+    }
+    for (let i = 0; i < 7; i++) {
+      const lp = ((t * (0.042 + (i % 3) * 0.010)) + i * 0.143) % 1;
+      const lx0 = (cx - archHW * 0.95) + lp * (archHW * 2.05) + Math.sin(t * 1.4 + i * 1.9) * 12 * uH;
+      const ly0 = archTop + 20 + lp * (fy - archTop - 32) + Math.cos(t * 1.6 + i) * 5 * uH;
+      const lSz = (6.6 + (i % 3) * 1.8) * uH;
+      const flipY = 0.36 + 0.64 * Math.abs(Math.cos(t * (1.8 + (i % 3) * 0.5) + i * 1.4));
+      ctx.save();
+      ctx.translate(lx0, ly0);
+      ctx.rotate(t * (0.85 + (i % 3) * 0.32) + i * 1.2);
+      ctx.scale(1, flipY);
+      ctx.globalAlpha = Math.sin(lp * Math.PI) * 0.76;
+      ctx.drawImage(sp.herbLeaf, -lSz * 0.5, -lSz * 0.5, lSz, lSz);
+      ctx.restore();
+    }
+
+    // 3. Hào quang & lóe nắng trên mái vòm Nhà kính Victorian + Sóng nắng lấp lánh chạy dọc Suối mật ong!
+    ctx.globalCompositeOperation = "screen";
+    const ghP = 0.5 + 0.5 * Math.sin(t * 2.1);
     const ghX = M.hGlassX || (cx - archHW * 0.44);
-    const ghY = (M.hGlassY || fy * 0.69) - 14 * (M.unit || 1);
-    const ghSz = 44 + (1 - bkP) * 14;
-    ctx.globalAlpha = 0.26 + (1 - bkP) * 0.22;
+    const ghY = (M.hGlassY || fy * 0.69) - 16 * uH;
+    const ghSz = (52 + ghP * 16) * uH;
+    ctx.globalAlpha = 0.28 + ghP * 0.24;
     ctx.drawImage(sp.honeyGlow, ghX - ghSz * 0.5, ghY - ghSz * 0.5, ghSz, ghSz);
 
-    // Đốm nắng lấp lánh chạy dọc dòng suối mật ong trong thung lũng
-    for (let i = 0; i < 6; i++) {
-      const tw = Math.max(0, Math.sin(t * (1.8 + (i % 3) * 0.6) + i * 2.1));
-      if (tw < 0.22) continue;
-      const frac = (i + 0.4) / 6;
-      const gx = cx + Math.sin(frac * Math.PI * 2) * 10;
-      const gy = fy * 0.67 + frac * (fy * 0.25);
-      ctx.globalAlpha = tw * 0.56;
-      ctx.strokeStyle = "#FFFCE4";
-      ctx.lineWidth = 0.95;
-      ctx.beginPath(); ctx.moveTo(gx - 5.5, gy); ctx.lineTo(gx + 5.5, gy); ctx.stroke();
+    const ghGlint = Math.pow(Math.max(0, Math.sin(t * 1.75 + 0.9)), 5);
+    if (ghGlint > 0.08) {
+      const gsz = (11 + ghGlint * 9) * uH;
+      ctx.globalAlpha = ghGlint * 0.94;
+      ctx.drawImage(sp.wzGlintGold, (ghX - 7 * uH) - gsz * 0.5, (ghY - 8 * uH) - gsz * 0.5, gsz, gsz);
+    }
+
+    // Dòng suối mật ong lấp lánh + 3 đốm sao kim cương nắng sớm
+    for (let i = 0; i < 8; i++) {
+      const tw = Math.max(0, Math.sin(t * (1.9 + (i % 3) * 0.55) + i * 2.1));
+      if (tw < 0.20) continue;
+      const frac = (i + 0.35) / 8;
+      const gx = cx + Math.sin(frac * Math.PI * 2.2) * 11;
+      const gy = fy * 0.67 + frac * (fy * 0.26);
+      ctx.globalAlpha = tw * 0.62;
+      ctx.strokeStyle = "#FFFEE6";
+      ctx.lineWidth = 1.0;
+      ctx.beginPath(); ctx.moveTo(gx - 5.5 - frac * 2.5, gy); ctx.lineTo(gx + 5.5 + frac * 2.5, gy); ctx.stroke();
+    }
+    for (let s = 0; s < 3; s++) {
+      const spTw = Math.pow(Math.max(0, Math.sin(t * (1.55 + s * 0.38) + s * 2.1)), 4);
+      if (spTw < 0.08) continue;
+      const sf = 0.24 + s * 0.26;
+      const sx = cx + Math.sin(sf * Math.PI * 2.2) * 10;
+      const sy = fy * 0.67 + sf * (fy * 0.26);
+      const sSz = (7.5 + spTw * 8.0) * uH;
+      ctx.globalAlpha = spTw * 0.90;
+      ctx.drawImage(sp.wzGlintGold, sx - sSz * 0.5, sy - sSz * 0.5, sSz, sSz);
     }
     ctx.restore();
 
+    // 4. Tia nắng bình minh Volumetric quét nhẹ từ Mặt trời sớm (hSunX, hSunY)
     const sCycle = (t / 13.5) * Math.PI * 2;
-    [-0.10, 0.18].forEach((off, idx) => {
+    [-0.12, 0.16].forEach((off, idx) => {
       const pulse = 0.42 + 0.58 * Math.sin(sCycle + idx * 2.2);
       const tx = cx + archHW * off + Math.sin(sCycle * 0.5 + idx) * 16;
       const ang = Math.atan2(fy - M.hSunY, tx - M.hSunX) - Math.PI * 0.5;
@@ -5190,20 +5624,21 @@ function drawWizardAtmosphereOverlay(ctx, w, h, baseKey) {
       ctx.save();
       ctx.translate(M.hSunX, M.hSunY);
       ctx.rotate(ang);
-      ctx.globalAlpha = pulse * 0.42;
+      ctx.globalAlpha = pulse * 0.44;
       ctx.drawImage(sp.beamSun, -78, 0, 156, len);
       ctx.restore();
     });
 
+    // 5. 2 Đèn lồng đồng Thảo Dược Học lập lòe ấm & Hào quang bệ trung tâm
     [M.hLanternL, M.hLanternR].forEach(([lx, ly], idx) => {
-      const flk = 0.55 + 0.45 * Math.sin(t * 3.4 + idx * 2.2);
-      const sz = 52 + flk * 16;
-      ctx.globalAlpha = 0.36 + flk * 0.24;
+      const flk = 0.52 + 0.30 * Math.sin(t * 3.6 + idx * 2.2) + 0.18 * Math.sin(t * 8.2 + idx);
+      const sz = 54 + flk * 18;
+      ctx.globalAlpha = 0.38 + flk * 0.26;
       ctx.drawImage(sp.honeyGlow, lx - sz * 0.5, ly - sz * 0.5, sz, sz);
     });
 
-    const cpP = 0.5 + 0.5 * Math.sin(t * 2.4);
-    ctx.globalAlpha = 0.22 + cpP * 0.16;
+    const cpP = 0.5 + 0.5 * Math.sin(t * 2.2);
+    ctx.globalAlpha = 0.24 + cpP * 0.18;
     ctx.drawImage(sp.honeyGlow, px - 68, py - 24, 136, 48);
   }
   ctx.restore();
