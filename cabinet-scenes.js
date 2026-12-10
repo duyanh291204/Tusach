@@ -7382,7 +7382,7 @@ function buildCabinetStaticBgUrl(themeId, stageW, stageH, surfaceId) {
 
 
   // =========================================================================
-  // 0D. PHONG CÁCH CHIIKAWA v177 — HỆ B STORYBOOK ILLUSTRATION (PROMPT V3.1: ĐẦY ĐẶN CANON · CHUNKY PROPS >= 22px · LIỀN MẠCH!)
+  // 0D. PHONG CÁCH CHIIKAWA v178 — HỆ B STORYBOOK ILLUSTRATION (PROMPT V3.1: ĐẦY ĐẶN CANON · CHUNKY PROPS >= 22px · LIỀN MẠCH!)
   //     (CHIIKAWA · USAGI · MOMONGA · HACHIWARE)
   // =========================================================================
   if (surf === "chiikawa") {
@@ -8651,7 +8651,7 @@ function buildCabinetStaticBgUrl(themeId, stageW, stageH, surfaceId) {
         unit, spread, uSunX, uSunY, uAlleyHalf,
         uRouX, uRouY, uRouSc, uSignX, uSignY, uRamenX, uRamenY, uLanternLX, uLanternLY,
         uFeastX, uFeastY, uFeastSc, uPuddingX, uPuddingY, uCookerX, uCookerY, uChestX, uChestY,
-        uRockX, uRockY, uLanternRX, uLanternRY, uDngX, uPizzaX, uPizzaY,
+        uRockX, uRockY, uRockSc, uLanternRX, uLanternRY, uDngX, uDngSc, uPizzaX, uPizzaY,
         uPuddleX, uPuddleY, uPuddleRx, uPuddleRy,
       } = UM;
 

@@ -5518,7 +5518,7 @@ function resumeCabinetOrbitIfVisible() {
   cabinetStageW = stageEl.clientWidth || 320;
   cabinetStageH = stageEl.clientHeight || 376;
   cabinetNeedsLayout = true;
-  refreshCabinetStaticBg();
+  try { refreshCabinetStaticBg(); } catch (err) { console.error('[CabinetBG]', err); }
   syncCabinetCatSize();
   let lastTs = performance.now();
 
@@ -5627,7 +5627,7 @@ function startCabinetOrbit(stageEl, itemEls) {
   cabinetActiveSpecs = specs;
   cabinetStageW = stageEl.clientWidth || 320;
   cabinetStageH = stageEl.clientHeight || 376;
-  refreshCabinetStaticBg();
+  try { refreshCabinetStaticBg(); } catch (err) { console.error('[CabinetBG]', err); }
   layoutCabinetItems(stageEl, specs);
   cabinetNeedsLayout = false;
   resumeCabinetOrbitIfVisible();
@@ -7326,4 +7326,4 @@ async function openGiftItemForm(groupId, giftId = null) {
     });
   });
 }
-/* tusach-merch-v177 */
+/* tusach-merch-v178 */
