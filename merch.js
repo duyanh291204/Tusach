@@ -3477,6 +3477,465 @@ function getWizardLiveFxSprites() {
     cloudNight: makeCloud("rgba(38,74,128,0.44)", "rgba(12,26,56,0.26)", "rgba(240,250,255,0.98)", "174,224,255", false),
     cloudMorning: makeCloud("rgba(255,253,244,0.56)", "rgba(232,198,132,0.26)", "rgba(255,255,248,0.98)", "255,238,166", false),
     bubble: makeBubble(),
+    shootingStar: (() => {
+      const sc = document.createElement("canvas");
+      sc.width = 76; sc.height = 18;
+      const c = sc.getContext("2d");
+      const g = c.createLinearGradient(2, 9, 68, 9);
+      g.addColorStop(0, "rgba(148, 210, 255, 0)");
+      g.addColorStop(0.55, "rgba(196, 236, 255, 0.48)");
+      g.addColorStop(0.88, "rgba(244, 251, 255, 0.92)");
+      g.addColorStop(1, "rgba(255, 255, 255, 1)");
+      c.strokeStyle = g;
+      c.lineWidth = 2.0;
+      c.lineCap = "round";
+      c.beginPath(); c.moveTo(4, 9); c.lineTo(66, 9); c.stroke();
+      const hg = c.createRadialGradient(66, 9, 0.5, 66, 9, 7.5);
+      hg.addColorStop(0, "rgba(255, 255, 255, 1)");
+      hg.addColorStop(0.42, "rgba(182, 230, 255, 0.55)");
+      hg.addColorStop(1, "rgba(148, 210, 255, 0)");
+      c.fillStyle = hg;
+      c.beginPath(); c.arc(66, 9, 7.5, 0, Math.PI * 2); c.fill();
+      return sc;
+    })(),
+    stagFrames: (() => {
+      // 24-frame Cinematic Royal Silver Stag Patronus (200x160 @ 1.65x supersampled, facing RIGHT +X, hoof ground line at y = 136):
+      //   • True Scottish Red Deer Stag anatomy: single SEAMLESS unified silhouette (chest -> near foreleg -> tucked waist -> near hindleg -> croup -> arched neck -> refined deer head & ears — ZERO blunt leg-joint seams!)
+      //   • Anatomically verified 5-joint biomechanics: foreleg knee bends strictly backward under chest; hindleg hock angles cleanly backward; standing hooves locked at exact y = 0!
+      //   • Sculpted tapered 12-point Royal Lyre Antlers (near + far depth, thick coronet tapering to razor points with starlight crown tips)
+      //   • Photographic Alpha-Offset Backlit Rim Glow + translucent swirling Patronus vapor core (ZERO harsh wireframe outlines!)
+      //   • Frames 0..15: Graceful cervine rotary canter / airborne bound; Frames 16..23: Regal mid-lake Prongs stance with lifted heraldic foreleg!
+      const frames = [];
+      const W = 200, H = 160;
+      const scaleDraw = 1.65;
+
+      // Reusable offscreen scratch canvases for Alpha-Offset Backlit Rim & Mist Body (released cleanly after build!)
+      const maskC = document.createElement("canvas"); maskC.width = W; maskC.height = H;
+      const mctx = maskC.getContext("2d");
+      const rimC = document.createElement("canvas"); rimC.width = W; rimC.height = H;
+      const rctx = rimC.getContext("2d");
+      const rimU = document.createElement("canvas"); rimU.width = W; rimU.height = H;
+      const ructx = rimU.getContext("2d");
+      const bodyC = document.createElement("canvas"); bodyC.width = W; bodyC.height = H;
+      const bctx = bodyC.getContext("2d");
+
+      const legContourSides = (pts, widths) => {
+        const n = pts.length;
+        const front = [], back = [];
+        for (let i = 0; i < n; i++) {
+          const prev = pts[Math.max(0, i - 1)];
+          const next = pts[Math.min(n - 1, i + 1)];
+          const tx = next[0] - prev[0], ty = next[1] - prev[1];
+          const ln = Math.hypot(tx, ty) || 1;
+          const nx = ty / ln, ny = -tx / ln; // +X front of leg when leg goes downward (+Y)
+          const hw = widths[i] * 0.5;
+          front.push([pts[i][0] + nx * hw, pts[i][1] + ny * hw]);
+          back.push([pts[i][0] - nx * hw, pts[i][1] - ny * hw]);
+        }
+        return { front, back };
+      };
+
+      const evalForeleg = (shX, shY, u, mode) => {
+        if (mode === "stand") {
+          return [
+            [shX, shY],
+            [shX - 1.4, shY + 6.4],
+            [shX - 0.3, shY + 13.8],
+            [shX - 0.5, shY + 20.6],
+            [shX + 0.8, shY + 23.0],
+          ];
+        }
+        if (mode === "prance") {
+          const wave = Math.sin(u * Math.PI * 2);
+          return [
+            [shX, shY],
+            [shX + 1.2, shY + 5.2],
+            [shX + 8.6 + wave * 1.1, shY + 6.0 - wave * 1.0],
+            [shX + 5.4 + wave * 1.5, shY + 12.6 - wave * 1.2],
+            [shX + 4.4 + wave * 1.6, shY + 15.0 - wave * 1.3],
+          ];
+        }
+        const ph = u * Math.PI * 2;
+        const armAng = -0.20 + 0.40 * Math.cos(ph);
+        const el = [shX + Math.sin(armAng) * 6.8, shY + Math.cos(armAng) * 6.8];
+        const faAng = 0.08 + 0.56 * Math.cos(ph - 0.25);
+        const kn = [el[0] + Math.sin(faAng) * 7.6, el[1] + Math.cos(faAng) * 7.6];
+        const fold = Math.pow(Math.max(0, -Math.sin(ph - 0.15)), 1.35);
+        const canAng = faAng - 0.06 - fold * 1.16;
+        const ft = [kn[0] + Math.sin(canAng) * 6.8, kn[1] + Math.cos(canAng) * 6.8];
+        const hfAng = canAng + 0.22 - fold * 0.48;
+        const hf = [ft[0] + Math.sin(hfAng) * 2.6, ft[1] + Math.cos(hfAng) * 2.6];
+        return [[shX, shY], el, kn, ft, hf];
+      };
+
+      const evalHindleg = (hpX, hpY, u, mode) => {
+        if (mode === "stand" || mode === "prance") {
+          const breath = mode === "prance" ? Math.sin(u * Math.PI * 2) * 0.20 : 0;
+          return [
+            [hpX, hpY],
+            [hpX + 2.6, hpY + 8.0 + breath * 0.3],
+            [hpX - 3.8, hpY + 15.2 + breath * 0.2],
+            [hpX - 2.6, hpY + 23.0],
+            [hpX - 1.1, hpY + 25.5],
+          ];
+        }
+        const ph = u * Math.PI * 2;
+        const femAng = 0.22 + 0.50 * Math.cos(ph);
+        const st = [hpX + Math.sin(femAng) * 8.4, hpY + Math.cos(femAng) * 8.4];
+        const tibAng = femAng - 0.86 - 0.15 * Math.sin(ph);
+        const hk = [st[0] + Math.sin(tibAng) * 8.6, st[1] + Math.cos(tibAng) * 8.6];
+        const canAng = tibAng + 0.70 + 0.22 * Math.cos(ph - 0.5);
+        const ft = [hk[0] + Math.sin(canAng) * 7.8, hk[1] + Math.cos(canAng) * 7.8];
+        const hfAng = canAng + 0.18 - Math.max(0, -Math.cos(ph)) * 0.24;
+        const hf = [ft[0] + Math.sin(hfAng) * 2.6, ft[1] + Math.cos(hfAng) * 2.6];
+        return [[hpX, hpY], st, hk, ft, hf];
+      };
+
+      const traceTaperedBranch = (c, p0, c1, c2, p1, w0, w1) => {
+        const steps = 10;
+        const pts = [], ws = [];
+        for (let i = 0; i <= steps; i++) {
+          const t = i / steps, it = 1 - t;
+          pts.push([
+            it*it*it*p0[0] + 3*it*it*t*c1[0] + 3*it*t*t*c2[0] + t*t*t*p1[0],
+            it*it*it*p0[1] + 3*it*it*t*c1[1] + 3*it*t*t*c2[1] + t*t*t*p1[1],
+          ]);
+          ws.push(w0 * Math.pow(1 - t, 0.85) + w1 * t);
+        }
+        const lPts = [], rPts = [];
+        for (let i = 0; i <= steps; i++) {
+          const pr = pts[Math.max(0, i - 1)];
+          const nxP = pts[Math.min(steps, i + 1)];
+          const tx = nxP[0] - pr[0], ty = nxP[1] - pr[1];
+          const ln = Math.hypot(tx, ty) || 1;
+          const nx = -ty / ln, ny = tx / ln;
+          const hw = ws[i] * 0.5;
+          lPts.push([pts[i][0] + nx * hw, pts[i][1] + ny * hw]);
+          rPts.push([pts[i][0] - nx * hw, pts[i][1] - ny * hw]);
+        }
+        c.beginPath();
+        c.moveTo(lPts[0][0], lPts[0][1]);
+        for (let i = 1; i <= steps; i++) c.lineTo(lPts[i][0], lPts[i][1]);
+        c.lineTo(pts[steps][0], pts[steps][1]);
+        for (let i = steps; i >= 0; i--) c.lineTo(rPts[i][0], rPts[i][1]);
+        c.closePath();
+      };
+
+      const traceUnifiedStag = (c, forePts, hindPts, spineFlex, headPitch) => {
+        const { front: ff, back: fb } = legContourSides(forePts, [5.8, 3.9, 2.1, 1.50, 1.90]);
+        const { front: hf, back: hb } = legContourSides(hindPts, [8.4, 5.2, 2.4, 1.60, 1.95]);
+        const pollX = 19.2;
+        const pollY = -47.8 + spineFlex * 0.35;
+        const cp = Math.cos(headPitch), sp = Math.sin(headPitch);
+        const hx = (dx, dy) => pollX + dx * cp - dy * sp;
+        const hy = (dx, dy) => pollY + dx * sp + dy * cp;
+
+        c.beginPath();
+        // 1. Poll -> Forehead -> Aristocratic concave nasal bridge -> Delicate tapered deer muzzle -> Chin -> Jaw
+        c.moveTo(hx(0, 0), hy(0, 0));
+        c.bezierCurveTo(hx(3.8, -0.4), hy(3.8, -0.4), hx(6.6, 1.4), hy(6.6, 1.4), hx(11.4, 3.8), hy(11.4, 3.8));
+        c.bezierCurveTo(hx(11.8, 4.9), hy(11.8, 4.9), hx(10.6, 5.8), hy(10.6, 5.8), hx(8.8, 5.8), hy(8.8, 5.8));
+        c.bezierCurveTo(hx(6.4, 5.8), hy(6.4, 5.8), hx(4.6, 5.4), hy(4.6, 5.4), hx(2.6, 5.0), hy(2.6, 5.0));
+
+        // 2. Sweeping S-curved throat & subtle winter stag neck ruff -> Deep proud chest
+        c.bezierCurveTo(pollX + 1.4, -36.8, 19.8, -32.0, 18.8, -27.2);
+        c.bezierCurveTo(19.6, -24.8, 17.6, -21.8, 15.0, -19.8);
+
+        // 3. Seamless Near Foreleg (elbow -> knee -> fetlock -> cloven hoof -> back of leg)
+        c.bezierCurveTo(13.8, -18.8, ff[1][0] + 0.5, ff[1][1] - 1.5, ff[1][0], ff[1][1]);
+        c.bezierCurveTo(ff[1][0], (ff[1][1] + ff[2][1]) * 0.5, ff[2][0], ff[2][1] - 1.0, ff[2][0], ff[2][1]);
+        c.lineTo(ff[3][0], ff[3][1]);
+        c.lineTo(ff[4][0] + 0.8, ff[4][1]);
+        c.lineTo(fb[4][0] - 0.3, fb[4][1]);
+        c.lineTo(fb[3][0], fb[3][1]);
+        c.lineTo(fb[2][0], fb[2][1]);
+        c.bezierCurveTo(fb[1][0], (fb[2][1] + fb[1][1]) * 0.5, fb[1][0] - 0.6, fb[1][1] + 1.0, fb[1][0] - 1.2, fb[1][1] - 0.6);
+
+        // 4. Sleek athletic tucked deer waist sweeping up-back to stifle
+        const bellyY = -20.2 - spineFlex * 0.45;
+        c.bezierCurveTo(4.2, bellyY + 1.2, -3.5, bellyY - 1.0, hf[1][0] + 0.6, hf[1][1] - 1.8);
+
+        // 5. Seamless Near Hindleg (stifle -> hock -> cannon -> cloven hoof -> crisp deer hock -> muscular hamstring)
+        c.bezierCurveTo(hf[1][0], hf[1][1], (hf[1][0] + hf[2][0]) * 0.5, (hf[1][1] + hf[2][1]) * 0.5, hf[2][0], hf[2][1]);
+        c.lineTo(hf[3][0], hf[3][1]);
+        c.lineTo(hf[4][0] + 0.7, hf[4][1]);
+        c.lineTo(hb[4][0] - 0.3, hb[4][1]);
+        c.lineTo(hb[3][0], hb[3][1]);
+        c.lineTo(hb[2][0], hb[2][1]);
+        c.bezierCurveTo(hb[1][0] - 1.2, (hb[2][1] + hb[1][1]) * 0.5, hb[1][0] - 2.6, hb[1][1] - 2.2, -19.4, -27.2);
+
+        // 6. Subtle nestled teardrop deer tail -> muscular croup -> supple back hollow -> high withers
+        c.bezierCurveTo(-21.2, -27.6, -21.4, -29.2, -19.8, -30.2);
+        c.bezierCurveTo(-18.0, -32.4, -13.8, -32.8, -9.4, -31.2);
+        c.bezierCurveTo(-4.2, -29.6 - spineFlex * 0.8, 2.8, -30.4 - spineFlex * 0.5, 8.6, -33.4 - spineFlex * 0.25);
+
+        // 7. Proud arched neck crest -> alert leaf-shaped near deer ear -> poll
+        c.bezierCurveTo(12.0, -35.0, 14.2, -40.2, 16.8, -46.2);
+        c.bezierCurveTo(hx(-4.2, -1.8), hy(-4.2, -1.8), hx(-7.0, -4.8), hy(-7.0, -4.8), hx(-5.5, -6.5), hy(-5.5, -6.5));
+        c.bezierCurveTo(hx(-3.4, -6.8), hy(-3.4, -6.8), hx(-1.0, -3.5), hy(-1.0, -3.5), hx(0, 0), hy(0, 0));
+        c.closePath();
+      };
+
+      const drawRoyalAntler = (c, pollX, pollY, isNear, headPitch, twPh) => {
+        c.save();
+        c.translate(pollX + (isNear ? 1.6 : 3.2), pollY - (isNear ? 0.8 : 1.5));
+        c.rotate(headPitch * 0.85 + (isNear ? 0 : 0.14));
+        if (!isNear) c.scale(0.88, 0.92);
+
+        const branches = [
+          // Main sweeping royal lyre beam
+          [[0, 0], [-1.8, -6.5], [-7.8, -12.5], [-13.6, -19.6], 1.95, 0.35],
+          // Brow tine (sweeps forward-up over forehead)
+          [[-0.5, -2.5], [3.2, -3.2], [6.4, -5.2], [8.8, -8.0], 1.08, 0.24],
+          // Bez tine
+          [[-2.6, -6.5], [1.2, -8.8], [4.2, -11.5], [6.2, -14.6], 0.96, 0.22],
+          // Trez tine (strong mid forward curve)
+          [[-6.0, -10.8], [-2.5, -14.5], [0.6, -18.0], [2.4, -21.8], 1.08, 0.22],
+          // Royal Crown fork 1 (top cup tine)
+          [[-9.6, -15.2], [-8.0, -19.8], [-5.8, -23.2], [-4.2, -26.4], 0.96, 0.20],
+          // Royal Crown fork 2 (swept-back royal tine)
+          [[-11.8, -17.5], [-14.6, -21.2], [-15.2, -24.2], [-13.8, -27.0], 0.90, 0.20],
+        ];
+
+        // Pass 1: Soft cyan astral mist bloom
+        c.fillStyle = isNear ? "rgba(126, 210, 255, 0.30)" : "rgba(104, 186, 248, 0.16)";
+        for (let i = 0; i < branches.length; i++) {
+          const b = branches[i];
+          traceTaperedBranch(c, b[0], b[1], b[2], b[3], b[4] * 2.0, b[5] * 2.4);
+          c.fill();
+        }
+        // Pass 2: Sculpted luminous silver-white antler core
+        c.fillStyle = isNear ? "rgba(244, 252, 255, 0.94)" : "rgba(202, 236, 255, 0.56)";
+        for (let i = 0; i < branches.length; i++) {
+          const b = branches[i];
+          traceTaperedBranch(c, b[0], b[1], b[2], b[3], b[4], b[5]);
+          c.fill();
+        }
+        // Starlight sparkles clinging gently to the royal crown tips
+        if (isNear) {
+          const tips = [[-13.8, -27.0], [-4.2, -26.4], [2.4, -21.8], [8.8, -8.0]];
+          for (let ti = 0; ti < tips.length; ti++) {
+            const [tx, ty] = tips[ti];
+            const tw = 0.55 + 0.45 * Math.sin(twPh + ti * 1.7);
+            c.fillStyle = `rgba(255, 255, 255, ${(0.72 + tw * 0.28).toFixed(2)})`;
+            c.beginPath(); c.arc(tx, ty, 0.72 + tw * 0.32, 0, Math.PI * 2); c.fill();
+          }
+        }
+        c.restore();
+      };
+
+      for (let f = 0; f < 24; f++) {
+        const isPrance = f >= 16;
+        const u = isPrance ? (f - 16) / 8 : f / 16;
+        const ph = u * Math.PI * 2;
+
+        const bounceY = isPrance
+          ? Math.sin(ph) * 0.45
+          : -Math.sin(ph * 2 - 0.4) * 2.2 - 1.0;
+        const bodyPitch = isPrance
+          ? -0.022 + Math.sin(ph) * 0.012
+          : Math.cos(ph * 2 - 0.35) * 0.055;
+        const spineFlex = isPrance
+          ? 0.3 + Math.sin(ph) * 0.3
+          : Math.sin(ph * 2) * 1.45;
+        const headPitch = isPrance
+          ? -0.05 + Math.sin(ph) * 0.035
+          : -0.02 + Math.cos(ph * 2) * 0.035;
+
+        const ox = 104, oy = 136 + bounceY * scaleDraw;
+        const shX = 10.5, shY = -23.0;
+        const hpX = -14.5, hpY = -25.5;
+        const pollX = 19.2, pollY = -47.8 + spineFlex * 0.35;
+
+        const nearFore = evalForeleg(shX, shY, u, isPrance ? "prance" : "run");
+        const nearHind = evalHindleg(hpX, hpY, (u + 0.50) % 1, isPrance ? "prance" : "run");
+        const farFore = evalForeleg(shX + 1.4, shY - 0.4, (u + 0.18) % 1, isPrance ? "stand" : "run");
+        const farHind = evalHindleg(hpX + 1.6, hpY - 0.4, (u + 0.68) % 1, isPrance ? "stand" : "run");
+
+        // Step 1: Build seamless near silhouette mask
+        mctx.setTransform(1, 0, 0, 1, 0, 0);
+        mctx.clearRect(0, 0, W, H);
+        mctx.save();
+        mctx.translate(ox, oy);
+        mctx.scale(scaleDraw, scaleDraw);
+        mctx.rotate(bodyPitch);
+        traceUnifiedStag(mctx, nearFore, nearHind, spineFlex, headPitch);
+        mctx.fillStyle = "#FFFFFF";
+        mctx.fill();
+        mctx.restore();
+
+        // Step 2: Photographic Alpha-Offset Backlit Silver Rim (moon top-right -> shift mask down-left!)
+        rctx.setTransform(1, 0, 0, 1, 0, 0);
+        rctx.clearRect(0, 0, W, H);
+        rctx.globalCompositeOperation = "source-over";
+        rctx.drawImage(maskC, 0, 0);
+        rctx.globalCompositeOperation = "destination-out";
+        rctx.drawImage(maskC, -1.75, 2.05);
+
+        ructx.setTransform(1, 0, 0, 1, 0, 0);
+        ructx.clearRect(0, 0, W, H);
+        ructx.globalCompositeOperation = "source-over";
+        ructx.drawImage(maskC, 0, 0);
+        ructx.globalCompositeOperation = "destination-out";
+        ructx.drawImage(maskC, 1.15, -1.05);
+
+        // Step 3: Volumetric Ethereal Patronus Mist Core + Internal Painterly Vapor Swirls (clipped inside mask!)
+        bctx.setTransform(1, 0, 0, 1, 0, 0);
+        bctx.clearRect(0, 0, W, H);
+        bctx.globalCompositeOperation = "source-over";
+        bctx.drawImage(maskC, 0, 0);
+        bctx.globalCompositeOperation = "source-in";
+        const mistFill = bctx.createRadialGradient(ox + 22, oy - 54, 4, ox + 2, oy - 38, 72);
+        mistFill.addColorStop(0, "rgba(246, 253, 255, 0.86)");
+        mistFill.addColorStop(0.38, "rgba(182, 232, 255, 0.56)");
+        mistFill.addColorStop(0.76, "rgba(104, 178, 248, 0.28)");
+        mistFill.addColorStop(1, "rgba(74, 146, 236, 0.14)");
+        bctx.fillStyle = mistFill;
+        bctx.fillRect(0, 0, W, H);
+
+        // Internal swirling silver Patronus vapor contours & subtle muscle sculpture
+        bctx.globalCompositeOperation = "source-atop";
+        bctx.save();
+        bctx.translate(ox, oy);
+        bctx.scale(scaleDraw, scaleDraw);
+        bctx.rotate(bodyPitch);
+        bctx.lineCap = "round";
+        const vaporCurves = [
+          [[17.2, -42.5], [14.6, -35.5], [13.2, -29.0], [10.6, -22.5], 2.6, 0.28],
+          [[16.8, -25.2], [10.5, -28.0], [1.5, -25.4], [-13.5, -28.2], 3.0, 0.24],
+          [[14.2, -21.2], [5.8, -23.0], [-3.2, -21.8], [-16.8, -24.8], 2.2, 0.20],
+          [[-10.2, -30.5], [-16.2, -26.5], [-18.0, -21.5], [-15.2, -16.2], 2.0, 0.22],
+        ];
+        for (let vi = 0; vi < vaporCurves.length; vi++) {
+          const [p0, c1, c2, p1, lw, al] = vaporCurves[vi];
+          const wv = Math.sin(ph * 2 - vi * 1.1) * 0.55;
+          bctx.strokeStyle = `rgba(244, 252, 255, ${al})`;
+          bctx.lineWidth = lw;
+          bctx.beginPath();
+          bctx.moveTo(p0[0], p0[1]);
+          bctx.bezierCurveTo(c1[0], c1[1] + wv, c2[0], c2[1] - wv, p1[0], p1[1]);
+          bctx.stroke();
+        }
+        // Soft luminous star-white eye & inner ear light
+        const cp = Math.cos(headPitch), sp = Math.sin(headPitch);
+        const ex = pollX + 4.5 * cp - 1.6 * sp;
+        const ey = pollY + 4.5 * sp + 1.6 * cp;
+        const eg = bctx.createRadialGradient(ex, ey, 0.2, ex, ey, 2.8);
+        eg.addColorStop(0, "rgba(255, 255, 255, 0.98)");
+        eg.addColorStop(0.45, "rgba(182, 232, 255, 0.45)");
+        eg.addColorStop(1, "rgba(136, 206, 255, 0)");
+        bctx.fillStyle = eg;
+        bctx.beginPath(); bctx.arc(ex, ey, 2.8, 0, Math.PI * 2); bctx.fill();
+        bctx.fillStyle = "#FFFFFF";
+        bctx.beginPath(); bctx.arc(ex, ey, 0.82, 0, Math.PI * 2); bctx.fill();
+        bctx.restore();
+
+        // Step 4: Composite final supersampled Stag Patronus frame!
+        const fc = document.createElement("canvas");
+        fc.width = W; fc.height = H;
+        const c = fc.getContext("2d");
+        c.lineCap = "round"; c.lineJoin = "round";
+
+        // 4A. Wide soft astral Patronus glow behind stag
+        const aura = c.createRadialGradient(ox + 8, oy - 48, 5, ox + 4, oy - 44, 76);
+        aura.addColorStop(0, "rgba(216, 246, 255, 0.42)");
+        aura.addColorStop(0.36, "rgba(122, 200, 255, 0.19)");
+        aura.addColorStop(0.72, "rgba(68, 140, 232, 0.06)");
+        aura.addColorStop(1, "rgba(68, 140, 232, 0)");
+        c.fillStyle = aura;
+        c.beginPath(); c.arc(ox + 4, oy - 44, 76, 0, Math.PI * 2); c.fill();
+
+        // 4B. Silky ethereal mist trails peeling gently backward from ruff, chest, rump & hooves
+        c.save();
+        c.translate(ox, oy);
+        c.scale(scaleDraw, scaleDraw);
+        c.rotate(bodyPitch);
+        const mistTrails = [
+          { x0: 14, y0: -32, len: 38, amp: 2.8, lag: 0.0, w: 2.4, a: 0.22 },
+          { x0: 4,  y0: -25, len: 46, amp: 3.4, lag: 1.2, w: 3.2, a: 0.18 },
+          { x0: -12, y0: -18, len: 34, amp: 2.4, lag: 2.4, w: 2.2, a: 0.18 },
+        ];
+        for (let mi = 0; mi < mistTrails.length; mi++) {
+          const mt = mistTrails[mi];
+          const wAmp = isPrance ? mt.amp * 0.5 : mt.amp;
+          const y1 = mt.y0 + Math.sin(ph * 2 - 1.1 - mt.lag) * wAmp * 0.6;
+          const y2 = mt.y0 - 1.8 + Math.sin(ph * 2 - 2.3 - mt.lag) * wAmp;
+          const tg = c.createLinearGradient(mt.x0, mt.y0, mt.x0 - mt.len, y2);
+          tg.addColorStop(0, "rgba(214, 244, 255, 0)");
+          tg.addColorStop(0.35, `rgba(226, 248, 255, ${mt.a})`);
+          tg.addColorStop(1, "rgba(148, 212, 255, 0)");
+          c.strokeStyle = tg;
+          c.lineWidth = mt.w;
+          c.beginPath();
+          c.moveTo(mt.x0, mt.y0);
+          c.quadraticCurveTo(mt.x0 - mt.len * 0.45, y1, mt.x0 - mt.len, y2);
+          c.stroke();
+        }
+
+        // 4C. Far legs (soft translucent mist-blue fading smoothly at shoulder/hip roots) + Far Ear + Far Antler
+        const farLegPairs = [
+          [farFore, [5.4, 3.6, 1.9, 1.40, 1.75]],
+          [farHind, [7.6, 4.7, 2.2, 1.50, 1.80]],
+        ];
+        for (let li = 0; li < farLegPairs.length; li++) {
+          const [lpts, ws] = farLegPairs[li];
+          const { front: lf, back: lb } = legContourSides(lpts, ws);
+          const lg = c.createLinearGradient(lpts[0][0], lpts[0][1], lpts[4][0], lpts[4][1]);
+          lg.addColorStop(0, "rgba(126, 200, 255, 0.04)");
+          lg.addColorStop(0.32, "rgba(148, 214, 255, 0.36)");
+          lg.addColorStop(1, "rgba(224, 246, 255, 0.56)");
+          c.beginPath();
+          c.moveTo(lf[0][0], lf[0][1]);
+          for (let j = 1; j < lf.length; j++) c.lineTo(lf[j][0], lf[j][1]);
+          for (let j = lb.length - 1; j >= 0; j--) c.lineTo(lb[j][0], lb[j][1]);
+          c.closePath();
+          c.fillStyle = lg;
+          c.fill();
+        }
+
+        // Subtle Far Ear peeking just above/ahead of the near ear
+        c.fillStyle = "rgba(182, 232, 255, 0.46)";
+        c.beginPath();
+        c.moveTo(pollX + 0.5, pollY - 0.6);
+        c.bezierCurveTo(pollX - 1.6, pollY - 3.6, pollX - 3.4, pollY - 6.0, pollX - 2.0, pollY - 7.0);
+        c.bezierCurveTo(pollX - 0.2, pollY - 6.8, pollX + 1.2, pollY - 3.8, pollX + 1.8, pollY - 0.4);
+        c.closePath(); c.fill();
+
+        // Far Royal 12-Point Antler behind head
+        drawRoyalAntler(c, pollX, pollY, false, headPitch, ph);
+        c.restore();
+
+        // 4D. Ethereal Mist Body + Soft Outer Bloom Rim + Crisp Backlit Moon-Silver Rim
+        c.drawImage(bodyC, 0, 0);
+        c.save();
+        c.globalCompositeOperation = "screen";
+        c.globalAlpha = 0.42;
+        c.drawImage(rimC, -1.2, -1.2, W + 2.4, H + 2.4);
+        c.globalAlpha = 0.90;
+        c.drawImage(rimC, 0, 0);
+        c.globalAlpha = 0.34;
+        c.drawImage(rimU, 0, 0);
+        c.restore();
+
+        // 4E. Foreground Near 12-Point Royal Lyre Antler
+        c.save();
+        c.translate(ox, oy);
+        c.scale(scaleDraw, scaleDraw);
+        c.rotate(bodyPitch);
+        drawRoyalAntler(c, pollX, pollY, true, headPitch, ph);
+        c.restore();
+
+        frames.push(fc);
+      }
+
+      if (typeof releaseCanvas === "function") {
+        releaseCanvas(maskC);
+        releaseCanvas(rimC);
+        releaseCanvas(rimU);
+        releaseCanvas(bodyC);
+      }
+      return frames;
+    })(),
     fawkesFrames: (() => {
       // 24-frame 3D-projected Phoenix Fawkes (152x116):
       //   True 3/4 oblique camera projection -> trailing edge ALWAYS behind leading edge (0 self-intersection, 0 flat-line collapse!)
@@ -4593,6 +5052,11 @@ function drawWizardAtmosphereOverlay(ctx, w, h, baseKey) {
       ctx.beginPath(); ctx.moveTo(gx - 8, gy); ctx.lineTo(gx + 8, gy); ctx.stroke();
     }
   } else if (baseKey === "mid") {
+    // RAVENCLAW v194 ULTRA (0 gradient/shadowBlur trong rAF!):
+    //   • Mây đêm viền bạc trôi + Sao băng pre-rendered + Vòng Thiên Cầu Astrolabe xoay chậm với 3 hành tinh phát sáng
+    //   • Thần Hộ Mệnh Hươu Đực Ánh Bạc 24-frame (Silver Stag Patronus) phi nước đại & dừng bước kiêu hãnh trên mặt Hồ Đóng Băng!
+    //   • Phản chiếu lật trục Y thật trên mặt băng + Vòng gợn sương băng dưới vó hươu + Bụi sao phép thuật bay theo!
+    const uR = M.unit || 1;
     ctx.save();
     clipWindowArch(0.48);
     ctx.globalCompositeOperation = "source-over";
@@ -4604,23 +5068,25 @@ function drawWizardAtmosphereOverlay(ctx, w, h, baseKey) {
       ctx.drawImage(sp.cloudNight, cx0 - 90, cy0 - 36, 180, 78);
     }
 
-    // Sao băng lướt chéo bên ngoài vòm Đài Thiên Văn
+    // 1. Sao băng pre-rendered lướt chéo bên ngoài vòm Đài Thiên Văn (0 gradient trong rAF!)
     const shootT = t % 6.5;
     if (shootT < 0.85) {
       const p = shootT / 0.85;
       const sx1 = (cx - archHW * 0.52) + p * (archHW * 0.96);
       const sy1 = (archTop + 26) + p * (fy * 0.34);
-      const tailLen = 34 * Math.sin(p * Math.PI);
-      const sg = ctx.createLinearGradient(sx1 - tailLen, sy1 - tailLen * 0.42, sx1, sy1);
-      sg.addColorStop(0, "rgba(220,242,255,0)");
-      sg.addColorStop(1, "rgba(255,255,255,0.95)");
-      ctx.strokeStyle = sg;
-      ctx.lineWidth = 1.6;
-      ctx.globalAlpha = Math.sin(p * Math.PI);
-      ctx.beginPath(); ctx.moveTo(sx1 - tailLen, sy1 - tailLen * 0.42); ctx.lineTo(sx1, sy1); ctx.stroke();
+      const sAng = Math.atan2(fy * 0.34, archHW * 0.96);
+      const sW = (32 + Math.sin(p * Math.PI) * 38) * uR;
+      const sH = 14 * uR;
+      ctx.save();
+      ctx.translate(sx1, sy1);
+      ctx.rotate(sAng);
+      ctx.globalCompositeOperation = "screen";
+      ctx.globalAlpha = Math.sin(p * Math.PI) * 0.94;
+      ctx.drawImage(sp.shootingStar, -sW * 0.88, -sH * 0.5, sW, sH);
+      ctx.restore();
     }
 
-    // Vòng Thiên Cầu Astrolabe đồng cổ xoay chậm 60fps cùng 3 hành tinh phát sáng quanh quỹ đạo!
+    // 2. Vòng Thiên Cầu Astrolabe đồng cổ xoay chậm 60fps cùng 3 hành tinh phát sáng quanh quỹ đạo
     ctx.save();
     ctx.translate(cx, archTop + fy * 0.28);
     ctx.globalCompositeOperation = "screen";
@@ -4633,7 +5099,6 @@ function drawWizardAtmosphereOverlay(ctx, w, h, baseKey) {
     ctx.beginPath(); ctx.arc(0, 0, astR * 0.86, 0, Math.PI * 2); ctx.stroke();
     ctx.setLineDash([]);
     ctx.restore();
-    // 3 nút sao hành tinh quay chậm trên các vòng elip Thiên Cầu
     [
       { rx: astR * 0.96, ry: astR * 0.32, tilt: -0.22, spd: 0.28, ph: 0.4, col: "#FFE6A4", r: 1.8 },
       { rx: astR * 0.42, ry: astR * 0.96, tilt: 0.18,  spd: -0.21, ph: 2.2, col: "#C8EAFF", r: 1.5 },
@@ -4653,7 +5118,7 @@ function drawWizardAtmosphereOverlay(ctx, w, h, baseKey) {
     });
     ctx.restore();
 
-    // Đốm phản quang trăng bạc lấp lánh trên mặt hồ đóng băng
+    // 3. Đốm phản quang trăng bạc lấp lánh trên mặt hồ đóng băng
     const moonColX = M.rMoonX * 0.78 + cx * 0.22;
     for (let i = 0; i < 6; i++) {
       const tw = Math.max(0, Math.sin(t * (1.7 + (i % 3) * 0.6) + i * 2.2));
@@ -4664,6 +5129,116 @@ function drawWizardAtmosphereOverlay(ctx, w, h, baseKey) {
       ctx.strokeStyle = "#E6F6FF";
       ctx.lineWidth = 0.95;
       ctx.beginPath(); ctx.moveTo(gx - 6, gy); ctx.lineTo(gx + 6, gy); ctx.stroke();
+    }
+
+    // 4. THẦN HỘ MỆNH HƯƠU ĐỰC ÁNH BẠC 24-FRAME (ROYAL SILVER STAG PATRONUS v195) CHẠY & DỪNG BƯỚC KIÊU HÃNH TRÊN HỒ ĐÓNG BĂNG!
+    //    Chu kỳ 20s mượt mà:
+    //      • 0.00..0.33 (6.6s): Phi nước đại sang phải (+1) với đường cong tăng/giảm tốc mượt dọc mặt hồ băng
+    //      • 0.33..0.50 (3.4s): Dừng bước kiêu hãnh nhấc chân trước (Prongs heraldic stance) & xoay mình 3D mượt sang trái!
+    //      • 0.50..0.83 (6.6s): Phi nước đại sang trái (-1) dọc mặt hồ băng
+    //      • 0.83..1.00 (3.4s): Dừng bước kiêu hãnh bên hồ băng trái & xoay mình 3D mượt sang phải!
+    {
+      const cyc = (t / 20.0) % 1;
+      const spanX = archHW * 0.36;
+      let stagX, dir, turnScaleX, isPrance;
+      if (cyc < 0.33) {
+        const u = cyc / 0.33;
+        const ease = u - 0.065 * Math.sin(u * Math.PI * 2);
+        stagX = cx - spanX + ease * (spanX * 2);
+        dir = 1; turnScaleX = 1; isPrance = false;
+      } else if (cyc < 0.50) {
+        const u = (cyc - 0.33) / 0.17;
+        stagX = cx + spanX;
+        isPrance = true;
+        if (u < 0.68) {
+          dir = 1; turnScaleX = 1;
+        } else {
+          const tu = (u - 0.68) / 0.32;
+          const cVal = Math.cos(tu * Math.PI);
+          dir = cVal >= 0 ? 1 : -1;
+          turnScaleX = Math.max(0.24, Math.abs(cVal));
+        }
+      } else if (cyc < 0.83) {
+        const u = (cyc - 0.50) / 0.33;
+        const ease = u - 0.065 * Math.sin(u * Math.PI * 2);
+        stagX = cx + spanX - ease * (spanX * 2);
+        dir = -1; turnScaleX = 1; isPrance = false;
+      } else {
+        const u = (cyc - 0.83) / 0.17;
+        stagX = cx - spanX;
+        isPrance = true;
+        if (u < 0.68) {
+          dir = -1; turnScaleX = 1;
+        } else {
+          const tu = (u - 0.68) / 0.32;
+          const cVal = Math.cos(tu * Math.PI);
+          dir = cVal >= 0 ? -1 : 1;
+          turnScaleX = Math.max(0.24, Math.abs(cVal));
+        }
+      }
+
+      const stagY = M.rDoeY || (fy * 0.892);
+      // Sprite is 200x160 @ 1.65x supersampled; hoof ground line is y = 136 (offset +56 from sprite center y = 80)
+      const stagSc = Math.min(uR * 0.96, 1.16);
+      const drawUnit = stagSc / 1.65;
+      const spW = 200 * drawUnit;
+      const spH = 160 * drawUnit;
+      const hoofOffY = 56 * drawUnit;
+      const sIdx = isPrance
+        ? 16 + (Math.floor(t * 6.0) % 8)
+        : Math.floor(t * 17.0) % 16;
+      const stagFrame = sp.stagFrames[sIdx];
+
+      ctx.save();
+      ctx.globalCompositeOperation = "screen";
+
+      // 4A. Hào quang Patronus xanh bạc thở nhịp quanh thân & cặp gạc hươu
+      const pBreath = 0.5 + 0.5 * Math.sin(t * 2.1);
+      const auraSz = (92 + pBreath * 18) * stagSc;
+      ctx.globalAlpha = 0.32 + pBreath * 0.22;
+      ctx.drawImage(sp.silverGlow, stagX - auraSz * 0.5, (stagY - 28 * stagSc) - auraSz * 0.5, auraSz, auraSz);
+
+      // 4B. Vòng gợn sương băng & ánh sáng hắt dưới vó hươu trên mặt hồ đóng băng
+      for (let ri = 0; ri < 2; ri++) {
+        const rp = ((t * (isPrance ? 0.42 : 0.92)) + ri * 0.5) % 1;
+        const rx0 = stagX + dir * (4 - rp * 16) * stagSc;
+        const rRx = (6 + rp * 20) * stagSc;
+        const rRy = (1.8 + rp * 4.8) * stagSc;
+        ctx.globalAlpha = Math.sin(rp * Math.PI) * 0.44;
+        ctx.strokeStyle = "#E2F6FF";
+        ctx.lineWidth = 0.92;
+        ctx.beginPath(); ctx.ellipse(rx0, stagY + 1.0, rRx, rRy, 0, 0, Math.PI * 2); ctx.stroke();
+      }
+      ctx.globalAlpha = 0.28 + pBreath * 0.14;
+      ctx.drawImage(sp.silverGlow, stagX - 28 * stagSc, stagY - 5 * stagSc, 56 * stagSc, 13 * stagSc);
+
+      // 4C. Phản chiếu thật lật trục Y của Thần Hộ Mệnh Hươu Đực trên mặt hồ băng!
+      ctx.save();
+      ctx.translate(stagX, stagY + 1.4);
+      ctx.scale(dir * turnScaleX, -0.38);
+      ctx.globalAlpha = 0.30;
+      ctx.drawImage(stagFrame, -spW * 0.5, -spH * 0.5 - hoofOffY, spW, spH);
+      ctx.restore();
+
+      // 4D. 10 hạt bụi sao phép thuật Patronus bay lùi phía sau vó, ngực & cặp gạc hươu
+      for (let mi = 0; mi < 10; mi++) {
+        const mp = ((t * 0.54) + mi * 0.10) % 1;
+        const mx0 = stagX - dir * (8 + mp * 48) * stagSc + Math.sin(t * 2.5 + mi * 1.8) * 3.0;
+        const my0 = stagY - (6 + (mi % 5) * 9.5 + mp * 12) * stagSc + Math.cos(t * 2.1 + mi) * 2.0;
+        const mSz = (7.4 - mp * 4.0) * stagSc;
+        ctx.globalAlpha = Math.sin(mp * Math.PI) * 0.72;
+        ctx.drawImage(sp.silverGlow, mx0 - mSz * 0.5, my0 - mSz * 0.5, mSz, mSz);
+      }
+
+      // 4E. Thân chính Thần Hộ Mệnh Hươu Đực Ánh Bạc 24-frame (siêu nét 1.65x supersampled)!
+      ctx.save();
+      ctx.translate(stagX, stagY);
+      ctx.scale(dir * turnScaleX, 1);
+      ctx.globalAlpha = 0.98;
+      ctx.drawImage(stagFrame, -spW * 0.5, -spH * 0.5 - hoofOffY, spW, spH);
+      ctx.restore();
+
+      ctx.restore();
     }
     ctx.restore();
 
@@ -4679,11 +5254,6 @@ function drawWizardAtmosphereOverlay(ctx, w, h, baseKey) {
     ctx.restore();
 
     const pP = 0.5 + 0.5 * Math.sin(t * 2.1);
-    // Hào quang thở nhẹ & luồng sương bạc sống động quanh Thần Hộ Mệnh Hươu Đực (#63)
-    const patSz = 66 + pP * 18;
-    ctx.globalAlpha = 0.32 + pP * 0.30;
-    ctx.drawImage(sp.silverGlow, M.rDoeX + 4 - patSz * 0.5, (M.rDoeY - 18) - patSz * 0.5, patSz, patSz);
-
     ctx.globalAlpha = 0.24 + pP * 0.16;
     ctx.drawImage(sp.silverGlow, px - 68, py - 24, 136, 48);
   } else {
