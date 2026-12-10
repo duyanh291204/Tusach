@@ -2128,18 +2128,20 @@ function drawChiikawaAtmosphereOverlay(ctx, w, h, baseKey) {
     }
     ctx.restore();
   } else {
-    // CHIIKAWA v171 (Đợt 1 Nâng Cấp Patronus × Hogwarts): Cối Xay Gió 60fps + 3 Tia Nắng Volumetric + Quầng Cửa Sổ Hogwarts & Khúc Xạ Cầu Vồng Pierrot + Khói windDir=+1 + 10 Đốm Sóng Nước & Caustic + 8 Hoa Đào & Bụi Nắng (0 gradient/shadowBlur trong rAF!)
+    // CHIIKAWA v172 (Đợt 1 Chuẩn Tỷ Lệ Gọn · Patronus × Hogwarts): Cối Xay Gió 60fps + 3 Tia Nắng Volumetric + Quầng Cửa Sổ Hogwarts & Khúc Xạ Pierrot + Khói windDir=+1 + 10 Đốm Sóng Nước & Caustic + 8 Hoa Đào & Bụi Nắng (0 gradient/shadowBlur trong rAF!)
     const CM = typeof getChiikawaSceneMetrics === "function"
       ? getChiikawaSceneMetrics(w, h)
       : {
           unit: scLand, sunX: cx + w * 0.21, sunY: fy * 0.17, spread: Math.min(w * 0.335, fy * 0.82),
-          windmillX: w * 0.30, windmillY: fy * 0.585, windmillSc: scLand * 0.90,
+          windmillX: w * 0.30, windmillY: fy * 0.585, windmillSc: scLand * 0.88,
           winX: w * 0.78, winY: fy * 0.70, chimneyX: w * 0.85, chimneyY: fy * 0.60,
-          hotcakeX: w * 0.38, hotcakeY: fy * 0.935, hotcakeSc: scLand,
-          picnicX: w * 0.24, picnicY: fy + fh * 0.52,
-          puddleX: cx + w * 0.04, puddleY: fy + fh * 0.53, puddleRx: 78 * scLand, puddleRy: fh * 0.34,
-          pierrotX: w * 0.84, pierrotY: fy + fh * 0.58,
+          hotcakeX: w * 0.38, hotcakeY: fy * 0.935, hotcakeSc: scLand * 0.64,
+          picnicX: w * 0.24, picnicY: fy + fh * 0.56, picnicSc: scLand * 0.65,
+          puddleX: cx + w * 0.04, puddleY: fy + fh * 0.55, puddleRx: 64 * scLand, puddleRy: fh * 0.28,
+          pierrotX: w * 0.78, pierrotY: fy + fh * 0.58, pierrotSc: scLand * 0.66,
         };
+    const pSc = CM.picnicSc || (CM.unit * 0.65);
+    const prSc = CM.pierrotSc || (CM.unit * 0.66);
 
     // 1. Cánh Cối Xay Gió đồng cỏ xoay chậm 60fps (100% pre-rendered windmillSails sprite!)
     ctx.save();
@@ -2174,21 +2176,21 @@ function drawChiikawaAtmosphereOverlay(ctx, w, h, baseKey) {
     ctx.globalAlpha = 0.30 + warmBreath * 0.22;
     ctx.drawImage(sp.glowWarm, CM.winX - wSz * 0.5, CM.winY - wSz * 0.5, wSz, wSz);
 
-    // Khúc xạ pha lê Pierrot: xen kẽ ánh băng lam & ánh hồng cầu vồng + sao lóe 4 cánh trên chóp mũ!
-    const prCoolSz = (48 + pulse2 * 14) * CM.unit;
-    const prPinkSz = (38 + (1 - pulse2) * 12) * CM.unit;
-    const prCenterX = CM.pierrotX + 4.5 * CM.unit;
-    const prCenterY = CM.pierrotY - 15.0 * CM.unit;
+    // Khúc xạ pha lê Pierrot: xen kẽ ánh băng lam & ánh hồng cầu vồng + sao lóe 4 cánh khớp đúng đỉnh mũ tỷ lệ mới!
+    const prCoolSz = (44 + pulse2 * 12) * prSc;
+    const prPinkSz = (34 + (1 - pulse2) * 10) * prSc;
+    const prCenterX = CM.pierrotX + 4.5 * prSc;
+    const prCenterY = CM.pierrotY - 15.0 * prSc;
     ctx.globalAlpha = 0.28 + pulse2 * 0.22;
     ctx.drawImage(sp.glowCool, prCenterX - prCoolSz * 0.5, prCenterY - prCoolSz * 0.5, prCoolSz, prCoolSz);
     ctx.globalAlpha = 0.20 + (1 - pulse2) * 0.18;
-    ctx.drawImage(sp.glowPink, (prCenterX - 3 * CM.unit) - prPinkSz * 0.5, (prCenterY + 2 * CM.unit) - prPinkSz * 0.5, prPinkSz, prPinkSz);
+    ctx.drawImage(sp.glowPink, (prCenterX - 3 * prSc) - prPinkSz * 0.5, (prCenterY + 2 * prSc) - prPinkSz * 0.5, prPinkSz, prPinkSz);
 
     const prGlint = Math.pow(Math.max(0, Math.sin(t * 2.15 + 0.8)), 5);
     if (prGlint > 0.08) {
-      const gx0 = CM.pierrotX + 8.9 * CM.unit;
-      const gy0 = CM.pierrotY - 33.6 * CM.unit;
-      const gsz = (4.8 + prGlint * 2.2) * CM.unit;
+      const gx0 = CM.pierrotX + 8.9 * prSc;
+      const gy0 = CM.pierrotY - 33.6 * prSc;
+      const gsz = (4.6 + prGlint * 2.0) * prSc;
       ctx.globalAlpha = prGlint * 0.94;
       ctx.strokeStyle = "#FFFFFF";
       ctx.lineWidth = 1.2;
@@ -2217,16 +2219,16 @@ function drawChiikawaAtmosphereOverlay(ctx, w, h, baseKey) {
     }
     for (let i = 0; i < 2; i++) {
       const prog = ((t * 0.22) + i * 0.5) % 1;
-      const hx0 = CM.hotcakeX + (i - 0.5) * 8 * CM.unit + prog * 13 * CM.unit + Math.sin(t * 1.6 + i * 2.1) * 2.4;
-      const hy0 = (CM.hotcakeY - 32 * CM.hotcakeSc) - prog * 25 * CM.unit;
-      const hSz = (11 + prog * 15) * CM.unit;
+      const hx0 = CM.hotcakeX + (i - 0.5) * 6 * CM.hotcakeSc + prog * 11 * CM.unit + Math.sin(t * 1.6 + i * 2.1) * 2.0;
+      const hy0 = (CM.hotcakeY - 32 * CM.hotcakeSc) - prog * 22 * CM.unit;
+      const hSz = (9 + prog * 12) * CM.unit;
       ctx.globalAlpha = Math.sin(prog * Math.PI) * 0.34;
       ctx.drawImage(sp.smokePuff, hx0 - hSz * 0.5, hy0 - hSz * 0.5, hSz, hSz);
     }
     const btProg = (t * 0.27) % 1;
-    const btSz = (10 + btProg * 14) * CM.unit;
+    const btSz = (8 + btProg * 11) * CM.unit;
     ctx.globalAlpha = Math.sin(btProg * Math.PI) * 0.34;
-    ctx.drawImage(sp.smokePuff, (CM.picnicX - 16.5 * CM.unit + btProg * 9 * CM.unit) - btSz * 0.5, (CM.picnicY - 19 * CM.unit - btProg * 15 * CM.unit) - btSz * 0.5, btSz, btSz);
+    ctx.drawImage(sp.smokePuff, (CM.picnicX - 16.5 * pSc + btProg * 8 * CM.unit) - btSz * 0.5, (CM.picnicY - 19 * pSc - btProg * 13 * CM.unit) - btSz * 0.5, btSz, btSz);
     ctx.restore();
 
     // 5. 10 Đốm sóng phản quang lệch pha trên mặt Vũng Nước Sương (`fy -> h`: vàng nắng, hổ phách cửa sổ & trắng bầu trời!)

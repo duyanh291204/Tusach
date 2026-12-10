@@ -227,18 +227,18 @@ function getChiikawaSceneMetrics(w, h) {
   const isWide = w >= 540;
   const unit = Math.min(fy / 318, w / 350, 1.38);
 
-  // --- ĐỢT 1: CHIIKAWA (light) v171 — GIỮ NGUYÊN BỐ CỤC & ĐỒ CANON · ĐIÊU KHẮC MULTI-BEZIER 4 PASS CHUẨN HƯƠU PATRONUS · BÓNG 3 LỚP & PHẢN XẠ NƯỚC HOGWARTS! ---
+  // --- ĐỢT 1: CHIIKAWA (light) v172 — THU GỌN ĐỒ PROP CHUẨN TỶ LỆ HÀI HÒA VỚI NHÀ & CÂY · GIỮ TRỌN ĐIÊU KHẮC 4-PASS PATRONUS & PHẢN XẠ NƯỚC HOGWARTS! ---
   const spread = Math.min(w * 0.335, fy * 0.82);
   const sunX = cx + Math.min(w * 0.21, fy * 0.48);
   const sunY = fy * 0.17;
 
-  // Tầng xa-trung trái: Cối xay gió đồng cỏ cánh vải kem (cánh xoay 60fps từ sprite pre-render, không viền nặng)
+  // Tầng xa-trung trái: Cối xay gió đồng cỏ cánh vải kem (cánh xoay 60fps từ sprite pre-render)
   const windmillX = Math.max(46 * unit, cx - spread * 0.56);
   const windmillY = fy * 0.585;
-  const windmillSc = unit * 0.90;
+  const windmillSc = unit * 0.88;
 
   // Hero 1 (Phải): Nhà Vòm Trắng Muchau-ma Yogurt (Tập 24) cắm sâu vào đỉnh gò cỏ phải + ống khói + cửa sổ 4 ô ấm
-  const domeSc = Math.min(unit * 1.22, w / 292, 1.46);
+  const domeSc = Math.min(unit * 1.20, w / 296, 1.44);
   const domeX = Math.min(w - 52 * domeSc, cx + spread * 0.86);
   const domeY = fy * 0.775;
   const winX = domeX - 10.0 * domeSc;
@@ -251,32 +251,34 @@ function getChiikawaSceneMetrics(w, h) {
   const treeX = Math.max(16 * treeSc, cx - spread * 1.14);
   const treeBaseY = fy + 4;
 
-  // Cụm 1 (Tiền cảnh Trái dưới tán đào): Bảng Khu Lao Động 労働 + Sasumata hồng lớn + Túi Gấu Hồng (Tập 28) + Sách Cấp 5 (5級) phóng to mập tròn!
-  const boardSc = Math.min(unit * 1.06, 1.30);
-  const boardX = Math.max(48 * boardSc, cx - spread * 0.88);
-  const boardY = fy * 0.925;
+  // Cụm 1 (Tiền cảnh Trái dưới tán đào): Bảng 労働 + Sasumata hồng + Túi Gấu Hồng (Tập 28) + Sách Cấp 5 (5級) thu gọn chuẩn tỷ lệ (~62%)
+  const boardSc = Math.min(unit * 0.66, 0.84);
+  const boardX = Math.max(38 * unit, cx - spread * 0.86);
+  const boardY = fy * 0.918;
 
-  // Cụm 2 (Trung cảnh trái-giữa): Tháp Bánh Hotcake Khổng Lồ 3 tầng bơ chảy mật ong (Tập 1, phóng to mập tròn >= 36px!)
-  const hotcakeSc = Math.min(unit * 1.08, 1.32);
-  const hotcakeX = Math.min(Math.max(boardX + 54 * unit, cx - spread * 0.34), cx - 18 * unit);
+  // Cụm 2 (Trung cảnh trái-giữa): Tháp Bánh Hotcake 3 tầng bơ chảy mật ong (Tập 1) thu gọn tinh tế (~59%)
+  const hotcakeSc = Math.min(unit * 0.64, 0.82);
+  const hotcakeX = Math.min(Math.max(boardX + 42 * unit, cx - spread * 0.36), cx - 22 * unit);
   const hotcakeY = fy * 0.935;
 
-  // Mặt sàn liền mạch (fy -> h): Trái = Thềm đá ăn vặt (Butamen + Đồng hồ cát 3p + Yakult phóng to >= 22px); Giữa = Vũng nước sương phản chiếu lật trục Y; Phải = Tượng Clear Color Pierrot + Hũ Muchau-ma!
-  const picnicX = Math.max(48 * unit, cx - spread * 0.78);
-  const picnicY = fy + fh * 0.52;
-  const cPicnicHalfW = 38 * unit;
+  // Mặt sàn liền mạch (fy -> h): Trái = Thềm đá ăn vặt (Butamen · Đồng hồ cát 3p · Yakult ~65%); Giữa = Vũng nước sương thanh gọn (~75%); Phải = Pierrot pha lê & Hũ Muchau-ma (~66%, né gọn Momonga!)
+  const picnicSc = Math.min(unit * 0.65, 0.82);
+  const picnicX = Math.max(38 * unit, cx - spread * 0.78);
+  const picnicY = fy + fh * 0.56;
+  const cPicnicHalfW = 40 * picnicSc;
 
-  const pierrotX = Math.min(w - 34 * unit, cx + spread * 0.88);
+  const pierrotSc = Math.min(unit * 0.66, 0.84);
+  const pierrotX = Math.min(w - 58 * unit, cx + spread * 0.78);
   const pierrotY = fy + fh * 0.58;
-  const cPierrotHalfW = 22 * unit;
+  const cPierrotHalfW = 24 * pierrotSc;
 
-  const cPudLeftMin = picnicX + cPicnicHalfW + 8 * unit;
-  const cPudRightMax = pierrotX - cPierrotHalfW - 8 * unit;
-  const cAvailPudW = Math.max(56 * unit, cPudRightMax - cPudLeftMin);
+  const cPudLeftMin = picnicX + cPicnicHalfW + 10 * unit;
+  const cPudRightMax = pierrotX - cPierrotHalfW - 10 * unit;
+  const cAvailPudW = Math.max(52 * unit, cPudRightMax - cPudLeftMin);
   const puddleX = (cPudLeftMin + cPudRightMax) * 0.5;
-  const puddleY = fy + fh * 0.53;
-  const puddleRx = Math.min(cAvailPudW * 0.48, 102 * unit);
-  const puddleRy = fh * 0.34;
+  const puddleY = fy + fh * 0.55;
+  const puddleRx = Math.min(cAvailPudW * 0.36, 76 * unit);
+  const puddleRy = fh * 0.28;
 
   // --- ĐỢT 2: USAGI (sand) v166 — PHỐI CẢNH 1 TỤ ĐIỂM: HẺM CHỢ ẨM THỰC HOÀNG HÔN, QUÁN MÌ ROU (郎) & KHO BÁU ĐỒ ĂN HỖN LOẠN USAGI ---
   const uSunX = cx;
@@ -426,9 +428,9 @@ function getChiikawaSceneMetrics(w, h) {
     treeX, treeBaseY, treeSc,
     boardX, boardY, boardSc,
     hotcakeX, hotcakeY, hotcakeSc,
-    picnicX, picnicY,
+    picnicX, picnicY, picnicSc,
     puddleX, puddleY, puddleRx, puddleRy,
-    pierrotX, pierrotY,
+    pierrotX, pierrotY, pierrotSc,
     uSunX, uSunY, uAlleyHalf,
     uRouX, uRouY, uRouSc, uSignX, uSignY, uRamenX, uRamenY, uLanternLX, uLanternLY,
     uFeastX, uFeastY, uFeastSc, uPuddingX, uPuddingY, uCookerX, uCookerY, uChestX, uChestY, uRockX, uRockY,
@@ -10119,7 +10121,7 @@ function buildCabinetStaticBgUrl(themeId, stageW, stageH, surfaceId) {
       if (typeof releaseCanvas === "function") releaseCanvas(mGrain);
     } else {
       // =====================================================================
-      // 1. CHIIKAWA (light) v171 — ĐỢT 1 NÂNG CẤP TOÀN DIỆN (GIỮ NGUYÊN 100% BỐ CỤC & ĐỒ CANON!)
+      // 1. CHIIKAWA (light) v172 — ĐỢT 1 CHUẨN TỶ LỆ NHỎ XINH · ĐIÊU KHẮC 4-PASS PATRONUS & PHẢN XẠ NƯỚC HOGWARTS!
       //    • Áp dụng kỹ thuật dựng hình 4-Pass chuẩn Hươu Patronus:
       //      Pass 1: Chuỗi Bézier mượt liên tục & Tapered Spline ·
       //      Pass 2: Shading đa tầng trong clip() có Terminator Saturation Shift + Bounce Light + Clipped Micro-Texture ·
@@ -10137,9 +10139,9 @@ function buildCabinetStaticBgUrl(themeId, stageW, stageH, surfaceId) {
         treeX, treeBaseY, treeSc,
         boardX, boardY, boardSc,
         hotcakeX, hotcakeY, hotcakeSc,
-        picnicX, picnicY,
+        picnicX, picnicY, picnicSc,
         puddleX, puddleY, puddleRx, puddleRy,
-        pierrotX, pierrotY,
+        pierrotX, pierrotY, pierrotSc,
       } = CM;
 
       let cSeed = 0x43483137;
@@ -11365,10 +11367,10 @@ function buildCabinetStaticBgUrl(themeId, stageW, stageH, surfaceId) {
         traceMorningPuddle();
       }, 2.4, 0.85, "rgba(196, 240, 255, 0.24)", "rgba(255, 254, 244, 0.66)");
 
-      // 5B. THỀM ĐÁ ĂN VẶT BÊN TRÁI (`picnicX, picnicY`): BUTAMEN + ĐỒNG HỒ CÁT 3 PHÚT + YAKULT (4-PASS PATRONUS!)
+      // 5B. THỀM ĐÁ ĂN VẶT BÊN TRÁI (`picnicX, picnicY`): BUTAMEN + ĐỒNG HỒ CÁT 3 PHÚT + YAKULT (4-PASS PATRONUS · TỶ LỆ GỌN!)
       ctx.save();
       ctx.translate(picnicX, picnicY);
-      ctx.scale(unit, unit);
+      ctx.scale(picnicSc, picnicSc);
 
       // Phiến đá sông dẹt tự nhiên có Clipped Mineral Veins, Contact AO sâu & Caustic mép phải hướng ra nước!
       drawMeadowShadow3(0, 6.2, 41, 12.2, -10, "moss");
@@ -11526,10 +11528,10 @@ function buildCabinetStaticBgUrl(themeId, stageW, stageH, surfaceId) {
       ctx.restore();
       ctx.restore();
 
-      // 5C. GÓC PHẢI SÀN (`pierrotX, pierrotY`): TƯỢNG CLEAR COLOR PIERROT PHA LÊ CHUẨN HƯƠU PATRONUS (Tập 160) & HŨ MUCHAU-MA!
+      // 5C. GÓC PHẢI SÀN (`pierrotX, pierrotY`): TƯỢNG CLEAR COLOR PIERROT PHA LÊ CHUẨN HƯƠU PATRONUS (Tập 160) & HŨ MUCHAU-MA (TỶ LỆ GỌN!)
       ctx.save();
       ctx.translate(pierrotX, pierrotY);
-      ctx.scale(unit, unit);
+      ctx.scale(pierrotSc, pierrotSc);
 
       // 1. TƯỢNG CLEAR COLOR PIERROT PHA LÊ TRONG SUỐT (SHOWPIECE CHUẨN KỸ THUẬT HƯƠU PATRONUS: BÓNG KHÚC XẠ CẦU VỒNG + MẶT CẮT PHA LÊ + VIỀN SÁNG 2 LỚP SCREEN!)
       ctx.save();
