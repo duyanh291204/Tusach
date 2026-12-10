@@ -1587,6 +1587,111 @@ function getChiikawaLiveFxSprites() {
       pctx.fill();
       return pc;
     })(),
+    petalSoft: (() => {
+      const pc = document.createElement("canvas");
+      pc.width = 20; pc.height = 20;
+      const pctx = pc.getContext("2d");
+      pctx.translate(10, 10);
+      pctx.rotate(-0.28);
+      const pg = pctx.createLinearGradient(0, -7, 0, 7);
+      pg.addColorStop(0, "#FFFFFF");
+      pg.addColorStop(0.58, "#FFE2EC");
+      pg.addColorStop(1, "#F8AFC8");
+      pctx.fillStyle = pg;
+      pctx.beginPath();
+      pctx.moveTo(0, -6.6);
+      pctx.bezierCurveTo(4.6, -3.2, 4.2, 3.4, 0, 6.6);
+      pctx.bezierCurveTo(-4.2, 3.4, -4.6, -3.2, 0, -6.6);
+      pctx.closePath();
+      pctx.fill();
+      return pc;
+    })(),
+    blossom5: (() => {
+      const bc = document.createElement("canvas");
+      bc.width = 28; bc.height = 28;
+      const b = bc.getContext("2d");
+      b.translate(14, 14);
+      const halo = b.createRadialGradient(0, 0, 2, 0, 0, 13);
+      halo.addColorStop(0, "rgba(255,232,242,0.58)");
+      halo.addColorStop(1, "rgba(255,212,230,0)");
+      b.fillStyle = halo; b.beginPath(); b.arc(0, 0, 13, 0, Math.PI * 2); b.fill();
+      for (let k = 0; k < 5; k++) {
+        b.save();
+        b.rotate((k * Math.PI * 2) / 5);
+        const pg = b.createLinearGradient(0, -10, 0, -1);
+        pg.addColorStop(0, "#FFF9FB");
+        pg.addColorStop(0.55, "#FFC4D8");
+        pg.addColorStop(1, "#F28CB0");
+        b.fillStyle = pg;
+        b.beginPath();
+        b.moveTo(0, -1.2);
+        b.bezierCurveTo(3.8, -3.6, 3.8, -8.8, 0.9, -9.8);
+        b.lineTo(0, -8.2);
+        b.lineTo(-0.9, -9.8);
+        b.bezierCurveTo(-3.8, -8.8, -3.8, -3.6, 0, -1.2);
+        b.closePath();
+        b.fill();
+        b.restore();
+      }
+      b.fillStyle = "#FFE074";
+      b.beginPath(); b.arc(0, 0, 2.2, 0, Math.PI * 2); b.fill();
+      return bc;
+    })(),
+    sparkleGold4: (() => {
+      const sc = document.createElement("canvas");
+      sc.width = 28; sc.height = 28;
+      const c = sc.getContext("2d");
+      c.translate(14, 14);
+      const g = c.createRadialGradient(0, 0, 0.5, 0, 0, 13);
+      g.addColorStop(0, "rgba(255,255,248,0.96)");
+      g.addColorStop(0.28, "rgba(255,240,164,0.62)");
+      g.addColorStop(0.65, "rgba(255,214,96,0.18)");
+      g.addColorStop(1, "rgba(255,214,96,0)");
+      c.fillStyle = g; c.beginPath(); c.arc(0, 0, 13, 0, Math.PI * 2); c.fill();
+      c.fillStyle = "#FFFFFF";
+      c.beginPath();
+      c.moveTo(0, -11.5); c.quadraticCurveTo(1.2, -1.2, 11.5, 0);
+      c.quadraticCurveTo(1.2, 1.2, 0, 11.5); c.quadraticCurveTo(-1.2, 1.2, -11.5, 0);
+      c.quadraticCurveTo(-1.2, -1.2, 0, -11.5); c.closePath(); c.fill();
+      return sc;
+    })(),
+    sparklePink4: (() => {
+      const sc = document.createElement("canvas");
+      sc.width = 28; sc.height = 28;
+      const c = sc.getContext("2d");
+      c.translate(14, 14);
+      const g = c.createRadialGradient(0, 0, 0.5, 0, 0, 13);
+      g.addColorStop(0, "rgba(255,254,255,0.96)");
+      g.addColorStop(0.32, "rgba(255,194,220,0.62)");
+      g.addColorStop(0.68, "rgba(255,156,198,0.18)");
+      g.addColorStop(1, "rgba(255,156,198,0)");
+      c.fillStyle = g; c.beginPath(); c.arc(0, 0, 13, 0, Math.PI * 2); c.fill();
+      c.fillStyle = "#FFF8FB";
+      c.beginPath();
+      c.moveTo(0, -10.5); c.quadraticCurveTo(1.1, -1.1, 10.5, 0);
+      c.quadraticCurveTo(1.1, 1.1, 0, 10.5); c.quadraticCurveTo(-1.1, 1.1, -10.5, 0);
+      c.quadraticCurveTo(-1.1, -1.1, 0, -10.5); c.closePath(); c.fill();
+      return sc;
+    })(),
+    dandelionFluff: (() => {
+      const dc = document.createElement("canvas");
+      dc.width = 22; dc.height = 22;
+      const d = dc.getContext("2d");
+      d.translate(11, 11);
+      const g = d.createRadialGradient(0, -2, 0.5, 0, -2, 9);
+      g.addColorStop(0, "rgba(255,255,252,0.86)");
+      g.addColorStop(0.55, "rgba(255,252,238,0.32)");
+      g.addColorStop(1, "rgba(255,252,238,0)");
+      d.fillStyle = g; d.beginPath(); d.arc(0, -2, 9, 0, Math.PI * 2); d.fill();
+      d.strokeStyle = "rgba(255,254,248,0.88)"; d.lineWidth = 0.85;
+      for (let a = -3; a <= 3; a++) {
+        const ang = -Math.PI * 0.5 + a * 0.32;
+        d.beginPath(); d.moveTo(0, 0); d.lineTo(Math.cos(ang) * 6.0, Math.sin(ang) * 6.0); d.stroke();
+      }
+      d.beginPath(); d.moveTo(0, 0); d.lineTo(0, 6.2); d.stroke();
+      d.fillStyle = "#E6D2A2"; d.beginPath(); d.ellipse(0, 6.6, 1.0, 1.6, 0, 0, Math.PI * 2); d.fill();
+      return dc;
+    })(),
     ufoDrone: (() => {
       const uc = document.createElement("canvas");
       uc.width = 48; uc.height = 44;
@@ -2128,7 +2233,7 @@ function drawChiikawaAtmosphereOverlay(ctx, w, h, baseKey) {
     }
     ctx.restore();
   } else {
-    // CHIIKAWA v173 (Khung Cảnh Đồng Quê Ghibli · Cối Xay Gió Thoáng 100% · Hồ Nước Trong Xanh): 60fps nhẹ mượt (0 gradient/shadowBlur trong rAF!)
+    // CHIIKAWA v174 (Cảnh Xa Sống Động · Hồ Nước To Trong Vắt · Mưa Hoa Đào 3D · Sao Lấp Lánh 4 Cánh & Bướm Đồng Cỏ 60fps — 0 gradient/shadowBlur trong rAF!)
     const CM = typeof getChiikawaSceneMetrics === "function"
       ? getChiikawaSceneMetrics(w, h)
       : {
@@ -2136,14 +2241,14 @@ function drawChiikawaAtmosphereOverlay(ctx, w, h, baseKey) {
           windmillX: cx + w * 0.02, windmillY: fy * 0.555, windmillSc: scLand * 0.64,
           winX: w * 0.78, winY: fy * 0.70, chimneyX: w * 0.85, chimneyY: fy * 0.60,
           hotcakeX: w * 0.38, hotcakeY: fy * 0.935, hotcakeSc: scLand * 0.64,
-          picnicX: w * 0.24, picnicY: fy + fh * 0.56, picnicSc: scLand * 0.65,
-          puddleX: cx + w * 0.04, puddleY: fy + fh * 0.55, puddleRx: 64 * scLand, puddleRy: fh * 0.27,
-          pierrotX: w * 0.78, pierrotY: fy + fh * 0.58, pierrotSc: scLand * 0.66,
+          picnicX: w * 0.22, picnicY: fy + fh * 0.58, picnicSc: scLand * 0.65,
+          puddleX: cx, puddleY: fy + fh * 0.43, puddleRx: 92 * scLand, puddleRy: fh * 0.44,
+          pierrotX: w * 0.80, pierrotY: fy + fh * 0.60, pierrotSc: scLand * 0.66,
         };
     const pSc = CM.picnicSc || (CM.unit * 0.65);
     const prSc = CM.pierrotSc || (CM.unit * 0.66);
 
-    // 1. Cánh Cối Xay Gió đồng cỏ xoay chậm 60fps (đứng gọn ở khoảng trời thoáng giữa cây đào & nhà vòm -> 0% đè cây!)
+    // 1. Cánh Cối Xay Gió đồng cỏ xoay chậm 60fps (thoáng 100% giữa cây đào & nhà vòm!)
     ctx.save();
     ctx.globalCompositeOperation = "source-over";
     const wmHubX = CM.windmillX;
@@ -2155,7 +2260,7 @@ function drawChiikawaAtmosphereOverlay(ctx, w, h, baseKey) {
     ctx.drawImage(sp.windmillSails, -wmSz * 0.5, -wmSz * 0.5, wmSz, wmSz);
     ctx.restore();
 
-    // 2. 3 Tia nắng bình minh Volumetric (4-edge feathered) thở & quét góc nhẹ từ (sunX, sunY)
+    // 2. 3 Tia nắng bình minh Volumetric thở & quét góc nhẹ từ (sunX, sunY)
     [-0.44, -0.18, 0.04].forEach((off, idx) => {
       const pRay = 0.44 + 0.56 * Math.sin(rayCycle + idx * 2.1);
       const tx = cx + CM.spread * off * 1.38 + Math.sin(rayCycle * 0.48 + idx) * 14;
@@ -2170,13 +2275,12 @@ function drawChiikawaAtmosphereOverlay(ctx, w, h, baseKey) {
       ctx.restore();
     });
 
-    // 3. Nhịp thở ấm hữu cơ (tổng sóng lệch tần vô tỷ) cho Cửa Sổ 4 Ô Nhà Vòm (chuẩn Hogwarts!) + Khúc Xạ Cầu Vồng 2 Màu Tượng Pierrot!
+    // 3. Nhịp thở ấm cho Cửa Sổ 4 Ô Nhà Vòm + Khúc Xạ Pha Lê Pierrot
     const warmBreath = 0.50 + 0.32 * Math.sin(t * 1.47) + 0.18 * Math.sin(t * 3.37 + 1.1);
     const wSz = (72 + warmBreath * 18) * CM.unit;
     ctx.globalAlpha = 0.30 + warmBreath * 0.22;
     ctx.drawImage(sp.glowWarm, CM.winX - wSz * 0.5, CM.winY - wSz * 0.5, wSz, wSz);
 
-    // Khúc xạ pha lê Pierrot: xen kẽ ánh băng lam & ánh hồng cầu vồng + sao lóe 4 cánh khớp đúng đỉnh mũ tỷ lệ mới!
     const prCoolSz = (44 + pulse2 * 12) * prSc;
     const prPinkSz = (34 + (1 - pulse2) * 10) * prSc;
     const prCenterX = CM.pierrotX + 4.5 * prSc;
@@ -2190,21 +2294,12 @@ function drawChiikawaAtmosphereOverlay(ctx, w, h, baseKey) {
     if (prGlint > 0.08) {
       const gx0 = CM.pierrotX + 8.9 * prSc;
       const gy0 = CM.pierrotY - 33.6 * prSc;
-      const gsz = (4.6 + prGlint * 2.0) * prSc;
-      ctx.globalAlpha = prGlint * 0.94;
-      ctx.strokeStyle = "#FFFFFF";
-      ctx.lineWidth = 1.2;
-      ctx.beginPath();
-      ctx.moveTo(gx0 - gsz, gy0); ctx.lineTo(gx0 + gsz, gy0);
-      ctx.moveTo(gx0, gy0 - gsz); ctx.lineTo(gx0, gy0 + gsz);
-      ctx.stroke();
+      const gsz = (12 + prGlint * 8) * prSc;
+      ctx.globalAlpha = prGlint * 0.96;
+      ctx.drawImage(sp.sparkleGold4, gx0 - gsz * 0.5, gy0 - gsz * 0.5, gsz, gsz);
     }
 
-    // Giữ mặt nước trong xanh tự nhiên (chỉ phảng phất rất nhẹ ánh nắng phản chiếu ở góc phải vũng nước, không phủ glow trắng đục!)
-    ctx.globalAlpha = 0.08 + warmBreath * 0.06;
-    ctx.drawImage(sp.glowWarm, CM.puddleX - CM.puddleRx * 0.18, CM.puddleY - CM.puddleRy * 0.65, CM.puddleRx * 0.82, CM.puddleRy * 1.30);
-
-    // 4. Khói bếp & hơi nóng bay đồng bộ `windDir = +1` (trái -> phải) từ Ống Khói, Tháp Hotcake & Ly mì Butamen!
+    // 4. Khói bếp & hơi nóng bay theo windDir = +1 từ Ống Khói, Tháp Hotcake & Ly mì Butamen!
     ctx.save();
     ctx.globalCompositeOperation = "source-over";
     for (let i = 0; i < 3; i++) {
@@ -2229,44 +2324,125 @@ function drawChiikawaAtmosphereOverlay(ctx, w, h, baseKey) {
     ctx.drawImage(sp.smokePuff, (CM.picnicX - 16.5 * pSc + btProg * 8 * CM.unit) - btSz * 0.5, (CM.picnicY - 19 * pSc - btProg * 13 * CM.unit) - btSz * 0.5, btSz, btSz);
     ctx.restore();
 
-    // 5. 10 Đốm sóng phản quang lệch pha trên mặt Vũng Nước Sương (`fy -> h`: vàng nắng, hổ phách cửa sổ & trắng bầu trời!)
-    for (let i = 0; i < 10; i++) {
-      const tw = Math.max(0, Math.sin(t * (1.85 + (i % 4) * 0.46) + i * 1.72));
-      if (tw < 0.20) continue;
-      const frac = (i + 0.4) / 10;
-      const gx = CM.puddleX + Math.sin(i * 2.65 + t * 0.62) * CM.puddleRx * 0.62;
-      const gy = (CM.puddleY - CM.puddleRy * 0.68) + frac * (CM.puddleRy * 1.40);
-      const halfL = (4.2 + frac * 5.2) * CM.unit;
-      ctx.globalAlpha = tw * 0.86;
-      ctx.strokeStyle = i % 3 === 0 ? "#FFF3BE" : i % 3 === 1 ? "#FFFFFF" : "#D6F4FF";
-      ctx.lineWidth = (0.95 + frac * 0.45) * CM.unit;
+    // 5. HỒ NƯỚC SƯƠNG SỐNG ĐỘNG: 3 vòng gợn sóng đồng tâm mở rộng chậm + 12 vệt sóng & 4 sao kim cương lóe trên mặt nước!
+    for (let r = 0; r < 3; r++) {
+      const rp = ((t * 0.28) + r * 0.333) % 1;
+      const rCx = CM.puddleX + (r === 0 ? -0.26 : r === 1 ? 0.16 : 0.42) * CM.puddleRx;
+      const rCy = CM.puddleY + (r === 0 ? 0.14 : r === 1 ? -0.18 : 0.22) * CM.puddleRy;
+      const rRx = (4.0 + rp * 18.0) * CM.unit;
+      const rRy = (1.6 + rp * 6.8) * CM.unit;
+      ctx.globalAlpha = Math.sin(rp * Math.PI) * (1 - rp * 0.35) * 0.55;
+      ctx.strokeStyle = "#F4FCFF";
+      ctx.lineWidth = 0.85 * CM.unit;
+      ctx.beginPath(); ctx.ellipse(rCx, rCy, rRx, rRy, 0, 0, Math.PI * 2); ctx.stroke();
+    }
+    for (let i = 0; i < 12; i++) {
+      const tw = Math.max(0, Math.sin(t * (1.85 + (i % 4) * 0.48) + i * 1.68));
+      if (tw < 0.22) continue;
+      const frac = (i + 0.35) / 12;
+      const gx = CM.puddleX + Math.sin(i * 2.65 + t * 0.58) * CM.puddleRx * 0.66;
+      const gy = (CM.puddleY - CM.puddleRy * 0.66) + frac * (CM.puddleRy * 1.38);
+      const halfL = (4.5 + frac * 6.5) * CM.unit;
+      ctx.globalAlpha = tw * 0.82;
+      ctx.strokeStyle = i % 3 === 0 ? "#FFF4C2" : i % 3 === 1 ? "#FFFFFF" : "#D6F4FF";
+      ctx.lineWidth = (0.90 + frac * 0.42) * CM.unit;
       ctx.beginPath(); ctx.moveTo(gx - halfL, gy); ctx.lineTo(gx + halfL, gy); ctx.stroke();
     }
-
-    // 6. 6 Hạt bụi nắng sáng dịu bay nhẹ trong luồng sáng + 8 Cánh hoa anh đào bay chéo theo `windDir = +1`!
-    for (let i = 0; i < 6; i++) {
-      const mPr = ((t * (0.044 + (i % 3) * 0.012)) + i * 0.171) % 1;
-      const mx = cx + (Math.sin(i * 2.3) * 0.72) * CM.spread + mPr * 26 * CM.unit;
-      const my = fy * 0.22 + mPr * (fy * 0.72) + Math.cos(t * 1.1 + i) * 6;
-      const mSz = (6.0 + (i % 3) * 2.0) * CM.unit;
-      ctx.globalAlpha = Math.sin(mPr * Math.PI) * (0.36 + 0.24 * Math.sin(t * 2.4 + i));
-      ctx.drawImage(sp.glowWarm, mx - mSz * 0.5, my - mSz * 0.5, mSz, mSz);
+    // 4 điểm sao kim cương lấp lánh trên mặt hồ nước (trời xanh phản nắng!)
+    for (let s = 0; s < 4; s++) {
+      const spTw = Math.pow(Math.max(0, Math.sin(t * (1.6 + s * 0.37) + s * 1.9)), 4);
+      if (spTw < 0.08) continue;
+      const sx = CM.puddleX + (s - 1.5) * CM.puddleRx * 0.36 + Math.sin(t * 0.7 + s) * 4;
+      const sy = CM.puddleY + Math.cos(s * 2.1) * CM.puddleRy * 0.42;
+      const sSz = (9.5 + spTw * 9.5) * CM.unit;
+      ctx.globalAlpha = spTw * 0.92;
+      ctx.drawImage(sp.sparkleGold4, sx - sSz * 0.5, sy - sSz * 0.5, sSz, sSz);
     }
 
+    // 6. HIỆU ỨNG LẤP LÁNH RỰC RỠ: 14 ngôi sao 4 cánh (vàng nắng & hồng đào) nhấp nháy trong tia nắng, quanh tán đào & trên thảm cỏ!
+    for (let i = 0; i < 14; i++) {
+      const mPr = ((t * (0.032 + (i % 4) * 0.010)) + i * 0.077) % 1;
+      const laneX = ((i * 0.137 + 0.06) % 0.88) * w + Math.sin(t * 0.9 + i * 1.7) * 14 * CM.unit;
+      const laneY = fy * (0.14 + ((i * 0.19) % 0.78)) - mPr * 22 * CM.unit + Math.cos(t * 1.1 + i) * 6;
+      const tw = Math.pow(0.5 + 0.5 * Math.sin(t * (2.1 + (i % 4) * 0.55) + i * 2.3), 3);
+      if (tw < 0.08) continue;
+      const sSz = (7.5 + (i % 3) * 3.4 + tw * 7.2) * CM.unit;
+      ctx.globalAlpha = Math.sin(mPr * Math.PI) * (0.34 + tw * 0.64);
+      ctx.drawImage(i % 3 === 1 ? sp.sparklePink4 : sp.sparkleGold4, laneX - sSz * 0.5, laneY - sSz * 0.5, sSz, sSz);
+    }
+
+    // 7. MƯA HOA ANH ĐÀO ĐA TẦNG 3D (16 cánh hoa lật 3D + 4 bông hoa 5 cánh nguyên bông) + 5 bông bồ công anh + 2 chú bướm nhỏ bay lượn!
     ctx.save();
     ctx.globalCompositeOperation = "source-over";
-    for (let i = 0; i < 8; i++) {
-      const prog = ((t * (0.046 + (i % 3) * 0.014)) + i * 0.137) % 1;
-      const px0 = ((w * (0.02 + i * 0.115) + prog * w * 0.40 + Math.sin(t * 1.5 + i * 2.2) * 14) % (w + 24)) - 12;
-      const py0 = 14 + prog * (fy - 16) + Math.cos(t * 1.8 + i) * 5;
-      const pSz = (7.2 + (i % 3) * 2.0) * CM.unit;
+    // 7A. 5 hạt bông bồ công anh trắng muốt lững lờ theo gió đồng quê
+    for (let i = 0; i < 5; i++) {
+      const dPr = ((t * (0.028 + (i % 3) * 0.008)) + i * 0.21) % 1;
+      const dx0 = ((w * (0.04 + i * 0.19) + dPr * w * 0.55) % (w + 28)) - 14;
+      const dy0 = fy * (0.36 + (i % 3) * 0.18) + Math.sin(t * 1.3 + i * 2.4) * 14 * CM.unit;
+      const dSz = (10.5 + (i % 2) * 3.0) * CM.unit;
       ctx.save();
-      ctx.translate(px0, py0);
-      ctx.rotate(t * (0.9 + (i % 2) * 0.5) + i * 1.3);
-      ctx.globalAlpha = Math.sin(prog * Math.PI) * 0.80;
-      ctx.drawImage(sp.petalPink, -pSz * 0.5, -pSz * 0.5, pSz, pSz);
+      ctx.translate(dx0, dy0);
+      ctx.rotate(Math.sin(t * 1.2 + i) * 0.28 + 0.22);
+      ctx.globalAlpha = Math.sin(dPr * Math.PI) * 0.78;
+      ctx.drawImage(sp.dandelionFluff, -dSz * 0.5, -dSz * 0.5, dSz, dSz);
       ctx.restore();
     }
+    // 7B. 16 cánh hoa anh đào 2 tầng chiều sâu (có lật mặt 3D theo góc xoay!)
+    for (let i = 0; i < 16; i++) {
+      const isFar = i < 6;
+      const spd = isFar ? (0.032 + (i % 3) * 0.008) : (0.048 + (i % 4) * 0.012);
+      const prog = ((t * spd) + i * 0.067) % 1;
+      const startX = isFar ? w * (0.04 + i * 0.16) : w * (0.01 + ((i - 6) * 0.095));
+      const driftX = isFar ? w * 0.34 : w * 0.48;
+      const px0 = ((startX + prog * driftX + Math.sin(t * (1.2 + (i % 3) * 0.35) + i * 1.9) * (isFar ? 10 : 18)) % (w + 28)) - 14;
+      const py0 = (isFar ? 10 : 16) + prog * (h - 24) + Math.cos(t * 1.7 + i) * (isFar ? 4 : 7);
+      const pSz = (isFar ? (5.4 + (i % 2) * 1.6) : (7.8 + (i % 3) * 2.4)) * CM.unit;
+      const flipY = 0.36 + 0.64 * Math.abs(Math.cos(t * (1.8 + (i % 3) * 0.6) + i * 1.5));
+      ctx.save();
+      ctx.translate(px0, py0);
+      ctx.rotate(t * (0.85 + (i % 3) * 0.38) + i * 1.3);
+      ctx.scale(1, flipY);
+      ctx.globalAlpha = Math.sin(prog * Math.PI) * (isFar ? 0.60 : 0.88);
+      ctx.drawImage(i % 2 === 0 ? sp.petalPink : sp.petalSoft, -pSz * 0.5, -pSz * 0.5, pSz, pSz);
+      ctx.restore();
+    }
+    // 7C. 4 bông hoa anh đào 5 cánh nguyên bông xoay êm ái trong gió sớm
+    for (let i = 0; i < 4; i++) {
+      const prog = ((t * (0.036 + i * 0.007)) + i * 0.26) % 1;
+      const bx0 = ((w * (0.06 + i * 0.22) + prog * w * 0.44 + Math.sin(t * 1.15 + i * 2.3) * 16) % (w + 32)) - 16;
+      const by0 = 18 + prog * (fy - 10) + Math.cos(t * 1.4 + i) * 6;
+      const bSz = (12.0 + (i % 2) * 3.2) * CM.unit;
+      ctx.save();
+      ctx.translate(bx0, by0);
+      ctx.rotate(t * (0.65 + (i % 2) * 0.35) + i * 1.8);
+      ctx.globalAlpha = Math.sin(prog * Math.PI) * 0.88;
+      ctx.drawImage(sp.blossom5, -bSz * 0.5, -bSz * 0.5, bSz, bSz);
+      ctx.restore();
+    }
+    // 7D. 2 chú bướm nhỏ đồng quê vỗ cánh 60fps bay lượn hình số 8 gần hồ nước & sườn hoa!
+    [
+      { cx0: CM.puddleX + CM.puddleRx * 0.25, cy0: fy * 0.90, rx: 32 * CM.unit, ry: 12 * CM.unit, spd: 0.72, ph: 0.4, col: "#FFF3AE", edge: "#E4B24C" },
+      { cx0: cx - CM.spread * 0.24,           cy0: fy * 0.80, rx: 28 * CM.unit, ry: 11 * CM.unit, spd: 0.58, ph: 3.1, col: "#D4F0FF", edge: "#7BBEE8" },
+    ].forEach((bf) => {
+      const ang = t * bf.spd + bf.ph;
+      const bx = bf.cx0 + Math.sin(ang) * bf.rx;
+      const by = bf.cy0 + Math.sin(ang * 2) * bf.ry * 0.55;
+      const dir = Math.cos(ang) >= 0 ? 1 : -1;
+      const flap = 0.28 + 0.72 * Math.abs(Math.sin(t * 12.5 + bf.ph));
+      ctx.save();
+      ctx.translate(bx, by);
+      ctx.scale(dir * CM.unit, CM.unit);
+      ctx.globalAlpha = 0.88;
+      ctx.fillStyle = bf.col;
+      ctx.strokeStyle = bf.edge;
+      ctx.lineWidth = 0.65;
+      // Cánh trước & cánh sau vỗ mở nhịp nhàng
+      ctx.beginPath(); ctx.ellipse(-1.4, -2.0 * flap, 3.2, 2.3 * flap, -0.35, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.ellipse(1.4, -1.6 * flap, 2.5, 1.8 * flap, 0.35, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#5B4438";
+      ctx.beginPath(); ctx.ellipse(0, 0.2, 0.6, 1.8, 0.25, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    });
     ctx.restore();
   }
   ctx.restore();
