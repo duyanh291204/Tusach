@@ -7332,104 +7332,7 @@ function buildCabinetStaticBgUrl(themeId, stageW, stageH, surfaceId) {
           ctx.restore();
           ctx.restore();
 
-          // 2E. TỬ XÀ BASILISK UỐN LƯỢN (GIỮ NGUYÊN GIẢI PHẪU CHUẨN + NÂNG VẢY KIM CƯƠNG, VẢY BỤNG & MẮT SẮC!)
-          ctx.save();
-          ctx.translate(M.sBasiliskX, M.sBasiliskY);
-          ctx.scale(unit * 1.02, unit * 1.02);
-
-          ctx.save(); ctx.globalCompositeOperation = "screen";
-          const bAura = ctx.createRadialGradient(-4, -12, 4, -4, -12, 58);
-          bAura.addColorStop(0, "rgba(154,248,204,0.34)"); bAura.addColorStop(0.45, "rgba(48,186,126,0.16)"); bAura.addColorStop(1, "rgba(18,96,62,0)");
-          ctx.fillStyle = bAura; ctx.beginPath(); ctx.arc(-4, -12, 58, 0, Math.PI * 2); ctx.fill();
-          ctx.restore();
-
-          const segTail = sampleCubic([52, 24],  [42, 34],  [24, 30],  [14, 18], 14);
-          const segMid  = sampleCubic([14, 18],  [4, 6],    [28, -4],  [24, -20], 14);
-          const segNeck = sampleCubic([24, -20], [20, -34], [-4, -36], [-16, -24], 14);
-          const spinePts = [...segTail, ...segMid.slice(1), ...segNeck.slice(1)];
-          const totalPts = spinePts.length;
-          const spineWidths = spinePts.map((_, idx) => {
-            const u = idx / (totalPts - 1);
-            if (u < 0.55) return 1.0 + Math.pow(u / 0.55, 0.78) * 10.2;
-            const t2 = (u - 0.55) / 0.45;
-            return 11.2 - Math.sin(t2 * Math.PI * 0.5) * 4.4;
-          });
-
-          const bodySnkG = ctx.createLinearGradient(-22, -38, 46, 32);
-          bodySnkG.addColorStop(0, "#298862"); bodySnkG.addColorStop(0.32, "#134F38"); bodySnkG.addColorStop(0.70, "#092E20"); bodySnkG.addColorStop(1, "#04160F");
-          traceTaperedSpline(spinePts, spineWidths, true);
-          ctx.fillStyle = bodySnkG;
-          ctx.fill();
-
-          ctx.save();
-          traceTaperedSpline(spinePts, spineWidths, true);
-          ctx.clip();
-          // Sống lưng bắt ánh caustic ngọc từ mặt hồ
-          ctx.strokeStyle = "rgba(186,254,224,0.62)"; ctx.lineWidth = 2.6;
-          ctx.beginPath();
-          for (let i = 4; i < totalPts; i++) {
-            const p = spinePts[i];
-            if (i === 4) ctx.moveTo(p[0] - 2.0, p[1] - 2.6); else ctx.lineTo(p[0] - 2.0, p[1] - 2.6);
-          }
-          ctx.stroke();
-
-          // Vảy kim cương & nếp vảy bụng dọc thân Tử xà Basilisk
-          for (let i = 8; i < totalPts - 2; i += 2) {
-            const p = spinePts[i];
-            const prev = spinePts[i - 1], next = spinePts[i + 1];
-            let tx = next[0] - prev[0], ty = next[1] - prev[1];
-            const len = Math.hypot(tx, ty) || 1;
-            const ux = tx / len, uy = ty / len;
-            const nx = -uy, ny = ux;
-            const r = spineWidths[i] * 0.44;
-            // Vảy ngang thân
-            ctx.strokeStyle = "rgba(146,238,196,0.24)"; ctx.lineWidth = 0.72;
-            ctx.beginPath();
-            ctx.moveTo(p[0] - nx * r, p[1] - ny * r);
-            ctx.quadraticCurveTo(p[0] + ux * 2.2, p[1] + uy * 2.2, p[0] + nx * r, p[1] + ny * r);
-            ctx.stroke();
-            // Chấm vảy kim cương bắt sáng trên sống lưng
-            if (i % 4 === 0) {
-              ctx.fillStyle = "rgba(196, 255, 228, 0.28)";
-              ctx.beginPath();
-              ctx.ellipse(p[0] - nx * r * 0.35, p[1] - ny * r * 0.35, 1.4, 0.75, Math.atan2(uy, ux), 0, Math.PI * 2);
-              ctx.fill();
-            }
-          }
-          ctx.restore();
-
-          traceTaperedSpline(spinePts, spineWidths, true);
-          ctx.strokeStyle = "rgba(176,246,216,0.44)"; ctx.lineWidth = 0.85; ctx.stroke();
-
-          // Đầu Tử xà Basilisk điêu khắc Bézier mềm + Sừng gai + Răng nanh độc + Mắt hổ phách khe đứng
-          ctx.save();
-          ctx.translate(-16, -24);
-          ctx.rotate(-0.22);
-          ctx.fillStyle = "#124230"; ctx.strokeStyle = "rgba(176,246,216,0.52)"; ctx.lineWidth = 0.75;
-          ctx.beginPath(); ctx.moveTo(1.5, -3.5); ctx.quadraticCurveTo(7.5, -8.5, 13.5, -7.2); ctx.quadraticCurveTo(8.5, -4.2, 3.2, -1.5); ctx.closePath(); ctx.fill(); ctx.stroke();
-          ctx.beginPath(); ctx.moveTo(2.5, -1.2); ctx.quadraticCurveTo(8.2, -4.2, 13.2, -2.0); ctx.quadraticCurveTo(8.2, -0.5, 3.5, 0.8); ctx.closePath(); ctx.fill(); ctx.stroke();
-          ctx.fillStyle = "#08241A";
-          ctx.beginPath(); ctx.moveTo(2.0, 2.6); ctx.bezierCurveTo(-3.5, 4.2, -10.5, 4.8, -14.8, 3.2); ctx.bezierCurveTo(-11.0, 2.2, -5.5, 1.4, 0.5, 0.6); ctx.closePath(); ctx.fill();
-          ctx.fillStyle = "#EFFAF6";
-          ctx.beginPath(); ctx.moveTo(-11.6, 0.6); ctx.quadraticCurveTo(-12.2, 2.6, -11.0, 3.3); ctx.quadraticCurveTo(-10.5, 2.0, -10.2, 0.6); ctx.closePath(); ctx.fill();
-          const headG = ctx.createLinearGradient(-16, -5, 4, 3);
-          headG.addColorStop(0, "#2E966D"); headG.addColorStop(0.55, "#114431"); headG.addColorStop(1, "#072017");
-          ctx.fillStyle = headG;
-          ctx.beginPath();
-          ctx.moveTo(3.5, -2.5); ctx.bezierCurveTo(-1.0, -6.2, -7.5, -5.8, -13.2, -3.2);
-          ctx.bezierCurveTo(-16.2, -1.8, -17.6, -0.2, -16.8, 1.0);
-          ctx.bezierCurveTo(-13.2, 1.4, -7.2, 1.2, -1.5, 1.8);
-          ctx.bezierCurveTo(1.5, 2.0, 4.2, 0.5, 3.5, -2.5);
-          ctx.closePath(); ctx.fill();
-          ctx.strokeStyle = "rgba(206,255,234,0.72)"; ctx.lineWidth = 0.92;
-          ctx.beginPath(); ctx.moveTo(2.5, -3.2); ctx.bezierCurveTo(-1.5, -6.0, -7.5, -5.6, -13.2, -3.2); ctx.bezierCurveTo(-15.6, -2.0, -17.0, -0.6, -16.6, 0.6); ctx.stroke();
-          const eyeGlow = ctx.createRadialGradient(-7.2, -2.2, 0.3, -7.2, -2.2, 5.6);
-          eyeGlow.addColorStop(0, "rgba(255,236,112,0.96)"); eyeGlow.addColorStop(0.45, "rgba(244,174,36,0.38)"); eyeGlow.addColorStop(1, "rgba(244,174,36,0)");
-          ctx.fillStyle = eyeGlow; ctx.beginPath(); ctx.arc(-7.2, -2.2, 5.6, 0, Math.PI * 2); ctx.fill();
-          ctx.fillStyle = "#FFEC72"; ctx.beginPath(); ctx.ellipse(-7.2, -2.2, 2.15, 0.98, -0.18, 0, Math.PI * 2); ctx.fill();
-          ctx.fillStyle = "#180C04"; ctx.fillRect(-7.45, -3.08, 0.52, 1.76);
-          ctx.restore();
-          ctx.restore();
+          // (Tử xà Basilisk 24-frame bơi uốn lượn 60fps trong merch.js!)
         }
 
         // 2F. Đáy Hồ Đen tiền cảnh PHÁ CẠNH ĐA TẦN (`wzNoise`) + Vân đá + Caustic rim ánh ngọc!
@@ -15086,4 +14989,4 @@ if (typeof window !== "undefined" && !window._tusachCabResizeBound) {
     }, 140);
   });
 }
-/* tusach-cabinet-scenes-v189 */
+/* tusach-cabinet-scenes-v190 */

@@ -3785,6 +3785,225 @@ function getWizardLiveFxSprites() {
       c.quadraticCurveTo(-0.9, -0.9, 0, -9.5); c.closePath(); c.fill();
       return sc;
     })(),
+    basiliskFrames: (() => {
+      // 24-frame swimming Giant Basilisk (220x96) facing RIGHT (+X):
+      //   Smooth traveling S-wave from head -> muscular mid-torso -> whip tail,
+      //   diamond emerald scales, caustic dorsal ridge, twin swept horns, white venom fang & glowing amber slit eye!
+      const frames = [];
+      const W = 220, H = 96, CY = 48;
+      const nPts = 34;
+
+      for (let f = 0; f < 24; f++) {
+        const ph = (f / 24) * Math.PI * 2;
+        const bc = document.createElement("canvas");
+        bc.width = W; bc.height = H;
+        const c = bc.getContext("2d");
+        c.lineCap = "round"; c.lineJoin = "round";
+
+        const pts = [];
+        const ws = [];
+        for (let i = 0; i < nPts; i++) {
+          const u = i / (nPts - 1); // 0 = neck/head join (+X), 1 = tail tip (-X)
+          const wave = Math.sin(ph - u * 7.2);
+          const amp = 2.8 + 14.5 * Math.pow(u, 0.85);
+          const x = W * 0.5 + 76.0 - u * 168.0;
+          const y = CY + wave * amp;
+          let bw;
+          if (u < 0.25) {
+            bw = 8.4 + Math.sin((u / 0.25) * Math.PI * 0.5) * 5.2;
+          } else {
+            const t2 = (u - 0.25) / 0.75;
+            bw = 13.6 * Math.pow(1 - t2, 1.12) + 1.0;
+          }
+          pts.push([x, y]);
+          ws.push(bw);
+        }
+
+        // Compute smooth left/right edges from spine normals
+        const lPts = [], rPts = [];
+        for (let i = 0; i < nPts; i++) {
+          const p0 = pts[Math.max(0, i - 1)];
+          const p1 = pts[Math.min(nPts - 1, i + 1)];
+          let tx = p1[0] - p0[0], ty = p1[1] - p0[1];
+          const ln = Math.hypot(tx, ty) || 1;
+          tx /= ln; ty /= ln;
+          // Since pts go from +X -> -X, normal (-ty, tx) points DOWN (+Y) and (ty, -tx) points UP (-Y)
+          const ux = ty, uy = -tx; // Dorsal (top) normal
+          const hw = ws[i] * 0.5;
+          lPts.push([pts[i][0] + ux * hw, pts[i][1] + uy * hw]); // Dorsal edge
+          rPts.push([pts[i][0] - ux * hw, pts[i][1] - uy * hw]); // Ventral edge
+        }
+
+        const traceBody = () => {
+          c.beginPath();
+          c.moveTo(lPts[0][0], lPts[0][1]);
+          for (let i = 1; i < nPts - 1; i++) {
+            c.quadraticCurveTo(lPts[i][0], lPts[i][1], (lPts[i][0] + lPts[i + 1][0]) * 0.5, (lPts[i][1] + lPts[i + 1][1]) * 0.5);
+          }
+          c.lineTo(lPts[nPts - 1][0], lPts[nPts - 1][1]);
+          c.quadraticCurveTo(pts[nPts - 1][0] - 2, pts[nPts - 1][1], rPts[nPts - 1][0], rPts[nPts - 1][1]);
+          for (let i = nPts - 2; i >= 1; i--) {
+            c.quadraticCurveTo(rPts[i][0], rPts[i][1], (rPts[i][0] + rPts[i - 1][0]) * 0.5, (rPts[i][1] + rPts[i - 1][1]) * 0.5);
+          }
+          c.lineTo(rPts[0][0], rPts[0][1]);
+          c.closePath();
+        };
+
+        // 1. Soft underwater emerald aura around serpent torso
+        const au = c.createRadialGradient(W * 0.5 + 16, CY, 6, W * 0.5, CY, 88);
+        au.addColorStop(0, "rgba(116, 238, 184, 0.22)");
+        au.addColorStop(0.55, "rgba(28, 134, 88, 0.08)");
+        au.addColorStop(1, "rgba(10, 62, 42, 0)");
+        c.fillStyle = au;
+        c.beginPath(); c.ellipse(W * 0.5 + 4, CY, 96, 38, 0, 0, Math.PI * 2); c.fill();
+
+        // 2. Subtle dorsal ridge fins along upper spine
+        c.fillStyle = "rgba(16, 86, 58, 0.72)";
+        for (let i = 2; i < nPts - 6; i += 2) {
+          const p = lPts[i];
+          const pNext = lPts[i + 1];
+          const spH = (1 - i / nPts) * 4.4 + 0.8;
+          c.beginPath();
+          c.moveTo(p[0] + 1.2, p[1] + 0.8);
+          c.lineTo((p[0] + pNext[0]) * 0.5 - 2.6, (p[1] + pNext[1]) * 0.5 - spH);
+          c.lineTo(pNext[0] - 1.2, pNext[1] + 0.8);
+          c.closePath();
+          c.fill();
+        }
+
+        // 3. Muscular serpentine body fill + scales & caustic dorsal highlight inside clip
+        const bodyG = c.createLinearGradient(0, CY - 24, 0, CY + 24);
+        bodyG.addColorStop(0, "#2D946B");
+        bodyG.addColorStop(0.38, "#14523A");
+        bodyG.addColorStop(0.75, "#092D20");
+        bodyG.addColorStop(1, "#04160F");
+        traceBody();
+        c.fillStyle = bodyG;
+        c.fill();
+
+        c.save();
+        traceBody();
+        c.clip();
+        // Luminous caustic rim along upper back
+        c.strokeStyle = "rgba(192, 255, 228, 0.64)";
+        c.lineWidth = 2.4;
+        c.beginPath();
+        for (let i = 0; i < nPts - 1; i++) {
+          const px = lPts[i][0], py = lPts[i][1] + 1.4;
+          if (i === 0) c.moveTo(px, py); else c.lineTo(px, py);
+        }
+        c.stroke();
+
+        // Pale underbelly scutes along lower edge
+        c.strokeStyle = "rgba(116, 198, 162, 0.24)";
+        c.lineWidth = 2.0;
+        c.beginPath();
+        for (let i = 0; i < nPts - 2; i++) {
+          const px = rPts[i][0], py = rPts[i][1] - 1.2;
+          if (i === 0) c.moveTo(px, py); else c.lineTo(px, py);
+        }
+        c.stroke();
+
+        // Curved scale bands + glinting diamond scales along torso
+        for (let i = 2; i < nPts - 3; i += 2) {
+          const p0 = pts[i - 1], p1 = pts[i + 1];
+          let tx = p1[0] - p0[0], ty = p1[1] - p0[1];
+          const ln = Math.hypot(tx, ty) || 1;
+          tx /= ln; ty /= ln;
+          const ux = ty, uy = -tx;
+          const r = ws[i] * 0.46;
+          c.strokeStyle = "rgba(148, 240, 198, 0.26)";
+          c.lineWidth = 0.72;
+          c.beginPath();
+          c.moveTo(pts[i][0] - ux * r, pts[i][1] - uy * r);
+          c.quadraticCurveTo(pts[i][0] - tx * 2.4, pts[i][1] - ty * 2.4, pts[i][0] + ux * r, pts[i][1] + uy * r);
+          c.stroke();
+          if (i % 4 === 2) {
+            c.fillStyle = "rgba(202, 255, 232, 0.30)";
+            c.beginPath();
+            c.ellipse(pts[i][0] + ux * r * 0.34, pts[i][1] + uy * r * 0.34, 1.5, 0.75, Math.atan2(ty, tx), 0, Math.PI * 2);
+            c.fill();
+          }
+        }
+        c.restore();
+
+        traceBody();
+        c.strokeStyle = "rgba(176, 248, 218, 0.44)";
+        c.lineWidth = 0.85;
+        c.stroke();
+
+        // 4. Sculpted Basilisk Head (+X) aligned dynamically to neck tangent!
+        const hx = pts[0][0], hy = pts[0][1];
+        const hAng = Math.atan2(pts[0][1] - pts[2][1], pts[0][0] - pts[2][0]) * 0.65;
+        c.save();
+        c.translate(hx, hy);
+        c.rotate(hAng);
+
+        // Twin swept-back dragon-serpent horns/crest spines
+        c.fillStyle = "#124432";
+        c.strokeStyle = "rgba(182, 250, 220, 0.56)";
+        c.lineWidth = 0.75;
+        c.beginPath();
+        c.moveTo(-1.0, -4.4); c.quadraticCurveTo(-8.5, -10.8, -15.5, -9.2); c.quadraticCurveTo(-9.5, -5.2, -3.5, -2.0);
+        c.closePath(); c.fill(); c.stroke();
+        c.beginPath();
+        c.moveTo(-2.5, -1.6); c.quadraticCurveTo(-9.5, -5.2, -14.8, -2.8); c.quadraticCurveTo(-9.2, -0.8, -3.8, 0.8);
+        c.closePath(); c.fill(); c.stroke();
+
+        // Lower jaw slightly parted + sharp white venom fang
+        c.fillStyle = "#08241A";
+        c.beginPath();
+        c.moveTo(-2.5, 3.2);
+        c.bezierCurveTo(4.0, 5.2, 12.2, 5.6, 17.2, 3.6);
+        c.bezierCurveTo(12.6, 2.5, 6.2, 1.6, -0.8, 0.8);
+        c.closePath(); c.fill();
+
+        c.fillStyle = "#F4FFFA";
+        c.beginPath();
+        c.moveTo(13.2, 0.8); c.quadraticCurveTo(13.8, 3.2, 12.4, 4.0); c.quadraticCurveTo(11.8, 2.4, 11.4, 0.8);
+        c.closePath(); c.fill();
+
+        // Upper armored skull & snout
+        const hG = c.createLinearGradient(-4, -6, 20, 4);
+        hG.addColorStop(0, "#124A35");
+        hG.addColorStop(0.50, "#24825D");
+        hG.addColorStop(1, "#32A076");
+        c.fillStyle = hG;
+        c.beginPath();
+        c.moveTo(-4.2, -3.2);
+        c.bezierCurveTo(1.2, -7.6, 9.2, -7.0, 15.8, -3.8);
+        c.bezierCurveTo(19.4, -2.2, 21.0, -0.2, 20.0, 1.2);
+        c.bezierCurveTo(15.6, 1.8, 8.6, 1.4, 1.8, 2.2);
+        c.bezierCurveTo(-2.0, 2.6, -5.0, 0.6, -4.2, -3.2);
+        c.closePath(); c.fill();
+
+        // Luminous caustic rim on brow & snout
+        c.strokeStyle = "rgba(214, 255, 238, 0.78)";
+        c.lineWidth = 0.95;
+        c.beginPath();
+        c.moveTo(-3.0, -3.8);
+        c.bezierCurveTo(1.8, -7.2, 9.2, -6.8, 15.8, -3.8);
+        c.bezierCurveTo(18.6, -2.4, 20.2, -0.6, 19.8, 0.8);
+        c.stroke();
+
+        // Deadly glowing golden-amber vertical-slit eye
+        const eG = c.createRadialGradient(8.4, -2.6, 0.4, 8.4, -2.6, 6.8);
+        eG.addColorStop(0, "rgba(255, 240, 124, 0.96)");
+        eG.addColorStop(0.45, "rgba(246, 178, 36, 0.42)");
+        eG.addColorStop(1, "rgba(246, 178, 36, 0)");
+        c.fillStyle = eG;
+        c.beginPath(); c.arc(8.4, -2.6, 6.8, 0, Math.PI * 2); c.fill();
+
+        c.fillStyle = "#FFEF78";
+        c.beginPath(); c.ellipse(8.4, -2.6, 2.4, 1.1, 0.16, 0, Math.PI * 2); c.fill();
+        c.fillStyle = "#180B04";
+        c.fillRect(8.12, -3.6, 0.56, 2.0);
+        c.restore();
+
+        frames.push(bc);
+      }
+      return frames;
+    })(),
     kelpFrames: (() => {
       // 12-frame undulating underwater kelp ribbon (52x110) — anchored cleanly at bottom center
       const frames = [];
@@ -4227,11 +4446,57 @@ function drawWizardAtmosphereOverlay(ctx, w, h, baseKey) {
     ctx.globalAlpha = 0.34 + brP * 0.28;
     ctx.drawImage(sp.emeraldGlow, brX - brSz * 0.5, brY - brSz * 0.5, brSz, brSz);
 
-    const bEyeX = (M.sBasiliskX || cx) - 22.8 * uS;
-    const bEyeY = (M.sBasiliskY || fy * 0.64) - 26.2 * uS;
-    const eyeP = 0.45 + 0.55 * Math.sin(t * 3.1 + 1.1);
-    ctx.globalAlpha = 0.34 + eyeP * 0.40;
-    ctx.drawImage(sp.candleGlow, bEyeX - 8.5, bEyeY - 8.5, 17, 17);
+    // 4B. Tử xà Basilisk 24-frame bơi uốn lượn uy nghiêm xuyên đáy Hồ Đen (đổi chiều ngoài clip không giật lật + mắt hổ phách lóe sáng + bong bóng vệt đuôi!)
+    {
+      const bDur = 21.0;
+      const bTime = t + 9.2;
+      const bPassIdx = Math.floor(bTime / bDur);
+      const bp = (bTime % bDur) / bDur;
+      const bDir = bPassIdx % 2 === 0 ? 1 : -1;
+      const bW = 166 * uS;
+      const bH = 72.4 * uS;
+      const bSpan = sMainHW * 2.0 + bW + 36 * uS;
+      const bX = bDir > 0 ? (cx - bSpan * 0.5 + bp * bSpan) : (cx + bSpan * 0.5 - bp * bSpan);
+      const bY = fy * 0.635 + Math.sin(bp * Math.PI * 2.0) * (fy * 0.042);
+      const dyDp = Math.cos(bp * Math.PI * 2.0) * Math.PI * 2.0 * (fy * 0.042);
+      const bPitch = Math.max(-0.18, Math.min(0.18, Math.atan2(dyDp, bSpan) * 1.15));
+      const bIdx = Math.floor((t * 0.68) * 24) % 24;
+
+      // 4 bong bóng nhỏ cuộn theo vệt đuôi rắn đang quẫy nước
+      ctx.save();
+      ctx.globalCompositeOperation = "source-over";
+      for (let wi = 0; wi < 4; wi++) {
+        const wp = ((t * 0.42) + wi * 0.25) % 1;
+        const wx0 = bX - bDir * (56 + wp * 34) * uS + Math.sin(t * 2.6 + wi * 1.9) * 3.0;
+        const wy0 = bY - wp * 18 * uS + Math.cos(t * 2.1 + wi) * 2.5;
+        const wSz = (4.8 - wp * 1.8) * uS;
+        ctx.globalAlpha = Math.sin(wp * Math.PI) * 0.62;
+        ctx.drawImage(sp.bubble, wx0 - wSz * 0.5, wy0 - wSz * 0.5, wSz, wSz);
+      }
+      ctx.restore();
+
+      // Vẽ thân & đầu Tử xà Basilisk 24-frame (source-over)
+      ctx.save();
+      ctx.globalCompositeOperation = "source-over";
+      ctx.translate(bX, bY);
+      ctx.scale(bDir, 1);
+      ctx.rotate(bPitch);
+      ctx.globalAlpha = 0.94;
+      ctx.drawImage(sp.basiliskFrames[bIdx], -bW * 0.5, -bH * 0.5, bW, bH);
+      ctx.restore();
+
+      // Ánh mắt hổ phách lóe nhịp thở bám chính xác đầu Tử xà (screen blend)
+      const headPh = (bIdx / 24) * Math.PI * 2;
+      const lxEye = 84.4 * (bW / 220);
+      const lyEye = (Math.sin(headPh) * 2.8 - 2.6) * (bH / 96);
+      const cp = Math.cos(bPitch), sp0 = Math.sin(bPitch);
+      const exWorld = bX + bDir * (lxEye * cp - lyEye * sp0);
+      const eyWorld = bY + (lxEye * sp0 + lyEye * cp);
+      const eyeP = 0.45 + 0.55 * Math.sin(t * 3.1 + 1.1);
+      const eyeSz = (15 + eyeP * 5) * uS;
+      ctx.globalAlpha = 0.34 + eyeP * 0.38;
+      ctx.drawImage(sp.candleGlow, exWorld - eyeSz * 0.5, eyWorld - eyeSz * 0.5, eyeSz, eyeSz);
+    }
 
     // 5. 4 bụi rong biển tiền cảnh 12-frame uốn lượn mềm theo dòng nước (anchor sát đáy fy!)
     ctx.save();
@@ -8554,4 +8819,4 @@ async function openGiftItemForm(groupId, giftId = null) {
     });
   });
 }
-/* tusach-merch-v189 */
+/* tusach-merch-v190 */
