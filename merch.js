@@ -3785,210 +3785,159 @@ function getWizardLiveFxSprites() {
       c.quadraticCurveTo(-0.9, -0.9, 0, -9.5); c.closePath(); c.fill();
       return sc;
     })(),
-    basiliskHeadLevels: (() => {
-      // Pre-render 8 depth-fogged Giant Basilisk Head sprites (128x96, facing +X, neck pivot at (44, 48)):
-      //   Level 0 = emerging deep in murky Black Lake fog (skull veiled in dark abyss green, golden slit eye glinting ominously!)
-      //   Level 7 = looming HUGE right beside the glass arch (razor-sharp armored viper skull, twin fangs & overhead caustics!)
-      const buildBaseHead = () => {
-        const hc = document.createElement("canvas");
-        hc.width = 128; hc.height = 96;
-        const c = hc.getContext("2d");
-        c.translate(44, 48);
-        c.lineCap = "round"; c.lineJoin = "round";
+    basiliskHead: (() => {
+      // Sculpted Chamber-of-Secrets Giant Basilisk Head (128x96, facing RIGHT +X, neck anchor at (44, 48)):
+      //   Heavy angular armored viper-dragon skull, overhanging brow ridge, 3-tier swept horns,
+      //   dark cavernous jaw with gleaming curved venom fangs & burning amber-gold vertical-slit eye!
+      const hc = document.createElement("canvas");
+      hc.width = 128; hc.height = 96;
+      const c = hc.getContext("2d");
+      c.translate(44, 48);
+      c.lineCap = "round"; c.lineJoin = "round";
 
-        // Swept-back fierce bone horns & serrated neck frill collar
-        const drawHorn = (pts, col0, col1, rimA) => {
-          const g = c.createLinearGradient(pts[0][0], pts[0][1], pts[1][0], pts[1][1]);
-          g.addColorStop(0, col0); g.addColorStop(1, col1);
-          c.fillStyle = g;
+      // Subtle underwater emerald rim behind head
+      const au = c.createRadialGradient(16, -2, 4, 16, -2, 46);
+      au.addColorStop(0, "rgba(110, 236, 180, 0.22)");
+      au.addColorStop(0.55, "rgba(24, 122, 82, 0.08)");
+      au.addColorStop(1, "rgba(6, 36, 24, 0)");
+      c.fillStyle = au;
+      c.beginPath(); c.arc(16, -2, 46, 0, Math.PI * 2); c.fill();
+
+      // Swept-back fierce bone horns & neck frill collar
+      const drawHorn = (pts, col0, col1, rimA) => {
+        const g = c.createLinearGradient(pts[0][0], pts[0][1], pts[1][0], pts[1][1]);
+        g.addColorStop(0, col0); g.addColorStop(1, col1);
+        c.fillStyle = g;
+        c.beginPath();
+        c.moveTo(pts[0][0], pts[0][1]);
+        c.quadraticCurveTo(pts[1][0], pts[1][1], pts[2][0], pts[2][1]);
+        c.quadraticCurveTo(pts[3][0], pts[3][1], pts[4][0], pts[4][1]);
+        c.closePath();
+        c.fill();
+        if (rimA > 0) {
+          c.strokeStyle = `rgba(176, 248, 218, ${rimA.toFixed(2)})`;
+          c.lineWidth = 0.95;
           c.beginPath();
           c.moveTo(pts[0][0], pts[0][1]);
           c.quadraticCurveTo(pts[1][0], pts[1][1], pts[2][0], pts[2][1]);
-          c.quadraticCurveTo(pts[3][0], pts[3][1], pts[4][0], pts[4][1]);
-          c.closePath();
-          c.fill();
-          if (rimA > 0) {
-            c.strokeStyle = `rgba(176, 248, 218, ${rimA.toFixed(2)})`;
-            c.lineWidth = 0.95;
-            c.beginPath();
-            c.moveTo(pts[0][0], pts[0][1]);
-            c.quadraticCurveTo(pts[1][0], pts[1][1], pts[2][0], pts[2][1]);
-            c.stroke();
-          }
-        };
-        drawHorn([[2, -10.5], [-16, -27], [-34, -22], [-18, -12], [-5, -6]], "#1E6B4D", "#0A2A1E", 0.62);
-        drawHorn([[-1, -5.5], [-20, -15.5], [-33, -10], [-18, -5], [-6, -1.5]], "#17563E", "#082218", 0.48);
-        drawHorn([[-2, 4.5], [-18, 13.5], [-28, 10], [-14, 5], [-5, 1.5]], "#0D3828", "#051811", 0.22);
-
-        // Dark cavernous mouth interior + Lower armored jaw + Twin gleaming curved ivory venom fangs
-        c.fillStyle = "#04120D";
-        c.beginPath();
-        c.moveTo(-4, 2); c.lineTo(44, 1.5); c.lineTo(40, 10.5); c.lineTo(-4, 8.5);
-        c.closePath(); c.fill();
-
-        const jawG = c.createLinearGradient(-4, 5, 44, 14);
-        jawG.addColorStop(0, "#0A2A1E"); jawG.addColorStop(0.6, "#144A35"); jawG.addColorStop(1, "#1C6247");
-        c.fillStyle = jawG;
-        c.beginPath();
-        c.moveTo(-10, 6.5);
-        c.bezierCurveTo(6, 13.5, 28, 14.5, 44, 10.5);
-        c.lineTo(46.5, 7.2);
-        c.bezierCurveTo(32, 7.8, 14, 5.2, -4, 3.8);
-        c.closePath(); c.fill();
-        c.strokeStyle = "rgba(136, 224, 186, 0.30)"; c.lineWidth = 0.85; c.stroke();
-
-        const drawFang = (fx, fy, fh, fw) => {
-          const fg = c.createLinearGradient(fx, fy, fx, fy + fh);
-          fg.addColorStop(0, "#FFFFFF"); fg.addColorStop(1, "#C8E8DA");
-          c.fillStyle = fg;
-          c.beginPath();
-          c.moveTo(fx, fy);
-          c.quadraticCurveTo(fx + fw * 0.4, fy + fh * 0.65, fx - fw * 0.55, fy + fh);
-          c.quadraticCurveTo(fx - fw * 0.9, fy + fh * 0.45, fx - fw, fy);
-          c.closePath(); c.fill();
-        };
-        drawFang(37.5, 1.6, 8.2, 3.2);
-        drawFang(29.0, 2.2, 5.4, 2.4);
-        c.fillStyle = "#E6FFF4";
-        c.beginPath(); c.moveTo(39, 7.8); c.lineTo(40.5, 4.4); c.lineTo(42, 7.8); c.closePath(); c.fill();
-
-        // Massive Angular Armored Viper-Dragon Skull & Overhanging Brow Ridge
-        const traceSkull = () => {
-          c.beginPath();
-          c.moveTo(-12, -7.2);
-          c.bezierCurveTo(-2, -16.5, 12, -18.0, 26, -13.2);
-          c.bezierCurveTo(36, -10.0, 46, -6.2, 54, -1.6);
-          c.bezierCurveTo(56.5, 0.2, 54.5, 3.4, 49.5, 4.2);
-          c.bezierCurveTo(39, 4.6, 26, 2.6, 14, 3.4);
-          c.bezierCurveTo(2, 4.5, -8, 8.2, -14, 5.2);
-          c.bezierCurveTo(-18, 1.5, -16, -4.0, -12, -7.2);
-          c.closePath();
-        };
-
-        const skG = c.createLinearGradient(0, -18, 0, 8);
-        skG.addColorStop(0, "#46BE8C");
-        skG.addColorStop(0.28, "#227D59");
-        skG.addColorStop(0.68, "#0F4430");
-        skG.addColorStop(1, "#062016");
-        traceSkull();
-        c.fillStyle = skG;
-        c.fill();
-
-        c.save();
-        traceSkull();
-        c.clip();
-        c.fillStyle = "rgba(182, 252, 222, 0.34)";
-        c.beginPath();
-        c.moveTo(-6, -11.5); c.lineTo(14, -15.5); c.lineTo(32, -9.8); c.lineTo(12, -7.5);
-        c.closePath(); c.fill();
-
-        c.fillStyle = "rgba(4, 20, 14, 0.48)";
-        c.beginPath();
-        c.moveTo(-12, 2.5); c.lineTo(12, -1.5); c.lineTo(44, 0.5); c.lineTo(48, 6); c.lineTo(-14, 8);
-        c.closePath(); c.fill();
-
-        c.strokeStyle = "rgba(156, 242, 204, 0.32)";
-        c.lineWidth = 0.85;
-        c.beginPath();
-        c.moveTo(4, -14); c.lineTo(-4, -3); c.lineTo(8, 2);
-        c.moveTo(16, -13); c.lineTo(28, -8); c.lineTo(42, -3);
-        c.stroke();
-
-        c.fillStyle = "#04120D";
-        c.beginPath(); c.ellipse(45.5, -2.4, 2.0, 1.0, -0.22, 0, Math.PI * 2); c.fill();
-        c.restore();
-
-        c.strokeStyle = "rgba(214, 255, 238, 0.86)";
-        c.lineWidth = 1.4;
-        c.beginPath();
-        c.moveTo(-10, -8.4);
-        c.bezierCurveTo(-1, -16.2, 12, -17.6, 26, -13.0);
-        c.bezierCurveTo(36, -9.8, 46, -6.0, 53.5, -1.6);
-        c.stroke();
-
-        return hc;
-      };
-
-      const baseSkull = buildBaseHead();
-      const levels = [];
-      for (let lv = 0; lv < 8; lv++) {
-        const zf = lv / 7; // 0 = far deep fog, 1 = close right by glass
-        const vis = 0.14 + 0.86 * Math.pow(zf, 0.85);
-        const lc = document.createElement("canvas");
-        lc.width = 128; lc.height = 96;
-        const c = lc.getContext("2d");
-
-        // Composite skull + exact Black Lake abyss depth fog via source-atop!
-        c.drawImage(baseSkull, 0, 0);
-        c.globalCompositeOperation = "source-atop";
-        c.fillStyle = `rgba(5, 30, 21, ${(1 - vis).toFixed(3)})`;
-        c.fillRect(0, 0, 128, 96);
-        c.globalCompositeOperation = "source-over";
-
-        // Paint burning golden-amber slit eye AFTER fog so it glints ominously even deep in the dark water!
-        c.translate(44, 48);
-        const ex = 23.5, ey = -7.2;
-        const eyeVis = 0.48 + 0.52 * zf;
-        const eHalo = c.createRadialGradient(ex, ey, 0.8, ex, ey, 11.5);
-        eHalo.addColorStop(0, `rgba(255, 244, 134, ${(0.95 * eyeVis).toFixed(2)})`);
-        eHalo.addColorStop(0.42, `rgba(248, 174, 34, ${(0.46 * eyeVis).toFixed(2)})`);
-        eHalo.addColorStop(1, "rgba(232, 118, 18, 0)");
-        c.fillStyle = eHalo;
-        c.beginPath(); c.arc(ex, ey, 11.5, 0, Math.PI * 2); c.fill();
-
-        c.fillStyle = "#04120D";
-        c.beginPath(); c.ellipse(ex, ey, 5.2, 2.7, 0.14, 0, Math.PI * 2); c.fill();
-        const irG = c.createRadialGradient(ex, ey, 0.5, ex, ey, 4.4);
-        irG.addColorStop(0, "#FFFBD0"); irG.addColorStop(0.55, "#FFE056"); irG.addColorStop(1, "#D87B12");
-        c.globalAlpha = eyeVis;
-        c.fillStyle = irG;
-        c.beginPath(); c.ellipse(ex, ey, 4.3, 2.1, 0.14, 0, Math.PI * 2); c.fill();
-        c.globalAlpha = 1;
-        c.fillStyle = "#120702";
-        c.beginPath();
-        c.moveTo(ex, ey - 2.1); c.quadraticCurveTo(ex + 0.95, ey, ex, ey + 2.1);
-        c.quadraticCurveTo(ex - 0.95, ey, ex, ey - 2.1); c.closePath(); c.fill();
-        // Heavy fierce brow overhang
-        c.strokeStyle = `rgba(14, 58, 42, ${vis.toFixed(2)})`; c.lineWidth = 1.8;
-        c.beginPath(); c.moveTo(ex - 6.2, ey - 2.6); c.quadraticCurveTo(ex, ey - 1.2, ex + 5.8, ey - 0.4); c.stroke();
-        if (zf > 0.25) {
-          c.strokeStyle = `rgba(196, 255, 228, ${(0.78 * zf).toFixed(2)})`; c.lineWidth = 0.85;
-          c.beginPath(); c.moveTo(ex - 5.8, ey - 3.3); c.quadraticCurveTo(ex, ey - 1.9, ex + 5.4, ey - 1.1); c.stroke();
+          c.stroke();
         }
-        levels.push(lc);
-      }
-      if (typeof releaseCanvas === "function") releaseCanvas(baseSkull);
-      return levels;
-    })(),
-    basiliskLut: (() => {
-      // 20-level Z-depth underwater fog & longitudinal 3D cylinder palette LUT (0 gradients & 0 string allocs in rAF!)
-      const fog = [5, 30, 21];
-      const mixRgb = (c1, c2, t) => {
-        const k = Math.max(0, Math.min(1, t));
-        const r = Math.round(c1[0] + (c2[0] - c1[0]) * k);
-        const g = Math.round(c1[1] + (c2[1] - c1[1]) * k);
-        const b = Math.round(c1[2] + (c2[2] - c1[2]) * k);
-        return `rgb(${r},${g},${b})`;
       };
-      const lut = [];
-      for (let k = 0; k < 20; k++) {
-        const zf = k / 19;
-        const vis = 0.08 + 0.92 * Math.pow(zf, 0.90);
-        const caustK = Math.max(0, (zf - 0.16) / 0.84) * 0.94;
-        const spRimK = Math.max(0, (zf - 0.25) / 0.75) * 0.78;
-        const scaleK = Math.max(0, (zf - 0.28) / 0.72) * 0.78;
-        lut.push({
-          belly:  mixRgb(fog, [4, 20, 14], vis),
-          low:    mixRgb(fog, [9, 44, 31], vis),
-          mid:    mixRgb(fog, [22, 94, 67], vis),
-          dorsal: mixRgb(fog, [52, 158, 114], vis),
-          caust:  mixRgb(fog, [178, 250, 220], caustK),
-          spine:  mixRgb(fog, [11, 52, 37], vis),
-          spRim:  mixRgb(fog, [124, 228, 184], spRimK),
-          scale:  mixRgb(fog, [142, 240, 196], scaleK),
-        });
-      }
-      return lut;
+      drawHorn([[2, -10.5], [-16, -27], [-34, -22], [-18, -12], [-5, -6]], "#1E6B4D", "#0A2A1E", 0.62);
+      drawHorn([[-1, -5.5], [-20, -15.5], [-33, -10], [-18, -5], [-6, -1.5]], "#17563E", "#082218", 0.48);
+      drawHorn([[-2, 4.5], [-18, 13.5], [-28, 10], [-14, 5], [-5, 1.5]], "#0D3828", "#051811", 0.22);
+
+      // Dark mouth interior + Lower armored jaw + Twin gleaming curved ivory fangs
+      c.fillStyle = "#04120D";
+      c.beginPath();
+      c.moveTo(-4, 2); c.lineTo(44, 1.5); c.lineTo(40, 10.5); c.lineTo(-4, 8.5);
+      c.closePath(); c.fill();
+
+      const jawG = c.createLinearGradient(-4, 5, 44, 14);
+      jawG.addColorStop(0, "#0A2A1E"); jawG.addColorStop(0.6, "#144A35"); jawG.addColorStop(1, "#1C6247");
+      c.fillStyle = jawG;
+      c.beginPath();
+      c.moveTo(-10, 6.5);
+      c.bezierCurveTo(6, 13.5, 28, 14.5, 44, 10.5);
+      c.lineTo(46.5, 7.2);
+      c.bezierCurveTo(32, 7.8, 14, 5.2, -4, 3.8);
+      c.closePath(); c.fill();
+      c.strokeStyle = "rgba(136, 224, 186, 0.30)"; c.lineWidth = 0.85; c.stroke();
+
+      const drawFang = (fx, fy, fh, fw) => {
+        const fg = c.createLinearGradient(fx, fy, fx, fy + fh);
+        fg.addColorStop(0, "#FFFFFF"); fg.addColorStop(1, "#C8E8DA");
+        c.fillStyle = fg;
+        c.beginPath();
+        c.moveTo(fx, fy);
+        c.quadraticCurveTo(fx + fw * 0.4, fy + fh * 0.65, fx - fw * 0.55, fy + fh);
+        c.quadraticCurveTo(fx - fw * 0.9, fy + fh * 0.45, fx - fw, fy);
+        c.closePath(); c.fill();
+      };
+      drawFang(37.5, 1.6, 8.2, 3.2);
+      drawFang(29.0, 2.2, 5.4, 2.4);
+      c.fillStyle = "#E6FFF4";
+      c.beginPath(); c.moveTo(39, 7.8); c.lineTo(40.5, 4.4); c.lineTo(42, 7.8); c.closePath(); c.fill();
+
+      // Massive Angular Armored Viper-Dragon Skull & Overhanging Brow Ridge
+      const traceSkull = () => {
+        c.beginPath();
+        c.moveTo(-12, -7.2);
+        c.bezierCurveTo(-2, -16.5, 12, -18.0, 26, -13.2);
+        c.bezierCurveTo(36, -10.0, 46, -6.2, 54, -1.6);
+        c.bezierCurveTo(56.5, 0.2, 54.5, 3.4, 49.5, 4.2);
+        c.bezierCurveTo(39, 4.6, 26, 2.6, 14, 3.4);
+        c.bezierCurveTo(2, 4.5, -8, 8.2, -14, 5.2);
+        c.bezierCurveTo(-18, 1.5, -16, -4.0, -12, -7.2);
+        c.closePath();
+      };
+
+      const skG = c.createLinearGradient(0, -18, 0, 8);
+      skG.addColorStop(0, "#46BE8C");
+      skG.addColorStop(0.28, "#227D59");
+      skG.addColorStop(0.68, "#0F4430");
+      skG.addColorStop(1, "#062016");
+      traceSkull();
+      c.fillStyle = skG;
+      c.fill();
+
+      c.save();
+      traceSkull();
+      c.clip();
+      c.fillStyle = "rgba(182, 252, 222, 0.34)";
+      c.beginPath();
+      c.moveTo(-6, -11.5); c.lineTo(14, -15.5); c.lineTo(32, -9.8); c.lineTo(12, -7.5);
+      c.closePath(); c.fill();
+
+      c.fillStyle = "rgba(4, 20, 14, 0.48)";
+      c.beginPath();
+      c.moveTo(-12, 2.5); c.lineTo(12, -1.5); c.lineTo(44, 0.5); c.lineTo(48, 6); c.lineTo(-14, 8);
+      c.closePath(); c.fill();
+
+      c.strokeStyle = "rgba(156, 242, 204, 0.32)";
+      c.lineWidth = 0.85;
+      c.beginPath();
+      c.moveTo(4, -14); c.lineTo(-4, -3); c.lineTo(8, 2);
+      c.moveTo(16, -13); c.lineTo(28, -8); c.lineTo(42, -3);
+      c.stroke();
+
+      c.fillStyle = "#04120D";
+      c.beginPath(); c.ellipse(45.5, -2.4, 2.0, 1.0, -0.22, 0, Math.PI * 2); c.fill();
+      c.restore();
+
+      c.strokeStyle = "rgba(214, 255, 238, 0.86)";
+      c.lineWidth = 1.4;
+      c.beginPath();
+      c.moveTo(-10, -8.4);
+      c.bezierCurveTo(-1, -16.2, 12, -17.6, 26, -13.0);
+      c.bezierCurveTo(36, -9.8, 46, -6.0, 53.5, -1.6);
+      c.stroke();
+
+      // Burning Golden-Amber Vertical-Slit Eye + Fierce Brow Overhang
+      const ex = 23.5, ey = -7.2;
+      const eHalo = c.createRadialGradient(ex, ey, 0.8, ex, ey, 11.5);
+      eHalo.addColorStop(0, "rgba(255, 244, 134, 0.96)");
+      eHalo.addColorStop(0.42, "rgba(248, 174, 34, 0.46)");
+      eHalo.addColorStop(1, "rgba(232, 118, 18, 0)");
+      c.fillStyle = eHalo;
+      c.beginPath(); c.arc(ex, ey, 11.5, 0, Math.PI * 2); c.fill();
+
+      c.fillStyle = "#04120D";
+      c.beginPath(); c.ellipse(ex, ey, 5.2, 2.7, 0.14, 0, Math.PI * 2); c.fill();
+      const irG = c.createRadialGradient(ex, ey, 0.5, ex, ey, 4.4);
+      irG.addColorStop(0, "#FFFBD0"); irG.addColorStop(0.55, "#FFE056"); irG.addColorStop(1, "#D87B12");
+      c.fillStyle = irG;
+      c.beginPath(); c.ellipse(ex, ey, 4.3, 2.1, 0.14, 0, Math.PI * 2); c.fill();
+      c.fillStyle = "#120702";
+      c.beginPath();
+      c.moveTo(ex, ey - 2.1); c.quadraticCurveTo(ex + 0.95, ey, ex, ey + 2.1);
+      c.quadraticCurveTo(ex - 0.95, ey, ex, ey - 2.1); c.closePath(); c.fill();
+      c.strokeStyle = "#124A35"; c.lineWidth = 1.8;
+      c.beginPath(); c.moveTo(ex - 6.2, ey - 2.6); c.quadraticCurveTo(ex, ey - 1.2, ex + 5.8, ey - 0.4); c.stroke();
+      c.strokeStyle = "rgba(196, 255, 228, 0.78)"; c.lineWidth = 0.85;
+      c.beginPath(); c.moveTo(ex - 5.8, ey - 3.3); c.quadraticCurveTo(ex, ey - 1.9, ex + 5.4, ey - 1.1); c.stroke();
+
+      return hc;
     })(),
     kelpFrames: (() => {
       // 12-frame undulating underwater kelp ribbon (52x110) — anchored cleanly at bottom center
@@ -4432,211 +4381,160 @@ function drawWizardAtmosphereOverlay(ctx, w, h, baseKey) {
     ctx.globalAlpha = 0.34 + brP * 0.28;
     ctx.drawImage(sp.emeraldGlow, brX - brSz * 0.5, brY - brSz * 0.5, brSz, brSz);
 
-    // 4B. Tử xà Basilisk 3D Depth-Approach (bơi TỪ ĐÁY SÂU MỜ SƯƠNG PHÓNG THẲNG RA SÁT MẶT KÍNH VÒM, thân dài to đều lực lưỡng 0 bụng bia, Painter's Algorithm xa->gần, 0 gradient trong rAF!)
+    // 4B. Tử xà Basilisk lướt ngang uốn sóng liền khối (dáng dài to đều lực lưỡng 0 bụng bia, vẽ 5 dải trụ liên tục không đứt khúc, 0 đốt giun, 0 gradient trong rAF!)
     {
-      const bDur = 28.0;
-      const bTime = t + 8.6; // Mở tủ là thấy Tử xà đang từ vực sâu mờ sương trườn mạnh tiến sát ra mặt kính!
+      const bDur = 24.0;
+      const bTime = t + 10.6; // Mở tủ là thấy Tử xà khổng lồ đang lướt oai vệ giữa vòm Hồ Đen!
       const bPassIdx = Math.floor(bTime / bDur);
       const bp = (bTime % bDur) / bDur;
       const bDir = bPassIdx % 2 === 0 ? 1 : -1;
 
-      const sHead = -0.06 + bp * 2.74;
-      const bodySLen = 1.12; // Thân đại mãng xà dài miên man nối từ sát kính lùi tít vào đáy vực sâu!
-      const nPts = 48;
-      const focal = 250 * uS;
-      const rWorld = 12.8;   // To bệ vệ hơn ~25% và to ĐỀU dọc thân (0 phình bụng bia!)
-      const xFit = sMainHW / 185;
-      const baseCy = fy * 0.585;
+      const bodyLen = 285 * uS; // Thân dài miên man, to bệ vệ hơn rõ rệt!
+      const nPts = 42;
+      const bSpan = sMainHW * 2.0 + bodyLen + 110 * uS;
+      const bSpeed = bSpan / bDur;
+      const headX = bDir > 0
+        ? (cx - sMainHW - 55 * uS + bp * bSpan)
+        : (cx + sMainHW + 55 * uS - bp * bSpan);
+      const baseY = fy * 0.62;
+      const kWave = 0.036 / uS;            // Bước sóng dài mượt (~1.65 vòng uốn S-curve dọc thân dài)
+      const slipW = kWave * bSpeed * 0.22; // Sóng khóa theo tọa độ nước + trượt đẩy nước 22% tự nhiên
+      const stepS = bodyLen / (nPts - 1);
+      const rMax = 14.2 * uS;              // Đường kính thân to bệ vệ ~28-35px, to ĐỀU dọc thân (0 bụng bia!)
 
-      // Fade mượt lúc mới nhô ra khỏi màn sương vực sâu (bp = 0..0.07) để 0% giật hình
-      const emergeAlpha = bp < 0.07 ? (bp / 0.07) : 1.0;
-
-      // 1. Dựng xương sống 3D trên tuyến bơi từ sâu (z=540) tiến sát kính (z=148) + sóng ngang vuông góc hướng bơi
+      // 1. Dựng đường xương sống uốn sóng mượt
       const bPts = new Array(nPts);
       for (let i = 0; i < nPts; i++) {
-        const u = i / (nPts - 1); // 0 = cổ/đầu, 1 = chóp đuôi
-        const s = sHead - u * bodySLen;
-        const ez = 1 / (1 + Math.exp(-3.5 * (s - 0.48)));
-        const zFar = 540, zNear = 148;
-        const wzBase = zFar + (zNear - zFar) * ez;
-        const wxBase = bDir * (-102 + s * 168);
-        const wyBase = -28 + ez * 44 + Math.sin(s * 2.8) * 5.0;
+        const u = i / (nPts - 1); // 0 = cổ, 1 = chóp đuôi
+        const wx = headX - bDir * (i * stepS);
+        const ampY = (6.2 + 11.2 * Math.pow(u, 0.65)) * uS;
+        const ph = kWave * (bDir * wx) + slipW * bTime;
+        const wy = baseY + Math.sin(ph) * ampY;
 
-        // Pháp tuyến ngang trong mặt phẳng XZ để sóng uốn thân luôn vuông góc đúng với đường bơi!
-        const tx3 = bDir * 168;
-        const tz3 = (zNear - zFar) * 3.5 * ez * (1 - ez);
-        const tLen3 = Math.hypot(tx3, tz3) || 1;
-        const px3 = -tz3 / tLen3;
-        const pz3 = tx3 / tLen3;
-
-        // Sóng thân khóa theo tọa độ nước `s` + trượt đẩy nước 20%
-        const wPh = s * 10.8 - bTime * 0.62;
-        const lat = Math.sin(wPh) * 28.0;
-        const wx = wxBase + px3 * lat;
-        const wz = Math.max(92, wzBase + pz3 * lat);
-        const wy = wyBase + Math.cos(wPh * 0.5) * 3.5;
-
-        const sc = focal / wz;
-        const sx = cx + wx * sc * xFit;
-        const sy = baseCy + wy * sc;
-
-        // Dáng thân rắn THẬT: dài, săn chắc & TO ĐỀU từ sau cổ (u=0.06) tới tận 3/4 thân (u=0.74), KHÔNG phình bụng!
+        // Dáng thân rắn THẬT: dài, săn chắc & TO ĐỀU suốt 74% thân (0 phình bụng bia!), chỉ thuôn nhọn 26% đuôi cuối
         let girth;
-        if (u < 0.06) {
-          girth = 0.88 + 0.12 * (u / 0.06);
+        if (u < 0.07) {
+          girth = 0.88 + 0.12 * (u / 0.07);
         } else if (u < 0.74) {
-          girth = 1.00 - 0.08 * ((u - 0.06) / 0.68);
+          girth = 1.00 - 0.07 * ((u - 0.07) / 0.67);
         } else {
           const t2 = (u - 0.74) / 0.26;
-          girth = 0.92 * Math.pow(1 - t2, 1.38) + 0.07;
+          girth = 0.93 * Math.pow(1 - t2, 1.35) + 0.05;
         }
-
-        const rPx = rWorld * girth * sc;
-        const zNorm = Math.max(0, Math.min(1, (525 - wz) / 365));
-        bPts[i] = { x: sx, y: sy, wz, zNorm, r: rPx, u, sc };
+        bPts[i] = { x: wx, y: wy, r: rMax * girth, u };
       }
 
-      // 2. Tính pháp tuyến hướng LƯNG (-Y) mượt theo từng đỉnh (chống xoắn trên góc cua 3D gắt!)
+      // 2. Tính pháp tuyến hướng LƯNG (-Y) mượt dọc thân
       const bNorms = new Array(nPts);
       for (let i = 0; i < nPts; i++) {
         const p0 = bPts[i > 0 ? i - 1 : 0];
         const p1 = bPts[i < nPts - 1 ? i + 1 : nPts - 1];
         let tx = p1.x - p0.x, ty = p1.y - p0.y;
-        const ln = Math.hypot(tx, ty);
-        let nx, ny;
-        if (ln < 0.6) {
-          nx = 0; ny = -1; tx = -bDir; ty = 0;
-        } else {
-          tx /= ln; ty /= ln;
-          nx = -ty; ny = tx;
-          if (ny > 0) { nx = -nx; ny = -ny; }
-          if (ny > -0.35) {
-            nx *= 0.6; ny = -0.8;
-            const nl = Math.hypot(nx, ny);
-            nx /= nl; ny /= nl;
-          }
-        }
+        const ln = Math.hypot(tx, ty) || 1;
+        tx /= ln; ty /= ln;
+        let nx = -ty, ny = tx;
+        if (ny > 0) { nx = -nx; ny = -ny; }
         bNorms[i] = { nx, ny, tx, ty };
       }
 
-      // 3. Sắp xếp đoạn thân từ XA NHẤT (wz lớn nhất) -> GẦN NHẤT (wz nhỏ nhất) theo Painter's Algorithm!
-      const bSegs = new Array(nPts - 1);
-      for (let i = 0; i < nPts - 1; i++) {
-        bSegs[i] = { zAvg: 0.5 * (bPts[i].wz + bPts[i + 1].wz), i };
-      }
-      bSegs.sort((a, b) => b.zAvg - a.zAvg);
-
-      // 4. Bong bóng nước cuộn lên theo luồng nước thân rắn rẽ qua
       ctx.save();
       ctx.globalCompositeOperation = "source-over";
-      const midRef = bPts[Math.floor(nPts * 0.36)];
+
+      // 3. Bong bóng nước nhẹ nổi lên từ luồng nước thân rắn rẽ qua
+      const tailRef = bPts[Math.floor(nPts * 0.58)];
       for (let wi = 0; wi < 4; wi++) {
-        const wp = ((t * 0.34) + wi * 0.25) % 1;
-        const wx0 = midRef.x - bDir * (wp * 24 * uS) + Math.sin(t * 2.1 + wi * 1.9) * 3.5;
-        const wy0 = midRef.y - wp * (26 * uS) + Math.cos(t * 1.7 + wi) * 2.4;
-        const wSz = (4.8 - wp * 1.8) * Math.max(0.55, midRef.sc * 0.8);
-        ctx.globalAlpha = Math.sin(wp * Math.PI) * 0.54 * emergeAlpha;
+        const wp = ((t * 0.36) + wi * 0.25) % 1;
+        const wx0 = tailRef.x - bDir * (wp * 26 * uS) + Math.sin(t * 2.2 + wi * 1.9) * 3.0;
+        const wy0 = tailRef.y - wp * (22 * uS) + Math.cos(t * 1.8 + wi) * 2.2;
+        const wSz = (4.8 - wp * 1.8) * uS;
+        ctx.globalAlpha = Math.sin(wp * Math.PI) * 0.54;
         ctx.drawImage(sp.bubble, wx0 - wSz * 0.5, wy0 - wSz * 0.5, wSz, wSz);
       }
 
-      // 5. Vẽ thân Tử xà 3D (5 dải khối trụ dọc + gai sống lưng rồng vuốt ngược + vảy kim cương trên vòng gần kính)
-      const lut = sp.basiliskLut;
-      const fillBand = (ax0, ay0, n0, r0, ax1, ay1, n1, r1, ft, fb, col) => {
+      // 4. Hàng gai sống lưng rồng vuốt ngược dọc sống lưng (tạo dáng quái thú Basilisk oai vệ)
+      ctx.globalAlpha = 0.88;
+      for (let i = 2; i <= nPts - 7; i += 2) {
+        const p0 = bPts[i], p1 = bPts[i + 1];
+        const n0 = bNorms[i], n1 = bNorms[i + 1];
+        const spH = (7.2 * Math.pow(1 - p0.u, 0.72) + 1.2) * uS;
+        const bx0 = p0.x + n0.nx * p0.r * 0.78, by0 = p0.y + n0.ny * p0.r * 0.78;
+        const bx1 = p1.x + n1.nx * p1.r * 0.78, by1 = p1.y + n1.ny * p1.r * 0.78;
+        const tipX = bx0 + n0.nx * spH + n0.tx * (spH * 1.15);
+        const tipY = by0 + n0.ny * spH + n0.ty * (spH * 1.15);
+        ctx.fillStyle = "#0B3A29";
+        ctx.beginPath();
+        ctx.moveTo(bx0, by0); ctx.lineTo(tipX, tipY); ctx.lineTo(bx1, by1);
+        ctx.closePath(); ctx.fill();
+        ctx.strokeStyle = "rgba(136, 238, 194, 0.62)";
+        ctx.lineWidth = 0.85 * uS;
+        ctx.beginPath(); ctx.moveTo(bx0, by0); ctx.lineTo(tipX, tipY); ctx.stroke();
+      }
+
+      // 5. Vẽ thân Tử xà LIỀN KHỐI mượt mà bằng 5 dải trụ dọc (0 vết nối, 0 đứt khúc, 0 đốt giun!)
+      const fillRibbon = (fTop, fBot, col) => {
         ctx.fillStyle = col;
         ctx.beginPath();
-        ctx.moveTo(ax0 + n0.nx * r0 * ft, ay0 + n0.ny * r0 * ft);
-        ctx.lineTo(ax1 + n1.nx * r1 * ft, ay1 + n1.ny * r1 * ft);
-        ctx.lineTo(ax1 + n1.nx * r1 * fb, ay1 + n1.ny * r1 * fb);
-        ctx.lineTo(ax0 + n0.nx * r0 * fb, ay0 + n0.ny * r0 * fb);
+        ctx.moveTo(bPts[0].x + bNorms[0].nx * bPts[0].r * fTop, bPts[0].y + bNorms[0].ny * bPts[0].r * fTop);
+        for (let i = 1; i < nPts; i++) {
+          ctx.lineTo(bPts[i].x + bNorms[i].nx * bPts[i].r * fTop, bPts[i].y + bNorms[i].ny * bPts[i].r * fTop);
+        }
+        for (let i = nPts - 1; i >= 0; i--) {
+          ctx.lineTo(bPts[i].x + bNorms[i].nx * bPts[i].r * fBot, bPts[i].y + bNorms[i].ny * bPts[i].r * fBot);
+        }
         ctx.closePath();
         ctx.fill();
       };
 
-      ctx.globalAlpha = 0.96 * emergeAlpha;
-      for (let s = 0; s < bSegs.length; s++) {
-        const i = bSegs[s].i;
+      ctx.globalAlpha = 0.90;
+      fillRibbon(1.00, -1.00, "#051912"); // Bụng tối sâu tạo khối trụ 3D
+      fillRibbon(0.98, -0.52, "#0B3224"); // Hông dưới tối
+      fillRibbon(0.96, -0.10, "#166045"); // Thân lục bảo săn chắc
+      fillRibbon(0.94,  0.34, "#319A6E"); // Sống lưng bắt ánh sáng nước
+      fillRibbon(0.91,  0.66, "#9DF4CD"); // Viền caustic sáng trên lưng
+
+      // 6. Vảy kim cương dọc thân bắt sáng mờ nhẹ (KHÔNG kẻ vạch ngang kiểu đốt giun!)
+      ctx.fillStyle = "rgba(154, 246, 204, 0.42)";
+      for (let i = 2; i <= nPts - 9; i++) {
         const p0 = bPts[i], p1 = bPts[i + 1];
-        const n0 = bNorms[i], n1 = bNorms[i + 1];
-        const zN = 0.5 * (p0.zNorm + p1.zNorm);
-        const cSet = lut[Math.max(0, Math.min(19, Math.round(zN * 19)))];
-
-        const dx = p1.x - p0.x, dy = p1.y - p0.y;
-        const dl = Math.hypot(dx, dy) || 1;
-        const ov = 1.45 * uS;
-        const ox = (dx / dl) * ov, oy = (dy / dl) * ov;
-        const ax0 = p0.x - ox, ay0 = p0.y - oy, r0 = p0.r;
-        const ax1 = p1.x + ox, ay1 = p1.y + oy, r1 = p1.r;
-
-        // Gai sống lưng rồng vuốt ngược dọc lưng
-        if (i >= 1 && i <= nPts - 8 && (i & 1) === 0) {
-          const spH = (6.8 * Math.pow(1 - p0.u, 0.65) + 1.0) * (p0.sc * 0.72);
-          const bx0 = p0.x + n0.nx * r0 * 0.78, by0 = p0.y + n0.ny * r0 * 0.78;
-          const bx1 = p1.x + n1.nx * r1 * 0.78, by1 = p1.y + n1.ny * r1 * 0.78;
-          const tipX = bx0 + n0.nx * spH + n0.tx * (spH * 0.96);
-          const tipY = by0 + n0.ny * spH + n0.ty * (spH * 0.96);
-          ctx.fillStyle = cSet.spine;
-          ctx.beginPath();
-          ctx.moveTo(bx0, by0); ctx.lineTo(tipX, tipY); ctx.lineTo(bx1, by1);
-          ctx.closePath(); ctx.fill();
-          if (zN > 0.30) {
-            ctx.strokeStyle = cSet.spRim;
-            ctx.lineWidth = Math.max(0.65, 0.75 * p0.sc);
-            ctx.beginPath(); ctx.moveTo(bx0, by0); ctx.lineTo(tipX, tipY); ctx.stroke();
-          }
-        }
-
-        // 5 dải khối trụ dọc mượt mà từ bụng tối -> hông lục bảo -> sống lưng bắt nắng caustic!
-        fillBand(ax0, ay0, n0, r0, ax1, ay1, n1, r1, 1.00, -1.00, cSet.belly);
-        fillBand(ax0, ay0, n0, r0, ax1, ay1, n1, r1, 0.98, -0.52, cSet.low);
-        fillBand(ax0, ay0, n0, r0, ax1, ay1, n1, r1, 0.96, -0.10, cSet.mid);
-        fillBand(ax0, ay0, n0, r0, ax1, ay1, n1, r1, 0.94,  0.34, cSet.dorsal);
-        if (zN > 0.22) {
-          fillBand(ax0, ay0, n0, r0, ax1, ay1, n1, r1, 0.92, 0.66, cSet.caust);
-        }
-
-        // Vảy kim cương dọc thân bắt sáng caustic trên các vòng tiến sát kính
-        if (zN > 0.38 && i >= 1 && i <= nPts - 10) {
-          const fRow = (i & 1) === 0 ? 0.44 : 0.14;
-          const rMid = 0.5 * (r0 + r1);
-          const mx = 0.5 * (p0.x + p1.x) + n0.nx * (rMid * fRow);
-          const my = 0.5 * (p0.y + p1.y) + n0.ny * (rMid * fRow);
-          const sl = 3.2 * p0.sc;
-          const sw = 1.15 * p0.sc;
-          ctx.fillStyle = cSet.scale;
-          ctx.beginPath();
-          ctx.moveTo(mx - n0.tx * sl, my - n0.ty * sl);
-          ctx.lineTo(mx + n0.nx * sw, my + n0.ny * sw);
-          ctx.lineTo(mx + n0.tx * sl, my + n0.ty * sl);
-          ctx.lineTo(mx - n0.nx * sw, my - n0.ny * sw);
-          ctx.closePath();
-          ctx.fill();
-        }
+        const n0 = bNorms[i];
+        const fRow = (i & 1) === 0 ? 0.44 : 0.14;
+        const rMid = 0.5 * (p0.r + p1.r);
+        const mx = 0.5 * (p0.x + p1.x) + n0.nx * (rMid * fRow);
+        const my = 0.5 * (p0.y + p1.y) + n0.ny * (rMid * fRow);
+        const sl = 3.6 * uS;
+        const sw = 1.25 * uS;
+        ctx.beginPath();
+        ctx.moveTo(mx - n0.tx * sl, my - n0.ty * sl);
+        ctx.lineTo(mx + n0.nx * sw, my + n0.ny * sw);
+        ctx.lineTo(mx + n0.tx * sl, my + n0.ty * sl);
+        ctx.lineTo(mx - n0.nx * sw, my - n0.ny * sw);
+        ctx.closePath();
+        ctx.fill();
       }
 
-      // 6. Đầu Tử xà Basilisk điêu khắc (8 cấp sương sâu đồng bộ 100% với thân) to dần uy nghi khi lao tới sát kính!
+      // 7. Đầu Tử xà Basilisk điêu khắc (128x96) to chuẩn khớp cổ & xoay mượt theo hướng sóng đầu!
       const hPt = bPts[0];
       const fdx = bPts[0].x - bPts[2].x;
       const fdy = bPts[0].y - bPts[2].y;
-      const hAng = Math.max(-0.34, Math.min(0.34, Math.atan2(fdy, bDir * fdx) * 0.70));
-      const hSc = 0.96 * hPt.sc; // Khớp hoàn hảo với đường kính cổ to hơn (`rWorld=12.8`) ở mọi độ sâu Z!
-      const headLv = Math.max(0, Math.min(7, Math.round(hPt.zNorm * 7)));
+      const hAng = Math.max(-0.32, Math.min(0.32, Math.atan2(fdy, bDir * fdx) * 0.72));
+      const hSc = 0.90 * uS;
       ctx.save();
       ctx.translate(hPt.x, hPt.y);
       ctx.scale(bDir, 1);
       ctx.rotate(hAng);
-      ctx.globalAlpha = (0.86 + hPt.zNorm * 0.12) * emergeAlpha;
-      ctx.drawImage(sp.basiliskHeadLevels[headLv], -44 * hSc, -48 * hSc, 128 * hSc, 96 * hSc);
+      ctx.globalAlpha = 0.94;
+      ctx.drawImage(sp.basiliskHead, -44 * hSc, -48 * hSc, 128 * hSc, 96 * hSc);
       ctx.restore();
       ctx.restore();
 
-      // 7. Hào quang mắt hổ phách lóe nhịp thở bám chính xác con ngươi Tử xà (sáng rõ kể cả khi mới ló từ đáy sâu!)
+      // 8. Hào quang mắt hổ phách lóe nhịp thở bám chính xác con ngươi Tử xà (screen blend)
       const ca = Math.cos(hAng), sa = Math.sin(hAng);
       const exL = 23.5 * hSc, eyL = -7.2 * hSc;
       const exWorld = hPt.x + bDir * (exL * ca - eyL * sa);
       const eyWorld = hPt.y + (exL * sa + eyL * ca);
       const eyeP = 0.45 + 0.55 * Math.sin(t * 2.8 + 1.1);
-      const eyeSz = (16 + eyeP * 6) * hPt.sc;
-      ctx.globalAlpha = (0.34 + eyeP * 0.40) * emergeAlpha;
+      const eyeSz = (18 + eyeP * 6) * uS;
+      ctx.globalAlpha = 0.36 + eyeP * 0.40;
       ctx.drawImage(sp.candleGlow, exWorld - eyeSz * 0.5, eyWorld - eyeSz * 0.5, eyeSz, eyeSz);
     }
 
@@ -8961,4 +8859,4 @@ async function openGiftItemForm(groupId, giftId = null) {
     });
   });
 }
-/* tusach-merch-v192 */
+/* tusach-merch-v193 */
