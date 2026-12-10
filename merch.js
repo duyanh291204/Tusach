@@ -1684,9 +1684,8 @@ function drawChiikawaAtmosphereOverlay(ctx, w, h, baseKey) {
   const fy = h - fh;
   const scLand = Math.min(w / 350, fy / 300, 1.32);
 
-  // Helper clip riêng khẩu độ vòm hang Hachiware & vòm cửa sổ gỗ Chiikawa (light v170) -> mây & cảnh xa trôi PHÍA SAU tường nội thất!
-  const isCkLight = !isCkDark && !isCkSand && !isCkIce;
-  const HM_CLIP = (isCkDark || isCkLight) && typeof getChiikawaSceneMetrics === "function" ? getChiikawaSceneMetrics(w, h) : null;
+  // Helper clip riêng khẩu độ vòm hang Hachiware -> mây, cực quang, tia trăng & sao băng trôi PHÍA SAU vách đá hang!
+  const HM_CLIP = isCkDark && typeof getChiikawaSceneMetrics === "function" ? getChiikawaSceneMetrics(w, h) : null;
   const clipHachiCaveMouth = () => {
     if (!HM_CLIP) return;
     const { unit: u0, hCaveOpenHW: hw0, hCaveLeftX: lX, hCaveRightX: rX, hCaveTopY: tY } = HM_CLIP;
@@ -1698,35 +1697,13 @@ function drawChiikawaAtmosphereOverlay(ctx, w, h, baseKey) {
     ctx.closePath();
     ctx.clip();
   };
-  const clipMuchauWindow = () => {
-    if (!HM_CLIP || !HM_CLIP.winHW) return;
-    const inset = Math.max(8, Math.round(11 * HM_CLIP.unit));
-    const hw = Math.max(24, HM_CLIP.winHW - inset);
-    const topY = HM_CLIP.winTopY + inset;
-    const sprY = Math.max(topY + hw * 0.55, HM_CLIP.winSpringY + inset * 0.25);
-    const botY = HM_CLIP.winSillY - Math.max(7, Math.round(9 * HM_CLIP.unit));
-    const archCtrlY = topY + (sprY - topY) * 0.08;
-    ctx.beginPath();
-    ctx.moveTo(cx - hw, botY);
-    ctx.lineTo(cx - hw, sprY);
-    ctx.bezierCurveTo(cx - hw, archCtrlY, cx - hw * 0.54, topY, cx, topY);
-    ctx.bezierCurveTo(cx + hw * 0.54, topY, cx + hw, archCtrlY, cx + hw, sprY);
-    ctx.lineTo(cx + hw, botY);
-    ctx.closePath();
-    ctx.clip();
-  };
 
-  // 1. MÂY BÔNG TẦNG CAO TRÔI SIÊU CHẬM PHỐI HỢP 4 THẾ GIỚI (Hachiware clip trong hang, Chiikawa light v170 clip trong cửa sổ vòm!)
+  // 1. MÂY BÔNG TẦNG CAO TRÔI SIÊU CHẬM PHỐI HỢP 4 THẾ GIỚI (Hachiware clip gọn sau vòm hang đá!)
   const cloudSprite = isCkDark ? sp.cloudDark : isCkSand ? sp.cloudSand : isCkIce ? sp.cloudIce : sp.cloudLight;
   const cloudSpecs = isCkDark
     ? [
         { seed: 0.12, y: fy * 0.15, cw: isWide ? 148 : 96, spd: 3.2, a: 0.34 },
         { seed: 0.64, y: fy * 0.28, cw: isWide ? 124 : 84, spd: 2.2, a: 0.28 },
-      ]
-    : isCkLight
-    ? [
-        { seed: 0.10, y: fy * 0.18, cw: isWide ? 124 : 84, spd: 3.4, a: 0.30 },
-        { seed: 0.58, y: fy * 0.31, cw: isWide ? 104 : 72, spd: 2.3, a: 0.24 },
       ]
     : [
         { seed: 0.08, y: fy * 0.10, cw: isWide ? 156 : 102, spd: 4.0, a: isCkIce ? 0.34 : 0.30 },
@@ -1735,7 +1712,6 @@ function drawChiikawaAtmosphereOverlay(ctx, w, h, baseKey) {
       ];
   ctx.save();
   if (isCkDark) clipHachiCaveMouth();
-  else if (isCkLight) clipMuchauWindow();
   for (let i = 0; i < cloudSpecs.length; i++) {
     const cl = cloudSpecs[i];
     const span = w + cl.cw * 1.4;
@@ -2152,109 +2128,142 @@ function drawChiikawaAtmosphereOverlay(ctx, w, h, baseKey) {
     }
     ctx.restore();
   } else {
-    // CHIIKAWA v170 (Đợt 1 Diorama Nhà Vòm Muchau-ma): Cánh Cối Xay Gió clip trong vòm + 2 Tia nắng Volumetric xuyên cửa sổ + Nhịp thở mảng nắng Gobo + Hơi nóng Hotcake + Cánh hoa anh đào & bụi nắng (0 gradient/shadowBlur trong rAF!)
+    // CHIIKAWA v171 (Đợt 1 Nâng Cấp Patronus × Hogwarts): Cối Xay Gió 60fps + 3 Tia Nắng Volumetric + Quầng Cửa Sổ Hogwarts & Khúc Xạ Cầu Vồng Pierrot + Khói windDir=+1 + 10 Đốm Sóng Nước & Caustic + 8 Hoa Đào & Bụi Nắng (0 gradient/shadowBlur trong rAF!)
     const CM = typeof getChiikawaSceneMetrics === "function"
       ? getChiikawaSceneMetrics(w, h)
       : {
-          unit: scLand, sunX: cx + w * 0.16, sunY: fy * 0.22,
-          winHW: Math.min(w * 0.37, fy * 0.59), winLeftX: cx - 130, winRightX: cx + 130,
-          winTopY: fy * 0.075, winSpringY: fy * 0.435, winSillY: fy * 0.865,
-          windmillX: cx - 64, windmillY: fy * 0.72, windmillSc: scLand * 0.72,
-          hotcakeX: cx - 76, hotcakeY: fy * 0.86, hotcakeSc: scLand,
-          cloverX: cx + 78, cloverY: fy * 0.86, cloverSc: scLand,
-          goboX: cx - 24, goboY: fy + fh * 0.52, goboRx: 92, goboRy: fh * 0.36,
+          unit: scLand, sunX: cx + w * 0.21, sunY: fy * 0.17, spread: Math.min(w * 0.335, fy * 0.82),
+          windmillX: w * 0.30, windmillY: fy * 0.585, windmillSc: scLand * 0.90,
+          winX: w * 0.78, winY: fy * 0.70, chimneyX: w * 0.85, chimneyY: fy * 0.60,
+          hotcakeX: w * 0.38, hotcakeY: fy * 0.935, hotcakeSc: scLand,
+          picnicX: w * 0.24, picnicY: fy + fh * 0.52,
+          puddleX: cx + w * 0.04, puddleY: fy + fh * 0.53, puddleRx: 78 * scLand, puddleRy: fh * 0.34,
+          pierrotX: w * 0.84, pierrotY: fy + fh * 0.58,
         };
 
-    // 1. Cánh Cối Xay Gió đồng cỏ xoay chậm 60fps — CLIP CHẶT TRONG KHUNG CỬA SỔ VÒM!
+    // 1. Cánh Cối Xay Gió đồng cỏ xoay chậm 60fps (100% pre-rendered windmillSails sprite!)
     ctx.save();
-    clipMuchauWindow();
     ctx.globalCompositeOperation = "source-over";
     const wmHubX = CM.windmillX;
     const wmHubY = CM.windmillY - 27.5 * CM.windmillSc;
-    const wmSz = 60 * CM.windmillSc;
+    const wmSz = 62 * CM.windmillSc;
     ctx.translate(wmHubX, wmHubY);
-    ctx.rotate(t * 0.38);
-    ctx.globalAlpha = 0.86;
+    ctx.rotate(t * 0.40);
+    ctx.globalAlpha = 0.90;
     ctx.drawImage(sp.windmillSails, -wmSz * 0.5, -wmSz * 0.5, wmSz, wmSz);
     ctx.restore();
 
-    // 2. 2 Tia nắng Volumetric (4-edge feathered) xuyên chéo từ góc trên-phải cửa sổ xuống mảng Gobo sàn gỗ
-    [-0.46, -0.14].forEach((off, idx) => {
-      const pRay = 0.45 + 0.55 * Math.sin(rayCycle + idx * 2.1);
-      const tx = cx + CM.winHW * off + Math.sin(rayCycle * 0.45 + idx) * 10;
-      const ty = fy + fh * 0.42;
-      const ang = Math.atan2(ty - CM.sunY, tx - CM.sunX) - Math.PI * 0.5;
-      const len = Math.hypot(tx - CM.sunX, ty - CM.sunY);
-      const rw = (isWide ? 148 : 104) * (idx === 0 ? 1.0 : 0.78);
+    // 2. 3 Tia nắng bình minh Volumetric (4-edge feathered) thở & quét góc nhẹ từ (sunX, sunY)
+    [-0.44, -0.18, 0.04].forEach((off, idx) => {
+      const pRay = 0.44 + 0.56 * Math.sin(rayCycle + idx * 2.1);
+      const tx = cx + CM.spread * off * 1.38 + Math.sin(rayCycle * 0.48 + idx) * 14;
+      const ang = Math.atan2(fy - CM.sunY, tx - CM.sunX) - Math.PI * 0.5;
+      const len = Math.hypot(tx - CM.sunX, fy - CM.sunY);
+      const rw = (isWide ? 174 : 122) * (idx === 1 ? 1.04 : 0.82);
       ctx.save();
       ctx.translate(CM.sunX, CM.sunY);
       ctx.rotate(ang);
-      ctx.globalAlpha = pRay * (idx === 0 ? 0.24 : 0.17);
+      ctx.globalAlpha = pRay * (idx === 1 ? 0.30 : 0.21);
       ctx.drawImage(sp.rayLight, -rw * 0.5, 0, rw, len);
       ctx.restore();
     });
 
-    // 3. Nhịp thở ánh nắng ấm trên mảng Gobo sàn gỗ & lấp lánh nhẹ trên lọ kẹo Konpeito góc phải bậu
-    const warmBreath = 0.50 + 0.34 * Math.sin(t * 1.38) + 0.16 * Math.sin(t * 3.17 + 1.2);
-    ctx.globalAlpha = 0.15 + warmBreath * 0.11;
-    ctx.drawImage(sp.glowWarm, CM.goboX - CM.goboRx * 0.92, CM.goboY - CM.goboRy * 1.15, CM.goboRx * 1.84, CM.goboRy * 2.30);
+    // 3. Nhịp thở ấm hữu cơ (tổng sóng lệch tần vô tỷ) cho Cửa Sổ 4 Ô Nhà Vòm (chuẩn Hogwarts!) + Khúc Xạ Cầu Vồng 2 Màu Tượng Pierrot!
+    const warmBreath = 0.50 + 0.32 * Math.sin(t * 1.47) + 0.18 * Math.sin(t * 3.37 + 1.1);
+    const wSz = (72 + warmBreath * 18) * CM.unit;
+    ctx.globalAlpha = 0.30 + warmBreath * 0.22;
+    ctx.drawImage(sp.glowWarm, CM.winX - wSz * 0.5, CM.winY - wSz * 0.5, wSz, wSz);
 
-    const kSz = (26 + pulse2 * 8) * CM.unit;
-    ctx.globalAlpha = 0.22 + pulse2 * 0.18;
-    ctx.drawImage(sp.glowWarm, (CM.cloverX - 17 * CM.cloverSc) - kSz * 0.5, (CM.cloverY - 6 * CM.cloverSc) - kSz * 0.5, kSz, kSz);
+    // Khúc xạ pha lê Pierrot: xen kẽ ánh băng lam & ánh hồng cầu vồng + sao lóe 4 cánh trên chóp mũ!
+    const prCoolSz = (48 + pulse2 * 14) * CM.unit;
+    const prPinkSz = (38 + (1 - pulse2) * 12) * CM.unit;
+    const prCenterX = CM.pierrotX + 4.5 * CM.unit;
+    const prCenterY = CM.pierrotY - 15.0 * CM.unit;
+    ctx.globalAlpha = 0.28 + pulse2 * 0.22;
+    ctx.drawImage(sp.glowCool, prCenterX - prCoolSz * 0.5, prCenterY - prCoolSz * 0.5, prCoolSz, prCoolSz);
+    ctx.globalAlpha = 0.20 + (1 - pulse2) * 0.18;
+    ctx.drawImage(sp.glowPink, (prCenterX - 3 * CM.unit) - prPinkSz * 0.5, (prCenterY + 2 * CM.unit) - prPinkSz * 0.5, prPinkSz, prPinkSz);
 
-    // 4. Hơi nóng mềm từ Tháp Bánh Hotcake trên bậu cửa sổ bay nghiêng nhẹ theo windDir = +1
+    const prGlint = Math.pow(Math.max(0, Math.sin(t * 2.15 + 0.8)), 5);
+    if (prGlint > 0.08) {
+      const gx0 = CM.pierrotX + 8.9 * CM.unit;
+      const gy0 = CM.pierrotY - 33.6 * CM.unit;
+      const gsz = (4.8 + prGlint * 2.2) * CM.unit;
+      ctx.globalAlpha = prGlint * 0.94;
+      ctx.strokeStyle = "#FFFFFF";
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(gx0 - gsz, gy0); ctx.lineTo(gx0 + gsz, gy0);
+      ctx.moveTo(gx0, gy0 - gsz); ctx.lineTo(gx0, gy0 + gsz);
+      ctx.stroke();
+    }
+
+    // Quầng phản chiếu ấm & caustic xanh ngọc thở mềm trên mặt Vũng Nước Sương Bình Minh
+    ctx.globalAlpha = 0.18 + warmBreath * 0.14;
+    ctx.drawImage(sp.glowWarm, CM.puddleX - CM.puddleRx * 0.86, CM.puddleY - CM.puddleRy * 1.15, CM.puddleRx * 1.72, CM.puddleRy * 2.30);
+    ctx.globalAlpha = 0.14 + pulse * 0.12;
+    ctx.drawImage(sp.glowCool, CM.puddleX - CM.puddleRx * 0.72, CM.puddleY - CM.puddleRy * 0.95, CM.puddleRx * 1.44, CM.puddleRy * 1.90);
+
+    // 4. Khói bếp & hơi nóng bay đồng bộ `windDir = +1` (trái -> phải) từ Ống Khói, Tháp Hotcake & Ly mì Butamen!
     ctx.save();
     ctx.globalCompositeOperation = "source-over";
     for (let i = 0; i < 3; i++) {
-      const prog = ((t * 0.20) + i / 3) % 1;
-      const hx0 = CM.hotcakeX + (i - 1) * 4.5 * CM.unit + prog * 14 * CM.unit + Math.sin(t * 1.5 + i * 2.1) * 2.2;
-      const hy0 = (CM.hotcakeY - 26 * CM.hotcakeSc) - prog * 26 * CM.unit;
-      const hSz = (10 + prog * 15) * CM.unit;
-      ctx.globalAlpha = Math.sin(prog * Math.PI) * 0.32;
+      const cPr = ((t * 0.19) + i / 3) % 1;
+      const cx0 = CM.chimneyX + cPr * 22 * CM.unit + Math.sin(t * 1.4 + i * 2.0) * 2.6;
+      const cy0 = CM.chimneyY - cPr * 30 * CM.unit;
+      const cSz = (10 + cPr * 18) * CM.unit;
+      ctx.globalAlpha = Math.sin(cPr * Math.PI) * 0.44;
+      ctx.drawImage(sp.smokePuff, cx0 - cSz * 0.5, cy0 - cSz * 0.5, cSz, cSz);
+    }
+    for (let i = 0; i < 2; i++) {
+      const prog = ((t * 0.22) + i * 0.5) % 1;
+      const hx0 = CM.hotcakeX + (i - 0.5) * 8 * CM.unit + prog * 13 * CM.unit + Math.sin(t * 1.6 + i * 2.1) * 2.4;
+      const hy0 = (CM.hotcakeY - 32 * CM.hotcakeSc) - prog * 25 * CM.unit;
+      const hSz = (11 + prog * 15) * CM.unit;
+      ctx.globalAlpha = Math.sin(prog * Math.PI) * 0.34;
       ctx.drawImage(sp.smokePuff, hx0 - hSz * 0.5, hy0 - hSz * 0.5, hSz, hSz);
     }
+    const btProg = (t * 0.27) % 1;
+    const btSz = (10 + btProg * 14) * CM.unit;
+    ctx.globalAlpha = Math.sin(btProg * Math.PI) * 0.34;
+    ctx.drawImage(sp.smokePuff, (CM.picnicX - 16.5 * CM.unit + btProg * 9 * CM.unit) - btSz * 0.5, (CM.picnicY - 19 * CM.unit - btProg * 15 * CM.unit) - btSz * 0.5, btSz, btSz);
     ctx.restore();
 
-    // 5. Hạt bụi nắng (Sunbeam Motes) lơ lửng chậm trong luồng sáng cửa sổ (100% pre-rendered glowWarm!)
-    for (let i = 0; i < 7; i++) {
-      const mPr = ((t * (0.042 + (i % 3) * 0.011)) + i * 0.163) % 1;
-      const mx = CM.winLeftX + ((i * 0.17 + 0.12) % 0.82) * CM.winHW * 2 + Math.sin(t * 0.9 + i * 1.9) * 10 * CM.unit;
-      const my = CM.winTopY + 24 * CM.unit + mPr * (fy - CM.winTopY + 12);
-      const mSz = (5.5 + (i % 3) * 2.2) * CM.unit;
-      ctx.globalAlpha = Math.sin(mPr * Math.PI) * (0.34 + 0.22 * Math.sin(t * 2.3 + i));
+    // 5. 10 Đốm sóng phản quang lệch pha trên mặt Vũng Nước Sương (`fy -> h`: vàng nắng, hổ phách cửa sổ & trắng bầu trời!)
+    for (let i = 0; i < 10; i++) {
+      const tw = Math.max(0, Math.sin(t * (1.85 + (i % 4) * 0.46) + i * 1.72));
+      if (tw < 0.20) continue;
+      const frac = (i + 0.4) / 10;
+      const gx = CM.puddleX + Math.sin(i * 2.65 + t * 0.62) * CM.puddleRx * 0.62;
+      const gy = (CM.puddleY - CM.puddleRy * 0.68) + frac * (CM.puddleRy * 1.40);
+      const halfL = (4.2 + frac * 5.2) * CM.unit;
+      ctx.globalAlpha = tw * 0.86;
+      ctx.strokeStyle = i % 3 === 0 ? "#FFF3BE" : i % 3 === 1 ? "#FFFFFF" : "#D6F4FF";
+      ctx.lineWidth = (0.95 + frac * 0.45) * CM.unit;
+      ctx.beginPath(); ctx.moveTo(gx - halfL, gy); ctx.lineTo(gx + halfL, gy); ctx.stroke();
+    }
+
+    // 6. 6 Hạt bụi nắng sáng dịu bay nhẹ trong luồng sáng + 8 Cánh hoa anh đào bay chéo theo `windDir = +1`!
+    for (let i = 0; i < 6; i++) {
+      const mPr = ((t * (0.044 + (i % 3) * 0.012)) + i * 0.171) % 1;
+      const mx = cx + (Math.sin(i * 2.3) * 0.72) * CM.spread + mPr * 26 * CM.unit;
+      const my = fy * 0.22 + mPr * (fy * 0.72) + Math.cos(t * 1.1 + i) * 6;
+      const mSz = (6.0 + (i % 3) * 2.0) * CM.unit;
+      ctx.globalAlpha = Math.sin(mPr * Math.PI) * (0.36 + 0.24 * Math.sin(t * 2.4 + i));
       ctx.drawImage(sp.glowWarm, mx - mSz * 0.5, my - mSz * 0.5, mSz, mSz);
     }
 
-    // 6. 6 Cánh hoa anh đào bay chéo ngang khung cửa theo windDir = +1 (4 cánh ngoài vòm + 2 cánh lùa nhẹ vào phòng!)
-    ctx.save();
-    clipMuchauWindow();
-    ctx.globalCompositeOperation = "source-over";
-    for (let i = 0; i < 4; i++) {
-      const prog = ((t * (0.052 + (i % 2) * 0.014)) + i * 0.25) % 1;
-      const px0 = CM.winLeftX - 10 + prog * (CM.winHW * 2 + 24) + Math.sin(t * 1.6 + i * 2.3) * 8;
-      const py0 = CM.winTopY + 22 * CM.unit + prog * (CM.winSillY - CM.winTopY - 34 * CM.unit) + Math.cos(t * 1.8 + i) * 5;
-      const pSz = (6.8 + (i % 2) * 1.8) * CM.unit;
-      ctx.save();
-      ctx.translate(px0, py0);
-      ctx.rotate(t * (0.95 + (i % 2) * 0.45) + i * 1.4);
-      ctx.globalAlpha = Math.sin(prog * Math.PI) * 0.78;
-      ctx.drawImage(sp.petalPink, -pSz * 0.5, -pSz * 0.5, pSz, pSz);
-      ctx.restore();
-    }
-    ctx.restore();
-
     ctx.save();
     ctx.globalCompositeOperation = "source-over";
-    for (let i = 0; i < 2; i++) {
-      const prog = ((t * (0.044 + i * 0.012)) + i * 0.51) % 1;
-      const px0 = CM.winLeftX + 18 * CM.unit + prog * (CM.winHW * 1.65) + Math.sin(t * 1.3 + i * 3.0) * 12;
-      const py0 = CM.winTopY + 56 * CM.unit + prog * (fy - CM.winTopY - 38 * CM.unit);
-      const pSz = (7.4 + i * 1.6) * CM.unit;
+    for (let i = 0; i < 8; i++) {
+      const prog = ((t * (0.046 + (i % 3) * 0.014)) + i * 0.137) % 1;
+      const px0 = ((w * (0.02 + i * 0.115) + prog * w * 0.40 + Math.sin(t * 1.5 + i * 2.2) * 14) % (w + 24)) - 12;
+      const py0 = 14 + prog * (fy - 16) + Math.cos(t * 1.8 + i) * 5;
+      const pSz = (7.2 + (i % 3) * 2.0) * CM.unit;
       ctx.save();
       ctx.translate(px0, py0);
-      ctx.rotate(t * 0.85 + i * 2.2);
-      ctx.globalAlpha = Math.sin(prog * Math.PI) * 0.68;
+      ctx.rotate(t * (0.9 + (i % 2) * 0.5) + i * 1.3);
+      ctx.globalAlpha = Math.sin(prog * Math.PI) * 0.80;
       ctx.drawImage(sp.petalPink, -pSz * 0.5, -pSz * 0.5, pSz, pSz);
       ctx.restore();
     }
