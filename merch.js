@@ -2128,30 +2128,30 @@ function drawChiikawaAtmosphereOverlay(ctx, w, h, baseKey) {
     }
     ctx.restore();
   } else {
-    // CHIIKAWA v172 (Đợt 1 Chuẩn Tỷ Lệ Gọn · Patronus × Hogwarts): Cối Xay Gió 60fps + 3 Tia Nắng Volumetric + Quầng Cửa Sổ Hogwarts & Khúc Xạ Pierrot + Khói windDir=+1 + 10 Đốm Sóng Nước & Caustic + 8 Hoa Đào & Bụi Nắng (0 gradient/shadowBlur trong rAF!)
+    // CHIIKAWA v173 (Khung Cảnh Đồng Quê Ghibli · Cối Xay Gió Thoáng 100% · Hồ Nước Trong Xanh): 60fps nhẹ mượt (0 gradient/shadowBlur trong rAF!)
     const CM = typeof getChiikawaSceneMetrics === "function"
       ? getChiikawaSceneMetrics(w, h)
       : {
-          unit: scLand, sunX: cx + w * 0.21, sunY: fy * 0.17, spread: Math.min(w * 0.335, fy * 0.82),
-          windmillX: w * 0.30, windmillY: fy * 0.585, windmillSc: scLand * 0.88,
+          unit: scLand, sunX: cx + w * 0.22, sunY: fy * 0.165, spread: Math.min(w * 0.335, fy * 0.82),
+          windmillX: cx + w * 0.02, windmillY: fy * 0.555, windmillSc: scLand * 0.64,
           winX: w * 0.78, winY: fy * 0.70, chimneyX: w * 0.85, chimneyY: fy * 0.60,
           hotcakeX: w * 0.38, hotcakeY: fy * 0.935, hotcakeSc: scLand * 0.64,
           picnicX: w * 0.24, picnicY: fy + fh * 0.56, picnicSc: scLand * 0.65,
-          puddleX: cx + w * 0.04, puddleY: fy + fh * 0.55, puddleRx: 64 * scLand, puddleRy: fh * 0.28,
+          puddleX: cx + w * 0.04, puddleY: fy + fh * 0.55, puddleRx: 64 * scLand, puddleRy: fh * 0.27,
           pierrotX: w * 0.78, pierrotY: fy + fh * 0.58, pierrotSc: scLand * 0.66,
         };
     const pSc = CM.picnicSc || (CM.unit * 0.65);
     const prSc = CM.pierrotSc || (CM.unit * 0.66);
 
-    // 1. Cánh Cối Xay Gió đồng cỏ xoay chậm 60fps (100% pre-rendered windmillSails sprite!)
+    // 1. Cánh Cối Xay Gió đồng cỏ xoay chậm 60fps (đứng gọn ở khoảng trời thoáng giữa cây đào & nhà vòm -> 0% đè cây!)
     ctx.save();
     ctx.globalCompositeOperation = "source-over";
     const wmHubX = CM.windmillX;
     const wmHubY = CM.windmillY - 27.5 * CM.windmillSc;
-    const wmSz = 62 * CM.windmillSc;
+    const wmSz = 56 * CM.windmillSc;
     ctx.translate(wmHubX, wmHubY);
-    ctx.rotate(t * 0.40);
-    ctx.globalAlpha = 0.90;
+    ctx.rotate(t * 0.38);
+    ctx.globalAlpha = 0.86;
     ctx.drawImage(sp.windmillSails, -wmSz * 0.5, -wmSz * 0.5, wmSz, wmSz);
     ctx.restore();
 
@@ -2200,11 +2200,9 @@ function drawChiikawaAtmosphereOverlay(ctx, w, h, baseKey) {
       ctx.stroke();
     }
 
-    // Quầng phản chiếu ấm & caustic xanh ngọc thở mềm trên mặt Vũng Nước Sương Bình Minh
-    ctx.globalAlpha = 0.18 + warmBreath * 0.14;
-    ctx.drawImage(sp.glowWarm, CM.puddleX - CM.puddleRx * 0.86, CM.puddleY - CM.puddleRy * 1.15, CM.puddleRx * 1.72, CM.puddleRy * 2.30);
-    ctx.globalAlpha = 0.14 + pulse * 0.12;
-    ctx.drawImage(sp.glowCool, CM.puddleX - CM.puddleRx * 0.72, CM.puddleY - CM.puddleRy * 0.95, CM.puddleRx * 1.44, CM.puddleRy * 1.90);
+    // Giữ mặt nước trong xanh tự nhiên (chỉ phảng phất rất nhẹ ánh nắng phản chiếu ở góc phải vũng nước, không phủ glow trắng đục!)
+    ctx.globalAlpha = 0.08 + warmBreath * 0.06;
+    ctx.drawImage(sp.glowWarm, CM.puddleX - CM.puddleRx * 0.18, CM.puddleY - CM.puddleRy * 0.65, CM.puddleRx * 0.82, CM.puddleRy * 1.30);
 
     // 4. Khói bếp & hơi nóng bay đồng bộ `windDir = +1` (trái -> phải) từ Ống Khói, Tháp Hotcake & Ly mì Butamen!
     ctx.save();
