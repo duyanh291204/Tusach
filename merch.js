@@ -3785,6 +3785,130 @@ function getWizardLiveFxSprites() {
       c.quadraticCurveTo(-0.9, -0.9, 0, -9.5); c.closePath(); c.fill();
       return sc;
     })(),
+    kelpFrames: (() => {
+      // 12-frame undulating underwater kelp ribbon (52x110) — anchored cleanly at bottom center
+      const frames = [];
+      for (let f = 0; f < 12; f++) {
+        const ph = (f / 12) * Math.PI * 2;
+        const kc = document.createElement("canvas");
+        kc.width = 52; kc.height = 110;
+        const c = kc.getContext("2d");
+        const cx0 = 26, by = 109, kh = 96;
+        const steps = 16;
+        const lPts = [], rPts = [], mPts = [];
+        for (let i = 0; i <= steps; i++) {
+          const u = i / steps;
+          const sway = Math.sin(ph - u * 2.4) * (u * u * 11.5) + Math.sin(ph * 2 - u * 1.4) * (u * u * 2.2);
+          const px = cx0 + sway;
+          const py = by - u * kh;
+          const hw = (1 - u) * (4.1 + 2.3 * Math.sin(u * Math.PI)) + 0.35;
+          mPts.push([px, py]);
+          lPts.push([px - hw, py]);
+          rPts.push([px + hw, py]);
+        }
+        const kg = c.createLinearGradient(cx0, by, cx0, by - kh);
+        kg.addColorStop(0, "rgba(5, 36, 25, 0.90)");
+        kg.addColorStop(0.55, "rgba(12, 66, 46, 0.84)");
+        kg.addColorStop(1, "rgba(38, 138, 96, 0.68)");
+        c.fillStyle = kg;
+        c.beginPath();
+        c.moveTo(lPts[0][0], lPts[0][1]);
+        for (let i = 1; i <= steps; i++) c.lineTo(lPts[i][0], lPts[i][1]);
+        for (let i = steps; i >= 0; i--) c.lineTo(rPts[i][0], rPts[i][1]);
+        c.closePath();
+        c.fill();
+        // Luminous aqua central midrib catching underwater sunbeams
+        c.strokeStyle = "rgba(136, 238, 192, 0.34)";
+        c.lineWidth = 0.85;
+        c.beginPath();
+        c.moveTo(mPts[0][0], mPts[0][1]);
+        for (let i = 1; i <= steps; i++) c.lineTo(mPts[i][0], mPts[i][1]);
+        c.stroke();
+        frames.push(kc);
+      }
+      return frames;
+    })(),
+    lakeFishFrames: (() => {
+      // 8-frame sleek Black Lake silver-emerald fish swimming right (+X)
+      const frames = [];
+      for (let f = 0; f < 8; f++) {
+        const ph = (f / 8) * Math.PI * 2;
+        const fc = document.createElement("canvas");
+        fc.width = 44; fc.height = 24;
+        const c = fc.getContext("2d");
+        const cx0 = 22, cy0 = 12;
+        const pts = [], ws = [];
+        for (let i = 0; i <= 10; i++) {
+          const u = i / 10;
+          const x = 12.0 - u * 23.0;
+          const y = Math.sin(ph - u * 3.2) * (u * u * 2.8);
+          const hw = Math.sin(Math.pow(u, 0.72) * Math.PI) * 3.3 + (1 - u) * 0.55;
+          pts.push([cx0 + x, cy0 + y]);
+          ws.push(Math.max(0.65, hw));
+        }
+        // Dorsal fin
+        const dx = pts[4][0], dy = pts[4][1];
+        c.fillStyle = "rgba(72, 186, 140, 0.62)";
+        c.beginPath();
+        c.moveTo(dx + 2.0, dy - 2.6);
+        c.lineTo(dx - 3.6, dy - 6.0);
+        c.lineTo(dx - 5.2, dy - 2.0);
+        c.closePath(); c.fill();
+        // Forked caudal tail fin
+        const tx = pts[10][0], ty = pts[10][1];
+        const tSway = Math.sin(ph - 3.6) * 3.6;
+        c.fillStyle = "rgba(116, 224, 178, 0.66)";
+        c.beginPath();
+        c.moveTo(tx + 0.5, ty);
+        c.lineTo(tx - 6.6, ty - 4.0 + tSway * 0.5);
+        c.lineTo(tx - 3.8, ty + tSway * 0.35);
+        c.lineTo(tx - 6.6, ty + 4.0 + tSway * 0.5);
+        c.closePath(); c.fill();
+        // Streamlined silver-emerald fish body
+        const bg = c.createLinearGradient(cx0, cy0 - 3.5, cx0, cy0 + 3.5);
+        bg.addColorStop(0, "rgba(182, 250, 222, 0.84)");
+        bg.addColorStop(0.50, "rgba(56, 152, 114, 0.82)");
+        bg.addColorStop(1, "rgba(14, 62, 44, 0.86)");
+        c.fillStyle = bg;
+        c.beginPath();
+        c.moveTo(pts[0][0], pts[0][1] - ws[0] * 0.3);
+        for (let i = 1; i <= 10; i++) c.lineTo(pts[i][0], pts[i][1] - ws[i]);
+        for (let i = 10; i >= 0; i--) c.lineTo(pts[i][0], pts[i][1] + ws[i]);
+        c.closePath(); c.fill();
+        // Subtle silver flank highlight
+        c.strokeStyle = "rgba(226, 255, 244, 0.58)";
+        c.lineWidth = 0.7;
+        c.beginPath();
+        c.moveTo(pts[1][0], pts[1][1] - 0.8);
+        c.lineTo(pts[6][0], pts[6][1] - 0.6);
+        c.stroke();
+        frames.push(fc);
+      }
+      return frames;
+    })(),
+    causticRibbon: (() => {
+      const cc = document.createElement("canvas");
+      cc.width = 160; cc.height = 30;
+      const c = cc.getContext("2d");
+      const rg = c.createLinearGradient(0, 15, 160, 15);
+      rg.addColorStop(0, "rgba(170, 255, 224, 0)");
+      rg.addColorStop(0.28, "rgba(182, 255, 228, 0.38)");
+      rg.addColorStop(0.52, "rgba(232, 255, 246, 0.62)");
+      rg.addColorStop(0.76, "rgba(146, 246, 206, 0.34)");
+      rg.addColorStop(1, "rgba(146, 246, 206, 0)");
+      c.strokeStyle = rg;
+      c.lineWidth = 2.1;
+      c.beginPath();
+      c.moveTo(6, 16);
+      c.bezierCurveTo(46, 6, 114, 24, 154, 14);
+      c.stroke();
+      c.lineWidth = 1.1;
+      c.beginPath();
+      c.moveTo(16, 19);
+      c.bezierCurveTo(58, 25, 102, 7, 144, 17);
+      c.stroke();
+      return cc;
+    })(),
   };
   return cabDust._wzLiveSprites;
 }
@@ -3992,18 +4116,52 @@ function drawWizardAtmosphereOverlay(ctx, w, h, baseKey) {
     ctx.globalAlpha = 0.24 + pPulse * 0.18;
     ctx.drawImage(sp.candleGlow, px - 68, py - 24, 136, 48);
   } else if (baseKey === "emerald") {
+    // SLYTHERIN v189 ULTRA (0 gradient/shadowBlur trong rAF!):
+    //   • Tia nắng khúc xạ lục bảo Volumetric trong cả vòm chính & 2 vòm phụ PC
+    //   • Dải Caustics mặt hồ & đáy hồ trôi nhịp sóng + Đàn cá Hồ Đen 8-frame bơi chéo lượn mượt (quay đầu ngoài clip!)
+    //   • 4 bụi rong biển tiền cảnh 12-frame uốn lượn mềm + 14 bong bóng nước 2 tầng chiều sâu
+    //   • Đuốc lửa lục bảo lập lòe hữu cơ + Mắt Tử xà Basilisk & Đài Tinh Thể thở sáng + Gợn caustic trên sàn đá ướt!
+    const uS = M.unit || 1;
     const sMainHW = M.sMainHW || archHW;
-    ctx.save();
-    const sSpringY = archTop + Math.min((fy - archTop) * 0.44, sMainHW * 0.96);
-    ctx.beginPath();
-    ctx.moveTo(cx - sMainHW, fy);
-    ctx.lineTo(cx - sMainHW, sSpringY);
-    ctx.quadraticCurveTo(cx - sMainHW, archTop + (sSpringY - archTop) * 0.24, cx, archTop);
-    ctx.quadraticCurveTo(cx + sMainHW, archTop + (sSpringY - archTop) * 0.24, cx + sMainHW, sSpringY);
-    ctx.lineTo(cx + sMainHW, fy);
-    ctx.closePath();
-    ctx.clip();
+    const clipSlyArch = (acx, topY, halfW) => {
+      const springY = topY + Math.min((fy - topY) * 0.44, halfW * 0.96);
+      ctx.beginPath();
+      ctx.moveTo(acx - halfW, fy);
+      ctx.lineTo(acx - halfW, springY);
+      ctx.quadraticCurveTo(acx - halfW, topY + (springY - topY) * 0.24, acx, topY);
+      ctx.quadraticCurveTo(acx + halfW, topY + (springY - topY) * 0.24, acx + halfW, springY);
+      ctx.lineTo(acx + halfW, fy);
+      ctx.closePath();
+      ctx.clip();
+    };
 
+    // A. Hiệu ứng tinh tế trong 2 vòm phụ PC (khi màn hình rộng)
+    if (M.isWide && M.sSideHW >= 24) {
+      const sideArchXs = [cx - sMainHW - M.sSideGap - M.sSideHW, cx + sMainHW + M.sSideGap + M.sSideHW];
+      sideArchXs.forEach((scx, sIdx) => {
+        ctx.save();
+        clipSlyArch(scx, archTop + 26, M.sSideHW);
+        const spP = 0.42 + 0.58 * (0.5 + 0.5 * Math.sin(t * 0.72 + sIdx * 2.1));
+        ctx.globalAlpha = spP * 0.36;
+        ctx.drawImage(sp.beamEmerald, scx - 42 + Math.sin(t * 0.55 + sIdx) * 8, archTop + 20, 84, fy - archTop - 16);
+        ctx.globalCompositeOperation = "source-over";
+        for (let bi = 0; bi < 3; bi++) {
+          const prog = ((t * (0.055 + bi * 0.016)) + bi * 0.33 + sIdx * 0.21) % 1;
+          const bx = scx + Math.sin(bi * 3.4 + sIdx) * (M.sSideHW * 0.56) + Math.sin(t * 1.4 + bi) * 3;
+          const by = fy - 8 - prog * (fy - archTop - 36);
+          const bSz = (4.2 + bi * 1.8) * uS;
+          ctx.globalAlpha = Math.sin(prog * Math.PI) * 0.58;
+          ctx.drawImage(sp.bubble, bx - bSz * 0.5, by - bSz * 0.5, bSz, bSz);
+        }
+        ctx.restore();
+      });
+    }
+
+    // B. Vòm chính Hồ Đen
+    ctx.save();
+    clipSlyArch(cx, archTop, sMainHW);
+
+    // 1. 4 Chùm tia nắng khúc xạ ngọc lục bảo đung đưa dưới nước
     const cCycle = (t / 9.5) * Math.PI * 2;
     [-0.26, -0.06, 0.14, 0.30].forEach((off, idx) => {
       const pulse = 0.38 + 0.62 * (0.5 + 0.5 * Math.sin(cCycle + idx * 1.7));
@@ -4013,54 +4171,119 @@ function drawWizardAtmosphereOverlay(ctx, w, h, baseKey) {
       ctx.save();
       ctx.translate(M.sSunX + Math.sin(t * 0.6 + idx) * 8, M.sSurfaceY);
       ctx.rotate(ang);
-      ctx.globalAlpha = pulse * 0.50;
+      ctx.globalAlpha = pulse * 0.52;
       ctx.drawImage(sp.beamEmerald, -64, 0, 128, len);
       ctx.restore();
     });
 
-    const brP = 0.5 + 0.5 * Math.sin(t * 2.3);
-    const brX = M.sBrazierX || (cx - sMainHW * 0.36);
-    const brY = fy * 0.86 - 20 * (M.unit || 1);
-    const brSz = 56 + brP * 18;
-    ctx.globalAlpha = 0.32 + brP * 0.28;
-    ctx.drawImage(sp.emeraldGlow, brX - brSz * 0.5, brY - brSz * 0.5, brSz, brSz);
+    // 2. Dải sóng Caustics khúc xạ trôi lững lờ gần mặt hồ & nhảy nhẹ quanh Thánh điện chìm
+    for (let ci = 0; ci < 3; ci++) {
+      const cSpan = sMainHW * 2.4;
+      const cx0 = (cx - cSpan * 0.5) + (((t * (7.5 + ci * 2.4) + ci * cSpan * 0.37) % cSpan));
+      const cy0 = archTop + 14 + ci * 14 + Math.sin(t * 1.1 + ci * 1.8) * 3.0;
+      const cw0 = (118 + ci * 22) * uS;
+      const ch0 = (18 + ci * 3) * uS;
+      ctx.globalAlpha = (0.38 - ci * 0.08) * (0.65 + 0.35 * Math.sin(t * 1.7 + ci * 2.1));
+      ctx.drawImage(sp.causticRibbon, cx0 - cw0 * 0.5, cy0 - ch0 * 0.5, cw0, ch0);
+    }
 
-    const bEyeX = (M.sBasiliskX || cx) - 22.8 * (M.unit || 1);
-    const bEyeY = (M.sBasiliskY || fy * 0.64) - 26.2 * (M.unit || 1);
-    const eyeP = 0.45 + 0.55 * Math.sin(t * 3.1 + 1.1);
-    ctx.globalAlpha = 0.32 + eyeP * 0.38;
-    ctx.drawImage(sp.candleGlow, bEyeX - 8, bEyeY - 8, 16, 16);
-
+    // 3. Đàn 5 con cá Hồ Đen 8-frame bơi chéo lượn thành cụm (đổi hướng ngoài khung clip không giật lật!)
     ctx.save();
     ctx.globalCompositeOperation = "source-over";
-    for (let i = 0; i < 10; i++) {
-      const prog = ((t * (0.065 + (i % 4) * 0.018)) + i * 0.137) % 1;
-      const bx = cx + (Math.sin(i * 4.7) * 0.78) * sMainHW + Math.sin(t * 1.6 + i) * 5;
+    const schoolDur = 18.0;
+    const sPassIdx = Math.floor((t + 4.5) / schoolDur);
+    const sProg = ((t + 4.5) % schoolDur) / schoolDur;
+    const sDir = sPassIdx % 2 === 0 ? 1 : -1;
+    const fSpan = sMainHW * 2.65;
+    const leadX = sDir > 0 ? (cx - fSpan * 0.5 + sProg * fSpan) : (cx + fSpan * 0.5 - sProg * fSpan);
+    const leadY = fy * 0.44 + Math.sin(sProg * Math.PI * 2.0) * (fy * 0.045);
+    [
+      { dx: 0,    dy: 0,    sc: 0.72, ph: 0.0, a: 0.78 },
+      { dx: -16,  dy: -9,   sc: 0.56, ph: 0.22, a: 0.66 },
+      { dx: -22,  dy: 8,    sc: 0.62, ph: 0.48, a: 0.70 },
+      { dx: -38,  dy: -3,   sc: 0.48, ph: 0.71, a: 0.56 },
+      { dx: -44,  dy: 13,   sc: 0.44, ph: 0.89, a: 0.50 },
+    ].forEach((fm, idx) => {
+      const fx0 = leadX + sDir * fm.dx * uS;
+      const fy0 = leadY + fm.dy * uS + Math.sin(t * 1.6 + idx * 1.5) * 2.5;
+      const fIdx = Math.floor((t * (2.2 + (idx % 3) * 0.25) + fm.ph) * 8) % 8;
+      const fW = 34 * fm.sc * uS;
+      const fH = 18.5 * fm.sc * uS;
+      ctx.save();
+      ctx.translate(fx0, fy0);
+      ctx.scale(sDir, 1);
+      ctx.rotate(Math.cos(sProg * Math.PI * 2.0) * 0.09);
+      ctx.globalAlpha = fm.a;
+      ctx.drawImage(sp.lakeFishFrames[fIdx], -fW * 0.5, -fH * 0.5, fW, fH);
+      ctx.restore();
+    });
+    ctx.restore();
+
+    // 4. Hào quang thở của Đài Tinh Thể Ngọc Lục Bảo & Mắt hổ phách Tử xà Basilisk
+    const brP = 0.5 + 0.5 * Math.sin(t * 2.3);
+    const brX = M.sBrazierX || (cx - sMainHW * 0.36);
+    const brY = fy * 0.86 - 20 * uS;
+    const brSz = (58 + brP * 18) * uS;
+    ctx.globalAlpha = 0.34 + brP * 0.28;
+    ctx.drawImage(sp.emeraldGlow, brX - brSz * 0.5, brY - brSz * 0.5, brSz, brSz);
+
+    const bEyeX = (M.sBasiliskX || cx) - 22.8 * uS;
+    const bEyeY = (M.sBasiliskY || fy * 0.64) - 26.2 * uS;
+    const eyeP = 0.45 + 0.55 * Math.sin(t * 3.1 + 1.1);
+    ctx.globalAlpha = 0.34 + eyeP * 0.40;
+    ctx.drawImage(sp.candleGlow, bEyeX - 8.5, bEyeY - 8.5, 17, 17);
+
+    // 5. 4 bụi rong biển tiền cảnh 12-frame uốn lượn mềm theo dòng nước (anchor sát đáy fy!)
+    ctx.save();
+    ctx.globalCompositeOperation = "source-over";
+    [
+      { xOff: -0.78, sc: 0.96, spd: 0.22, ph: 0.0, a: 0.92 },
+      { xOff: -0.62, sc: 0.72, spd: 0.26, ph: 0.38, a: 0.74 },
+      { xOff: 0.76,  sc: 1.00, spd: 0.20, ph: 0.62, a: 0.92 },
+      { xOff: 0.60,  sc: 0.74, spd: 0.25, ph: 0.19, a: 0.74 },
+    ].forEach((kp) => {
+      const kIdx = Math.floor(((t * kp.spd + kp.ph) % 1) * 12) % 12;
+      const kW = 50 * kp.sc * uS;
+      const kH = 104 * kp.sc * uS;
+      const kx = cx + sMainHW * kp.xOff;
+      ctx.globalAlpha = kp.a;
+      ctx.drawImage(sp.kelpFrames[kIdx], kx - kW * 0.5, fy - kH + 2, kW, kH);
+    });
+
+    // 6. 14 bong bóng nước 2 tầng chiều sâu nổi từ đáy hồ & quanh Đài Tinh Thể
+    for (let i = 0; i < 14; i++) {
+      const isNear = i >= 8;
+      const spd = isNear ? (0.072 + (i % 3) * 0.018) : (0.048 + (i % 4) * 0.012);
+      const prog = ((t * spd) + i * 0.097) % 1;
+      const bx = cx + (Math.sin(i * 4.35) * 0.78) * sMainHW + Math.sin(t * (1.4 + (i % 3) * 0.4) + i) * (isNear ? 6.5 : 3.5);
       const by = fy - 8 - prog * (fy - archTop - 20);
-      const bSz = 5.0 + (i % 3) * 3.0;
-      ctx.globalAlpha = Math.sin(prog * Math.PI) * 0.70;
+      const bSz = (isNear ? (6.8 + (i % 3) * 2.8) : (3.8 + (i % 3) * 1.6)) * uS;
+      ctx.globalAlpha = Math.sin(prog * Math.PI) * (isNear ? 0.78 : 0.52);
       ctx.drawImage(sp.bubble, bx - bSz * 0.5, by - bSz * 0.5, bSz, bSz);
     }
     ctx.restore();
     ctx.restore();
 
+    // 7. Đuốc lửa lục bảo tường hầm lập lòe hữu cơ đa tần
     [M.sTorchL, M.sTorchR].forEach(([tx, ty], idx) => {
-      const flk = 0.55 + 0.45 * Math.sin(t * 7.2 + idx * 2.5);
-      const sz = 56 + flk * 18;
-      ctx.globalAlpha = 0.44 + flk * 0.28;
+      const flk = 0.52 + 0.30 * Math.sin(t * 6.8 + idx * 2.5) + 0.18 * Math.sin(t * 13.2 + idx);
+      const sz = 58 + flk * 20;
+      ctx.globalAlpha = 0.44 + flk * 0.30;
       ctx.drawImage(sp.emeraldGlow, tx - sz * 0.5, (ty - 13) - sz * 0.5, sz, sz);
     });
-    const cdP = 0.5 + 0.5 * Math.sin(t * 2.1);
-    ctx.globalAlpha = 0.22 + cdP * 0.16;
-    ctx.drawImage(sp.emeraldGlow, px - 68, py - 24, 136, 48);
 
-    for (let i = 0; i < 7; i++) {
-      const tw = Math.max(0, Math.sin(t * (1.6 + (i % 3) * 0.6) + i * 2.1));
+    // 8. Hào quang bệ trung tâm & gợn sáng caustic nhảy lấp lánh trên sàn hầm đá ướt!
+    const cdP = 0.5 + 0.5 * Math.sin(t * 2.1);
+    ctx.globalAlpha = 0.24 + cdP * 0.18;
+    ctx.drawImage(sp.emeraldGlow, px - 72, py - 26, 144, 52);
+
+    for (let i = 0; i < 9; i++) {
+      const tw = Math.max(0, Math.sin(t * (1.6 + (i % 3) * 0.55) + i * 2.1));
       if (tw < 0.18) continue;
-      const gx = cx + Math.sin(i * 2.8) * Math.min(w * 0.28, 128);
-      const gy = fy + 6 + ((i + 0.5) / 7) * (fh - 10);
-      ctx.globalAlpha = tw * 0.48;
-      ctx.strokeStyle = "#A4F8CE";
+      const gx = cx + Math.sin(i * 2.8 + t * 0.32) * Math.min(w * 0.30, 142);
+      const gy = fy + 6 + ((i + 0.45) / 9) * (fh - 10);
+      ctx.globalAlpha = tw * 0.52;
+      ctx.strokeStyle = i % 2 === 0 ? "#B8FFE0" : "#74E8B2";
       ctx.lineWidth = 1.0;
       ctx.beginPath(); ctx.moveTo(gx - 8, gy); ctx.lineTo(gx + 8, gy); ctx.stroke();
     }
@@ -8331,4 +8554,4 @@ async function openGiftItemForm(groupId, giftId = null) {
     });
   });
 }
-/* tusach-merch-v188 */
+/* tusach-merch-v189 */
