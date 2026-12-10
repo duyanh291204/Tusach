@@ -6746,120 +6746,7 @@ function buildCabinetStaticBgUrl(themeId, stageW, stageH, surfaceId) {
       ctx.restore();
 
 
-      // 2C-bis. PHƯỢNG HOÀNG FAWKES ĐỈNH CAO (STAG-PATRONUS LEVEL: 100% ĐƯỜNG CONG BÉZIER, LÔNG CÁNH XẾP LỚP, ĐUÔI LỤA LỬA PHÁT QUANG!)
-      ctx.save();
-      const fwX = M.gFawkesX;
-      const fwY = M.gFawkesY;
-      const fwSc = Math.min(unit * 0.98, 1.22);
-      ctx.translate(fwX, fwY);
-      ctx.scale(fwSc, fwSc);
-
-      // 1. Quầng lửa Phượng Hoàng 3 lớp tỏa sáng ấm (screen blend)
-      ctx.save();
-      ctx.globalCompositeOperation = "screen";
-      const phAura = ctx.createRadialGradient(-2, -2, 2, -2, -2, 46);
-      phAura.addColorStop(0, "rgba(255,244,186,0.72)");
-      phAura.addColorStop(0.28, "rgba(255,156,54,0.38)");
-      phAura.addColorStop(0.62, "rgba(220,62,32,0.14)");
-      phAura.addColorStop(1, "rgba(220,62,32,0)");
-      ctx.fillStyle = phAura;
-      ctx.beginPath(); ctx.arc(-2, -2, 46, 0, Math.PI * 2); ctx.fill();
-
-      // 2. Ba dải lông đuôi Phượng Hoàng uốn cong chữ S dài mềm mại + chóp lông hình giọt nước phát sáng!
-      const tailPlumes = [
-        { p0: [2, 3],   c1: [14, 14], c2: [24, 12], p1: [38, 26], lw: 2.2, col0: "#FFF2A6", col1: "#E84C24" },
-        { p0: [1, 4],   c1: [10, 18], c2: [18, 24], p1: [30, 36], lw: 1.8, col0: "#FFD868", col1: "#D93A22" },
-        { p0: [-1, 4],  c1: [4, 16],  c2: [10, 26], p1: [18, 38], lw: 1.4, col0: "#FFB848", col1: "#C4281C" },
-      ];
-      tailPlumes.forEach((tp) => {
-        const tg = ctx.createLinearGradient(tp.p0[0], tp.p0[1], tp.p1[0], tp.p1[1]);
-        tg.addColorStop(0, tp.col0);
-        tg.addColorStop(0.6, tp.col1);
-        tg.addColorStop(1, "rgba(255,214,92,0.85)");
-        // Lớp glow mềm cho đuôi
-        ctx.strokeStyle = "rgba(255,168,54,0.34)";
-        ctx.lineWidth = tp.lw * 2.8;
-        ctx.beginPath(); ctx.moveTo(tp.p0[0], tp.p0[1]); ctx.bezierCurveTo(tp.c1[0], tp.c1[1], tp.c2[0], tp.c2[1], tp.p1[0], tp.p1[1]); ctx.stroke();
-        // Lõi lông đuôi sắc mượt
-        ctx.strokeStyle = tg;
-        ctx.lineWidth = tp.lw;
-        ctx.beginPath(); ctx.moveTo(tp.p0[0], tp.p0[1]); ctx.bezierCurveTo(tp.c1[0], tp.c1[1], tp.c2[0], tp.c2[1], tp.p1[0], tp.p1[1]); ctx.stroke();
-        // Chóp lông đuôi Phượng Hoàng hình giọt lửa nhỏ
-        ctx.fillStyle = "#FFF4B2";
-        ctx.beginPath(); ctx.ellipse(tp.p1[0], tp.p1[1], 2.4, 1.3, 0.72, 0, Math.PI * 2); ctx.fill();
-      });
-      ctx.restore();
-
-      // 3. Cánh xa (cánh phải vươn cao phía sau — vẽ trước để tạo chiều sâu 3D!)
-      const farWingG = ctx.createLinearGradient(2, -20, 22, -4);
-      farWingG.addColorStop(0, "#FFE480");
-      farWingG.addColorStop(0.50, "#E86424");
-      farWingG.addColorStop(1, "#9E1E1A");
-      ctx.fillStyle = farWingG;
-      ctx.beginPath();
-      ctx.moveTo(-2, -3);
-      ctx.bezierCurveTo(4, -15, 14, -22, 26, -21);
-      ctx.bezierCurveTo(21, -15, 16, -12, 23, -12);
-      ctx.bezierCurveTo(17, -9, 12, -8, 18, -6);
-      ctx.bezierCurveTo(11, -5, 6, -3, 2, 1);
-      ctx.closePath();
-      ctx.fill();
-
-      // 4. Thân cong uy nghi + Cổ vươn cao + Đầu Phượng Hoàng & 3 mào lông vàng uốn mềm
-      const bodyPhG = ctx.createRadialGradient(-5, -4, 1, -2, -1, 14);
-      bodyPhG.addColorStop(0, "#FFF6BC");
-      bodyPhG.addColorStop(0.48, "#F4942E");
-      bodyPhG.addColorStop(1, "#B8241C");
-      ctx.fillStyle = bodyPhG;
-      ctx.beginPath();
-      // Đỉnh đầu -> mỏ đại bàng cong mảnh -> cổ cong -> ức tròn -> thân thuôn về đuôi
-      ctx.moveTo(-12.5, -10.8);
-      ctx.bezierCurveTo(-15.2, -10.6, -17.4, -9.2, -18.4, -7.6); // Mỏ cong thanh thoát
-      ctx.bezierCurveTo(-16.6, -7.8, -14.8, -7.8, -13.4, -7.2);
-      ctx.bezierCurveTo(-11.8, -6.2, -10.8, -3.2, -9.4, -0.4);  // Cổ trước cong S
-      ctx.bezierCurveTo(-7.6, 2.6, -3.4, 4.6, 2.8, 4.2);        // Ức & bụng cong mềm
-      ctx.bezierCurveTo(0.8, 1.4, -1.6, -1.6, -4.4, -4.4);
-      ctx.bezierCurveTo(-7.4, -7.2, -9.2, -10.6, -12.5, -10.8);
-      ctx.closePath();
-      ctx.fill();
-
-      // 3 sợi mào lông vàng trên đỉnh đầu Phượng Hoàng uốn bay ra sau
-      ctx.strokeStyle = "#FFF2A4"; ctx.lineWidth = 0.95;
-      ctx.beginPath();
-      ctx.moveTo(-12.0, -10.8); ctx.quadraticCurveTo(-8.4, -14.2, -5.0, -13.6);
-      ctx.moveTo(-11.2, -10.2); ctx.quadraticCurveTo(-7.4, -12.4, -4.2, -11.4);
-      ctx.stroke();
-
-      // 5. Cánh gần (cánh trái sải rộng hùng tráng — 5 lông cánh sơ cấp uốn cong riêng biệt + viền sáng lửa!)
-      const nearWingG = ctx.createLinearGradient(-4, -2, -28, -22);
-      nearWingG.addColorStop(0, "#C4221C");
-      nearWingG.addColorStop(0.45, "#F28628");
-      nearWingG.addColorStop(0.82, "#FFE074");
-      nearWingG.addColorStop(1, "#FFF9D2");
-      ctx.fillStyle = nearWingG;
-      ctx.beginPath();
-      ctx.moveTo(-4, -1);
-      ctx.bezierCurveTo(-12, -12, -22, -20, -34, -18); // Mép trước cánh cong mạnh
-      ctx.bezierCurveTo(-28, -13, -24, -11, -31, -9.5); // Lông cánh sơ cấp 1
-      ctx.bezierCurveTo(-24, -7.5, -20, -6.5, -26, -3.8); // Lông cánh sơ cấp 2
-      ctx.bezierCurveTo(-19, -3.4, -15, -2.8, -20, 0.4);  // Lông cánh sơ cấp 3
-      ctx.bezierCurveTo(-14, -0.2, -10, 0.2, -13.5, 3.2); // Lông cánh thứ cấp
-      ctx.bezierCurveTo(-8, 2.2, -4, 1.8, 1.5, 3.2);
-      ctx.closePath();
-      ctx.fill();
-
-      // Viền sáng vàng-trắng mảnh (screen blend) chạy dọc sống cánh & thân Phượng Hoàng tạo độ phát quang sống động!
-      ctx.save();
-      ctx.globalCompositeOperation = "screen";
-      ctx.strokeStyle = "rgba(255,248,196,0.92)";
-      ctx.lineWidth = 1.05;
-      ctx.beginPath();
-      ctx.moveTo(-4, -1); ctx.bezierCurveTo(-12, -12, -22, -20, -34, -18);
-      ctx.moveTo(-2, -3); ctx.bezierCurveTo(4, -15, 14, -22, 26, -21);
-      ctx.moveTo(-12.5, -10.8); ctx.bezierCurveTo(-15.2, -10.6, -17.4, -9.2, -18.4, -7.6);
-      ctx.stroke();
-      ctx.restore();
-      ctx.restore();
+      // (Phượng hoàng Fawkes 24-frame 3D-projected sải cánh & Khói tàu Express vẽ 60fps trong merch.js!)
 
       // 2D. MẶT HỒ ĐEN — PHẢN CHIẾU THẬT CẮT LÁT THEO SÓNG (WAVE-DISPLACED REAL REFLECTION!) + 3 THUYỀN NĂM NHẤT
       const lkSnapH_px = Math.max(4, Math.round(Math.min(h, lakeTopY + 2) * bgDpr));
@@ -14966,4 +14853,4 @@ if (typeof window !== "undefined" && !window._tusachCabResizeBound) {
     }, 140);
   });
 }
-/* tusach-cabinet-scenes-v187 */
+/* tusach-cabinet-scenes-v188 */

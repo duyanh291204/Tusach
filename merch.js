@@ -3477,6 +3477,259 @@ function getWizardLiveFxSprites() {
     cloudNight: makeCloud("rgba(38,74,128,0.44)", "rgba(12,26,56,0.26)", "rgba(240,250,255,0.98)", "174,224,255", false),
     cloudMorning: makeCloud("rgba(255,253,244,0.56)", "rgba(232,198,132,0.26)", "rgba(255,255,248,0.98)", "255,238,166", false),
     bubble: makeBubble(),
+    fawkesFrames: (() => {
+      // 24-frame 3D-projected Phoenix Fawkes (152x116):
+      //   True 3/4 oblique camera projection -> trailing edge ALWAYS behind leading edge (0 self-intersection, 0 flat-line collapse!)
+      //   Frames 0..15: Asymmetric large-bird wingbeat (power downstroke + wrist-led recovery upstroke)
+      //   Frames 16..23: Majestic soaring glide with individual splayed golden primary feathers & plush flame-silk tail ribbons
+      const frames = [];
+      const proj = (x, y, z) => [x - 0.34 * z, -y + 0.24 * z];
+
+      for (let f = 0; f < 24; f++) {
+        const isGlide = f >= 16;
+        let elev, tipFlex, bend, sweep, ph;
+        if (!isGlide) {
+          const u = f / 16;
+          ph = u * Math.PI * 2;
+          if (u < 0.44) {
+            const s = u / 0.44;
+            const e = 0.5 - 0.5 * Math.cos(s * Math.PI);
+            elev = 0.78 - e * 1.38;                  // High upstroke (+0.78) -> Deep power downstroke (-0.60)
+            tipFlex = 0.32 * Math.sin(s * Math.PI);  // Primaries flex UP under aerodynamic lift load
+            bend = 0.04 * (1 - Math.sin(s * Math.PI));
+            sweep = -0.25 + e * 0.65;
+          } else {
+            const s = (u - 0.44) / 0.56;
+            const e = 0.5 - 0.5 * Math.cos(s * Math.PI);
+            elev = -0.60 + e * 1.38;                 // Wrist leads upward recovery
+            tipFlex = -0.44 * Math.sin(s * Math.PI); // Outer primaries trail gracefully downward
+            bend = 0.38 * Math.sin(s * Math.PI);
+            sweep = 0.40 - e * 0.65;
+          }
+        } else {
+          const g = (f - 16) / 8;
+          ph = g * Math.PI * 2;
+          elev = 0.18 + 0.045 * Math.sin(ph);
+          tipFlex = 0.14 + 0.035 * Math.cos(ph);
+          bend = 0.04;
+          sweep = 0.08 + 0.03 * Math.sin(ph);
+        }
+
+        const bob = isGlide ? Math.sin(ph) * 0.8 : -Math.sin(elev) * 2.2;
+        const fc = document.createElement("canvas");
+        fc.width = 152; fc.height = 116;
+        const c = fc.getContext("2d");
+        c.translate(78, 60 + bob);
+        c.lineCap = "round"; c.lineJoin = "round";
+
+        // Soft warm fire aura behind Fawkes
+        const au = c.createRadialGradient(2, -2, 3, 2, -2, 46);
+        au.addColorStop(0, "rgba(255, 244, 182, 0.52)");
+        au.addColorStop(0.44, "rgba(255, 146, 44, 0.20)");
+        au.addColorStop(1, "rgba(218, 48, 20, 0)");
+        c.fillStyle = au;
+        c.beginPath(); c.arc(2, -2, 46, 0, Math.PI * 2); c.fill();
+
+        const drawWing3D = (side) => {
+          const isNear = side > 0;
+          const sh3 = [5.0, 1.5, side * 3.0];
+          const L1 = 20.0;
+          const wr3 = [
+            sh3[0] + 2.0 + sweep * 4.5,
+            sh3[1] + Math.sin(elev) * L1,
+            sh3[2] + side * Math.cos(elev) * L1,
+          ];
+          const L2 = 25.0 * (1 - bend * 0.22);
+          const oElev = elev + tipFlex;
+          const tip3 = [
+            wr3[0] - 9.5 - bend * 7.5 + sweep * 2.5,
+            wr3[1] + Math.sin(oElev) * L2,
+            wr3[2] + side * Math.cos(oElev) * L2,
+          ];
+          const rootB3 = [-10.0, -0.5, side * 2.5];
+          const midB3 = [wr3[0] - 16.5, wr3[1] - 1.5, wr3[2] * 0.88];
+
+          const [shX, shY] = proj(sh3[0], sh3[1], sh3[2]);
+          const [wrX, wrY] = proj(wr3[0], wr3[1], wr3[2]);
+          const [tipX, tipY] = proj(tip3[0], tip3[1], tip3[2]);
+          const [rbX, rbY] = proj(rootB3[0], rootB3[1], rootB3[2]);
+          const [mbX, mbY] = proj(midB3[0], midB3[1], midB3[2]);
+
+          // A. 6 Individual splayed primary flight feathers (outer -> inner) with luminous gold tips
+          const nPrim = 6;
+          for (let i = nPrim - 1; i >= 0; i--) {
+            const u = i / (nPrim - 1);
+            const bx3 = wr3[0] - 1.8 - u * 6.5;
+            const by3 = wr3[1] - u * 1.2;
+            const bz3 = wr3[2] * (1 - u * 0.14);
+            const flen = L2 * (1.02 - u * 0.25);
+            const felev = oElev - u * 0.14 * (elev >= 0 ? 1.0 : -0.5);
+            const fx3 = wr3[0] - 9.5 - bend * 7.5 - u * 11.5 + sweep * (2.5 - u * 1.5);
+            const fy3 = wr3[1] + Math.sin(felev) * flen * (1 - u * 0.16);
+            const fz3 = wr3[2] + side * Math.cos(felev) * flen * (1 - u * 0.24);
+
+            const [pbX, pbY] = proj(bx3, by3, bz3);
+            const [pfX, pfY] = proj(fx3, fy3, fz3);
+            const dx = pfX - pbX, dy = pfY - pbY;
+            const ln = Math.hypot(dx, dy) || 1;
+            const nx = -dy / ln, ny = dx / ln;
+            const fw = (isNear ? 2.75 : 2.35) - u * 0.22;
+
+            const fg = c.createLinearGradient(pbX, pbY, pfX, pfY);
+            if (isNear) {
+              fg.addColorStop(0, "#B8221A");
+              fg.addColorStop(0.44, "#EF7B24");
+              fg.addColorStop(0.80, "#FFE072");
+              fg.addColorStop(1, "#FFFBE0");
+            } else {
+              fg.addColorStop(0, "#8A1614");
+              fg.addColorStop(0.55, "#CE5420");
+              fg.addColorStop(1, "#F8D274");
+            }
+            c.fillStyle = fg;
+            c.beginPath();
+            c.moveTo(pbX + nx * fw * 0.45, pbY + ny * fw * 0.45);
+            c.quadraticCurveTo(pbX + dx * 0.56 + nx * fw, pbY + dy * 0.56 + ny * fw, pfX, pfY);
+            c.quadraticCurveTo(pbX + dx * 0.56 - nx * fw, pbY + dy * 0.56 - ny * fw, pbX - nx * fw * 0.45, pbY - ny * fw * 0.45);
+            c.closePath();
+            c.fill();
+          }
+
+          // B. Inner wing deck & layered crimson-orange secondary coverts
+          const deckG = c.createLinearGradient(shX, shY, mbX, mbY);
+          if (isNear) {
+            deckG.addColorStop(0, "#9E1A18");
+            deckG.addColorStop(0.48, "#DC5820");
+            deckG.addColorStop(1, "#F6A63C");
+          } else {
+            deckG.addColorStop(0, "#761212");
+            deckG.addColorStop(0.58, "#B43C1C");
+            deckG.addColorStop(1, "#DE8234");
+          }
+          c.fillStyle = deckG;
+          c.beginPath();
+          c.moveTo(shX, shY);
+          c.quadraticCurveTo((shX + wrX) * 0.5 + 1.5, (shY + wrY) * 0.5 - 1.5, wrX, wrY);
+          c.quadraticCurveTo((wrX + mbX) * 0.5, (wrY + mbY) * 0.5, mbX, mbY);
+          c.quadraticCurveTo((mbX + rbX) * 0.5, (mbY + rbY) * 0.5 + 1.5, rbX, rbY);
+          c.closePath();
+          c.fill();
+
+          // C. Secondary scalloped feather row along trailing inner edge (near wing)
+          if (isNear) {
+            c.strokeStyle = "rgba(124, 18, 16, 0.34)";
+            c.lineWidth = 0.85;
+            c.beginPath();
+            c.moveTo(shX - 2, shY + 1.2);
+            c.quadraticCurveTo((shX + wrX) * 0.5 - 3, (shY + wrY) * 0.5 + 2.5, (wrX + mbX) * 0.5, (wrY + mbY) * 0.5);
+            c.stroke();
+
+            // Luminous golden leading edge from shoulder -> wrist -> outer primary tip
+            c.strokeStyle = "rgba(255, 250, 212, 0.92)";
+            c.lineWidth = 1.2;
+            c.beginPath();
+            c.moveTo(shX, shY);
+            c.quadraticCurveTo((shX + wrX) * 0.5 + 1.5, (shY + wrY) * 0.5 - 1.5, wrX, wrY);
+            c.quadraticCurveTo((wrX + tipX) * 0.5, (wrY + tipY) * 0.5 - 0.8, tipX, tipY);
+            c.stroke();
+          }
+        };
+
+        // 1. FAR WING (drawn behind body)
+        drawWing3D(-1);
+
+        // 2. TAIL COVERTS FAN + 3 PLUSH SILK-FLAME PHOENIX TAIL RIBBONS (-X)
+        const tailBaseG = c.createLinearGradient(-6, 1, -22, 5);
+        tailBaseG.addColorStop(0, "#B8221A"); tailBaseG.addColorStop(1, "#F28B28");
+        c.fillStyle = tailBaseG;
+        c.beginPath();
+        c.moveTo(-7, -0.5);
+        c.quadraticCurveTo(-15, -1.5, -23, 1.5);
+        c.quadraticCurveTo(-17, 5.2, -19, 7.2);
+        c.quadraticCurveTo(-11, 5.5, -6, 3.8);
+        c.closePath();
+        c.fill();
+
+        [
+          { y0: 1.4, len: 52, amp: 4.5, lag: 0.0,  w0: 3.1, c0: "#FFF4AC", c1: "#E84C24" },
+          { y0: 3.0, len: 43, amp: 5.2, lag: 0.85, w0: 2.4, c0: "#FFD464", c1: "#D4361E" },
+          { y0: 4.4, len: 33, amp: 4.0, lag: 1.70, w0: 1.85, c0: "#FFB446", c1: "#B82418" },
+        ].forEach((tp) => {
+          const wAmp = isGlide ? tp.amp * 0.55 : tp.amp;
+          const y1 = tp.y0 + 1.0 + Math.sin(ph - 1.1 - tp.lag) * wAmp * 0.6;
+          const y2 = tp.y0 + 2.8 + Math.sin(ph - 2.3 - tp.lag) * wAmp;
+          const tg = c.createLinearGradient(-7, tp.y0, -tp.len, y2);
+          tg.addColorStop(0, tp.c0); tg.addColorStop(0.56, tp.c1); tg.addColorStop(1, "#FFE47A");
+          c.fillStyle = tg;
+          c.beginPath();
+          c.moveTo(-7, tp.y0 - tp.w0 * 0.48);
+          c.quadraticCurveTo(-tp.len * 0.52, y1 - tp.w0 * 0.30, -tp.len, y2);
+          c.quadraticCurveTo(-tp.len * 0.52, y1 + tp.w0 * 0.36, -7, tp.y0 + tp.w0 * 0.48);
+          c.closePath();
+          c.fill();
+          // Ornate peacock-fire teardrop plume tip (outer crimson halo + glowing cream-gold eye)
+          c.fillStyle = "rgba(232, 76, 32, 0.82)";
+          c.beginPath(); c.ellipse(-tp.len - 1.0, y2, 3.8, 2.0, -0.22, 0, Math.PI * 2); c.fill();
+          c.fillStyle = "#FFF8CA";
+          c.beginPath(); c.ellipse(-tp.len - 0.5, y2, 2.1, 1.05, -0.22, 0, Math.PI * 2); c.fill();
+        });
+
+        // 3. SCULPTED BODY, TUCKED GOLDEN TALONS, ARCHED NECK, EAGLE HEAD & FLOWING CREST (+X)
+        const nkY = isGlide ? -0.6 : -1.4 + Math.sin(ph + 0.55) * 1.0;
+
+        // Tucked golden talons under belly
+        c.strokeStyle = "#F4C24C"; c.lineWidth = 1.1;
+        c.beginPath();
+        c.moveTo(-2, 4.2); c.lineTo(-5.5, 6.2); c.lineTo(-7.2, 5.4);
+        c.moveTo(-5.5, 6.2); c.lineTo(-6.6, 7.2);
+        c.stroke();
+
+        const bG = c.createRadialGradient(8, -2, 1.5, 4, 0, 18);
+        bG.addColorStop(0, "#FFF7C6"); bG.addColorStop(0.45, "#F28B2A"); bG.addColorStop(1, "#A81E18");
+        c.fillStyle = bG;
+        c.beginPath();
+        c.moveTo(-11, 2.4);
+        c.quadraticCurveTo(-2, -3.8, 8.5, -3.4);
+        c.bezierCurveTo(13.2, -6.5 + nkY * 0.5, 16.8, -10.0 + nkY, 21.0, -9.0 + nkY);
+        c.bezierCurveTo(23.8, -8.3 + nkY, 25.6, -6.6 + nkY, 26.8, -4.8 + nkY); // Hooked upper eagle beak
+        c.bezierCurveTo(24.6, -5.6 + nkY, 22.8, -5.4 + nkY, 21.4, -4.8 + nkY);
+        c.lineTo(23.6, -4.2 + nkY);                                            // Lower mandible
+        c.bezierCurveTo(21.4, -3.6 + nkY, 19.4, -3.6 + nkY, 17.6, -2.4 + nkY * 0.6);
+        c.bezierCurveTo(15.2, -0.6 + nkY * 0.3, 13.8, 2.2, 10.2, 4.0);
+        c.quadraticCurveTo(1.5, 6.2, -11, 2.4);
+        c.closePath();
+        c.fill();
+
+        // Sharp golden eye + hooked beak rim highlight
+        c.fillStyle = "#5A100C";
+        c.beginPath(); c.arc(20.6, -7.2 + nkY, 1.05, 0, Math.PI * 2); c.fill();
+        c.fillStyle = "#FFF7B8";
+        c.beginPath(); c.arc(20.8, -7.3 + nkY, 0.55, 0, Math.PI * 2); c.fill();
+
+        // 3 Sweeping golden crest plumes streaming behind crown
+        const cw = Math.sin(ph - 0.8) * 1.1;
+        c.strokeStyle = "#FFF6B6"; c.lineWidth = 1.1;
+        c.beginPath();
+        c.moveTo(19.6, -9.2 + nkY); c.quadraticCurveTo(14.5, -13.6 + nkY + cw * 0.5, 9.2, -12.4 + nkY + cw);
+        c.moveTo(18.6, -8.5 + nkY); c.quadraticCurveTo(13.8, -11.4 + nkY + cw * 0.4, 8.8, -10.0 + nkY + cw * 0.85);
+        c.moveTo(17.8, -7.8 + nkY); c.quadraticCurveTo(13.2, -9.6 + nkY + cw * 0.3, 9.4, -8.2 + nkY + cw * 0.7);
+        c.stroke();
+
+        // 4. NEAR WING (drawn in front of body)
+        drawWing3D(+1);
+
+        // Luminous beak & throat highlight
+        c.strokeStyle = "rgba(255, 250, 210, 0.90)";
+        c.lineWidth = 0.95;
+        c.beginPath();
+        c.moveTo(21.0, -9.0 + nkY);
+        c.quadraticCurveTo(24.2, -8.0 + nkY, 26.8, -4.8 + nkY);
+        c.stroke();
+
+        frames.push(fc);
+      }
+      return frames;
+    })(),
     candleWax: (() => {
       const cc = document.createElement("canvas");
       cc.width = 16; cc.height = 36;
@@ -3593,16 +3846,50 @@ function drawWizardAtmosphereOverlay(ctx, w, h, baseKey) {
       }
     }
 
-    // 2. Hào quang lửa thở ấm quanh Phượng hoàng Fawkes Bézier gốc
+    // 2. Phượng hoàng Fawkes 24-frame (3D-projected sải cánh & lượn mượt qua vòm hoàng hôn Hogwarts, đổi chiều ngoài khung clip không giật lật!)
     {
-      const fwkP = 0.5 + 0.5 * Math.sin(t * 2.5);
-      const fwkX = M.gFawkesX || (cx + archHW * 0.34);
-      const fwkY = M.gFawkesY || (fy * 0.27);
-      const fwkSz = (56 + fwkP * 18) * uG;
+      const passDur = 15.5;
+      const passIdx = Math.floor((t + 3.2) / passDur);
+      const p = ((t + 3.2) % passDur) / passDur;
+      const dir = passIdx % 2 === 0 ? 1 : -1;
+      const span = archHW * 2.52;
+      const fwkX = dir > 0 ? (cx - span * 0.5 + p * span) : (cx + span * 0.5 - p * span);
+      const fwkY = fy * 0.255 - Math.sin(p * Math.PI) * (fy * 0.042) + Math.sin(p * Math.PI * 3.0) * (fy * 0.020);
+      const dyDp = -Math.cos(p * Math.PI) * Math.PI * (fy * 0.042) + Math.cos(p * Math.PI * 3.0) * Math.PI * 3.0 * (fy * 0.020);
+      const pitch = Math.max(-0.20, Math.min(0.20, Math.atan2(dyDp, span) * 1.15));
+
+      // Cadence: 3 smooth majestic wingbeats (62%) -> soaring dihedral glide (38%)
+      const phrase = (t * 0.21) % 1;
+      let fIdx;
+      if (phrase < 0.62) {
+        const beatU = ((phrase / 0.62) * 3) % 1;
+        fIdx = Math.floor(beatU * 16) % 16;
+      } else {
+        const glideU = (phrase - 0.62) / 0.38;
+        fIdx = 16 + (Math.floor(glideU * 8) % 8);
+      }
+
+      // 6 glowing phoenix ember sparks trailing softly behind the tail ribbons
       ctx.save();
       ctx.globalCompositeOperation = "screen";
-      ctx.globalAlpha = 0.28 + fwkP * 0.28;
-      ctx.drawImage(sp.candleGlow, fwkX - fwkSz * 0.5, fwkY - fwkSz * 0.5, fwkSz, fwkSz);
+      for (let ei = 0; ei < 6; ei++) {
+        const ep = ((t * 0.62) + ei * 0.1667) % 1;
+        const ex0 = fwkX - dir * (18 + ep * 38) * uG + Math.sin(t * 3.0 + ei * 2.1) * 2.8;
+        const ey0 = fwkY + (2 + ep * 12) * uG + Math.cos(t * 2.5 + ei) * 2.0;
+        const eSz = (6.8 - ep * 3.6) * uG;
+        ctx.globalAlpha = Math.sin(ep * Math.PI) * 0.66;
+        ctx.drawImage(sp.candleGlow, ex0 - eSz * 0.5, ey0 - eSz * 0.5, eSz, eSz);
+      }
+      ctx.restore();
+
+      const fW = 90 * uG;
+      const fH = 68.7 * uG;
+      ctx.save();
+      ctx.translate(fwkX, fwkY);
+      ctx.scale(dir, 1);
+      ctx.rotate(pitch);
+      ctx.globalAlpha = 0.96;
+      ctx.drawImage(sp.fawkesFrames[fIdx], -fW * 0.5, -fH * 0.5, fW, fH);
       ctx.restore();
     }
 
@@ -8044,4 +8331,4 @@ async function openGiftItemForm(groupId, giftId = null) {
     });
   });
 }
-/* tusach-merch-v187 */
+/* tusach-merch-v188 */
