@@ -2464,6 +2464,98 @@ function getChiikawaLiveFxSprites() {
       mctx.beginPath(); mctx.arc(59, 7, 1.8, 0, Math.PI * 2); mctx.fill();
       return msc;
     })(),
+    sunsetBirdFrames: (() => {
+      const frames = [];
+      for (let f = 0; f < 6; f++) {
+        const ph = (f / 6) * Math.PI * 2;
+        const flap = Math.sin(ph);
+        const bc = document.createElement("canvas");
+        bc.width = 28; bc.height = 20;
+        const c = bc.getContext("2d");
+        c.translate(14, 10);
+        // Far wing
+        const fTipY = -Math.sin(ph - 0.35) * 7.2 - 1.0;
+        c.fillStyle = "#8C3B40";
+        c.beginPath();
+        c.moveTo(0.8, -0.6);
+        c.quadraticCurveTo(-2.0, fTipY * 0.7 - 0.8, -6.5, fTipY);
+        c.quadraticCurveTo(-2.6, fTipY * 0.35 + 0.5, -1.2, 0.3);
+        c.closePath(); c.fill();
+        // Body + head + tail flying right (+X)
+        c.fillStyle = "#5C2228";
+        c.beginPath();
+        c.moveTo(6.5, -0.3);
+        c.quadraticCurveTo(3.0, -1.8, -1.8, -0.5);
+        c.lineTo(-7.2, 1.2); c.lineTo(-6.0, 2.2);
+        c.quadraticCurveTo(-0.8, 1.5, 3.6, 1.0);
+        c.closePath(); c.fill();
+        // Near articulated wing
+        const nElbowY = -flap * 3.8 - 0.5;
+        const nTipY = -Math.sin(ph + 0.25) * 8.4;
+        const nTipX = -3.0 - Math.cos(ph) * 2.0;
+        c.fillStyle = "#6C2A32";
+        c.beginPath();
+        c.moveTo(1.8, 0.0);
+        c.quadraticCurveTo(0.2, nElbowY, nTipX, nTipY);
+        c.quadraticCurveTo(-2.8, nElbowY * 0.55 + 1.6, -2.2, 0.7);
+        c.closePath(); c.fill();
+        frames.push(bc);
+      }
+      return frames;
+    })(),
+    chochinL: (() => {
+      const lc = document.createElement("canvas");
+      lc.width = 36; lc.height = 44;
+      const c = lc.getContext("2d");
+      c.translate(18, 10); // Hook pivot at (18, 10)
+      c.strokeStyle = "#4A281A"; c.lineWidth = 1.2;
+      c.beginPath(); c.moveTo(0, -4); c.lineTo(0, 2); c.stroke();
+      const bG = c.createRadialGradient(0, 11, 1.0, 0, 11, 11.5);
+      bG.addColorStop(0, "#FFFDF2"); bG.addColorStop(0.50, "#FFE074"); bG.addColorStop(1, "#E6522C");
+      c.fillStyle = bG;
+      c.beginPath(); c.ellipse(0, 11, 8.6, 10.4, 0, 0, Math.PI * 2); c.fill();
+      c.strokeStyle = "rgba(116,44,24,0.32)"; c.lineWidth = 0.75;
+      [5.5, 9.0, 12.6, 16.0].forEach((ry0) => {
+        c.beginPath(); c.ellipse(0, ry0, 8.0, 1.6, 0, 0, Math.PI); c.stroke();
+      });
+      c.fillStyle = "rgba(74, 30, 18, 0.88)";
+      c.font = '700 8.5px "Be Vietnam Pro", sans-serif';
+      c.textAlign = "center";
+      c.fillText("郎", 0, 14.2);
+      c.fillStyle = "#3E2218";
+      c.beginPath(); c.roundRect(-4.6, 0.2, 9.2, 2.8, 1.0); c.fill();
+      c.beginPath(); c.roundRect(-4.0, 20.2, 8.0, 2.6, 1.0); c.fill();
+      // Tassel swinging softly beneath
+      c.strokeStyle = "#D4482A"; c.lineWidth = 1.1;
+      c.beginPath(); c.moveTo(0, 22.8); c.lineTo(0, 28.5); c.stroke();
+      return lc;
+    })(),
+    chochinR: (() => {
+      const lc = document.createElement("canvas");
+      lc.width = 36; lc.height = 44;
+      const c = lc.getContext("2d");
+      c.translate(18, 10);
+      c.strokeStyle = "#4A281A"; c.lineWidth = 1.2;
+      c.beginPath(); c.moveTo(0, -4); c.lineTo(0, 2); c.stroke();
+      const bG = c.createRadialGradient(0, 11, 1.0, 0, 11, 11.5);
+      bG.addColorStop(0, "#FFFDF4"); bG.addColorStop(0.50, "#FFF29A"); bG.addColorStop(1, "#F08C2C");
+      c.fillStyle = bG;
+      c.beginPath(); c.ellipse(0, 11, 8.4, 10.2, 0, 0, Math.PI * 2); c.fill();
+      c.strokeStyle = "rgba(126,64,24,0.30)"; c.lineWidth = 0.75;
+      [5.5, 9.0, 12.6, 16.0].forEach((ry0) => {
+        c.beginPath(); c.ellipse(0, ry0, 7.8, 1.6, 0, 0, Math.PI); c.stroke();
+      });
+      c.fillStyle = "rgba(84, 38, 18, 0.88)";
+      c.font = '700 8.5px "Be Vietnam Pro", sans-serif';
+      c.textAlign = "center";
+      c.fillText("う", 0, 14.2);
+      c.fillStyle = "#3E2218";
+      c.beginPath(); c.roundRect(-4.4, 0.2, 8.8, 2.8, 1.0); c.fill();
+      c.beginPath(); c.roundRect(-3.8, 20.0, 7.6, 2.6, 1.0); c.fill();
+      c.strokeStyle = "#EA8C2C"; c.lineWidth = 1.1;
+      c.beginPath(); c.moveTo(0, 22.6); c.lineTo(0, 28.2); c.stroke();
+      return lc;
+    })(),
     aurora,
   };
   return cabDust._ckLiveSprites;
@@ -2715,7 +2807,7 @@ function drawChiikawaAtmosphereOverlay(ctx, w, h, baseKey) {
     }
 
   } else if (isCkSand) {
-    // USAGI v175 (Phố Chợ Hoàng Hôn Ghibli · Hồ Mưa Chiều To Trong Vắt · Mưa Lá Thu 3D & Sao Kim Cương 60fps — 0 gradient/shadowBlur trong rAF!)
+    // USAGI v199 ULTRA (Phố Chợ Hoàng Hôn Ghibli · Đàn Chim Chiều 6-Frame · 2 Đèn Lồng Góc Hiên Đung Đưa 60fps · Hồ Mưa Chiều Phản Chiếu Thật · Mưa Lá Thu 3D — 0 gradient/shadowBlur trong rAF!)
     const UM = typeof getChiikawaSceneMetrics === "function"
       ? getChiikawaSceneMetrics(w, h)
       : {
@@ -2728,9 +2820,37 @@ function drawChiikawaAtmosphereOverlay(ctx, w, h, baseKey) {
           uPizzaX: w * 0.22, uPizzaY: fy + fh * 0.50, uDngSc: scLand * 0.68,
           uStaffTip1X: w * 0.88, uStaffTip1Y: fy * 0.66, uStaffTip2X: w * 0.84, uStaffTip2Y: fy * 0.88,
           uPuddleX: cx, uPuddleY: fy + fh * 0.43, uPuddleRx: 96 * scLand, uPuddleRy: fh * 0.44,
+          uRouSc: scLand * 0.90, uFeastSc: scLand * 0.88,
         };
     const rSc = UM.uRockSc || (UM.unit * 0.68);
     const dSc = UM.uDngSc || (UM.unit * 0.68);
+    const rouSc = UM.uRouSc || (UM.unit * 0.90);
+    const feastSc = UM.uFeastSc || (UM.unit * 0.88);
+
+    // 0. Đàn 5 con chim chiều 6-frame vỗ cánh bay lượn ngang bầu trời hoàng hôn qua mặt trời lặn!
+    ctx.save();
+    ctx.globalCompositeOperation = "source-over";
+    [
+      { seed: 0.12, yF: 0.25, spd: 11.2, sc: 0.64, flapHz: 1.85, a: 0.78 },
+      { seed: 0.19, yF: 0.22, spd: 10.6, sc: 0.52, flapHz: 2.05, a: 0.68 },
+      { seed: 0.56, yF: 0.29, spd: 8.8,  sc: 0.56, flapHz: 1.95, a: 0.70 },
+      { seed: 0.64, yF: 0.26, spd: 8.4,  sc: 0.44, flapHz: 2.15, a: 0.58 },
+      { seed: 0.84, yF: 0.31, spd: 7.2,  sc: 0.38, flapHz: 2.00, a: 0.52 },
+    ].forEach((bd, idx) => {
+      const spanB = w + 48;
+      const bx = ((bd.seed * spanB + t * bd.spd) % spanB) - 24;
+      const by = fy * bd.yF + Math.sin(t * 0.72 + idx * 2.0) * 4.8 * UM.unit;
+      const fIdx = Math.floor((t * bd.flapHz + idx * 0.37) * 6) % 6;
+      const bw = 24 * bd.sc * UM.unit;
+      const bh = 17.2 * bd.sc * UM.unit;
+      ctx.save();
+      ctx.translate(bx, by);
+      ctx.rotate(Math.cos(t * 0.72 + idx * 2.0) * 0.08);
+      ctx.globalAlpha = bd.a * Math.sin(Math.max(0, Math.min(1, (bx + 24) / spanB)) * Math.PI);
+      ctx.drawImage(sp.sunsetBirdFrames[fIdx], -bw * 0.5, -bh * 0.5, bw, bh);
+      ctx.restore();
+    });
+    ctx.restore();
 
     // 1. 3 Tia nắng hoàng hôn mật ong Volumetric thở & quét nhẹ từ Mặt trời lặn giữa hẻm (uSunX, uSunY)
     [-0.28, 0.02, 0.26].forEach((off, idx) => {
@@ -2747,17 +2867,49 @@ function drawChiikawaAtmosphereOverlay(ctx, w, h, baseKey) {
       ctx.restore();
     });
 
-    // 2. Nhịp thở ấm hữu cơ: Bảng hiệu vàng 郎, 2 đèn lồng Chōchin, Rương kho báu hé vàng & Tảng Đá Nóng!
+    // 2. Nhịp thở ấm hữu cơ: Bảng hiệu vàng 郎, 4 đèn dây lễ hội, 2 đèn lồng góc hiên đung đưa 60fps, Rương kho báu & Tảng Đá Nóng!
     const warmWave = 0.50 + 0.32 * Math.sin(t * 1.52) + 0.18 * Math.sin(t * 3.45 + 0.9);
     const sSz = (68 + warmWave * 16) * UM.unit;
     ctx.globalAlpha = 0.24 + warmWave * 0.18;
     ctx.drawImage(sp.glowWarm, UM.uSignX - sSz * 0.5, UM.uSignY - sSz * 0.5, sSz, sSz);
 
+    // 4 đèn lồng dây lễ hội trên cao thở sáng lệch pha
+    const strMidY = fy * 0.22;
+    [0.12, 0.25, 0.75, 0.88].forEach((tf, idx) => {
+      const lx0 = w * tf;
+      const ly0 = (1 - tf) * (1 - tf) * (fy * 0.13) + 2 * (1 - tf) * tf * strMidY + tf * tf * (fy * 0.13) + 5 * UM.unit;
+      const lp = 0.5 + 0.5 * Math.sin(t * 2.2 + idx * 1.7);
+      const szL = (26 + lp * 10) * UM.unit;
+      ctx.globalAlpha = 0.20 + lp * 0.18;
+      ctx.drawImage(idx % 2 === 0 ? sp.glowWarm : sp.emberGlow, lx0 - szL * 0.5, ly0 - szL * 0.5, szL, szL);
+    });
+
+    // 2 Đèn lồng Chōchin góc hiên đung đưa theo gió chiều 60fps + hào quang ấm bám khớp!
+    const swayL = Math.sin(t * 1.55) * 0.10 + Math.sin(t * 3.4) * 0.025;
+    const swayR = Math.sin(t * 1.42 + 1.6) * 0.095 + Math.cos(t * 3.1) * 0.022;
     const lSz = (54 + pulse2 * 14) * UM.unit;
-    ctx.globalAlpha = 0.26 + pulse2 * 0.18;
-    ctx.drawImage(sp.emberGlow, UM.uLanternLX - lSz * 0.5, UM.uLanternLY - lSz * 0.5, lSz, lSz);
-    ctx.globalAlpha = 0.24 + (1 - warmWave) * 0.16;
-    ctx.drawImage(sp.glowWarm, UM.uLanternRX - lSz * 0.5, UM.uLanternRY - lSz * 0.5, lSz, lSz);
+    ctx.globalAlpha = 0.28 + pulse2 * 0.18;
+    ctx.drawImage(sp.emberGlow, (UM.uLanternLX - Math.sin(swayL) * 8) - lSz * 0.5, UM.uLanternLY - lSz * 0.5, lSz, lSz);
+    ctx.globalAlpha = 0.26 + (1 - warmWave) * 0.18;
+    ctx.drawImage(sp.glowWarm, (UM.uLanternRX - Math.sin(swayR) * 8) - lSz * 0.5, UM.uLanternRY - lSz * 0.5, lSz, lSz);
+
+    ctx.save();
+    ctx.globalCompositeOperation = "source-over";
+    ctx.globalAlpha = 0.96;
+    const chLSc = 0.74 * rouSc;
+    ctx.save();
+    ctx.translate(UM.uLanternLX, UM.uLanternLY - 6 * rouSc);
+    ctx.rotate(swayL);
+    ctx.drawImage(sp.chochinL, -18 * chLSc, -10 * chLSc, 36 * chLSc, 44 * chLSc);
+    ctx.restore();
+
+    const chRSc = 0.70 * feastSc;
+    ctx.save();
+    ctx.translate(UM.uLanternRX, UM.uLanternRY - 5 * feastSc);
+    ctx.rotate(swayR);
+    ctx.drawImage(sp.chochinR, -18 * chRSc, -10 * chRSc, 36 * chRSc, 44 * chRSc);
+    ctx.restore();
+    ctx.restore();
 
     const chSz = (36 + pulse * 12) * UM.unit;
     ctx.globalAlpha = 0.28 + pulse * 0.22;
@@ -2826,7 +2978,7 @@ function drawChiikawaAtmosphereOverlay(ctx, w, h, baseKey) {
       const rCy = UM.uPuddleY + (r === 0 ? 0.16 : r === 1 ? -0.18 : 0.20) * UM.uPuddleRy;
       const rRx = (4.0 + rp * 19.0) * UM.unit;
       const rRy = (1.6 + rp * 7.0) * UM.unit;
-      ctx.globalAlpha = Math.sin(rp * Math.PI) * (1 - rp * 0.35) * 0.52;
+      ctx.globalAlpha = Math.sin(rp * Math.PI) * (1 - rp * 0.35) * 0.54;
       ctx.strokeStyle = "#FFF7D2";
       ctx.lineWidth = 0.85 * UM.unit;
       ctx.beginPath(); ctx.ellipse(rCx, rCy, rRx, rRy, 0, 0, Math.PI * 2); ctx.stroke();
