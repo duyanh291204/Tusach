@@ -3477,6 +3477,169 @@ function getWizardLiveFxSprites() {
     cloudNight: makeCloud("rgba(38,74,128,0.44)", "rgba(12,26,56,0.26)", "rgba(240,250,255,0.98)", "174,224,255", false),
     cloudMorning: makeCloud("rgba(255,253,244,0.56)", "rgba(232,198,132,0.26)", "rgba(255,255,248,0.98)", "255,238,166", false),
     bubble: makeBubble(),
+    fawkesFrames: (() => {
+      // 8-frame articulated Phoenix Fawkes flying right (+X) with separated primary feathers, arched golden crest & 3 undulating fire-silk tail plumes!
+      const frames = [];
+      for (let f = 0; f < 8; f++) {
+        const ph = (f / 8) * Math.PI * 2;
+        const flap = Math.sin(ph);
+        const sweep = Math.cos(ph);
+        const bob = -flap * 2.4;
+        const fc = document.createElement("canvas");
+        fc.width = 96; fc.height = 76;
+        const c = fc.getContext("2d");
+        c.translate(48, 38 + bob);
+        c.lineCap = "round"; c.lineJoin = "round";
+
+        // Soft warm fire aura behind Fawkes
+        const au = c.createRadialGradient(2, -2, 2, 2, -2, 34);
+        au.addColorStop(0, "rgba(255, 244, 178, 0.54)");
+        au.addColorStop(0.42, "rgba(255, 146, 46, 0.22)");
+        au.addColorStop(1, "rgba(220, 52, 24, 0)");
+        c.fillStyle = au;
+        c.beginPath(); c.arc(2, -2, 34, 0, Math.PI * 2); c.fill();
+
+        // 1. 3 UNDULATING SILK-FIRE TAIL PLUMES (-X) with traveling wave
+        [
+          { y0: 2.0, len: 38, amp: 5.2, lag: 0.0, lw: 2.1, c0: "#FFF4AC", c1: "#E84C24" },
+          { y0: 3.6, len: 32, amp: 6.2, lag: 0.9, lw: 1.6, c0: "#FFD464", c1: "#D4361E" },
+          { y0: 4.8, len: 24, amp: 4.6, lag: 1.8, lw: 1.25, c0: "#FFB446", c1: "#BC261A" },
+        ].forEach((tp) => {
+          const y1 = tp.y0 + Math.sin(ph - 1.1 - tp.lag) * tp.amp * 0.65;
+          const y2 = tp.y0 + 3.0 + Math.sin(ph - 2.3 - tp.lag) * tp.amp;
+          const tg = c.createLinearGradient(-4, tp.y0, -tp.len, y2);
+          tg.addColorStop(0, tp.c0); tg.addColorStop(0.62, tp.c1); tg.addColorStop(1, "#FFF2A4");
+          c.strokeStyle = "rgba(255, 168, 52, 0.30)";
+          c.lineWidth = tp.lw * 2.5;
+          c.beginPath(); c.moveTo(-4, tp.y0); c.quadraticCurveTo(-tp.len * 0.5, y1, -tp.len, y2); c.stroke();
+          c.strokeStyle = tg;
+          c.lineWidth = tp.lw;
+          c.beginPath(); c.moveTo(-4, tp.y0); c.quadraticCurveTo(-tp.len * 0.5, y1, -tp.len, y2); c.stroke();
+          c.fillStyle = "#FFF6BA";
+          c.beginPath(); c.ellipse(-tp.len, y2, 2.2, 1.15, -0.35, 0, Math.PI * 2); c.fill();
+        });
+
+        // 2. FAR WING (slightly ahead & phase-delayed)
+        const fPh = ph - 0.34;
+        const fElbX = 4 + Math.cos(fPh) * 3.0;
+        const fElbY = -4 - Math.sin(fPh) * 11.0;
+        const fTipX = -9 + Math.cos(fPh) * 6.0;
+        const fTipY = -4 - Math.sin(fPh + 0.38) * 22.0;
+        const fwG = c.createLinearGradient(2, 0, fTipX, fTipY);
+        fwG.addColorStop(0, "#A81E1A"); fwG.addColorStop(0.55, "#EC6A24"); fwG.addColorStop(1, "#FFE88A");
+        c.fillStyle = fwG;
+        c.beginPath();
+        c.moveTo(5, -2.5);
+        c.quadraticCurveTo(fElbX, fElbY, fTipX, fTipY);
+        c.quadraticCurveTo(fTipX - 3, fTipY * 0.55 + 2, -5, -1.0);
+        c.closePath(); c.fill();
+
+        // 3. BODY + GRACEFUL ARCHED NECK + GOLDEN CREST (+X)
+        const nkY = -2.0 + Math.sin(ph + 0.5) * 1.4;
+        const bG = c.createRadialGradient(5, -2, 1, 2, 0, 14);
+        bG.addColorStop(0, "#FFF6BC"); bG.addColorStop(0.48, "#F28D2A"); bG.addColorStop(1, "#B8241A");
+        c.fillStyle = bG;
+        c.beginPath();
+        c.moveTo(-8, 2.2);
+        c.quadraticCurveTo(-1, -3.5, 7, -3.2);
+        c.bezierCurveTo(11, -6.5 + nkY * 0.5, 14.5, -9.8 + nkY, 18.5, -8.8 + nkY);
+        c.bezierCurveTo(21.2, -8.2 + nkY, 22.8, -6.8 + nkY, 23.8, -5.6 + nkY); // Beak
+        c.bezierCurveTo(21.5, -5.8 + nkY, 19.6, -5.6 + nkY, 18.0, -5.0 + nkY);
+        c.bezierCurveTo(15.2, -3.8 + nkY * 0.6, 13.5, 0.2, 9.8, 2.8);
+        c.quadraticCurveTo(2, 5.2, -8, 2.2);
+        c.closePath(); c.fill();
+        // Flowing golden head crest plumes
+        c.strokeStyle = "#FFF4A8"; c.lineWidth = 0.95;
+        c.beginPath();
+        c.moveTo(17.5, -9.0 + nkY); c.quadraticCurveTo(13.5, -12.8 + nkY, 9.5, -12.0 + nkY);
+        c.moveTo(16.6, -8.4 + nkY); c.quadraticCurveTo(12.6, -10.8 + nkY, 9.2, -9.8 + nkY);
+        c.stroke();
+
+        // 4. NEAR WING (articulated feathered crimson-gold wing with separated primary tips!)
+        const nElbX = 3.0 + sweep * 4.5;
+        const nElbY = -1.5 - flap * 13.5;
+        const nTipX = -14.0 + sweep * 9.0;
+        const nTipY = -1.5 - Math.sin(ph + 0.42) * 26.5;
+        const nP1X = nTipX + 2.5, nP1Y = nTipY * 0.72 + 4.8;
+        const nP2X = nTipX + 6.0, nP2Y = nTipY * 0.46 + 6.4;
+        const nwG = c.createLinearGradient(5, 1, nTipX, nTipY);
+        nwG.addColorStop(0, "#B8201A"); nwG.addColorStop(0.45, "#F28426"); nwG.addColorStop(0.82, "#FFE074"); nwG.addColorStop(1, "#FFFAD6");
+        c.fillStyle = nwG;
+        c.beginPath();
+        c.moveTo(6.0, -0.5);
+        c.quadraticCurveTo(nElbX, nElbY, nTipX, nTipY);
+        c.quadraticCurveTo(nTipX - 1.5, (nTipY + nP1Y) * 0.56, nP1X, nP1Y);
+        c.quadraticCurveTo((nP1X + nP2X) * 0.5 - 2.0, (nP1Y + nP2Y) * 0.52, nP2X, nP2Y);
+        c.quadraticCurveTo(-5.5, nP2Y * 0.48 + 2.2, -5.0, 2.2);
+        c.closePath(); c.fill();
+
+        // Luminous leading-edge gold-white highlight along wing & neck
+        c.strokeStyle = "rgba(255, 250, 206, 0.92)";
+        c.lineWidth = 1.05;
+        c.beginPath();
+        c.moveTo(5.5, -0.5); c.quadraticCurveTo(nElbX, nElbY, nTipX, nTipY);
+        c.moveTo(18.5, -8.8 + nkY); c.quadraticCurveTo(21.2, -8.2 + nkY, 23.8, -5.6 + nkY);
+        c.stroke();
+
+        frames.push(fc);
+      }
+      return frames;
+    })(),
+    candleWax: (() => {
+      const cc = document.createElement("canvas");
+      cc.width = 16; cc.height = 36;
+      const c = cc.getContext("2d");
+      c.translate(8, 18);
+      const wg = c.createLinearGradient(-2.4, 0, 2.4, 0);
+      wg.addColorStop(0, "#C4A672"); wg.addColorStop(0.45, "#FFF7DF"); wg.addColorStop(1, "#8D6D3E");
+      c.fillStyle = wg;
+      c.beginPath(); c.roundRect(-2.1, -4, 4.2, 18, 1.2); c.fill();
+      // Wax drip detail
+      c.fillStyle = "#FFF3D2";
+      c.beginPath(); c.ellipse(-1.4, -0.5, 0.85, 2.6, 0, 0, Math.PI * 2); c.fill();
+      c.strokeStyle = "#3E2A1A"; c.lineWidth = 0.7;
+      c.beginPath(); c.moveTo(0, -4); c.lineTo(0, -6.2); c.stroke();
+      return cc;
+    })(),
+    candleFlameFrames: (() => {
+      const frames = [];
+      for (let f = 0; f < 4; f++) {
+        const sway = Math.sin((f / 4) * Math.PI * 2) * 1.1;
+        const stretch = 1 + Math.cos((f / 4) * Math.PI * 2) * 0.12;
+        const fc = document.createElement("canvas");
+        fc.width = 18; fc.height = 22;
+        const c = fc.getContext("2d");
+        c.translate(9, 16);
+        c.fillStyle = "#FF9E2C";
+        c.beginPath();
+        c.moveTo(sway, -10.5 * stretch);
+        c.bezierCurveTo(3.2 + sway * 0.4, -6.2, 2.8, -1.0, 0, 0);
+        c.bezierCurveTo(-2.8, -1.0, -3.2 + sway * 0.4, -6.2, sway, -10.5 * stretch);
+        c.fill();
+        c.fillStyle = "#FFFEEB";
+        c.beginPath(); c.ellipse(sway * 0.3, -3.2, 1.25, 2.2 * stretch, sway * 0.08, 0, Math.PI * 2); c.fill();
+        frames.push(fc);
+      }
+      return frames;
+    })(),
+    trainSmoke: makeGlow(40, "rgba(255, 236, 198, 0.56)", "rgba(248, 194, 134, 0.24)", "rgba(220, 134, 86, 0)"),
+    wzGlintGold: (() => {
+      const sc = document.createElement("canvas");
+      sc.width = 24; sc.height = 24;
+      const c = sc.getContext("2d");
+      c.translate(12, 12);
+      const g = c.createRadialGradient(0, 0, 0.4, 0, 0, 11);
+      g.addColorStop(0, "rgba(255,254,240,0.96)");
+      g.addColorStop(0.32, "rgba(255,222,126,0.58)");
+      g.addColorStop(1, "rgba(255,180,72,0)");
+      c.fillStyle = g; c.beginPath(); c.arc(0, 0, 11, 0, Math.PI * 2); c.fill();
+      c.fillStyle = "#FFFDF2";
+      c.beginPath();
+      c.moveTo(0, -9.5); c.quadraticCurveTo(0.9, -0.9, 9.5, 0);
+      c.quadraticCurveTo(0.9, 0.9, 0, 9.5); c.quadraticCurveTo(-0.9, 0.9, -9.5, 0);
+      c.quadraticCurveTo(-0.9, -0.9, 0, -9.5); c.closePath(); c.fill();
+      return sc;
+    })(),
   };
   return cabDust._wzLiveSprites;
 }
@@ -3511,7 +3674,10 @@ function drawWizardAtmosphereOverlay(ctx, w, h, baseKey) {
   ctx.globalCompositeOperation = "screen";
 
   if (baseKey === "dark") {
-    // Mây hoàng hôn trôi CHỈ TRONG KHUNG CỬA VÒM (không bay đè lên tường đá & cờ nhà!)
+    // GRYFFINDOR v185 ULTRA (0 gradient/shadowBlur trong rAF!):
+    //   • Mây hoàng hôn trôi trong khung vòm + Khói tàu Hogwarts Express cuộn bay trên Cầu Viaduct
+    //   • Phượng hoàng Fawkes 8-frame vỗ cánh lượn thật + Tia nắng ráng chiều + 8 Nến Bay bồng bềnh nổi thật + Golden Snitch + Sóng vàng Hồ Đen!
+    const uG = M.unit || 1;
     ctx.save();
     clipWindowArch(0.42);
     ctx.globalCompositeOperation = "source-over";
@@ -3519,11 +3685,65 @@ function drawWizardAtmosphereOverlay(ctx, w, h, baseKey) {
       const span = archHW * 2.5;
       const cx0 = (cx - archHW * 1.25) + (((t * (4.2 + i * 2.0) + i * span * 0.54) % span));
       const cy0 = fy * (0.17 + i * 0.11);
-      ctx.globalAlpha = 0.56;
+      ctx.globalAlpha = 0.54;
       ctx.drawImage(sp.cloudTwilight, cx0 - 94, cy0 - 38, 188, 82);
+    }
+
+    // 1. Khói tàu Hogwarts Express cuộn bay ngược về bên trái dọc Cầu Viaduct!
+    if (M.gTrainSmokeX && M.gTrainSmokeY) {
+      for (let i = 0; i < 4; i++) {
+        const pr = ((t * 0.24) + i * 0.25) % 1;
+        const sx0 = M.gTrainSmokeX - pr * (64 * uG) + Math.sin(t * 1.5 + i * 2.1) * 2.2;
+        const sy0 = M.gTrainSmokeY - pr * (22 * uG) - Math.sin(pr * Math.PI) * (5 * uG);
+        const sSz = (9 + pr * 22) * uG;
+        ctx.globalAlpha = Math.sin(pr * Math.PI) * 0.58;
+        ctx.drawImage(sp.trainSmoke, sx0 - sSz * 0.5, sy0 - sSz * 0.5, sSz, sSz);
+      }
+    }
+
+    // 2. Phượng hoàng Fawkes 8-frame vỗ cánh lượn vòng chậm đầy uy nghi trên nền hoàng hôn Hogwarts!
+    {
+      const span = archHW * 2.35;
+      const fProg = ((t * 0.048) + 0.18) % 1;
+      const fwkX = (cx - span * 0.5) + fProg * span;
+      const fwkY = fy * 0.27 + Math.sin(t * 0.82) * (9.5 * uG);
+      const fIdx = Math.floor((t * 1.15) * 8) % 8;
+      const fPitch = Math.cos(t * 0.82) * 0.10;
+      const fW = 68 * uG;
+      const fH = 54 * uG;
+      const fAlpha = Math.sin(fProg * Math.PI);
+      ctx.save();
+      ctx.translate(fwkX, fwkY);
+      ctx.rotate(fPitch);
+      ctx.globalAlpha = Math.min(0.96, fAlpha * 1.35);
+      ctx.drawImage(sp.fawkesFrames[fIdx], -fW * 0.5, -fH * 0.5, fW, fH);
+      ctx.restore();
+    }
+
+    // 3. Đốm phản quang vàng lấp lánh trên mặt Hồ Đen (nhấp nhô khớp sóng thật!)
+    ctx.globalCompositeOperation = "screen";
+    for (let i = 0; i < 8; i++) {
+      const tw = Math.max(0, Math.sin(t * (1.8 + (i % 3) * 0.55) + i * 2.3));
+      if (tw < 0.22) continue;
+      const gx = cx + Math.sin(i * 2.6 + t * 0.35) * (archHW * 0.48);
+      const gy = fy * 0.855 + ((i + 0.45) / 8) * (fy * 0.125);
+      ctx.globalAlpha = tw * 0.56;
+      ctx.strokeStyle = "#FFE8A0";
+      ctx.lineWidth = 0.95;
+      ctx.beginPath(); ctx.moveTo(gx - 7, gy); ctx.lineTo(gx + 7, gy); ctx.stroke();
+    }
+    for (let s = 0; s < 3; s++) {
+      const spTw = Math.pow(Math.max(0, Math.sin(t * (1.5 + s * 0.42) + s * 2.0)), 4);
+      if (spTw < 0.08) continue;
+      const gx = cx + (s - 1) * (archHW * 0.26) + Math.sin(t * 0.6 + s) * 6;
+      const gy = fy * 0.875 + (s % 2) * (fy * 0.06);
+      const gSz = (8 + spTw * 8) * uG;
+      ctx.globalAlpha = spTw * 0.88;
+      ctx.drawImage(sp.wzGlintGold, gx - gSz * 0.5, gy - gSz * 0.5, gSz, gSz);
     }
     ctx.restore();
 
+    // 4. Tia nắng hoàng hôn Volumetric thở nhịp
     const sunCycle = (t / 12.0) * Math.PI * 2;
     [-0.14, 0.12].forEach((off, idx) => {
       const pulse = 0.45 + 0.55 * Math.sin(sunCycle + idx * 2.4);
@@ -3538,24 +3758,44 @@ function drawWizardAtmosphereOverlay(ctx, w, h, baseKey) {
       ctx.restore();
     });
 
+    // 5. 8 CÂY NẾN BAY ĐẠI SẢNH ĐƯỜNG BỒNG BỀNH NỔI THẬT 60FPS (thân nến + ngọn lửa 4-frame + hào quang bất đối xứng!)
     const candles = M.gCandles || [];
     for (let i = 0; i < candles.length; i++) {
       const [ccx, ccy, csc, phase] = candles[i];
-      const flk = 0.60 + 0.40 * Math.sin(t * (5.2 + (i % 3) * 1.3) + phase) * Math.cos(t * 2.1 + i);
-      const sz = (24 + flk * 10) * csc;
-      ctx.globalAlpha = 0.44 + flk * 0.34;
-      ctx.drawImage(sp.candleGlow, ccx - sz * 0.5, (ccy - 9.5 * csc) - sz * 0.5, sz, sz);
+      const bobY = Math.sin(t * (1.15 + (i % 3) * 0.24) + phase) * (4.2 * csc);
+      const swayX = Math.cos(t * (0.72 + (i % 2) * 0.18) + phase) * (1.4 * csc);
+      const lx = ccx + swayX;
+      const ly = ccy + bobY;
+      const flk = 0.54 + 0.28 * Math.sin(t * (4.8 + (i % 3) * 1.1) + phase) + 0.18 * Math.cos(t * 2.3 + i * 1.7);
+      const fIdx = Math.floor((t * (5.2 + (i % 3) * 1.3) + phase) * 4) % 4;
+
+      // Hào quang lửa (screen blend)
+      const glowSz = (26 + flk * 11) * csc;
+      ctx.globalAlpha = 0.46 + flk * 0.34;
+      ctx.drawImage(sp.candleGlow, lx - glowSz * 0.5, (ly - 9.2 * csc) - glowSz * 0.5, glowSz, glowSz);
+
+      // Thân nến & ngọn lửa 4-frame (source-over)
+      ctx.save();
+      ctx.globalCompositeOperation = "source-over";
+      ctx.globalAlpha = 0.96;
+      const wW = 14 * csc, wH = 31 * csc;
+      ctx.drawImage(sp.candleWax, lx - wW * 0.5, ly - wH * 0.42, wW, wH);
+      const flW = 14 * csc, flH = 17 * csc;
+      ctx.drawImage(sp.candleFlameFrames[fIdx], lx - flW * 0.5, (ly - 7.5 * csc) - flH * 0.78, flW, flH);
+      ctx.restore();
     }
 
+    // 6. Hai ngọn đuốc tường Đại Sảnh Đường lập lòe hữu cơ
     [M.gTorchL, M.gTorchR].forEach(([tx, ty], idx) => {
-      const flk = 0.58 + 0.42 * Math.sin(t * 7.8 + idx * 2.7);
-      const sz = 54 + flk * 18;
-      ctx.globalAlpha = 0.42 + flk * 0.28;
+      const flk = 0.52 + 0.30 * Math.sin(t * 6.9 + idx * 2.7) + 0.18 * Math.sin(t * 13.4 + idx);
+      const sz = 56 + flk * 20;
+      ctx.globalAlpha = 0.44 + flk * 0.30;
       ctx.drawImage(sp.candleGlow, tx - sz * 0.5, (ty - 13) - sz * 0.5, sz, sz);
     });
 
+    // 7. Trái bóng Golden Snitch vàng lượn số 8 nhanh nhẹn
     const snX = cx + Math.sin(t * 0.72) * (archHW * 0.62);
-    const snY = fy * 0.36 + Math.sin(t * 1.44) * (fy * 0.11);
+    const snY = fy * 0.38 + Math.sin(t * 1.44) * (fy * 0.11);
     const wingFlap = Math.sin(t * 36) * 0.45;
     ctx.globalAlpha = 0.58;
     ctx.drawImage(sp.candleGlow, snX - 11, snY - 11, 22, 22);
@@ -3574,28 +3814,7 @@ function drawWizardAtmosphereOverlay(ctx, w, h, baseKey) {
     ctx.beginPath(); ctx.arc(snX, snY, 1.9, 0, Math.PI * 2); ctx.fill();
     ctx.restore();
 
-    // Hào quang lửa thở nhẹ quanh Phượng Hoàng Fawkes + Vệt phản chiếu cửa sổ Đại Sảnh Đường gợn lăn tăn trên Hồ Đen!
-    const fwkP = 0.5 + 0.5 * Math.sin(t * 2.5);
-    const fwkX = M.gFawkesX || (cx + archHW * 0.34);
-    const fwkY = M.gFawkesY || (fy * 0.27);
-    const fwkSz = 56 + fwkP * 18;
-    ctx.globalAlpha = 0.28 + fwkP * 0.28;
-    ctx.drawImage(sp.candleGlow, fwkX - fwkSz * 0.5, fwkY - fwkSz * 0.5, fwkSz, fwkSz);
-
-    ctx.save();
-    clipWindowArch(0.42);
-    for (let i = 0; i < 7; i++) {
-      const tw = Math.max(0, Math.sin(t * (1.8 + (i % 3) * 0.6) + i * 2.3));
-      if (tw < 0.22) continue;
-      const gx = cx + Math.sin(i * 2.6) * (archHW * 0.44);
-      const gy = fy * 0.855 + ((i + 0.5) / 7) * (fy * 0.12);
-      ctx.globalAlpha = tw * 0.52;
-      ctx.strokeStyle = "#FFE69C";
-      ctx.lineWidth = 0.95;
-      ctx.beginPath(); ctx.moveTo(gx - 7, gy); ctx.lineTo(gx + 7, gy); ctx.stroke();
-    }
-    ctx.restore();
-
+    // 8. Hào quang ấm thở dịu trên bệ sàn & thảm nhung Gryffindor
     const pPulse = 0.5 + 0.5 * Math.sin(t * 1.8);
     ctx.globalAlpha = 0.24 + pPulse * 0.18;
     ctx.drawImage(sp.candleGlow, px - 68, py - 24, 136, 48);
@@ -7939,4 +8158,4 @@ async function openGiftItemForm(groupId, giftId = null) {
     });
   });
 }
-/* tusach-merch-v184 */
+/* tusach-merch-v185 */
