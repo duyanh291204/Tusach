@@ -9721,18 +9721,22 @@ function buildCabinetStaticBgUrl(themeId, stageW, stageH, surfaceId) {
       ctx.lineTo(w, fy); ctx.closePath();
       ctx.clip();
       applyCkTexPat(hTex.pat, 0, fy * 0.44, w, fy * 0.34, 0.14);
-      [5, 10, 17, 22].forEach((pi) => {
+      for (let pi = 2; pi <= 24; pi++) {
         const [pkX, pkY] = farAlpPts[pi];
-        const [rtX, rtY] = farAlpPts[Math.min(26, pi + 2)];
+        if (pkY > farAlpPts[pi - 1][1] || pkY > farAlpPts[pi + 1][1]) continue;
+        const [rtX, rtY] = farAlpPts[Math.min(26, pi + 3)];
         const litS = ctx.createLinearGradient(pkX, pkY, rtX, pkY + 42 * unit);
-        litS.addColorStop(0, "rgba(218, 240, 255, 0.34)");
-        litS.addColorStop(0.55, "rgba(134, 186, 242, 0.12)");
+        litS.addColorStop(0, "rgba(218, 240, 255, 0.28)");
+        litS.addColorStop(0.55, "rgba(134, 186, 242, 0.10)");
         litS.addColorStop(1, "rgba(24, 48, 92, 0)");
         ctx.fillStyle = litS;
         ctx.beginPath();
-        ctx.moveTo(pkX, pkY); ctx.lineTo(rtX, rtY); ctx.lineTo(rtX - 6 * unit, pkY + 42 * unit); ctx.lineTo(pkX - 8 * unit, pkY + 34 * unit);
+        ctx.moveTo(pkX, pkY);
+        ctx.lineTo(rtX, rtY);
+        ctx.lineTo(rtX + 10 * unit, pkY + 46 * unit);
+        ctx.quadraticCurveTo(pkX - 4 * unit, pkY + 22 * unit, pkX - 14 * unit, pkY + 42 * unit);
         ctx.closePath(); ctx.fill();
-      });
+      }
       ctx.restore();
 
             // Diện tuyết bắt ánh trăng bạc sườn phải trên rặng núi xa
@@ -12075,37 +12079,39 @@ function buildCabinetStaticBgUrl(themeId, stageW, stageH, surfaceId) {
       ctx.fill();
       ctx.clip();
 
-      // Diện núi bắt nắng sớm bên trái (trắng kem-hồng) vs sườn khuất sáng bên phải (tím-lam lạnh) + rãnh tuyết couloirs!
-      [4, 9, 19, 24].forEach((pi) => {
+      // Tìm đúng các đỉnh nhô thật (local peaks) của dãy núi tuyết & đổ diện sáng/bóng theo sống núi xiên chéo tự nhiên (0 đường sọc dọc cứng!)
+      for (let pi = 2; pi <= 26; pi++) {
         const [pkX, pkY] = iceMtPts[pi];
-        const [lfX, lfY] = iceMtPts[Math.max(0, pi - 2)];
-        const [rtX, rtY] = iceMtPts[Math.min(28, pi + 2)];
-        const litF = ctx.createLinearGradient(pkX, pkY, lfX, pkY + 48 * unit);
-        litF.addColorStop(0, "rgba(255, 252, 254, 0.62)");
-        litF.addColorStop(0.55, "rgba(255, 236, 246, 0.24)");
+        if (pkY > iceMtPts[pi - 1][1] || pkY > iceMtPts[pi + 1][1]) continue;
+        const [lfX, lfY] = iceMtPts[Math.max(0, pi - 3)];
+        const [rtX, rtY] = iceMtPts[Math.min(28, pi + 3)];
+        const ridgeBotX = pkX + 14 * unit;
+        const ridgeBotY = pkY + 54 * unit;
+
+        const litF = ctx.createLinearGradient(pkX, pkY, lfX, ridgeBotY);
+        litF.addColorStop(0, "rgba(255, 253, 255, 0.44)");
+        litF.addColorStop(0.50, "rgba(255, 240, 248, 0.16)");
         litF.addColorStop(1, "rgba(232, 240, 252, 0)");
         ctx.fillStyle = litF;
         ctx.beginPath();
-        ctx.moveTo(pkX, pkY); ctx.lineTo(lfX, lfY); ctx.lineTo(lfX - 8 * unit, pkY + 52 * unit); ctx.lineTo(pkX - 2 * unit, pkY + 46 * unit);
+        ctx.moveTo(pkX, pkY);
+        ctx.lineTo(lfX, lfY);
+        ctx.lineTo(lfX - 16 * unit, ridgeBotY);
+        ctx.quadraticCurveTo(pkX + 4 * unit, pkY + 26 * unit, ridgeBotX, ridgeBotY);
         ctx.closePath(); ctx.fill();
 
-        const shF = ctx.createLinearGradient(pkX, pkY, rtX, pkY + 46 * unit);
-        shF.addColorStop(0, "rgba(96, 118, 172, 0.34)");
-        shF.addColorStop(0.60, "rgba(122, 142, 194, 0.12)");
-        shF.addColorStop(1, "rgba(146, 166, 210, 0)");
+        const shF = ctx.createLinearGradient(pkX, pkY, rtX, ridgeBotY);
+        shF.addColorStop(0, "rgba(104, 126, 178, 0.20)");
+        shF.addColorStop(0.55, "rgba(128, 148, 198, 0.08)");
+        shF.addColorStop(1, "rgba(154, 174, 214, 0)");
         ctx.fillStyle = shF;
         ctx.beginPath();
-        ctx.moveTo(pkX, pkY); ctx.lineTo(rtX, rtY); ctx.lineTo(rtX + 6 * unit, pkY + 50 * unit); ctx.lineTo(pkX - 2 * unit, pkY + 46 * unit);
+        ctx.moveTo(pkX, pkY);
+        ctx.quadraticCurveTo(pkX + 4 * unit, pkY + 26 * unit, ridgeBotX, ridgeBotY);
+        ctx.lineTo(rtX + 18 * unit, ridgeBotY);
+        ctx.lineTo(rtX, rtY);
         ctx.closePath(); ctx.fill();
-
-        // Rãnh tuyết mảnh chạy dọc sườn núi
-        ctx.strokeStyle = "rgba(255, 254, 255, 0.42)";
-        ctx.lineWidth = 1.05 * unit;
-        ctx.beginPath();
-        ctx.moveTo(pkX - 2 * unit, pkY + 3);
-        ctx.quadraticCurveTo(pkX - 10 * unit, pkY + 18 * unit, pkX - 18 * unit, pkY + 34 * unit);
-        ctx.stroke();
-      });
+      }
       applyCkTexPat(mTex.pat, 0, fy * 0.27, w, fy * 0.40, 0.12);
       ctx.restore();
 
@@ -12153,32 +12159,42 @@ function buildCabinetStaticBgUrl(themeId, stageW, stageH, surfaceId) {
         [cx + spread * 0.58, fy * 0.50, 0.92 * unit, "rgba(192,138,174,0.58)", "rgba(228,174,206,0.74)", "rgba(255,234,246,0.86)"],
       ].forEach(([tx, ty, tsc, c0, c1, c2]) => drawFarForestClump(tx, ty, tsc, c0, c1, c2));
 
-      // Rừng Bạch Dương (Silver Birch) sương sớm 2 bên khe rừng: có cạnh trái bắt nắng bạc, bóng phải oải hương & vệt vỏ ngang tinh tế!
-      const trunkXs = [-0.86, -0.66, -0.47, -0.27, 0.25, 0.45, 0.65, 0.85];
-      trunkXs.forEach((tf, idx) => {
-        const tx = cx + spread * tf * 1.15;
-        const tw = (5.2 + (idx % 3) * 2.1) * unit;
-        const topY = fy * (0.30 + (idx % 2) * 0.06);
-        const lean = (idx % 2 === 0 ? 2.2 : -1.8) * unit;
-        const bG = ctx.createLinearGradient(tx - tw * 0.5, 0, tx + tw * 0.5, 0);
-        bG.addColorStop(0, "rgba(244, 248, 255, 0.48)");
-        bG.addColorStop(0.45, "rgba(182, 198, 226, 0.38)");
-        bG.addColorStop(1, "rgba(116, 134, 178, 0.36)");
-        ctx.fillStyle = bG;
+      // Các tán cây anh đào & thông sương sớm hoàn chỉnh 2 bên sườn đồi xa (thân mảnh nằm GỌN DƯỚI tán lá tròn mềm, tuyệt đối KHÔNG dựng cột trọc chọc lên trời!)
+      const drawMistyForestTree = (tx, baseY, sc, isPink = false) => {
+        ctx.save();
+        ctx.translate(tx, baseY);
+        ctx.scale(sc, sc);
+        // Thân cây mảnh uốn nhẹ khuất gọn dưới tán lá (cao đúng bằng tâm tán, không bao giờ lòi lên trên!)
+        ctx.strokeStyle = isPink ? "rgba(118, 108, 146, 0.42)" : "rgba(92, 126, 146, 0.40)";
+        ctx.lineWidth = 2.4;
         ctx.beginPath();
-        ctx.moveTo(tx - tw * 0.52, fy * 0.82);
-        ctx.quadraticCurveTo(tx - tw * 0.34 + lean * 0.5, fy * 0.55, tx - tw * 0.28 + lean, topY);
-        ctx.lineTo(tx + tw * 0.28 + lean, topY);
-        ctx.quadraticCurveTo(tx + tw * 0.34 + lean * 0.5, fy * 0.55, tx + tw * 0.52, fy * 0.82);
-        ctx.closePath(); ctx.fill();
-        // Vệt mắt vỏ bạch dương ngang mảnh
-        ctx.strokeStyle = "rgba(88, 102, 146, 0.28)";
-        ctx.lineWidth = 0.7;
-        for (let b = 0; b < 5; b++) {
-          const by = topY + (fy * 0.76 - topY) * ((b + 0.5) / 5);
-          ctx.beginPath(); ctx.moveTo(tx - tw * 0.26, by); ctx.lineTo(tx + tw * 0.24, by + 0.5); ctx.stroke();
-        }
-      });
+        ctx.moveTo(0, 2);
+        ctx.quadraticCurveTo(1.2, -7, 0.4, -15);
+        ctx.stroke();
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(0.6, -10); ctx.lineTo(-4.8, -15.5);
+        ctx.moveTo(0.6, -11); ctx.lineTo(5.2, -16.0);
+        ctx.stroke();
+        // Tán cây tròn mềm 3 lớp màu nước hòa sương (bóng dịu -> thân tán -> bắt nắng sớm trên-trái)
+        const cSh   = isPink ? "rgba(186, 142, 182, 0.56)" : "rgba(116, 166, 178, 0.54)";
+        const cBase = isPink ? "rgba(232, 184, 214, 0.72)" : "rgba(154, 206, 202, 0.68)";
+        const cLit  = isPink ? "rgba(255, 236, 248, 0.86)" : "rgba(222, 246, 240, 0.82)";
+        [[-7.8, -16.5, 7.6], [7.6, -16.0, 7.2], [0, -22.0, 9.6], [-2.4, -14.8, 7.0], [3.2, -14.4, 6.8]].forEach(([ox, oy, rr]) => {
+          ctx.fillStyle = cSh;   ctx.beginPath(); ctx.arc(ox + 1.1, oy + 1.5, rr, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = cBase; ctx.beginPath(); ctx.arc(ox, oy, rr * 0.95, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = cLit;  ctx.beginPath(); ctx.arc(ox - rr * 0.26, oy - rr * 0.28, rr * 0.52, 0, Math.PI * 2); ctx.fill();
+        });
+        ctx.restore();
+      };
+      [
+        [cx - spread * 0.92, fy * 0.65, 0.96 * unit, true],
+        [cx - spread * 0.64, fy * 0.67, 0.84 * unit, false],
+        [cx - spread * 0.38, fy * 0.70, 0.72 * unit, true],
+        [cx + spread * 0.34, fy * 0.70, 0.70 * unit, false],
+        [cx + spread * 0.62, fy * 0.67, 0.84 * unit, true],
+        [cx + spread * 0.90, fy * 0.65, 0.94 * unit, false],
+      ].forEach(([tx, ty, tsc, isPk]) => drawMistyForestTree(tx, ty, tsc, isPk));
 
       // BÓNG SỪNG & BỜM MỜ ẢO CỦA DEKATSUYO (Canon Tập 27 & 330) ẩn hiện tinh tế sau thân cây rừng sâu bên phải!
       ctx.save();
