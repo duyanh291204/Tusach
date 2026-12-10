@@ -791,6 +791,55 @@ function getArgonathFxSprites() {
   const nearGold = makeDot("rgba(255,246,229,0.98)", "rgba(255,226,186,0.46)", "rgba(255,226,186,0)");
   const nearTeal = makeDot("rgba(232,252,248,0.96)", "rgba(168,230,220,0.44)", "rgba(168,230,220,0)");
 
+  // Pre-render sao kim cương 4 cánh ánh nắng lóe trên mặt sông Anduin (0 gradient trong rAF!)
+  const sparkleGold4 = document.createElement("canvas");
+  sparkleGold4.width = 28; sparkleGold4.height = 28;
+  const sgctx = sparkleGold4.getContext("2d");
+  sgctx.translate(14, 14);
+  const sgg = sgctx.createRadialGradient(0, 0, 0.5, 0, 0, 13);
+  sgg.addColorStop(0, "rgba(255,253,242,0.96)");
+  sgg.addColorStop(0.30, "rgba(255,232,172,0.60)");
+  sgg.addColorStop(0.68, "rgba(226,192,118,0.18)");
+  sgg.addColorStop(1, "rgba(226,192,118,0)");
+  sgctx.fillStyle = sgg; sgctx.beginPath(); sgctx.arc(0, 0, 13, 0, Math.PI * 2); sgctx.fill();
+  sgctx.fillStyle = "#FFFDF4";
+  sgctx.beginPath();
+  sgctx.moveTo(0, -11.0); sgctx.quadraticCurveTo(1.1, -1.1, 11.0, 0);
+  sgctx.quadraticCurveTo(1.1, 1.1, 0, 11.0); sgctx.quadraticCurveTo(-1.1, 1.1, -11.0, 0);
+  sgctx.quadraticCurveTo(-1.1, -1.1, 0, -11.0); sgctx.closePath(); sgctx.fill();
+
+  // Pre-render bóng đại bàng / chim sông sải cánh bay lướt qua hẻm núi Emyn Muil
+  const eagleSprite = document.createElement("canvas");
+  eagleSprite.width = 32; eagleSprite.height = 16;
+  const ectx = eagleSprite.getContext("2d");
+  ectx.translate(16, 8);
+  ectx.fillStyle = "#263C40";
+  ectx.beginPath();
+  ectx.moveTo(0, 0.8);
+  ectx.quadraticCurveTo(-5.8, -4.4, -14.0, -1.8);
+  ectx.quadraticCurveTo(-6.8, -0.6, -1.8, 2.4);
+  ectx.lineTo(0, 4.4);
+  ectx.lineTo(1.8, 2.4);
+  ectx.quadraticCurveTo(6.8, -0.6, 14.0, -1.8);
+  ectx.quadraticCurveTo(5.8, -4.4, 0, 0.8);
+  ectx.closePath();
+  ectx.fill();
+
+  // Pre-render dải bọt sóng trắng & nước hắt sáng quanh chân bệ đá tượng Argonath
+  const foamSheen = document.createElement("canvas");
+  foamSheen.width = 140; foamSheen.height = 24;
+  const fctx = foamSheen.getContext("2d");
+  fctx.save();
+  fctx.translate(70, 12);
+  fctx.scale(1, 12 / 70);
+  const fg = fctx.createRadialGradient(0, 0, 6, 0, 0, 68);
+  fg.addColorStop(0, "rgba(255, 250, 234, 0.68)");
+  fg.addColorStop(0.55, "rgba(182, 224, 214, 0.28)");
+  fg.addColorStop(1, "rgba(182, 224, 214, 0)");
+  fctx.fillStyle = fg;
+  fctx.beginPath(); fctx.arc(0, 0, 68, 0, Math.PI * 2); fctx.fill();
+  fctx.restore();
+
   // Pre-render chùm tia God Ray xiên mềm (feather 4 chiều -> 0 để không bao giờ lộ cạnh chữ nhật!)
   const rayCanvas = document.createElement("canvas");
   rayCanvas.width = 160;
@@ -846,7 +895,7 @@ function getArgonathFxSprites() {
   mctx.fill();
   mctx.restore();
 
-  cabDust._argSprites = { farDust, nearGold, nearTeal, rayCanvas, mistCanvas };
+  cabDust._argSprites = { farDust, nearGold, nearTeal, sparkleGold4, eagleSprite, foamSheen, rayCanvas, mistCanvas };
   return cabDust._argSprites;
 }
 
@@ -1075,14 +1124,46 @@ function updateAndDrawArgonathLiveFx(ctx, w, h, stepDt) {
   const sp = getArgonathFxSprites();
   const M = typeof getLotrSceneMetrics === "function"
     ? getLotrSceneMetrics(w, h)
-    : { cx: w * 0.5, fh: Math.round(Math.max(54, Math.min(64, h * 0.135))), fy: h - Math.round(Math.max(54, Math.min(64, h * 0.135))), statScale: Math.min(w / 320, (h - 58) / 260, 1.42), gorgeHalf: w * 0.28, leftX: w * 0.22, rightX: w * 0.78, riverHalfW: Math.min(w * 0.44, 224) };
-  const { cx, fh, fy, statScale, gorgeHalf, leftX, rightX, riverHalfW } = M;
+    : {
+        cx: w * 0.5, fh: Math.round(Math.max(54, Math.min(64, h * 0.135))), fy: h - Math.round(Math.max(54, Math.min(64, h * 0.135))),
+        unit: Math.min((h - 58) / 318, w / 350, 1.38),
+        statScale: Math.min(w / 320, (h - 58) / 260, 1.42), gorgeHalf: w * 0.28,
+        leftX: w * 0.22, rightX: w * 0.78, riverHalfW: Math.min(w * 0.44, 224),
+        argWaterlineY: (h - 58) * 0.875,
+        argBoats: [[w * 0.38, h - 38, 0.96, 3], [w * 0.50, h - 28, 1.06, 3], [w * 0.62, h - 39, 0.90, 2]],
+      };
+  const { cx, fh, fy, unit, statScale, gorgeHalf, leftX, rightX, riverHalfW, argWaterlineY, argBoats } = M;
+  const wlY = argWaterlineY || (fy * 0.875);
+  const uA = unit || 1;
   const t = cabDust.clock;
 
   // 0. Mây hẻm núi Anduin trôi siêu chậm phía tầng cao
   drawLotrDriftingClouds(ctx, w, fy, t, "light");
 
-  // 1. God Rays (screen blend) quét ngang & thở nhịp chậm trải rộng đều theo gorgeHalf
+  // 1. 3 Đại bàng phương Bắc / chim sông sải cánh bay lượn chậm qua khe nắng Emyn Muil (pre-rendered sprite!)
+  ctx.save();
+  [
+    { seed: 0.12, yF: 0.26, spd: 8.5, sc: 0.56, flapSpd: 3.8, a: 0.72 },
+    { seed: 0.52, yF: 0.33, spd: 6.4, sc: 0.42, flapSpd: 4.5, a: 0.58 },
+    { seed: 0.80, yF: 0.21, spd: 5.2, sc: 0.34, flapSpd: 4.1, a: 0.48 },
+  ].forEach((bd, idx) => {
+    const span = gorgeHalf * 2.15;
+    const bx = (cx - span * 0.5) + ((bd.seed * span + t * bd.spd) % span);
+    const by = fy * bd.yF + Math.sin(t * 0.72 + idx * 2.2) * 5.5 * uA;
+    const flapY = 0.45 + 0.55 * Math.abs(Math.cos(t * bd.flapSpd + idx * 1.7));
+    const bw = 26 * bd.sc * uA;
+    const bh = 13 * bd.sc * uA;
+    ctx.save();
+    ctx.translate(bx, by);
+    ctx.rotate(Math.cos(t * 0.72 + idx * 2.2) * 0.08);
+    ctx.scale(1, flapY);
+    ctx.globalAlpha = bd.a * Math.sin(((bx - (cx - span * 0.5)) / span) * Math.PI);
+    ctx.drawImage(sp.eagleSprite, -bw * 0.5, -bh * 0.5, bw, bh);
+    ctx.restore();
+  });
+  ctx.restore();
+
+  // 2. God Rays (screen blend) quét ngang & thở nhịp chậm trải rộng đều theo gorgeHalf
   ctx.save();
   ctx.globalCompositeOperation = "screen";
   const rayCycle = (t / 14.0) * Math.PI * 2;
@@ -1094,47 +1175,69 @@ function updateAndDrawArgonathLiveFx(ctx, w, h, stepDt) {
   for (let i = 0; i < rayConfigs.length; i++) {
     const rc = rayConfigs[i];
     const pulse = 0.5 + 0.5 * Math.sin(rayCycle + rc.phase);
-    const alpha = 0.35 + 0.65 * pulse;
+    const alpha = 0.36 + 0.64 * pulse;
     const dx = cx + gorgeHalf * rc.baseOff + Math.sin(rayCycle * 0.5 + rc.phase) * rc.sweep;
     const rw = Math.min(gorgeHalf * 0.95, 195) * rc.scaleX;
     ctx.globalAlpha = alpha;
-    ctx.drawImage(sp.rayCanvas, dx - rw * 0.5, 0, rw, fy * 0.98);
+    ctx.drawImage(sp.rayCanvas, dx - rw * 0.5, 0, rw, fy * 1.02);
   }
   ctx.restore();
 
-  // 2. Ánh nước sông Anduin hắt phản quang dịu (Water Caustic Bounce Light) lên chân bệ đá ướt của 2 tượng vua (0 chữ rune LED!)
+  // 3. Ánh nước sông hắt ngược (Water Caustic Bounce) & Bọt sóng trắng vỗ nhịp quanh chân bệ đá ướt của 2 tượng vua!
   ctx.save();
   ctx.globalCompositeOperation = "screen";
   [leftX, rightX].forEach((bx, idx) => {
     const wave = 0.52 + 0.28 * Math.sin(t * 1.9 + idx * 2.1) + 0.20 * Math.sin(t * 4.3 + idx * 1.3);
-    const cw = 84 * statScale;
+    const cw = 88 * statScale;
     const ch = 18 * statScale;
-    ctx.globalAlpha = 0.14 + wave * 0.16;
+    ctx.globalAlpha = 0.16 + wave * 0.18;
     ctx.drawImage(sp.mistCanvas, bx - cw * 0.5, fy - ch * 0.72, cw, ch);
+    const fw = (106 + wave * 12) * statScale;
+    const fh0 = (13 + wave * 3) * statScale;
+    ctx.globalAlpha = 0.24 + wave * 0.22;
+    ctx.drawImage(sp.foamSheen, bx - fw * 0.5, fy + 2 - fh0 * 0.45, fw, fh0);
   });
   ctx.restore();
 
-  // 3. Sương hẻm núi phân tầng trôi ngang siêu chậm trải đủ toàn bề rộng khe giữa 2 tượng
+  // 4. Sương hẻm núi 2 tầng trôi ngang siêu chậm phía trên đường giao mặt nước `wlY`
   const mistShift1 = Math.sin(t * 0.16) * 18;
   const mistShift2 = Math.cos(t * 0.12) * 14;
   const mistW = Math.min(w * 0.94, Math.max(gorgeHalf * 2.55, 360));
   ctx.save();
-  ctx.globalAlpha = 0.56;
-  ctx.drawImage(sp.mistCanvas, cx - mistW * 0.5 + mistShift1, fy - 44, mistW, 50);
-  ctx.globalAlpha = 0.36;
-  ctx.drawImage(sp.mistCanvas, cx - mistW * 0.44 + mistShift2, fy - 28, mistW * 0.88, 36);
+  ctx.globalAlpha = 0.52;
+  ctx.drawImage(sp.mistCanvas, cx - mistW * 0.5 + mistShift1, wlY - 26, mistW, 48);
+  ctx.globalAlpha = 0.34;
+  ctx.drawImage(sp.mistCanvas, cx - mistW * 0.44 + mistShift2, wlY - 10, mistW * 0.88, 34);
   ctx.restore();
 
-  // 4. Specular Glints lấp lánh lệch pha dọc dải sáng sông Anduin (khớp riverHalfW trên cả PC!)
+  // 5. Vòng gợn sóng mái chèo mở rộng đồng tâm quanh đúng 3 xuồng gỗ xám Lothlórien (`argBoats`)!
   ctx.save();
+  const boats = argBoats || [];
+  for (let bi = 0; bi < boats.length; bi++) {
+    const [bx, by, bs] = boats[bi];
+    const rp = ((t * 0.36) + bi * 0.333) % 1;
+    const rRx = (6.5 + rp * 17.5) * bs;
+    const rRy = (1.8 + rp * 5.2) * bs;
+    ctx.globalAlpha = Math.sin(rp * Math.PI) * (1 - rp * 0.32) * 0.52;
+    ctx.strokeStyle = "#FFF4D8";
+    ctx.lineWidth = 0.85 * uA;
+    ctx.beginPath();
+    ctx.ellipse(bx + 7 * bs, by + 2.5 * bs, rRx, rRy, 0, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+  ctx.restore();
+
+  // 6. Specular Glints lấp lánh lệch pha + 4 đốm sao kim cương 4 cánh (`sparkleGold4`) trên dải nắng giữa lòng sông Anduin!
+  ctx.save();
+  const waterSpanH = Math.max(36, h - wlY - 8);
   for (let i = 0; i < cabDust.argGlints.length; i++) {
     const gl = cabDust.argGlints[i];
     const twinkle = Math.max(0, Math.sin(t * gl.freq + gl.phase));
     if (twinkle < 0.12) continue;
-    const gy = fy + 4 + gl.rowFrac * (fh - 8);
-    const halfBand = riverHalfW * (0.28 + gl.rowFrac * 0.48);
+    const gy = wlY + 4 + gl.rowFrac * waterSpanH;
+    const halfBand = riverHalfW * (0.20 + gl.rowFrac * 0.54);
     const gx = cx + gl.xOff * halfBand + Math.sin(t * 0.7 + gl.phase) * 3.5;
-    ctx.globalAlpha = twinkle * 0.85;
+    ctx.globalAlpha = twinkle * 0.86;
     ctx.strokeStyle = gl.isHi ? "#FFF6E5" : "#FFE2BA";
     ctx.lineWidth = gl.isHi ? 1.25 : 0.95;
     ctx.beginPath();
@@ -1142,9 +1245,20 @@ function updateAndDrawArgonathLiveFx(ctx, w, h, stepDt) {
     ctx.lineTo(gx + gl.len * 0.5, gy);
     ctx.stroke();
   }
+  ctx.globalCompositeOperation = "screen";
+  for (let s = 0; s < 4; s++) {
+    const spTw = Math.pow(Math.max(0, Math.sin(t * (1.55 + s * 0.37) + s * 1.95)), 4);
+    if (spTw < 0.08) continue;
+    const rowF = 0.22 + s * 0.20;
+    const sx = cx + (s - 1.5) * riverHalfW * 0.22 + Math.sin(t * 0.65 + s) * 5;
+    const sy = wlY + rowF * waterSpanH;
+    const sSz = (8.5 + spTw * 9.0) * uA;
+    ctx.globalAlpha = spTw * 0.92;
+    ctx.drawImage(sp.sparkleGold4, sx - sSz * 0.5, sy - sSz * 0.5, sSz, sSz);
+  }
   ctx.restore();
 
-  // 5. Hạt phát sáng 2 lớp (Dual-depth Particles — 0 shadowBlur)
+  // 7. Hạt phát sáng 2 lớp (Dual-depth Particles — 0 shadowBlur)
   ctx.save();
   for (let i = 0; i < cabDust.argFarMotes.length; i++) {
     const m = cabDust.argFarMotes[i];
@@ -7326,4 +7440,4 @@ async function openGiftItemForm(groupId, giftId = null) {
     });
   });
 }
-/* tusach-merch-v178 */
+/* tusach-merch-v179 */
