@@ -3398,15 +3398,18 @@ function mountSearchMagnifierCat(container) {
   let clock = 0;
   let pauseT = 0;
   let pounceT = 0;
+  let wakeT = 0;
   let isPetting = false;
   let lastTs = performance.now();
 
   bindUniversalCatPetting(canvas, {
     charId: () => (isLotrSurface() ? getLotrCharForSlot("search") : "anoko"),
     onTap: () => {
+      const wasNightSleep = typeof isLateNightHour === "function" && isLateNightHour() && wakeT <= 0;
+      if (wasNightSleep) wakeT = 4.5;
       pauseT = 1.6;
       if (isChiikawaSurface()) pounceT = 0.44;
-      SFX.catMeow("question", isLotrSurface() ? getLotrCharForSlot("search") : "anoko");
+      SFX.catMeow(wasNightSleep ? "sleepy" : "question", isLotrSurface() ? getLotrCharForSlot("search") : "anoko");
     },
     onPetStart: () => {
       isPetting = true;
@@ -3425,8 +3428,10 @@ function mountSearchMagnifierCat(container) {
     lastTs = now;
     clock += dt;
 
+    if (wakeT > 0) wakeT = Math.max(0, wakeT - dt);
+    const isNightSleep = typeof isLateNightHour === "function" && isLateNightHour() && wakeT <= 0 && !isPetting;
     let moveMix = 0;
-    if (isPetting) {
+    if (isPetting || isNightSleep) {
       moveMix = 0;
     } else if (pauseT > 0) {
       pauseT -= dt;
@@ -3463,7 +3468,9 @@ function mountSearchMagnifierCat(container) {
     const isBlink = (clock % 3.6) > 3.47;
     const bounce = moveMix ? Math.abs(Math.sin(gait)) * 1.8 : 0;
     if (isCkSearch) {
-      drawAnokoSearchCharacter(ctx, { x: x + pounceArc * 6.5, y: 61 - pounceArc * 8.5, dir, gait: pounceT > 0 ? clock * 24 : gait, moveMix: pounceT > 0 ? 1 : moveMix, lookDir, clock, isPetting, isBlink, isQuestion: pauseT > 0 && !isPetting, extraSq: pounceSq, tailSide: pauseT > 0 ? -1 : -dir });
+      drawAnokoSearchCharacter(ctx, { x: isNightSleep ? x : x + pounceArc * 6.5, y: isNightSleep ? 61 : 61 - pounceArc * 8.5, dir, gait: pounceT > 0 ? clock * 24 : gait, moveMix: isNightSleep ? 0 : (pounceT > 0 ? 1 : moveMix), lookDir, clock, isPetting, isBlink, isQuestion: !isNightSleep && pauseT > 0 && !isPetting, isSleeping: isNightSleep, extraSq: isNightSleep ? 0 : pounceSq, tailSide: pauseT > 0 ? -1 : -dir });
+    } else if (isNightSleep && typeof drawExactSleepingNori === "function") {
+      drawExactSleepingNori(ctx, { x, y: 48, clock, showShadow: false });
     } else {
       drawExactNoriBase(ctx, {
         lotrChar: getLotrCharForSlot("search"),
@@ -3489,6 +3496,11 @@ function mountSearchMagnifierCat(container) {
     }
     if (isPetting) {
       drawPettingHeartsOverlay(ctx, x, isCkSearch ? 16 : 20, clock);
+    }
+
+    if (isNightSleep) {
+      searchCatRafId = requestAnimationFrame(tick);
+      return;
     }
 
     // Kính lúp (hoặc Máy quét Radar Hologram LED đỏ khi ở theme Phi thuyền)
