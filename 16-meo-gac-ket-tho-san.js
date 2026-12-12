@@ -1624,9 +1624,9 @@ function ensureBudgetCatLoop() {
       const pullShiftX = -pullHeave * 1.4 + pullShake;
 
       const _isCkB = isChiikawaSurface();
-      const baseGroundY = _isCkB ? 45.6 : 44.6;
-      const pushGroundY = _isCkB ? 45.6 : 44.2;
-      const pullGroundY = _isCkB ? 45.4 : 43.2;
+      const baseGroundY = _isCkB ? 48.6 : 44.6;
+      const pushGroundY = _isCkB ? 48.6 : 44.2;
+      const pullGroundY = _isCkB ? 48.4 : 43.2;
 
       const strainTiltVal = isPullMode ? pullTiltVal : isPushMode ? pushTiltVal : 0;
       const strainSqVal = isPullMode ? pullSqVal : isPushMode ? pushSqVal : 0;
@@ -1996,7 +1996,7 @@ function ensureBudgetCatLoop() {
         });
         if (r < 0.5) {
           if (isChiikawaSurface()) {
-            drawCashBundleMini(ctx, Math.min(cw - 14, petX + 22), petY - 3.6, 0, propInk, 0.92, 1.0);
+            drawCashBundleMini(ctx, Math.min(cw - 14, petX + 22), petY - 5.0, 0, propInk, 0.92, 1.0);
           } else if (isLotrSurface()) {
             drawCashBundleMini(ctx, Math.max(14, petX - 22), petY - 3.6, 0, propInk, 0.92, 1.0);
           } else {
@@ -2054,7 +2054,7 @@ function ensureBudgetCatLoop() {
             chiikawaChar: budgetCkChar,
             wizardChar: budgetWzChar,
             x: cx,
-            y: _isCkB ? 46.2 : (r < 0.5 ? 46.2 - 5.0 * richPileMix : r < 1.0 ? 46.2 - 1.6 * sparseBedMix : 46.2),
+            y: _isCkB ? 48.2 : (r < 0.5 ? 46.2 - 5.0 * richPileMix : r < 1.0 ? 46.2 - 1.6 * sparseBedMix : 46.2),
             clock: budgetCat.clock,
             isPetting: r < 0.5,
             scaleX: 1.0 + (1 - bellyRoll) * 0.14,
@@ -2603,7 +2603,7 @@ function ensureBudgetCatLoop() {
         drawExactSleepingNori(ctx, {
           chiikawaChar: budgetCkChar,
           x: cx,
-          y: _isCkB ? 47.2 : 46.8,
+          y: _isCkB ? 49.6 : 46.8,
           clock: budgetCat.clock,
           showShadow: false,
         });
@@ -2680,7 +2680,7 @@ function ensureBudgetCatLoop() {
           },
         });
         if (isChiikawaSurface()) {
-          drawCashBundleMini(ctx, Math.min(cw - 14, cx + 22), groundY - 3.6, 0, propInk, 0.92, 1);
+          drawCashBundleMini(ctx, Math.min(cw - 14, cx + 22), groundY - 5.0, 0, propInk, 0.92, 1);
         } else if (isLotrSurface()) {
           drawCashBundleMini(ctx, Math.max(14, cx - 22), catY - 3.6, 0, propInk, 0.92, 1);
         } else {
