@@ -1,0 +1,1062 @@
+/* =====================================================================
+   FILE: 06-phong-cach-kinh-lom.css
+   NỘI DUNG: Phong cách Kính lõm
+   (Thứ tự nạp trong index.html quan trọng, đừng đảo)
+   ===================================================================== */
+
+/* ----------------------------------------------------------------------------
+   12C. KIỂU 0 (MẶC ĐỊNH) — KÍNH LÕM QUANG HỌC CAO CẤP (OPTICAL CONCAVE GLASS)
+   - Quang học gương lõm chuẩn: lòng trên hút bóng nhẹ, gờ đáy phản quang sáng (caustic crescent)
+   - Thanh trên/dưới, Popover, Modal, Dialog dùng kính mờ trong suốt (frosted glass) nổi hẳn
+   - Thanh chuyển mục dạng "rãnh kính lõm + viên thấu kính nổi" cực mượt
+   - Nút tìm kiếm, chip lọc, tag bo tròn dạng viên nang thủy tinh (pill lens)
+   - Lưới, Dòng, Kệ & Tủ kính giữ ảnh sắc nét 100%, viền vát phản quang tinh tế, KHÔNG ám đen đầu gáy NXB
+   - Thanh hạn mức 3 màu Xanh lá (<50%) · Vàng (50–99%) · Đỏ (>=100%) kiểu ống thủy tinh lỏng
+   - Siêu nhẹ GPU: chỉ dùng backdrop-filter trên thanh nổi/overlay, KHÔNG đặt trên thẻ cuộn -> 60fps iPhone
+   ---------------------------------------------------------------------------- */
+
+[data-surface="glass"] {
+  --gl-page-bg: #F9F0DC;
+  --gl-orb-1: rgba(255, 249, 232, 0.92);
+  --gl-orb-2: rgba(235, 198, 134, 0.30);
+  --gl-chrome-bg: rgba(252, 245, 229, 0.78);
+  --gl-chrome-border: rgba(186, 146, 88, 0.34);
+  --gl-chrome-top: rgba(255, 255, 255, 0.92);
+
+  /* Thấu kính lõm (Card / Panel lớn) */
+  --gl-card-bg:
+    radial-gradient(ellipse 84% 48% at 50% 106%, rgba(255, 254, 248, 0.92) 0%, rgba(255, 254, 248, 0) 68%),
+    linear-gradient(180deg, #EFE1C2 0%, #F9F0DA 44%, #FFFBF0 100%);
+  --gl-card-border: rgba(182, 142, 82, 0.44);
+  --gl-card-shadow:
+    inset 0 2.5px 7px rgba(108, 72, 28, 0.11),
+    inset 0 -2px 6px rgba(255, 254, 248, 0.96),
+    inset 0 1px 0 rgba(255, 255, 255, 0.88),
+    0 3px 10px rgba(96, 64, 24, 0.08);
+
+  /* Nút bấm kính lõm nhẹ */
+  --gl-btn-bg:
+    radial-gradient(ellipse 80% 50% at 50% 108%, rgba(255, 255, 255, 0.85) 0%, rgba(255, 255, 255, 0) 70%),
+    linear-gradient(180deg, #F1E3C5 0%, #FBF3E0 52%, #FFFDF6 100%);
+  --gl-btn-border: rgba(182, 142, 82, 0.46);
+  --gl-btn-shadow:
+    inset 0 1.5px 4px rgba(108, 72, 28, 0.10),
+    inset 0 -1.5px 4px rgba(255, 255, 255, 0.95),
+    0 2px 6px rgba(96, 64, 24, 0.08);
+
+  /* Viên thấu kính đang chọn / Nút chính (lồi sáng trên lòng kính) */
+  --gl-pill-bg: linear-gradient(180deg, #FFF7E4 0%, #F3D9A6 56%, #E8C484 100%);
+  --gl-pill-ink: #382414;
+  --gl-pill-border: rgba(196, 150, 76, 0.72);
+  --gl-pill-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.96),
+    inset 0 -2px 5px rgba(164, 114, 44, 0.22),
+    0 2px 7px rgba(96, 62, 20, 0.15);
+
+  /* Rãnh kính lõm sâu (Thanh chuyển mục, Ô tìm kiếm, Input) */
+  --gl-well-bg: linear-gradient(180deg, #E5D2AE 0%, #F2E4C6 52%, #FAF1DC 100%);
+  --gl-well-border: rgba(172, 132, 74, 0.48);
+  --gl-well-shadow:
+    inset 0 3px 7px rgba(92, 60, 22, 0.16),
+    inset 0 -1.5px 3px rgba(255, 254, 248, 0.92),
+    0 1px 0 rgba(255, 255, 255, 0.78);
+
+  --gl-pop-bg: rgba(253, 247, 234, 0.90);
+  --gl-rim-hi: rgba(255, 255, 255, 0.92);
+  --gl-rim-lo: rgba(108, 72, 28, 0.16);
+  --gl-accent-glow: rgba(156, 78, 36, 0.28);
+}
+
+[data-theme="dark"][data-surface="glass"] {
+  --gl-page-bg: #11100F;
+  --gl-orb-1: rgba(255, 232, 186, 0.065);
+  --gl-orb-2: rgba(206, 130, 82, 0.055);
+  --gl-chrome-bg: rgba(20, 19, 17, 0.78);
+  --gl-chrome-border: rgba(255, 244, 214, 0.14);
+  --gl-chrome-top: rgba(255, 248, 228, 0.18);
+
+  --gl-card-bg:
+    radial-gradient(ellipse 84% 46% at 50% 108%, rgba(255, 242, 210, 0.11) 0%, rgba(255, 242, 210, 0) 68%),
+    linear-gradient(180deg, #131211 0%, #1B1917 48%, #22201D 100%);
+  --gl-card-border: rgba(255, 244, 214, 0.19);
+  --gl-card-shadow:
+    inset 0 3.5px 9px rgba(0, 0, 0, 0.62),
+    inset 0 -2px 7px rgba(255, 242, 206, 0.11),
+    inset 0 1px 0 rgba(255, 248, 228, 0.16),
+    0 6px 16px rgba(0, 0, 0, 0.34);
+
+  --gl-btn-bg:
+    radial-gradient(ellipse 80% 50% at 50% 110%, rgba(255, 242, 210, 0.13) 0%, rgba(255, 242, 210, 0) 70%),
+    linear-gradient(180deg, #161514 0%, #1F1D1B 54%, #272421 100%);
+  --gl-btn-border: rgba(255, 244, 214, 0.21);
+  --gl-btn-shadow:
+    inset 0 2px 5px rgba(0, 0, 0, 0.56),
+    inset 0 -1.5px 4px rgba(255, 242, 206, 0.12),
+    inset 0 1px 0 rgba(255, 248, 228, 0.18),
+    0 3px 8px rgba(0, 0, 0, 0.28);
+
+  --gl-pill-bg: linear-gradient(180deg, #FAF6EE 0%, #EAE2D3 58%, #DDD2BE 100%);
+  --gl-pill-ink: #161412;
+  --gl-pill-border: rgba(255, 252, 244, 0.88);
+  --gl-pill-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.96),
+    inset 0 -2px 4px rgba(0, 0, 0, 0.18),
+    0 3px 10px rgba(0, 0, 0, 0.44);
+
+  --gl-well-bg: linear-gradient(180deg, #0B0A09 0%, #121110 54%, #181715 100%);
+  --gl-well-border: rgba(255, 244, 214, 0.18);
+  --gl-well-shadow:
+    inset 0 4px 8px rgba(0, 0, 0, 0.74),
+    inset 0 -1.5px 4px rgba(255, 242, 206, 0.12),
+    0 1px 0 rgba(255, 248, 228, 0.08);
+
+  --gl-pop-bg: rgba(26, 24, 22, 0.88);
+  --gl-rim-hi: rgba(255, 248, 228, 0.28);
+  --gl-rim-lo: rgba(0, 0, 0, 0.54);
+  --gl-accent-glow: rgba(255, 232, 186, 0.24);
+}
+
+[data-theme="midnight"][data-surface="glass"] {
+  --gl-page-bg: #0B111C;
+  --gl-orb-1: rgba(124, 186, 255, 0.10);
+  --gl-orb-2: rgba(95, 179, 156, 0.065);
+  --gl-chrome-bg: rgba(14, 22, 36, 0.78);
+  --gl-chrome-border: rgba(210, 232, 255, 0.16);
+  --gl-chrome-top: rgba(235, 246, 255, 0.20);
+
+  --gl-card-bg:
+    radial-gradient(ellipse 84% 46% at 50% 108%, rgba(216, 238, 255, 0.12) 0%, rgba(216, 238, 255, 0) 68%),
+    linear-gradient(180deg, #0D1523 0%, #131F32 48%, #1A2941 100%);
+  --gl-card-border: rgba(220, 238, 255, 0.20);
+  --gl-card-shadow:
+    inset 0 3.5px 9px rgba(3, 8, 18, 0.64),
+    inset 0 -2px 7px rgba(222, 240, 255, 0.12),
+    inset 0 1px 0 rgba(240, 248, 255, 0.18),
+    0 6px 18px rgba(3, 8, 18, 0.38);
+
+  --gl-btn-bg:
+    radial-gradient(ellipse 80% 50% at 50% 110%, rgba(220, 240, 255, 0.14) 0%, rgba(220, 240, 255, 0) 70%),
+    linear-gradient(180deg, #101A2B 0%, #17253B 54%, #1F314C 100%);
+  --gl-btn-border: rgba(220, 238, 255, 0.22);
+  --gl-btn-shadow:
+    inset 0 2px 5px rgba(3, 8, 18, 0.58),
+    inset 0 -1.5px 4px rgba(222, 240, 255, 0.13),
+    inset 0 1px 0 rgba(240, 248, 255, 0.20),
+    0 3px 9px rgba(3, 8, 18, 0.30);
+
+  --gl-pill-bg: linear-gradient(180deg, #F8FBFF 0%, #E2EEFC 58%, #CFE2F8 100%);
+  --gl-pill-ink: #0C1422;
+  --gl-pill-border: rgba(255, 255, 255, 0.90);
+  --gl-pill-shadow:
+    inset 0 1.5px 0 #FFFFFF,
+    inset 0 -2px 4px rgba(10, 28, 56, 0.18),
+    0 3px 10px rgba(3, 8, 18, 0.46);
+
+  --gl-well-bg: linear-gradient(180deg, #070C15 0%, #0D1624 54%, #132033 100%);
+  --gl-well-border: rgba(220, 238, 255, 0.19);
+  --gl-well-shadow:
+    inset 0 4px 8px rgba(2, 6, 14, 0.78),
+    inset 0 -1.5px 4px rgba(222, 240, 255, 0.13),
+    0 1px 0 rgba(235, 246, 255, 0.09);
+
+  --gl-pop-bg: rgba(18, 29, 46, 0.88);
+  --gl-rim-hi: rgba(235, 246, 255, 0.30);
+  --gl-rim-lo: rgba(3, 8, 18, 0.58);
+  --gl-accent-glow: rgba(124, 186, 255, 0.28);
+}
+
+/* 1. Nền studio ánh sáng dịu để bề mặt kính lõm nổi khối tự nhiên */
+html[data-surface="glass"],
+[data-surface="glass"] body {
+  background-color: var(--gl-page-bg);
+  background-image:
+    radial-gradient(ellipse 90% 42% at 15% 0%, var(--gl-orb-1) 0%, transparent 66%),
+    radial-gradient(ellipse 75% 40% at 88% 12%, var(--gl-orb-2) 0%, transparent 62%);
+  background-attachment: scroll;
+}
+
+/* 2. Topbar kính mờ nổi (Frosted Glass Chrome) + viên nang đếm số bộ */
+[data-surface="glass"] .topbar {
+  background: var(--gl-chrome-bg);
+  -webkit-backdrop-filter: blur(16px) saturate(1.35);
+  backdrop-filter: blur(16px) saturate(1.35);
+  border-bottom: 1px solid var(--gl-chrome-border);
+  box-shadow: inset 0 -1px 0 var(--gl-chrome-top);
+}
+
+[data-surface="glass"] .topbar.scrolled {
+  box-shadow:
+    inset 0 -1px 0 var(--gl-chrome-top),
+    0 6px 20px rgba(0, 0, 0, 0.10);
+}
+
+[data-theme="dark"][data-surface="glass"] .topbar.scrolled,
+[data-theme="midnight"][data-surface="glass"] .topbar.scrolled {
+  box-shadow:
+    inset 0 -1px 0 var(--gl-chrome-top),
+    0 8px 24px rgba(0, 0, 0, 0.44);
+}
+
+[data-surface="glass"] .brand {
+  align-items: center;
+  gap: 8px;
+}
+
+[data-surface="glass"] .brand-title {
+  padding: 3px 10px;
+  border-radius: 10px;
+  background: var(--gl-btn-bg);
+  border: 1px solid var(--gl-pill-border);
+  box-shadow: var(--gl-btn-shadow);
+  letter-spacing: 0.12em;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+[data-surface="glass"] .brand-meta {
+  padding: 2.5px 8px;
+  border-radius: 99px;
+  background: var(--gl-well-bg);
+  border: 1px solid var(--gl-well-border);
+  box-shadow: var(--gl-well-shadow);
+  font-size: 10.5px;
+  color: var(--ink);
+  opacity: 0.86;
+}
+
+/* 3. Bottom Tabbar kính mờ + vầng thấu kính lõm sau tab đang chọn */
+[data-surface="glass"] .tabbar {
+  background: var(--gl-chrome-bg);
+  -webkit-backdrop-filter: blur(18px) saturate(1.4);
+  backdrop-filter: blur(18px) saturate(1.4);
+  border-top: 1px solid var(--gl-chrome-border);
+  box-shadow: inset 0 1px 0 var(--gl-chrome-top);
+}
+
+[data-surface="glass"] .tabbar-inner {
+  height: 58px;
+  padding: 4px 8px;
+  gap: 5px;
+}
+
+[data-surface="glass"] .tab-indicator {
+  height: 2px;
+}
+
+[data-surface="glass"] .tab-indicator::after {
+  width: 34%;
+  border-radius: 99px;
+  background: var(--accent);
+  box-shadow: 0 1px 9px var(--gl-accent-glow);
+}
+
+[data-surface="glass"] .tab-btn {
+  border-radius: 13px;
+  border: 1px solid transparent;
+  transition: background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, color 0.18s ease, transform 0.12s ease;
+}
+
+[data-surface="glass"] .tab-btn.active {
+  background: var(--gl-btn-bg);
+  border-color: var(--gl-btn-border);
+  box-shadow: var(--gl-btn-shadow);
+  color: var(--ink);
+}
+
+[data-surface="glass"] .tab-btn.active svg {
+  stroke-width: 1.9;
+}
+
+/* 4. Thẻ lớn & Panel kính lõm quang học (lòng trên sâu dịu, đáy bắt sáng phản quang) */
+[data-surface="glass"] .kpi-card,
+[data-surface="glass"] .gift-kpi,
+[data-surface="glass"] .panel,
+[data-surface="glass"] .phys-stat,
+[data-surface="glass"] .merch-card,
+[data-surface="glass"] .news-card,
+[data-surface="glass"] .section-card,
+[data-surface="glass"] .quick-box,
+[data-surface="glass"] .books-filter-panel,
+[data-surface="glass"] .empty,
+[data-surface="glass"] .book-row:not(.has-bg-cover),
+[data-surface="glass"] .gift-group-card:not(.has-bg-cover),
+[data-surface="glass"] .drill-item:not(.has-bg-cover),
+[data-surface="glass"] .qc-batch-row,
+[data-surface="glass"] .mem-export-status,
+[data-surface="glass"] .bai-dropzone:not(.is-dragover),
+[data-surface="glass"] .concave-subbox {
+  border-radius: 14px;
+  background: var(--gl-card-bg);
+  border: 1px solid var(--gl-card-border);
+  box-shadow: var(--gl-card-shadow);
+}
+
+[data-surface="glass"] .empty,
+[data-surface="glass"] .bai-dropzone:not(.is-dragover) {
+  border-style: dashed;
+}
+
+[data-surface="glass"] .kpi-card,
+[data-surface="glass"] .gift-kpi,
+[data-surface="glass"] .phys-stat {
+  border-radius: 13px;
+}
+
+[data-surface="glass"] .panel-head {
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--gl-chrome-border);
+}
+
+[data-surface="glass"] .news-card.matched {
+  border-left: 3px solid var(--accent);
+}
+
+[data-surface="glass"] .news-gift {
+  border-radius: 10px;
+  border: 1px solid var(--gl-card-border);
+  border-left: 3px solid var(--amber);
+}
+
+/* 5. Thanh chuyển mục dạng RÃNH KÍNH LÕM + VIÊN THẤU KÍNH NỔI (Glass-in-Glass Trough) */
+[data-surface="glass"] .scope-switch-4,
+[data-surface="glass"] .scope-switch-3,
+[data-surface="glass"] .scope-switch,
+[data-surface="glass"] .seg {
+  padding: 3px;
+  gap: 3px;
+  border-radius: 12px;
+  background: var(--gl-well-bg);
+  border: 1px solid var(--gl-well-border);
+  box-shadow: var(--gl-well-shadow);
+  overflow: visible;
+}
+
+[data-surface="glass"] .seg {
+  border-radius: 10px;
+  padding: 2.5px;
+  gap: 2.5px;
+}
+
+[data-surface="glass"] .scope-switch-4 button,
+[data-surface="glass"] .scope-switch-3 button,
+[data-surface="glass"] .scope-switch button,
+[data-surface="glass"] .seg button {
+  border-radius: 9px;
+  border: 1px solid transparent;
+  background: transparent;
+}
+
+[data-surface="glass"] #bookGroupSwitch button {
+  height: 30px;
+}
+
+[data-surface="glass"] .scope-switch-3 button,
+[data-surface="glass"] .scope-switch button {
+  height: 30px;
+}
+
+[data-surface="glass"] .scope-switch-4 button {
+  height: 29px;
+}
+
+[data-surface="glass"] .seg button {
+  height: 23px;
+  border-radius: 7.5px;
+}
+
+[data-surface="glass"] .scope-switch-4 button + button,
+[data-surface="glass"] .scope-switch-3 button + button,
+[data-surface="glass"] .scope-switch button + button,
+[data-surface="glass"] .seg button + button {
+  border-left-color: transparent;
+}
+
+[data-surface="glass"] .scope-switch-4 button.active,
+[data-surface="glass"] .scope-switch-3 button.active,
+[data-surface="glass"] .scope-switch button.active,
+[data-surface="glass"] .seg button.active {
+  background: var(--gl-pill-bg);
+  color: var(--gl-pill-ink);
+  border-color: var(--gl-pill-border);
+  box-shadow: var(--gl-pill-shadow);
+  font-weight: 600;
+}
+
+/* 6. Nút bấm, Chip viên nang, Tag, Sort & Ô tìm kiếm rãnh kính sâu */
+[data-surface="glass"] .icon-btn:not(.undo-ready),
+[data-surface="glass"] .btn:not(.btn-primary):not(.btn-danger):not(.is-open):not(.has-active),
+[data-surface="glass"] .books-filter-btn:not(.is-open):not(.has-active),
+[data-surface="glass"] .books-view-btn:not(.is-open),
+[data-surface="glass"] .sort-select,
+[data-surface="glass"] .check-inline,
+[data-surface="glass"] .boxset-hint,
+[data-surface="glass"] .vol-compact-cell:not(.is-boxset-cell):not(.is-limited-cell),
+[data-surface="glass"] .vol-card:not(.is-boxset-card):not(.is-limited-card),
+[data-surface="glass"] .date-vol-pill:not(.selected),
+[data-surface="glass"] .date-row-item,
+[data-surface="glass"] .cat-mgr-row,
+[data-surface="glass"] .cat-mgr-btn:not(.is-del),
+[data-surface="glass"] .cat-color-btn:not(.active),
+[data-surface="glass"] .cab-pager,
+[data-surface="glass"] .row-pos-ctrl,
+[data-surface="glass"] .row-pos-reset,
+[data-surface="glass"] .bai-move-btn {
+  border-radius: 11px;
+  background: var(--gl-btn-bg);
+  border: 1px solid var(--gl-btn-border);
+  box-shadow: var(--gl-btn-shadow);
+}
+
+[data-surface="glass"] .icon-btn:not(.undo-ready) {
+  border-radius: 99px;
+}
+
+[data-surface="glass"] .chip:not(.active),
+[data-surface="glass"] .ck-btn:not(.active),
+[data-surface="glass"] .preset-chip,
+[data-surface="glass"] .tag-mgr-chip {
+  border-radius: 99px;
+  background: var(--gl-btn-bg);
+  border: 1px solid var(--gl-btn-border);
+  box-shadow: var(--gl-btn-shadow);
+}
+
+[data-surface="glass"] .chip.active,
+[data-surface="glass"] .ck-btn.active {
+  border-radius: 99px;
+  background: var(--gl-pill-bg);
+  color: var(--gl-pill-ink);
+  border-color: var(--gl-pill-border);
+  box-shadow: var(--gl-pill-shadow);
+  font-weight: 600;
+}
+
+[data-surface="glass"] .btn-primary,
+[data-surface="glass"] .books-filter-btn.is-open,
+[data-surface="glass"] .books-filter-btn.has-active,
+[data-surface="glass"] .books-view-btn.is-open {
+  border-radius: 11px;
+  background: var(--gl-pill-bg);
+  color: var(--gl-pill-ink);
+  border: 1px solid var(--gl-pill-border);
+  box-shadow: var(--gl-pill-shadow);
+  font-weight: 600;
+}
+
+[data-surface="glass"] .tag,
+[data-surface="glass"] .status-cycle {
+  border-radius: 99px;
+  padding-left: 8px;
+  padding-right: 8px;
+}
+
+/* Ô tìm kiếm dạng viên nang kính lõm sâu + ô nhập liệu form */
+[data-surface="glass"] .search-input,
+[data-surface="glass"] .search-wrap .search-input {
+  border-radius: 99px;
+  background: var(--gl-well-bg);
+  border: 1px solid var(--gl-well-border);
+  box-shadow: var(--gl-well-shadow);
+}
+
+[data-surface="glass"] .field input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),
+[data-surface="glass"] .field select,
+[data-surface="glass"] .field textarea,
+[data-surface="glass"] .bulk-textarea,
+[data-surface="glass"] .app-dialog-input {
+  border-radius: 11px;
+  background: var(--gl-well-bg);
+  border: 1px solid var(--gl-well-border);
+  box-shadow: var(--gl-well-shadow);
+}
+
+[data-surface="glass"] .search-input:focus,
+[data-surface="glass"] .search-wrap .search-input:focus,
+[data-surface="glass"] .field input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):focus,
+[data-surface="glass"] .field select:focus,
+[data-surface="glass"] .field textarea:focus,
+[data-surface="glass"] .bulk-textarea:focus,
+[data-surface="glass"] .app-dialog-input:focus {
+  border-color: var(--gl-pill-border);
+  box-shadow:
+    var(--gl-well-shadow),
+    0 0 0 2.5px var(--gl-accent-glow);
+}
+
+/* 7. Nút FAB (+) dạng viên cầu thấu kính lõm (Liquid Glass Orb) & Menu nổi kính mờ */
+[data-surface="glass"] .fab-main {
+  width: 50px;
+  height: 50px;
+  border-radius: 99px;
+  background:
+    radial-gradient(ellipse 68% 40% at 50% 18%, rgba(255, 255, 255, 0.85) 0%, rgba(255, 255, 255, 0) 70%),
+    radial-gradient(ellipse 74% 46% at 50% 96%, rgba(255, 248, 226, 0.72) 0%, rgba(255, 248, 226, 0) 68%),
+    linear-gradient(180deg, #E8CA94 0%, #F4DFB4 52%, #FAF0D8 100%);
+  color: #382414;
+  border: 1px solid rgba(255, 252, 242, 0.88);
+  box-shadow:
+    inset 0 2px 5px rgba(108, 70, 22, 0.18),
+    inset 0 -2px 6px rgba(255, 255, 255, 0.90),
+    0 8px 22px rgba(74, 48, 22, 0.24);
+}
+
+[data-theme="dark"][data-surface="glass"] .fab-main {
+  background:
+    radial-gradient(ellipse 64% 38% at 50% 16%, rgba(255, 250, 236, 0.26) 0%, rgba(255, 250, 236, 0) 70%),
+    radial-gradient(ellipse 74% 46% at 50% 96%, rgba(255, 240, 202, 0.22) 0%, rgba(255, 240, 202, 0) 68%),
+    linear-gradient(180deg, #171614 0%, #24211E 54%, #2F2B26 100%);
+  color: #F6E6C6;
+  border: 1px solid rgba(255, 244, 214, 0.30);
+  box-shadow:
+    inset 0 3px 7px rgba(0, 0, 0, 0.65),
+    inset 0 -2px 6px rgba(255, 242, 206, 0.18),
+    0 10px 26px rgba(0, 0, 0, 0.56);
+}
+
+[data-theme="midnight"][data-surface="glass"] .fab-main {
+  background:
+    radial-gradient(ellipse 64% 38% at 50% 16%, rgba(235, 246, 255, 0.28) 0%, rgba(235, 246, 255, 0) 70%),
+    radial-gradient(ellipse 74% 46% at 50% 96%, rgba(190, 224, 255, 0.24) 0%, rgba(190, 224, 255, 0) 68%),
+    linear-gradient(180deg, #101A2B 0%, #1A2B44 54%, #243A5A 100%);
+  color: #F0F7FF;
+  border: 1px solid rgba(220, 238, 255, 0.34);
+  box-shadow:
+    inset 0 3px 7px rgba(3, 8, 18, 0.68),
+    inset 0 -2px 6px rgba(210, 234, 255, 0.20),
+    0 10px 26px rgba(3, 8, 18, 0.58);
+}
+
+[data-surface="glass"] .view-pop,
+[data-surface="glass"] .fab-action {
+  border-radius: 13px;
+  background: var(--gl-pop-bg);
+  -webkit-backdrop-filter: blur(16px) saturate(1.4);
+  backdrop-filter: blur(16px) saturate(1.4);
+  border: 1px solid var(--gl-card-border);
+  box-shadow:
+    inset 0 1px 0 var(--gl-rim-hi),
+    inset 0 -1.5px 4px var(--gl-rim-lo),
+    0 12px 30px rgba(0, 0, 0, 0.18);
+}
+
+[data-surface="glass"] .fab-action {
+  border-radius: 99px;
+  padding: 0 15px;
+}
+
+[data-surface="glass"] .view-pop button {
+  border-radius: 9px;
+}
+
+[data-surface="glass"] .view-pop button.active {
+  background: var(--gl-pill-bg);
+  color: var(--gl-pill-ink);
+  box-shadow: var(--gl-pill-shadow);
+}
+
+/* 8. CHẾ ĐỘ LƯỚI & DÒNG — Khung kính vát sáng sạch trong, tâm trong veo 100% */
+[data-surface="glass"] .book-cover {
+  border-radius: 12px;
+  border: 1px solid var(--gl-card-border);
+  box-shadow:
+    0 7px 18px rgba(38, 26, 12, 0.16),
+    0 1px 3px rgba(38, 26, 12, 0.08);
+}
+
+[data-theme="dark"][data-surface="glass"] .book-cover,
+[data-theme="midnight"][data-surface="glass"] .book-cover {
+  box-shadow:
+    0 8px 20px rgba(0, 0, 0, 0.48),
+    0 1px 4px rgba(0, 0, 0, 0.32);
+}
+
+[data-surface="glass"] .book-row.has-bg-cover,
+[data-surface="glass"] .gift-group-card.has-bg-cover,
+[data-surface="glass"] .drill-item.has-bg-cover {
+  border-radius: 14px;
+  box-shadow:
+    0 5px 15px rgba(38, 26, 12, 0.14),
+    0 1px 3px rgba(38, 26, 12, 0.08);
+}
+
+[data-theme="dark"][data-surface="glass"] .book-row.has-bg-cover,
+[data-theme="dark"][data-surface="glass"] .gift-group-card.has-bg-cover,
+[data-theme="dark"][data-surface="glass"] .drill-item.has-bg-cover,
+[data-theme="midnight"][data-surface="glass"] .book-row.has-bg-cover,
+[data-theme="midnight"][data-surface="glass"] .gift-group-card.has-bg-cover,
+[data-theme="midnight"][data-surface="glass"] .drill-item.has-bg-cover {
+  box-shadow:
+    0 6px 18px rgba(0, 0, 0, 0.44),
+    0 1px 4px rgba(0, 0, 0, 0.28);
+}
+
+/* Nhãn số tập & FULL kiểu viên kính phản quang mềm (không dùng backdrop-filter trên thẻ cuộn để 60fps tuyệt đối) */
+[data-surface="glass"] .cover-badge,
+[data-surface="glass"] .hanko-full,
+[data-surface="glass"] .hanko-inline,
+[data-surface="glass"] .sp-vol-box {
+  border-radius: 99px;
+}
+
+/* 9. CHẾ ĐỘ KỆ SÁCH — Giữ nguyên đầu gáy vàng/theme sạch không màng đen + nâng tầm ván kệ kính-gỗ & nhãn tầng */
+[data-surface="glass"] .shelf-bay-meta.is-floating span:first-child {
+  padding: 2px 9px;
+  border-radius: 99px;
+  background: var(--gl-btn-bg);
+  border: 1px solid var(--gl-btn-border);
+  box-shadow: var(--gl-btn-shadow);
+  font-size: 10px;
+}
+
+[data-surface="glass"] .shelf-plank {
+  border-radius: 6px;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 254, 248, 0.85),
+    inset 0 -1.5px 3px rgba(92, 60, 22, 0.22),
+    0 6px 14px rgba(96, 64, 24, 0.22);
+}
+
+[data-theme="dark"][data-surface="glass"] .shelf-plank {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 246, 220, 0.24),
+    inset 0 -1.5px 3px rgba(0, 0, 0, 0.65),
+    0 7px 16px rgba(0, 0, 0, 0.58);
+}
+
+[data-theme="midnight"][data-surface="glass"] .shelf-plank {
+  box-shadow:
+    inset 0 1px 0 rgba(220, 238, 255, 0.26),
+    inset 0 -1.5px 3px rgba(3, 8, 18, 0.68),
+    0 7px 16px rgba(3, 8, 18, 0.56);
+}
+
+/* 10. TỦ KÍNH 3D & THANH HẠN MỨC ỐNG THỦY TINH LỎNG 3 MÀU (XANH LÁ · VÀNG · ĐỎ) */
+[data-surface="glass"] .cabinet-frame {
+  border-radius: 16px;
+  background: var(--gl-card-bg);
+  border: 1px solid var(--gl-card-border);
+  box-shadow: var(--gl-card-shadow);
+}
+
+[data-surface="glass"] .cabinet-stage {
+  border-radius: 11px;
+  border: 1px solid var(--gl-well-border);
+  box-shadow: var(--gl-well-shadow);
+}
+
+[data-surface="glass"] .cabinet-door {
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.34) 0%,
+    rgba(255, 255, 255, 0.14) 45%,
+    rgba(255, 255, 255, 0.28) 100%
+  );
+  border-color: var(--gl-rim-hi);
+}
+
+[data-theme="dark"][data-surface="glass"] .cabinet-door,
+[data-theme="midnight"][data-surface="glass"] .cabinet-door {
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.14) 0%,
+    rgba(16, 22, 34, 0.44) 48%,
+    rgba(255, 255, 255, 0.10) 100%
+  );
+  border-color: var(--gl-card-border);
+}
+
+[data-surface="glass"] .cabinet-selected-line:not(.is-hidden) {
+  padding: 6px 12px;
+  border-radius: 99px;
+  background: var(--gl-btn-bg);
+  border: 1px solid var(--gl-btn-border);
+  box-shadow: var(--gl-btn-shadow);
+}
+
+[data-surface="glass"] .budget-stage-track {
+  border-radius: 15px;
+}
+
+[data-surface="glass"] .budget-stage-fill {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.34) 0%, rgba(255, 255, 255, 0) 36%, rgba(20, 96, 56, 0.14) 100%),
+    linear-gradient(90deg, rgba(46, 166, 108, 0.32) 0%, rgba(36, 152, 94, 0.62) 100%);
+  box-shadow:
+    inset -3px 0 0 rgba(34, 138, 84, 0.96),
+    inset 0 1px 0 rgba(235, 255, 244, 0.78),
+    2px 0 10px rgba(36, 152, 94, 0.22);
+}
+
+[data-surface="glass"] .budget-stage-fill.warn {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.32) 0%, rgba(255, 255, 255, 0) 36%, rgba(168, 108, 12, 0.14) 100%),
+    linear-gradient(90deg, rgba(235, 178, 52, 0.30) 0%, rgba(232, 168, 36, 0.60) 100%);
+  box-shadow:
+    inset -3px 0 0 rgba(212, 142, 18, 0.96),
+    inset 0 1px 0 rgba(255, 248, 212, 0.76),
+    2px 0 10px rgba(212, 142, 18, 0.22);
+}
+
+[data-surface="glass"] .budget-stage-fill.over {
+  border-radius: 14px;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.28) 0%, rgba(255, 255, 255, 0) 36%, rgba(138, 28, 22, 0.16) 100%),
+    linear-gradient(90deg, rgba(208, 64, 54, 0.32) 0%, rgba(196, 52, 42, 0.60) 100%);
+  box-shadow:
+    inset -3px 0 0 rgba(186, 42, 34, 0.96),
+    inset 0 0 16px rgba(186, 42, 34, 0.22);
+}
+
+[data-theme="dark"][data-surface="glass"] .budget-stage-fill {
+  background:
+    linear-gradient(180deg, rgba(210, 255, 232, 0.22) 0%, rgba(255, 255, 255, 0) 38%, rgba(0, 0, 0, 0.18) 100%),
+    linear-gradient(90deg, rgba(58, 186, 122, 0.22) 0%, rgba(56, 192, 124, 0.50) 100%);
+  box-shadow:
+    inset -3px 0 0 rgba(118, 238, 174, 0.95),
+    inset 0 1px 0 rgba(206, 255, 228, 0.34),
+    2px 0 12px rgba(64, 206, 134, 0.24);
+}
+
+[data-theme="dark"][data-surface="glass"] .budget-stage-fill.warn {
+  background:
+    linear-gradient(180deg, rgba(255, 240, 190, 0.22) 0%, rgba(255, 255, 255, 0) 38%, rgba(0, 0, 0, 0.18) 100%),
+    linear-gradient(90deg, rgba(242, 192, 74, 0.20) 0%, rgba(242, 192, 74, 0.48) 100%);
+  box-shadow:
+    inset -3px 0 0 rgba(255, 218, 108, 0.95),
+    inset 0 1px 0 rgba(255, 240, 182, 0.32),
+    2px 0 12px rgba(242, 192, 74, 0.22);
+}
+
+[data-theme="dark"][data-surface="glass"] .budget-stage-fill.over {
+  background:
+    linear-gradient(180deg, rgba(255, 204, 198, 0.20) 0%, rgba(255, 255, 255, 0) 38%, rgba(0, 0, 0, 0.18) 100%),
+    linear-gradient(90deg, rgba(226, 86, 78, 0.24) 0%, rgba(226, 86, 78, 0.52) 100%);
+  box-shadow:
+    inset -3px 0 0 rgba(252, 128, 120, 0.95),
+    inset 0 0 18px rgba(226, 86, 78, 0.28);
+}
+
+[data-theme="midnight"][data-surface="glass"] .budget-stage-fill {
+  background:
+    linear-gradient(180deg, rgba(210, 255, 238, 0.22) 0%, rgba(255, 255, 255, 0) 38%, rgba(3, 8, 18, 0.20) 100%),
+    linear-gradient(90deg, rgba(56, 194, 146, 0.22) 0%, rgba(54, 198, 148, 0.50) 100%);
+  box-shadow:
+    inset -3px 0 0 rgba(114, 242, 192, 0.95),
+    inset 0 1px 0 rgba(206, 255, 236, 0.34),
+    2px 0 12px rgba(62, 206, 158, 0.24);
+}
+
+[data-theme="midnight"][data-surface="glass"] .budget-stage-fill.warn {
+  background:
+    linear-gradient(180deg, rgba(255, 240, 192, 0.22) 0%, rgba(255, 255, 255, 0) 38%, rgba(3, 8, 18, 0.20) 100%),
+    linear-gradient(90deg, rgba(242, 194, 80, 0.20) 0%, rgba(242, 194, 80, 0.48) 100%);
+  box-shadow:
+    inset -3px 0 0 rgba(255, 220, 114, 0.95),
+    inset 0 1px 0 rgba(255, 242, 186, 0.32),
+    2px 0 12px rgba(242, 194, 80, 0.22);
+}
+
+[data-theme="midnight"][data-surface="glass"] .budget-stage-fill.over {
+  background:
+    linear-gradient(180deg, rgba(255, 206, 202, 0.20) 0%, rgba(255, 255, 255, 0) 38%, rgba(3, 8, 18, 0.20) 100%),
+    linear-gradient(90deg, rgba(228, 92, 86, 0.24) 0%, rgba(228, 92, 86, 0.52) 100%);
+  box-shadow:
+    inset -3px 0 0 rgba(254, 132, 126, 0.95),
+    inset 0 0 18px rgba(228, 92, 86, 0.28);
+}
+
+/* 11. Modal, Hộp thoại & Toast kính mờ quang học */
+[data-surface="glass"] .modal {
+  border-radius: 18px 18px 0 0;
+  border-top: 1px solid var(--gl-card-border);
+  box-shadow:
+    inset 0 1px 0 var(--gl-rim-hi),
+    0 -14px 40px rgba(0, 0, 0, 0.28);
+}
+
+@media (min-width: 640px) {
+  [data-surface="glass"] .modal {
+    border-radius: 16px;
+    border: 1px solid var(--gl-card-border);
+    box-shadow:
+      inset 0 1px 0 var(--gl-rim-hi),
+      0 22px 54px rgba(0, 0, 0, 0.34);
+  }
+}
+
+[data-surface="glass"] .modal-head {
+  border-radius: 17px 17px 0 0;
+  background: var(--gl-chrome-bg);
+  border-bottom: 1px solid var(--gl-chrome-border);
+  box-shadow: inset 0 1px 0 var(--gl-rim-hi);
+}
+
+@media (min-width: 640px) {
+  [data-surface="glass"] .modal-head {
+    border-radius: 15px 15px 0 0;
+  }
+}
+
+[data-surface="glass"] .app-dialog-box {
+  border-radius: 18px;
+  background: var(--gl-pop-bg);
+  -webkit-backdrop-filter: blur(18px) saturate(1.4);
+  backdrop-filter: blur(18px) saturate(1.4);
+  border: 1px solid var(--gl-card-border);
+  box-shadow:
+    inset 0 2px 6px var(--gl-rim-lo),
+    inset 0 -2px 6px var(--gl-rim-hi),
+    inset 0 1px 0 var(--gl-rim-hi),
+    0 22px 52px rgba(0, 0, 0, 0.38);
+}
+
+[data-surface="glass"] .toast {
+  border-radius: 99px;
+  padding: 9px 15px;
+  border: 1px solid var(--gl-rim-hi);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.25),
+    0 10px 28px rgba(0, 0, 0, 0.32);
+}
+
+
+
+/* 12. Hoàn thiện chi tiết Kính lõm: Cài đặt, Cắt ảnh, AI Chat, Thiếu tập, Biểu đồ, Ảnh thu nhỏ & Hover/Active */
+[data-surface="glass"] .surface-col {
+  border-radius: 13px;
+  background: var(--gl-well-bg);
+  border: 1px solid var(--gl-well-border);
+  box-shadow: var(--gl-well-shadow);
+}
+
+[data-surface="glass"] .surface-col-head {
+  padding-bottom: 5px;
+  border-bottom: 1px solid var(--gl-chrome-border);
+}
+
+[data-surface="glass"] .surface-col-list button {
+  border-radius: 10px;
+}
+
+[data-surface="glass"] .crumb-bar,
+[data-surface="glass"] .filter-panel-foot,
+[data-surface="glass"] .filter-panel-opt-row {
+  border-color: var(--gl-chrome-border);
+}
+
+[data-surface="glass"] .sec-pop-sep {
+  background: var(--gl-chrome-border);
+}
+
+[data-surface="glass"] .crop-modal {
+  border-radius: 16px;
+  background: var(--gl-pop-bg);
+  -webkit-backdrop-filter: blur(18px) saturate(1.4);
+  backdrop-filter: blur(18px) saturate(1.4);
+  border: 1px solid var(--gl-card-border);
+  box-shadow:
+    inset 0 1px 0 var(--gl-rim-hi),
+    0 22px 52px rgba(0, 0, 0, 0.36);
+}
+
+[data-surface="glass"] .crop-controls {
+  background: transparent;
+  border-top: 1px solid var(--gl-chrome-border);
+}
+
+[data-surface="glass"] .missing-strip {
+  border-radius: 13px;
+  background: var(--gl-well-bg);
+  border: 1px solid var(--gl-well-border);
+  border-left: 3px solid var(--amber);
+  box-shadow: var(--gl-well-shadow);
+}
+
+[data-surface="glass"] .missing-chip {
+  border-radius: 99px;
+  background: var(--gl-btn-bg);
+  border: 1px solid var(--gl-btn-border);
+  box-shadow: var(--gl-btn-shadow);
+}
+
+[data-surface="glass"] .qc-status-box {
+  border-radius: 13px;
+  background: var(--gl-card-bg);
+  border: 1px solid var(--gl-card-border);
+  border-left: 3px solid var(--accent);
+  box-shadow: var(--gl-card-shadow);
+}
+
+[data-surface="glass"] .qc-status-box.ok {
+  border-left-color: var(--forest);
+}
+
+[data-surface="glass"] .qc-status-box.err {
+  border-left-color: var(--danger);
+}
+
+[data-surface="glass"] .ai-prompt-pre {
+  border-radius: 11px;
+  background: var(--gl-well-bg);
+  border: 1px solid var(--gl-well-border);
+  box-shadow: var(--gl-well-shadow);
+}
+
+[data-surface="glass"] .qc-mini-in {
+  border-radius: 9px !important;
+  background: var(--gl-well-bg) !important;
+  border: 1px solid var(--gl-well-border) !important;
+  box-shadow: var(--gl-well-shadow) !important;
+}
+
+[data-surface="glass"] .pin-cov-item {
+  border-radius: 12px;
+  border: 1px solid transparent;
+}
+
+[data-surface="glass"] .pin-cov-item.active {
+  background: var(--gl-pill-bg);
+  border-color: var(--gl-pill-border);
+  box-shadow: var(--gl-pill-shadow);
+}
+
+[data-surface="glass"] .pin-cov-item.active .pin-cov-lbl {
+  color: var(--gl-pill-ink);
+}
+
+[data-surface="glass"] .pin-cov-box,
+[data-surface="glass"] .cover-preview,
+[data-surface="glass"] .merch-preview,
+[data-surface="glass"] .merch-thumb,
+[data-surface="glass"] .sec-thumb,
+[data-surface="glass"] .news-thumb,
+[data-surface="glass"] .ambient-cover {
+  border-radius: 11px;
+  border: 1px solid var(--gl-card-border);
+  box-shadow:
+    inset 0 1px 0 var(--gl-rim-hi),
+    0 5px 14px rgba(0, 0, 0, 0.16);
+}
+
+[data-surface="glass"] .row-pos-editor {
+  border-radius: 13px;
+  background: var(--gl-well-bg);
+  border: 1px solid var(--gl-well-border);
+  box-shadow: var(--gl-well-shadow);
+}
+
+[data-surface="glass"] .row-pos-preview {
+  border-radius: 11px;
+  border: 1px solid var(--gl-card-border);
+}
+
+[data-surface="glass"] .bai-item {
+  border-radius: 11px;
+  border: 1px solid var(--gl-card-border);
+  box-shadow: var(--gl-btn-shadow);
+}
+
+[data-surface="glass"] .bai-tag-row {
+  background: var(--gl-card-bg);
+  border-top: 1px solid var(--gl-chrome-border);
+}
+
+[data-surface="glass"] .btn-danger {
+  border-radius: 11px;
+}
+
+[data-surface="glass"] .cat-mgr-btn.is-del {
+  border-radius: 8px;
+}
+
+[data-surface="glass"] .icon-btn.undo-ready {
+  border-radius: 99px;
+  box-shadow: var(--gl-btn-shadow), 0 0 10px var(--gl-accent-glow);
+}
+
+[data-surface="glass"] .shelf-section-title {
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--gl-chrome-border);
+}
+
+[data-surface="glass"] .cabinet-item {
+  border-radius: 14px;
+}
+
+[data-surface="glass"] .cabinet-handle {
+  width: 4.5px;
+  border-radius: 99px;
+  background: var(--gl-pill-bg);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.8),
+    0 2px 6px rgba(0, 0, 0, 0.38);
+}
+
+[data-surface="glass"] .bar-track,
+[data-surface="glass"] .progress-track {
+  height: 12px;
+  border-radius: 99px;
+  background: var(--gl-well-bg);
+  border: 1px solid var(--gl-well-border);
+  box-shadow: var(--gl-well-shadow);
+}
+
+[data-surface="glass"] .bar-fill,
+[data-surface="glass"] .progress-fill {
+  border-radius: 99px;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.56),
+    inset 0 -1.5px 2px rgba(0, 0, 0, 0.22);
+}
+
+[data-surface="glass"] .toast-undo-btn {
+  border-radius: 99px;
+}
+
+/* Phản hồi bấm thấu kính lõm mượt tay, không làm xỉn màu thủy tinh */
+[data-surface="glass"] .btn:not(.btn-primary):active,
+[data-surface="glass"] .btn:not(.btn-primary).is-pressed,
+[data-surface="glass"] .icon-btn:active,
+[data-surface="glass"] .icon-btn.is-pressed,
+[data-surface="glass"] .chip:not(.active):active,
+[data-surface="glass"] .chip:not(.active).is-pressed,
+[data-surface="glass"] .ck-btn:not(.active):active,
+[data-surface="glass"] .preset-chip:active,
+[data-surface="glass"] .missing-chip:active {
+  transform: scale(0.96) !important;
+  filter: none !important;
+  box-shadow: var(--gl-well-shadow) !important;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  [data-surface="glass"] .book-card:hover .book-cover {
+    border-color: var(--gl-pill-border);
+    box-shadow:
+      0 10px 24px rgba(38, 26, 12, 0.22),
+      0 2px 6px rgba(38, 26, 12, 0.10);
+    transform: translateY(-2px);
+  }
+  [data-theme="dark"][data-surface="glass"] .book-card:hover .book-cover,
+  [data-theme="midnight"][data-surface="glass"] .book-card:hover .book-cover {
+    border-color: var(--gl-pill-border);
+    box-shadow:
+      0 12px 28px rgba(0, 0, 0, 0.56),
+      0 0 0 1px var(--gl-rim-hi);
+    transform: translateY(-2px);
+  }
+  [data-surface="glass"] .book-row:hover,
+  [data-surface="glass"] .gift-group-card:hover,
+  [data-surface="glass"] .section-card:hover,
+  [data-surface="glass"] .vol-card:hover,
+  [data-surface="glass"] .vol-compact-cell:hover,
+  [data-surface="glass"] .merch-card:hover {
+    border-color: var(--gl-pill-border);
+    transform: translateY(-1.5px);
+  }
+  [data-surface="glass"] .bar-row.is-clickable:hover {
+    background: var(--gl-btn-bg);
+    box-shadow: var(--gl-btn-shadow);
+    border-radius: 10px;
+  }
+}
+

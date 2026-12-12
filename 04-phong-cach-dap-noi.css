@@ -1,0 +1,1194 @@
+/* =====================================================================
+   FILE: 04-phong-cach-dap-noi.css
+   NỘI DUNG: Phong cách Giấy dập nổi
+   (Thứ tự nạp trong index.html quan trọng, đừng đảo)
+   ===================================================================== */
+
+/* ============================================================================
+   12. CÔNG TẮC CHẤT LIỆU BỀ MẶT:
+       - data-surface="classic": Ban đầu (mặc định — giữ nguyên giao diện gốc)
+       - data-surface="glass"  : Kính lõm quang học (Optical Concave Glass)
+       - data-surface="emboss" : Giấy dập nổi / Dập chìm (Letterpress & Blind Emboss)
+       - data-surface="manga"  : Bóng cứng kiểu Manga / Phím cơ
+   ============================================================================ */
+
+/* ----------------------------------------------------------------------------
+   12A. KIỂU 1 — GIẤY DẬP NỔI / DẬP CHÌM (LETTERPRESS & CRAFT STATIONERY)
+   - Nền giấy cotton dệt mịn siêu nhẹ (CSS thuần, 0 lag)
+   - Header & Tabbar gờ khắc chìm đôi (double debossed groove), tab chọn lún sâu vào giấy
+   - Thẻ lớn, KPI, Nút bấm nổi khối mềm hai chiều (sáng trên-trái, bóng mềm dưới-phải)
+   - Bấm / Đang chọn: đảo bóng thành dập chìm (debossed inset) cực thật tay
+   - Chế độ Lưới & Dòng: ảnh bìa lồng trong khung giấy passe-partout 5px ép nổi nghệ thuật
+   - Chế độ Kệ: hốc kệ kiến trúc khắc chìm dịu mắt, ván gỗ lì nổi khối, không đèn LED gắt
+   - Tủ kính 3D & Chi tiêu: hộp bìa ép nổi mềm + thanh hạn mức 3 màu mực in lì trên rãnh chìm
+   ---------------------------------------------------------------------------- */
+
+[data-surface="emboss"] {
+  --em-page: #F3EAD7;
+  --em-grain-a: rgba(128, 92, 48, 0.030);
+  --em-grain-b: rgba(255, 254, 248, 0.24);
+  --em-card: linear-gradient(155deg, #FAF4E6 0%, #EFE3CA 100%);
+  --em-btn: linear-gradient(160deg, #FCF8EE 0%, #EFE2C8 100%);
+  --em-well: #E8D9BC;
+  --em-hi: rgba(255, 254, 250, 0.94);
+  --em-lo: rgba(126, 90, 44, 0.22);
+  --em-lo-deep: rgba(108, 74, 34, 0.28);
+  --em-border: rgba(196, 166, 120, 0.34);
+  --em-groove-dark: rgba(126, 90, 44, 0.24);
+  --em-groove-light: rgba(255, 253, 248, 0.92);
+  --em-cta-bg: linear-gradient(165deg, #B9693A 0%, #9A4E24 100%);
+  --em-cta-ink: #FFFBF2;
+  --em-cta-border: rgba(124, 58, 22, 0.45);
+  --em-active-bg: linear-gradient(165deg, #E5D2B0 0%, #EFE0C4 100%);
+  --em-active-ink: #382414;
+  --em-accent-dot: #9C4E24;
+  --em-shelf-cav: #E8D9BC;
+  --em-plank: linear-gradient(180deg, #F6EAD2 0%, #E7D3AF 100%);
+  --em-cab-frame: linear-gradient(155deg, #F4E7CC 0%, #E3CCA3 100%);
+  --em-bar-green: #3E8E63;
+  --em-bar-warn: #C98B22;
+  --em-bar-over: #B53E32;
+  --em-txt-emboss: 0 1px 0 rgba(255, 253, 248, 0.88);
+  --em-frame-bg: #F6ECD9;
+}
+
+[data-theme="dark"][data-surface="emboss"] {
+  --em-page: #181715;
+  --em-grain-a: rgba(255, 244, 224, 0.022);
+  --em-grain-b: rgba(0, 0, 0, 0.14);
+  --em-card: linear-gradient(155deg, #211F1C 0%, #171513 100%);
+  --em-btn: linear-gradient(160deg, #25221F 0%, #191715 100%);
+  --em-well: #121110;
+  --em-hi: rgba(255, 246, 228, 0.075);
+  --em-lo: rgba(0, 0, 0, 0.68);
+  --em-lo-deep: rgba(0, 0, 0, 0.82);
+  --em-border: rgba(255, 244, 224, 0.065);
+  --em-groove-dark: rgba(0, 0, 0, 0.74);
+  --em-groove-light: rgba(255, 246, 228, 0.08);
+  --em-cta-bg: linear-gradient(165deg, #D9815A 0%, #B8613B 100%);
+  --em-cta-ink: #191410;
+  --em-cta-border: rgba(255, 212, 186, 0.25);
+  --em-active-bg: linear-gradient(165deg, #131210 0%, #1C1A17 100%);
+  --em-active-ink: #F2D8A7;
+  --em-accent-dot: #D9815A;
+  --em-shelf-cav: #12110F;
+  --em-plank: linear-gradient(180deg, #292623 0%, #1C1A17 100%);
+  --em-cab-frame: linear-gradient(155deg, #262320 0%, #191715 100%);
+  --em-bar-green: #48A874;
+  --em-bar-warn: #DAA23E;
+  --em-bar-over: #C95248;
+  --em-txt-emboss: 0 -1px 0 rgba(0, 0, 0, 0.85);
+  --em-frame-bg: #201E1B;
+}
+
+[data-theme="midnight"][data-surface="emboss"] {
+  --em-page: #111A29;
+  --em-grain-a: rgba(196, 222, 255, 0.025);
+  --em-grain-b: rgba(3, 8, 16, 0.16);
+  --em-card: linear-gradient(155deg, #18253A 0%, #101827 100%);
+  --em-btn: linear-gradient(160deg, #1C2A42 0%, #121C2E 100%);
+  --em-well: #0B121E;
+  --em-hi: rgba(196, 224, 255, 0.085);
+  --em-lo: rgba(3, 8, 16, 0.72);
+  --em-lo-deep: rgba(2, 6, 12, 0.84);
+  --em-border: rgba(196, 224, 255, 0.075);
+  --em-groove-dark: rgba(3, 8, 16, 0.78);
+  --em-groove-light: rgba(196, 224, 255, 0.09);
+  --em-cta-bg: linear-gradient(165deg, #72B1F0 0%, #4E8DCF 100%);
+  --em-cta-ink: #0A1220;
+  --em-cta-border: rgba(220, 238, 255, 0.28);
+  --em-active-bg: linear-gradient(165deg, #0C1421 0%, #152236 100%);
+  --em-active-ink: #92CAFF;
+  --em-accent-dot: #72B1F0;
+  --em-shelf-cav: #0C1320;
+  --em-plank: linear-gradient(180deg, #1F304A 0%, #142033 100%);
+  --em-cab-frame: linear-gradient(155deg, #1D2C45 0%, #121D2E 100%);
+  --em-bar-green: #42AC84;
+  --em-bar-warn: #DCA946;
+  --em-bar-over: #CF5A54;
+  --em-txt-emboss: 0 -1px 0 rgba(2, 6, 14, 0.88);
+  --em-frame-bg: #162235;
+}
+
+/* 1. Nền giấy cotton dệt chéo siêu mịn (pure CSS, 0 SVG filter) */
+html[data-surface="emboss"],
+[data-surface="emboss"] body {
+  background-color: var(--em-page);
+  background-image:
+    repeating-linear-gradient(0deg, var(--em-grain-a) 0px, var(--em-grain-a) 1px, transparent 1px, transparent 6px),
+    repeating-linear-gradient(90deg, var(--em-grain-b) 0px, var(--em-grain-b) 1px, transparent 1px, transparent 6px);
+}
+
+/* 2. Topbar liền chất giấy + rãnh dập chìm đôi (double debossed groove) + chữ khắc Letterpress */
+[data-surface="emboss"] .topbar {
+  background-color: var(--em-page);
+  background-image:
+    repeating-linear-gradient(0deg, var(--em-grain-a) 0px, var(--em-grain-a) 1px, transparent 1px, transparent 6px),
+    repeating-linear-gradient(90deg, var(--em-grain-b) 0px, var(--em-grain-b) 1px, transparent 1px, transparent 6px);
+  border-bottom: 1px solid var(--em-groove-dark);
+  box-shadow: 0 1px 0 var(--em-groove-light);
+}
+
+[data-surface="emboss"] .topbar.scrolled {
+  box-shadow:
+    0 1px 0 var(--em-groove-light),
+    0 5px 14px var(--em-lo);
+}
+
+[data-surface="emboss"] .brand {
+  align-items: center;
+  gap: 8px;
+}
+
+[data-surface="emboss"] .brand-title {
+  padding: 3px 9px 3px 8px;
+  border-radius: 8px;
+  background: var(--em-btn);
+  border: 1px solid var(--em-border);
+  border-left: 3px solid var(--em-accent-dot);
+  box-shadow:
+    2.5px 3px 6px var(--em-lo),
+    -2px -2px 5px var(--em-hi),
+    inset 1px 1px 0 var(--em-hi);
+  letter-spacing: 0.12em;
+  font-weight: 700;
+  color: var(--ink);
+  text-shadow: var(--em-txt-emboss);
+}
+
+[data-surface="emboss"] .brand-meta {
+  padding: 2.5px 7px;
+  border-radius: 6px;
+  background: var(--em-well);
+  border: 1px solid var(--em-border);
+  box-shadow:
+    inset 1.5px 1.5px 3.5px var(--em-lo),
+    inset -1.5px -1.5px 3px var(--em-hi);
+  font-size: 10.5px;
+  color: var(--muted);
+}
+
+/* 3. Bottom Tabbar giấy ép mềm + tab đang chọn LÚN CHÌM vào mặt giấy */
+[data-surface="emboss"] .tabbar {
+  background: var(--em-page);
+  border-top: 1px solid var(--em-groove-dark);
+  box-shadow:
+    inset 0 1px 0 var(--em-groove-light),
+    0 -4px 12px var(--em-lo);
+}
+
+[data-surface="emboss"] .tabbar-inner {
+  height: 58px;
+  padding: 5px 8px;
+  gap: 6px;
+}
+
+[data-surface="emboss"] .tab-indicator {
+  display: none;
+}
+
+[data-surface="emboss"] .tab-btn {
+  border-radius: 10px;
+  border: 1px solid transparent;
+  color: var(--muted);
+  transition: background 0.18s ease, box-shadow 0.18s ease, color 0.18s ease, transform 0.12s ease;
+}
+
+[data-surface="emboss"] .tab-btn.active {
+  background: var(--em-active-bg);
+  color: var(--em-active-ink);
+  border-color: var(--em-border);
+  box-shadow:
+    inset 2.5px 2.5px 6px var(--em-lo),
+    inset -2px -2px 5px var(--em-hi);
+  font-weight: 600;
+}
+
+[data-surface="emboss"] .tab-btn.active::after {
+  content: "";
+  position: absolute;
+  top: 4px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 4.5px;
+  height: 4.5px;
+  border-radius: 50%;
+  background: var(--em-accent-dot);
+}
+
+/* 4. Thẻ lớn, Panel, KPI — nổi khối giấy cotton mềm + đường ép khuôn mảnh trong KPI */
+[data-surface="emboss"] .kpi-card,
+[data-surface="emboss"] .gift-kpi,
+[data-surface="emboss"] .panel,
+[data-surface="emboss"] .phys-stat,
+[data-surface="emboss"] .merch-card,
+[data-surface="emboss"] .news-card,
+[data-surface="emboss"] .section-card,
+[data-surface="emboss"] .quick-box,
+[data-surface="emboss"] .books-filter-panel,
+[data-surface="emboss"] .empty,
+[data-surface="emboss"] .book-row:not(.has-bg-cover),
+[data-surface="emboss"] .gift-group-card:not(.has-bg-cover),
+[data-surface="emboss"] .drill-item:not(.has-bg-cover),
+[data-surface="emboss"] .qc-batch-row,
+[data-surface="emboss"] .mem-export-status,
+[data-surface="emboss"] .bai-dropzone:not(.is-dragover),
+[data-surface="emboss"] .concave-subbox,
+[data-surface="emboss"] .app-dialog-box {
+  border-radius: 12px;
+  background: var(--em-card);
+  border: 1px solid var(--em-border);
+  box-shadow:
+    3.5px 4.5px 10px var(--em-lo),
+    -2.5px -2.5px 7px var(--em-hi),
+    inset 1px 1px 0 var(--em-hi);
+}
+
+/* Đường viền ép khuôn chìm mảnh (blind-deboss inner frame) riêng cho thẻ KPI & Quy đổi kệ */
+[data-surface="emboss"] .kpi-card::after,
+[data-surface="emboss"] .gift-kpi::after,
+[data-surface="emboss"] .phys-stat::after {
+  content: "";
+  position: absolute;
+  inset: 4px;
+  border-radius: 8px;
+  border: 1px solid var(--em-groove-dark);
+  box-shadow: inset 1px 1px 0 var(--em-groove-light);
+  opacity: 0.48;
+  pointer-events: none;
+  z-index: 0;
+}
+
+[data-surface="emboss"] .kpi-val,
+[data-surface="emboss"] .gift-kpi-val,
+[data-surface="emboss"] .phys-val {
+  text-shadow: var(--em-txt-emboss);
+}
+
+/* Đường gấp giấy khắc chìm (pressed crease) dưới tiêu đề panel & đường chia */
+[data-surface="emboss"] .panel-head {
+  padding-bottom: 9px;
+  border-bottom: 1px solid var(--em-groove-dark);
+  box-shadow: 0 1px 0 var(--em-groove-light);
+}
+
+[data-surface="emboss"] .panel-title {
+  text-shadow: var(--em-txt-emboss);
+  letter-spacing: 0.08em;
+}
+
+[data-surface="emboss"] .subbar {
+  border-bottom: 1px solid var(--em-groove-dark);
+  box-shadow: 0 1px 0 var(--em-groove-light);
+}
+
+[data-surface="emboss"] .divider {
+  height: 1px;
+  background: var(--em-groove-dark);
+  box-shadow: 0 1px 0 var(--em-groove-light);
+}
+
+[data-surface="emboss"] .empty,
+[data-surface="emboss"] .bai-dropzone:not(.is-dragover) {
+  background: var(--em-well);
+  border-style: dashed;
+  box-shadow:
+    inset 2.5px 2.5px 7px var(--em-lo),
+    inset -2px -2px 6px var(--em-hi);
+}
+
+[data-surface="emboss"] .news-card.matched {
+  border-left: 3.5px solid var(--em-accent-dot);
+}
+
+[data-surface="emboss"] .news-gift {
+  border-radius: 8px;
+  background: var(--em-well);
+  border: 1px solid var(--em-border);
+  border-left: 3px solid var(--amber);
+  box-shadow:
+    inset 1.5px 1.5px 4px var(--em-lo),
+    inset -1.5px -1.5px 3px var(--em-hi);
+}
+
+/* 5. Thanh chuyển mục: Khay khắc chìm vào giấy + mục đang chọn nổi giấy cotton mịn */
+[data-surface="emboss"] .scope-switch-4,
+[data-surface="emboss"] .scope-switch-3,
+[data-surface="emboss"] .scope-switch,
+[data-surface="emboss"] .seg {
+  padding: 3.5px;
+  gap: 3.5px;
+  border-radius: 10px;
+  background: var(--em-well);
+  border: 1px solid var(--em-border);
+  box-shadow:
+    inset 2.5px 2.5px 6px var(--em-lo),
+    inset -2px -2px 5px var(--em-hi);
+  overflow: visible;
+}
+
+[data-surface="emboss"] .seg {
+  border-radius: 8px;
+  padding: 2.5px;
+  gap: 2.5px;
+}
+
+[data-surface="emboss"] .scope-switch-4 button,
+[data-surface="emboss"] .scope-switch-3 button,
+[data-surface="emboss"] .scope-switch button,
+[data-surface="emboss"] .seg button {
+  border-radius: 7.5px;
+  border: 1px solid transparent;
+  background: transparent;
+}
+
+[data-surface="emboss"] #bookGroupSwitch button,
+[data-surface="emboss"] .scope-switch-3 button,
+[data-surface="emboss"] .scope-switch button {
+  height: 29px;
+}
+
+[data-surface="emboss"] .scope-switch-4 button {
+  height: 28px;
+}
+
+[data-surface="emboss"] .seg button {
+  height: 23px;
+  border-radius: 6px;
+}
+
+[data-surface="emboss"] .scope-switch-4 button + button,
+[data-surface="emboss"] .scope-switch-3 button + button,
+[data-surface="emboss"] .scope-switch button + button,
+[data-surface="emboss"] .seg button + button {
+  border-left-color: transparent;
+}
+
+[data-surface="emboss"] .scope-switch-4 button.active,
+[data-surface="emboss"] .scope-switch-3 button.active,
+[data-surface="emboss"] .scope-switch button.active,
+[data-surface="emboss"] .seg button.active {
+  background: var(--em-btn);
+  color: var(--ink);
+  border-color: var(--em-border);
+  box-shadow:
+    2px 2.5px 5px var(--em-lo),
+    -1.5px -1.5px 4px var(--em-hi),
+    inset 1px 1px 0 var(--em-hi);
+  font-weight: 700;
+}
+
+/* 6. Nút bấm, Chip, Tag, Ô tập nổi mềm — nhấn vào là LÚN CHÌM thật tay! */
+[data-surface="emboss"] .icon-btn:not(.undo-ready),
+[data-surface="emboss"] .btn:not(.btn-primary):not(.btn-danger):not(.is-open):not(.has-active),
+[data-surface="emboss"] .chip:not(.active),
+[data-surface="emboss"] .ck-btn:not(.active),
+[data-surface="emboss"] .preset-chip,
+[data-surface="emboss"] .check-inline,
+[data-surface="emboss"] .boxset-hint,
+[data-surface="emboss"] .vol-compact-cell:not(.is-boxset-cell):not(.is-limited-cell),
+[data-surface="emboss"] .vol-card:not(.is-boxset-card):not(.is-limited-card),
+[data-surface="emboss"] .date-vol-pill:not(.selected),
+[data-surface="emboss"] .date-row-item,
+[data-surface="emboss"] .books-filter-btn:not(.is-open):not(.has-active),
+[data-surface="emboss"] .books-view-btn:not(.is-open),
+[data-surface="emboss"] .view-pop,
+[data-surface="emboss"] .fab-action,
+[data-surface="emboss"] .sort-select,
+[data-surface="emboss"] .cat-mgr-row,
+[data-surface="emboss"] .cat-mgr-btn:not(.is-del),
+[data-surface="emboss"] .tag-mgr-chip,
+[data-surface="emboss"] .cat-color-btn:not(.active),
+[data-surface="emboss"] .cab-pager,
+[data-surface="emboss"] .row-pos-ctrl,
+[data-surface="emboss"] .row-pos-reset,
+[data-surface="emboss"] .bai-move-btn {
+  border-radius: 9px;
+  background: var(--em-btn);
+  border: 1px solid var(--em-border);
+  box-shadow:
+    2.5px 3px 6px var(--em-lo),
+    -2px -2px 5px var(--em-hi),
+    inset 1px 1px 0 var(--em-hi);
+}
+
+/* Chip lọc / Nút mở bộ lọc đang bật: dập chìm vào giấy + chữ nhấn sắc nét */
+[data-surface="emboss"] .chip.active,
+[data-surface="emboss"] .ck-btn.active,
+[data-surface="emboss"] .books-filter-btn.is-open,
+[data-surface="emboss"] .books-filter-btn.has-active,
+[data-surface="emboss"] .books-view-btn.is-open,
+[data-surface="emboss"] .cat-color-btn.active {
+  border-radius: 9px;
+  background: var(--em-active-bg);
+  color: var(--em-active-ink);
+  border: 1px solid var(--em-border);
+  box-shadow:
+    inset 2.5px 2.5px 5px var(--em-lo),
+    inset -2px -2px 4px var(--em-hi);
+  font-weight: 700;
+}
+
+/* Nút hành động chính (.btn-primary): con dấu đất nung / đồng nổi mềm rõ ràng */
+[data-surface="emboss"] .btn-primary {
+  border-radius: 9px;
+  background: var(--em-cta-bg);
+  color: var(--em-cta-ink);
+  border: 1px solid var(--em-cta-border);
+  box-shadow:
+    2.5px 3.5px 7px var(--em-lo-deep),
+    -1.5px -1.5px 4px var(--em-hi),
+    inset 0 1px 0 rgba(255, 255, 255, 0.28);
+  font-weight: 600;
+}
+
+[data-surface="emboss"] .btn-danger,
+[data-surface="emboss"] .cat-mgr-btn.is-del {
+  border-radius: 9px;
+  background: var(--em-btn);
+  color: var(--danger);
+  border: 1px solid rgba(182, 62, 52, 0.42);
+  box-shadow:
+    2.5px 3px 6px var(--em-lo),
+    -2px -2px 5px var(--em-hi);
+}
+
+/* Hiệu ứng xúc giác: bấm bất kỳ nút nào đều LÚN CHÌM thẳng xuống giấy (không scale giật) */
+[data-surface="emboss"] .btn:active,
+[data-surface="emboss"] .btn.is-pressed,
+[data-surface="emboss"] .icon-btn:active,
+[data-surface="emboss"] .icon-btn.is-pressed,
+[data-surface="emboss"] .chip:active,
+[data-surface="emboss"] .chip.is-pressed,
+[data-surface="emboss"] .preset-chip:active,
+[data-surface="emboss"] .preset-chip.is-pressed,
+[data-surface="emboss"] .ck-btn:active,
+[data-surface="emboss"] .ck-btn.is-pressed,
+[data-surface="emboss"] .fab-action:active,
+[data-surface="emboss"] .vol-compact-cell:active,
+[data-surface="emboss"] .vol-compact-cell.is-pressed,
+[data-surface="emboss"] .cat-mgr-btn:active {
+  transform: scale(0.985) !important;
+  filter: none !important;
+  box-shadow:
+    inset 2.5px 2.5px 5px var(--em-lo),
+    inset -2px -2px 4px var(--em-hi) !important;
+}
+
+[data-surface="emboss"] .btn-primary:active,
+[data-surface="emboss"] .btn-primary.is-pressed {
+  transform: scale(0.98) !important;
+  filter: brightness(0.94) !important;
+  box-shadow: inset 2px 2.5px 6px rgba(0, 0, 0, 0.34) !important;
+}
+
+[data-surface="emboss"] .tag {
+  border-radius: 6px;
+  background: var(--em-well);
+  border: 1px solid var(--em-border);
+  box-shadow:
+    inset 1px 1px 2.5px var(--em-lo),
+    inset -1px -1px 2px var(--em-hi);
+}
+
+[data-surface="emboss"] .status-cycle {
+  border-radius: 7px;
+  box-shadow:
+    2px 2.5px 5px var(--em-lo),
+    -1.5px -1.5px 4px var(--em-hi);
+}
+
+/* Ô tìm kiếm & Ô nhập liệu: Khắc chìm sâu vào giấy cotton */
+[data-surface="emboss"] .search-input,
+[data-surface="emboss"] .search-wrap .search-input,
+[data-surface="emboss"] .field input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),
+[data-surface="emboss"] .field select,
+[data-surface="emboss"] .field textarea,
+[data-surface="emboss"] .bulk-textarea,
+[data-surface="emboss"] .app-dialog-input {
+  border-radius: 10px;
+  background: var(--em-well);
+  border: 1px solid var(--em-border);
+  box-shadow:
+    inset 2.5px 3px 6px var(--em-lo),
+    inset -2px -2px 5px var(--em-hi);
+}
+
+[data-surface="emboss"] .search-input:focus,
+[data-surface="emboss"] .search-wrap .search-input:focus,
+[data-surface="emboss"] .field input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):focus,
+[data-surface="emboss"] .field select:focus,
+[data-surface="emboss"] .field textarea:focus,
+[data-surface="emboss"] .bulk-textarea:focus,
+[data-surface="emboss"] .app-dialog-input:focus {
+  border-color: var(--em-accent-dot);
+  box-shadow:
+    inset 2.5px 3px 6px var(--em-lo),
+    inset -2px -2px 5px var(--em-hi),
+    0 0 0 1.5px var(--em-accent-dot);
+}
+
+/* Nút FAB (+): Vuông bo mềm kiểu con dấu ép nổi có lòng dấu ấn nhẹ */
+[data-surface="emboss"] .fab-main {
+  width: 50px;
+  height: 50px;
+  border-radius: 14px;
+  background: var(--em-cta-bg);
+  color: var(--em-cta-ink);
+  border: 1.5px solid var(--em-cta-border);
+  box-shadow:
+    4px 5px 12px var(--em-lo-deep),
+    -2px -2px 6px var(--em-hi),
+    inset 0 1px 0 rgba(255, 255, 255, 0.30);
+}
+
+[data-surface="emboss"] .fab-main:active {
+  transform: scale(0.95) !important;
+  box-shadow: inset 3px 3px 7px rgba(0, 0, 0, 0.35) !important;
+}
+
+[data-surface="emboss"] .view-pop {
+  border-radius: 11px;
+  box-shadow:
+    5px 7px 18px var(--em-lo-deep),
+    -2px -2px 6px var(--em-hi),
+    inset 1px 1px 0 var(--em-hi);
+}
+
+[data-surface="emboss"] .view-pop button.active {
+  background: var(--em-active-bg);
+  color: var(--em-active-ink);
+  box-shadow:
+    inset 2px 2px 4px var(--em-lo),
+    inset -1.5px -1.5px 3px var(--em-hi);
+}
+
+/* 7. CHẾ ĐỘ LƯỚI — KHUNG TRANH GIẤY PASSE-PARTOUT 5PX ÉP NỔI ÔM ẢNH BÌA */
+[data-surface="emboss"] .book-grid {
+  gap: 15px 12px;
+  padding: 4px 5px 8px 4px;
+}
+
+[data-surface="emboss"] .book-cover {
+  padding: 5px;
+  border-radius: 11px;
+  background: var(--em-card);
+  border: 1px solid var(--em-border);
+  box-shadow:
+    4px 5px 11px var(--em-lo),
+    -3px -3px 7px var(--em-hi),
+    inset 1px 1px 0 var(--em-hi);
+}
+
+[data-surface="emboss"] .book-cover img,
+[data-surface="emboss"] .book-cover .typo-cover {
+  border-radius: 6px;
+}
+
+[data-surface="emboss"] .book-cover::before {
+  inset: 5px;
+  border-radius: 6px;
+  background: linear-gradient(
+    90deg,
+    rgba(0, 0, 0, 0.22) 0px,
+    rgba(0, 0, 0, 0.07) 3px,
+    rgba(255, 255, 255, 0.18) 5px,
+    rgba(0, 0, 0, 0.09) 7px,
+    transparent 12px
+  );
+  box-shadow:
+    inset 1px 1px 3px rgba(0, 0, 0, 0.22),
+    inset -1px -1px 0 rgba(255, 255, 255, 0.18);
+}
+
+[data-surface="emboss"] .book-cover::after {
+  inset: 5px;
+  border-radius: 6px;
+}
+
+[data-surface="emboss"] .book-info {
+  padding-top: 8px;
+}
+
+[data-surface="emboss"] .book-name {
+  text-shadow: var(--em-txt-emboss);
+}
+
+/* Tem số tập & Con dấu FULL kiểu tem giấy dập nổi mềm nằm gọn bên trong khung passe-partout */
+[data-surface="emboss"] .cover-badge {
+  bottom: 9px;
+  right: 9px;
+  border-radius: 6px;
+  background: var(--em-frame-bg);
+  color: var(--ink);
+  border: 1px solid var(--em-border);
+  box-shadow:
+    1.5px 2px 5px rgba(0, 0, 0, 0.28),
+    inset 1px 1px 0 var(--em-hi);
+}
+
+[data-surface="emboss"] .hanko-full,
+[data-surface="emboss"] .hanko-inline {
+  border-radius: 6px;
+  background: var(--em-cta-bg);
+  color: var(--em-cta-ink);
+  border: 1px solid var(--em-cta-border);
+  box-shadow:
+    1.5px 2px 5px rgba(0, 0, 0, 0.30),
+    inset 0 1px 0 rgba(255, 255, 255, 0.28);
+}
+
+[data-surface="emboss"] .hanko-full {
+  top: 9px;
+  left: 9px;
+}
+
+/* Thẻ tập bên trong mục */
+[data-surface="emboss"] .vol-card:not(.is-boxset-card):not(.is-limited-card) {
+  border-radius: 11px;
+  padding: 4px;
+  background: var(--em-card);
+  box-shadow:
+    3px 4px 8px var(--em-lo),
+    -2px -2px 6px var(--em-hi);
+}
+
+[data-surface="emboss"] .vol-card:not(.is-boxset-card):not(.is-limited-card) .vol-card-media {
+  border-radius: 7px;
+  border-bottom: none;
+  box-shadow: inset 1px 1px 3px rgba(0, 0, 0, 0.20);
+}
+
+/* 8. CHẾ ĐỘ DÒNG — KHUNG ẢNH ÉP GIẤY 5PX (PHOTO-MOUNTED LETTERPRESS CARD) */
+[data-surface="emboss"] .book-list,
+[data-surface="emboss"] .merch-list,
+[data-surface="emboss"] .news-list,
+[data-surface="emboss"] .drill-list {
+  gap: 12px;
+  padding: 4px 5px 8px 4px;
+}
+
+[data-surface="emboss"] .book-row.has-bg-cover,
+[data-surface="emboss"] .gift-group-card.has-bg-cover,
+[data-surface="emboss"] .drill-item.has-bg-cover {
+  border-radius: 13px;
+  padding: 17px 17px;
+  background: var(--em-card);
+  border: 1px solid var(--em-border);
+  box-shadow:
+    4px 5px 11px var(--em-lo),
+    -3px -3px 7px var(--em-hi),
+    inset 1px 1px 0 var(--em-hi);
+}
+
+[data-surface="emboss"] .book-row.has-bg-cover::after,
+[data-surface="emboss"] .gift-group-card.has-bg-cover::after,
+[data-surface="emboss"] .drill-item.has-bg-cover::after {
+  display: none;
+}
+
+/* Ảnh nền lùi vào 5px lộ viền khung giấy dập nổi xung quanh! */
+[data-surface="emboss"] .has-bg-cover .row-bg-cover {
+  inset: 5px;
+  border-radius: 8px;
+  box-shadow:
+    inset 1.5px 1.5px 4px rgba(0, 0, 0, 0.34),
+    0 1px 0 var(--em-hi);
+}
+
+[data-surface="emboss"] .has-bg-cover .row-bg-cover img {
+  filter: blur(0.45px);
+  transform: scale(1.02);
+}
+
+/* 9. CHẾ ĐỘ KỆ SÁCH — HỐC KỆ KIẾN TRÚC DẬP CHÌM DỊU MẮT + VÁN GỖ LÌ ÉP NỔI */
+[data-surface="emboss"] .shelf-section-title {
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--em-groove-dark);
+  box-shadow: 0 1px 0 var(--em-groove-light);
+  text-shadow: var(--em-txt-emboss);
+}
+
+[data-surface="emboss"] .shelf-bay-meta.is-floating {
+  padding: 8px 9px 4px;
+}
+
+[data-surface="emboss"] .shelf-bay-meta.is-floating span:first-child {
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: var(--em-card);
+  border: 1px solid var(--em-border);
+  box-shadow:
+    1.5px 2px 4px var(--em-lo),
+    -1px -1px 3px var(--em-hi);
+  font-size: 10px;
+}
+
+[data-surface="emboss"] .shelf-plank {
+  height: 13px;
+  border-radius: 5px;
+  background: var(--em-plank);
+  border: 1px solid var(--em-border);
+  box-shadow:
+    0 4px 10px var(--em-lo),
+    inset 0 1.5px 0 var(--em-hi),
+    inset 0 -1px 0 var(--em-groove-dark);
+}
+
+[data-surface="emboss"] .shelf-spine-main {
+  border-radius: 6px 6px 2px 2px;
+  border: 1px solid var(--em-border);
+  border-bottom: none;
+  box-shadow:
+    2.5px 2px 6px var(--em-lo-deep),
+    -1px 0 2px var(--em-hi);
+}
+
+[data-surface="emboss"] .shelf-spine-main::after {
+  background: linear-gradient(
+    90deg,
+    rgba(255, 252, 242, 0.14) 0%,
+    rgba(0, 0, 0, 0.06) 14%,
+    transparent 34%,
+    transparent 70%,
+    rgba(0, 0, 0, 0.16) 100%
+  );
+  box-shadow: none;
+}
+
+[data-surface="emboss"] .sp-top-cap {
+  background: var(--em-card);
+  color: var(--ink);
+  border-bottom: 1px solid var(--em-groove-dark);
+  box-shadow: inset 0 1px 0 var(--em-hi);
+}
+
+[data-surface="emboss"] .sp-vol-box {
+  border-radius: 6px;
+  background: var(--em-frame-bg);
+  color: var(--ink);
+  border: 1px solid var(--em-border);
+  box-shadow:
+    1.5px 2px 4px rgba(0, 0, 0, 0.28),
+    inset 1px 1px 0 var(--em-hi);
+}
+
+/* 10. TỦ KÍNH 3D — HỘP BÌA / GỖ ÉP NỔI MỀM + SÀN BÓNG GƯƠNG PHẢN QUANG */
+[data-surface="emboss"] .cabinet-frame {
+  border-radius: 14px;
+  background: var(--em-cab-frame);
+  border: 1px solid var(--em-border);
+  box-shadow:
+    5px 6px 15px var(--em-lo-deep),
+    -3px -3px 8px var(--em-hi),
+    inset 1px 1px 0 var(--em-hi);
+}
+
+[data-surface="emboss"] .cabinet-stage {
+  border-radius: 9px;
+  border: 1px solid var(--em-groove-dark);
+  box-shadow:
+    inset 3px 4px 10px var(--em-lo-deep),
+    inset -2px -2px 6px var(--em-hi);
+}
+
+[data-surface="emboss"] .cabinet-item {
+  border-radius: 10px;
+}
+
+[data-surface="emboss"] .cabinet-selected-line:not(.is-hidden) {
+  padding: 6px 11px;
+  border-radius: 8px;
+  background: var(--em-well);
+  border: 1px solid var(--em-border);
+  box-shadow:
+    inset 2px 2px 5px var(--em-lo),
+    inset -1.5px -1.5px 4px var(--em-hi);
+}
+
+/* 11. THANH HẠN MỨC 3 MÀU (XANH LÁ · VÀNG · ĐỎ) MỰC IN LÌ TRÊN RÃNH DẬP CHÌM & BIỂU ĐỒ */
+[data-surface="emboss"] .budget-stage-track {
+  border-radius: 12px;
+  background: var(--em-well);
+  border: 1px solid var(--em-border);
+  box-shadow:
+    inset 3px 3.5px 8px var(--em-lo-deep),
+    inset -2px -2px 6px var(--em-hi);
+}
+
+[data-surface="emboss"] .budget-stage-track::after,
+[data-surface="emboss"] .bar-track::after {
+  display: none;
+}
+
+[data-surface="emboss"] .budget-stage-fill {
+  border-radius: 10px 4px 4px 10px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.14) 0%, rgba(0, 0, 0, 0.06) 100%), var(--em-bar-green);
+  opacity: 0.72;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    inset -2.5px 0 0 rgba(0, 0, 0, 0.18),
+    2px 0 6px var(--em-lo);
+}
+
+[data-surface="emboss"] .budget-stage-fill.warn {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.14) 0%, rgba(0, 0, 0, 0.06) 100%), var(--em-bar-warn);
+  opacity: 0.76;
+}
+
+[data-surface="emboss"] .budget-stage-fill.over {
+  border-radius: 10px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.12) 0%, rgba(0, 0, 0, 0.08) 100%), var(--em-bar-over);
+  opacity: 0.76;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22);
+}
+
+[data-surface="emboss"] .bar-track {
+  height: 13px;
+  border-radius: 7px;
+  background: var(--em-well);
+  border: 1px solid var(--em-border);
+  box-shadow:
+    inset 2px 2.5px 5px var(--em-lo-deep),
+    inset -1.5px -1.5px 3px var(--em-hi);
+}
+
+[data-surface="emboss"] .bar-fill {
+  border-radius: 6px;
+  background: var(--em-cta-bg);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.26),
+    1.5px 0 4px var(--em-lo);
+}
+
+/* 12. Modal, Dialog, Toast & Khoảng đệm chống cắt bóng mềm 4 phía */
+[data-surface="emboss"] .modal {
+  background: var(--em-page);
+  border-radius: 16px 16px 0 0;
+  border-top: 1px solid var(--em-hi);
+  box-shadow: 0 -10px 30px var(--em-lo-deep);
+}
+
+@media (min-width: 640px) {
+  [data-surface="emboss"] .modal {
+    border-radius: 14px;
+    border: 1px solid var(--em-border);
+    box-shadow:
+      8px 10px 26px var(--em-lo-deep),
+      -3px -3px 10px var(--em-hi);
+  }
+}
+
+[data-surface="emboss"] .modal-head {
+  background: var(--em-card);
+  border-bottom: 1px solid var(--em-groove-dark);
+  box-shadow: 0 1px 0 var(--em-groove-light);
+  border-radius: 15px 15px 0 0;
+}
+
+@media (min-width: 640px) {
+  [data-surface="emboss"] .modal-head {
+    border-radius: 13px 13px 0 0;
+  }
+}
+
+[data-surface="emboss"] .app-dialog-box {
+  border-radius: 15px;
+  box-shadow:
+    8px 12px 30px var(--em-lo-deep),
+    inset 1px 1px 0 var(--em-hi);
+}
+
+[data-surface="emboss"] .toast {
+  border-radius: 10px;
+  box-shadow: 4px 6px 18px var(--em-lo-deep);
+}
+
+[data-surface="emboss"] .group-switch-stage {
+  padding-bottom: 5px;
+  padding-left: 3px;
+  padding-right: 4px;
+}
+
+[data-surface="emboss"] .chip-row {
+  padding: 4px 5px 8px 4px;
+}
+
+[data-surface="emboss"] .kpi-grid,
+[data-surface="emboss"] .gift-kpi-row,
+[data-surface="emboss"] .phys-grid,
+[data-surface="emboss"] .vol-card-grid,
+[data-surface="emboss"] .vol-compact-grid,
+[data-surface="emboss"] .preset-chips,
+[data-surface="emboss"] .ck-row,
+[data-surface="emboss"] .cat-color-row {
+  padding: 3px 5px 6px 3px;
+}
+
+[data-surface="emboss"] .qc-batch-list,
+[data-surface="emboss"] .date-row-list,
+[data-surface="emboss"] .date-pick-grid {
+  padding: 4px 6px 8px 4px;
+}
+
+
+
+/* 13. Hoàn thiện chi tiết Dập nổi: cài đặt, cắt ảnh, AI Chat, thiếu tập, ảnh thu nhỏ & hover PC */
+[data-surface="emboss"] .surface-col {
+  border-radius: 11px;
+  background: var(--em-well);
+  border: 1px solid var(--em-border);
+  box-shadow:
+    inset 2px 2.5px 6px var(--em-lo),
+    inset -2px -2px 5px var(--em-hi);
+}
+
+[data-surface="emboss"] .surface-col-head {
+  padding-bottom: 5px;
+  border-bottom: 1px solid var(--em-groove-dark);
+  box-shadow: 0 1px 0 var(--em-groove-light);
+  text-shadow: var(--em-txt-emboss);
+}
+
+[data-surface="emboss"] .crumb-bar,
+[data-surface="emboss"] .filter-panel-foot,
+[data-surface="emboss"] .filter-panel-opt-row {
+  border-color: var(--em-groove-dark);
+}
+
+[data-surface="emboss"] .crumb-bar {
+  box-shadow: 0 1px 0 var(--em-groove-light);
+}
+
+[data-surface="emboss"] .sec-pop-sep {
+  background: var(--em-groove-dark);
+  box-shadow: 0 1px 0 var(--em-groove-light);
+}
+
+[data-surface="emboss"] .crop-modal {
+  border-radius: 14px;
+  background: var(--em-page);
+  border: 1px solid var(--em-border);
+  box-shadow: 8px 10px 28px var(--em-lo-deep);
+}
+
+[data-surface="emboss"] .crop-controls {
+  background: var(--em-page);
+  border-top: 1px solid var(--em-groove-dark);
+  box-shadow: inset 0 1px 0 var(--em-groove-light);
+}
+
+[data-surface="emboss"] .missing-strip {
+  border-radius: 10px;
+  background: var(--em-well);
+  border: 1px solid var(--em-border);
+  border-left: 3.5px solid var(--amber);
+  box-shadow:
+    inset 2px 2.5px 6px var(--em-lo),
+    inset -2px -2px 5px var(--em-hi);
+}
+
+[data-surface="emboss"] .missing-chip {
+  border-radius: 7px;
+  background: var(--em-btn);
+  border: 1px solid var(--em-border);
+  box-shadow:
+    2px 2.5px 5px var(--em-lo),
+    -1.5px -1.5px 4px var(--em-hi);
+}
+
+[data-surface="emboss"] .missing-chip:active,
+[data-surface="emboss"] .missing-chip.is-pressed {
+  transform: scale(0.98) !important;
+  filter: none !important;
+  box-shadow:
+    inset 2px 2px 4px var(--em-lo),
+    inset -1.5px -1.5px 3px var(--em-hi) !important;
+}
+
+[data-surface="emboss"] .qc-status-box {
+  border-radius: 10px;
+  background: var(--em-well);
+  border: 1px solid var(--em-border);
+  border-left: 3.5px solid var(--em-accent-dot);
+  box-shadow:
+    inset 2px 2px 5px var(--em-lo),
+    inset -1.5px -1.5px 4px var(--em-hi);
+}
+
+[data-surface="emboss"] .qc-status-box.ok {
+  border-left-color: var(--forest);
+}
+
+[data-surface="emboss"] .qc-status-box.err {
+  border-left-color: var(--danger);
+}
+
+[data-surface="emboss"] .ai-prompt-pre {
+  border-radius: 9px;
+  background: var(--em-well);
+  border: 1px solid var(--em-border);
+  box-shadow:
+    inset 2px 2.5px 6px var(--em-lo),
+    inset -2px -2px 5px var(--em-hi);
+}
+
+[data-surface="emboss"] .qc-mini-in {
+  border-radius: 7px !important;
+  background: var(--em-well) !important;
+  border: 1px solid var(--em-border) !important;
+  box-shadow: inset 1.5px 2px 4px var(--em-lo) !important;
+}
+
+[data-surface="emboss"] .pin-cov-item {
+  border-radius: 10px;
+  border: 1px solid transparent;
+}
+
+[data-surface="emboss"] .pin-cov-item.active {
+  background: var(--em-active-bg);
+  border-color: var(--em-accent-dot);
+  box-shadow:
+    inset 2px 2px 5px var(--em-lo),
+    inset -1.5px -1.5px 4px var(--em-hi);
+}
+
+[data-surface="emboss"] .pin-cov-box,
+[data-surface="emboss"] .cover-preview,
+[data-surface="emboss"] .merch-preview,
+[data-surface="emboss"] .merch-thumb,
+[data-surface="emboss"] .sec-thumb,
+[data-surface="emboss"] .news-thumb,
+[data-surface="emboss"] .ambient-cover {
+  padding: 3px;
+  border-radius: 9px;
+  background: var(--em-card);
+  border: 1px solid var(--em-border);
+  box-shadow:
+    2.5px 3.5px 7px var(--em-lo),
+    -2px -2px 5px var(--em-hi),
+    inset 1px 1px 0 var(--em-hi);
+}
+
+[data-surface="emboss"] .pin-cov-box img,
+[data-surface="emboss"] .cover-preview img,
+[data-surface="emboss"] .merch-preview img,
+[data-surface="emboss"] .merch-thumb img,
+[data-surface="emboss"] .sec-thumb img,
+[data-surface="emboss"] .ambient-cover img {
+  border-radius: 6px;
+}
+
+[data-surface="emboss"] .row-pos-editor {
+  border-radius: 11px;
+  background: var(--em-well);
+  border: 1px solid var(--em-border);
+  box-shadow:
+    inset 2px 2.5px 6px var(--em-lo),
+    inset -2px -2px 5px var(--em-hi);
+}
+
+[data-surface="emboss"] .row-pos-preview {
+  border-radius: 9px;
+  border: 1px solid var(--em-border);
+  box-shadow: 2.5px 3px 7px var(--em-lo);
+}
+
+[data-surface="emboss"] .bai-item {
+  border-radius: 10px;
+  padding: 3px;
+  background: var(--em-card);
+  border: 1px solid var(--em-border);
+  box-shadow:
+    2.5px 3.5px 7px var(--em-lo),
+    -2px -2px 5px var(--em-hi);
+}
+
+[data-surface="emboss"] .bai-thumb-wrap {
+  border-radius: 7px;
+}
+
+[data-surface="emboss"] .bai-tag-row {
+  background: transparent;
+  border-top: none;
+  padding-top: 4px;
+}
+
+[data-surface="emboss"] .icon-btn.undo-ready {
+  border-radius: 9px;
+  background: var(--em-cta-bg);
+  color: var(--em-cta-ink);
+  border-color: var(--em-cta-border);
+  box-shadow:
+    2.5px 3px 6px var(--em-lo-deep),
+    -1.5px -1.5px 4px var(--em-hi);
+}
+
+[data-surface="emboss"] .progress-track {
+  height: 10px;
+  border-radius: 99px;
+  background: var(--em-well);
+  border: 1px solid var(--em-border);
+  box-shadow:
+    inset 2px 2px 5px var(--em-lo-deep),
+    inset -1.5px -1.5px 3px var(--em-hi);
+}
+
+[data-surface="emboss"] .progress-fill {
+  border-radius: 99px;
+  background: var(--em-cta-bg);
+}
+
+[data-surface="emboss"] .cabinet-handle {
+  width: 4.5px;
+  border-radius: 99px;
+  background: var(--em-cta-bg);
+  box-shadow: 1px 1.5px 4px var(--em-lo-deep);
+}
+
+[data-theme="dark"][data-surface="emboss"] .cabinet-item.is-front,
+[data-theme="midnight"][data-surface="emboss"] .cabinet-item.is-front {
+  border-color: var(--em-border);
+  box-shadow: 0 10px 22px rgba(0, 0, 0, 0.56);
+}
+
+[data-theme="dark"][data-surface="emboss"] .cabinet-item.is-selected,
+[data-theme="midnight"][data-surface="emboss"] .cabinet-item.is-selected {
+  border-color: var(--em-accent-dot);
+  box-shadow: 0 12px 26px rgba(0, 0, 0, 0.64), 0 0 0 1.5px var(--em-accent-dot);
+}
+
+[data-surface="emboss"] .toast-undo-btn {
+  border-radius: 7px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  [data-surface="emboss"] .book-card:hover .book-cover {
+    border-color: var(--em-accent-dot);
+    box-shadow:
+      5px 7px 14px var(--em-lo-deep),
+      -3px -3px 8px var(--em-hi),
+      inset 1px 1px 0 var(--em-hi);
+    transform: translateY(-2px);
+  }
+  [data-surface="emboss"] .book-row:hover,
+  [data-surface="emboss"] .gift-group-card:hover,
+  [data-surface="emboss"] .section-card:hover,
+  [data-surface="emboss"] .vol-card:hover,
+  [data-surface="emboss"] .vol-compact-cell:hover,
+  [data-surface="emboss"] .merch-card:hover {
+    border-color: var(--em-border);
+    box-shadow:
+      5px 6px 13px var(--em-lo-deep),
+      -3px -3px 8px var(--em-hi),
+      inset 1px 1px 0 var(--em-hi);
+    transform: translateY(-1px);
+  }
+  [data-surface="emboss"] .bar-row.is-clickable:hover {
+    background: var(--em-well);
+    box-shadow:
+      inset 1.5px 1.5px 4px var(--em-lo),
+      inset -1px -1px 3px var(--em-hi);
+  }
+}
+
