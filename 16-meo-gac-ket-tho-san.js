@@ -2071,8 +2071,8 @@ function ensureBudgetCatLoop() {
           } else {
             ctx.fillStyle = pal.body;
             ctx.fill();
-            if (isLotrSurface() && typeof drawNoriLotrArmSleeve === "function") {
-              drawNoriLotrArmSleeve(ctx, budgetLotrChar, outlineCol, 0, p.rh * 0.22, 0, p.rw * 0.96, p.rh * 0.72, budgetCat.clock);
+            if (isLotrSurface() && typeof fillNoriLotrClippedSleeve === "function") {
+              fillNoriLotrClippedSleeve(ctx, budgetLotrChar, p.rw, p.rh, "y");
             }
           }
           ctx.restore();
@@ -2310,8 +2310,8 @@ function ensureBudgetCatLoop() {
             } else {
               ctx.fillStyle = pal.body;
               ctx.fill();
-              if (isLotrSurface() && typeof drawNoriLotrArmSleeve === "function") {
-                drawNoriLotrArmSleeve(ctx, budgetLotrChar, outlineCol, 0, 0.8 * blend, 0, 2.0 * blend, 3.2 * blend, budgetCat.clock);
+              if (isLotrSurface() && typeof fillNoriLotrClippedSleeve === "function") {
+                fillNoriLotrClippedSleeve(ctx, budgetLotrChar, 2.2 * blend, 4.4 * blend, "y");
               }
             }
             ctx.restore();
@@ -2426,8 +2426,8 @@ function ensureBudgetCatLoop() {
               } else {
                 ctx.fillStyle = pal.body;
                 ctx.fill();
-                if (isLotrSurface() && typeof drawNoriLotrArmSleeve === "function") {
-                  drawNoriLotrArmSleeve(ctx, budgetLotrChar, outlineCol, 0, rh * 0.18, 0, rw * 0.96, rh * 0.7, budgetCat.clock);
+                if (isLotrSurface() && typeof fillNoriLotrClippedSleeve === "function") {
+                  fillNoriLotrClippedSleeve(ctx, budgetLotrChar, rw, rh, "y");
                 }
               }
               ctx.restore();
@@ -3077,15 +3077,15 @@ function ensureHunterCatLoop() {
         chiikawaLookY: isPet || isCeleb || (isCkHunt && isTapYawn) ? 0 : (isCkNightDoze ? 0.42 : 0.34),
         skipHat: isPet,
         skipVisor: isPet,
-        showSaber: isCeleb || (isLotrSurface() && !isPet && !isTired),
-        saberSide: (isLotrSurface() && getLotrCharForSlot("hunter") === "mordorMage" && !isCeleb) ? 1 : -1,
-        saberSwing: isCeleb ? Math.sin(hunterCat.timer * 18) * 0.32 : (isLotrSurface() ? Math.sin(hunterCat.clock * 4) * 0.08 : 0),
+        showSaber: isCeleb,
+        saberSide: -1,
+        saberSwing: Math.sin(hunterCat.timer * 18) * 0.32,
         squash: isPet ? -0.1 + Math.sin(hunterCat.clock * 3.0) * 0.022 : isTired ? (isCkHunt ? Math.sin(hunterCat.clock * 3.2) * 0.018 : yawnOpen * 0.08) : isCkNightDoze ? 0 : (isCkHunt ? (isCeleb ? Math.cos(hunterCat.timer * 21) * 0.06 : -Math.abs(Math.sin(tapCycle * 0.5)) * 0.032) : 0),
         earDroop: isPet ? 0.22 : isTired ? (isCkHunt ? 0.08 : 0.28 + yawnOpen * 0.22) : 0,
         tilt: isPet ? Math.sin(hunterCat.clock * 6.8) * 0.055 : isTired ? (isCkHunt ? Math.sin(hunterCat.clock * 2.8) * 0.045 : -0.05 * yawnOpen) : isCkNightDoze ? (0.088 + Math.sin(hunterCat.clock * 2.2) * 0.024) : (isCkHunt ? (isCeleb ? Math.sin(hunterCat.timer * 10.5) * 0.12 : 0.065 + Math.sin(tapCycle * 0.5) * 0.016) : 0),
         showShadow: false,
         extraPass: (mode, pal, outlineCol, rx, ry) => {
-          const applyShape = () => {
+          const applyShape = (rw0, rh0) => {
             if (mode === "outline") {
               ctx.fillStyle = outlineCol;
               ctx.strokeStyle = outlineCol;
@@ -3095,32 +3095,33 @@ function ensureHunterCatLoop() {
             } else {
               ctx.fillStyle = pal.body;
               ctx.fill();
-              if (isLotrSurface() && typeof drawNoriLotrArmSleeve === "function") {
-                drawNoriLotrArmSleeve(ctx, getLotrCharForSlot("hunter"), outlineCol, 0, 0.7, 0, 2.0, 3.0, hunterCat.clock);
+              if (isLotrSurface() && typeof fillNoriLotrClippedSleeve === "function") {
+                fillNoriLotrClippedSleeve(ctx, getLotrCharForSlot("hunter"), rw0, rh0, "y");
               }
             }
           };
 
           if (isCeleb) {
-            // Giơ 2 tay ăn mừng vui vẻ (không hiện chữ)
+            // Giơ tay ăn mừng (nếu tay trái đang cầm gậy/vũ khí LOTR thì chỉ giơ tay phải -> đúng 2 tay!)
             const wave = Math.sin(hunterCat.timer * 18) * 0.25;
-            [-1, 1].forEach((side) => {
+            const celebSides = isLotrSurface() ? [1] : [-1, 1];
+            celebSides.forEach((side) => {
               ctx.save();
               ctx.translate(side * (rx * 0.88), -ry * 1.15);
               ctx.rotate(side * (0.65 + wave));
               ctx.beginPath();
               ctx.ellipse(0, 0, 2.3, 4.4, 0, 0, Math.PI * 2);
-              applyShape();
+              applyShape(2.3, 4.4);
               ctx.restore();
             });
           } else {
-            // Vẫn vỗ phím đánh máy liên tục về phía laptop (kể cả khi đang ngáp buồn ngủ!)
+            // Vẫn vỗ phím đánh máy liên tục về phía bàn (2 tay thật, tay áo liền vai!)
             ctx.save();
             ctx.translate(rx * 0.86, -ry * 0.72 + leftSlap * 2.2);
             ctx.rotate(1.15 - leftSlap * 0.32);
             ctx.beginPath();
             ctx.ellipse(0, 0, 2.1, 4.0, 0, 0, Math.PI * 2);
-            applyShape();
+            applyShape(2.1, 4.0);
             ctx.restore();
 
             ctx.save();
@@ -3128,7 +3129,7 @@ function ensureHunterCatLoop() {
             ctx.rotate(1.22 - rightSlap * 0.32);
             ctx.beginPath();
             ctx.ellipse(0, 0, 2.1, 4.0, 0, 0, Math.PI * 2);
-            applyShape();
+            applyShape(2.1, 4.0);
             ctx.restore();
           }
         },
@@ -3248,7 +3249,7 @@ function ensureHunterCatLoop() {
       } else if (isWizardSurface()) {
         drawWizardSpellDesk(ctx, lx, ly, hunterCat.clock, leftSlap, rightSlap, isCeleb);
       } else if (isLotrSurface()) {
-        drawLotrPalantirDesk(ctx, lx, ly, hunterCat.clock, leftSlap, rightSlap, isCeleb, getLotrCharForSlot("hunter"));
+        drawLotrPalantirDesk(ctx, lx, ly, hunterCat.clock, leftSlap, rightSlap, isCeleb, getLotrCharForSlot("hunter"), !isCeleb);
       } else if (isChiikawaSurface()) {
         drawChiikawaDesk(ctx, lx, ly, hunterCat.clock, leftSlap, rightSlap, isCeleb);
       } else {
@@ -3384,7 +3385,8 @@ function startModalCelebrateCat() {
       saberSwing: Math.sin(clock * 14) * 0.30,
       extraPass: (mode, pal, outlineCol, rx, ry) => {
         const wave = Math.sin(clock * 15) * 0.28;
-        [-1, 1].forEach((side) => {
+        const modalSides = isLotrSurface() ? [1] : [-1, 1];
+        modalSides.forEach((side) => {
           ctx.save();
           ctx.translate(side * (rx * 0.88), -ry * 1.15);
           ctx.rotate(side * (0.68 + wave));
@@ -3399,8 +3401,8 @@ function startModalCelebrateCat() {
           } else {
             ctx.fillStyle = pal.body;
             ctx.fill();
-            if (isLotrSurface() && typeof drawNoriLotrArmSleeve === "function") {
-              drawNoriLotrArmSleeve(ctx, getLotrCharForSlot("modal"), outlineCol, 0, 0.8, 0, 2.1, 3.2, clock);
+            if (isLotrSurface() && typeof fillNoriLotrClippedSleeve === "function") {
+              fillNoriLotrClippedSleeve(ctx, getLotrCharForSlot("modal"), 2.3, 4.4, "y");
             }
           }
           ctx.restore();

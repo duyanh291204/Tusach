@@ -1239,14 +1239,19 @@ function paintNoriUnifiedSilhouette(ctx, geom, mode, pal, outlineCol) {
     });
   }
 
-  // 3. Tay giơ lên khi tung tim / hóng hớt / vui vẻ
+  // 3. Tay giơ lên khi tung tim / hóng hớt / vui vẻ (tự bọc tay áo LOTR liền khối bằng clip!)
   if (showArms) {
+    const _ltArmRole = mode === "fill" && typeof isLotrSurface === "function" && isLotrSurface() && typeof fillNoriLotrWaveArmSleeve === "function"
+      ? (geom.lotrChar || (typeof getLotrCharForSlot === "function" ? getLotrCharForSlot("main") : null))
+      : null;
+
     ctx.beginPath();
     ctx.moveTo(-rx * 0.76, -ry * 0.46);
     ctx.quadraticCurveTo(-rx * 1.24, -ry * 0.84 + armWave, -rx * 1.0, -ry * 1.12 + armWave);
     ctx.quadraticCurveTo(-rx * 0.8, -ry * 0.96 + armWave, -rx * 0.66, -ry * 0.6);
     ctx.closePath();
     drawShape();
+    if (_ltArmRole) fillNoriLotrWaveArmSleeve(ctx, _ltArmRole, rx, ry, armWave, -1);
 
     ctx.beginPath();
     ctx.moveTo(rx * 0.76, -ry * 0.46);
@@ -1254,6 +1259,7 @@ function paintNoriUnifiedSilhouette(ctx, geom, mode, pal, outlineCol) {
     ctx.quadraticCurveTo(rx * 0.8, -ry * 0.96 - armWave, rx * 0.66, -ry * 0.6);
     ctx.closePath();
     drawShape();
+    if (_ltArmRole) fillNoriLotrWaveArmSleeve(ctx, _ltArmRole, rx, ry, armWave, 1);
   }
 
   // 4. Thân bánh bao mochi chính
@@ -1638,10 +1644,6 @@ function drawNoriScene() {
       isAlert: nori.expr === "gasp" || nori.expr === "sparkle" || nori.expr === "pout",
     };
     drawNoriLotrCloak(ctx, rx, ry, faceShift, outlineCol, nori.clock, false, _ltCloakRole, _ltCloakRig);
-    if (showArms && typeof drawNoriLotrArmSleeve === "function") {
-      drawNoriLotrArmSleeve(ctx, _ltCloakRole, outlineCol, -rx * 0.90, -ry * 0.72 + armWave * 0.5, -0.58, 2.2, 3.8, nori.clock);
-      drawNoriLotrArmSleeve(ctx, _ltCloakRole, outlineCol, rx * 0.90, -ry * 0.72 - armWave * 0.5, 0.58, 2.2, 3.8, nori.clock);
-    }
     if (typeof drawNoriLotrFaceFraming === "function") {
       drawNoriLotrFaceFraming(ctx, _ltCloakRole, rx, ry, outlineCol, nori.clock, _ltCloakRig);
     }
@@ -2185,8 +2187,8 @@ function drawNoriScene() {
     drawNoriDarthVaderHelmet(ctx, faceShift, ry, nori.clock, false);
   }
 
-  // Vũ khí đặc trưng Trung Địa trên tay mèo Nori (Sting phát sáng xanh lam · Andúril · Cung Tiên · Dao Morgul)
-  if (isLotrSurface() && nori.sleepMix < 0.55 && !nori.isPetting) {
+  // Vũ khí đặc trưng Trung Địa trên tay mèo Nori (ẩn lúc giơ cả 2 tay tung tim/vẫy vui để không bao giờ mọc 3 tay!)
+  if (isLotrSurface() && nori.sleepMix < 0.55 && !nori.isPetting && !showArms) {
     const ltSide = nori.moveMix > 0.15 ? nori.dir : (nori.faceDir < -0.15 ? -1 : 1);
     const ltSwing =
       nori.expr === "happy" || nori.expr === "love" || nori.expr === "sparkle"

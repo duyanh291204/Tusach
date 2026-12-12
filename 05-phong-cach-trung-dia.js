@@ -6225,29 +6225,38 @@ function drawNoriLotrCloak(ctx, rx, ry, faceShift, outlineCol, clock = 0, backVi
     bodyG.addColorStop(1, st.shade);
   }
 
-  // Hai vạt áo khoác / giáp ôm cong sát 2 bên sườn mèo xuống tận chân bụng
+  // Áo khoác / giáp liền vai ôm sát 2 bên sườn mèo xuống gấu, mở chữ V mềm khoe bụng trắng múp!
   ctx.fillStyle = bodyG;
   ctx.strokeStyle = role === "sauron" || role === "witchking" ? "#0A0709" : outlineCol;
-  ctx.lineWidth = 1.15;
+  ctx.lineWidth = 0.95;
 
-  // Vạt áo bên trái
+  // Vạt áo bên trái (liền ra tận mép vai ngoài để khớp 100% với tay áo!)
   ctx.beginPath();
-  ctx.moveTo(-rx * 1.15, bodyTop);
-  ctx.quadraticCurveTo(-rx * 0.55 + shift * 0.5, yNeck + 1.2, shift, yNeck + 1.6);
-  ctx.quadraticCurveTo(-rx * 0.16 + shift * 0.65, -ry * 0.22, -openHalf + shift * 0.55, 1.0);
+  ctx.moveTo(-rx * 1.16, bodyTop - 0.6);
+  ctx.quadraticCurveTo(-rx * 0.54 + shift * 0.5, yNeck + 1.0, shift + 0.4, yNeck + 1.5);
+  ctx.quadraticCurveTo(-rx * 0.18 + shift * 0.65, -ry * 0.22, -openHalf + shift * 0.55, 1.0);
   ctx.lineTo(-rx * 1.18, 1.0);
   ctx.closePath();
   ctx.fill();
-  ctx.stroke();
 
   // Vạt áo bên phải
   ctx.beginPath();
-  ctx.moveTo(rx * 1.15, bodyTop);
-  ctx.quadraticCurveTo(rx * 0.55 + shift * 0.5, yNeck + 1.2, shift, yNeck + 1.6);
-  ctx.quadraticCurveTo(rx * 0.16 + shift * 0.65, -ry * 0.22, openHalf + shift * 0.55, 1.0);
+  ctx.moveTo(rx * 1.16, bodyTop - 0.6);
+  ctx.quadraticCurveTo(rx * 0.54 + shift * 0.5, yNeck + 1.0, shift - 0.4, yNeck + 1.5);
+  ctx.quadraticCurveTo(rx * 0.18 + shift * 0.65, -ry * 0.22, openHalf + shift * 0.55, 1.0);
   ctx.lineTo(rx * 1.18, 1.0);
   ctx.closePath();
   ctx.fill();
+
+  // Nét viền cổ áo & mép vạt trong thanh mảnh (không cắt ngang vai!)
+  ctx.beginPath();
+  ctx.moveTo(-rx * 1.06, bodyTop - 0.4);
+  ctx.quadraticCurveTo(-rx * 0.54 + shift * 0.5, yNeck + 1.0, shift, yNeck + 1.5);
+  ctx.quadraticCurveTo(rx * 0.54 + shift * 0.5, yNeck + 1.0, rx * 1.06, bodyTop - 0.4);
+  ctx.moveTo(shift, yNeck + 1.5);
+  ctx.quadraticCurveTo(-rx * 0.18 + shift * 0.65, -ry * 0.22, -openHalf + shift * 0.55, 1.0);
+  ctx.moveTo(shift, yNeck + 1.5);
+  ctx.quadraticCurveTo(rx * 0.18 + shift * 0.65, -ry * 0.22, openHalf + shift * 0.55, 1.0);
   ctx.stroke();
 
   // Bóng tụ AO mềm phía trên vành cổ áo (ôm theo độ cong thân)
@@ -6443,49 +6452,79 @@ function drawNoriLotrCloak(ctx, rx, ry, faceShift, outlineCol, clock = 0, backVi
   ctx.restore();
 }
 
-// LỚP 3: TAY ÁO / CỔ TAY GIÁP CỬ ĐỘNG BỌC LÊN CÁNH TAY MÈO (chừa đầu bàn tay tròn màu lông gốc!)
-function drawNoriLotrArmSleeve(ctx, lotrChar, outlineCol, x, y, rot, rw = 2.3, rh = 4.2, clock = 0) {
+// LỚP 3: TAY ÁO LIỀN MẠCH BẰNG CLIP THEO CHÍNH ĐƯỜNG CONG CÁNH TAY MÈO!
+// - Caller đã trace path cánh tay (và tô lông pal.body), hàm này clip trực tiếp lên path đó:
+//   tô phần vải/giáp từ gốc vai chạy ra ~60% cánh tay, chỉ kẻ 1 nét viền cổ tay mảnh,
+//   chừa 40% đầu bàn tay tròn màu lông gốc -> liền khối 100% với áo, không bao giờ rời hay lòi góc vuông!
+// - axis: "y" (gốc vai ở +y, bàn tay ở -y — mặc định cho hầu hết tay giơ/gõ phím/đẩy/kéo/lau/vồ)
+//         "x" (gốc vai ở -x, bàn tay ở +x — cho tay kéo cửa kính nằm ngang)
+function fillNoriLotrClippedSleeve(ctx, lotrChar, halfW, halfH, axis = "y") {
   if (!isLotrSurface()) return;
   const role = resolveLotrOutfitRole(lotrChar);
   const st = getLotrRoleStyle(role);
   if (!st.cuff) return;
 
   ctx.save();
-  ctx.translate(x, y);
-  ctx.rotate(rot);
+  ctx.clip();
   ctx.lineCap = "round";
-  ctx.lineJoin = "round";
 
-  const slW = rw * (st.flare ? 1.24 : 1.08);
-  const slH = rh * 0.62;
-  const g = ctx.createLinearGradient(-slW, -slH, slW, slH);
-  g.addColorStop(0, st.cuff);
-  g.addColorStop(1, st.cuffDark || st.shade);
-
-  ctx.fillStyle = g;
-  ctx.strokeStyle = role === "sauron" || role === "witchking" ? "#0A0709" : outlineCol;
-  ctx.lineWidth = 1.05;
-  ctx.beginPath();
-  if (st.flare) {
-    // Tay áo loe rộng đặc trưng pháp sư Gandalf
-    ctx.moveTo(-slW * 0.78, -slH * 0.85);
-    ctx.lineTo(slW * 0.78, -slH * 0.85);
-    ctx.lineTo(slW * 1.15, slH * 0.68);
-    ctx.lineTo(-slW * 1.15, slH * 0.68);
-    ctx.closePath();
+  if (axis === "x") {
+    // Gốc vai ở bên trái (-halfW), đầu bàn tay ở bên phải (+halfW)
+    const cutX = halfW * 0.24;
+    const g = ctx.createLinearGradient(-halfW, 0, cutX, 0);
+    g.addColorStop(0, st.main);
+    g.addColorStop(1, st.cuff);
+    ctx.fillStyle = g;
+    ctx.fillRect(-halfW - 2, -halfH - 2, (cutX + halfW) + 2, halfH * 2 + 4);
+    if (st.trim) {
+      ctx.strokeStyle = st.trim;
+      ctx.lineWidth = 0.9;
+      ctx.beginPath();
+      ctx.moveTo(cutX, -halfH - 1);
+      ctx.lineTo(cutX, halfH + 1);
+      ctx.stroke();
+    }
   } else {
-    ctx.roundRect(-slW, -slH * 0.82, slW * 2, slH * 1.48, 1.3);
+    // Gốc vai ở dưới (+halfH), đầu bàn tay ở trên (-halfH)
+    const cutY = -halfH * 0.16;
+    const g = ctx.createLinearGradient(0, halfH, 0, cutY);
+    g.addColorStop(0, st.main);
+    g.addColorStop(1, st.cuff);
+    ctx.fillStyle = g;
+    ctx.fillRect(-halfW - 2, cutY, halfW * 2 + 4, (halfH - cutY) + 2);
+    if (st.trim) {
+      ctx.strokeStyle = st.trim;
+      ctx.lineWidth = 0.9;
+      ctx.beginPath();
+      ctx.moveTo(-halfW - 1, cutY);
+      ctx.lineTo(halfW + 1, cutY);
+      ctx.stroke();
+    }
   }
-  ctx.fill();
-  ctx.stroke();
+  ctx.restore();
+}
+// Dùng cho 2 cánh tay vẫy (path tự do vẽ trong hệ tọa độ thân mèo: vai ở y thấp, đầu tay ở y cao)
+function fillNoriLotrWaveArmSleeve(ctx, lotrChar, rx, ry, armWave, side) {
+  if (!isLotrSurface()) return;
+  const role = resolveLotrOutfitRole(lotrChar);
+  const st = getLotrRoleStyle(role);
+  if (!st.cuff) return;
 
-  // Viền cổ tay áo / nẹp thép giáp cổ tay
+  const wy = side < 0 ? armWave : -armWave;
+  const cutY = -ry * 0.86 + wy * 0.72;
+  ctx.save();
+  ctx.clip();
+  const g = ctx.createLinearGradient(0, -ry * 0.40, 0, cutY);
+  g.addColorStop(0, st.main);
+  g.addColorStop(1, st.cuff);
+  ctx.fillStyle = g;
+  ctx.fillRect(side < 0 ? -rx * 1.4 : 0, cutY, rx * 1.4, ry * 0.9);
   if (st.trim) {
     ctx.strokeStyle = st.trim;
-    ctx.lineWidth = st.isMetal ? 0.9 : 0.78;
+    ctx.lineWidth = 0.9;
     ctx.beginPath();
-    ctx.moveTo(-slW * (st.flare ? 1.02 : 0.86), slH * 0.42);
-    ctx.lineTo(slW * (st.flare ? 1.02 : 0.86), slH * 0.42);
+    ctx.moveTo(side * rx * 0.62, cutY);
+    ctx.lineTo(side * rx * 1.32, cutY);
     ctx.stroke();
   }
   ctx.restore();
@@ -6622,8 +6661,8 @@ function drawNoriLotrFaceFraming(ctx, lotrChar, rx, ry, outlineCol, clock = 0, r
 }
 
 // =========================================================================
-// 4. TƯ THẾ NẰM NGỬA (BELLY-UP): GIỮ NGUYÊN QUẦN ÁO, TAY ÁO, RÂU & SỪNG BALROG
-//    Chỉ mũ/vương miện rời mới rơi sang bên cạnh!
+// 4. TƯ THẾ NẰM NGỬA (BELLY-UP): ÁO CHOÀNG ÔM GỌN QUANH CỔ & LƯNG (KHÔNG TOẼ 2 BÊN, KHÔNG GẮN ỐNG LÊN 4 CHÂN NGẮN!)
+//    Chỉ mũ/vương miện rời mới rơi sang bên cạnh; râu Gandalf & sừng Balrog vẫn dính liền đầu!
 // =========================================================================
 function drawNoriLotrBellyUpBack(ctx, lotrChar, brx, bry, outlineCol, clock = 0) {
   if (!isLotrSurface()) return;
@@ -6636,19 +6675,19 @@ function drawNoriLotrBellyUpBack(ctx, lotrChar, brx, bry, outlineCol, clock = 0)
   ctx.lineJoin = "round";
 
   if (role === "balrog") {
-    // Đôi cánh khói lửa xòe mềm dưới lưng mèo Balrog khi nằm ngửa
-    const flap = Math.sin(clock * 5.2) * 0.08;
+    // Đôi cánh khói lửa gấp gọn mềm dưới lưng mèo Balrog khi nằm ngửa
+    const flap = Math.sin(clock * 5.2) * 0.06;
     [-1, 1].forEach((side) => {
       ctx.save();
       ctx.translate(side * brx * 0.72, -bry * 0.68);
-      ctx.rotate(side * (0.42 + flap));
+      ctx.rotate(side * (0.48 + flap));
       ctx.fillStyle = "rgba(16, 8, 8, 0.90)";
       ctx.strokeStyle = "#E6681C";
-      ctx.lineWidth = 1.05;
+      ctx.lineWidth = 1.0;
       ctx.beginPath();
       ctx.moveTo(0, 0);
-      ctx.quadraticCurveTo(side * 9.5, -5.2, side * 12.6, 1.2);
-      ctx.quadraticCurveTo(side * 7.8, 5.4, 0, 4.2);
+      ctx.quadraticCurveTo(side * 8.2, -4.4, side * 10.6, 1.0);
+      ctx.quadraticCurveTo(side * 6.5, 4.6, 0, 3.6);
       ctx.closePath();
       ctx.fill();
       ctx.stroke();
@@ -6658,9 +6697,8 @@ function drawNoriLotrBellyUpBack(ctx, lotrChar, brx, bry, outlineCol, clock = 0)
     return;
   }
 
-  // Tà áo choàng/giáp trải xòe mềm dưới lưng mèo như tấm thảm vải đang nằm đè lên!
-  const ruffle = Math.sin(clock * 4.5) * 0.6;
-  const cg = ctx.createLinearGradient(-brx * 1.2, -bry, brx * 1.2, 2);
+  // Tà áo choàng lót gọn, bo tròn mềm ngay dưới lưng mèo (không phình toè ra 2 bên!)
+  const cg = ctx.createLinearGradient(-brx, -bry, brx, 2);
   cg.addColorStop(0, st.shade);
   cg.addColorStop(0.5, st.main);
   cg.addColorStop(1, st.shade);
@@ -6668,23 +6706,9 @@ function drawNoriLotrBellyUpBack(ctx, lotrChar, brx, bry, outlineCol, clock = 0)
   ctx.strokeStyle = role === "sauron" || role === "witchking" ? "#3A221A" : outlineCol;
   ctx.lineWidth = 1.3;
   ctx.beginPath();
-  ctx.moveTo(-brx * 1.18, -bry * 0.32 + ruffle * 0.4);
-  ctx.quadraticCurveTo(-brx * 1.26, -bry * 1.08, -brx * 0.82, -bry * 1.44);
-  ctx.lineTo(brx * 0.82, -bry * 1.44);
-  ctx.quadraticCurveTo(brx * 1.26, -bry * 1.08, brx * 1.18, -bry * 0.32 - ruffle * 0.4);
-  ctx.quadraticCurveTo(0, 2.4, -brx * 1.18, -bry * 0.32 + ruffle * 0.4);
-  ctx.closePath();
+  ctx.ellipse(0, -bry * 0.45, brx * 1.06, bry * 0.62, 0, 0, Math.PI * 2);
   ctx.fill();
   ctx.stroke();
-
-  if (st.trim) {
-    ctx.strokeStyle = st.trim;
-    ctx.lineWidth = 0.85;
-    ctx.beginPath();
-    ctx.moveTo(-brx * 1.04, -bry * 0.16);
-    ctx.quadraticCurveTo(0, 1.4, brx * 1.04, -bry * 0.16);
-    ctx.stroke();
-  }
   ctx.restore();
 }
 
@@ -6698,20 +6722,19 @@ function drawNoriLotrBellyUpFront(ctx, lotrChar, brx, bry, outlineCol, clock, tr
   ctx.lineCap = "round";
   ctx.lineJoin = "round";
 
-  // 1. Vạt áo khoác / giáp / mạch dung nham ôm 2 bên sườn trong clip(traceBellyBody), lộ trọn bụng trắng hướng lên trời!
   if (role === "balrog") {
     ctx.save();
     traceBellyBody();
     ctx.clip();
     const pulse = 0.65 + 0.25 * Math.sin(clock * 7.5);
     ctx.strokeStyle = `rgba(255, 110, 26, ${(0.72 * pulse).toFixed(2)})`;
-    ctx.lineWidth = 1.6;
+    ctx.lineWidth = 1.5;
     ctx.beginPath();
-    ctx.moveTo(-brx * 0.88, -bry * 0.72); ctx.lineTo(-brx * 0.44, -bry * 1.02);
-    ctx.moveTo(brx * 0.88, -bry * 0.72); ctx.lineTo(brx * 0.44, -bry * 1.02);
+    ctx.moveTo(-brx * 0.84, -bry * 0.92); ctx.lineTo(-brx * 0.42, -bry * 1.12);
+    ctx.moveTo(brx * 0.84, -bry * 0.92); ctx.lineTo(brx * 0.42, -bry * 1.12);
     ctx.stroke();
     ctx.strokeStyle = "#FFE88A";
-    ctx.lineWidth = 0.6;
+    ctx.lineWidth = 0.55;
     ctx.stroke();
     ctx.restore();
 
@@ -6722,7 +6745,6 @@ function drawNoriLotrBellyUpFront(ctx, lotrChar, brx, bry, outlineCol, clock, tr
     drawNoriLotrHeadgearShape(ctx, "balrog", outlineCol, clock, false, { faceDir: 0, isPetting: true });
     ctx.restore();
   } else if (role === "gollum") {
-    // 3 sợi tóc lơ thơ phía dưới đầu lật ngược
     ctx.strokeStyle = lp.isDark ? "#524945" : "#2B2624";
     ctx.lineWidth = 0.9;
     ctx.beginPath();
@@ -6731,73 +6753,48 @@ function drawNoriLotrBellyUpFront(ctx, lotrChar, brx, bry, outlineCol, clock, tr
     ctx.moveTo(2.0, 0.1); ctx.quadraticCurveTo(3.2, 1.8, 2.4, 2.8);
     ctx.stroke();
   } else if (!st.noCloth) {
+    // Vòng cổ áo choàng mềm ôm ngang ranh cổ–bụng (không chẻ tam giác toẽ 2 bên, 4 chân để trần tự nhiên!)
     ctx.save();
     traceBellyBody();
     ctx.clip();
 
-    const cg = ctx.createLinearGradient(-brx, -bry * 1.8, brx, 0);
+    const cg = ctx.createLinearGradient(-brx, -bry * 1.4, brx, -bry * 0.8);
     cg.addColorStop(0, st.shade);
     cg.addColorStop(0.5, st.main);
     cg.addColorStop(1, st.shade);
     ctx.fillStyle = cg;
     ctx.strokeStyle = role === "sauron" || role === "witchking" ? "#0A0709" : outlineCol;
-    ctx.lineWidth = 1.1;
+    ctx.lineWidth = 1.05;
 
-    // 2 vạt áo mở rộng chữ V quanh bụng trắng múp hướng lên trời
-    [-1, 1].forEach((side) => {
-      ctx.beginPath();
-      ctx.moveTo(side * brx * 1.12, -bry * 0.85);
-      ctx.quadraticCurveTo(side * brx * 0.56, -bry * 1.05, side * brx * 0.42, -bry * 1.92);
-      ctx.lineTo(side * brx * 1.14, -bry * 1.92);
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
-      if (st.trim) {
-        ctx.strokeStyle = st.trim;
-        ctx.lineWidth = 0.8;
-        ctx.beginPath();
-        ctx.moveTo(side * brx * 0.88, -bry * 0.94);
-        ctx.quadraticCurveTo(side * brx * 0.54, -bry * 1.16, side * brx * 0.44, -bry * 1.86);
-        ctx.stroke();
-      }
-    });
-    ctx.restore();
-
-    // Trâm cài cổ áo nhỏ ở phần giao cổ-bụng trên lưng ngửa
-    ctx.fillStyle = role === "sauron" ? "#FF6E1E" : role === "aragorn" ? "#3CC484" : role === "legolas" ? "#EDF7FF" : "#35945A";
-    ctx.strokeStyle = st.trim || outlineCol;
-    ctx.lineWidth = 0.8;
+    // Dải cổ áo & 2 mép vạt áo ôm gọn ngang vai (giữa mặt ngửa y≈-6 và bụng trắng y≈-14)
     ctx.beginPath();
-    ctx.arc(0, -bry * 1.08, 1.75, 0, Math.PI * 2);
+    ctx.moveTo(-brx * 1.08, -bry * 1.02);
+    ctx.quadraticCurveTo(0, -bry * 1.24, brx * 1.08, -bry * 1.02);
+    ctx.lineTo(brx * 1.08, -bry * 1.44);
+    ctx.quadraticCurveTo(brx * 0.62, -bry * 1.28, 0, -bry * 1.06);
+    ctx.quadraticCurveTo(-brx * 0.62, -bry * 1.28, -brx * 1.08, -bry * 1.44);
+    ctx.closePath();
     ctx.fill();
     ctx.stroke();
 
-    // 2. Bọc tay áo / cổ tay giáp lên gốc 4 chân đang quẫy (chừa đầu bàn chân & đệm thịt hồng!)
-    if (Array.isArray(pawDefs) && st.cuff) {
-      pawDefs.forEach((p) => {
-        const kick = Math.sin(clock * 13.0 + p.phase);
-        const lift = kick * 1.45;
-        const rot = p.baseRot + kick * 0.32;
-        ctx.save();
-        ctx.translate(p.x, p.y - lift);
-        ctx.rotate(rot);
-        ctx.fillStyle = st.cuff;
-        ctx.strokeStyle = role === "sauron" || role === "witchking" ? "#0A0709" : outlineCol;
-        ctx.lineWidth = 0.95;
-        ctx.beginPath();
-        ctx.roundRect(-p.rw * 1.02, 0.2, p.rw * 2.04, p.rh * 0.82, 1.1);
-        ctx.fill();
-        ctx.stroke();
-        if (st.trim) {
-          ctx.strokeStyle = st.trim;
-          ctx.lineWidth = 0.65;
-          ctx.beginPath();
-          ctx.moveTo(-p.rw * 0.85, 0.55); ctx.lineTo(p.rw * 0.85, 0.55);
-          ctx.stroke();
-        }
-        ctx.restore();
-      });
+    if (st.trim) {
+      ctx.strokeStyle = st.trim;
+      ctx.lineWidth = 0.82;
+      ctx.beginPath();
+      ctx.moveTo(-brx * 0.96, -bry * 1.06);
+      ctx.quadraticCurveTo(0, -bry * 1.22, brx * 0.96, -bry * 1.06);
+      ctx.stroke();
     }
+    ctx.restore();
+
+    // Trâm cài cổ áo gọn gàng ngay tâm cổ
+    ctx.fillStyle = role === "sauron" ? "#FF6E1E" : role === "aragorn" ? "#3CC484" : role === "legolas" ? "#EDF7FF" : role === "gandalfWhite" ? "#F0C652" : role === "gandalf" ? "#B8C5D4" : "#35945A";
+    ctx.strokeStyle = st.trim || outlineCol;
+    ctx.lineWidth = 0.8;
+    ctx.beginPath();
+    ctx.arc(0, -bry * 1.14, 1.75, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
   }
 
   ctx.restore();
@@ -7490,7 +7487,7 @@ function drawNoriLotrBounceLight(ctx, lotrChar, rx, ry, side = 1, clock = 0, opt
   ctx.restore();
 }
 
-function drawLotrPalantirDesk(ctx, lx, ly, clock, leftSlap = 0, rightSlap = 0, isCeleb = false, lotrChar = null) {
+function drawLotrPalantirDesk(ctx, lx, ly, clock, leftSlap = 0, rightSlap = 0, isCeleb = false, lotrChar = null, showPlantedStaff = false) {
   const lp = getLotrPropPalette();
   const pulse = 0.74 + 0.26 * Math.sin(clock * 6.4);
   const slapBoost = leftSlap > 0.25 || rightSlap > 0.25 ? 1.25 : 1.0;
@@ -7645,6 +7642,95 @@ function drawLotrPalantirDesk(ctx, lx, ly, clock, leftSlap = 0, rightSlap = 0, i
     ctx.strokeStyle = "rgba(255, 240, 146, 0.88)";
     ctx.lineWidth = 0.78;
     ctx.stroke();
+  }
+
+  // Cắm/dựng thẳng cây gậy phép ngay phía trước mặt mèo (cạnh bản đồ Palantír) lúc đang gõ 2 tay — hết cảnh 3 tay!
+  if (showPlantedStaff) {
+    const cidStaff = lotrChar || getLotrCharForSlot("hunter");
+    const sx = lx - 3.8;
+    const baseY = ly - 0.8;
+    ctx.save();
+    ctx.translate(sx, baseY);
+    ctx.rotate(0.11);
+    if (cidStaff === "gandalfWhite") {
+      ctx.strokeStyle = "#8DA4BE";
+      ctx.lineWidth = 2.7;
+      ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, -18.5); ctx.stroke();
+      ctx.strokeStyle = "#F8FCFF";
+      ctx.lineWidth = 1.75;
+      ctx.stroke();
+
+      const ogS = ctx.createRadialGradient(0, -20.8, 0.6, 0, -20.8, 7.6);
+      ogS.addColorStop(0, `rgba(255, 255, 250, ${(0.95 * pulse).toFixed(2)})`);
+      ogS.addColorStop(0.5, `rgba(255, 224, 136, ${(0.45 * pulse).toFixed(2)})`);
+      ogS.addColorStop(1, "rgba(176, 222, 255, 0)");
+      ctx.fillStyle = ogS;
+      ctx.beginPath(); ctx.arc(0, -20.8, 7.6, 0, Math.PI * 2); ctx.fill();
+
+      ctx.strokeStyle = "#E8F4FF";
+      ctx.lineWidth = 1.1;
+      ctx.beginPath();
+      ctx.moveTo(0, -17.5); ctx.quadraticCurveTo(-3.0, -19.2, -2.2, -22.6);
+      ctx.moveTo(0, -17.5); ctx.quadraticCurveTo(3.0, -19.2, 2.2, -22.6);
+      ctx.moveTo(0, -17.5); ctx.lineTo(0, -22.8);
+      ctx.stroke();
+      ctx.fillStyle = "#FFFFFF";
+      ctx.beginPath(); ctx.arc(0, -20.8, 1.55, 0, Math.PI * 2); ctx.fill();
+    } else if (cidStaff === "mordorMage") {
+      // Cắm quyền trượng/chùy sắt đen Barad-dûr rực lõi lửa trước bàn Palantír
+      ctx.strokeStyle = "#0A080C";
+      ctx.lineWidth = 2.7;
+      ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, -16.5); ctx.stroke();
+      ctx.strokeStyle = "#484B5A";
+      ctx.lineWidth = 1.1;
+      ctx.stroke();
+      const mgS = ctx.createRadialGradient(0, -18.5, 0.6, 0, -18.5, 6.8);
+      mgS.addColorStop(0, `rgba(255, 138, 36, ${(0.72 * pulse).toFixed(2)})`);
+      mgS.addColorStop(1, "rgba(218, 52, 14, 0)");
+      ctx.fillStyle = mgS;
+      ctx.beginPath(); ctx.arc(0, -18.5, 6.8, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#222129";
+      ctx.strokeStyle = "#08060A";
+      ctx.lineWidth = 0.85;
+      ctx.beginPath();
+      ctx.moveTo(0, -23.0); ctx.lineTo(2.4, -19.0); ctx.lineTo(0, -15.4); ctx.lineTo(-2.4, -19.0);
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#FFE278";
+      ctx.beginPath(); ctx.arc(0, -19.0, 0.95, 0, Math.PI * 2); ctx.fill();
+    } else {
+      // Gậy gỗ sồi xoắn Gandalf Xám cắm dựng trước mặt cạnh bàn bản đồ
+      const isRiv = lp.isMid;
+      ctx.strokeStyle = isRiv ? "#354962" : "#4E331D";
+      ctx.lineWidth = 2.7;
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.bezierCurveTo(-0.9, -5.2, 1.0, -11.5, -0.2, -17.4);
+      ctx.stroke();
+      ctx.strokeStyle = isRiv ? "#5B7898" : "#7B5434";
+      ctx.lineWidth = 1.3;
+      ctx.stroke();
+
+      const ogS = ctx.createRadialGradient(0, -20.2, 0.5, 0, -20.2, 6.8);
+      ogS.addColorStop(0, isRiv ? "rgba(232,248,255,0.96)" : "rgba(255,246,202,0.94)");
+      ogS.addColorStop(0.5, isRiv ? "rgba(130,198,255,0.48)" : "rgba(255,208,98,0.44)");
+      ogS.addColorStop(1, "rgba(255,255,255,0)");
+      ctx.fillStyle = ogS;
+      ctx.beginPath(); ctx.arc(0, -20.2, 6.8, 0, Math.PI * 2); ctx.fill();
+
+      ctx.strokeStyle = isRiv ? "#4A6482" : "#6D492A";
+      ctx.lineWidth = 1.1;
+      ctx.beginPath();
+      ctx.moveTo(-0.2, -17.4); ctx.quadraticCurveTo(-2.8, -19.2, -1.7, -22.4);
+      ctx.moveTo(-0.2, -17.4); ctx.quadraticCurveTo(2.7, -19.4, 1.9, -22.0);
+      ctx.stroke();
+      ctx.fillStyle = isRiv ? "#E6F6FF" : "#FFF6CC";
+      ctx.strokeStyle = isRiv ? "#5A96CC" : "#9E7028";
+      ctx.lineWidth = 0.72;
+      ctx.beginPath();
+      ctx.moveTo(0, -22.4); ctx.lineTo(1.6, -20.2); ctx.lineTo(0, -18.2); ctx.lineTo(-1.6, -20.2);
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+    }
+    ctx.restore();
   }
 
   if (isCeleb && typeof drawNoriSparkle === "function") {
@@ -8093,17 +8179,34 @@ function drawNoriLotrWeapon(ctx, opts = null) {
     ctx.beginPath(); ctx.arc(0, -4.4, 3.1, 0.2, Math.PI * 1.15); ctx.stroke();
   }
 
-  // Tay áo bọc gọn cổ tay + bàn tay tròn màu lông gốc của mèo Nori nắm chặt đạo cụ!
+  // Cánh tay áo nối mượt từ vai áo ra bàn tay nắm chuôi (1 khối liền mạch, không miếng vá rời!)
   if (!customPaw) {
     const stW = getLotrRoleStyle(role);
     if (stW.cuff) {
-      drawNoriLotrArmSleeve(ctx, cid, outlineCol, -side * 1.9, 0.9, side * 0.4, 1.95, 2.7, clock);
+      ctx.save();
+      ctx.fillStyle = stW.main;
+      ctx.strokeStyle = role === "sauron" || role === "witchking" ? "#0A0709" : outlineCol;
+      ctx.lineWidth = 1.25;
+      ctx.beginPath();
+      ctx.ellipse(-side * 2.1, 0.1, 2.5, 2.15, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      // Viền cổ tay thanh mảnh ngay sát bàn tay tròn
+      if (stW.trim) {
+        ctx.strokeStyle = stW.trim;
+        ctx.lineWidth = 0.85;
+        ctx.beginPath();
+        ctx.moveTo(-side * 1.1, -1.7);
+        ctx.lineTo(-side * 1.1, 1.8);
+        ctx.stroke();
+      }
+      ctx.restore();
     }
     ctx.fillStyle = pawColor || "#59CBF0";
     ctx.strokeStyle = outlineCol;
     ctx.lineWidth = 1.3;
     ctx.beginPath();
-    ctx.ellipse(-side * 0.4, -0.4, 2.35, 1.95, 0, 0, Math.PI * 2);
+    ctx.ellipse(-side * 0.35, -0.35, 2.3, 1.9, 0, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
   }

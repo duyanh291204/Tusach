@@ -3071,6 +3071,9 @@ function updateAndDrawCabinetCat(dt) {
         ctx.beginPath();
         ctx.ellipse(0, 0, 2.3, 3.8, 0, 0, Math.PI * 2);
         apply();
+        if (mode === "fill" && lotrCabRole && typeof fillNoriLotrClippedSleeve === "function") {
+          fillNoriLotrClippedSleeve(ctx, lotrCabRole, 2.3, 3.8, "y");
+        }
         ctx.restore();
       });
     } else if (isGrabbing || isPulling) {
@@ -3087,12 +3090,16 @@ function updateAndDrawCabinetCat(dt) {
       const armMidY = (armBaseY + localTipY) * 0.5;
       const armLen = Math.max(6.2, Math.hypot(localTipX - armBaseX, localTipY - armBaseY));
       const armAng = Math.atan2(localTipY - armBaseY, localTipX - armBaseX);
+      const armRx = Math.max(3.4, armLen * 0.5 - 1.5);
       ctx.save();
       ctx.translate(armMidX, armMidY);
       ctx.rotate(armAng);
       ctx.beginPath();
-      ctx.ellipse(0, 0, Math.max(3.4, armLen * 0.5 - 1.5), 2.55, 0, 0, Math.PI * 2);
+      ctx.ellipse(0, 0, armRx, 2.55, 0, 0, Math.PI * 2);
       apply();
+      if (mode === "fill" && lotrCabRole && typeof fillNoriLotrClippedSleeve === "function") {
+        fillNoriLotrClippedSleeve(ctx, lotrCabRole, armRx, 2.55, "x");
+      }
       ctx.restore();
       if (isMomongaCab) {
         [-1, 1].forEach((side, k) => {
@@ -3126,7 +3133,7 @@ function updateAndDrawCabinetCat(dt) {
           apply();
         }
       }
-      // Tay lau kính lúc tủ đóng (tự xoay trái/phải & tầm cao/thấp theo vị trí ngẫu nhiên)
+      // Tay lau kính lúc tủ đóng (bọc tay áo LOTR liền mạch bằng clip!)
       if (isWiping) {
         const ws = cabCat.wipeSide || 1;
         const wyOff = cabCat.wipeYOff || 0;
@@ -3138,9 +3145,12 @@ function updateAndDrawCabinetCat(dt) {
         ctx.beginPath();
         ctx.ellipse(0, 0, 2.35, 4.3, 0, 0, Math.PI * 2);
         apply();
+        if (mode === "fill" && lotrCabRole && typeof fillNoriLotrClippedSleeve === "function") {
+          fillNoriLotrClippedSleeve(ctx, lotrCabRole, 2.35, 4.3, "y");
+        }
         ctx.restore();
       }
-      // Hai tay giơ vồ hạt bụi sáng khi nhảy
+      // Hai tay giơ vồ hạt bụi sáng khi nhảy (bọc tay áo LOTR liền mạch bằng clip!)
       if (isPouncing && pJump > 0.12) {
         const mSide = cabCat.pounceMoteSide || -1;
         const swat = Math.sin(pT * 32) * 1.8;
@@ -3150,6 +3160,9 @@ function updateAndDrawCabinetCat(dt) {
         ctx.beginPath();
         ctx.ellipse(0, 0, 2.3, 4.4, 0, 0, Math.PI * 2);
         apply();
+        if (mode === "fill" && lotrCabRole && typeof fillNoriLotrClippedSleeve === "function") {
+          fillNoriLotrClippedSleeve(ctx, lotrCabRole, 2.3, 4.4, "y");
+        }
         ctx.restore();
         ctx.save();
         ctx.translate(-mSide * (rx * 0.72), -ry * 1.12 - pJump * 1.8 - swat);
@@ -3157,6 +3170,9 @@ function updateAndDrawCabinetCat(dt) {
         ctx.beginPath();
         ctx.ellipse(0, 0, 2.15, 3.8, 0, 0, Math.PI * 2);
         apply();
+        if (mode === "fill" && lotrCabRole && typeof fillNoriLotrClippedSleeve === "function") {
+          fillNoriLotrClippedSleeve(ctx, lotrCabRole, 2.15, 3.8, "y");
+        }
         ctx.restore();
       }
       // Momonga "Hãy khen ta đi!" (Tập 25 & 118): đúng 1 đôi tay nhỏ cong úp sát 2 bên má làm nũng!
@@ -3184,7 +3200,7 @@ function updateAndDrawCabinetCat(dt) {
           apply();
         });
       }
-      // Giơ 2 tay vẫy vui vẻ / tung tim y hệt mèo kệ sách!
+      // Giơ 2 tay vẫy vui vẻ / tung tim (bọc tay áo LOTR liền khối bằng clip!)
       if (cabCat.phase === "sit" && !isDizzy && cabCat.watchMix < 0.18 && (cabCat.mood === "love" || cabCat.mood === "happy")) {
         const armWave = Math.sin(cabCat.clock * 16) * 1.6;
         ctx.beginPath();
@@ -3193,6 +3209,9 @@ function updateAndDrawCabinetCat(dt) {
         ctx.quadraticCurveTo(-rx * 0.8, -ry * 0.96 + armWave, -rx * 0.66, -ry * 0.6);
         ctx.closePath();
         apply();
+        if (mode === "fill" && lotrCabRole && typeof fillNoriLotrWaveArmSleeve === "function") {
+          fillNoriLotrWaveArmSleeve(ctx, lotrCabRole, rx, ry, armWave, -1);
+        }
 
         ctx.beginPath();
         ctx.moveTo(rx * 0.76, -ry * 0.46);
@@ -3200,6 +3219,9 @@ function updateAndDrawCabinetCat(dt) {
         ctx.quadraticCurveTo(rx * 0.8, -ry * 0.96 - armWave, rx * 0.66, -ry * 0.6);
         ctx.closePath();
         apply();
+        if (mode === "fill" && lotrCabRole && typeof fillNoriLotrWaveArmSleeve === "function") {
+          fillNoriLotrWaveArmSleeve(ctx, lotrCabRole, rx, ry, armWave, 1);
+        }
       }
     }
 
@@ -3365,31 +3387,7 @@ function updateAndDrawCabinetCat(dt) {
   paintPass("outline");
   paintPass("fill");
 
-  // Tay áo / giáp cổ tay LOTR bọc khớp theo cánh tay cử động (mở tủ, lau kính, vồ mồi, vẫy tay ăn mừng, kéo cửa!)
-  if (lotrCabRole && typeof drawNoriLotrArmSleeve === "function") {
-    if (isOpening) {
-      const reachS = Math.sin(Math.min(1, cabCat.timer / 0.3) * Math.PI) * 3.8;
-      [-1, 1].forEach((side) => {
-        drawNoriLotrArmSleeve(ctx, lotrCabRole, outlineCol, side * (rx * 0.78 + reachS * 0.45), -ry * 1.24 - reachS * 0.35, side * 0.6, 2.2, 3.6, cabCat.clock);
-      });
-    } else if (isWiping) {
-      const wsS = cabCat.wipeSide || 1;
-      const wyS = cabCat.wipeYOff || 0;
-      const scX = wsS * (rx * 0.72 + Math.cos(cabCat.timer * 10.5) * 3.4);
-      const scY = -ry * 1.04 + wyS + Math.sin(cabCat.timer * 10.5) * 2.4;
-      drawNoriLotrArmSleeve(ctx, lotrCabRole, outlineCol, scX, scY, wsS * (0.65 + Math.cos(cabCat.timer * 10.5) * 0.3), 2.2, 3.8, cabCat.clock);
-    } else if (isGrabbing || isPulling) {
-      drawNoriLotrArmSleeve(ctx, lotrCabRole, outlineCol, rx * 0.86, -ry * 0.96, -1.42, 2.3, 4.2, cabCat.clock);
-    } else if (isPouncing && pJump > 0.12) {
-      const mSideS = cabCat.pounceMoteSide || -1;
-      drawNoriLotrArmSleeve(ctx, lotrCabRole, outlineCol, mSideS * (rx * 0.82), -ry * 1.28 - pJump * 2.0, mSideS * 0.72, 2.2, 3.8, cabCat.clock);
-      drawNoriLotrArmSleeve(ctx, lotrCabRole, outlineCol, -mSideS * (rx * 0.68), -ry * 1.06 - pJump * 1.4, -mSideS * 0.55, 2.05, 3.4, cabCat.clock);
-    } else if (cabCat.phase === "sit" && !isDizzy && cabCat.watchMix < 0.18 && (cabCat.mood === "love" || cabCat.mood === "happy")) {
-      const awS = Math.sin(cabCat.clock * 16) * 1.6;
-      drawNoriLotrArmSleeve(ctx, lotrCabRole, outlineCol, -rx * 0.90, -ry * 0.72 + awS * 0.5, -0.58, 2.2, 3.8, cabCat.clock);
-      drawNoriLotrArmSleeve(ctx, lotrCabRole, outlineCol, rx * 0.90, -ry * 0.72 - awS * 0.5, 0.58, 2.2, 3.8, cabCat.clock);
-    }
-  }
+
 
 
   // 2 trái tim nhỏ trên 2 tay khi tung tim ("love") y hệt mèo kệ sách!
@@ -3977,8 +3975,9 @@ function updateAndDrawCabinetCat(dt) {
       });
     }
 
-    // Đạo cụ Trung Địa cầm tay cho Nori Tủ Kính (tự đổi bên theo hướng nhìn/chạy, né mép cửa kính khi đóng tủ!)
-    if (lotrCabRole && typeof drawNoriLotrWeapon === "function") {
+    // Đạo cụ Trung Địa cầm tay cho Nori Tủ Kính (ẩn lúc giơ cả 2 tay vồ mồi hoặc vẫy tim để tuyệt đối không bị 3 tay!)
+    const _cabTwoHandsBusy = (isPouncing && pJump > 0.12) || (isSit && !isDizzy && cabCat.watchMix < 0.18 && (mood === "love" || mood === "happy"));
+    if (lotrCabRole && !_cabTwoHandsBusy && typeof drawNoriLotrWeapon === "function") {
       const ltCabSide = isGrabbing || isPulling ? -1 : isPouncing ? (cabCat.pounceMoteSide || -1) : isRunning ? cabCat.dir : (lookX > 0.8 ? 1 : -1);
       const ltCabSwing =
         isPouncing && pJump > 0.1
