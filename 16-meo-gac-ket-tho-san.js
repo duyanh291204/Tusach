@@ -3386,8 +3386,10 @@ function mountSearchMagnifierCat(container) {
   if (!canvas) return;
 
   const dpr = typeof getAppRenderDpr === "function" ? getAppRenderDpr(3) : Math.min(window.devicePixelRatio || 1, 2);
+  const initCh = isChiikawaSurface() ? 66 : 54;
   canvas.width = Math.round(220 * dpr);
-  canvas.height = Math.round(54 * dpr);
+  canvas.height = Math.round(initCh * dpr);
+  canvas.style.height = initCh + "px";
   const ctx = canvas.getContext("2d");
 
   let x = 110;
@@ -3443,8 +3445,15 @@ function mountSearchMagnifierCat(container) {
       }
     }
 
+    const isCkSearch = isChiikawaSurface();
+    const searchCh = isCkSearch ? 66 : 54;
+    if (canvas.style.height !== searchCh + "px") canvas.style.height = searchCh + "px";
+    if (canvas.width !== Math.round(220 * dpr) || canvas.height !== Math.round(searchCh * dpr)) {
+      canvas.width = Math.round(220 * dpr);
+      canvas.height = Math.round(searchCh * dpr);
+    }
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.clearRect(0, 0, 220, 54);
+    ctx.clearRect(0, 0, 220, searchCh);
 
     if (pounceT > 0) pounceT = Math.max(0, pounceT - dt);
     const pounceP = pounceT > 0 ? 1 - pounceT / 0.44 : 0;
@@ -3453,8 +3462,8 @@ function mountSearchMagnifierCat(container) {
     const lookDir = isPetting || (pauseT > 0 && pounceT <= 0) ? 0 : (pounceT > 0 ? 0.9 : dir * 0.85);
     const isBlink = (clock % 3.6) > 3.47;
     const bounce = moveMix ? Math.abs(Math.sin(gait)) * 1.8 : 0;
-    if (isChiikawaSurface()) {
-      drawAnokoSearchCharacter(ctx, { x: x + pounceArc * 7.5, y: 48 - pounceArc * 9.8, dir, gait: pounceT > 0 ? clock * 24 : gait, moveMix: pounceT > 0 ? 1 : moveMix, lookDir, clock, isPetting, isBlink, extraSq: pounceSq, tailSide: pauseT > 0 ? -1 : -dir });
+    if (isCkSearch) {
+      drawAnokoSearchCharacter(ctx, { x: x + pounceArc * 6.5, y: 61 - pounceArc * 8.5, dir, gait: pounceT > 0 ? clock * 24 : gait, moveMix: pounceT > 0 ? 1 : moveMix, lookDir, clock, isPetting, isBlink, isQuestion: pauseT > 0 && !isPetting, extraSq: pounceSq, tailSide: pauseT > 0 ? -1 : -dir });
     } else {
       drawExactNoriBase(ctx, {
         lotrChar: getLotrCharForSlot("search"),
@@ -3479,12 +3488,12 @@ function mountSearchMagnifierCat(container) {
       });
     }
     if (isPetting) {
-      drawPettingHeartsOverlay(ctx, x, 20, clock);
+      drawPettingHeartsOverlay(ctx, x, isCkSearch ? 16 : 20, clock);
     }
 
     // Kính lúp (hoặc Máy quét Radar Hologram LED đỏ khi ở theme Phi thuyền)
-    const gx = x + (pauseT > 0 ? 18 : dir * 21);
-    const gy = 34 + Math.sin(clock * 4) * 1.2;
+    const gx = x + (isCkSearch ? (pauseT > 0 ? 25 : dir * 25) : (pauseT > 0 ? 18 : dir * 21));
+    const gy = (isCkSearch ? 43 : 34) + Math.sin(clock * 4) * 1.2;
     ctx.save();
     ctx.translate(gx, gy);
     if (isSciFiSurface()) {
@@ -3623,7 +3632,7 @@ function mountSearchMagnifierCat(container) {
     // Dấu ? ngố tàu khi dừng lại ngẩng đầu tìm
     if (pauseT > 0) {
       ctx.save();
-      ctx.translate(x, 15 + Math.sin(clock * 8) * 1.4);
+      ctx.translate(x, (isCkSearch ? 13 : 15) + Math.sin(clock * 8) * 1.4);
       ctx.fillStyle = "#FF5A67";
       ctx.font = '700 13px "Be Vietnam Pro", sans-serif';
       ctx.textAlign = "center";
