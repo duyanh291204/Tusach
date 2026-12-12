@@ -29,7 +29,7 @@ function smoothstep01(edge0, edge1, x) {
 }
 function drawGoldCoinMini(ctx, x, y, r, outlineCol, flatY = 0.82) {
   if (isLotrSurface()) {
-    // Đồng vàng Người Lùn Erebor khắc đỉnh Cô Sơn (Lonely Mountain) & tia sao Arkenstone
+    // Đồng vàng Người Lùn Erebor gờ đúc 2 lớp, khắc đỉnh Cô Sơn & chấm sao Arkenstone
     ctx.save();
     ctx.translate(x, y);
     ctx.fillStyle = "#8C5D12";
@@ -41,23 +41,34 @@ function drawGoldCoinMini(ctx, x, y, r, outlineCol, flatY = 0.82) {
     ctx.stroke();
 
     const grad = ctx.createLinearGradient(-r, -r, r, r);
-    grad.addColorStop(0, "#FFF7BC");
+    grad.addColorStop(0, "#FFF8C8");
     grad.addColorStop(0.46, "#F0B938");
-    grad.addColorStop(1, "#A86E14");
+    grad.addColorStop(1, "#A06610");
     ctx.fillStyle = grad;
     ctx.beginPath();
     ctx.ellipse(0, 0, r, r * flatY, 0, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
 
-    // Đỉnh núi Erebor nhỏ dập nổi giữa đồng xu
-    ctx.strokeStyle = "rgba(116, 68, 10, 0.78)";
+    // Gờ đúc vòng trong
+    ctx.strokeStyle = "rgba(128, 76, 12, 0.56)";
+    ctx.lineWidth = Math.max(0.55, r * 0.12);
+    ctx.beginPath();
+    ctx.ellipse(0, 0, r * 0.72, r * 0.72 * flatY, 0, 0, Math.PI * 2);
+    ctx.stroke();
+
+    // Đỉnh Cô Sơn dập nổi + chấm Arkenstone sáng
+    ctx.strokeStyle = "rgba(116, 68, 10, 0.82)";
     ctx.lineWidth = Math.max(0.7, r * 0.16);
     ctx.beginPath();
-    ctx.moveTo(-r * 0.44, r * 0.24 * flatY);
-    ctx.lineTo(0, -r * 0.36 * flatY);
-    ctx.lineTo(r * 0.44, r * 0.24 * flatY);
+    ctx.moveTo(-r * 0.42, r * 0.24 * flatY);
+    ctx.lineTo(0, -r * 0.34 * flatY);
+    ctx.lineTo(r * 0.42, r * 0.24 * flatY);
     ctx.stroke();
+    ctx.fillStyle = "#FFFDF0";
+    ctx.beginPath();
+    ctx.arc(0, -r * 0.46 * flatY, Math.max(0.45, r * 0.14), 0, Math.PI * 2);
+    ctx.fill();
     ctx.restore();
     return;
   }
@@ -165,7 +176,7 @@ function drawGoldCoinMini(ctx, x, y, r, outlineCol, flatY = 0.82) {
 function drawCashBillMini(ctx, x, y, w, h, rot, outlineCol, alpha = 1) {
   if (alpha <= 0.02) return;
   if (isLotrSurface()) {
-    // Tờ bản đồ / khế ước kho báu Erebor bọc lá Mallorn nhỏ!
+    // Tờ bản đồ / khế ước kho báu Erebor có nét núi, vòng Nhẫn & dấu sáp đỏ!
     const lp = getLotrPropPalette();
     ctx.save();
     ctx.globalAlpha = alpha;
@@ -179,12 +190,24 @@ function drawCashBillMini(ctx, x, y, w, h, rot, outlineCol, alpha = 1) {
     ctx.roundRect(-hw, -hh, w, h, 1.2);
     ctx.fill();
     ctx.stroke();
-    // Khắc vòng Nhẫn vàng mảnh giữa tờ khế ước
-    ctx.strokeStyle = lp.ring;
-    ctx.lineWidth = 1.0;
+    // Nét dãy núi mini bên trái
+    ctx.strokeStyle = lp.parchmentEdge;
+    ctx.lineWidth = 0.65;
     ctx.beginPath();
-    ctx.arc(0, 0, Math.min(2.1, hh * 0.58), 0, Math.PI * 2);
+    ctx.moveTo(-hw * 0.72, hh * 0.35);
+    ctx.lineTo(-hw * 0.44, -hh * 0.38);
+    ctx.lineTo(-hw * 0.16, hh * 0.35);
     ctx.stroke();
+    // Khắc vòng Nhẫn vàng + dấu sáp đỏ nhỏ góc phải
+    ctx.strokeStyle = lp.ring;
+    ctx.lineWidth = 0.95;
+    ctx.beginPath();
+    ctx.arc(hw * 0.24, 0, Math.min(1.85, hh * 0.52), 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.fillStyle = lp.isDark ? "#FF5E1A" : "#B83226";
+    ctx.beginPath();
+    ctx.arc(hw * 0.66, hh * 0.38, Math.min(1.05, hh * 0.32), 0, Math.PI * 2);
+    ctx.fill();
     ctx.restore();
     return;
   }
@@ -303,7 +326,7 @@ function drawCashBundleMini(ctx, x, y, rot, outlineCol, scale = 1, alpha = 1) {
     return;
   }
   if (isLotrSurface()) {
-    // Rương kho báu Erebor đầy ắp vàng rồng Smaug & viên ngọc Arkenstone lấp lánh trên đầu Nori (< 50%)!
+    // Rương kho báu Erebor mở nắp + ánh vàng hắt lên & viên Arkenstone cắt giác phát tia sáng (< 50%)!
     const lp = getLotrPropPalette();
     ctx.save();
     ctx.globalAlpha = alpha;
@@ -313,34 +336,64 @@ function drawCashBundleMini(ctx, x, y, rot, outlineCol, scale = 1, alpha = 1) {
     ctx.lineCap = "round";
     ctx.lineJoin = "round";
 
-    // Đống kho báu + Viên ngọc đặc trưng vùng đất (Shire: Arkenstone · Minas: Sapphire Gondor · Rivendell: Tinh thể Sao · Mordor: Ngọc Lửa Ruby!)
-    ctx.fillStyle = lp.chestCoin;
-    ctx.strokeStyle = lp.isDark ? "#4A2416" : outlineCol;
-    ctx.lineWidth = 1.1;
+    // Nắp rương mở hé phía sau tạo chiều sâu lòng rương
+    ctx.fillStyle = lp.isDark ? "#140C0B" : "#342012";
+    ctx.strokeStyle = lp.isDark ? "#5C2E1B" : outlineCol;
+    ctx.lineWidth = 1.2;
     ctx.beginPath();
-    ctx.arc(-4.2, -3.2, 2.5, 0, Math.PI * 2);
-    ctx.arc(4.2, -3.1, 2.4, 0, Math.PI * 2);
-    ctx.arc(0, -4.0, 2.9, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
-
-    // Viên ngọc chính giữa rương đồng bộ màu vùng đất
-    ctx.fillStyle = lp.chestGem;
-    ctx.beginPath();
-    ctx.moveTo(0, -7.2);
-    ctx.lineTo(2.4, -4.4);
-    ctx.lineTo(0, -2.0);
-    ctx.lineTo(-2.4, -4.4);
+    ctx.moveTo(-8.4, -2.6);
+    ctx.quadraticCurveTo(-8.0, -7.8, 0, -8.2);
+    ctx.quadraticCurveTo(8.0, -7.8, 8.4, -2.6);
     ctx.closePath();
     ctx.fill();
     ctx.stroke();
-    ctx.fillStyle = lp.chestGemHi;
-    ctx.beginPath();
-    ctx.arc(-0.5, -5.0, 0.75, 0, Math.PI * 2);
-    ctx.fill();
 
-    // Thân rương theo vùng đất (Erebor gỗ · Gondor thép xanh · Rivendell Mithril · Mordor sắt đen obsidian)
-    ctx.fillStyle = lp.chestWood;
+    // Ánh sáng hắt lên từ lòng kho báu
+    const chGlow = ctx.createRadialGradient(0, -4.6, 0.8, 0, -4.6, 8.6);
+    chGlow.addColorStop(0, `rgba(${lp.emberRgb}, 0.56)`);
+    chGlow.addColorStop(1, `rgba(${lp.emberRgb}, 0)`);
+    ctx.fillStyle = chGlow;
+    ctx.beginPath(); ctx.arc(0, -4.6, 8.6, 0, Math.PI * 2); ctx.fill();
+
+    // Đống vàng xu xếp gò bên trong rương
+    ctx.fillStyle = lp.chestCoin;
+    ctx.strokeStyle = lp.isDark ? "#4A2416" : outlineCol;
+    ctx.lineWidth = 1.05;
+    ctx.beginPath();
+    ctx.arc(-4.5, -3.2, 2.45, 0, Math.PI * 2);
+    ctx.arc(4.5, -3.1, 2.35, 0, Math.PI * 2);
+    ctx.arc(-1.8, -4.2, 2.35, 0, Math.PI * 2);
+    ctx.arc(2.0, -4.0, 2.3, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // Viên Arkenstone (hoặc Ngọc Lửa Ruby ở Mordor) cắt giác đa diện phát tia sao
+    const gemG = ctx.createLinearGradient(-2.6, -7.6, 2.6, -2.0);
+    gemG.addColorStop(0, lp.chestGemHi);
+    gemG.addColorStop(0.55, lp.chestGem);
+    gemG.addColorStop(1, lp.isDark ? "#A61C0A" : "#6FA6D8");
+    ctx.fillStyle = gemG;
+    ctx.beginPath();
+    ctx.moveTo(0, -7.8);
+    ctx.lineTo(2.7, -4.6);
+    ctx.lineTo(0, -1.9);
+    ctx.lineTo(-2.7, -4.6);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    // Đường cắt giác chữ thập mảnh trong viên ngọc
+    ctx.strokeStyle = "rgba(255, 255, 255, 0.72)";
+    ctx.lineWidth = 0.6;
+    ctx.beginPath();
+    ctx.moveTo(-1.6, -4.6); ctx.lineTo(1.6, -4.6);
+    ctx.moveTo(0, -6.8); ctx.lineTo(0, -2.8);
+    ctx.stroke();
+
+    // Thân rương đổ khối + 2 đai nẹp đinh tán & ổ khóa giữa rương
+    const boxG = ctx.createLinearGradient(0, -2.8, 0, 5.0);
+    boxG.addColorStop(0, lp.chestWood);
+    boxG.addColorStop(1, lp.isDark ? "#120A09" : "#341F10");
+    ctx.fillStyle = boxG;
     ctx.strokeStyle = lp.isDark ? "#5C2E1B" : outlineCol;
     ctx.lineWidth = 1.35;
     ctx.beginPath();
@@ -348,14 +401,28 @@ function drawCashBundleMini(ctx, x, y, rot, outlineCol, scale = 1, alpha = 1) {
     ctx.fill();
     ctx.stroke();
 
-    // 2 đai nẹp kim loại & ổ khóa giữa rương
     ctx.fillStyle = lp.chestMetal;
     ctx.fillRect(-6.0, -2.6, 2.0, 7.2);
     ctx.fillRect(4.0, -2.6, 2.0, 7.2);
+    ctx.fillStyle = lp.isDark ? "#4A2416" : "#FFF3C2";
+    ctx.beginPath();
+    ctx.arc(-5.0, -1.2, 0.55, 0, Math.PI * 2);
+    ctx.arc(-5.0, 3.0, 0.55, 0, Math.PI * 2);
+    ctx.arc(5.0, -1.2, 0.55, 0, Math.PI * 2);
+    ctx.arc(5.0, 3.0, 0.55, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = lp.chestMetal;
     ctx.strokeStyle = lp.isDark ? "#4A2416" : outlineCol;
     ctx.lineWidth = 0.85;
-    ctx.fillRect(-1.8, -2.2, 3.6, 3.2);
-    ctx.strokeRect(-1.8, -2.2, 3.6, 3.2);
+    ctx.fillRect(-1.9, -2.2, 3.8, 3.4);
+    ctx.strokeRect(-1.9, -2.2, 3.8, 3.4);
+    ctx.fillStyle = "#1C130E";
+    ctx.beginPath(); ctx.arc(0, -0.5, 0.65, 0, Math.PI * 2); ctx.fill();
+
+    if (typeof drawNoriSparkle === "function") {
+      drawNoriSparkle(ctx, 2.6, -7.4, 2.2, 0.92);
+    }
 
     ctx.restore();
     return;
@@ -634,7 +701,7 @@ function drawLeatherWalletMini(ctx, x, y, rot, outlineCol, scale = 1, alpha = 1)
     return;
   }
   if (isLotrSurface()) {
-    // Túi hành lý da Hobbit rỗng tuếch (>= 100% hạn mức — dốc ngược rớt tro tàn Mordor!)
+    // Túi hành lý da Hobbit rỗng tuếch có đường chỉ khâu tay, nếp xẹp & khóa đồng (>= 100%)
     const lp = getLotrPropPalette();
     ctx.save();
     ctx.globalAlpha = alpha;
@@ -644,33 +711,53 @@ function drawLeatherWalletMini(ctx, x, y, rot, outlineCol, scale = 1, alpha = 1)
     ctx.lineCap = "round";
     ctx.lineJoin = "round";
 
-    // Nắp túi hành lý mở rỗng bên trên
+    // Nắp túi mở rỗng + lòng tối bên trong
     ctx.fillStyle = lp.packDark;
     ctx.strokeStyle = outlineCol;
     ctx.lineWidth = 1.35;
     ctx.beginPath();
     ctx.moveTo(-7.6, -4.4);
-    ctx.lineTo(-9.0, -8.2);
-    ctx.quadraticCurveTo(0, -6.8, 9.0, -8.2);
+    ctx.lineTo(-9.2, -8.4);
+    ctx.quadraticCurveTo(0, -6.6, 9.2, -8.4);
     ctx.lineTo(7.6, -4.4);
     ctx.closePath();
     ctx.fill();
     ctx.stroke();
 
-    // Thân ba-lô / túi hành lý da Hobbit xẹp lép
-    ctx.fillStyle = lp.packLeather;
+    // Thân túi da Hobbit có gradient khối & nếp xẹp lép
+    const pkG = ctx.createLinearGradient(-8.6, -4.6, 8.6, 4.8);
+    pkG.addColorStop(0, lp.packLeather);
+    pkG.addColorStop(1, lp.packDark);
+    ctx.fillStyle = pkG;
     ctx.beginPath();
     ctx.roundRect(-8.6, -4.6, 17.2, 9.4, 3.0);
     ctx.fill();
     ctx.stroke();
 
-    // Hai dây đai da khóa đồng cài phía trước túi
+    // Đường chỉ khâu tay & nếp nhăn xẹp giữa thân túi
+    if (effScale >= 0.55) {
+      ctx.strokeStyle = "rgba(255, 232, 198, 0.42)";
+      ctx.lineWidth = 0.7;
+      ctx.setLineDash([1.8, 1.6]);
+      ctx.beginPath();
+      ctx.roundRect(-7.2, -3.4, 14.4, 7.0, 2.0);
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+    ctx.strokeStyle = "rgba(20, 12, 8, 0.45)";
+    ctx.lineWidth = 0.8;
+    ctx.beginPath();
+    ctx.moveTo(-2.4, 1.8); ctx.quadraticCurveTo(0, 0.5, 2.4, 1.8);
+    ctx.stroke();
+
+    // Hai dây đai da & khóa đồng rỗng tâm
     ctx.fillStyle = lp.packDark;
     ctx.fillRect(-5.6, -4.4, 2.2, 8.8);
     ctx.fillRect(3.4, -4.4, 2.2, 8.8);
-    ctx.fillStyle = lp.ring;
-    ctx.fillRect(-5.9, -0.4, 2.8, 2.0);
-    ctx.fillRect(3.1, -0.4, 2.8, 2.0);
+    ctx.strokeStyle = lp.ring;
+    ctx.lineWidth = 1.1;
+    ctx.strokeRect(-5.8, -0.5, 2.6, 2.1);
+    ctx.strokeRect(3.2, -0.5, 2.6, 2.1);
 
     ctx.restore();
     return;
@@ -866,7 +953,7 @@ function drawThinCashMini(ctx, x, y, rot, outlineCol, scale = 1, alpha = 1, flut
   const effScale = Math.max(0.32, scale);
   const flap = Math.sin(flutter) * 0.9;
   if (isLotrSurface()) {
-    // Gói bánh mì Tiên Lembas bọc lá xanh Mallorn buộc dây bạc (mốc 50%–99% — ăn dè cầm hơi!)
+    // Gói bánh mì Tiên Lembas bọc lá Mallorn có gân lá bạc-xanh & góc bánh nướng vàng (50%–99%)
     const lp = getLotrPropPalette();
     ctx.save();
     ctx.globalAlpha = alpha;
@@ -876,37 +963,56 @@ function drawThinCashMini(ctx, x, y, rot, outlineCol, scale = 1, alpha = 1, flut
     ctx.lineCap = "round";
     ctx.lineJoin = "round";
 
-    // Lá gói Lembas đồng bộ sắc độ 4 vùng đất
-    ctx.fillStyle = lp.lembasLeaf;
+    // Lá Mallorn bọc bánh có chuyển sắc & gân lá mảnh
+    const lfG = ctx.createLinearGradient(-8.8, -4.0, 8.8, 4.0);
+    lfG.addColorStop(0, lp.lembasLeaf);
+    lfG.addColorStop(0.5, lp.isDark ? "#735834" : "#49A86A");
+    lfG.addColorStop(1, lp.lembasLeaf);
+    ctx.fillStyle = lfG;
     ctx.strokeStyle = outlineCol;
     ctx.lineWidth = 1.3;
     ctx.beginPath();
     ctx.moveTo(-8.8, 0.2 + flap * 0.35);
-    ctx.quadraticCurveTo(-4.0, -4.4, 0, -4.0);
-    ctx.quadraticCurveTo(4.0, -4.4, 8.8, 0.2 - flap * 0.35);
-    ctx.quadraticCurveTo(4.0, 4.4, 0, 4.0);
-    ctx.quadraticCurveTo(-4.0, 4.4, -8.8, 0.2 + flap * 0.35);
+    ctx.quadraticCurveTo(-4.0, -4.5, 0, -4.0);
+    ctx.quadraticCurveTo(4.0, -4.5, 8.8, 0.2 - flap * 0.35);
+    ctx.quadraticCurveTo(4.0, 4.5, 0, 4.0);
+    ctx.quadraticCurveTo(-4.0, 4.5, -8.8, 0.2 + flap * 0.35);
     ctx.closePath();
     ctx.fill();
     ctx.stroke();
 
-    // Góc bánh Lembas vàng ươm ló nhẹ ra ngoài mép lá
-    ctx.fillStyle = lp.lembas;
+    // Gân lá Mallorn chéo mảnh
+    ctx.strokeStyle = "rgba(232, 250, 240, 0.45)";
+    ctx.lineWidth = 0.65;
     ctx.beginPath();
-    ctx.moveTo(-3.6, -2.5);
-    ctx.lineTo(3.6, -2.5);
-    ctx.lineTo(2.8, 1.4);
-    ctx.lineTo(-2.8, 1.4);
+    ctx.moveTo(-7.2, 0.1 + flap * 0.25); ctx.lineTo(-3.8, -1.6);
+    ctx.moveTo(-7.2, 0.1 + flap * 0.25); ctx.lineTo(-3.8, 1.8);
+    ctx.moveTo(7.2, 0.1 - flap * 0.25); ctx.lineTo(3.8, -1.6);
+    ctx.moveTo(7.2, 0.1 - flap * 0.25); ctx.lineTo(3.8, 1.8);
+    ctx.stroke();
+
+    // Góc bánh Lembas vàng mật ong khắc chữ X ló nhẹ
+    ctx.fillStyle = lp.lembas;
+    ctx.strokeStyle = lp.lembasEdge;
+    ctx.lineWidth = 0.75;
+    ctx.beginPath();
+    ctx.moveTo(-3.7, -2.5);
+    ctx.lineTo(3.7, -2.5);
+    ctx.lineTo(2.9, 1.5);
+    ctx.lineTo(-2.9, 1.5);
     ctx.closePath();
     ctx.fill();
+    ctx.stroke();
 
-    // Dây lụa buộc chéo gói bánh
+    // Dây lụa bạc buộc chéo gói bánh + nút thắt giữa
     ctx.strokeStyle = lp.lembasTie;
     ctx.lineWidth = 1.05;
     ctx.beginPath();
     ctx.moveTo(-4.8, -2.8); ctx.lineTo(4.8, 2.8);
     ctx.moveTo(4.8, -2.8); ctx.lineTo(-4.8, 2.8);
     ctx.stroke();
+    ctx.fillStyle = lp.lembasTie;
+    ctx.beginPath(); ctx.arc(0, 0, 0.95, 0, Math.PI * 2); ctx.fill();
 
     ctx.restore();
     return;
@@ -1068,7 +1174,7 @@ function drawNoodleCupMini(ctx, x, y, rot, outlineCol, scale = 1, alpha = 1, clo
     return;
   }
   if (isLotrSurface()) {
-    // Gói bánh mì Tiên Lembas mở lá Mallorn — Nori gặm bánh Lembas cầm hơi thay vì ăn mì tôm!
+    // Gói bánh mì Tiên Lembas mở lá Mallorn có gân lá & viền bánh nướng mật ong!
     const lp = getLotrPropPalette();
     ctx.save();
     ctx.globalAlpha = alpha;
@@ -1078,32 +1184,44 @@ function drawNoodleCupMini(ctx, x, y, rot, outlineCol, scale = 1, alpha = 1, clo
     ctx.lineCap = "round";
     ctx.lineJoin = "round";
 
-    // Lá gói Lembas mở xòe làm đĩa lót bánh
+    // Lá gói Mallorn mở xòe nhún nhẹ theo nhịp gặm
+    const leafBob = slurpLift * 0.45;
     ctx.fillStyle = lp.lembasLeaf;
     ctx.strokeStyle = outlineCol;
     ctx.lineWidth = 1.25;
     ctx.beginPath();
-    ctx.moveTo(-8.8, 2.2);
+    ctx.moveTo(-9.0, 2.2 + leafBob);
     ctx.quadraticCurveTo(-5.8, -4.8, 0, -2.8);
-    ctx.quadraticCurveTo(5.8, -4.8, 8.8, 2.2);
-    ctx.quadraticCurveTo(0, 6.2, -8.8, 2.2);
+    ctx.quadraticCurveTo(5.8, -4.8, 9.0, 2.2 + leafBob);
+    ctx.quadraticCurveTo(0, 6.4, -9.0, 2.2 + leafBob);
     ctx.closePath();
     ctx.fill();
     ctx.stroke();
 
-    // Miếng bánh Lembas nướng vàng giòn khắc sọc chéo (nhấc nhẹ theo nhịp slurpLift khi Nori gặm!)
+    ctx.strokeStyle = "rgba(232, 250, 240, 0.42)";
+    ctx.lineWidth = 0.65;
+    ctx.beginPath();
+    ctx.moveTo(-7.2, 2.2); ctx.quadraticCurveTo(-2.5, 3.6, 0, 3.8);
+    ctx.moveTo(7.2, 2.2); ctx.quadraticCurveTo(2.5, 3.6, 0, 3.8);
+    ctx.stroke();
+
+    // Miếng bánh Lembas nướng vàng mật ong viền sém giòn
     const biteY = -slurpLift * 2.4;
     ctx.save();
     ctx.translate(0, biteY);
-    ctx.fillStyle = lp.lembas;
+    const lmG = ctx.createLinearGradient(-5.2, -5.6, 5.2, 2.0);
+    lmG.addColorStop(0, "#F6DE9C");
+    lmG.addColorStop(0.55, lp.lembas);
+    lmG.addColorStop(1, lp.lembasEdge);
+    ctx.fillStyle = lmG;
     ctx.strokeStyle = outlineCol;
-    ctx.lineWidth = 1.25;
+    ctx.lineWidth = 1.2;
     ctx.beginPath();
     ctx.roundRect(-5.2, -5.6, 10.4, 7.6, 1.6);
     ctx.fill();
     ctx.stroke();
 
-    // Đường khắc chữ X truyền thống trên mặt bánh Lembas
+    // Đường khắc chữ X truyền thống & viền nướng bên trong
     ctx.strokeStyle = lp.lembasEdge;
     ctx.lineWidth = 0.9;
     ctx.beginPath();
@@ -1112,12 +1230,12 @@ function drawNoodleCupMini(ctx, x, y, rot, outlineCol, scale = 1, alpha = 1, clo
     ctx.stroke();
     ctx.restore();
 
-    // Vụn bánh vàng nhỏ bay nhẹ khi gặm
+    // Vụn bánh vàng bay nhẹ khi gặm
     const cr = (clock * 3.2) % 1;
-    ctx.fillStyle = lp.lembas;
+    ctx.fillStyle = "#F5D98E";
     ctx.beginPath();
-    ctx.arc(noodleDir * (3.2 + cr * 2.4), -2.5 - cr * 3.0, 0.85, 0, Math.PI * 2);
-    ctx.arc(noodleDir * (1.4 + cr * 1.6), -4.2 - cr * 2.2, 0.65, 0, Math.PI * 2);
+    ctx.arc(noodleDir * (3.2 + cr * 2.5), -2.5 - cr * 3.1, 0.9, 0, Math.PI * 2);
+    ctx.arc(noodleDir * (1.4 + cr * 1.6), -4.2 - cr * 2.3, 0.68, 0, Math.PI * 2);
     ctx.fill();
 
     ctx.restore();
@@ -2602,6 +2720,8 @@ function ensureBudgetCatLoop() {
         // Sau 23h: Bé mèo nằm ngủ dẹt đội mũ ngủ ấm cúng ngay bên trong thanh hạn mức!
         drawExactSleepingNori(ctx, {
           chiikawaChar: budgetCkChar,
+          lotrChar: budgetLotrChar,
+          wizardChar: budgetWzChar,
           x: cx,
           y: _isCkB ? 49.6 : 46.8,
           clock: budgetCat.clock,
@@ -3470,7 +3590,14 @@ function mountSearchMagnifierCat(container) {
     if (isCkSearch) {
       drawAnokoSearchCharacter(ctx, { x: isNightSleep ? x : x + pounceArc * 6.5, y: isNightSleep ? 61 : 61 - pounceArc * 8.5, dir, gait: pounceT > 0 ? clock * 24 : gait, moveMix: isNightSleep ? 0 : (pounceT > 0 ? 1 : moveMix), lookDir, clock, isPetting, isBlink, isQuestion: !isNightSleep && pauseT > 0 && !isPetting, isSleeping: isNightSleep, extraSq: isNightSleep ? 0 : pounceSq, tailSide: pauseT > 0 ? -1 : -dir });
     } else if (isNightSleep && typeof drawExactSleepingNori === "function") {
-      drawExactSleepingNori(ctx, { x, y: 48, clock, showShadow: false });
+      drawExactSleepingNori(ctx, {
+        x,
+        y: 48,
+        clock,
+        showShadow: false,
+        lotrChar: getLotrCharForSlot("search"),
+        wizardChar: getWizardCharForSlot("search"),
+      });
     } else {
       drawExactNoriBase(ctx, {
         lotrChar: getLotrCharForSlot("search"),
@@ -3549,52 +3676,80 @@ function mountSearchMagnifierCat(container) {
       const lp = getLotrPropPalette();
       const glow = 0.78 + 0.22 * Math.sin(clock * 6.0);
       if (lp.isDark) {
-        // Mordor: Cầu lửa Palantír Con Mắt Sauron soi tìm sách (đồng bộ núi lửa, không lạc tông xanh!)
-        const pg = ctx.createRadialGradient(0, 0, 1, 0, 0, 11.8);
-        pg.addColorStop(0, `rgba(255, 226, 122, ${(0.86 * glow).toFixed(2)})`);
-        pg.addColorStop(0.45, `rgba(255, 98, 26, ${(0.44 * glow).toFixed(2)})`);
+        // Mordor: Quả cầu obsidian Palantír Con Mắt Sauron soi tìm sách có phản quang cong!
+        const pg = ctx.createRadialGradient(0, 0, 1, 0, 0, 12.6);
+        pg.addColorStop(0, `rgba(255, 226, 122, ${(0.88 * glow).toFixed(2)})`);
+        pg.addColorStop(0.45, `rgba(255, 98, 26, ${(0.46 * glow).toFixed(2)})`);
         pg.addColorStop(1, "rgba(255, 98, 26, 0)");
         ctx.fillStyle = pg;
-        ctx.beginPath(); ctx.arc(0, 0, 11.8, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(0, 0, 12.6, 0, Math.PI * 2); ctx.fill();
 
-        ctx.fillStyle = "#1A0B0A";
+        const obG = ctx.createRadialGradient(-2.0, -2.0, 0.6, 0, 0, 6.2);
+        obG.addColorStop(0, "#4E1E16");
+        obG.addColorStop(0.55, "#160908");
+        obG.addColorStop(1, "#070405");
+        ctx.fillStyle = obG;
         ctx.strokeStyle = "#E47A26";
-        ctx.lineWidth = 1.45;
-        ctx.beginPath(); ctx.arc(0, 0, 5.8, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.lineWidth = 1.4;
+        ctx.beginPath(); ctx.arc(0, 0, 5.9, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
 
-        ctx.fillStyle = "#FF6E1C";
-        ctx.beginPath(); ctx.ellipse(0, 0, 3.6, 2.2, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#E64614";
+        ctx.beginPath(); ctx.ellipse(0, 0, 3.7, 2.25, 0, 0, Math.PI * 2); ctx.fill();
         ctx.fillStyle = "#FFE472";
-        ctx.beginPath(); ctx.arc(0, 0, 1.5, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = "#140604";
-        ctx.fillRect(-0.45, -2.0, 0.9, 4.0);
+        ctx.beginPath(); ctx.ellipse(0, 0, 1.9, 1.5, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#0F0504";
+        ctx.beginPath();
+        ctx.moveTo(0, -2.1); ctx.quadraticCurveTo(0.65, 0, 0, 2.1); ctx.quadraticCurveTo(-0.65, 0, 0, -2.1);
+        ctx.closePath(); ctx.fill();
+
+        ctx.strokeStyle = "rgba(255, 255, 255, 0.58)";
+        ctx.lineWidth = 0.9;
+        ctx.beginPath(); ctx.arc(0, 0, 4.2, Math.PI * 1.12, Math.PI * 1.48); ctx.stroke();
       } else {
-        // Shire / Minas Tirith / Rivendell: Lọ ánh sáng Galadriel (Phial of Galadriel) phát hào quang sao Eärendil!
-        const pg = ctx.createRadialGradient(0, 0, 1, 0, 0, 11.5);
-        pg.addColorStop(0, `rgba(244, 252, 255, ${(0.88 * glow).toFixed(2)})`);
-        pg.addColorStop(0.45, `rgba(${lp.emberRgb}, ${(0.42 * glow).toFixed(2)})`);
+        // Shire / Minas Tirith / Rivendell: Lọ ánh sáng Galadriel pha lê cổ bạc & sao Silmaril Eärendil!
+        const pg = ctx.createRadialGradient(0, 0, 1, 0, 0, 12.6);
+        pg.addColorStop(0, `rgba(248, 253, 255, ${(0.92 * glow).toFixed(2)})`);
+        pg.addColorStop(0.45, `rgba(${lp.emberRgb}, ${(0.44 * glow).toFixed(2)})`);
         pg.addColorStop(1, `rgba(${lp.emberRgb}, 0)`);
         ctx.fillStyle = pg;
         ctx.beginPath();
-        ctx.arc(0, 0, 11.5, 0, Math.PI * 2);
+        ctx.arc(0, 0, 12.6, 0, Math.PI * 2);
         ctx.fill();
 
-        ctx.fillStyle = "#E4F6FF";
-        ctx.strokeStyle = "#47698C";
-        ctx.lineWidth = 1.4;
+        const flG = ctx.createLinearGradient(-4.5, -6.5, 4.5, 6.5);
+        flG.addColorStop(0, "#FFFFFF");
+        flG.addColorStop(0.5, "#DCF4FF");
+        flG.addColorStop(1, "#90C4E8");
+        ctx.fillStyle = flG;
+        ctx.strokeStyle = "#42658A";
+        ctx.lineWidth = 1.35;
         ctx.beginPath();
-        ctx.moveTo(0, -6.5);
-        ctx.quadraticCurveTo(4.8, -1.2, 3.2, 4.8);
-        ctx.quadraticCurveTo(0, 6.8, -3.2, 4.8);
-        ctx.quadraticCurveTo(-4.8, -1.2, 0, -6.5);
+        ctx.moveTo(0, -6.6);
+        ctx.quadraticCurveTo(4.9, -1.2, 3.3, 4.8);
+        ctx.quadraticCurveTo(0, 7.0, -3.3, 4.8);
+        ctx.quadraticCurveTo(-4.9, -1.2, 0, -6.6);
         ctx.closePath();
         ctx.fill();
         ctx.stroke();
 
-        ctx.fillStyle = "#B8D4EE";
-        ctx.fillRect(-1.6, -7.8, 3.2, 2.0);
+        // Cổ bạc + nút pha lê + phản quang thủy tinh
+        ctx.fillStyle = "#C6DCF2";
+        ctx.strokeStyle = "#42658A";
+        ctx.lineWidth = 0.95;
+        ctx.fillRect(-1.7, -8.0, 3.4, 2.0);
+        ctx.strokeRect(-1.7, -8.0, 3.4, 2.0);
+        ctx.strokeStyle = "rgba(255, 255, 255, 0.92)";
+        ctx.lineWidth = 0.9;
+        ctx.beginPath(); ctx.moveTo(-1.9, -1.8); ctx.quadraticCurveTo(-2.7, 1.2, -1.6, 3.6); ctx.stroke();
+
+        // Tia sao 4 cánh ánh sáng Silmaril Eärendil
+        ctx.fillStyle = "#FFFFFF";
+        ctx.beginPath();
+        ctx.moveTo(0, -3.4); ctx.quadraticCurveTo(0.45, -0.1, 3.4, 0.2);
+        ctx.quadraticCurveTo(0.45, 0.5, 0, 3.8); ctx.quadraticCurveTo(-0.45, 0.5, -3.4, 0.2);
+        ctx.quadraticCurveTo(-0.45, -0.1, 0, -3.4); ctx.closePath(); ctx.fill();
         if (typeof drawNoriSparkle === "function") {
-          drawNoriSparkle(ctx, 0, 0.2, 3.2, 0.96);
+          drawNoriSparkle(ctx, 0, 0.2, 3.3, 0.96);
         }
       }
     } else if (isWizardSurface()) {

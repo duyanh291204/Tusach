@@ -1597,7 +1597,7 @@ function drawNoriScene() {
   if (isWizardSurface()) {
     drawNoriWizardScarf(ctx, rx, ry, faceShift, outlineCol, nori.clock, false, getWizardCharForSlot("main"));
   } else if (isLotrSurface()) {
-    drawNoriLotrCloak(ctx, rx, ry, faceShift, outlineCol, nori.clock, false);
+    drawNoriLotrCloak(ctx, rx, ry, faceShift, outlineCol, nori.clock, false, getLotrCharForSlot("main"));
   } else if (isDarthVaderNori()) {
     drawNoriDarthVaderSuit(ctx, rx, ry, faceShift, outlineCol, nori.clock, false, isVaderFull);
   }
@@ -2224,6 +2224,7 @@ function drawNoriScene() {
     const anchorHeadY = anchorBaseY - 9.7 * 1.84;
     drawNoriDroppedGear(ctx, {
       gear: nori.gearDrop,
+      lotrChar: isLotrSurface() ? getLotrCharForSlot("main") : null,
       wizardChar: getWizardCharForSlot("main"),
       catX: nori.x + wobbleX,
       groundY,
@@ -2545,7 +2546,7 @@ function drawExactNoriBase(ctx, opts) {
     drawNoriWizardScarf(ctx, rx, ry, faceShift, outlineCol, clkNow, false, _wizardRole);
     if (!skipHat) drawNoriWizardHat(ctx, rx, ry, outlineCol, clkNow, 0, _wizardRole);
   } else if (isLotrSurface()) {
-    drawNoriLotrCloak(ctx, rx, ry, faceShift, outlineCol, clkNow, false);
+    drawNoriLotrCloak(ctx, rx, ry, faceShift, outlineCol, clkNow, false, _lotrRole);
     if (!skipHat) drawNoriLotrHeadgear(ctx, _lotrRole, rx, ry, outlineCol, clkNow, 0);
   } else if (isDarthVaderNori()) {
     drawNoriDarthVaderSuit(ctx, rx, ry, faceShift, outlineCol, clkNow, false, isVaderFull);
@@ -2863,7 +2864,7 @@ function drawExactSleepingNori(ctx, opts) {
   if (isWizardSurface()) {
     drawNoriWizardScarf(ctx, rx, ry, 0, outlineCol, clock, false, (opts && opts.wizardChar) || getWizardCharForSlot("main"));
   } else if (isLotrSurface()) {
-    drawNoriLotrCloak(ctx, rx, ry, 0, outlineCol, clock, false);
+    drawNoriLotrCloak(ctx, rx, ry, 0, outlineCol, clock, false, (opts && opts.lotrChar) || getLotrCharForSlot("main"));
   } else if (isDarthVaderNori()) {
     drawNoriDarthVaderSuit(ctx, rx, ry, 0, outlineCol, clock, false, false);
   }
