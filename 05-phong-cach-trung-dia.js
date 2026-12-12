@@ -6534,49 +6534,74 @@ function fillNoriLotrWaveArmSleeve(ctx, lotrChar, rx, ry, armWave, side) {
 // 3. RÂU GANDALF DÍNH SÁT DƯỚI MỒM ω (VẼ TRỰC TIẾP TRONG HỆ TỌA ĐỘ MẶT!)
 //    & CHI TIẾT RÌA MẶT 3/4 VIEW (Tóc Legolas · Viền mũ trùm Witch-king · Tóc Gollum)
 // =========================================================================
-function drawNoriLotrFaceBeard(ctx, lotrChar, pal, outlineCol, opts = null) {
-  if (!isLotrSurface()) return;
+function hasLotrBeard(lotrChar) {
+  if (!isLotrSurface()) return false;
   const role = resolveLotrOutfitRole(lotrChar);
-  if (role !== "gandalf" && role !== "gandalfWhite") return;
+  return role === "gandalf" || role === "gandalfWhite";
+}
+
+function drawNoriLotrFaceBeard(ctx, lotrChar, pal, outlineCol, opts = null) {
+  if (!hasLotrBeard(lotrChar)) return;
+  const role = resolveLotrOutfitRole(lotrChar);
 
   const isWhite = role === "gandalfWhite";
   const clock = (opts && opts.clock) || 0;
   const vx = (opts && opts.vx) || 0;
-  const openMouth = Boolean(opts && opts.openMouth);
   const isBellyUp = Boolean(opts && opts.isBellyUp);
-  const topY = openMouth ? 3.45 : 2.75;
-  const len = isWhite ? 6.6 : 5.5;
-  const sway = Math.sin(clock * 4.2) * 0.45 + Math.max(-1.6, Math.min(1.6, -vx * 0.005));
+  const my = typeof (opts && opts.mouthY) === "number" ? opts.mouthY : (isBellyUp ? 0.6 : 0.8);
+  const wTop = typeof (opts && opts.spread) === "number" ? opts.spread : (isBellyUp ? 2.9 : 3.05);
+  const baseLen = isWhite ? 7.2 : 6.1;
+  const len = my > 1.3 ? baseLen - 0.7 : baseLen;
+  const sway = Math.sin(clock * 4.2) * 0.42 + Math.max(-1.5, Math.min(1.5, -vx * 0.005));
+  const tipX = sway * (isBellyUp ? 0.45 : 0.85);
+  const tipY = my + len;
 
   ctx.save();
   ctx.lineCap = "round";
   ctx.lineJoin = "round";
 
-  const bG = ctx.createLinearGradient(0, topY, 0, topY + len);
-  bG.addColorStop(0, isWhite ? "#FFFFFF" : "#DCE3EC");
-  bG.addColorStop(0.65, isWhite ? "#EEF4FC" : "#B8C3D1");
-  bG.addColorStop(1, isWhite ? "#D5E2F2" : "#909CAE");
+  const bG = ctx.createLinearGradient(0, my, 0, tipY);
+  bG.addColorStop(0, isWhite ? "#FFFFFF" : "#DFE6EF");
+  bG.addColorStop(0.58, isWhite ? "#E6F0FA" : "#B6C2D0");
+  bG.addColorStop(1, isWhite ? "#C4D7EC" : "#8C9AAE");
 
+  // Khối râu: mép trên đi ĐÚNG đường cong mồm mèo ω (không vẽ viền miệng đen!), 2 bên ôm mượt thuôn xuống chóp râu!
   ctx.fillStyle = bG;
-  ctx.strokeStyle = outlineCol;
-  ctx.lineWidth = 1.05;
   ctx.beginPath();
-  ctx.moveTo(-3.9, topY - 0.15);
-  ctx.quadraticCurveTo(0, topY + 0.75, 3.9, topY - 0.15);
-  ctx.quadraticCurveTo(3.4 + sway * 0.35, topY + len * 0.56, sway * (isBellyUp ? 0.5 : 0.85), topY + len);
-  ctx.quadraticCurveTo(-3.4 + sway * 0.35, topY + len * 0.56, -3.9, topY - 0.15);
+  ctx.moveTo(-wTop, my);
+  ctx.quadraticCurveTo(-wTop * 0.5, my + 2.0, 0, my + 0.3);
+  ctx.quadraticCurveTo(wTop * 0.5, my + 2.0, wTop, my);
+  ctx.bezierCurveTo(wTop + 0.82, my + 1.95, wTop * 0.90 + sway * 0.38, my + len * 0.64, tipX, tipY);
+  ctx.bezierCurveTo(-wTop * 0.90 + sway * 0.38, my + len * 0.64, -wTop - 0.82, my + 1.95, -wTop, my);
   ctx.closePath();
   ctx.fill();
+
+  // Viền ngoài chỉ chạy ở 2 cạnh dưới & chóp râu (KHÔNG vẽ viền đen lên mép mồm trên!)
+  ctx.strokeStyle = outlineCol;
+  ctx.lineWidth = 0.95;
+  ctx.beginPath();
+  ctx.moveTo(wTop, my);
+  ctx.bezierCurveTo(wTop + 0.82, my + 1.95, wTop * 0.90 + sway * 0.38, my + len * 0.64, tipX, tipY);
+  ctx.bezierCurveTo(-wTop * 0.90 + sway * 0.38, my + len * 0.64, -wTop - 0.82, my + 1.95, -wTop, my);
   ctx.stroke();
 
-  // Sợi râu chia lọn mềm (không đè mồm ω)
-  ctx.strokeStyle = isWhite ? "rgba(148, 174, 206, 0.56)" : "rgba(62, 72, 86, 0.52)";
-  ctx.lineWidth = 0.65;
+  // Mép cong ω trên cùng tô nét màu lông râu dịu nhẹ (tách khối tinh tế trên cả mèo trắng mà tuyệt đối không đen!)
+  ctx.strokeStyle = isWhite ? "#9BB2CB" : "#6D7B8D";
+  ctx.lineWidth = 0.78;
   ctx.beginPath();
-  ctx.moveTo(-1.55, topY + 0.75);
-  ctx.quadraticCurveTo(-1.25 + sway * 0.2, topY + len * 0.55, -0.5 + sway * 0.55, topY + len - 1.1);
-  ctx.moveTo(1.55, topY + 0.75);
-  ctx.quadraticCurveTo(1.25 + sway * 0.2, topY + len * 0.55, 0.5 + sway * 0.55, topY + len - 1.1);
+  ctx.moveTo(-wTop, my);
+  ctx.quadraticCurveTo(-wTop * 0.5, my + 2.0, 0, my + 0.3);
+  ctx.quadraticCurveTo(wTop * 0.5, my + 2.0, wTop, my);
+  ctx.stroke();
+
+  // Sợi râu chia lọn mềm dọc thân râu
+  ctx.strokeStyle = isWhite ? "rgba(142, 168, 198, 0.50)" : "rgba(62, 72, 86, 0.45)";
+  ctx.lineWidth = 0.62;
+  ctx.beginPath();
+  ctx.moveTo(-1.35, my + 2.35);
+  ctx.quadraticCurveTo(-1.1 + sway * 0.2, my + len * 0.62, -0.4 + sway * 0.5, tipY - 1.15);
+  ctx.moveTo(1.35, my + 2.35);
+  ctx.quadraticCurveTo(1.1 + sway * 0.2, my + len * 0.62, 0.4 + sway * 0.5, tipY - 1.15);
   ctx.stroke();
 
   ctx.restore();

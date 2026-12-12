@@ -1165,22 +1165,25 @@ function drawNoriBellyUp(ctx, pal, outlineCol, groundY, wobbleX, scaleX, scaleY)
     drawPleadEye(5.6);
   }
 
-  // Miệng ω nhỏ xinh hơi hé hồng (cũng ngược chiều chuẩn khớp khuôn mặt ngửa)
-  ctx.fillStyle = pal.pink;
-  ctx.strokeStyle = pal.mouthLine;
-  ctx.lineWidth = 1.4;
-  ctx.beginPath();
-  ctx.moveTo(-2.6, 0.6);
-  ctx.quadraticCurveTo(-1.3, 2.1, 0, 0.8);
-  ctx.quadraticCurveTo(1.3, 2.1, 2.6, 0.6);
-  ctx.bezierCurveTo(2.3, 3.6, -2.3, 3.6, -2.6, 0.6);
-  ctx.closePath();
-  ctx.fill();
-  ctx.stroke();
+  const _ltBellyHasBeard = Boolean(_ltBellyRole && typeof hasLotrBeard === "function" && hasLotrBeard(_ltBellyRole));
+  if (!_ltBellyHasBeard) {
+    // Miệng ω nhỏ xinh hơi hé hồng (cũng ngược chiều chuẩn khớp khuôn mặt ngửa)
+    ctx.fillStyle = pal.pink;
+    ctx.strokeStyle = pal.mouthLine;
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.moveTo(-2.6, 0.6);
+    ctx.quadraticCurveTo(-1.3, 2.1, 0, 0.8);
+    ctx.quadraticCurveTo(1.3, 2.1, 2.6, 0.6);
+    ctx.bezierCurveTo(2.3, 3.6, -2.3, 3.6, -2.6, 0.6);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+  }
 
   drawNoriWizardFaceGear(ctx, pal, nori.clock, getWizardCharForSlot("main"));
-  if (_ltBellyRole && typeof drawNoriLotrFaceBeard === "function") {
-    drawNoriLotrFaceBeard(ctx, _ltBellyRole, pal, outlineCol, { clock: nori.clock, openMouth: true, isBellyUp: true });
+  if (_ltBellyHasBeard && typeof drawNoriLotrFaceBeard === "function") {
+    drawNoriLotrFaceBeard(ctx, _ltBellyRole, pal, outlineCol, { clock: nori.clock, openMouth: true, isBellyUp: true, mouthY: 0.6, spread: 2.9 });
   }
 
   ctx.restore(); // end upside-down face
@@ -1856,8 +1859,11 @@ function drawNoriScene() {
     }
   };
 
+  const _ltMainRoleFace = isLtNori ? getLotrCharForSlot("main") : null;
+  const _ltMainHasBeard = Boolean(_ltMainRoleFace && typeof hasLotrBeard === "function" && hasLotrBeard(_ltMainRoleFace));
   // Miệng Nori gốc mềm rộng (riêng Chiikawa: miệng ω nhỏ gọn + nét cằm bé xíu chuẩn bản gốc)
   const drawNoriMouthW = (my = 0.75, spread = 2.65, openSmile = false, skipChin = false) => {
+    if (_ltMainHasBeard) return;
     ctx.strokeStyle = pal.mouthLine;
     ctx.lineCap = "round";
     ctx.lineJoin = "round";
@@ -2174,9 +2180,10 @@ function drawNoriScene() {
       drawNoriLotrCreatureEyes(ctx, getLotrCharForSlot("main"), nori.faceDir, nori.clock, 0);
     }
   }
-  if (isLtNori && typeof drawNoriLotrFaceBeard === "function") {
+  if (_ltMainHasBeard && typeof drawNoriLotrFaceBeard === "function") {
     const _openM = nori.expr === "love" || nori.expr === "happy" || nori.expr === "sparkle" || nori.expr === "gasp" || nori.tiredMix > 0.5;
-    drawNoriLotrFaceBeard(ctx, getLotrCharForSlot("main"), pal, outlineCol, { clock: nori.clock, vx: nori.vx, openMouth: _openM });
+    const _mainMouthY = nori.expr === "pet" ? 1.75 : nori.sleepMix > 0.55 ? 1.6 : 0.8;
+    drawNoriLotrFaceBeard(ctx, _ltMainRoleFace, pal, outlineCol, { clock: nori.clock, vx: nori.vx, openMouth: _openM, mouthY: _mainMouthY });
   }
 
   ctx.restore(); // end face
@@ -2660,12 +2667,13 @@ function drawExactNoriBase(ctx, opts) {
 
   // Khuôn mặt (hạ nhẹ riêng cho Chiikawa & Usagi đúng tỷ lệ đầu mochi Nagano; ẩn khi Vader đeo mũ kín)
   if (!isVaderFull) {
+    const _hasLotrBeard = Boolean(_lotrRole && typeof hasLotrBeard === "function" && hasLotrBeard(_lotrRole));
     ctx.save();
     ctx.translate(faceShift, _ckChar ? -ry * 1.02 : -ry * 1.14);
     if (typeof faceDraw === "function") {
-      faceDraw(ctx, pal, outlineCol);
+      faceDraw(ctx, pal, outlineCol, _hasLotrBeard);
     } else {
-      drawExactNoriDefaultFace(ctx, pal, faceDir, false);
+      drawExactNoriDefaultFace(ctx, pal, faceDir, false, null, false, _hasLotrBeard);
     }
     if (_ckChar) {
       drawChiikawaCheeks(ctx, 0.76, _ckChar === "usagi" ? 0.92 : 1, _ckChar);
@@ -2679,8 +2687,9 @@ function drawExactNoriBase(ctx, opts) {
     if (_lotrRole && !skipVisor && !lotrSkipEyes && !(opts && opts.lotrPetting)) {
       drawNoriLotrCreatureEyes(ctx, _lotrRole, faceDir, _ltFClk, (opts && opts.lotrLookY) || 0);
     }
-    if (_lotrRole && typeof drawNoriLotrFaceBeard === "function") {
-      drawNoriLotrFaceBeard(ctx, _lotrRole, pal, outlineCol, { clock: _ltFClk, openMouth: Boolean(opts && opts.lotrOpenMouth) });
+    if (_hasLotrBeard && typeof drawNoriLotrFaceBeard === "function") {
+      const _baseMouthY = (opts && typeof opts.lotrMouthY === "number") ? opts.lotrMouthY : (opts && opts.lotrPetting ? 1.75 : 0.8);
+      drawNoriLotrFaceBeard(ctx, _lotrRole, pal, outlineCol, { clock: _ltFClk, openMouth: Boolean(opts && opts.lotrOpenMouth), mouthY: _baseMouthY });
     }
     ctx.restore();
   }
@@ -2804,7 +2813,7 @@ function drawChiikawaDesk(ctx, lx, ly, clock, leftSlap = 0, rightSlap = 0, isCel
   }
   ctx.restore();
 }
-function drawExactNoriDefaultFace(ctx, pal, faceDir = 0, blink = false, eyeOverride = null, forceWhiteRim = false) {
+function drawExactNoriDefaultFace(ctx, pal, faceDir = 0, blink = false, eyeOverride = null, forceWhiteRim = false, skipMouth = false) {
   const isCk = pal && pal.id === "chiikawa";
   const isUsagi = pal && pal.id === "usagi";
   const isCkSurf = typeof isChiikawaSurface === "function" && isChiikawaSurface();
@@ -2874,18 +2883,20 @@ function drawExactNoriDefaultFace(ctx, pal, faceDir = 0, blink = false, eyeOverr
     });
   }
 
-  ctx.strokeStyle = pal.mouthLine;
-  ctx.lineCap = "round";
-  ctx.lineJoin = "round";
-  if (isCk || isUsagi || (typeof isChiikawaSurface === "function" && isChiikawaSurface())) {
-    drawChiikawaMouth(ctx, pal, { type: "w", my: isCk ? 0.76 : 0.52, w: isCk ? 1.72 : 2.10, withChin: isCk });
-  } else {
-    ctx.lineWidth = 1.55;
-    ctx.beginPath();
-    ctx.moveTo(-2.75, 0.8);
-    ctx.quadraticCurveTo(-1.375, 2.8, 0, 1.1);
-    ctx.quadraticCurveTo(1.375, 2.8, 2.75, 0.8);
-    ctx.stroke();
+  if (!skipMouth) {
+    ctx.strokeStyle = pal.mouthLine;
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+    if (isCk || isUsagi || (typeof isChiikawaSurface === "function" && isChiikawaSurface())) {
+      drawChiikawaMouth(ctx, pal, { type: "w", my: isCk ? 0.76 : 0.52, w: isCk ? 1.72 : 2.10, withChin: isCk });
+    } else {
+      ctx.lineWidth = 1.55;
+      ctx.beginPath();
+      ctx.moveTo(-2.75, 0.8);
+      ctx.quadraticCurveTo(-1.375, 2.8, 0, 1.1);
+      ctx.quadraticCurveTo(1.375, 2.8, 2.75, 0.8);
+      ctx.stroke();
+    }
   }
 }
 // Vẽ bé mèo Nori ngủ Y HỆT 100% con ở Tủ sách (nằm dẹt giấu chân, tai cụp, mũ ngủ xanh cục bông trắng, mắt nhắm, miệng w, bong bóng mũi phồng xẹp + chữ z bay)
@@ -3039,13 +3050,18 @@ function drawExactSleepingNori(ctx, opts) {
   ctx.arc(5.4, -0.65, 2.05, 0.15 * Math.PI, 0.85 * Math.PI);
   ctx.stroke();
 
-  // Miệng w nhỏ hạ gọn dưới mắt nhắm
-  ctx.lineWidth = 1.5;
-  ctx.beginPath();
-  ctx.moveTo(-2.1, 1.65);
-  ctx.quadraticCurveTo(-1.05, 3.55, 0, 2.0);
-  ctx.quadraticCurveTo(1.05, 3.55, 2.1, 1.65);
-  ctx.stroke();
+  const _ltSlpHasBeard = Boolean(_ltSlpRole && typeof hasLotrBeard === "function" && hasLotrBeard(_ltSlpRole));
+  if (!_ltSlpHasBeard) {
+    // Miệng w nhỏ hạ gọn dưới mắt nhắm
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(-2.1, 1.65);
+    ctx.quadraticCurveTo(-1.05, 3.55, 0, 2.0);
+    ctx.quadraticCurveTo(1.05, 3.55, 2.1, 1.65);
+    ctx.stroke();
+  } else if (typeof drawNoriLotrFaceBeard === "function") {
+    drawNoriLotrFaceBeard(ctx, _ltSlpRole, pal, outlineCol, { clock, openMouth: false, mouthY: 1.55, spread: 2.6 });
+  }
 
   // Bong bóng mũi phồng xẹp
   const bubR = 1.8 + (Math.sin(clock * 2.4) * 0.5 + 0.5) * 2.0;
@@ -3060,9 +3076,6 @@ function drawExactSleepingNori(ctx, opts) {
   ctx.beginPath();
   ctx.arc(3.8 - bubR * 0.3, 1.2 - bubR * 0.3, bubR * 0.28, 0, Math.PI * 2);
   ctx.fill();
-  if (_ltSlpRole && typeof drawNoriLotrFaceBeard === "function") {
-    drawNoriLotrFaceBeard(ctx, _ltSlpRole, pal, outlineCol, { clock, openMouth: false });
-  }
   ctx.restore();
 
   ctx.restore(); // end scale
@@ -3365,20 +3378,23 @@ function drawExactBellyUpNori(ctx, opts = {}) {
     drawPleadEye(5.6);
   }
 
-  ctx.fillStyle = pal.pink;
-  ctx.strokeStyle = pal.mouthLine;
-  ctx.lineWidth = 1.4;
-  ctx.beginPath();
-  ctx.moveTo(-2.6, 0.6);
-  ctx.quadraticCurveTo(-1.3, 2.1, 0, 0.8);
-  ctx.quadraticCurveTo(1.3, 2.1, 2.6, 0.6);
-  ctx.bezierCurveTo(2.3, 3.6, -2.3, 3.6, -2.6, 0.6);
-  ctx.closePath();
-  ctx.fill();
-  ctx.stroke();
+  const _ltExBellyHasBeard = Boolean(_ltExBellyRole && typeof hasLotrBeard === "function" && hasLotrBeard(_ltExBellyRole));
+  if (!_ltExBellyHasBeard) {
+    ctx.fillStyle = pal.pink;
+    ctx.strokeStyle = pal.mouthLine;
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.moveTo(-2.6, 0.6);
+    ctx.quadraticCurveTo(-1.3, 2.1, 0, 0.8);
+    ctx.quadraticCurveTo(1.3, 2.1, 2.6, 0.6);
+    ctx.bezierCurveTo(2.3, 3.6, -2.3, 3.6, -2.6, 0.6);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+  }
   drawNoriWizardFaceGear(ctx, pal, clock, (opts && opts.wizardChar) || getWizardCharForSlot("main"));
-  if (_ltExBellyRole && typeof drawNoriLotrFaceBeard === "function") {
-    drawNoriLotrFaceBeard(ctx, _ltExBellyRole, pal, outlineCol, { clock, openMouth: true, isBellyUp: true });
+  if (_ltExBellyHasBeard && typeof drawNoriLotrFaceBeard === "function") {
+    drawNoriLotrFaceBeard(ctx, _ltExBellyRole, pal, outlineCol, { clock, openMouth: true, isBellyUp: true, mouthY: 0.6, spread: 2.9 });
   }
   ctx.restore();
 
@@ -3418,7 +3434,7 @@ function drawPettingHeartsOverlay(ctx, cx, topY, clock) {
   }
   ctx.restore();
 }
-function drawPettingHappyFace(c, pal) {
+function drawPettingHappyFace(c, pal, _oCol, skipMouth = false) {
   c.fillStyle = pal.cheek;
   c.globalAlpha = 0.88;
   c.beginPath();
@@ -3436,15 +3452,17 @@ function drawPettingHappyFace(c, pal) {
   c.beginPath();
   c.arc(5.5, -0.8, 2.1, 0.15 * Math.PI, 0.85 * Math.PI);
   c.stroke();
-  if (isCk) {
-    drawChiikawaMouth(c, pal, { type: "w", my: 1.65, w: 2.25, openSmile: true });
-  } else {
-    c.lineWidth = 1.55;
-    c.lineJoin = "round";
-    c.beginPath();
-    c.moveTo(-2.85, 1.75);
-    c.quadraticCurveTo(-1.425, 3.65, 0, 2.05);
-    c.quadraticCurveTo(1.425, 3.65, 2.85, 1.75);
-    c.stroke();
+  if (!skipMouth) {
+    if (isCk) {
+      drawChiikawaMouth(c, pal, { type: "w", my: 1.65, w: 2.25, openSmile: true });
+    } else {
+      c.lineWidth = 1.55;
+      c.lineJoin = "round";
+      c.beginPath();
+      c.moveTo(-2.85, 1.75);
+      c.quadraticCurveTo(-1.425, 3.65, 0, 2.05);
+      c.quadraticCurveTo(1.425, 3.65, 2.85, 1.75);
+      c.stroke();
+    }
   }
 }

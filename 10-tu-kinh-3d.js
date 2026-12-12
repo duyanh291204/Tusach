@@ -3550,8 +3550,10 @@ function updateAndDrawCabinetCat(dt) {
     ctx.fillStyle = pal.eye;
     ctx.lineWidth = 1.65;
 
+    const _cabHasBeard = Boolean(lotrCabRole && typeof hasLotrBeard === "function" && hasLotrBeard(lotrCabRole));
     // Miệng Nori gốc mềm rộng (giữ riêng miệng ω nhỏ tròn Nagano cho Momonga ở theme Chiikawa)
     const drawCabMouthW = (my = 0.75, spread = 2.75, openSmile = false) => {
+      if (_cabHasBeard) return;
       ctx.strokeStyle = pal.mouthLine;
       ctx.lineCap = "round";
       ctx.lineJoin = "round";
@@ -3584,7 +3586,7 @@ function updateAndDrawCabinetCat(dt) {
     };
 
     if (cabCat.isPetting) {
-      drawPettingHappyFace(ctx, pal);
+      drawPettingHappyFace(ctx, pal, outlineCol, _cabHasBeard);
     } else if (isStartled) {
       // GIẬT MÌNH KHI NGƯỜI DÙNG GÕ KÍNH: mắt tròn mở to + miệng 'o' ngỡ ngàng!
       [-5.8, 5.8].forEach((ex) => {
@@ -3603,16 +3605,18 @@ function updateAndDrawCabinetCat(dt) {
         ctx.arc(ex - 0.75, -1.25, 0.9, 0, Math.PI * 2);
         ctx.fill();
       });
-      if (isMomongaCab && typeof drawChiikawaMouth === "function") {
-        drawChiikawaMouth(ctx, pal, { type: "o", my: 0.5 });
-      } else {
-        ctx.fillStyle = pal.pink || "#FF7B89";
-        ctx.strokeStyle = pal.mouthLine;
-        ctx.lineWidth = 1.4;
-        ctx.beginPath();
-        ctx.ellipse(0, 2.0, 2.1, 2.5, 0, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.stroke();
+      if (!_cabHasBeard) {
+        if (isMomongaCab && typeof drawChiikawaMouth === "function") {
+          drawChiikawaMouth(ctx, pal, { type: "o", my: 0.5 });
+        } else {
+          ctx.fillStyle = pal.pink || "#FF7B89";
+          ctx.strokeStyle = pal.mouthLine;
+          ctx.lineWidth = 1.4;
+          ctx.beginPath();
+          ctx.ellipse(0, 2.0, 2.1, 2.5, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+        }
       }
     } else if (isDizzy) {
       // CHÓNG MẶT KHI XOAY QUẢ CẦU 3D QUÁ NHANH: mắt xoáy @_@ rồi lắc đầu > < tỉnh lại!
@@ -3642,15 +3646,17 @@ function updateAndDrawCabinetCat(dt) {
           ctx.restore();
         });
       }
-      if (isMomongaCab && typeof drawChiikawaMouth === "function") {
-        drawChiikawaMouth(ctx, pal, { type: "wavy", my: 0.65 });
-      } else {
-        ctx.lineWidth = 1.45;
-        ctx.beginPath();
-        ctx.moveTo(-3.0, 2.1);
-        ctx.quadraticCurveTo(-1.5, 1.0, 0, 2.0);
-        ctx.quadraticCurveTo(1.5, 3.0, 3.0, 1.9);
-        ctx.stroke();
+      if (!_cabHasBeard) {
+        if (isMomongaCab && typeof drawChiikawaMouth === "function") {
+          drawChiikawaMouth(ctx, pal, { type: "wavy", my: 0.65 });
+        } else {
+          ctx.lineWidth = 1.45;
+          ctx.beginPath();
+          ctx.moveTo(-3.0, 2.1);
+          ctx.quadraticCurveTo(-1.5, 1.0, 0, 2.0);
+          ctx.quadraticCurveTo(1.5, 3.0, 3.0, 1.9);
+          ctx.stroke();
+        }
       }
     } else if (isPouncing && pT < 0.95) {
       // SĂN HẠT BỤI SÁNG: mắt mở to long lanh tập trung + miệng w nhỏ
@@ -3695,15 +3701,17 @@ function updateAndDrawCabinetCat(dt) {
       ctx.lineTo(7.6, 1.4);
       ctx.stroke();
 
-      if (isMomongaCab && typeof drawChiikawaMouth === "function") {
-        drawChiikawaMouth(ctx, pal, { type: "wavy", my: 0.65 });
-      } else {
-        ctx.lineWidth = 1.5;
-        ctx.beginPath();
-        ctx.moveTo(-3.1, 2.2);
-        ctx.quadraticCurveTo(-1.5, 0.8, 0, 2.0);
-        ctx.quadraticCurveTo(1.5, 3.2, 3.1, 1.8);
-        ctx.stroke();
+      if (!_cabHasBeard) {
+        if (isMomongaCab && typeof drawChiikawaMouth === "function") {
+          drawChiikawaMouth(ctx, pal, { type: "wavy", my: 0.65 });
+        } else {
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.moveTo(-3.1, 2.2);
+          ctx.quadraticCurveTo(-1.5, 0.8, 0, 2.0);
+          ctx.quadraticCurveTo(1.5, 3.2, 3.1, 1.8);
+          ctx.stroke();
+        }
       }
 
       const swY = -5.8 + ((cabCat.timer * 9) % 4.5);
@@ -3776,14 +3784,16 @@ function updateAndDrawCabinetCat(dt) {
 
       drawCabMouthW(isMomongaCab ? 0.5 : 0.45, isMomongaCab ? 2.25 : 2.8);
 
-      const lick = Math.sin(cabCat.clock * 14) * (isMomongaCab ? 0.3 : 0.4);
-      ctx.fillStyle = pal.pink || "#FF7B89";
-      ctx.strokeStyle = pal.mouthLine;
-      ctx.lineWidth = isMomongaCab ? 1.18 : 1.3;
-      ctx.beginPath();
-      ctx.ellipse((isMomongaCab ? 1.45 : 2.0) + lick, isMomongaCab ? 2.0 : 2.5, isMomongaCab ? 1.25 : 1.7, isMomongaCab ? 1.55 : 2.0, 0.22, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
+      if (!_cabHasBeard) {
+        const lick = Math.sin(cabCat.clock * 14) * (isMomongaCab ? 0.3 : 0.4);
+        ctx.fillStyle = pal.pink || "#FF7B89";
+        ctx.strokeStyle = pal.mouthLine;
+        ctx.lineWidth = isMomongaCab ? 1.18 : 1.3;
+        ctx.beginPath();
+        ctx.ellipse((isMomongaCab ? 1.45 : 2.0) + lick, isMomongaCab ? 2.0 : 2.5, isMomongaCab ? 1.25 : 1.7, isMomongaCab ? 1.55 : 2.0, 0.22, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      }
     } else if (((isSit && !isWatching) || cabCat.phase === "closeRest") && (mood === "happy" || mood === "proud")) {
       // MẮT CƯỜI VUI VẺ / TỰ HÀO (^ ^) + MIỆNG CƯỜI HÁ NHẸ
       ctx.strokeStyle = pal.mouthLine;
@@ -3859,13 +3869,15 @@ function updateAndDrawCabinetCat(dt) {
       ctx.arc(5.8, -0.4, 2.1, Math.PI * 0.15, Math.PI * 0.85);
       ctx.stroke();
 
-      const yawnR = 1.35 + Math.abs(Math.sin(cabCat.clock * 2.1)) * 0.85;
-      ctx.fillStyle = pal.pink || "#FF7B89";
-      ctx.beginPath();
-      ctx.ellipse(0, 2.1, yawnR * 0.9, yawnR, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.lineWidth = 1.3;
-      ctx.stroke();
+      if (!_cabHasBeard) {
+        const yawnR = 1.35 + Math.abs(Math.sin(cabCat.clock * 2.1)) * 0.85;
+        ctx.fillStyle = pal.pink || "#FF7B89";
+        ctx.beginPath();
+        ctx.ellipse(0, 2.1, yawnR * 0.9, yawnR, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.lineWidth = 1.3;
+        ctx.stroke();
+      }
     } else {
       // MẮT TRÒN (đồng bộ di chuyển 2D lên/xuống/trái/phải theo tay người dùng!)
       const isSparkle = (isSit && !isWatching && mood === "sparkle") || isRunning;
@@ -3922,9 +3934,11 @@ function updateAndDrawCabinetCat(dt) {
       ctx.lineWidth = 1.55;
       if (isSit && !isWatching && mood === "curious") {
         // Miệng "o" nhỏ ngơ ngác + dấu ? nhỏ
-        ctx.beginPath();
-        ctx.arc(0, 1.8, 1.35, 0, Math.PI * 2);
-        ctx.stroke();
+        if (!_cabHasBeard) {
+          ctx.beginPath();
+          ctx.arc(0, 1.8, 1.35, 0, Math.PI * 2);
+          ctx.stroke();
+        }
         ctx.fillStyle = "#FFE8A3";
         ctx.font = "bold 9px sans-serif";
         ctx.fillText("?", cabCat.lookDir >= 0 ? 11 : -15, -7.5);
@@ -3941,9 +3955,10 @@ function updateAndDrawCabinetCat(dt) {
     if (lotrCabRole && !cabCat.isPetting && !isDizzy && !isPulling && cabCat.blinkDur <= 0 && mood !== "love" && mood !== "happy" && mood !== "proud" && mood !== "sleepy" && typeof drawNoriLotrCreatureEyes === "function") {
       drawNoriLotrCreatureEyes(ctx, lotrCabRole, Math.max(-1, Math.min(1, lookX / 3.4)), cabCat.clock, lookY);
     }
-    if (lotrCabRole && typeof drawNoriLotrFaceBeard === "function") {
+    if (_cabHasBeard && typeof drawNoriLotrFaceBeard === "function") {
       const _cabOpenM = isStartled || mood === "love" || mood === "happy" || mood === "proud" || mood === "sleepy";
-      drawNoriLotrFaceBeard(ctx, lotrCabRole, pal, outlineCol, { clock: cabCat.clock, vx: isRunning ? cabCat.dir * 180 : 0, openMouth: _cabOpenM });
+      const _cabMouthY = cabCat.isPetting ? 1.75 : (isSit && !isWatching && mood === "love" ? 0.65 : 0.8);
+      drawNoriLotrFaceBeard(ctx, lotrCabRole, pal, outlineCol, { clock: cabCat.clock, vx: isRunning ? cabCat.dir * 180 : 0, openMouth: _cabOpenM, mouthY: _cabMouthY });
     }
     ctx.restore();
     }
