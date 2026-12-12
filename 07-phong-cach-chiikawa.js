@@ -9754,11 +9754,10 @@ function drawChiikawaSpritePaws(ctx, key, meta, opts, scW, pass = "front") {
   }
 
   // ===== PASS "front" =====
-  // 1. Chiikawa & Momonga chạy kiểu nhảy nhảy như Anoko: giữ nguyên 2 tay mochi nhún nhẹ theo nhịp nhảy (không mọc 4 chân mèo!)
+  // 1. Chiikawa & Momonga chạy kiểu nhảy nhảy y hệt Anoko: giữ nguyên phom 2 tay mochi liền khối thân (không mọc 4 chân mèo, không giật tay riêng!)
   if (moveMix > 0.04 && !armMode && (key === "chiikawa" || key === "momonga")) {
-    const hopLift = Math.pow(Math.abs(Math.sin(gait)), 0.76) * 0.95 * moveMix;
-    paw(-3.85, -2.45 - hopLift * 0.45, -3.65, -0.85 - hopLift);
-    paw(3.85, -2.45 - hopLift * 0.45, 3.65, -0.85 - hopLift);
+    paw(-3.85, -2.45, -3.55, -0.85);
+    paw(3.85, -2.45, 3.55, -0.85);
     return;
   }
   // Các nhân vật khác (hoặc lúc kéo cửa lùi chân): vẽ 4 mấu chân ngắn tũn liền đáy thân

@@ -2362,12 +2362,16 @@ function updateAndDrawCabinetCat(dt) {
   const grabX = cabCat.w - pawReachX; // Đứng sát mép phải sao cho tay vừa chạm đúng mép cửa ở W
   const pullEndX = cabCat.w * 0.5 - pawReachX; // Kéo đến khi bàn tay phải (x + pawReachX) chạm đúng tâm W/2
   const midX = cabCat.w * 0.5;
-  const runSpeed = Math.max(190, cabCat.w * 0.56);
+  const runSpeed = (typeof isChiikawaSurface === "function" && isChiikawaSurface())
+    ? Math.min(240, Math.max(150, cabCat.w * 0.42))
+    : Math.max(190, cabCat.w * 0.56);
   const pullSpeed = Math.max(112, cabCat.w * 0.30);
 
+  const isCkCabGait = typeof isChiikawaSurface === "function" && isChiikawaSurface();
   const stepCabGait = (inc, isFast = false) => {
+    const effInc = isCkCabGait && cabCat.phase !== "pullClose" ? Math.min(inc, dt * (isFast ? 13.8 : 13.0)) : inc;
     const prev = Math.floor(cabCat.gait / 2.6);
-    cabCat.gait += inc;
+    cabCat.gait += effInc;
     if (Math.floor(cabCat.gait / 2.6) > prev) {
       SFX.catRunStep(Boolean(isFast));
     }
@@ -2719,7 +2723,7 @@ function updateAndDrawCabinetCat(dt) {
   const isMomoCuteBeg = isMomongaCab && cabCat.phase === "sit" && cabCat.mood === "cuteBeg" && cabCat.watchMix < 0.18;
   const isMomoJoy = isMomongaCab && cabCat.phase === "sit" && (cabCat.mood === "joy" || cabCat.mood === "happy" || cabCat.mood === "proud") && cabCat.watchMix < 0.18;
   const bounce = isRunning
-    ? (isMomongaCab ? Math.pow(Math.abs(Math.sin(cabCat.gait)), 0.76) * 4.8 : Math.abs(Math.sin(cabCat.gait)) * 2.2)
+    ? (isMomongaCab ? Math.pow(Math.abs(Math.sin(cabCat.gait)), 0.76) * 2.5 : Math.abs(Math.sin(cabCat.gait)) * 2.2)
     : isOpening
     ? Math.sin(Math.min(1, cabCat.timer / 0.35) * Math.PI) * (isMomongaCab ? 4.2 : 2.2)
     : isPulling
@@ -2739,7 +2743,7 @@ function updateAndDrawCabinetCat(dt) {
     : evalNodHop + Math.sin(cabCat.clock * 2.8) * 0.4;
   const grabP = isGrabbing ? Math.min(1, cabCat.timer / 0.18) : 0;
   const tilt = isRunning
-    ? (isMomongaCab ? cabCat.dir * 0.055 + Math.sin(cabCat.gait) * 0.055 : cabCat.dir * 0.07)
+    ? (isMomongaCab ? cabCat.dir * 0.05 + Math.sin(cabCat.gait) * 0.04 : cabCat.dir * 0.07)
     : isOpening && isMomongaCab
     ? Math.sin(cabCat.clock * 14) * 0.11
     : isPulling
@@ -2766,7 +2770,7 @@ function updateAndDrawCabinetCat(dt) {
     : isStartled
     ? Math.sin(Math.min(1, cabCat.timer / 0.30) * Math.PI) * 0.13
     : isMomongaCab && isRunning
-    ? -Math.cos(cabCat.gait * 2) * 0.062
+    ? -Math.cos(cabCat.gait * 2) * 0.048
     : isMomoTantrum
     ? -Math.cos(cabCat.clock * 44) * 0.068
     : isMomoCuteBeg
@@ -2776,26 +2780,36 @@ function updateAndDrawCabinetCat(dt) {
   // Khóa tọa độ bàn tay theo công thức hình học (tránh gọi getBoundingClientRect() mỗi frame gây forced reflow trên iOS!)
   const realDoorEdgeX = Math.max(cabCat.w * 0.5, Math.min(cabCat.w - 0.5, cabCat.x + pawReachX));
 
-  ctx.save();
   const momoWobbleX = isMomoTantrum ? Math.sin(cabCat.clock * 32) * 1.05 : 0;
+  if (isMomongaCab) {
+    // Bóng cố định trên mặt gỗ tủ (không bị xoay nghiêng / co giãn theo thân lúc Momonga nhảy!)
+    ctx.fillStyle = "rgba(0,0,0,0.30)";
+    ctx.beginPath();
+    const shRxM = Math.max(11.5, (isRunning ? 15.6 - bounce * 0.45 : 16.2));
+    ctx.ellipse(cabCat.x + pullShake + momoWobbleX, groundY + 1.5, shRxM, 2.4, 0, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  ctx.save();
   ctx.translate(cabCat.x + pullShake + momoWobbleX, groundY - bounce);
   ctx.rotate(tilt);
   const fluffPop = isMomongaCab && cabCat.fluffTimer > 0
     ? Math.sin(Math.min(1, cabCat.fluffTimer / 1.5) * Math.PI) * 0.13
     : 0;
+  const cabSqXRatio = isMomongaCab && isRunning ? 0.45 : 0.72;
   if (cabSquash !== 0 || fluffPop > 0.002) {
-    ctx.scale((1 - cabSquash * 0.72) * (1 + fluffPop), (1 + cabSquash) * (1 + fluffPop * 0.75));
+    ctx.scale((1 - cabSquash * cabSqXRatio) * (1 + fluffPop), (1 + cabSquash) * (1 + fluffPop * 0.75));
   }
   ctx.lineCap = "round";
   ctx.lineJoin = "round";
 
-  // Bóng mờ dưới chân trên thanh gỗ
-  ctx.fillStyle = "rgba(0,0,0,0.34)";
-  ctx.beginPath();
-  const shYOff = isMomongaCab && isRunning ? bounce * 0.88 : bounce * 0.35;
-  const shRx = isMomongaCab && isRunning ? Math.max(10.5, 16.0 - bounce * 0.55) : (isRunning || isPulling ? 15.5 : 16.5);
-  ctx.ellipse(0, 1.5 + shYOff, shRx, 2.5, 0, 0, Math.PI * 2);
-  ctx.fill();
+  // Bóng mờ dưới chân trên thanh gỗ (theme thường; Momonga đã vẽ cố định trên mặt gỗ ở trên)
+  if (!isMomongaCab) {
+    ctx.fillStyle = "rgba(0,0,0,0.34)";
+    ctx.beginPath();
+    ctx.ellipse(0, 1.5 + bounce * 0.35, isRunning || isPulling ? 15.5 : 16.5, 2.5, 0, 0, Math.PI * 2);
+    ctx.fill();
+  }
 
   if (isMomongaCab && typeof drawChiikawaSprite === "function") {
     const _mSit = cabCat.phase === "sit";

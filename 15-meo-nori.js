@@ -489,7 +489,7 @@ function onNoriTabSwitch(groupName) {
 
   if (isFast) {
     nori.state = "run";
-    nori.squashV = 3.6;
+    nori.squashV = isChiikawaSurface() ? 0.6 : 3.6;
     nori.stamina = Math.max(0, nori.stamina - 15.5);
     spawnNoriParticle("dust", nori.x - nori.dir * 14, 36, {
       vx: -nori.dir * 24,
@@ -512,13 +512,16 @@ function onNoriTabSwitch(groupName) {
     }
   } else {
     nori.state = "walk";
-    nori.squashV = 2.0;
+    nori.squashV = isChiikawaSurface() ? 0.4 : 2.0;
   }
   if (nori.state === "walk" || nori.state === "run") {
     const stageW = Math.max(320, nori.w || 340);
-    const kickSpd = nori.state === "run" ? Math.max(260, stageW * 0.54) : Math.max(175, stageW * 0.38);
+    const isCkMove = isChiikawaSurface();
+    const kickSpd = nori.state === "run"
+      ? (isCkMove ? Math.max(220, stageW * 0.46) : Math.max(260, stageW * 0.54))
+      : (isCkMove ? Math.max(145, stageW * 0.32) : Math.max(175, stageW * 0.38));
     if (!wasMoving) {
-      nori.gait = 0.45;
+      nori.gait = isCkMove ? 0 : 0.45;
       nori.vx = nori.dir * kickSpd;
       nori.moveMix = Math.max(nori.moveMix, 0.38);
     } else if (nori.vx * nori.dir < kickSpd * 0.5) {
@@ -707,7 +710,8 @@ function updateNoriPhysics(dt) {
     }
   } else if (nori.state === "walk" || nori.state === "run") {
     const stageW = Math.max(320, nori.w || 340);
-    const walkSpd = Math.max(280, stageW * 0.62);
+    const isCkSpd = isChiikawaSurface();
+    const walkSpd = isCkSpd ? Math.max(205, stageW * 0.46) : Math.max(280, stageW * 0.62);
     const stopVxThresh = Math.max(110, walkSpd * 0.42);
     const finishNoriArrival = () => {
       const wasRunning = nori.state === "run";
@@ -743,7 +747,7 @@ function updateNoriPhysics(dt) {
         nori.x += stepX;
         const prevStepTick = Math.floor(nori.gait / 2.6);
         const isCkHopGait = isChiikawaSurface();
-        nori.gait += dt * (isCkHopGait ? (nori.state === "run" ? 17.5 : 14.5) : (nori.state === "run" ? 22 : 18.5));
+        nori.gait += dt * (isCkHopGait ? (nori.state === "run" ? 15.0 : 13.0) : (nori.state === "run" ? 22 : 18.5));
         const nextStepTick = Math.floor(nori.gait / 2.6);
         if (nextStepTick > prevStepTick && Math.abs(nori.vx) > 35) {
           SFX.catRunStep(nori.state === "run");
@@ -859,7 +863,7 @@ function updateNoriPhysics(dt) {
   const isCkPhys = isChiikawaSurface();
   let targetTilt = 0;
   if (isMoving) {
-    targetTilt = isCkPhys ? (nori.dir * 0.055 + Math.sin(nori.gait) * 0.085) : (nori.dir * 0.07);
+    targetTilt = isCkPhys ? (nori.dir * 0.05) : (nori.dir * 0.07);
   } else if (nori.expr === "question") {
     targetTilt = isCkPhys ? 0.19 : 0.14;
   } else if (nori.expr === "dance") {
@@ -1303,17 +1307,20 @@ function drawNoriScene() {
     }
   });
 
-  // 3. Dáng chạy (Chiikawa nhảy nhảy đàn hồi giống Anoko; theme khác chạy mượt kiểu Nori)
+  // 3. Dáng chạy (Chiikawa nhảy tưng tưng êm y hệt Anoko; theme khác chạy mượt kiểu Nori)
   const moveBob = _isCkMain
-    ? Math.pow(Math.abs(Math.sin(nori.gait)), 0.76) * 4.2 * nori.moveMix
+    ? Math.pow(Math.abs(Math.sin(nori.gait)), 0.76) * (2.25 + nori.runMix * 0.40) * nori.moveMix
     : Math.abs(Math.sin(nori.gait)) * 2.2 * nori.moveMix;
   const ckRunSq = _isCkMain && nori.moveMix > 0.02
-    ? -Math.cos(nori.gait * 2) * 0.062 * nori.moveMix
+    ? -Math.cos(nori.gait * 2) * 0.048 * nori.moveMix
+    : 0;
+  const ckRunWaddle = _isCkMain && nori.moveMix > 0.02
+    ? Math.sin(nori.gait) * 0.04 * nori.moveMix
     : 0;
 
   // 2. Bóng mềm bám sát viền trên thanh tab (ẩn khi Chiikawa nằm ngủ trên chăn gối để không tạo cảm giác bay lơ lửng!)
   if (!(_isCkMain && nori.sleepMix > 0.55 && !nori.isPetting)) {
-    const shadowRx = 16.2 + (_isCkMain ? -moveBob * 0.72 : nori.moveMix * 2.5) + nori.sleepMix * 3.0 + nori.tiredMix * 3.5 + nori.bellyMix * 3.2 - Math.abs(nori.hopY) * 0.2;
+    const shadowRx = 16.2 + (_isCkMain ? -moveBob * 0.55 : nori.moveMix * 2.5) + nori.sleepMix * 3.0 + nori.tiredMix * 3.5 + nori.bellyMix * 3.2 - Math.abs(nori.hopY) * 0.2;
     ctx.fillStyle = isDark ? "rgba(0, 0, 0, 0.5)" : "rgba(28, 25, 22, 0.14)";
     ctx.beginPath();
     ctx.ellipse(nori.x, groundY + 0.5, Math.max(6, shadowRx), 1.8, 0, 0, Math.PI * 2);
@@ -1363,7 +1370,7 @@ function drawNoriScene() {
 
   const _ckNoSleepSquash = _isCkMain ? 0 : 1;
   const scaleY = 1 + nori.squash + ckRunSq + ckIdleSqY + breath + petSquish - nori.sleepMix * 0.26 * _ckNoSleepSquash - nori.tiredMix * 0.32;
-  const scaleX = 1 - nori.squash * 0.72 - ckRunSq * 0.72 + ckIdleSqX - breath * 0.4 - petSquish * 0.8 + chewPulse + nori.sleepMix * 0.2 * _ckNoSleepSquash + nori.tiredMix * 0.24;
+  const scaleX = 1 - nori.squash * 0.72 - ckRunSq * 0.45 + ckIdleSqX - breath * 0.4 - petSquish * 0.8 + chewPulse + nori.sleepMix * 0.2 * _ckNoSleepSquash + nori.tiredMix * 0.24;
 
   const gearMixNow = nori.gearDrop ? nori.gearDrop.mix : 0;
   const gearDetached = gearMixNow > 0.005;
@@ -1391,7 +1398,7 @@ function drawNoriScene() {
   const legVis = Math.max(0, 1 - nori.sleepMix * 1.25 - nori.tiredMix * 1.05);
   const legLiftOff = (_isCkMain ? 1.1 : 2.2) * legVis;
   ctx.translate(nori.x + wobbleX, groundY - legLiftOff + nori.hopY - moveBob - ckIdleHop);
-  ctx.rotate(nori.tilt);
+  ctx.rotate(nori.tilt + ckRunWaddle);
   ctx.scale(scaleX, scaleY);
   ctx.lineCap = "round";
   ctx.lineJoin = "round";
