@@ -316,7 +316,7 @@ function spawnNoriParticle(kind, x, y, extra = {}) {
     color: extra.color || "",
   });
 }
-const CHIIKAWA_IDLE_EXPRS = ["happy", "love", "softSmile", "brightSmile", "sparkle", "dance", "brave", "read", "chew", "question", "blep", "shy", "gasp", "grimace", "bellyup"];
+const CHIIKAWA_IDLE_EXPRS = ["brightSmile", "happy", "love", "sparkle", "dance", "brave", "read", "teary", "scared", "question", "grimace"];
 function pickRandomNoriExpr() {
   const src = typeof isChiikawaSurface === "function" && isChiikawaSurface() ? CHIIKAWA_IDLE_EXPRS : NORI_IDLE_EXPRS;
   const pool = src.filter((e) => e !== nori.lastExpr);
@@ -328,11 +328,12 @@ function triggerNoriExpression(kind = "", duration = 1.9, withHop = false) {
   nori.lastExpr = chosen;
   nori.exprTimer = duration;
   nori.fxCD = 0.05;
+  const _isCkTr = typeof isChiikawaSurface === "function" && isChiikawaSurface();
   if (withHop) {
-    nori.hopV = -114;
-    nori.squashV = 5.2;
+    nori.hopV = _isCkTr ? -80 : -114;
+    nori.squashV = _isCkTr ? 2.6 : 5.2;
   } else {
-    nori.squashV = chosen === "pout" || chosen === "gasp" ? -3.0 : 2.5;
+    nori.squashV = chosen === "pout" || chosen === "gasp" ? (_isCkTr ? -1.8 : -3.0) : (_isCkTr ? 1.6 : 2.5);
   }
 
   if (chosen === "love") {
@@ -346,7 +347,7 @@ function triggerNoriExpression(kind = "", duration = 1.9, withHop = false) {
       nori.exprTimer = Math.max(duration, 2.6);
       spawnNoriParticle("note", nori.x - 14, 13, { vx: -7, vy: -13, life: 0.9, text: "♪", color: "#7AA8C6" });
     }
-  } else if (chosen === "cry" || chosen === "waterfall" || chosen === "scared") {
+  } else if (chosen === "cry" || chosen === "waterfall" || chosen === "scared" || chosen === "teary") {
     nori.exprTimer = Math.max(duration, 2.4);
     spawnNoriParticle("sweat", nori.x + 12, 15, { vx: 12, vy: -22, life: 0.65, size: 2.5 });
   } else if (chosen === "grimace") {
@@ -544,8 +545,14 @@ if (catHitBox) {
     if (nori.petHoldActive) {
       nori.petHoldActive = false;
       nori.isPetting = false;
-      // Xoa đầu xong khoái quá lăn ngửa ra làm nũng!
-      triggerNoriExpression("bellyup", 3.4, false);
+      // Chiikawa giữ 100% mặt decal gốc (cười rưng rưng bắn tim); theme Nori lăn ngửa làm nũng!
+      if (typeof isChiikawaSurface === "function" && isChiikawaSurface()) {
+        triggerNoriExpression("love", 2.8, false);
+        spawnNoriParticle("heart", nori.x - 10, 12, { vx: -7, vy: -15, life: 0.95, size: 4.4 });
+        spawnNoriParticle("heart", nori.x + 10, 10, { vx: 7, vy: -17, life: 1.0, size: 4.8 });
+      } else {
+        triggerNoriExpression("bellyup", 3.4, false);
+      }
       SFX.catPurr(0.34, "chiikawa");
       return;
     }
@@ -1342,9 +1349,9 @@ function drawNoriScene() {
       ckIdleHop = Math.pow(Math.abs(Math.sin(nori.clock * 7.2)), 0.85) * 2.0;
       ckIdleSqY = Math.cos(nori.clock * 14.4) * 0.042;
       ckIdleSqX = -ckIdleSqY * 0.7;
-    } else if (nori.expr === "cry" || nori.expr === "waterfall" || nori.expr === "scared") {
-      ckIdleSqY = -0.048 + Math.sin(nori.clock * 16) * 0.018;
-      ckIdleSqX = 0.042 - Math.sin(nori.clock * 16) * 0.014;
+    } else if (nori.expr === "cry" || nori.expr === "waterfall" || nori.expr === "scared" || nori.expr === "teary") {
+      ckIdleSqY = -0.036 + Math.sin(nori.clock * 14) * 0.015;
+      ckIdleSqX = 0.032 - Math.sin(nori.clock * 14) * 0.012;
     } else if (nori.expr === "question") {
       ckIdleSqY = 0.036;
       ckIdleSqX = -0.025;
@@ -1444,7 +1451,7 @@ function drawNoriScene() {
     else if (nori.tiredMix > 0.5) _ckMainExpr = "tired";
     else if (nori.expr === "love") _ckMainExpr = "love";
     else if (nori.expr === "happy" || nori.expr === "dance") _ckMainExpr = nori.expr;
-    else if (nori.expr === "cry" || nori.expr === "waterfall" || nori.expr === "scared" || nori.expr === "grimace" || nori.expr === "softSmile" || nori.expr === "brightSmile") _ckMainExpr = nori.expr;
+    else if (nori.expr === "cry" || nori.expr === "waterfall" || nori.expr === "teary" || nori.expr === "scared" || nori.expr === "grimace" || nori.expr === "softSmile" || nori.expr === "brightSmile") _ckMainExpr = nori.expr;
     else if (nori.expr === "brave") _ckMainExpr = nori.ckWandMood === "scared" ? "scared" : nori.ckWandMood === "happy" ? "brightSmile" : "brave";
     else if (nori.expr === "sparkle") _ckMainExpr = "sparkle";
     else if (nori.expr === "question") _ckMainExpr = "question";
@@ -1459,7 +1466,7 @@ function drawNoriScene() {
   const _ckHoldWand = (nori.expr === "brave" || nori.expr === "scared") && nori.moveMix < 0.15 && nori.sleepMix < 0.25 && nori.tiredMix < 0.25 && !nori.isPetting;
   const _ckWandScared = nori.expr === "scared" || (nori.expr === "brave" && nori.ckWandMood === "scared");
   const _ckSpriteDrawn = _isCkMain && drawChiikawaSprite(ctx, "chiikawa", {
-    targetBodyW: 34.5,
+    targetBodyW: 37.0,
     yOffset: 1.6,
     expr: _ckMainExpr,
     faceDir: nori.faceDir * 0.65,
