@@ -2719,7 +2719,7 @@ function updateAndDrawCabinetCat(dt) {
   const isMomoCuteBeg = isMomongaCab && cabCat.phase === "sit" && cabCat.mood === "cuteBeg" && cabCat.watchMix < 0.18;
   const isMomoJoy = isMomongaCab && cabCat.phase === "sit" && (cabCat.mood === "joy" || cabCat.mood === "happy" || cabCat.mood === "proud") && cabCat.watchMix < 0.18;
   const bounce = isRunning
-    ? (isMomongaCab ? Math.abs(Math.sin(cabCat.gait)) * 1.45 : Math.abs(Math.sin(cabCat.gait)) * 2.2)
+    ? (isMomongaCab ? Math.pow(Math.abs(Math.sin(cabCat.gait)), 0.76) * 4.8 : Math.abs(Math.sin(cabCat.gait)) * 2.2)
     : isOpening
     ? Math.sin(Math.min(1, cabCat.timer / 0.35) * Math.PI) * (isMomongaCab ? 4.2 : 2.2)
     : isPulling
@@ -2739,7 +2739,7 @@ function updateAndDrawCabinetCat(dt) {
     : evalNodHop + Math.sin(cabCat.clock * 2.8) * 0.4;
   const grabP = isGrabbing ? Math.min(1, cabCat.timer / 0.18) : 0;
   const tilt = isRunning
-    ? cabCat.dir * 0.07
+    ? (isMomongaCab ? cabCat.dir * 0.055 + Math.sin(cabCat.gait) * 0.055 : cabCat.dir * 0.07)
     : isOpening && isMomongaCab
     ? Math.sin(cabCat.clock * 14) * 0.11
     : isPulling
@@ -2766,7 +2766,7 @@ function updateAndDrawCabinetCat(dt) {
     : isStartled
     ? Math.sin(Math.min(1, cabCat.timer / 0.30) * Math.PI) * 0.13
     : isMomongaCab && isRunning
-    ? 0
+    ? -Math.cos(cabCat.gait * 2) * 0.062
     : isMomoTantrum
     ? -Math.cos(cabCat.clock * 44) * 0.068
     : isMomoCuteBeg
@@ -2792,7 +2792,9 @@ function updateAndDrawCabinetCat(dt) {
   // Bóng mờ dưới chân trên thanh gỗ
   ctx.fillStyle = "rgba(0,0,0,0.34)";
   ctx.beginPath();
-  ctx.ellipse(0, 1.5 + bounce * 0.35, isRunning || isPulling ? 15.5 : 16.5, 2.5, 0, 0, Math.PI * 2);
+  const shYOff = isMomongaCab && isRunning ? bounce * 0.88 : bounce * 0.35;
+  const shRx = isMomongaCab && isRunning ? Math.max(10.5, 16.0 - bounce * 0.55) : (isRunning || isPulling ? 15.5 : 16.5);
+  ctx.ellipse(0, 1.5 + shYOff, shRx, 2.5, 0, 0, Math.PI * 2);
   ctx.fill();
 
   if (isMomongaCab && typeof drawChiikawaSprite === "function") {

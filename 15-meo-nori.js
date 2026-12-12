@@ -742,7 +742,8 @@ function updateNoriPhysics(dt) {
       } else {
         nori.x += stepX;
         const prevStepTick = Math.floor(nori.gait / 2.6);
-        nori.gait += dt * (nori.state === "run" ? 22 : 18.5);
+        const isCkHopGait = isChiikawaSurface();
+        nori.gait += dt * (isCkHopGait ? (nori.state === "run" ? 17.5 : 14.5) : (nori.state === "run" ? 22 : 18.5));
         const nextStepTick = Math.floor(nori.gait / 2.6);
         if (nextStepTick > prevStepTick && Math.abs(nori.vx) > 35) {
           SFX.catRunStep(nori.state === "run");
@@ -858,7 +859,7 @@ function updateNoriPhysics(dt) {
   const isCkPhys = isChiikawaSurface();
   let targetTilt = 0;
   if (isMoving) {
-    targetTilt = nori.dir * 0.07;
+    targetTilt = isCkPhys ? (nori.dir * 0.055 + Math.sin(nori.gait) * 0.085) : (nori.dir * 0.07);
   } else if (nori.expr === "question") {
     targetTilt = isCkPhys ? 0.19 : 0.14;
   } else if (nori.expr === "dance") {
@@ -1302,20 +1303,22 @@ function drawNoriScene() {
     }
   });
 
+  // 3. Dáng chạy (Chiikawa nhảy nhảy đàn hồi giống Anoko; theme khác chạy mượt kiểu Nori)
+  const moveBob = _isCkMain
+    ? Math.pow(Math.abs(Math.sin(nori.gait)), 0.76) * 4.2 * nori.moveMix
+    : Math.abs(Math.sin(nori.gait)) * 2.2 * nori.moveMix;
+  const ckRunSq = _isCkMain && nori.moveMix > 0.02
+    ? -Math.cos(nori.gait * 2) * 0.062 * nori.moveMix
+    : 0;
+
   // 2. Bóng mềm bám sát viền trên thanh tab (ẩn khi Chiikawa nằm ngủ trên chăn gối để không tạo cảm giác bay lơ lửng!)
   if (!(_isCkMain && nori.sleepMix > 0.55 && !nori.isPetting)) {
-    const shadowRx = 16.2 + nori.moveMix * 2.5 + nori.sleepMix * 3.0 + nori.tiredMix * 3.5 + nori.bellyMix * 3.2 - Math.abs(nori.hopY) * 0.2;
+    const shadowRx = 16.2 + (_isCkMain ? -moveBob * 0.72 : nori.moveMix * 2.5) + nori.sleepMix * 3.0 + nori.tiredMix * 3.5 + nori.bellyMix * 3.2 - Math.abs(nori.hopY) * 0.2;
     ctx.fillStyle = isDark ? "rgba(0, 0, 0, 0.5)" : "rgba(28, 25, 22, 0.14)";
     ctx.beginPath();
     ctx.ellipse(nori.x, groundY + 0.5, Math.max(6, shadowRx), 1.8, 0, 0, Math.PI * 2);
     ctx.fill();
   }
-
-  // 3. Dáng chạy mượt y hệt Nori (không nảy tưng tưng, không co giãn giật bước!)
-  const moveBob = _isCkMain
-    ? Math.abs(Math.sin(nori.gait)) * 1.45 * nori.moveMix
-    : Math.abs(Math.sin(nori.gait)) * 2.2 * nori.moveMix;
-  const ckRunSq = 0;
   const ckIdleActive = _isCkMain && nori.moveMix < 0.2 && nori.sleepMix < 0.25 && nori.tiredMix < 0.25 && !nori.isPetting;
   let ckIdleHop = 0;
   let ckIdleX = 0;
@@ -1386,7 +1389,7 @@ function drawNoriScene() {
   } else {
   ctx.save();
   const legVis = Math.max(0, 1 - nori.sleepMix * 1.25 - nori.tiredMix * 1.05);
-  const legLiftOff = (_isCkMain ? (1.1 + nori.moveMix * 1.1) : 2.2) * legVis;
+  const legLiftOff = (_isCkMain ? 1.1 : 2.2) * legVis;
   ctx.translate(nori.x + wobbleX, groundY - legLiftOff + nori.hopY - moveBob - ckIdleHop);
   ctx.rotate(nori.tilt);
   ctx.scale(scaleX, scaleY);
