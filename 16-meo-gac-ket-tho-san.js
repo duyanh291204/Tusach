@@ -101,10 +101,20 @@ function drawGoldCoinMini(ctx, x, y, r, outlineCol, flatY = 0.82) {
     ctx.ellipse(0, 0, r * 0.68, r * 0.68 * flatY, 0, 0, Math.PI * 2);
     ctx.stroke();
 
-    // Chữ thập / sao nhỏ chạm nổi ở tâm đồng Galleon
-    ctx.fillStyle = "#FFFBE2";
+    // Ngôi sao 4 cánh & chấm ánh kim chạm nổi ở tâm đồng Galleon
+    const sr = Math.max(0.85, r * 0.36);
+    ctx.fillStyle = "#FFFCE6";
     ctx.beginPath();
-    ctx.arc(0, 0, Math.max(0.75, r * 0.24), 0, Math.PI * 2);
+    ctx.moveTo(0, -sr);
+    ctx.quadraticCurveTo(0, 0, sr, 0);
+    ctx.quadraticCurveTo(0, 0, 0, sr);
+    ctx.quadraticCurveTo(0, 0, -sr, 0);
+    ctx.quadraticCurveTo(0, 0, 0, -sr);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = "rgba(255, 255, 255, 0.72)";
+    ctx.beginPath();
+    ctx.ellipse(-r * 0.34, -r * 0.28 * flatY, r * 0.18, r * 0.10, -0.4, 0, Math.PI * 2);
     ctx.fill();
     ctx.restore();
     return;
@@ -234,10 +244,18 @@ function drawCashBillMini(ctx, x, y, w, h, rot, outlineCol, alpha = 1) {
     ctx.lineTo(0, 0.4);
     ctx.lineTo(hw - 0.8, -hh + 0.6);
     ctx.stroke();
-    // Dấu sáp đỏ niêm phong giữa phong bì
+    // Dấu sáp niêm phong nổi 3D màu nhà có điểm sáng giữa phong bì
+    const wr = Math.min(1.75, hh * 0.50);
     ctx.fillStyle = wp.wax;
+    ctx.strokeStyle = outlineCol;
+    ctx.lineWidth = 0.55;
     ctx.beginPath();
-    ctx.arc(0, 0.3, Math.min(1.6, hh * 0.48), 0, Math.PI * 2);
+    ctx.arc(0, 0.3, wr, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = wp.waxHi;
+    ctx.beginPath();
+    ctx.arc(-wr * 0.28, 0.3 - wr * 0.28, wr * 0.32, 0, Math.PI * 2);
     ctx.fill();
     ctx.restore();
     return;
@@ -470,21 +488,27 @@ function drawCashBundleMini(ctx, x, y, rot, outlineCol, scale = 1, alpha = 1) {
     ctx.lineTo(8.2, -5.2);
     ctx.stroke();
 
-    // Dải ruy-băng màu nhà buộc giữa + dấu sáp tròn ở tâm
+    // Dải ruy-băng 2 màu nhà buộc giữa + con dấu sáp chạm nổi ánh kim
     ctx.fillStyle = wp.scarfA;
     ctx.strokeStyle = outlineCol;
     ctx.lineWidth = 1.05;
-    ctx.fillRect(-2.4, -5.9, 4.8, 10.6);
-    ctx.strokeRect(-2.4, -5.9, 4.8, 10.6);
+    ctx.fillRect(-2.5, -5.9, 5.0, 10.6);
+    ctx.fillStyle = wp.scarfB;
+    ctx.fillRect(-0.85, -5.8, 1.7, 10.4);
+    ctx.strokeRect(-2.5, -5.9, 5.0, 10.6);
 
     ctx.fillStyle = wp.wax;
     ctx.beginPath();
-    ctx.arc(0, -2.2, 2.25, 0, Math.PI * 2);
+    ctx.arc(0, -2.2, 2.35, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
+    ctx.fillStyle = wp.waxHi;
+    ctx.beginPath();
+    ctx.arc(-0.6, -2.75, 0.78, 0, Math.PI * 2);
+    ctx.fill();
     ctx.fillStyle = wp.goldHi;
     ctx.beginPath();
-    ctx.arc(-0.5, -2.7, 0.65, 0, Math.PI * 2);
+    ctx.arc(0.15, -2.05, 0.55, 0, Math.PI * 2);
     ctx.fill();
     ctx.restore();
     return;
@@ -1268,14 +1292,29 @@ function drawNoodleCupMini(ctx, x, y, rot, outlineCol, scale = 1, alpha = 1, clo
       }
     }
 
-    // Miệng vạc đầy nước dùng Phúc Lạc Dược vàng óng
-    ctx.fillStyle = "#FFD654";
+    // Vành miệng vạc dày 3D & nước dùng Phúc Lạc Dược vàng óng sủi bọt
+    ctx.fillStyle = wp.cauldronHi;
     ctx.strokeStyle = outlineCol;
-    ctx.lineWidth = 1.1;
+    ctx.lineWidth = 1.25;
     ctx.beginPath();
-    ctx.ellipse(0, -4.4, 5.6, 2.2, 0, 0, Math.PI * 2);
+    ctx.ellipse(0, -4.4, 6.2, 2.55, 0, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
+    const brothG = ctx.createRadialGradient(-1.2, -4.8, 0.5, 0, -4.4, 5.2);
+    brothG.addColorStop(0, "#FFF6B2");
+    brothG.addColorStop(0.55, "#FFD654");
+    brothG.addColorStop(1, "#D6941E");
+    ctx.fillStyle = brothG;
+    ctx.beginPath();
+    ctx.ellipse(0, -4.4, 5.1, 1.85, 0, 0, Math.PI * 2);
+    ctx.fill();
+    // 2 bọt sủi nhỏ trên mặt nước dùng
+    const bRad = 0.7 + 0.35 * Math.sin(clock * 6.4);
+    ctx.fillStyle = "rgba(255, 254, 232, 0.85)";
+    ctx.beginPath();
+    ctx.arc(-2.1, -4.5, bRad, 0, Math.PI * 2);
+    ctx.arc(2.2, -4.1, 0.65, 0, Math.PI * 2);
+    ctx.fill();
 
     // Sợi mì vàng kéo lên bằng ĐÔI ĐŨA PHÉP gỗ sồi phát sáng đầu đũa!
     if (slurpLift > 0.06) {
@@ -1754,7 +1793,7 @@ function ensureBudgetCatLoop() {
       const strainFaceDir = isPullMode ? 0.78 : isPushMode ? -0.82 : 0;
       const strainIntensity = isPullMode ? pullHeave : isPushMode ? pushPulse : 0;
 
-      const minSafeIdleX = isLotrSurface() && r < 0.5 ? 38 : 26;
+      const minSafeIdleX = (isLotrSurface() || isWizardSurface()) && r < 0.5 ? 38 : 26;
       const baseIdleX = r >= 1.0
         ? Math.max(44, cw - 28)
         : isPullMode
@@ -2074,6 +2113,9 @@ function ensureBudgetCatLoop() {
             if (isLotrSurface() && typeof fillNoriLotrClippedSleeve === "function") {
               fillNoriLotrClippedSleeve(ctx, budgetLotrChar, p.rw, p.rh, "y");
             }
+            if (isWizardSurface() && typeof fillNoriWizardClippedSleeve === "function") {
+              fillNoriWizardClippedSleeve(ctx, budgetWzChar, p.rw, p.rh, "y");
+            }
           }
           ctx.restore();
         });
@@ -2118,7 +2160,7 @@ function ensureBudgetCatLoop() {
         if (r < 0.5) {
           if (isChiikawaSurface()) {
             drawCashBundleMini(ctx, Math.min(cw - 14, petX + 22), petY - 5.0, 0, propInk, 0.92, 1.0);
-          } else if (isLotrSurface()) {
+          } else if (isLotrSurface() || isWizardSurface()) {
             drawCashBundleMini(ctx, Math.max(14, petX - 22), petY - 3.6, 0, propInk, 0.92, 1.0);
           } else {
             drawCashBundleMini(ctx, petX + Math.sin(petTilt) * 21.5, petY - Math.cos(petTilt) * 23.8 + pm * 2.1, petTilt * 0.95, propInk, 1.0, 1.0);
@@ -2228,7 +2270,7 @@ function ensureBudgetCatLoop() {
         }
 
         if (r < 0.5) {
-          if (isLotrSurface()) {
+          if (isLotrSurface() || isWizardSurface()) {
             const sideX = Math.max(14, cx - 22);
             const sideY = baseGroundY - 3.8 * richPileMix - 3.6;
             const px = sideX;
@@ -2313,6 +2355,9 @@ function ensureBudgetCatLoop() {
               if (isLotrSurface() && typeof fillNoriLotrClippedSleeve === "function") {
                 fillNoriLotrClippedSleeve(ctx, budgetLotrChar, 2.2 * blend, 4.4 * blend, "y");
               }
+              if (isWizardSurface() && typeof fillNoriWizardClippedSleeve === "function") {
+                fillNoriWizardClippedSleeve(ctx, budgetWzChar, 2.2 * blend, 4.4 * blend, "y");
+              }
             }
             ctx.restore();
           },
@@ -2345,15 +2390,16 @@ function ensureBudgetCatLoop() {
           },
         });
 
-        const headX = isLotrSurface() ? Math.max(14, cx - 22) : cx;
-        const headY = isLotrSurface() ? baseGroundY - 3.6 : baseGroundY - 23.8;
+        const _isSideBundle = isLotrSurface() || isWizardSurface();
+        const headX = _isSideBundle ? Math.max(14, cx - 22) : cx;
+        const headY = _isSideBundle ? baseGroundY - 3.6 : baseGroundY - 23.8;
         const handX = cx + 19;
         const handY = 39.2 - bob * 0.4;
-        const arcLift = Math.sin(blend * Math.PI) * (isLotrSurface() ? 4.2 : 7.5);
+        const arcLift = Math.sin(blend * Math.PI) * (_isSideBundle ? 4.2 : 7.5);
         const bx = headX + (handX - headX) * blend;
         const by = headY + (handY - headY) * blend - arcLift;
         const bRot = (-0.12 + flick * 0.14) * blend;
-        drawCashBundleMini(ctx, bx, by, bRot, propInk, (isLotrSurface() ? 0.92 : 1) - 0.08 * blend, 1);
+        drawCashBundleMini(ctx, bx, by, bRot, propInk, (_isSideBundle ? 0.92 : 1) - 0.08 * blend, 1);
 
         if (activeCount > 0.04) {
           for (let k = 0; k < 3; k++) {
@@ -2428,6 +2474,9 @@ function ensureBudgetCatLoop() {
                 ctx.fill();
                 if (isLotrSurface() && typeof fillNoriLotrClippedSleeve === "function") {
                   fillNoriLotrClippedSleeve(ctx, budgetLotrChar, rw, rh, "y");
+                }
+                if (isWizardSurface() && typeof fillNoriWizardClippedSleeve === "function") {
+                  fillNoriWizardClippedSleeve(ctx, budgetWzChar, rw, rh, "y");
                 }
               }
               ctx.restore();
@@ -2604,6 +2653,12 @@ function ensureBudgetCatLoop() {
               } else {
                 ctx.fillStyle = pal.body;
                 ctx.fill();
+                if (isLotrSurface() && typeof fillNoriLotrClippedSleeve === "function") {
+                  fillNoriLotrClippedSleeve(ctx, budgetLotrChar, p.rw, p.rh, "y");
+                }
+                if (isWizardSurface() && typeof fillNoriWizardClippedSleeve === "function") {
+                  fillNoriWizardClippedSleeve(ctx, budgetWzChar, p.rw, p.rh, "y");
+                }
               }
               ctx.restore();
             });
@@ -2811,7 +2866,7 @@ function ensureBudgetCatLoop() {
         });
         if (isChiikawaSurface()) {
           drawCashBundleMini(ctx, Math.min(cw - 14, cx + 22), groundY - 5.0, 0, propInk, 0.92, 1);
-        } else if (isLotrSurface()) {
+        } else if (isLotrSurface() || isWizardSurface()) {
           drawCashBundleMini(ctx, Math.max(14, cx - 22), catY - 3.6, 0, propInk, 0.92, 1);
         } else {
           drawCashBundleMini(ctx, cx, catY - 23.8, 0, propInk, 1.0, 1);
@@ -3099,13 +3154,16 @@ function ensureHunterCatLoop() {
               if (isLotrSurface() && typeof fillNoriLotrClippedSleeve === "function") {
                 fillNoriLotrClippedSleeve(ctx, getLotrCharForSlot("hunter"), rw0, rh0, "y");
               }
+              if (isWizardSurface() && typeof fillNoriWizardClippedSleeve === "function") {
+                fillNoriWizardClippedSleeve(ctx, getWizardCharForSlot("hunter"), rw0, rh0, "y");
+              }
             }
           };
 
           if (isCeleb) {
-            // Giơ tay ăn mừng (nếu tay trái đang cầm gậy/vũ khí LOTR thì chỉ giơ tay phải -> đúng 2 tay!)
+            // Giơ tay ăn mừng (nếu tay trái đang cầm gậy/đũa phép LOTR/Wizard thì chỉ giơ tay phải -> đúng 2 tay!)
             const wave = Math.sin(hunterCat.timer * 18) * 0.25;
-            const celebSides = isLotrSurface() ? [1] : [-1, 1];
+            const celebSides = (isLotrSurface() || isWizardSurface()) ? [1] : [-1, 1];
             celebSides.forEach((side) => {
               ctx.save();
               ctx.translate(side * (rx * 0.88), -ry * 1.15);
@@ -3252,7 +3310,7 @@ function ensureHunterCatLoop() {
       if (isSciFiSurface()) {
         drawSciFiHoloTerminal(ctx, lx, ly, hunterCat.clock, leftSlap, rightSlap, isCeleb);
       } else if (isWizardSurface()) {
-        drawWizardSpellDesk(ctx, lx, ly, hunterCat.clock, leftSlap, rightSlap, isCeleb);
+        drawWizardSpellDesk(ctx, lx, ly, hunterCat.clock, leftSlap, rightSlap, isCeleb, getWizardCharForSlot("hunter"), !isCeleb);
       } else if (isLotrSurface()) {
         drawLotrPalantirDesk(ctx, lx, ly, hunterCat.clock, leftSlap, rightSlap, isCeleb, getLotrCharForSlot("hunter"), !isCeleb);
       } else if (isChiikawaSurface()) {
@@ -3390,7 +3448,7 @@ function startModalCelebrateCat() {
       saberSwing: Math.sin(clock * 14) * 0.30,
       extraPass: (mode, pal, outlineCol, rx, ry) => {
         const wave = Math.sin(clock * 15) * 0.28;
-        const modalSides = isLotrSurface() ? [1] : [-1, 1];
+        const modalSides = (isLotrSurface() || isWizardSurface()) ? [1] : [-1, 1];
         modalSides.forEach((side) => {
           ctx.save();
           ctx.translate(side * (rx * 0.88), -ry * 1.15);
@@ -3408,6 +3466,9 @@ function startModalCelebrateCat() {
             ctx.fill();
             if (isLotrSurface() && typeof fillNoriLotrClippedSleeve === "function") {
               fillNoriLotrClippedSleeve(ctx, getLotrCharForSlot("modal"), 2.3, 4.4, "y");
+            }
+            if (isWizardSurface() && typeof fillNoriWizardClippedSleeve === "function") {
+              fillNoriWizardClippedSleeve(ctx, getWizardCharForSlot("modal"), 2.3, 4.4, "y");
             }
           }
           ctx.restore();
@@ -3452,7 +3513,7 @@ function startModalCelebrateCat() {
     if (isSciFiSurface()) {
       drawSciFiHoloTerminal(ctx, lx, ly, clock, 1, 1, true);
     } else if (isWizardSurface()) {
-      drawWizardSpellDesk(ctx, lx, ly, clock, 1, 1, true);
+      drawWizardSpellDesk(ctx, lx, ly, clock, 1, 1, true, getWizardCharForSlot("modal"), false);
     } else if (isLotrSurface()) {
       drawLotrPalantirDesk(ctx, lx, ly, clock, 1, 1, true, getLotrCharForSlot("modal"));
     } else if (isChiikawaSurface()) {
@@ -3801,7 +3862,17 @@ function mountSearchMagnifierCat(container) {
       ctx.fill();
       ctx.stroke();
 
-      // Tia sáng sao Lumos xoay nhẹ bên trong kính soi cổ ngữ
+      // Vòng cổ ngữ mảnh xoay quanh vành kính + tia sáng sao Lumos bên trong
+      ctx.save();
+      ctx.rotate(clock * 1.2);
+      ctx.strokeStyle = `rgba(${wp.magicRgb}, 0.52)`;
+      ctx.lineWidth = 0.8;
+      ctx.setLineDash([2.2, 2.8]);
+      ctx.beginPath();
+      ctx.arc(0, 0, 4.5, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.restore();
       if (typeof drawNoriSparkle === "function") {
         drawNoriSparkle(ctx, Math.sin(clock * 4) * 1.8, Math.cos(clock * 4) * 1.4, 2.8, 0.92);
       }

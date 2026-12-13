@@ -3074,6 +3074,9 @@ function updateAndDrawCabinetCat(dt) {
         if (mode === "fill" && lotrCabRole && typeof fillNoriLotrClippedSleeve === "function") {
           fillNoriLotrClippedSleeve(ctx, lotrCabRole, 2.3, 3.8, "y");
         }
+        if (mode === "fill" && wzCabRole && typeof fillNoriWizardClippedSleeve === "function") {
+          fillNoriWizardClippedSleeve(ctx, wzCabRole, 2.3, 3.8, "y");
+        }
         ctx.restore();
       });
     } else if (isGrabbing || isPulling) {
@@ -3099,6 +3102,9 @@ function updateAndDrawCabinetCat(dt) {
       apply();
       if (mode === "fill" && lotrCabRole && typeof fillNoriLotrClippedSleeve === "function") {
         fillNoriLotrClippedSleeve(ctx, lotrCabRole, armRx, 2.55, "x");
+      }
+      if (mode === "fill" && wzCabRole && typeof fillNoriWizardClippedSleeve === "function") {
+        fillNoriWizardClippedSleeve(ctx, wzCabRole, armRx, 2.55, "x");
       }
       ctx.restore();
       if (isMomongaCab) {
@@ -3148,6 +3154,9 @@ function updateAndDrawCabinetCat(dt) {
         if (mode === "fill" && lotrCabRole && typeof fillNoriLotrClippedSleeve === "function") {
           fillNoriLotrClippedSleeve(ctx, lotrCabRole, 2.35, 4.3, "y");
         }
+        if (mode === "fill" && wzCabRole && typeof fillNoriWizardClippedSleeve === "function") {
+          fillNoriWizardClippedSleeve(ctx, wzCabRole, 2.35, 4.3, "y");
+        }
         ctx.restore();
       }
       // Hai tay giơ vồ hạt bụi sáng khi nhảy (bọc tay áo LOTR liền mạch bằng clip!)
@@ -3163,6 +3172,9 @@ function updateAndDrawCabinetCat(dt) {
         if (mode === "fill" && lotrCabRole && typeof fillNoriLotrClippedSleeve === "function") {
           fillNoriLotrClippedSleeve(ctx, lotrCabRole, 2.3, 4.4, "y");
         }
+        if (mode === "fill" && wzCabRole && typeof fillNoriWizardClippedSleeve === "function") {
+          fillNoriWizardClippedSleeve(ctx, wzCabRole, 2.3, 4.4, "y");
+        }
         ctx.restore();
         ctx.save();
         ctx.translate(-mSide * (rx * 0.72), -ry * 1.12 - pJump * 1.8 - swat);
@@ -3172,6 +3184,9 @@ function updateAndDrawCabinetCat(dt) {
         apply();
         if (mode === "fill" && lotrCabRole && typeof fillNoriLotrClippedSleeve === "function") {
           fillNoriLotrClippedSleeve(ctx, lotrCabRole, 2.15, 3.8, "y");
+        }
+        if (mode === "fill" && wzCabRole && typeof fillNoriWizardClippedSleeve === "function") {
+          fillNoriWizardClippedSleeve(ctx, wzCabRole, 2.15, 3.8, "y");
         }
         ctx.restore();
       }
@@ -3212,6 +3227,9 @@ function updateAndDrawCabinetCat(dt) {
         if (mode === "fill" && lotrCabRole && typeof fillNoriLotrWaveArmSleeve === "function") {
           fillNoriLotrWaveArmSleeve(ctx, lotrCabRole, rx, ry, armWave, -1);
         }
+        if (mode === "fill" && wzCabRole && typeof fillNoriWizardWaveArmSleeve === "function") {
+          fillNoriWizardWaveArmSleeve(ctx, wzCabRole, rx, ry, armWave, -1);
+        }
 
         ctx.beginPath();
         ctx.moveTo(rx * 0.76, -ry * 0.46);
@@ -3221,6 +3239,9 @@ function updateAndDrawCabinetCat(dt) {
         apply();
         if (mode === "fill" && lotrCabRole && typeof fillNoriLotrWaveArmSleeve === "function") {
           fillNoriLotrWaveArmSleeve(ctx, lotrCabRole, rx, ry, armWave, 1);
+        }
+        if (mode === "fill" && wzCabRole && typeof fillNoriWizardWaveArmSleeve === "function") {
+          fillNoriWizardWaveArmSleeve(ctx, wzCabRole, rx, ry, armWave, 1);
         }
       }
     }
@@ -3381,8 +3402,19 @@ function updateAndDrawCabinetCat(dt) {
   if (lotrCabRole && typeof drawNoriLotrBackProp === "function") {
     drawNoriLotrBackProp(ctx, lotrCabRole, rx, ry, outlineCol, cabCat.clock, cabCat.dir || 1, isOpening || isWiping, _ltCabBackRig);
   }
+  const _wzCabBackRig = wzCabRole ? {
+    dir: cabCat.dir || 1,
+    faceDir: isRunning ? cabCat.dir : isGrabbing ? 0.9 : isPulling ? -0.9 : (cabCat.phase === "sit" && cabCat.watchMix > 0.05 ? cabCat.watchDir * cabCat.watchMix : 0),
+    faceShift: isRunning ? cabCat.dir * 3.4 : isGrabbing ? 3.0 : isPulling ? -3.0 : (cabCat.phase === "sit" && cabCat.watchMix > 0.05 ? cabCat.watchDir * 3.5 * cabCat.watchMix : 0),
+    moveMix: isRunning ? 1 : isPulling ? 0.6 : 0,
+    hopY: -bounce,
+    gait: cabCat.gait,
+    isPetting: cabCat.isPetting,
+    isSleeping: false,
+    isAlert: isPouncing || isStartled,
+  } : null;
   if (wzCabRole && typeof drawNoriWizardBackProp === "function") {
-    drawNoriWizardBackProp(ctx, wzCabRole, rx, ry, outlineCol, cabCat.clock, cabCat.dir || 1, isOpening || isWiping);
+    drawNoriWizardBackProp(ctx, wzCabRole, rx, ry, outlineCol, cabCat.clock, cabCat.dir || 1, isOpening || isWiping, _wzCabBackRig);
   }
   paintPass("outline");
   paintPass("fill");
@@ -3399,8 +3431,8 @@ function updateAndDrawCabinetCat(dt) {
   }
 
   if (isOpening || isWiping) {
-    if (typeof drawNoriWizardScarf === "function") {
-      drawNoriWizardScarf(ctx, rx, ry, 0, outlineCol, cabCat.clock, true, wzCabRole);
+    if (wzCabRole && typeof drawNoriWizardScarf === "function") {
+      drawNoriWizardScarf(ctx, rx, ry, 0, outlineCol, cabCat.clock, true, wzCabRole, _wzCabBackRig);
     }
     if (typeof drawNoriLotrCloak === "function") {
       drawNoriLotrCloak(ctx, rx, ry, 0, outlineCol, cabCat.clock, true, lotrCabRole, _ltCabBackRig);
@@ -3409,8 +3441,8 @@ function updateAndDrawCabinetCat(dt) {
     if (typeof drawNoriDarthVaderSuit === "function") {
       drawNoriDarthVaderSuit(ctx, rx, ry, 0, outlineCol, cabCat.clock, true, isVaderFullCab);
     }
-    if (!cabGearDetached && typeof drawNoriWizardHat === "function") {
-      drawNoriWizardHat(ctx, rx, ry, outlineCol, cabCat.clock, 0, wzCabRole);
+    if (wzCabRole && !cabGearDetached && typeof drawNoriWizardHat === "function") {
+      drawNoriWizardHat(ctx, rx, ry, outlineCol, cabCat.clock, 0, wzCabRole, { faceDir: 0, faceShift: 0, moveMix: 0 });
     }
     if ((!cabGearDetached || lotrCabRole === "balrog") && typeof drawNoriLotrHeadgear === "function") {
       drawNoriLotrHeadgear(ctx, lotrCabRole, rx, ry, outlineCol, cabCat.clock, 0, { faceDir: 0, faceShift: 0, moveMix: 0 });
@@ -3488,8 +3520,28 @@ function updateAndDrawCabinetCat(dt) {
       ctx.fill();
     }
 
-    if (typeof drawNoriWizardScarf === "function") {
-      drawNoriWizardScarf(ctx, rx, ry, lookX, outlineCol, cabCat.clock, false, wzCabRole);
+    const _wzCabFrontRig = wzCabRole ? {
+      dir: cabCat.dir || 1,
+      faceDir: Math.max(-1, Math.min(1, lookX / 3.4)),
+      faceShift: lookX,
+      lookY,
+      vx: isRunning ? cabCat.dir * 200 : 0,
+      moveMix: isRunning ? 1 : isPulling ? 0.6 : 0,
+      hopY: -bounce,
+      gait: cabCat.gait,
+      isPetting: cabCat.isPetting,
+      isSleeping: false,
+      isAlert: isPouncing || isStartled,
+    } : null;
+    if (wzCabRole && typeof drawNoriWizardScarf === "function") {
+      drawNoriWizardScarf(ctx, rx, ry, lookX, outlineCol, cabCat.clock, false, wzCabRole, _wzCabFrontRig);
+    }
+    if (wzCabRole && typeof drawNoriWizardFaceFraming === "function") {
+      drawNoriWizardFaceFraming(ctx, wzCabRole, rx, ry, outlineCol, cabCat.clock, _wzCabFrontRig);
+    }
+    if (wzCabRole && typeof drawNoriWizardBounceLight === "function") {
+      const _cabWzBlSide = isGrabbing || isPulling ? -1 : isPouncing ? (cabCat.pounceMoteSide || -1) : isRunning ? cabCat.dir : (lookX > 0.6 ? 1 : -1);
+      drawNoriWizardBounceLight(ctx, wzCabRole, rx, ry, _cabWzBlSide, cabCat.clock, _wzCabFrontRig);
     }
     const _ltCabFrontRig = lotrCabRole ? {
       dir: cabCat.dir || 1,
@@ -3520,8 +3572,8 @@ function updateAndDrawCabinetCat(dt) {
     if (typeof drawNoriDarthVaderSuit === "function") {
       drawNoriDarthVaderSuit(ctx, rx, ry, lookX, outlineCol, cabCat.clock, false, isVaderFullCab);
     }
-    if (!cabGearDetached && typeof drawNoriWizardHat === "function") {
-      drawNoriWizardHat(ctx, rx, ry, outlineCol, cabCat.clock, 0, wzCabRole);
+    if (wzCabRole && !cabGearDetached && typeof drawNoriWizardHat === "function") {
+      drawNoriWizardHat(ctx, rx, ry, outlineCol, cabCat.clock, 0, wzCabRole, _wzCabFrontRig);
     }
     if ((!cabGearDetached || lotrCabRole === "balrog") && typeof drawNoriLotrHeadgear === "function") {
       drawNoriLotrHeadgear(ctx, lotrCabRole, rx, ry, outlineCol, cabCat.clock, 0, _ltCabFrontRig);
@@ -3550,7 +3602,9 @@ function updateAndDrawCabinetCat(dt) {
     ctx.fillStyle = pal.eye;
     ctx.lineWidth = 1.65;
 
-    const _cabHasBeard = Boolean(lotrCabRole && typeof hasLotrBeard === "function" && hasLotrBeard(lotrCabRole));
+    const _cabHasLotrBeard = Boolean(lotrCabRole && typeof hasLotrBeard === "function" && hasLotrBeard(lotrCabRole));
+    const _cabHasWzBeard = Boolean(wzCabRole && typeof hasWizardBeard === "function" && hasWizardBeard(wzCabRole));
+    const _cabHasBeard = _cabHasLotrBeard || _cabHasWzBeard;
     // Miệng Nori gốc mềm rộng (giữ riêng miệng ω nhỏ tròn Nagano cho Momonga ở theme Chiikawa)
     const drawCabMouthW = (my = 0.75, spread = 2.75, openSmile = false) => {
       if (_cabHasBeard) return;
@@ -3949,16 +4003,24 @@ function updateAndDrawCabinetCat(dt) {
     if (!cabGearDetached && typeof drawNoriSciFiVisor === "function") {
       drawNoriSciFiVisor(ctx, cabCat.clock);
     }
-    if (typeof drawNoriWizardFaceGear === "function") {
-      drawNoriWizardFaceGear(ctx, pal, cabCat.clock, wzCabRole);
+    if (wzCabRole && typeof drawNoriWizardFaceGear === "function") {
+      drawNoriWizardFaceGear(ctx, pal, cabCat.clock, wzCabRole, Math.max(-1, Math.min(1, lookX / 3.4)), lookY);
+    }
+    if (wzCabRole && !cabCat.isPetting && !isDizzy && !isPulling && cabCat.blinkDur <= 0 && mood !== "love" && mood !== "happy" && mood !== "proud" && mood !== "sleepy" && typeof drawNoriWizardCreatureEyes === "function") {
+      drawNoriWizardCreatureEyes(ctx, wzCabRole, Math.max(-1, Math.min(1, lookX / 3.4)), cabCat.clock, lookY);
     }
     if (lotrCabRole && !cabCat.isPetting && !isDizzy && !isPulling && cabCat.blinkDur <= 0 && mood !== "love" && mood !== "happy" && mood !== "proud" && mood !== "sleepy" && typeof drawNoriLotrCreatureEyes === "function") {
       drawNoriLotrCreatureEyes(ctx, lotrCabRole, Math.max(-1, Math.min(1, lookX / 3.4)), cabCat.clock, lookY);
     }
-    if (_cabHasBeard && typeof drawNoriLotrFaceBeard === "function") {
+    if (_cabHasLotrBeard && typeof drawNoriLotrFaceBeard === "function") {
       const _cabOpenM = isStartled || mood === "love" || mood === "happy" || mood === "proud" || mood === "sleepy";
       const _cabMouthY = cabCat.isPetting ? 1.75 : (isSit && !isWatching && mood === "love" ? 0.65 : 0.8);
       drawNoriLotrFaceBeard(ctx, lotrCabRole, pal, outlineCol, { clock: cabCat.clock, vx: isRunning ? cabCat.dir * 180 : 0, openMouth: _cabOpenM, mouthY: _cabMouthY });
+    }
+    if (_cabHasWzBeard && typeof drawNoriWizardFaceBeard === "function") {
+      const _cabOpenM = isStartled || mood === "love" || mood === "happy" || mood === "proud" || mood === "sleepy";
+      const _cabMouthY = cabCat.isPetting ? 1.75 : (isSit && !isWatching && mood === "love" ? 0.65 : 0.8);
+      drawNoriWizardFaceBeard(ctx, wzCabRole, pal, outlineCol, { clock: cabCat.clock, vx: isRunning ? cabCat.dir * 180 : 0, openMouth: _cabOpenM, mouthY: _cabMouthY });
     }
     ctx.restore();
     }
@@ -3967,9 +4029,12 @@ function updateAndDrawCabinetCat(dt) {
       drawNoriDarthVaderHelmet(ctx, lookX, ry, cabCat.clock, false);
     }
 
-    // Đũa phép & Đạo cụ Harry Potter cầm tay cho Nori Tủ Kính (Đũa Cơm Nguội · Đũa Snape · Đũa Ravenclaw · Đũa Cedric)
-    if (wzCabRole && typeof drawNoriWizardWeapon === "function") {
-      const wzCabSide = isGrabbing || isPulling ? -1 : isPouncing ? (cabCat.pounceMoteSide || -1) : isRunning ? cabCat.dir : -1;
+    // Cờ chống lỗi 3 tay dùng chung (ẩn vũ khí cầm tay lúc giơ cả 2 tay vồ Snitch/sao hoặc vẫy tim!)
+    const _cabTwoHandsBusy = (isPouncing && pJump > 0.12) || (isSit && !isDizzy && cabCat.watchMix < 0.18 && (mood === "love" || mood === "happy"));
+
+    // Đũa phép & Đạo cụ Harry Potter cầm tay cho Nori Tủ Kính (ẩn khi _cabTwoHandsBusy -> luôn đúng 2 tay!)
+    if (wzCabRole && !_cabTwoHandsBusy && typeof drawNoriWizardWeapon === "function") {
+      const wzCabSide = isGrabbing || isPulling ? -1 : isPouncing ? (cabCat.pounceMoteSide || -1) : isRunning ? cabCat.dir : (lookX > 0.8 ? 1 : -1);
       const wzCabSwing =
         isPouncing && pJump > 0.1
           ? wzCabSide * (-0.38 + Math.sin(pT * 26) * 0.22)
@@ -3984,14 +4049,12 @@ function updateAndDrawCabinetCat(dt) {
         clock: cabCat.clock,
         swing: wzCabSwing,
         moveMix: isRunning ? 1 : 0,
-        alert: isPouncing || mood === "happy" || mood === "love",
+        vx: isRunning ? cabCat.dir * 200 : 0,
+        alert: isPouncing || isStartled || mood === "sparkle",
         pawColor: pal.body,
         outlineCol,
       });
     }
-
-    // Đạo cụ Trung Địa cầm tay cho Nori Tủ Kính (ẩn lúc giơ cả 2 tay vồ mồi hoặc vẫy tim để tuyệt đối không bị 3 tay!)
-    const _cabTwoHandsBusy = (isPouncing && pJump > 0.12) || (isSit && !isDizzy && cabCat.watchMix < 0.18 && (mood === "love" || mood === "happy"));
     if (lotrCabRole && !_cabTwoHandsBusy && typeof drawNoriLotrWeapon === "function") {
       const ltCabSide = isGrabbing || isPulling ? -1 : isPouncing ? (cabCat.pounceMoteSide || -1) : isRunning ? cabCat.dir : (lookX > 0.8 ? 1 : -1);
       const ltCabSwing =
