@@ -5905,11 +5905,11 @@ function getWizardHouseId() {
 }
 
 // =========================================================================
-// HỆ THỐNG MÈO BÉO NORI — PHONG CÁCH HARRY POTTER 2.5D RIGGING (28 VAI 4 NHÀ)
-// - Giữ 100% khung mèo Nori gốc (lông người dùng chọn, tai mèo, 4 chân, mặt ω)
-// - Áo choàng 3 lớp ôm khối bằng ctx.clip(traceNoriLoaf) + tà bay quán tính + tay áo liền vai
-// - Râu Dumbledore & Hagrid vẽ trong hệ tọa độ mặt bám khít đường cong ω (tắt sạch miệng đen)
-// - Tư thế nằm ngửa giữ nguyên áo/khăn/râu/kính, chỉ rơi mũ rời; 0 lỗi 3 tay; 0 shadowBlur; 0 Math.random trong rAF
+// HỆ THỐNG MÈO BÉO NORI — PHONG CÁCH HARRY POTTER ULTRA 2.5D (28 VAI 4 NHÀ)
+// - Áo choàng 3 lớp có ve áo bẻ 3D, cổ sơ mi + cà vạt sọc Nhà / gấm thêu, nếp vải 3 sắc độ
+// - VFX phép thuật đa lớp sắc nét: lõi sao 4 cánh + vòng cổ ngữ xoay + dải tia uốn + hạt tách lớp
+// - Mũ & Tóc 3D ôm khít đường cong đầu–má (tuyệt đối không chĩa vây ngang má)
+// - 0 shadowBlur · 0 Math.random trong vòng lặp vẽ · 0 lỗi 3 tay
 // =========================================================================
 function getWizardCharForSlot(slot = "main", ratio = 0) {
   const house = getWizardHouseId();
@@ -5955,7 +5955,6 @@ function getWizardCharForSlot(slot = "main", ratio = 0) {
     if (house === "hufflepuff") return "sprout";
     return "hagrid";
   }
-  // slot === "main" (Tab 1 Tủ sách)
   if (house === "slytherin") return "draco";
   if (house === "ravenclaw") return "luna";
   if (house === "hufflepuff") return "newt";
@@ -5976,69 +5975,69 @@ function getWizardRoleStyle(role) {
   switch (role) {
     // --- GRYFFINDOR ---
     case "harry":
-      return { main: "#231B20", shade: "#110D10", trim: "#B5242C", cuff: "#292026", scarf: true, house: "gryffindor", cap: "#8F1B22", pom: "#F0C348", glowRgb: "255, 98, 74" };
+      return { main: "#231B22", hi: "#3B2E3A", shade: "#0F0B0E", trim: "#B8262E", trimHi: "#F4C954", cuff: "#2B212A", inner: "uniform", tieA: "#9C1C24", tieB: "#F2C448", scarf: true, cap: "#8F1B22", pom: "#F0C348", glowRgb: "255, 108, 72" };
     case "dumbledore":
-      return { main: "#5C1E38", shade: "#361020", trim: "#F0C44C", cuff: "#6B2442", flare: true, cap: "#4E1932", pom: "#FFE284", glowRgb: "255, 224, 138" };
+      return { main: "#5E1E3B", hi: "#8A3359", shade: "#2E0C1C", trim: "#F2C854", trimHi: "#FFF4C4", cuff: "#6E2647", inner: "vest", underCol: "#3C1226", flare: true, cap: "#4E1932", pom: "#FFE284", glowRgb: "255, 224, 134" };
     case "weasleyTwins":
-      return { main: "#3E2A64", shade: "#25183E", trim: "#F5982E", cuff: "#4E357A", noCap: true, noCape: true, cap: "#8F1B22", pom: "#F5A832", glowRgb: "255, 166, 62" };
+      return { main: "#462E72", hi: "#6848A3", shade: "#24153E", trim: "#F59E2E", trimHi: "#FFE084", cuff: "#533885", inner: "knit", knitLetter: "W", noCap: true, noCape: true, cap: "#8F1B22", pom: "#F5A832", glowRgb: "255, 168, 56" };
     case "weasley":
-      return { main: "#7E2028", shade: "#4E1217", trim: "#ECC048", cuff: "#8E262F", scarf: true, cap: "#8F1B22", pom: "#F0C348", glowRgb: "126, 226, 255" };
+      return { main: "#82212B", hi: "#AD3340", shade: "#471016", trim: "#ECC048", trimHi: "#FFF0A8", cuff: "#922833", inner: "knit", knitLetter: "R", scarf: true, cap: "#8F1B22", pom: "#F0C348", glowRgb: "120, 224, 255" };
     case "dobby":
-      return { main: "#E8DEC4", shade: "#C4B48E", trim: "#A99872", cuff: null, noCap: true, noCape: true, glowRgb: "164, 232, 255" };
+      return { main: "#EAE0C8", hi: "#FAF5E6", shade: "#BCAE8C", trim: "#9E8D68", trimHi: "#D8CCB0", cuff: null, inner: "pillow", noCap: true, noCape: true, glowRgb: "152, 228, 255" };
     case "hermione":
-      return { main: "#241C21", shade: "#120E11", trim: "#B5242C", cuff: "#2B2228", scarf: true, cap: "#8F1B22", pom: "#F0C348", glowRgb: "255, 220, 108" };
+      return { main: "#241C23", hi: "#3C303A", shade: "#100C10", trim: "#B8262E", trimHi: "#F4C954", cuff: "#2D232B", inner: "uniform", tieA: "#9C1C24", tieB: "#F2C448", scarf: true, cap: "#8F1B22", pom: "#F0C348", glowRgb: "255, 220, 102" };
     case "neville":
-      return { main: "#261E22", shade: "#130F12", trim: "#D69E36", cuff: "#2E2429", scarf: true, cap: "#6E4A28", pom: "#F0C348", glowRgb: "242, 108, 96" };
+      return { main: "#271F24", hi: "#40343B", shade: "#110D10", trim: "#D6A038", trimHi: "#FFE896", cuff: "#31272D", inner: "uniform", tieA: "#9C1C24", tieB: "#F2C448", scarf: true, cap: "#6E4A28", pom: "#F0C348", glowRgb: "245, 104, 92" };
     case "hagrid":
-      return { main: "#5C3A22", shade: "#382112", trim: "#9A6B46", cuff: "#6B452A", cap: "#4A2E1B", pom: "#E6B87A", glowRgb: "138, 226, 255" };
+      return { main: "#5E3B23", hi: "#825435", shade: "#331E10", trim: "#A6764E", trimHi: "#D6A87C", cuff: "#6E472B", inner: "fur", underCol: "#3E2618", cap: "#4A2E1B", pom: "#E6B87A", glowRgb: "136, 228, 255" };
 
     // --- SLYTHERIN ---
     case "draco":
-      return { main: "#15231D", shade: "#09110E", trim: "#CFE4EC", cuff: "#1C2E26", scarf: true, cap: "#156B40", pom: "#E4F4FA", glowRgb: "74, 232, 152" };
+      return { main: "#14241D", hi: "#264236", shade: "#08100C", trim: "#D2E6EE", trimHi: "#FFFFFF", cuff: "#1C3027", inner: "uniform", tieA: "#146B40", tieB: "#DCECF2", scarf: true, cap: "#156B40", pom: "#E4F4FA", glowRgb: "74, 238, 158" };
     case "snape":
-      return { main: "#131817", shade: "#070909", trim: "#B8D4DC", cuff: "#18201E", highCollar: true, cap: "#0F241A", pom: "#BFE4EC", glowRgb: "64, 226, 154" };
+      return { main: "#121817", hi: "#263230", shade: "#060808", trim: "#B8D4DC", trimHi: "#ECF8FC", cuff: "#18211F", inner: "vest", underCol: "#0A0F0E", highCollar: true, cap: "#0F241A", pom: "#BFE4EC", glowRgb: "64, 232, 158" };
     case "lucius":
-      return { main: "#10281C", shade: "#07140E", trim: "#E2F2F8", cuff: "#173626", cap: "#0F291D", pom: "#E6F6FA", glowRgb: "110, 240, 178" };
+      return { main: "#0F2A1E", hi: "#1E4B37", shade: "#06130D", trim: "#E4F4FA", trimHi: "#FFFFFF", cuff: "#17392A", inner: "vest", underCol: "#0A1D15", cap: "#0F291D", pom: "#E6F6FA", glowRgb: "108, 244, 182" };
     case "slughorn":
-      return { main: "#1E4B36", shade: "#102B1F", trim: "#E4BE5E", cuff: "#265C43", cap: "#1B4632", pom: "#F0CC6E", glowRgb: "255, 214, 96" };
+      return { main: "#1E4D37", hi: "#327354", shade: "#0E281C", trim: "#E8C262", trimHi: "#FFF4C2", cuff: "#286146", inner: "vest", underCol: "#143424", cap: "#1B4632", pom: "#F0CC6E", glowRgb: "255, 214, 96" };
     case "voldemort":
-      return { main: "#121514", shade: "#050707", trim: "#2EE67A", cuff: "#161B19", ragged: true, noCap: true, glowRgb: "68, 255, 118" };
+      return { main: "#111615", hi: "#24302C", shade: "#040606", trim: "#32EC80", trimHi: "#B6FFD4", cuff: "#161D1B", inner: "ragged", ragged: true, noCap: true, glowRgb: "68, 255, 122" };
     case "bellatrix":
-      return { main: "#1A141D", shade: "#0A070C", trim: "#B2A8C2", cuff: "#231B28", ragged: true, noCap: true, glowRgb: "184, 126, 255" };
+      return { main: "#1B141F", hi: "#34283D", shade: "#09060B", trim: "#BAB0CC", trimHi: "#ECE6F6", cuff: "#241B2A", inner: "corset", ragged: true, noCap: true, glowRgb: "194, 126, 255" };
     case "umbridge":
-      return { main: "#F29CB8", shade: "#C96A8B", trim: "#FFF2F6", cuff: "#F6ADC5", noCape: true, cap: "#B42246", pom: "#FFD8E6", glowRgb: "255, 112, 152" };
+      return { main: "#F29CB8", hi: "#FFC2D6", shade: "#C46384", trim: "#FFF4F8", trimHi: "#FFFFFF", cuff: "#F7AEC6", inner: "cardigan", noCape: true, cap: "#B42246", pom: "#FFD8E6", glowRgb: "255, 114, 156" };
 
     // --- RAVENCLAW ---
     case "luna":
-      return { main: "#223F74", shade: "#122446", trim: "#D8A254", cuff: "#2B4D8A", scarf: true, cap: "#1E4A8E", pom: "#E8B666", glowRgb: "148, 214, 255" };
+      return { main: "#214078", hi: "#3862AE", shade: "#102246", trim: "#DCA658", trimHi: "#FFE4A6", cuff: "#2B5091", inner: "uniform", tieA: "#1D4A92", tieB: "#DDA658", scarf: true, cap: "#1E4A8E", pom: "#E8B666", glowRgb: "148, 216, 255" };
     case "ravenclawScholar":
-      return { main: "#1A3870", shade: "#0D1E42", trim: "#DFB062", cuff: "#22468A", scarf: true, cap: "#1A4286", pom: "#F2CE84", glowRgb: "162, 224, 255" };
+      return { main: "#193872", hi: "#2C59A8", shade: "#0B1D42", trim: "#E2B264", trimHi: "#FFF0B8", cuff: "#22488E", inner: "uniform", tieA: "#1D4A92", tieB: "#DDA658", scarf: true, cap: "#1A4286", pom: "#F2CE84", glowRgb: "162, 226, 255" };
     case "lockhart":
-      return { main: "#E6A852", shade: "#B27528", trim: "#FFF4C4", cuff: "#F2BC6C", noCap: true, cap: "#D89A42", pom: "#FFF6CC", glowRgb: "255, 236, 146" };
+      return { main: "#E8AA50", hi: "#FFD280", shade: "#A86C20", trim: "#FFF6CC", trimHi: "#FFFFFF", cuff: "#F2BD68", inner: "vest", underCol: "#C4842E", noCap: true, cap: "#D89A42", pom: "#FFF6CC", glowRgb: "255, 238, 146" };
     case "cho":
-      return { main: "#1E4282", shade: "#10264E", trim: "#D8A458", cuff: "#26519C", scarf: true, cap: "#1E4A8E", pom: "#E6B86C", glowRgb: "184, 232, 255" };
+      return { main: "#1E4486", hi: "#3468BE", shade: "#0F244D", trim: "#DCA85C", trimHi: "#FFE6AC", cuff: "#2754A2", inner: "uniform", tieA: "#1D4A92", tieB: "#DDA658", scarf: true, cap: "#1E4A8E", pom: "#E6B86C", glowRgb: "184, 232, 255" };
     case "helena":
-      return { main: "rgba(186, 224, 252, 0.72)", shade: "rgba(116, 166, 214, 0.56)", trim: "#EEF8FF", cuff: "rgba(196, 230, 255, 0.66)", ghost: true, noCap: true, glowRgb: "194, 236, 255" };
+      return { main: "rgba(186, 226, 254, 0.72)", hi: "rgba(232, 248, 255, 0.85)", shade: "rgba(108, 162, 214, 0.56)", trim: "#F0F9FF", trimHi: "#FFFFFF", cuff: "rgba(196, 232, 255, 0.68)", inner: "ghost", ghost: true, noCap: true, glowRgb: "194, 238, 255" };
     case "flitwick":
-      return { main: "#1A325C", shade: "#0E1C36", trim: "#E0AF60", cuff: "#223E70", cap: "#1A3B74", pom: "#ECC072", glowRgb: "166, 218, 255" };
+      return { main: "#19325E", hi: "#2B5090", shade: "#0C1B36", trim: "#E2B060", trimHi: "#FFECA8", cuff: "#224075", inner: "vest", underCol: "#112242", cap: "#1A3B74", pom: "#ECC072", glowRgb: "166, 220, 255" };
     case "trelawney":
-      return { main: "#4E3862", shade: "#2B1E38", trim: "#DFB468", cuff: "#5F4676", cap: "#4E3862", pom: "#F0CA7A", glowRgb: "198, 178, 255" };
+      return { main: "#523A68", hi: "#785796", shade: "#291B36", trim: "#E4B86A", trimHi: "#FFF0B4", cuff: "#64487D", inner: "vest", underCol: "#3A274C", cap: "#4E3862", pom: "#F0CA7A", glowRgb: "202, 178, 255" };
 
     // --- HUFFLEPUFF ---
     case "newt":
-      return { main: "#1F5D6E", shade: "#113844", trim: "#EAB422", cuff: "#287084", cap: "#1F5D6E", pom: "#F2C446", glowRgb: "255, 216, 98" };
+      return { main: "#1F5E70", hi: "#33859B", shade: "#103540", trim: "#EAB422", trimHi: "#FFF0A2", cuff: "#297488", inner: "vest", underCol: "#B87836", cap: "#1F5D6E", pom: "#F2C446", glowRgb: "255, 218, 98" };
     case "cedric":
-      return { main: "#2A241A", shade: "#16120C", trim: "#F0BE32", cuff: "#342C1F", scarf: true, cap: "#EAB422", pom: "#241E16", glowRgb: "255, 224, 102" };
+      return { main: "#2B241A", hi: "#463C2C", shade: "#14110C", trim: "#F2C034", trimHi: "#FFF2A8", cuff: "#362E21", inner: "uniform", tieA: "#EAB422", tieB: "#221C14", scarf: true, cap: "#EAB422", pom: "#241E16", glowRgb: "255, 224, 102" };
     case "niffler":
-      return { main: "#232126", shade: "#111014", trim: "#F4C648", cuff: null, noCap: true, noCape: true, glowRgb: "255, 220, 96" };
+      return { main: "#242228", hi: "#3C3844", shade: "#100F14", trim: "#F4C648", trimHi: "#FFF4B2", cuff: null, inner: "niffler", noCap: true, noCape: true, glowRgb: "255, 222, 96" };
     case "sprout":
-      return { main: "#5A4A2E", shade: "#382D1B", trim: "#84C258", cuff: "#6B5838", cap: "#4C3E26", pom: "#8ED062", glowRgb: "172, 236, 112" };
+      return { main: "#5C4C30", hi: "#826D48", shade: "#332918", trim: "#88C85A", trimHi: "#D4F6AE", cuff: "#6E5B3A", inner: "vest", underCol: "#443620", cap: "#4C3E26", pom: "#8ED062", glowRgb: "172, 238, 112" };
     case "fatFriar":
-      return { main: "rgba(248, 224, 152, 0.72)", shade: "rgba(186, 146, 68, 0.56)", trim: "#FFF6CE", cuff: "rgba(250, 228, 162, 0.66)", ghost: true, noCap: true, glowRgb: "255, 232, 138" };
+      return { main: "rgba(250, 226, 154, 0.72)", hi: "rgba(255, 246, 206, 0.86)", shade: "rgba(182, 142, 64, 0.56)", trim: "#FFF8D4", trimHi: "#FFFFFF", cuff: "rgba(252, 230, 166, 0.68)", inner: "ghost", ghost: true, noCap: true, glowRgb: "255, 234, 138" };
     case "tonks":
-      return { main: "#23222A", shade: "#100F14", trim: "#D8DCE6", cuff: "#2E2D38", noCap: true, noCape: true, glowRgb: "238, 102, 214" };
+      return { main: "#24222C", hi: "#3D3A4A", shade: "#0F0E14", trim: "#DCE0EC", trimHi: "#FFFFFF", cuff: "#302E3B", inner: "leather", noCap: true, noCape: true, glowRgb: "240, 102, 214" };
     default:
-      return { main: "#231B20", shade: "#110D10", trim: "#EAB422", cuff: "#2A2126", scarf: true, cap: "#241E17", pom: "#EAB422", glowRgb: "255, 214, 96" };
+      return { main: "#231B22", hi: "#3B2E3A", shade: "#110D10", trim: "#EAB422", trimHi: "#FFF0A8", cuff: "#2A2126", inner: "uniform", tieA: "#9C1C24", tieB: "#F2C448", scarf: true, cap: "#241E17", pom: "#EAB422", glowRgb: "255, 214, 96" };
   }
 }
 
@@ -6046,36 +6045,39 @@ function getWizardPropPalette() {
   const c = _ensureNoriSurfCache();
   if (c.wizardPal) return c.wizardPal;
   const th = c.theme || "light";
-  const isMid = th === "midnight";   // Ravenclaw (Sapphire & Bronze)
-  const isEme = th === "emerald";    // Slytherin (Emerald & Silver)
-  const isDark = th === "dark";      // Gryffindor (Scarlet & Gold)
-  const isHuff = !isMid && !isEme && !isDark; // Hufflepuff (Honey Gold & Charcoal)
+  const isMid = th === "midnight";
+  const isEme = th === "emerald";
+  const isDark = th === "dark";
+  const isHuff = !isMid && !isEme && !isDark;
   c.wizardPal = {
     isMid,
     isEme,
     isDark,
     isHuff,
-    scarfA: isEme ? "#156B40" : isMid ? "#1E4A8E" : isHuff ? "#EAB422" : "#8F1B22",
-    scarfB: isEme ? "#DCECF2" : isMid ? "#D8A254" : isHuff ? "#231D16" : "#F0C348",
-    hatFill: isEme ? "#0F291D" : isMid ? "#14223B" : isHuff ? "#241E17" : "#2E1315",
-    hatShade: isEme ? "#08140E" : isMid ? "#0B1424" : isHuff ? "#14100C" : "#1A0A0B",
-    hatBand: isEme ? "#1B7E4C" : isMid ? "#CE9C50" : isHuff ? "#E8B224" : "#9E1F26",
-    gold: isEme ? "#CFE3EA" : isMid ? "#D8AE64" : isHuff ? "#EAB626" : "#ECC048",
-    goldHi: isEme ? "#F4FCFF" : isMid ? "#FFF2D2" : isHuff ? "#FFF6C8" : "#FFF6CC",
-    goldDark: isEme ? "#6A8A92" : isMid ? "#8E682B" : isHuff ? "#9E720C" : "#9B6A18",
-    wax: isEme ? "#186E43" : isMid ? "#285399" : isHuff ? "#2A231A" : "#B02026",
-    waxHi: isEme ? "#38B274" : isMid ? "#5E8EE0" : isHuff ? "#524634" : "#E6464C",
-    parchment: isEme ? "#E2EFE8" : isMid ? "#E9DFC9" : "#F8EBC8",
-    parchmentEdge: isEme ? "#98B8A8" : isMid ? "#B6A586" : "#C9A55C",
-    magic: isEme ? "#98F2C4" : isMid ? "#B8DEFF" : isHuff ? "#FFE26E" : "#FFD96A",
-    magicRgb: isEme ? "138, 236, 186" : isMid ? "184, 222, 255" : isHuff ? "255, 214, 72" : "255, 204, 92",
-    lumos: isEme ? "#E8FFF3" : isMid ? "#E8F6FF" : "#FFF8D4",
-    wand: isEme ? "#2C3832" : isMid ? "#4A3224" : "#5D371F",
-    wandHi: isEme ? "#5D756A" : isMid ? "#846048" : "#92603E",
+    scarfA: isEme ? "#146B40" : isMid ? "#1D4A92" : isHuff ? "#EAB422" : "#981C24",
+    scarfB: isEme ? "#DCECF2" : isMid ? "#DDA658" : isHuff ? "#231D16" : "#F2C448",
+    hatFill: isEme ? "#122E21" : isMid ? "#162745" : isHuff ? "#29221A" : "#301417",
+    hatHi: isEme ? "#24523D" : isMid ? "#284476" : isHuff ? "#473A2B" : "#542228",
+    hatShade: isEme ? "#07120D" : isMid ? "#0A1324" : isHuff ? "#14100C" : "#18080A",
+    hatBand: isEme ? "#1B7E4C" : isMid ? "#D4A052" : isHuff ? "#EAB422" : "#A62028",
+    gold: isEme ? "#CFE3EA" : isMid ? "#DCAE66" : isHuff ? "#ECB828" : "#F0C44C",
+    goldHi: isEme ? "#F6FDFF" : isMid ? "#FFF4D6" : isHuff ? "#FFF8CC" : "#FFF8D0",
+    goldDark: isEme ? "#62828C" : isMid ? "#8A6326" : isHuff ? "#966B0A" : "#946416",
+    wax: isEme ? "#166E43" : isMid ? "#26529A" : isHuff ? "#2A231A" : "#B42028",
+    waxHi: isEme ? "#42C280" : isMid ? "#6898EA" : isHuff ? "#5A4D38" : "#EE5258",
+    parchment: isEme ? "#E6F2EC" : isMid ? "#EDE4CE" : "#FAF0D0",
+    parchmentMid: isEme ? "#C8DDD2" : isMid ? "#D5C5A3" : "#E5D09D",
+    parchmentEdge: isEme ? "#88AC9A" : isMid ? "#A89674" : "#B8924C",
+    inkSepia: isEme ? "#173226" : isMid ? "#222E46" : "#3E2A19",
+    magic: isEme ? "#9CF4C8" : isMid ? "#BCE2FF" : isHuff ? "#FFE676" : "#FFDC70",
+    magicRgb: isEme ? "128, 240, 184" : isMid ? "178, 222, 255" : isHuff ? "255, 216, 78" : "255, 204, 92",
+    lumos: isEme ? "#EBFFF5" : isMid ? "#ECF7FF" : "#FFF9D8",
+    wand: isEme ? "#2B3832" : isMid ? "#4A3224" : "#5D371F",
+    wandHi: isEme ? "#5D756A" : isMid ? "#886248" : "#9A6642",
     cauldron: isEme ? "#16241E" : isMid ? "#1C2432" : "#252120",
-    cauldronHi: isEme ? "#314E40" : isMid ? "#3D4C64" : "#4A413D",
-    pouch: isEme ? "#174B32" : isMid ? "#243759" : isHuff ? "#382F22" : "#7A1C20",
-    pouchDark: isEme ? "#0C2B1C" : isMid ? "#142038" : isHuff ? "#1E1912" : "#4A0F12",
+    cauldronHi: isEme ? "#38594A" : isMid ? "#435570" : "#544A45",
+    pouch: isEme ? "#195237" : isMid ? "#273C62" : isHuff ? "#423728" : "#821E24",
+    pouchDark: isEme ? "#0B291B" : isMid ? "#131F36" : isHuff ? "#1F1912" : "#4A0E12",
   };
   return c.wizardPal;
 }
@@ -6095,120 +6097,4284 @@ function _wizardTraceBodyPath(ctx, rx, ry) {
 }
 
 // =========================================================================
-// 1. LỚP 1 (SAU LƯNG): TÀ ÁO CHOÀNG QUÁN TÍNH + ĐẠO CỤ SAU LƯNG 3D
+// LÕI VFX PHÉP THUẬT ĐA LỚP SẮC NÉT (DẸP SẠCH CỤC TRÒN MỜ BỆT!)
+// 4 lớp rõ nét: (1) Quầng sáng mảnh gọn · (2) Vòng cổ ngữ xoay · (3) Dải tia năng lượng uốn · (4) Sao 4 cánh trắng + hạt bay
 // =========================================================================
-function _drawWizardBackItem(ctx, role, rx, ry, outlineCol, clock, runDir, backShiftX, moveMix, gait, onTopBack) {
+function _drawWizardMagicVfx(ctx, x, y, rgb, clock = 0, opts = null) {
+  const scale = (opts && opts.scale) || 1.0;
+  const alert = Boolean(opts && opts.alert);
+  const style = (opts && opts.style) || "spell"; // "spell" | "phoenix" | "lightning" | "smoke" | "sparkle" | "music"
+  const pulse = 0.80 + 0.20 * Math.sin(clock * (alert ? 13.0 : 5.4));
+  const rBase = (alert ? 4.8 : 3.6) * scale;
+
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
+
+  // 1. Quầng sáng lõi gọn (nhẹ, không đục mờ nền!)
+  const haloR = rBase * 1.65;
+  const hg = ctx.createRadialGradient(0, 0, 0.2, 0, 0, haloR);
+  hg.addColorStop(0, "rgba(255, 255, 248, 0.86)");
+  hg.addColorStop(0.35, `rgba(${rgb}, ${(0.46 * pulse).toFixed(3)})`);
+  hg.addColorStop(1, `rgba(${rgb}, 0)`);
+  ctx.fillStyle = hg;
+  ctx.beginPath();
+  ctx.arc(0, 0, haloR, 0, Math.PI * 2);
+  ctx.fill();
+
+  // 2. Vòng cổ ngữ mini xoay sắc nét (hoặc tia điện zig-zag / khói xoắn)
+  if (style === "lightning") {
+    const jitter = Math.sin(clock * 28) * 1.1;
+    ctx.strokeStyle = `rgba(${rgb}, 0.92)`;
+    ctx.lineWidth = 0.88 * scale;
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.lineTo(-2.0 * scale + jitter, -2.4 * scale);
+    ctx.lineTo(0.8 * scale, -4.0 * scale);
+    ctx.lineTo(-1.2 * scale - jitter * 0.6, -6.2 * scale);
+    ctx.moveTo(0, 0);
+    ctx.lineTo(2.4 * scale - jitter * 0.7, -1.8 * scale);
+    ctx.lineTo(1.2 * scale, -3.6 * scale);
+    ctx.stroke();
+    ctx.strokeStyle = "#FFFFFF";
+    ctx.lineWidth = 0.45 * scale;
+    ctx.stroke();
+  } else if (style === "smoke") {
+    for (let k = 0; k < 2; k++) {
+      const p = ((clock * 1.15) + k * 0.5) % 1;
+      const al = Math.sin(p * Math.PI) * 0.78;
+      if (al < 0.05) continue;
+      const sx = Math.sin(clock * 4.5 + k * 2.4) * 1.9 * scale;
+      const sy = -p * 7.2 * scale;
+      ctx.strokeStyle = `rgba(${rgb}, ${al.toFixed(2)})`;
+      ctx.lineWidth = 0.9 * scale;
+      ctx.beginPath();
+      ctx.arc(sx, sy, (0.95 + p * 1.1) * scale, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+  } else {
+    // Vòng cổ ngữ mảnh xoay quanh đầu đũa
+    ctx.save();
+    ctx.rotate(clock * (alert ? 3.2 : 1.6));
+    ctx.strokeStyle = `rgba(${rgb}, ${(0.76 * pulse).toFixed(2)})`;
+    ctx.lineWidth = 0.68 * scale;
+    ctx.setLineDash([1.6 * scale, 1.8 * scale]);
+    ctx.beginPath();
+    ctx.arc(0, 0, rBase * 0.88, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.restore();
+
+    // 2 dải tia phép cong mảnh uốn quanh trục
+    const sw = clock * (alert ? 4.4 : 2.2);
+    ctx.strokeStyle = `rgba(255, 255, 245, ${(0.74 * pulse).toFixed(2)})`;
+    ctx.lineWidth = 0.62 * scale;
+    ctx.beginPath();
+    ctx.arc(0, 0, rBase * 0.56, sw, sw + Math.PI * 0.75);
+    ctx.stroke();
+    ctx.strokeStyle = `rgba(${rgb}, ${(0.82 * pulse).toFixed(2)})`;
+    ctx.beginPath();
+    ctx.arc(0, 0, rBase * 1.12, -sw + 1.0, -sw + 1.0 + Math.PI * 0.6);
+    ctx.stroke();
+  }
+
+  // 3. Sao 4 cánh sắc nét lõi trắng ở chính tâm
+  const sr = (alert ? 3.5 : 2.6) * scale * pulse;
+  const srIn = sr * 0.22;
+  ctx.fillStyle = "#FFFFFF";
+  ctx.beginPath();
+  ctx.moveTo(0, -sr);
+  ctx.quadraticCurveTo(srIn, -srIn, sr, 0);
+  ctx.quadraticCurveTo(srIn, srIn, 0, sr);
+  ctx.quadraticCurveTo(-srIn, srIn, -sr, 0);
+  ctx.quadraticCurveTo(-srIn, -srIn, 0, -sr);
+  ctx.closePath();
+  ctx.fill();
+
+  // 4. 3 hạt sáng nhỏ tách lớp bay lượn quanh đầu đũa
+  const motes = style === "phoenix" ? 4 : 3;
+  for (let m = 0; m < motes; m++) {
+    const mp = ((clock * (style === "phoenix" ? 1.1 : 1.4)) + m / motes) % 1;
+    const al = Math.sin(mp * Math.PI);
+    if (al < 0.08) continue;
+    const ang = m * 2.15 + clock * 1.8;
+    const dist = (1.6 + mp * (alert ? 4.8 : 3.4)) * scale;
+    const mx = Math.cos(ang) * dist;
+    const my = style === "phoenix" ? (-mp * 6.8 * scale + Math.sin(ang) * 1.4) : (Math.sin(ang) * dist);
+    ctx.fillStyle = m % 2 === 0 ? `rgba(255, 254, 232, ${(al * 0.95).toFixed(2)})` : `rgba(${rgb}, ${(al * 0.90).toFixed(2)})`;
+    ctx.beginPath();
+    ctx.arc(mx, my, (0.78 - mp * 0.32) * scale, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  if (style === "music" && alert) {
+    ctx.fillStyle = "#FFE88A";
+    ctx.font = `700 ${(6.8 * scale).toFixed(1)}px "Be Vietnam Pro", sans-serif`;
+    ctx.fillText("♪", 2.4 * scale, -2.2 * scale - ((clock * 6) % 4));
+  }
+
+  ctx.restore();
+}
+
+// =========================================================================
+// 2. LỚP 2 (ÁO CHOÀNG 3 LỚP ULTRA: SƠ MI + CÀ VẠT / ÁO GẤM + VE ÁO BẺ 3D + KHĂN MỀM 2 LỚP)
+// =========================================================================
+function drawNoriWizardScarf(ctx, rx, ry, faceShift, outlineCol, clock = 0, backView = false, wzChar = null, rig = null) {
+  if (!isWizardSurface()) return;
+  const role = resolveWizardOutfitRole(wzChar);
+  const st = getWizardRoleStyle(role);
+  const wp = getWizardPropPalette();
+  const shift = backView ? 0 : faceShift * 0.56;
+  const faceDir = rig && typeof rig.faceDir === "number" ? rig.faceDir : (faceShift / 3.4);
+  const moveMix = rig && typeof rig.moveMix === "number" ? rig.moveMix : 0;
+  const gait = rig && typeof rig.gait === "number" ? rig.gait : 0;
+  const vx = rig && typeof rig.vx === "number" ? rig.vx : 0;
+  const dir = rig && typeof rig.dir === "number" ? rig.dir : (faceDir < -0.1 ? -1 : 1);
+  const sway = Math.sin(clock * 4.6) * 0.65;
+  const inertia = Math.max(-0.42, Math.min(0.42, -vx * 0.0014));
+  const yNeck = -ry * 0.56;
+
+  ctx.save();
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
+
+  // --- MẶT SAU (BACK VIEW) ---
+  if (backView) {
+    if (!st.noCape) {
+      const cg = ctx.createLinearGradient(-rx, -ry * 0.84, rx, 2.2);
+      cg.addColorStop(0, st.shade);
+      cg.addColorStop(0.28, st.main);
+      cg.addColorStop(0.50, st.hi || st.main);
+      cg.addColorStop(0.74, st.main);
+      cg.addColorStop(1, st.shade);
+      ctx.fillStyle = cg;
+      ctx.strokeStyle = st.ghost ? st.trim : (role === "voldemort" || role === "bellatrix" ? "#2E3A34" : outlineCol);
+      ctx.lineWidth = st.ghost ? 1.0 : 1.25;
+      ctx.beginPath();
+      ctx.moveTo(-rx * 0.94, -ry * 0.72);
+      ctx.quadraticCurveTo(0, -ry * 0.44, rx * 0.94, -ry * 0.72);
+      ctx.quadraticCurveTo(rx * 1.08 + sway * 0.5, -ry * 0.18, rx * 0.90 + sway * 0.55, 0.8);
+      if (st.ragged) {
+        ctx.lineTo(rx * 0.44, -0.6);
+        ctx.lineTo(rx * 0.08, 2.0);
+        ctx.lineTo(-rx * 0.24, -0.5);
+        ctx.lineTo(-rx * 0.60, 1.8);
+        ctx.lineTo(-rx * 0.90 + sway * 0.4, 0.2);
+      } else {
+        ctx.quadraticCurveTo(0, 2.2, -rx * 0.90 + sway * 0.4, 0.8);
+      }
+      ctx.quadraticCurveTo(-rx * 1.08 + sway * 0.3, -ry * 0.18, -rx * 0.94, -ry * 0.72);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Nếp gấp vải 3D sáng-tối sau lưng
+      ctx.strokeStyle = "rgba(0, 0, 0, 0.26)";
+      ctx.lineWidth = 0.9;
+      ctx.beginPath();
+      ctx.moveTo(-rx * 0.36, -ry * 0.54); ctx.quadraticCurveTo(-rx * 0.44, -ry * 0.12, -rx * 0.38, 0.5);
+      ctx.moveTo(rx * 0.36, -ry * 0.54); ctx.quadraticCurveTo(rx * 0.44, -ry * 0.12, rx * 0.38, 0.5);
+      ctx.stroke();
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.14)";
+      ctx.lineWidth = 0.65;
+      ctx.beginPath();
+      ctx.moveTo(-rx * 0.30, -ry * 0.52); ctx.quadraticCurveTo(-rx * 0.36, -ry * 0.12, -rx * 0.32, 0.4);
+      ctx.moveTo(rx * 0.30, -ry * 0.52); ctx.quadraticCurveTo(rx * 0.36, -ry * 0.12, rx * 0.32, 0.4);
+      ctx.stroke();
+
+      if (st.trim && !st.ragged) {
+        ctx.strokeStyle = st.trim;
+        ctx.lineWidth = 0.95;
+        ctx.beginPath();
+        ctx.moveTo(-rx * 0.78 + sway * 0.35, -0.2);
+        ctx.quadraticCurveTo(0, 1.3, rx * 0.78 + sway * 0.45, -0.2);
+        ctx.stroke();
+      }
+      if (role === "dumbledore") {
+        // Trăng khuyết & sao nhỏ thêu vàng sau lưng áo Dumbledore
+        ctx.fillStyle = "#FFE89C";
+        ctx.beginPath();
+        ctx.arc(-4.2, -3.2, 0.85, 0, Math.PI * 2);
+        ctx.arc(3.8, -2.2, 0.75, 0, Math.PI * 2);
+        ctx.arc(0.0, -4.6, 0.95, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+    if (st.scarf || role === "newt") {
+      ctx.save();
+      ctx.translate(4.8, yNeck + 2.6);
+      ctx.rotate(0.14 + sway * 0.08);
+      ctx.fillStyle = wp.scarfA;
+      ctx.strokeStyle = outlineCol;
+      ctx.lineWidth = 1.05;
+      ctx.beginPath();
+      ctx.moveTo(-2.0, -0.4); ctx.lineTo(2.2, -0.4);
+      ctx.quadraticCurveTo(3.1, 2.4, 2.6, 5.4);
+      ctx.lineTo(-1.5, 5.5);
+      ctx.quadraticCurveTo(-1.2, 2.5, -2.0, -0.4);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = wp.scarfB;
+      ctx.fillRect(-1.3, 1.5, 3.8, 1.35);
+      ctx.stroke();
+      ctx.restore();
+    }
+    if (typeof _drawWizardBackItem === "function") {
+      _drawWizardBackItem(ctx, role, rx, ry, outlineCol, clock, dir, 0, moveMix, gait, true);
+    }
+    ctx.restore();
+    return;
+  }
+
+  // --- MẶT TRƯỚC: CẮT CLIP() THEO ĐƯỜNG CONG THÂN MÈO ---
+  ctx.save();
+  _wizardTraceBodyPath(ctx, rx, ry);
+  ctx.clip();
+
+  const bodyTop = -ry * 0.76;
+  const openHalf = role === "dobby" ? rx * 0.42 : role === "niffler" ? rx * 0.48 : role === "snape" || role === "voldemort" ? rx * 0.25 : rx * 0.35;
+
+  if (role === "niffler") {
+    // Niffler: Túi bụng da đen nạm viền vàng đầy Galleon & đá quý nổi khối 3D
+    const pG = ctx.createLinearGradient(-rx * 0.55, -ry * 0.52, rx * 0.55, 1);
+    pG.addColorStop(0, "#38333F"); pG.addColorStop(0.5, "#211E26"); pG.addColorStop(1, "#0E0C12");
+    ctx.fillStyle = pG;
+    ctx.strokeStyle = "#F2C446";
+    ctx.lineWidth = 0.95;
+    ctx.beginPath();
+    ctx.moveTo(-rx * 0.54 + shift * 0.5, -ry * 0.48);
+    ctx.quadraticCurveTo(shift * 0.55, -ry * 0.26, rx * 0.54 + shift * 0.5, -ry * 0.48);
+    ctx.lineTo(rx * 0.46 + shift * 0.5, 1.0);
+    ctx.lineTo(-rx * 0.46 + shift * 0.5, 1.0);
+    ctx.closePath();
+    ctx.fill(); ctx.stroke();
+    [[-3.6, -ry * 0.49, "#FFD858"], [0, -ry * 0.54, "#FFF4A8"], [3.6, -ry * 0.48, "#F0B42E"]].forEach(([gx, gy, col]) => {
+      ctx.fillStyle = col;
+      ctx.strokeStyle = "#7A4F0C";
+      ctx.lineWidth = 0.65;
+      ctx.beginPath(); ctx.arc(shift * 0.52 + gx, gy, 1.85, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#FFFFFF";
+      ctx.beginPath(); ctx.arc(shift * 0.52 + gx - 0.5, gy - 0.5, 0.45, 0, Math.PI * 2); ctx.fill();
+    });
+    // Ngọc xanh & hồng ngọc lấp ló trong túi
+    ctx.fillStyle = "#5CE4FF";
+    ctx.beginPath(); ctx.arc(shift * 0.52 - 1.7, -ry * 0.43, 1.05, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#FF4D6D";
+    ctx.beginPath(); ctx.arc(shift * 0.52 + 1.9, -ry * 0.42, 0.95, 0, Math.PI * 2); ctx.fill();
+  } else {
+    // 1. LỚP LÓT BÊN TRONG CHỮ V (Cổ sơ mi trắng + Cà vạt sọc Nhà HOẶC Áo gấm thêu chỉ kim loại!)
+    if (st.inner === "uniform") {
+      // Cổ sơ mi trắng gọn ngay dưới cổ + Cà vạt sọc 2 màu Nhà (chỉ che phần ngực trên, vẫn giữ nguyên bụng trắng múp bên dưới!)
+      const shW = rx * 0.34;
+      ctx.fillStyle = "#F6F4EE";
+      ctx.strokeStyle = "rgba(40, 32, 28, 0.35)";
+      ctx.lineWidth = 0.65;
+      ctx.beginPath();
+      ctx.moveTo(shift - shW, yNeck + 0.6);
+      ctx.lineTo(shift + shW, yNeck + 0.6);
+      ctx.lineTo(shift + shW * 0.45, yNeck + 4.4);
+      ctx.lineTo(shift, yNeck + 5.2);
+      ctx.lineTo(shift - shW * 0.45, yNeck + 4.4);
+      ctx.closePath();
+      ctx.fill(); ctx.stroke();
+
+      // Cà vạt thắt nút sọc 2 màu Nhà
+      const tx = shift;
+      const ty = yNeck + 1.4;
+      ctx.fillStyle = st.tieA || wp.scarfA;
+      ctx.strokeStyle = "rgba(18, 12, 14, 0.68)";
+      ctx.lineWidth = 0.6;
+      ctx.beginPath();
+      ctx.moveTo(tx - 1.25, ty);
+      ctx.lineTo(tx + 1.25, ty);
+      ctx.lineTo(tx + 1.55, ty + 3.6);
+      ctx.lineTo(tx, ty + 4.9);
+      ctx.lineTo(tx - 1.55, ty + 3.6);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = st.tieB || wp.scarfB;
+      ctx.lineWidth = 0.72;
+      ctx.beginPath();
+      ctx.moveTo(tx - 1.1, ty + 1.6); ctx.lineTo(tx + 1.1, ty + 2.3);
+      ctx.moveTo(tx - 1.3, ty + 3.0); ctx.lineTo(tx + 1.2, ty + 3.7);
+      ctx.stroke();
+      ctx.strokeStyle = "rgba(18, 12, 14, 0.68)";
+      ctx.lineWidth = 0.55;
+      ctx.beginPath();
+      ctx.moveTo(tx - 1.25, ty); ctx.lineTo(tx + 1.25, ty);
+      ctx.lineTo(tx + 1.55, ty + 3.6); ctx.lineTo(tx, ty + 4.9); ctx.lineTo(tx - 1.55, ty + 3.6);
+      ctx.closePath(); ctx.stroke();
+    } else if (st.inner === "vest" && st.underCol) {
+      // Áo lót gấm / gile thêu chỉ vàng bên trong chữ V (Dumbledore, Newt, Slughorn, Lucius, Flitwick...)
+      const vw = rx * 0.36;
+      ctx.fillStyle = st.underCol;
+      ctx.beginPath();
+      ctx.moveTo(shift - vw, yNeck + 0.5);
+      ctx.lineTo(shift + vw, yNeck + 0.5);
+      ctx.lineTo(shift + vw * 0.58, yNeck + 5.2);
+      ctx.quadraticCurveTo(shift, yNeck + 6.0, shift - vw * 0.58, yNeck + 5.2);
+      ctx.closePath();
+      ctx.fill();
+      // Cúc áo lót & đường thêu nhỏ
+      ctx.strokeStyle = st.trim || wp.gold;
+      ctx.lineWidth = 0.6;
+      ctx.beginPath(); ctx.moveTo(shift, yNeck + 1.5); ctx.lineTo(shift, yNeck + 5.4); ctx.stroke();
+      ctx.fillStyle = st.trimHi || "#FFF2B2";
+      ctx.beginPath();
+      ctx.arc(shift, yNeck + 2.8, 0.52, 0, Math.PI * 2);
+      ctx.arc(shift, yNeck + 4.5, 0.52, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // 2. THÂN ÁO CHÍNH 3 SẮC ĐỘ (Shaded 3D Fabric Wrap)
+    const bodyG = ctx.createLinearGradient(-rx, bodyTop, rx, 1);
+    bodyG.addColorStop(0, st.shade);
+    bodyG.addColorStop(0.22, st.main);
+    bodyG.addColorStop(0.38, st.hi || st.main);
+    bodyG.addColorStop(0.62, st.hi || st.main);
+    bodyG.addColorStop(0.78, st.main);
+    bodyG.addColorStop(1, st.shade);
+
+    ctx.fillStyle = bodyG;
+    ctx.strokeStyle = st.ghost ? st.trim : (role === "snape" || role === "voldemort" ? "#0A0C0B" : outlineCol);
+    ctx.lineWidth = 0.92;
+
+    // Vạt trái
+    ctx.beginPath();
+    ctx.moveTo(-rx * 1.16, bodyTop - 0.6);
+    ctx.quadraticCurveTo(-rx * 0.54 + shift * 0.5, yNeck + 0.9, shift - 0.5, yNeck + 1.6);
+    ctx.quadraticCurveTo(-rx * 0.19 + shift * 0.64, -ry * 0.22, -openHalf + shift * 0.55, 1.0);
+    ctx.lineTo(-rx * 1.18, 1.0);
+    ctx.closePath();
+    ctx.fill();
+
+    // Vạt phải
+    ctx.beginPath();
+    ctx.moveTo(rx * 1.16, bodyTop - 0.6);
+    ctx.quadraticCurveTo(rx * 0.54 + shift * 0.5, yNeck + 0.9, shift + 0.5, yNeck + 1.6);
+    ctx.quadraticCurveTo(rx * 0.19 + shift * 0.64, -ry * 0.22, openHalf + shift * 0.55, 1.0);
+    ctx.lineTo(rx * 1.18, 1.0);
+    ctx.closePath();
+    ctx.fill();
+
+    // Bóng đổ mềm AO dưới cổ & dọc nếp vải 2 bên hông
+    if (!st.ghost) {
+      ctx.strokeStyle = "rgba(0, 0, 0, 0.28)";
+      ctx.lineWidth = 1.65;
+      ctx.beginPath();
+      ctx.moveTo(-rx * 0.98, bodyTop + 0.7);
+      ctx.quadraticCurveTo(shift, yNeck + 2.4, rx * 0.98, bodyTop + 0.7);
+      ctx.stroke();
+    }
+
+    // Nếp vải 3D (đường tối + đường highlight sáng song song tạo độ phồng vải thật!)
+    ctx.strokeStyle = st.ghost ? "rgba(255, 255, 255, 0.34)" : "rgba(0, 0, 0, 0.28)";
+    ctx.lineWidth = 0.9;
+    ctx.beginPath();
+    ctx.moveTo(-rx * 0.66 + shift * 0.3, yNeck + 1.8); ctx.quadraticCurveTo(-rx * 0.74 + shift * 0.24, -ry * 0.20, -rx * 0.69 + shift * 0.2, 0.8);
+    ctx.moveTo(rx * 0.66 + shift * 0.3, yNeck + 1.8); ctx.quadraticCurveTo(rx * 0.74 + shift * 0.24, -ry * 0.20, rx * 0.69 + shift * 0.2, 0.8);
+    ctx.stroke();
+    ctx.strokeStyle = st.ghost ? "rgba(255, 255, 255, 0.45)" : "rgba(255, 255, 255, 0.14)";
+    ctx.lineWidth = 0.62;
+    ctx.beginPath();
+    ctx.moveTo(-rx * 0.58 + shift * 0.32, yNeck + 2.0); ctx.quadraticCurveTo(-rx * 0.65 + shift * 0.26, -ry * 0.20, -rx * 0.61 + shift * 0.22, 0.7);
+    ctx.moveTo(rx * 0.58 + shift * 0.32, yNeck + 2.0); ctx.quadraticCurveTo(rx * 0.65 + shift * 0.26, -ry * 0.20, rx * 0.61 + shift * 0.22, 0.7);
+    ctx.stroke();
+
+    // 3. VE ÁO BẺ 3D (LAPELS) CÓ BÓNG ĐỔ & VIỀN CHỈ MÀU NHÀ!
+    if (st.inner === "uniform" || st.inner === "vest" || st.inner === "leather") {
+      [-1, 1].forEach((sd) => {
+        const lx0 = shift + sd * 0.7;
+        const ly0 = yNeck + 1.5;
+        const lxOut = shift + sd * (rx * 0.44);
+        const lyOut = yNeck + 2.2;
+        const lxBot = shift + sd * (openHalf * 0.88);
+        // Bóng đổ nhẹ dưới ve áo
+        ctx.fillStyle = "rgba(0, 0, 0, 0.26)";
+        ctx.beginPath();
+        ctx.moveTo(lx0, ly0 + 0.8);
+        ctx.lineTo(lxOut + sd * 0.6, lyOut + 1.2);
+        ctx.lineTo(lxBot + sd * 0.5, 0.5);
+        ctx.lineTo(lxBot - sd * 0.8, 0.5);
+        ctx.closePath();
+        ctx.fill();
+        // Mảng ve áo bắt sáng
+        ctx.fillStyle = st.hi || st.main;
+        ctx.strokeStyle = st.trim || outlineCol;
+        ctx.lineWidth = 0.78;
+        ctx.beginPath();
+        ctx.moveTo(lx0, ly0);
+        ctx.lineTo(lxOut, lyOut);
+        ctx.lineTo(lxBot, 0.4);
+        ctx.lineTo(shift + sd * (openHalf * 0.54), -ry * 0.14);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+      });
+    } else if (st.trim) {
+      // Viền thêu dọc mép vạt cho các vai khác
+      ctx.strokeStyle = st.trim;
+      ctx.lineWidth = 0.9;
+      ctx.beginPath();
+      ctx.moveTo(shift - 0.8, yNeck + 1.8);
+      ctx.quadraticCurveTo(-rx * 0.20 + shift * 0.62, -ry * 0.22, -openHalf + shift * 0.55 - 0.4, 0.6);
+      ctx.moveTo(shift + 0.8, yNeck + 1.8);
+      ctx.quadraticCurveTo(rx * 0.20 + shift * 0.62, -ry * 0.22, openHalf + shift * 0.55 + 0.4, 0.6);
+      ctx.stroke();
+    }
+
+    // 4. CHI TIẾT CHẤT LIỆU ĐẶC THÙ THEO TỪNG VAI
+    if (st.inner === "knit") {
+      // Vân đan len gân ngang + đường cổ bo + chữ W / R nổi khối căn chuẩn trên vạt trái
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.14)";
+      ctx.lineWidth = 0.62;
+      for (let ky = yNeck + 2.6; ky < 0; ky += 2.0) {
+        ctx.beginPath();
+        ctx.moveTo(-rx * 0.96, ky); ctx.lineTo(-openHalf * 0.72 + shift * 0.5, ky);
+        ctx.moveTo(openHalf * 0.72 + shift * 0.5, ky); ctx.lineTo(rx * 0.96, ky);
+        ctx.stroke();
+      }
+      // Bo cổ len kẻ sọc vàng
+      ctx.strokeStyle = st.trim;
+      ctx.lineWidth = 1.25;
+      ctx.beginPath();
+      ctx.moveTo(-rx * 0.72 + shift * 0.35, yNeck + 1.1);
+      ctx.quadraticCurveTo(shift, yNeck + 2.4, rx * 0.72 + shift * 0.35, yNeck + 1.1);
+      ctx.stroke();
+      // Chữ W / R dệt nổi có bóng đổ rõ nét
+      const ch = st.knitLetter || "W";
+      const cxL = shift - rx * 0.44;
+      const cyL = yNeck + 5.1;
+      ctx.font = '800 5.4px "Be Vietnam Pro", sans-serif';
+      ctx.textAlign = "center";
+      ctx.fillStyle = "rgba(20, 10, 22, 0.65)";
+      ctx.fillText(ch, cxL + 0.4, cyL + 0.45);
+      ctx.fillStyle = "#FFE67A";
+      ctx.fillText(ch, cxL, cyL);
+    } else if (role === "dumbledore") {
+      // Hoa văn thêu gấm trăng sao vàng 2 bên vạt áo nhung Dumbledore
+      ctx.fillStyle = "#FFF0A8";
+      [[-rx * 0.60, yNeck + 4.0], [rx * 0.60, yNeck + 4.0], [-rx * 0.76, -ry * 0.12], [rx * 0.76, -ry * 0.12]].forEach(([sx, sy]) => {
+        ctx.beginPath(); ctx.arc(shift * 0.4 + sx, sy, 0.72, 0, Math.PI * 2); ctx.fill();
+      });
+    } else if (role === "hagrid") {
+      // Cổ lông xù dày màu nâu sáng + hàng cúc gỗ khắc rãnh
+      ctx.strokeStyle = "#B8885C";
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.moveTo(-rx * 0.92, bodyTop + 0.8);
+      ctx.quadraticCurveTo(shift, yNeck + 2.5, rx * 0.92, bodyTop + 0.8);
+      ctx.stroke();
+      ctx.fillStyle = "#C8945E";
+      ctx.strokeStyle = "#3A2010";
+      ctx.lineWidth = 0.5;
+      [-2.8, 2.8].forEach((dx) => {
+        ctx.beginPath(); ctx.arc(shift + dx, yNeck + 3.4, 0.95, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      });
+    } else if (role === "dobby") {
+      // Nếp nhăn vải bố rách nhẹ của vỏ gối Dobby
+      ctx.strokeStyle = "rgba(128, 112, 82, 0.55)";
+      ctx.lineWidth = 0.75;
+      ctx.beginPath();
+      ctx.moveTo(-rx * 0.72, yNeck + 3.2); ctx.quadraticCurveTo(-rx * 0.52, yNeck + 4.5, -rx * 0.36, yNeck + 2.8);
+      ctx.moveTo(rx * 0.72, yNeck + 3.0); ctx.quadraticCurveTo(rx * 0.52, yNeck + 4.6, rx * 0.38, yNeck + 3.2);
+      ctx.stroke();
+    } else if (role === "umbridge") {
+      ctx.strokeStyle = "rgba(255, 240, 248, 0.62)";
+      ctx.lineWidth = 0.75;
+      for (let uy = yNeck + 2.6; uy < 0; uy += 2.1) {
+        ctx.beginPath();
+        ctx.moveTo(-rx * 0.95, uy); ctx.lineTo(-openHalf * 0.72 + shift * 0.5, uy);
+        ctx.moveTo(openHalf * 0.72 + shift * 0.5, uy); ctx.lineTo(rx * 0.95, uy);
+        ctx.stroke();
+      }
+      ctx.fillStyle = "#FFFFFF";
+      ctx.strokeStyle = "#D47A98";
+      ctx.lineWidth = 0.45;
+      [yNeck + 2.8, yNeck + 4.8].forEach((py) => {
+        ctx.beginPath(); ctx.arc(shift - 2.6, py, 0.75, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.arc(shift + 2.6, py, 0.75, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      });
+    } else if (role === "slughorn") {
+      ctx.fillStyle = "#F4CE6A";
+      ctx.beginPath();
+      ctx.arc(shift - 2.5, yNeck + 3.1, 0.85, 0, Math.PI * 2);
+      ctx.arc(shift + 2.5, yNeck + 3.1, 0.85, 0, Math.PI * 2);
+      ctx.fill();
+    } else if (role === "sprout") {
+      ctx.strokeStyle = "#8C764C";
+      ctx.lineWidth = 1.45;
+      ctx.beginPath();
+      ctx.moveTo(-rx * 0.62, yNeck - 0.3); ctx.lineTo(-rx * 0.48 + shift * 0.4, 0.8);
+      ctx.moveTo(rx * 0.62, yNeck - 0.3); ctx.lineTo(rx * 0.48 + shift * 0.4, 0.8);
+      ctx.stroke();
+    } else if (role === "fatFriar") {
+      ctx.strokeStyle = "#FFF4C4";
+      ctx.lineWidth = 1.15;
+      ctx.beginPath();
+      ctx.moveTo(-rx * 0.85, -ry * 0.16);
+      ctx.quadraticCurveTo(shift * 0.5, -ry * 0.04, rx * 0.85, -ry * 0.16);
+      ctx.stroke();
+    } else if (role === "trelawney") {
+      ctx.strokeStyle = "#E8BC66";
+      ctx.lineWidth = 0.85;
+      ctx.setLineDash([1.6, 1.4]);
+      ctx.beginPath();
+      ctx.moveTo(-rx * 0.92, yNeck + 2.2);
+      ctx.quadraticCurveTo(shift, yNeck + 4.2, rx * 0.92, yNeck + 2.2);
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+
+    // Viền cổ & mép vạt trong thanh mảnh
+    ctx.strokeStyle = st.ghost ? st.trim : (role === "snape" || role === "voldemort" ? "#0A0C0B" : outlineCol);
+    ctx.lineWidth = 0.82;
+    ctx.beginPath();
+    ctx.moveTo(-rx * 1.06, bodyTop - 0.4);
+    ctx.quadraticCurveTo(-rx * 0.54 + shift * 0.5, yNeck + 0.9, shift, yNeck + 1.5);
+    ctx.quadraticCurveTo(rx * 0.54 + shift * 0.5, yNeck + 0.9, rx * 1.06, bodyTop - 0.4);
+    ctx.stroke();
+  }
+  ctx.restore(); // end clip(_wizardTraceBodyPath)
+
+  // Cổ áo dựng 2 lớp của Snape
+  if (st.highCollar) {
+    [-1, 1].forEach((sd) => {
+      const cx0 = sd * rx * 0.86 + shift * 0.25;
+      ctx.fillStyle = "#17201E";
+      ctx.strokeStyle = "#060908";
+      ctx.lineWidth = 1.0;
+      ctx.beginPath();
+      ctx.moveTo(cx0 - sd * 2.1, yNeck + 1.2);
+      ctx.lineTo(cx0 + sd * 2.4, yNeck - 3.9);
+      ctx.lineTo(cx0 + sd * 0.5, yNeck + 1.9);
+      ctx.closePath();
+      ctx.fill(); ctx.stroke();
+      ctx.strokeStyle = "#CBE4EC";
+      ctx.lineWidth = 0.65;
+      ctx.beginPath(); ctx.moveTo(cx0 + sd * 2.1, yNeck - 3.5); ctx.lineTo(cx0 + sd * 0.4, yNeck + 1.5); ctx.stroke();
+    });
+  }
+
+  // --- KHĂN QUÀNG HOGWARTS 2 LỚP MỀM MẠI + ĐUÔI UỐN CHỮ S (BỎ KIỂU BĂNG KEO CỨNG!) ---
+  if (st.scarf) {
+    const xHalf = rx * 0.88;
+    const sY = yNeck + 0.1;
+    // Bóng mềm dưới khăn
+    ctx.strokeStyle = "rgba(0, 0, 0, 0.28)";
+    ctx.lineWidth = 2.0;
+    ctx.beginPath();
+    ctx.moveTo(-xHalf * 0.92, sY + 2.2);
+    ctx.quadraticCurveTo(shift, sY + 5.2, xHalf * 0.92, sY + 2.2);
+    ctx.stroke();
+
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(-xHalf, sY - 1.1);
+    ctx.quadraticCurveTo(shift, sY + 2.0, xHalf, sY - 1.1);
+    ctx.quadraticCurveTo(xHalf * 1.02, sY + 0.6, xHalf * 0.95, sY + 1.8);
+    ctx.quadraticCurveTo(shift, sY + 4.6, -xHalf * 0.95, sY + 1.8);
+    ctx.quadraticCurveTo(-xHalf * 1.02, sY + 0.6, -xHalf, sY - 1.1);
+    ctx.closePath();
+    ctx.fillStyle = wp.scarfA;
+    ctx.fill();
+
+    // Sọc màu phụ dệt mảnh
+    ctx.fillStyle = wp.scarfB;
+    const bandT = [0.16, 0.36, 0.58, 0.78];
+    const dtH = 0.048;
+    const qx = (t, x0, x1, x2) => (1 - t) * (1 - t) * x0 + 2 * (1 - t) * t * x1 + t * t * x2;
+    const qy = (t, y0, y1, y2) => (1 - t) * (1 - t) * y0 + 2 * (1 - t) * t * y1 + t * t * y2;
+    for (let i = 0; i < bandT.length; i++) {
+      const t1 = bandT[i] - dtH, t2 = bandT[i] + dtH;
+      ctx.beginPath();
+      ctx.moveTo(qx(t1, -xHalf, shift, xHalf), qy(t1, sY - 1.1, sY + 2.0, sY - 1.1));
+      ctx.lineTo(qx(t2, -xHalf, shift, xHalf), qy(t2, sY - 1.1, sY + 2.0, sY - 1.1));
+      ctx.lineTo(qx(t2, -xHalf * 0.95, shift, xHalf * 0.95), qy(t2, sY + 1.8, sY + 4.6, sY + 1.8));
+      ctx.lineTo(qx(t1, -xHalf * 0.95, shift, xHalf * 0.95), qy(t1, sY + 1.8, sY + 4.6, sY + 1.8));
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    // Khối sáng-tối tròn mềm tạo độ dày len cuộn
+    const shG = ctx.createLinearGradient(-xHalf, sY - 1, xHalf, sY + 4);
+    shG.addColorStop(0, "rgba(0,0,0,0.34)");
+    shG.addColorStop(0.28, "rgba(255,255,255,0.16)");
+    shG.addColorStop(0.72, "rgba(255,255,255,0.14)");
+    shG.addColorStop(1, "rgba(0,0,0,0.34)");
+    ctx.fillStyle = shG;
+    ctx.fill();
+    ctx.strokeStyle = outlineCol;
+    ctx.lineWidth = 0.98;
+    ctx.stroke();
+    ctx.restore();
+
+    // Đuôi khăn uốn chữ S mềm mại + nút thắt tròn + 3 tua len rời
+    ctx.save();
+    ctx.translate(shift + 5.2, sY + 2.1);
+    ctx.rotate(0.10 + sway * 0.08 + inertia);
+    ctx.fillStyle = wp.scarfA;
+    ctx.strokeStyle = outlineCol;
+    ctx.lineWidth = 0.95;
+    ctx.beginPath();
+    ctx.moveTo(-1.8, -0.3);
+    ctx.lineTo(1.9, -0.3);
+    ctx.bezierCurveTo(2.9, 1.8, 1.8, 3.6, 2.8, 5.4);
+    ctx.lineTo(-1.1, 5.6);
+    ctx.bezierCurveTo(-1.8, 3.8, -0.9, 1.9, -1.8, -0.3);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = wp.scarfB;
+    ctx.fillRect(-1.1, 1.4, 3.3, 1.15);
+    ctx.fillRect(-0.9, 3.6, 3.2, 0.95);
+    ctx.stroke();
+    // Nút gập tròn trên đầu đuôi khăn
+    ctx.fillStyle = wp.scarfA;
+    ctx.beginPath(); ctx.ellipse(0.1, -0.2, 2.2, 1.2, 0.1, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    // Tua rua sợi vàng mảnh
+    ctx.strokeStyle = wp.scarfB;
+    ctx.lineWidth = 0.82;
+    ctx.beginPath();
+    ctx.moveTo(-0.5, 5.6); ctx.lineTo(-0.8, 7.0);
+    ctx.moveTo(0.8, 5.6); ctx.lineTo(0.9, 7.1);
+    ctx.moveTo(2.1, 5.5); ctx.lineTo(2.5, 6.9);
+    ctx.stroke();
+    ctx.restore();
+  } else if (role === "newt") {
+    ctx.save();
+    ctx.translate(shift + 5.2, yNeck + 2.2);
+    ctx.rotate(0.14 + sway * 0.08 + inertia);
+    ctx.fillStyle = "#EAB422";
+    ctx.strokeStyle = outlineCol;
+    ctx.lineWidth = 0.95;
+    ctx.beginPath();
+    ctx.moveTo(-1.7, -0.3); ctx.lineTo(1.9, -0.3);
+    ctx.bezierCurveTo(2.8, 1.8, 1.8, 3.6, 2.5, 5.2);
+    ctx.lineTo(-1.2, 5.4);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = "#231D16";
+    ctx.fillRect(-1.1, 1.5, 3.3, 1.25);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  // --- TRÂM CÀI / TIME-TURNER / KIM BĂNG / NƠ CỔ ĐẶC TRƯNG ---
+  const bx = shift;
+  const by = st.scarf ? yNeck + 3.9 : yNeck + 2.3;
+  ctx.save();
+  ctx.translate(bx, by);
+  if (role === "snape") {
+    ctx.fillStyle = "#E6F6FA"; ctx.strokeStyle = "#0A2418"; ctx.lineWidth = 0.8;
+    ctx.beginPath(); ctx.arc(0, 0, 2.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#2AE888"; ctx.beginPath(); ctx.arc(0, 0, 1.25, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#FFFFFF"; ctx.beginPath(); ctx.arc(-0.4, -0.4, 0.42, 0, Math.PI * 2); ctx.fill();
+  } else if (role === "lucius") {
+    ctx.strokeStyle = "#E6F6FA"; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(-3.8, -0.3); ctx.quadraticCurveTo(0, 1.3, 3.8, -0.3); ctx.stroke();
+    ctx.fillStyle = "#E6F4F8"; ctx.strokeStyle = "#0A2618"; ctx.lineWidth = 0.8;
+    ctx.beginPath(); ctx.ellipse(0, 0.2, 2.0, 2.4, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#1FD47A"; ctx.beginPath(); ctx.arc(0, 0.2, 1.05, 0, Math.PI * 2); ctx.fill();
+  } else if (role === "draco") {
+    ctx.fillStyle = "#E4F4F8"; ctx.strokeStyle = "#0F3A24"; ctx.lineWidth = 0.78;
+    ctx.beginPath(); ctx.moveTo(-1.8, -1.4); ctx.lineTo(1.8, -1.4); ctx.lineTo(1.5, 0.8); ctx.lineTo(0, 1.9); ctx.lineTo(-1.5, 0.8); ctx.closePath();
+    ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#1AC46E"; ctx.beginPath(); ctx.arc(0, 0.1, 0.82, 0, Math.PI * 2); ctx.fill();
+  } else if (role === "hermione" || role === "ravenclawScholar") {
+    // Time-Turner 2 vòng vàng xoay ngược nhau + hạt cát phát sáng
+    const spin = clock * 2.4;
+    ctx.strokeStyle = "#F4CA56"; ctx.lineWidth = 0.95;
+    ctx.beginPath(); ctx.arc(0, 0.3, 2.4, 0, Math.PI * 2); ctx.stroke();
+    ctx.strokeStyle = "#FFF0A6"; ctx.lineWidth = 0.72;
+    ctx.beginPath(); ctx.ellipse(0, 0.3, 2.15, Math.max(0.45, Math.abs(Math.cos(spin)) * 2.15), spin * 0.5, 0, Math.PI * 2); ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(0, 0.3, Math.max(0.45, Math.abs(Math.sin(spin)) * 1.7), 1.7, -spin * 0.4, 0, Math.PI * 2); ctx.stroke();
+    ctx.fillStyle = "#FFFBE0"; ctx.beginPath(); ctx.arc(0, 0.3, 0.8, 0, Math.PI * 2); ctx.fill();
+  } else if (role === "luna") {
+    ctx.fillStyle = "#D49B5C"; ctx.strokeStyle = outlineCol; ctx.lineWidth = 0.75;
+    ctx.beginPath(); ctx.roundRect(-1.4, -1.2, 2.8, 2.5, 0.75); ctx.fill(); ctx.stroke();
+  } else if (role === "newt" || role === "flitwick" || role === "lockhart") {
+    ctx.fillStyle = role === "newt" ? "#784424" : role === "flitwick" ? "#D8A458" : "#FFF2C2";
+    ctx.strokeStyle = outlineCol; ctx.lineWidth = 0.85;
+    ctx.beginPath();
+    ctx.moveTo(0, 0); ctx.lineTo(-3.2, -1.5); ctx.lineTo(-3.2, 1.4); ctx.closePath();
+    ctx.moveTo(0, 0); ctx.lineTo(3.2, -1.5); ctx.lineTo(3.2, 1.4); ctx.closePath();
+    ctx.fill(); ctx.stroke();
+  } else if (role === "dobby") {
+    // Kim băng bạc sáng bóng cài cổ vỏ gối
+    ctx.strokeStyle = "#E2EEF6"; ctx.lineWidth = 1.25;
+    ctx.beginPath(); ctx.ellipse(1.2, 0, 2.2, 0.85, 0.30, 0, Math.PI * 2); ctx.stroke();
+    ctx.fillStyle = "#FFFFFF"; ctx.beginPath(); ctx.arc(3.0, 0.55, 0.6, 0, Math.PI * 2); ctx.fill();
+  } else if (role === "bellatrix") {
+    ctx.fillStyle = "#DCE4EE"; ctx.strokeStyle = "#18141E"; ctx.lineWidth = 0.75;
+    ctx.beginPath(); ctx.arc(0, -0.2, 1.65, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#18141E";
+    ctx.beginPath(); ctx.arc(-0.55, -0.3, 0.36, 0, Math.PI * 2); ctx.arc(0.55, -0.3, 0.36, 0, Math.PI * 2); ctx.fill();
+  } else if (role === "tonks") {
+    ctx.strokeStyle = "#121116"; ctx.lineWidth = 1.7;
+    ctx.beginPath(); ctx.moveTo(-4.8, -0.8); ctx.quadraticCurveTo(0, 0.8, 4.8, -0.8); ctx.stroke();
+    ctx.fillStyle = "#E8F0F8";
+    [-2.8, 0, 2.8].forEach((dx) => { ctx.beginPath(); ctx.arc(dx, dx === 0 ? 0.1 : -0.3, 0.75, 0, Math.PI * 2); ctx.fill(); });
+  } else if (role === "slughorn") {
+    ctx.fillStyle = "#F0CA64"; ctx.strokeStyle = "#143826"; ctx.lineWidth = 0.78;
+    ctx.beginPath(); ctx.moveTo(-2.2, -1.0); ctx.lineTo(2.2, -1.0); ctx.lineTo(1.2, 2.2); ctx.lineTo(-1.2, 2.2); ctx.closePath();
+    ctx.fill(); ctx.stroke();
+  }
+  ctx.restore();
+
+  ctx.restore();
+}
+const drawNoriWizardCloak = drawNoriWizardScarf;
+
+// LỚP 3: TAY ÁO LIỀN VAI BẰNG CLIP TRỰC TIẾP LÊN PATH CÁNH TAY MÈO
+function fillNoriWizardClippedSleeve(ctx, wzChar, halfW, halfH, axis = "y") {
+  if (!isWizardSurface()) return;
+  const role = resolveWizardOutfitRole(wzChar);
+  const st = getWizardRoleStyle(role);
+  if (!st.cuff) return;
+
+  ctx.save();
+  ctx.clip();
+  ctx.lineCap = "round";
+
+  if (axis === "x") {
+    const cutX = halfW * 0.24;
+    const g = ctx.createLinearGradient(-halfW, 0, cutX, 0);
+    g.addColorStop(0, st.main);
+    g.addColorStop(0.65, st.hi || st.cuff);
+    g.addColorStop(1, st.cuff);
+    ctx.fillStyle = g;
+    ctx.fillRect(-halfW - 2, -halfH - 2, (cutX + halfW) + 2, halfH * 2 + 4);
+    if (st.trim) {
+      ctx.strokeStyle = st.trim;
+      ctx.lineWidth = 0.9;
+      ctx.beginPath(); ctx.moveTo(cutX, -halfH - 1); ctx.lineTo(cutX, halfH + 1); ctx.stroke();
+    }
+  } else {
+    const cutY = -halfH * 0.16;
+    const g = ctx.createLinearGradient(0, halfH, 0, cutY);
+    g.addColorStop(0, st.main);
+    g.addColorStop(0.65, st.hi || st.cuff);
+    g.addColorStop(1, st.cuff);
+    ctx.fillStyle = g;
+    ctx.fillRect(-halfW - 2, cutY, halfW * 2 + 4, (halfH - cutY) + 2);
+    if (st.trim) {
+      ctx.strokeStyle = st.trim;
+      ctx.lineWidth = 0.9;
+      ctx.beginPath(); ctx.moveTo(-halfW - 1, cutY); ctx.lineTo(halfW + 1, cutY); ctx.stroke();
+    }
+  }
+  ctx.restore();
+}
+
+function fillNoriWizardWaveArmSleeve(ctx, wzChar, rx, ry, armWave, side) {
+  if (!isWizardSurface()) return;
+  const role = resolveWizardOutfitRole(wzChar);
+  const st = getWizardRoleStyle(role);
+  if (!st.cuff) return;
+
+  const wy = side < 0 ? armWave : -armWave;
+  const cutY = -ry * 0.86 + wy * 0.72;
+  ctx.save();
+  ctx.clip();
+  const g = ctx.createLinearGradient(0, -ry * 0.40, 0, cutY);
+  g.addColorStop(0, st.main);
+  g.addColorStop(0.65, st.hi || st.cuff);
+  g.addColorStop(1, st.cuff);
+  ctx.fillStyle = g;
+  ctx.fillRect(side < 0 ? -rx * 1.4 : 0, cutY, rx * 1.4, ry * 0.9);
+  if (st.trim) {
+    ctx.strokeStyle = st.trim;
+    ctx.lineWidth = 0.9;
+    ctx.beginPath(); ctx.moveTo(side * rx * 0.62, cutY); ctx.lineTo(side * rx * 1.32, cutY); ctx.stroke();
+  }
+  ctx.restore();
+}
+
+// =========================================================================
+// 9. BÀN PHÉP THUẬT ULTRA (BỆ GỖ SỒI KHĂN NHUNG VIỀN VÀNG · SÁCH CỔ & NẾN CHÁY ·
+//    BẢN ĐỒ ĐẠO TẶC 3 CÁNH · CẦU TIÊN TRI PHA LÊ ĐẾ 3 MÓNG ĐỒNG · BÚT LÔNG TỈA SỢI · ĐŨA GÁC GIÁ)
+// =========================================================================
+function drawWizardSpellDesk(ctx, lx, ly, clock, leftSlap = 0, rightSlap = 0, isCeleb = false, wzChar = null, showPlantedWand = false) {
+  const wp = getWizardPropPalette();
+  const role = resolveWizardOutfitRole(wzChar || getWizardCharForSlot("hunter"));
+  const st = getWizardRoleStyle(role);
+  const pulse = 0.76 + 0.24 * Math.sin(clock * 6.8);
+  const slapBoost = leftSlap > 0.25 || rightSlap > 0.25 ? 1.24 : 1.0;
+  const orbRgb = st.glowRgb || wp.magicRgb;
+
+  ctx.save();
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
+
+  // 1. BỆ BÀN GỖ SỒI KHẮC NỔI + KHĂN NHUNG MÀU NHÀ VIỀN CHỈ VÀNG
+  const deskG = ctx.createLinearGradient(lx - 8, ly - 5, lx + 21, ly);
+  deskG.addColorStop(0, "#4B2E1A");
+  deskG.addColorStop(0.5, "#362011");
+  deskG.addColorStop(1, "#201209");
+  ctx.fillStyle = deskG;
+  ctx.strokeStyle = "#180D06";
+  ctx.lineWidth = 1.05;
+  ctx.beginPath();
+  ctx.moveTo(lx - 8.2, ly - 0.3);
+  ctx.lineTo(lx - 6.4, ly - 5.4);
+  ctx.lineTo(lx + 20.4, ly - 5.4);
+  ctx.lineTo(lx + 21.8, ly - 0.3);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+
+  // Viền đồng cổ cạnh trước bàn gỗ
+  ctx.strokeStyle = wp.gold;
+  ctx.lineWidth = 0.75;
+  ctx.beginPath();
+  ctx.moveTo(lx - 7.6, ly - 0.7); ctx.lineTo(lx + 21.2, ly - 0.7);
+  ctx.stroke();
+
+  // Khăn nhung màu Nhà phủ giữa bàn có chỉ thêu vàng
+  ctx.fillStyle = wp.scarfA;
+  ctx.beginPath();
+  ctx.moveTo(lx - 5.2, ly - 0.6);
+  ctx.lineTo(lx - 3.8, ly - 5.2);
+  ctx.lineTo(lx + 11.4, ly - 5.2);
+  ctx.lineTo(lx + 12.8, ly - 0.6);
+  ctx.closePath();
+  ctx.fill();
+  ctx.strokeStyle = wp.gold;
+  ctx.lineWidth = 0.65;
+  ctx.beginPath();
+  ctx.moveTo(lx - 4.4, ly - 1.0); ctx.lineTo(lx + 12.0, ly - 1.0);
+  ctx.stroke();
+
+  // 2. CHỒNG 2 CUỐN SÁCH CỔ GÁY VÀNG + NGỌN NẾN SÁP CHÁY ẤM BÊN TRÁI BÀN
+  ctx.save();
+  ctx.translate(lx - 5.8, ly - 5.2);
+  // Cuốn dưới bìa xanh/đỏ sẫm + gáy trang kem
+  ctx.fillStyle = wp.isMid ? "#1C3566" : wp.isEme ? "#12422B" : "#5E1C22";
+  ctx.strokeStyle = "#1D130C";
+  ctx.lineWidth = 0.8;
+  ctx.beginPath(); ctx.roundRect(-2.6, -2.1, 6.2, 2.1, 0.5); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = "#F2E5C4";
+  ctx.fillRect(-1.8, -1.6, 4.6, 1.0);
+  // Cuốn trên nghiêng nhẹ
+  ctx.fillStyle = "#4A2A18";
+  ctx.beginPath(); ctx.roundRect(-2.2, -3.9, 5.4, 1.9, 0.5); ctx.fill(); ctx.stroke();
+  ctx.strokeStyle = wp.gold;
+  ctx.lineWidth = 0.55;
+  ctx.beginPath(); ctx.moveTo(-1.2, -3.9); ctx.lineTo(-1.2, -2.0); ctx.moveTo(1.8, -3.9); ctx.lineTo(1.8, -2.0); ctx.stroke();
+  // Cây nến sáp nhỏ trên sách + ngọn lửa ấm nhảy nhẹ
+  ctx.fillStyle = "#F8EDD2";
+  ctx.strokeStyle = "#6B5232";
+  ctx.lineWidth = 0.55;
+  ctx.fillRect(-0.6, -7.2, 1.8, 3.3);
+  ctx.strokeRect(-0.6, -7.2, 1.8, 3.3);
+  const flSway = Math.sin(clock * 11) * 0.35;
+  const flG = ctx.createRadialGradient(0.3, -8.4, 0.2, 0.3, -8.4, 3.8);
+  flG.addColorStop(0, "rgba(255, 248, 196, 0.92)");
+  flG.addColorStop(0.5, "rgba(255, 174, 58, 0.38)");
+  flG.addColorStop(1, "rgba(255, 140, 32, 0)");
+  ctx.fillStyle = flG;
+  ctx.beginPath(); ctx.arc(0.3, -8.4, 3.8, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = "#FFAE36";
+  ctx.beginPath();
+  ctx.moveTo(0.3 + flSway, -9.8);
+  ctx.quadraticCurveTo(1.3, -8.4, 0.3, -7.3);
+  ctx.quadraticCurveTo(-0.7, -8.4, 0.3 + flSway, -9.8);
+  ctx.fill();
+  ctx.fillStyle = "#FFFCE8";
+  ctx.beginPath(); ctx.arc(0.3, -8.1, 0.45, 0, Math.PI * 2); ctx.fill();
+  ctx.restore();
+
+  // 3. BẢN ĐỒ ĐẠO TẶC (MARAUDER'S MAP) 3 CÁNH SÁNG–TỐI + DẤU CHÂN BƯỚC ĐI
+  const drawMapPanel = (x0, x1, yBot0, yBot1, yTop0, yTop1, fillC) => {
+    ctx.fillStyle = fillC;
+    ctx.strokeStyle = wp.inkSepia;
+    ctx.lineWidth = 0.72;
+    ctx.beginPath();
+    ctx.moveTo(x0, yBot0); ctx.lineTo(x1, yBot1);
+    ctx.lineTo(x1 - 0.6, yTop1); ctx.lineTo(x0 + 0.6, yTop0);
+    ctx.closePath();
+    ctx.fill(); ctx.stroke();
+  };
+  drawMapPanel(lx - 4.0, lx + 1.0, ly - 1.4, ly - 2.0, ly - 5.2, ly - 5.8, wp.parchmentMid);
+  drawMapPanel(lx + 1.0, lx + 6.4, ly - 2.0, ly - 1.4, ly - 5.8, ly - 5.2, "#FFF7E2");
+  drawMapPanel(lx + 6.4, lx + 11.4, ly - 1.4, ly - 2.0, ly - 5.2, ly - 5.8, wp.parchment);
+
+  // Sơ đồ phòng ốc mực nâu mảnh trên Bản đồ
+  ctx.strokeStyle = "rgba(104, 58, 28, 0.62)";
+  ctx.lineWidth = 0.55;
+  ctx.strokeRect(lx - 2.6, ly - 4.6, 2.6, 2.0);
+  ctx.strokeRect(lx + 2.0, ly - 4.8, 3.2, 2.2);
+  ctx.strokeRect(lx + 7.4, ly - 4.5, 2.6, 1.9);
+
+  // Dấu chân đỏ sẫm bước đi nhịp nhàng dọc hành lang Bản đồ Đạo tặc
+  for (let f = 0; f < 4; f++) {
+    const fp = ((clock * 1.15) - f * 0.24) % 1;
+    const normP = fp < 0 ? fp + 1 : fp;
+    const fx = lx - 2.8 + normP * 12.6;
+    const fy = ly - 3.3 + (f % 2 === 0 ? -0.5 : 0.5);
+    const fa = Math.sin(normP * Math.PI) * 0.92;
+    if (fa > 0.12) {
+      ctx.fillStyle = `rgba(128, 34, 24, ${fa.toFixed(2)})`;
+      ctx.beginPath(); ctx.ellipse(fx, fy, 0.85, 0.42, 0.1, 0, Math.PI * 2); ctx.fill();
+    }
+  }
+
+  // 4. QUẢ CẦU TIÊN TRI PHA LÊ ĐẾ 3 MÓNG ĐỒNG CHẠM KHẮC + SƯƠNG XOÁY 2 LỚP + PHẢN QUANG THỦY TINH
+  const orbX = lx + 16.8;
+  const orbY = ly - 9.4;
+
+  // Đế đồng 3 chân uốn cong chạm khắc
+  const pedG = ctx.createLinearGradient(orbX - 3.6, ly - 5, orbX + 3.6, ly - 0.6);
+  pedG.addColorStop(0, wp.gold);
+  pedG.addColorStop(0.5, wp.goldDark);
+  pedG.addColorStop(1, "#2A1E12");
+  ctx.fillStyle = pedG;
+  ctx.strokeStyle = "#18100A";
+  ctx.lineWidth = 0.85;
+  ctx.beginPath();
+  ctx.moveTo(orbX - 3.8, ly - 0.8);
+  ctx.quadraticCurveTo(orbX - 2.2, ly - 3.6, orbX - 2.2, ly - 4.8);
+  ctx.lineTo(orbX + 2.2, ly - 4.8);
+  ctx.quadraticCurveTo(orbX + 2.2, ly - 3.6, orbX + 3.8, ly - 0.8);
+  ctx.closePath();
+  ctx.fill(); ctx.stroke();
+
+  // 3 móng đồng ôm lấy đáy quả cầu
+  ctx.strokeStyle = wp.goldHi;
+  ctx.lineWidth = 0.82;
+  ctx.beginPath();
+  ctx.moveTo(orbX - 3.2, orbY + 2.8); ctx.quadraticCurveTo(orbX - 2.8, ly - 4.4, orbX - 1.8, ly - 4.6);
+  ctx.moveTo(orbX, orbY + 3.6); ctx.lineTo(orbX, ly - 4.6);
+  ctx.moveTo(orbX + 3.2, orbY + 2.8); ctx.quadraticCurveTo(orbX + 2.8, ly - 4.4, orbX + 1.8, ly - 4.6);
+  ctx.stroke();
+
+  // Ánh sáng hắt ngược mềm từ cầu tiên tri sang mèo bên trái
+  const faceGlow = ctx.createLinearGradient(orbX - 4, orbY, lx - 10, orbY);
+  faceGlow.addColorStop(0, `rgba(${orbRgb}, ${(0.20 * pulse * slapBoost * 0.85).toFixed(3)})`);
+  faceGlow.addColorStop(1, `rgba(${orbRgb}, 0)`);
+  ctx.fillStyle = faceGlow;
+  ctx.beginPath();
+  ctx.moveTo(orbX - 4, orbY - 5); ctx.lineTo(lx - 9, orbY - 8);
+  ctx.lineTo(lx - 9, ly - 2); ctx.lineTo(orbX - 4, ly - 4);
+  ctx.closePath(); ctx.fill();
+
+  // Quầng hào quang quanh quả cầu
+  const glowR = (isCeleb ? 11.0 : 8.6) * (slapBoost > 1 ? 1.08 : 1.0);
+  const og = ctx.createRadialGradient(orbX, orbY, 1.0, orbX, orbY, glowR);
+  og.addColorStop(0, `rgba(${orbRgb}, ${(0.44 * pulse).toFixed(3)})`);
+  og.addColorStop(0.55, `rgba(${orbRgb}, ${(0.16 * pulse).toFixed(3)})`);
+  og.addColorStop(1, `rgba(${orbRgb}, 0)`);
+  ctx.fillStyle = og;
+  ctx.beginPath(); ctx.arc(orbX, orbY, glowR, 0, Math.PI * 2); ctx.fill();
+
+  // Khối thủy tinh pha lê sâu tương phản cao (tối viền – sáng lõi – phản quang cong)
+  const ballG = ctx.createRadialGradient(orbX - 1.8, orbY - 2.0, 0.4, orbX, orbY, 5.2);
+  ballG.addColorStop(0, "#FFFFFF");
+  ballG.addColorStop(0.30, wp.magic);
+  ballG.addColorStop(0.72, wp.isMid ? "#1C3F78" : wp.isEme ? "#104A30" : wp.isDark ? "#66281A" : "#7A5016");
+  ballG.addColorStop(1, "#0C0E14");
+  ctx.fillStyle = ballG;
+  ctx.strokeStyle = wp.gold;
+  ctx.lineWidth = 0.95;
+  ctx.beginPath(); ctx.arc(orbX, orbY, 5.1, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+  // 2 lớp sương xoáy ngược chiều bên trong quả cầu + đốm phản quang pha lê sắc nét
+  const swA = clock * (2.6 + (slapBoost > 1 ? 1.8 : 0));
+  ctx.strokeStyle = "rgba(255, 255, 255, 0.80)";
+  ctx.lineWidth = 0.85;
+  ctx.beginPath(); ctx.arc(orbX, orbY, 2.5, swA, swA + Math.PI * 1.1); ctx.stroke();
+  ctx.strokeStyle = `rgba(${orbRgb}, 0.78)`;
+  ctx.lineWidth = 0.7;
+  ctx.beginPath(); ctx.arc(orbX, orbY, 1.5, -swA + 0.8, -swA + 0.8 + Math.PI * 1.0); ctx.stroke();
+  ctx.strokeStyle = "rgba(255, 255, 255, 0.92)";
+  ctx.lineWidth = 0.85;
+  ctx.beginPath(); ctx.arc(orbX, orbY, 3.8, Math.PI * 1.12, Math.PI * 1.46); ctx.stroke();
+  ctx.fillStyle = "#FFFFFF";
+  ctx.beginPath(); ctx.arc(orbX - 1.8, orbY - 2.1, 0.65, 0, Math.PI * 2); ctx.fill();
+
+  // 5. BÚT LÔNG NGỖNG TỐC KÝ TỈA SỢI LÔNG VŨ NGỌC + LỌ MỰC ĐỒNG
+  ctx.fillStyle = "#241E1C";
+  ctx.strokeStyle = wp.gold;
+  ctx.lineWidth = 0.65;
+  ctx.beginPath(); ctx.roundRect(lx + 9.2, ly - 7.0, 2.6, 2.2, 0.6); ctx.fill(); ctx.stroke();
+
+  const qBob = isCeleb
+    ? Math.sin(clock * 14) * 2.0
+    : (leftSlap ? -1.3 : rightSlap ? 0.5 : 0) + Math.sin(clock * 9) * 0.7;
+  const qX = lx + 4.8 + Math.sin(clock * 11) * 2.0;
+  const qY = ly - 4.8 + qBob * 0.5;
+  ctx.save();
+  ctx.translate(qX, qY);
+  ctx.rotate(-0.46 + Math.sin(clock * 12) * 0.16);
+  // Ngòi vàng & sống lông trắng
+  ctx.strokeStyle = wp.goldHi;
+  ctx.lineWidth = 1.05;
+  ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(1.3, -10.8); ctx.stroke();
+  // Tán lông vũ xanh ngọc tỉa khía sắc nét
+  const qG = ctx.createLinearGradient(-2.6, -13, 4.0, -2.5);
+  qG.addColorStop(0, "#D4FF9C"); qG.addColorStop(0.5, "#42C45A"); qG.addColorStop(1, "#18642C");
+  ctx.fillStyle = qG;
+  ctx.strokeStyle = "#163820";
+  ctx.lineWidth = 0.75;
+  ctx.beginPath();
+  ctx.moveTo(0.4, -2.8);
+  ctx.quadraticCurveTo(-2.4, -5.8, -1.5, -8.2);
+  ctx.lineTo(-0.4, -7.8);
+  ctx.lineTo(-1.8, -9.6);
+  ctx.quadraticCurveTo(-0.4, -12.0, 1.7, -13.2);
+  ctx.quadraticCurveTo(3.6, -9.8, 2.4, -7.6);
+  ctx.lineTo(1.4, -7.2);
+  ctx.lineTo(2.6, -6.2);
+  ctx.quadraticCurveTo(2.4, -4.0, 0.9, -2.8);
+  ctx.closePath();
+  ctx.fill(); ctx.stroke();
+  // Điểm sáng mực phép ở ngòi bút
+  ctx.fillStyle = "#FFF8CC";
+  ctx.beginPath(); ctx.arc(0, 0, 0.65, 0, Math.PI * 2); ctx.fill();
+  ctx.restore();
+
+  // 6. ĐŨA PHÉP GÁC TRÊN GIÁ ĐỒNG (KHI MÈO ĐANG GÕ 2 TAY -> 0 LỖI 3 TAY!)
+  if (showPlantedWand) {
+    ctx.save();
+    ctx.translate(lx - 2.6, ly - 1.2);
+    ctx.rotate(0.18);
+    ctx.strokeStyle = "#16100E";
+    ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    if (role === "bellatrix") {
+      ctx.moveTo(0, 0); ctx.quadraticCurveTo(-2.0, -6.2, 1.3, -13.0);
+    } else {
+      ctx.moveTo(0, 0); ctx.lineTo(0, -13.2);
+    }
+    ctx.stroke();
+    ctx.strokeStyle = role === "bellatrix" ? "#2E2838" : wp.wandHi;
+    ctx.lineWidth = 1.25;
+    ctx.stroke();
+    // Khớp cầm tay chạm khắc đồng
+    ctx.strokeStyle = wp.gold;
+    ctx.lineWidth = 1.65;
+    ctx.beginPath(); ctx.moveTo(0, -0.4); ctx.lineTo(0, -3.0); ctx.stroke();
+    // Vòng phép mini sắc nét ở đầu đũa
+    const tpx = role === "bellatrix" ? 1.3 : 0;
+    _drawWizardMagicVfx(ctx, tpx, -13.6, orbRgb, clock, { scale: 0.72, alert: slapBoost > 1 });
+    ctx.restore();
+  }
+
+  // 7. HIỆU ỨNG ĂN MỪNG CHỐT KÈO
+  if (isCeleb) {
+    if (role === "hermione") {
+      for (let b = 0; b < 2; b++) {
+        const a = clock * 5.2 + b * Math.PI;
+        const bx = lx + 6 + Math.cos(a) * 6.8;
+        const by = ly - 15.8 + Math.sin(a * 1.4) * 2.4;
+        ctx.fillStyle = "#FFE266";
+        ctx.beginPath(); ctx.arc(bx, by, 1.35, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = "#FFFBE0"; ctx.lineWidth = 0.85;
+        const flap = Math.sin(clock * 24 + b) * 1.1;
+        ctx.beginPath(); ctx.moveTo(bx - 2.4, by - 0.8 + flap); ctx.lineTo(bx, by); ctx.lineTo(bx + 2.4, by - 0.8 + flap); ctx.stroke();
+      }
+    } else if (role === "flitwick") {
+      ctx.fillStyle = "#FFE688";
+      ctx.font = '700 8px "Be Vietnam Pro", sans-serif';
+      ctx.fillText("♪", lx + 1, ly - 15 - (clock * 8) % 5);
+      ctx.fillText("♫", lx + 11, ly - 17 - (clock * 7 + 2) % 5);
+    } else {
+      _drawWizardMagicVfx(ctx, lx + 6, ly - 16, orbRgb, clock, { scale: 0.85, alert: true });
+    }
+  }
+
+  ctx.restore();
+}
+
+// =========================================================================
+// ĐỢT 2 — ĐỒ HỌA ULTRA 2.5D: LÕI MŨ PHÙ THỦY 3D + TRỌN BỘ 8 VAI NHÀ GRYFFINDOR
+// (Harry · Dumbledore · Fred & George · Ron · Dobby · Hermione · Neville · Hagrid)
+// - Tóc mai ôm sát đường cong đầu–má (dẹp sạch lỗi 2 mẩu chĩa vây ngang má!)
+// - Mũ 3D tách rõ mặt dưới vành tối / mặt trên sáng + nếp gấp chóp + khóa kim loại phản sáng
+// - VFX đa lớp sắc nét (_drawWizardMagicVfx), 0 shadowBlur, 0 Math.random()
+// =========================================================================
+
+// Helper dùng chung: Mũ phù thủy chóp nhọn 3D (mặt dưới vành tối, mặt trên sáng, chóp gấp 3 sắc độ, khóa kim loại nổi)
+function _drawWizardPointedHat3D(ctx, opts) {
+  const {
+    outlineCol = "#24252C",
+    fillTop = "#4B2127",
+    fillMid = "#2C1216",
+    fillShade = "#140709",
+    brimUnder = "#0E0507",
+    bandCol = "#A62028",
+    bandHi = "#D83840",
+    buckleCol = "#F0C44C",
+    buckleHi = "#FFF8CC",
+    gemCol = null,
+    starCol = "#FFF6C4",
+    skew = 0,
+    bend = 1,
+    clock = 0,
+    isDropped = false,
+  } = opts || {};
+
+  ctx.save();
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
+
+  // 1. Mặt dưới vành mũ (tạo chiều sâu vành mũ 3D thật)
+  ctx.fillStyle = brimUnder;
+  ctx.strokeStyle = outlineCol;
+  ctx.lineWidth = 1.25;
+  ctx.beginPath();
+  ctx.ellipse(0, 1.35, 9.4, 2.35, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+
+  // 2. Mặt trên vành mũ bắt sáng nhẹ
+  const brimG = ctx.createLinearGradient(-9.2, -0.8, 9.2, 1.8);
+  brimG.addColorStop(0, fillShade);
+  brimG.addColorStop(0.32, fillTop);
+  brimG.addColorStop(0.72, fillMid);
+  brimG.addColorStop(1, fillShade);
+  ctx.fillStyle = brimG;
+  ctx.beginPath();
+  ctx.ellipse(0, 0.72, 9.1, 2.15, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+  // Viền sáng mảnh mép trước vành mũ
+  ctx.strokeStyle = "rgba(255, 245, 224, 0.24)";
+  ctx.lineWidth = 0.65;
+  ctx.beginPath();
+  ctx.ellipse(0, 0.55, 8.2, 1.45, 0, 0.15 * Math.PI, 0.85 * Math.PI);
+  ctx.stroke();
+
+  // 3. Chóp mũ nhọn gấp tự nhiên 3 sắc độ sáng–tối
+  const tipX = 6.2 * bend;
+  const midX = 1.6 * bend;
+  const coneG = ctx.createLinearGradient(-5.8, -10.5, 6.2, 0.8);
+  coneG.addColorStop(0, fillTop);
+  coneG.addColorStop(0.45, fillMid);
+  coneG.addColorStop(1, fillShade);
+  ctx.fillStyle = coneG;
+  ctx.strokeStyle = outlineCol;
+  ctx.lineWidth = 1.25;
+  ctx.beginPath();
+  ctx.moveTo(-5.5, 0.45);
+  ctx.bezierCurveTo(-4.8, -3.4, -2.4 + midX * 0.35, -7.8, midX, -10.2);
+  ctx.quadraticCurveTo(tipX * 0.86, -10.6, tipX, -7.3);
+  ctx.quadraticCurveTo(midX + bend * 1.4, -6.9, 3.3 * bend + (bend < 0 ? 1.8 : 0.2), -3.3);
+  ctx.quadraticCurveTo(4.7, -1.1, 5.5, 0.45);
+  ctx.quadraticCurveTo(0, 1.55, -5.5, 0.45);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+
+  // 2 nếp gấp chùng đặc trưng của vải nỉ mũ phù thủy + đường sáng dọc sống chóp
+  ctx.strokeStyle = "rgba(0, 0, 0, 0.34)";
+  ctx.lineWidth = 0.82;
+  ctx.beginPath();
+  ctx.moveTo(-2.8, -3.6); ctx.quadraticCurveTo(0.2 * bend, -2.8, 3.0, -3.9);
+  ctx.moveTo(-1.8, -6.2); ctx.quadraticCurveTo(0.6 * bend, -5.6, 2.5 * bend, -6.4);
+  ctx.stroke();
+  ctx.strokeStyle = "rgba(255, 248, 232, 0.22)";
+  ctx.lineWidth = 0.65;
+  ctx.beginPath();
+  ctx.moveTo(-3.8, -0.6); ctx.quadraticCurveTo(-2.6, -5.0, midX - 0.6 * bend, -8.8);
+  ctx.stroke();
+
+  // 4. Dải băng nhung ôm chóp mũ + bóng đổ mỏng phía trên + khóa kim loại 3D
+  const bG = ctx.createLinearGradient(-5.2, -1.2, 5.2, -1.2);
+  bG.addColorStop(0, fillShade);
+  bG.addColorStop(0.28, bandCol);
+  bG.addColorStop(0.55, bandHi);
+  bG.addColorStop(0.82, bandCol);
+  bG.addColorStop(1, fillShade);
+  ctx.fillStyle = bG;
+  ctx.strokeStyle = outlineCol;
+  ctx.lineWidth = 0.85;
+  ctx.beginPath();
+  ctx.moveTo(-5.2, -0.2); ctx.quadraticCurveTo(0, 0.95, 5.2, -0.2);
+  ctx.lineTo(4.75, -2.35); ctx.quadraticCurveTo(0, -1.2, -4.75, -2.35);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+
+  // Khóa kim loại rỗng tâm có ánh sáng lóe nhẹ
+  const bx = skew * 0.32;
+  ctx.fillStyle = buckleCol;
+  ctx.strokeStyle = outlineCol;
+  ctx.lineWidth = 0.72;
+  ctx.beginPath();
+  ctx.roundRect(bx - 1.65, -2.25, 3.3, 2.35, 0.55);
+  ctx.fill();
+  ctx.stroke();
+  ctx.fillStyle = bandCol;
+  ctx.fillRect(bx - 0.75, -1.65, 1.5, 1.15);
+  ctx.fillStyle = buckleHi;
+  ctx.fillRect(bx - 1.35, -2.0, 1.1, 0.45);
+
+  if (gemCol) {
+    ctx.fillStyle = gemCol;
+    ctx.beginPath(); ctx.arc(bx, -1.08, 0.78, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#FFFFFF";
+    ctx.beginPath(); ctx.arc(bx - 0.25, -1.32, 0.26, 0, Math.PI * 2); ctx.fill();
+  }
+
+  // Ngôi sao 4 cánh nhỏ thêu ánh kim lấp lánh trên thân chóp
+  if (starCol && !isDropped) {
+    const sp = 0.65 + 0.35 * Math.sin(clock * 3.8);
+    const sx = 0.3 * bend;
+    const sy = -5.4;
+    const sr = 1.25 * sp;
+    ctx.fillStyle = starCol;
+    ctx.beginPath();
+    ctx.moveTo(sx, sy - sr); ctx.quadraticCurveTo(sx, sy, sx + sr, sy);
+    ctx.quadraticCurveTo(sx, sy, sx, sy + sr); ctx.quadraticCurveTo(sx, sy, sx - sr, sy);
+    ctx.quadraticCurveTo(sx, sy, sx, sy - sr);
+    ctx.closePath();
+    ctx.fill();
+  }
+  ctx.restore();
+}
+
+// -------------------------------------------------------------------------
+// 2A. GRYFFINDOR BACK PROPS (Chổi Firebolt Harry · Tai gia tinh 3D Dobby)
+// -------------------------------------------------------------------------
+function _drawGryffindorBackProp(ctx, role, rx, ry, outlineCol, clock, runDir, backShiftX, moveMix, gait, onTopBack, rig) {
   const stepBob = Math.sin(gait) * 0.55 * moveMix;
   const s = onTopBack ? 1 : -runDir;
   const sway = Math.sin(clock * 4.2) * 0.045;
 
-  if (role === "harry" || role === "draco") {
-    // Chổi đua Firebolt (Harry: gỗ bóng 3 sắc độ + đai đồng) & Nimbus 2001 (Draco: đen bóng mũi bạc)
-    const isDraco = role === "draco";
+  if (role === "harry") {
+    // Chổi đua Firebolt Ultra: thân gỗ tần bì bóng 3 sắc độ, bàn đạp đồng gập, đai vàng & bó cành bạch dương nhiều tầng!
     ctx.save();
-    ctx.translate(onTopBack ? 0 : s * 2.4 + backShiftX * 0.55, -ry * 1.02 + stepBob);
-    ctx.rotate((onTopBack ? -0.50 : s * 0.54) + sway);
+    ctx.translate(onTopBack ? 0 : s * 2.4 + backShiftX * 0.55, -ry * 1.04 + stepBob);
+    ctx.rotate((onTopBack ? -0.50 : s * 0.52) + sway);
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+
+    // Tia gió vàng siêu mảnh phía sau bó cành khi chạy nhanh
+    if (moveMix > 0.25) {
+      ctx.strokeStyle = `rgba(255, 224, 124, ${(0.55 * moveMix).toFixed(2)})`;
+      ctx.lineWidth = 0.8;
+      ctx.beginPath();
+      ctx.moveTo(18.5, -2.0); ctx.lineTo(23.5 + moveMix * 3.2, -2.5);
+      ctx.moveTo(19.0, 1.5); ctx.lineTo(24.5 + moveMix * 2.5, 1.8);
+      ctx.stroke();
+    }
+
+    // Thân chổi cong khí động học nhẹ + viền mảnh
     ctx.strokeStyle = outlineCol;
-    ctx.lineWidth = 3.5;
-    ctx.beginPath(); ctx.moveTo(-14.0, 0); ctx.lineTo(13.5, 0); ctx.stroke();
+    ctx.lineWidth = 3.3;
+    ctx.beginPath(); ctx.moveTo(-14.6, 0.2); ctx.quadraticCurveTo(-2, -0.7, 13.4, 0); ctx.stroke();
 
-    const shaftG = ctx.createLinearGradient(-14, -1.5, 13, 1.5);
-    if (isDraco) {
-      shaftG.addColorStop(0, "#384A44"); shaftG.addColorStop(0.5, "#141D1A"); shaftG.addColorStop(1, "#090E0C");
-    } else {
-      shaftG.addColorStop(0, "#A86634"); shaftG.addColorStop(0.5, "#6E3C1A"); shaftG.addColorStop(1, "#3E200C");
-    }
+    const shaftG = ctx.createLinearGradient(-14, -1.6, 13, 1.6);
+    shaftG.addColorStop(0, "#C47D42");
+    shaftG.addColorStop(0.45, "#8C4A1E");
+    shaftG.addColorStop(1, "#45210B");
     ctx.strokeStyle = shaftG;
-    ctx.lineWidth = 2.0;
-    ctx.beginPath(); ctx.moveTo(-13.6, 0); ctx.lineTo(13.2, 0); ctx.stroke();
+    ctx.lineWidth = 1.95;
+    ctx.beginPath(); ctx.moveTo(-14.3, 0.2); ctx.quadraticCurveTo(-2, -0.7, 13.2, 0); ctx.stroke();
 
-    // Mũi bạc sáng Nimbus 2001 hoặc đầu đồng Firebolt
-    ctx.strokeStyle = isDraco ? "#EDF8FC" : "#F2CA66";
-    ctx.lineWidth = 1.8;
-    ctx.beginPath(); ctx.moveTo(-13.6, 0); ctx.lineTo(isDraco ? -9.4 : -11.4, 0); ctx.stroke();
+    // Đường sáng bóng vec-ni chạy dọc thân gỗ tần bì
+    ctx.strokeStyle = "rgba(255, 232, 182, 0.55)";
+    ctx.lineWidth = 0.58;
+    ctx.beginPath(); ctx.moveTo(-12.8, -0.35); ctx.quadraticCurveTo(-2, -1.15, 8.5, -0.45); ctx.stroke();
 
-    // Bó cành đuôi chổi tỉa nét 3D
-    const tailG = ctx.createLinearGradient(8.5, -4, 18.5, 4);
-    if (isDraco) {
-      tailG.addColorStop(0, "#2C3E38"); tailG.addColorStop(1, "#121A18");
-    } else {
-      tailG.addColorStop(0, "#C48844"); tailG.addColorStop(1, "#6A421A");
-    }
+    // Mũi bọc vàng khắc số & gờ đồng bàn đạp gập
+    ctx.strokeStyle = "#F5CE62";
+    ctx.lineWidth = 1.85;
+    ctx.beginPath(); ctx.moveTo(-14.4, 0.2); ctx.lineTo(-11.4, -0.05); ctx.stroke();
+    ctx.strokeStyle = "#D4A036";
+    ctx.lineWidth = 0.95;
+    ctx.beginPath(); ctx.moveTo(5.6, 0.5); ctx.lineTo(7.4, 2.7); ctx.lineTo(9.2, 2.5); ctx.stroke();
+
+    // Bó cành bạch dương 2 lớp khí động học tỉa ngọn + 2 đai đồng buộc chặt
+    const tailG = ctx.createLinearGradient(8.5, -4.4, 19.6, 4.4);
+    tailG.addColorStop(0, "#DF9E52");
+    tailG.addColorStop(0.55, "#A8682B");
+    tailG.addColorStop(1, "#5C3512");
     ctx.fillStyle = tailG;
     ctx.strokeStyle = outlineCol;
-    ctx.lineWidth = 1.1;
+    ctx.lineWidth = 1.0;
     ctx.beginPath();
-    ctx.moveTo(8.5, -1.4);
-    ctx.lineTo(18.0, -4.3);
-    ctx.quadraticCurveTo(19.4, 0, 18.0, 4.3);
-    ctx.lineTo(8.5, 1.4);
+    ctx.moveTo(8.5, -1.35);
+    ctx.quadraticCurveTo(13.5, -4.6, 19.2, -3.5);
+    ctx.lineTo(17.4, -1.5);
+    ctx.lineTo(20.0, 0);
+    ctx.lineTo(17.4, 1.5);
+    ctx.lineTo(19.2, 3.5);
+    ctx.quadraticCurveTo(13.5, 4.6, 8.5, 1.35);
     ctx.closePath();
     ctx.fill(); ctx.stroke();
 
-    ctx.strokeStyle = isDraco ? "rgba(214,238,246,0.45)" : "rgba(255,226,162,0.45)";
-    ctx.lineWidth = 0.65;
+    // Sợi cành sáng tỉa rõ bên trong bó chổi
+    ctx.strokeStyle = "rgba(255, 236, 180, 0.56)";
+    ctx.lineWidth = 0.62;
     ctx.beginPath();
-    ctx.moveTo(10.5, -1.2); ctx.lineTo(17.2, -2.4);
-    ctx.moveTo(10.5, 0); ctx.lineTo(18.0, 0);
-    ctx.moveTo(10.5, 1.2); ctx.lineTo(17.2, 2.4);
+    ctx.moveTo(10.4, -1.1); ctx.lineTo(18.0, -2.5);
+    ctx.moveTo(10.4, 0); ctx.lineTo(19.2, 0);
+    ctx.moveTo(10.4, 1.1); ctx.lineTo(18.0, 2.5);
     ctx.stroke();
 
-    ctx.strokeStyle = isDraco ? "#E2F4FA" : "#F4C954";
-    ctx.lineWidth = 1.55;
-    ctx.beginPath(); ctx.moveTo(9.4, -2.0); ctx.lineTo(9.4, 2.0); ctx.stroke();
+    // 2 vòng đai đồng cổ sáng bóng ôm bó cành
+    ctx.strokeStyle = "#F6CF5E";
+    ctx.lineWidth = 1.45;
+    ctx.beginPath();
+    ctx.moveTo(9.1, -1.9); ctx.lineTo(9.1, 1.9);
+    ctx.moveTo(11.0, -2.3); ctx.lineTo(11.0, 2.3);
+    ctx.stroke();
     ctx.restore();
-  } else if (role === "newt") {
-    // Va-li da sinh vật huyền bí khóa đồng hé tia sáng vàng ấm
-    const lidPulse = 0.65 + 0.35 * Math.sin(clock * 4.0);
+    return true;
+  }
+
+  if (role === "dobby") {
+    // Cặp tai gia tinh 3D có vành sụn ngoài, hốc tai hồng mềm & nhịp vẫy tinh nghịch
+    const faceDir = rig && typeof rig.faceDir === "number" ? rig.faceDir : 0;
+    const isSleeping = Boolean(rig && rig.isSleeping);
+    const droop = isSleeping ? 0.48 : 0.22;
+    [-1, 1].forEach((side) => {
+      const pSc = 1 - side * faceDir * 0.14;
+      const twitch = Math.sin(clock * 4.2 + side * 1.4) * 0.055;
+      ctx.save();
+      ctx.translate(side * (rx * 0.78) + backShiftX * 0.3, -ry * 1.44);
+      ctx.rotate(side * (droop + twitch));
+      const eg = ctx.createLinearGradient(0, -2.5, side * 10.5, 2.5);
+      eg.addColorStop(0, "#F9E7D2");
+      eg.addColorStop(0.55, "#E8C9AC");
+      eg.addColorStop(1, "#C9A180");
+      ctx.fillStyle = eg;
+      ctx.strokeStyle = outlineCol;
+      ctx.lineWidth = 1.15;
+      ctx.beginPath();
+      ctx.moveTo(0, -2.1);
+      ctx.bezierCurveTo(side * 4.2 * pSc, -3.2, side * 8.4 * pSc, -1.8, side * 10.8 * pSc, 1.2);
+      ctx.bezierCurveTo(side * 7.2 * pSc, 3.2, side * 2.8 * pSc, 2.6, 0, 1.8);
+      ctx.closePath();
+      ctx.fill(); ctx.stroke();
+
+      // Hốc tai hồng pastel mềm + viền sáng mép trên
+      ctx.fillStyle = "rgba(232, 138, 142, 0.52)";
+      ctx.beginPath();
+      ctx.moveTo(side * 1.3 * pSc, -0.5);
+      ctx.quadraticCurveTo(side * 5.6 * pSc, -1.2, side * 8.6 * pSc, 0.8);
+      ctx.quadraticCurveTo(side * 5.2 * pSc, 1.8, side * 1.3 * pSc, 0.9);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = "rgba(255, 250, 242, 0.55)";
+      ctx.lineWidth = 0.55;
+      ctx.beginPath();
+      ctx.moveTo(side * 1.2 * pSc, -1.7); ctx.quadraticCurveTo(side * 5.4 * pSc, -2.1, side * 9.0 * pSc, 0.2);
+      ctx.stroke();
+      ctx.restore();
+    });
+    return true;
+  }
+
+  return false;
+}
+
+// -------------------------------------------------------------------------
+// 2B. GRYFFINDOR HEADGEAR (Mũ nhung xếp ly Dumbledore · Mũ Phân Loại 3D Neville · Mũ nhọn 3D)
+// -------------------------------------------------------------------------
+function _drawGryffindorHat(ctx, role, outlineCol, clock, isDropped, rig) {
+  const wp = getWizardPropPalette();
+  const faceDir = isDropped ? 0 : ((rig && typeof rig.faceDir === "number") ? rig.faceDir : 0);
+  const skew = faceDir * 1.3;
+  const bend = isDropped ? 1 : (Math.abs(faceDir) > 0.08 ? -Math.sign(faceDir) * Math.min(1, 0.48 + Math.abs(faceDir) * 0.72) : 1);
+
+  if (role === "dumbledore") {
+    // Mũ nhung xếp ly hoàng gia Dumbledore (Bỏ sạch dáng cái bát úp!) — 4 múi vải nhung + viền gấm thêu + tua rua vàng đung đưa!
     ctx.save();
-    ctx.translate(onTopBack ? 0 : s * rx * 0.66 + backShiftX * 0.5, -ry * (onTopBack ? 0.80 : 0.74) + stepBob);
-    ctx.rotate(onTopBack ? 0 : s * 0.16);
-    const cg = ctx.createLinearGradient(-6.5, -4.5, 6.5, 4.5);
-    cg.addColorStop(0, "#9E6034"); cg.addColorStop(0.55, "#74411E"); cg.addColorStop(1, "#482610");
-    ctx.fillStyle = cg;
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+
+    // Bóng AO dưới mũ
+    if (!isDropped) {
+      ctx.fillStyle = "rgba(18, 6, 12, 0.28)";
+      ctx.beginPath(); ctx.ellipse(0, 1.4, 7.6, 1.65, 0, 0, Math.PI * 2); ctx.fill();
+    }
+
+    // Thân mũ nhung hình trụ bầu xếp ly 3 sắc độ đỏ rượu mận
+    const capG = ctx.createLinearGradient(-7.2, -7.8, 7.2, 1.8);
+    capG.addColorStop(0, "#943662");
+    capG.addColorStop(0.35, "#6E2246");
+    capG.addColorStop(0.72, "#4B152F");
+    capG.addColorStop(1, "#260816");
+    ctx.fillStyle = capG;
     ctx.strokeStyle = outlineCol;
+    ctx.lineWidth = 1.25;
+    ctx.beginPath();
+    ctx.moveTo(-6.8, 1.0);
+    ctx.bezierCurveTo(-7.6, -2.8, -5.8, -6.6, -2.0 + skew * 0.35, -7.6);
+    ctx.quadraticCurveTo(skew * 0.45, -8.4, 2.0 + skew * 0.35, -7.6);
+    ctx.bezierCurveTo(5.8, -6.6, 7.6, -2.8, 6.8, 1.0);
+    ctx.quadraticCurveTo(0, 2.5, -6.8, 1.0);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // 4 đường múi xếp ly vải nhung có bóng tối + viền sáng mềm tạo độ phồng!
+    [-3.4, -1.1, 1.3, 3.6].forEach((px0, idx) => {
+      ctx.strokeStyle = "rgba(22, 4, 12, 0.42)";
+      ctx.lineWidth = 0.78;
+      ctx.beginPath();
+      ctx.moveTo(px0, 0.6);
+      ctx.quadraticCurveTo(px0 * 0.92, -3.4, px0 * 0.38 + skew * 0.35, -7.5);
+      ctx.stroke();
+      if (idx < 3) {
+        ctx.strokeStyle = "rgba(255, 210, 224, 0.22)";
+        ctx.lineWidth = 0.55;
+        ctx.beginPath();
+        ctx.moveTo(px0 + 0.7, 0.4);
+        ctx.quadraticCurveTo((px0 + 0.7) * 0.9, -3.4, (px0 + 0.5) * 0.38 + skew * 0.35, -7.2);
+        ctx.stroke();
+      }
+    });
+
+    // Dải gấm thêu vàng kim 2 viền + họa tiết trăng khuyết & sao 4 cánh sắc nét
+    const bandG = ctx.createLinearGradient(-6.8, -0.6, 6.8, 1.6);
+    bandG.addColorStop(0, "#A8741A");
+    bandG.addColorStop(0.32, "#F6D05C");
+    bandG.addColorStop(0.55, "#FFF5C4");
+    bandG.addColorStop(0.80, "#E4B238");
+    bandG.addColorStop(1, "#8A5B12");
+    ctx.fillStyle = bandG;
+    ctx.strokeStyle = "#4A2C0A";
+    ctx.lineWidth = 0.72;
+    ctx.beginPath();
+    ctx.moveTo(-6.8, 1.0); ctx.quadraticCurveTo(0, 2.5, 6.8, 1.0);
+    ctx.lineTo(6.6, -1.0); ctx.quadraticCurveTo(0, 0.5, -6.6, -1.0);
+    ctx.closePath();
+    ctx.fill(); ctx.stroke();
+
+    // Trăng lưỡi liềm & 2 ngôi sao vàng nhỏ thêu tinh tế trên mũ
+    ctx.fillStyle = "#FFF2B2";
+    ctx.beginPath(); ctx.arc(-2.6, -3.8, 1.15, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#682042";
+    ctx.beginPath(); ctx.arc(-2.1, -4.1, 0.92, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#FFF8CC";
+    [[2.4, -4.4, 1.05], [0.2, -5.6, 0.95]].forEach(([sx, sy, sr]) => {
+      ctx.beginPath();
+      ctx.moveTo(sx, sy - sr); ctx.quadraticCurveTo(sx, sy, sx + sr, sy);
+      ctx.quadraticCurveTo(sx, sy, sx, sy + sr); ctx.quadraticCurveTo(sx, sy, sx - sr, sy);
+      ctx.closePath(); ctx.fill();
+    });
+
+    // Nút đỉnh vàng & Dây tua rua bện rủ tự nhiên sang 1 bên
+    const tasSide = bend >= 0 ? 1 : -1;
+    const tasSw = Math.sin(clock * 4.2) * 0.75;
+    ctx.fillStyle = "#FFE68A";
+    ctx.strokeStyle = "#6E460E";
+    ctx.lineWidth = 0.65;
+    ctx.beginPath(); ctx.arc(skew * 0.4, -7.8, 1.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+    ctx.strokeStyle = "#F4C84E";
+    ctx.lineWidth = 1.25;
+    ctx.beginPath();
+    ctx.moveTo(skew * 0.4 + tasSide * 0.9, -7.6);
+    ctx.bezierCurveTo(tasSide * 5.2, -6.4, tasSide * 7.6, -3.8, tasSide * 7.8 + tasSw, -0.2);
+    ctx.stroke();
+    // Búi tua rua hình chuông xòe 3 sợi vàng óng
+    const tx = tasSide * 7.8 + tasSw;
+    const ty = -0.2;
+    ctx.fillStyle = "#F4C84E";
+    ctx.strokeStyle = "#6E460E";
+    ctx.lineWidth = 0.65;
+    ctx.beginPath();
+    ctx.moveTo(tx, ty - 0.8);
+    ctx.lineTo(tx + 1.5, ty + 2.4);
+    ctx.quadraticCurveTo(tx, ty + 3.0, tx - 1.5, ty + 2.4);
+    ctx.closePath();
+    ctx.fill(); ctx.stroke();
+    ctx.restore();
+    return true;
+  }
+
+  if (role === "neville") {
+    // Mũ Phân Loại (Sorting Hat) Ultra 3D: vành da uốn lượn tự nhiên, miếng vá khâu chỉ chéo, nếp mắt & miệng khẽ mấp máy nói!
+    ctx.save();
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+
+    const talk = isDropped ? 0 : (0.5 + 0.5 * Math.sin(clock * 5.2)) * 0.55;
+    const tipX = 6.2 * bend;
+
+    // Mặt dưới vành da sẫm
+    ctx.fillStyle = "#26150A";
+    ctx.strokeStyle = outlineCol;
+    ctx.lineWidth = 1.25;
+    ctx.beginPath();
+    ctx.ellipse(0, 1.4, 9.6, 2.4, 0, 0, Math.PI * 2);
+    ctx.fill(); ctx.stroke();
+
+    // Mặt trên vành da nhàu uốn lượn
+    const brimG = ctx.createLinearGradient(-9.5, -0.5, 9.5, 2.0);
+    brimG.addColorStop(0, "#462B16"); brimG.addColorStop(0.42, "#885B34"); brimG.addColorStop(0.80, "#5C3B1F"); brimG.addColorStop(1, "#321D0E");
+    ctx.fillStyle = brimG;
+    ctx.beginPath();
+    ctx.moveTo(-9.5, 0.8);
+    ctx.bezierCurveTo(-6.2, -1.6, 6.2, -1.6, 9.5, 0.8);
+    ctx.bezierCurveTo(6.2, 3.0, -6.2, 3.0, -9.5, 0.8);
+    ctx.closePath();
+    ctx.fill(); ctx.stroke();
+
+    // Chóp da nhăn đổ khối 3D
+    const shG = ctx.createLinearGradient(-6.2, -10.5, 6.5, 1.2);
+    shG.addColorStop(0, "#9E6D40"); shG.addColorStop(0.42, "#6E4725"); shG.addColorStop(0.82, "#462B14"); shG.addColorStop(1, "#2A1709");
+    ctx.fillStyle = shG;
+    ctx.beginPath();
+    ctx.moveTo(-5.8, 0.5);
+    ctx.bezierCurveTo(-5.2, -3.5, -3.2, -7.8, 1.2 * bend, -10.4);
+    ctx.quadraticCurveTo(tipX * 0.92, -10.8, tipX, -6.9);
+    ctx.quadraticCurveTo(2.4 * bend, -5.6, 4.4, -2.4);
+    ctx.quadraticCurveTo(5.4, -0.5, 5.8, 0.5);
+    ctx.quadraticCurveTo(0, 1.6, -5.8, 0.5);
+    ctx.closePath();
+    ctx.fill(); ctx.stroke();
+
+    // Miếng vá da sáng góc chóp + mũi chỉ khâu chéo rõ nét
+    ctx.fillStyle = "#8C6239";
+    ctx.strokeStyle = "#321D0D";
+    ctx.lineWidth = 0.6;
+    ctx.beginPath();
+    ctx.roundRect(-3.6, -6.4, 2.6, 2.2, 0.4);
+    ctx.fill(); ctx.stroke();
+    ctx.strokeStyle = "#DFC398";
+    ctx.lineWidth = 0.58;
+    ctx.beginPath();
+    ctx.moveTo(-3.9, -5.8); ctx.lineTo(-3.2, -5.8);
+    ctx.moveTo(-1.3, -4.8); ctx.lineTo(-0.7, -4.8);
+    ctx.moveTo(2.2, -3.8); ctx.lineTo(3.2, -4.4);
+    ctx.stroke();
+
+    // Nếp nhăn "mắt cau" & "miệng" Mũ Phân Loại khẽ cử động mấp máy!
+    ctx.strokeStyle = "#221207";
+    ctx.lineWidth = 1.05;
+    ctx.beginPath();
+    ctx.moveTo(-3.2, -4.0); ctx.quadraticCurveTo(-1.4, -3.0, -0.3, -3.8);
+    ctx.moveTo(3.2, -4.0); ctx.quadraticCurveTo(1.4, -3.0, 0.3, -3.8);
+    ctx.stroke();
+    // Khe miệng nếp gấp mở nhẹ theo nhịp talk
+    ctx.fillStyle = "#1C0E05";
+    ctx.beginPath();
+    ctx.moveTo(-3.5, -1.6);
+    ctx.quadraticCurveTo(0, -0.4 + talk * 1.4, 3.5, -1.6);
+    ctx.quadraticCurveTo(0, -1.2 - talk * 0.4, -3.5, -1.6);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = "#221207";
+    ctx.lineWidth = 0.85;
+    ctx.stroke();
+    ctx.restore();
+    return true;
+  }
+
+  if (role === "harry" || role === "hermione" || role === "weasley" || role === "hagrid") {
+    const isHagrid = role === "hagrid";
+    const isRon = role === "weasley";
+    _drawWizardPointedHat3D(ctx, {
+      outlineCol,
+      fillTop: isHagrid ? "#855836" : wp.hatHi || "#542228",
+      fillMid: isHagrid ? "#5C3A21" : wp.hatFill,
+      fillShade: isHagrid ? "#2E1A0D" : wp.hatShade,
+      brimUnder: isHagrid ? "#1F1108" : "#120608",
+      bandCol: isHagrid ? "#8C5E36" : isRon ? "#D86A24" : wp.hatBand,
+      bandHi: isHagrid ? "#BD8A5A" : isRon ? "#FFA24E" : "#D6363E",
+      buckleCol: wp.gold,
+      buckleHi: wp.goldHi,
+      gemCol: role === "harry" ? "#E8323C" : null,
+      starCol: isHagrid ? null : wp.goldHi,
+      skew,
+      bend,
+      clock,
+      isDropped,
+    });
+    return true;
+  }
+
+  return false;
+}
+
+// -------------------------------------------------------------------------
+// 2C. GRYFFINDOR FACE FRAMING (TÓC ÔM KHÍT ĐƯỜNG CONG ĐẦU–MÁ, 0 VÂY CHĨA NGANG!)
+// -------------------------------------------------------------------------
+function _drawGryffindorFaceFraming(ctx, role, rx, ry, outlineCol, clock, rig) {
+  const faceDir = rig && typeof rig.faceDir === "number" ? rig.faceDir : 0;
+  const faceShift = rig && typeof rig.faceShift === "number" ? rig.faceShift : faceDir * 3.4;
+  const vx = rig && typeof rig.vx === "number" ? rig.vx : 0;
+  const inertia = Math.max(-1.4, Math.min(1.4, -vx * 0.0045));
+
+  ctx.save();
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
+
+  if (role === "hermione") {
+    // Tóc xoăn nâu hạt dẻ nhiều tầng ÔM SÁT đường cong đầu -> rìa má -> vai (dẹp hẳn lỗi 2 vây chĩa ra ngoài!)
+    const sw = Math.sin(clock * 3.4) * 0.35 + inertia * 0.55;
+    [-1, 1].forEach((side) => {
+      const sSc = Math.max(0.60, Math.min(1.18, 1 - side * faceDir * 0.30));
+      const topX = side * (rx * 0.72) + faceShift * 0.38;
+      const midX = side * (rx * 0.94) + faceShift * 0.28;
+      const botX = side * (rx * 0.86) + faceShift * 0.22 + sw * 0.55;
+
+      const hG = ctx.createLinearGradient(topX, -ry * 1.56, botX, -ry * 0.35);
+      hG.addColorStop(0, "#9A5E36");
+      hG.addColorStop(0.50, "#6E3F21");
+      hG.addColorStop(1, "#442412");
+
+      ctx.fillStyle = hG;
+      ctx.strokeStyle = "#2E170B";
+      ctx.lineWidth = 0.82;
+      // Lọn xoăn S mềm rủ ôm theo thành má (không chìa ngang!)
+      ctx.beginPath();
+      ctx.moveTo(topX, -ry * 1.48);
+      ctx.bezierCurveTo(
+        midX + side * (2.2 * sSc), -ry * 1.24,
+        midX + side * (0.9 * sSc), -ry * 0.94,
+        midX + side * (2.3 * sSc) + sw * 0.4, -ry * 0.68
+      );
+      ctx.quadraticCurveTo(midX + side * (1.5 * sSc) + sw, -ry * 0.42, botX - side * (0.3 * sSc), -ry * 0.34);
+      ctx.bezierCurveTo(
+        midX - side * (0.5 * sSc), -ry * 0.64,
+        midX - side * (0.9 * sSc), -ry * 0.96,
+        topX - side * (1.2 * sSc), -ry * 1.32
+      );
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Highlight sóng xoăn màu đồng ấm mượt theo đường cong lọn tóc
+      ctx.strokeStyle = "rgba(232, 168, 114, 0.68)";
+      ctx.lineWidth = 0.55;
+      ctx.beginPath();
+      ctx.moveTo(topX + side * 0.3, -ry * 1.34);
+      ctx.bezierCurveTo(midX + side * (1.1 * sSc), -ry * 1.08, midX + side * (0.3 * sSc), -ry * 0.86, midX + side * (1.2 * sSc) + sw * 0.3, -ry * 0.54);
+      ctx.stroke();
+    });
+    ctx.restore();
+    return true;
+  }
+
+  if (role === "dumbledore") {
+    // Tóc dài bạch kim-bạc rủ êm từ dưới vành mũ nhung ôm gọn dọc 2 bên má xuống vai (0 vây chĩa!)
+    const sw = Math.sin(clock * 3.0) * 0.32 + inertia * 0.5;
+    [-1, 1].forEach((side) => {
+      const sSc = Math.max(0.60, Math.min(1.18, 1 - side * faceDir * 0.30));
+      const topX = side * (rx * 0.72) + faceShift * 0.36;
+      const midX = side * (rx * 0.92) + faceShift * 0.26;
+      const botX = side * (rx * 0.84) + faceShift * 0.20 + sw * 0.5;
+
+      const sG = ctx.createLinearGradient(topX, -ry * 1.54, botX, -ry * 0.36);
+      sG.addColorStop(0, "#FFFFFF");
+      sG.addColorStop(0.55, "#DCE8F6");
+      sG.addColorStop(1, "#ADC2DC");
+      ctx.fillStyle = sG;
+      ctx.strokeStyle = "#6F839E";
+      ctx.lineWidth = 0.78;
+      ctx.beginPath();
+      ctx.moveTo(topX, -ry * 1.52);
+      ctx.bezierCurveTo(midX + side * (1.7 * sSc), -ry * 1.18, midX + side * (1.5 * sSc), -ry * 0.78, botX + side * (0.8 * sSc), -ry * 0.36);
+      ctx.quadraticCurveTo(botX - side * (0.8 * sSc), -ry * 0.42, midX - side * (0.6 * sSc), -ry * 0.84);
+      ctx.quadraticCurveTo(midX - side * (0.8 * sSc), -ry * 1.22, topX - side * (1.1 * sSc), -ry * 1.38);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.strokeStyle = "#FFFFFF";
+      ctx.lineWidth = 0.55;
+      ctx.beginPath();
+      ctx.moveTo(topX + side * 0.2, -ry * 1.40);
+      ctx.quadraticCurveTo(midX + side * (0.8 * sSc), -ry * 0.96, botX + side * (0.2 * sSc), -ry * 0.52);
+      ctx.stroke();
+    });
+    ctx.restore();
+    return true;
+  }
+
+  if (role === "weasleyTwins") {
+    // Tóc mái đỏ cam rực 5 tép tỉa ôm sát vòm trán tự nhiên (thay chỏm dính hờ cũ!)
+    const cx0 = faceShift * 0.72;
+    const topY = -ry * 1.84;
+    const sw = Math.sin(clock * 3.8) * 0.32 + inertia * 0.45;
+    const tG = ctx.createLinearGradient(cx0 - 5.5, topY - 3.6, cx0 + 5.5, topY + 2.4);
+    tG.addColorStop(0, "#FF9A44");
+    tG.addColorStop(0.45, "#E85E1E");
+    tG.addColorStop(1, "#9E340E");
+    ctx.fillStyle = tG;
+    ctx.strokeStyle = outlineCol;
+    ctx.lineWidth = 0.85;
+    ctx.beginPath();
+    ctx.moveTo(cx0 - 5.4, topY + 1.5);
+    ctx.quadraticCurveTo(cx0 - 4.4, topY - 1.6, cx0 - 2.6 + sw * 0.3, topY - 3.0);
+    ctx.quadraticCurveTo(cx0 - 1.6, topY - 1.2, cx0 - 0.6, topY - 1.4);
+    ctx.quadraticCurveTo(cx0 + 0.5 + sw * 0.5, topY - 3.8, cx0 + 2.1 + sw * 0.4, topY - 2.2);
+    ctx.quadraticCurveTo(cx0 + 3.8, topY - 3.0, cx0 + 4.8 + sw * 0.3, topY - 0.6);
+    ctx.quadraticCurveTo(cx0 + 5.4, topY + 0.8, cx0 + 5.0, topY + 1.6);
+    // Đường chân tóc tỉa 3 tép nhỏ ôm sát trán
+    ctx.quadraticCurveTo(cx0 + 2.8, topY + 0.4, cx0 + 1.4, topY + 1.9);
+    ctx.quadraticCurveTo(cx0 - 0.2, topY + 0.5, cx0 - 2.0, topY + 1.8);
+    ctx.quadraticCurveTo(cx0 - 3.6, topY + 0.7, cx0 - 5.4, topY + 1.5);
+    ctx.closePath();
+    ctx.fill(); ctx.stroke();
+
+    ctx.strokeStyle = "#FFD284";
+    ctx.lineWidth = 0.58;
+    ctx.beginPath();
+    ctx.moveTo(cx0 - 2.5, topY - 0.8); ctx.quadraticCurveTo(cx0 + 0.2, topY - 2.2, cx0 + 2.8, topY - 0.6);
+    ctx.stroke();
+    ctx.restore();
+    return true;
+  }
+
+  if (role === "weasley") {
+    // Tép tóc đỏ cam nhỏ gọn ló mềm từ dưới mép vành mũ Ron
+    const cx0 = faceShift * 0.68;
+    const topY = -ry * 1.72;
+    ctx.fillStyle = "#E46222";
+    ctx.strokeStyle = "#6E280A";
+    ctx.lineWidth = 0.7;
+    ctx.beginPath();
+    ctx.moveTo(cx0 - 3.8, topY + 0.4);
+    ctx.quadraticCurveTo(cx0 - 1.4, topY + 2.0, cx0 + 0.4, topY + 0.6);
+    ctx.quadraticCurveTo(cx0 + 2.2, topY + 1.8, cx0 + 3.8, topY + 0.4);
+    ctx.quadraticCurveTo(cx0, topY - 0.5, cx0 - 3.8, topY + 0.4);
+    ctx.closePath();
+    ctx.fill(); ctx.stroke();
+    ctx.restore();
+    return true;
+  }
+
+  if (role === "hagrid") {
+    // Bờm tóc nâu xù rậm ôm sát 2 bên má (tạo cảm giác người khổng lồ hiền lành, chừa sạch mắt & tai mèo!)
+    const sw = Math.sin(clock * 2.8) * 0.28 + inertia * 0.4;
+    [-1, 1].forEach((side) => {
+      const sSc = Math.max(0.62, Math.min(1.18, 1 - side * faceDir * 0.28));
+      const bx = side * (rx * 0.88) + faceShift * 0.28;
+      const mG = ctx.createLinearGradient(bx, -ry * 1.4, bx + side * 3, -ry * 0.4);
+      mG.addColorStop(0, "#6E462B"); mG.addColorStop(0.55, "#472B18"); mG.addColorStop(1, "#29160B");
+      ctx.fillStyle = mG;
+      ctx.strokeStyle = "#1E1008";
+      ctx.lineWidth = 0.82;
+      ctx.beginPath();
+      ctx.arc(bx + side * (1.0 * sSc), -ry * 1.18, 1.95 * sSc, 0, Math.PI * 2);
+      ctx.arc(bx + side * (1.45 * sSc) + sw * 0.4, -ry * 0.88, 2.2 * sSc, 0, Math.PI * 2);
+      ctx.arc(bx + side * (1.1 * sSc) + sw * 0.7, -ry * 0.56, 2.0 * sSc, 0, Math.PI * 2);
+      ctx.fill(); ctx.stroke();
+      ctx.strokeStyle = "rgba(182, 128, 84, 0.48)";
+      ctx.lineWidth = 0.55;
+      ctx.beginPath();
+      ctx.arc(bx + side * (1.2 * sSc), -ry * 0.90, 1.15 * sSc, 0.25, Math.PI * 1.1);
+      ctx.stroke();
+    });
+    ctx.restore();
+    return true;
+  }
+
+  ctx.restore();
+  return false;
+}
+
+// -------------------------------------------------------------------------
+// 2D. GRYFFINDOR BEARDS (Râu bạc dài nhiều lớp + khóa vàng Dumbledore · Râu xù rậm Hagrid)
+// -------------------------------------------------------------------------
+function _drawGryffindorBeard(ctx, role, pal, outlineCol, opts = null) {
+  if (role !== "dumbledore" && role !== "hagrid") return false;
+  const isDumbledore = role === "dumbledore";
+  const clock = (opts && opts.clock) || 0;
+  const vx = (opts && opts.vx) || 0;
+  const isBellyUp = Boolean(opts && opts.isBellyUp);
+  const my = typeof (opts && opts.mouthY) === "number" ? opts.mouthY : (isBellyUp ? 0.6 : 0.8);
+  const wTop = typeof (opts && opts.spread) === "number" ? opts.spread : (isDumbledore ? 3.15 : 3.7);
+  const baseLen = isDumbledore ? 7.9 : 6.1;
+  const len = my > 1.3 ? baseLen - 0.7 : baseLen;
+  const sway = Math.sin(clock * 3.8) * 0.36 + Math.max(-1.4, Math.min(1.4, -vx * 0.005));
+  const tipX = sway * (isBellyUp ? 0.42 : 0.82);
+  const tipY = my + len;
+
+  ctx.save();
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
+
+  const bG = ctx.createLinearGradient(0, my, 0, tipY);
+  if (isDumbledore) {
+    bG.addColorStop(0, "#FFFFFF");
+    bG.addColorStop(0.50, "#EBF2FC");
+    bG.addColorStop(1, "#B9CDE2");
+  } else {
+    bG.addColorStop(0, "#6E462B");
+    bG.addColorStop(0.52, "#462A18");
+    bG.addColorStop(1, "#26150B");
+  }
+
+  ctx.fillStyle = bG;
+  ctx.beginPath();
+  ctx.moveTo(-wTop, my);
+  ctx.quadraticCurveTo(-wTop * 0.5, my + 2.0, 0, my + 0.3);
+  ctx.quadraticCurveTo(wTop * 0.5, my + 2.0, wTop, my);
+  if (isDumbledore) {
+    ctx.bezierCurveTo(wTop + 1.0, my + 2.1, wTop * 0.90 + sway * 0.35, my + len * 0.68, tipX, tipY);
+    ctx.bezierCurveTo(-wTop * 0.90 + sway * 0.35, my + len * 0.68, -wTop - 1.0, my + 2.1, -wTop, my);
+  } else {
+    ctx.bezierCurveTo(wTop + 1.7, my + 1.9, wTop + 1.0, my + len * 0.80, 2.2 + tipX * 0.5, tipY - 0.5);
+    ctx.quadraticCurveTo(tipX, tipY + 1.0, -2.2 + tipX * 0.5, tipY - 0.5);
+    ctx.bezierCurveTo(-wTop - 1.0, my + len * 0.80, -wTop - 1.7, my + 1.9, -wTop, my);
+  }
+  ctx.closePath();
+  ctx.fill();
+
+  // Viền ngoài CHỈ chạy 2 bên & chóp dưới (giữ nguyên mép trên ω mịn!)
+  ctx.strokeStyle = isDumbledore ? "#5D708C" : outlineCol;
+  ctx.lineWidth = 0.92;
+  ctx.beginPath();
+  ctx.moveTo(wTop, my);
+  if (isDumbledore) {
+    ctx.bezierCurveTo(wTop + 1.0, my + 2.1, wTop * 0.90 + sway * 0.35, my + len * 0.68, tipX, tipY);
+    ctx.bezierCurveTo(-wTop * 0.90 + sway * 0.35, my + len * 0.68, -wTop - 1.0, my + 2.1, -wTop, my);
+  } else {
+    ctx.bezierCurveTo(wTop + 1.7, my + 1.9, wTop + 1.0, my + len * 0.80, 2.2 + tipX * 0.5, tipY - 0.5);
+    ctx.quadraticCurveTo(tipX, tipY + 1.0, -2.2 + tipX * 0.5, tipY - 0.5);
+    ctx.bezierCurveTo(-wTop - 1.0, my + len * 0.80, -wTop - 1.7, my + 1.9, -wTop, my);
+  }
+  ctx.stroke();
+
+  // Ria mép cong ω nổi nhẹ phía trên
+  ctx.strokeStyle = isDumbledore ? "#9DB4CE" : "#805434";
+  ctx.lineWidth = 0.8;
+  ctx.beginPath();
+  ctx.moveTo(-wTop, my);
+  ctx.quadraticCurveTo(-wTop * 0.5, my + 2.0, 0, my + 0.3);
+  ctx.quadraticCurveTo(wTop * 0.5, my + 2.0, wTop, my);
+  ctx.stroke();
+
+  if (isDumbledore) {
+    // 3 nếp sợi râu bạc mềm + khóa vàng chạm nổi có ánh sáng trắng
+    ctx.strokeStyle = "rgba(136, 162, 196, 0.55)";
+    ctx.lineWidth = 0.58;
+    ctx.beginPath();
+    ctx.moveTo(-1.45, my + 2.2); ctx.quadraticCurveTo(-1.1 + sway * 0.2, my + len * 0.62, -0.35 + sway * 0.5, tipY - 1.2);
+    ctx.moveTo(1.45, my + 2.2); ctx.quadraticCurveTo(1.1 + sway * 0.2, my + len * 0.62, 0.35 + sway * 0.5, tipY - 1.2);
+    ctx.stroke();
+
+    const cxT = sway * 0.45;
+    const cyT = my + len * 0.62;
+    ctx.fillStyle = "#F4CA56";
+    ctx.strokeStyle = "#7D5410";
+    ctx.lineWidth = 0.58;
+    ctx.beginPath(); ctx.roundRect(cxT - 1.75, cyT, 3.5, 1.45, 0.55); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#FFFCE0";
+    ctx.fillRect(cxT - 1.1, cyT + 0.25, 1.2, 0.45);
+  } else {
+    ctx.strokeStyle = "rgba(164, 114, 72, 0.54)";
+    ctx.lineWidth = 0.68;
+    ctx.beginPath();
+    ctx.moveTo(-2.2, my + 2.1); ctx.quadraticCurveTo(-1.5, my + 3.8, -2.4, my + 4.7);
+    ctx.moveTo(0, my + 1.8); ctx.quadraticCurveTo(0.6, my + 3.6, 0, my + 5.1);
+    ctx.moveTo(2.2, my + 2.1); ctx.quadraticCurveTo(1.5, my + 3.8, 2.4, my + 4.7);
+    ctx.stroke();
+  }
+  ctx.restore();
+  return true;
+}
+
+// -------------------------------------------------------------------------
+// 2E. GRYFFINDOR FACE GEAR (Kính Harry + Sẹo tia chớp sắc nét · Kính bán nguyệt Dumbledore)
+// -------------------------------------------------------------------------
+function _drawGryffindorFaceGear(ctx, role, pal, clock, faceDir, lookY) {
+  const wp = getWizardPropPalette();
+  const isBlackCoat = Boolean(pal && pal.isBlack);
+  const ox = Math.max(-0.65, Math.min(0.65, faceDir * 0.42));
+  const oy = Math.max(-0.65, Math.min(0.65, lookY * 0.28));
+
+  if (role === "harry") {
+    const frameCol = isBlackCoat ? wp.gold : "#1B181A";
+    ctx.save();
+    ctx.translate(ox, oy);
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+
+    // Vết sẹo tia chớp đỏ ánh vàng sắc gọn trên trán
+    ctx.strokeStyle = isBlackCoat ? "#FFE06E" : "#D63024";
     ctx.lineWidth = 1.2;
-    ctx.beginPath(); ctx.roundRect(-6.6, -4.5, 13.2, 9.0, 1.8); ctx.fill(); ctx.stroke();
-    // Khe hé sáng vàng bên trong va-li
-    ctx.strokeStyle = `rgba(255, 232, 128, ${(0.88 * lidPulse).toFixed(2)})`;
-    ctx.lineWidth = 1.1;
-    ctx.beginPath(); ctx.moveTo(-5.8, -1.6); ctx.lineTo(5.8, -1.6); ctx.stroke();
-    // 2 đai da & khóa đồng
-    ctx.strokeStyle = "#EAB626";
+    ctx.beginPath();
+    ctx.moveTo(2.7, -6.1); ctx.lineTo(1.4, -4.4); ctx.lineTo(2.9, -4.2); ctx.lineTo(1.7, -2.6);
+    ctx.stroke();
+    ctx.strokeStyle = "rgba(255, 240, 182, 0.65)";
+    ctx.lineWidth = 0.48;
+    ctx.stroke();
+
+    const rGlass = 3.5;
+    [-5.8, 5.8].forEach((ex) => {
+      const lg = ctx.createRadialGradient(ex - 1.2, -1.2, 0.4, ex, -0.15, rGlass);
+      lg.addColorStop(0, "rgba(255, 255, 250, 0.34)");
+      lg.addColorStop(1, "rgba(218, 232, 248, 0.08)");
+      ctx.fillStyle = lg;
+      ctx.beginPath(); ctx.arc(ex, -0.15, rGlass, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.78)";
+      ctx.lineWidth = 0.8;
+      ctx.beginPath(); ctx.moveTo(ex - 2.0, -1.5); ctx.lineTo(ex - 0.8, -2.6); ctx.stroke();
+      ctx.strokeStyle = frameCol;
+      ctx.lineWidth = 1.22;
+      ctx.beginPath(); ctx.arc(ex, -0.15, rGlass, 0, Math.PI * 2); ctx.stroke();
+    });
+    ctx.strokeStyle = frameCol;
     ctx.lineWidth = 1.15;
     ctx.beginPath();
-    ctx.moveTo(-3.3, -4.4); ctx.lineTo(-3.3, 4.4);
-    ctx.moveTo(3.3, -4.4); ctx.lineTo(3.3, 4.4);
+    ctx.moveTo(-2.3, -0.35); ctx.quadraticCurveTo(0, -1.05, 2.3, -0.35);
+    ctx.moveTo(-9.3, -0.4); ctx.lineTo(-10.5, -0.78);
+    ctx.moveTo(9.3, -0.4); ctx.lineTo(10.5, -0.78);
     ctx.stroke();
-    ctx.fillStyle = "#FFF2B2";
-    ctx.fillRect(-1.3, -5.2, 2.6, 1.9);
+
+    // Lóe sao 4 cánh Oculus Reparo nhỏ gọn trên cầu kính
+    const rep = Math.pow(Math.max(0, Math.sin(clock * 1.15)), 12);
+    if (rep > 0.14) {
+      const sr = 1.9 * rep + 0.6;
+      ctx.fillStyle = "#FFFDF0";
+      ctx.beginPath();
+      ctx.moveTo(0, -0.7 - sr); ctx.quadraticCurveTo(0, -0.7, sr, -0.7);
+      ctx.quadraticCurveTo(0, -0.7, 0, -0.7 + sr); ctx.quadraticCurveTo(0, -0.7, -sr, -0.7);
+      ctx.closePath(); ctx.fill();
+    }
     ctx.restore();
-  } else if (role === "cedric") {
-    // Quả Trứng Vàng Tam Pháp Thuật khắc rãnh gân phát sáng
-    const glow = 0.68 + 0.32 * Math.sin(clock * 4.6);
+    return true;
+  }
+
+  if (role === "dumbledore") {
+    ctx.save();
+    ctx.translate(ox, oy);
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+    [-5.6, 5.6].forEach((ex) => {
+      ctx.fillStyle = "rgba(255, 250, 224, 0.24)";
+      ctx.strokeStyle = "#F0C64E";
+      ctx.lineWidth = 1.15;
+      ctx.beginPath();
+      ctx.arc(ex, -0.1, 3.3, 0, Math.PI, false);
+      ctx.closePath();
+      ctx.fill(); ctx.stroke();
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.72)";
+      ctx.lineWidth = 0.62;
+      ctx.beginPath(); ctx.moveTo(ex - 2.0, 0.8); ctx.lineTo(ex - 0.6, 1.9); ctx.stroke();
+    });
+    ctx.strokeStyle = "#F0C64E";
+    ctx.lineWidth = 1.08;
+    ctx.beginPath();
+    ctx.moveTo(-2.3, -0.1); ctx.quadraticCurveTo(0, -0.82, 2.3, -0.1);
+    ctx.moveTo(-8.9, -0.1); ctx.lineTo(-10.2, -0.5);
+    ctx.moveTo(8.9, -0.1); ctx.lineTo(10.2, -0.5);
+    ctx.stroke();
+    ctx.restore();
+    return true;
+  }
+
+  return false;
+}
+
+// -------------------------------------------------------------------------
+// 2F. GRYFFINDOR WEAPONS & MULTI-LAYER VFX (Đủ 8 vai — DẸP SẠCH XÚC XÍCH ĐỎ & CỤC GLOW BỆT!)
+// -------------------------------------------------------------------------
+function _drawGryffindorWeapon(ctx, role, opts) {
+  const { clock = 0, alert = false, outlineCol = "#24252C", st, wp } = opts;
+
+  if (role === "dobby") {
+    // Tất len sọc tự do (gót vá, cổ bo gân, mũi tất khâu) + Sóng xung kích phép Gia tinh sắc nét!
+    ctx.fillStyle = "#F7EED6";
+    ctx.strokeStyle = outlineCol;
+    ctx.lineWidth = 1.05;
+    ctx.beginPath();
+    ctx.moveTo(-2.1, -10.0); ctx.lineTo(2.3, -10.0); ctx.lineTo(2.3, -2.5);
+    ctx.quadraticCurveTo(2.3, 0.1, 5.4, 0.3);
+    ctx.quadraticCurveTo(6.6, 2.2, 4.4, 3.1);
+    ctx.lineTo(-1.2, 2.5); ctx.quadraticCurveTo(-2.5, 1.4, -2.1, -2.0);
+    ctx.closePath();
+    ctx.fill(); ctx.stroke();
+    // Cổ bo & sọc đỏ-vàng Gryffindor + gót & mũi vá đỏ
+    ctx.fillStyle = "#B8242C";
+    ctx.fillRect(-1.9, -8.3, 4.0, 1.5);
+    ctx.fillStyle = "#F2C448";
+    ctx.fillRect(-1.9, -6.3, 4.0, 1.4);
+    ctx.fillStyle = "#C94842";
+    ctx.beginPath(); ctx.arc(-0.9, 1.3, 1.2, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(4.8, 1.6, 1.15, 0, Math.PI * 2); ctx.fill();
+
+    if (alert) {
+      const rp = (clock * 2.2) % 1;
+      const al = Math.sin(rp * Math.PI);
+      ctx.strokeStyle = `rgba(164, 234, 255, ${(al * 0.92).toFixed(2)})`;
+      ctx.lineWidth = 1.05;
+      ctx.beginPath(); ctx.arc(0, -10.6, 2.0 + rp * 5.8, 0, Math.PI * 2); ctx.stroke();
+      _drawWizardMagicVfx(ctx, 0, -10.6, "152, 228, 255", clock, { scale: 0.72, alert: true });
+    }
+    return true;
+  }
+
+  if (role === "hagrid") {
+    // Ô hồng 3D múi dù có nan thép, đầu bọc đồng, cán gỗ sồi & chùm phép xanh-trắng bắn từ chóp ô!
+    ctx.strokeStyle = "#3E2312";
+    ctx.lineWidth = 2.0;
+    ctx.beginPath(); ctx.moveTo(0, 3.6); ctx.lineTo(0, -14.8); ctx.stroke();
+    ctx.strokeStyle = "#8C5832";
+    ctx.lineWidth = 0.9;
+    ctx.beginPath(); ctx.moveTo(0, 3.4); ctx.lineTo(0, -1.8); ctx.stroke();
+
+    const ug = ctx.createLinearGradient(-3.4, -13.6, 3.4, -2.4);
+    ug.addColorStop(0, "#FFC2D6");
+    ug.addColorStop(0.5, "#F27DA4");
+    ug.addColorStop(1, "#B8436A");
+    ctx.fillStyle = ug;
+    ctx.strokeStyle = outlineCol;
+    ctx.lineWidth = 1.0;
+    ctx.beginPath();
+    ctx.moveTo(-3.2, -2.6);
+    ctx.quadraticCurveTo(-1.8, -8.5, 0, -13.8);
+    ctx.quadraticCurveTo(1.8, -8.5, 3.2, -2.6);
+    ctx.quadraticCurveTo(1.6, -3.5, 0, -2.3);
+    ctx.quadraticCurveTo(-1.6, -3.5, -3.2, -2.6);
+    ctx.closePath();
+    ctx.fill(); ctx.stroke();
+
+    // Đường sống nan ô hồng sáng–tối
+    ctx.strokeStyle = "rgba(116, 24, 56, 0.45)";
+    ctx.lineWidth = 0.65;
+    ctx.beginPath();
+    ctx.moveTo(0, -13.6); ctx.lineTo(0, -2.5);
+    ctx.moveTo(0, -13.6); ctx.lineTo(-1.6, -3.0);
+    ctx.moveTo(0, -13.6); ctx.lineTo(1.6, -3.0);
+    ctx.stroke();
+    // Khâu đồng mũi ô
+    ctx.fillStyle = "#F0C44C";
+    ctx.fillRect(-0.7, -14.8, 1.4, 1.5);
+
+    _drawWizardMagicVfx(ctx, 0, -15.4, "136, 228, 255", clock, { scale: alert ? 0.92 : 0.72, alert });
+    return true;
+  }
+
+  if (role === "neville") {
+    // Thanh gươm Gryffindor Ultra: lưỡi thép bạc tương phản cao, sống kiếm sắc, ánh lướt chéo & 3 hồng ngọc cắt giác!
+    const swG = ctx.createLinearGradient(-1.9, -22, 1.9, -3);
+    swG.addColorStop(0, "#FFFFFF");
+    swG.addColorStop(0.32, "#E4EFFA");
+    swG.addColorStop(0.52, "#7C93B0");
+    swG.addColorStop(0.76, "#D6E6F8");
+    swG.addColorStop(1, "#5A6E88");
+    ctx.fillStyle = swG;
+    ctx.strokeStyle = "#2E3D52";
+    ctx.lineWidth = 0.85;
+    ctx.beginPath();
+    ctx.moveTo(0, -22.2);
+    ctx.lineTo(1.85, -18.0);
+    ctx.lineTo(1.4, -3.2);
+    ctx.lineTo(-1.4, -3.2);
+    ctx.lineTo(-1.85, -18.0);
+    ctx.closePath();
+    ctx.fill(); ctx.stroke();
+
+    // Rãnh sống kiếm trung tâm & vệt lóe ánh thép chạy dọc lưỡi theo clock
+    ctx.strokeStyle = "#FFFFFF";
+    ctx.lineWidth = 0.72;
+    ctx.beginPath(); ctx.moveTo(-0.35, -4.0); ctx.lineTo(-0.35, -18.2); ctx.stroke();
+    const glP = (clock * 0.95) % 1;
+    const glY = -4.2 - glP * 15.5;
+    const glA = Math.sin(glP * Math.PI);
+    if (glA > 0.12) {
+      ctx.strokeStyle = `rgba(255, 255, 255, ${(glA * 0.92).toFixed(2)})`;
+      ctx.lineWidth = 1.25;
+      ctx.beginPath(); ctx.moveTo(-1.3, glY + 1.0); ctx.lineTo(1.3, glY - 1.2); ctx.stroke();
+    }
+
+    // Chắn kiếm cánh bạc uốn nhẹ + chuôi bọc da + 3 viên hồng ngọc cắt giác (1 ở chắn, 1 ở nắm, 1 ở chuôi!)
+    ctx.fillStyle = "#EDF5FF";
+    ctx.strokeStyle = "#344458";
+    ctx.lineWidth = 0.78;
+    ctx.beginPath();
+    ctx.moveTo(-5.2, -3.6);
+    ctx.quadraticCurveTo(0, -4.6, 5.2, -3.6);
+    ctx.quadraticCurveTo(4.4, -2.0, 1.5, -2.2);
+    ctx.lineTo(-1.5, -2.2);
+    ctx.quadraticCurveTo(-4.4, -2.0, -5.2, -3.6);
+    ctx.closePath();
+    ctx.fill(); ctx.stroke();
+
+    ctx.fillStyle = "#2E1A1E";
+    ctx.fillRect(-1.1, -2.2, 2.2, 4.6);
+    // 3 viên hồng ngọc máu cắt giác sáng bóng
+    [[0, -3.2, 1.1], [0, 0.2, 0.72], [0, 3.0, 1.3]].forEach(([rx0, ry0, rr]) => {
+      ctx.fillStyle = "#E62234";
+      ctx.strokeStyle = "#5A0B14";
+      ctx.lineWidth = 0.55;
+      ctx.beginPath(); ctx.arc(rx0, ry0, rr, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#FFC8CE";
+      ctx.beginPath(); ctx.arc(rx0 - rr * 0.3, ry0 - rr * 0.3, rr * 0.32, 0, Math.PI * 2); ctx.fill();
+    });
+    if (alert) {
+      _drawWizardMagicVfx(ctx, 0, -21.8, "255, 118, 96", clock, { scale: 0.78, alert: true });
+    }
+    return true;
+  }
+
+  if (role === "weasleyTwins") {
+    // PHÁO HOA RỒNG LỬA TIỆM GIỠN WEASLEY ULTRA (Dẹp hẳn cục xúc xích đỏ!):
+    // Ống pháo hoa hình rồng đỏ-vàng có vòng miệng đồng + chùm hoa lửa đa sắc bắn vọt thành tia hình quạt!
+    const tubeG = ctx.createLinearGradient(-2.4, -9.5, 2.4, 2.0);
+    tubeG.addColorStop(0, "#EE343E");
+    tubeG.addColorStop(0.55, "#B01A24");
+    tubeG.addColorStop(1, "#5E0B12");
+    ctx.fillStyle = tubeG;
+    ctx.strokeStyle = outlineCol;
+    ctx.lineWidth = 0.95;
+    ctx.beginPath();
+    ctx.roundRect(-2.1, -9.4, 4.2, 11.4, 1.0);
+    ctx.fill(); ctx.stroke();
+
+    // Sọc chéo vàng kim & vòng miệng rồng bằng đồng cổ
+    ctx.fillStyle = "#FFD654";
+    ctx.beginPath();
+    ctx.moveTo(-2.0, -7.2); ctx.lineTo(2.0, -5.8); ctx.lineTo(2.0, -4.4); ctx.lineTo(-2.0, -5.8);
+    ctx.moveTo(-2.0, -3.6); ctx.lineTo(2.0, -2.2); ctx.lineTo(2.0, -0.8); ctx.lineTo(-2.0, -2.2);
+    ctx.fill();
+    // Vòng miệng pháo hoa loe vàng đồng + 2 tai rồng nhỏ
+    ctx.fillStyle = "#F4C444";
+    ctx.strokeStyle = "#6E460C";
+    ctx.lineWidth = 0.68;
+    ctx.beginPath(); ctx.roundRect(-2.6, -10.2, 5.2, 1.6, 0.5); ctx.fill(); ctx.stroke();
+
+    // Chùm tia hoa lửa đa sắc bắn vọt hình quạt (Vàng · Cam · Hồng · Ngọc) + sao 4 cánh sắc nét!
+    const colors = ["255, 232, 92", "255, 112, 48", "255, 86, 168", "96, 242, 198"];
+    for (let k = 0; k < 5; k++) {
+      const p = ((clock * 1.9) + k * 0.2) % 1;
+      const al = Math.sin(p * Math.PI);
+      if (al < 0.08) continue;
+      const spreadA = (k - 2) * 0.36 + Math.sin(clock * 6 + k) * 0.08;
+      const dist = 2.4 + p * (alert ? 8.8 : 6.4);
+      const sx = Math.sin(spreadA) * dist;
+      const sy = -10.4 - Math.cos(spreadA) * dist + p * p * 2.2;
+      const col = colors[k % colors.length];
+      // Đuôi tia bắn mảnh sắc nét
+      ctx.strokeStyle = `rgba(${col}, ${(al * 0.85).toFixed(2)})`;
+      ctx.lineWidth = 0.88;
+      ctx.beginPath();
+      ctx.moveTo(sx * 0.45, -10.4 + (sy + 10.4) * 0.45);
+      ctx.lineTo(sx, sy);
+      ctx.stroke();
+      // Hạt sao 4 cánh nhỏ ở đầu mỗi tia pháo hoa
+      const sr = (1.6 - p * 0.5) * (alert ? 1.15 : 1.0);
+      ctx.fillStyle = "#FFFFFF";
+      ctx.beginPath();
+      ctx.moveTo(sx, sy - sr); ctx.quadraticCurveTo(sx, sy, sx + sr, sy);
+      ctx.quadraticCurveTo(sx, sy, sx, sy + sr); ctx.quadraticCurveTo(sx, sy, sx - sr, sy);
+      ctx.closePath(); ctx.fill();
+    }
+    _drawWizardMagicVfx(ctx, 0, -11.0, "255, 168, 56", clock, { scale: 0.62, alert });
+    return true;
+  }
+
+  if (role === "harry" || role === "dumbledore" || role === "weasley" || role === "hermione") {
+    const isElder = role === "dumbledore";
+    const isBrokenRon = role === "weasley";
+    const isHermione = role === "hermione";
+    const wandLen = isElder ? 15.2 : 13.4;
+
+    ctx.strokeStyle = outlineCol;
+    ctx.lineWidth = 2.85;
+    ctx.beginPath();
+    if (isBrokenRon) {
+      ctx.moveTo(0, 3.0); ctx.lineTo(0, -5.6); ctx.lineTo(2.5, -12.8);
+    } else {
+      ctx.moveTo(0, 3.0); ctx.lineTo(0, -wandLen);
+    }
+    ctx.stroke();
+
+    ctx.strokeStyle = isElder ? "#463126" : isHermione ? "#7A4C2C" : wp.wand;
+    ctx.lineWidth = 1.65;
+    ctx.stroke();
+    // Vệt sáng gỗ dọc sống đũa
+    ctx.strokeStyle = isElder ? "#7C5B48" : wp.wandHi;
+    ctx.lineWidth = 0.55;
+    ctx.beginPath();
+    if (isBrokenRon) {
+      ctx.moveTo(-0.3, 2.2); ctx.lineTo(-0.3, -5.2);
+    } else {
+      ctx.moveTo(-0.35, 2.4); ctx.lineTo(-0.35, -wandLen + 1.0);
+    }
+    ctx.stroke();
+
+    // Khớp tay cầm chạm khắc / đốt Đũa Cơm Nguội 3D / dây leo đũa Hermione / băng dính Spellotape Ron
+    if (isElder) {
+      [-3.8, -7.4, -10.8].forEach((ny) => {
+        ctx.fillStyle = "#5B4032";
+        ctx.strokeStyle = "#221610";
+        ctx.lineWidth = 0.6;
+        ctx.beginPath(); ctx.ellipse(0, ny, 1.52, 1.15, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = "#A2826E";
+        ctx.beginPath(); ctx.arc(-0.45, ny - 0.3, 0.38, 0, Math.PI * 2); ctx.fill();
+      });
+    } else if (isHermione) {
+      ctx.strokeStyle = "#C69462";
+      ctx.lineWidth = 0.65;
+      ctx.beginPath();
+      ctx.moveTo(-0.9, -2.0); ctx.quadraticCurveTo(1.1, -4.5, -0.9, -7.2); ctx.quadraticCurveTo(1.0, -9.4, -0.6, -11.2);
+      ctx.stroke();
+    } else if (isBrokenRon) {
+      // Băng dính bạc Spellotape quấn chéo vết gãy
+      ctx.fillStyle = "#EFF3F5";
+      ctx.strokeStyle = "#7D8890";
+      ctx.lineWidth = 0.65;
+      ctx.beginPath(); ctx.roundRect(-1.7, -7.2, 3.6, 2.8, 0.5); ctx.fill(); ctx.stroke();
+      ctx.strokeStyle = "rgba(96, 108, 118, 0.55)";
+      ctx.lineWidth = 0.55;
+      ctx.beginPath(); ctx.moveTo(-1.4, -6.5); ctx.lineTo(1.6, -5.0); ctx.moveTo(-1.4, -5.0); ctx.lineTo(1.6, -6.5); ctx.stroke();
+    } else {
+      // Tay cầm khắc gờ đồng cho Đũa Harry
+      ctx.strokeStyle = "#D4A446";
+      ctx.lineWidth = 0.72;
+      ctx.beginPath(); ctx.moveTo(-0.9, -0.5); ctx.lineTo(0.9, -0.5); ctx.moveTo(-0.85, -2.2); ctx.lineTo(0.85, -2.2); ctx.stroke();
+    }
+
+    const tipX = isBrokenRon ? 2.5 : 0;
+    const tipY = isBrokenRon ? -13.2 : -wandLen - 0.8;
+    const vfxStyle = isElder ? "phoenix" : isBrokenRon ? "lightning" : "spell";
+    _drawWizardMagicVfx(ctx, tipX, tipY, st.glowRgb || wp.magicRgb, clock, {
+      scale: alert ? 1.05 : 0.84,
+      alert: alert || isElder,
+      style: vfxStyle,
+    });
+    return true;
+  }
+
+  return false;
+}
+
+// =========================================================================
+// ĐỢT 3 — ĐỒ HỌA ULTRA 2.5D: TRỌN BỘ 7 VAI NHÀ SLYTHERIN
+// (Draco · Snape · Lucius · Slughorn · Voldemort · Bellatrix · Umbridge)
+// - Chất liệu tương phản cao: nhung đen, bạc cổ, ngọc lục bảo cắt giác, thủy tinh pha lê
+// - Tóc mai ôm sát đường cong đầu–má (Snape, Lucius, Bellatrix, Umbridge), 0 vây chĩa ngang
+// - VFX đa lớp sắc nét (_drawWizardMagicVfx), 0 shadowBlur, 0 Math.random()
+// =========================================================================
+
+// -------------------------------------------------------------------------
+// 3A. SLYTHERIN BACK PROPS (Chổi Nimbus 2001 Draco · Khói hắc ám Voldemort)
+// -------------------------------------------------------------------------
+function _drawSlytherinBackProp(ctx, role, rx, ry, outlineCol, clock, runDir, backShiftX, moveMix, gait, onTopBack, rig) {
+  const stepBob = Math.sin(gait) * 0.55 * moveMix;
+  const s = onTopBack ? 1 : -runDir;
+  const sway = Math.sin(clock * 4.2) * 0.045;
+
+  if (role === "draco") {
+    // Chổi đua Nimbus 2001 Ultra: thân gỗ mun đen bóng mũi bọc bạc sáng, bàn đạp bạc & bó cành mun-bạc khí động học!
+    ctx.save();
+    ctx.translate(onTopBack ? 0 : s * 2.4 + backShiftX * 0.55, -ry * 1.04 + stepBob);
+    ctx.rotate((onTopBack ? -0.50 : s * 0.52) + sway);
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+
+    // Tia gió lục bảo–bạc sắc nét sau đuôi chổi khi lao nhanh
+    if (moveMix > 0.25) {
+      ctx.strokeStyle = `rgba(92, 242, 168, ${(0.58 * moveMix).toFixed(2)})`;
+      ctx.lineWidth = 0.8;
+      ctx.beginPath();
+      ctx.moveTo(18.5, -2.0); ctx.lineTo(24.0 + moveMix * 3.4, -2.5);
+      ctx.moveTo(19.0, 1.6); ctx.lineTo(25.0 + moveMix * 2.6, 1.9);
+      ctx.stroke();
+    }
+
+    // Thân chổi mun đen vuốt thuôn
+    ctx.strokeStyle = "#060B09";
+    ctx.lineWidth = 3.3;
+    ctx.beginPath(); ctx.moveTo(-14.6, 0.2); ctx.quadraticCurveTo(-2, -0.65, 13.4, 0); ctx.stroke();
+
+    const shaftG = ctx.createLinearGradient(-14, -1.6, 13, 1.6);
+    shaftG.addColorStop(0, "#4A625B");
+    shaftG.addColorStop(0.45, "#192420");
+    shaftG.addColorStop(1, "#080D0B");
+    ctx.strokeStyle = shaftG;
+    ctx.lineWidth = 1.95;
+    ctx.beginPath(); ctx.moveTo(-14.3, 0.2); ctx.quadraticCurveTo(-2, -0.65, 13.2, 0); ctx.stroke();
+
+    // Đường sáng ánh thép dọc sống chổi
+    ctx.strokeStyle = "rgba(222, 246, 252, 0.55)";
+    ctx.lineWidth = 0.58;
+    ctx.beginPath(); ctx.moveTo(-12.8, -0.35); ctx.quadraticCurveTo(-2, -1.1, 8.6, -0.4); ctx.stroke();
+
+    // Mũi bọc bạc sáng bóng đặc trưng Nimbus 2001 + gờ bàn đạp bạc
+    ctx.strokeStyle = "#EDF9FC";
+    ctx.lineWidth = 1.9;
+    ctx.beginPath(); ctx.moveTo(-14.4, 0.2); ctx.lineTo(-9.8, -0.1); ctx.stroke();
+    ctx.strokeStyle = "#A4C6D0";
+    ctx.lineWidth = 0.92;
+    ctx.beginPath(); ctx.moveTo(5.6, 0.5); ctx.lineTo(7.4, 2.7); ctx.lineTo(9.2, 2.5); ctx.stroke();
+
+    // Bó cành mun-bạc tỉa khí động học sắc cạnh + 2 đai bạc khắc lục bảo
+    const tailG = ctx.createLinearGradient(8.5, -4.4, 19.6, 4.4);
+    tailG.addColorStop(0, "#435952");
+    tailG.addColorStop(0.55, "#1E2B27");
+    tailG.addColorStop(1, "#0B1210");
+    ctx.fillStyle = tailG;
+    ctx.strokeStyle = "#080E0C";
+    ctx.lineWidth = 1.0;
+    ctx.beginPath();
+    ctx.moveTo(8.5, -1.35);
+    ctx.quadraticCurveTo(13.6, -4.5, 19.2, -3.4);
+    ctx.lineTo(17.5, -1.4);
+    ctx.lineTo(20.0, 0);
+    ctx.lineTo(17.5, 1.4);
+    ctx.lineTo(19.2, 3.4);
+    ctx.quadraticCurveTo(13.6, 4.5, 8.5, 1.35);
+    ctx.closePath();
+    ctx.fill(); ctx.stroke();
+
+    // Sợi cành ánh bạc tỉa mảnh
+    ctx.strokeStyle = "rgba(206, 238, 246, 0.48)";
+    ctx.lineWidth = 0.6;
+    ctx.beginPath();
+    ctx.moveTo(10.4, -1.1); ctx.lineTo(18.0, -2.4);
+    ctx.moveTo(10.4, 0); ctx.lineTo(19.2, 0);
+    ctx.moveTo(10.4, 1.1); ctx.lineTo(18.0, 2.4);
+    ctx.stroke();
+
+    // 2 đai bạc ôm bó cành + điểm sáng lục bảo nhỏ
+    ctx.strokeStyle = "#E6F6FA";
+    ctx.lineWidth = 1.45;
+    ctx.beginPath();
+    ctx.moveTo(9.1, -1.9); ctx.lineTo(9.1, 1.9);
+    ctx.moveTo(11.0, -2.3); ctx.lineTo(11.0, 2.3);
+    ctx.stroke();
+    ctx.fillStyle = "#32EE8E";
+    ctx.beginPath(); ctx.arc(10.05, 0, 0.72, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+    return true;
+  }
+
+  if (role === "voldemort" && !onTopBack) {
+    // 2 làn khói Tử Thần Thực Tử đen–xanh lục uốn lượn phía sau lưng (sắc nét, không mờ bệt!)
+    const trailDir = -runDir;
+    ctx.save();
+    ctx.lineCap = "round";
+    for (let k = 0; k < 2; k++) {
+      const side = k === 0 ? -1 : 1;
+      const p = ((clock * 0.9) + k * 0.5) % 1;
+      const al = Math.sin(p * Math.PI);
+      if (al < 0.08) continue;
+      const x0 = side * (rx * 0.84) + backShiftX * 0.4;
+      const y0 = -ry * 0.46;
+      const x1 = x0 + (side * 3.8 + trailDir * (2.6 + moveMix * 5.2)) * p;
+      const y1 = y0 - 7.4 * p;
+      ctx.strokeStyle = `rgba(14, 24, 19, ${(al * 0.78).toFixed(2)})`;
+      ctx.lineWidth = 2.0 - p * 0.8;
+      ctx.beginPath();
+      ctx.moveTo(x0, y0);
+      ctx.quadraticCurveTo(x0 + side * 2.2, (y0 + y1) * 0.5, x1, y1);
+      ctx.stroke();
+      ctx.strokeStyle = `rgba(62, 252, 128, ${(al * 0.55).toFixed(2)})`;
+      ctx.lineWidth = 0.65;
+      ctx.stroke();
+    }
+    ctx.restore();
+    return true;
+  }
+
+  return false;
+}
+
+// -------------------------------------------------------------------------
+// 3B. SLYTHERIN HEADGEAR (Draco · Snape · Lucius · Slughorn · Umbridge)
+// -------------------------------------------------------------------------
+function _drawSlytherinHat(ctx, role, outlineCol, clock, isDropped, rig) {
+  const wp = getWizardPropPalette();
+  const faceDir = isDropped ? 0 : ((rig && typeof rig.faceDir === "number") ? rig.faceDir : 0);
+  const skew = faceDir * 1.3;
+  const bend = isDropped ? 1 : (Math.abs(faceDir) > 0.08 ? -Math.sign(faceDir) * Math.min(1, 0.48 + Math.abs(faceDir) * 0.72) : 1);
+
+  if (role === "draco") {
+    _drawWizardPointedHat3D(ctx, {
+      outlineCol,
+      fillTop: "#244A39",
+      fillMid: "#11261C",
+      fillShade: "#07120D",
+      brimUnder: "#040A07",
+      bandCol: "#146B40",
+      bandHi: "#28A866",
+      buckleCol: "#E4F4FA",
+      buckleHi: "#FFFFFF",
+      gemCol: "#26EE88",
+      starCol: "#E8FFF5",
+      skew,
+      bend,
+      clock,
+      isDropped,
+    });
+    return true;
+  }
+
+  if (role === "snape") {
+    // Mũ Bậc thầy Độc dược 3D: sắc tối sâu, viền chỉ bạc lạnh + ghim cài lọ độc dược thủy tinh phát sáng ngọc lục bảo!
+    _drawWizardPointedHat3D(ctx, {
+      outlineCol: "#080D0B",
+      fillTop: "#253832",
+      fillMid: "#111B18",
+      fillShade: "#060A09",
+      brimUnder: "#030605",
+      bandCol: "#173329",
+      bandHi: "#2C5848",
+      buckleCol: "#C6DFE8",
+      buckleHi: "#F6FDFF",
+      gemCol: null,
+      starCol: null,
+      skew,
+      bend,
+      clock,
+      isDropped,
+    });
+    // Ghim lọ độc dược mini phát sáng ngọc lục bảo thay khóa giữa băng mũ
+    ctx.save();
+    const gx = skew * 0.32;
+    const pulse = 0.72 + 0.28 * Math.sin(clock * 4.8);
+    ctx.fillStyle = `rgba(64, 244, 158, ${(0.35 * pulse).toFixed(2)})`;
+    ctx.beginPath(); ctx.arc(gx, -1.2, 3.2, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#2AE888";
+    ctx.strokeStyle = "#0A2016";
+    ctx.lineWidth = 0.75;
+    ctx.beginPath(); ctx.arc(gx, -1.1, 1.55, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#E8FFF5";
+    ctx.beginPath(); ctx.arc(gx - 0.45, -1.55, 0.48, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+    return true;
+  }
+
+  if (role === "lucius") {
+    // Vương miện Rắn Bạc quý tộc 3D chạm khắc đối xứng + Viên Ngọc Lục Bảo cắt giác trung tâm tỏa tia sáng mảnh!
+    ctx.save();
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+
+    if (!isDropped) {
+      ctx.fillStyle = "rgba(6, 16, 12, 0.28)";
+      ctx.beginPath(); ctx.ellipse(0, 1.4, 7.8, 1.55, 0, 0, Math.PI * 2); ctx.fill();
+    }
+
+    const pulse = 0.75 + 0.25 * Math.sin(clock * 4.2);
+    const gx = skew * 0.48;
+    const halo = ctx.createRadialGradient(gx, -3.2, 0.5, gx, -3.2, 7.6);
+    halo.addColorStop(0, `rgba(128, 252, 192, ${(0.58 * pulse).toFixed(2)})`);
+    halo.addColorStop(1, "rgba(24, 160, 96, 0)");
+    ctx.fillStyle = halo;
+    ctx.beginPath(); ctx.arc(gx, -3.2, 7.6, 0, Math.PI * 2); ctx.fill();
+
+    // Khung vương miện bạc 3 sắc độ tương phản kim loại cao
+    const cG = ctx.createLinearGradient(-9.0, -7.8, 9.0, 1.8);
+    cG.addColorStop(0, "#7E9CA8");
+    cG.addColorStop(0.28, "#F8FEFF");
+    cG.addColorStop(0.52, "#BCD6E0");
+    cG.addColorStop(0.76, "#F4FCFF");
+    cG.addColorStop(1, "#6C8996");
+    ctx.fillStyle = cG;
+    ctx.strokeStyle = "#162622";
+    ctx.lineWidth = 1.05;
+    ctx.beginPath();
+    ctx.moveTo(-7.2, 0.9);
+    ctx.lineTo(-9.0 + skew * 0.28, -5.6);
+    ctx.quadraticCurveTo(-5.8 + skew * 0.35, -3.4, -4.0 + skew * 0.4, -2.0);
+    ctx.lineTo(gx, -7.8);
+    ctx.lineTo(4.0 + skew * 0.4, -2.0);
+    ctx.quadraticCurveTo(5.8 + skew * 0.35, -3.4, 9.0 + skew * 0.28, -5.6);
+    ctx.lineTo(7.2, 0.9);
+    ctx.quadraticCurveTo(skew * 0.2, 2.2, -7.2, 0.9);
+    ctx.closePath();
+    ctx.fill(); ctx.stroke();
+
+    // Đường khắc gờ đế vương miện + 2 đầu rắn bạc nhỏ chạm nổi hai bên
+    ctx.strokeStyle = "#5B7884";
+    ctx.lineWidth = 0.65;
+    ctx.beginPath(); ctx.moveTo(-6.6, -0.1); ctx.quadraticCurveTo(0, 1.1, 6.6, -0.1); ctx.stroke();
+    ctx.fillStyle = "#2AE888";
+    ctx.beginPath();
+    ctx.arc(-5.6 + skew * 0.3, -2.6, 0.72, 0, Math.PI * 2);
+    ctx.arc(5.6 + skew * 0.3, -2.6, 0.72, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Viên Ngọc Lục Bảo cắt giác hình thoi trung tâm + mặt giác phản quang trắng sắc nét
+    const emG = ctx.createLinearGradient(gx - 2.0, -5.8, gx + 2.0, 0.2);
+    emG.addColorStop(0, "#A8FFD4");
+    emG.addColorStop(0.45, "#1DD478");
+    emG.addColorStop(1, "#0B5C34");
+    ctx.fillStyle = emG;
+    ctx.strokeStyle = "#082416";
+    ctx.lineWidth = 0.72;
+    ctx.beginPath();
+    ctx.moveTo(gx, -5.8); ctx.lineTo(gx + 2.1, -2.7); ctx.lineTo(gx, 0.4); ctx.lineTo(gx - 2.1, -2.7);
+    ctx.closePath();
+    ctx.fill(); ctx.stroke();
+    ctx.strokeStyle = "rgba(255, 255, 255, 0.78)";
+    ctx.lineWidth = 0.55;
+    ctx.beginPath();
+    ctx.moveTo(gx - 1.0, -2.7); ctx.lineTo(gx, -4.6); ctx.lineTo(gx + 0.9, -2.7);
+    ctx.stroke();
+    ctx.restore();
+    return true;
+  }
+
+  if (role === "slughorn") {
+    // Mũ nhung quý tộc thấp (Velvet Smoking Cap) 4 múi nhung lục bảo + dải gấm vàng kim + nút đỉnh vàng!
+    ctx.save();
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+    if (!isDropped) {
+      ctx.fillStyle = "rgba(8, 20, 14, 0.26)";
+      ctx.beginPath(); ctx.ellipse(0, 1.3, 7.6, 1.55, 0, 0, Math.PI * 2); ctx.fill();
+    }
+
+    const sg = ctx.createLinearGradient(-7.0, -6.4, 7.0, 1.6);
+    sg.addColorStop(0, "#3A8461");
+    sg.addColorStop(0.45, "#1E4E38");
+    sg.addColorStop(1, "#0D2419");
+    ctx.fillStyle = sg;
+    ctx.strokeStyle = outlineCol;
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.moveTo(-6.6, 0.9);
+    ctx.bezierCurveTo(-7.0, -2.6, -5.2, -5.6, skew * 0.35, -6.2);
+    ctx.bezierCurveTo(5.2, -5.6, 7.0, -2.6, 6.6, 0.9);
+    ctx.quadraticCurveTo(0, 2.2, -6.6, 0.9);
+    ctx.closePath();
+    ctx.fill(); ctx.stroke();
+
+    // Đường múi nhung mềm + dải gấm vàng kim
+    ctx.strokeStyle = "rgba(8, 22, 14, 0.36)";
+    ctx.lineWidth = 0.75;
+    [-2.8, 0.2, 3.0].forEach((mx) => {
+      ctx.beginPath(); ctx.moveTo(mx, 0.5); ctx.quadraticCurveTo(mx * 0.85, -3.0, mx * 0.35 + skew * 0.35, -6.0); ctx.stroke();
+    });
+    const bg = ctx.createLinearGradient(-6.6, -0.5, 6.6, 1.2);
+    bg.addColorStop(0, "#A07622"); bg.addColorStop(0.45, "#F6D468"); bg.addColorStop(1, "#8A6218");
+    ctx.fillStyle = bg;
+    ctx.strokeStyle = "#48320A";
+    ctx.lineWidth = 0.68;
+    ctx.beginPath();
+    ctx.moveTo(-6.6, 0.9); ctx.quadraticCurveTo(0, 2.2, 6.6, 0.9);
+    ctx.lineTo(6.4, -0.8); ctx.quadraticCurveTo(0, 0.45, -6.4, -0.8);
+    ctx.closePath();
+    ctx.fill(); ctx.stroke();
+
+    // Nút đỉnh vàng sáng bóng
+    ctx.fillStyle = "#FFE68A";
+    ctx.strokeStyle = "#6E4A10";
+    ctx.lineWidth = 0.62;
+    ctx.beginPath(); ctx.arc(skew * 0.35, -6.4, 1.15, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.restore();
+    return true;
+  }
+
+  if (role === "umbridge") {
+    // Nơ nhung đỏ đô 2 tầng 3D bồng bềnh (có nếp nhăn lụa, bóng đổ & 2 đuôi nơ nhỏ mềm)
+    ctx.save();
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+
+    // 2 đuôi nơ rủ ngắn phía sau
+    ctx.fillStyle = "#921436";
+    ctx.strokeStyle = outlineCol;
+    ctx.lineWidth = 0.95;
+    ctx.beginPath();
+    ctx.moveTo(-1.0, 0.2); ctx.lineTo(-4.8, 3.2); ctx.lineTo(-3.0, 3.6); ctx.lineTo(-0.4, 0.8);
+    ctx.moveTo(1.0, 0.2); ctx.lineTo(4.8, 3.2); ctx.lineTo(3.0, 3.6); ctx.lineTo(0.4, 0.8);
+    ctx.closePath();
+    ctx.fill(); ctx.stroke();
+
+    // 2 cánh nơ bồng có chuyển sắc nhung đỏ-hồng
+    const bowG = ctx.createLinearGradient(-7.2, -4.5, 7.2, 2.6);
+    bowG.addColorStop(0, "#F24672");
+    bowG.addColorStop(0.5, "#BE1E48");
+    bowG.addColorStop(1, "#7A0D2A");
+    ctx.fillStyle = bowG;
+    ctx.strokeStyle = outlineCol;
+    ctx.lineWidth = 1.1;
+    ctx.beginPath();
+    ctx.moveTo(0, -0.9); ctx.bezierCurveTo(-4.6, -5.4, -8.0, -3.4, -7.2, -0.1); ctx.bezierCurveTo(-6.4, 2.8, -3.4, 2.4, 0, 0.4);
+    ctx.moveTo(0, -0.9); ctx.bezierCurveTo(4.6, -5.4, 8.0, -3.4, 7.2, -0.1); ctx.bezierCurveTo(6.4, 2.8, 3.4, 2.4, 0, 0.4);
+    ctx.fill(); ctx.stroke();
+
+    // Nếp nhún bên trong 2 cánh nơ + highlight mềm
+    ctx.strokeStyle = "rgba(84, 6, 26, 0.55)";
+    ctx.lineWidth = 0.72;
+    ctx.beginPath();
+    ctx.moveTo(-1.4, -0.2); ctx.lineTo(-4.6, -0.9);
+    ctx.moveTo(1.4, -0.2); ctx.lineTo(4.6, -0.9);
+    ctx.stroke();
+    ctx.strokeStyle = "rgba(255, 206, 222, 0.52)";
+    ctx.lineWidth = 0.6;
+    ctx.beginPath();
+    ctx.moveTo(-2.2, -2.1); ctx.quadraticCurveTo(-4.8, -2.8, -5.8, -1.2);
+    ctx.moveTo(2.2, -2.1); ctx.quadraticCurveTo(4.8, -2.8, 5.8, -1.2);
+    ctx.stroke();
+
+    // Nút thắt giữa hình chữ nhật bo tròn nổi bóng
+    ctx.fillStyle = "#E63864";
+    ctx.strokeStyle = outlineCol;
+    ctx.lineWidth = 0.95;
+    ctx.beginPath(); ctx.roundRect(-1.55, -1.5, 3.1, 2.7, 0.9); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#FFC4D4";
+    ctx.beginPath(); ctx.arc(-0.45, -0.6, 0.52, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+    return true;
+  }
+
+  return false;
+}
+
+// -------------------------------------------------------------------------
+// 3C. SLYTHERIN FACE FRAMING (TÓC ÔM SÁT ĐƯỜNG CONG ĐẦU–MÁ, 0 VÂY CHĨA NGANG!)
+// -------------------------------------------------------------------------
+function _drawSlytherinFaceFraming(ctx, role, rx, ry, outlineCol, clock, rig) {
+  const faceDir = rig && typeof rig.faceDir === "number" ? rig.faceDir : 0;
+  const faceShift = rig && typeof rig.faceShift === "number" ? rig.faceShift : faceDir * 3.4;
+  const vx = rig && typeof rig.vx === "number" ? rig.vx : 0;
+  const inertia = Math.max(-1.4, Math.min(1.4, -vx * 0.0045));
+
+  ctx.save();
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
+
+  if (role === "snape" || role === "lucius") {
+    // Tóc thẳng dài mượt ôm khít đường cong đầu -> rìa má -> vai (Snape đen ánh thép, Lucius bạch kim óng ánh!)
+    const isLucius = role === "lucius";
+    const sw = Math.sin(clock * 3.2) * 0.30 + inertia * 0.52;
+    [-1, 1].forEach((side) => {
+      const sSc = Math.max(0.60, Math.min(1.18, 1 - side * faceDir * 0.30));
+      const topX = side * (rx * 0.72) + faceShift * 0.36;
+      const midX = side * (rx * 0.93) + faceShift * 0.26;
+      const botX = side * (rx * 0.85) + faceShift * 0.20 + sw * 0.5;
+
+      const hG = ctx.createLinearGradient(topX, -ry * 1.54, botX, -ry * 0.34);
+      if (isLucius) {
+        hG.addColorStop(0, "#FFFFFF");
+        hG.addColorStop(0.45, "#ECF3FA");
+        hG.addColorStop(1, "#B6C9DA");
+      } else {
+        hG.addColorStop(0, "#2A3238");
+        hG.addColorStop(0.50, "#14181D");
+        hG.addColorStop(1, "#07090C");
+      }
+      ctx.fillStyle = hG;
+      ctx.strokeStyle = isLucius ? "#748BA0" : "#050708";
+      ctx.lineWidth = 0.82;
+      ctx.beginPath();
+      ctx.moveTo(topX, -ry * 1.52);
+      ctx.bezierCurveTo(midX + side * (1.7 * sSc), -ry * 1.18, midX + side * (1.5 * sSc), -ry * 0.76, botX + side * (0.8 * sSc), -ry * 0.34);
+      ctx.quadraticCurveTo(botX - side * (0.9 * sSc), -ry * 0.42, midX - side * (0.6 * sSc), -ry * 0.84);
+      ctx.quadraticCurveTo(midX - side * (0.8 * sSc), -ry * 1.22, topX - side * (1.1 * sSc), -ry * 1.38);
+      ctx.closePath();
+      ctx.fill(); ctx.stroke();
+
+      // Vệt highlight bóng mượt chạy dọc sống lọn tóc
+      ctx.strokeStyle = isLucius ? "#FFFFFF" : "rgba(130, 158, 174, 0.52)";
+      ctx.lineWidth = 0.58;
+      ctx.beginPath();
+      ctx.moveTo(topX + side * 0.25, -ry * 1.38);
+      ctx.quadraticCurveTo(midX + side * (0.75 * sSc), -ry * 0.94, botX + side * (0.2 * sSc), -ry * 0.50);
+      ctx.stroke();
+    });
+    ctx.restore();
+    return true;
+  }
+
+  if (role === "draco") {
+    // Tóc mái bạch kim vuốt ngược bóng mượt ló gọn ngay dưới mép vành mũ Draco
+    const cx0 = faceShift * 0.68;
+    const topY = -ry * 1.72;
+    const dG = ctx.createLinearGradient(cx0 - 4.4, topY, cx0 + 4.4, topY + 2.4);
+    dG.addColorStop(0, "#DCE6F0"); dG.addColorStop(0.5, "#FFFFFF"); dG.addColorStop(1, "#C2D2E0");
+    ctx.fillStyle = dG;
+    ctx.strokeStyle = "#6E8294";
+    ctx.lineWidth = 0.72;
+    ctx.beginPath();
+    ctx.moveTo(cx0 - 4.2, topY + 0.5);
+    ctx.quadraticCurveTo(cx0 - 1.2, topY - 0.5, cx0 + 4.5, topY + 1.0);
+    ctx.quadraticCurveTo(cx0 + 1.6, topY + 2.4, cx0 - 0.8, topY + 1.4);
+    ctx.quadraticCurveTo(cx0 - 2.6, topY + 2.0, cx0 - 4.2, topY + 0.5);
+    ctx.closePath();
+    ctx.fill(); ctx.stroke();
+    ctx.restore();
+    return true;
+  }
+
+  if (role === "bellatrix") {
+    // Tóc xoăn đen bồng 4 tầng ôm gọn rìa má–vai có ánh highlight tím khói tinh tế (chừa sạch tai & mắt mèo!)
+    const sw = Math.sin(clock * 4.0) * 0.36 + inertia * 0.55;
+    [-1, 1].forEach((side) => {
+      const sSc = Math.max(0.60, Math.min(1.20, 1 - side * faceDir * 0.30));
+      const bx = side * (rx * 0.88) + faceShift * 0.30;
+      const curls = [
+        [bx + side * (0.6 * sSc), -ry * 1.32, 1.85 * sSc],
+        [bx + side * (1.5 * sSc), -ry * 1.06, 2.15 * sSc],
+        [bx + side * (1.8 * sSc) + sw * 0.45, -ry * 0.78, 2.25 * sSc],
+        [bx + side * (1.2 * sSc) + sw * 0.85, -ry * 0.50, 1.95 * sSc],
+      ];
+      ctx.fillStyle = "#19131F";
+      ctx.strokeStyle = "#08050B";
+      ctx.lineWidth = 0.85;
+      ctx.beginPath();
+      curls.forEach(([cx1, cy1, cr]) => {
+        ctx.moveTo(cx1 + cr, cy1);
+        ctx.arc(cx1, cy1, cr, 0, Math.PI * 2);
+      });
+      ctx.fill(); ctx.stroke();
+      // Ánh xoắn tím-bạc mảnh trong từng lọn xoăn
+      ctx.strokeStyle = "rgba(188, 162, 224, 0.48)";
+      ctx.lineWidth = 0.55;
+      curls.slice(1).forEach(([cx1, cy1, cr]) => {
+        ctx.beginPath(); ctx.arc(cx1, cy1, cr * 0.55, 0.2, Math.PI * 1.15); ctx.stroke();
+      });
+    });
+    ctx.restore();
+    return true;
+  }
+
+  if (role === "voldemort") {
+    // Viền mũ trùm Hắc Ám 2 lớp ôm mép khuôn mặt (3/4 view co giãn theo faceDir) + viền ánh lục bảo tối
+    [-1, 1].forEach((side) => {
+      const sSc = Math.max(0.55, Math.min(1.25, 1 - side * faceDir * 0.32));
+      const bx = side * (rx * 0.90) + faceShift * 0.25;
+      const outX = bx + side * (2.6 * sSc);
+      const hG = ctx.createLinearGradient(bx - side * 1.5, -ry * 1.2, outX, -ry * 0.4);
+      hG.addColorStop(0, "#0A0E0C"); hG.addColorStop(1, "#1C2923");
+      ctx.fillStyle = hG;
+      ctx.strokeStyle = "#243E32";
+      ctx.lineWidth = 0.88;
+      ctx.beginPath();
+      ctx.moveTo(bx, -ry * 1.20);
+      ctx.quadraticCurveTo(outX, -ry * 0.80, bx + side * (1.0 * sSc), -ry * 0.36);
+      ctx.lineTo(bx - side * (1.3 * sSc), -ry * 0.45);
+      ctx.quadraticCurveTo(bx + side * (0.4 * sSc), -ry * 0.78, bx - side * (1.0 * sSc), -ry * 1.10);
+      ctx.closePath();
+      ctx.fill(); ctx.stroke();
+    });
+    ctx.restore();
+    return true;
+  }
+
+  if (role === "umbridge") {
+    // Tóc uốn cúp nâu hạt dẻ gọn gàng ôm sát 2 bên má
+    [-1, 1].forEach((side) => {
+      const sSc = Math.max(0.60, Math.min(1.18, 1 - side * faceDir * 0.28));
+      const bx = side * (rx * 0.86) + faceShift * 0.28;
+      ctx.fillStyle = "#8A5E48";
+      ctx.strokeStyle = "#4A2E20";
+      ctx.lineWidth = 0.78;
+      ctx.beginPath();
+      ctx.ellipse(bx + side * (0.8 * sSc), -ry * 0.86, 1.9 * sSc, 3.2, side * 0.14, 0, Math.PI * 2);
+      ctx.fill(); ctx.stroke();
+      ctx.strokeStyle = "rgba(232, 190, 162, 0.55)";
+      ctx.lineWidth = 0.52;
+      ctx.beginPath(); ctx.arc(bx + side * (0.7 * sSc), -ry * 0.86, 1.1 * sSc, 0.4, Math.PI * 1.2); ctx.stroke();
+    });
+    ctx.restore();
+    return true;
+  }
+
+  ctx.restore();
+  return false;
+}
+
+// -------------------------------------------------------------------------
+// 3D. SLYTHERIN CREATURE EYES (Mắt rắn đỏ khe dọc sâu khối cho Voldemort)
+// -------------------------------------------------------------------------
+function _drawSlytherinCreatureEyes(ctx, role, faceDir = 0, clock = 0, lookY = 0) {
+  if (role !== "voldemort") return false;
+  const pulse = 0.80 + 0.20 * Math.sin(clock * 6.4);
+  const tx = Math.max(-0.55, Math.min(0.55, faceDir * 0.38));
+  const ty = Math.max(-0.48, Math.min(0.48, lookY * 0.25));
+  ctx.save();
+  [-5.8, 5.8].forEach((ex) => {
+    const ey = -0.22 + ty * 0.45;
+    const g = ctx.createRadialGradient(ex, ey, 0.4, ex, ey, 3.8);
+    g.addColorStop(0, `rgba(255, 56, 48, ${(0.56 * pulse).toFixed(2)})`);
+    g.addColorStop(1, "rgba(180, 20, 24, 0)");
+    ctx.fillStyle = g;
+    ctx.beginPath(); ctx.arc(ex, ey, 3.8, 0, Math.PI * 2); ctx.fill();
+
+    // Viền hốc mắt rắn tối + tròng đỏ lửa chuyển sắc
+    const irG = ctx.createRadialGradient(ex + tx * 0.3, ey + ty * 0.2, 0.3, ex, ey, 2.3);
+    irG.addColorStop(0, "#FF9A6A");
+    irG.addColorStop(0.52, "#E0262A");
+    irG.addColorStop(1, "#6A0C12");
+    ctx.fillStyle = irG;
+    ctx.strokeStyle = "#140608";
+    ctx.lineWidth = 0.88;
+    ctx.beginPath(); ctx.ellipse(ex, ey, 2.3, 2.3, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+    // Đồng tử khe dọc sắc như lưỡi dao + điểm phản quang trắng mảnh
+    ctx.fillStyle = "#080304";
+    ctx.beginPath();
+    ctx.moveTo(ex + tx, ey - 1.75);
+    ctx.quadraticCurveTo(ex + tx + 0.52, ey, ex + tx, ey + 1.75);
+    ctx.quadraticCurveTo(ex + tx - 0.52, ey, ex + tx, ey - 1.75);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = "rgba(255, 255, 255, 0.85)";
+    ctx.beginPath(); ctx.arc(ex - 0.72, ey - 0.82, 0.48, 0, Math.PI * 2); ctx.fill();
+  });
+  ctx.restore();
+  return true;
+}
+
+// -------------------------------------------------------------------------
+// 3E. SLYTHERIN WEAPONS & MULTI-LAYER VFX (Đủ 7 vai Ultra!)
+// -------------------------------------------------------------------------
+function _drawSlytherinWeapon(ctx, role, opts) {
+  const { clock = 0, alert = false, outlineCol = "#24252C", st, wp } = opts;
+
+  if (role === "lucius") {
+    // Cây gậy Đầu Rắn Bạc 3D điêu khắc + mắt Ngọc Lục Bảo phát sáng + vòng cổ ngữ nhỏ!
+    ctx.strokeStyle = "#0A0E12";
+    ctx.lineWidth = 3.1;
+    ctx.beginPath(); ctx.moveTo(0, 4.6); ctx.lineTo(0, -13.2); ctx.stroke();
+    ctx.strokeStyle = "#202830";
+    ctx.lineWidth = 1.65;
+    ctx.stroke();
+    // Khâu bạc nối cổ gậy
+    ctx.strokeStyle = "#E8F6FA";
+    ctx.lineWidth = 2.0;
+    ctx.beginPath(); ctx.moveTo(0, -10.8); ctx.lineTo(0, -12.6); ctx.stroke();
+
+    // Đầu rắn hổ mang điêu khắc bạc 3 sắc độ + vảy sống mũi + hàm hơi há
+    const sg = ctx.createLinearGradient(-3.0, -17.6, 4.2, -11.4);
+    sg.addColorStop(0, "#FFFFFF");
+    sg.addColorStop(0.48, "#D4E8F0");
+    sg.addColorStop(1, "#6C8998");
+    ctx.fillStyle = sg;
+    ctx.strokeStyle = "#162422";
+    ctx.lineWidth = 0.95;
+    ctx.beginPath();
+    ctx.moveTo(-2.6, -12.2);
+    ctx.bezierCurveTo(-2.8, -16.2, 0.8, -18.0, 4.2, -14.8);
+    ctx.lineTo(2.4, -13.6);
+    ctx.lineTo(3.6, -12.8);
+    ctx.quadraticCurveTo(1.6, -11.2, -2.6, -12.2);
+    ctx.closePath();
+    ctx.fill(); ctx.stroke();
+
+    // Đường khắc gờ vảy & mắt ngọc lục bảo lấp lánh
+    ctx.strokeStyle = "rgba(84, 114, 126, 0.65)";
+    ctx.lineWidth = 0.55;
+    ctx.beginPath(); ctx.moveTo(-1.2, -14.2); ctx.quadraticCurveTo(0.8, -15.4, 2.4, -14.6); ctx.stroke();
+    ctx.fillStyle = "#26F08A";
+    ctx.strokeStyle = "#082416";
+    ctx.lineWidth = 0.45;
+    ctx.beginPath(); ctx.arc(1.25, -14.5, 0.92, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#FFFFFF";
+    ctx.beginPath(); ctx.arc(1.0, -14.8, 0.3, 0, Math.PI * 2); ctx.fill();
+
+    if (alert) {
+      _drawWizardMagicVfx(ctx, 1.5, -15.2, "108, 244, 182", clock, { scale: 0.72, alert: true });
+    }
+    return true;
+  }
+
+  if (role === "slughorn") {
+    // Lọ Phúc Lạc Dược (Felix Felicis) pha lê đồng hồ cát 3D + phản quang thủy tinh + bọt vàng bay lên!
+    const pulse = 0.76 + 0.24 * Math.sin(clock * 5.2);
+    const halo = ctx.createRadialGradient(0, -6.6, 0.6, 0, -6.6, 7.0);
+    halo.addColorStop(0, `rgba(255, 250, 188, ${(0.72 * pulse).toFixed(2)})`);
+    halo.addColorStop(0.55, `rgba(255, 198, 56, ${(0.28 * pulse).toFixed(2)})`);
+    halo.addColorStop(1, "rgba(255, 180, 32, 0)");
+    ctx.fillStyle = halo;
+    ctx.beginPath(); ctx.arc(0, -6.6, 7.0, 0, Math.PI * 2); ctx.fill();
+
+    // Chất lỏng Phúc Lạc Dược vàng óng chuyển sắc bên trong bình đồng hồ cát
+    const flG = ctx.createLinearGradient(-2.8, -10.5, 2.8, -2.5);
+    flG.addColorStop(0, "#FFFBC8");
+    flG.addColorStop(0.45, "#FFD94C");
+    flG.addColorStop(1, "#C88412");
+    ctx.fillStyle = flG;
+    ctx.strokeStyle = "#6E4A10";
+    ctx.lineWidth = 0.9;
+    ctx.beginPath();
+    ctx.moveTo(-2.5, -2.6);
+    ctx.quadraticCurveTo(-3.0, -5.2, -1.0, -6.7);
+    ctx.quadraticCurveTo(-2.6, -8.4, -2.0, -10.4);
+    ctx.lineTo(2.0, -10.4);
+    ctx.quadraticCurveTo(2.6, -8.4, 1.0, -6.7);
+    ctx.quadraticCurveTo(3.0, -5.2, 2.5, -2.6);
+    ctx.closePath();
+    ctx.fill(); ctx.stroke();
+
+    // Đường phản quang thủy tinh trắng cong sắc nét + nút bần gỗ
+    ctx.strokeStyle = "rgba(255, 255, 255, 0.88)";
+    ctx.lineWidth = 0.72;
+    ctx.beginPath();
+    ctx.moveTo(-1.5, -3.5); ctx.quadraticCurveTo(-1.9, -4.8, -1.0, -5.8);
+    ctx.moveTo(-1.2, -8.0); ctx.lineTo(-1.2, -9.6);
+    ctx.stroke();
+
+    ctx.fillStyle = "#B87C44";
+    ctx.strokeStyle = "#4A2C12";
+    ctx.lineWidth = 0.65;
+    ctx.beginPath(); ctx.roundRect(-1.2, -11.9, 2.4, 1.7, 0.45); ctx.fill(); ctx.stroke();
+
+    // 2 hạt ánh sáng vàng may mắn bay lượn quanh miệng lọ
+    for (let k = 0; k < 2; k++) {
+      const mp = ((clock * 1.2) + k * 0.5) % 1;
+      const al = Math.sin(mp * Math.PI);
+      if (al > 0.1) {
+        ctx.fillStyle = `rgba(255, 252, 212, ${al.toFixed(2)})`;
+        ctx.beginPath(); ctx.arc(Math.sin(clock * 4 + k * 2.5) * 2.4, -11.5 - mp * 4.5, 0.75, 0, Math.PI * 2); ctx.fill();
+      }
+    }
+    return true;
+  }
+
+  if (role === "umbridge") {
+    // Bút Lông Ngỗng Máu 3D: tán lông vũ hồng-đỏ tỉa khía từng sợi, sống lông bạc & giọt mực đỏ nhỏ ở ngòi!
+    ctx.strokeStyle = "#2E0C14";
+    ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.moveTo(0, 2.4); ctx.lineTo(0.4, -12.6); ctx.stroke();
+    ctx.strokeStyle = "#F4D4DC";
+    ctx.lineWidth = 0.65;
+    ctx.beginPath(); ctx.moveTo(0.1, 0.4); ctx.lineTo(0.4, -12.4); ctx.stroke();
+
+    const qG = ctx.createLinearGradient(-3.4, -14.8, 3.6, -4.2);
+    qG.addColorStop(0, "#FFC2D4");
+    qG.addColorStop(0.5, "#E84472");
+    qG.addColorStop(1, "#8A1236");
+    ctx.fillStyle = qG;
+    ctx.strokeStyle = "#4A0E22";
+    ctx.lineWidth = 0.8;
+    ctx.beginPath();
+    ctx.moveTo(0.1, -4.2);
+    ctx.quadraticCurveTo(-3.2, -7.2, -2.2, -9.8);
+    ctx.lineTo(-0.8, -9.4);
+    ctx.lineTo(-2.4, -11.4);
+    ctx.quadraticCurveTo(-0.8, -13.8, 0.6, -15.0);
+    ctx.quadraticCurveTo(3.4, -11.6, 2.2, -9.0);
+    ctx.lineTo(1.1, -8.8);
+    ctx.lineTo(2.4, -7.4);
+    ctx.quadraticCurveTo(2.2, -5.2, 0.4, -4.2);
+    ctx.closePath();
+    ctx.fill(); ctx.stroke();
+
+    // Ngòi thép & giọt mực đỏ thẫm
+    ctx.fillStyle = "#E81C32";
+    ctx.strokeStyle = "#5A0812";
+    ctx.lineWidth = 0.55;
+    ctx.beginPath();
+    ctx.moveTo(0, 1.4); ctx.quadraticCurveTo(1.3, 3.2, 0, 3.8); ctx.quadraticCurveTo(-1.3, 3.2, 0, 1.4);
+    ctx.fill(); ctx.stroke();
+    if (alert) {
+      _drawWizardMagicVfx(ctx, 0.5, -15.2, "255, 114, 156", clock, { scale: 0.72, alert: true });
+    }
+    return true;
+  }
+
+  if (role === "draco" || role === "snape" || role === "voldemort" || role === "bellatrix") {
+    const isVoldy = role === "voldemort";
+    const isBella = role === "bellatrix";
+    const isSnape = role === "snape";
+    const wandLen = isVoldy ? 15.2 : 13.6;
+
+    ctx.strokeStyle = "#080B0A";
+    ctx.lineWidth = 2.85;
+    ctx.beginPath();
+    if (isBella) {
+      ctx.moveTo(0, 3.0); ctx.quadraticCurveTo(-2.8, -5.2, 1.5, -13.4);
+    } else {
+      ctx.moveTo(0, 3.0); ctx.lineTo(0, -wandLen);
+    }
+    ctx.stroke();
+
+    ctx.strokeStyle = isVoldy ? "#E4DAC6" : isBella ? "#2D2434" : "#1D2622";
+    ctx.lineWidth = 1.65;
+    ctx.stroke();
+    ctx.strokeStyle = isVoldy ? "#FFFFFF" : isBella ? "#6E5A7E" : "#567066";
+    ctx.lineWidth = 0.55;
+    ctx.beginPath();
+    if (isBella) {
+      ctx.moveTo(-0.35, 2.4); ctx.quadraticCurveTo(-3.0, -5.2, 1.2, -12.8);
+    } else {
+      ctx.moveTo(-0.35, 2.4); ctx.lineTo(-0.35, -wandLen + 1.0);
+    }
+    ctx.stroke();
+
+    if (isVoldy) {
+      // 3 đốt xương nổi 3D trên Đũa Cơm Nguội Hắc Ám
+      [-3.8, -7.4, -10.8].forEach((ny) => {
+        ctx.fillStyle = "#CFC5B2";
+        ctx.strokeStyle = "#3E382E";
+        ctx.lineWidth = 0.6;
+        ctx.beginPath(); ctx.ellipse(0, ny, 1.52, 1.15, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = "#FFFFFF";
+        ctx.beginPath(); ctx.arc(-0.45, ny - 0.3, 0.36, 0, Math.PI * 2); ctx.fill();
+      });
+    } else if (role === "draco" || isSnape) {
+      // Khớp bạc chạm khắc cổ ở tay cầm
+      ctx.strokeStyle = "#DCEEF4";
+      ctx.lineWidth = 0.78;
+      ctx.beginPath(); ctx.moveTo(-0.95, -0.6); ctx.lineTo(0.95, -0.6); ctx.moveTo(-0.9, -2.3); ctx.lineTo(0.9, -2.3); ctx.stroke();
+    }
+
+    const tipX = isBella ? 1.5 : 0;
+    const tipY = isBella ? -13.8 : -wandLen - 0.8;
+    const vfxStyle = isVoldy || isBella ? "lightning" : isSnape ? "smoke" : "spell";
+    _drawWizardMagicVfx(ctx, tipX, tipY, st.glowRgb || wp.magicRgb, clock, {
+      scale: alert || isVoldy ? 1.02 : 0.84,
+      alert: alert || isVoldy,
+      style: vfxStyle,
+    });
+    return true;
+  }
+
+  return false;
+}
+
+// =========================================================================
+// ĐỢT 4 — ĐỒ HỌA ULTRA 2.5D: TRỌN BỘ 7 VAI NHÀ RAVENCLAW
+// (Luna · Học giả Ravenclaw · Lockhart · Cho Chang · Helena · Flitwick · Trelawney)
+// - Chất liệu tương phản cao: lụa sapphire, đồng cổ, bạc ánh trăng, thủy tinh Spectrespecs, sương hồn ma
+// - Tóc mai & khăn choàng ôm sát đường cong đầu–má (0 vây chĩa ngang)
+// - VFX đa lớp sắc nét (_drawWizardMagicVfx), 0 shadowBlur, 0 Math.random()
+// =========================================================================
+
+// -------------------------------------------------------------------------
+// 4A. RAVENCLAW BACK PROPS (Sương hồn ma Helena · Dải ruy-băng lụa Cho Chang)
+// -------------------------------------------------------------------------
+function _drawRavenclawBackProp(ctx, role, rx, ry, outlineCol, clock, runDir, backShiftX, moveMix, gait, onTopBack, rig) {
+  const stepBob = Math.sin(gait) * 0.55 * moveMix;
+  const trailDir = -runDir;
+
+  if (role === "helena" && !onTopBack) {
+    // Dải sương hồn ma xanh băng bán trong suốt uốn lượn mềm sau lưng Bà Xám
+    ctx.save();
+    ctx.lineCap = "round";
+    for (let k = 0; k < 2; k++) {
+      const side = k === 0 ? -1 : 1;
+      const p = ((clock * 0.72) + k * 0.5) % 1;
+      const al = Math.sin(p * Math.PI);
+      if (al < 0.08) continue;
+      const x0 = side * (rx * 0.80) + backShiftX * 0.4;
+      const y0 = -ry * 0.50;
+      const x1 = x0 + (side * 3.4 + trailDir * (2.2 + moveMix * 4.8)) * p;
+      const y1 = y0 - 7.8 * p;
+      ctx.strokeStyle = `rgba(196, 238, 255, ${(al * 0.62).toFixed(2)})`;
+      ctx.lineWidth = 2.2 - p * 0.9;
+      ctx.beginPath();
+      ctx.moveTo(x0, y0);
+      ctx.quadraticCurveTo(x0 + side * 2.0, (y0 + y1) * 0.5, x1, y1);
+      ctx.stroke();
+      ctx.strokeStyle = `rgba(255, 255, 255, ${(al * 0.72).toFixed(2)})`;
+      ctx.lineWidth = 0.6;
+      ctx.stroke();
+    }
+    ctx.restore();
+    return true;
+  }
+
+  if (role === "cho" && onTopBack) {
+    // 2 dải đuôi nơ lụa xanh sapphire viền đồng mềm bay phía sau đầu khi quay lưng
+    const sw = Math.sin(clock * 4.4) * 1.1;
+    ctx.save();
+    ctx.translate(0, -ry * 1.62 + stepBob);
+    ctx.lineCap = "round";
+    [-1, 1].forEach((side) => {
+      ctx.strokeStyle = "#1E4C96";
+      ctx.lineWidth = 2.1;
+      ctx.beginPath();
+      ctx.moveTo(side * 1.2, 0);
+      ctx.quadraticCurveTo(side * 4.2 + sw * 0.4, 3.2, side * 3.2 + sw, 6.4);
+      ctx.stroke();
+      ctx.strokeStyle = "#E6B666";
+      ctx.lineWidth = 0.55;
+      ctx.stroke();
+    });
+    ctx.restore();
+    return true;
+  }
+
+  return false;
+}
+
+// -------------------------------------------------------------------------
+// 4B. RAVENCLAW HEADGEAR (Luna · Ravenclaw Scholar · Cho Chang · Flitwick · Trelawney)
+// -------------------------------------------------------------------------
+function _drawRavenclawHat(ctx, role, outlineCol, clock, isDropped, rig) {
+  const wp = getWizardPropPalette();
+  const faceDir = isDropped ? 0 : ((rig && typeof rig.faceDir === "number") ? rig.faceDir : 0);
+  const skew = faceDir * 1.3;
+  const bend = isDropped ? 1 : (Math.abs(faceDir) > 0.08 ? -Math.sign(faceDir) * Math.min(1, 0.48 + Math.abs(faceDir) * 0.72) : 1);
+
+  if (role === "ravenclawScholar") {
+    // Vương miện Diadem của Rowena Ravenclaw 3D: đôi cánh đại bàng bạc chạm khắc + viên Sapphire cắt giác phát tia sao!
+    ctx.save();
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+    if (!isDropped) {
+      ctx.fillStyle = "rgba(8, 16, 36, 0.28)";
+      ctx.beginPath(); ctx.ellipse(0, 1.4, 7.8, 1.5, 0, 0, Math.PI * 2); ctx.fill();
+    }
+
+    const pulse = 0.76 + 0.24 * Math.sin(clock * 4.6);
+    const gx = skew * 0.48;
+    const halo = ctx.createRadialGradient(gx, -3.4, 0.5, gx, -3.4, 8.0);
+    halo.addColorStop(0, `rgba(184, 236, 255, ${(0.64 * pulse).toFixed(2)})`);
+    halo.addColorStop(0.55, `rgba(74, 166, 255, ${(0.24 * pulse).toFixed(2)})`);
+    halo.addColorStop(1, "rgba(56, 134, 240, 0)");
+    ctx.fillStyle = halo;
+    ctx.beginPath(); ctx.arc(gx, -3.4, 8.0, 0, Math.PI * 2); ctx.fill();
+
+    // Khung vương miện bạc đôi cánh đại bàng giang rộng 3 sắc độ
+    const dg = ctx.createLinearGradient(-8.4, -7.2, 8.4, 1.8);
+    dg.addColorStop(0, "#7C9EC4");
+    dg.addColorStop(0.28, "#F8FCFF");
+    dg.addColorStop(0.50, "#B8D4F0");
+    dg.addColorStop(0.75, "#F2F8FF");
+    dg.addColorStop(1, "#6C8DB4");
+    ctx.fillStyle = dg;
+    ctx.strokeStyle = "#162A4C";
+    ctx.lineWidth = 1.02;
+    ctx.beginPath();
+    ctx.moveTo(-8.0, 1.2);
+    ctx.bezierCurveTo(-7.2, -3.0, -4.6, -5.8, gx, -7.2);
+    ctx.bezierCurveTo(4.6, -5.8, 7.2, -3.0, 8.0, 1.2);
+    ctx.quadraticCurveTo(4.0, -0.6, gx, 0.4);
+    ctx.quadraticCurveTo(-4.0, -0.6, -8.0, 1.2);
+    ctx.closePath();
+    ctx.fill(); ctx.stroke();
+
+    // Nét khắc lông cánh đại bàng đối xứng 2 bên vương miện
+    ctx.strokeStyle = "rgba(44, 78, 128, 0.58)";
+    ctx.lineWidth = 0.6;
+    ctx.beginPath();
+    ctx.moveTo(-6.2, -0.4); ctx.quadraticCurveTo(-4.4, -2.8, -2.4, -3.6);
+    ctx.moveTo(-5.0, -0.1); ctx.quadraticCurveTo(-3.4, -1.8, -1.8, -2.2);
+    ctx.moveTo(6.2, -0.4); ctx.quadraticCurveTo(4.4, -2.8, 2.4, -3.6);
+    ctx.moveTo(5.0, -0.1); ctx.quadraticCurveTo(3.4, -1.8, 1.8, -2.2);
+    ctx.stroke();
+
+    // Viên đá Sapphire cắt giác đa diện trung tâm + vệt sáng trắng
+    const spG = ctx.createLinearGradient(gx - 2.0, -5.6, gx + 2.0, 0.0);
+    spG.addColorStop(0, "#D8F4FF");
+    spG.addColorStop(0.45, "#289EFF");
+    spG.addColorStop(1, "#0E3C8C");
+    ctx.fillStyle = spG;
+    ctx.strokeStyle = "#123268";
+    ctx.lineWidth = 0.72;
+    ctx.beginPath();
+    ctx.moveTo(gx, -5.6); ctx.lineTo(gx + 2.0, -2.7); ctx.lineTo(gx, 0.2); ctx.lineTo(gx - 2.0, -2.7);
+    ctx.closePath();
+    ctx.fill(); ctx.stroke();
+    ctx.strokeStyle = "rgba(255, 255, 255, 0.85)";
+    ctx.lineWidth = 0.55;
+    ctx.beginPath();
+    ctx.moveTo(gx - 0.9, -2.8); ctx.lineTo(gx, -4.5); ctx.lineTo(gx + 0.85, -2.8);
+    ctx.stroke();
+    ctx.restore();
+    return true;
+  }
+
+  if (role === "luna") {
+    // Mũ Đầu Sư Tử Quidditch Ultra 3D: 2 tầng bờm cam–nâu tỉa từng múi rực rỡ, tai tròn, mũi đỏ & miệng sư tử khẽ gầm!
+    ctx.save();
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+    const cx0 = skew * 0.35;
+    const roar = isDropped ? 0 : Math.pow(Math.max(0, Math.sin(clock * 2.4)), 6) * 0.85;
+
+    if (!isDropped) {
+      ctx.fillStyle = "rgba(26, 16, 10, 0.24)";
+      ctx.beginPath(); ctx.ellipse(0, 1.3, 7.6, 1.5, 0, 0, Math.PI * 2); ctx.fill();
+    }
+
+    // Lớp bờm ngoài đậm 14 múi bồng bềnh
+    const mOutG = ctx.createRadialGradient(cx0, -3.6, 2.0, cx0, -3.6, 7.6);
+    mOutG.addColorStop(0, "#E88424"); mOutG.addColorStop(0.65, "#BA5412"); mOutG.addColorStop(1, "#722C08");
+    ctx.fillStyle = mOutG;
+    ctx.strokeStyle = outlineCol;
+    ctx.lineWidth = 1.05;
+    ctx.beginPath();
+    for (let i = 0; i < 14; i++) {
+      const a = (Math.PI * 2 * i) / 14;
+      const r = i % 2 === 0 ? 7.3 : 5.2;
+      const px = cx0 + Math.cos(a) * r;
+      const py = -3.6 + Math.sin(a) * r * 0.84;
+      if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    }
+    ctx.closePath();
+    ctx.fill(); ctx.stroke();
+
+    // Lớp bờm trong sáng vàng-cam tạo độ dày 2 tầng
+    ctx.fillStyle = "#F5A638";
+    ctx.beginPath();
+    for (let i = 0; i < 14; i++) {
+      const a = (Math.PI * 2 * i) / 14 + Math.PI / 14;
+      const r = i % 2 === 0 ? 5.6 : 4.2;
+      const px = cx0 + Math.cos(a) * r;
+      const py = -3.6 + Math.sin(a) * r * 0.84;
+      if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    }
+    ctx.closePath();
+    ctx.fill();
+
+    // 2 tai sư tử tròn nhỏ + mặt sư tử vàng kem 3 sắc độ
+    [-3.1, 3.1].forEach((ex) => {
+      ctx.fillStyle = "#F8CE6C"; ctx.strokeStyle = outlineCol; ctx.lineWidth = 0.85;
+      ctx.beginPath(); ctx.arc(cx0 + ex, -6.2, 1.35, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    });
+    const fG = ctx.createRadialGradient(cx0 - 1.0, -4.4, 0.6, cx0, -3.4, 4.2);
+    fG.addColorStop(0, "#FFF4C4"); fG.addColorStop(0.6, "#F8CB64"); fG.addColorStop(1, "#C9902E");
+    ctx.fillStyle = fG;
+    ctx.strokeStyle = outlineCol;
+    ctx.lineWidth = 0.95;
+    ctx.beginPath(); ctx.arc(cx0, -3.5, 3.65, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+    // Mắt, mũi đỏ và miệng sư tử khẽ há gầm cổ vũ
+    ctx.fillStyle = "#261A12";
+    ctx.beginPath();
+    ctx.arc(cx0 - 1.25, -4.0, 0.62, 0, Math.PI * 2);
+    ctx.arc(cx0 + 1.25, -4.0, 0.62, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "#FFFFFF";
+    ctx.beginPath();
+    ctx.arc(cx0 - 1.4, -4.2, 0.22, 0, Math.PI * 2);
+    ctx.arc(cx0 + 1.1, -4.2, 0.22, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "#B82E26";
+    ctx.beginPath(); ctx.ellipse(cx0, -2.9, 0.85, 0.6, 0, 0, Math.PI * 2); ctx.fill();
+    if (roar > 0.15) {
+      ctx.fillStyle = "#8C1C22";
+      ctx.beginPath(); ctx.ellipse(cx0, -1.7, 1.15, 0.55 + roar * 0.75, 0, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.restore();
+    return true;
+  }
+
+  if (role === "cho") {
+    // Nơ lụa xanh sapphire Ravenclaw 2 tầng 3D viền chỉ đồng cổ + 2 đuôi lụa mềm bay nhẹ!
+    ctx.save();
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+    const sw = isDropped ? 0 : Math.sin(clock * 3.8) * 0.55;
+
+    // 2 đuôi nơ lụa mềm viền đồng
+    ctx.fillStyle = "#163B7A";
+    ctx.strokeStyle = outlineCol;
+    ctx.lineWidth = 0.9;
+    ctx.beginPath();
+    ctx.moveTo(-1.0, 0.2); ctx.quadraticCurveTo(-3.4, 2.2, -5.0 + sw * 0.5, 3.8); ctx.lineTo(-3.0 + sw * 0.5, 4.0); ctx.lineTo(-0.4, 0.8);
+    ctx.moveTo(1.0, 0.2); ctx.quadraticCurveTo(3.4, 2.2, 5.0 + sw * 0.5, 3.8); ctx.lineTo(3.0 + sw * 0.5, 4.0); ctx.lineTo(0.4, 0.8);
+    ctx.closePath();
+    ctx.fill(); ctx.stroke();
+
+    // 2 cánh nơ lụa ánh xanh sapphire 3 sắc độ
+    const cg = ctx.createLinearGradient(-7.0, -4.4, 7.0, 2.4);
+    cg.addColorStop(0, "#4C8CE6");
+    cg.addColorStop(0.45, "#1E4D98");
+    cg.addColorStop(1, "#0E295A");
+    ctx.fillStyle = cg;
+    ctx.strokeStyle = outlineCol;
+    ctx.lineWidth = 1.05;
+    ctx.beginPath();
+    ctx.moveTo(0, -0.7); ctx.bezierCurveTo(-4.4, -5.2, -7.8, -3.2, -7.0, -0.1); ctx.bezierCurveTo(-6.2, 2.6, -3.2, 2.2, 0, 0.35);
+    ctx.moveTo(0, -0.7); ctx.bezierCurveTo(4.4, -5.2, 7.8, -3.2, 7.0, -0.1); ctx.bezierCurveTo(6.2, 2.6, 3.2, 2.2, 0, 0.35);
+    ctx.fill(); ctx.stroke();
+
+    // Viền chỉ đồng mảnh dọc cánh nơ + nút thắt đồng cổ
+    ctx.strokeStyle = "#ECC070";
+    ctx.lineWidth = 0.65;
+    ctx.beginPath();
+    ctx.moveTo(-2.0, -2.0); ctx.quadraticCurveTo(-4.6, -2.8, -5.6, -1.0);
+    ctx.moveTo(2.0, -2.0); ctx.quadraticCurveTo(4.6, -2.8, 5.6, -1.0);
+    ctx.stroke();
+
+    ctx.fillStyle = "#E6B462";
+    ctx.strokeStyle = "#5C3C12";
+    ctx.lineWidth = 0.78;
+    ctx.beginPath(); ctx.roundRect(-1.5, -1.35, 3.0, 2.5, 0.85); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#FFF4CE";
+    ctx.beginPath(); ctx.arc(-0.4, -0.5, 0.48, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+    return true;
+  }
+
+  if (role === "trelawney") {
+    // Khăn quấn đầu Tiên tri (Turban) xếp nếp 3 tầng tím–đồng cổ + viên Thạch Anh Tím cắt giác & lông chim công mini!
+    ctx.save();
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+    if (!isDropped) {
+      ctx.fillStyle = "rgba(20, 12, 32, 0.26)";
+      ctx.beginPath(); ctx.ellipse(0, 1.3, 7.8, 1.55, 0, 0, Math.PI * 2); ctx.fill();
+    }
+
+    // Lông chim công nhỏ cài chéo góc trên phải turban
+    const pSide = bend >= 0 ? 1 : -1;
+    ctx.save();
+    ctx.translate(pSide * 3.8, -4.4);
+    ctx.rotate(pSide * (0.36 + Math.sin(clock * 3.4) * 0.05));
+    ctx.fillStyle = "#2A8C7A";
+    ctx.strokeStyle = "#163E38";
+    ctx.lineWidth = 0.65;
+    ctx.beginPath(); ctx.ellipse(0, -2.6, 1.65, 3.2, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#3E62C4";
+    ctx.beginPath(); ctx.ellipse(0, -3.2, 0.9, 1.35, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#FFE47A";
+    ctx.beginPath(); ctx.arc(0, -3.4, 0.45, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+
+    // Thân turban xếp nếp 3 tầng tím mận
+    const tg = ctx.createLinearGradient(-7.2, -6.2, 7.2, 1.8);
+    tg.addColorStop(0, "#8662AB");
+    tg.addColorStop(0.50, "#52386E");
+    tg.addColorStop(1, "#2A1B3B");
+    ctx.fillStyle = tg;
+    ctx.strokeStyle = outlineCol;
+    ctx.lineWidth = 1.15;
+    ctx.beginPath();
+    ctx.ellipse(0, -1.7, 7.2, 4.0, 0, 0, Math.PI * 2);
+    ctx.fill(); ctx.stroke();
+
+    // 3 dải vải chéo xếp nếp + chỉ thêu đồng cổ
+    ctx.strokeStyle = "rgba(26, 12, 40, 0.45)";
+    ctx.lineWidth = 0.95;
+    ctx.beginPath();
+    ctx.moveTo(-6.2, -0.4); ctx.quadraticCurveTo(0, -4.4, 5.8, -0.8);
+    ctx.moveTo(-5.8, -2.8); ctx.quadraticCurveTo(0, 0.4, 5.8, -2.8);
+    ctx.stroke();
+    ctx.strokeStyle = "#ECC06E";
+    ctx.lineWidth = 0.72;
+    ctx.beginPath();
+    ctx.moveTo(-5.8, -0.8); ctx.quadraticCurveTo(0, -4.0, 5.4, -1.2);
+    ctx.stroke();
+
+    // Ghim đá Thạch Anh Tím (Amethyst) viền vàng ở chính tâm
+    const gx = skew * 0.35;
+    ctx.fillStyle = "#B890FF";
+    ctx.strokeStyle = "#F4CC68";
+    ctx.lineWidth = 0.85;
+    ctx.beginPath(); ctx.ellipse(gx, -1.9, 1.45, 1.85, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#FFFFFF";
+    ctx.beginPath(); ctx.arc(gx - 0.45, -2.4, 0.45, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+    return true;
+  }
+
+  if (role === "flitwick") {
+    _drawWizardPointedHat3D(ctx, {
+      outlineCol,
+      fillTop: "#325EA8",
+      fillMid: "#19366E",
+      fillShade: "#0B1B3B",
+      brimUnder: "#071126",
+      bandCol: "#C89444",
+      bandHi: "#F6CE7E",
+      buckleCol: "#F6CE7E",
+      buckleHi: "#FFF6D4",
+      gemCol: "#5CC2FF",
+      starCol: "#FFF4CC",
+      skew,
+      bend,
+      clock,
+      isDropped,
+    });
+    return true;
+  }
+
+  return false;
+}
+
+// -------------------------------------------------------------------------
+// 4C. RAVENCLAW FACE FRAMING (TÓC ÔM KHÍT ĐẦU–MÁ, 0 VÂY CHĨA NGANG!)
+// -------------------------------------------------------------------------
+function _drawRavenclawFaceFraming(ctx, role, rx, ry, outlineCol, clock, rig) {
+  const faceDir = rig && typeof rig.faceDir === "number" ? rig.faceDir : 0;
+  const faceShift = rig && typeof rig.faceShift === "number" ? rig.faceShift : faceDir * 3.4;
+  const vx = rig && typeof rig.vx === "number" ? rig.vx : 0;
+  const inertia = Math.max(-1.4, Math.min(1.4, -vx * 0.0045));
+
+  ctx.save();
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
+
+  if (role === "helena" || role === "cho" || role === "luna") {
+    // Tóc dài ôm khít đường cong đầu -> rìa má -> vai (Helena hồn ma xuyên sáng, Cho đen bóng, Luna vàng bạch kim gợn nhẹ)
+    const isHelena = role === "helena";
+    const isLuna = role === "luna";
+    const sw = Math.sin(clock * 3.3) * 0.34 + inertia * 0.52;
+    [-1, 1].forEach((side) => {
+      const sSc = Math.max(0.60, Math.min(1.18, 1 - side * faceDir * 0.30));
+      const topX = side * (rx * 0.72) + faceShift * 0.36;
+      const midX = side * (rx * 0.93) + faceShift * 0.26;
+      const botX = side * (rx * 0.85) + faceShift * 0.20 + sw * 0.5;
+
+      const hG = ctx.createLinearGradient(topX, -ry * 1.52, botX, -ry * 0.35);
+      if (isHelena) {
+        hG.addColorStop(0, "rgba(232, 248, 255, 0.80)");
+        hG.addColorStop(0.55, "rgba(176, 224, 255, 0.64)");
+        hG.addColorStop(1, "rgba(116, 178, 232, 0.42)");
+      } else if (isLuna) {
+        hG.addColorStop(0, "#FFF9D8");
+        hG.addColorStop(0.55, "#F2DE9C");
+        hG.addColorStop(1, "#C8AE68");
+      } else {
+        // Cho Chang: tóc đen ánh xanh đêm
+        hG.addColorStop(0, "#2E3548");
+        hG.addColorStop(0.50, "#171B26");
+        hG.addColorStop(1, "#0B0D14");
+      }
+      ctx.fillStyle = hG;
+      ctx.strokeStyle = isHelena ? "rgba(146, 206, 248, 0.85)" : isLuna ? "#8A723A" : "#0A0C12";
+      ctx.lineWidth = 0.78;
+      ctx.beginPath();
+      ctx.moveTo(topX, -ry * 1.48);
+      if (isHelena || isLuna) {
+        ctx.bezierCurveTo(
+          midX + side * (2.0 * sSc), -ry * 1.20,
+          midX + side * (0.9 * sSc), -ry * 0.90,
+          midX + side * (2.0 * sSc) + sw * 0.4, -ry * 0.64
+        );
+        ctx.quadraticCurveTo(midX + side * (1.2 * sSc) + sw, -ry * 0.40, botX - side * (0.4 * sSc), -ry * 0.34);
+        ctx.bezierCurveTo(midX - side * (0.6 * sSc), -ry * 0.66, midX - side * (0.9 * sSc), -ry * 0.96, topX - side * (1.1 * sSc), -ry * 1.34);
+      } else {
+        ctx.bezierCurveTo(midX + side * (1.6 * sSc), -ry * 1.16, midX + side * (1.4 * sSc), -ry * 0.76, botX + side * (0.8 * sSc), -ry * 0.36);
+        ctx.quadraticCurveTo(botX - side * (0.8 * sSc), -ry * 0.42, midX - side * (0.6 * sSc), -ry * 0.84);
+        ctx.quadraticCurveTo(midX - side * (0.8 * sSc), -ry * 1.20, topX - side * (1.1 * sSc), -ry * 1.36);
+      }
+      ctx.closePath();
+      ctx.fill(); ctx.stroke();
+
+      ctx.strokeStyle = isHelena ? "#FFFFFF" : isLuna ? "#FFFFFF" : "rgba(132, 162, 224, 0.48)";
+      ctx.lineWidth = 0.55;
+      ctx.beginPath();
+      ctx.moveTo(topX + side * 0.25, -ry * 1.36);
+      ctx.quadraticCurveTo(midX + side * (0.8 * sSc), -ry * 0.94, botX + side * (0.2 * sSc), -ry * 0.50);
+      ctx.stroke();
+    });
+    ctx.restore();
+    return true;
+  }
+
+  if (role === "lockhart") {
+    // Mái tóc vàng gợn sóng chải bồng 5 tép kiểu ngôi sao tự luyến ôm sát vòm trán + lóe sao chói lòa theo clock!
+    const cx0 = faceShift * 0.72;
+    const topY = -ry * 1.84;
+    const sw = Math.sin(clock * 3.4) * 0.28 + inertia * 0.45;
+    const lG = ctx.createLinearGradient(cx0 - 5.8, topY - 3.8, cx0 + 5.8, topY + 2.2);
+    lG.addColorStop(0, "#FFF6B8");
+    lG.addColorStop(0.45, "#F2C652");
+    lG.addColorStop(1, "#AE7A1E");
+    ctx.fillStyle = lG;
+    ctx.strokeStyle = "#5C3E0E";
+    ctx.lineWidth = 0.85;
+    ctx.beginPath();
+    ctx.moveTo(cx0 - 5.6, topY + 1.4);
+    ctx.bezierCurveTo(cx0 - 5.0, topY - 2.6, cx0 - 1.4, topY - 4.2, cx0 + 1.2 + sw * 0.4, topY - 3.4);
+    ctx.bezierCurveTo(cx0 + 3.8, topY - 4.0, cx0 + 5.8, topY - 1.6, cx0 + 5.4, topY + 1.5);
+    ctx.quadraticCurveTo(cx0 + 2.4, topY + 0.3, cx0 + 0.4, topY + 1.8);
+    ctx.quadraticCurveTo(cx0 - 2.2, topY + 0.4, cx0 - 5.6, topY + 1.4);
+    ctx.closePath();
+    ctx.fill(); ctx.stroke();
+
+    // 2 đường sóng tóc ánh vàng trắng mượt + sao lóe tự luyến trên lọn tóc!
+    ctx.strokeStyle = "#FFFCE2";
+    ctx.lineWidth = 0.65;
+    ctx.beginPath();
+    ctx.moveTo(cx0 - 3.4, topY - 0.8); ctx.quadraticCurveTo(cx0 - 0.4, topY - 2.6, cx0 + 2.8, topY - 1.2);
+    ctx.moveTo(cx0 - 2.2, topY + 0.1); ctx.quadraticCurveTo(cx0 + 0.6, topY - 1.1, cx0 + 3.6, topY + 0.1);
+    ctx.stroke();
+
+    const gl = Math.pow(Math.max(0, Math.sin(clock * 2.2)), 10);
+    if (gl > 0.12) {
+      const gx = cx0 + 2.4;
+      const gy = topY - 2.2;
+      const sr = 2.6 * gl + 0.5;
+      ctx.fillStyle = "#FFFFFF";
+      ctx.beginPath();
+      ctx.moveTo(gx, gy - sr); ctx.quadraticCurveTo(gx, gy, gx + sr, gy);
+      ctx.quadraticCurveTo(gx, gy, gx, gy + sr); ctx.quadraticCurveTo(gx, gy, gx - sr, gy);
+      ctx.closePath(); ctx.fill();
+    }
+    ctx.restore();
+    return true;
+  }
+
+  if (role === "trelawney") {
+    // Khăn choàng ren tím-đồng cổ + lọn tóc xoăn rối ôm sát rìa má
+    const sw = Math.sin(clock * 3.0) * 0.3 + inertia * 0.45;
+    [-1, 1].forEach((side) => {
+      const sSc = Math.max(0.60, Math.min(1.20, 1 - side * faceDir * 0.28));
+      const bx = side * (rx * 0.86) + faceShift * 0.28;
+      // Lọn tóc rối bên trong
+      ctx.fillStyle = "#4A362A";
+      ctx.beginPath();
+      ctx.ellipse(bx + side * (0.6 * sSc), -ry * 0.96, 1.45 * sSc, 2.5, side * 0.12, 0, Math.PI * 2);
+      ctx.fill();
+      // Dải khăn choàng ren tím thêu chỉ vàng rủ ôm má
+      ctx.fillStyle = "#5B3E74";
+      ctx.strokeStyle = "#E4B866";
+      ctx.lineWidth = 0.72;
+      ctx.beginPath();
+      ctx.moveTo(bx + side * (0.2 * sSc), -ry * 1.22);
+      ctx.quadraticCurveTo(bx + side * (2.4 * sSc), -ry * 0.84, bx + side * (1.2 * sSc) + sw * 0.5, -ry * 0.42);
+      ctx.lineTo(bx - side * (0.8 * sSc), -ry * 0.54);
+      ctx.closePath();
+      ctx.fill(); ctx.stroke();
+    });
+    ctx.restore();
+    return true;
+  }
+
+  if (role === "flitwick") {
+    // 2 chỏm tóc mai bạc nhỏ gọn 2 bên thái dương
+    [-1, 1].forEach((side) => {
+      const sSc = Math.max(0.65, Math.min(1.15, 1 - side * faceDir * 0.25));
+      const bx = side * (rx * 0.86) + faceShift * 0.26;
+      ctx.fillStyle = "#E4ECF5";
+      ctx.strokeStyle = "#6E8098";
+      ctx.lineWidth = 0.68;
+      ctx.beginPath();
+      ctx.ellipse(bx + side * (0.5 * sSc), -ry * 1.12, 1.3 * sSc, 2.1, side * 0.15, 0, Math.PI * 2);
+      ctx.fill(); ctx.stroke();
+    });
+    ctx.restore();
+    return true;
+  }
+
+  ctx.restore();
+  return false;
+}
+
+// -------------------------------------------------------------------------
+// 4D. RAVENCLAW FACE GEAR (Spectrespecs 3D Luna · Kính cận siêu dày Trelawney · Diadem ma Helena)
+// -------------------------------------------------------------------------
+function _drawRavenclawFaceGear(ctx, role, pal, clock, faceDir, lookY) {
+  const ox = Math.max(-0.65, Math.min(0.65, faceDir * 0.42));
+  const oy = Math.max(-0.65, Math.min(0.65, lookY * 0.28));
+
+  if (role === "luna") {
+    // Kính Spectrespecs 3D cánh bướm 2 màu Xanh–Hồng phản quang + Đôi bông tai củ cải đỏ đung đưa có lá xanh!
+    const bob = Math.sin(clock * 4.5) * 0.5;
+    ctx.save();
+    ctx.translate(ox, oy);
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+
+    // Gọng cánh bướm hồng rực ngoài 2 tròng kính
+    [-1, 1].forEach((side) => {
+      const ex = side * 5.8;
+      const tint = side < 0 ? "rgba(56, 214, 255, 0.42)" : "rgba(255, 86, 148, 0.42)";
+      // Cánh bướm ngoài gọng
+      ctx.fillStyle = "#F04A92";
+      ctx.strokeStyle = "#5C1438";
+      ctx.lineWidth = 0.72;
+      ctx.beginPath();
+      ctx.moveTo(ex + side * 2.8, -1.6);
+      ctx.quadraticCurveTo(ex + side * 5.4, -3.4, ex + side * 4.8, -0.4);
+      ctx.quadraticCurveTo(ex + side * 4.2, 1.6, ex + side * 2.6, 1.2);
+      ctx.closePath();
+      ctx.fill(); ctx.stroke();
+
+      // Tròng kính màu + vệt phản quang chéo sáng
+      ctx.fillStyle = tint;
+      ctx.strokeStyle = "#EE4E96";
+      ctx.lineWidth = 1.45;
+      ctx.beginPath(); ctx.arc(ex, -0.15, 3.65, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.82)";
+      ctx.lineWidth = 0.78;
+      ctx.beginPath(); ctx.moveTo(ex - 2.0, -1.6); ctx.lineTo(ex - 0.7, -2.7); ctx.stroke();
+    });
+
+    // Cầu kính hồng
+    ctx.strokeStyle = "#EE4E96";
+    ctx.lineWidth = 1.3;
+    ctx.beginPath(); ctx.moveTo(-2.15, -0.2); ctx.quadraticCurveTo(0, -1.1, 2.15, -0.2); ctx.stroke();
+
+    // Đôi bông tai củ cải đỏ 3D có chỏm lá xanh & đốm sáng trắng đung đưa ngược nhịp
+    [-11.4, 11.4].forEach((rx0, idx) => {
+      const sy = 2.4 + (idx === 0 ? bob : -bob);
+      ctx.fillStyle = "#56C852";
+      ctx.strokeStyle = "#1E5820";
+      ctx.lineWidth = 0.5;
+      ctx.beginPath();
+      ctx.ellipse(rx0 - 0.7, sy - 1.8, 0.9, 0.55, -0.5, 0, Math.PI * 2);
+      ctx.ellipse(rx0 + 0.7, sy - 1.8, 0.9, 0.55, 0.5, 0, Math.PI * 2);
+      ctx.fill(); ctx.stroke();
+      const rg = ctx.createRadialGradient(rx0 - 0.4, sy - 0.2, 0.3, rx0, sy + 0.5, 2.2);
+      rg.addColorStop(0, "#FF8A92"); rg.addColorStop(0.55, "#E23846"); rg.addColorStop(1, "#8A141E");
+      ctx.fillStyle = rg;
+      ctx.strokeStyle = "#3A1016";
+      ctx.lineWidth = 0.65;
+      ctx.beginPath();
+      ctx.moveTo(rx0 - 1.45, sy - 0.8);
+      ctx.quadraticCurveTo(rx0, sy + 2.7, rx0 + 1.45, sy - 0.8);
+      ctx.closePath();
+      ctx.fill(); ctx.stroke();
+    });
+    ctx.restore();
+    return true;
+  }
+
+  if (role === "trelawney") {
+    // Cặp kính cận siêu dày gọng đồi mồi 3D + 2 vòng xoáy đồng tâm phóng đại mắt!
+    ctx.save();
+    ctx.translate(ox, oy);
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+    [-5.7, 5.7].forEach((ex) => {
+      const lg = ctx.createRadialGradient(ex - 1.2, -1.2, 0.5, ex, -0.15, 4.0);
+      lg.addColorStop(0, "rgba(232, 242, 255, 0.38)");
+      lg.addColorStop(1, "rgba(156, 178, 224, 0.14)");
+      ctx.fillStyle = lg;
+      ctx.strokeStyle = "#52351C";
+      ctx.lineWidth = 1.75;
+      ctx.beginPath(); ctx.arc(ex, -0.15, 3.9, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      // Vòng kính cận đồng tâm bên trong + phản quang kính cong
+      ctx.strokeStyle = "rgba(218, 232, 255, 0.46)";
+      ctx.lineWidth = 0.62;
+      ctx.beginPath(); ctx.arc(ex, -0.15, 2.75, 0, Math.PI * 2); ctx.stroke();
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.82)";
+      ctx.lineWidth = 0.82;
+      ctx.beginPath(); ctx.arc(ex, -0.15, 2.9, Math.PI * 1.06, Math.PI * 1.48); ctx.stroke();
+    });
+    ctx.strokeStyle = "#52351C";
+    ctx.lineWidth = 1.35;
+    ctx.beginPath(); ctx.moveTo(-1.8, -0.2); ctx.quadraticCurveTo(0, -0.95, 1.8, -0.2); ctx.stroke();
+    ctx.restore();
+    return true;
+  }
+
+  if (role === "helena") {
+    // Bóng Vương miện Diadem hồn ma xanh bạc lơ lửng phía trên trán kèm hào quang sao mảnh
+    const gP = 0.62 + 0.38 * Math.sin(clock * 3.2);
+    const fy = -5.7 + Math.sin(clock * 2.5) * 0.35;
+    ctx.save();
+    ctx.translate(ox * 0.6, fy);
+    ctx.strokeStyle = `rgba(218, 246, 255, ${(0.84 * gP).toFixed(2)})`;
+    ctx.lineWidth = 1.1;
+    ctx.beginPath();
+    ctx.moveTo(-5.2, 0.7); ctx.quadraticCurveTo(-2.4, -1.6, 0, -2.2); ctx.quadraticCurveTo(2.4, -1.6, 5.2, 0.7);
+    ctx.stroke();
+    ctx.fillStyle = `rgba(248, 254, 255, ${(0.95 * gP).toFixed(2)})`;
+    ctx.beginPath(); ctx.moveTo(0, -2.5); ctx.lineTo(1.1, -0.8); ctx.lineTo(0, 0.6); ctx.lineTo(-1.1, -0.8); ctx.closePath(); ctx.fill();
+    ctx.restore();
+    return true;
+  }
+
+  return false;
+}
+
+// -------------------------------------------------------------------------
+// 4E. RAVENCLAW WEAPONS & MULTI-LAYER VFX (Đủ 7 vai Ultra!)
+// -------------------------------------------------------------------------
+function _drawRavenclawWeapon(ctx, role, opts) {
+  const { clock = 0, alert = false, outlineCol = "#24252C", st, wp } = opts;
+
+  if (role === "flitwick") {
+    // Đũa chỉ huy hợp xướng thanh mảnh có chuôi đồng chạm khắc + Nốt nhạc ♪ ♫ bay lên theo nhịp!
+    ctx.strokeStyle = "#161B26";
+    ctx.lineWidth = 2.55;
+    ctx.beginPath(); ctx.moveTo(0, 3.0); ctx.lineTo(0, -13.8); ctx.stroke();
+    ctx.strokeStyle = "#6C462A";
+    ctx.lineWidth = 1.4;
+    ctx.stroke();
+    // Tay cầm chạm đồng & đầu đũa bọc bạc
+    ctx.strokeStyle = "#E8B666";
+    ctx.lineWidth = 1.9;
+    ctx.beginPath(); ctx.moveTo(0, 2.8); ctx.lineTo(0, -1.2); ctx.stroke();
+    ctx.strokeStyle = "#F0F8FF";
+    ctx.lineWidth = 1.3;
+    ctx.beginPath(); ctx.moveTo(0, -12.0); ctx.lineTo(0, -13.8); ctx.stroke();
+
+    _drawWizardMagicVfx(ctx, 0, -14.4, st.glowRgb || "166, 220, 255", clock, {
+      scale: alert ? 0.98 : 0.78,
+      alert: true,
+      style: "music",
+    });
+    return true;
+  }
+
+  if (role === "lockhart") {
+    // Đũa phép chuôi mạ vàng bóng lộn của Lockhart bắn vòng lóe sáng Obliviate chói lòa!
+    ctx.strokeStyle = "#2E1E0A";
+    ctx.lineWidth = 2.85;
+    ctx.beginPath(); ctx.moveTo(0, 3.0); ctx.lineTo(0, -13.6); ctx.stroke();
+    ctx.strokeStyle = "#A46B2E";
+    ctx.lineWidth = 1.6;
+    ctx.stroke();
+    // Tay cầm mạ vàng rực rỡ
+    ctx.strokeStyle = "#FFE27A";
+    ctx.lineWidth = 2.05;
+    ctx.beginPath(); ctx.moveTo(0, 2.6); ctx.lineTo(0, -2.2); ctx.stroke();
+
+    _drawWizardMagicVfx(ctx, 0, -14.2, "255, 238, 146", clock, {
+      scale: alert ? 1.12 : 0.92,
+      alert: true,
+      style: "phoenix",
+    });
+    return true;
+  }
+
+  if (role === "luna" || role === "ravenclawScholar" || role === "cho" || role === "helena" || role === "trelawney") {
+    const isHelena = role === "helena";
+    const isTrelawney = role === "trelawney";
+    const isCho = role === "cho";
+    const isLuna = role === "luna";
+    const wandLen = 13.6;
+
+    ctx.strokeStyle = isHelena ? "rgba(154, 212, 248, 0.85)" : outlineCol;
+    ctx.lineWidth = isHelena ? 2.4 : 2.8;
+    ctx.beginPath(); ctx.moveTo(0, 3.0); ctx.lineTo(0, -wandLen); ctx.stroke();
+
+    ctx.strokeStyle = isHelena ? "#E6F8FF" : isLuna ? "#9C6B42" : isCho ? "#5A3828" : "#4A3022";
+    ctx.lineWidth = 1.55;
+    ctx.stroke();
+    ctx.strokeStyle = isHelena ? "#FFFFFF" : "#C89866";
+    ctx.lineWidth = 0.55;
+    ctx.beginPath(); ctx.moveTo(-0.35, 2.2); ctx.lineTo(-0.35, -wandLen + 1.0); ctx.stroke();
+
+    // Khớp chạm đồng cổ ở tay cầm
+    ctx.strokeStyle = isHelena ? "#FFFFFF" : "#E4B262";
+    ctx.lineWidth = 0.8;
+    ctx.beginPath(); ctx.moveTo(-0.9, -0.5); ctx.lineTo(0.9, -0.5); ctx.moveTo(-0.85, -2.2); ctx.lineTo(0.85, -2.2); ctx.stroke();
+
+    const tipY = -wandLen - 0.8;
+    const vfxStyle = isTrelawney ? "smoke" : "spell";
+    _drawWizardMagicVfx(ctx, 0, tipY, st.glowRgb || wp.magicRgb, clock, {
+      scale: alert ? 1.02 : 0.82,
+      alert: alert || isHelena,
+      style: vfxStyle,
+    });
+
+    // Cho Chang: Dải lụa ánh bạc Thần Hộ Mệnh Thiên Nga uốn quanh đầu đũa
+    if (isCho) {
+      const sw = clock * 3.0;
+      ctx.strokeStyle = "rgba(232, 248, 255, 0.82)";
+      ctx.lineWidth = 0.85;
+      ctx.beginPath();
+      ctx.moveTo(0, tipY);
+      ctx.bezierCurveTo(Math.cos(sw) * 4.5, tipY - 2.6, Math.sin(sw) * 4.5, tipY - 5.2, Math.cos(sw + 1.4) * 3.2, tipY - 6.8);
+      ctx.stroke();
+    } else if (isLuna) {
+      // Luna: 2 hạt Wrackspurt hồng–xanh bay lơ lửng tinh nghịch quanh đầu đũa
+      const ang = clock * 2.4;
+      ctx.fillStyle = "rgba(255, 118, 178, 0.88)";
+      ctx.beginPath(); ctx.arc(Math.cos(ang) * 4.6, tipY + Math.sin(ang) * 2.6, 0.9, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "rgba(88, 224, 255, 0.88)";
+      ctx.beginPath(); ctx.arc(-Math.cos(ang) * 4.2, tipY - Math.sin(ang) * 2.4, 0.85, 0, Math.PI * 2); ctx.fill();
+    }
+    return true;
+  }
+
+  return false;
+}
+
+// =========================================================================
+// ĐỢT 5 — ĐỒ HỌA ULTRA 2.5D: TRỌN BỘ 6 VAI NHÀ HUFFLEPUFF + BỘ DISPATCHER 28 VAI
+// (Newt · Cedric · Niffler · Sprout · Fat Friar · Tonks)
+// - Va-li Newt hé ánh vàng sinh vật huyền bí, Trứng Vàng Tam Pháp Thuật Cedric khắc rãnh sáng
+// - Niffler mỏ vịt 3D & Galleon cắt sao, Sprout bịt tai lông dày + mầm Mandrake 3 lá
+// - Fat Friar hồn ma ánh vàng ấm, Tonks tóc gai 5 tép chuyển sắc tím ↔ đỏ mượt theo clock
+// - 0 shadowBlur · 0 Math.random() trong hàm vẽ (chỉ 1 lần duy nhất ở stepNoriGearDrop)
+// =========================================================================
+
+// -------------------------------------------------------------------------
+// 5A. HUFFLEPUFF BACK PROPS (Va-li Newt · Trứng Vàng Cedric · Sương vàng Fat Friar)
+// -------------------------------------------------------------------------
+function _drawHufflepuffBackProp(ctx, role, rx, ry, outlineCol, clock, runDir, backShiftX, moveMix, gait, onTopBack, rig) {
+  const stepBob = Math.sin(gait) * 0.55 * moveMix;
+  const s = onTopBack ? 1 : -runDir;
+  const trailDir = -runDir;
+  const sway = Math.sin(clock * 4.2) * 0.045;
+
+  if (role === "newt") {
+    // Va-li da cổ Newt Scamander Ultra 3D: bo góc đồng, 2 đai da cài khóa, nắp hé tia sáng vàng sinh vật huyền bí + hạt sáng bay!
+    const lidPulse = 0.68 + 0.32 * Math.sin(clock * 4.2);
+    ctx.save();
+    ctx.translate(onTopBack ? 0 : s * rx * 0.68 + backShiftX * 0.5, -ry * (onTopBack ? 0.80 : 0.74) + stepBob);
+    ctx.rotate(onTopBack ? 0 : s * 0.16);
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+
+    // Quầng sáng vàng ấm hắt ra quanh khe nắp va-li
+    const halo = ctx.createRadialGradient(0, -1.8, 0.8, 0, -1.8, 9.2);
+    halo.addColorStop(0, `rgba(255, 236, 134, ${(0.52 * lidPulse).toFixed(2)})`);
+    halo.addColorStop(1, "rgba(255, 198, 62, 0)");
+    ctx.fillStyle = halo;
+    ctx.beginPath(); ctx.arc(0, -1.8, 9.2, 0, Math.PI * 2); ctx.fill();
+
+    // Tay xách da trên đỉnh va-li
+    ctx.strokeStyle = "#4A2610";
+    ctx.lineWidth = 1.45;
+    ctx.beginPath();
+    ctx.moveTo(-2.4, -4.4); ctx.quadraticCurveTo(0, -6.8, 2.4, -4.4);
+    ctx.stroke();
+
+    // Thân va-li da nâu 3 sắc độ + 4 ốp góc đồng cổ
+    const cg = ctx.createLinearGradient(-7.0, -4.6, 7.0, 4.8);
+    cg.addColorStop(0, "#B4703E");
+    cg.addColorStop(0.50, "#7C4520");
+    cg.addColorStop(1, "#44220D");
+    ctx.fillStyle = cg;
+    ctx.strokeStyle = outlineCol;
+    ctx.lineWidth = 1.05;
+    ctx.beginPath(); ctx.roundRect(-6.8, -4.5, 13.6, 9.2, 1.8); ctx.fill(); ctx.stroke();
+
+    // 4 ốp góc đồng chạm sáng
+    ctx.fillStyle = "#E8B638";
+    [[-6.7, -4.4], [5.1, -4.4], [-6.7, 3.1], [5.1, 3.1]].forEach(([cx0, cy0]) => {
+      ctx.fillRect(cx0, cy0, 1.6, 1.5);
+    });
+
+    // Khe nắp hé sáng rực vàng phép thuật
+    ctx.strokeStyle = `rgba(255, 250, 196, ${(0.94 * lidPulse).toFixed(2)})`;
+    ctx.lineWidth = 1.35;
+    ctx.beginPath(); ctx.moveTo(-6.0, -1.6); ctx.lineTo(6.0, -1.6); ctx.stroke();
+
+    // 2 đai da sẫm & khóa đồng cài sáng
+    ctx.fillStyle = "#4C2812";
+    ctx.fillRect(-4.1, -4.4, 1.5, 9.0);
+    ctx.fillRect(2.6, -4.4, 1.5, 9.0);
+    ctx.fillStyle = "#FFE684";
+    ctx.strokeStyle = "#724C0E";
+    ctx.lineWidth = 0.5;
+    ctx.fillRect(-4.3, -2.3, 1.9, 1.4); ctx.strokeRect(-4.3, -2.3, 1.9, 1.4);
+    ctx.fillRect(2.4, -2.3, 1.9, 1.4); ctx.strokeRect(2.4, -2.3, 1.9, 1.4);
+
+    // 2 hạt ánh sáng sinh vật nhỏ bay ra từ khe va-li
+    for (let k = 0; k < 2; k++) {
+      const mp = ((clock * 1.1) + k * 0.5) % 1;
+      const al = Math.sin(mp * Math.PI);
+      if (al > 0.1) {
+        ctx.fillStyle = `rgba(255, 248, 184, ${al.toFixed(2)})`;
+        ctx.beginPath(); ctx.arc((k === 0 ? -2.2 : 2.4) + Math.sin(clock * 4 + k) * 1.4, -2.4 - mp * 5.2, 0.78, 0, Math.PI * 2); ctx.fill();
+      }
+    }
+    ctx.restore();
+    return true;
+  }
+
+  if (role === "cedric") {
+    // Quả Trứng Vàng Tam Pháp Thuật Ultra 3D: vỏ vàng kim 3 sắc độ, đường khía cánh hoa mở hé + ánh sáng vàng tỏa qua rãnh!
+    const glow = 0.72 + 0.28 * Math.sin(clock * 4.6);
     ctx.save();
     ctx.translate(onTopBack ? 0 : s * rx * 0.72 + backShiftX * 0.5, -ry * 0.88 + stepBob);
     ctx.rotate(onTopBack ? 0 : s * 0.22 + sway);
-    const halo = ctx.createRadialGradient(0, 0, 1, 0, 0, 8.2);
-    halo.addColorStop(0, `rgba(255, 238, 146, ${(0.55 * glow).toFixed(2)})`);
-    halo.addColorStop(1, "rgba(255, 204, 72, 0)");
-    ctx.fillStyle = halo;
-    ctx.beginPath(); ctx.arc(0, 0, 8.2, 0, Math.PI * 2); ctx.fill();
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
 
-    const eg = ctx.createRadialGradient(-1.6, -2.5, 0.5, 0, 0, 6.2);
-    eg.addColorStop(0, "#FFFCE0"); eg.addColorStop(0.5, "#F2BE36"); eg.addColorStop(1, "#8A5E0A");
+    const halo = ctx.createRadialGradient(0, 0, 1.0, 0, 0, 8.8);
+    halo.addColorStop(0, `rgba(255, 248, 178, ${(0.58 * glow).toFixed(2)})`);
+    halo.addColorStop(0.55, `rgba(248, 198, 56, ${(0.22 * glow).toFixed(2)})`);
+    halo.addColorStop(1, "rgba(240, 180, 32, 0)");
+    ctx.fillStyle = halo;
+    ctx.beginPath(); ctx.arc(0, 0, 8.8, 0, Math.PI * 2); ctx.fill();
+
+    // Thân Trứng Vàng hình bầu dục nhọn đỉnh 3 sắc độ kim loại
+    const eg = ctx.createRadialGradient(-1.7, -2.5, 0.5, 0, 0, 6.6);
+    eg.addColorStop(0, "#FFFEE6");
+    eg.addColorStop(0.38, "#F8CE4C");
+    eg.addColorStop(0.78, "#C68B16");
+    eg.addColorStop(1, "#6C4606");
     ctx.fillStyle = eg;
-    ctx.strokeStyle = outlineCol;
-    ctx.lineWidth = 1.15;
-    ctx.beginPath(); ctx.ellipse(0, 0, 4.5, 5.9, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    ctx.strokeStyle = `rgba(255, 250, 210, ${(0.82 * glow).toFixed(2)})`;
-    ctx.lineWidth = 0.75;
+    ctx.strokeStyle = "#4A2E08";
+    ctx.lineWidth = 1.05;
     ctx.beginPath();
-    ctx.moveTo(-3.8, -0.5); ctx.quadraticCurveTo(0, 1.3, 3.8, -0.5);
-    ctx.moveTo(0, -5.5); ctx.lineTo(0, 0.5);
+    ctx.moveTo(0, -6.2);
+    ctx.bezierCurveTo(3.8, -5.8, 4.9, -1.2, 4.4, 2.4);
+    ctx.quadraticCurveTo(3.6, 5.8, 0, 5.9);
+    ctx.quadraticCurveTo(-3.6, 5.8, -4.4, 2.4);
+    ctx.bezierCurveTo(-4.9, -1.2, -3.8, -5.8, 0, -6.2);
+    ctx.closePath();
+    ctx.fill(); ctx.stroke();
+
+    // Đường khía rãnh tam giác & vòng xích đạo khắc cổ phát sáng trắng-vàng
+    ctx.strokeStyle = `rgba(255, 254, 224, ${(0.88 * glow).toFixed(2)})`;
+    ctx.lineWidth = 0.85;
+    ctx.beginPath();
+    ctx.moveTo(-4.2, -0.4); ctx.quadraticCurveTo(0, 1.4, 4.2, -0.4);
+    ctx.moveTo(0, -5.8); ctx.lineTo(0, 0.5);
+    ctx.moveTo(-2.4, -4.4); ctx.lineTo(-1.4, 0.2);
+    ctx.moveTo(2.4, -4.4); ctx.lineTo(1.4, 0.2);
+    ctx.stroke();
+
+    // Vệt phản quang kim loại trắng góc trên trái
+    ctx.fillStyle = "rgba(255, 255, 255, 0.85)";
+    ctx.beginPath(); ctx.ellipse(-1.8, -2.8, 0.8, 1.5, 0.35, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+    return true;
+  }
+
+  if (role === "fatFriar" && !onTopBack) {
+    // Dải sương hồn ma vàng mật ong ấm áp uốn lượn sau lưng Thầy Tu Béo
+    ctx.save();
+    ctx.lineCap = "round";
+    for (let k = 0; k < 2; k++) {
+      const side = k === 0 ? -1 : 1;
+      const p = ((clock * 0.72) + k * 0.5) % 1;
+      const al = Math.sin(p * Math.PI);
+      if (al < 0.08) continue;
+      const x0 = side * (rx * 0.80) + backShiftX * 0.4;
+      const y0 = -ry * 0.50;
+      const x1 = x0 + (side * 3.4 + trailDir * (2.2 + moveMix * 4.8)) * p;
+      const y1 = y0 - 7.4 * p;
+      ctx.strokeStyle = `rgba(255, 234, 148, ${(al * 0.62).toFixed(2)})`;
+      ctx.lineWidth = 2.2 - p * 0.9;
+      ctx.beginPath();
+      ctx.moveTo(x0, y0);
+      ctx.quadraticCurveTo(x0 + side * 2.0, (y0 + y1) * 0.5, x1, y1);
+      ctx.stroke();
+      ctx.strokeStyle = `rgba(255, 254, 232, ${(al * 0.72).toFixed(2)})`;
+      ctx.lineWidth = 0.6;
+      ctx.stroke();
+    }
+    ctx.restore();
+    return true;
+  }
+
+  return false;
+}
+
+// -------------------------------------------------------------------------
+// 5B. HUFFLEPUFF HEADGEAR (Sprout · Newt · Cedric)
+// -------------------------------------------------------------------------
+function _drawHufflepuffHat(ctx, role, outlineCol, clock, isDropped, rig) {
+  const wp = getWizardPropPalette();
+  const faceDir = isDropped ? 0 : ((rig && typeof rig.faceDir === "number") ? rig.faceDir : 0);
+  const skew = faceDir * 1.3;
+  const bend = isDropped ? 1 : (Math.abs(faceDir) > 0.08 ? -Math.sign(faceDir) * Math.min(1, 0.48 + Math.abs(faceDir) * 0.72) : 1);
+
+  if (role === "sprout") {
+    // Bịt tai lông dày nhổ Mandrake Ultra 3D: quai da nâu khâu chỉ, 2 ốp lông bông 2 lớp mềm + mầm lá Mandrake 3 lá tươi có gân!
+    ctx.save();
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+
+    // Quai da ôm vòng trên đỉnh đầu có ánh sáng đỉnh
+    ctx.strokeStyle = "#2E1E0E";
+    ctx.lineWidth = 2.8;
+    ctx.beginPath(); ctx.arc(0, 5.2, 10.6, Math.PI * 1.14, Math.PI * 1.86); ctx.stroke();
+    ctx.strokeStyle = "#7D5632";
+    ctx.lineWidth = 1.45;
+    ctx.stroke();
+
+    // 2 ốp bịt tai lông bông vàng kem 3D mềm mịn
+    [-9.2, 9.2].forEach((ex, idx) => {
+      const fg = ctx.createRadialGradient(ex - 0.9, 1.0, 0.5, ex, 2.2, 4.4);
+      fg.addColorStop(0, "#FFFBE6");
+      fg.addColorStop(0.55, "#F6D468");
+      fg.addColorStop(1, "#AE801E");
+      ctx.fillStyle = fg;
+      ctx.strokeStyle = outlineCol;
+      ctx.lineWidth = 1.1;
+      ctx.beginPath(); ctx.ellipse(ex, 2.2, 3.35, 4.05, idx === 0 ? -0.12 : 0.12, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      // Đường viền lông xù mềm bên trong ốp tai
+      ctx.strokeStyle = "rgba(255, 254, 240, 0.65)";
+      ctx.lineWidth = 0.65;
+      ctx.beginPath(); ctx.arc(ex - 0.4, 1.6, 2.1, Math.PI * 0.9, Math.PI * 1.6); ctx.stroke();
+    });
+
+    // Mầm cây Mandrake 3 lá xanh mướt có gân lá & chồi giữa khẽ đung đưa trên đỉnh quai!
+    const sway = isDropped ? 0 : Math.sin(clock * 3.6) * 0.08;
+    ctx.save();
+    ctx.translate(skew * 0.3, -5.2);
+    ctx.rotate(sway);
+    const drawLeaf = (ang, len, wid, c0, c1) => {
+      ctx.save();
+      ctx.rotate(ang);
+      const lg = ctx.createLinearGradient(0, 0, 0, -len);
+      lg.addColorStop(0, c0); lg.addColorStop(1, c1);
+      ctx.fillStyle = lg;
+      ctx.strokeStyle = "#1E4818";
+      ctx.lineWidth = 0.68;
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.quadraticCurveTo(-wid, -len * 0.55, 0, -len);
+      ctx.quadraticCurveTo(wid, -len * 0.55, 0, 0);
+      ctx.closePath();
+      ctx.fill(); ctx.stroke();
+      ctx.strokeStyle = "rgba(218, 252, 174, 0.68)";
+      ctx.lineWidth = 0.48;
+      ctx.beginPath(); ctx.moveTo(0, -0.5); ctx.lineTo(0, -len * 0.78); ctx.stroke();
+      ctx.restore();
+    };
+    drawLeaf(-0.78, 4.6, 1.85, "#4A9E38", "#8EE066");
+    drawLeaf(0.76, 4.4, 1.8, "#4A9E38", "#8EE066");
+    drawLeaf(0.02, 5.4, 1.75, "#5EB646", "#B6F482");
+    ctx.restore();
+
+    ctx.restore();
+    return true;
+  }
+
+  if (role === "newt" || role === "cedric") {
+    const isNewt = role === "newt";
+    _drawWizardPointedHat3D(ctx, {
+      outlineCol,
+      fillTop: isNewt ? "#2C7E94" : "#443826",
+      fillMid: isNewt ? "#195264" : "#261F15",
+      fillShade: isNewt ? "#0C2B36" : "#120E0A",
+      brimUnder: isNewt ? "#071B22" : "#0A0806",
+      bandCol: "#EAB422",
+      bandHi: "#FFE67A",
+      buckleCol: "#F6D052",
+      buckleHi: "#FFFCE0",
+      gemCol: isNewt ? "#4EE4D8" : "#221C14",
+      starCol: "#FFF4BC",
+      skew,
+      bend,
+      clock,
+      isDropped,
+    });
+    return true;
+  }
+
+  return false;
+}
+
+// -------------------------------------------------------------------------
+// 5C. HUFFLEPUFF FACE FRAMING (Tóc gai biến hình Tonks · Tóc rối Newt · Tóc mai Sprout)
+// -------------------------------------------------------------------------
+function _drawHufflepuffFaceFraming(ctx, role, rx, ry, outlineCol, clock, rig) {
+  const faceDir = rig && typeof rig.faceDir === "number" ? rig.faceDir : 0;
+  const faceShift = rig && typeof rig.faceShift === "number" ? rig.faceShift : faceDir * 3.4;
+  const vx = rig && typeof rig.vx === "number" ? rig.vx : 0;
+  const inertia = Math.max(-1.4, Math.min(1.4, -vx * 0.0045));
+
+  ctx.save();
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
+
+  if (role === "tonks") {
+    // Tóc gai punk 5 tép tỉa sắc ôm vòm trán của Biến Hình Sư Tonks — chuyển màu mượt Tím kẹo ngọt ↔ Đỏ rực theo clock!
+    const cx0 = faceShift * 0.72;
+    const topY = -ry * 1.84;
+    const sw = Math.sin(clock * 4.0) * 0.32 + inertia * 0.48;
+    const m = 0.5 + 0.5 * Math.sin(clock * 1.35);
+    const rC = Math.round(202 + (246 - 202) * m);
+    const gC = Math.round(74 + (48 - 74) * m);
+    const bC = Math.round(222 + (88 - 222) * m);
+    const tMid = `rgb(${rC}, ${gC}, ${bC})`;
+    const tHi = `rgb(${Math.min(255, rC + 54)}, ${Math.min(255, gC + 82)}, ${Math.min(255, bC + 52)})`;
+    const tSh = `rgb(${Math.max(0, rC - 78)}, ${Math.max(0, gC - 38)}, ${Math.max(0, bC - 72)})`;
+
+    const tG = ctx.createLinearGradient(cx0 - 5.2, topY - 4.4, cx0 + 5.2, topY + 2.0);
+    tG.addColorStop(0, tHi); tG.addColorStop(0.5, tMid); tG.addColorStop(1, tSh);
+    ctx.fillStyle = tG;
+    ctx.strokeStyle = outlineCol;
+    ctx.lineWidth = 0.88;
+    ctx.beginPath();
+    ctx.moveTo(cx0 - 5.2, topY + 1.3);
+    ctx.lineTo(cx0 - 4.4 + sw * 0.3, topY - 2.6);
+    ctx.lineTo(cx0 - 2.4, topY - 0.6);
+    ctx.lineTo(cx0 - 1.4 + sw * 0.5, topY - 4.4);
+    ctx.lineTo(cx0 + 0.3, topY - 1.0);
+    ctx.lineTo(cx0 + 1.8 + sw * 0.6, topY - 4.2);
+    ctx.lineTo(cx0 + 3.0, topY - 0.8);
+    ctx.lineTo(cx0 + 4.8 + sw * 0.4, topY - 2.4);
+    ctx.lineTo(cx0 + 4.8, topY + 1.4);
+    ctx.quadraticCurveTo(cx0 + 2.2, topY + 0.4, cx0, topY + 1.8);
+    ctx.quadraticCurveTo(cx0 - 2.2, topY + 0.4, cx0 - 5.2, topY + 1.3);
+    ctx.closePath();
+    ctx.fill(); ctx.stroke();
+
+    // Vệt ánh sáng neon dọc 2 đỉnh gai giữa
+    ctx.strokeStyle = tHi;
+    ctx.lineWidth = 0.62;
+    ctx.beginPath();
+    ctx.moveTo(cx0 - 1.4 + sw * 0.35, topY - 3.6); ctx.lineTo(cx0 - 0.8, topY - 0.4);
+    ctx.moveTo(cx0 + 1.7 + sw * 0.45, topY - 3.5); ctx.lineTo(cx0 + 1.6, topY - 0.4);
     ctx.stroke();
     ctx.restore();
+    return true;
   }
+
+  if (role === "newt") {
+    // 2 tép tóc nâu rối lãng tử ló mềm dưới mép vành mũ xanh mòng két Newt
+    const cx0 = faceShift * 0.68;
+    const topY = -ry * 1.72;
+    ctx.fillStyle = "#8C5832";
+    ctx.strokeStyle = "#462812";
+    ctx.lineWidth = 0.7;
+    ctx.beginPath();
+    ctx.moveTo(cx0 - 4.0, topY + 0.5);
+    ctx.quadraticCurveTo(cx0 - 1.6, topY + 2.3, cx0 + 0.6, topY + 0.8);
+    ctx.quadraticCurveTo(cx0 + 2.4, topY + 2.0, cx0 + 4.0, topY + 0.4);
+    ctx.quadraticCurveTo(cx0, topY - 0.6, cx0 - 4.0, topY + 0.5);
+    ctx.closePath();
+    ctx.fill(); ctx.stroke();
+    ctx.restore();
+    return true;
+  }
+
+  if (role === "sprout") {
+    // 2 lọn tóc muối tiêu gọn ôm sát 2 bên rìa má ngay dưới ốp bịt tai
+    [-1, 1].forEach((side) => {
+      const sSc = Math.max(0.62, Math.min(1.16, 1 - side * faceDir * 0.26));
+      const bx = side * (rx * 0.86) + faceShift * 0.26;
+      ctx.fillStyle = "#9A948A";
+      ctx.strokeStyle = "#4E483E";
+      ctx.lineWidth = 0.7;
+      ctx.beginPath();
+      ctx.ellipse(bx + side * (0.6 * sSc), -ry * 0.86, 1.55 * sSc, 2.6, side * 0.14, 0, Math.PI * 2);
+      ctx.fill(); ctx.stroke();
+    });
+    ctx.restore();
+    return true;
+  }
+
+  ctx.restore();
+  return false;
+}
+
+// -------------------------------------------------------------------------
+// 5D. HUFFLEPUFF FACE GEAR (Mỏ vịt Đào Mỏ 3D Niffler · Vầng hào quang ấm Fat Friar)
+// -------------------------------------------------------------------------
+function _drawHufflepuffFaceGear(ctx, role, pal, clock, faceDir, lookY) {
+  const ox = Math.max(-0.65, Math.min(0.65, faceDir * 0.42));
+  const oy = Math.max(-0.65, Math.min(0.65, lookY * 0.28));
+
+  if (role === "niffler") {
+    // Mỏ vịt Đào Mỏ 3D mềm mịn ngay vùng mũi (có vệt bóng kem & lỗ mũi nhỏ, giữ nguyên 100% mắt mèo!)
+    ctx.save();
+    ctx.translate(ox * 0.7, oy * 0.5);
+    const bg = ctx.createRadialGradient(-0.8, 0.7, 0.3, 0, 1.35, 3.2);
+    bg.addColorStop(0, "#F4DEC0");
+    bg.addColorStop(0.55, "#D6B286");
+    bg.addColorStop(1, "#9B754C");
+    ctx.fillStyle = bg;
+    ctx.strokeStyle = "#3A281A";
+    ctx.lineWidth = 0.88;
+    ctx.beginPath();
+    ctx.ellipse(0, 1.3, 3.0, 1.55, 0, 0, Math.PI * 2);
+    ctx.fill(); ctx.stroke();
+    // Vệt sáng mịn trên sống mỏ + 2 lỗ mũi nhỏ
+    ctx.strokeStyle = "rgba(255, 250, 238, 0.65)";
+    ctx.lineWidth = 0.55;
+    ctx.beginPath(); ctx.moveTo(-1.3, 0.45); ctx.quadraticCurveTo(0, 0.15, 1.3, 0.45); ctx.stroke();
+    ctx.fillStyle = "#4A3420";
+    ctx.beginPath();
+    ctx.arc(-0.95, 0.95, 0.36, 0, Math.PI * 2);
+    ctx.arc(0.95, 0.95, 0.36, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+    return true;
+  }
+
+  if (role === "fatFriar") {
+    // Vầng hào quang tu sĩ vàng ấm mảnh lơ lửng dịu phía trên đầu Thầy Tu Béo
+    const gP = 0.65 + 0.35 * Math.sin(clock * 3.0);
+    const fy = -5.8 + Math.sin(clock * 2.4) * 0.35;
+    ctx.save();
+    ctx.translate(ox * 0.5, fy);
+    ctx.strokeStyle = `rgba(255, 240, 158, ${(0.88 * gP).toFixed(2)})`;
+    ctx.lineWidth = 1.25;
+    ctx.beginPath(); ctx.ellipse(0, 0, 5.2, 1.45, 0, 0, Math.PI * 2); ctx.stroke();
+    ctx.strokeStyle = `rgba(255, 254, 232, ${(0.72 * gP).toFixed(2)})`;
+    ctx.lineWidth = 0.55;
+    ctx.beginPath(); ctx.ellipse(0, -0.2, 4.4, 0.95, 0, Math.PI * 1.1, Math.PI * 1.9); ctx.stroke();
+    ctx.restore();
+    return true;
+  }
+
+  return false;
+}
+
+// -------------------------------------------------------------------------
+// 5E. HUFFLEPUFF WEAPONS & MULTI-LAYER VFX (Đủ 6 vai Ultra!)
+// -------------------------------------------------------------------------
+function _drawHufflepuffWeapon(ctx, role, opts) {
+  const { clock = 0, alert = false, outlineCol = "#24252C", st, wp } = opts;
+
+  if (role === "niffler") {
+    // Đồng vàng Galleon cỡ lớn khắc rãnh sao 4 cánh + viên kim cương nhỏ lấp lánh ôm chặt trên tay Niffler!
+    const gg = ctx.createRadialGradient(-0.9, -4.9, 0.4, 0, -4.2, 3.8);
+    gg.addColorStop(0, "#FFFEE0");
+    gg.addColorStop(0.45, "#F6C83E");
+    gg.addColorStop(1, "#9A640E");
+    ctx.fillStyle = gg;
+    ctx.strokeStyle = "#4A2E08";
+    ctx.lineWidth = 0.95;
+    ctx.beginPath(); ctx.arc(0, -4.2, 3.55, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.strokeStyle = "rgba(128, 78, 10, 0.65)";
+    ctx.lineWidth = 0.55;
+    ctx.beginPath(); ctx.arc(0, -4.2, 2.45, 0, Math.PI * 2); ctx.stroke();
+    // Sao 4 cánh chạm nổi trên mặt đồng xu
+    ctx.fillStyle = "#FFFDF2";
+    ctx.beginPath();
+    ctx.moveTo(0, -5.8); ctx.quadraticCurveTo(0.3, -4.4, 1.5, -4.2);
+    ctx.quadraticCurveTo(0.3, -4.0, 0, -2.6); ctx.quadraticCurveTo(-0.3, -4.0, -1.5, -4.2);
+    ctx.quadraticCurveTo(-0.3, -4.4, 0, -5.8);
+    ctx.closePath(); ctx.fill();
+
+    _drawWizardMagicVfx(ctx, -1.4, -6.4, "255, 226, 98", clock, { scale: alert ? 0.72 : 0.52, alert });
+    return true;
+  }
+
+  if (role === "sprout") {
+    // Đũa phép gỗ cây sơn tra quấn dây leo lá xanh + bụi phấn hoa thảo mộc bay lượn!
+    const wandLen = 13.4;
+    ctx.strokeStyle = outlineCol;
+    ctx.lineWidth = 2.8;
+    ctx.beginPath(); ctx.moveTo(0, 3.0); ctx.lineTo(0, -wandLen); ctx.stroke();
+    ctx.strokeStyle = "#6B4A28";
+    ctx.lineWidth = 1.6;
+    ctx.stroke();
+    // Dây leo xanh lá quấn xoắn quanh thân đũa + 2 chiếc lá nhỏ
+    ctx.strokeStyle = "#6CC44A";
+    ctx.lineWidth = 0.72;
+    ctx.beginPath();
+    ctx.moveTo(-0.9, -1.5); ctx.quadraticCurveTo(1.2, -4.4, -0.9, -7.2); ctx.quadraticCurveTo(1.1, -9.8, -0.5, -11.6);
+    ctx.stroke();
+    ctx.fillStyle = "#8EE064";
+    ctx.beginPath();
+    ctx.ellipse(1.4, -4.6, 1.35, 0.65, -0.4, 0, Math.PI * 2);
+    ctx.ellipse(-1.4, -7.8, 1.25, 0.6, 0.45, 0, Math.PI * 2);
+    ctx.fill();
+
+    _drawWizardMagicVfx(ctx, 0, -wandLen - 0.8, "172, 238, 112", clock, { scale: alert ? 0.96 : 0.78, alert, style: "phoenix" });
+    return true;
+  }
+
+  if (role === "newt" || role === "cedric" || role === "fatFriar" || role === "tonks") {
+    const isFriar = role === "fatFriar";
+    const isTonks = role === "tonks";
+    const wandLen = 13.6;
+
+    ctx.strokeStyle = isFriar ? "rgba(255, 234, 148, 0.85)" : outlineCol;
+    ctx.lineWidth = isFriar ? 2.4 : 2.8;
+    ctx.beginPath(); ctx.moveTo(0, 3.0); ctx.lineTo(0, -wandLen); ctx.stroke();
+
+    ctx.strokeStyle = isFriar ? "#FFF6CC" : isTonks ? "#382838" : role === "newt" ? "#6E4A2C" : "#4E3620";
+    ctx.lineWidth = 1.55;
+    ctx.stroke();
+    ctx.strokeStyle = isFriar ? "#FFFFFF" : "#C89A64";
+    ctx.lineWidth = 0.55;
+    ctx.beginPath(); ctx.moveTo(-0.35, 2.2); ctx.lineTo(-0.35, -wandLen + 1.0); ctx.stroke();
+
+    // Khớp chạm khắc đặc trưng (Newt: vỏ ốc xà cừ ánh ngọc · Cedric: khâu vàng Hufflepuff · Tonks: đai bạc)
+    ctx.strokeStyle = role === "newt" ? "#A6ECE4" : isTonks ? "#E8EDF5" : "#F2C644";
+    ctx.lineWidth = 0.82;
+    ctx.beginPath(); ctx.moveTo(-0.9, -0.5); ctx.lineTo(0.9, -0.5); ctx.moveTo(-0.85, -2.2); ctx.lineTo(0.85, -2.2); ctx.stroke();
+
+    // Tonks: Màu tia phép đồng bộ tự chuyển Tím ↔ Đỏ theo tóc!
+    let tipRgb = st.glowRgb || wp.magicRgb;
+    if (isTonks) {
+      const m = 0.5 + 0.5 * Math.sin(clock * 1.35);
+      tipRgb = `${Math.round(216 + (255 - 216) * m)}, ${Math.round(92 + (78 - 92) * m)}, ${Math.round(235 + (116 - 235) * m)}`;
+    }
+    _drawWizardMagicVfx(ctx, 0, -wandLen - 0.8, tipRgb, clock, {
+      scale: alert ? 1.04 : 0.84,
+      alert: alert || isFriar,
+      style: isTonks ? "lightning" : "spell",
+    });
+    return true;
+  }
+
+  return false;
+}
+
+// =========================================================================
+// 5F. BỘ DISPATCHER TỔNG HỢP 28 VAI 4 NHÀ (NỐI TRỌN BỘ ĐỢT 1..5 SẠCH 100%)
+// =========================================================================
+function _drawWizardBackItem(ctx, role, rx, ry, outlineCol, clock, runDir, backShiftX, moveMix, gait, onTopBack, rig) {
+  if (_drawGryffindorBackProp(ctx, role, rx, ry, outlineCol, clock, runDir, backShiftX, moveMix, gait, onTopBack, rig)) return;
+  if (_drawSlytherinBackProp(ctx, role, rx, ry, outlineCol, clock, runDir, backShiftX, moveMix, gait, onTopBack, rig)) return;
+  if (_drawRavenclawBackProp(ctx, role, rx, ry, outlineCol, clock, runDir, backShiftX, moveMix, gait, onTopBack, rig)) return;
+  _drawHufflepuffBackProp(ctx, role, rx, ry, outlineCol, clock, runDir, backShiftX, moveMix, gait, onTopBack, rig);
 }
 
 function drawNoriWizardBackProp(ctx, wzChar, rx, ry, outlineCol, clock = 0, dir = 1, backView = false, rig = null) {
@@ -6231,7 +10397,7 @@ function drawNoriWizardBackProp(ctx, wzChar, rx, ry, outlineCol, clock = 0, dir 
   ctx.lineCap = "round";
   ctx.lineJoin = "round";
 
-  // 1A. Tà áo choàng bay phía sau theo vận tốc vx / moveMix (trừ vai không mặc áo choàng dài)
+  // 1A. Tà áo choàng bay quán tính 3 sắc độ phía sau thân mèo
   if (!st.noCape && !backView) {
     const capeTopY = -ry * 0.86;
     const capeBotY = isSleeping ? -0.4 : (0.6 - Math.min(2.4, Math.abs(hopY) * 0.15));
@@ -6239,11 +10405,12 @@ function drawNoriWizardBackProp(ctx, wzChar, rx, ry, outlineCol, clock = 0, dir 
     const rightEdge = rx * 1.05 + backShiftX * 0.55 + (trailDir > 0 ? billow : -moveMix * 0.8);
 
     const cpG = ctx.createLinearGradient(0, capeTopY, 0, capeBotY + 2);
-    cpG.addColorStop(0, st.main);
+    cpG.addColorStop(0, st.hi || st.main);
+    cpG.addColorStop(0.45, st.main);
     cpG.addColorStop(1, st.shade);
     ctx.fillStyle = cpG;
     ctx.strokeStyle = st.ghost ? st.trim : (role === "voldemort" || role === "bellatrix" ? "#26322D" : outlineCol);
-    ctx.lineWidth = st.ghost ? 1.05 : 1.4;
+    ctx.lineWidth = st.ghost ? 1.0 : 1.3;
     ctx.beginPath();
     ctx.moveTo(-rx * 0.84 + backShiftX * 0.35, capeTopY);
     ctx.lineTo(rx * 0.84 + backShiftX * 0.35, capeTopY);
@@ -6264,870 +10431,36 @@ function drawNoriWizardBackProp(ctx, wzChar, rx, ry, outlineCol, clock = 0, dir 
 
     if (st.trim && !st.ragged) {
       ctx.strokeStyle = st.trim;
-      ctx.lineWidth = 0.8;
+      ctx.lineWidth = 0.82;
       ctx.beginPath();
       ctx.moveTo(leftEdge + 1.6 + wave * 0.35, capeBotY - 1.0);
       ctx.quadraticCurveTo(backShiftX + trailDir * billow * 0.42, capeBotY + 0.6 + wave * 0.2, rightEdge - 1.6 + wave * 0.35, capeBotY - 1.0);
       ctx.stroke();
     }
-
-    // Làn khói đen bay nhẹ quanh gấu áo Voldemort / khói bạc mờ quanh hồn ma Helena & Fat Friar
-    if (role === "voldemort" || st.ghost) {
-      for (let k = 0; k < 2; k++) {
-        const pr = ((clock * 0.85) + k * 0.5) % 1;
-        const al = Math.sin(pr * Math.PI) * 0.55;
-        if (al <= 0.04) continue;
-        const side = k === 0 ? -1 : 1;
-        const px = side * (rx * 0.88) + backShiftX + trailDir * pr * (3.5 + moveMix * 5.5);
-        const py = -ry * 0.42 - pr * 6.5;
-        ctx.fillStyle = role === "voldemort"
-          ? `rgba(18, 28, 22, ${al.toFixed(2)})`
-          : `rgba(${st.glowRgb}, ${(al * 0.8).toFixed(2)})`;
-        ctx.beginPath(); ctx.arc(px, py, 2.0 - pr * 0.7, 0, Math.PI * 2); ctx.fill();
-      }
-    }
   }
 
-  // 1B. Cặp tai gia tinh nhọn có gân hồng sau tai mèo cho Dobby
-  if (role === "dobby") {
-    const droop = isSleeping ? 0.46 : 0.24;
-    [-1, 1].forEach((side) => {
-      const pSc = 1 - side * faceDir * 0.14;
-      ctx.save();
-      ctx.translate(side * (rx * 0.78) + backShiftX * 0.3, -ry * 1.44);
-      ctx.rotate(side * (droop + Math.sin(clock * 3.8 + side) * 0.04));
-      const eg = ctx.createLinearGradient(0, -2, side * 10, 2);
-      eg.addColorStop(0, "#F2DEC8"); eg.addColorStop(1, "#D8B99B");
-      ctx.fillStyle = eg;
-      ctx.strokeStyle = outlineCol;
-      ctx.lineWidth = 1.2;
-      ctx.beginPath();
-      ctx.moveTo(0, -1.9);
-      ctx.quadraticCurveTo(side * 6.8 * pSc, -2.5, side * 10.2 * pSc, 1.3);
-      ctx.quadraticCurveTo(side * 4.8 * pSc, 2.7, 0, 1.8);
-      ctx.closePath();
-      ctx.fill(); ctx.stroke();
-      // Gân hồng bên trong tai gia tinh
-      ctx.strokeStyle = "rgba(218, 132, 138, 0.65)";
-      ctx.lineWidth = 0.85;
-      ctx.beginPath();
-      ctx.moveTo(side * 1.5 * pSc, 0);
-      ctx.quadraticCurveTo(side * 5.2 * pSc, -0.4, side * 7.6 * pSc, 0.8);
-      ctx.stroke();
-      ctx.restore();
-    });
-  } else if (!backView && !isSleeping) {
-    _drawWizardBackItem(ctx, role, rx, ry, outlineCol, clock, runDir, backShiftX, moveMix, gait, false);
-  }
-
-  ctx.restore();
-}
-
-// =========================================================================
-// 2. LỚP 2 (THÂN ÁO ÔM KHỐI BẰNG CLIP) + KHĂN NHÀ BAY QUÁN TÍNH + LỚP 3 (TAY ÁO CLIP)
-// =========================================================================
-function drawNoriWizardScarf(ctx, rx, ry, faceShift, outlineCol, clock = 0, backView = false, wzChar = null, rig = null) {
-  if (!isWizardSurface()) return;
-  const role = resolveWizardOutfitRole(wzChar);
-  const st = getWizardRoleStyle(role);
-  const wp = getWizardPropPalette();
-  const shift = backView ? 0 : faceShift * 0.56;
-  const faceDir = rig && typeof rig.faceDir === "number" ? rig.faceDir : (faceShift / 3.4);
-  const moveMix = rig && typeof rig.moveMix === "number" ? rig.moveMix : 0;
-  const gait = rig && typeof rig.gait === "number" ? rig.gait : 0;
-  const vx = rig && typeof rig.vx === "number" ? rig.vx : 0;
-  const dir = rig && typeof rig.dir === "number" ? rig.dir : (faceDir < -0.1 ? -1 : 1);
-  const sway = Math.sin(clock * 4.6) * 0.65;
-  const inertia = Math.max(-0.42, Math.min(0.42, -vx * 0.0014));
-  const yNeck = -ry * 0.56;
-
-  ctx.save();
-  ctx.lineCap = "round";
-  ctx.lineJoin = "round";
-
-  // --- MẶT SAU (BACK VIEW: mở tủ kính / lau kính) ---
-  if (backView) {
-    if (!st.noCape) {
-      const cg = ctx.createLinearGradient(0, -ry * 0.84, 0, 2.2);
-      cg.addColorStop(0, st.main);
-      cg.addColorStop(1, st.shade);
-      ctx.fillStyle = cg;
-      ctx.strokeStyle = st.ghost ? st.trim : (role === "voldemort" || role === "bellatrix" ? "#2E3A34" : outlineCol);
-      ctx.lineWidth = st.ghost ? 1.05 : 1.3;
-      ctx.beginPath();
-      ctx.moveTo(-rx * 0.94, -ry * 0.72);
-      ctx.quadraticCurveTo(0, -ry * 0.44, rx * 0.94, -ry * 0.72);
-      ctx.quadraticCurveTo(rx * 1.08 + sway * 0.5, -ry * 0.18, rx * 0.90 + sway * 0.55, 0.8);
-      if (st.ragged) {
-        ctx.lineTo(rx * 0.44, -0.6);
-        ctx.lineTo(rx * 0.08, 2.0);
-        ctx.lineTo(-rx * 0.24, -0.5);
-        ctx.lineTo(-rx * 0.60, 1.8);
-        ctx.lineTo(-rx * 0.90 + sway * 0.4, 0.2);
-      } else {
-        ctx.quadraticCurveTo(0, 2.2, -rx * 0.90 + sway * 0.4, 0.8);
-      }
-      ctx.quadraticCurveTo(-rx * 1.08 + sway * 0.3, -ry * 0.18, -rx * 0.94, -ry * 0.72);
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
-
-      // Nếp gấp dọc 3D sau lưng
-      ctx.strokeStyle = "rgba(0, 0, 0, 0.22)";
-      ctx.lineWidth = 0.85;
-      ctx.beginPath();
-      ctx.moveTo(-rx * 0.35, -ry * 0.52); ctx.quadraticCurveTo(-rx * 0.42, -ry * 0.12, -rx * 0.36, 0.4);
-      ctx.moveTo(rx * 0.35, -ry * 0.52); ctx.quadraticCurveTo(rx * 0.42, -ry * 0.12, rx * 0.36, 0.4);
-      ctx.stroke();
-
-      if (st.trim && !st.ragged) {
-        ctx.strokeStyle = st.trim;
-        ctx.lineWidth = 0.88;
-        ctx.beginPath();
-        ctx.moveTo(-rx * 0.76 + sway * 0.35, -0.2);
-        ctx.quadraticCurveTo(0, 1.2, rx * 0.76 + sway * 0.45, -0.2);
-        ctx.stroke();
-      }
-      if (role === "dumbledore") {
-        // Sao nhỏ thêu sau lưng áo choàng Dumbledore
-        ctx.fillStyle = "#FFE694";
-        ctx.beginPath();
-        ctx.arc(-3.8, -3.2, 0.75, 0, Math.PI * 2);
-        ctx.arc(3.4, -2.0, 0.7, 0, Math.PI * 2);
-        ctx.arc(0.2, -4.6, 0.85, 0, Math.PI * 2);
-        ctx.fill();
-      }
-    }
-    if (st.scarf || role === "newt") {
-      // Đuôi khăn vắt sau lưng khi quay lưng
-      ctx.save();
-      ctx.translate(4.8, yNeck + 2.6);
-      ctx.rotate(0.14 + sway * 0.08);
-      ctx.fillStyle = wp.scarfA;
-      ctx.strokeStyle = outlineCol;
-      ctx.lineWidth = 1.1;
-      ctx.beginPath();
-      ctx.moveTo(-2.1, -0.4); ctx.lineTo(2.3, -0.4); ctx.lineTo(2.9, 5.2); ctx.lineTo(-1.5, 5.4); ctx.closePath();
-      ctx.fill();
-      ctx.fillStyle = wp.scarfB;
-      ctx.fillRect(-1.4, 1.5, 4.0, 1.5);
-      ctx.stroke();
-      ctx.restore();
-    }
-    _drawWizardBackItem(ctx, role, rx, ry, outlineCol, clock, dir, 0, moveMix, gait, true);
-    ctx.restore();
-    return;
-  }
-
-  // --- MẶT TRƯỚC: THÂN ÁO ÔM KHÍT ĐƯỜNG CONG THÂN MÈO BẰNG CLIP() ---
-  ctx.save();
-  _wizardTraceBodyPath(ctx, rx, ry);
-  ctx.clip();
-
-  const bodyTop = -ry * 0.76;
-  const openHalf = role === "dobby" ? rx * 0.42 : role === "niffler" ? rx * 0.48 : role === "snape" || role === "voldemort" ? rx * 0.27 : rx * 0.36;
-  const bodyG = ctx.createLinearGradient(-rx, bodyTop, rx, 1);
-  bodyG.addColorStop(0, st.shade);
-  bodyG.addColorStop(0.28, st.main);
-  bodyG.addColorStop(0.72, st.main);
-  bodyG.addColorStop(1, st.shade);
-
-  if (role === "niffler") {
-    // Niffler: Túi bụng đầy đồng vàng Galleon & viên ngọc lấp lánh ôm sát bụng dưới!
-    const pG = ctx.createLinearGradient(-rx * 0.55, -ry * 0.52, rx * 0.55, 1);
-    pG.addColorStop(0, "#2E2A32"); pG.addColorStop(0.5, "#1E1B22"); pG.addColorStop(1, "#121016");
-    ctx.fillStyle = pG;
-    ctx.strokeStyle = "#EAB626";
-    ctx.lineWidth = 0.9;
-    ctx.beginPath();
-    ctx.moveTo(-rx * 0.54 + shift * 0.5, -ry * 0.48);
-    ctx.quadraticCurveTo(shift * 0.55, -ry * 0.28, rx * 0.54 + shift * 0.5, -ry * 0.48);
-    ctx.lineTo(rx * 0.46 + shift * 0.5, 1.0);
-    ctx.lineTo(-rx * 0.46 + shift * 0.5, 1.0);
-    ctx.closePath();
-    ctx.fill(); ctx.stroke();
-    // Đồng vàng Galleon & viên hồng ngọc thò ra khỏi miệng túi
-    [[-3.6, -ry * 0.48, "#FFD658"], [0, -ry * 0.52, "#FFF09E"], [3.5, -ry * 0.47, "#F2B632"]].forEach(([gx, gy, col]) => {
-      ctx.fillStyle = col;
-      ctx.strokeStyle = "#8C5D12";
-      ctx.lineWidth = 0.65;
-      ctx.beginPath(); ctx.arc(shift * 0.52 + gx, gy, 1.75, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    });
-    ctx.fillStyle = "#5CE0FF";
-    ctx.beginPath(); ctx.arc(shift * 0.52 - 1.6, -ry * 0.44, 1.0, 0, Math.PI * 2); ctx.fill();
-  } else {
-    // Áo choàng / áo khoác / áo len / cardigan ôm khít 2 bên sườn mèo, mở chữ V ngược khoe bụng trắng!
-    ctx.fillStyle = bodyG;
-    ctx.strokeStyle = st.ghost ? st.trim : (role === "snape" || role === "voldemort" ? "#0A0C0B" : outlineCol);
-    ctx.lineWidth = 0.95;
-
-    // Vạt trái (liền ra sát vai để khớp 100% với tay áo clip!)
-    ctx.beginPath();
-    ctx.moveTo(-rx * 1.16, bodyTop - 0.6);
-    ctx.quadraticCurveTo(-rx * 0.54 + shift * 0.5, yNeck + 1.0, shift + 0.4, yNeck + 1.5);
-    ctx.quadraticCurveTo(-rx * 0.18 + shift * 0.65, -ry * 0.22, -openHalf + shift * 0.55, 1.0);
-    ctx.lineTo(-rx * 1.18, 1.0);
-    ctx.closePath();
-    ctx.fill();
-
-    // Vạt phải
-    ctx.beginPath();
-    ctx.moveTo(rx * 1.16, bodyTop - 0.6);
-    ctx.quadraticCurveTo(rx * 0.54 + shift * 0.5, yNeck + 1.0, shift - 0.4, yNeck + 1.5);
-    ctx.quadraticCurveTo(rx * 0.18 + shift * 0.65, -ry * 0.22, openHalf + shift * 0.55, 1.0);
-    ctx.lineTo(rx * 1.18, 1.0);
-    ctx.closePath();
-    ctx.fill();
-
-    // Viền cổ áo & 2 mép vạt trong
-    ctx.beginPath();
-    ctx.moveTo(-rx * 1.06, bodyTop - 0.4);
-    ctx.quadraticCurveTo(-rx * 0.54 + shift * 0.5, yNeck + 1.0, shift, yNeck + 1.5);
-    ctx.quadraticCurveTo(rx * 0.54 + shift * 0.5, yNeck + 1.0, rx * 1.06, bodyTop - 0.4);
-    ctx.moveTo(shift, yNeck + 1.5);
-    ctx.quadraticCurveTo(-rx * 0.18 + shift * 0.65, -ry * 0.22, -openHalf + shift * 0.55, 1.0);
-    ctx.moveTo(shift, yNeck + 1.5);
-    ctx.quadraticCurveTo(rx * 0.18 + shift * 0.65, -ry * 0.22, openHalf + shift * 0.55, 1.0);
-    ctx.stroke();
-
-    // Bóng tụ AO mềm phía trên vành cổ áo
-    if (!st.ghost) {
-      ctx.strokeStyle = "rgba(0, 0, 0, 0.24)";
-      ctx.lineWidth = 1.6;
-      ctx.beginPath();
-      ctx.moveTo(-rx * 0.96, bodyTop + 0.8);
-      ctx.quadraticCurveTo(shift, yNeck + 2.4, rx * 0.96, bodyTop + 0.8);
-      ctx.stroke();
-    }
-
-    // Nếp gấp vải dọc 2 bên sườn áo tạo khối 3D
-    ctx.strokeStyle = st.ghost ? "rgba(255, 255, 255, 0.28)" : "rgba(0, 0, 0, 0.22)";
-    ctx.lineWidth = 0.88;
-    ctx.beginPath();
-    ctx.moveTo(-rx * 0.64 + shift * 0.3, yNeck + 1.8); ctx.quadraticCurveTo(-rx * 0.72 + shift * 0.25, -ry * 0.22, -rx * 0.68 + shift * 0.2, 0.6);
-    ctx.moveTo(rx * 0.64 + shift * 0.3, yNeck + 1.8); ctx.quadraticCurveTo(rx * 0.72 + shift * 0.25, -ry * 0.22, rx * 0.68 + shift * 0.2, 0.6);
-    ctx.stroke();
-
-    // Viền thêu / chỉ kim loại chạy dọc mép vạt áo
-    if (st.trim) {
-      ctx.strokeStyle = st.trim;
-      ctx.lineWidth = role === "dumbledore" || role === "lockhart" ? 1.0 : 0.82;
-      ctx.beginPath();
-      ctx.moveTo(shift - 0.8, yNeck + 1.8);
-      ctx.quadraticCurveTo(-rx * 0.20 + shift * 0.62, -ry * 0.22, -openHalf + shift * 0.55 - 0.4, 0.6);
-      ctx.moveTo(shift + 0.8, yNeck + 1.8);
-      ctx.quadraticCurveTo(rx * 0.20 + shift * 0.62, -ry * 0.22, openHalf + shift * 0.55 + 0.4, 0.6);
-      ctx.stroke();
-    }
-
-    // Chi tiết chất liệu đặc thù trên thân áo
-    if (role === "umbridge") {
-      // Sọc ngang len hồng cardigan + cúc ngọc trai
-      ctx.strokeStyle = "rgba(255, 236, 244, 0.55)";
-      ctx.lineWidth = 0.7;
-      ctx.beginPath();
-      ctx.moveTo(-rx * 0.95, yNeck + 3.2); ctx.lineTo(-rx * 0.35 + shift * 0.5, yNeck + 3.2);
-      ctx.moveTo(rx * 0.35 + shift * 0.5, yNeck + 3.2); ctx.lineTo(rx * 0.95, yNeck + 3.2);
-      ctx.stroke();
-      ctx.fillStyle = "#FFF8FA";
-      ctx.beginPath();
-      ctx.arc(shift - 2.6, yNeck + 3.1, 0.72, 0, Math.PI * 2);
-      ctx.arc(shift + 2.6, yNeck + 3.1, 0.72, 0, Math.PI * 2);
-      ctx.fill();
-    } else if (role === "tonks") {
-      // Ve áo khoác da bẻ chéo + cúc bạc cá tính
-      ctx.fillStyle = "#343342";
-      ctx.beginPath();
-      ctx.moveTo(shift - 1.2, yNeck + 1.6); ctx.lineTo(-rx * 0.56 + shift * 0.4, yNeck + 0.6); ctx.lineTo(-rx * 0.42 + shift * 0.4, yNeck + 3.4); ctx.closePath();
-      ctx.moveTo(shift + 1.2, yNeck + 1.6); ctx.lineTo(rx * 0.56 + shift * 0.4, yNeck + 0.6); ctx.lineTo(rx * 0.42 + shift * 0.4, yNeck + 3.4); ctx.closePath();
-      ctx.fill();
-    } else if (role === "hagrid" || role === "slughorn") {
-      // Hàng cúc gỗ/đồng dọc vạt áo
-      ctx.fillStyle = role === "hagrid" ? "#B88652" : "#F2CC66";
-      ctx.beginPath();
-      ctx.arc(shift - 2.4, yNeck + 3.0, 0.85, 0, Math.PI * 2);
-      ctx.arc(shift + 2.4, yNeck + 3.0, 0.85, 0, Math.PI * 2);
-      ctx.fill();
-    } else if (role === "sprout") {
-      // Dây đeo tạp dề Thảo dược học
-      ctx.strokeStyle = "#8C764C";
-      ctx.lineWidth = 1.45;
-      ctx.beginPath();
-      ctx.moveTo(-rx * 0.62, yNeck - 0.3); ctx.lineTo(-rx * 0.48 + shift * 0.4, 0.8);
-      ctx.moveTo(rx * 0.62, yNeck - 0.3); ctx.lineTo(rx * 0.48 + shift * 0.4, 0.8);
-      ctx.stroke();
-    } else if (role === "fatFriar") {
-      // Dây thừng tu sĩ buộc ngang eo
-      ctx.strokeStyle = "#FFF4C4";
-      ctx.lineWidth = 1.15;
-      ctx.beginPath();
-      ctx.moveTo(-rx * 0.85, -ry * 0.16);
-      ctx.quadraticCurveTo(shift * 0.5, -ry * 0.04, rx * 0.85, -ry * 0.16);
-      ctx.stroke();
-    } else if (role === "weasleyTwins" || role === "weasley") {
-      // Chữ "W" (Fred & George) / "R" (Ron) nhỏ sắc nét thêu trên ngực áo len
-      ctx.fillStyle = "#FFE278";
-      ctx.font = '700 4.8px "Be Vietnam Pro", sans-serif';
-      ctx.textAlign = "center";
-      ctx.fillText(role === "weasleyTwins" ? "W" : "R", shift - 4.8, yNeck + 4.4);
-    } else if (role === "trelawney") {
-      // Hoa văn khăn choàng xếp lớp tua rua
-      ctx.strokeStyle = "#E8BC66";
-      ctx.lineWidth = 0.85;
-      ctx.setLineDash([1.6, 1.4]);
-      ctx.beginPath();
-      ctx.moveTo(-rx * 0.92, yNeck + 2.2);
-      ctx.quadraticCurveTo(shift, yNeck + 4.2, rx * 0.92, yNeck + 2.2);
-      ctx.stroke();
-      ctx.setLineDash([]);
-    }
-  }
-  ctx.restore(); // end clip(_wizardTraceBodyPath)
-
-  // Cổ áo dựng sắc cạnh ngoài vai của Bậc thầy Độc dược Snape
-  if (st.highCollar) {
-    [-1, 1].forEach((sd) => {
-      const cx0 = sd * rx * 0.86 + shift * 0.25;
-      ctx.fillStyle = "#161E1C";
-      ctx.strokeStyle = "#080B0A";
-      ctx.lineWidth = 1.05;
-      ctx.beginPath();
-      ctx.moveTo(cx0 - sd * 2.0, yNeck + 1.2);
-      ctx.lineTo(cx0 + sd * 2.2, yNeck - 3.6);
-      ctx.lineTo(cx0 + sd * 0.6, yNeck + 1.8);
-      ctx.closePath();
-      ctx.fill(); ctx.stroke();
-      ctx.strokeStyle = "#B8D4DC";
-      ctx.lineWidth = 0.65;
-      ctx.beginPath(); ctx.moveTo(cx0 + sd * 2.0, yNeck - 3.3); ctx.lineTo(cx0 + sd * 0.5, yNeck + 1.5); ctx.stroke();
-    });
-  }
-
-  // --- KHĂN QUÀNG SỌC NHÀ HOGWARTS (ÔM MỀM QUANH CỔ + ĐUÔI BAY QUÁN TÍNH) ---
-  if (st.scarf) {
-    const xHalf = rx * 0.89;
-    const sY = yNeck + 0.2;
-    ctx.save();
-    ctx.beginPath();
-    ctx.moveTo(-xHalf, sY - 1.3);
-    ctx.quadraticCurveTo(shift, sY + 2.3, xHalf, sY - 1.3);
-    ctx.lineTo(xHalf * 0.96, sY + 2.2);
-    ctx.quadraticCurveTo(shift, sY + 5.4, -xHalf * 0.96, sY + 2.2);
-    ctx.closePath();
-    const scG = ctx.createLinearGradient(-xHalf, sY, xHalf, sY);
-    scG.addColorStop(0, wp.scarfA); scG.addColorStop(0.5, wp.scarfA); scG.addColorStop(1, wp.scarfA);
-    ctx.fillStyle = scG;
-    ctx.fill();
-
-    // 4 sọc màu phụ uốn theo độ cong khăn
-    ctx.fillStyle = wp.scarfB;
-    const bandT = [0.16, 0.36, 0.56, 0.76];
-    const dtHalf = 0.055;
-    for (let i = 0; i < bandT.length; i++) {
-      const t1 = bandT[i] - dtHalf;
-      const t2 = bandT[i] + dtHalf;
-      const qx = (t, x0, x1, x2) => (1 - t) * (1 - t) * x0 + 2 * (1 - t) * t * x1 + t * t * x2;
-      const qy = (t, y0, y1, y2) => (1 - t) * (1 - t) * y0 + 2 * (1 - t) * t * y1 + t * t * y2;
-      ctx.beginPath();
-      ctx.moveTo(qx(t1, -xHalf, shift, xHalf), qy(t1, sY - 1.3, sY + 2.3, sY - 1.3));
-      ctx.lineTo(qx(t2, -xHalf, shift, xHalf), qy(t2, sY - 1.3, sY + 2.3, sY - 1.3));
-      ctx.lineTo(qx(t2, -xHalf * 0.96, shift, xHalf * 0.96), qy(t2, sY + 2.2, sY + 5.4, sY + 2.2));
-      ctx.lineTo(qx(t1, -xHalf * 0.96, shift, xHalf * 0.96), qy(t1, sY + 2.2, sY + 5.4, sY + 2.2));
-      ctx.closePath();
-      ctx.fill();
-    }
-
-    // Bóng khối 3D mềm 2 mép khăn
-    const shG = ctx.createLinearGradient(-xHalf, sY, xHalf, sY);
-    shG.addColorStop(0, "rgba(0,0,0,0.28)");
-    shG.addColorStop(0.26, "rgba(255,255,255,0.08)");
-    shG.addColorStop(0.74, "rgba(255,255,255,0.08)");
-    shG.addColorStop(1, "rgba(0,0,0,0.28)");
-    ctx.fillStyle = shG;
-    ctx.beginPath();
-    ctx.moveTo(-xHalf, sY - 1.3);
-    ctx.quadraticCurveTo(shift, sY + 2.3, xHalf, sY - 1.3);
-    ctx.lineTo(xHalf * 0.96, sY + 2.2);
-    ctx.quadraticCurveTo(shift, sY + 5.4, -xHalf * 0.96, sY + 2.2);
-    ctx.closePath();
-    ctx.fill();
-    ctx.strokeStyle = outlineCol;
-    ctx.lineWidth = 1.18;
-    ctx.stroke();
-    ctx.restore();
-
-    // Đuôi khăn bay quán tính theo vx + tua rua
-    ctx.save();
-    ctx.translate(shift + 5.4, sY + 2.6);
-    ctx.rotate(0.14 + sway * 0.08 + inertia);
-    ctx.fillStyle = wp.scarfA;
-    ctx.strokeStyle = outlineCol;
-    ctx.lineWidth = 1.1;
-    ctx.beginPath();
-    ctx.moveTo(-2.0, -0.4); ctx.lineTo(2.2, -0.4); ctx.lineTo(2.8, 5.0); ctx.lineTo(-1.4, 5.2); ctx.closePath();
-    ctx.fill();
-    ctx.fillStyle = wp.scarfB;
-    ctx.fillRect(-1.3, 1.5, 3.8, 1.45);
-    ctx.stroke();
-    ctx.strokeStyle = wp.scarfB;
-    ctx.lineWidth = 0.9;
-    ctx.beginPath();
-    ctx.moveTo(-0.6, 5.2); ctx.lineTo(-0.8, 6.6);
-    ctx.moveTo(0.8, 5.2); ctx.lineTo(0.8, 6.7);
-    ctx.moveTo(2.1, 5.1); ctx.lineTo(2.3, 6.5);
-    ctx.stroke();
-    ctx.restore();
-  } else if (role === "newt") {
-    // Đuôi khăn vàng-đen Hufflepuff thò ra từ cổ áo xanh mòng két Newt
-    ctx.save();
-    ctx.translate(shift + 5.4, yNeck + 2.4);
-    ctx.rotate(0.16 + sway * 0.08 + inertia);
-    ctx.fillStyle = "#EAB422";
-    ctx.strokeStyle = outlineCol;
-    ctx.lineWidth = 1.05;
-    ctx.beginPath();
-    ctx.moveTo(-1.9, -0.4); ctx.lineTo(2.1, -0.4); ctx.lineTo(2.6, 5.0); ctx.lineTo(-1.4, 5.2); ctx.closePath();
-    ctx.fill();
-    ctx.fillStyle = "#231D16";
-    ctx.fillRect(-1.3, 1.5, 3.6, 1.45);
-    ctx.stroke();
-    ctx.restore();
-  }
-
-  // --- TRÂM CÀI / DÂY CHUYỀN / NƠ CỔ ĐẶC TRƯNG NGAY CHÍNH GIỮA CỔ ÁO ---
-  const bx = shift;
-  const by = st.scarf ? yNeck + 4.4 : yNeck + 2.4;
-  ctx.save();
-  ctx.translate(bx, by);
-  if (role === "snape") {
-    ctx.fillStyle = "#E6F6FA";
-    ctx.strokeStyle = "#0A2418";
-    ctx.lineWidth = 0.85;
-    ctx.beginPath(); ctx.arc(0, 0, 2.25, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = "#2AE888";
-    ctx.beginPath(); ctx.arc(0, 0, 1.25, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = "#FFFFFF";
-    ctx.beginPath(); ctx.arc(-0.4, -0.4, 0.42, 0, Math.PI * 2); ctx.fill();
-  } else if (role === "lucius") {
-    // Khóa cặp rắn bạc khảm ngọc xanh lục
-    ctx.strokeStyle = "#E6F6FA";
-    ctx.lineWidth = 1.2;
-    ctx.beginPath();
-    ctx.moveTo(-3.6, -0.3); ctx.quadraticCurveTo(0, 1.2, 3.6, -0.3);
-    ctx.stroke();
-    ctx.fillStyle = "#E6F4F8";
-    ctx.strokeStyle = "#0A2618";
-    ctx.lineWidth = 0.85;
-    ctx.beginPath(); ctx.ellipse(0, 0.2, 2.0, 2.5, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = "#1AC46E";
-    ctx.beginPath(); ctx.arc(0, 0.2, 1.05, 0, Math.PI * 2); ctx.fill();
-  } else if (role === "draco") {
-    // Huy hiệu khiên bạc Huynh trưởng Slytherin
-    ctx.fillStyle = "#E4F4F8";
-    ctx.strokeStyle = "#0F3A24";
-    ctx.lineWidth = 0.8;
-    ctx.beginPath();
-    ctx.moveTo(-1.8, -1.4); ctx.lineTo(1.8, -1.4); ctx.lineTo(1.5, 0.8); ctx.lineTo(0, 1.9); ctx.lineTo(-1.5, 0.8);
-    ctx.closePath(); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = "#1AC46E";
-    ctx.beginPath(); ctx.arc(0, 0.1, 0.82, 0, Math.PI * 2); ctx.fill();
-  } else if (role === "hermione" || role === "ravenclawScholar") {
-    // Dây chuyền Time-Turner đồng hồ cát 2 vòng vàng xoay ngược nhau theo clock!
-    const spin = clock * 2.2;
-    ctx.strokeStyle = "#F4CA56";
-    ctx.lineWidth = 0.95;
-    ctx.beginPath(); ctx.arc(0, 0.2, 2.35, 0, Math.PI * 2); ctx.stroke();
-    ctx.strokeStyle = "#FFE896";
-    ctx.lineWidth = 0.72;
-    ctx.beginPath(); ctx.ellipse(0, 0.2, 2.1, Math.max(0.5, Math.abs(Math.cos(spin)) * 2.1), spin * 0.4, 0, Math.PI * 2); ctx.stroke();
-    ctx.fillStyle = "#FFF8CC";
-    ctx.beginPath(); ctx.arc(0, 0.2, 0.85, 0, Math.PI * 2); ctx.fill();
-  } else if (role === "luna") {
-    // Vòng cổ nút chai bia bơ
-    ctx.fillStyle = "#D49B5C";
-    ctx.strokeStyle = outlineCol;
-    ctx.lineWidth = 0.78;
-    ctx.beginPath(); ctx.roundRect(-1.4, -1.2, 2.8, 2.5, 0.75); ctx.fill(); ctx.stroke();
-  } else if (role === "newt" || role === "flitwick" || role === "lockhart") {
-    // Nơ cổ bướm (nâu cho Newt, đồng cổ cho Flitwick, vàng kem lụa cho Lockhart)
-    ctx.fillStyle = role === "newt" ? "#784424" : role === "flitwick" ? "#D8A458" : "#FFF2C2";
-    ctx.strokeStyle = outlineCol;
-    ctx.lineWidth = 0.88;
-    ctx.beginPath();
-    ctx.moveTo(0, 0); ctx.lineTo(-3.2, -1.5); ctx.lineTo(-3.2, 1.4); ctx.closePath();
-    ctx.moveTo(0, 0); ctx.lineTo(3.2, -1.5); ctx.lineTo(3.2, 1.4); ctx.closePath();
-    ctx.fill(); ctx.stroke();
-  } else if (role === "dobby") {
-    // Kim băng bạc cài cổ áo vỏ gối
-    ctx.strokeStyle = "#B8CAD6";
-    ctx.lineWidth = 1.05;
-    ctx.beginPath(); ctx.ellipse(1.2, 0, 2.1, 0.82, 0.32, 0, Math.PI * 2); ctx.stroke();
-  } else if (role === "bellatrix") {
-    // Mặt dây chuyền đầu lâu bạc nhỏ
-    ctx.fillStyle = "#D8E0EA";
-    ctx.strokeStyle = "#18141E";
-    ctx.lineWidth = 0.75;
-    ctx.beginPath(); ctx.arc(0, -0.2, 1.65, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = "#18141E";
-    ctx.beginPath();
-    ctx.arc(-0.55, -0.3, 0.36, 0, Math.PI * 2);
-    ctx.arc(0.55, -0.3, 0.36, 0, Math.PI * 2);
-    ctx.fill();
-  } else if (role === "tonks") {
-    // Vòng cổ da gắn 3 đinh tán bạc
-    ctx.strokeStyle = "#121116";
-    ctx.lineWidth = 1.7;
-    ctx.beginPath(); ctx.moveTo(-4.8, -0.8); ctx.quadraticCurveTo(0, 0.8, 4.8, -0.8); ctx.stroke();
-    ctx.fillStyle = "#E8F0F8";
-    [-2.8, 0, 2.8].forEach((dx) => {
-      ctx.beginPath(); ctx.arc(dx, dx === 0 ? 0.1 : -0.3, 0.75, 0, Math.PI * 2); ctx.fill();
-    });
-  } else if (role === "slughorn") {
-    // Khăn lụa cổ vàng-xanh quý tộc
-    ctx.fillStyle = "#F0CA64";
-    ctx.strokeStyle = "#143826";
-    ctx.lineWidth = 0.78;
-    ctx.beginPath(); ctx.moveTo(-2.2, -1.0); ctx.lineTo(2.2, -1.0); ctx.lineTo(1.2, 2.2); ctx.lineTo(-1.2, 2.2); ctx.closePath();
-    ctx.fill(); ctx.stroke();
-  }
-  ctx.restore();
-
-  ctx.restore();
-}
-// Alias chuẩn tên mới cho đồng bộ với pipeline Trung Địa
-const drawNoriWizardCloak = drawNoriWizardScarf;
-
-// LỚP 3: TAY ÁO LIỀN VAI BẰNG CLIP TRỰC TIẾP LÊN PATH CÁNH TAY MÈO
-function fillNoriWizardClippedSleeve(ctx, wzChar, halfW, halfH, axis = "y") {
-  if (!isWizardSurface()) return;
-  const role = resolveWizardOutfitRole(wzChar);
-  const st = getWizardRoleStyle(role);
-  if (!st.cuff) return;
-
-  ctx.save();
-  ctx.clip();
-  ctx.lineCap = "round";
-
-  if (axis === "x") {
-    const cutX = halfW * 0.24;
-    const g = ctx.createLinearGradient(-halfW, 0, cutX, 0);
-    g.addColorStop(0, st.main);
-    g.addColorStop(1, st.cuff);
-    ctx.fillStyle = g;
-    ctx.fillRect(-halfW - 2, -halfH - 2, (cutX + halfW) + 2, halfH * 2 + 4);
-    if (st.trim) {
-      ctx.strokeStyle = st.trim;
-      ctx.lineWidth = 0.88;
-      ctx.beginPath(); ctx.moveTo(cutX, -halfH - 1); ctx.lineTo(cutX, halfH + 1); ctx.stroke();
-    }
-  } else {
-    const cutY = -halfH * 0.16;
-    const g = ctx.createLinearGradient(0, halfH, 0, cutY);
-    g.addColorStop(0, st.main);
-    g.addColorStop(1, st.cuff);
-    ctx.fillStyle = g;
-    ctx.fillRect(-halfW - 2, cutY, halfW * 2 + 4, (halfH - cutY) + 2);
-    if (st.trim) {
-      ctx.strokeStyle = st.trim;
-      ctx.lineWidth = 0.88;
-      ctx.beginPath(); ctx.moveTo(-halfW - 1, cutY); ctx.lineTo(halfW + 1, cutY); ctx.stroke();
-    }
+  // 1B. Đạo cụ sau lưng đặc thù từng Nhà (chổi Firebolt/Nimbus, tai Dobby, va-li Newt, Trứng Vàng Cedric, khói ma/Hắc Ám)
+  if (role === "dobby" || (!backView && !isSleeping)) {
+    _drawWizardBackItem(ctx, role, rx, ry, outlineCol, clock, runDir, backShiftX, moveMix, gait, false, rig);
   }
   ctx.restore();
 }
 
-function fillNoriWizardWaveArmSleeve(ctx, wzChar, rx, ry, armWave, side) {
-  if (!isWizardSurface()) return;
-  const role = resolveWizardOutfitRole(wzChar);
-  const st = getWizardRoleStyle(role);
-  if (!st.cuff) return;
-
-  const wy = side < 0 ? armWave : -armWave;
-  const cutY = -ry * 0.86 + wy * 0.72;
-  ctx.save();
-  ctx.clip();
-  const g = ctx.createLinearGradient(0, -ry * 0.40, 0, cutY);
-  g.addColorStop(0, st.main);
-  g.addColorStop(1, st.cuff);
-  ctx.fillStyle = g;
-  ctx.fillRect(side < 0 ? -rx * 1.4 : 0, cutY, rx * 1.4, ry * 0.9);
-  if (st.trim) {
-    ctx.strokeStyle = st.trim;
-    ctx.lineWidth = 0.88;
-    ctx.beginPath(); ctx.moveTo(side * rx * 0.62, cutY); ctx.lineTo(side * rx * 1.32, cutY); ctx.stroke();
-  }
-  ctx.restore();
-}
-
-// =========================================================================
-// 3. RÂU (DUMBLEDORE · HAGRID) DÍNH KHÍT ĐƯỜNG CONG ω TRONG HỆ TỌA ĐỘ MẶT
-//    + KHUNG TÓC/MŨ TRÙM ÔM MÁ 3/4 VIEW (drawNoriWizardFaceFraming)
-// =========================================================================
 function drawNoriWizardFaceBeard(ctx, wzChar, pal, outlineCol, opts = null) {
   if (!hasWizardBeard(wzChar)) return;
   const role = resolveWizardOutfitRole(wzChar);
-  const isDumbledore = role === "dumbledore";
-  const clock = (opts && opts.clock) || 0;
-  const vx = (opts && opts.vx) || 0;
-  const isBellyUp = Boolean(opts && opts.isBellyUp);
-  const my = typeof (opts && opts.mouthY) === "number" ? opts.mouthY : (isBellyUp ? 0.6 : 0.8);
-  const wTop = typeof (opts && opts.spread) === "number" ? opts.spread : (isDumbledore ? 3.05 : 3.55);
-  const baseLen = isDumbledore ? 7.4 : 5.8;
-  const len = my > 1.3 ? baseLen - 0.7 : baseLen;
-  const sway = Math.sin(clock * 4.0) * 0.38 + Math.max(-1.4, Math.min(1.4, -vx * 0.005));
-  const tipX = sway * (isBellyUp ? 0.45 : 0.82);
-  const tipY = my + len;
-
-  ctx.save();
-  ctx.lineCap = "round";
-  ctx.lineJoin = "round";
-
-  const bG = ctx.createLinearGradient(0, my, 0, tipY);
-  if (isDumbledore) {
-    bG.addColorStop(0, "#FFFFFF");
-    bG.addColorStop(0.56, "#E6EFFA");
-    bG.addColorStop(1, "#C0D2E6");
-  } else {
-    // Hagrid: râu nâu rậm xù
-    bG.addColorStop(0, "#5B3B24");
-    bG.addColorStop(0.55, "#3E2616");
-    bG.addColorStop(1, "#26160C");
-  }
-
-  ctx.fillStyle = bG;
-  ctx.beginPath();
-  ctx.moveTo(-wTop, my);
-  ctx.quadraticCurveTo(-wTop * 0.5, my + 2.0, 0, my + 0.3);
-  ctx.quadraticCurveTo(wTop * 0.5, my + 2.0, wTop, my);
-  if (isDumbledore) {
-    ctx.bezierCurveTo(wTop + 0.85, my + 2.0, wTop * 0.88 + sway * 0.35, my + len * 0.66, tipX, tipY);
-    ctx.bezierCurveTo(-wTop * 0.88 + sway * 0.35, my + len * 0.66, -wTop - 0.85, my + 2.0, -wTop, my);
-  } else {
-    // Dáng râu xù 3 múi đầy đặn cho Hagrid
-    ctx.bezierCurveTo(wTop + 1.5, my + 1.8, wTop + 0.9, my + len * 0.78, 2.0 + tipX * 0.5, tipY - 0.5);
-    ctx.quadraticCurveTo(tipX, tipY + 0.9, -2.0 + tipX * 0.5, tipY - 0.5);
-    ctx.bezierCurveTo(-wTop - 0.9, my + len * 0.78, -wTop - 1.5, my + 1.8, -wTop, my);
-  }
-  ctx.closePath();
-  ctx.fill();
-
-  // Viền đen CHỈ chạy 2 cạnh dưới & chóp râu (KHÔNG vẽ viền đen cắt ngang mặt trên mép ω!)
-  ctx.strokeStyle = outlineCol;
-  ctx.lineWidth = 0.95;
-  ctx.beginPath();
-  ctx.moveTo(wTop, my);
-  if (isDumbledore) {
-    ctx.bezierCurveTo(wTop + 0.85, my + 2.0, wTop * 0.88 + sway * 0.35, my + len * 0.66, tipX, tipY);
-    ctx.bezierCurveTo(-wTop * 0.88 + sway * 0.35, my + len * 0.66, -wTop - 0.85, my + 2.0, -wTop, my);
-  } else {
-    ctx.bezierCurveTo(wTop + 1.5, my + 1.8, wTop + 0.9, my + len * 0.78, 2.0 + tipX * 0.5, tipY - 0.5);
-    ctx.quadraticCurveTo(tipX, tipY + 0.9, -2.0 + tipX * 0.5, tipY - 0.5);
-    ctx.bezierCurveTo(-wTop - 0.9, my + len * 0.78, -wTop - 1.5, my + 1.8, -wTop, my);
-  }
-  ctx.stroke();
-
-  // Mép trên cong ω tô nét mảnh dịu theo màu lông râu
-  ctx.strokeStyle = isDumbledore ? "#9DB4CE" : "#6E4A2E";
-  ctx.lineWidth = 0.78;
-  ctx.beginPath();
-  ctx.moveTo(-wTop, my);
-  ctx.quadraticCurveTo(-wTop * 0.5, my + 2.0, 0, my + 0.3);
-  ctx.quadraticCurveTo(wTop * 0.5, my + 2.0, wTop, my);
-  ctx.stroke();
-
-  if (isDumbledore) {
-    // Sợi râu bạc & dây nơ vàng buộc ngang đuôi râu
-    ctx.strokeStyle = "rgba(136, 162, 194, 0.50)";
-    ctx.lineWidth = 0.6;
-    ctx.beginPath();
-    ctx.moveTo(-1.3, my + 2.3); ctx.quadraticCurveTo(-1.0 + sway * 0.2, my + len * 0.62, -0.35 + sway * 0.5, tipY - 1.1);
-    ctx.moveTo(1.3, my + 2.3); ctx.quadraticCurveTo(1.0 + sway * 0.2, my + len * 0.62, 0.35 + sway * 0.5, tipY - 1.1);
-    ctx.stroke();
-    ctx.fillStyle = "#F0C44C";
-    ctx.strokeStyle = "#8C6214";
-    ctx.lineWidth = 0.55;
-    ctx.beginPath();
-    ctx.roundRect(-1.55 + sway * 0.45, my + len * 0.64, 3.1, 1.35, 0.5);
-    ctx.fill(); ctx.stroke();
-  } else {
-    // Sợi xoăn xù màu nâu sáng nhẹ trong râu Hagrid
-    ctx.strokeStyle = "rgba(138, 96, 62, 0.48)";
-    ctx.lineWidth = 0.65;
-    ctx.beginPath();
-    ctx.moveTo(-2.0, my + 2.2); ctx.quadraticCurveTo(-1.4, my + 3.8, -2.2, my + 4.4);
-    ctx.moveTo(2.0, my + 2.2); ctx.quadraticCurveTo(1.4, my + 3.8, 2.2, my + 4.4);
-    ctx.stroke();
-  }
-  ctx.restore();
+  _drawGryffindorBeard(ctx, role, pal, outlineCol, opts);
 }
 
 function drawNoriWizardFaceFraming(ctx, wzChar, rx, ry, outlineCol, clock = 0, rig = null) {
   if (!isWizardSurface()) return;
   const role = resolveWizardOutfitRole(wzChar);
-  const faceDir = rig && typeof rig.faceDir === "number" ? rig.faceDir : 0;
-  const faceShift = rig && typeof rig.faceShift === "number" ? rig.faceShift : faceDir * 3.4;
-  const vx = rig && typeof rig.vx === "number" ? rig.vx : 0;
-  const inertia = Math.max(-1.6, Math.min(1.6, -vx * 0.005));
-
-  ctx.save();
-  ctx.lineCap = "round";
-  ctx.lineJoin = "round";
-
-  if (role === "snape" || role === "lucius" || role === "dumbledore" || role === "hermione" || role === "helena") {
-    // 2 lọn tóc mảnh ôm sát rìa má 3/4 view (tuyệt đối không che mắt/tai mèo!)
-    const hairSw = Math.sin(clock * 3.5) * 0.38 + inertia * 0.65;
-    const isWavy = role === "hermione" || role === "helena";
-    const fillCol =
-      role === "snape" ? "#16181D" :
-      role === "lucius" ? "#F4F6FA" :
-      role === "dumbledore" ? "#E8EFF8" :
-      role === "helena" ? "rgba(216, 240, 255, 0.72)" :
-      "#78482A";
-    const hiCol =
-      role === "snape" ? "#454D5C" :
-      role === "lucius" ? "#FFFFFF" :
-      role === "dumbledore" ? "#FFFFFF" :
-      role === "helena" ? "#FFFFFF" :
-      "#B2784E";
-    const strokeC = role === "helena" ? "#7CB6E6" : outlineCol;
-
-    [-1, 1].forEach((side) => {
-      const sSc = Math.max(0.55, Math.min(1.25, 1 - side * faceDir * 0.34));
-      const bx = side * (rx * 0.89) + faceShift * 0.34;
-      const outX = bx + side * ((isWavy ? 3.1 : 2.5) * sSc);
-      ctx.fillStyle = fillCol;
-      ctx.strokeStyle = strokeC;
-      ctx.lineWidth = 0.78;
-      ctx.beginPath();
-      ctx.moveTo(bx, -ry * 1.24);
-      if (isWavy) {
-        ctx.bezierCurveTo(outX + side * 0.6, -ry * 1.0, bx + side * 0.6, -ry * 0.76, outX + hairSw, -ry * 0.48);
-        ctx.quadraticCurveTo(bx - side * 0.4, -ry * 0.72, bx - side * (0.9 * sSc), -ry * 1.12);
-      } else {
-        ctx.quadraticCurveTo(outX, -ry * 0.84, bx + side * (1.2 * sSc) + hairSw, -ry * 0.44);
-        ctx.quadraticCurveTo(bx - side * 0.4, -ry * 0.74, bx - side * (0.8 * sSc), -ry * 1.12);
-      }
-      ctx.closePath();
-      ctx.fill(); ctx.stroke();
-
-      ctx.strokeStyle = hiCol;
-      ctx.lineWidth = 0.52;
-      ctx.beginPath();
-      ctx.moveTo(bx + side * 0.4, -ry * 1.12);
-      ctx.quadraticCurveTo(outX - side * 0.7, -ry * 0.84, bx + side * 0.7 + hairSw * 0.7, -ry * 0.56);
-      ctx.stroke();
-    });
-  } else if (role === "bellatrix") {
-    // Khung tóc xoăn đen xù ôm gọn 2 bên má (không đè tai mèo!)
-    const sw = Math.sin(clock * 4.2) * 0.4 + inertia * 0.6;
-    [-1, 1].forEach((side) => {
-      const sSc = Math.max(0.58, Math.min(1.22, 1 - side * faceDir * 0.30));
-      const bx = side * (rx * 0.90) + faceShift * 0.32;
-      ctx.fillStyle = "#17131B";
-      ctx.strokeStyle = "#08060A";
-      ctx.lineWidth = 0.85;
-      ctx.beginPath();
-      ctx.arc(bx + side * (1.2 * sSc), -ry * 1.04, 2.0 * sSc, 0, Math.PI * 2);
-      ctx.arc(bx + side * (1.8 * sSc) + sw * 0.5, -ry * 0.78, 2.15 * sSc, 0, Math.PI * 2);
-      ctx.arc(bx + side * (1.2 * sSc) + sw, -ry * 0.52, 1.85 * sSc, 0, Math.PI * 2);
-      ctx.fill(); ctx.stroke();
-      ctx.strokeStyle = "rgba(182, 168, 206, 0.45)";
-      ctx.lineWidth = 0.55;
-      ctx.beginPath();
-      ctx.arc(bx + side * (1.5 * sSc), -ry * 0.80, 1.1 * sSc, 0.2, Math.PI * 1.1);
-      ctx.stroke();
-    });
-  } else if (role === "voldemort") {
-    // Viền mũ trùm tối 2 bên rìa mặt (chừa trọn mặt, mắt & tai mèo)
-    [-1, 1].forEach((side) => {
-      const sSc = Math.max(0.55, Math.min(1.25, 1 - side * faceDir * 0.32));
-      const bx = side * (rx * 0.90) + faceShift * 0.25;
-      const outX = bx + side * (2.5 * sSc);
-      ctx.fillStyle = "rgba(14, 18, 16, 0.92)";
-      ctx.strokeStyle = "#20342A";
-      ctx.lineWidth = 0.88;
-      ctx.beginPath();
-      ctx.moveTo(bx, -ry * 1.14);
-      ctx.quadraticCurveTo(outX, -ry * 0.78, bx + side * (0.9 * sSc), -ry * 0.38);
-      ctx.lineTo(bx - side * (1.3 * sSc), -ry * 0.46);
-      ctx.quadraticCurveTo(bx + side * (0.4 * sSc), -ry * 0.75, bx - side * (1.0 * sSc), -ry * 1.06);
-      ctx.closePath();
-      ctx.fill(); ctx.stroke();
-    });
-  } else if (role === "trelawney") {
-    // Khăn choàng ren tím-vàng ôm rìa 2 bên má
-    [-1, 1].forEach((side) => {
-      const sSc = Math.max(0.58, Math.min(1.22, 1 - side * faceDir * 0.30));
-      const bx = side * (rx * 0.88) + faceShift * 0.30;
-      ctx.fillStyle = "#563D6B";
-      ctx.strokeStyle = "#DFB468";
-      ctx.lineWidth = 0.75;
-      ctx.beginPath();
-      ctx.moveTo(bx, -ry * 1.18);
-      ctx.quadraticCurveTo(bx + side * (2.8 * sSc), -ry * 0.82, bx + side * (1.4 * sSc), -ry * 0.44);
-      ctx.lineTo(bx - side * (0.9 * sSc), -ry * 0.56);
-      ctx.closePath();
-      ctx.fill(); ctx.stroke();
-    });
-  } else if (role === "weasleyTwins" || role === "lockhart" || role === "tonks" || role === "draco") {
-    // Chỏm tóc mái gọn trên trán (không đè tai mèo!) — Riêng Tonks tự chuyển sắc Tím hồng <-> Đỏ rực theo clock!
-    const cx0 = faceShift * 0.74;
-    const topY = -ry * 1.84;
-    const sw = Math.sin(clock * 3.8) * 0.35 + inertia * 0.55;
-    let tCol = "#E86A28";
-    let tHi = "#FFB06A";
-    if (role === "lockhart") { tCol = "#F0C458"; tHi = "#FFF4B2"; }
-    else if (role === "draco") { tCol = "#EEF2F6"; tHi = "#FFFFFF"; }
-    else if (role === "tonks") {
-      // Morph mượt màu tóc Biến hình sư Tonks giữa Tím (#C852D8) và Đỏ rực (#F03852)
-      const m = 0.5 + 0.5 * Math.sin(clock * 1.35);
-      const rC = Math.round(200 + (242 - 200) * m);
-      const gC = Math.round(78 + (52 - 78) * m);
-      const bC = Math.round(218 + (84 - 218) * m);
-      tCol = `rgb(${rC}, ${gC}, ${bC})`;
-      tHi = `rgb(${Math.min(255, rC + 45)}, ${Math.min(255, gC + 68)}, ${Math.min(255, bC + 45)})`;
-    }
-    ctx.fillStyle = tCol;
-    ctx.strokeStyle = outlineCol;
-    ctx.lineWidth = 0.88;
-    ctx.beginPath();
-    if (role === "tonks") {
-      // Chỏm tóc gai cá tính
-      ctx.moveTo(cx0 - 3.6, topY + 0.6);
-      ctx.lineTo(cx0 - 2.6 + sw * 0.5, topY - 3.4);
-      ctx.lineTo(cx0 - 0.5, topY - 0.9);
-      ctx.lineTo(cx0 + 0.8 + sw * 0.7, topY - 4.0);
-      ctx.lineTo(cx0 + 2.2, topY - 0.8);
-      ctx.lineTo(cx0 + 4.0 + sw * 0.5, topY - 2.6);
-      ctx.lineTo(cx0 + 3.4, topY + 0.8);
-      ctx.quadraticCurveTo(cx0, topY + 1.4, cx0 - 3.6, topY + 0.6);
-    } else if (role === "draco") {
-      // Lọn tóc bạch kim vuốt ngược gọn ngay mép dưới vành mũ
-      ctx.moveTo(cx0 - 3.8, topY + 1.4);
-      ctx.quadraticCurveTo(cx0 - 0.5, topY - 0.2, cx0 + 4.2, topY + 1.8);
-      ctx.quadraticCurveTo(cx0 + 0.6, topY + 2.5, cx0 - 3.8, topY + 1.4);
-    } else {
-      // Chỏm tóc bồng gọn cho Fred & George / Lockhart
-      ctx.moveTo(cx0 - 4.0, topY + 0.8);
-      ctx.quadraticCurveTo(cx0 - 2.2 + sw * 0.5, topY - 3.6, cx0 + 0.6 + sw * 0.6, topY - 2.4);
-      ctx.quadraticCurveTo(cx0 + 3.2 + sw * 0.5, topY - 3.4, cx0 + 4.2, topY + 0.7);
-      ctx.quadraticCurveTo(cx0, topY + 1.6, cx0 - 4.0, topY + 0.8);
-    }
-    ctx.closePath();
-    ctx.fill(); ctx.stroke();
-    ctx.strokeStyle = tHi;
-    ctx.lineWidth = 0.62;
-    ctx.beginPath();
-    ctx.moveTo(cx0 - 1.8, topY - 0.4); ctx.quadraticCurveTo(cx0 + 0.4, topY - 1.6, cx0 + 2.2, topY - 0.3);
-    ctx.stroke();
-  }
-
-  ctx.restore();
+  if (_drawGryffindorFaceFraming(ctx, role, rx, ry, outlineCol, clock, rig)) return;
+  if (_drawSlytherinFaceFraming(ctx, role, rx, ry, outlineCol, clock, rig)) return;
+  if (_drawRavenclawFaceFraming(ctx, role, rx, ry, outlineCol, clock, rig)) return;
+  _drawHufflepuffFaceFraming(ctx, role, rx, ry, outlineCol, clock, rig);
 }
 
-// =========================================================================
-// 4. BOUNCE LIGHT (ÁNH HẮT PHÉP THUẬT LÊN LÔNG MÈO BẰNG CLIP)
-// =========================================================================
 function drawNoriWizardBounceLight(ctx, wzChar, rx, ry, side = 1, clock = 0, rig = null) {
   if (!isWizardSurface()) return;
   const role = resolveWizardOutfitRole(wzChar);
@@ -7155,9 +10488,6 @@ function drawNoriWizardBounceLight(ctx, wzChar, rx, ry, side = 1, clock = 0, rig
   ctx.restore();
 }
 
-// =========================================================================
-// 5. TƯ THẾ NẰM NGỬA (BELLY-UP): GIỮ ÁO/KHĂN ÔM CỔ & LƯNG, KHÔNG GẮN TAY ÁO LÊN 4 CHÂN NGẮN!
-// =========================================================================
 function drawNoriWizardBellyUpBack(ctx, wzChar, brx, bry, outlineCol, clock = 0) {
   if (!isWizardSurface()) return;
   const role = resolveWizardOutfitRole(wzChar);
@@ -7172,9 +10502,9 @@ function drawNoriWizardBellyUpBack(ctx, wzChar, brx, bry, outlineCol, clock = 0)
       ctx.save();
       ctx.translate(side * brx * 0.82, -bry * 0.35);
       ctx.rotate(side * (0.28 + Math.sin(clock * 4.5 + side) * 0.05));
-      ctx.fillStyle = "#EAD4BC";
+      ctx.fillStyle = "#EEDAC2";
       ctx.strokeStyle = outlineCol;
-      ctx.lineWidth = 1.15;
+      ctx.lineWidth = 1.1;
       ctx.beginPath();
       ctx.moveTo(0, -1.6);
       ctx.quadraticCurveTo(side * 6.0, -2.0, side * 9.0, 1.0);
@@ -7192,14 +10522,13 @@ function drawNoriWizardBellyUpBack(ctx, wzChar, brx, bry, outlineCol, clock = 0)
     return;
   }
 
-  // Tà áo choàng lót gọn bo tròn mềm ngay dưới lưng mèo
   const cg = ctx.createLinearGradient(-brx, -bry, brx, 2);
   cg.addColorStop(0, st.shade);
   cg.addColorStop(0.5, st.main);
   cg.addColorStop(1, st.shade);
   ctx.fillStyle = cg;
   ctx.strokeStyle = st.ghost ? st.trim : (role === "voldemort" || role === "bellatrix" ? "#26322D" : outlineCol);
-  ctx.lineWidth = 1.25;
+  ctx.lineWidth = 1.2;
   ctx.beginPath();
   ctx.ellipse(0, -bry * 0.45, brx * 1.05, bry * 0.60, 0, 0, Math.PI * 2);
   ctx.fill();
@@ -7222,26 +10551,24 @@ function drawNoriWizardBellyUpFront(ctx, wzChar, brx, bry, outlineCol, clock, tr
   ctx.clip();
 
   if (role === "niffler") {
-    // Túi vàng lấp ló trên bụng ngửa Niffler
     ctx.fillStyle = "#1E1B22";
-    ctx.strokeStyle = "#EAB626";
+    ctx.strokeStyle = "#F2C446";
     ctx.lineWidth = 0.85;
     ctx.beginPath();
     ctx.ellipse(0, -bry * 1.22, brx * 0.44, bry * 0.24, 0, 0, Math.PI * 2);
     ctx.fill(); ctx.stroke();
     [-2.4, 0, 2.4].forEach((gx) => {
-      ctx.fillStyle = "#FFD658";
-      ctx.beginPath(); ctx.arc(gx, -bry * 1.24, 1.3, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#FFD858";
+      ctx.beginPath(); ctx.arc(gx, -bry * 1.24, 1.35, 0, Math.PI * 2); ctx.fill();
     });
   } else {
-    // Dải cổ áo/khăn ôm gọn ngang ranh cổ–bụng (KHÔNG gắn tay áo lên 4 chân ngắn đang giơ trời!)
     const cg = ctx.createLinearGradient(-brx, -bry * 1.4, brx, -bry * 0.8);
     cg.addColorStop(0, st.shade);
     cg.addColorStop(0.5, st.main);
     cg.addColorStop(1, st.shade);
     ctx.fillStyle = cg;
     ctx.strokeStyle = st.ghost ? st.trim : outlineCol;
-    ctx.lineWidth = 1.05;
+    ctx.lineWidth = 1.0;
     ctx.beginPath();
     ctx.moveTo(-brx * 1.08, -bry * 1.02);
     ctx.quadraticCurveTo(0, -bry * 1.24, brx * 1.08, -bry * 1.02);
@@ -7275,7 +10602,6 @@ function drawNoriWizardBellyUpFront(ctx, wzChar, brx, bry, outlineCol, clock, tr
   }
   ctx.restore();
 
-  // Trâm cài gọn ngay cổ khi nằm ngửa
   if (role !== "niffler") {
     ctx.fillStyle = role === "snape" || role === "lucius" ? "#2AE888" : role === "umbridge" ? "#FFF2F6" : wp.gold;
     ctx.strokeStyle = outlineCol;
@@ -7284,395 +10610,38 @@ function drawNoriWizardBellyUpFront(ctx, wzChar, brx, bry, outlineCol, clock, tr
     ctx.arc(0, -bry * 1.14, 1.55, 0, Math.PI * 2);
     ctx.fill(); ctx.stroke();
   }
-
   ctx.restore();
 }
 
-// =========================================================================
-// 6. MŨ / VƯƠNG MIỆN / PHỤ KIỆN ĐỈNH ĐẦU (TỰ ĐẢO CHIỀU THEO faceDir + PARALLAX + AO)
-// =========================================================================
 function drawNoriWizardHatShape(ctx, outlineCol, wzChar = null, clock = 0, isDropped = false, rig = null) {
   const role = resolveWizardOutfitRole(wzChar);
   const st = getWizardRoleStyle(role);
   if (st.noCap) return;
+  if (_drawGryffindorHat(ctx, role, outlineCol, clock, isDropped, rig)) return;
+  if (_drawSlytherinHat(ctx, role, outlineCol, clock, isDropped, rig)) return;
+  if (_drawRavenclawHat(ctx, role, outlineCol, clock, isDropped, rig)) return;
+  if (_drawHufflepuffHat(ctx, role, outlineCol, clock, isDropped, rig)) return;
+
+  // Fallback chuẩn 3D cho bất kỳ vai mặc định nào
   const wp = getWizardPropPalette();
   const faceDir = isDropped ? 0 : ((rig && typeof rig.faceDir === "number") ? rig.faceDir : 0);
   const skew = faceDir * 1.3;
-  // Mũ chóp tự đảo chiều gập mượt ngược chiều chạy/nhìn!
   const bend = isDropped ? 1 : (Math.abs(faceDir) > 0.08 ? -Math.sign(faceDir) * Math.min(1, 0.48 + Math.abs(faceDir) * 0.72) : 1);
-
-  ctx.save();
-  ctx.lineCap = "round";
-  ctx.lineJoin = "round";
-
-  // Bóng đổ tiếp xúc (AO) dưới vành mũ khi đang đội trên đầu
-  if (!isDropped) {
-    ctx.fillStyle = "rgba(14, 10, 14, 0.24)";
-    ctx.beginPath(); ctx.ellipse(0, 1.4, 8.2, 1.75, 0, 0, Math.PI * 2); ctx.fill();
-  }
-
-  // 1. DUMBLEDORE: Mũ nhung đỏ mận thêu trăng sao + tua rua vàng lắc nhẹ
-  if (role === "dumbledore") {
-    const hatG = ctx.createLinearGradient(-6, -7, 6, 2);
-    hatG.addColorStop(0, "#74264A"); hatG.addColorStop(0.55, "#4E1932"); hatG.addColorStop(1, "#2A0B1A");
-    ctx.fillStyle = hatG;
-    ctx.strokeStyle = outlineCol;
-    ctx.lineWidth = 1.35;
-    ctx.beginPath();
-    ctx.moveTo(-6.3, 1.0);
-    ctx.quadraticCurveTo(-6.0, -5.6, skew * 0.4, -7.4);
-    ctx.quadraticCurveTo(6.0, -5.6, 6.3, 1.0);
-    ctx.quadraticCurveTo(0, 2.4, -6.3, 1.0);
-    ctx.closePath();
-    ctx.fill(); ctx.stroke();
-
-    ctx.strokeStyle = "#F4CA56";
-    ctx.lineWidth = 1.45;
-    ctx.beginPath(); ctx.moveTo(-5.9, -0.2); ctx.quadraticCurveTo(0, 1.2, 5.9, -0.2); ctx.stroke();
-
-    const tasSide = bend >= 0 ? 1 : -1;
-    const tasSw = Math.sin(clock * 4.4) * 0.65;
-    ctx.strokeStyle = "#F4CA56";
-    ctx.lineWidth = 1.25;
-    ctx.beginPath();
-    ctx.moveTo(tasSide * 1.1, -7.1);
-    ctx.quadraticCurveTo(tasSide * 5.8, -5.4, tasSide * 7.6 + tasSw, -0.8);
-    ctx.stroke();
-    ctx.fillStyle = "#FFE896";
-    ctx.beginPath();
-    ctx.arc(tasSide * 7.8 + tasSw, -0.2, 1.55, 0, Math.PI * 2);
-    ctx.arc(-2.1, -3.5, 0.9, 0, Math.PI * 2);
-    ctx.arc(2.2, -4.1, 0.8, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.restore();
-    return;
-  }
-
-  // 2. NEVILLE: Chiếc Mũ Phân Loại (Sorting Hat) da nâu khâu vá nhăn nheo
-  if (role === "neville") {
-    const shG = ctx.createLinearGradient(-7, -10, 7, 2);
-    shG.addColorStop(0, "#8A5E36"); shG.addColorStop(0.55, "#5B3B20"); shG.addColorStop(1, "#331F0E");
-    ctx.fillStyle = shG;
-    ctx.strokeStyle = outlineCol;
-    ctx.lineWidth = 1.38;
-    ctx.beginPath();
-    ctx.ellipse(0, 0.9, 9.2, 2.35, 0, 0, Math.PI * 2);
-    ctx.fill(); ctx.stroke();
-
-    const tipX = 5.6 * bend;
-    ctx.beginPath();
-    ctx.moveTo(-5.6, 0.4);
-    ctx.quadraticCurveTo(-4.2, -5.0, 1.2 * bend, -9.8);
-    ctx.quadraticCurveTo(tipX * 0.9, -10.2, tipX, -6.8);
-    ctx.quadraticCurveTo(2.4 * bend, -5.2, 4.2, -2.0);
-    ctx.quadraticCurveTo(5.0, -0.4, 5.6, 0.4);
-    ctx.closePath();
-    ctx.fill(); ctx.stroke();
-    // Nếp nhăn & chỉ khâu vá đặc trưng Mũ Phân loại
-    ctx.strokeStyle = "#2A180B";
-    ctx.lineWidth = 0.95;
-    ctx.beginPath();
-    ctx.moveTo(-3.2, -2.6); ctx.quadraticCurveTo(0, -1.3, 3.2, -2.6);
-    ctx.moveTo(-2.4, -4.8); ctx.quadraticCurveTo(0, -3.9, 2.0, -4.9);
-    ctx.stroke();
-    ctx.strokeStyle = "#C8A678";
-    ctx.lineWidth = 0.65;
-    ctx.beginPath();
-    ctx.moveTo(-2.6, -1.1); ctx.lineTo(-1.4, -2.0);
-    ctx.moveTo(1.8, -3.2); ctx.lineTo(2.8, -4.0);
-    ctx.stroke();
-    ctx.restore();
-    return;
-  }
-
-  // 3. LUCIUS MALFOY: Vương miện rắn bạc 3 sắc độ khảm Ngọc Lục Bảo
-  if (role === "lucius") {
-    const pulse = 0.72 + 0.28 * Math.sin(clock * 4.2);
-    const eg = ctx.createRadialGradient(skew * 0.4, -3.0, 0.5, skew * 0.4, -3.0, 7.6);
-    eg.addColorStop(0, `rgba(116,246,184,${(0.72 * pulse).toFixed(2)})`);
-    eg.addColorStop(1, "rgba(24,158,92,0)");
-    ctx.fillStyle = eg;
-    ctx.beginPath(); ctx.arc(skew * 0.4, -3.0, 7.6, 0, Math.PI * 2); ctx.fill();
-
-    const cG = ctx.createLinearGradient(-8.5, -7, 8.5, 1.5);
-    cG.addColorStop(0, "#A4BFC9"); cG.addColorStop(0.45, "#F4FCFF"); cG.addColorStop(1, "#8CAAB6");
-    ctx.fillStyle = cG;
-    ctx.strokeStyle = outlineCol;
-    ctx.lineWidth = 1.22;
-    ctx.beginPath();
-    ctx.moveTo(-7.0, 0.8);
-    ctx.lineTo(-8.8 + skew * 0.3, -5.4);
-    ctx.lineTo(-3.8 + skew * 0.4, -2.0);
-    ctx.lineTo(skew * 0.6, -7.4);
-    ctx.lineTo(3.8 + skew * 0.4, -2.0);
-    ctx.lineTo(8.8 + skew * 0.3, -5.4);
-    ctx.lineTo(7.0, 0.8);
-    ctx.quadraticCurveTo(skew * 0.2, 2.0, -7.0, 0.8);
-    ctx.closePath();
-    ctx.fill(); ctx.stroke();
-
-    ctx.fillStyle = "#1FD47A";
-    ctx.strokeStyle = "#082416";
-    ctx.lineWidth = 0.72;
-    ctx.beginPath();
-    ctx.moveTo(skew * 0.5, -5.2); ctx.lineTo(1.8 + skew * 0.5, -2.5); ctx.lineTo(skew * 0.5, 0.2); ctx.lineTo(-1.8 + skew * 0.5, -2.5);
-    ctx.closePath();
-    ctx.fill(); ctx.stroke();
-    ctx.fillStyle = "#E8FFF3";
-    ctx.beginPath(); ctx.arc(-0.4 + skew * 0.5, -3.1, 0.52, 0, Math.PI * 2); ctx.fill();
-    ctx.restore();
-    return;
-  }
-
-  // 4. SNAPE: Mũ Bậc thầy Độc dược đen ánh lục + ghim lọ độc dược phát sáng
-  if (role === "snape") {
-    const hatG = ctx.createLinearGradient(-6, -10, 6, 2);
-    hatG.addColorStop(0, "#22342C"); hatG.addColorStop(0.55, "#101A16"); hatG.addColorStop(1, "#070C0A");
-    ctx.fillStyle = hatG;
-    ctx.strokeStyle = outlineCol;
-    ctx.lineWidth = 1.4;
-    ctx.beginPath(); ctx.ellipse(0, 0.9, 9.2, 2.35, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-
-    const tipX = 5.4 * bend;
-    ctx.beginPath();
-    ctx.moveTo(-5.5, 0.4);
-    ctx.quadraticCurveTo(-3.4 + bend * 0.5, -5.8, 1.4 * bend, -9.8);
-    ctx.quadraticCurveTo(tipX * 0.85, -10.0, tipX, -7.6);
-    ctx.quadraticCurveTo(2.4 * bend, -6.8, 3.6 * bend + (bend < 0 ? 1.5 : 0.2), -3.2);
-    ctx.quadraticCurveTo(4.7, -1.0, 5.5, 0.4);
-    ctx.closePath();
-    ctx.fill(); ctx.stroke();
-
-    ctx.fillStyle = "#264638";
-    ctx.beginPath();
-    ctx.moveTo(-5.0, -0.4); ctx.quadraticCurveTo(0, 0.7, 5.0, -0.4);
-    ctx.lineTo(4.6, -2.3); ctx.quadraticCurveTo(0, -1.2, -4.6, -2.3);
-    ctx.closePath();
-    ctx.fill();
-    ctx.strokeStyle = "#C8E0E8";
-    ctx.lineWidth = 0.75;
-    ctx.beginPath(); ctx.moveTo(-4.7, -2.2); ctx.quadraticCurveTo(0, -1.2, 4.7, -2.2); ctx.stroke();
-
-    ctx.fillStyle = "#36EE92";
-    ctx.strokeStyle = outlineCol;
-    ctx.lineWidth = 0.82;
-    ctx.beginPath(); ctx.arc(skew * 0.3, -1.2, 1.65, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = "#FFFFFF";
-    ctx.beginPath(); ctx.arc(-0.45 + skew * 0.3, -1.65, 0.48, 0, Math.PI * 2); ctx.fill();
-    ctx.restore();
-    return;
-  }
-
-  // 5. SLUGHORN: Mũ nhung quý tộc thấp tông xanh lục-vàng đồng
-  if (role === "slughorn") {
-    const sg = ctx.createLinearGradient(-7, -6, 7, 2);
-    sg.addColorStop(0, "#2C6B4D"); sg.addColorStop(0.55, "#1A4230"); sg.addColorStop(1, "#0E261B");
-    ctx.fillStyle = sg;
-    ctx.strokeStyle = outlineCol;
-    ctx.lineWidth = 1.3;
-    ctx.beginPath(); ctx.ellipse(0, 0.8, 8.2, 2.1, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    ctx.beginPath();
-    ctx.moveTo(-5.6, 0.4);
-    ctx.quadraticCurveTo(-5.2, -4.8, skew * 0.3, -5.6);
-    ctx.quadraticCurveTo(5.2, -4.8, 5.6, 0.4);
-    ctx.closePath();
-    ctx.fill(); ctx.stroke();
-    ctx.strokeStyle = "#F0CC68";
-    ctx.lineWidth = 1.35;
-    ctx.beginPath(); ctx.moveTo(-5.4, -0.5); ctx.quadraticCurveTo(0, 0.7, 5.4, -0.5); ctx.stroke();
-    ctx.restore();
-    return;
-  }
-
-  // 6. UMBRIDGE: Nơ nhung đỏ đô bồng 2 cánh trên đỉnh đầu
-  if (role === "umbridge") {
-    const bg = ctx.createLinearGradient(-6, -4, 6, 2);
-    bg.addColorStop(0, "#E03862"); bg.addColorStop(0.5, "#B01E44"); bg.addColorStop(1, "#78102A");
-    ctx.fillStyle = bg;
-    ctx.strokeStyle = outlineCol;
-    ctx.lineWidth = 1.22;
-    ctx.beginPath();
-    ctx.moveTo(0, -0.8); ctx.quadraticCurveTo(-6.2, -5.2, -7.0, -0.2); ctx.quadraticCurveTo(-5.2, 2.8, 0, 0.3);
-    ctx.moveTo(0, -0.8); ctx.quadraticCurveTo(6.2, -5.2, 7.0, -0.2); ctx.quadraticCurveTo(5.2, 2.8, 0, 0.3);
-    ctx.fill(); ctx.stroke();
-    ctx.fillStyle = "#FF86A6";
-    ctx.beginPath(); ctx.arc(0, -0.2, 1.6, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    ctx.restore();
-    return;
-  }
-
-  // 7. RAVENCLAW SCHOLAR: Vương miện Diadem cánh đại bàng nạm Sapphire phát sáng
-  if (role === "ravenclawScholar") {
-    const pulse = 0.72 + 0.28 * Math.sin(clock * 4.5);
-    const sg = ctx.createRadialGradient(skew * 0.4, -3.2, 0.5, skew * 0.4, -3.2, 7.6);
-    sg.addColorStop(0, `rgba(176,232,255,${(0.75 * pulse).toFixed(2)})`);
-    sg.addColorStop(1, "rgba(84,164,255,0)");
-    ctx.fillStyle = sg;
-    ctx.beginPath(); ctx.arc(skew * 0.4, -3.2, 7.6, 0, Math.PI * 2); ctx.fill();
-
-    const dg = ctx.createLinearGradient(-7, -6, 7, 1.5);
-    dg.addColorStop(0, "#A4C2E2"); dg.addColorStop(0.5, "#F2F8FF"); dg.addColorStop(1, "#8AAACC");
-    ctx.fillStyle = dg;
-    ctx.strokeStyle = outlineCol;
-    ctx.lineWidth = 1.2;
-    ctx.beginPath();
-    ctx.moveTo(-7.2, 1.4);
-    ctx.quadraticCurveTo(-4.8, -4.8, skew * 0.5, -6.6);
-    ctx.quadraticCurveTo(4.8, -4.8, 7.2, 1.4);
-    ctx.quadraticCurveTo(0, -0.5, -7.2, 1.4);
-    ctx.closePath();
-    ctx.fill(); ctx.stroke();
-    ctx.fillStyle = "#36AEFF";
-    ctx.strokeStyle = "#164478";
-    ctx.lineWidth = 0.65;
-    ctx.beginPath();
-    ctx.moveTo(skew * 0.4, -5.0); ctx.lineTo(1.8 + skew * 0.4, -2.6); ctx.lineTo(skew * 0.4, -0.3); ctx.lineTo(-1.8 + skew * 0.4, -2.6);
-    ctx.closePath();
-    ctx.fill(); ctx.stroke();
-    ctx.fillStyle = "#FFFFFF";
-    ctx.beginPath(); ctx.arc(-0.4 + skew * 0.4, -3.2, 0.52, 0, Math.PI * 2); ctx.fill();
-    ctx.restore();
-    return;
-  }
-
-  // 8. LUNA LOVEGOOD: Mũ Đầu Sư Tử mini 2 lớp bờm xù cổ vũ Quidditch
-  if (role === "luna") {
-    ctx.fillStyle = "#C96A18";
-    ctx.strokeStyle = outlineCol;
-    ctx.lineWidth = 1.2;
-    ctx.beginPath();
-    for (let i = 0; i < 12; i++) {
-      const a = (Math.PI * 2 * i) / 12;
-      const r = i % 2 === 0 ? 6.6 : 4.7;
-      const px = Math.cos(a) * r + skew * 0.3, py = -3.4 + Math.sin(a) * r * 0.85;
-      if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
-    }
-    ctx.closePath();
-    ctx.fill(); ctx.stroke();
-
-    ctx.fillStyle = "#F8CE6C";
-    ctx.beginPath(); ctx.arc(skew * 0.3, -3.4, 3.4, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = outlineCol;
-    ctx.beginPath();
-    ctx.arc(-1.15 + skew * 0.3, -3.8, 0.62, 0, Math.PI * 2);
-    ctx.arc(1.15 + skew * 0.3, -3.8, 0.62, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = "#B83428";
-    ctx.beginPath(); ctx.arc(skew * 0.3, -2.5, 0.82, 0, Math.PI * 2); ctx.fill();
-    ctx.restore();
-    return;
-  }
-
-  // 9. CHO CHANG: Nơ lụa xanh Ravenclaw 2 cánh viền đồng
-  if (role === "cho") {
-    const cg = ctx.createLinearGradient(-6, -4, 6, 2);
-    cg.addColorStop(0, "#3A78D4"); cg.addColorStop(0.5, "#1E4C96"); cg.addColorStop(1, "#122F62");
-    ctx.fillStyle = cg;
-    ctx.strokeStyle = outlineCol;
-    ctx.lineWidth = 1.2;
-    ctx.beginPath();
-    ctx.moveTo(0, -0.6); ctx.quadraticCurveTo(-5.8, -4.6, -6.6, -0.2); ctx.quadraticCurveTo(-4.8, 2.5, 0, 0.2);
-    ctx.moveTo(0, -0.6); ctx.quadraticCurveTo(5.8, -4.6, 6.6, -0.2); ctx.quadraticCurveTo(4.8, 2.5, 0, 0.2);
-    ctx.fill(); ctx.stroke();
-    ctx.fillStyle = "#E8B666";
-    ctx.beginPath(); ctx.arc(0, -0.2, 1.45, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    ctx.restore();
-    return;
-  }
-
-  // 10. TRELAWNEY: Khăn quấn đầu Tiên tri (Turban tím-vàng đồng đính ngọc)
-  if (role === "trelawney") {
-    const tg = ctx.createLinearGradient(-6, -6, 6, 2);
-    tg.addColorStop(0, "#6E4F8C"); tg.addColorStop(0.55, "#4A3462"); tg.addColorStop(1, "#2A1C3A");
-    ctx.fillStyle = tg;
-    ctx.strokeStyle = outlineCol;
-    ctx.lineWidth = 1.28;
-    ctx.beginPath();
-    ctx.ellipse(0, -1.8, 6.8, 3.8, 0, 0, Math.PI * 2);
-    ctx.fill(); ctx.stroke();
-    ctx.strokeStyle = "#DFB468";
-    ctx.lineWidth = 0.85;
-    ctx.beginPath();
-    ctx.moveTo(-5.6, -0.5); ctx.quadraticCurveTo(0, -3.8, 5.4, -0.8);
-    ctx.moveTo(-5.2, -2.6); ctx.quadraticCurveTo(0, 0.2, 5.2, -2.6);
-    ctx.stroke();
-    ctx.fillStyle = "#9C84FF";
-    ctx.strokeStyle = "#FFE294";
-    ctx.lineWidth = 0.7;
-    ctx.beginPath(); ctx.arc(skew * 0.3, -1.8, 1.45, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    ctx.restore();
-    return;
-  }
-
-  // 11. SPROUT: Bịt tai lông dày nhổ Mandrake + mầm lá thảo mộc xanh mướt
-  if (role === "sprout") {
-    ctx.strokeStyle = "#3E2C16";
-    ctx.lineWidth = 2.15;
-    ctx.beginPath(); ctx.arc(0, 5.2, 10.6, Math.PI * 1.15, Math.PI * 1.85); ctx.stroke();
-    [-9.2, 9.2].forEach((ex) => {
-      const fg = ctx.createRadialGradient(ex - 0.8, 1.2, 0.5, ex, 2.2, 4.0);
-      fg.addColorStop(0, "#FFF6D4"); fg.addColorStop(0.6, "#F4D064"); fg.addColorStop(1, "#BA8E26");
-      ctx.fillStyle = fg;
-      ctx.strokeStyle = outlineCol;
-      ctx.lineWidth = 1.25;
-      ctx.beginPath(); ctx.ellipse(ex, 2.2, 3.2, 3.9, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    });
-    // Mầm lá thảo mộc Mandrake 2 lá tươi
-    ctx.fillStyle = "#5CB446";
-    ctx.strokeStyle = "#26521E";
-    ctx.lineWidth = 0.72;
-    ctx.beginPath(); ctx.ellipse(-1.4, -5.4, 2.8, 1.4, -0.45, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    ctx.beginPath(); ctx.ellipse(1.6, -5.2, 2.5, 1.3, 0.42, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    ctx.restore();
-    return;
-  }
-
-  // 12. MẶC ĐỊNH: MŨ PHÙ THỦY NHỌN HOGWARTS 3 SẮC ĐỘ + TỰ ĐẢO CHIỀU GẬP THEO faceDir!
-  //     (Harry · Draco · Hermione · Ron · Newt · Cedric · Hagrid · Flitwick)
-  const hFillA = role === "hagrid" ? "#6B452A" : role === "flitwick" ? "#264C8C" : wp.hatFill;
-  const hFillB = role === "hagrid" ? "#3A2212" : role === "flitwick" ? "#112448" : wp.hatShade;
-  const hatG = ctx.createLinearGradient(-7, -10, 7, 2);
-  hatG.addColorStop(0, hFillA); hatG.addColorStop(1, hFillB);
-  ctx.fillStyle = hatG;
-  ctx.strokeStyle = outlineCol;
-  ctx.lineWidth = 1.4;
-  ctx.beginPath();
-  ctx.ellipse(0, 0.8, 8.8, 2.35, 0, 0, Math.PI * 2);
-  ctx.fill(); ctx.stroke();
-
-  const tipX = 5.6 * bend;
-  const midX = 1.6 * bend;
-  ctx.beginPath();
-  ctx.moveTo(-5.4, 0.4);
-  ctx.quadraticCurveTo(-3.2 + midX * 0.3, -5.6, midX, -9.5);
-  ctx.quadraticCurveTo(tipX * 0.85, -9.8, tipX, -7.2);
-  ctx.quadraticCurveTo(midX + bend * 1.1, -6.5, 3.6 * bend + (bend < 0 ? 1.5 : 0.2), -3.2);
-  ctx.quadraticCurveTo(4.6, -1.0, 5.4, 0.4);
-  ctx.closePath();
-  ctx.fill(); ctx.stroke();
-
-  // Dải băng màu nhà
-  ctx.fillStyle = role === "weasley" ? "#E87A2E" : role === "hagrid" ? "#8E5E36" : wp.hatBand;
-  ctx.beginPath();
-  ctx.moveTo(-4.9, -0.4); ctx.quadraticCurveTo(0, 0.7, 4.9, -0.4);
-  ctx.lineTo(4.5, -2.2); ctx.quadraticCurveTo(0, -1.2, -4.5, -2.2);
-  ctx.closePath();
-  ctx.fill();
-
-  // Khóa đồng/bạc trên băng mũ
-  ctx.fillStyle = wp.gold;
-  ctx.strokeStyle = outlineCol;
-  ctx.lineWidth = 0.78;
-  ctx.fillRect(-1.4 + skew * 0.3, -2.1, 2.8, 2.1);
-  ctx.strokeRect(-1.4 + skew * 0.3, -2.1, 2.8, 2.1);
-
-  if (role === "draco") {
-    ctx.fillStyle = "#2AE888";
-    ctx.beginPath(); ctx.arc(skew * 0.3, -1.05, 0.75, 0, Math.PI * 2); ctx.fill();
-  }
-  ctx.fillStyle = wp.goldHi;
-  ctx.beginPath(); ctx.arc(0.4 * bend, -5.0, 0.82, 0, Math.PI * 2); ctx.fill();
-  ctx.restore();
+  _drawWizardPointedHat3D(ctx, {
+    outlineCol,
+    fillTop: wp.hatHi || wp.hatFill,
+    fillMid: wp.hatFill,
+    fillShade: wp.hatShade,
+    bandCol: wp.hatBand,
+    bandHi: wp.gold,
+    buckleCol: wp.gold,
+    buckleHi: wp.goldHi,
+    starCol: wp.goldHi,
+    skew,
+    bend,
+    clock,
+    isDropped,
+  });
 }
 
 function drawNoriWizardHat(ctx, rx, ry, outlineCol, clock = 0, tiltExtra = 0, wzChar = null, rig = null) {
@@ -7845,226 +10814,20 @@ function drawNoriDroppedGear(ctx, opts) {
   }
 }
 
-// =========================================================================
-// 7. PHỤ KIỆN MẶT (2D EYE TRACKING) & MẮT ĐẶC TRƯNG (VOLDEMORT)
-// =========================================================================
 function drawNoriWizardFaceGear(ctx, pal, clock = 0, wzChar = null, faceDir = 0, lookY = 0) {
   if (!isWizardSurface()) return;
   const role = resolveWizardOutfitRole(wzChar);
-  const wp = getWizardPropPalette();
-  const isBlackCoat = Boolean(pal && pal.isBlack);
-  const ox = Math.max(-0.65, Math.min(0.65, faceDir * 0.42));
-  const oy = Math.max(-0.65, Math.min(0.65, lookY * 0.28));
-
-  if (role === "harry") {
-    const frameCol = isBlackCoat ? wp.gold : "#1E1B1A";
-    ctx.save();
-    ctx.translate(ox, oy);
-    ctx.lineCap = "round";
-    ctx.lineJoin = "round";
-
-    // Vết sẹo tia chớp sắc nét trên trán
-    ctx.strokeStyle = isBlackCoat ? "#FFD45E" : "#C93326";
-    ctx.lineWidth = 1.15;
-    ctx.beginPath();
-    ctx.moveTo(2.6, -5.9); ctx.lineTo(1.5, -4.4); ctx.lineTo(2.9, -4.2); ctx.lineTo(1.8, -2.7);
-    ctx.stroke();
-
-    const rGlass = 3.48;
-    [-5.8, 5.8].forEach((ex) => {
-      ctx.fillStyle = "rgba(255, 250, 232, 0.16)";
-      ctx.beginPath(); ctx.arc(ex, -0.15, rGlass, 0, Math.PI * 2); ctx.fill();
-      ctx.strokeStyle = "rgba(255, 255, 255, 0.62)";
-      ctx.lineWidth = 0.78;
-      ctx.beginPath(); ctx.moveTo(ex - 1.9, -1.6); ctx.lineTo(ex - 0.8, -2.5); ctx.stroke();
-      ctx.strokeStyle = frameCol;
-      ctx.lineWidth = 1.25;
-      ctx.beginPath(); ctx.arc(ex, -0.15, rGlass, 0, Math.PI * 2); ctx.stroke();
-    });
-    ctx.strokeStyle = frameCol;
-    ctx.lineWidth = 1.2;
-    ctx.beginPath();
-    ctx.moveTo(-2.32, -0.35); ctx.quadraticCurveTo(0, -1.05, 2.32, -0.35);
-    ctx.moveTo(-9.28, -0.4); ctx.lineTo(-10.4, -0.75);
-    ctx.moveTo(9.28, -0.4); ctx.lineTo(10.4, -0.75);
-    ctx.stroke();
-
-    // Lóe sáng Oculus Reparo mảnh theo chu kỳ trên cầu kính
-    const rep = Math.pow(Math.max(0, Math.sin(clock * 1.1)), 12);
-    if (rep > 0.12 && typeof drawNoriSparkle === "function") {
-      drawNoriSparkle(ctx, 0, -0.7, 1.9 * rep + 0.6, rep * 0.9);
-    }
-    ctx.restore();
-    return;
-  }
-
-  if (role === "dumbledore") {
-    ctx.save();
-    ctx.translate(ox, oy);
-    ctx.lineCap = "round";
-    ctx.lineJoin = "round";
-    [-5.6, 5.6].forEach((ex) => {
-      ctx.fillStyle = "rgba(255, 248, 214, 0.18)";
-      ctx.strokeStyle = "#ECC048";
-      ctx.lineWidth = 1.15;
-      ctx.beginPath();
-      ctx.arc(ex, -0.1, 3.25, 0, Math.PI, false);
-      ctx.closePath();
-      ctx.fill(); ctx.stroke();
-    });
-    ctx.strokeStyle = "#ECC048";
-    ctx.lineWidth = 1.1;
-    ctx.beginPath();
-    ctx.moveTo(-2.35, -0.1); ctx.quadraticCurveTo(0, -0.8, 2.35, -0.1);
-    ctx.moveTo(-8.85, -0.1); ctx.lineTo(-10.1, -0.5);
-    ctx.moveTo(8.85, -0.1); ctx.lineTo(10.1, -0.5);
-    ctx.stroke();
-    ctx.restore();
-    return;
-  }
-
-  if (role === "luna") {
-    const bob = Math.sin(clock * 4.5) * 0.45;
-    ctx.save();
-    ctx.translate(ox, oy);
-    ctx.lineCap = "round";
-    ctx.lineJoin = "round";
-    [[-5.8, "rgba(72, 214, 255, 0.36)"], [5.8, "rgba(255, 92, 146, 0.36)"]].forEach(([ex, tint]) => {
-      ctx.fillStyle = tint;
-      ctx.strokeStyle = "#E85696";
-      ctx.lineWidth = 1.35;
-      ctx.beginPath(); ctx.arc(ex, -0.15, 3.6, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-      ctx.strokeStyle = "rgba(255,255,255,0.68)";
-      ctx.lineWidth = 0.72;
-      ctx.beginPath(); ctx.moveTo(ex - 1.8, -1.6); ctx.lineTo(ex - 0.7, -2.5); ctx.stroke();
-    });
-    ctx.strokeStyle = "#E85696";
-    ctx.lineWidth = 1.25;
-    ctx.beginPath();
-    ctx.moveTo(-2.2, -0.2); ctx.quadraticCurveTo(0, -1.0, 2.2, -0.2);
-    ctx.moveTo(-9.4, -0.4); ctx.lineTo(-10.7, -1.2);
-    ctx.moveTo(9.4, -0.4); ctx.lineTo(10.7, -1.2);
-    ctx.stroke();
-
-    // Đôi bông tai củ cải đỏ đung đưa
-    [-11.2, 11.2].forEach((rx0, idx) => {
-      const sy = 2.4 + (idx === 0 ? bob : -bob);
-      ctx.fillStyle = "#5EC45A";
-      ctx.beginPath(); ctx.arc(rx0, sy - 1.6, 0.9, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = "#E64652";
-      ctx.strokeStyle = "#2A1E24";
-      ctx.lineWidth = 0.7;
-      ctx.beginPath();
-      ctx.moveTo(rx0 - 1.4, sy - 0.8);
-      ctx.quadraticCurveTo(rx0, sy + 2.4, rx0 + 1.4, sy - 0.8);
-      ctx.closePath();
-      ctx.fill(); ctx.stroke();
-    });
-    ctx.restore();
-    return;
-  }
-
-  if (role === "trelawney") {
-    // Cặp kính cận dày cộp gọng lớn đặc trưng Giáo sư Tiên tri
-    ctx.save();
-    ctx.translate(ox, oy);
-    ctx.lineCap = "round";
-    ctx.lineJoin = "round";
-    [-5.7, 5.7].forEach((ex) => {
-      ctx.fillStyle = "rgba(218, 232, 255, 0.24)";
-      ctx.strokeStyle = "#5C4026";
-      ctx.lineWidth = 1.65;
-      ctx.beginPath(); ctx.arc(ex, -0.15, 3.85, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-      ctx.strokeStyle = "rgba(255,255,255,0.68)";
-      ctx.lineWidth = 0.85;
-      ctx.beginPath(); ctx.arc(ex, -0.15, 2.55, Math.PI * 1.05, Math.PI * 1.48); ctx.stroke();
-    });
-    ctx.strokeStyle = "#5C4026";
-    ctx.lineWidth = 1.3;
-    ctx.beginPath();
-    ctx.moveTo(-1.85, -0.2); ctx.quadraticCurveTo(0, -0.9, 1.85, -0.2);
-    ctx.stroke();
-    ctx.restore();
-    return;
-  }
-
-  if (role === "niffler") {
-    // Mỏ vịt Đào Mỏ mini đáng yêu nằm gọn ở vùng mũi (giữ nguyên 100% mắt mèo!)
-    ctx.save();
-    ctx.translate(ox * 0.7, oy * 0.5);
-    const bg = ctx.createLinearGradient(-2.8, -0.4, 2.8, 2.6);
-    bg.addColorStop(0, "#E0C49E"); bg.addColorStop(1, "#B89368");
-    ctx.fillStyle = bg;
-    ctx.strokeStyle = "#3E2D1E";
-    ctx.lineWidth = 0.9;
-    ctx.beginPath();
-    ctx.ellipse(0, 1.25, 2.85, 1.45, 0, 0, Math.PI * 2);
-    ctx.fill(); ctx.stroke();
-    ctx.fillStyle = "#5A422C";
-    ctx.beginPath();
-    ctx.arc(-0.9, 0.9, 0.35, 0, Math.PI * 2);
-    ctx.arc(0.9, 0.9, 0.35, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.restore();
-    return;
-  }
-
-  if (role === "helena") {
-    // Ánh vương miện ma mờ lơ lửng ngay trên trán Bà Xám
-    const gP = 0.55 + 0.35 * Math.sin(clock * 3.2);
-    ctx.save();
-    ctx.translate(ox * 0.6, -5.6 + Math.sin(clock * 2.5) * 0.3);
-    ctx.strokeStyle = `rgba(218, 244, 255, ${(0.78 * gP).toFixed(2)})`;
-    ctx.lineWidth = 1.05;
-    ctx.beginPath();
-    ctx.moveTo(-4.8, 0.6); ctx.quadraticCurveTo(0, -1.8, 4.8, 0.6);
-    ctx.stroke();
-    ctx.fillStyle = `rgba(240, 252, 255, ${(0.92 * gP).toFixed(2)})`;
-    ctx.beginPath(); ctx.arc(0, -0.7, 0.95, 0, Math.PI * 2); ctx.fill();
-    ctx.restore();
-  }
+  if (_drawGryffindorFaceGear(ctx, role, pal, clock, faceDir, lookY)) return;
+  if (_drawRavenclawFaceGear(ctx, role, pal, clock, faceDir, lookY)) return;
+  _drawHufflepuffFaceGear(ctx, role, pal, clock, faceDir, lookY);
 }
 
 function drawNoriWizardCreatureEyes(ctx, wzChar, faceDir = 0, clock = 0, lookY = 0) {
   if (!isWizardSurface()) return;
   const role = resolveWizardOutfitRole(wzChar);
-  if (role !== "voldemort") return;
-
-  // Mắt rắn đỏ khe dọc cực tiết chế (tự tắt lúc nhắm mắt/cười/xoa đầu/ngủ)
-  const pulse = 0.78 + 0.22 * Math.sin(clock * 6.4);
-  const tx = Math.max(-0.55, Math.min(0.55, faceDir * 0.38));
-  const ty = Math.max(-0.48, Math.min(0.48, lookY * 0.25));
-  ctx.save();
-  [-5.8, 5.8].forEach((ex) => {
-    const ey = -0.22 + ty * 0.45;
-    const g = ctx.createRadialGradient(ex, ey, 0.4, ex, ey, 3.6);
-    g.addColorStop(0, `rgba(235, 52, 48, ${(0.52 * pulse).toFixed(2)})`);
-    g.addColorStop(1, "rgba(180, 24, 28, 0)");
-    ctx.fillStyle = g;
-    ctx.beginPath(); ctx.arc(ex, ey, 3.6, 0, Math.PI * 2); ctx.fill();
-
-    ctx.fillStyle = "#C92428";
-    ctx.strokeStyle = "#180A0C";
-    ctx.lineWidth = 0.85;
-    ctx.beginPath(); ctx.ellipse(ex, ey, 2.25, 2.25, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-
-    ctx.fillStyle = "#FF6E64";
-    ctx.beginPath(); ctx.ellipse(ex + tx * 0.4, ey + ty * 0.3, 1.45, 1.55, 0, 0, Math.PI * 2); ctx.fill();
-
-    ctx.fillStyle = "#080405";
-    ctx.beginPath();
-    ctx.moveTo(ex + tx, ey - 1.55);
-    ctx.quadraticCurveTo(ex + tx + 0.55, ey, ex + tx, ey + 1.55);
-    ctx.quadraticCurveTo(ex + tx - 0.55, ey, ex + tx, ey - 1.55);
-    ctx.closePath();
-    ctx.fill();
-  });
-  ctx.restore();
+  _drawSlytherinCreatureEyes(ctx, role, faceDir, clock, lookY);
 }
 
-// =========================================================================
-// 8. ĐŨA PHÉP, BẢO BỐI & ĐẠO CỤ CẦM TAY 2.5D (KÈM CỔ TAY ÁO LIỀN MẠCH)
-// =========================================================================
 function drawNoriWizardWeapon(ctx, opts = null) {
   if (!isWizardSurface()) return;
   const {
@@ -8097,202 +10860,35 @@ function drawNoriWizardWeapon(ctx, opts = null) {
   ctx.lineCap = "round";
   ctx.lineJoin = "round";
 
-  if (role === "dobby") {
-    // Chiếc tất sọc đỏ-vàng tự do + vòng sóng xung kích xanh trắng khi búng tay
-    ctx.fillStyle = "#F4EAD2";
+  const wOpts = { clock, alert, outlineCol, st, wp };
+  const drawn =
+    _drawGryffindorWeapon(ctx, role, wOpts) ||
+    _drawSlytherinWeapon(ctx, role, wOpts) ||
+    _drawRavenclawWeapon(ctx, role, wOpts) ||
+    _drawHufflepuffWeapon(ctx, role, wOpts);
+
+  if (!drawn) {
     ctx.strokeStyle = outlineCol;
-    ctx.lineWidth = 1.15;
-    ctx.beginPath();
-    ctx.moveTo(-2.0, -9.8); ctx.lineTo(2.2, -9.8); ctx.lineTo(2.2, -2.5);
-    ctx.quadraticCurveTo(2.2, 0.2, 5.2, 0.4);
-    ctx.quadraticCurveTo(6.4, 2.2, 4.4, 3.0);
-    ctx.lineTo(-1.2, 2.4); ctx.quadraticCurveTo(-2.4, 1.4, -2.0, -2.0);
-    ctx.closePath();
-    ctx.fill(); ctx.stroke();
-    ctx.fillStyle = "#B8242C"; ctx.fillRect(-1.8, -8.0, 3.8, 1.5);
-    ctx.fillStyle = "#F0C248"; ctx.fillRect(-1.8, -6.0, 3.8, 1.4);
-    if (alert) {
-      const rp = (clock * 2.4) % 1;
-      ctx.strokeStyle = `rgba(164, 232, 255, ${(Math.sin(rp * Math.PI) * 0.88).toFixed(2)})`;
-      ctx.lineWidth = 1.1;
-      ctx.beginPath(); ctx.arc(0, -10.2, 2.2 + rp * 5.2, 0, Math.PI * 2); ctx.stroke();
-    }
-  } else if (role === "hagrid") {
-    // Chiếc ô màu hồng bắn tia phép xanh-trắng
-    ctx.strokeStyle = "#4A2C1A"; ctx.lineWidth = 1.75;
-    ctx.beginPath(); ctx.moveTo(0, 3.4); ctx.lineTo(0, -14.0); ctx.stroke();
-    const ug = ctx.createLinearGradient(-2.6, -13, 2.6, -2.5);
-    ug.addColorStop(0, "#FFA8C2"); ug.addColorStop(1, "#D8688C");
-    ctx.fillStyle = ug; ctx.strokeStyle = outlineCol; ctx.lineWidth = 1.1;
-    ctx.beginPath(); ctx.moveTo(-2.6, -2.5); ctx.lineTo(0, -13.4); ctx.lineTo(2.6, -2.5); ctx.closePath();
-    ctx.fill(); ctx.stroke();
-    const pg = ctx.createRadialGradient(0, -14.2, 0.4, 0, -14.2, 5.8);
-    pg.addColorStop(0, "rgba(232,252,255,0.96)"); pg.addColorStop(0.5, "rgba(116,220,255,0.48)"); pg.addColorStop(1, "rgba(116,220,255,0)");
-    ctx.fillStyle = pg; ctx.beginPath(); ctx.arc(0, -14.2, 5.8, 0, Math.PI * 2); ctx.fill();
-  } else if (role === "neville") {
-    // Thanh gươm Gryffindor lưỡi bạc 3 sắc độ + vệt sáng lướt + chuôi nạm hồng ngọc đỏ
-    const gleam = 0.68 + 0.32 * Math.sin(clock * 5.6);
-    const swG = ctx.createLinearGradient(-1.7, -21, 1.7, -3);
-    swG.addColorStop(0, "#FFFFFF"); swG.addColorStop(0.5, "#DDEAF8"); swG.addColorStop(1, "#8CA2BC");
-    ctx.fillStyle = swG; ctx.strokeStyle = "#40546C"; ctx.lineWidth = 0.88;
-    ctx.beginPath();
-    ctx.moveTo(0, -21.2); ctx.lineTo(1.65, -17.4); ctx.lineTo(1.3, -3.0); ctx.lineTo(-1.3, -3.0); ctx.lineTo(-1.65, -17.4);
-    ctx.closePath(); ctx.fill(); ctx.stroke();
-    ctx.strokeStyle = `rgba(255, 255, 255, ${(0.85 * gleam).toFixed(2)})`;
-    ctx.lineWidth = 0.7;
-    ctx.beginPath(); ctx.moveTo(0, -4.0); ctx.lineTo(0, -17.5); ctx.stroke();
-    // Chắn kiếm bạc + chuôi nạm 3 viên hồng ngọc đỏ
-    ctx.fillStyle = "#E6EFFA"; ctx.strokeStyle = "#3E4E62"; ctx.lineWidth = 0.72;
-    ctx.beginPath(); ctx.roundRect(-4.6, -3.8, 9.2, 1.65, 0.7); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = "#2E1C20"; ctx.fillRect(-1.05, -2.1, 2.1, 4.4);
-    ctx.fillStyle = "#E82C3C";
-    ctx.beginPath();
-    ctx.arc(0, -3.0, 1.0, 0, Math.PI * 2);
-    ctx.arc(0, 2.9, 1.25, 0, Math.PI * 2);
-    ctx.fill();
-  } else if (role === "lucius") {
-    // Cây gậy đầu rắn bạc mắt ngọc lục bảo
-    ctx.strokeStyle = outlineCol; ctx.lineWidth = 3.0;
-    ctx.beginPath(); ctx.moveTo(0, 4.4); ctx.lineTo(0, -13.2); ctx.stroke();
-    ctx.strokeStyle = "#161A20"; ctx.lineWidth = 1.65;
-    ctx.beginPath(); ctx.moveTo(0, 4.2); ctx.lineTo(0, -13.0); ctx.stroke();
-    const sg = ctx.createLinearGradient(-2.5, -16.8, 3.5, -11.4);
-    sg.addColorStop(0, "#FFFFFF"); sg.addColorStop(0.6, "#CFE4EE"); sg.addColorStop(1, "#7B98A8");
-    ctx.fillStyle = sg; ctx.strokeStyle = outlineCol; ctx.lineWidth = 1.0;
-    ctx.beginPath();
-    ctx.moveTo(-2.4, -12.4); ctx.quadraticCurveTo(0, -17.2, 3.6, -14.4); ctx.lineTo(1.8, -11.4);
-    ctx.closePath(); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = "#2EE68A";
-    ctx.beginPath(); ctx.arc(1.2, -14.0, 0.9, 0, Math.PI * 2); ctx.fill();
-  } else if (role === "slughorn") {
-    // Lọ Phúc Lạc Dược (Felix Felicis) hình đồng hồ cát vàng óng
-    const pulse = 0.72 + 0.28 * Math.sin(clock * 5.2);
-    const fg = ctx.createRadialGradient(0, -6.5, 0.6, 0, -6.5, 6.8);
-    fg.addColorStop(0, `rgba(255, 248, 178, ${(0.88 * pulse).toFixed(2)})`);
-    fg.addColorStop(1, "rgba(255, 194, 52, 0)");
-    ctx.fillStyle = fg; ctx.beginPath(); ctx.arc(0, -6.5, 6.8, 0, Math.PI * 2); ctx.fill();
-
-    ctx.fillStyle = "#FFE066";
-    ctx.strokeStyle = "#8C6214";
-    ctx.lineWidth = 0.95;
-    ctx.beginPath();
-    ctx.moveTo(-2.4, -2.6); ctx.quadraticCurveTo(-2.8, -5.2, -1.0, -6.6);
-    ctx.quadraticCurveTo(-2.4, -8.2, -1.8, -10.2); ctx.lineTo(1.8, -10.2);
-    ctx.quadraticCurveTo(2.4, -8.2, 1.0, -6.6); ctx.quadraticCurveTo(2.8, -5.2, 2.4, -2.6);
-    ctx.closePath(); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = "#A46B38"; ctx.fillRect(-1.1, -11.4, 2.2, 1.4);
-  } else if (role === "umbridge") {
-    // Bút Lông Ngỗng Máu đỏ thẫm
-    ctx.strokeStyle = "#3E121A"; ctx.lineWidth = 1.4;
-    ctx.beginPath(); ctx.moveTo(0, 2.0); ctx.lineTo(0, -11.8); ctx.stroke();
-    ctx.fillStyle = "#E8486C"; ctx.strokeStyle = "#5C1428"; ctx.lineWidth = 0.9;
-    ctx.beginPath();
-    ctx.moveTo(0, -4.5); ctx.quadraticCurveTo(-3.2, -9.2, 0.4, -14.2); ctx.quadraticCurveTo(3.4, -9.5, 0, -4.5);
-    ctx.closePath(); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = "#FF2E44";
-    ctx.beginPath(); ctx.arc(0, 2.2, 1.15, 0, Math.PI * 2); ctx.fill();
-  } else if (role === "weasleyTwins") {
-    // Pháo hoa rồng lửa tiệm giỡn bắn chùm tia cam-vàng-hồng
-    ctx.fillStyle = "#C82632"; ctx.strokeStyle = outlineCol; ctx.lineWidth = 1.05;
-    ctx.beginPath(); ctx.roundRect(-1.8, -9.2, 3.6, 11.2, 1.0); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = "#FFD24C"; ctx.fillRect(-1.7, -6.5, 3.4, 1.8); ctx.fillRect(-1.7, -2.8, 3.4, 1.8);
-    const pulse = 0.72 + 0.28 * Math.sin(clock * 12);
-    const fg = ctx.createRadialGradient(0, -11.0, 0.6, 0, -11.0, 7.2 * pulse);
-    fg.addColorStop(0, "rgba(255,252,210,0.98)"); fg.addColorStop(0.45, "rgba(255,134,42,0.65)"); fg.addColorStop(1, "rgba(255,84,142,0)");
-    ctx.fillStyle = fg; ctx.beginPath(); ctx.arc(0, -11.0, 7.2 * pulse, 0, Math.PI * 2); ctx.fill();
-    if (typeof drawNoriSparkle === "function") {
-      drawNoriSparkle(ctx, Math.sin(clock * 14) * 2.4, -12.4, 2.6, 0.92);
-    }
-  } else if (role === "niffler") {
-    // Đồng vàng Galleon lấp lánh ôm chặt trên tay Niffler
-    const gg = ctx.createRadialGradient(-0.8, -4.6, 0.4, 0, -4.0, 3.4);
-    gg.addColorStop(0, "#FFFBD2"); gg.addColorStop(0.55, "#F2C038"); gg.addColorStop(1, "#9E6A10");
-    ctx.fillStyle = gg; ctx.strokeStyle = outlineCol; ctx.lineWidth = 1.0;
-    ctx.beginPath(); ctx.arc(0, -4.0, 3.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    if (typeof drawNoriSparkle === "function") {
-      drawNoriSparkle(ctx, -1.2, -5.6, 2.0, 0.90);
-    }
-  } else {
-    // ĐŨA PHÉP ĐẶC TRƯNG THEO TỪNG NHÂN VẬT
-    const isElder = role === "dumbledore" || role === "voldemort";
-    const isBrokenRon = role === "weasley";
-    const isCurvedBella = role === "bellatrix";
-    const wandLen = isElder ? 14.8 : 13.0;
-
-    ctx.strokeStyle = outlineCol;
-    ctx.lineWidth = 3.0;
-    ctx.beginPath();
-    if (isBrokenRon) {
-      ctx.moveTo(0, 3.0); ctx.lineTo(0, -5.5); ctx.lineTo(2.4, -12.6);
-    } else if (isCurvedBella) {
-      ctx.moveTo(0, 3.0); ctx.quadraticCurveTo(-2.6, -5.2, 1.4, -13.2);
-    } else {
-      ctx.moveTo(0, 3.0); ctx.lineTo(0, -wandLen);
-    }
+    ctx.lineWidth = 2.8;
+    ctx.beginPath(); ctx.moveTo(0, 3.0); ctx.lineTo(0, -13.4); ctx.stroke();
+    ctx.strokeStyle = wp.wand;
+    ctx.lineWidth = 1.6;
     ctx.stroke();
-
-    ctx.strokeStyle =
-      role === "voldemort" ? "#DDD4C2" :
-      role === "dumbledore" ? "#422E24" :
-      (role === "draco" || role === "snape" || isCurvedBella) ? "#202A26" :
-      wp.wand;
-    ctx.lineWidth = 1.65;
-    ctx.stroke();
-
-    if (isElder) {
-      ctx.fillStyle = role === "voldemort" ? "#C2B8A4" : "#5E4335";
-      [-4.2, -7.8, -11.2].forEach((ny) => {
-        ctx.beginPath(); ctx.arc(0, ny, 1.48, 0, Math.PI * 2); ctx.fill();
-      });
-    } else if (isBrokenRon) {
-      // Băng dính phép thuật Spellotape quấn giữa vết gãy!
-      ctx.fillStyle = "#EAECE8";
-      ctx.strokeStyle = "#8C9296";
-      ctx.lineWidth = 0.65;
-      ctx.beginPath(); ctx.roundRect(-1.6, -7.0, 3.4, 2.6, 0.6); ctx.fill(); ctx.stroke();
-    }
-
-    const tipX = isBrokenRon ? 2.4 : isCurvedBella ? 1.4 : 0;
-    const tipY = isBrokenRon ? -13.0 : isCurvedBella ? -13.6 : -wandLen - 0.6;
-    const tipRgb = st.glowRgb || wp.magicRgb;
-    const pulse = isBrokenRon
-      ? (0.45 + 0.55 * Math.abs(Math.sin(clock * 19) * Math.cos(clock * 7.3)))
-      : (0.72 + 0.28 * Math.sin(clock * (alert ? 14 : 6.2)));
-    const glowR = (alert ? 7.8 : 5.6) * pulse;
-    const tg = ctx.createRadialGradient(tipX, tipY, 0.4, tipX, tipY, glowR);
-    tg.addColorStop(0, "rgba(255,255,250,0.98)");
-    tg.addColorStop(0.42, `rgba(${tipRgb}, 0.66)`);
-    tg.addColorStop(1, `rgba(${tipRgb}, 0)`);
-    ctx.fillStyle = tg;
-    ctx.beginPath(); ctx.arc(tipX, tipY, glowR, 0, Math.PI * 2); ctx.fill();
-
-    // Hiệu ứng phụ trên đầu đũa theo vai (khói độc dược Snape / nốt nhạc Flitwick / tàn lửa Fawkes Dumbledore)
-    if (role === "snape") {
-      const bp = (clock * 1.4) % 1;
-      ctx.strokeStyle = `rgba(116, 246, 184, ${(Math.sin(bp * Math.PI) * 0.78).toFixed(2)})`;
-      ctx.lineWidth = 0.9;
-      ctx.beginPath(); ctx.arc(tipX + Math.sin(clock * 5) * 1.4, tipY - bp * 5.2, 1.2 + bp * 0.8, 0, Math.PI * 2); ctx.stroke();
-    } else if (role === "flitwick" && alert) {
-      ctx.fillStyle = "#FFE688";
-      ctx.font = '700 7.5px "Be Vietnam Pro", sans-serif';
-      ctx.fillText("♪", tipX + 2.0, tipY - 2.2);
-    } else if (alert && typeof drawNoriSparkle === "function") {
-      drawNoriSparkle(ctx, tipX, tipY, 3.2, 0.95);
-    }
+    _drawWizardMagicVfx(ctx, 0, -14.0, st.glowRgb || wp.magicRgb, clock, { scale: alert ? 0.96 : 0.78, alert });
   }
 
-  // Cổ tay áo nối liền từ vai áo ra bàn tay nắm chuôi (đồng bộ 100% với LOTR)
+  // Cổ tay áo nối liền từ vai áo ra bàn tay nắm chuôi
   if (st.cuff) {
     ctx.save();
     ctx.fillStyle = st.main;
     ctx.strokeStyle = st.ghost ? st.trim : outlineCol;
-    ctx.lineWidth = 1.2;
+    ctx.lineWidth = 1.15;
     ctx.beginPath();
     ctx.ellipse(-s * 2.0, 0.2, 2.4, 2.05, 0, 0, Math.PI * 2);
     ctx.fill(); ctx.stroke();
     if (st.trim) {
       ctx.strokeStyle = st.trim;
-      ctx.lineWidth = 0.82;
+      ctx.lineWidth = 0.85;
       ctx.beginPath(); ctx.moveTo(-s * 1.05, -1.6); ctx.lineTo(-s * 1.05, 1.7); ctx.stroke();
     }
     ctx.restore();
@@ -8300,207 +10896,7 @@ function drawNoriWizardWeapon(ctx, opts = null) {
 
   ctx.fillStyle = pawColor;
   ctx.strokeStyle = outlineCol;
-  ctx.lineWidth = 1.25;
+  ctx.lineWidth = 1.2;
   ctx.beginPath(); ctx.ellipse(-s * 0.25, -0.1, 2.25, 1.9, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-  ctx.restore();
-}
-
-// =========================================================================
-// 9. BÀN PHÉP THUẬT NÂNG CẤP (BẢN ĐỒ ĐẠO TẶC CÓ DẤU CHÂN ĐI + BÚT LÔNG XANH TỐC KÝ + CẦU TIÊN TRI + CẮM ĐŨA)
-// =========================================================================
-function drawWizardSpellDesk(ctx, lx, ly, clock, leftSlap = 0, rightSlap = 0, isCeleb = false, wzChar = null, showPlantedWand = false) {
-  const wp = getWizardPropPalette();
-  const role = resolveWizardOutfitRole(wzChar || getWizardCharForSlot("hunter"));
-  const st = getWizardRoleStyle(role);
-  const pulse = 0.75 + 0.25 * Math.sin(clock * 7.2);
-  const slapBoost = leftSlap > 0.25 || rightSlap > 0.25 ? 1.24 : 1.0;
-
-  ctx.save();
-  ctx.lineCap = "round";
-  ctx.lineJoin = "round";
-
-  // 1. Bản đồ Đạo tặc (Marauder's Map) mở rộng nhiều nếp gấp trên mặt bàn
-  ctx.fillStyle = wp.scarfA;
-  ctx.strokeStyle = "#1F1714";
-  ctx.lineWidth = 1.2;
-  ctx.beginPath();
-  ctx.moveTo(lx - 7.0, ly - 0.5);
-  ctx.lineTo(lx - 5.0, ly - 5.4);
-  ctx.lineTo(lx + 11.6, ly - 5.4);
-  ctx.lineTo(lx + 13.6, ly - 0.5);
-  ctx.closePath();
-  ctx.fill();
-  ctx.stroke();
-
-  // Trang giấy da cổ gấp 3 cánh
-  const pG = ctx.createLinearGradient(lx - 5.8, ly - 6.0, lx + 12.2, ly - 1.0);
-  pG.addColorStop(0, wp.parchment);
-  pG.addColorStop(0.5, "#FFF6DE");
-  pG.addColorStop(1, wp.parchment);
-  ctx.fillStyle = pG;
-  ctx.strokeStyle = wp.parchmentEdge;
-  ctx.lineWidth = 0.9;
-  ctx.beginPath();
-  ctx.moveTo(lx - 5.8, ly - 1.3);
-  ctx.quadraticCurveTo(lx - 1.2, ly - 3.0, lx + 3.2, ly - 1.5);
-  ctx.quadraticCurveTo(lx + 7.6, ly - 3.0, lx + 12.2, ly - 1.3);
-  ctx.lineTo(lx + 10.8, ly - 5.1);
-  ctx.quadraticCurveTo(lx + 7.0, ly - 6.4, lx + 3.2, ly - 5.0);
-  ctx.quadraticCurveTo(lx - 0.6, ly - 6.4, lx - 4.4, ly - 5.1);
-  ctx.closePath();
-  ctx.fill();
-  ctx.stroke();
-
-  // Đường nếp gấp & sơ đồ hành lang Hogwarts mực nâu trên Bản đồ Đạo tặc
-  ctx.strokeStyle = wp.goldDark;
-  ctx.lineWidth = 0.78;
-  ctx.beginPath();
-  ctx.moveTo(lx + 3.2, ly - 5.0); ctx.lineTo(lx + 3.2, ly - 1.5);
-  ctx.stroke();
-
-  ctx.strokeStyle = "rgba(104, 58, 28, 0.55)";
-  ctx.lineWidth = 0.65;
-  ctx.strokeRect(lx - 3.6, ly - 4.4, 5.2, 2.2);
-  ctx.strokeRect(lx + 4.8, ly - 4.4, 4.8, 2.2);
-
-  // Dấu chân nhỏ nhấp nháy bước đi dọc hành lang Bản đồ Đạo tặc!
-  for (let f = 0; f < 4; f++) {
-    const fp = ((clock * 1.15) - f * 0.24) % 1;
-    const normP = fp < 0 ? fp + 1 : fp;
-    const fx = lx - 3.4 + normP * 12.4;
-    const fy = ly - 3.2 + (f % 2 === 0 ? -0.55 : 0.55);
-    const fa = Math.sin(normP * Math.PI) * 0.88;
-    if (fa > 0.1) {
-      ctx.fillStyle = `rgba(116, 36, 26, ${fa.toFixed(2)})`;
-      ctx.beginPath(); ctx.ellipse(fx, fy, 0.9, 0.45, 0.1, 0, Math.PI * 2); ctx.fill();
-    }
-  }
-
-  // 2. Quả cầu tiên tri pha lê (Crystal Ball) trên đế đồng 3 chân + sương khói xoáy bên trong
-  const orbX = lx + 16.6;
-  const orbY = ly - 8.8;
-  ctx.fillStyle = wp.goldDark;
-  ctx.strokeStyle = "#1F1714";
-  ctx.lineWidth = 1.0;
-  ctx.beginPath();
-  ctx.moveTo(orbX - 3.5, ly - 0.6);
-  ctx.lineTo(orbX - 2.0, ly - 4.2);
-  ctx.lineTo(orbX + 2.0, ly - 4.2);
-  ctx.lineTo(orbX + 3.5, ly - 0.6);
-  ctx.closePath();
-  ctx.fill(); ctx.stroke();
-
-  const orbRgb = st.glowRgb || wp.magicRgb;
-  const glowR = (isCeleb ? 11.4 : 9.2) * (slapBoost > 1 ? 1.1 : 1.0);
-  const og = ctx.createRadialGradient(orbX, orbY, 1, orbX, orbY, glowR);
-  og.addColorStop(0, `rgba(${orbRgb}, ${(0.56 * pulse).toFixed(3)})`);
-  og.addColorStop(0.55, `rgba(${orbRgb}, ${(0.22 * pulse).toFixed(3)})`);
-  og.addColorStop(1, `rgba(${orbRgb}, 0)`);
-  ctx.fillStyle = og;
-  ctx.beginPath(); ctx.arc(orbX, orbY, glowR, 0, Math.PI * 2); ctx.fill();
-
-  // Ánh sáng hắt dịu từ quả cầu sang mặt mèo khi đang gõ bàn phép
-  const hGlow = ctx.createLinearGradient(orbX - 4, orbY, lx - 10, orbY);
-  hGlow.addColorStop(0, `rgba(${orbRgb}, ${(0.18 * pulse * slapBoost * 0.85).toFixed(3)})`);
-  hGlow.addColorStop(1, `rgba(${orbRgb}, 0)`);
-  ctx.fillStyle = hGlow;
-  ctx.beginPath();
-  ctx.moveTo(orbX - 4, orbY - 5); ctx.lineTo(lx - 9, orbY - 8); ctx.lineTo(lx - 9, ly - 2); ctx.lineTo(orbX - 4, ly - 4);
-  ctx.closePath(); ctx.fill();
-
-  const ballG = ctx.createRadialGradient(orbX - 1.6, orbY - 1.8, 0.5, orbX, orbY, 5.2);
-  ballG.addColorStop(0, "#FFFFFF");
-  ballG.addColorStop(0.45, wp.magic);
-  ballG.addColorStop(1, wp.isMid ? "#28589E" : wp.isEme ? "#166E44" : "#9E6420");
-  ctx.fillStyle = ballG;
-  ctx.strokeStyle = wp.gold;
-  ctx.lineWidth = 1.1;
-  ctx.beginPath(); ctx.arc(orbX, orbY, 5.0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-
-  // Sương khói xoáy bên trong quả cầu + phản quang thủy tinh
-  const swA = clock * (2.8 + (slapBoost > 1 ? 1.8 : 0));
-  ctx.strokeStyle = "rgba(255, 255, 255, 0.72)";
-  ctx.lineWidth = 0.9;
-  ctx.beginPath(); ctx.arc(orbX, orbY, 2.3, swA, swA + Math.PI * 1.2); ctx.stroke();
-  ctx.strokeStyle = "rgba(255, 255, 255, 0.82)";
-  ctx.lineWidth = 0.8;
-  ctx.beginPath(); ctx.arc(orbX, orbY, 3.6, Math.PI * 1.12, Math.PI * 1.48); ctx.stroke();
-
-  // 3. Bút Lông Ngỗng Tốc Ký màu xanh lá (Quick-Quotes Quill) tự bay ngoáy trên Bản đồ!
-  const qBob = isCeleb
-    ? Math.sin(clock * 14) * 2.2
-    : (leftSlap ? -1.4 : rightSlap ? 0.6 : 0) + Math.sin(clock * 9) * 0.8;
-  const qX = lx + 6.0 + Math.sin(clock * 11) * 1.9;
-  const qY = ly - 5.2 + qBob * 0.55;
-  ctx.save();
-  ctx.translate(qX, qY);
-  ctx.rotate(-0.42 + Math.sin(clock * 12) * 0.16);
-  ctx.strokeStyle = wp.gold;
-  ctx.lineWidth = 1.2;
-  ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(1.2, -9.8); ctx.stroke();
-  const qG = ctx.createLinearGradient(-2.5, -12, 4.0, -2.5);
-  qG.addColorStop(0, "#B8FF86"); qG.addColorStop(0.55, "#4CC458"); qG.addColorStop(1, "#247634");
-  ctx.fillStyle = qG;
-  ctx.strokeStyle = "#1E3A24";
-  ctx.lineWidth = 0.9;
-  ctx.beginPath();
-  ctx.moveTo(0.4, -2.5);
-  ctx.quadraticCurveTo(-2.6, -7.2, 1.4, -12.4);
-  ctx.quadraticCurveTo(4.2, -7.8, 0.9, -2.5);
-  ctx.closePath();
-  ctx.fill(); ctx.stroke();
-  ctx.restore();
-
-  // 4. Đũa phép cắm dựng gọn cạnh bàn phép khi mèo đang gõ 2 tay (chống lỗi 3 tay!)
-  if (showPlantedWand) {
-    ctx.save();
-    ctx.translate(lx - 4.2, ly - 0.8);
-    ctx.rotate(0.14);
-    ctx.strokeStyle = "#1A1412";
-    ctx.lineWidth = 2.6;
-    ctx.beginPath();
-    if (role === "bellatrix") {
-      ctx.moveTo(0, 0); ctx.quadraticCurveTo(-2.2, -6.5, 1.2, -13.6);
-    } else {
-      ctx.moveTo(0, 0); ctx.lineTo(0, -13.8);
-    }
-    ctx.stroke();
-    ctx.strokeStyle = role === "bellatrix" ? "#26222E" : wp.wand;
-    ctx.lineWidth = 1.4;
-    ctx.stroke();
-    const tpx = role === "bellatrix" ? 1.2 : 0;
-    const wg = ctx.createRadialGradient(tpx, -14.2, 0.4, tpx, -14.2, 5.2);
-    wg.addColorStop(0, "rgba(255,255,250,0.96)");
-    wg.addColorStop(0.48, `rgba(${orbRgb}, ${(0.56 * pulse).toFixed(2)})`);
-    wg.addColorStop(1, `rgba(${orbRgb}, 0)`);
-    ctx.fillStyle = wg;
-    ctx.beginPath(); ctx.arc(tpx, -14.2, 5.2, 0, Math.PI * 2); ctx.fill();
-    ctx.restore();
-  }
-
-  // Hiệu ứng ăn mừng riêng (chim hoàng yến vàng Hermione / nốt nhạc Flitwick / tia sao phép)
-  if (isCeleb) {
-    if (role === "hermione") {
-      // 2 đốm chim hoàng yến vàng nhỏ bay vòng trên bàn phép
-      for (let b = 0; b < 2; b++) {
-        const a = clock * 5.2 + b * Math.PI;
-        const bx = lx + 6 + Math.cos(a) * 6.5;
-        const by = ly - 15.5 + Math.sin(a * 1.4) * 2.4;
-        ctx.fillStyle = "#FFE066";
-        ctx.beginPath(); ctx.arc(bx, by, 1.45, 0, Math.PI * 2); ctx.fill();
-        ctx.strokeStyle = "#FFF8C8"; ctx.lineWidth = 0.8;
-        ctx.beginPath(); ctx.moveTo(bx - 2.2, by - 0.8); ctx.lineTo(bx, by); ctx.lineTo(bx + 2.2, by - 0.8); ctx.stroke();
-      }
-    } else if (role === "flitwick") {
-      ctx.fillStyle = "#FFE47A";
-      ctx.font = '700 8px "Be Vietnam Pro", sans-serif';
-      ctx.fillText("♪", lx + 1, ly - 15 - (clock * 8) % 5);
-      ctx.fillText("♫", lx + 11, ly - 17 - (clock * 7 + 2) % 5);
-    } else if (typeof drawNoriSparkle === "function") {
-      drawNoriSparkle(ctx, lx + 2, ly - 15 - (clock * 8) % 6, 2.8, 0.92);
-      drawNoriSparkle(ctx, lx + 12, ly - 18 - (clock * 7 + 3) % 6, 2.3, 0.85);
-    }
-  }
-
   ctx.restore();
 }

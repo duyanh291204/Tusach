@@ -3349,18 +3349,25 @@ function updateAndDrawCabinetCat(dt) {
     } else if (typeof isWizardSurface === "function" && isWizardSurface()) {
       const wp = getWizardPropPalette();
       ctx.rotate(ws * (0.45 + Math.sin(cabCat.timer * 10.5) * 0.34));
-      // Đũa phép gỗ sồi chạm khắc + đầu đũa lóe bùa Scourgify
-      ctx.strokeStyle = wp.wand;
-      ctx.lineWidth = 2.0;
+      // Đũa phép chạm khắc đồng + vòng phép Scourgify đa lớp sắc nét!
+      ctx.strokeStyle = "#18100C";
+      ctx.lineWidth = 2.9;
+      ctx.beginPath();
+      ctx.moveTo(-ws * 4.4, 3.4);
+      ctx.lineTo(ws * 4.8, -3.7);
+      ctx.stroke();
+      ctx.strokeStyle = wp.wandHi || wp.wand;
+      ctx.lineWidth = 1.65;
+      ctx.stroke();
+      ctx.strokeStyle = wp.gold;
+      ctx.lineWidth = 2.1;
       ctx.beginPath();
       ctx.moveTo(-ws * 4.2, 3.2);
-      ctx.lineTo(ws * 4.6, -3.6);
+      ctx.lineTo(-ws * 2.4, 1.8);
       ctx.stroke();
-      ctx.fillStyle = wp.lumos;
-      ctx.beginPath();
-      ctx.arc(ws * 4.8, -3.8, 2.0, 0, Math.PI * 2);
-      ctx.fill();
-      if (typeof drawNoriSparkle === "function") {
+      if (typeof _drawWizardMagicVfx === "function") {
+        _drawWizardMagicVfx(ctx, ws * 5.2, -4.0, wp.magicRgb, cabCat.clock, { scale: 0.76, alert: true });
+      } else if (typeof drawNoriSparkle === "function") {
         drawNoriSparkle(ctx, ws * 5.2, -4.0, 3.4, 0.95);
       }
     } else {
@@ -4279,44 +4286,64 @@ function updateAndDrawCabinetCat(dt) {
           ctx.fill();
         }
       } else if (typeof isWizardSurface === "function" && isWizardSurface()) {
-        // Trái bóng Golden Snitch vàng có đôi cánh trắng vỗ phành phạch trêu Nori!
-        const flap = Math.sin(cabCat.clock * 38) * 0.55;
-        const mg = ctx.createRadialGradient(mx, my, 0.5, mx, my, 8.5);
-        mg.addColorStop(0, "rgba(255, 248, 200, 0.92)");
-        mg.addColorStop(0.45, "rgba(255, 208, 86, 0.36)");
-        mg.addColorStop(1, "rgba(255, 208, 86, 0)");
+        // Trái bóng Golden Snitch Ultra 3D: đôi cánh lông bạc tỉa khía vỗ nhanh + cầu vàng khắc rãnh & bụi sao vàng!
+        const flap = Math.sin(cabCat.clock * 38) * 0.56;
+        const mg = ctx.createRadialGradient(mx, my, 0.5, mx, my, 9.2);
+        mg.addColorStop(0, "rgba(255, 252, 214, 0.92)");
+        mg.addColorStop(0.42, "rgba(255, 212, 82, 0.36)");
+        mg.addColorStop(1, "rgba(255, 200, 62, 0)");
         ctx.fillStyle = mg;
         ctx.beginPath();
-        ctx.arc(mx, my, 8.5, 0, Math.PI * 2);
+        ctx.arc(mx, my, 9.2, 0, Math.PI * 2);
         ctx.fill();
 
-        // 2 cánh trắng mảnh vỗ nhanh 2 bên bóng Snitch
+        // Đôi cánh bạc tỉa 2 lớp lông mảnh vỗ nhanh 2 bên bóng Snitch
         [-1, 1].forEach((side) => {
           ctx.save();
           ctx.translate(mx + side * 2.2, my - 0.5);
-          ctx.rotate(side * (-0.35 + flap));
-          ctx.fillStyle = "rgba(255, 253, 248, 0.92)";
-          ctx.strokeStyle = "rgba(120, 92, 42, 0.72)";
-          ctx.lineWidth = 0.75;
+          ctx.rotate(side * (-0.34 + flap));
+          const wg = ctx.createLinearGradient(0, -2, side * 8.2, 1.5);
+          wg.addColorStop(0, "#FFFDF6");
+          wg.addColorStop(0.65, "#E8F0F8");
+          wg.addColorStop(1, "#B6C6D8");
+          ctx.fillStyle = wg;
+          ctx.strokeStyle = "rgba(116, 90, 42, 0.72)";
+          ctx.lineWidth = 0.68;
           ctx.beginPath();
-          ctx.ellipse(side * 3.8, -0.6, 4.1, 1.55, side * -0.18, 0, Math.PI * 2);
+          ctx.moveTo(0, 0);
+          ctx.quadraticCurveTo(side * 4.2, -2.5, side * 8.2, -1.2);
+          ctx.lineTo(side * 6.4, 0.2);
+          ctx.lineTo(side * 7.4, 1.0);
+          ctx.quadraticCurveTo(side * 3.8, 1.8, 0, 0.8);
+          ctx.closePath();
           ctx.fill();
           ctx.stroke();
+          ctx.strokeStyle = "rgba(255, 255, 255, 0.88)";
+          ctx.lineWidth = 0.5;
+          ctx.beginPath(); ctx.moveTo(side * 0.6, -0.2); ctx.lineTo(side * 6.5, -0.9); ctx.stroke();
           ctx.restore();
         });
 
-        // Thân bóng vàng Snitch
-        const sg = ctx.createRadialGradient(mx - 0.8, my - 0.8, 0.3, mx, my, 2.9);
-        sg.addColorStop(0, "#FFF9D6");
-        sg.addColorStop(0.55, "#F2BE3E");
-        sg.addColorStop(1, "#A87416");
+        // Thân bóng vàng Snitch 3 sắc độ khắc rãnh + điểm phản quang trắng
+        const sg = ctx.createRadialGradient(mx - 0.9, my - 0.9, 0.3, mx, my, 3.0);
+        sg.addColorStop(0, "#FFFEE4");
+        sg.addColorStop(0.45, "#F6C840");
+        sg.addColorStop(1, "#9A640E");
         ctx.fillStyle = sg;
-        ctx.strokeStyle = "#4A3210";
-        ctx.lineWidth = 0.85;
+        ctx.strokeStyle = "#4A300C";
+        ctx.lineWidth = 0.82;
         ctx.beginPath();
-        ctx.arc(mx, my, 2.7, 0, Math.PI * 2);
+        ctx.arc(mx, my, 2.85, 0, Math.PI * 2);
         ctx.fill();
         ctx.stroke();
+        ctx.strokeStyle = "rgba(118, 72, 10, 0.65)";
+        ctx.lineWidth = 0.55;
+        ctx.beginPath();
+        ctx.arc(mx, my, 2.1, -0.5, 1.3);
+        ctx.moveTo(mx - 2.2, my + 0.5); ctx.quadraticCurveTo(mx, my - 0.8, mx + 2.2, my + 0.5);
+        ctx.stroke();
+        ctx.fillStyle = "#FFFFFF";
+        ctx.beginPath(); ctx.arc(mx - 0.95, my - 0.95, 0.6, 0, Math.PI * 2); ctx.fill();
       } else {
         const mg = ctx.createRadialGradient(mx, my, 0.5, mx, my, 7.5);
         mg.addColorStop(0, "rgba(255, 255, 245, 0.98)");
