@@ -3336,13 +3336,10 @@ function updateAndDrawCabinetCat(dt) {
         ctx.lineWidth = 0.7;
         ctx.beginPath(); ctx.moveTo(-1.3, -1.2); ctx.quadraticCurveTo(-1.8, 1.0, -1.1, 2.6); ctx.stroke();
 
-        // Ngôi sao 4 cánh Silmaril bên trong lọ
-        ctx.fillStyle = "#FFFFFF";
-        ctx.beginPath();
-        ctx.moveTo(0, -2.2); ctx.quadraticCurveTo(0.35, -0.1, 2.2, 0.2);
-        ctx.quadraticCurveTo(0.35, 0.5, 0, 2.6); ctx.quadraticCurveTo(-0.35, 0.5, -2.2, 0.2);
-        ctx.quadraticCurveTo(-0.35, -0.1, 0, -2.2); ctx.closePath(); ctx.fill();
-        if (typeof drawNoriSparkle === "function") {
+        // VFX sao Silmaril Eärendil đa lớp sắc nét bên trong Lọ Galadriel
+        if (typeof _drawLotrMagicVfx === "function") {
+          _drawLotrMagicVfx(ctx, 0, 0.3, "164, 224, 255", cabCat.clock, { scale: 0.70, alert: true, style: "white" });
+        } else if (typeof drawNoriSparkle === "function") {
           drawNoriSparkle(ctx, ws * 3.8, -3.2, 3.5, 0.95);
         }
       }
