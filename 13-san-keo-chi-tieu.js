@@ -159,9 +159,282 @@ function collectAllMissingGaps() {
   return gaps;
 }
 
+const _collapsedWishGroups = new Set();
+let _lastWishlistGroupsMap = new Map();
+
+function resolveWishlistGroupInfo(item) {
+  const seriesList = state.series || [];
+  let linked = null;
+  if (item?.linkedSeriesId) {
+    linked = seriesList.find((s) => s.id === item.linkedSeriesId) || null;
+  }
+  if (!linked && item?.linkedSeriesTitle && typeof findMatchingSeriesByTitle === "function") {
+    linked = findMatchingSeriesByTitle(item.linkedSeriesTitle) || null;
+  }
+  if (!linked && item?.title && item.type !== "fes" && typeof findMatchingSeriesByTitle === "function") {
+    linked = findMatchingSeriesByTitle(item.title) || null;
+  }
+  if (linked) {
+    return {
+      key: "sid:" + linked.id,
+      seriesId: linked.id,
+      title: linked.title || item.linkedSeriesTitle || item.title || "Chưa đặt tên",
+      publisher: linked.publisher || item.publisher || "Khác",
+      seriesCoverRef: linked.cover || "",
+    };
+  }
+  const rawBase = String(item?.linkedSeriesTitle || item?.title || "Kèo lẻ").trim() || "Kèo lẻ";
+  const normKey = normVN(rawBase) || rawBase.toLowerCase();
+  return {
+    key: "name:" + normKey,
+    seriesId: "",
+    title: rawBase,
+    publisher: item?.publisher || "Khác",
+    seriesCoverRef: "",
+  };
+}
+
+function buildWishlistGroups(items) {
+  const map = new Map();
+  (items || []).forEach((it) => {
+    const info = resolveWishlistGroupInfo(it);
+    let grp = map.get(info.key);
+    if (!grp) {
+      grp = {
+        key: info.key,
+        seriesId: info.seriesId,
+        title: info.title,
+        publisher: info.publisher,
+        coverRef: info.seriesCoverRef || "",
+        items: [],
+        totalEst: 0,
+        earliestDate: "",
+      };
+      map.set(info.key, grp);
+    }
+    grp.items.push(it);
+    grp.totalEst += Number(it.estPrice) || 0;
+    if (!grp.coverRef && it.image) grp.coverRef = it.image;
+    if (it.releaseDate && (!grp.earliestDate || it.releaseDate < grp.earliestDate)) {
+      grp.earliestDate = it.releaseDate;
+    }
+    if ((!grp.publisher || grp.publisher === "Khác") && it.publisher && it.publisher !== "Khác") {
+      grp.publisher = it.publisher;
+    }
+  });
+
+  let groups = [...map.values()];
+  if (filters.newsSort === "date") {
+    groups.sort((a, b) => (a.earliestDate || "9999-99-99").localeCompare(b.earliestDate || "9999-99-99"));
+  } else if (filters.newsSort === "price") {
+    groups.sort((a, b) => (b.totalEst || 0) - (a.totalEst || 0));
+  } else if (filters.newsSort === "name") {
+    groups.sort((a, b) => VI_COLLATOR.compare(a.title || "", b.title || ""));
+  }
+  return groups;
+}
+
+function getAllWishlistGroupByKey(groupKey) {
+  if (!groupKey) return null;
+  const allGroups = buildWishlistGroups(state.pinned || []);
+  return allGroups.find((g) => g.key === groupKey) || null;
+}
+
+function renderWishSubItemHtml(it, groupTitle = "", opts = {}) {
+  const cd = countdownText(it.releaseDate);
+  const tVols = getPinTargetVols(it);
+  const tVolDisplay = tVols.length ? formatTargetVolList(tVols) : String(it.targetVol || "").trim();
+  const safeLink = extractSafeDealUrl(it.url);
+  const thumbSrc = resolveImg(it.image);
+  const metaParts = [];
+  if (it.linkedSectionName) metaParts.push(esc(it.linkedSectionName));
+  if (tVolDisplay) metaParts.push(`Tập <strong class="mono">${esc(tVolDisplay)}</strong>`);
+  const showSubTitle = Boolean(it.title && (!groupTitle || normVN(it.title) !== normVN(groupTitle) || !metaParts.length));
+  const inModalAttr = opts.inModal ? ' data-in-wish-modal="1"' : "";
+
+  return `
+    <div class="wish-sub-item" data-wish-item-id="${esc(it.id)}">
+      <div class="wish-sub-head">
+        <span class="tag ${typeTagClass(it.type)}">${typeLabel(it.type)}</span>
+        ${tVols.length > 1 ? `<span class="tag tag-accent mono">${tVols.length} tập</span>` : ""}
+        ${it.estPrice ? `<span class="wish-sub-price mono">${fmtMoney(it.estPrice)}</span>` : ""}
+        ${cd ? `<span class="small-muted mono" style="margin-left:auto;">${esc(cd)}</span>` : ""}
+      </div>
+      <div class="wish-sub-body">
+        ${
+          thumbSrc
+            ? `<img class="news-thumb wish-sub-thumb" src="${esc(thumbSrc)}" alt="${esc(it.title)}" data-zoom-wish="${esc(it.id)}" style="cursor:zoom-in;" loading="lazy" decoding="async" />`
+            : ""
+        }
+        <div class="news-text">
+          ${showSubTitle ? `<div class="wish-sub-title">${esc(it.title)}</div>` : ""}
+          ${metaParts.length ? `<div class="small-muted" style="margin-top:2px;">${metaParts.join(" · ")}</div>` : ""}
+          ${it.releaseDate && !cd ? `<div class="small-muted mono" style="margin-top:2px;">Ngày mở bán: ${esc(it.releaseDate)}</div>` : ""}
+        </div>
+      </div>
+      ${it.gift ? `<div class="news-gift"><strong>Quà / Ghi chú:</strong> ${esc(it.gift)}</div>` : ""}
+      <div class="news-actions wish-sub-actions">
+        <button type="button" class="btn btn-sm btn-primary" data-import-wish="${esc(it.id)}"${inModalAttr}>Đã mua → Vào tủ</button>
+        <button type="button" class="btn btn-sm" data-edit-wish="${esc(it.id)}"${inModalAttr}>Sửa</button>
+        <button type="button" class="btn btn-sm btn-danger" data-del-wish="${esc(it.id)}"${inModalAttr}>Xoá</button>
+        ${
+          safeLink
+            ? `<a class="btn btn-sm" href="${esc(safeLink)}" target="_blank" rel="noopener noreferrer" style="margin-left:auto;">Link</a>`
+            : ""
+        }
+      </div>
+    </div>`;
+}
+
+function getGroupPrefillPayload(grp, returnGroupKey = "") {
+  if (!grp) return returnGroupKey ? { returnGroupKey } : null;
+  return {
+    seriesId: grp.seriesId || "",
+    title: grp.title || "",
+    groupTitle: grp.seriesId ? "" : (grp.title || ""),
+    publisher: grp.publisher || "",
+    returnGroupKey: returnGroupKey || "",
+  };
+}
+
+async function openWishlistGroupModal(groupKey) {
+  const modalTok = claimModalOpenToken();
+  let grp = _lastWishlistGroupsMap.get(groupKey) || getAllWishlistGroupByKey(groupKey);
+  if (!grp || !grp.items.length) {
+    closeModal({ silent: true });
+    return;
+  }
+
+  const refsToLoad = [grp.coverRef, ...grp.items.map((x) => x.image)].filter(
+    (ref) => typeof ref === "string" && ref.startsWith("img:") && !resolveImg(ref)
+  );
+  if (refsToLoad.length) {
+    await ensureImgKeysLoaded(refsToLoad);
+    if (!isModalOpenTokenCurrent(modalTok)) return;
+    grp = _lastWishlistGroupsMap.get(groupKey) || getAllWishlistGroupByKey(groupKey);
+    if (!grp || !grp.items.length) return;
+  }
+
+  const coverSrc = resolveImg(grp.coverRef);
+  const cd = countdownText(grp.earliestDate);
+  const html = `
+    <div class="wish-modal-wrap">
+      <div class="wish-modal-head-card">
+        <div class="wish-group-thumb wish-modal-thumb">
+          ${
+            coverSrc
+              ? `<img src="${esc(coverSrc)}" alt="${esc(grp.title)}" loading="lazy" decoding="async" />`
+              : `<div class="wish-typo-mini" style="border-left-color:${pubColorVar(grp.publisher)}">
+                   <span class="wish-typo-mini-pub mono">${esc((grp.publisher || "Khác").slice(0, 6))}</span>
+                   <span class="wish-typo-mini-title">${esc(grp.title)}</span>
+                 </div>`
+          }
+        </div>
+        <div class="wish-modal-meta">
+          <div class="wish-modal-badges">
+            <span class="tag" style="border-left:2px solid ${pubColorVar(grp.publisher)}">${esc(grp.publisher || "Khác")}</span>
+            <span class="tag tag-accent mono">${grp.items.length} kèo</span>
+            ${cd ? `<span class="small-muted mono">${esc(cd)}</span>` : ""}
+          </div>
+          <div class="wish-modal-est">
+            <span class="small-muted">Tổng dự chi:</span>
+            <strong class="mono">${grp.totalEst > 0 ? fmtMoney(grp.totalEst) : "Chưa đặt"}</strong>
+          </div>
+          <div style="margin-top:8px;">
+            <button type="button" class="btn btn-sm btn-primary" id="wishModalAddBtn">+ Thêm kèo cho bộ này</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="wish-modal-list" id="wishModalItemsList">
+        ${grp.items.map((it) => renderWishSubItemHtml(it, grp.title, { inModal: true })).join("")}
+      </div>
+    </div>`;
+
+  openModal(grp.title, html, (body) => {
+    const addBtn = body.querySelector("#wishModalAddBtn");
+    if (addBtn) {
+      addBtn.addEventListener("click", () => {
+        openManualPinForm(null, getGroupPrefillPayload(grp, groupKey));
+      });
+    }
+
+    const listEl = body.querySelector("#wishModalItemsList");
+    if (listEl) {
+      listEl.addEventListener("click", async (e) => {
+        const importBtn = (e.target && e.target.closest ? e.target.closest("[data-import-wish]") : null);
+        if (importBtn) {
+          const item = (state.pinned || []).find((x) => x.id === importBtn.dataset.importWish);
+          if (item) {
+            if (typeof triggerHunterPounce === "function") triggerHunterPounce();
+            openQuickImportFromNews({
+              ...item,
+              price: item.estPrice || 0,
+              series: item.title,
+            });
+          }
+          return;
+        }
+
+        const zoomImg = (e.target && e.target.closest ? e.target.closest("[data-zoom-wish]") : null);
+        if (zoomImg) {
+          const item = (state.pinned || []).find((x) => x.id === zoomImg.dataset.zoomWish);
+          if (!item) return;
+          if (item.image && !resolveImg(item.image)) {
+            await ensureImgKeysLoaded([item.image]);
+          }
+          const src = resolveImg(item.image);
+          if (src) openImageLightbox(src, item.title);
+          return;
+        }
+
+        const editBtn = (e.target && e.target.closest ? e.target.closest("[data-edit-wish]") : null);
+        if (editBtn) {
+          openManualPinForm(editBtn.dataset.editWish, { returnGroupKey: groupKey });
+          return;
+        }
+
+        const delBtn = (e.target && e.target.closest ? e.target.closest("[data-del-wish]") : null);
+        if (delBtn) {
+          if (delBtn.dataset.busy === "1") return;
+          const item = (state.pinned || []).find((x) => x.id === delBtn.dataset.delWish);
+          if (!item) return;
+          delBtn.dataset.busy = "1";
+          try {
+            if (!(await appConfirm(`Xoá kèo "${item.title}" khỏi Wishlist?`, { danger: true }))) return;
+            pushUndo(`xoá kèo "${item.title}"`);
+            state.pinned = (state.pinned || []).filter((x) => x.id !== item.id);
+            saveState();
+            safeRefreshDealViews(false);
+            SFX.del();
+            showToast(`Đã xoá "${item.title}".`, { undoable: true });
+            const remaining = getAllWishlistGroupByKey(groupKey);
+            if (remaining && remaining.items.length) {
+              openWishlistGroupModal(groupKey);
+            } else {
+              closeModal({ silent: true });
+            }
+          } finally {
+            delete delBtn.dataset.busy;
+          }
+        }
+      });
+    }
+  });
+}
+
 function ensureNewsContainerDelegation(container) {
   if (!container || container.dataset.newsDelegated === "1") return;
   container.dataset.newsDelegated = "1";
+
+  container.addEventListener("keydown", (e) => {
+    if (e.key !== "Enter" && e.key !== " ") return;
+    const toggleHead = (e.target && e.target.closest ? e.target.closest("[data-toggle-wish-group]") : null);
+    if (toggleHead) {
+      e.preventDefault();
+      toggleHead.click();
+    }
+  });
 
   container.addEventListener("click", async (e) => {
     const emptyAddBtn = (e.target && e.target.closest ? e.target.closest("#emptyAddWishBtn") : null);
@@ -187,6 +460,43 @@ function ensureNewsContainerDelegation(container) {
         SFX.openBook();
         openVolumeForm(sid, secId, null, Number(numStr));
       }
+      return;
+    }
+
+    const addGroupBtn = (e.target && e.target.closest ? e.target.closest("[data-add-wish-group]") : null);
+    if (addGroupBtn) {
+      e.stopPropagation();
+      const gKey = addGroupBtn.dataset.addWishGroup;
+      const grp = _lastWishlistGroupsMap.get(gKey) || getAllWishlistGroupByKey(gKey);
+      openManualPinForm(null, getGroupPrefillPayload(grp));
+      return;
+    }
+
+    const openGridGroup = (e.target && e.target.closest ? e.target.closest("[data-open-wish-group]") : null);
+    if (openGridGroup) {
+      const gKey = openGridGroup.dataset.openWishGroup;
+      if (gKey) {
+        SFX.openBook();
+        openWishlistGroupModal(gKey);
+      }
+      return;
+    }
+
+    const toggleGroupHead = (e.target && e.target.closest ? e.target.closest("[data-toggle-wish-group]") : null);
+    if (toggleGroupHead) {
+      const gKey = toggleGroupHead.dataset.toggleWishGroup;
+      if (!gKey) return;
+      const card = toggleGroupHead.closest(".wish-group-card");
+      if (_collapsedWishGroups.has(gKey)) {
+        _collapsedWishGroups.delete(gKey);
+        if (card) card.classList.remove("is-collapsed");
+        toggleGroupHead.setAttribute("aria-expanded", "true");
+      } else {
+        _collapsedWishGroups.add(gKey);
+        if (card) card.classList.add("is-collapsed");
+        toggleGroupHead.setAttribute("aria-expanded", "false");
+      }
+      SFX.filter();
       return;
     }
 
@@ -253,14 +563,22 @@ function renderNews() {
 
   const q = normVN(filters.wishlistSearch || "");
   const scope = filters.newsScope || "all";
+  const newsView = state.newsView === "grid" ? "grid" : "list";
   const allGaps = collectAllMissingGaps();
   const totalMissingVols = allGaps.reduce((a, g) => a + g.missing.length, 0);
   const allWishlist = state.pinned;
   const totalEstWish = allWishlist.reduce((a, p) => a + (Number(p.estPrice) || 0), 0);
 
-  const missingWishImgs = allWishlist
-    .map((p) => p.image)
-    .filter((ref) => typeof ref === "string" && ref.startsWith("img:") && !resolveImg(ref));
+  const missingWishImgs = [];
+  allWishlist.forEach((p) => {
+    if (typeof p.image === "string" && p.image.startsWith("img:") && !resolveImg(p.image)) {
+      missingWishImgs.push(p.image);
+    }
+    const gInfo = resolveWishlistGroupInfo(p);
+    if (gInfo.seriesCoverRef && gInfo.seriesCoverRef.startsWith("img:") && !resolveImg(gInfo.seriesCoverRef)) {
+      missingWishImgs.push(gInfo.seriesCoverRef);
+    }
+  });
   if (missingWishImgs.length && !container._loadingWishImgs) {
     container._loadingWishImgs = true;
     ensureImgKeysLoaded(missingWishImgs)
@@ -334,6 +652,21 @@ function renderNews() {
     filteredWish = [...filteredWish].sort((a, b) => VI_COLLATOR.compare(a.title || "", b.title || ""));
   }
 
+  const wishGroups = buildWishlistGroups(filteredWish);
+  _lastWishlistGroupsMap = new Map(wishGroups.map((g) => [g.key, g]));
+
+  const viewBar = document.getElementById("newsViewBar");
+  const grpSummary = document.getElementById("newsGroupSummary");
+  if (viewBar) {
+    viewBar.style.display = scope === "missing" ? "none" : "";
+  }
+  if (grpSummary) {
+    grpSummary.textContent = `${wishGroups.length} bộ · ${filteredWish.length} kèo`;
+  }
+  document.querySelectorAll("#newsViewSeg button[data-nmode]").forEach((b) => {
+    b.classList.toggle("active", b.dataset.nmode === newsView);
+  });
+
   const htmlParts = [];
 
   // PHẦN 1: LẤP LỖ TẬP THIẾU
@@ -374,65 +707,92 @@ function renderNews() {
     }
   }
 
-  // PHẦN 2: WISHLIST / KÈO ĐANG SĂN
+  // PHẦN 2: WISHLIST / KÈO ĐANG SĂN (GOM THEO BỘ — DÒNG / LƯỚI)
   if (scope === "all" || scope === "wishlist") {
-    if (filteredWish.length) {
-      htmlParts.push(`
-        <div>
-          <div class="panel-title" style="margin-bottom:8px;">Wishlist & Kèo đang săn (${filteredWish.length})</div>
-          <div class="news-list">
-            ${filteredWish
-              .map((it, idx) => {
-                const cd = countdownText(it.releaseDate);
-                const tVols = getPinTargetVols(it);
-                const tVolDisplay = tVols.length ? formatTargetVolList(tVols) : String(it.targetVol || "").trim();
-                const safeLink = extractSafeDealUrl(it.url);
-                const thumbSrc = resolveImg(it.image);
-                const showMetaLine = Boolean(it.linkedSeriesTitle || it.linkedSectionName || tVolDisplay);
-                return `
-                  <article class="news-card fx-card-in matched" style="--stagger:${idx}">
-                    <div class="news-head">
-                      <span class="tag" style="border-left:2px solid ${pubColorVar(it.publisher)}">${esc(it.publisher || "Khác")}</span>
-                      <span class="tag ${typeTagClass(it.type)}">${typeLabel(it.type)}</span>
-                      ${tVols.length > 1 ? `<span class="tag tag-accent mono">${tVols.length} tập</span>` : ""}
-                      ${cd ? `<span class="small-muted mono" style="margin-left:auto;">${esc(cd)}</span>` : ""}
-                    </div>
-                    <div class="news-body">
-                      ${
-                        thumbSrc
-                          ? `<img class="news-thumb" src="${esc(thumbSrc)}" alt="${esc(it.title)}" data-zoom-wish="${esc(it.id)}" style="cursor:zoom-in; border-radius:4px;" loading="lazy" decoding="async" />`
-                          : ""
-                      }
-                      <div class="news-text">
-                        <h3 class="news-title">${esc(it.title)}</h3>
-                        ${
-                          showMetaLine
-                            ? `<div class="small-muted" style="margin-top:2px;">
-                                 ${it.linkedSeriesTitle ? `Bộ: <strong>${esc(it.linkedSeriesTitle)}</strong>` : ""}
-                                 ${it.linkedSectionName ? `${it.linkedSeriesTitle ? " · " : ""}${esc(it.linkedSectionName)}` : ""}
-                                 ${tVolDisplay ? `${it.linkedSeriesTitle || it.linkedSectionName ? " · " : ""}Tập <strong class="mono">${esc(tVolDisplay)}</strong>` : ""}
-                               </div>`
-                            : ""
-                        }
-                        ${it.estPrice ? `<div class="mono small-muted" style="margin-top:3px;">Dự chi: <strong>${fmtMoney(it.estPrice)}</strong></div>` : ""}
+    if (wishGroups.length) {
+      if (newsView === "grid") {
+        htmlParts.push(`
+          <div>
+            <div class="panel-title" style="margin-bottom:8px;">Wishlist & Kèo đang săn (${wishGroups.length} bộ · ${filteredWish.length} kèo)</div>
+            <div class="book-grid wish-grid">
+              ${wishGroups
+                .map((g, idx) => {
+                  const coverSrc = typeof resolveImgThumb === "function" ? resolveImgThumb(g.coverRef) : resolveImg(g.coverRef);
+                  const coverHtml = coverSrc
+                    ? `<img src="${esc(coverSrc)}" alt="${esc(g.title)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" />`
+                    : `<div class="typo-cover" style="border-left-color:${pubColorVar(g.publisher)}">
+                         <div class="typo-pub mono">${esc(g.publisher || "Khác")}</div>
+                         <div class="typo-title">${esc(g.title)}</div>
+                         <div class="typo-cat mono">${g.items.length} kèo săn</div>
+                       </div>`;
+                  const estText = g.totalEst > 0 ? fmtMoney(g.totalEst) : "Chưa đặt";
+                  return `
+                    <article class="book-card wish-grid-card fx-card-in" style="--stagger:${Math.min(idx, 18)}" data-open-wish-group="${esc(g.key)}">
+                      <div class="book-cover wish-grid-cover">
+                        ${coverHtml}
+                        <span class="wish-grid-count-badge mono">${g.items.length} kèo</span>
+                        <span class="cover-badge mono">${g.totalEst > 0 ? fmtMoney(g.totalEst) : esc(g.publisher || "Khác")}</span>
                       </div>
-                    </div>
-                    ${it.gift ? `<div class="news-gift"><strong>Quà / Ghi chú:</strong> ${esc(it.gift)}</div>` : ""}
-                    <div class="news-actions">
-                      <button type="button" class="btn btn-sm btn-primary" data-import-wish="${esc(it.id)}">Đã mua → Vào tủ</button>
-                      <button type="button" class="btn btn-sm" data-edit-wish="${esc(it.id)}">Sửa</button>
-                      <button type="button" class="btn btn-sm btn-danger" data-del-wish="${esc(it.id)}">Xoá</button>
-                      ${
-                        safeLink
-                          ? `<a class="btn btn-sm" href="${esc(safeLink)}" target="_blank" rel="noopener noreferrer" style="margin-left:auto;">Link</a>`
-                          : ""
-                      }
-                    </div>
-                  </article>`;
-              })
-              .join("")}
-          </div>
-        </div>`);
+                      <div class="book-info">
+                        <div class="book-name">${esc(g.title)}</div>
+                        <div class="book-meta">
+                          <span>${esc(g.publisher || "Khác")}</span>
+                          <span class="mono">${estText}</span>
+                        </div>
+                      </div>
+                    </article>`;
+                })
+                .join("")}
+            </div>
+          </div>`);
+      } else {
+        htmlParts.push(`
+          <div>
+            <div class="panel-title" style="margin-bottom:8px;">Wishlist & Kèo đang săn (${wishGroups.length} bộ · ${filteredWish.length} kèo)</div>
+            <div class="news-list">
+              ${wishGroups
+                .map((g, idx) => {
+                  const coverSrc = resolveImg(g.coverRef);
+                  const isCollapsed = !q && _collapsedWishGroups.has(g.key);
+                  const cd = countdownText(g.earliestDate);
+                  return `
+                    <article class="news-card matched wish-group-card fx-card-in ${isCollapsed ? "is-collapsed" : ""}" style="--stagger:${Math.min(idx, 18)}" data-wish-group-key="${esc(g.key)}">
+                      <div class="wish-group-head" role="button" tabindex="0" aria-expanded="${isCollapsed ? "false" : "true"}" data-toggle-wish-group="${esc(g.key)}">
+                        <div class="wish-group-thumb">
+                          ${
+                            coverSrc
+                              ? `<img src="${esc(coverSrc)}" alt="${esc(g.title)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" />`
+                              : `<div class="wish-typo-mini" style="border-left-color:${pubColorVar(g.publisher)}">
+                                   <span class="wish-typo-mini-pub mono">${esc((g.publisher || "Khác").slice(0, 6))}</span>
+                                   <span class="wish-typo-mini-title">${esc(g.title)}</span>
+                                 </div>`
+                          }
+                        </div>
+                        <div class="wish-group-meta">
+                          <div class="wish-group-title-row">
+                            <h3 class="wish-group-title">${esc(g.title)}</h3>
+                            <span class="wish-group-chevron" aria-hidden="true">▾</span>
+                          </div>
+                          <div class="wish-group-badges">
+                            <span class="tag" style="border-left:2px solid ${pubColorVar(g.publisher)}">${esc(g.publisher || "Khác")}</span>
+                            <span class="tag tag-accent mono">${g.items.length} kèo</span>
+                            ${g.totalEst > 0 ? `<span class="mono wish-group-est">${fmtMoney(g.totalEst)}</span>` : ""}
+                            ${cd ? `<span class="small-muted mono">${esc(cd)}</span>` : ""}
+                          </div>
+                        </div>
+                      </div>
+                      <div class="wish-group-items">
+                        ${g.items.map((it) => renderWishSubItemHtml(it, g.title)).join("")}
+                        <div class="wish-group-foot">
+                          <button type="button" class="btn btn-sm" data-add-wish-group="${esc(g.key)}">+ Thêm kèo cho bộ này</button>
+                        </div>
+                      </div>
+                    </article>`;
+                })
+                .join("")}
+            </div>
+          </div>`);
+      }
     } else if (scope === "wishlist" || (scope === "all" && !filteredGaps.length)) {
       htmlParts.push(`
         <div class="empty">
@@ -446,10 +806,12 @@ function renderNews() {
   container.innerHTML = htmlParts.join("");
 }
 
-async function openManualPinForm(editId = null) {
+async function openManualPinForm(editId = null, prefill = null) {
   const modalTok = claimModalOpenToken();
   if (!Array.isArray(state.pinned)) state.pinned = [];
   const existing = editId ? state.pinned.find((x) => x.id === editId) : null;
+  const returnGroupKey = prefill && typeof prefill === "object" ? String(prefill.returnGroupKey || "") : "";
+  const prefillGroupTitle = !existing && prefill && typeof prefill === "object" ? String(prefill.groupTitle || "").trim() : "";
   if (existing?.image) {
     await ensureImgKeysLoaded([existing.image]);
     if (!isModalOpenTokenCurrent(modalTok)) return;
@@ -460,8 +822,14 @@ async function openManualPinForm(editId = null) {
     ? allSeries.find((s) => s.id === existing.linkedSeriesId)
     : existing?.title
     ? findMatchingSeriesByTitle(existing.title)
+    : prefill?.seriesId
+    ? allSeries.find((s) => s.id === prefill.seriesId)
+    : prefill?.title
+    ? findMatchingSeriesByTitle(prefill.title)
     : null;
   const initSeriesId = matchedInit ? matchedInit.id : "__new__";
+  const initTitleVal = existing?.title || (!existing && prefill?.title ? prefill.title : "");
+  const initPubVal = existing?.publisher || (!existing && prefill?.publisher ? prefill.publisher : "") || matchedInit?.publisher || getSafeDefaultPublisher();
   let currentPinImgRef = existing?.image || "";
   let currentPinImgPreview = resolveImg(currentPinImgRef);
   let selectedVols = getPinTargetVols(existing);
@@ -501,13 +869,13 @@ async function openManualPinForm(editId = null) {
 
       <div class="field">
         <label id="pinTitleLabel">Tên bộ / Kèo cần săn *</label>
-        <input name="title" id="pinTitleInput" value="${esc(existing?.title || "")}" placeholder="VD: Naruto Boxset 4-5-6, Dungeon Meshi tập 14 ĐB..." />
+        <input name="title" id="pinTitleInput" value="${esc(initTitleVal)}" placeholder="VD: Naruto Boxset 4-5-6, Dungeon Meshi tập 14 ĐB..." />
       </div>
 
       <div class="form-row-2">
         <div class="field">
           <label>Nhà xuất bản</label>
-          ${renderPublisherSelectFieldHtml({ name: "publisher", id: "pinPubSel", selected: existing?.publisher || matchedInit?.publisher || getSafeDefaultPublisher() })}
+          ${renderPublisherSelectFieldHtml({ name: "publisher", id: "pinPubSel", selected: initPubVal })}
         </div>
         <div class="field">
           <label>Loại kèo</label>
@@ -934,7 +1302,13 @@ async function openManualPinForm(editId = null) {
       }
     });
 
-    body.querySelector("#cancelPinBtn").addEventListener("click", requestCloseModal);
+    body.querySelector("#cancelPinBtn").addEventListener("click", () => {
+      if (returnGroupKey && getAllWishlistGroupByKey(returnGroupKey)) {
+        openWishlistGroupModal(returnGroupKey);
+      } else {
+        requestCloseModal();
+      }
+    });
 
     formEl.addEventListener("submit", (e) => {
       e.preventDefault();
@@ -973,7 +1347,9 @@ async function openManualPinForm(editId = null) {
           id: existing?.id || "man_" + uid(),
           title,
           linkedSeriesId: sObj ? sObj.id : "",
-          linkedSeriesTitle: sObj ? sObj.title : "",
+          linkedSeriesTitle: sObj
+            ? sObj.title
+            : (prefillGroupTitle || (existing && !existing.linkedSeriesId ? existing.linkedSeriesTitle || "" : "")),
           linkedSectionName: isFes ? "" : String(fd.get("linkedSectionName") || "Bản thường").trim(),
           targetVol: finalVolText,
           targetVols: finalVols,
@@ -998,10 +1374,19 @@ async function openManualPinForm(editId = null) {
         }
 
         saveState();
-        closeModal({ silent: true });
         safeRefreshDealViews(false);
         SFX.success();
         showToast(existing ? "Đã cập nhật kèo săn." : `Đã thêm "${rec.title}" vào Wishlist.`);
+        const nextGroupKey = returnGroupKey && getAllWishlistGroupByKey(returnGroupKey)
+          ? returnGroupKey
+          : returnGroupKey
+          ? resolveWishlistGroupInfo(rec).key
+          : "";
+        if (nextGroupKey && getAllWishlistGroupByKey(nextGroupKey)) {
+          openWishlistGroupModal(nextGroupKey);
+        } else {
+          closeModal({ silent: true });
+        }
       } finally {
         isSubmitting = false;
       }

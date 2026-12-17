@@ -1351,6 +1351,19 @@ document.getElementById("newsScopeSwitch").addEventListener("click", (e) => {
   document.querySelectorAll("#newsScopeSwitch button").forEach((b) => b.classList.toggle("active", b === btn));
   renderNews();
 });
+const newsViewSeg = document.getElementById("newsViewSeg");
+if (newsViewSeg) {
+  newsViewSeg.addEventListener("click", (e) => {
+    const btn = (e.target && e.target.closest ? e.target.closest("button[data-nmode]") : null);
+    if (!btn) return;
+    const nextMode = btn.dataset.nmode === "grid" ? "grid" : "list";
+    if ((state.newsView || "list") === nextMode) return;
+    state.newsView = nextMode;
+    saveState();
+    SFX.filter();
+    renderNews();
+  });
+}
 const _dirtyTabs = { books: false, merch: false, news: false, spending: false };
 function renderAll() {
   updateHeaderSummary();

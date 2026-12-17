@@ -24,6 +24,7 @@ const DEFAULT_STATE = {
   bookView: "grid",
   shelfShowTitleOnCover: true,
   merchView: "list", // "list" | "gallery"
+  newsView: "list", // "list" | "grid"
   volView: "cards", // "cards" | "compact"
   budgetLimit: 1000000,
   cloudUrl: "",
@@ -1387,6 +1388,7 @@ const DEVICE_PREF_KEYS = [
   "bookView",
   "shelfShowTitleOnCover",
   "merchView",
+  "newsView",
   "volView",
 ];
 function keepDevicePrefs(next) {
