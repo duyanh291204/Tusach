@@ -7,6 +7,120 @@
 
 /* ===== news.js (Tab 3: Săn kèo / Wishlist & Lấp lỗ) ===== */
 
+function parseMoneyInput(raw) {
+  const digits = String(raw ?? "").replace(/[^\d]/g, "");
+  return digits ? Math.max(0, Number(digits) || 0) : 0;
+}
+
+function normalizeVolNum(n) {
+  const num = Number(n);
+  if (!Number.isFinite(num) || num <= 0) return null;
+  return Math.round(num * 10) / 10;
+}
+
+function parseTargetVolList(raw, maxCount = 150) {
+  const out = new Set();
+  const addNum = (val) => {
+    const n = normalizeVolNum(val);
+    if (n !== null && out.size < maxCount) out.add(n);
+  };
+
+  if (Array.isArray(raw)) {
+    raw.forEach(addNum);
+  } else {
+    const cleaned = String(raw ?? "")
+      .replace(/[–—~]/g, "-")
+      .replace(/\s*(?:đến|den|tới|toi|to)\s*/gi, "-")
+      .replace(/(?:tập|tap|vol\.?|#)/gi, " ")
+      .replace(/\s*-\s*/g, "-")
+      .trim();
+    if (cleaned) {
+      const tokens = cleaned.split(/[,;\s/&+]+/).filter(Boolean);
+      for (const tok of tokens) {
+        const rangeM = tok.match(/^(\d+(?:\.\d+)?)-(\d+(?:\.\d+)?)$/);
+        if (rangeM) {
+          let a = normalizeVolNum(rangeM[1]);
+          let b = normalizeVolNum(rangeM[2]);
+          if (a === null || b === null) continue;
+          if (a > b) [a, b] = [b, a];
+          if (Number.isInteger(a) && Number.isInteger(b)) {
+            const limitEnd = Math.min(b, a + maxCount - 1);
+            for (let k = a; k <= limitEnd && out.size < maxCount; k++) out.add(k);
+          } else {
+            addNum(a);
+            addNum(b);
+          }
+        } else {
+          const singleM = tok.match(/^(\d+(?:\.\d+)?)$/);
+          if (singleM) addNum(singleM[1]);
+        }
+      }
+    }
+  }
+  return [...out].sort((a, b) => a - b);
+}
+
+function formatTargetVolList(volsOrRaw) {
+  const nums = parseTargetVolList(volsOrRaw);
+  if (!nums.length) return "";
+  const parts = [];
+  let start = nums[0];
+  let prev = nums[0];
+  for (let i = 1; i < nums.length; i++) {
+    const cur = nums[i];
+    if (Number.isInteger(prev) && Number.isInteger(cur) && cur === prev + 1) {
+      prev = cur;
+    } else {
+      parts.push(start === prev ? String(start) : `${start}-${prev}`);
+      start = cur;
+      prev = cur;
+    }
+  }
+  parts.push(start === prev ? String(start) : `${start}-${prev}`);
+  return parts.join(", ");
+}
+
+function getPinTargetVols(item) {
+  if (!item) return [];
+  if (Array.isArray(item.targetVols) && item.targetVols.length) {
+    return parseTargetVolList(item.targetVols);
+  }
+  return parseTargetVolList(item.targetVol || "");
+}
+
+function extractSafeDealUrl(raw) {
+  const s = String(raw || "").trim();
+  if (!s) return "";
+  const httpMatch = s.match(/https?:\/\/[^\s"'<>]+/i);
+  if (httpMatch) {
+    const clean = httpMatch[0].replace(/[.,;!?)\]]+$/, "");
+    try {
+      const u = new URL(clean);
+      if (u.protocol === "http:" || u.protocol === "https:") return u.href;
+    } catch {}
+  }
+  if (/^(?:www\.)?[a-z0-9-]+(?:\.[a-z0-9-]+)+(?:\/[^\s"'<>]*)?$/i.test(s)) {
+    try {
+      const u = new URL("https://" + s);
+      if (u.hostname && u.hostname.includes(".")) return u.href;
+    } catch {}
+  }
+  return "";
+}
+
+function safeRefreshDealViews(includeBooks = false) {
+  if (includeBooks && typeof renderBooks === "function") {
+    try { renderBooks(); } catch (err) { console.warn("renderBooks error:", err); }
+  }
+  try { renderNews(); } catch (err) { console.warn("renderNews error:", err); }
+  if (typeof renderMerch === "function") {
+    try { renderMerch(); } catch (err) { console.warn("renderMerch error:", err); }
+  }
+  if (typeof renderSpending === "function") {
+    try { renderSpending(); } catch (err) { console.warn("renderSpending error:", err); }
+  }
+}
+
 function countdownText(dateStr) {
   if (!dateStr) return "";
   const target = new Date(dateStr + "T00:00:00");
@@ -16,8 +130,9 @@ function countdownText(dateStr) {
   const diff = Math.round((target - now) / 86400000);
   if (diff > 0) return `${dateStr} (còn ${diff} ngày)`;
   if (diff === 0) return `${dateStr} (hôm nay)`;
-  return dateStr;
+  return `${dateStr} (đã qua ${Math.abs(diff)} ngày)`;
 }
+
 function collectAllMissingGaps() {
   const gaps = [];
   (state.series || []).forEach((s) => {
@@ -43,17 +158,120 @@ function collectAllMissingGaps() {
   });
   return gaps;
 }
+
+function ensureNewsContainerDelegation(container) {
+  if (!container || container.dataset.newsDelegated === "1") return;
+  container.dataset.newsDelegated = "1";
+
+  container.addEventListener("click", async (e) => {
+    const emptyAddBtn = e.target.closest("#emptyAddWishBtn");
+    if (emptyAddBtn) {
+      openManualPinForm();
+      return;
+    }
+
+    const gapSecBtn = e.target.closest("[data-open-gap-sec]");
+    if (gapSecBtn) {
+      const [sid, secId] = (gapSecBtn.dataset.openGapSec || "").split("::");
+      if (sid && secId) {
+        SFX.openBook();
+        openSectionDetail(sid, secId);
+      }
+      return;
+    }
+
+    const fillGapBtn = e.target.closest("[data-fill-gap]");
+    if (fillGapBtn) {
+      const [sid, secId, numStr] = (fillGapBtn.dataset.fillGap || "").split("::");
+      if (sid && secId) {
+        SFX.openBook();
+        openVolumeForm(sid, secId, null, Number(numStr));
+      }
+      return;
+    }
+
+    const importBtn = e.target.closest("[data-import-wish]");
+    if (importBtn) {
+      const item = (state.pinned || []).find((x) => x.id === importBtn.dataset.importWish);
+      if (item) {
+        if (typeof triggerHunterPounce === "function") triggerHunterPounce();
+        openQuickImportFromNews({
+          ...item,
+          price: item.estPrice || 0,
+          series: item.title,
+        });
+      }
+      return;
+    }
+
+    const zoomImg = e.target.closest("[data-zoom-wish]");
+    if (zoomImg) {
+      const item = (state.pinned || []).find((x) => x.id === zoomImg.dataset.zoomWish);
+      if (!item) return;
+      if (item.image && !resolveImg(item.image)) {
+        await ensureImgKeysLoaded([item.image]);
+      }
+      const src = resolveImg(item.image);
+      if (src) openImageLightbox(src, item.title);
+      return;
+    }
+
+    const editBtn = e.target.closest("[data-edit-wish]");
+    if (editBtn) {
+      openManualPinForm(editBtn.dataset.editWish);
+      return;
+    }
+
+    const delBtn = e.target.closest("[data-del-wish]");
+    if (delBtn) {
+      if (delBtn.dataset.busy === "1") return;
+      const item = (state.pinned || []).find((x) => x.id === delBtn.dataset.delWish);
+      if (!item) return;
+      delBtn.dataset.busy = "1";
+      try {
+        if (!(await appConfirm(`Xoá kèo "${item.title}" khỏi Wishlist?`, { danger: true }))) return;
+        pushUndo(`xoá kèo "${item.title}"`);
+        state.pinned = (state.pinned || []).filter((x) => x.id !== item.id);
+        saveState();
+        safeRefreshDealViews(false);
+        SFX.del();
+        showToast(`Đã xoá "${item.title}".`, { undoable: true });
+      } finally {
+        delete delBtn.dataset.busy;
+      }
+    }
+  });
+}
+
 function renderNews() {
   const container = document.getElementById("newsContainer");
   const kpiEl = document.getElementById("wishlistSummaryKpis");
   if (!container) return;
 
+  ensureNewsContainerDelegation(container);
+  if (!Array.isArray(state.pinned)) state.pinned = [];
+
   const q = normVN(filters.wishlistSearch || "");
   const scope = filters.newsScope || "all";
   const allGaps = collectAllMissingGaps();
   const totalMissingVols = allGaps.reduce((a, g) => a + g.missing.length, 0);
-  const allWishlist = state.pinned || [];
+  const allWishlist = state.pinned;
   const totalEstWish = allWishlist.reduce((a, p) => a + (Number(p.estPrice) || 0), 0);
+
+  const missingWishImgs = allWishlist
+    .map((p) => p.image)
+    .filter((ref) => typeof ref === "string" && ref.startsWith("img:") && !resolveImg(ref));
+  if (missingWishImgs.length && !container._loadingWishImgs) {
+    container._loadingWishImgs = true;
+    ensureImgKeysLoaded(missingWishImgs)
+      .then((n) => {
+        container._loadingWishImgs = false;
+        if (n > 0) renderNews();
+      })
+      .catch(() => {
+        container._loadingWishImgs = false;
+      });
+  }
 
   if (kpiEl) {
     kpiEl.innerHTML = `
@@ -94,7 +312,13 @@ function renderNews() {
 
   let filteredWish = allWishlist.filter((p) => {
     if (!matchPub(p.publisher || "Khác")) return false;
-    if (q && !normVN(`${p.title} ${p.publisher} ${p.gift || ""} ${p.note || ""}`).includes(q)) return false;
+    if (q) {
+      const volStr = formatTargetVolList(getPinTargetVols(p)) || p.targetVol || "";
+      const hay = normVN(
+        `${p.title} ${p.publisher} ${p.linkedSeriesTitle || ""} ${p.linkedSectionName || ""} ${volStr} ${p.gift || ""} ${p.note || ""}`
+      );
+      if (!hay.includes(q)) return false;
+    }
     return true;
   });
 
@@ -110,7 +334,7 @@ function renderNews() {
     filteredWish = [...filteredWish].sort((a, b) => VI_COLLATOR.compare(a.title || "", b.title || ""));
   }
 
-  let htmlParts = [];
+  const htmlParts = [];
 
   // PHẦN 1: LẤP LỖ TẬP THIẾU
   if (scope === "all" || scope === "missing") {
@@ -160,27 +384,33 @@ function renderNews() {
             ${filteredWish
               .map((it, idx) => {
                 const cd = countdownText(it.releaseDate);
+                const tVols = getPinTargetVols(it);
+                const tVolDisplay = tVols.length ? formatTargetVolList(tVols) : String(it.targetVol || "").trim();
+                const safeLink = extractSafeDealUrl(it.url);
+                const thumbSrc = resolveImg(it.image);
+                const showMetaLine = Boolean(it.linkedSeriesTitle || it.linkedSectionName || tVolDisplay);
                 return `
                   <article class="news-card fx-card-in matched" style="--stagger:${idx}">
                     <div class="news-head">
                       <span class="tag" style="border-left:2px solid ${pubColorVar(it.publisher)}">${esc(it.publisher || "Khác")}</span>
                       <span class="tag ${typeTagClass(it.type)}">${typeLabel(it.type)}</span>
+                      ${tVols.length > 1 ? `<span class="tag tag-accent mono">${tVols.length} tập</span>` : ""}
                       ${cd ? `<span class="small-muted mono" style="margin-left:auto;">${esc(cd)}</span>` : ""}
                     </div>
                     <div class="news-body">
                       ${
-                        resolveImg(it.image)
-                          ? `<img class="news-thumb" src="${esc(resolveImg(it.image))}" alt="${esc(it.title)}" data-zoom-wish="${esc(it.id)}" style="cursor:zoom-in; border-radius:4px;" loading="lazy" decoding="async" />`
+                        thumbSrc
+                          ? `<img class="news-thumb" src="${esc(thumbSrc)}" alt="${esc(it.title)}" data-zoom-wish="${esc(it.id)}" style="cursor:zoom-in; border-radius:4px;" loading="lazy" decoding="async" />`
                           : ""
                       }
                       <div class="news-text">
                         <h3 class="news-title">${esc(it.title)}</h3>
                         ${
-                          it.linkedSeriesTitle || it.targetVol
+                          showMetaLine
                             ? `<div class="small-muted" style="margin-top:2px;">
                                  ${it.linkedSeriesTitle ? `Bộ: <strong>${esc(it.linkedSeriesTitle)}</strong>` : ""}
-                                 ${it.linkedSectionName ? ` · ${esc(it.linkedSectionName)}` : ""}
-                                 ${it.targetVol ? ` · Tập ${esc(it.targetVol)}` : ""}
+                                 ${it.linkedSectionName ? `${it.linkedSeriesTitle ? " · " : ""}${esc(it.linkedSectionName)}` : ""}
+                                 ${tVolDisplay ? `${it.linkedSeriesTitle || it.linkedSectionName ? " · " : ""}Tập <strong class="mono">${esc(tVolDisplay)}</strong>` : ""}
                                </div>`
                             : ""
                         }
@@ -189,12 +419,12 @@ function renderNews() {
                     </div>
                     ${it.gift ? `<div class="news-gift"><strong>Quà / Ghi chú:</strong> ${esc(it.gift)}</div>` : ""}
                     <div class="news-actions">
-                      <button class="btn btn-sm btn-primary" data-import-wish="${esc(it.id)}">Đã mua → Vào tủ</button>
-                      <button class="btn btn-sm" data-edit-wish="${esc(it.id)}">Sửa</button>
-                      <button class="btn btn-sm btn-danger" data-del-wish="${esc(it.id)}">Xoá</button>
+                      <button type="button" class="btn btn-sm btn-primary" data-import-wish="${esc(it.id)}">Đã mua → Vào tủ</button>
+                      <button type="button" class="btn btn-sm" data-edit-wish="${esc(it.id)}">Sửa</button>
+                      <button type="button" class="btn btn-sm btn-danger" data-del-wish="${esc(it.id)}">Xoá</button>
                       ${
-                        sanitizeHttpUrl(it.url)
-                          ? `<a class="btn btn-sm" href="${esc(sanitizeHttpUrl(it.url))}" target="_blank" rel="noopener noreferrer" style="margin-left:auto;">Link</a>`
+                        safeLink
+                          ? `<a class="btn btn-sm" href="${esc(safeLink)}" target="_blank" rel="noopener noreferrer" style="margin-left:auto;">Link</a>`
                           : ""
                       }
                     </div>
@@ -208,81 +438,23 @@ function renderNews() {
         <div class="empty">
           <div class="empty-title">Chưa có kèo săn / Wishlist nào</div>
           <div class="empty-desc">Lưu các bộ sắp ra, boxset giới hạn, kèo tái bản hoặc quà Fes bạn đang nhắm để theo dõi ngày mở bán & dự chi.</div>
-          <button class="btn btn-sm btn-primary" id="emptyAddWishBtn">+ Thêm kèo săn đầu tiên</button>
+          <button type="button" class="btn btn-sm btn-primary" id="emptyAddWishBtn">+ Thêm kèo săn đầu tiên</button>
         </div>`);
     }
   }
 
   container.innerHTML = htmlParts.join("");
-
-  const emptyAddBtn = container.querySelector("#emptyAddWishBtn");
-  if (emptyAddBtn) emptyAddBtn.addEventListener("click", () => openManualPinForm());
-
-  container.querySelectorAll("[data-open-gap-sec]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const [sid, secId] = btn.dataset.openGapSec.split("::");
-      SFX.openBook();
-      openSectionDetail(sid, secId);
-    });
-  });
-
-  container.querySelectorAll("[data-fill-gap]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const [sid, secId, numStr] = btn.dataset.fillGap.split("::");
-      SFX.openBook();
-      openVolumeForm(sid, secId, null, Number(numStr));
-    });
-  });
-
-  container.querySelectorAll("[data-import-wish]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const item = state.pinned.find((x) => x.id === btn.dataset.importWish);
-      if (item) {
-        if (typeof triggerHunterPounce === "function") triggerHunterPounce();
-        openQuickImportFromNews({
-          ...item,
-          price: item.estPrice || 0,
-          series: item.title,
-        });
-      }
-    });
-  });
-
-  container.querySelectorAll("[data-zoom-wish]").forEach((imgEl) => {
-    imgEl.addEventListener("click", () => {
-      const item = state.pinned.find((x) => x.id === imgEl.dataset.zoomWish);
-      const src = resolveImg(item?.image);
-      if (src) openImageLightbox(src, item.title);
-    });
-  });
-
-  container.querySelectorAll("[data-edit-wish]").forEach((btn) => {
-    btn.addEventListener("click", () => openManualPinForm(btn.dataset.editWish));
-  });
-
-  container.querySelectorAll("[data-del-wish]").forEach((btn) => {
-    btn.addEventListener("click", async () => {
-      const item = state.pinned.find((x) => x.id === btn.dataset.delWish);
-      if (!item) return;
-      if (!(await appConfirm(`Xoá kèo "${item.title}" khỏi Wishlist?`, { danger: true }))) return;
-      pushUndo(`xoá kèo "${item.title}"`);
-      state.pinned = state.pinned.filter((x) => x.id !== item.id);
-      saveState();
-      renderNews();
-      if (typeof renderMerch === "function") renderMerch();
-      renderSpending();
-      SFX.del();
-      showToast(`Đã xoá "${item.title}".`, { undoable: true });
-    });
-  });
 }
+
 async function openManualPinForm(editId = null) {
   const modalTok = claimModalOpenToken();
+  if (!Array.isArray(state.pinned)) state.pinned = [];
   const existing = editId ? state.pinned.find((x) => x.id === editId) : null;
   if (existing?.image) {
     await ensureImgKeysLoaded([existing.image]);
     if (!isModalOpenTokenCurrent(modalTok)) return;
   }
+
   const allSeries = [...(state.series || [])].sort((a, b) => VI_COLLATOR.compare(a.title || "", b.title || ""));
   const matchedInit = existing?.linkedSeriesId
     ? allSeries.find((s) => s.id === existing.linkedSeriesId)
@@ -290,10 +462,12 @@ async function openManualPinForm(editId = null) {
     ? findMatchingSeriesByTitle(existing.title)
     : null;
   const initSeriesId = matchedInit ? matchedInit.id : "__new__";
-  let currentPinImg = resolveImg(existing?.image || "");
+  let currentPinImgRef = existing?.image || "";
+  let currentPinImgPreview = resolveImg(currentPinImgRef);
+  let selectedVols = getPinTargetVols(existing);
 
   const html = `
-    <form id="manualPinForm" class="form-grid">
+    <form id="manualPinForm" class="form-grid" novalidate>
       <div class="field">
         <label>Chọn ảnh bộ truyện có sẵn (hoặc Kèo mới)</label>
         <input type="hidden" name="linkedSeriesId" id="pinSeriesSel" value="${esc(initSeriesId)}" />
@@ -324,10 +498,12 @@ async function openManualPinForm(editId = null) {
             .join("")}
         </div>
       </div>
+
       <div class="field">
         <label id="pinTitleLabel">Tên bộ / Kèo cần săn *</label>
-        <input name="title" id="pinTitleInput" required value="${esc(existing?.title || "")}" placeholder="VD: Naruto Boxset 4-5-6, Dungeon Meshi tập 14 ĐB..." />
+        <input name="title" id="pinTitleInput" value="${esc(existing?.title || "")}" placeholder="VD: Naruto Boxset 4-5-6, Dungeon Meshi tập 14 ĐB..." />
       </div>
+
       <div class="form-row-2">
         <div class="field">
           <label>Nhà xuất bản</label>
@@ -347,16 +523,32 @@ async function openManualPinForm(editId = null) {
           </select>
         </div>
       </div>
-      <div class="form-row-2" id="pinTargetExtraRow">
+
+      <div id="pinTargetExtraBlock" class="form-grid" style="gap:10px;">
         <div class="field" id="pinTargetSecWrap">
           <label>Mục trong bộ (nếu săn tập)</label>
           <select name="linkedSectionName" id="pinSecSel"></select>
         </div>
+
         <div class="field" id="pinTargetVolWrap">
-          <label>Tập cần săn (tuỳ chọn)</label>
-          <input name="targetVol" id="pinTargetVolIn" value="${esc(existing?.targetVol || "")}" placeholder="VD: 15 hoặc 15-16" />
+          <div class="vol-pick-head">
+            <label style="margin:0;">Tập cần săn (chọn nhiều tập)</label>
+            <div class="vol-pick-head-right">
+              <span class="small-muted mono" id="pinVolCountBadge"></span>
+              <button type="button" class="btn btn-sm btn-danger" id="pinVolClearBtn" style="height:22px; padding:0 7px; font-size:11px; display:none;">Xoá hết</button>
+            </div>
+          </div>
+          <div class="quick-box vol-pick-box">
+            <div class="vol-pick-selected" id="pinVolSelectedList"></div>
+            <div class="vol-pick-add-row">
+              <input type="text" id="pinTargetVolIn" placeholder="Gõ nhanh: 15 hoặc 2, 5, 8-10..." autocomplete="off" />
+              <button type="button" class="btn btn-sm btn-primary" id="pinVolAddBtn">+ Thêm</button>
+            </div>
+            <div id="pinVolSuggestWrap"></div>
+          </div>
         </div>
       </div>
+
       <div class="form-row-2">
         <div class="field">
           <label>Ngày mở bán / Fes (tuỳ chọn)</label>
@@ -364,18 +556,20 @@ async function openManualPinForm(editId = null) {
         </div>
         <div class="field">
           <label>Dự chi (VNĐ)</label>
-          <input name="estPrice" type="number" min="0" value="${existing?.estPrice ?? 0}" />
+          <input name="estPrice" id="pinEstPriceIn" type="text" inputmode="numeric" value="${existing?.estPrice ? Number(existing.estPrice) : ""}" placeholder="VD: 150000" />
         </div>
       </div>
+
       <div class="field">
         <label id="pinGiftLabel">Quà kèm / Ghi chú</label>
         <input name="gift" id="pinGiftInput" value="${esc(existing?.gift || "")}" placeholder="VD: Kèm tranh Metalize, Standee, săn trên Fahasa 0h..." />
       </div>
+
       <div class="field">
         <label>Ảnh truyện / quà cần săn (tuỳ chọn)</label>
         <div class="cover-preview-wrap">
-          <div class="cover-preview" id="pinImgPreview" style="cursor:${currentPinImg ? "zoom-in" : "default"};">
-            ${currentPinImg ? `<img src="${esc(currentPinImg)}" alt="" />` : "Chưa có"}
+          <div class="cover-preview" id="pinImgPreview" style="cursor:${currentPinImgPreview ? "zoom-in" : "default"};">
+            ${currentPinImgPreview ? `<img src="${esc(currentPinImgPreview)}" alt="" />` : "Chưa có"}
           </div>
           <div style="flex:1; min-width:0; display:flex; flex-direction:column; gap:6px;">
             <label class="bai-dropzone bai-dropzone-sm">
@@ -384,29 +578,328 @@ async function openManualPinForm(editId = null) {
               <input type="file" id="pinImgInput" accept="image/*" style="display:none;" />
             </label>
             <div style="display:flex; flex-wrap:wrap; gap:6px;">
-              <button type="button" class="btn btn-sm btn-danger" id="clearPinImgBtn" style="${currentPinImg ? "" : "display:none;"}">Xoá ảnh</button>
+              <button type="button" class="btn btn-sm btn-danger" id="clearPinImgBtn" style="${currentPinImgPreview ? "" : "display:none;"}">Xoá ảnh</button>
               <button type="button" class="btn btn-sm" id="undoPinImgBtn" style="display:none;">Hoàn tác ảnh</button>
             </div>
           </div>
         </div>
       </div>
+
       <div class="field">
         <label>Link bài Facebook / TikTok / Shopee (tuỳ chọn)</label>
-        <input name="url" type="url" value="${esc(existing?.url || "")}" placeholder="https://..." />
+        <input name="url" id="pinUrlIn" type="text" inputmode="url" value="${esc(existing?.url || "")}" placeholder="https://... (dán thẳng link Shopee/FB/TikTok)" />
       </div>
+
       <div class="modal-actions">
         <button type="button" class="btn btn-sm" id="cancelPinBtn">Huỷ</button>
-        <button type="submit" class="btn btn-sm btn-primary">${existing ? "Lưu thay đổi" : "Lưu kèo săn"}</button>
+        <button type="submit" class="btn btn-sm btn-primary" id="submitPinBtn">${existing ? "Lưu thay đổi" : "Lưu kèo săn"}</button>
       </div>
     </form>`;
 
   openModal(existing ? "Sửa kèo săn" : "Thêm kèo săn / Wishlist", html, (body) => {
+    const formEl = body.querySelector("#manualPinForm");
     const serSel = body.querySelector("#pinSeriesSel");
     const covStrip = body.querySelector("#pinCoverStrip");
     const pinSearchIn = body.querySelector("#pinSeriesSearchIn");
+    const titleIn = body.querySelector("#pinTitleInput");
+    const titleLbl = body.querySelector("#pinTitleLabel");
+    const pubSel = body.querySelector("#pinPubSel");
+    const typeSel = body.querySelector("#pinTypeSel");
+    const secSel = body.querySelector("#pinSecSel");
+    const targetExtraBlock = body.querySelector("#pinTargetExtraBlock");
+    const giftLbl = body.querySelector("#pinGiftLabel");
+    const giftIn = body.querySelector("#pinGiftInput");
+
+    const volCountBadge = body.querySelector("#pinVolCountBadge");
+    const volClearBtn = body.querySelector("#pinVolClearBtn");
+    const volSelectedList = body.querySelector("#pinVolSelectedList");
+    const volAddIn = body.querySelector("#pinTargetVolIn");
+    const volAddBtn = body.querySelector("#pinVolAddBtn");
+    const volSuggestWrap = body.querySelector("#pinVolSuggestWrap");
+
+    wirePublisherSelectField(body);
     if (typeof wireCoverStripSearch === "function") {
       wireCoverStripSearch(pinSearchIn, covStrip);
     }
+    if (pinSearchIn) {
+      pinSearchIn.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") e.preventDefault();
+      });
+    }
+
+    let prevAutoTitle = matchedInit ? matchedInit.title : "";
+    let quickVolPages = 1;
+    let isSubmitting = false;
+
+    const getCurrentSeriesObj = () => {
+      const sid = serSel ? serSel.value : "__new__";
+      return sid && sid !== "__new__" ? (state.series || []).find((x) => x.id === sid) || null : null;
+    };
+
+    const getCurrentSectionObj = (sObj) => {
+      if (!sObj || !secSel) return null;
+      const secName = secSel.value || "";
+      return (sObj.sections || []).find((x) => normVN(x.name) === normVN(secName)) || null;
+    };
+
+    const renderVolPicker = () => {
+      const sObj = getCurrentSeriesObj();
+      const secObj = getCurrentSectionObj(sObj);
+      const selectedSet = new Set(selectedVols);
+
+      if (volCountBadge) {
+        volCountBadge.textContent = selectedVols.length ? `Đã chọn ${selectedVols.length} tập` : "Chưa chọn";
+      }
+      if (volClearBtn) {
+        volClearBtn.style.display = selectedVols.length ? "" : "none";
+      }
+
+      if (volSelectedList) {
+        if (!selectedVols.length) {
+          volSelectedList.innerHTML = `<span class="small-muted" style="font-size:11.5px;">Chạm số tập bên dưới hoặc gõ nhanh (VD: 2, 5, 8-10)</span>`;
+        } else {
+          volSelectedList.innerHTML = selectedVols
+            .map(
+              (n) =>
+                `<button type="button" class="ck-btn active vol-pick-tag mono" data-rm-vol="${n}" title="Bỏ tập ${n}">Tập ${n} <span aria-hidden="true">×</span></button>`
+            )
+            .join("");
+        }
+      }
+
+      if (!volSuggestWrap) return;
+
+      const ownedSet = new Set(
+        (secObj?.volumes || []).map((v) => normalizeVolNum(v.number)).filter((n) => n !== null)
+      );
+      const missingVols = secObj && !isSpecialSection(secObj) ? findMissingVolumes(secObj.volumes || []) : [];
+      const maxOwned = (secObj?.volumes || []).reduce(
+        (m, v) => Math.max(m, Math.floor(Number(v.number) || 0)),
+        0
+      );
+
+      const suggestStart = sObj && maxOwned > 0 ? maxOwned + 1 : 1;
+      const pageCount = quickVolPages * 12;
+      const nextNums = [];
+      let cursor = suggestStart;
+      while (nextNums.length < pageCount && cursor < suggestStart + pageCount + 80) {
+        if (!ownedSet.has(cursor)) nextNums.push(cursor);
+        cursor++;
+      }
+
+      let suggestHtml = "";
+      if (missingVols.length) {
+        const shownGaps = missingVols.slice(0, 30);
+        const allGapsSelected = shownGaps.every((n) => selectedSet.has(n));
+        suggestHtml += `
+          <div class="vol-pick-group">
+            <div class="vol-pick-group-head">
+              <span class="small-muted">Tập đang thiếu trong mục (${missingVols.length})</span>
+              <button type="button" class="preset-chip vol-pick-mini-btn" data-toggle-all-gaps="1">${allGapsSelected ? "Bỏ hết tập thiếu" : "+ Chọn hết tập thiếu"}</button>
+            </div>
+            <div class="vol-pick-chips">
+              ${shownGaps
+                .map(
+                  (n) =>
+                    `<button type="button" class="ck-btn vol-pick-chip is-gap mono ${selectedSet.has(n) ? "active" : ""}" data-toggle-vol="${n}">${n}</button>`
+                )
+                .join("")}
+            </div>
+          </div>`;
+      }
+
+      suggestHtml += `
+        <div class="vol-pick-group">
+          <div class="vol-pick-group-head">
+            <span class="small-muted">${sObj && maxOwned > 0 ? `Tập tiếp theo (từ tập ${suggestStart})` : "Chọn nhanh số tập"}</span>
+            <button type="button" class="preset-chip vol-pick-mini-btn" data-more-vols="1">+12 tập</button>
+          </div>
+          <div class="vol-pick-chips">
+            ${nextNums
+              .map(
+                (n) =>
+                  `<button type="button" class="ck-btn vol-pick-chip mono ${selectedSet.has(n) ? "active" : ""}" data-toggle-vol="${n}">${n}</button>`
+              )
+              .join("")}
+          </div>
+        </div>`;
+
+      volSuggestWrap.innerHTML = suggestHtml;
+    };
+
+    const addFromVolInput = (silentIfEmpty = false) => {
+      if (!volAddIn) return false;
+      const raw = volAddIn.value.trim();
+      if (!raw) {
+        if (!silentIfEmpty) {
+          SFX.error();
+          showToast("Nhập số tập (VD: 15 hoặc 2, 5, 8-10) trước nhé.");
+          volAddIn.focus();
+        }
+        return false;
+      }
+      const parsed = parseTargetVolList(raw);
+      if (!parsed.length) {
+        if (!silentIfEmpty) {
+          SFX.error();
+          showToast("Không nhận diện được số tập hợp lệ (VD: 15 hoặc 2, 5, 8-10).");
+          volAddIn.focus();
+        }
+        return false;
+      }
+      selectedVols = parseTargetVolList([...selectedVols, ...parsed]);
+      volAddIn.value = "";
+      renderVolPicker();
+      SFX.filter();
+      return true;
+    };
+
+    if (volAddBtn) {
+      volAddBtn.addEventListener("click", () => addFromVolInput(false));
+    }
+    if (volAddIn) {
+      volAddIn.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          addFromVolInput(false);
+        }
+      });
+    }
+    if (volClearBtn) {
+      volClearBtn.addEventListener("click", () => {
+        selectedVols = [];
+        renderVolPicker();
+        SFX.filter();
+      });
+    }
+    if (volSelectedList) {
+      volSelectedList.addEventListener("click", (e) => {
+        const rmBtn = e.target.closest("[data-rm-vol]");
+        if (!rmBtn) return;
+        const n = normalizeVolNum(rmBtn.dataset.rmVol);
+        selectedVols = selectedVols.filter((x) => x !== n);
+        renderVolPicker();
+        SFX.filter();
+      });
+    }
+    if (volSuggestWrap) {
+      volSuggestWrap.addEventListener("click", (e) => {
+        const moreBtn = e.target.closest("[data-more-vols]");
+        if (moreBtn) {
+          quickVolPages = Math.min(quickVolPages + 1, 10);
+          renderVolPicker();
+          SFX.filter();
+          return;
+        }
+        const allGapsBtn = e.target.closest("[data-toggle-all-gaps]");
+        if (allGapsBtn) {
+          const sObj = getCurrentSeriesObj();
+          const secObj = getCurrentSectionObj(sObj);
+          const gaps = secObj && !isSpecialSection(secObj) ? findMissingVolumes(secObj.volumes || []).slice(0, 30) : [];
+          if (!gaps.length) return;
+          const set = new Set(selectedVols);
+          const allIn = gaps.every((n) => set.has(n));
+          if (allIn) {
+            gaps.forEach((n) => set.delete(n));
+          } else {
+            gaps.forEach((n) => set.add(n));
+          }
+          selectedVols = parseTargetVolList([...set]);
+          renderVolPicker();
+          SFX.filter();
+          return;
+        }
+        const chipBtn = e.target.closest("[data-toggle-vol]");
+        if (chipBtn) {
+          const n = normalizeVolNum(chipBtn.dataset.toggleVol);
+          if (n === null) return;
+          if (selectedVols.includes(n)) {
+            selectedVols = selectedVols.filter((x) => x !== n);
+          } else {
+            selectedVols = parseTargetVolList([...selectedVols, n]);
+          }
+          renderVolPicker();
+          SFX.filter();
+        }
+      });
+    }
+
+    const syncSeriesMeta = (fromUserChange = false) => {
+      const sObj = getCurrentSeriesObj();
+      const isGiftType = typeSel.value === "gift" || typeSel.value === "fes";
+      const isFesType = typeSel.value === "fes";
+      if (targetExtraBlock) targetExtraBlock.style.display = isFesType ? "none" : "grid";
+
+      const curSelectedSec = fromUserChange ? "" : (secSel.value || existing?.linkedSectionName || "");
+
+      if (sObj) {
+        if (fromUserChange) {
+          setPublisherSelectValue(pubSel, sObj.publisher || "Khác");
+          const curTitle = titleIn.value.trim();
+          const shouldAutoReplace =
+            !curTitle ||
+            titleIn.dataset.autoFilled === "1" ||
+            (prevAutoTitle && normVN(curTitle) === normVN(prevAutoTitle));
+          if (shouldAutoReplace) {
+            titleIn.value = sObj.title;
+            titleIn.dataset.autoFilled = "1";
+          }
+        }
+        prevAutoTitle = sObj.title;
+        titleLbl.textContent = "Tên kèo săn (có thể ghi rõ tập / quà) *";
+
+        const secs = sObj.sections || [];
+        const existingSecNorms = new Set(secs.map((x) => normVN(x.name)));
+        const optList = secs.map((sec) => ({
+          value: sec.name,
+          label: `${sec.name} (${(sec.volumes || []).length} tập)`,
+        }));
+        ["Bản thường", "Limited", "Boxset"].forEach((name) => {
+          if (!existingSecNorms.has(normVN(name))) {
+            optList.push({ value: name, label: secs.length ? `+ Mục ${name}` : name });
+          }
+        });
+        if (curSelectedSec && !optList.some((o) => normVN(o.value) === normVN(curSelectedSec))) {
+          optList.unshift({ value: curSelectedSec, label: curSelectedSec });
+        }
+        const activeSecVal =
+          optList.find((o) => curSelectedSec && normVN(o.value) === normVN(curSelectedSec))?.value ||
+          optList[0]?.value ||
+          "Bản thường";
+        secSel.innerHTML = optList
+          .map((o) => `<option value="${esc(o.value)}" ${o.value === activeSecVal ? "selected" : ""}>${esc(o.label)}</option>`)
+          .join("");
+      } else {
+        if (fromUserChange) {
+          const curTitle = titleIn.value.trim();
+          if (titleIn.dataset.autoFilled === "1" || (prevAutoTitle && normVN(curTitle) === normVN(prevAutoTitle))) {
+            titleIn.value = "";
+            delete titleIn.dataset.autoFilled;
+          }
+        }
+        prevAutoTitle = "";
+        titleLbl.textContent = "Tên bộ / Kèo cần săn *";
+        const baseOpts = ["Bản thường", "Limited", "Boxset"];
+        if (curSelectedSec && !baseOpts.some((x) => normVN(x) === normVN(curSelectedSec))) {
+          baseOpts.unshift(curSelectedSec);
+        }
+        const activeSecVal =
+          baseOpts.find((x) => curSelectedSec && normVN(x) === normVN(curSelectedSec)) || "Bản thường";
+        secSel.innerHTML = baseOpts
+          .map((x) => `<option value="${esc(x)}" ${x === activeSecVal ? "selected" : ""}>${esc(x)}</option>`)
+          .join("");
+      }
+
+      giftLbl.textContent = isGiftType ? "Quà kèm / Ghi chú (tuỳ chọn)" : "Quà kèm / Ghi chú";
+      giftIn.required = false;
+      giftIn.placeholder = isGiftType
+        ? "VD: Standee mica, Shikishi, Card bo góc..."
+        : "VD: Kèm tranh Metalize, săn trên Fahasa 0h...";
+
+      if (fromUserChange) quickVolPages = 1;
+      renderVolPicker();
+    };
+
     if (covStrip && serSel) {
       covStrip.addEventListener("click", (e) => {
         const itemBtn = e.target.closest("[data-pinsid]");
@@ -417,91 +910,39 @@ async function openManualPinForm(editId = null) {
         syncSeriesMeta(true);
       });
     }
-    const titleIn = body.querySelector("#pinTitleInput");
-    const titleLbl = body.querySelector("#pinTitleLabel");
-    const pubSel = body.querySelector("#pinPubSel");
-    wirePublisherSelectField(body);
-    const typeSel = body.querySelector("#pinTypeSel");
-    const secSel = body.querySelector("#pinSecSel");
-    const volIn = body.querySelector("#pinTargetVolIn");
-    const targetExtraRow = body.querySelector("#pinTargetExtraRow");
-    const giftLbl = body.querySelector("#pinGiftLabel");
-    const giftIn = body.querySelector("#pinGiftInput");
-
-    const syncSeriesMeta = (fromUserChange = false) => {
-      const sid = serSel.value;
-      const sObj = sid !== "__new__" ? state.series.find((x) => x.id === sid) : null;
-      const isGiftType = typeSel.value === "gift" || typeSel.value === "fes";
-      const isFesType = typeSel.value === "fes";
-      if (targetExtraRow) targetExtraRow.style.display = isFesType ? "none" : "grid";
-
-      if (sObj) {
-        if (fromUserChange) {
-          setPublisherSelectValue(pubSel, sObj.publisher || "Khác");
-          if (!titleIn.value.trim() || titleIn.dataset.autoFilled === "1") {
-            titleIn.value = sObj.title;
-            titleIn.dataset.autoFilled = "1";
-          }
-        }
-        titleLbl.textContent = "Tên kèo săn (có thể ghi rõ tập / quà) *";
-        const secs = sObj.sections || [];
-        const savedSec = existing?.linkedSectionName || "";
-        const existingSecNorms = new Set(secs.map((x) => normVN(x.name)));
-        const extraOpts = ["Limited", "Boxset", "Bản thường"]
-          .filter((name) => !existingSecNorms.has(normVN(name)))
-          .map((name) => `<option value="${esc(name)}" ${savedSec === name ? "selected" : ""}>${secs.length ? `+ Mục ${esc(name)}` : esc(name)}</option>`)
-          .join("");
-        secSel.innerHTML =
-          secs
-            .map((sec) => `<option value="${esc(sec.name)}" ${sec.name === savedSec ? "selected" : ""}>${esc(sec.name)} (${(sec.volumes || []).length} tập)</option>`)
-            .join("") + extraOpts;
-
-        if (fromUserChange && !volIn.value.trim() && !isGiftType) {
-          const allV = getAllSeriesVolumes(sObj);
-          const maxV = allV.reduce((m, v) => Math.max(m, Math.floor(Number(v.number) || 0)), 0);
-          if (maxV > 0) volIn.placeholder = `Gợi ý: Tập ${maxV + 1}`;
-        }
-      } else {
-        if (fromUserChange && titleIn.dataset.autoFilled === "1") {
-          titleIn.value = "";
-          delete titleIn.dataset.autoFilled;
-        }
-        volIn.placeholder = "VD: 15 hoặc 15-16";
-        titleLbl.textContent = "Tên bộ / Kèo cần săn *";
-        secSel.innerHTML = `<option value="Bản thường">Bản thường</option><option value="Limited">Limited</option><option value="Boxset">Boxset</option>`;
-      }
-
-      giftLbl.textContent = isGiftType ? "Tên món quà cần săn *" : "Quà kèm / Ghi chú";
-      giftIn.required = isGiftType;
-      giftIn.placeholder = isGiftType ? "VD: Standee mica, Shikishi, Card bo góc..." : "VD: Kèm tranh Metalize, săn trên Fahasa 0h...";
-    };
 
     titleIn.addEventListener("input", () => {
       delete titleIn.dataset.autoFilled;
     });
-    serSel.addEventListener("change", () => syncSeriesMeta(true));
+    secSel.addEventListener("change", () => {
+      quickVolPages = 1;
+      renderVolPicker();
+    });
     typeSel.addEventListener("change", () => syncSeriesMeta(false));
     syncSeriesMeta(false);
 
     const pinImgPrev = body.querySelector("#pinImgPreview");
     const clearPinImgBtn = body.querySelector("#clearPinImgBtn");
     const undoPinImgBtn = body.querySelector("#undoPinImgBtn");
-    let clearedPinImgBackup = "";
+    let clearedPinImgBackup = null;
 
-    const setPinPreview = (url) => {
-      currentPinImg = url || "";
-      pinImgPrev.innerHTML = currentPinImg ? `<img src="${esc(currentPinImg)}" alt="" />` : "Chưa có";
-      pinImgPrev.style.cursor = currentPinImg ? "zoom-in" : "default";
-      clearPinImgBtn.style.display = currentPinImg ? "" : "none";
+    const setPinPreview = (refVal, previewUrl) => {
+      currentPinImgRef = refVal || "";
+      currentPinImgPreview = previewUrl || "";
+      pinImgPrev.innerHTML = currentPinImgPreview ? `<img src="${esc(currentPinImgPreview)}" alt="" />` : "Chưa có";
+      pinImgPrev.style.cursor = currentPinImgPreview ? "zoom-in" : "default";
+      clearPinImgBtn.style.display = currentPinImgPreview ? "" : "none";
     };
 
     pinImgPrev.addEventListener("click", () => {
-      if (currentPinImg) openFormImgOverlay(currentPinImg);
+      if (currentPinImgPreview) openFormImgOverlay(currentPinImgPreview);
     });
 
     clearPinImgBtn.addEventListener("click", () => {
-      if (currentPinImg) clearedPinImgBackup = currentPinImg;
-      setPinPreview("");
+      if (currentPinImgRef || currentPinImgPreview) {
+        clearedPinImgBackup = { ref: currentPinImgRef, preview: currentPinImgPreview };
+      }
+      setPinPreview("", "");
       SFX.del();
       if (undoPinImgBtn && clearedPinImgBackup) undoPinImgBtn.style.display = "";
       showToast("Đã xoá ảnh kèo săn — bấm 'Hoàn tác ảnh' nếu lỡ tay.");
@@ -509,8 +950,8 @@ async function openManualPinForm(editId = null) {
 
     undoPinImgBtn.addEventListener("click", () => {
       if (!clearedPinImgBackup) return;
-      setPinPreview(clearedPinImgBackup);
-      clearedPinImgBackup = "";
+      setPinPreview(clearedPinImgBackup.ref, clearedPinImgBackup.preview);
+      clearedPinImgBackup = null;
       undoPinImgBtn.style.display = "none";
       SFX.undo();
       showToast("Đã khôi phục ảnh kèo săn.");
@@ -529,83 +970,119 @@ async function openManualPinForm(editId = null) {
         title: isGiftNow ? "Cắt ảnh quà cần săn" : "Cắt ảnh truyện cần săn",
       });
       if (cropped) {
-        setPinPreview(cropped);
+        setPinPreview(cropped, cropped);
         undoPinImgBtn.style.display = "none";
       }
     });
 
     body.querySelector("#cancelPinBtn").addEventListener("click", requestCloseModal);
-    body.querySelector("#manualPinForm").addEventListener("submit", (e) => {
+
+    formEl.addEventListener("submit", (e) => {
       e.preventDefault();
-      const fd = new FormData(e.target);
-      const sid = String(fd.get("linkedSeriesId") || "__new__");
-      const sObj = sid !== "__new__" ? state.series.find((x) => x.id === sid) : null;
-      const targetVol = String(fd.get("targetVol") || "").trim();
+      if (isSubmitting) return;
+
+      // Nếu người dùng gõ tập ở ô nhập nhanh mà quên bấm "+ Thêm" -> tự gộp luôn
+      if (volAddIn && volAddIn.value.trim()) {
+        const extra = parseTargetVolList(volAddIn.value.trim());
+        if (extra.length) {
+          selectedVols = parseTargetVolList([...selectedVols, ...extra]);
+          volAddIn.value = "";
+        }
+      }
+
+      const fd = new FormData(formEl);
+      const sObj = getCurrentSeriesObj();
       let title = String(fd.get("title") || "").trim();
       if (!title && sObj) title = sObj.title;
-      if (!title) return;
-
-      const rec = {
-        id: existing?.id || "man_" + uid(),
-        title,
-        linkedSeriesId: sObj ? sObj.id : "",
-        linkedSeriesTitle: sObj ? sObj.title : "",
-        linkedSectionName: String(fd.get("linkedSectionName") || "Bản thường").trim(),
-        targetVol,
-        publisher: resolvePublisherSelectValue(pubSel, "Khác"),
-        type: fd.get("type"),
-        releaseDate: fd.get("releaseDate") || "",
-        estPrice: Math.max(0, Number(fd.get("estPrice")) || 0),
-        gift: String(fd.get("gift") || "").trim(),
-        image: currentPinImg,
-        url: sanitizeHttpUrl(fd.get("url")),
-        manual: true,
-      };
-      pushUndo(existing ? `sửa kèo "${existing.title}"` : `thêm kèo "${rec.title}"`);
-      if (existing) {
-        const idx = state.pinned.findIndex((x) => x.id === existing.id);
-        state.pinned[idx] = rec;
-      } else {
-        state.pinned.unshift(rec);
+      if (!title) {
+        SFX.error();
+        showToast("Hãy nhập tên bộ / kèo cần săn trước nhé.");
+        titleIn.focus();
+        return;
       }
-      saveState();
-      renderNews();
-      if (typeof renderMerch === "function") renderMerch();
-      renderSpending();
-      closeModal({ silent: true });
-      SFX.success();
-      showToast(existing ? "Đã cập nhật kèo săn." : `Đã thêm "${rec.title}" vào Wishlist.`);
+
+      isSubmitting = true;
+      try {
+        const dealType = String(fd.get("type") || "new");
+        const isFes = dealType === "fes";
+        const finalVols = isFes ? [] : [...selectedVols];
+        const finalVolText = isFes ? "" : formatTargetVolList(finalVols);
+        const rawUrl = String(fd.get("url") || "").trim();
+        const cleanedUrl = extractSafeDealUrl(rawUrl);
+
+        const rec = {
+          id: existing?.id || "man_" + uid(),
+          title,
+          linkedSeriesId: sObj ? sObj.id : "",
+          linkedSeriesTitle: sObj ? sObj.title : "",
+          linkedSectionName: isFes ? "" : String(fd.get("linkedSectionName") || "Bản thường").trim(),
+          targetVol: finalVolText,
+          targetVols: finalVols,
+          publisher: resolvePublisherSelectValue(pubSel, "Khác"),
+          type: dealType,
+          releaseDate: String(fd.get("releaseDate") || "").trim(),
+          estPrice: parseMoneyInput(fd.get("estPrice")),
+          gift: String(fd.get("gift") || "").trim(),
+          image: currentPinImgRef,
+          url: cleanedUrl,
+          manual: true,
+        };
+
+        if (!Array.isArray(state.pinned)) state.pinned = [];
+        pushUndo(existing ? `sửa kèo "${existing.title}"` : `thêm kèo "${rec.title}"`);
+        if (existing) {
+          const idx = state.pinned.findIndex((x) => x.id === existing.id);
+          if (idx >= 0) state.pinned[idx] = rec;
+          else state.pinned.unshift(rec);
+        } else {
+          state.pinned.unshift(rec);
+        }
+
+        saveState();
+        closeModal({ silent: true });
+        safeRefreshDealViews(false);
+        SFX.success();
+        showToast(existing ? "Đã cập nhật kèo săn." : `Đã thêm "${rec.title}" vào Wishlist.`);
+      } finally {
+        isSubmitting = false;
+      }
     });
   });
 }
-function openQuickImportFromNews(item) {
+
+async function openQuickImportFromNews(item) {
+  const modalTok = claimModalOpenToken();
+  if (item?.image && !resolveImg(item.image)) {
+    await ensureImgKeysLoaded([item.image]);
+    if (!isModalOpenTokenCurrent(modalTok)) return;
+  }
+
   const defaultTarget = item.type === "gift" || item.type === "fes" ? "merch" : "book";
   const linkedSeries = item.linkedSeriesId
-    ? state.series.find((s) => s.id === item.linkedSeriesId)
+    ? (state.series || []).find((s) => s.id === item.linkedSeriesId)
     : findMatchingSeriesByTitle(item.linkedSeriesTitle || item.series || item.title);
   const defaultSeriesName = linkedSeries ? linkedSeries.title : (item.linkedSeriesTitle || item.series || item.title);
   const defaultSecName =
     item.linkedSectionName ||
     (item.type === "reprint" ? "Tái bản" : item.type === "gift" ? "Limited" : "Bản thường");
 
-  // Tự tính số tập bắt đầu (nếu có targetVol hoặc nối tiếp tập lớn nhất của bộ cũ)
-  let defFrom = 1;
-  let defTo = "";
-  const tvMatch = String(item.targetVol || "").match(/^(\d+(?:\.\d+)?)(?:\s*[-–~]\s*(\d+(?:\.\d+)?))?$/);
-  if (tvMatch) {
-    defFrom = Number(tvMatch[1]) || 1;
-    if (tvMatch[2]) defTo = tvMatch[2];
-  } else if (linkedSeries) {
-    const allV = getAllSeriesVolumes(linkedSeries);
-    const maxV = allV.reduce((m, v) => Math.max(m, Math.floor(Number(v.number) || 0)), 0);
-    if (maxV > 0) defFrom = maxV + 1;
+  const dealVols = getPinTargetVols(item);
+  let initVols = [...dealVols];
+  if (!initVols.length) {
+    if (linkedSeries) {
+      const allV = getAllSeriesVolumes(linkedSeries);
+      const maxV = allV.reduce((m, v) => Math.max(m, Math.floor(Number(v.number) || 0)), 0);
+      initVols = [maxV > 0 ? maxV + 1 : 1];
+    } else {
+      initVols = [1];
+    }
   }
 
   const allSeriesSorted = [...(state.series || [])].sort((a, b) => VI_COLLATOR.compare(a.title || "", b.title || ""));
   const pinImgPreviewSrc = resolveImg(item.image || "");
 
   const html = `
-    <form id="quickImportForm" class="form-grid">
+    <form id="quickImportForm" class="form-grid" novalidate>
       ${
         pinImgPreviewSrc
           ? `<div class="concave-subbox" style="display:flex; align-items:center; gap:10px; padding:8px 10px;">
@@ -630,6 +1107,7 @@ function openQuickImportFromNews(item) {
           <input name="date" type="date" value="${todayISO()}" />
         </div>
       </div>
+
       <div class="field">
         <label>Chọn ảnh bộ có sẵn hoặc tạo mới</label>
         <input type="hidden" name="existingSeriesId" id="qiSeriesPick" value="${linkedSeries ? esc(linkedSeries.id) : "__custom__"}" />
@@ -660,48 +1138,72 @@ function openQuickImportFromNews(item) {
             .join("")}
         </div>
       </div>
+
       <div class="field" id="qiCustomNameWrap" style="${linkedSeries ? "display:none;" : ""}">
         <label id="qiNameLabel">Tên bộ truyện / sách *</label>
-        <input name="name" id="qiNameIn" ${linkedSeries ? "" : "required"} value="${esc(defaultSeriesName)}" />
+        <input name="name" id="qiNameIn" value="${esc(defaultSeriesName)}" />
       </div>
+
       <div class="field" id="qiGiftNameWrap" style="display:none;">
         <label>Tên món quà *</label>
         <input name="giftName" id="qiGiftNameIn" value="${esc(item.gift || item.title)}" />
       </div>
+
+      <div id="qiBookExtra" class="form-grid">
+        <div class="field">
+          <label>Tên mục trong bộ (VD: Bản thường, Boxset, Limited, Tái bản)</label>
+          <input name="sectionName" id="qiSecNameInput" value="${esc(defaultSecName)}" />
+          <div class="preset-chips" id="qiSecPresets"></div>
+        </div>
+
+        <div class="field">
+          <label>Tập đã mua (hỗ trợ nhiều tập: 2, 5, 8-10)</label>
+          ${
+            dealVols.length > 1
+              ? `<div class="vol-pick-chips" id="qiDealVolChips" style="margin-bottom:7px;">
+                   ${dealVols
+                     .map(
+                       (n) =>
+                         `<button type="button" class="ck-btn vol-pick-chip mono active" data-qi-vol="${n}">Tập ${n}</button>`
+                     )
+                     .join("")}
+                 </div>`
+              : ""
+          }
+          <input name="volList" id="qiVolListIn" type="text" value="${esc(formatTargetVolList(initVols))}" placeholder="VD: 15 hoặc 2, 5, 8-10" autocomplete="off" />
+          <div class="small-muted mono" id="qiVolSummary" style="margin-top:4px; font-size:11.5px;"></div>
+        </div>
+      </div>
+
       <div class="field">
+        <div id="qiPriceModeWrap" style="display:none; margin-bottom:8px;">
+          <label>Cách tính tiền khi nhập nhiều tập</label>
+          <select name="priceMode" id="qiPriceModeSel">
+            <option value="total" selected>Tổng tiền cả cụm (tự chia đều cho từng tập)</option>
+            <option value="each">Giá của mỗi tập (áp dụng cho từng tập)</option>
+          </select>
+        </div>
         <div class="form-row-2" id="qiPriceRow">
           <div id="qiCoverCol">
             <label>Giá bìa (VNĐ)</label>
-            <input name="coverPrice" id="qiCoverIn" type="number" min="0" value="${Number(item.price) || 0}" />
+            <input name="coverPrice" id="qiCoverIn" type="text" inputmode="numeric" value="${Number(item.price) || ""}" placeholder="0" />
           </div>
           <div>
             <label id="qiPaidLabel">Thực chi (VNĐ)</label>
-            <input name="paidPrice" id="qiPaidIn" type="number" min="0" value="${Number(item.price) || 0}" />
+            <input name="paidPrice" id="qiPaidIn" type="text" inputmode="numeric" value="${Number(item.price) || ""}" placeholder="0" />
           </div>
         </div>
         <div class="ck-row" id="qiCkRow">
           ${CK_PRESETS.map((pct) => `<button type="button" class="ck-btn mono" data-qck="${pct}">-${pct}%</button>`).join("")}
         </div>
       </div>
+
       <label class="check-inline">
         <input type="checkbox" name="isLegacy" id="qiLegacyChk" />
         <span>Mua từ trước (không tính vào hạn mức tháng & Kỷ niệm Tháng/Năm)</span>
       </label>
-      <div id="qiBookExtra" class="form-grid">
-        <div class="field">
-          <label>Tên mục trong bộ (VD: Bản thường, Boxset, Limited, Tái bản)</label>
-          <input name="sectionName" id="qiSecNameInput" value="${esc(defaultSecName)}" />
-        </div>
-        <div class="form-row-2">
-          <div class="field">
-            <label>Từ tập</label>
-            <input name="volFrom" id="qiVolFromIn" type="number" step="0.5" value="${esc(defFrom)}" />
-          </div>
-          <div class="field">
-            <label>Đến tập (để trống nếu 1 tập)</label>
-            <input name="volTo" type="number" min="1" value="${esc(defTo)}" placeholder="1 tập thì bỏ trống" />
-          </div>
-        </div>
+
+      <div id="qiBookGiftBlock" class="form-grid">
         <label class="check-inline" id="qiAlsoGiftWrap">
           <input type="checkbox" name="alsoAddGift" id="qiAlsoGiftChk" ${item.gift && defaultTarget === "book" ? "checked" : ""} />
           <span>Lưu luôn quà kèm vào tab Quà & Đồ</span>
@@ -711,19 +1213,28 @@ function openQuickImportFromNews(item) {
           <input name="alsoGiftName" value="${esc(item.gift || "")}" placeholder="VD: Standee, Postcard, Bookmark..." />
         </div>
       </div>
+
+      <label class="check-inline" id="qiRemoveDealWrap">
+        <input type="checkbox" name="removeFromWishlist" id="qiRemoveDealChk" checked />
+        <span id="qiRemoveDealText">Xoá kèo này khỏi Wishlist sau khi nhập</span>
+      </label>
+
       <div class="modal-actions">
         <button type="button" class="btn btn-sm" id="qiCancel">Huỷ</button>
-        <button type="submit" class="btn btn-sm btn-primary">Xác nhận nhập kho</button>
+        <button type="submit" class="btn btn-sm btn-primary" id="qiSubmitBtn">Xác nhận nhập kho</button>
       </div>
     </form>`;
 
   openModal("Đã mua → Nhập kho nhanh", html, (body) => {
     if (typeof startModalCelebrateCat === "function") startModalCelebrateCat();
+
+    const formEl = body.querySelector("#quickImportForm");
     const targetSel = body.querySelector("#qiTarget");
     const seriesPick = body.querySelector("#qiSeriesPick");
     const customNameWrap = body.querySelector("#qiCustomNameWrap");
     const nameIn = body.querySelector("#qiNameIn");
     const bookExtra = body.querySelector("#qiBookExtra");
+    const bookGiftBlock = body.querySelector("#qiBookGiftBlock");
     const giftNameWrap = body.querySelector("#qiGiftNameWrap");
     const giftNameIn = body.querySelector("#qiGiftNameIn");
     const nameLabel = body.querySelector("#qiNameLabel");
@@ -731,21 +1242,117 @@ function openQuickImportFromNews(item) {
     const qiCoverCol = body.querySelector("#qiCoverCol");
     const qiPaidLabel = body.querySelector("#qiPaidLabel");
     const qiCkRowEl = body.querySelector("#qiCkRow");
+    const qiPriceModeWrap = body.querySelector("#qiPriceModeWrap");
     const alsoGiftChk = body.querySelector("#qiAlsoGiftChk");
     const alsoGiftNameWrap = body.querySelector("#qiAlsoGiftNameWrap");
+    const secNameIn = body.querySelector("#qiSecNameInput");
+    const secPresetsWrap = body.querySelector("#qiSecPresets");
+    const volListIn = body.querySelector("#qiVolListIn");
+    const volSummaryEl = body.querySelector("#qiVolSummary");
+    const dealVolChipsWrap = body.querySelector("#qiDealVolChips");
+    const removeDealChk = body.querySelector("#qiRemoveDealChk");
+    const removeDealText = body.querySelector("#qiRemoveDealText");
+
+    let userTouchedRemoveChk = false;
+    let isSubmitting = false;
+
+    const renderSecPresets = (sObj) => {
+      if (!secPresetsWrap) return;
+      const names = [];
+      const seen = new Set();
+      const addName = (n) => {
+        const clean = String(n || "").trim();
+        const k = normVN(clean);
+        if (!clean || !k || seen.has(k)) return;
+        seen.add(k);
+        names.push(clean);
+      };
+      (sObj?.sections || []).forEach((sec) => addName(sec.name));
+      ["Bản thường", "Limited", "Boxset", "Tái bản"].forEach(addName);
+      secPresetsWrap.innerHTML = names
+        .map((n) => `<button type="button" class="preset-chip" data-qi-sec="${esc(n)}">${esc(n)}</button>`)
+        .join("");
+    };
+
+    if (secPresetsWrap) {
+      secPresetsWrap.addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-qi-sec]");
+        if (!btn || !secNameIn) return;
+        secNameIn.value = btn.dataset.qiSec;
+        SFX.filter();
+      });
+    }
+
+    const syncVolUiState = () => {
+      const isBook = targetSel.value === "book";
+      const parsed = parseTargetVolList(volListIn ? volListIn.value : "");
+      if (volSummaryEl) {
+        volSummaryEl.textContent = parsed.length
+          ? `Sẽ nhập ${parsed.length} tập: ${formatTargetVolList(parsed)}`
+          : "Nhập ít nhất 1 số tập hợp lệ (VD: 15 hoặc 2, 5, 8-10)";
+      }
+      if (qiPriceModeWrap) {
+        qiPriceModeWrap.style.display = isBook && parsed.length > 1 ? "" : "none";
+      }
+      if (dealVolChipsWrap) {
+        const set = new Set(parsed);
+        dealVolChipsWrap.querySelectorAll("[data-qi-vol]").forEach((btn) => {
+          btn.classList.toggle("active", set.has(normalizeVolNum(btn.dataset.qiVol)));
+        });
+      }
+      if (removeDealChk && removeDealText && isBook && dealVols.length > 1) {
+        const boughtSet = new Set(parsed);
+        const remaining = dealVols.filter((n) => !boughtSet.has(n));
+        if (remaining.length > 0 && remaining.length < dealVols.length) {
+          if (!userTouchedRemoveChk) removeDealChk.checked = false;
+          removeDealText.textContent = `Xoá hẳn kèo (bỏ tick để giữ lại Tập ${formatTargetVolList(remaining)} trong Wishlist)`;
+        } else {
+          if (!userTouchedRemoveChk) removeDealChk.checked = true;
+          removeDealText.textContent = "Xoá kèo này khỏi Wishlist sau khi nhập";
+        }
+      } else if (removeDealText) {
+        removeDealText.textContent = "Xoá kèo này khỏi Wishlist sau khi nhập";
+      }
+    };
+
+    if (removeDealChk) {
+      removeDealChk.addEventListener("change", () => {
+        userTouchedRemoveChk = true;
+      });
+    }
+
+    if (dealVolChipsWrap && volListIn) {
+      dealVolChipsWrap.addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-qi-vol]");
+        if (!btn) return;
+        const n = normalizeVolNum(btn.dataset.qiVol);
+        if (n === null) return;
+        const cur = parseTargetVolList(volListIn.value);
+        const next = cur.includes(n) ? cur.filter((x) => x !== n) : parseTargetVolList([...cur, n]);
+        volListIn.value = formatTargetVolList(next);
+        syncVolUiState();
+        SFX.filter();
+      });
+    }
+
+    if (volListIn) {
+      volListIn.addEventListener("input", syncVolUiState);
+    }
 
     const toggleExtra = () => {
       const isBook = targetSel.value === "book";
       bookExtra.style.display = isBook ? "grid" : "none";
+      if (bookGiftBlock) bookGiftBlock.style.display = isBook ? "grid" : "none";
       giftNameWrap.style.display = isBook ? "none" : "";
-      if (giftNameIn) giftNameIn.required = !isBook;
       if (qiCoverCol) qiCoverCol.style.display = isBook ? "" : "none";
       if (qiCkRowEl) qiCkRowEl.style.display = isBook ? "" : "none";
       if (qiPriceRow) qiPriceRow.style.gridTemplateColumns = isBook ? "" : "minmax(0, 1fr)";
       if (qiPaidLabel) qiPaidLabel.textContent = isBook ? "Thực chi (VNĐ)" : "Giá mua / Thực chi (VNĐ)";
       nameLabel.textContent = isBook ? "Tên bộ truyện / sách *" : "Thuộc truyện / sách có quà *";
+      syncVolUiState();
     };
     targetSel.addEventListener("change", toggleExtra);
+    renderSecPresets(linkedSeries);
     toggleExtra();
 
     const qiStrip = body.querySelector("#qiCoverStrip");
@@ -753,19 +1360,31 @@ function openQuickImportFromNews(item) {
     if (typeof wireCoverStripSearch === "function") {
       wireCoverStripSearch(qiSearchIn, qiStrip);
     }
+    if (qiSearchIn) {
+      qiSearchIn.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") e.preventDefault();
+      });
+    }
+
     const syncQiSeriesPick = (sid, focusCustom = false) => {
       seriesPick.value = sid;
-      const sObj = sid !== "__custom__" ? state.series.find((x) => x.id === sid) : null;
+      const sObj = sid !== "__custom__" ? (state.series || []).find((x) => x.id === sid) : null;
+      renderSecPresets(sObj);
       if (sObj) {
         customNameWrap.style.display = "none";
-        nameIn.required = false;
         nameIn.value = sObj.title;
+        if (!dealVols.length && volListIn) {
+          const allV = getAllSeriesVolumes(sObj);
+          const maxV = allV.reduce((m, v) => Math.max(m, Math.floor(Number(v.number) || 0)), 0);
+          volListIn.value = String(maxV > 0 ? maxV + 1 : 1);
+          syncVolUiState();
+        }
       } else {
         customNameWrap.style.display = "";
-        nameIn.required = true;
         if (focusCustom) nameIn.focus();
       }
     };
+
     if (qiStrip) {
       qiStrip.addEventListener("click", (e) => {
         const btn = e.target.closest("[data-qisid]");
@@ -787,201 +1406,232 @@ function openQuickImportFromNews(item) {
     body.querySelectorAll("#qiCkRow .ck-btn").forEach((b) => {
       b.addEventListener("click", () => {
         const pct = Number(b.dataset.qck);
-        const cp = Math.max(0, Number(qiCover.value) || 0);
-        qiPaid.value = Math.round(cp * (1 - pct / 100));
+        const cp = parseMoneyInput(qiCover.value);
+        qiPaid.value = String(Math.round(cp * (1 - pct / 100)));
+        body.querySelectorAll("#qiCkRow .ck-btn").forEach((x) => x.classList.toggle("active", x === b));
       });
     });
+
     body.querySelector("#qiCancel").addEventListener("click", requestCloseModal);
-    body.querySelector("#quickImportForm").addEventListener("submit", async (e) => {
+
+    formEl.addEventListener("submit", async (e) => {
       e.preventDefault();
-      const fd = new FormData(e.target);
+      if (isSubmitting) return;
+
+      const fd = new FormData(formEl);
       const pickedSid = String(fd.get("existingSeriesId") || "__custom__");
-      const pickedSeries = pickedSid !== "__custom__" ? state.series.find((s) => s.id === pickedSid) : null;
-      const name = pickedSeries ? pickedSeries.title : fd.get("name").trim();
-      if (!name) return;
-      const coverPrice = Math.max(0, Number(fd.get("coverPrice")) || 0);
-      const paidPrice = Math.max(0, Number(fd.get("paidPrice")) || 0);
+      const pickedSeries = pickedSid !== "__custom__" ? (state.series || []).find((s) => s.id === pickedSid) : null;
+      const name = pickedSeries ? pickedSeries.title : String(fd.get("name") || "").trim();
       const isBookTarget = fd.get("target") === "book";
-      const rawFromStr = String(fd.get("volFrom") ?? "").trim();
-      const rawToStr = String(fd.get("volTo") ?? "").trim();
-      const parsedFrom = rawFromStr === "" ? 1 : Number(rawFromStr);
-      const parsedTo = rawToStr === "" ? null : Number(rawToStr);
-      if (isBookTarget) {
-        if (!Number.isFinite(parsedFrom)) {
+
+      if (!name) {
+        SFX.error();
+        showToast(isBookTarget ? "Hãy nhập tên bộ truyện / sách." : "Hãy nhập tên bộ truyện có quà.");
+        nameIn.focus();
+        return;
+      }
+
+      if (!isBookTarget) {
+        const gNameCheck = String(fd.get("giftName") || "").trim();
+        if (!gNameCheck) {
           SFX.error();
-          showToast("Số tập bắt đầu không hợp lệ.");
+          showToast("Hãy nhập tên món quà.");
+          giftNameIn.focus();
           return;
         }
-        if (parsedTo !== null) {
-          if (!Number.isFinite(parsedTo) || parsedTo < parsedFrom) {
-            SFX.error();
-            showToast("Đến tập phải lớn hơn hoặc bằng Từ tập.");
-            return;
-          }
-          if (Math.round(parsedTo) - Math.round(parsedFrom) > 150) {
-            SFX.error();
-            showToast("Khoảng tập quá lớn (tối đa 150 tập/lần nhập).");
-            return;
-          }
-        }
-        const preSeries = pickedSeries || state.series.find((s) => normVN(s.title) === normVN(name));
-        const preSecName = (fd.get("sectionName") || "Bản thường").trim();
-        const preSec = preSeries ? (preSeries.sections || []).find((x) => normVN(x.name) === normVN(preSecName)) : null;
-        if (preSec && (preSec.volumes || []).length) {
-          const exSet = new Set(preSec.volumes.map((x) => Number(x.number)));
-          const dupList = [];
-          if (parsedTo !== null && parsedTo > parsedFrom) {
-            for (let n = Math.round(parsedFrom); n <= Math.round(parsedTo); n++) {
-              if (exSet.has(n)) dupList.push(n);
-            }
-          } else if (exSet.has(parsedFrom)) {
-            dupList.push(parsedFrom);
-          }
-          if (dupList.length) {
-            const dupTxt = dupList.slice(0, 6).join(", ") + (dupList.length > 6 ? `… (+${dupList.length - 6})` : "");
-            if (!(await appConfirm(`Mục "${preSecName}" đã có sẵn Tập ${dupTxt}. Vẫn muốn nhập thêm?`, { title: "Trùng số tập" }))) return;
-          }
-        }
       }
-      const chosenQiDate = String(fd.get("date") || "").trim() || todayISO();
-      const qiIsLegacy = Boolean(fd.get("isLegacy"));
-      const carriedImg = item.image && fd.get("carryPinImg") ? item.image : "";
-      pushUndo(`nhập kho nhanh "${name}"`);
+
+      const coverPrice = parseMoneyInput(fd.get("coverPrice"));
+      const paidPrice = parseMoneyInput(fd.get("paidPrice"));
+      const parsedVols = isBookTarget ? parseTargetVolList(fd.get("volList") || "", 151) : [];
 
       if (isBookTarget) {
-        let existing = pickedSeries || state.series.find((s) => normVN(s.title) === normVN(name));
-        if (!existing) {
-          existing = {
-            id: uid(),
-            title: name,
-            publisher: item.publisher || "Khác",
-            distributor: "",
-            spineLabelMode: "pub",
-            category: findCanonicalBookCategory("Truyện"),
-            status: "Đang theo",
-            aliases: "",
-            note: "",
-            cover: carriedImg,
-            sections: [],
-            createdAt: chosenQiDate,
-          };
-          state.series.unshift(existing);
-        } else if (!existing.cover && carriedImg) {
-          existing.cover = carriedImg;
+        if (!parsedVols.length) {
+          SFX.error();
+          showToast("Hãy nhập ít nhất 1 số tập hợp lệ (VD: 15 hoặc 2, 5, 8-10).");
+          if (volListIn) volListIn.focus();
+          return;
         }
-        const secName = (fd.get("sectionName") || "Bản thường").trim();
-        existing.sections = existing.sections || [];
-        let sec = existing.sections.find((x) => normVN(x.name) === normVN(secName));
-        if (!sec) {
-          sec = { id: uid(), name: secName, image: "", note: "", volumes: [] };
-          existing.sections.push(sec);
+        if (parsedVols.length > 150) {
+          SFX.error();
+          showToast("Tối đa 150 tập/lần nhập.");
+          if (volListIn) volListIn.focus();
+          return;
         }
-        const f = parsedFrom;
-        const rawTo = rawToStr;
-        if (parsedTo !== null && parsedTo > f) {
-          addBatchVolumesToSection(sec, {
-            from: f,
-            to: Number(rawTo),
-            priceMode: "total",
-            coverInput: coverPrice,
-            paidInput: paidPrice,
-            discount: 0,
-            date: chosenQiDate,
-            dateCustom: !qiIsLegacy,
-            isLegacy: qiIsLegacy,
-            image: carriedImg,
-            note: item.gift ? `Quà: ${item.gift}` : "",
-          });
-        } else {
-          sec.volumes.push({
-            id: uid(),
-            number: f,
-            coverPrice,
-            paidPrice,
-            date: chosenQiDate,
-            dateCustom: !qiIsLegacy,
-            isLegacy: qiIsLegacy,
-            image: carriedImg,
-            note: item.gift ? `Quà: ${item.gift}` : "",
-          });
+      }
+
+      isSubmitting = true;
+      try {
+        if (isBookTarget) {
+          const preSeries = pickedSeries || (state.series || []).find((s) => normVN(s.title) === normVN(name));
+          const preSecName = String(fd.get("sectionName") || "Bản thường").trim() || "Bản thường";
+          const preSec = preSeries ? (preSeries.sections || []).find((x) => normVN(x.name) === normVN(preSecName)) : null;
+          if (preSec && (preSec.volumes || []).length) {
+            const exSet = new Set(preSec.volumes.map((x) => Number(x.number)));
+            const dupList = parsedVols.filter((n) => exSet.has(n));
+            if (dupList.length) {
+              const dupTxt = dupList.slice(0, 6).join(", ") + (dupList.length > 6 ? `… (+${dupList.length - 6})` : "");
+              if (!(await appConfirm(`Mục "${preSecName}" đã có sẵn Tập ${dupTxt}. Vẫn muốn nhập thêm?`, { title: "Trùng số tập" }))) {
+                return;
+              }
+            }
+          }
         }
 
-        if (fd.get("alsoAddGift")) {
-          const extraGift = String(fd.get("alsoGiftName") || item.gift || "").trim();
-          if (extraGift) {
-            let group = state.giftGroups.find((g) => normVN(g.title) === normVN(existing.title));
-            if (!group) {
-              group = {
-                id: uid(),
-                title: existing.title,
-                publisher: existing.publisher || item.publisher || "Khác",
-                cover: existing.cover || "",
-                note: "",
-                createdAt: chosenQiDate,
-                gifts: [],
-              };
-              state.giftGroups.unshift(group);
-            }
-            group.gifts.unshift({
+        const chosenQiDate = String(fd.get("date") || "").trim() || todayISO();
+        const qiIsLegacy = Boolean(fd.get("isLegacy"));
+        const carriedImg = item.image && fd.get("carryPinImg") ? item.image : "";
+        const priceMode = String(fd.get("priceMode") || "total");
+        const removeFromWishlist = Boolean(fd.get("removeFromWishlist"));
+
+        pushUndo(`nhập kho nhanh "${name}"`);
+
+        let toastMsg = "";
+        if (isBookTarget) {
+          let existing = pickedSeries || (state.series || []).find((s) => normVN(s.title) === normVN(name));
+          if (!existing) {
+            existing = {
               id: uid(),
-              name: extraGift,
-              quantity: 1,
-              price: 0,
-              source: "Kèm bản ĐB",
-              status: "Đã có",
+              title: name,
+              publisher: item.publisher || "Khác",
+              distributor: "",
+              spineLabelMode: "pub",
+              category: findCanonicalBookCategory("Truyện"),
+              status: "Đang theo",
+              aliases: "",
+              note: "",
+              cover: carriedImg,
+              sections: [],
+              createdAt: chosenQiDate,
+            };
+            state.series.unshift(existing);
+          } else if (!existing.cover && carriedImg) {
+            existing.cover = carriedImg;
+          }
+
+          const secName = String(fd.get("sectionName") || "Bản thường").trim() || "Bản thường";
+          existing.sections = existing.sections || [];
+          let sec = existing.sections.find((x) => normVN(x.name) === normVN(secName));
+          if (!sec) {
+            sec = { id: uid(), name: secName, image: "", note: "", volumes: [] };
+            existing.sections.push(sec);
+          }
+
+          const count = parsedVols.length;
+          const baseCover = priceMode === "each" || count <= 1 ? coverPrice : Math.floor(coverPrice / count);
+          const remCover = priceMode === "each" || count <= 1 ? 0 : coverPrice - baseCover * count;
+          const basePaid = priceMode === "each" || count <= 1 ? paidPrice : Math.floor(paidPrice / count);
+          const remPaid = priceMode === "each" || count <= 1 ? 0 : paidPrice - basePaid * count;
+
+          parsedVols.forEach((num, idx) => {
+            const isLast = idx === count - 1;
+            sec.volumes.push({
+              id: uid(),
+              number: num,
+              coverPrice: baseCover + (isLast ? remCover : 0),
+              paidPrice: basePaid + (isLast ? remPaid : 0),
               date: chosenQiDate,
               dateCustom: !qiIsLegacy,
               isLegacy: qiIsLegacy,
-              image: "",
-              note: `Kèm Tập ${f}`,
+              image: carriedImg,
+              note: item.gift ? `Quà: ${item.gift}` : "",
             });
+          });
+
+          if (fd.get("alsoAddGift")) {
+            const extraGift = String(fd.get("alsoGiftName") || item.gift || "").trim();
+            if (extraGift) {
+              let group = (state.giftGroups || []).find((g) => normVN(g.title) === normVN(existing.title));
+              if (!group) {
+                group = {
+                  id: uid(),
+                  title: existing.title,
+                  publisher: existing.publisher || item.publisher || "Khác",
+                  cover: existing.cover || "",
+                  note: "",
+                  createdAt: chosenQiDate,
+                  gifts: [],
+                };
+                state.giftGroups.unshift(group);
+              }
+              group.gifts.unshift({
+                id: uid(),
+                name: extraGift,
+                quantity: 1,
+                price: 0,
+                source: "Kèm bản ĐB",
+                status: "Đã có",
+                date: chosenQiDate,
+                dateCustom: !qiIsLegacy,
+                isLegacy: qiIsLegacy,
+                image: "",
+                note: `Kèm Tập ${formatTargetVolList(parsedVols)}`,
+              });
+            }
           }
-        }
-        showToast(`Đã nhập "${existing.title}" (${secName}) vào Tủ sách.`);
-      } else {
-        let group = state.giftGroups.find((g) => normVN(g.title) === normVN(name));
-        if (!group) {
-          const matchedS = pickedSeries || state.series.find((s) => normVN(s.title) === normVN(name));
-          group = {
+
+          const boughtSet = new Set(parsedVols);
+          const remainingVols = dealVols.filter((n) => !boughtSet.has(n));
+          if (removeFromWishlist || !remainingVols.length) {
+            state.pinned = (state.pinned || []).filter((p) => p.id !== item.id);
+            toastMsg = `Đã nhập ${count} tập (${formatTargetVolList(parsedVols)}) của "${existing.title}" vào Tủ sách.`;
+          } else {
+            const targetPin = (state.pinned || []).find((p) => p.id === item.id);
+            if (targetPin) {
+              targetPin.targetVols = remainingVols;
+              targetPin.targetVol = formatTargetVolList(remainingVols);
+            }
+            toastMsg = `Đã nhập Tập ${formatTargetVolList(parsedVols)} — giữ lại Tập ${formatTargetVolList(remainingVols)} trong Wishlist.`;
+          }
+        } else {
+          let group = (state.giftGroups || []).find((g) => normVN(g.title) === normVN(name));
+          if (!group) {
+            const matchedS = pickedSeries || (state.series || []).find((s) => normVN(s.title) === normVN(name));
+            group = {
+              id: uid(),
+              title: name,
+              publisher: item.publisher || matchedS?.publisher || "Khác",
+              cover: matchedS?.cover || "",
+              note: "",
+              createdAt: chosenQiDate,
+              gifts: [],
+            };
+            state.giftGroups.unshift(group);
+          }
+          const gName = String(fd.get("giftName") || item.gift || item.title).trim();
+          group.gifts.unshift({
             id: uid(),
-            title: name,
-            publisher: item.publisher || matchedS?.publisher || "Khác",
-            cover: matchedS?.cover || "",
+            name: gName,
+            quantity: 1,
+            price: paidPrice,
+            source: item.type === "fes" ? "Săn tại Fes" : "Kèm bản ĐB",
+            status: "Đã có",
+            date: chosenQiDate,
+            dateCustom: !qiIsLegacy,
+            isLegacy: qiIsLegacy,
+            image: carriedImg,
             note: "",
-            createdAt: chosenQiDate,
-            gifts: [],
-          };
-          state.giftGroups.unshift(group);
+          });
+          if (removeFromWishlist) {
+            state.pinned = (state.pinned || []).filter((p) => p.id !== item.id);
+          }
+          toastMsg = `Đã nhập quà "${gName}" vào "${name}".`;
         }
-        const gName = (fd.get("giftName") || item.gift || item.title).trim();
-        group.gifts.unshift({
-          id: uid(),
-          name: gName,
-          quantity: 1,
-          price: paidPrice,
-          source: item.type === "fes" ? "Săn tại Fes" : "Kèm bản ĐB",
-          status: "Đã có",
-          date: chosenQiDate,
-          dateCustom: !qiIsLegacy,
-          isLegacy: qiIsLegacy,
-          image: carriedImg,
-          note: "",
-        });
-        showToast(`Đã nhập quà "${gName}" vào "${name}".`);
+
+        saveState();
+        closeModal({ silent: true });
+        safeRefreshDealViews(true);
+        SFX.success();
+        showToast(toastMsg);
+      } finally {
+        isSubmitting = false;
       }
-      state.pinned = state.pinned.filter((p) => p.id !== item.id);
-      saveState();
-      renderBooks();
-      renderMerch();
-      renderNews();
-      renderSpending();
-      closeModal({ silent: true });
-      SFX.success();
     });
   }, () => {
     if (typeof stopModalCelebrateCat === "function") stopModalCelebrateCat();
   });
 }
+
 /* ===== spending.js ===== */
 
 // ============================
@@ -998,7 +1648,7 @@ function computePhysicalStats() {
   let fullSeriesCount = 0;
   let totalGiftQty = 0;
 
-  state.series.forEach((s) => {
+  (state.series || []).forEach((s) => {
     if (isSeriesFull(s)) fullSeriesCount++;
     const catLow = normVN(s.category || "");
     const isTextBook = !/truyen|manga|manhwa|manhua|comic|artbook|light novel/.test(catLow);
@@ -1014,7 +1664,7 @@ function computePhysicalStats() {
       } else if (/artbook/i.test(sec.name || "")) {
         cmPerVol = 1.8;
         gPerVol = 560;
-      } else if (/light novel|ln/i.test(sec.name || "")) {
+      } else if (/light novel|\bln\b/i.test(sec.name || "")) {
         cmPerVol = 2.0;
         gPerVol = 310;
       }
@@ -1023,7 +1673,7 @@ function computePhysicalStats() {
     });
   });
 
-  state.giftGroups.forEach((g) => {
+  (state.giftGroups || []).forEach((g) => {
     totalGiftQty += getGroupGiftStats(g).qty;
   });
 
@@ -1045,8 +1695,7 @@ function computePhysicalStats() {
     totalGiftQty,
   };
 }
-let spendingMonthsRange = "6";
- // "6" | "12" | "all"
+let spendingMonthsRange = "6"; // "6" | "12" | "all"
 
 async function openSpendingDrilldown(kind, key, label) {
   const modalTok = claimModalOpenToken();
@@ -1324,7 +1973,58 @@ async function openSpendingDrilldown(kind, key, label) {
     });
   });
 }
+
+function ensurePinnedListDelegation(pinContainer) {
+  if (!pinContainer || pinContainer.dataset.pinListDelegated === "1") return;
+  pinContainer.dataset.pinListDelegated = "1";
+
+  pinContainer.addEventListener("click", async (e) => {
+    const editPriceBtn = e.target.closest("[data-edit-pin-price]");
+    if (editPriceBtn) {
+      if (editPriceBtn.dataset.busy === "1") return;
+      const p = (state.pinned || []).find((x) => x.id === editPriceBtn.dataset.editPinPrice);
+      if (!p) return;
+      editPriceBtn.dataset.busy = "1";
+      try {
+        const val = await appPrompt(`Nhập số tiền dự chi (VNĐ) cho "${p.title}":`, String(p.estPrice || 0), {
+          title: "Đổi tiền dự chi",
+          inputMode: "numeric",
+        });
+        if (val === null) return;
+        pushUndo(`đổi dự chi "${p.title}"`);
+        p.estPrice = parseMoneyInput(val);
+        saveState();
+        safeRefreshDealViews(false);
+        showToast("Đã cập nhật dự chi.", { undoable: true });
+      } finally {
+        delete editPriceBtn.dataset.busy;
+      }
+      return;
+    }
+
+    const unpinBtn = e.target.closest("[data-unpin]");
+    if (unpinBtn) {
+      if (unpinBtn.dataset.busy === "1") return;
+      const targetPin = (state.pinned || []).find((x) => x.id === unpinBtn.dataset.unpin);
+      if (!targetPin) return;
+      unpinBtn.dataset.busy = "1";
+      try {
+        if (!(await appConfirm(`Bỏ "${targetPin.title}" khỏi dự chi?`, { danger: true }))) return;
+        pushUndo(`bỏ ghim "${targetPin.title}"`);
+        state.pinned = (state.pinned || []).filter((x) => x.id !== targetPin.id);
+        saveState();
+        safeRefreshDealViews(false);
+        SFX.del();
+        showToast("Đã bỏ khỏi dự chi.", { undoable: true });
+      } finally {
+        delete unpinBtn.dataset.busy;
+      }
+    }
+  });
+}
+
 function renderSpending(animateSpending = false) {
+  if (!Array.isArray(state.pinned)) state.pinned = [];
   let bookPaid = 0;
   let bookCover = 0;
   let saleCover = 0;
@@ -1345,7 +2045,7 @@ function renderSpending(animateSpending = false) {
   let legacyGifts = 0;
   let legacyPaid = 0;
 
-  state.series.forEach((s) => {
+  (state.series || []).forEach((s) => {
     const pubKey = findCanonicalPublisher(s.publisher);
     if (!pubTotals.hasOwnProperty(pubKey)) pubTotals[pubKey] = 0;
     const catKey = findCanonicalBookCategory(s.category);
@@ -1373,7 +2073,7 @@ function renderSpending(animateSpending = false) {
     });
   });
 
-  state.giftGroups.forEach((g) => {
+  (state.giftGroups || []).forEach((g) => {
     const pubKey = findCanonicalPublisher(g.publisher);
     if (!pubTotals.hasOwnProperty(pubKey)) pubTotals[pubKey] = 0;
     (g.gifts || []).forEach((m) => {
@@ -1426,40 +2126,42 @@ function renderSpending(animateSpending = false) {
   const pinnedTotal = state.pinned.reduce((a, p) => a + (Number(p.estPrice) || 0), 0);
 
   const kpiWrap = document.getElementById("spendingKpis");
-  kpiWrap.innerHTML = `
-    <div class="kpi-card fx-card-in" style="--stagger:0">
-      <div class="kpi-label">Tổng thực chi</div>
-      <div class="kpi-val mono" id="kpiValTotalPaid">${fmtMoney(totalPaid)}</div>
-      <div class="kpi-sub">Sách ${fmtMoney(bookPaid)} · Quà ${fmtMoney(merchPaid)}</div>
-    </div>
-    <div class="kpi-card fx-card-in" style="--stagger:1">
-      <div class="kpi-label">Tổng giá bìa</div>
-      <div class="kpi-val mono" id="kpiValBookCover">${fmtMoney(bookCover)}</div>
-      <div class="kpi-sub">Chỉ tính sách & truyện</div>
-    </div>
-    <div class="kpi-card fx-card-in" style="--stagger:2">
-      <div class="kpi-label">${savedDiff >= 0 ? "Tiết kiệm sale" : "Chênh mua hiếm"}</div>
-      <div class="kpi-val mono" id="kpiValSavedDiff" style="color:${savedDiff >= 0 ? "var(--forest)" : "var(--accent)"}">
-        ${savedDiff >= 0 ? "-" : "+"}${fmtMoney(Math.abs(savedDiff))}
+  if (kpiWrap) {
+    kpiWrap.innerHTML = `
+      <div class="kpi-card fx-card-in" style="--stagger:0">
+        <div class="kpi-label">Tổng thực chi</div>
+        <div class="kpi-val mono" id="kpiValTotalPaid">${fmtMoney(totalPaid)}</div>
+        <div class="kpi-sub">Sách ${fmtMoney(bookPaid)} · Quà ${fmtMoney(merchPaid)}</div>
       </div>
-      <div class="kpi-sub">So với giá bìa</div>
-    </div>
-    <div class="kpi-card fx-card-in" style="--stagger:3">
-      <div class="kpi-label">Dự chi đang ghim</div>
-      <div class="kpi-val mono" id="kpiValPinned">${fmtMoney(pinnedTotal)}</div>
-      <div class="kpi-sub">${state.pinned.length} mục chờ săn</div>
-    </div>`;
+      <div class="kpi-card fx-card-in" style="--stagger:1">
+        <div class="kpi-label">Tổng giá bìa</div>
+        <div class="kpi-val mono" id="kpiValBookCover">${fmtMoney(bookCover)}</div>
+        <div class="kpi-sub">Chỉ tính sách & truyện</div>
+      </div>
+      <div class="kpi-card fx-card-in" style="--stagger:2">
+        <div class="kpi-label">${savedDiff >= 0 ? "Tiết kiệm sale" : "Chênh mua hiếm"}</div>
+        <div class="kpi-val mono" id="kpiValSavedDiff" style="color:${savedDiff >= 0 ? "var(--forest)" : "var(--accent)"}">
+          ${savedDiff >= 0 ? "-" : "+"}${fmtMoney(Math.abs(savedDiff))}
+        </div>
+        <div class="kpi-sub">So với giá bìa</div>
+      </div>
+      <div class="kpi-card fx-card-in" style="--stagger:3">
+        <div class="kpi-label">Dự chi đang ghim</div>
+        <div class="kpi-val mono" id="kpiValPinned">${fmtMoney(pinnedTotal)}</div>
+        <div class="kpi-sub">${state.pinned.length} mục chờ săn</div>
+      </div>`;
 
-  if (animateSpending) {
-    animateCountUp(document.getElementById("kpiValTotalPaid"), totalPaid, fmtMoney, 480);
-    animateCountUp(document.getElementById("kpiValBookCover"), bookCover, fmtMoney, 520);
-    animateCountUp(
-      document.getElementById("kpiValSavedDiff"),
-      Math.abs(savedDiff),
-      (n) => (savedDiff >= 0 ? "-" : "+") + fmtMoney(n),
-      560
-    );
-    animateCountUp(document.getElementById("kpiValPinned"), pinnedTotal, fmtMoney, 420);
+    if (animateSpending && typeof animateCountUp === "function") {
+      animateCountUp(document.getElementById("kpiValTotalPaid"), totalPaid, fmtMoney, 480);
+      animateCountUp(document.getElementById("kpiValBookCover"), bookCover, fmtMoney, 520);
+      animateCountUp(
+        document.getElementById("kpiValSavedDiff"),
+        Math.abs(savedDiff),
+        (n) => (savedDiff >= 0 ? "-" : "+") + fmtMoney(n),
+        560
+      );
+      animateCountUp(document.getElementById("kpiValPinned"), pinnedTotal, fmtMoney, 420);
+    }
   }
 
   // Quy đổi vật lý kệ sách
@@ -1492,19 +2194,26 @@ function renderSpending(animateSpending = false) {
   const thisMonthSpent = monthTotals[currentYM] || 0;
   const limit = getMonthlyBudgetLimit();
   const pct = limit === 0 ? (thisMonthSpent > 0 ? 100 : 0) : Math.min(100, Math.round((thisMonthSpent / limit) * 100));
-  document.getElementById("budgetMonthTitle").textContent = `Hạn mức tháng ${currentYM.slice(5)}/${currentYM.slice(0, 4)}`;
-  document.getElementById("budgetSpentText").textContent = fmtMoney(thisMonthSpent);
-  document.getElementById("budgetLimitText").textContent = `/ ${fmtMoney(limit)}`;
+  const bMonthEl = document.getElementById("budgetMonthTitle");
+  const bSpentEl = document.getElementById("budgetSpentText");
+  const bLimitEl = document.getElementById("budgetLimitText");
   const bar = document.getElementById("budgetBar");
+  const bNoteEl = document.getElementById("budgetNote");
+
+  if (bMonthEl) bMonthEl.textContent = `Hạn mức tháng ${currentYM.slice(5)}/${currentYM.slice(0, 4)}`;
+  if (bSpentEl) bSpentEl.textContent = fmtMoney(thisMonthSpent);
+  if (bLimitEl) bLimitEl.textContent = `/ ${fmtMoney(limit)}`;
   const isOverBudget = limit === 0 ? thisMonthSpent > 0 : thisMonthSpent >= limit;
   const isWarnBudget = !isOverBudget && limit > 0 && thisMonthSpent / limit >= 0.5;
-  bar.classList.toggle("warn", isWarnBudget);
-  bar.classList.toggle("over", isOverBudget);
-  if (animateSpending && isRichFx()) {
-    bar.style.width = "0%";
-    requestAnimationFrame(() => requestAnimationFrame(() => { bar.style.width = `${pct}%`; }));
-  } else {
-    bar.style.width = `${pct}%`;
+  if (bar) {
+    bar.classList.toggle("warn", isWarnBudget);
+    bar.classList.toggle("over", isOverBudget);
+    if (animateSpending && isRichFx()) {
+      bar.style.width = "0%";
+      requestAnimationFrame(() => requestAnimationFrame(() => { bar.style.width = `${pct}%`; }));
+    } else {
+      bar.style.width = `${pct}%`;
+    }
   }
   const legacySummary =
     legacyVols || legacyGifts
@@ -1516,14 +2225,17 @@ function renderSpending(animateSpending = false) {
     thisMonthSpent > limit
       ? `Đã vượt hạn mức tháng ${fmtMoney(thisMonthSpent - limit)}`
       : `Còn dư ${fmtMoney(limit - thisMonthSpent)} trong tháng này (${pct}%)`;
-  document.getElementById("budgetNote").textContent = legacySummary
-    ? `${baseBudgetTxt}${legacySummary}`
-    : `${baseBudgetTxt}.`;
+  if (bNoteEl) {
+    bNoteEl.textContent = legacySummary
+      ? `${baseBudgetTxt}${legacySummary}`
+      : `${baseBudgetTxt}.`;
+  }
 
   // Helper for interactive bar lists (chạm vào cột để soi chi tiết từng cuốn & quà!)
   function renderBars(elId, entries, drillKind) {
-    const max = Math.max(...entries.map((e) => e.val), 1);
     const wrapEl = document.getElementById(elId);
+    if (!wrapEl) return;
+    const max = Math.max(...entries.map((e) => e.val), 1);
     wrapEl.innerHTML = entries
       .map((e, idx) => {
         const targetPct = Math.round((e.val / max) * 100);
@@ -1573,56 +2285,30 @@ function renderSpending(animateSpending = false) {
   );
 
   // Pinned watchlist
-  document.getElementById("pinnedTotalLabel").textContent = fmtMoney(pinnedTotal);
+  const pinTotalLbl = document.getElementById("pinnedTotalLabel");
+  if (pinTotalLbl) pinTotalLbl.textContent = fmtMoney(pinnedTotal);
   const pinContainer = document.getElementById("pinnedListContainer");
+  if (!pinContainer) return;
+  ensurePinnedListDelegation(pinContainer);
+
   if (!state.pinned.length) {
     pinContainer.innerHTML = `<div class="small-muted">Chưa có kèo nào. Vào tab Săn kèo bấm "+ Thêm kèo săn" để theo dõi.</div>`;
   } else {
     pinContainer.innerHTML = state.pinned
-      .map(
-        (p) => `
+      .map((p) => {
+        const volTxt = formatTargetVolList(getPinTargetVols(p)) || String(p.targetVol || "").trim();
+        return `
       <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; padding:8px 0; border-bottom:1px solid var(--line);">
         <div style="min-width:0;">
           <div style="font-size:13px; font-weight:500; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${esc(p.title)}</div>
-          <div class="small-muted mono">${esc(p.publisher)} ${p.releaseDate ? `· ${esc(p.releaseDate)}` : ""}</div>
+          <div class="small-muted mono">${esc(p.publisher || "Khác")}${volTxt ? ` · Tập ${esc(volTxt)}` : ""}${p.releaseDate ? ` · ${esc(p.releaseDate)}` : ""}</div>
         </div>
         <div style="display:flex; align-items:center; gap:6px; flex-shrink:0;">
-          <button class="btn btn-sm mono" data-edit-pin-price="${esc(p.id)}">${fmtMoney(p.estPrice)}</button>
-          <button class="btn btn-sm" data-unpin="${esc(p.id)}">Bỏ</button>
+          <button type="button" class="btn btn-sm mono" data-edit-pin-price="${esc(p.id)}">${fmtMoney(p.estPrice)}</button>
+          <button type="button" class="btn btn-sm" data-unpin="${esc(p.id)}">Bỏ</button>
         </div>
-      </div>`
-      )
+      </div>`;
+      })
       .join("");
-
-    pinContainer.querySelectorAll("[data-edit-pin-price]").forEach((btn) => {
-      btn.addEventListener("click", async () => {
-        const p = state.pinned.find((x) => x.id === btn.dataset.editPinPrice);
-        if (!p) return;
-        const val = await appPrompt(`Nhập số tiền dự chi (VNĐ) cho "${p.title}":`, String(p.estPrice || 0), {
-          title: "Đổi tiền dự chi",
-          inputMode: "numeric",
-        });
-        if (val === null) return;
-        pushUndo(`đổi dự chi "${p.title}"`);
-        p.estPrice = Math.max(0, Number(val.replace(/[^\d]/g, "")) || 0);
-        saveState();
-        renderSpending();
-        showToast("Đã cập nhật dự chi.", { undoable: true });
-      });
-    });
-    pinContainer.querySelectorAll("[data-unpin]").forEach((btn) => {
-      btn.addEventListener("click", async () => {
-        const targetPin = state.pinned.find((x) => x.id === btn.dataset.unpin);
-        if (!(await appConfirm(`Bỏ "${targetPin ? targetPin.title : "mục này"}" khỏi dự chi?`, { danger: true }))) return;
-        pushUndo(`bỏ ghim "${targetPin ? targetPin.title : "dự chi"}"`);
-        state.pinned = state.pinned.filter((x) => x.id !== btn.dataset.unpin);
-        saveState();
-        renderMerch();
-        renderNews();
-        renderSpending();
-        SFX.del();
-        showToast("Đã bỏ khỏi dự chi.", { undoable: true });
-      });
-    });
   }
 }

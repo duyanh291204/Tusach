@@ -654,12 +654,20 @@ function uid() {
 function sanitizeHttpUrl(raw) {
   const s = String(raw || "").trim();
   if (!s) return "";
-  try {
-    const u = new URL(s, location.origin);
-    if (u.protocol === "http:" || u.protocol === "https:") {
-      return /^https?:\/\//i.test(s) ? s : u.href;
-    }
-  } catch {}
+  const httpMatch = s.match(/https?:\/\/[^\s"'<>]+/i);
+  if (httpMatch) {
+    const clean = httpMatch[0].replace(/[.,;!?)\]]+$/, "");
+    try {
+      const u = new URL(clean);
+      if (u.protocol === "http:" || u.protocol === "https:") return u.href;
+    } catch {}
+  }
+  if (/^(?:www\.)?[a-z0-9-]+(?:\.[a-z0-9-]+)+(?:\/[^\s"'<>]*)?$/i.test(s)) {
+    try {
+      const u = new URL("https://" + s);
+      if (u.hostname && u.hostname.includes(".")) return u.href;
+    } catch {}
+  }
   return "";
 }
 function migrateStateData(rawObj) {
@@ -683,14 +691,26 @@ function migrateStateData(rawObj) {
     pinned: Array.isArray(rawObj?.pinned)
       ? rawObj.pinned
           .filter((p) => p && typeof p === "object")
-          .map((p) => ({
-            ...p,
-            id: p.id || "man_" + uid(),
-            title: String(p.title || "").trim(),
-            publisher: String(p.publisher || "Khác").trim() || "Khác",
-            estPrice: Math.max(0, Number(p.estPrice) || 0),
-            url: sanitizeHttpUrl(p.url),
-          }))
+          .map((p) => {
+            const cleanVols = Array.isArray(p.targetVols)
+              ? [...new Set(
+                  p.targetVols
+                    .map((n) => Number(n))
+                    .filter((n) => Number.isFinite(n) && n > 0)
+                    .map((n) => Math.round(n * 10) / 10)
+                )].sort((a, b) => a - b)
+              : [];
+            return {
+              ...p,
+              id: p.id || "man_" + uid(),
+              title: String(p.title || "").trim(),
+              publisher: String(p.publisher || "Khác").trim() || "Khác",
+              targetVol: String(p.targetVol || "").trim(),
+              targetVols: cleanVols,
+              estPrice: Math.max(0, Number(p.estPrice) || 0),
+              url: sanitizeHttpUrl(p.url),
+            };
+          })
       : [],
     images: rawObj?.images && typeof rawObj.images === "object" ? { ...rawObj.images } : {},
     lastEntry: { ...DEFAULT_STATE.lastEntry, ...(rawObj?.lastEntry || {}) },
@@ -2515,15 +2535,19 @@ function showToast(msg, opts = {}) {
 // HIỆU ỨNG BẤM NÚT RÕ RÀNG TRÊN IPHONE (PRESS + RIPPLE)
 // ============================
 const PRESS_SELECTOR =
-  ".btn, .icon-btn, .cat-mgr-btn, .chip, .preset-chip, .ck-btn, .missing-chip, .status-cycle, .tab-btn, .seg button, .scope-switch button, .scope-switch-3 button, .scope-switch-4 button, .section-card, .book-card, .book-row, .vol-card, .vol-compact-cell, .gift-group-card";
+  ".btn, .icon-btn, .cat-mgr-btn, .chip, .preset-chip, .ck-btn, .missing-chip, .vol-pick-chip, .vol-pick-tag, .vol-pick-mini-btn, .status-cycle, .tab-btn, .seg button, .scope-switch button, .scope-switch-3 button, .scope-switch-4 button, .section-card, .book-card, .book-row, .vol-card, .vol-compact-cell, .gift-group-card";
 const RIPPLE_SELECTOR =
-  ".btn, .icon-btn, .cat-mgr-btn, .chip, .preset-chip, .ck-btn, .missing-chip, .status-cycle, .seg button, .scope-switch button, .scope-switch-3 button, .scope-switch-4 button";
+  ".btn, .icon-btn, .cat-mgr-btn, .chip, .preset-chip, .ck-btn, .missing-chip, .vol-pick-chip, .vol-pick-tag, .vol-pick-mini-btn, .status-cycle, .seg button, .scope-switch button, .scope-switch-3 button, .scope-switch-4 button";
 let activePressedEl = null;
-function releasePressedEl() {
+function releasePressedEl(immediate = false) {
   if (!activePressedEl) return;
   const el = activePressedEl;
   activePressedEl = null;
   clearTimeout(el._pressT);
+  if (immediate === true) {
+    el.classList.remove("is-pressed");
+    return;
+  }
   el._pressT = setTimeout(() => el.classList.remove("is-pressed"), 65);
 }
 document.addEventListener(
@@ -2582,12 +2606,15 @@ document.addEventListener(
   },
   { passive: true }
 );
-document.addEventListener("pointerup", releasePressedEl, { passive: true });
+document.addEventListener("pointerup", () => releasePressedEl(false), { passive: true });
+document.addEventListener("pointercancel", () => releasePressedEl(true), { passive: true });
+document.addEventListener("touchcancel", () => releasePressedEl(true), { passive: true });
+window.addEventListener("blur", () => releasePressedEl(true));
 // Phát tiếng trên sự kiện CLICK thật (đảm bảo cuộn trang 100% im lặng + không chồng 2 tiếng!)
 const FILTER_CLICK_SEL =
-  ".chip, .preset-chip, .ck-btn, .missing-chip, .seg button, .scope-switch button, .scope-switch-3 button, .scope-switch-4 button";
+  ".chip, .preset-chip, .ck-btn, .missing-chip, .vol-pick-chip, .vol-pick-tag, .vol-pick-mini-btn, .seg button, .scope-switch button, .scope-switch-3 button, .scope-switch-4 button";
 const BACK_CLICK_SEL =
-  "#backToSeriesBtn, #backFromSecFormBtn, #backSecBtn, #backBulkBtn, #lbDoneBtn, #backGiftGroupBtn, #appDialogCancelBtn, #cancelSeriesBtn, #cancelBatchBtn, #cancelPinBtn, #cancelGgBtn";
+  "#backToSeriesBtn, #backFromSecFormBtn, #backSecBtn, #backBulkBtn, #lbDoneBtn, #backGiftGroupBtn, #appDialogCancelBtn, #cancelSeriesBtn, #cancelBatchBtn, #cancelPinBtn, #qiCancel, #cancelGgBtn";
 const SILENT_FALLBACK_SEL =
   "#themeBtn, #undoBtn, #modalCloseBtn, .status-cycle, .tab-btn, .shelf-book-group, #bookGroupSwitch button, [data-sndval]";
 document.addEventListener("click", (e) => {

@@ -1315,7 +1315,7 @@ body.is-modal-open .app-shell {
 }
 .modal-body {
   overscroll-behavior: contain;
-  touch-action: pan-y;
+  touch-action: pan-x pan-y;
 }
 
 .modal {
@@ -1716,6 +1716,7 @@ body.is-modal-open .app-shell {
   min-width: 0;
   overflow-x: auto;
   -webkit-overflow-scrolling: touch;
+  touch-action: pan-x;
   padding: 4px 2px 6px;
   scrollbar-width: none;
 }
@@ -2104,6 +2105,7 @@ body.is-modal-open .app-shell {
 
 /* Tactile Press & Ripple Effects (Mobile + iOS Safari) */
 .btn, .icon-btn, .chip, .preset-chip, .ck-btn, .missing-chip,
+.vol-pick-chip, .vol-pick-tag, .vol-pick-mini-btn,
 .status-cycle, .tab-btn, .seg button, .scope-switch button,
 .scope-switch-3 button, .section-card, .book-card, .book-row,
 .vol-card, .vol-compact-cell, .gift-group-card {
@@ -2120,6 +2122,7 @@ body.is-modal-open .app-shell {
 }
 
 .btn, .icon-btn, .chip, .preset-chip, .ck-btn, .missing-chip,
+.vol-pick-chip, .vol-pick-tag, .vol-pick-mini-btn,
 .status-cycle, .seg button, .scope-switch button, .scope-switch-3 button {
   overflow: hidden;
 }
@@ -2130,6 +2133,9 @@ body.is-modal-open .app-shell {
 .preset-chip:active, .preset-chip.is-pressed,
 .ck-btn:active, .ck-btn.is-pressed,
 .missing-chip:active, .missing-chip.is-pressed,
+.vol-pick-chip:active, .vol-pick-chip.is-pressed,
+.vol-pick-tag:active, .vol-pick-tag.is-pressed,
+.vol-pick-mini-btn:active, .vol-pick-mini-btn.is-pressed,
 .status-cycle:active, .status-cycle.is-pressed,
 .seg button:active, .seg button.is-pressed,
 .scope-switch button:active, .scope-switch button.is-pressed {
@@ -2339,3 +2345,125 @@ body.is-modal-open .app-shell {
   justify-content: space-between;
 }
 
+/* Multi-Volume Picker (Tab Săn kèo — ăn chất liệu gốc .quick-box / .ck-btn / .preset-chip của cả 8 theme) */
+.vol-pick-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 5px;
+}
+
+.vol-pick-head-right {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.vol-pick-box {
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  background: var(--surface);
+  padding: 9px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.vol-pick-selected {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  min-height: 26px;
+  padding: 2px 4px 4px 2px;
+}
+
+.vol-pick-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 26px;
+  padding: 0 8px;
+  font-size: 11.5px;
+  font-weight: 600;
+}
+
+.vol-pick-tag span {
+  opacity: 0.78;
+  font-size: 13px;
+  line-height: 1;
+}
+
+.vol-pick-add-row {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.vol-pick-add-row input {
+  flex: 1;
+  min-width: 0;
+  height: 34px;
+  padding: 0 9px;
+}
+
+.vol-pick-add-row .btn {
+  height: 34px;
+  padding: 0 11px;
+  flex-shrink: 0;
+}
+
+.vol-pick-group {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding-top: 7px;
+  border-top: 1px solid var(--line);
+}
+
+.vol-pick-group-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 11.5px;
+}
+
+.vol-pick-mini-btn {
+  height: 24px;
+  padding: 0 8px;
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.vol-pick-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 2px 4px 4px 2px;
+}
+
+.vol-pick-chip {
+  min-width: 38px;
+  height: 28px;
+  padding: 0 8px;
+  font-size: 12px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
+
+.vol-pick-chip.is-gap:not(.active)::before {
+  content: "";
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--amber);
+  flex-shrink: 0;
+}
