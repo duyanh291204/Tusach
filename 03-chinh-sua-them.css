@@ -1574,132 +1574,59 @@ body.kb-open .fab-wrap {
   gap: 8px;
 }
 
-.wish-group-card {
-  padding: 10px 11px;
+/* Kiểu Dòng: thẻ bộ dùng đúng style .book-row của Tủ sách + ngăn xổ kèo con ngay dưới */
+.wish-row-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  min-width: 0;
 }
 
-.wish-group-head {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  cursor: pointer;
+.wish-book-row {
   user-select: none;
   -webkit-tap-highlight-color: transparent;
 }
 
-.wish-group-thumb {
-  width: 46px;
-  height: 64px;
-  border-radius: 6px;
-  overflow: hidden;
-  border: 1px solid var(--line);
-  background: var(--surface-2);
-  flex-shrink: 0;
-  display: flex;
-}
-
-.wish-group-thumb img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-}
-
-.wish-typo-mini {
-  width: 100%;
-  height: 100%;
-  padding: 4px 5px;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  border-left: 3px solid var(--pub-other);
-  background: var(--surface);
-  overflow: hidden;
-}
-
-.wish-typo-mini-pub {
-  font-size: 7.5px;
-  line-height: 1.1;
-  text-transform: uppercase;
-  color: var(--muted);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.wish-typo-mini-title {
-  font-size: 9px;
-  font-weight: 700;
-  line-height: 1.18;
-  display: -webkit-box;
-  -webkit-line-clamp: 3;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-}
-
-.wish-group-meta {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-}
-
-.wish-group-title-row {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 8px;
-}
-
-.wish-group-title {
-  margin: 0;
-  font-size: 14px;
-  font-weight: 700;
-  line-height: 1.3;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-}
-
-.wish-group-chevron {
-  flex-shrink: 0;
-  font-size: 13px;
+.wish-row-chev {
+  display: inline-block;
+  font-size: 11px;
   line-height: 1;
-  color: var(--muted);
-  padding: 2px 3px;
+  opacity: 0.88;
   transition: transform 0.2s ease;
 }
 
-.wish-group-card.is-collapsed .wish-group-chevron {
-  transform: rotate(-90deg);
+.wish-row-group.is-open .wish-row-chev {
+  transform: rotate(180deg);
 }
 
-.wish-group-badges {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 5px 6px;
+.wish-row-drawer {
+  display: none;
+  margin-top: 6px;
+  padding: 9px 10px;
 }
 
-.wish-group-est {
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--ink);
-}
-
-.wish-group-items {
-  margin-top: 10px;
-  padding-top: 9px;
-  border-top: 1px dashed var(--line);
+.wish-row-group.is-open .wish-row-drawer {
   display: flex;
   flex-direction: column;
   gap: 8px;
+  animation: wishDrawerDrop 0.18s ease both;
 }
 
-.wish-group-card.is-collapsed .wish-group-items {
-  display: none;
+@keyframes wishDrawerDrop {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.wish-drawer-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
 }
 
 .wish-sub-item {
@@ -1750,6 +1677,57 @@ body.kb-open .fab-wrap {
   display: flex;
   justify-content: flex-end;
   padding-top: 2px;
+}
+
+/* Thumbnail bìa & bìa chữ mini dùng trong Modal chi tiết bộ */
+.wish-group-thumb {
+  width: 46px;
+  height: 64px;
+  border-radius: 6px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+  flex-shrink: 0;
+  display: flex;
+}
+
+.wish-group-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.wish-typo-mini {
+  width: 100%;
+  height: 100%;
+  padding: 4px 5px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  border-left: 3px solid var(--pub-other);
+  background: var(--surface);
+  overflow: hidden;
+}
+
+.wish-typo-mini-pub {
+  font-size: 7.5px;
+  line-height: 1.1;
+  text-transform: uppercase;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.wish-typo-mini-title {
+  font-size: 9px;
+  font-weight: 700;
+  line-height: 1.18;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 
 /* Kiểu Lưới gom bộ Wishlist */

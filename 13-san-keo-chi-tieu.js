@@ -159,7 +159,7 @@ function collectAllMissingGaps() {
   return gaps;
 }
 
-const _collapsedWishGroups = new Set();
+const _expandedWishGroups = new Set();
 let _lastWishlistGroupsMap = new Map();
 
 function resolveWishlistGroupInfo(item) {
@@ -180,7 +180,9 @@ function resolveWishlistGroupInfo(item) {
       seriesId: linked.id,
       title: linked.title || item.linkedSeriesTitle || item.title || "Chưa đặt tên",
       publisher: linked.publisher || item.publisher || "Khác",
+      distributor: linked.distributor || "",
       seriesCoverRef: linked.cover || "",
+      posY: typeof getCoverPosY === "function" ? getCoverPosY(linked) : 25,
     };
   }
   const rawBase = String(item?.linkedSeriesTitle || item?.title || "Kèo lẻ").trim() || "Kèo lẻ";
@@ -190,7 +192,9 @@ function resolveWishlistGroupInfo(item) {
     seriesId: "",
     title: rawBase,
     publisher: item?.publisher || "Khác",
+    distributor: "",
     seriesCoverRef: "",
+    posY: 25,
   };
 }
 
@@ -205,7 +209,9 @@ function buildWishlistGroups(items) {
         seriesId: info.seriesId,
         title: info.title,
         publisher: info.publisher,
+        distributor: info.distributor,
         coverRef: info.seriesCoverRef || "",
+        posY: info.posY,
         items: [],
         totalEst: 0,
         earliestDate: "",
@@ -238,6 +244,59 @@ function getAllWishlistGroupByKey(groupKey) {
   if (!groupKey) return null;
   const allGroups = buildWishlistGroups(state.pinned || []);
   return allGroups.find((g) => g.key === groupKey) || null;
+}
+
+function getWishGroupRowSummary(grp) {
+  const allVols = [];
+  const typeSet = [];
+  const secSet = [];
+  (grp.items || []).forEach((it) => {
+    const tv = getPinTargetVols(it);
+    if (tv.length) allVols.push(...tv);
+    const tl = typeLabel(it.type);
+    if (tl && !typeSet.includes(tl)) typeSet.push(tl);
+    if (it.linkedSectionName && !secSet.includes(it.linkedSectionName)) secSet.push(it.linkedSectionName);
+  });
+
+  const metaParts = [grp.publisher || "Khác"];
+  if (grp.distributor) metaParts.push(grp.distributor);
+  if (secSet.length === 1) metaParts.push(secSet[0]);
+  else if (typeSet.length) metaParts.push(typeSet.slice(0, 2).join(" · "));
+
+  let line3 = "";
+  const volText = allVols.length ? formatTargetVolList(allVols) : "";
+  const cd = countdownText(grp.earliestDate);
+  if (volText) {
+    line3 = `Tập ${volText}${cd ? ` · ${cd}` : ""}`;
+  } else if (cd) {
+    line3 = cd;
+  } else if (grp.items.length === 1 && grp.items[0].gift) {
+    line3 = grp.items[0].gift;
+  } else if (grp.items.length > 1) {
+    const previewNames = grp.items
+      .map((x) => x.title)
+      .filter((t) => t && normVN(t) !== normVN(grp.title))
+      .slice(0, 2);
+    if (previewNames.length) line3 = previewNames.join(" · ");
+  }
+
+  let badgeText = "";
+  if (grp.earliestDate) {
+    const target = new Date(grp.earliestDate + "T00:00:00");
+    if (!isNaN(target.getTime())) {
+      const now = new Date();
+      now.setHours(0, 0, 0, 0);
+      const diff = Math.round((target - now) / 86400000);
+      if (diff === 0) badgeText = "HÔM NAY";
+      else if (diff > 0 && diff <= 7) badgeText = `CÒN ${diff}N`;
+    }
+  }
+
+  return {
+    metaLine: metaParts.join(" · "),
+    line3,
+    badgeText,
+  };
 }
 
 function renderWishSubItemHtml(it, groupTitle = "", opts = {}) {
@@ -468,6 +527,7 @@ function ensureNewsContainerDelegation(container) {
       e.stopPropagation();
       const gKey = addGroupBtn.dataset.addWishGroup;
       const grp = _lastWishlistGroupsMap.get(gKey) || getAllWishlistGroupByKey(gKey);
+      _expandedWishGroups.add(gKey);
       openManualPinForm(null, getGroupPrefillPayload(grp));
       return;
     }
@@ -486,15 +546,15 @@ function ensureNewsContainerDelegation(container) {
     if (toggleGroupHead) {
       const gKey = toggleGroupHead.dataset.toggleWishGroup;
       if (!gKey) return;
-      const card = toggleGroupHead.closest(".wish-group-card");
-      if (_collapsedWishGroups.has(gKey)) {
-        _collapsedWishGroups.delete(gKey);
-        if (card) card.classList.remove("is-collapsed");
-        toggleGroupHead.setAttribute("aria-expanded", "true");
-      } else {
-        _collapsedWishGroups.add(gKey);
-        if (card) card.classList.add("is-collapsed");
+      const wrap = toggleGroupHead.closest(".wish-row-group");
+      if (_expandedWishGroups.has(gKey)) {
+        _expandedWishGroups.delete(gKey);
+        if (wrap) wrap.classList.remove("is-open");
         toggleGroupHead.setAttribute("aria-expanded", "false");
+      } else {
+        _expandedWishGroups.add(gKey);
+        if (wrap) wrap.classList.add("is-open");
+        toggleGroupHead.setAttribute("aria-expanded", "true");
       }
       SFX.filter();
       return;
@@ -707,7 +767,7 @@ function renderNews() {
     }
   }
 
-  // PHẦN 2: WISHLIST / KÈO ĐANG SĂN (GOM THEO BỘ — DÒNG / LƯỚI)
+  // PHẦN 2: WISHLIST / KÈO ĐANG SĂN (GOM THEO BỘ — DÒNG KIỂU KỆ SÁCH / LƯỚI)
   if (scope === "all" || scope === "wishlist") {
     if (wishGroups.length) {
       if (newsView === "grid") {
@@ -749,45 +809,45 @@ function renderNews() {
         htmlParts.push(`
           <div>
             <div class="panel-title" style="margin-bottom:8px;">Wishlist & Kèo đang săn (${wishGroups.length} bộ · ${filteredWish.length} kèo)</div>
-            <div class="news-list">
+            <div class="news-list wish-row-list">
               ${wishGroups
                 .map((g, idx) => {
                   const coverSrc = resolveImg(g.coverRef);
-                  const isCollapsed = !q && _collapsedWishGroups.has(g.key);
-                  const cd = countdownText(g.earliestDate);
+                  const isExpanded = Boolean(q) || _expandedWishGroups.has(g.key);
+                  const sum = getWishGroupRowSummary(g);
+                  const estLabel = g.totalEst > 0 ? fmtMoney(g.totalEst) : "Chưa đặt";
+                  const noCoverAccent = !coverSrc ? `; border-left:3px solid ${pubColorVar(g.publisher)}` : "";
                   return `
-                    <article class="news-card matched wish-group-card fx-card-in ${isCollapsed ? "is-collapsed" : ""}" style="--stagger:${Math.min(idx, 18)}" data-wish-group-key="${esc(g.key)}">
-                      <div class="wish-group-head" role="button" tabindex="0" aria-expanded="${isCollapsed ? "false" : "true"}" data-toggle-wish-group="${esc(g.key)}">
-                        <div class="wish-group-thumb">
-                          ${
-                            coverSrc
-                              ? `<img src="${esc(coverSrc)}" alt="${esc(g.title)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" />`
-                              : `<div class="wish-typo-mini" style="border-left-color:${pubColorVar(g.publisher)}">
-                                   <span class="wish-typo-mini-pub mono">${esc((g.publisher || "Khác").slice(0, 6))}</span>
-                                   <span class="wish-typo-mini-title">${esc(g.title)}</span>
-                                 </div>`
-                          }
+                    <div class="wish-row-group ${isExpanded ? "is-open" : ""}" data-wish-group-key="${esc(g.key)}">
+                      <div class="book-row wish-book-row ${idx < 18 ? "fx-card-in" : ""} ${coverSrc ? "has-bg-cover" : ""}" style="--stagger:${Math.min(idx, 18)}${noCoverAccent}" role="button" tabindex="0" aria-expanded="${isExpanded ? "true" : "false"}" data-toggle-wish-group="${esc(g.key)}">
+                        ${coverSrc ? `<div class="row-bg-cover"><img src="${esc(coverSrc)}" style="object-position:center ${g.posY}%;" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" /></div>` : ""}
+                        <div style="min-width:0;">
+                          <div class="row-text-scrim">
+                            <div style="font-weight:600; display:flex; align-items:center; gap:5px; min-width:0;">
+                              <span style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${esc(g.title)}</span>
+                              ${sum.badgeText ? `<span class="hanko-inline">${esc(sum.badgeText)}</span>` : ""}
+                            </div>
+                            <div class="small-muted" style="margin-top:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${esc(sum.metaLine)}</div>
+                            ${sum.line3 ? `<div class="vol-summary-line mono">${esc(sum.line3)}</div>` : ""}
+                          </div>
                         </div>
-                        <div class="wish-group-meta">
-                          <div class="wish-group-title-row">
-                            <h3 class="wish-group-title">${esc(g.title)}</h3>
-                            <span class="wish-group-chevron" aria-hidden="true">▾</span>
+                        <div class="row-text-scrim is-right" style="text-align:right; align-items:flex-end;">
+                          <div class="mono" style="font-size:12.5px; font-weight:600; display:inline-flex; align-items:center; gap:4px;">
+                            <span>${g.items.length} kèo</span>
+                            <span class="wish-row-chev" aria-hidden="true">▾</span>
                           </div>
-                          <div class="wish-group-badges">
-                            <span class="tag" style="border-left:2px solid ${pubColorVar(g.publisher)}">${esc(g.publisher || "Khác")}</span>
-                            <span class="tag tag-accent mono">${g.items.length} kèo</span>
-                            ${g.totalEst > 0 ? `<span class="mono wish-group-est">${fmtMoney(g.totalEst)}</span>` : ""}
-                            ${cd ? `<span class="small-muted mono">${esc(cd)}</span>` : ""}
-                          </div>
+                          <div class="mono small-muted">${estLabel}</div>
                         </div>
                       </div>
-                      <div class="wish-group-items">
-                        ${g.items.map((it) => renderWishSubItemHtml(it, g.title)).join("")}
+                      <div class="news-card wish-row-drawer">
+                        <div class="wish-drawer-list">
+                          ${g.items.map((it) => renderWishSubItemHtml(it, g.title)).join("")}
+                        </div>
                         <div class="wish-group-foot">
                           <button type="button" class="btn btn-sm" data-add-wish-group="${esc(g.key)}">+ Thêm kèo cho bộ này</button>
                         </div>
                       </div>
-                    </article>`;
+                    </div>`;
                 })
                 .join("")}
             </div>
