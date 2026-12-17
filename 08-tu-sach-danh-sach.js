@@ -108,17 +108,12 @@ function getSeriesVolSummaryHtml(s) {
   const allVols = getAllSeriesVolumes(s);
   if (!allVols.length) return "";
   const rangeTxt = formatVolRangesCompact(allVols);
-  const ownedNormalSet = new Set();
   const missSet = new Set();
   (s.sections || []).forEach((sec) => {
     if (isSpecialSection(sec)) return;
-    (sec.volumes || []).forEach((v) => {
-      const n = Number(v.number);
-      if (Number.isInteger(n) && n >= 1) ownedNormalSet.add(n);
-    });
     findMissingVolumes(sec.volumes || []).forEach((n) => missSet.add(n));
   });
-  const missing = [...missSet].filter((n) => !ownedNormalSet.has(n)).sort((a, b) => a - b);
+  const missing = [...missSet].sort((a, b) => a - b);
   if (!missing.length) return `<span>${esc(rangeTxt)}</span>`;
   const missTxt = missing.length <= 4 ? missing.join(", ") : `${missing.slice(0, 3).join(", ")}… (+${missing.length - 3})`;
   return `<span>${esc(rangeTxt)}</span> · <span class="vol-summary-missing">thiếu ${esc(missTxt)}</span>`;
@@ -217,14 +212,6 @@ function refreshBooksLight(seriesId = null) {
         }
         const covEl = el.querySelector(".book-cover");
         if (covEl) {
-          if (coverSrcNow) {
-            const covImg = covEl.querySelector("img");
-            const thumbSrcNow = typeof resolveImgThumb === "function" ? resolveImgThumb(s.cover) : coverSrcNow;
-            if (covImg && thumbSrcNow && covImg.getAttribute("src") !== thumbSrcNow) {
-              covImg.src = thumbSrcNow;
-              covImg.alt = s.title || "";
-            }
-          }
           let fullTag = covEl.querySelector(".hanko-full");
           if (isFullNow && !fullTag) {
             fullTag = document.createElement("span");
@@ -249,23 +236,8 @@ function refreshBooksLight(seriesId = null) {
           renderBooks({ skipAnim: true, preserveScroll: true });
           return;
         }
-        if (coverSrcNow) {
-          const bgImg = el.querySelector(".row-bg-cover img");
-          if (bgImg) {
-            if (bgImg.getAttribute("src") !== coverSrcNow) bgImg.src = coverSrcNow;
-            bgImg.style.objectPosition = `center ${getCoverPosY(s)}%`;
-          }
-        }
-        if (!bookListCropEditMode) {
-          const barLbl = container.querySelector(".list-pos-bar > span");
-          if (barLbl) barLbl.textContent = `${list.length} ${unitLabel} · ${totalVolsAll} tập`;
-        }
         const titleRow = el.querySelector(".row-text-scrim > div:first-child");
         if (titleRow) {
-          const titleSpan = titleRow.querySelector("span:first-child");
-          if (titleSpan && !titleSpan.classList.contains("hanko-inline")) {
-            titleSpan.textContent = s.title;
-          }
           let fullInline = titleRow.querySelector(".hanko-inline");
           if (isFullNow && !fullInline) {
             fullInline = document.createElement("span");
@@ -313,7 +285,8 @@ function renderBooks(opts = {}) {
 
   const totalVols = list.reduce((a, s) => a + getAllSeriesVolumes(s).length, 0);
   const unitLabel = filters.bookGroup === "all" ? "bộ" : `bộ (${filters.bookGroup})`;
-  document.getElementById("bookCountLabel").textContent = `${list.length} ${unitLabel} · ${totalVols} tập`;
+  const bookCountEl = document.getElementById("bookCountLabel");
+  if (bookCountEl) bookCountEl.textContent = `${list.length} ${unitLabel} · ${totalVols} tập`;
 
   if (!list.length) {
     const emptyHeading =
@@ -473,7 +446,7 @@ function renderBooks(opts = {}) {
                                     ? (() => {
                                         const thUrl = getShelfThumb(coverSrc);
                                         return thUrl
-                                          ? `<span class="sp-cover-full"><img src="${esc(thUrl)}" data-orig-cov="${esc(coverSrc)}" data-thumb-ready="1" alt="" decoding="async" /></span>`
+                                          ? `<span class="sp-cover-full"><img src="${esc(thUrl)}" alt="" decoding="async" /></span>`
                                           : `<span class="sp-cover-full"><img data-orig-cov="${esc(coverSrc)}" alt="" decoding="async" style="visibility:hidden;" /></span>`;
                                       })()
                                     : ""
@@ -533,40 +506,26 @@ function renderBooks(opts = {}) {
     const shrinkQueue = [];
     let shrinkDraining = false;
 
-    const applySpineThumbUrl = (imEl, burl) => {
-      const unit = imEl.closest(".shelf-unit");
-      imEl.dataset.thumbReady = "1";
-      if (unit && unit.dataset.detached === "1") {
-        imEl.dataset.pausedSrc = burl;
-        imEl.removeAttribute("src");
-        imEl.style.visibility = "hidden";
-      } else {
-        delete imEl.dataset.pausedSrc;
-        imEl.src = burl;
-        imEl.style.visibility = "";
-      }
-    };
-
     const processSpineImg = (imEl) => {
       if (myShrinkGen !== window._shelfShrinkGen || !imEl.isConnected) return;
       const origSrc = imEl.dataset.origCov;
       if (!origSrc) return;
       const cached = window._shelfThumbCache.get(origSrc);
       if (cached) {
-        applySpineThumbUrl(imEl, cached);
+        imEl.src = cached;
+        imEl.style.visibility = "";
+        imEl.removeAttribute("data-orig-cov");
         return;
       }
       const tmp = new Image();
       tmp.decoding = "async";
-      tmp.onerror = () => {
-        if (myShrinkGen !== window._shelfShrinkGen || !imEl.isConnected) return;
-        applySpineThumbUrl(imEl, origSrc);
-      };
       tmp.onload = () => {
         if (myShrinkGen !== window._shelfShrinkGen || !imEl.isConnected) return;
         const existingCached = window._shelfThumbCache.get(origSrc);
         if (existingCached) {
-          applySpineThumbUrl(imEl, existingCached);
+          imEl.src = existingCached;
+          imEl.style.visibility = "";
+          imEl.removeAttribute("data-orig-cov");
           return;
         }
         let cvSrc = null, cvH = null, cv = null;
@@ -623,25 +582,22 @@ function renderBooks(opts = {}) {
           releaseCanvas(cvH); cvH = null;
           cv.toBlob((blob) => {
             releaseCanvas(cv); cv = null;
-            if (myShrinkGen !== window._shelfShrinkGen || !imEl.isConnected) return;
-            if (!blob) {
-              applySpineThumbUrl(imEl, origSrc);
-              return;
-            }
+            if (!blob) return;
             let burl = window._shelfThumbCache.get(origSrc);
             if (!burl) {
               burl = URL.createObjectURL(blob);
               setShelfThumbCache(origSrc, burl);
             }
-            applySpineThumbUrl(imEl, burl);
+            if (myShrinkGen === window._shelfShrinkGen && imEl.isConnected) {
+              imEl.src = burl;
+              imEl.style.visibility = "";
+              imEl.removeAttribute("data-orig-cov");
+            }
           }, "image/jpeg", 0.88);
         } catch {
           releaseCanvas(cvSrc);
           releaseCanvas(cvH);
           releaseCanvas(cv);
-          if (myShrinkGen === window._shelfShrinkGen && imEl.isConnected) {
-            applySpineThumbUrl(imEl, origSrc);
-          }
         }
       };
       tmp.src = origSrc;
@@ -670,7 +626,7 @@ function renderBooks(opts = {}) {
     const hydrateShelfUnit = (unitEl) => {
       if (!unitEl || unitEl.dataset.hydrated === "1") return;
       unitEl.dataset.hydrated = "1";
-      unitEl.querySelectorAll('.sp-cover-full img[data-orig-cov]:not([data-thumb-ready="1"])').forEach((imEl) => {
+      unitEl.querySelectorAll(".sp-cover-full img[data-orig-cov]").forEach((imEl) => {
         shrinkQueue.push(imEl);
       });
       if (shrinkQueue.length && !shrinkDraining) {
@@ -698,7 +654,6 @@ function renderBooks(opts = {}) {
 
     const dehydrateShelfUnit = (unitEl) => {
       if (!unitEl || unitEl.dataset.hydrated !== "1") return;
-      unitEl.dataset.detached = "1";
       unitEl.querySelectorAll(".sp-cover-full img").forEach((imEl) => {
         if (imEl.src && !imEl.dataset.pausedSrc) {
           imEl.dataset.pausedSrc = imEl.src;
@@ -710,37 +665,18 @@ function renderBooks(opts = {}) {
 
     const rehydrateShelfUnit = (unitEl) => {
       if (!unitEl) return;
-      delete unitEl.dataset.detached;
       if (unitEl.dataset.hydrated !== "1") {
         hydrateShelfUnit(unitEl);
         return;
       }
-      let needDrain = false;
       unitEl.querySelectorAll(".sp-cover-full img[data-paused-src]").forEach((imEl) => {
         const ps = imEl.dataset.pausedSrc;
         delete imEl.dataset.pausedSrc;
-        const origSrc = imEl.dataset.origCov || "";
-        if (origSrc && ps && ps.startsWith("blob:")) {
-          const liveCached = window._shelfThumbCache instanceof Map ? window._shelfThumbCache.get(origSrc) : null;
-          if (liveCached) {
-            imEl.src = liveCached;
-            imEl.style.visibility = "";
-          } else {
-            delete imEl.dataset.thumbReady;
-            shrinkQueue.push(imEl);
-            needDrain = true;
-          }
-          return;
-        }
         if (ps) {
           imEl.src = ps;
           imEl.style.visibility = "";
         }
       });
-      if (needDrain && !shrinkDraining) {
-        shrinkDraining = true;
-        window._shelfShrinkTimer = setTimeout(drainShrinkQueue, 16);
-      }
     };
 
     const shelfUnits = [...container.querySelectorAll(".shelf-unit")];
@@ -838,7 +774,7 @@ function renderBooks(opts = {}) {
         const sid = slider.dataset.posSeries;
         const grp = slider.closest(".row-pos-group");
         const img = grp ? grp.querySelector(".row-bg-cover img") : null;
-        const lbl = grp ? grp.querySelector(`[data-pos-val="${sid}"]`) : null;
+        const lbl = grp ? grp.querySelector(`[data-pos-val="${CSS.escape(sid)}"]`) : null;
         slider.addEventListener("input", () => {
           const val = Math.max(0, Math.min(100, Math.round(Number(slider.value) || 0)));
           if (img) img.style.objectPosition = `center ${val}%`;
@@ -861,8 +797,8 @@ function renderBooks(opts = {}) {
           const sid = btn.dataset.posReset;
           const grp = btn.closest(".row-pos-group");
           const img = grp ? grp.querySelector(".row-bg-cover img") : null;
-          const lbl = grp ? grp.querySelector(`[data-pos-val="${sid}"]`) : null;
-          const slider = grp ? grp.querySelector(`[data-pos-series="${sid}"]`) : null;
+          const lbl = grp ? grp.querySelector(`[data-pos-val="${CSS.escape(sid)}"]`) : null;
+          const slider = grp ? grp.querySelector(`[data-pos-series="${CSS.escape(sid)}"]`) : null;
           if (img) img.style.objectPosition = "center 25%";
           if (lbl) lbl.textContent = "25%";
           if (slider) slider.value = "25";
@@ -893,7 +829,7 @@ function renderBooks(opts = {}) {
     ) {
       return;
     }
-    const shelfBtn = e.target.closest("[data-shelf-id]");
+    const shelfBtn = e.target && e.target.closest ? e.target.closest("[data-shelf-id]") : null;
     if (shelfBtn && container.contains(shelfBtn)) {
       if (shelfBtn.classList.contains("pulled")) return;
       const sid = shelfBtn.dataset.shelfId;
@@ -915,7 +851,7 @@ function renderBooks(opts = {}) {
       }, 120);
       return;
     }
-    const cardEl = e.target.closest("[data-id]");
+    const cardEl = e.target && e.target.closest ? e.target.closest("[data-id]") : null;
     if (cardEl && container.contains(cardEl)) {
       if (state.bookView === "list" && bookListCropEditMode) return;
       SFX.openBook();
@@ -949,11 +885,7 @@ function parseBatchSeriesLines(rawText, defaults) {
   const parseRange = (str) => {
     const s = (str || "").trim();
     let m = s.match(/^(\d+)\s*[-–~]\s*(\d+)$/);
-    if (m) {
-      const a = Math.max(1, Number(m[1]));
-      const b = Math.max(1, Number(m[2]));
-      return { from: Math.min(a, b), to: Math.max(a, b) };
-    }
+    if (m) return { from: Math.max(0, Number(m[1])), to: Math.max(0, Number(m[2])) };
     m = s.match(/^(\d+)\s*(?:tập|tap|q|quyển|quyen|vol)?$/i);
     if (m && Number(m[1]) >= 1 && Number(m[1]) <= 300) {
       return { from: 1, to: Number(m[1]) };
@@ -974,7 +906,6 @@ function parseBatchSeriesLines(rawText, defaults) {
       const parts = line.split("|").map((p) => p.trim()).filter(Boolean);
       title = parts[0] || "";
       let hasRangeFromLine = false;
-      let hasPriceFromLine = false;
       for (let i = 1; i < parts.length; i++) {
         const p = parts[i];
         const maybePub = parsePub(p);
@@ -988,7 +919,7 @@ function parseBatchSeriesLines(rawText, defaults) {
         }
         const isExplicitRange = /[-–~]|tập|tap|q|quyển|quyen|vol/i.test(p);
         const plainNum = /^\d+$/.test(p) ? Number(p) : NaN;
-        if ((hasRangeFromLine || hasPriceFromLine) && !isExplicitRange && Number.isFinite(plainNum) && plainNum <= 100) {
+        if (hasRangeFromLine && !isExplicitRange && Number.isFinite(plainNum) && plainNum <= 100) {
           discount = plainNum;
           continue;
         }
@@ -1002,7 +933,8 @@ function parseBatchSeriesLines(rawText, defaults) {
         const digits = Number(p.replace(/[^\d]/g, ""));
         if (digits >= 1000) {
           coverPrice = digits;
-          hasPriceFromLine = true;
+        } else if (digits > 0 && digits <= 100 && p.match(/^\d+$/)) {
+          discount = digits;
         }
       }
     } else {
@@ -1011,18 +943,14 @@ function parseBatchSeriesLines(rawText, defaults) {
       let m = line.match(/^(.*?)\s*[\(\[]\s*(\d+)\s*[-–~]\s*(\d+)\s*[\)\]]\s*$/);
       if (m) {
         title = m[1].trim();
-        const a = Math.max(1, Number(m[2]));
-        const b = Math.max(1, Number(m[3]));
-        from = Math.min(a, b);
-        to = Math.max(a, b);
+        from = Math.max(0, Number(m[2]));
+        to = Math.max(from, Number(m[3]));
       } else {
         m = line.match(/^(.*?)\s*[-–:,]?\s*(\d+)\s*[-–~]\s*(\d+)\s*(?:tập|tap|vol)?$/i);
         if (m && m[1].trim().length >= 2) {
           title = m[1].trim();
-          const a = Math.max(1, Number(m[2]));
-          const b = Math.max(1, Number(m[3]));
-          from = Math.min(a, b);
-          to = Math.max(a, b);
+          from = Math.max(0, Number(m[2]));
+          to = Math.max(from, Number(m[3]));
         } else {
           m = line.match(/^(.*?)\s*[-–:,(\s]+(\d+)\s*(?:tập|tap|quyển|quyen)\)?$/i);
           if (m && m[1].trim().length >= 2) {
@@ -1035,7 +963,7 @@ function parseBatchSeriesLines(rawText, defaults) {
     }
 
     if (!title) continue;
-    const volCount = from && to && to >= from ? Math.min(150, to - from + 1) : 0;
+    const volCount = Number.isFinite(from) && Number.isFinite(to) && to >= from ? Math.min(150, to - from + 1) : 0;
     const paidPerVol = Math.round(coverPrice * (1 - discount / 100));
     parsed.push({
       title,
@@ -1058,8 +986,7 @@ async function openSeriesForm(existingId = null, initialMode = "single") {
     await ensureImgKeysLoaded([s.cover]);
     if (!isModalOpenTokenCurrent(modalTok)) return;
   }
-  let currentCoverRef = s?.cover || "";
-  let currentCover = resolveImg(currentCoverRef);
+  let currentCover = resolveImg(s?.cover || "");
   let currentCoverPosY = getCoverPosY(s);
   const last = { ...DEFAULT_STATE.lastEntry, ...(state.lastEntry || {}) };
   const defCat = s
@@ -1101,11 +1028,11 @@ async function openSeriesForm(existingId = null, initialMode = "single") {
            <div class="form-row-2">
              <div class="field">
                <label>Từ tập</label>
-               <input name="quickFrom" id="quickFromIn" type="number" min="1" value="1" />
+               <input name="quickFrom" id="quickFromIn" type="number" min="0" value="1" />
              </div>
              <div class="field">
                <label>Đến tập</label>
-               <input name="quickTo" id="quickToIn" type="number" min="1" value="1" />
+               <input name="quickTo" id="quickToIn" type="number" min="0" value="1" />
              </div>
            </div>
            <div class="form-row-2">
@@ -1335,7 +1262,7 @@ async function openSeriesForm(existingId = null, initialMode = "single") {
     if (sDistCustomIn) sDistCustomIn.addEventListener("input", syncSpineSwitchLabels);
     if (spModeSwitch && spModeIn) {
       spModeSwitch.addEventListener("click", (e) => {
-        const btn = e.target.closest("button[data-spmode]");
+        const btn = e.target && e.target.closest ? e.target.closest("button[data-spmode]") : null;
         if (!btn) return;
         const mode = btn.dataset.spmode === "dist" ? "dist" : "pub";
         spModeIn.value = mode;
@@ -1354,7 +1281,7 @@ async function openSeriesForm(existingId = null, initialMode = "single") {
     const modeSwitch = body.querySelector("#addSeriesModeSwitch");
     if (modeSwitch) {
       modeSwitch.addEventListener("click", (e) => {
-        const btn = e.target.closest("button[data-smode]");
+        const btn = e.target && e.target.closest ? e.target.closest("button[data-smode]") : null;
         if (!btn) return;
         const isBatch = btn.dataset.smode === "batch";
         modeSwitch.querySelectorAll("button").forEach((b) => b.classList.toggle("active", b === btn));
@@ -1410,9 +1337,8 @@ async function openSeriesForm(existingId = null, initialMode = "single") {
       posPreview.addEventListener("pointercancel", endDrag);
     }
 
-    const setPreview = (refOrUrl) => {
-      currentCoverRef = refOrUrl || "";
-      currentCover = resolveImg(currentCoverRef);
+    const setPreview = (url) => {
+      currentCover = url || "";
       previewBox.innerHTML = currentCover
         ? `<img src="${esc(currentCover)}" alt="" referrerpolicy="no-referrer" />`
         : "Bìa chữ";
@@ -1430,7 +1356,7 @@ async function openSeriesForm(existingId = null, initialMode = "single") {
       else closeModal();
     });
     clearBtn.addEventListener("click", () => {
-      if (currentCoverRef) clearedCoverBackup = currentCoverRef;
+      if (currentCover) clearedCoverBackup = currentCover;
       setPreview("");
       SFX.del();
       if (undoCoverBtn && clearedCoverBackup) undoCoverBtn.style.display = "";
@@ -1477,15 +1403,17 @@ async function openSeriesForm(existingId = null, initialMode = "single") {
       if (!qEnable || !qFields) return;
       qFields.style.display = qEnable.checked ? "grid" : "none";
       if (!qEnable.checked) return;
-      const f = Math.round(Number(qFromIn.value) || 0);
-      const t = Math.round(Number(qToIn.value) || 0);
+      const rawF = String(qFromIn.value ?? "").trim();
+      const rawT = String(qToIn.value ?? "").trim();
+      const f = rawF === "" ? NaN : Math.round(Number(rawF));
+      const t = rawT === "" ? NaN : Math.round(Number(rawT));
       const cp = Math.max(0, Number(qPriceIn.value) || 0);
       const d = Math.min(100, Math.max(0, Number(qDiscIn.value) || 0));
       qCkRow.querySelectorAll(".ck-btn").forEach((b) => {
         b.classList.toggle("active", Number(b.dataset.sck) === d);
       });
-      const count = t - f + 1;
-      if (count < 1) {
+      const count = Number.isFinite(f) && Number.isFinite(t) ? t - f + 1 : 0;
+      if (!Number.isFinite(f) || !Number.isFinite(t) || f < 0 || count < 1) {
         qSummary.textContent = "Đến tập phải >= Từ tập.";
         return;
       }
@@ -1533,7 +1461,7 @@ async function openSeriesForm(existingId = null, initialMode = "single") {
         s.status = fd.get("status");
         s.totalVolumes = Math.max(0, Math.round(Number(fd.get("totalVolumes")) || 0));
         s.note = fd.get("note").trim();
-        s.cover = currentCoverRef;
+        s.cover = currentCover;
         s.coverPosY = currentCoverPosY;
         saveState();
         renderBooks();
@@ -1550,7 +1478,7 @@ async function openSeriesForm(existingId = null, initialMode = "single") {
       if (qEnable && qEnable.checked) {
         quickF = Math.round(Number(qFromIn.value));
         quickT = Math.round(Number(qToIn.value));
-        if (!Number.isFinite(quickF) || !Number.isFinite(quickT) || quickF < 1 || quickT < quickF) {
+        if (!Number.isFinite(quickF) || !Number.isFinite(quickT) || quickF < 0 || quickT < quickF) {
           SFX.error();
           showToast("Đến tập phải lớn hơn hoặc bằng Từ tập.");
           qToIn?.focus();
@@ -1578,7 +1506,7 @@ async function openSeriesForm(existingId = null, initialMode = "single") {
         totalVolumes: Math.max(0, Math.round(Number(fd.get("totalVolumes")) || 0)),
         aliases: "",
         note: fd.get("note").trim(),
-        cover: currentCoverRef,
+        cover: currentCover,
         coverPosY: currentCoverPosY,
         sections: [],
         createdAt: chosenQuickDate,
@@ -1684,8 +1612,8 @@ async function openSeriesForm(existingId = null, initialMode = "single") {
           publisher: bPubVal,
           category: bCatVal,
           sectionName: (bSec.value || "Bản thường").trim(),
-          defaultFrom: dv >= 1 ? 1 : 0,
-          defaultTo: dv >= 1 ? dv : 0,
+          defaultFrom: dv >= 1 ? 1 : null,
+          defaultTo: dv >= 1 ? dv : null,
           coverPrice: Math.max(0, Number(bDefPrice.value) || 0),
           discount: Math.min(100, Math.max(0, Number(bDefCk.value) || 0)),
         };
@@ -1745,17 +1673,14 @@ async function openSeriesForm(existingId = null, initialMode = "single") {
           const newS = {
             id: uid(),
             title: it.title,
-            author: "",
             publisher: it.publisher,
             distributor: batchDistributor,
             spineLabelMode: "pub",
             category: defs.category,
             status: "Đang theo",
-            totalVolumes: 0,
             aliases: "",
             note: "",
             cover: "",
-            coverPosY: 25,
             sections: [],
             createdAt: chosenBatchDate,
           };
@@ -2145,8 +2070,7 @@ async function openSectionForm(seriesId, sectionId = null) {
     if (!isModalOpenTokenCurrent(modalTok)) return;
   }
   const presets = ["Bản thường", "Truyện tranh", "Light Novel", "Boxset", "Limited", "Tái bản", "Bìa cứng", "Artbook"];
-  let currentSecImgRef = sec?.image || "";
-  let currentSecImg = resolveImg(currentSecImgRef);
+  let currentSecImg = resolveImg(sec?.image || "");
 
   const html = `
     <form id="sectionForm" class="form-grid">
@@ -2193,9 +2117,8 @@ async function openSectionForm(seriesId, sectionId = null) {
     const previewEl = body.querySelector("#secImgPreview");
     const clearBtn = body.querySelector("#clearSecImgBtn");
 
-    const setSecPreview = (refOrUrl) => {
-      currentSecImgRef = refOrUrl || "";
-      currentSecImg = resolveImg(currentSecImgRef);
+    const setSecPreview = (url) => {
+      currentSecImg = url || "";
       previewEl.innerHTML = currentSecImg ? `<img src="${esc(currentSecImg)}" alt="" />` : "Chưa có";
       previewEl.style.cursor = currentSecImg ? "zoom-in" : "default";
       clearBtn.style.display = currentSecImg ? "" : "none";
@@ -2210,7 +2133,7 @@ async function openSectionForm(seriesId, sectionId = null) {
     let clearedSecImgBackup = "";
 
     clearBtn.addEventListener("click", () => {
-      if (currentSecImgRef) clearedSecImgBackup = currentSecImgRef;
+      if (currentSecImg) clearedSecImgBackup = currentSecImg;
       setSecPreview("");
       SFX.del();
       if (undoSecImgBtn && clearedSecImgBackup) undoSecImgBtn.style.display = "";
@@ -2245,8 +2168,7 @@ async function openSectionForm(seriesId, sectionId = null) {
         nameInput.focus();
       });
     });
-    body.querySelector("#backFromSecFormBtn").addEventListener("click", async () => {
-      if (!(await checkModalDiscardConfirmed())) return;
+    body.querySelector("#backFromSecFormBtn").addEventListener("click", () => {
       if (sec) openSectionDetail(seriesId, sec.id);
       else openSeriesDetail(seriesId);
     });
@@ -2259,18 +2181,18 @@ async function openSectionForm(seriesId, sectionId = null) {
       if (sec) {
         pushUndo(`sửa mục "${sec.name}"`);
         sec.name = name;
-        sec.image = currentSecImgRef;
+        sec.image = currentSecImg;
         sec.note = fd.get("note").trim();
         saveState();
         renderBooks();
         renderNews();
         openSectionDetail(seriesId, sec.id);
-        showToast("Đã cập nhật mục.", { undoable: true });
+        showToast("Đã cập nhật mục.");
       } else {
         const newSec = {
           id: uid(),
           name,
-          image: currentSecImgRef,
+          image: currentSecImg,
           note: fd.get("note").trim(),
           volumes: [],
         };

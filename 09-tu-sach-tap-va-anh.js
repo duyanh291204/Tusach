@@ -233,7 +233,7 @@ function openBatchPriceModal(seriesId, sectionId = null) {
     };
 
     scopeSw.addEventListener("click", (e) => {
-      const btn = e.target.closest("button[data-bps]");
+      const btn = e.target && e.target.closest ? e.target.closest("button[data-bps]") : null;
       if (!btn || btn.dataset.bps === scope) return;
       scope = btn.dataset.bps;
       scopeSw.querySelectorAll("button").forEach((b) => b.classList.toggle("active", b === btn));
@@ -243,7 +243,7 @@ function openBatchPriceModal(seriesId, sectionId = null) {
 
     if (pickGrid) {
       pickGrid.addEventListener("click", (e) => {
-        const pill = e.target.closest("[data-bp-vid]");
+        const pill = e.target && e.target.closest ? e.target.closest("[data-bp-vid]") : null;
         if (!pill) return;
         const vid = pill.dataset.bpVid;
         if (pickedIds.has(vid)) { pickedIds.delete(vid); pill.classList.remove("selected"); }
@@ -275,12 +275,6 @@ function openBatchPriceModal(seriesId, sectionId = null) {
         else if (m === "ckOnly") discOnlyIn.value = pct;
         else {
           const tc = Math.max(0, Number(totalCoverIn.value) || 0);
-          if (tc <= 0) {
-            SFX.error();
-            showToast("Hãy nhập Tổng giá bìa trước khi chọn % chiết khấu.");
-            totalCoverIn.focus();
-            return;
-          }
           totalPaidIn.value = Math.round(tc * (1 - pct / 100));
         }
         SFX.filter();
@@ -538,16 +532,13 @@ function openBatchDateModal(seriesId, sectionId = null) {
       if (pickCountLbl) pickCountLbl.textContent = `Đã chọn ${pickedIds.size}/${entries.length} tập`;
       const tgts = getBatchTargets();
       const dVal = dateIn.value || todayISO();
-      const isLeg = Boolean(keepLegacyChk && keepLegacyChk.checked);
       summaryEl.textContent = tgts.length
-        ? isLeg
-          ? `Cập nhật ngày ${fmtDateVNShort(dVal)} cho ${tgts.length} tập · Đánh dấu 'Mua từ trước' (không tính vào Kỷ niệm & hạn mức tháng).`
-          : `Cập nhật ngày ${fmtDateVNShort(dVal)} cho ${tgts.length} tập · Tự đồng bộ vào Kỷ niệm.`
+        ? `Cập nhật ngày ${fmtDateVNShort(dVal)} cho ${tgts.length} tập · Tự đồng bộ vào Kỷ niệm.`
         : "Chưa có tập nào khớp phạm vi đang chọn.";
     };
 
     modeSwitch.addEventListener("click", (e) => {
-      const btn = e.target.closest("button[data-bdm]");
+      const btn = e.target && e.target.closest ? e.target.closest("button[data-bdm]") : null;
       if (!btn || btn.dataset.bdm === tabMode) return;
       tabMode = btn.dataset.bdm;
       modeSwitch.querySelectorAll("button").forEach((b) => b.classList.toggle("active", b === btn));
@@ -557,7 +548,7 @@ function openBatchDateModal(seriesId, sectionId = null) {
     });
 
     scopeSwitch.addEventListener("click", (e) => {
-      const btn = e.target.closest("button[data-bds]");
+      const btn = e.target && e.target.closest ? e.target.closest("button[data-bds]") : null;
       if (!btn || btn.dataset.bds === batchScope) return;
       batchScope = btn.dataset.bds;
       scopeSwitch.querySelectorAll("button").forEach((b) => b.classList.toggle("active", b === btn));
@@ -566,7 +557,6 @@ function openBatchDateModal(seriesId, sectionId = null) {
     });
 
     [fromIn, toIn, dateIn].forEach((el) => el.addEventListener("input", refreshSummary));
-    if (keepLegacyChk) keepLegacyChk.addEventListener("change", refreshSummary);
 
     body.querySelectorAll("#bdDatePresets [data-dshift]").forEach((btn) => {
       btn.addEventListener("click", () => {
@@ -578,7 +568,7 @@ function openBatchDateModal(seriesId, sectionId = null) {
 
     if (pickGrid) {
       pickGrid.addEventListener("click", (e) => {
-        const pill = e.target.closest("[data-pick-vid]");
+        const pill = e.target && e.target.closest ? e.target.closest("[data-pick-vid]") : null;
         if (!pill) return;
         const vid = pill.dataset.pickVid;
         if (pickedIds.has(vid)) {
@@ -634,7 +624,7 @@ function openBatchDateModal(seriesId, sectionId = null) {
       SFX.success();
       spawnCelebration(undefined, undefined, 14);
       goBack();
-      showToast(keepLegacy ? `Đã cập nhật ngày ${fmtDateVNShort(chosenDate)} cho ${targets.length} tập (Mua từ trước).` : `Đã cập nhật ngày ${fmtDateVNShort(chosenDate)} cho ${targets.length} tập & đồng bộ Kỷ niệm!`, { undoable: true });
+      showToast(`Đã cập nhật ngày ${fmtDateVNShort(chosenDate)} cho ${targets.length} tập & đồng bộ Kỷ niệm!`, { undoable: true });
     });
 
     eachForm.addEventListener("submit", (e) => {
@@ -687,8 +677,7 @@ async function openVolumeForm(seriesId, sectionId, volId = null, prefillVolNum =
   const groupSiblings = v?.groupId
     ? (sec.volumes || []).filter((x) => x.groupId === v.groupId)
     : [];
-  let currentImgRef = v?.image || "";
-  let currentImg = resolveImg(currentImgRef);
+  let currentImg = resolveImg(v?.image || "");
   const defaultNum = v ? v.number : prefillVolNum ?? maxNum + 1;
 
   const html = `
@@ -836,9 +825,8 @@ async function openVolumeForm(seriesId, sectionId, volId = null, prefillVolNum =
     });
     refreshCkInfo();
 
-    const setVolPreview = (refOrUrl) => {
-      currentImgRef = refOrUrl || "";
-      currentImg = resolveImg(currentImgRef);
+    const setVolPreview = (url) => {
+      currentImg = url || "";
       previewEl.innerHTML = currentImg ? `<img src="${esc(currentImg)}" alt="" />` : "Chưa có";
       previewEl.style.cursor = currentImg ? "zoom-in" : "default";
       clearBtn.style.display = currentImg ? "" : "none";
@@ -860,7 +848,7 @@ async function openVolumeForm(seriesId, sectionId, volId = null, prefillVolNum =
     }
 
     clearBtn.addEventListener("click", () => {
-      if (currentImgRef) clearedVolImgBackup = currentImgRef;
+      if (currentImg) clearedVolImgBackup = currentImg;
       setVolPreview("");
       SFX.del();
       if (undoVolImgBtn && clearedVolImgBackup) undoVolImgBtn.style.display = "";
@@ -889,10 +877,7 @@ async function openVolumeForm(seriesId, sectionId, volId = null, prefillVolNum =
       }
     });
 
-    body.querySelector("#backSecBtn").addEventListener("click", async () => {
-      if (!(await checkModalDiscardConfirmed())) return;
-      openSectionDetail(seriesId, sectionId);
-    });
+    body.querySelector("#backSecBtn").addEventListener("click", () => openSectionDetail(seriesId, sectionId));
 
     const delBtn = body.querySelector("#delVolBtn");
     if (delBtn) {
@@ -932,9 +917,15 @@ async function openVolumeForm(seriesId, sectionId, volId = null, prefillVolNum =
       const chosenDate = fd.get("date") || todayISO();
       const baselineDate = v ? (v.date || "") : todayISO();
       const isLegacyVal = Boolean(volLegacyChk && volLegacyChk.checked);
+      const parsedVolNum = Number(fd.get("number"));
+      if (!Number.isFinite(parsedVolNum) || parsedVolNum < 0) {
+        SFX.error();
+        showToast("Số tập không hợp lệ.");
+        return;
+      }
       const rec = {
         id: v?.id || uid(),
-        number: Number(fd.get("number")),
+        number: parsedVolNum,
         title: (fd.get("volTitle") || "").trim(),
         coverPrice: Math.max(0, Number(fd.get("coverPrice")) || 0),
         paidPrice: Math.max(0, Number(fd.get("paidPrice")) || 0),
@@ -942,7 +933,7 @@ async function openVolumeForm(seriesId, sectionId, volId = null, prefillVolNum =
         dateCustom: !isLegacyVal && Boolean(volDateTouched || v?.dateCustom || (chosenDate !== baselineDate)),
         memoryTag: (fd.get("memoryTag") || "").trim(),
         isLegacy: isLegacyVal,
-        image: currentImgRef,
+        image: currentImg,
         note: (fd.get("note") || "").trim(),
         groupId: v?.groupId || "",
         groupLabel: v?.groupLabel || "",
@@ -970,7 +961,7 @@ async function openVolumeForm(seriesId, sectionId, volId = null, prefillVolNum =
         openVolumeForm(seriesId, sectionId, null, nextN);
       } else {
         openSectionDetail(seriesId, sectionId);
-        showToast(v ? "Đã lưu tập." : `Đã thêm tập ${rec.number}.`, { undoable: true });
+        showToast(v ? "Đã lưu tập." : `Đã thêm tập ${rec.number}.`);
       }
     };
 
@@ -999,11 +990,11 @@ function openBulkVolumeForm(seriesId, sectionId) {
       <div class="form-row-2">
         <div class="field">
           <label>Từ tập *</label>
-          <input name="from" type="number" min="1" required value="${maxNum + 1}" />
+          <input name="from" type="number" min="0" required value="${maxNum + 1}" />
         </div>
         <div class="field">
           <label>Đến tập *</label>
-          <input name="to" type="number" min="1" required value="${maxNum + (looksLikeBox ? 5 : 10)}" />
+          <input name="to" type="number" min="0" required value="${maxNum + (looksLikeBox ? 5 : 10)}" />
         </div>
       </div>
 
@@ -1109,9 +1100,11 @@ function openBulkVolumeForm(seriesId, sectionId) {
       const isTotal = modeSel.value === "total";
       totalWrap.style.display = isTotal ? "grid" : "none";
       unitWrap.style.display = isTotal ? "none" : "grid";
-      const f = Math.round(Number(form.from.value) || 0);
-      const t = Math.round(Number(form.to.value) || 0);
-      const count = t - f + 1;
+      const rawF = String(form.from.value ?? "").trim();
+      const rawT = String(form.to.value ?? "").trim();
+      const f = rawF === "" ? NaN : Math.round(Number(rawF));
+      const t = rawT === "" ? NaN : Math.round(Number(rawT));
+      const count = Number.isFinite(f) && Number.isFinite(t) ? t - f + 1 : 0;
 
       // Highlight matching CK chip
       bulkCkRow.querySelectorAll(".ck-btn").forEach((b) => {
@@ -1125,8 +1118,8 @@ function openBulkVolumeForm(seriesId, sectionId) {
         }
       });
 
-      if (count < 1) {
-        preview.textContent = "Đến tập phải lớn hơn hoặc bằng Từ tập.";
+      if (!Number.isFinite(f) || !Number.isFinite(t) || f < 0 || count < 1) {
+        preview.textContent = "Đến tập phải lớn hơn hoặc bằng Từ tập (và >= 0).";
         return;
       }
       if (isTotal) {
@@ -1148,12 +1141,6 @@ function openBulkVolumeForm(seriesId, sectionId) {
         const pct = Number(btn.dataset.bck);
         if (modeSel.value === "total") {
           const tc = Math.max(0, Number(form.totalCover.value) || 0);
-          if (tc <= 0) {
-            SFX.error();
-            showToast("Hãy nhập Tổng giá bìa trước khi chọn % chiết khấu.");
-            form.totalCover.focus();
-            return;
-          }
           form.totalPaid.value = Math.round(tc * (1 - pct / 100));
         } else {
           form.discount.value = pct;
@@ -1204,10 +1191,7 @@ function openBulkVolumeForm(seriesId, sectionId) {
       }
     });
 
-    body.querySelector("#backBulkBtn").addEventListener("click", async () => {
-      if (!(await checkModalDiscardConfirmed())) return;
-      openSectionDetail(seriesId, sectionId);
-    });
+    body.querySelector("#backBulkBtn").addEventListener("click", () => openSectionDetail(seriesId, sectionId));
     const undoBulkBtn = body.querySelector("#undoBulkActionBtn");
     if (undoBulkBtn) {
       undoBulkBtn.addEventListener("click", () => {
@@ -1225,7 +1209,7 @@ function openBulkVolumeForm(seriesId, sectionId) {
       e.preventDefault();
       const f = Math.round(Number(form.from.value));
       const t = Math.round(Number(form.to.value));
-      if (!Number.isFinite(f) || !Number.isFinite(t) || t < f || t - f > 150) {
+      if (!Number.isFinite(f) || !Number.isFinite(t) || f < 0 || t < f || t - f > 150) {
         showToast("Khoảng tập không hợp lệ (tối đa 150 tập/lần).");
         return;
       }
@@ -1304,7 +1288,7 @@ function openBatchAttachImagesModal(seriesId, sectionId) {
       <div id="baiFromWrap" class="form-grid" style="${noImgVols.length ? "display:none;" : ""} gap:8px;">
         <div class="field">
           <label>Bắt đầu từ tập số</label>
-          <input id="baiStartNumIn" type="number" min="1" value="${esc(firstNum)}" />
+          <input id="baiStartNumIn" type="number" min="0" value="${esc(firstNum)}" />
         </div>
       </div>
 
@@ -1377,7 +1361,8 @@ function openBatchAttachImagesModal(seriesId, sectionId) {
             }
           }
         } else {
-          const startN = Math.max(1, Math.round(Number(startNumIn.value) || 1));
+          const rawStartN = Number(startNumIn.value);
+      const startN = Number.isFinite(rawStartN) ? Math.max(0, Math.round(rawStartN)) : 1;
           const byNum = new Map();
           sortedVols.forEach((v) => byNum.set(Number(v.number), v));
           for (let i = 0; i < pickedItems.length; i++) {
@@ -1602,16 +1587,9 @@ function openBatchAttachImagesModal(seriesId, sectionId) {
           showToast("Đã đặt lại dùng ảnh gốc cho toàn bộ.");
           return;
         }
-        const baiBackBtn = body.querySelector("#baiBackBtn");
-        const setBusyControls = (busy) => {
-          applyBtn.disabled = busy;
-          batchCropBtn.disabled = busy;
-          revBtn.disabled = busy;
-          clearBtn.disabled = busy;
-          if (baiBackBtn) baiBackBtn.disabled = busy;
-        };
         isBusy = true;
-        setBusyControls(true);
+        applyBtn.disabled = true;
+        batchCropBtn.disabled = true;
         pickedItems[0].croppedDataUrl = res.dataUrl;
         for (let i = 1; i < pickedItems.length; i++) {
           if (isClosed) break;
@@ -1625,14 +1603,13 @@ function openBatchAttachImagesModal(seriesId, sectionId) {
           revokeAllUrls();
           return;
         }
-        setBusyControls(false);
+        batchCropBtn.disabled = false;
         SFX.success();
         renderPreview();
         showToast(`Đã cắt đồng loạt xong ${pickedItems.length} ảnh!`);
       });
 
       revBtn.addEventListener("click", () => {
-        if (isBusy) return;
         pickedItems.reverse();
         SFX.filter();
         renderPreview();
@@ -1643,18 +1620,13 @@ function openBatchAttachImagesModal(seriesId, sectionId) {
       );
 
       clearBtn.addEventListener("click", async () => {
-        if (isBusy) return;
         if (pickedItems.length && !(await appConfirm(`Xoá hết ${pickedItems.length} ảnh khỏi danh sách?`, { danger: true }))) return;
-        if (isBusy) return;
         revokeAllUrls();
         renderPreview();
       });
 
-      const baiBackBtnEl = body.querySelector("#baiBackBtn");
-      baiBackBtnEl.addEventListener("click", async () => {
-        if (isBusy) return;
+      body.querySelector("#baiBackBtn").addEventListener("click", async () => {
         if (pickedItems.length && !(await appConfirm(`Quay lại sẽ bỏ ${pickedItems.length} ảnh vừa chọn. Tiếp tục?`, { title: "Bỏ ảnh đã chọn?", danger: true }))) return;
-        if (isBusy) return;
         openSectionDetail(seriesId, sectionId);
       });
 
@@ -1669,41 +1641,9 @@ function openBatchAttachImagesModal(seriesId, sectionId) {
         }
         isBusy = true;
         applyBtn.disabled = true;
-        batchCropBtn.disabled = true;
-        revBtn.disabled = true;
-        clearBtn.disabled = true;
-        baiBackBtnEl.disabled = true;
         const workItems = pickedItems.slice(0, count);
-        const prepared = [];
+        pushUndo(`gắn ${count} ảnh vào "${sec.name}"`);
 
-        for (let i = 0; i < count; i++) {
-          if (isClosed) break;
-          if (applyBtn.isConnected) applyBtn.textContent = `Đang nạp ${i + 1}/${count}...`;
-          try {
-            const item = workItems[i];
-            const dataUrl = item.croppedDataUrl || (await compressImageFile(item.file, 760, 1140, 0.85));
-            if (isClosed) break;
-            if (dataUrl) prepared.push({ tgt: plan[i], dataUrl });
-          } catch {}
-        }
-
-        isBusy = false;
-        if (isClosed) {
-          revokeAllUrls();
-          return;
-        }
-        if (!prepared.length) {
-          batchCropBtn.disabled = false;
-          revBtn.disabled = false;
-          clearBtn.disabled = false;
-          baiBackBtnEl.disabled = false;
-          renderPreview();
-          SFX.error();
-          showToast("Không nạp được ảnh nào, hãy thử chọn ảnh khác.");
-          return;
-        }
-
-        pushUndo(`gắn ${prepared.length} ảnh vào "${sec.name}"`);
         const lastVol = sortedVols[sortedVols.length - 1];
         const last = { ...DEFAULT_STATE.lastEntry, ...(state.lastEntry || {}) };
         const defCp = lastVol ? Number(lastVol.coverPrice) || 0 : Number(last.coverPrice) || 35000;
@@ -1712,37 +1652,53 @@ function openBatchAttachImagesModal(seriesId, sectionId) {
           : Math.round(defCp * (1 - (Number(last.discount) || 0) / 100));
 
         sec.volumes = sec.volumes || [];
-        prepared.forEach(({ tgt, dataUrl }) => {
-          if (tgt.existingVol) {
-            tgt.existingVol.image = dataUrl;
-          } else {
-            sec.volumes.push({
-              id: uid(),
-              number: tgt.number,
-              title: "",
-              coverPrice: defCp,
-              paidPrice: defPp,
-              date: todayISO(),
-              dateCustom: false,
-              memoryTag: "",
-              isLegacy: false,
-              image: dataUrl,
-              note: "",
-              groupId: "",
-              groupLabel: "",
-            });
-          }
-          if (!s.cover) s.cover = dataUrl;
-        });
+        let okCount = 0;
 
-        saveState();
-        renderBooks();
-        renderNews();
-        renderSpending();
+        for (let i = 0; i < count; i++) {
+          if (isClosed) break;
+          if (applyBtn.isConnected) applyBtn.textContent = `Đang nạp ${i + 1}/${count}...`;
+          try {
+            const item = workItems[i];
+            const dataUrl = item.croppedDataUrl || (await compressImageFile(item.file, 760, 1140, 0.85));
+            if (isClosed) break;
+            const tgt = plan[i];
+            if (tgt.existingVol) {
+              tgt.existingVol.image = dataUrl;
+            } else {
+              sec.volumes.push({
+                id: uid(),
+                number: tgt.number,
+                title: "",
+                coverPrice: defCp,
+                paidPrice: defPp,
+                date: todayISO(),
+                isLegacy: false,
+                image: dataUrl,
+                note: "",
+                groupId: "",
+                groupLabel: "",
+              });
+            }
+            if (!s.cover && i === 0) s.cover = dataUrl;
+            okCount++;
+          } catch {}
+        }
+
+        isBusy = false;
+        if (okCount > 0) {
+          saveState();
+          renderBooks();
+          renderNews();
+          renderSpending();
+        }
+        if (isClosed) {
+          revokeAllUrls();
+          return;
+        }
         openSectionDetail(seriesId, sectionId);
         SFX.success();
         spawnCelebration(undefined, undefined, 18);
-        showToast(`Đã gắn ${prepared.length} ảnh (nét căng · siêu nhẹ) vào "${sec.name}"!`, { undoable: true });
+        showToast(`Đã gắn ${okCount} ảnh (nét căng · siêu nhẹ) vào "${sec.name}"!`, { undoable: true });
       });
 
       renderPreview();
@@ -1829,17 +1785,12 @@ function collectBookstoreCheckItems() {
       if (Number.isFinite(n) && (maxVol === null || n > maxVol)) maxVol = n;
     }
 
-    // Gom toàn bộ tập thiếu trên các mục bản thường (loại số tập đã sở hữu ở mục bản thường khác)
-    const ownedNormalSet = new Set();
+    // Gom toàn bộ tập thiếu trên các mục bản thường
     const missSet = new Set();
     normalSecs.forEach((sec) => {
-      (sec.volumes || []).forEach((v) => {
-        const n = Number(v.number);
-        if (Number.isInteger(n) && n >= 1) ownedNormalSet.add(n);
-      });
       findMissingVolumes(sec.volumes || []).forEach((n) => missSet.add(n));
     });
-    const missing = [...missSet].filter((n) => !ownedNormalSet.has(n)).sort((a, b) => a - b);
+    const missing = [...missSet].sort((a, b) => a - b);
 
     const isFull = isSeriesFull(s);
     const isOngoing = (s.status || "Đang theo") === "Đang theo" && !isFull;
@@ -1902,11 +1853,7 @@ function openBookstoreCheckModal(initialTab = "ongoing") {
       const pubCounts = new Map();
       base.forEach((it) => {
         const p = findCanonicalPublisher(it.series.publisher);
-        const d = it.series.distributor ? findCanonicalPublisher(it.series.distributor) : "";
         pubCounts.set(p, (pubCounts.get(p) || 0) + 1);
-        if (d && d !== p && d !== "Khác") {
-          pubCounts.set(d, (pubCounts.get(d) || 0) + 1);
-        }
       });
       const pubs = [...pubCounts.entries()].sort((a, b) => b[1] - a[1] || VI_COLLATOR.compare(a[0], b[0]));
       if (activePub !== "Tất cả" && !pubCounts.has(activePub)) activePub = "Tất cả";
@@ -1930,11 +1877,7 @@ function openBookstoreCheckModal(initialTab = "ongoing") {
       const q = normVN(searchQ);
       const qComp = q.replace(/\s+/g, "");
       const filtered = base.filter((it) => {
-        if (activePub !== "Tất cả") {
-          const pubHit = findCanonicalPublisher(it.series.publisher) === activePub;
-          const distHit = activePub !== "Khác" && Boolean(it.series.distributor) && findCanonicalPublisher(it.series.distributor) === activePub;
-          if (!pubHit && !distHit) return false;
-        }
+        if (activePub !== "Tất cả" && findCanonicalPublisher(it.series.publisher) !== activePub) return false;
         if (q) {
           const hayComp = it.searchHay.replace(/\s+/g, "");
           if (!it.searchHay.includes(q) && !(qComp.length >= 2 && hayComp.includes(qComp))) return false;
@@ -1966,13 +1909,10 @@ function openBookstoreCheckModal(initialTab = "ongoing") {
         return;
       }
 
-      const pendingCoverRefs = [];
       listEl.innerHTML = filtered
         .map((it) => {
           const s = it.series;
-          const covSrc = typeof resolveImgThumb === "function" ? resolveImgThumb(s.cover) : resolveImg(s.cover);
-          const hasUnloadedCover = !covSrc && typeof s.cover === "string" && s.cover.startsWith("img:");
-          if (hasUnloadedCover) pendingCoverRefs.push(s.cover);
+          const covSrc = resolveImg(s.cover);
           const missTxt = it.missing.length
             ? it.missing.length <= 6
               ? it.missing.join(", ")
@@ -1984,13 +1924,12 @@ function openBookstoreCheckModal(initialTab = "ongoing") {
             ? `<div class="bs-ok-line mono">Đủ mạch đến T.${esc(it.maxVol)} ✓</div>`
             : `<div class="small-muted" style="font-size:11px;">Chưa có tập nào</div>`;
           const maxLabel = it.maxVol !== null ? `T.${it.maxVol}` : "0 tập";
-          const targetVol = activeTab === "missing" && it.missing.length ? it.missing[0] : it.nextVol;
           const pubLine = `${s.publisher || "Khác"}${s.distributor ? ` · ${s.distributor}` : ""} · ${it.totalOwned} tập${
             Number(s.totalVolumes) > 1 ? `/${Math.round(Number(s.totalVolumes))}` : ""
           }`;
           return `
             <div class="bs-row" data-bs-open="${esc(s.id)}">
-              <div class="bs-cover" ${hasUnloadedCover ? `data-bs-cov-ref="${esc(s.cover)}"` : ""} style="${covSrc ? "" : `border-left:3px solid ${pubColorVar(s.publisher)}`}">
+              <div class="bs-cover" style="${covSrc ? "" : `border-left:3px solid ${pubColorVar(s.publisher)}`}">
                 ${
                   covSrc
                     ? `<img src="${esc(covSrc)}" alt="" loading="lazy" decoding="async" />`
@@ -2004,30 +1943,15 @@ function openBookstoreCheckModal(initialTab = "ongoing") {
               </div>
               <div class="bs-right">
                 <div class="bs-latest mono" title="Tập mới nhất đang có">${esc(maxLabel)}</div>
-                <button type="button" class="btn btn-sm btn-primary bs-quick-btn mono" data-bs-add="${esc(s.id)}::${esc(it.primarySec ? it.primarySec.id : "")}::${esc(targetVol)}" title="Thêm nhanh Tập ${esc(targetVol)}">+ T.${esc(targetVol)}</button>
+                <button type="button" class="btn btn-sm btn-primary bs-quick-btn mono" data-bs-add="${esc(s.id)}::${esc(it.primarySec ? it.primarySec.id : "")}::${esc(it.nextVol)}" title="Thêm nhanh Tập ${esc(it.nextVol)}">+ T.${esc(it.nextVol)}</button>
               </div>
             </div>`;
         })
         .join("");
-
-      if (pendingCoverRefs.length && typeof ensureImgKeysLoaded === "function") {
-        ensureImgKeysLoaded(pendingCoverRefs).then(() => {
-          if (!listEl.isConnected) return;
-          listEl.querySelectorAll(".bs-cover[data-bs-cov-ref]").forEach((box) => {
-            const ref = box.dataset.bsCovRef;
-            const src = typeof resolveImgThumb === "function" ? resolveImgThumb(ref) : resolveImg(ref);
-            if (src) {
-              box.removeAttribute("data-bs-cov-ref");
-              box.style.borderLeft = "";
-              box.innerHTML = `<img src="${esc(src)}" alt="" loading="lazy" decoding="async" />`;
-            }
-          });
-        });
-      }
     };
 
     tabSw.addEventListener("click", (e) => {
-      const btn = e.target.closest("button[data-bstab]");
+      const btn = e.target && e.target.closest ? e.target.closest("button[data-bstab]") : null;
       if (!btn || btn.dataset.bstab === activeTab) return;
       activeTab = btn.dataset.bstab;
       tabSw.querySelectorAll("button").forEach((b) => b.classList.toggle("active", b === btn));
@@ -2037,7 +1961,7 @@ function openBookstoreCheckModal(initialTab = "ongoing") {
     });
 
     pubRow.addEventListener("click", (e) => {
-      const chip = e.target.closest("button[data-bspub]");
+      const chip = e.target && e.target.closest ? e.target.closest("button[data-bspub]") : null;
       if (!chip) return;
       activePub = chip.dataset.bspub;
       pubRow.querySelectorAll(".chip").forEach((c) => c.classList.toggle("active", c === chip));
@@ -2051,16 +1975,19 @@ function openBookstoreCheckModal(initialTab = "ongoing") {
     });
 
     listEl.addEventListener("click", (e) => {
-      const addBtn = e.target.closest("[data-bs-add]");
+      const addBtn = e.target && e.target.closest ? e.target.closest("[data-bs-add]") : null;
       if (addBtn) {
         e.stopPropagation();
         const [sid, secId, nextStr] = addBtn.dataset.bsAdd.split("::");
         SFX.openBook();
-        if (secId) openVolumeForm(sid, secId, null, Number(nextStr) || 1);
+        if (secId) {
+        const nextN = Number(nextStr);
+        openVolumeForm(sid, secId, null, Number.isFinite(nextN) ? nextN : 1);
+      }
         else openSeriesDetail(sid);
         return;
       }
-      const row = e.target.closest("[data-bs-open]");
+      const row = e.target && e.target.closest ? e.target.closest("[data-bs-open]") : null;
       if (row) {
         SFX.openBook();
         openSeriesDetail(row.dataset.bsOpen);

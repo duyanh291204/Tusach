@@ -5,7 +5,8 @@
    ===================================================================== */
 "use strict";
 
-document.addEventListener("scroll", () => releasePressedEl(true), { passive: true, capture: true });
+document.addEventListener("pointercancel", releasePressedEl, { passive: true });
+document.addEventListener("scroll", releasePressedEl, { passive: true, capture: true });
 // Hiệu ứng & Chuyển động
 function isRichFx() {
   return (state.fxLevel || "rich") !== "minimal" && !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -103,7 +104,7 @@ function getDistinctVolumeCount(s) {
   let unnumbered = 0;
   for (let i = 0; i < vols.length; i++) {
     const n = Number(vols[i].number);
-    if (Number.isFinite(n) && n > 0) nums.add(n);
+    if (Number.isFinite(n) && n >= 0) nums.add(n);
     else unnumbered++;
   }
   return nums.size + unnumbered;
@@ -485,9 +486,21 @@ function applyUiSurface() {
   }
 }
 function applyTheme() {
+  const sf = getUiSurfaceId();
+  const info = getThemeInfo(state.theme, sf);
+  if (state.theme !== info.id) {
+    state.theme = info.id;
+  }
+  document.documentElement.setAttribute("data-theme", info.id);
+  window._cachedTheme = info.id;
   applyUiSurface();
+  syncThemeButtonUI();
+  syncMetaThemeColor();
   if (appReady && state.bookView === "shelf" && typeof renderBooks === "function") {
     renderBooks();
+  }
+  if (appReady && typeof refreshCabinetStaticBg === "function") {
+    refreshCabinetStaticBg();
   }
 }
 // Modal helpers (with smooth open/close & drill-down step transition)
@@ -774,14 +787,9 @@ function wireCoverStripSearch(searchEl, stripEl) {
   });
 }
 let _modalHistPushed = false;
-let _modalPopIgnoreCount = 0;
-let _modalPopIgnoreTimer = null;
+let _modalPopIgnore = false;
 function _pushModalHistoryOnce() {
   if (_modalHistPushed || typeof history === "undefined" || typeof history.pushState !== "function") return;
-  if (history.state && history.state.__tusachModal && _modalPopIgnoreCount === 0) {
-    _modalHistPushed = true;
-    return;
-  }
   try {
     const prev = history.state && typeof history.state === "object" ? history.state : {};
     history.pushState({ ...prev, __tusachModal: 1 }, "");
@@ -792,16 +800,14 @@ function _popModalHistoryIfNeeded() {
   if (!_modalHistPushed) return;
   _modalHistPushed = false;
   if (typeof history !== "undefined" && history.state && history.state.__tusachModal) {
-    _modalPopIgnoreCount++;
-    clearTimeout(_modalPopIgnoreTimer);
-    _modalPopIgnoreTimer = setTimeout(() => { _modalPopIgnoreCount = 0; }, 500);
-    try { history.back(); } catch { _modalPopIgnoreCount = Math.max(0, _modalPopIgnoreCount - 1); }
+    _modalPopIgnore = true;
+    try { history.back(); } catch { _modalPopIgnore = false; }
+    setTimeout(() => { _modalPopIgnore = false; }, 400);
   }
 }
 window.addEventListener("popstate", () => {
-  if (_modalPopIgnoreCount > 0) {
-    _modalPopIgnoreCount--;
-    if (_modalPopIgnoreCount === 0) clearTimeout(_modalPopIgnoreTimer);
+  if (_modalPopIgnore) {
+    _modalPopIgnore = false;
     return;
   }
   if (!_modalHistPushed) return;
@@ -1182,17 +1188,14 @@ modalBackdrop.addEventListener("click", (e) => {
   e.stopPropagation();
   modalBackdropDownOnSelf = false;
   if (isModalProtectedFromBackdropClose()) return;
-  if (typeof modalDirtyGuardFn === "function") {
-    requestCloseModal();
-    return;
-  }
   closeModal();
 });
 // Header Summary
 function updateHeaderSummary() {
   const seriesCount = state.series.length;
   const volCount = state.series.reduce((sum, s) => sum + getAllSeriesVolumes(s).length, 0);
-  document.getElementById("headerSummary").textContent = `${seriesCount} bộ · ${volCount} tập`;
+  const hdrSumEl = document.getElementById("headerSummary");
+  if (hdrSumEl) hdrSumEl.textContent = `${seriesCount} bộ · ${volCount} tập`;
 }
 // Kiểm tra trình duyệt có hỗ trợ xuất WebP trực tiếp từ Canvas không (iOS cũ sẽ tự fallback sang JPEG)
 let _canEncodeWebpCache = null;
@@ -1254,8 +1257,11 @@ function compressImageFile(file, maxW = 760, maxH = 1140, quality = 0.85, forceJ
         canvas.height = h;
         const ctx = canvas.getContext("2d");
         if (!ctx) throw new Error("Không khởi tạo được canvas 2D");
-        ctx.fillStyle = "#FFFFFF";
-        ctx.fillRect(0, 0, w, h);
+        const keepAlpha = !forceJpeg && canEncodeWebpCanvas() && /^image\/(?:png|webp)$/i.test(file.type || "");
+        if (!keepAlpha) {
+          ctx.fillStyle = "#FFFFFF";
+          ctx.fillRect(0, 0, w, h);
+        }
         ctx.drawImage(img, 0, 0, w, h);
         const out = encodeCanvasOptimal(canvas, quality, forceJpeg);
         releaseCanvas(canvas);
@@ -1495,7 +1501,7 @@ function openImageCropper(file, opts = {}) {
         };
 
         const onRatioClick = (e) => {
-          const btn = e.target.closest("[data-cratio]");
+          const btn = e.target && e.target.closest ? e.target.closest("[data-cratio]") : null;
           if (!btn) return;
           aspect = Number(btn.dataset.cratio);
           zoom = 1;
@@ -1593,8 +1599,11 @@ function openImageCropper(file, opts = {}) {
           outCanvas.width = Math.max(1, outW);
           outCanvas.height = Math.max(1, outH);
           const octx = outCanvas.getContext("2d");
-          octx.fillStyle = "#FFFFFF";
-          octx.fillRect(0, 0, outCanvas.width, outCanvas.height);
+          const keepAlphaCrop = canEncodeWebpCanvas() && /^image\/(?:png|webp)$/i.test(file.type || "");
+          if (!keepAlphaCrop) {
+            octx.fillStyle = "#FFFFFF";
+            octx.fillRect(0, 0, outCanvas.width, outCanvas.height);
+          }
 
           const scaleToOut = outCanvas.width / boxW;
           const totalScale = baseScale * zoom * scaleToOut;
@@ -1695,8 +1704,11 @@ function applyCropParamsToFile(file, meta) {
         outCanvas.height = Math.max(1, outH);
         const octx = outCanvas.getContext("2d");
         if (!octx) throw new Error("No 2D context");
-        octx.fillStyle = "#FFFFFF";
-        octx.fillRect(0, 0, outCanvas.width, outCanvas.height);
+        const keepAlphaBatch = canEncodeWebpCanvas() && /^image\/(?:png|webp)$/i.test(file.type || "");
+        if (!keepAlphaBatch) {
+          octx.fillStyle = "#FFFFFF";
+          octx.fillRect(0, 0, outCanvas.width, outCanvas.height);
+        }
 
         const zoom = Math.max(1, Number(meta.zoom) || 1);
         const baseScaleOut = Math.max(outCanvas.width / rw, outCanvas.height / rh);
@@ -1734,6 +1746,7 @@ function applyCropParamsToFile(file, meta) {
 }
 // Chia tổng tiền Boxset đều cho nhiều tập sao cho tổng đúng từng đồng
 function splitTotalExact(total, count) {
+  if (!Number.isFinite(count) || count <= 0) return [];
   const cleanTotal = Math.max(0, Math.round(Number(total) || 0));
   const base = Math.floor(cleanTotal / count);
   const rem = cleanTotal - base * count;
@@ -1743,6 +1756,7 @@ function addBatchVolumesToSection(section, { from, to, priceMode, coverInput, pa
   const f = Math.round(Number(from));
   const t = Math.round(Number(to));
   const count = t - f + 1;
+  if (!Number.isFinite(f) || !Number.isFinite(t) || count <= 0) return 0;
   let coverParts = [];
   let paidParts = [];
   if (priceMode === "total") {

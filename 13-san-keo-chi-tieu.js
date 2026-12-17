@@ -8,37 +8,76 @@
 /* ===== news.js (Tab 3: Săn kèo / Wishlist & Lấp lỗ) ===== */
 
 function parseMoneyInput(raw) {
-  if (typeof parseMoneyVal === "function") return parseMoneyVal(raw);
   const digits = String(raw ?? "").replace(/[^\d]/g, "");
   return digits ? Math.max(0, Number(digits) || 0) : 0;
 }
 
 function normalizeVolNum(n) {
   const num = Number(n);
-  if (!Number.isFinite(num) || num <= 0) return null;
+  if (!Number.isFinite(num) || num < 0) return null;
   return Math.round(num * 10) / 10;
 }
 
 function parseTargetVolList(raw, maxCount = 150) {
-  if (typeof parseVolumesSpec === "function") {
-    return parseVolumesSpec(raw, { minVal: 0.1, maxCount, fallbackToOne: false, roundDec: true });
-  }
   const out = new Set();
+  const addNum = (val) => {
+    const n = normalizeVolNum(val);
+    if (n !== null && out.size < maxCount) out.add(n);
+  };
+
   if (Array.isArray(raw)) {
-    raw.forEach((v) => {
-      const n = normalizeVolNum(v);
-      if (n !== null && out.size < maxCount) out.add(n);
-    });
+    raw.forEach(addNum);
+  } else {
+    const cleaned = String(raw ?? "")
+      .replace(/[–—~]/g, "-")
+      .replace(/\s*(?:đến|den|tới|toi|to)\s*/gi, "-")
+      .replace(/(?:tập|tap|vol\.?|#)/gi, " ")
+      .replace(/\s*-\s*/g, "-")
+      .trim();
+    if (cleaned) {
+      const tokens = cleaned.split(/[,;\s/&+]+/).filter(Boolean);
+      for (const tok of tokens) {
+        const rangeM = tok.match(/^(\d+(?:\.\d+)?)-(\d+(?:\.\d+)?)$/);
+        if (rangeM) {
+          let a = normalizeVolNum(rangeM[1]);
+          let b = normalizeVolNum(rangeM[2]);
+          if (a === null || b === null) continue;
+          if (a > b) [a, b] = [b, a];
+          if (Number.isInteger(a) && Number.isInteger(b)) {
+            const limitEnd = Math.min(b, a + maxCount - 1);
+            for (let k = a; k <= limitEnd && out.size < maxCount; k++) out.add(k);
+          } else {
+            addNum(a);
+            addNum(b);
+          }
+        } else {
+          const singleM = tok.match(/^(\d+(?:\.\d+)?)$/);
+          if (singleM) addNum(singleM[1]);
+        }
+      }
+    }
   }
   return [...out].sort((a, b) => a - b);
 }
 
 function formatTargetVolList(volsOrRaw) {
   const nums = parseTargetVolList(volsOrRaw);
-  if (typeof formatVolumesSpec === "function") {
-    return formatVolumesSpec(nums, { pairAsRange: true, emptyText: "" });
+  if (!nums.length) return "";
+  const parts = [];
+  let start = nums[0];
+  let prev = nums[0];
+  for (let i = 1; i < nums.length; i++) {
+    const cur = nums[i];
+    if (Number.isInteger(prev) && Number.isInteger(cur) && cur === prev + 1) {
+      prev = cur;
+    } else {
+      parts.push(start === prev ? String(start) : `${start}-${prev}`);
+      start = cur;
+      prev = cur;
+    }
   }
-  return nums.join(", ");
+  parts.push(start === prev ? String(start) : `${start}-${prev}`);
+  return parts.join(", ");
 }
 
 function getPinTargetVols(item) {
@@ -102,13 +141,17 @@ function collectAllMissingGaps() {
       if (isSpecialSection(sec)) return;
       const missing = findMissingVolumes(sec.volumes || []);
       if (missing.length) {
+        const lastVol = (sec.volumes || [])[(sec.volumes || []).length - 1];
+        const estUnit = lastVol ? Number(lastVol.paidPrice) || 30000 : 30000;
         gaps.push({
           seriesId: s.id,
           sectionId: sec.id,
           title: s.title,
           sectionName: sec.name,
           publisher: s.publisher || "Khác",
+          cover: resolveImg(s.cover),
           missing,
+          estTotal: estUnit * missing.length,
         });
       }
     });
@@ -121,13 +164,13 @@ function ensureNewsContainerDelegation(container) {
   container.dataset.newsDelegated = "1";
 
   container.addEventListener("click", async (e) => {
-    const emptyAddBtn = e.target.closest("#emptyAddWishBtn");
+    const emptyAddBtn = (e.target && e.target.closest ? e.target.closest("#emptyAddWishBtn") : null);
     if (emptyAddBtn) {
       openManualPinForm();
       return;
     }
 
-    const gapSecBtn = e.target.closest("[data-open-gap-sec]");
+    const gapSecBtn = (e.target && e.target.closest ? e.target.closest("[data-open-gap-sec]") : null);
     if (gapSecBtn) {
       const [sid, secId] = (gapSecBtn.dataset.openGapSec || "").split("::");
       if (sid && secId) {
@@ -137,7 +180,7 @@ function ensureNewsContainerDelegation(container) {
       return;
     }
 
-    const fillGapBtn = e.target.closest("[data-fill-gap]");
+    const fillGapBtn = (e.target && e.target.closest ? e.target.closest("[data-fill-gap]") : null);
     if (fillGapBtn) {
       const [sid, secId, numStr] = (fillGapBtn.dataset.fillGap || "").split("::");
       if (sid && secId) {
@@ -147,7 +190,7 @@ function ensureNewsContainerDelegation(container) {
       return;
     }
 
-    const importBtn = e.target.closest("[data-import-wish]");
+    const importBtn = (e.target && e.target.closest ? e.target.closest("[data-import-wish]") : null);
     if (importBtn) {
       const item = (state.pinned || []).find((x) => x.id === importBtn.dataset.importWish);
       if (item) {
@@ -161,7 +204,7 @@ function ensureNewsContainerDelegation(container) {
       return;
     }
 
-    const zoomImg = e.target.closest("[data-zoom-wish]");
+    const zoomImg = (e.target && e.target.closest ? e.target.closest("[data-zoom-wish]") : null);
     if (zoomImg) {
       const item = (state.pinned || []).find((x) => x.id === zoomImg.dataset.zoomWish);
       if (!item) return;
@@ -173,13 +216,13 @@ function ensureNewsContainerDelegation(container) {
       return;
     }
 
-    const editBtn = e.target.closest("[data-edit-wish]");
+    const editBtn = (e.target && e.target.closest ? e.target.closest("[data-edit-wish]") : null);
     if (editBtn) {
       openManualPinForm(editBtn.dataset.editWish);
       return;
     }
 
-    const delBtn = e.target.closest("[data-del-wish]");
+    const delBtn = (e.target && e.target.closest ? e.target.closest("[data-del-wish]") : null);
     if (delBtn) {
       if (delBtn.dataset.busy === "1") return;
       const item = (state.pinned || []).find((x) => x.id === delBtn.dataset.delWish);
@@ -699,7 +742,7 @@ async function openManualPinForm(editId = null) {
     }
     if (volSelectedList) {
       volSelectedList.addEventListener("click", (e) => {
-        const rmBtn = e.target.closest("[data-rm-vol]");
+        const rmBtn = (e.target && e.target.closest ? e.target.closest("[data-rm-vol]") : null);
         if (!rmBtn) return;
         const n = normalizeVolNum(rmBtn.dataset.rmVol);
         selectedVols = selectedVols.filter((x) => x !== n);
@@ -709,7 +752,7 @@ async function openManualPinForm(editId = null) {
     }
     if (volSuggestWrap) {
       volSuggestWrap.addEventListener("click", (e) => {
-        const allGapsBtn = e.target.closest("[data-toggle-all-gaps]");
+        const allGapsBtn = (e.target && e.target.closest ? e.target.closest("[data-toggle-all-gaps]") : null);
         if (allGapsBtn) {
           const sObj = getCurrentSeriesObj();
           const secObj = getCurrentSectionObj(sObj);
@@ -727,7 +770,7 @@ async function openManualPinForm(editId = null) {
           SFX.filter();
           return;
         }
-        const chipBtn = e.target.closest("[data-toggle-vol]");
+        const chipBtn = (e.target && e.target.closest ? e.target.closest("[data-toggle-vol]") : null);
         if (chipBtn) {
           const n = normalizeVolNum(chipBtn.dataset.toggleVol);
           if (n === null) return;
@@ -819,7 +862,7 @@ async function openManualPinForm(editId = null) {
 
     if (covStrip && serSel) {
       covStrip.addEventListener("click", (e) => {
-        const itemBtn = e.target.closest("[data-pinsid]");
+        const itemBtn = (e.target && e.target.closest ? e.target.closest("[data-pinsid]") : null);
         if (!itemBtn) return;
         SFX.filter();
         serSel.value = itemBtn.dataset.pinsid;
@@ -925,12 +968,6 @@ async function openManualPinForm(editId = null) {
         const finalVolText = isFes ? "" : formatTargetVolList(finalVols);
         const rawUrl = String(fd.get("url") || "").trim();
         const cleanedUrl = extractSafeDealUrl(rawUrl);
-        if (rawUrl && !cleanedUrl) {
-          SFX.error();
-          showToast("Link chưa đúng định dạng (VD: https://...). Kiểm tra lại hoặc xoá trống.");
-          body.querySelector("#pinUrlIn")?.focus();
-          return;
-        }
 
         const rec = {
           id: existing?.id || "man_" + uid(),
@@ -1198,7 +1235,7 @@ async function openQuickImportFromNews(item) {
 
     if (secPresetsWrap) {
       secPresetsWrap.addEventListener("click", (e) => {
-        const btn = e.target.closest("[data-qi-sec]");
+        const btn = (e.target && e.target.closest ? e.target.closest("[data-qi-sec]") : null);
         if (!btn || !secNameIn) return;
         secNameIn.value = btn.dataset.qiSec;
         SFX.filter();
@@ -1245,7 +1282,7 @@ async function openQuickImportFromNews(item) {
 
     if (dealVolChipsWrap && volListIn) {
       dealVolChipsWrap.addEventListener("click", (e) => {
-        const btn = e.target.closest("[data-qi-vol]");
+        const btn = (e.target && e.target.closest ? e.target.closest("[data-qi-vol]") : null);
         if (!btn) return;
         const n = normalizeVolNum(btn.dataset.qiVol);
         if (n === null) return;
@@ -1309,7 +1346,7 @@ async function openQuickImportFromNews(item) {
 
     if (qiStrip) {
       qiStrip.addEventListener("click", (e) => {
-        const btn = e.target.closest("[data-qisid]");
+        const btn = (e.target && e.target.closest ? e.target.closest("[data-qisid]") : null);
         if (!btn) return;
         SFX.filter();
         qiStrip.querySelectorAll(".pin-cov-item").forEach((el) => el.classList.toggle("active", el === btn));
@@ -1494,18 +1531,16 @@ async function openQuickImportFromNews(item) {
 
           const boughtSet = new Set(parsedVols);
           const remainingVols = dealVols.filter((n) => !boughtSet.has(n));
-          if (removeFromWishlist) {
+          if (removeFromWishlist || !remainingVols.length) {
             state.pinned = (state.pinned || []).filter((p) => p.id !== item.id);
             toastMsg = `Đã nhập ${count} tập (${formatTargetVolList(parsedVols)}) của "${existing.title}" vào Tủ sách.`;
-          } else if (remainingVols.length > 0 && remainingVols.length < dealVols.length) {
+          } else {
             const targetPin = (state.pinned || []).find((p) => p.id === item.id);
             if (targetPin) {
               targetPin.targetVols = remainingVols;
               targetPin.targetVol = formatTargetVolList(remainingVols);
             }
             toastMsg = `Đã nhập Tập ${formatTargetVolList(parsedVols)} — giữ lại Tập ${formatTargetVolList(remainingVols)} trong Wishlist.`;
-          } else {
-            toastMsg = `Đã nhập ${count} tập (${formatTargetVolList(parsedVols)}) của "${existing.title}" — giữ nguyên kèo trong Wishlist.`;
           }
         } else {
           let group = (state.giftGroups || []).find((g) => normVN(g.title) === normVN(name));
@@ -1903,7 +1938,7 @@ function ensurePinnedListDelegation(pinContainer) {
   pinContainer.dataset.pinListDelegated = "1";
 
   pinContainer.addEventListener("click", async (e) => {
-    const editPriceBtn = e.target.closest("[data-edit-pin-price]");
+    const editPriceBtn = (e.target && e.target.closest ? e.target.closest("[data-edit-pin-price]") : null);
     if (editPriceBtn) {
       if (editPriceBtn.dataset.busy === "1") return;
       const p = (state.pinned || []).find((x) => x.id === editPriceBtn.dataset.editPinPrice);
@@ -1926,7 +1961,7 @@ function ensurePinnedListDelegation(pinContainer) {
       return;
     }
 
-    const unpinBtn = e.target.closest("[data-unpin]");
+    const unpinBtn = (e.target && e.target.closest ? e.target.closest("[data-unpin]") : null);
     if (unpinBtn) {
       if (unpinBtn.dataset.busy === "1") return;
       const targetPin = (state.pinned || []).find((x) => x.id === unpinBtn.dataset.unpin);
@@ -2127,14 +2162,11 @@ function renderSpending(animateSpending = false) {
   if (bMonthEl) bMonthEl.textContent = `Hạn mức tháng ${currentYM.slice(5)}/${currentYM.slice(0, 4)}`;
   if (bSpentEl) bSpentEl.textContent = fmtMoney(thisMonthSpent);
   if (bLimitEl) bLimitEl.textContent = `/ ${fmtMoney(limit)}`;
-  const catRatio = limit === 0 ? (thisMonthSpent > 0 ? 1.2 : 0) : thisMonthSpent / limit;
+  const isOverBudget = limit === 0 ? thisMonthSpent > 0 : thisMonthSpent >= limit;
+  const isWarnBudget = !isOverBudget && limit > 0 && thisMonthSpent / limit >= 0.5;
   if (bar) {
-    if (typeof updateBudgetVaultCat !== "function") {
-      const isOverBudget = catRatio >= 1.0;
-      const isWarnBudget = catRatio >= 0.5 && catRatio < 1.0;
-      bar.classList.toggle("warn", isWarnBudget);
-      bar.classList.toggle("over", isOverBudget);
-    }
+    bar.classList.toggle("warn", isWarnBudget);
+    bar.classList.toggle("over", isOverBudget);
     if (animateSpending && isRichFx()) {
       bar.style.width = "0%";
       requestAnimationFrame(() => requestAnimationFrame(() => { bar.style.width = `${pct}%`; }));
@@ -2146,12 +2178,11 @@ function renderSpending(animateSpending = false) {
     legacyVols || legacyGifts
       ? ` · Đã tách ${legacyVols} tập${legacyGifts ? ` & ${legacyGifts} quà` : ""} mua từ trước (${fmtMoney(legacyPaid)}).`
       : "";
+  const catRatio = limit === 0 ? (thisMonthSpent > 0 ? 1.2 : 0) : thisMonthSpent / limit;
   if (typeof updateBudgetVaultCat === "function") updateBudgetVaultCat(catRatio);
   const baseBudgetTxt =
     thisMonthSpent > limit
       ? `Đã vượt hạn mức tháng ${fmtMoney(thisMonthSpent - limit)}`
-      : limit > 0 && thisMonthSpent === limit
-      ? "Đã chạm đúng hạn mức tháng (100%)"
       : `Còn dư ${fmtMoney(limit - thisMonthSpent)} trong tháng này (${pct}%)`;
   if (bNoteEl) {
     bNoteEl.textContent = legacySummary

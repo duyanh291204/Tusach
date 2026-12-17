@@ -320,7 +320,7 @@ function openSettingsModal(initialTab = null) {
     const stabSw = body.querySelector("#settingsTabSwitch");
     if (stabSw) {
       stabSw.addEventListener("click", (e) => {
-        const btn = e.target.closest("button[data-stab]");
+        const btn = (e.target && e.target.closest ? e.target.closest("button[data-stab]") : null);
         if (!btn) return;
         _settingsActiveTab = btn.dataset.stab;
         stabSw.querySelectorAll("button").forEach((b) => b.classList.toggle("active", b === btn));
@@ -334,7 +334,7 @@ function openSettingsModal(initialTab = null) {
     const shelfTitleSw = body.querySelector("#shelfTitleSwitch");
     if (shelfTitleSw) {
       shelfTitleSw.addEventListener("click", (e) => {
-        const btn = e.target.closest("button[data-stitle]");
+        const btn = (e.target && e.target.closest ? e.target.closest("button[data-stitle]") : null);
         if (!btn) return;
         state.shelfShowTitleOnCover = btn.dataset.stitle === "on";
         saveState();
@@ -368,7 +368,7 @@ function openSettingsModal(initialTab = null) {
 
     if (themePickerRow) {
       themePickerRow.addEventListener("click", (e) => {
-        const btn = e.target.closest("button[data-themeid]");
+        const btn = (e.target && e.target.closest ? e.target.closest("button[data-themeid]") : null);
         if (!btn) return;
         const info = getThemeInfo(btn.dataset.themeid);
         state.theme = info.id;
@@ -384,7 +384,7 @@ function openSettingsModal(initialTab = null) {
     const surfaceSw = body.querySelector("#surfaceSwitch");
     if (surfaceSw) {
       surfaceSw.addEventListener("click", (e) => {
-        const btn = e.target.closest("button[data-surf]");
+        const btn = (e.target && e.target.closest ? e.target.closest("button[data-surf]") : null);
         if (!btn) return;
         const nextSurf = getUiSurfaceId(btn.dataset.surf);
         state.uiSurface = nextSurf;
@@ -402,7 +402,7 @@ function openSettingsModal(initialTab = null) {
     const fxSwitch = body.querySelector("#fxLevelSwitch");
     if (fxSwitch) {
       fxSwitch.addEventListener("click", (e) => {
-        const btn = e.target.closest("button[data-fxval]");
+        const btn = (e.target && e.target.closest ? e.target.closest("button[data-fxval]") : null);
         if (!btn) return;
         state.fxLevel = btn.dataset.fxval;
         applyFxLevel();
@@ -417,7 +417,7 @@ function openSettingsModal(initialTab = null) {
     const sndSwitch = body.querySelector("#soundSwitch");
     if (sndSwitch) {
       sndSwitch.addEventListener("click", (e) => {
-        const btn = e.target.closest("button[data-sndval]");
+        const btn = (e.target && e.target.closest ? e.target.closest("button[data-sndval]") : null);
         if (!btn) return;
         state.soundEnabled = btn.dataset.sndval === "on";
         saveState();
@@ -430,7 +430,7 @@ function openSettingsModal(initialTab = null) {
     const catEnSw = body.querySelector("#catEnableSwitch");
     if (catEnSw) {
       catEnSw.addEventListener("click", (e) => {
-        const btn = e.target.closest("button[data-caten]");
+        const btn = (e.target && e.target.closest ? e.target.closest("button[data-caten]") : null);
         if (!btn) return;
         const mode = btn.dataset.caten;
         if (mode === "off") {
@@ -463,7 +463,7 @@ function openSettingsModal(initialTab = null) {
     const catColorRow = body.querySelector("#catColorRow");
     if (catColorRow) {
       catColorRow.addEventListener("click", (e) => {
-        const btn = e.target.closest("button[data-catcolor]");
+        const btn = (e.target && e.target.closest ? e.target.closest("button[data-catcolor]") : null);
         if (!btn) return;
         const colId = btn.dataset.catcolor;
         state.catCoat = colId;
@@ -484,7 +484,7 @@ function openSettingsModal(initialTab = null) {
     const catSndSeg = body.querySelector("#catSoundSeg");
     if (catSndSeg) {
       catSndSeg.addEventListener("click", (e) => {
-        const btn = e.target.closest("button[data-catsnd]");
+        const btn = (e.target && e.target.closest ? e.target.closest("button[data-catsnd]") : null);
         if (!btn) return;
         state.catSoundEnabled = btn.dataset.catsnd === "on";
         saveState();
@@ -638,15 +638,10 @@ function openSettingsModal(initialTab = null) {
       setResetCatsBtn.addEventListener("click", async () => {
         if (!(await appConfirm('Khôi phục 3 ngăn mặc định ("Truyện", "Văn học", "Kiến thức")? Các bộ đang có vẫn được giữ nguyên.', { title: "Đặt lại ngăn kệ", danger: false }))) return;
         pushUndo("đặt lại ngăn kệ mặc định");
-        const seenNorm = new Set(DEFAULT_BOOK_CATEGORIES.map((d) => normVN(d)));
-        const extraUsed = [];
+        const extraUsed = new Set();
         (state.series || []).forEach((s) => {
           const c = String(s?.category || "").trim();
-          const ck = normVN(c);
-          if (c && ck && !seenNorm.has(ck)) {
-            seenNorm.add(ck);
-            extraUsed.push(c);
-          }
+          if (c && !DEFAULT_BOOK_CATEGORIES.some((d) => normVN(d) === normVN(c))) extraUsed.add(c);
         });
         state.bookCategories = [...DEFAULT_BOOK_CATEGORIES, ...extraUsed];
         filters.bookGroup = "all";
@@ -810,13 +805,12 @@ function openSettingsModal(initialTab = null) {
         showToast("Hãy nhập tên nhà phát hành trước nhé.");
         return;
       }
-      pushUndo(`thêm NPH "${raw}"`);
       const saved = registerCustomDistributor(raw);
       setCustomDistIn.value = "";
       saveState();
       renderSettingsCustomDists();
       SFX.pop();
-      showToast(`Đã thêm nhà phát hành "${saved}"!`, { undoable: true });
+      showToast(`Đã thêm nhà phát hành "${saved}"!`);
     };
     if (setAddCustomDistBtn) setAddCustomDistBtn.addEventListener("click", commitSettingsCustomDist);
     if (setCustomDistIn) {
@@ -835,14 +829,13 @@ function openSettingsModal(initialTab = null) {
         showToast("Hãy nhập tên NXB trước nhé.");
         return;
       }
-      pushUndo(`thêm NXB "${raw}"`);
       const saved = registerCustomPublisher(raw);
       setCustomPubIn.value = "";
       saveState();
       renderAll();
       renderSettingsCustomPubs();
       SFX.pop();
-      showToast(`Đã thêm NXB "${saved}" — chọn được ở mọi mục!`, { undoable: true });
+      showToast(`Đã thêm NXB "${saved}" — chọn được ở mọi mục!`);
     };
     if (setAddCustomPubBtn) setAddCustomPubBtn.addEventListener("click", commitSettingsCustomPub);
     if (setCustomPubIn) {
@@ -906,10 +899,9 @@ function openSettingsModal(initialTab = null) {
           needIdb.push(k);
         }
       }
-      const packedFromMem = refKeys.length - needIdb.length;
       for (let i = 0; i < needIdb.length; i += 20) {
         const batch = needIdb.slice(i, i + 20);
-        if (expBtn.isConnected) expBtn.textContent = `Đóng gói ${Math.min(refKeys.length, packedFromMem + i + batch.length)}/${refKeys.length}...`;
+        if (expBtn.isConnected) expBtn.textContent = `Đóng gói ${Math.min(refKeys.length, i + batch.length)}/${refKeys.length}...`;
         const fetched = await idbGetImagesBatch(batch);
         for (let j = 0; j < batch.length; j++) {
           const k = batch[j];
@@ -1015,7 +1007,6 @@ function openSettingsModal(initialTab = null) {
       invalidateImgBlobCache();
       savedIdbImgKeys.clear();
       state = keepLocalSecrets(migrateStateData(sh));
-      await ensureImgKeysLoaded(collectTopLevelImgKeys(state));
       saveState();
       applyTheme();
       applyFxLevel();
@@ -1073,7 +1064,7 @@ function openSettingsModal(initialTab = null) {
       }
     });
     body.querySelector("#importJsonBtn").addEventListener("click", () => {
-      document.getElementById("importFileInput").click();
+      document.getElementById("importFileInput")?.click();
     });
     body.querySelector("#loadSampleBtn").addEventListener("click", async () => {
       if (state.series.length && !(await appConfirm("Thêm 3 bộ mẫu vào tủ hiện tại?", { title: "Nạp bộ mẫu", danger: false }))) return;
@@ -1233,18 +1224,17 @@ function recompressDataUrl(dataUrl, maxW = 760, maxH = 1140, quality = 0.85) {
     const img = new Image();
     img.onerror = () => resolve(dataUrl);
     img.onload = () => {
+      let c = null;
       try {
         const ratio = Math.min(maxW / img.width, maxH / img.height, 1);
         const w = Math.max(1, Math.round(img.width * ratio));
         const h = Math.max(1, Math.round(img.height * ratio));
-        const c = document.createElement("canvas");
+        c = document.createElement("canvas");
         c.width = w;
         c.height = h;
         const ctx = c.getContext("2d");
-        const keepAlpha =
-          (dataUrl.startsWith("data:image/png") || dataUrl.startsWith("data:image/webp")) &&
-          typeof canEncodeWebpCanvas === "function" &&
-          canEncodeWebpCanvas();
+        if (!ctx) { releaseCanvas(c); return resolve(dataUrl); }
+        const keepAlpha = canEncodeWebpCanvas() && /^data:image\/(?:png|webp)/i.test(dataUrl);
         if (!keepAlpha) {
           ctx.fillStyle = "#FFFFFF";
           ctx.fillRect(0, 0, w, h);
@@ -1254,6 +1244,7 @@ function recompressDataUrl(dataUrl, maxW = 760, maxH = 1140, quality = 0.85) {
         releaseCanvas(c);
         resolve(out.length < dataUrl.length ? out : dataUrl);
       } catch {
+        releaseCanvas(c);
         resolve(dataUrl);
       }
     };
@@ -1293,7 +1284,7 @@ async function optimizeAllImagesInState(targetState, onProgress = null, cancelCt
             pool[newKey] = nextUrl;
             savedIdbImgKeys.delete(newKey);
           }
-          savedIdbImgKeys.delete(k);
+          if (newKey !== k) savedIdbImgKeys.delete(k);
           invalidateImgBlobCache(k);
           if (topKeys.has(k)) {
             cacheBlobUrlForKey(newKey, nextUrl);
@@ -1310,11 +1301,11 @@ async function optimizeAllImagesInState(targetState, onProgress = null, cancelCt
     }
     if (isLiveState && activeData && topKeys.has(k) && typeof generateThumbDataUrl === "function") {
       try {
-        const hasTh = await idbGet("th:" + activeKey);
+        const hasTh = await idbGet("th2:" + activeKey);
         if (!hasTh) {
-          const thData = await generateThumbDataUrl(activeData, 260, 0.78);
+          const thData = await generateThumbDataUrl(activeData, 480, 0.88);
           if (thData) {
-            await idbSet("th:" + activeKey, thData);
+            await idbSet("th2:" + activeKey, thData);
             setImgThumbBlobCache(activeKey, dataUrlToBlobUrl(thData));
             thumbsCreated++;
           }
@@ -1431,7 +1422,7 @@ async function parseNdjsonBackupStream(file, onProgress = null) {
   metaObj.images = fallbackPool;
   return { parsed: metaObj, imgCount, savedDirectToIdb };
 }
-document.getElementById("importFileInput").addEventListener("change", async (e) => {
+document.getElementById("importFileInput")?.addEventListener("change", async (e) => {
   const file = e.target.files?.[0];
   e.target.value = "";
   if (!file) return;
@@ -1476,7 +1467,7 @@ document.getElementById("importFileInput").addEventListener("change", async (e) 
 
     // Tương thích ngược 100% với file .json cũ
     if (sizeMB > 20) {
-      showToast(`Đang đọc file cũ (${sizeMB.toFixed(1)} MB) & tự tối ưu ảnh 960×1440...`, { duration: 15000 });
+      showToast(`Đang đọc file cũ (${sizeMB.toFixed(1)} MB) & tự tối ưu ảnh 760×1140...`, { duration: 15000 });
     }
     const rawText = await file.text();
     const parsed = JSON.parse(rawText);
@@ -1517,14 +1508,13 @@ document.getElementById("importFileInput").addEventListener("change", async (e) 
     if (sizeMB > 18) {
       const res = await optimizeAllImagesInState(migrated, (cur, tot) => {
         if (cur % 5 === 0 || cur === tot) {
-          showToast(`Đang tối ưu ảnh ${cur}/${tot} (960×1440)...`, { duration: 6000 });
+          showToast(`Đang tối ưu ảnh ${cur}/${tot} (760×1140)...`, { duration: 6000 });
         }
       });
       invalidateImgBlobCache();
       savedIdbImgKeys.clear();
       state = migrated;
       pruneUndoImageBank();
-      await ensureImgKeysLoaded(collectTopLevelImgKeys(state));
       saveState({ immediate: true });
       applyTheme();
       applyFxLevel();

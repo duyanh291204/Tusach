@@ -318,18 +318,13 @@ function extractJsonFromText(rawText) {
 
   throw new Error("Không tìm thấy khối JSON hợp lệ. Hãy copy đúng đoạn JSON từ AI chat nhé.");
 }
-function parseVolumesSpec(spec, opts = null) {
-  const minVal = opts && typeof opts.minVal === "number" ? opts.minVal : 0;
-  const maxCount = opts && typeof opts.maxCount === "number" ? opts.maxCount : 200;
-  const fallbackToOne = !opts || opts.fallbackToOne !== false;
-  const roundDec = Boolean(opts && opts.roundDec);
+function parseVolumesSpec(spec) {
   const nums = [];
   const seen = new Set();
   const pushNum = (val) => {
-    const rawN = Number(val);
-    if (!Number.isFinite(rawN) || rawN < minVal || rawN > 9999) return;
-    const n = roundDec ? Math.round(rawN * 10) / 10 : rawN;
-    if (n < minVal || seen.has(n) || nums.length >= maxCount) return;
+    const n = Number(val);
+    if (!Number.isFinite(n) || n < 0 || n > 9999) return;
+    if (seen.has(n) || nums.length >= 200) return;
     seen.add(n);
     nums.push(n);
   };
@@ -337,7 +332,7 @@ function parseVolumesSpec(spec, opts = null) {
   if (Array.isArray(spec)) {
     spec.forEach((el) => {
       if (typeof el === "number" || typeof el === "string") {
-        parseVolumesSpec(String(el), { minVal, maxCount, fallbackToOne: false, roundDec }).forEach(pushNum);
+        parseVolumesSpec(String(el)).forEach(pushNum);
       } else if (el && typeof el === "object") {
         pushNum(el.number ?? el.vol ?? el.volumeNumber ?? 1);
       }
@@ -345,45 +340,37 @@ function parseVolumesSpec(spec, opts = null) {
   } else if (typeof spec === "number") {
     pushNum(spec);
   } else if (typeof spec === "string") {
-    const cleaned = spec
-      .replace(/[–—~→]/g, "-")
-      .replace(/\s*(?:đến|den|tới|toi|to)\s*/gi, "-")
-      .replace(/(?:tập|tap|vol\.?|#|quyển|quyen)/gi, " ")
-      .replace(/\s*-\s*/g, "-")
-      .trim();
-    const tokens = cleaned
-      .split(/[,;|\n\s/&+]+/)
+    const tokens = spec
+      .replace(/tập|tap|vol\.?|#|quyển/gi, " ")
+      .split(/[,;|\n]+/)
       .map((s) => s.trim())
       .filter(Boolean);
     for (const tk of tokens) {
-      const rangeM = tk.match(/^(\d+(?:\.\d+)?)-(\d+(?:\.\d+)?)$/);
+      const rangeM = tk.match(/^(\d+(?:\.\d+)?)\s*[-–~→đến]+\s*(\d+(?:\.\d+)?)$/i);
       if (rangeM) {
-        let a = Number(rangeM[1]);
-        let b = Number(rangeM[2]);
-        if (!Number.isFinite(a) || !Number.isFinite(b)) continue;
-        if (a > b) [a, b] = [b, a];
-        if (Number.isInteger(a) && Number.isInteger(b)) {
-          const limitEnd = Math.min(b, a + maxCount - 1);
-          for (let n = a; n <= limitEnd && nums.length < maxCount; n++) pushNum(n);
-        } else {
-          pushNum(a);
-          pushNum(b);
+        const a = Number(rangeM[1]);
+        const b = Number(rangeM[2]);
+        if (Number.isFinite(a) && Number.isFinite(b) && b >= a && b - a <= 200) {
+          if (Number.isInteger(a) && Number.isInteger(b)) {
+            for (let n = a; n <= b; n++) pushNum(n);
+          } else {
+            pushNum(a);
+            pushNum(b);
+          }
         }
       } else {
-        const singleM = tk.match(/^(\d+(?:\.\d+)?)$/);
+        const singleM = tk.match(/(\d+(?:\.\d+)?)/);
         if (singleM) pushNum(Number(singleM[1]));
       }
     }
   }
 
   nums.sort((a, b) => a - b);
-  return nums.length ? nums : (fallbackToOne ? [1] : []);
+  return nums.length ? nums : [1];
 }
-function formatVolumesSpec(nums, opts = null) {
-  const pairAsRange = Boolean(opts && opts.pairAsRange);
-  const emptyText = opts && typeof opts.emptyText === "string" ? opts.emptyText : "1";
+function formatVolumesSpec(nums) {
   const arr = [...new Set((nums || []).map(Number).filter((n) => Number.isFinite(n)))].sort((a, b) => a - b);
-  if (!arr.length) return emptyText;
+  if (!arr.length) return "1";
   const parts = [];
   let i = 0;
   while (i < arr.length) {
@@ -396,7 +383,7 @@ function formatVolumesSpec(nums, opts = null) {
     ) {
       j++;
     }
-    if (j - i >= 2 || (pairAsRange && j - i === 1)) {
+    if (j - i >= 2) {
       parts.push(`${arr[i]}-${arr[j]}`);
     } else if (j - i === 1) {
       parts.push(`${arr[i]}, ${arr[j]}`);
@@ -471,6 +458,7 @@ function parseAiChatPayload(rawText) {
     );
     const publisher = normPD.publisher || "Khác";
     const distributor = normPD.distributor || "";
+    const pubDistFixed = Boolean(normPD.fixed);
     const category = normalizeBookCategory(it.category, matchedS?.category || "Truyện");
     const section = String(it.section || it.section_suggestion || it.editionHint || it.edition || "Bản thường").trim() || "Bản thường";
     const coverPrice = parseMoneyVal(it.coverPrice ?? it.cover_price ?? it.price ?? 0);
@@ -501,8 +489,10 @@ function parseAiChatPayload(rawText) {
     } else if (it.volumes !== undefined && it.volumes !== null && String(it.volumes).trim() !== "") {
       volNums = parseVolumesSpec(it.volumes);
     } else if (it.fromVol !== undefined || it.toVol !== undefined) {
-      const f = Math.max(0, Number(it.fromVol) || 1);
-      const t = Math.max(f, Number(it.toVol) || f);
+      const rawFrom = Number(it.fromVol);
+      const f = Number.isFinite(rawFrom) ? Math.max(0, rawFrom) : 1;
+      const rawTo = Number(it.toVol);
+      const t = Number.isFinite(rawTo) ? Math.max(f, rawTo) : f;
       volNums = parseVolumesSpec(f === t ? String(f) : `${f}-${t}`);
     } else if (Array.isArray(it.volume_numbers) && it.volume_numbers.length) {
       volNums = parseVolumesSpec(it.volume_numbers.join(","));
@@ -537,6 +527,7 @@ function parseAiChatPayload(rawText) {
       coverPrice,
       listedPrice,
       paidPrice,
+      pubDistFixed,
       date: dateStr,
       note,
       gifts,
@@ -650,7 +641,7 @@ function openAiPasteModal(initialText = "", initialMode = "shelf") {
     if (incLibChk) incLibChk.addEventListener("change", syncPromptPreview);
     if (modeSeg) {
       modeSeg.addEventListener("click", (e) => {
-        const btn = e.target.closest("button[data-aimode]");
+        const btn = (e.target && e.target.closest ? e.target.closest("button[data-aimode]") : null);
         if (!btn) return;
         aiMode = btn.dataset.aimode === "order" ? "order" : "shelf";
         modeSeg.querySelectorAll("button[data-aimode]").forEach((b) => b.classList.toggle("active", b === btn));
@@ -748,6 +739,10 @@ function openAiPasteModal(initialText = "", initialMode = "shelf") {
       openAiPasteConfirmModal(latestParsed, jsonIn.value, latestParsed.orderMeta || null, aiMode);
     });
   });
+}
+// Alias giữ tương thích nếu có chỗ nào gọi tên cũ
+function openQuickCoverModal() {
+  openAiPasteModal();
 }
 function openAiPasteConfirmModal(items, rawSourceText = "", orderMeta = null, sourceMode = "shelf") {
   const last = { ...DEFAULT_STATE.lastEntry, ...(state.lastEntry || {}) };
@@ -995,7 +990,6 @@ function openAiPasteConfirmModal(items, rawSourceText = "", orderMeta = null, so
     const globalDiscEl = body.querySelector("#aiGlobalDiscIn");
     const getGlobalDisc = () => Math.min(100, Math.max(0, Number(globalDiscEl?.value) || 0));
     const allocatedLastVolDelta = new Map();
-    const rowPriceOverridden = new Set();
     let _refreshOrderSummary = () => {};
 
     const syncItemCkUI = (idx) => {
@@ -1047,7 +1041,6 @@ function openAiPasteConfirmModal(items, rawSourceText = "", orderMeta = null, so
           const pct = Number(btn.dataset.aickPct);
           const cp = String(cpEl.value || "").trim() !== "" ? Math.max(0, Math.round(Number(cpEl.value) || 0)) : (last.coverPrice || 35000);
           allocatedLastVolDelta.delete(i);
-          rowPriceOverridden.add(i);
           ckEl.value = String(pct);
           ppEl.value = String(Math.round(cp * (1 - pct / 100)));
           SFX.filter();
@@ -1058,7 +1051,6 @@ function openAiPasteConfirmModal(items, rawSourceText = "", orderMeta = null, so
 
       ckEl.addEventListener("input", () => {
         allocatedLastVolDelta.delete(i);
-        rowPriceOverridden.add(i);
         const raw = String(ckEl.value || "").trim();
         if (raw === "") {
           ppEl.value = "";
@@ -1073,7 +1065,6 @@ function openAiPasteConfirmModal(items, rawSourceText = "", orderMeta = null, so
 
       cpEl.addEventListener("input", () => {
         allocatedLastVolDelta.delete(i);
-        rowPriceOverridden.add(i);
         const rawCk = String(ckEl.value || "").trim();
         if (rawCk !== "") {
           const pct = Math.min(100, Math.max(0, Number(rawCk) || 0));
@@ -1086,7 +1077,6 @@ function openAiPasteConfirmModal(items, rawSourceText = "", orderMeta = null, so
 
       ppEl.addEventListener("input", () => {
         allocatedLastVolDelta.delete(i);
-        rowPriceOverridden.add(i);
         const rawPp = String(ppEl.value || "").trim();
         const cp = String(cpEl.value || "").trim() !== "" ? Math.max(0, Math.round(Number(cpEl.value) || 0)) : (last.coverPrice || 35000);
         if (rawPp === "") {
@@ -1165,8 +1155,7 @@ function openAiPasteConfirmModal(items, rawSourceText = "", orderMeta = null, so
         if (pickEl && !pickEl.checked) continue;
         const volsRaw = body.querySelector(`[name="vols_${i}"]`)?.value || items[i].volSpec || "1";
         const vCount = Math.max(1, parseVolumesSpec(volsRaw).length);
-        const rawCpVal = String(body.querySelector(`#aicp_${i}`)?.value || "").trim();
-        const cp = rawCpVal !== "" ? Math.max(0, Math.round(Number(rawCpVal) || 0)) : (last.coverPrice || 35000);
+        const cp = Math.max(0, Math.round(Number(body.querySelector(`#aicp_${i}`)?.value) || 0));
         const unitW = items[i].listedPrice > 0 ? items[i].listedPrice : cp > 0 ? cp : 0;
         const rowW = unitW * vCount;
         rows.push({ idx: i, vCount, unitW, rowW });
@@ -1196,7 +1185,6 @@ function openAiPasteConfirmModal(items, rawSourceText = "", orderMeta = null, so
         }
       }
       rows.forEach((r) => {
-        rowPriceOverridden.add(r.idx);
         const ppEl = body.querySelector(`#aipp_${r.idx}`);
         const ckEl = body.querySelector(`#aick_${r.idx}`);
         const cpEl = body.querySelector(`#aicp_${r.idx}`);
@@ -1282,14 +1270,7 @@ function openAiPasteConfirmModal(items, rawSourceText = "", orderMeta = null, so
         const category = normalizeBookCategory(String(fd.get(`cat_${i}`) || orig.category || "Truyện"));
         const status = normalizeStatusVal(String(fd.get(`status_${i}`) || orig.status || "Đang theo"));
         const totalVolumes = Math.max(0, Math.round(Number(fd.get(`tot_${i}`)) || 0));
-        const rawVolStr = String(fd.get(`vols_${i}`) ?? "").trim();
-        const volNums = parseVolumesSpec(rawVolStr, { fallbackToOne: false });
-        if (!volNums.length) {
-          SFX.error();
-          showToast(`Số tập của "${title || orig.title}" chưa hợp lệ (VD: 1 hoặc 1-10).`);
-          body.querySelector(`[name="vols_${i}"]`)?.focus();
-          return;
-        }
+        const volNums = parseVolumesSpec(String(fd.get(`vols_${i}`) || orig.volSpec || "1"));
         const rawCp = String(fd.get(`cprice_${i}`) || "").trim();
         const coverPrice = rawCp !== "" ? Math.max(0, Math.round(Number(rawCp) || 0)) : (last.coverPrice || 35000);
         const rawCk = String(fd.get(`ck_${i}`) || "").trim();
@@ -1314,7 +1295,6 @@ function openAiPasteConfirmModal(items, rawSourceText = "", orderMeta = null, so
           coverPrice,
           paidPrice,
           itemDisc,
-          priceOverridden: rowPriceOverridden.has(i),
           lastVolDelta: allocatedLastVolDelta.get(i) || 0,
           note,
         });
@@ -1375,26 +1355,20 @@ function openAiPasteConfirmModal(items, rawSourceText = "", orderMeta = null, so
         sec.volumes = sec.volumes || [];
         const existingSet = new Set(sec.volumes.map((v) => Number(v.number)));
 
-        const volsToInsert = [];
-        it.volNums.forEach((num) => {
+        it.volNums.forEach((num, vIdx) => {
           if (skipDup && existingSet.has(num)) {
             skippedVols++;
             return;
           }
-          volsToInsert.push(num);
-        });
-        volsToInsert.forEach((num, vIdx) => {
           const det = it.orig.volDetails?.get(num);
-          const useFormPrice = Boolean(it.priceOverridden);
-          const vCp = !useFormPrice && det && det.coverPrice > 0 ? det.coverPrice : it.coverPrice;
-          let vPp = useFormPrice
-            ? it.paidPrice
-            : det && det.paidPrice > 0
-            ? det.paidPrice
-            : det && det.coverPrice > 0
-            ? Math.round(det.coverPrice * (1 - (it.itemDisc ?? disc) / 100))
-            : it.paidPrice;
-          if (vIdx === volsToInsert.length - 1 && it.lastVolDelta) {
+          const vCp = det && det.coverPrice > 0 ? det.coverPrice : it.coverPrice;
+          let vPp =
+            det && det.paidPrice > 0
+              ? det.paidPrice
+              : det && det.coverPrice > 0
+              ? Math.round(det.coverPrice * (1 - (it.itemDisc ?? disc) / 100))
+              : it.paidPrice;
+          if (vIdx === it.volNums.length - 1 && it.lastVolDelta) {
             vPp = Math.max(0, vPp + it.lastVolDelta);
           }
           const vDate = (det && det.date) || itemDate;

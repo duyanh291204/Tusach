@@ -234,8 +234,11 @@ function generateThumbDataUrl(dataUrl, maxSide = 480, quality = 0.88) {
         c.height = h;
         const ctx = c.getContext("2d");
         if (!ctx) { releaseCanvas(c); return resolve(""); }
-        ctx.fillStyle = "#FFFFFF";
-        ctx.fillRect(0, 0, w, h);
+        const keepAlpha = typeof dataUrl === "string" && /^data:image\/(?:png|webp)/i.test(dataUrl);
+        if (!keepAlpha) {
+          ctx.fillStyle = "#FFFFFF";
+          ctx.fillRect(0, 0, w, h);
+        }
         ctx.imageSmoothingEnabled = true;
         ctx.imageSmoothingQuality = "high";
         ctx.drawImage(img, 0, 0, w, h);
@@ -442,7 +445,6 @@ function invalidateImgBlobCache(key = null) {
         const firstBlob = blobUrlToImgRef.keys().next().value;
         if (firstBlob !== undefined) blobUrlToImgRef.delete(firstBlob);
       }
-      blobUrlToImgRef.delete(oldUrl);
       if (oldUrl.startsWith("blob:")) {
         try { URL.revokeObjectURL(oldUrl); } catch {}
       }
@@ -509,7 +511,7 @@ function compactImagesInState(obj) {
       const key = hashStringFast(val);
       referencedKeys.add(key);
       nextPool[key] = val;
-      imgByteSizeMap.set(key, val.length);
+      if (obj === state) imgByteSizeMap.set(key, val.length);
       return "img:" + key;
     }
     return val;
@@ -697,7 +699,7 @@ function migrateStateData(rawObj) {
               ? [...new Set(
                   p.targetVols
                     .map((n) => Number(n))
-                    .filter((n) => Number.isFinite(n) && n > 0)
+                    .filter((n) => Number.isFinite(n) && n >= 0)
                     .map((n) => Math.round(n * 10) / 10)
                 )].sort((a, b) => a - b)
               : [];
@@ -768,19 +770,22 @@ function migrateStateData(rawObj) {
     "Tái bản": "Tái bản",
     "Boxset": "Boxset",
   };
-  merged.series = merged.series.map((s) => {
-    const copy = { author: "", distributor: "", spineLabelMode: "pub", ...s };
+  merged.series = merged.series.filter((s) => s && typeof s === "object").map((s) => {
+    const copy = { id: uid(), title: "Chưa đặt tên", author: "", distributor: "", spineLabelMode: "pub", ...s };
+    if (!copy.id) copy.id = uid();
+    if (!copy.title) copy.title = "Chưa đặt tên";
     copy.spineLabelMode = copy.spineLabelMode === "dist" ? "dist" : "pub";
     copy.category = migrateBookCat(copy.category, true);
     if (!Array.isArray(copy.sections)) {
-      const legacyVols = Array.isArray(copy.volumes) ? copy.volumes : [];
+      const legacyVols = Array.isArray(copy.volumes) ? copy.volumes.filter((v) => v && typeof v === "object") : [];
       const byEd = new Map();
       legacyVols.forEach((v) => {
         const secName = edNameMap[v.edition] || v.edition || "Bản thường";
         if (!byEd.has(secName)) byEd.set(secName, []);
+        const parsedLegacyNum = Number(v.number);
         byEd.get(secName).push({
           id: v.id || uid(),
-          number: Number(v.number) || 1,
+          number: Number.isFinite(parsedLegacyNum) ? parsedLegacyNum : 1,
           coverPrice: Math.max(0, Number(v.coverPrice) || 0),
           paidPrice: Math.max(0, Number(v.paidPrice) || 0),
           date: v.date || todayISO(),
@@ -799,17 +804,17 @@ function migrateStateData(rawObj) {
         volumes: vols,
       }));
     } else {
-      copy.sections = copy.sections.map((sec) => ({
-        ...sec,
+      copy.sections = copy.sections.filter((sec) => sec && typeof sec === "object").map((sec) => ({
         id: sec.id || uid(),
         name: sec.name || "Mục chưa đặt tên",
         image: sec.image || "",
         note: sec.note || "",
         volumes: Array.isArray(sec.volumes)
-          ? sec.volumes.map((v) => ({
-              ...v,
+          ? sec.volumes.filter((v) => v && typeof v === "object").map((v) => {
+              const parsedVolNum = Number(v.number);
+              return {
               id: v.id || uid(),
-              number: Number(v.number) || 1,
+              number: Number.isFinite(parsedVolNum) ? parsedVolNum : 1,
               title: v.title || "",
               coverPrice: Math.max(0, Number(v.coverPrice) || 0),
               paidPrice: Math.max(0, Number(v.paidPrice) || 0),
@@ -821,7 +826,7 @@ function migrateStateData(rawObj) {
               note: v.note || "",
               groupId: v.groupId || v.boxsetId || "",
               groupLabel: v.groupLabel || v.boxsetLabel || "",
-            }))
+            }; })
           : [],
       }));
     }
@@ -831,7 +836,7 @@ function migrateStateData(rawObj) {
 
   if (Array.isArray(rawObj?.merch) && rawObj.merch.length > 0 && merged.giftGroups.length === 0) {
     const byBook = new Map();
-    rawObj.merch.forEach((m) => {
+    rawObj.merch.filter((m) => m && typeof m === "object").forEach((m) => {
       const bookTitle = (m.seriesName || "").trim() || "Quà lẻ / Chưa gắn bộ";
       if (!byBook.has(bookTitle)) {
         const matchedS = merged.series.find((s) => normVN(s.title) === normVN(bookTitle));
@@ -860,8 +865,7 @@ function migrateStateData(rawObj) {
     });
     merged.giftGroups = [...byBook.values()];
   } else {
-    merged.giftGroups = merged.giftGroups.map((g) => ({
-      ...g,
+    merged.giftGroups = merged.giftGroups.filter((g) => g && typeof g === "object").map((g) => ({
       id: g.id || uid(),
       title: g.title || "Chưa đặt tên",
       publisher: g.publisher || "Khác",
@@ -872,8 +876,7 @@ function migrateStateData(rawObj) {
       note: g.note || "",
       createdAt: g.createdAt || todayISO(),
       gifts: Array.isArray(g.gifts)
-        ? g.gifts.map((it) => ({
-            ...it,
+        ? g.gifts.filter((it) => it && typeof it === "object").map((it) => ({
             id: it.id || uid(),
             name: it.name || "Quà tặng",
             quantity: Math.max(1, Number(it.quantity) || 1),
@@ -1236,9 +1239,10 @@ function _persistStateNow() {
       newImgEntries.forEach(([k, v]) => {
         savedIdbImgKeys.add(k);
         if (typeof v === "string") imgByteSizeMap.set(k, v.length);
-        // Lưu xong xuống IndexedDB -> chuyển sang Blob URL (nếu chưa có) và giải phóng base64 khỏi RAM!
+        // Lưu xong xuống IndexedDB -> chỉ tạo Blob URL nếu ảnh vẫn đang dùng trong state hiện tại
         if (typeof v === "string" && !imgBlobUrlCache.has(k)) {
-          cacheBlobUrlForKey(k, v);
+          const liveRefs = collectReferencedImgKeys(state);
+          if (liveRefs.has(k)) cacheBlobUrlForKey(k, v);
         }
         if (state.images && state.images[k] === v) {
           delete state.images[k];
@@ -1253,8 +1257,7 @@ function _persistStateNow() {
       let fallbackOk = false;
       try {
         if (localStorage.getItem(IDB_MIGRATED_FLAG) !== "1") {
-          const fallbackImages = newImgEntries.length ? Object.fromEntries(newImgEntries) : {};
-          const fallbackPayload = JSON.stringify({ ...metaSnapshot, images: fallbackImages, __splitImages: false });
+          const fallbackPayload = JSON.stringify({ ...metaSnapshot, __splitImages: false });
           if (fallbackPayload.length <= 3_500_000) {
             localStorage.setItem(STORAGE_KEY, fallbackPayload);
             storageEngine = "localStorage";
@@ -1288,15 +1291,14 @@ function flushPendingSave() {
 function saveState(opts = null) {
   if (!appReady) return;
   stateRevision++;
-  if (opts && opts.immediate) {
-    _persistStateNow();
-    updateHeaderSummary();
-    if (typeof updateCloudIndicatorDot === "function") updateCloudIndicatorDot();
-    return;
-  }
   compactImagesInState(state);
   updateHeaderSummary();
   if (typeof updateCloudIndicatorDot === "function") updateCloudIndicatorDot();
+
+  if (opts && opts.immediate) {
+    _persistStateNow();
+    return;
+  }
   _saveDirty = true;
   if (_saveDebounceTimer) clearTimeout(_saveDebounceTimer);
   _saveDebounceTimer = setTimeout(_persistStateNow, 120);
@@ -1342,7 +1344,7 @@ async function pruneOrphanIdbImages() {
       (k) =>
         typeof k === "string" &&
         ((k.startsWith("img:") && !keep.has(k.slice(4))) ||
-          (k.startsWith("th:") && !keep.has(k.slice(3))) ||
+          k.startsWith("th:") ||
           (k.startsWith("th2:") && !keep.has(k.slice(4))))
     );
     if (orphans.length) {
@@ -2518,6 +2520,7 @@ function performUndo(opts = {}) {
 let toastTimer = null;
 function showToast(msg, opts = {}) {
   const el = document.getElementById("toast");
+  if (!el) return;
   const undoable = Boolean(opts && opts.undoable && undoStack.length > 0);
   const duration = opts.duration || (undoable ? UNDO_BTN_DURATION_MS : 2600);
   el.innerHTML = `<span>${esc(msg)}</span>${
@@ -2560,7 +2563,7 @@ function releasePressedEl(immediate = false) {
 document.addEventListener(
   "pointerdown",
   (e) => {
-    const target = e.target.closest(PRESS_SELECTOR);
+    const target = e.target && e.target.closest ? e.target.closest(PRESS_SELECTOR) : null;
     if (!target || target.disabled) return;
 
     // Chỉ mở khoá AudioContext im lặng trên iOS (KHÔNG phát tiếng ở pointerdown để lúc cuộn trang không bị kêu bừa!)
@@ -2580,7 +2583,7 @@ document.addEventListener(
     // Kích hoạt tia sáng / cầu vồng qua rAF để tránh forced synchronous reflow ngay lúc chạm
     const sheenTarget = target.matches(".book-card, .vol-card")
       ? target.querySelector(".book-cover, .vol-card-media")
-      : e.target.closest(".flip3d-front.is-holo");
+      : (e.target && e.target.closest ? e.target.closest(".flip3d-front.is-holo") : null);
     if (sheenTarget && isRichFx()) {
       sheenTarget.classList.remove("sheen-flash");
       clearTimeout(sheenTarget._sheenT);
@@ -2627,7 +2630,7 @@ const SILENT_FALLBACK_SEL =
 document.addEventListener("click", (e) => {
   // Nếu nút vừa bấm đã tự phát tiếng chuyên biệt (mở sách, rút kệ, lưu, xoá, đóng, chuyển tab...) -> bỏ qua không phát chồng!
   if (performance.now() - lastSfxAt < 110) return;
-  const target = e.target.closest(PRESS_SELECTOR);
+  const target = e.target && e.target.closest ? e.target.closest(PRESS_SELECTOR) : null;
   if (!target || target.disabled) return;
   if (target.matches(SILENT_FALLBACK_SEL)) return;
 

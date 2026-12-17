@@ -209,6 +209,7 @@ function getPinnedGiftHuntsForGroup(g) {
 function renderMerch() {
   const kpiEl = document.getElementById("giftSummaryKpis");
   const container = document.getElementById("merchContainer");
+  if (!kpiEl || !container) return;
   const q = normVN(filters.merchSearch);
 
   // Thống kê tổng toàn bộ quà (đồng bộ cả quà đang săn từ tab Săn kèo)
@@ -247,15 +248,15 @@ function renderMerch() {
       <div class="small-muted" style="font-size:10.5px;">Tổng đã chi</div>
     </div>`;
 
-  document.getElementById("merchStatusSummary").textContent =
-    `Đã có ${totalOwnedAll} · Săn ${totalHuntAll}`;
+  const merchStatusEl = document.getElementById("merchStatusSummary");
+  if (merchStatusEl) merchStatusEl.textContent = `Đã có ${totalOwnedAll} · Săn ${totalHuntAll}`;
 
   let list = state.giftGroups.filter((g) => {
     if (filters.merchPub !== "Tất cả" && !matchPublisherFilter(g.publisher, filters.merchPub)) {
       return false;
     }
     if (q) {
-      const giftNames = (g.gifts || []).map((it) => `${it.name} ${it.source || ""} ${it.note || ""}`).join(" ");
+      const giftNames = (g.gifts || []).map((it) => `${it.name} ${it.note || ""}`).join(" ");
       const hay = normVN(`${g.title} ${g.publisher} ${g.note || ""} ${giftNames}`);
       if (!hay.includes(q)) return false;
     }
@@ -273,7 +274,8 @@ function renderMerch() {
   }
 
   const filteredQty = list.reduce((a, g) => a + getGroupGiftStats(g).qty, 0);
-  document.getElementById("merchCountLabel").textContent = `${list.length} bộ có quà · ${filteredQty} quà`;
+  const merchCountEl = document.getElementById("merchCountLabel");
+  if (merchCountEl) merchCountEl.textContent = `${list.length} bộ có quà · ${filteredQty} quà`;
 
   stopCabinetOrbit();
   cabinetActiveStage = null;
@@ -303,7 +305,7 @@ function renderMerch() {
     list.forEach((g) => {
       (g.gifts || []).forEach((it) => {
         if (q) {
-          const hay = normVN(`${g.title} ${g.publisher} ${g.note || ""} ${it.name} ${it.note || ""} ${it.source || ""}`);
+          const hay = normVN(`${g.title} ${g.publisher} ${it.name} ${it.note || ""} ${it.source || ""}`);
           if (!hay.includes(q)) return;
         }
         allCards.push({ g, it });
@@ -946,7 +948,7 @@ function renderMerch() {
       const gid = slider.dataset.mposGroup;
       const grp = slider.closest(".row-pos-group");
       const img = grp ? grp.querySelector(".row-bg-cover img") : null;
-      const lbl = grp ? grp.querySelector(`[data-mpos-val="${gid}"]`) : null;
+      const lbl = grp ? grp.querySelector(`[data-mpos-val="${CSS.escape(gid)}"]`) : null;
       slider.addEventListener("input", () => {
         const val = Math.max(0, Math.min(100, Math.round(Number(slider.value) || 0)));
         if (img) img.style.objectPosition = `center ${val}%`;
@@ -974,8 +976,8 @@ function renderMerch() {
           item.coverPosY = syncedPos;
           const grp = btn.closest(".row-pos-group");
           const img = grp ? grp.querySelector(".row-bg-cover img") : null;
-          const lbl = grp ? grp.querySelector(`[data-mpos-val="${gid}"]`) : null;
-          const slider = grp ? grp.querySelector(`[data-mpos-group="${gid}"]`) : null;
+          const lbl = grp ? grp.querySelector(`[data-mpos-val="${CSS.escape(gid)}"]`) : null;
+          const slider = grp ? grp.querySelector(`[data-mpos-group="${CSS.escape(gid)}"]`) : null;
           if (img) img.style.objectPosition = `center ${syncedPos}%`;
           if (lbl) lbl.textContent = `${syncedPos}%`;
           if (slider) slider.value = String(syncedPos);
@@ -999,18 +1001,17 @@ async function openGiftGroupForm(groupId = null, prefillSeriesId = null) {
   const modalTok = claimModalOpenToken();
   const g = groupId ? state.giftGroups.find((x) => x.id === groupId) : null;
   const prefillS = !g && prefillSeriesId ? (state.series || []).find((x) => x.id === prefillSeriesId) : null;
-  const linkedInit = g ? findLinkedSeriesForGiftGroup(g) : null;
   if (g) {
-    await ensureImgKeysLoaded([g.cover, linkedInit?.cover]);
+    const linked = findLinkedSeriesForGiftGroup(g);
+    await ensureImgKeysLoaded([g.cover, linked?.cover]);
     if (!isModalOpenTokenCurrent(modalTok)) return;
   } else if (prefillS?.cover) {
     await ensureImgKeysLoaded([prefillS.cover]);
     if (!isModalOpenTokenCurrent(modalTok)) return;
   }
-  let isCustomCover = Boolean(g?.customCover || (g?.cover && (!linkedInit || !linkedInit.cover || g.cover !== linkedInit.cover)));
-  let currentCoverRef = g ? (isCustomCover ? (g.cover || "") : "") : "";
   let currentCover = g ? getGiftGroupCoverSrc(g) : (prefillS ? resolveImg(prefillS.cover) : "");
   let currentCoverPosY = g ? getGiftGroupCoverPosY(g) : (prefillS ? getCoverPosY(prefillS) : 25);
+  let isCustomCover = Boolean(g?.customCover);
   let isCustomPosY = Boolean(g?.customPosY);
 
   // Chọn nhanh bằng ảnh bìa truyện giống bên Săn kèo (ưu tiên bộ chưa có bên tab Quà)
@@ -1180,9 +1181,8 @@ async function openGiftGroupForm(groupId = null, prefillSeriesId = null) {
       ggPosPreview.addEventListener("pointercancel", endDrag);
     }
 
-    const setGgPreview = (refVal, previewUrl) => {
-      currentCoverRef = refVal || "";
-      currentCover = previewUrl || "";
+    const setGgPreview = (url) => {
+      currentCover = url || "";
       previewEl.innerHTML = currentCover ? `<img src="${esc(currentCover)}" alt="" />` : "Chưa có";
       clearBtn.style.display = currentCover ? "" : "none";
       if (ggPosWrap) ggPosWrap.style.display = currentCover ? "" : "none";
@@ -1202,7 +1202,7 @@ async function openGiftGroupForm(groupId = null, prefillSeriesId = null) {
     }
     if (ggCoverStrip) {
       ggCoverStrip.addEventListener("click", (e) => {
-        const btn = e.target.closest("[data-pick-shelf]");
+        const btn = e.target && e.target.closest ? e.target.closest("[data-pick-shelf]") : null;
         if (!btn) return;
         SFX.filter();
         ggCoverStrip.querySelectorAll(".pin-cov-item").forEach((el) => el.classList.toggle("active", el === btn));
@@ -1213,7 +1213,7 @@ async function openGiftGroupForm(groupId = null, prefillSeriesId = null) {
             delete titleInput.dataset.autoFilled;
             if (ggPosTitleEl) ggPosTitleEl.textContent = "Tên bộ có quà";
           }
-          if (!isCustomCover) setGgPreview("", "");
+          if (!isCustomCover) setGgPreview("");
           titleInput.focus();
           return;
         }
@@ -1227,23 +1227,25 @@ async function openGiftGroupForm(groupId = null, prefillSeriesId = null) {
         isCustomPosY = false;
         if (s.cover) {
           syncGgPosUI(getCoverPosY(s));
-          setGgPreview("", resolveImg(s.cover));
+          setGgPreview(resolveImg(s.cover));
         } else {
-          setGgPreview("", "");
+          setGgPreview("");
         }
         showToast(`Đã chọn từ Tủ sách: ${s.title}`);
       });
     }
 
     const undoGgCoverBtn = body.querySelector("#undoGgCoverBtn");
-    let clearedGgBackup = null;
+    let clearedGgBackup = "";
+    let clearedGgWasCustom = false;
 
     clearBtn.addEventListener("click", () => {
-      if (currentCoverRef || currentCover) {
-        clearedGgBackup = { ref: currentCoverRef, preview: currentCover, wasCustom: isCustomCover };
+      if (currentCover) {
+        clearedGgBackup = currentCover;
+        clearedGgWasCustom = isCustomCover;
       }
       isCustomCover = false;
-      setGgPreview("", "");
+      setGgPreview("");
       SFX.del();
       if (undoGgCoverBtn && clearedGgBackup) undoGgCoverBtn.style.display = "";
       showToast("Đã xoá ảnh riêng — sẽ tự đồng bộ theo ảnh bộ truyện nếu có.");
@@ -1252,9 +1254,10 @@ async function openGiftGroupForm(groupId = null, prefillSeriesId = null) {
     if (undoGgCoverBtn) {
       undoGgCoverBtn.addEventListener("click", () => {
         if (!clearedGgBackup) return;
-        isCustomCover = clearedGgBackup.wasCustom;
-        setGgPreview(clearedGgBackup.ref, clearedGgBackup.preview);
-        clearedGgBackup = null;
+        isCustomCover = clearedGgWasCustom;
+        setGgPreview(clearedGgBackup);
+        clearedGgBackup = "";
+        clearedGgWasCustom = false;
         undoGgCoverBtn.style.display = "none";
         SFX.undo();
         showToast("Đã khôi phục ảnh.");
@@ -1268,7 +1271,7 @@ async function openGiftGroupForm(groupId = null, prefillSeriesId = null) {
       const cropped = await openImageCropper(file, { ratio: 2 / 3, maxW: 760, maxH: 1140, quality: 0.85, title: "Cắt ảnh đại diện bộ quà" });
       if (cropped) {
         isCustomCover = true;
-        setGgPreview(cropped, cropped);
+        setGgPreview(cropped);
         if (undoGgCoverBtn) undoGgCoverBtn.style.display = "none";
       }
     });
@@ -1292,12 +1295,11 @@ async function openGiftGroupForm(groupId = null, prefillSeriesId = null) {
         g.publisher = resolvedPub;
         g.note = fd.get("note").trim();
         g.createdAt = chosenGgDate;
-        g.cover = isCustomCover ? currentCoverRef : "";
-        g.customCover = isCustomCover && Boolean(currentCoverRef);
+        g.cover = isCustomCover ? currentCover : "";
+        g.customCover = isCustomCover && Boolean(currentCover);
         g.coverPosY = currentCoverPosY;
         g.customPosY = isCustomPosY;
         saveState();
-        updateHeaderSummary();
         renderMerch();
         renderSpending();
         openGiftGroupDetail(g.id);
@@ -1308,8 +1310,8 @@ async function openGiftGroupForm(groupId = null, prefillSeriesId = null) {
           id: uid(),
           title,
           publisher: resolvedPub,
-          cover: isCustomCover ? currentCoverRef : "",
-          customCover: isCustomCover && Boolean(currentCoverRef),
+          cover: isCustomCover ? currentCover : "",
+          customCover: isCustomCover && Boolean(currentCover),
           coverPosY: currentCoverPosY,
           customPosY: isCustomPosY,
           note: fd.get("note").trim(),
@@ -1318,7 +1320,6 @@ async function openGiftGroupForm(groupId = null, prefillSeriesId = null) {
         };
         state.giftGroups.unshift(newG);
         saveState();
-        updateHeaderSummary();
         renderMerch();
         openGiftItemForm(newG.id);
         showToast(`Đã tạo "${title}" — nhập luôn món quà đầu tiên nhé.`, { undoable: true });
@@ -1545,7 +1546,6 @@ async function openGiftGroupDetail(groupId, filterStatus = "Tất cả") {
       pushUndo(`xoá bộ quà "${g.title}"`);
       state.giftGroups = state.giftGroups.filter((x) => x.id !== groupId);
       saveState();
-      updateHeaderSummary();
       renderMerch();
       renderSpending();
       closeModal({ silent: true });
@@ -1575,13 +1575,12 @@ async function openGiftGroupDetail(groupId, filterStatus = "Tất cả") {
         const it = (g.gifts || []).find((x) => x.id === btn.dataset.cycleGift);
         if (!it) return;
         const nextIdx = (MERCH_STATUSES.indexOf(it.status) + 1) % MERCH_STATUSES.length;
-        pushUndo(`đổi trạng thái quà "${it.name}"`);
         it.status = MERCH_STATUSES[nextIdx];
         SFX.status(nextIdx);
         saveState();
         renderMerch();
         openGiftGroupDetail(groupId, filterStatus);
-        showToast(`Đổi trạng thái -> ${it.status}`, { undoable: true });
+        showToast(`Đổi trạng thái -> ${it.status}`);
       });
     });
 
@@ -1608,8 +1607,7 @@ async function openGiftItemForm(groupId, giftId = null) {
   const it = giftId ? (g.gifts || []).find((x) => x.id === giftId) : null;
   await ensureImgKeysLoaded([it?.image, g.cover]);
   if (!isModalOpenTokenCurrent(modalTok)) return;
-  let currentImageRef = it?.image || "";
-  let currentImage = resolveImg(currentImageRef);
+  let currentImage = resolveImg(it?.image || "");
 
   const html = `
     <form id="giftItemForm" class="form-grid">
@@ -1708,9 +1706,8 @@ async function openGiftItemForm(groupId, giftId = null) {
     };
     applyGiftItemAmbient(currentImage);
 
-    const setGiftPreview = (refVal, previewUrl) => {
-      currentImageRef = refVal || "";
-      currentImage = previewUrl || "";
+    const setGiftPreview = (url) => {
+      currentImage = url || "";
       previewEl.innerHTML = currentImage ? `<img src="${esc(currentImage)}" alt="" />` : "Chưa có";
       previewEl.style.cursor = currentImage ? "zoom-in" : "default";
       clearBtn.style.display = currentImage ? "" : "none";
@@ -1725,7 +1722,7 @@ async function openGiftItemForm(groupId, giftId = null) {
     const undoGiftImgBtn = body.querySelector("#undoGiftImgBtn");
     const giftLegacyChk = body.querySelector("#giftLegacyChk");
     const giftDateInput = body.querySelector("#giftDateInput");
-    let clearedGiftImgBackup = null;
+    let clearedGiftImgBackup = "";
 
     let giftDateTouched = false;
     if (giftDateInput) {
@@ -1733,10 +1730,8 @@ async function openGiftItemForm(groupId, giftId = null) {
     }
 
     clearBtn.addEventListener("click", () => {
-      if (currentImageRef || currentImage) {
-        clearedGiftImgBackup = { ref: currentImageRef, preview: currentImage };
-      }
-      setGiftPreview("", "");
+      if (currentImage) clearedGiftImgBackup = currentImage;
+      setGiftPreview("");
       SFX.del();
       if (undoGiftImgBtn && clearedGiftImgBackup) undoGiftImgBtn.style.display = "";
       showToast("Đã xoá ảnh quà — bấm 'Hoàn tác ảnh' nếu lỡ tay.");
@@ -1745,8 +1740,8 @@ async function openGiftItemForm(groupId, giftId = null) {
     if (undoGiftImgBtn) {
       undoGiftImgBtn.addEventListener("click", () => {
         if (!clearedGiftImgBackup) return;
-        setGiftPreview(clearedGiftImgBackup.ref, clearedGiftImgBackup.preview);
-        clearedGiftImgBackup = null;
+        setGiftPreview(clearedGiftImgBackup);
+        clearedGiftImgBackup = "";
         undoGiftImgBtn.style.display = "none";
         SFX.undo();
         showToast("Đã khôi phục ảnh quà.");
@@ -1759,7 +1754,7 @@ async function openGiftItemForm(groupId, giftId = null) {
       if (!file) return;
       const cropped = await openImageCropper(file, { ratio: 1, maxW: 760, maxH: 760, quality: 0.85, title: "Cắt ảnh quà" });
       if (cropped) {
-        setGiftPreview(cropped, cropped);
+        setGiftPreview(cropped);
         if (undoGiftImgBtn) undoGiftImgBtn.style.display = "none";
       }
     });
@@ -1773,7 +1768,6 @@ async function openGiftItemForm(groupId, giftId = null) {
         pushUndo(`xoá quà "${it.name}"`);
         g.gifts = (g.gifts || []).filter((x) => x.id !== giftId);
         saveState();
-        updateHeaderSummary();
         renderMerch();
         renderSpending();
         openGiftGroupDetail(groupId);
@@ -1798,7 +1792,7 @@ async function openGiftItemForm(groupId, giftId = null) {
         date: chosenGiftDate,
         dateCustom: !giftIsLegacyVal && Boolean(giftDateTouched || it?.dateCustom || (chosenGiftDate !== baselineGiftDate)),
         isLegacy: giftIsLegacyVal,
-        image: currentImageRef,
+        image: currentImage,
         note: fd.get("note").trim(),
       };
       if (!rec.name) return;
@@ -1813,7 +1807,6 @@ async function openGiftItemForm(groupId, giftId = null) {
         g.gifts.unshift(rec);
       }
       saveState();
-      updateHeaderSummary();
       renderMerch();
       renderSpending();
       openGiftGroupDetail(groupId);

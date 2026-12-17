@@ -512,7 +512,7 @@ async function _openCloudSyncModalInner() {
         setProg(`✓ Đã tải xong ${fmtCountsBrief(c)} từ Cloud!`);
         showToast(`Đã đồng bộ ${fmtCountsBrief(c)} từ Cloud về máy!`, { undoable: true });
         setTimeout(() => {
-          if (modalBackdrop.classList.contains("open") && isModalOpenTokenCurrent(modalTok)) openCloudSyncModal();
+          if (modalBackdrop.classList.contains("open")) openCloudSyncModal();
         }, 350);
       } catch (err) {
         SFX.error();
@@ -526,7 +526,6 @@ async function _openCloudSyncModalInner() {
       pushBtn.addEventListener("click", async () => {
         if (cloudOpBusy) return;
         setCloudBusy(true);
-        const pushStartRevision = stateRevision;
         try {
           const sb = await getSupabaseClient();
           if (!sb) throw new Error("URL hoặc Anon Key Supabase chưa hợp lệ.");
@@ -676,29 +675,18 @@ async function _openCloudSyncModalInner() {
             if (bakErr) throw new Error("Không tạo được bản backup Cloud: " + bakErr.message);
           }
 
-          if (stateRevision !== pushStartRevision) {
-            const keepPush = await appConfirm(
-              "Dữ liệu trên máy vừa thay đổi trong lúc đang tải ảnh lên Cloud. Nên bấm Huỷ rồi Đẩy lại để tránh thiếu ảnh mới. Vẫn tiếp tục đẩy?",
-              { title: "Dữ liệu máy vừa thay đổi", okText: "Vẫn đẩy", danger: true }
-            );
-            if (!keepPush) {
-              setProg("Đã huỷ đẩy để tránh thiếu ảnh mới thêm.");
-              return;
-            }
-          }
           setProg("Đang lưu dữ liệu tủ sách lên Cloud...");
           const syncNowIso = new Date().toISOString();
-          if (missingLocalKeys.size > 0) stripMissingImgRefs(state, missingLocalKeys);
+          const dataFp = typeof computeDataFingerprint === "function" ? computeDataFingerprint(state) : "";
           const metaOnly = structuredClone({
             ...state,
             images: {},
             cloudUrl: "",
             cloudAnonKey: "",
             cloudLastSyncAt: syncNowIso,
-            cloudDataFingerprint: "",
+            cloudDataFingerprint: dataFp,
           });
-          const dataFp = typeof computeDataFingerprint === "function" ? computeDataFingerprint(metaOnly) : "";
-          metaOnly.cloudDataFingerprint = dataFp;
+          if (missingLocalKeys.size > 0) stripMissingImgRefs(metaOnly, missingLocalKeys);
           const jsonBlob = new Blob([JSON.stringify(metaOnly)], { type: "application/json" });
           const { error: metaErr } = await sb.storage
             .from(bucketName)
@@ -728,7 +716,7 @@ async function _openCloudSyncModalInner() {
           );
           showToast("Đã đồng bộ lên Cloud an toàn!");
           setTimeout(() => {
-            if (modalBackdrop.classList.contains("open") && isModalOpenTokenCurrent(modalTok)) openCloudSyncModal();
+            if (modalBackdrop.classList.contains("open")) openCloudSyncModal();
           }, 450);
         } catch (err) {
           SFX.error();
@@ -966,19 +954,13 @@ tabButtons.forEach((btn, idx) => {
     document.querySelectorAll(".view").forEach((v) => v.classList.toggle("active", v.id === `view-${tab}`));
     window.scrollTo({ top: 0, behavior: isRichFx() ? "smooth" : "auto" });
     if (typeof trimNonTopLevelBlobCache === "function") trimNonTopLevelBlobCache();
-    if (typeof stopSearchMagnifierCat === "function") stopSearchMagnifierCat();
     if (tab === "spending") {
       _dirtyTabs.spending = false;
       renderSpending(true);
-    } else if (typeof stopBudgetCatLoop === "function") {
-      stopBudgetCatLoop();
     }
     if (tab === "news") {
       _dirtyTabs.news = false;
       renderNews();
-      if (typeof ensureHunterCatLoop === "function") ensureHunterCatLoop();
-    } else if (typeof stopHunterCatLoop === "function") {
-      stopHunterCatLoop();
     }
     if (tab === "books") {
       if (_dirtyTabs.books) {
@@ -1006,7 +988,6 @@ tabButtons.forEach((btn, idx) => {
         resumeCabinetOrbitIfVisible();
       }
     } else stopCabinetOrbit();
-    if (typeof resumeSearchMagnifierCat === "function") resumeSearchMagnifierCat();
   });
 });
 document.getElementById("themeBtn").addEventListener("click", (e) => {
@@ -1020,7 +1001,7 @@ document.getElementById("themeBtn").addEventListener("click", (e) => {
   applyTheme();
   showToast(typeof getThemeToastText === "function" ? getThemeToastText(nextTheme.id) : `Bảng màu: ${nextTheme.label}`);
 });
-document.getElementById("undoBtn").addEventListener("click", performUndo);
+document.getElementById("undoBtn")?.addEventListener("click", () => performUndo());
 document.getElementById("markLegacyBtn").addEventListener("click", openMarkLegacyModal);
 document.getElementById("settingsBtn").addEventListener("click", () => openSettingsModal("ui"));
 const booksFabWrap = document.getElementById("booksFabWrap");
@@ -1122,7 +1103,7 @@ if (bookViewToggleBtn && bookViewPop) {
 const shelfTitleQuickSeg = document.getElementById("shelfTitleQuickSeg");
 if (shelfTitleQuickSeg) {
   shelfTitleQuickSeg.addEventListener("click", (e) => {
-    const btn = e.target.closest("button[data-stitle]");
+    const btn = (e.target && e.target.closest ? e.target.closest("button[data-stitle]") : null);
     if (!btn) return;
     state.shelfShowTitleOnCover = btn.dataset.stitle === "on";
     saveState();
@@ -1213,7 +1194,7 @@ if (newsFilterResetBtn) {
 const spendMonthsSeg = document.getElementById("spendMonthsSeg");
 if (spendMonthsSeg) {
   spendMonthsSeg.addEventListener("click", (e) => {
-    const btn = e.target.closest("button[data-sm]");
+    const btn = (e.target && e.target.closest ? e.target.closest("button[data-sm]") : null);
     if (!btn) return;
     if (typeof spendingMonthsRange !== "undefined") {
       spendingMonthsRange = btn.dataset.sm;
@@ -1224,22 +1205,22 @@ if (spendMonthsSeg) {
 }
 // Tự đóng bảng Lọc & menu View khi chạm ra ngoài trên cả 3 tab
 document.addEventListener("click", (e) => {
-  if (bookViewPop && bookViewPop.classList.contains("open") && !e.target.closest("#bookViewWrap")) {
+  if (bookViewPop && bookViewPop.classList.contains("open") && !(e.target && e.target.closest && e.target.closest("#bookViewWrap"))) {
     bookViewPop.classList.remove("open");
     bookViewToggleBtn?.classList.remove("is-open");
     bookViewToggleBtn?.setAttribute("aria-expanded", "false");
   }
-  if (bookFilterPanel && bookFilterPanel.classList.contains("open") && !e.target.closest("#bookFilterPanel, #bookFilterToggleBtn")) {
+  if (bookFilterPanel && bookFilterPanel.classList.contains("open") && !(e.target && e.target.closest && e.target.closest("#bookFilterPanel, #bookFilterToggleBtn"))) {
     bookFilterPanel.classList.remove("open");
     bookFilterToggleBtn?.classList.remove("is-open");
     bookFilterToggleBtn?.setAttribute("aria-expanded", "false");
   }
-  if (merchFilterPanel && merchFilterPanel.classList.contains("open") && !e.target.closest("#merchFilterPanel, #merchFilterToggleBtn")) {
+  if (merchFilterPanel && merchFilterPanel.classList.contains("open") && !(e.target && e.target.closest && e.target.closest("#merchFilterPanel, #merchFilterToggleBtn"))) {
     merchFilterPanel.classList.remove("open");
     merchFilterToggleBtn?.classList.remove("is-open");
     merchFilterToggleBtn?.setAttribute("aria-expanded", "false");
   }
-  if (newsFilterPanel && newsFilterPanel.classList.contains("open") && !e.target.closest("#newsFilterPanel, #newsFilterToggleBtn")) {
+  if (newsFilterPanel && newsFilterPanel.classList.contains("open") && !(e.target && e.target.closest && e.target.closest("#newsFilterPanel, #newsFilterToggleBtn"))) {
     newsFilterPanel.classList.remove("open");
     newsFilterToggleBtn?.classList.remove("is-open");
     newsFilterToggleBtn?.setAttribute("aria-expanded", "false");
@@ -1268,15 +1249,15 @@ document.getElementById("editBudgetBtn").addEventListener("click", async () => {
   if (!digits) return;
   const num = Number(digits);
   if (Number.isFinite(num) && num >= 0) {
-    pushUndo("đổi hạn mức tháng");
     state.budgetLimit = num;
     saveState();
     renderSpending();
-    showToast(`Đã đặt hạn mức ${fmtMoney(num)}/tháng.`, { undoable: true });
+    showToast(`Đã đặt hạn mức ${fmtMoney(num)}/tháng.`);
   }
 });
+let _groupRenderRaf = 0;
 document.getElementById("bookGroupSwitch").addEventListener("click", (e) => {
-  const btn = e.target.closest("button[data-group]");
+  const btn = (e.target && e.target.closest ? e.target.closest("button[data-group]") : null);
   if (!btn) return;
   const sw = e.currentTarget;
   const btns = [...sw.querySelectorAll("button[data-group]")];
@@ -1287,6 +1268,7 @@ document.getElementById("bookGroupSwitch").addEventListener("click", (e) => {
   if (filters.bookGroup === grp) return;
   filters.bookGroup = grp;
   btns.forEach((b) => b.classList.toggle("active", b === btn));
+  clearTimeout(_groupRenderRaf);
   scheduleAfterNoriMove(() => renderBooks(), 2200);
 });
 document.getElementById("bookSortSel").addEventListener("change", (e) => {
@@ -1301,7 +1283,7 @@ document.getElementById("bookSearch").addEventListener("input", (e) => {
   _bookSearchTimer = setTimeout(() => renderBooks(), 110);
 });
 document.getElementById("bookPubChips").addEventListener("click", (e) => {
-  const btn = e.target.closest(".chip");
+  const btn = (e.target && e.target.closest ? e.target.closest(".chip") : null);
   if (!btn) return;
   filters.bookPub = btn.dataset.pub;
   document.querySelectorAll("#bookPubChips .chip").forEach((c) => c.classList.toggle("active", c === btn));
@@ -1309,7 +1291,7 @@ document.getElementById("bookPubChips").addEventListener("click", (e) => {
   renderBooks();
 });
 document.getElementById("bookViewSeg").addEventListener("click", (e) => {
-  const btn = e.target.closest("button");
+  const btn = (e.target && e.target.closest ? e.target.closest("button") : null);
   if (!btn) return;
   state.bookView = btn.dataset.mode;
   saveState();
@@ -1330,7 +1312,7 @@ document.getElementById("merchSearch").addEventListener("input", (e) => {
 const merchViewSeg = document.getElementById("merchViewSeg");
 if (merchViewSeg) {
   merchViewSeg.addEventListener("click", (e) => {
-    const btn = e.target.closest("button[data-mmode]");
+    const btn = (e.target && e.target.closest ? e.target.closest("button[data-mmode]") : null);
     if (!btn) return;
     state.merchView = btn.dataset.mmode;
     saveState();
@@ -1338,7 +1320,7 @@ if (merchViewSeg) {
   });
 }
 document.getElementById("merchPubChips").addEventListener("click", (e) => {
-  const btn = e.target.closest(".chip");
+  const btn = (e.target && e.target.closest ? e.target.closest(".chip") : null);
   if (!btn) return;
   filters.merchPub = btn.dataset.pub;
   document.querySelectorAll("#merchPubChips .chip").forEach((c) => c.classList.toggle("active", c === btn));
@@ -1346,7 +1328,7 @@ document.getElementById("merchPubChips").addEventListener("click", (e) => {
   renderMerch();
 });
 document.getElementById("newsPubChips").addEventListener("click", (e) => {
-  const btn = e.target.closest(".chip");
+  const btn = (e.target && e.target.closest ? e.target.closest(".chip") : null);
   if (!btn) return;
   filters.newsPub = btn.dataset.pub;
   document.querySelectorAll("#newsPubChips .chip").forEach((c) => c.classList.toggle("active", c === btn));
@@ -1363,7 +1345,7 @@ if (wishlistSearchEl) {
   });
 }
 document.getElementById("newsScopeSwitch").addEventListener("click", (e) => {
-  const btn = e.target.closest("button[data-scope]");
+  const btn = (e.target && e.target.closest ? e.target.closest("button[data-scope]") : null);
   if (!btn) return;
   filters.newsScope = btn.dataset.scope;
   document.querySelectorAll("#newsScopeSwitch button").forEach((b) => b.classList.toggle("active", b === btn));
@@ -1375,8 +1357,6 @@ function renderAll() {
   if (typeof renderBookGroupSwitch === "function") renderBookGroupSwitch();
   if (typeof renderPublisherFilterChips === "function") renderPublisherFilterChips();
   if (typeof syncBookFilterBadge === "function") syncBookFilterBadge();
-  if (typeof syncMerchFilterBadge === "function") syncMerchFilterBadge();
-  if (typeof syncNewsFilterBadge === "function") syncNewsFilterBadge();
   document.querySelectorAll("#bookViewSeg button").forEach((b) =>
     b.classList.toggle("active", b.dataset.mode === state.bookView)
   );
@@ -1501,38 +1481,27 @@ function updateSettingsBackupDot() {
   const overdue = typeof isBackupOverdue === "function" && isBackupOverdue(14);
   dot.classList.toggle("show", Boolean(overdue));
 }
-// Tự ẩn thanh điều hướng đáy + FAB gọn gàng khi bàn phím ảo mở trên điện thoại / tablet
+// Tự ẩn thanh điều hướng đáy + FAB gọn gàng khi bàn phím ảo mở trên điện thoại
 (function initKeyboardDockAutoHide() {
-  const isTouchLike = () =>
-    Boolean(
-      (window.matchMedia && window.matchMedia("(pointer: coarse)").matches) ||
-      "ontouchstart" in window ||
-      (navigator.maxTouchPoints || 0) > 0
-    );
   const setKbOpen = (on) => {
     document.body.classList.toggle("kb-open", Boolean(on));
   };
-  const isTextInputEl = (el) => {
-    if (!el || !el.tagName) return false;
-    const tag = el.tagName.toLowerCase();
-    if (tag === "textarea" || el.isContentEditable) return true;
-    if (tag === "input") {
-      const tp = (el.type || "").toLowerCase();
-      return !["checkbox", "radio", "range", "button", "submit", "file", "color"].includes(tp);
-    }
-    return false;
-  };
   document.addEventListener("focusin", (e) => {
-    if (!isTouchLike()) return;
-    if (!isTextInputEl(e.target)) return;
-    // Trên điện thoại màn nhỏ ẩn ngay khi chạm ô gõ; trên iPad/màn lớn chờ visualViewport thực sự co lại (tránh ẩn khi dùng bàn phím rời)
-    if (!window.visualViewport || window.innerWidth <= 768) {
-      setKbOpen(true);
+    const t = e.target;
+    if (!t || !t.tagName) return;
+    const tag = t.tagName.toLowerCase();
+    if (tag === "input" || tag === "textarea" || t.isContentEditable) {
+      const type = (t.type || "").toLowerCase();
+      if (!["checkbox", "radio", "range", "button", "submit", "file", "color"].includes(type)) {
+        setKbOpen(true);
+      }
     }
   });
   document.addEventListener("focusout", () => {
     setTimeout(() => {
-      if (!isTextInputEl(document.activeElement)) {
+      const ae = document.activeElement;
+      const tag = ae && ae.tagName ? ae.tagName.toLowerCase() : "";
+      if (tag !== "input" && tag !== "textarea" && !ae?.isContentEditable) {
         setKbOpen(false);
       }
     }, 80);
@@ -1540,29 +1509,35 @@ function updateSettingsBackupDot() {
   if (window.visualViewport) {
     let baseH = window.visualViewport.height;
     let lastW = window.innerWidth;
+    const isInputFocused = () => {
+      const ae = document.activeElement;
+      if (!ae || !ae.tagName) return false;
+      const tag = ae.tagName.toLowerCase();
+      if (tag === "textarea" || ae.isContentEditable) return true;
+      if (tag === "input") {
+        const tp = (ae.type || "").toLowerCase();
+        return !["checkbox", "radio", "range", "button", "submit", "file", "color"].includes(tp);
+      }
+      return false;
+    };
     const resetViewportBase = () => {
       lastW = window.innerWidth;
       baseH = window.visualViewport.height;
-      if (!isTextInputEl(document.activeElement)) setKbOpen(false);
+      if (!isInputFocused()) setKbOpen(false);
     };
     window.addEventListener("orientationchange", () => setTimeout(resetViewportBase, 220), { passive: true });
     window.visualViewport.addEventListener("resize", () => {
-      if (!isTouchLike()) {
-        setKbOpen(false);
-        return;
-      }
       const curW = window.innerWidth;
       const h = window.visualViewport.height;
       if (Math.abs(curW - lastW) > 40) {
         lastW = curW;
         baseH = h;
-        if (!isTextInputEl(document.activeElement)) setKbOpen(false);
+        if (!isInputFocused()) setKbOpen(false);
         return;
       }
       if (h > baseH) baseH = h;
-      const focused = isTextInputEl(document.activeElement);
-      if (baseH - h > 150 && focused) setKbOpen(true);
-      else if (baseH - h < 80 || !focused) setKbOpen(false);
+      if (baseH - h > 150 && isInputFocused()) setKbOpen(true);
+      else if (baseH - h < 80 || !isInputFocused()) setKbOpen(false);
     });
   }
 })();
