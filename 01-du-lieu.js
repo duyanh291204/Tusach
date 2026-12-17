@@ -442,6 +442,7 @@ function invalidateImgBlobCache(key = null) {
         const firstBlob = blobUrlToImgRef.keys().next().value;
         if (firstBlob !== undefined) blobUrlToImgRef.delete(firstBlob);
       }
+      blobUrlToImgRef.delete(oldUrl);
       if (oldUrl.startsWith("blob:")) {
         try { URL.revokeObjectURL(oldUrl); } catch {}
       }
@@ -799,12 +800,14 @@ function migrateStateData(rawObj) {
       }));
     } else {
       copy.sections = copy.sections.map((sec) => ({
+        ...sec,
         id: sec.id || uid(),
         name: sec.name || "Mục chưa đặt tên",
         image: sec.image || "",
         note: sec.note || "",
         volumes: Array.isArray(sec.volumes)
           ? sec.volumes.map((v) => ({
+              ...v,
               id: v.id || uid(),
               number: Number(v.number) || 1,
               title: v.title || "",
@@ -858,6 +861,7 @@ function migrateStateData(rawObj) {
     merged.giftGroups = [...byBook.values()];
   } else {
     merged.giftGroups = merged.giftGroups.map((g) => ({
+      ...g,
       id: g.id || uid(),
       title: g.title || "Chưa đặt tên",
       publisher: g.publisher || "Khác",
@@ -869,6 +873,7 @@ function migrateStateData(rawObj) {
       createdAt: g.createdAt || todayISO(),
       gifts: Array.isArray(g.gifts)
         ? g.gifts.map((it) => ({
+            ...it,
             id: it.id || uid(),
             name: it.name || "Quà tặng",
             quantity: Math.max(1, Number(it.quantity) || 1),
@@ -1248,7 +1253,8 @@ function _persistStateNow() {
       let fallbackOk = false;
       try {
         if (localStorage.getItem(IDB_MIGRATED_FLAG) !== "1") {
-          const fallbackPayload = JSON.stringify({ ...metaSnapshot, __splitImages: false });
+          const fallbackImages = newImgEntries.length ? Object.fromEntries(newImgEntries) : {};
+          const fallbackPayload = JSON.stringify({ ...metaSnapshot, images: fallbackImages, __splitImages: false });
           if (fallbackPayload.length <= 3_500_000) {
             localStorage.setItem(STORAGE_KEY, fallbackPayload);
             storageEngine = "localStorage";
@@ -1282,14 +1288,15 @@ function flushPendingSave() {
 function saveState(opts = null) {
   if (!appReady) return;
   stateRevision++;
+  if (opts && opts.immediate) {
+    _persistStateNow();
+    updateHeaderSummary();
+    if (typeof updateCloudIndicatorDot === "function") updateCloudIndicatorDot();
+    return;
+  }
   compactImagesInState(state);
   updateHeaderSummary();
   if (typeof updateCloudIndicatorDot === "function") updateCloudIndicatorDot();
-
-  if (opts && opts.immediate) {
-    _persistStateNow();
-    return;
-  }
   _saveDirty = true;
   if (_saveDebounceTimer) clearTimeout(_saveDebounceTimer);
   _saveDebounceTimer = setTimeout(_persistStateNow, 120);
@@ -1336,7 +1343,7 @@ async function pruneOrphanIdbImages() {
         typeof k === "string" &&
         ((k.startsWith("img:") && !keep.has(k.slice(4))) ||
           (k.startsWith("th:") && !keep.has(k.slice(3))) ||
-          k.startsWith("th2:"))
+          (k.startsWith("th2:") && !keep.has(k.slice(4))))
     );
     if (orphans.length) {
       await new Promise((res, rej) => {

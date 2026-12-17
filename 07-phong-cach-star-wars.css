@@ -355,19 +355,39 @@ html[data-surface="scifi"],
 [data-surface="scifi"] .section-card,
 [data-surface="scifi"] .quick-box,
 [data-surface="scifi"] .books-filter-panel,
-[data-surface="scifi"] .empty,
 [data-surface="scifi"] .book-row:not(.has-bg-cover),
 [data-surface="scifi"] .gift-group-card:not(.has-bg-cover),
 [data-surface="scifi"] .drill-item:not(.has-bg-cover),
 [data-surface="scifi"] .qc-batch-row,
 [data-surface="scifi"] .mem-export-status,
-[data-surface="scifi"] .bai-dropzone:not(.is-dragover),
 [data-surface="scifi"] .concave-subbox,
+[data-surface="scifi"] .vol-pick-box,
+[data-surface="scifi"] .bs-row,
 [data-surface="scifi"] .app-dialog-box {
   border-radius: 5px;
   background: var(--sf-slab);
   border: 1px solid var(--sf-border-hi);
+}
+
+[data-surface="scifi"] .panel,
+[data-surface="scifi"] .merch-card,
+[data-surface="scifi"] .news-card,
+[data-surface="scifi"] .section-card,
+[data-surface="scifi"] .quick-box,
+[data-surface="scifi"] .books-filter-panel,
+[data-surface="scifi"] .book-row:not(.has-bg-cover),
+[data-surface="scifi"] .gift-group-card:not(.has-bg-cover),
+[data-surface="scifi"] .drill-item:not(.has-bg-cover),
+[data-surface="scifi"] .qc-batch-row,
+[data-surface="scifi"] .mem-export-status,
+[data-surface="scifi"] .concave-subbox,
+[data-surface="scifi"] .vol-pick-box,
+[data-surface="scifi"] .app-dialog-box {
   box-shadow: inset 0 1px 0 var(--sf-hi), 0 6px 18px var(--sf-sh);
+}
+
+[data-surface="scifi"] .bs-row {
+  box-shadow: inset 0 1px 0 var(--sf-hi), 0 4px 12px var(--sf-sh);
 }
 
 [data-surface="scifi"] .kpi-card,
@@ -452,8 +472,9 @@ html[data-surface="scifi"],
 
 [data-surface="scifi"] .empty,
 [data-surface="scifi"] .bai-dropzone:not(.is-dragover) {
+  border-radius: 5px;
   background: var(--sf-well);
-  border-style: dashed;
+  border: 1px dashed var(--sf-border-hi);
   box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.28);
 }
 
@@ -482,8 +503,12 @@ html[data-surface="scifi"],
 [data-surface="scifi"] .date-row-item,
 [data-surface="scifi"] .books-filter-btn:not(.is-open):not(.has-active),
 [data-surface="scifi"] .books-view-btn:not(.is-open),
+[data-surface="scifi"] .books-bookstore-btn,
+[data-surface="scifi"] .cross-link-btn,
+[data-surface="scifi"] .vol-pick-chip:not(.active),
+[data-surface="scifi"] .vol-pick-tag,
+[data-surface="scifi"] .vol-pick-mini-btn,
 [data-surface="scifi"] .view-pop,
-[data-surface="scifi"] .fab-action,
 [data-surface="scifi"] .sort-select,
 [data-surface="scifi"] .cat-mgr-row,
 [data-surface="scifi"] .cat-mgr-btn:not(.is-del),
@@ -552,6 +577,7 @@ html[data-surface="scifi"],
 [data-surface="scifi"] .books-filter-btn.is-open,
 [data-surface="scifi"] .books-filter-btn.has-active,
 [data-surface="scifi"] .books-view-btn.is-open,
+[data-surface="scifi"] .vol-pick-chip.active,
 [data-surface="scifi"] .cat-color-btn.active,
 [data-surface="scifi"] .view-pop button.active {
   background: var(--sf-active-bg);
@@ -640,6 +666,9 @@ html[data-surface="scifi"],
 }
 
 [data-surface="scifi"] .fab-action {
+  border-radius: 4px;
+  background: var(--sf-slab-2);
+  border: 1px solid var(--sf-border-hi);
   border-left: 3px solid var(--sf-acc);
   box-shadow: 0 8px 22px var(--sf-sh);
   font-weight: 600;
@@ -1178,3 +1207,21 @@ html[data-surface="scifi"],
     linear-gradient(145deg, rgba(255, 242, 204, 0.22) 0%, rgba(56, 38, 20, 0.48) 52%, rgba(255, 236, 190, 0.16) 100%);
 }
 
+/* Đồng bộ Tab Săn kèo (chuyển từ 10-phong-cach-chiikawa.css về đúng file Star Wars) */
+[data-surface="scifi"] .pin-cov-item {
+  border: 1.5px solid transparent;
+}
+[data-surface="scifi"] .pin-cov-item.active {
+  border-radius: 5px;
+  background: var(--sf-active-bg);
+  border-color: var(--sf-acc);
+  box-shadow: inset 0 -2px 0 var(--sf-acc), 0 0 10px var(--sf-acc-soft);
+}
+[data-surface="scifi"] .pin-cov-item.active .pin-cov-lbl {
+  color: var(--sf-active-ink);
+}
+[data-surface="scifi"] .pin-cov-box,
+[data-surface="scifi"] .news-thumb {
+  border-radius: 4px;
+  border: 1px solid var(--sf-border-hi);
+}

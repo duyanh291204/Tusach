@@ -1799,12 +1799,12 @@ function updateBudgetVaultCat(ratio) {
             budgetCat.tapAction = "eatNoodle";
             budgetCat.tapDuration = 4.2;
             budgetCat.tapTimer = 4.2;
-            SFX.catMeow("sad", isLotrSurface() ? "sam" : "chiikawa");
+            SFX.catMeow("sad", isLotrSurface() ? getLotrCharForSlot("budget", budgetCat.ratio) : "chiikawa");
           } else {
             budgetCat.tapAction = "shakeWallet";
             budgetCat.tapDuration = 3.8;
             budgetCat.tapTimer = 3.8;
-            SFX.catMeow("sad", isLotrSurface() ? "gollum" : "hachiware");
+            SFX.catMeow("sad", isLotrSurface() ? getLotrCharForSlot("budget", budgetCat.ratio) : "hachiware");
           }
           ensureBudgetCatLoop();
         },
@@ -1827,6 +1827,273 @@ function updateBudgetVaultCat(ratio) {
   }
   ensureBudgetCatLoop();
 }
+function drawBudgetRichHappyFace(c, pal, isChaoticGrin = false) {
+  if (pal && pal.id === "usagi") {
+    [-4.45, 4.45].forEach((ex) => {
+      drawChiikawaExactEye(c, pal, ex, -0.95, 2.02, 2.12, false);
+    });
+    drawChiikawaMouth(c, pal, isChaoticGrin
+      ? { type: "usagiGrin", my: 0.48, w: 2.25 }
+      : { type: "w", my: 0.56, w: 1.95 });
+    return;
+  }
+  c.fillStyle = pal.cheek;
+  c.globalAlpha = 0.82;
+  c.beginPath();
+  c.ellipse(-8.4, 1.6, 2.25, 1.3, 0, 0, Math.PI * 2);
+  c.ellipse(8.4, 1.6, 2.25, 1.3, 0, 0, Math.PI * 2);
+  c.fill();
+  c.globalAlpha = 1;
+  c.strokeStyle = pal.mouthLine;
+  c.lineWidth = 1.75;
+  c.beginPath();
+  c.arc(-5.6, 0.5, 2.2, 1.15 * Math.PI, 1.85 * Math.PI);
+  c.stroke();
+  c.beginPath();
+  c.arc(5.6, 0.5, 2.2, 1.15 * Math.PI, 1.85 * Math.PI);
+  c.stroke();
+  c.lineWidth = 1.55;
+  c.beginPath();
+  c.moveTo(-2.85, 0.8);
+  c.quadraticCurveTo(-1.425, 2.8, 0, 1.1);
+  c.quadraticCurveTo(1.425, 2.8, 2.85, 0.8);
+  c.stroke();
+}
+function drawBudgetFrugalFace(c, pal) {
+  const isCkFrugal = pal && pal.id === "chiikawa";
+  if (!isChiikawaSurface()) {
+    c.fillStyle = pal.cheek;
+    c.globalAlpha = 0.62;
+    c.beginPath();
+    c.ellipse(-8.4, 1.7, 2.05, 1.2, 0, 0, Math.PI * 2);
+    c.ellipse(8.4, 1.7, 2.05, 1.2, 0, 0, Math.PI * 2);
+    c.fill();
+    c.globalAlpha = 1;
+  }
+  const rX = isCkFrugal ? 2.15 : 2.0;
+  const rY = isCkFrugal ? 2.22 : 2.2;
+  [isCkFrugal ? -4.90 : -5.7, isCkFrugal ? 4.90 : 5.7].forEach((ex) => {
+    const ey = isCkFrugal ? -0.95 : -0.15;
+    if (isCkFrugal) {
+      drawChiikawaExactEye(c, pal, ex, ey, rX, rY, false);
+      return;
+    }
+    if (pal.isBlack) {
+      c.fillStyle = "#FFFDF7";
+      c.beginPath();
+      c.ellipse(ex, ey, rX * 1.05, rY * 1.05, 0, 0, Math.PI * 2);
+      c.fill();
+      c.fillStyle = "#1D1F28";
+      c.beginPath();
+      c.ellipse(ex, ey + 0.15, rX * 0.64, rY * 0.66, 0, 0, Math.PI * 2);
+      c.fill();
+      c.fillStyle = "#FFFFFF";
+      c.beginPath();
+      c.arc(ex - rX * 0.34, ey - rY * 0.34, 0.65, 0, Math.PI * 2);
+      c.fill();
+    } else {
+      c.fillStyle = pal.eye;
+      c.beginPath();
+      c.ellipse(ex, ey, rX, rY, 0, 0, Math.PI * 2);
+      c.fill();
+      c.fillStyle = pal.eyeShine || "#FFFFFF";
+      c.beginPath();
+      c.arc(ex - rX * 0.32, ey - rY * 0.34, 0.65, 0, Math.PI * 2);
+      c.fill();
+    }
+  });
+  if (isChiikawaSurface()) {
+    drawChiikawaMouth(c, pal, { type: "wavy", my: 0.6 });
+  } else {
+    c.strokeStyle = pal.mouthLine;
+    c.lineWidth = 1.45;
+    c.beginPath();
+    c.moveTo(-2.7, 2.1);
+    c.quadraticCurveTo(-1.35, 1.2, 0, 2.0);
+    c.quadraticCurveTo(1.35, 2.8, 2.7, 1.9);
+    c.stroke();
+  }
+  const swY = -5.2 + ((budgetCat.clock * 4.2) % 3.6);
+  c.fillStyle = "#7AD8FF";
+  c.strokeStyle = "#266899";
+  c.lineWidth = 0.9;
+  c.beginPath();
+  c.moveTo(10.3, swY - 2.1);
+  c.quadraticCurveTo(12.0, swY + 0.8, 10.3, swY + 1.8);
+  c.quadraticCurveTo(8.6, swY + 0.8, 10.3, swY - 2.1);
+  c.fill();
+  c.stroke();
+}
+function drawBudgetTearyBrokeFace(c, pal) {
+  if (!isChiikawaSurface()) {
+    c.fillStyle = pal.cheek;
+    c.globalAlpha = 0.55;
+    c.beginPath();
+    c.ellipse(-8.4, 1.8, 2.0, 1.2, 0, 0, Math.PI * 2);
+    c.ellipse(8.4, 1.8, 2.0, 1.2, 0, 0, Math.PI * 2);
+    c.fill();
+    c.globalAlpha = 1;
+  } else if (pal && pal.id === "hachiware") {
+    drawChiikawaGloomLines(c, 0, -5.0, 0.92);
+  }
+  if (isChiikawaSurface()) {
+    [-4.90, 4.90].forEach((ex) => {
+      drawChiikawaExactEye(c, pal, ex, -0.95, 2.12, 2.20, false);
+      c.fillStyle = "rgba(148, 222, 255, 0.92)";
+      c.beginPath();
+      c.ellipse(ex, 1.25, 1.55, 0.72, 0, 0, Math.PI * 2);
+      c.fill();
+    });
+  } else {
+    c.fillStyle = pal.isBlack ? "#FFFDF7" : pal.eye;
+    c.beginPath();
+    c.ellipse(-5.6, -0.3, 2.0, 2.2, 0, 0, Math.PI * 2);
+    c.ellipse(5.6, -0.3, 2.0, 2.2, 0, 0, Math.PI * 2);
+    c.fill();
+    if (pal.isBlack) {
+      c.fillStyle = "#1D1F28";
+      c.beginPath();
+      c.ellipse(-5.8, -0.3, 1.2, 1.35, 0, 0, Math.PI * 2);
+      c.ellipse(5.4, -0.3, 1.2, 1.35, 0, 0, Math.PI * 2);
+      c.fill();
+    }
+    c.fillStyle = "#7AD8FF";
+    c.beginPath();
+    c.arc(-6.3, 0.85, 1.2, 0, Math.PI * 2);
+    c.arc(4.9, 0.85, 1.2, 0, Math.PI * 2);
+    c.fill();
+    c.fillStyle = "#FFFFFF";
+    c.beginPath();
+    c.arc(-6.2, -1.1, 0.65, 0, Math.PI * 2);
+    c.arc(5.0, -1.1, 0.65, 0, Math.PI * 2);
+    c.fill();
+  }
+  if (isChiikawaSurface()) {
+    drawChiikawaMouth(c, pal, { type: "teary", my: 0.65 });
+  } else {
+    c.strokeStyle = pal.mouthLine;
+    c.lineWidth = 1.45;
+    c.beginPath();
+    c.moveTo(-3.2, 2.6);
+    c.quadraticCurveTo(-1.6, 1.4, 0, 2.2);
+    c.quadraticCurveTo(1.6, 1.4, 3.2, 2.6);
+    c.stroke();
+  }
+}
+function drawBudgetStrainEffortFace(c, pal, sweatSide = -1) {
+  if (!isChiikawaSurface()) {
+    c.fillStyle = pal.cheek;
+    c.globalAlpha = 0.78;
+    c.beginPath();
+    c.ellipse(-8.4, 1.65, 2.25, 1.25, 0, 0, Math.PI * 2);
+    c.ellipse(8.4, 1.65, 2.25, 1.25, 0, 0, Math.PI * 2);
+    c.fill();
+    c.globalAlpha = 1;
+  }
+  c.strokeStyle = pal.mouthLine;
+  c.lineWidth = 1.75;
+  c.beginPath();
+  c.moveTo(-7.2, -1.6); c.lineTo(-4.3, -0.1); c.lineTo(-7.2, 1.4);
+  c.moveTo(7.2, -1.6); c.lineTo(4.3, -0.1); c.lineTo(7.2, 1.4);
+  c.stroke();
+  if (isChiikawaSurface()) {
+    drawChiikawaMouth(c, pal, { type: "frown", my: 0.55 });
+  } else {
+    c.lineWidth = 1.55;
+    c.beginPath();
+    c.moveTo(-2.7, 2.35);
+    c.quadraticCurveTo(0, 0.45, 2.7, 2.35);
+    c.stroke();
+  }
+  const swX = sweatSide * 10.6;
+  const swY = -5.0 + ((budgetCat.clock * 7.5) % 4.2);
+  c.fillStyle = "#7AD8FF";
+  c.strokeStyle = "#266899";
+  c.lineWidth = 0.9;
+  c.beginPath();
+  c.moveTo(swX, swY - 2.1);
+  c.quadraticCurveTo(swX - 1.7, swY + 0.8, swX, swY + 1.8);
+  c.quadraticCurveTo(swX + 1.7, swY + 0.8, swX, swY - 2.1);
+  c.fill();
+  c.stroke();
+}
+function drawBudgetStrainMarks(ctx, propInk, catXPos, catYPos, backDir, intensity, alphaMix = 1) {
+  if (alphaMix <= 0.04 || intensity <= 0.42) return;
+  const stA = ((intensity - 0.42) / 0.58) * 0.62 * alphaMix;
+  ctx.save();
+  ctx.strokeStyle = propInk;
+  ctx.globalAlpha = stA;
+  ctx.lineCap = "round";
+  ctx.lineWidth = 1.25;
+  ctx.beginPath();
+  ctx.moveTo(catXPos + backDir * 20.5, catYPos - 15.5);
+  ctx.lineTo(catXPos + backDir * 24.0, catYPos - 17.5);
+  ctx.moveTo(catXPos + backDir * 21.5, catYPos - 10.5);
+  ctx.lineTo(catXPos + backDir * 25.0, catYPos - 11.2);
+  ctx.stroke();
+  ctx.restore();
+}
+function drawBudgetStrainPaws(ctx, mode, pal, outlineCol, rx, ry, mix, isPullMode, pullHeave, pullTiltVal, budgetLotrChar, budgetWzChar) {
+  if (mix <= 0.04) return;
+  const pawList = isPullMode
+    ? [
+        {
+          px: rx * (0.64 + 0.34 * mix) + pullHeave * 2.2 * mix,
+          py: -ry * 0.88 + pullHeave * 0.8 * mix,
+          rot: -1.36 - pullTiltVal * 0.85,
+          rw: 2.2 * mix,
+          rh: (5.2 + pullHeave * 1.2) * mix,
+        },
+        {
+          px: rx * (0.62 + 0.33 * mix) + pullHeave * 2.2 * mix,
+          py: -ry * 0.41 + pullHeave * 0.8 * mix,
+          rot: -1.44 - pullTiltVal * 0.85,
+          rw: 2.15 * mix,
+          rh: (5.0 + pullHeave * 1.2) * mix,
+        },
+      ]
+    : [
+        {
+          px: -rx * (0.62 + 0.31 * mix),
+          py: -ry * 1.11,
+          rot: 1.48,
+          rw: 2.2 * mix,
+          rh: 4.6 * mix,
+        },
+        {
+          px: -rx * (0.60 + 0.30 * mix),
+          py: -ry * 0.64,
+          rot: 1.56,
+          rw: 2.15 * mix,
+          rh: 4.4 * mix,
+        },
+      ];
+  pawList.forEach((p) => {
+    ctx.save();
+    ctx.translate(p.px, p.py);
+    ctx.rotate(p.rot);
+    ctx.beginPath();
+    ctx.ellipse(0, 0, p.rw, p.rh, 0, 0, Math.PI * 2);
+    if (mode === "outline") {
+      ctx.fillStyle = outlineCol;
+      ctx.strokeStyle = outlineCol;
+      ctx.lineWidth = 4.2;
+      ctx.stroke();
+      ctx.fill();
+    } else {
+      ctx.fillStyle = pal.body;
+      ctx.fill();
+      if (isLotrSurface() && typeof fillNoriLotrClippedSleeve === "function") {
+        fillNoriLotrClippedSleeve(ctx, budgetLotrChar, p.rw, p.rh, "y");
+      }
+      if (isWizardSurface() && typeof fillNoriWizardClippedSleeve === "function") {
+        fillNoriWizardClippedSleeve(ctx, budgetWzChar, p.rw, p.rh, "y");
+      }
+    }
+    ctx.restore();
+  });
+}
+
 let _budgetCatInView = true;
 let _budgetCatObs = null;
 function stopBudgetCatLoop() {
@@ -1978,291 +2245,8 @@ function ensureBudgetCatLoop() {
       const groundY = baseGroundY - wakeHop;
       const { outlineCol: propInk } = getExactNoriPalette();
 
-      const drawRichHappyFace = (c, pal, isChaoticGrin = false) => {
-        if (pal && pal.id === "usagi") {
-          [-4.45, 4.45].forEach((ex) => {
-            drawChiikawaExactEye(c, pal, ex, -0.95, 2.02, 2.12, false);
-          });
-          drawChiikawaMouth(c, pal, isChaoticGrin
-            ? { type: "usagiGrin", my: 0.48, w: 2.25 }
-            : { type: "w", my: 0.56, w: 1.95 });
-          return;
-        }
-        c.fillStyle = pal.cheek;
-        c.globalAlpha = 0.82;
-        c.beginPath();
-        c.ellipse(-8.4, 1.6, 2.25, 1.3, 0, 0, Math.PI * 2);
-        c.ellipse(8.4, 1.6, 2.25, 1.3, 0, 0, Math.PI * 2);
-        c.fill();
-        c.globalAlpha = 1;
-        c.strokeStyle = pal.mouthLine;
-        c.lineWidth = 1.75;
-        c.beginPath();
-        c.arc(-5.6, 0.5, 2.2, 1.15 * Math.PI, 1.85 * Math.PI);
-        c.stroke();
-        c.beginPath();
-        c.arc(5.6, 0.5, 2.2, 1.15 * Math.PI, 1.85 * Math.PI);
-        c.stroke();
-        c.lineWidth = 1.55;
-        c.beginPath();
-        c.moveTo(-2.85, 0.8);
-        c.quadraticCurveTo(-1.425, 2.8, 0, 1.1);
-        c.quadraticCurveTo(1.425, 2.8, 2.85, 0.8);
-        c.stroke();
-      };
-
-      // Khuôn mặt mốc 50%–99% khi không gồng: hơi rén nhẹ, đổ giọt mồ hôi nhỏ
-      const drawFrugalFace = (c, pal) => {
-        const isCkFrugal = pal && pal.id === "chiikawa";
-        if (!isChiikawaSurface()) {
-          c.fillStyle = pal.cheek;
-          c.globalAlpha = 0.62;
-          c.beginPath();
-          c.ellipse(-8.4, 1.7, 2.05, 1.2, 0, 0, Math.PI * 2);
-          c.ellipse(8.4, 1.7, 2.05, 1.2, 0, 0, Math.PI * 2);
-          c.fill();
-          c.globalAlpha = 1;
-        }
-
-        const rX = isCkFrugal ? 2.15 : 2.0;
-        const rY = isCkFrugal ? 2.22 : 2.2;
-        [isCkFrugal ? -4.90 : -5.7, isCkFrugal ? 4.90 : 5.7].forEach((ex) => {
-          const ey = isCkFrugal ? -0.95 : -0.15;
-          if (isCkFrugal) {
-            drawChiikawaExactEye(c, pal, ex, ey, rX, rY, false);
-            return;
-          }
-          if (pal.isBlack) {
-            c.fillStyle = "#FFFDF7";
-            c.beginPath();
-            c.ellipse(ex, ey, rX * 1.05, rY * 1.05, 0, 0, Math.PI * 2);
-            c.fill();
-            c.fillStyle = "#1D1F28";
-            c.beginPath();
-            c.ellipse(ex, ey + 0.15, rX * 0.64, rY * 0.66, 0, 0, Math.PI * 2);
-            c.fill();
-            c.fillStyle = "#FFFFFF";
-            c.beginPath();
-            c.arc(ex - rX * 0.34, ey - rY * 0.34, 0.65, 0, Math.PI * 2);
-            c.fill();
-          } else {
-            c.fillStyle = pal.eye;
-            c.beginPath();
-            c.ellipse(ex, ey, rX, rY, 0, 0, Math.PI * 2);
-            c.fill();
-            c.fillStyle = pal.eyeShine || "#FFFFFF";
-            c.beginPath();
-            c.arc(ex - rX * 0.32, ey - rY * 0.34, 0.65, 0, Math.PI * 2);
-            c.fill();
-          }
-        });
-
-        if (isChiikawaSurface()) {
-          drawChiikawaMouth(c, pal, { type: "wavy", my: 0.6 });
-        } else {
-          c.strokeStyle = pal.mouthLine;
-          c.lineWidth = 1.45;
-          c.beginPath();
-          c.moveTo(-2.7, 2.1);
-          c.quadraticCurveTo(-1.35, 1.2, 0, 2.0);
-          c.quadraticCurveTo(1.35, 2.8, 2.7, 1.9);
-          c.stroke();
-        }
-
-        const swY = -5.2 + ((budgetCat.clock * 4.2) % 3.6);
-        c.fillStyle = "#7AD8FF";
-        c.strokeStyle = "#266899";
-        c.lineWidth = 0.9;
-        c.beginPath();
-        c.moveTo(10.3, swY - 2.1);
-        c.quadraticCurveTo(12.0, swY + 0.8, 10.3, swY + 1.8);
-        c.quadraticCurveTo(8.6, swY + 0.8, 10.3, swY - 2.1);
-        c.fill();
-        c.stroke();
-      };
-
-      const drawTearyBrokeFace = (c, pal) => {
-        if (!isChiikawaSurface()) {
-          c.fillStyle = pal.cheek;
-          c.globalAlpha = 0.55;
-          c.beginPath();
-          c.ellipse(-8.4, 1.8, 2.0, 1.2, 0, 0, Math.PI * 2);
-          c.ellipse(8.4, 1.8, 2.0, 1.2, 0, 0, Math.PI * 2);
-          c.fill();
-          c.globalAlpha = 1;
-        } else if (pal && pal.id === "hachiware") {
-          // Sọc xanh lo lắng đổ bóng trên trán Hachiware khi hết sạch tiền (>=100%)!
-          drawChiikawaGloomLines(c, 0, -5.0, 0.92);
-        }
-        if (isChiikawaSurface()) {
-          [-4.90, 4.90].forEach((ex) => {
-            drawChiikawaExactEye(c, pal, ex, -0.95, 2.12, 2.20, false);
-            c.fillStyle = "rgba(148, 222, 255, 0.92)";
-            c.beginPath();
-            c.ellipse(ex, 1.25, 1.55, 0.72, 0, 0, Math.PI * 2);
-            c.fill();
-          });
-        } else {
-          c.fillStyle = pal.isBlack ? "#FFFDF7" : pal.eye;
-          c.beginPath();
-          c.ellipse(-5.6, -0.3, 2.0, 2.2, 0, 0, Math.PI * 2);
-          c.ellipse(5.6, -0.3, 2.0, 2.2, 0, 0, Math.PI * 2);
-          c.fill();
-          if (pal.isBlack) {
-            c.fillStyle = "#1D1F28";
-            c.beginPath();
-            c.ellipse(-5.8, -0.3, 1.2, 1.35, 0, 0, Math.PI * 2);
-            c.ellipse(5.4, -0.3, 1.2, 1.35, 0, 0, Math.PI * 2);
-            c.fill();
-          }
-          c.fillStyle = "#7AD8FF";
-          c.beginPath();
-          c.arc(-6.3, 0.85, 1.2, 0, Math.PI * 2);
-          c.arc(4.9, 0.85, 1.2, 0, Math.PI * 2);
-          c.fill();
-          c.fillStyle = "#FFFFFF";
-          c.beginPath();
-          c.arc(-6.2, -1.1, 0.65, 0, Math.PI * 2);
-          c.arc(5.0, -1.1, 0.65, 0, Math.PI * 2);
-          c.fill();
-        }
-        if (isChiikawaSurface()) {
-          drawChiikawaMouth(c, pal, { type: "teary", my: 0.65 });
-        } else {
-          c.strokeStyle = pal.mouthLine;
-          c.lineWidth = 1.45;
-          c.beginPath();
-          c.moveTo(-3.2, 2.6);
-          c.quadraticCurveTo(-1.6, 1.4, 0, 2.2);
-          c.quadraticCurveTo(1.6, 1.4, 3.2, 2.6);
-          c.stroke();
-        }
-      };
-
-      // Mặt gồng đẩy / kéo hạn mức (> < nhắm tít + má hồng + miệng mím ^ gắng sức + giọt mồ hôi, KHÔNG lông mày)
-      const drawStrainEffortFace = (c, pal, sweatSide = -1) => {
-        if (!isChiikawaSurface()) {
-          c.fillStyle = pal.cheek;
-          c.globalAlpha = 0.78;
-          c.beginPath();
-          c.ellipse(-8.4, 1.65, 2.25, 1.25, 0, 0, Math.PI * 2);
-          c.ellipse(8.4, 1.65, 2.25, 1.25, 0, 0, Math.PI * 2);
-          c.fill();
-          c.globalAlpha = 1;
-        }
-
-        c.strokeStyle = pal.mouthLine;
-        c.lineWidth = 1.75;
-        c.beginPath();
-        c.moveTo(-7.2, -1.6); c.lineTo(-4.3, -0.1); c.lineTo(-7.2, 1.4);
-        c.moveTo(7.2, -1.6); c.lineTo(4.3, -0.1); c.lineTo(7.2, 1.4);
-        c.stroke();
-
-        if (isChiikawaSurface()) {
-          drawChiikawaMouth(c, pal, { type: "frown", my: 0.55 });
-        } else {
-          c.lineWidth = 1.55;
-          c.beginPath();
-          c.moveTo(-2.7, 2.35);
-          c.quadraticCurveTo(0, 0.45, 2.7, 2.35);
-          c.stroke();
-        }
-
-        const swX = sweatSide * 10.6;
-        const swY = -5.0 + ((budgetCat.clock * 7.5) % 4.2);
-        c.fillStyle = "#7AD8FF";
-        c.strokeStyle = "#266899";
-        c.lineWidth = 0.9;
-        c.beginPath();
-        c.moveTo(swX, swY - 2.1);
-        c.quadraticCurveTo(swX - 1.7, swY + 0.8, swX, swY + 1.8);
-        c.quadraticCurveTo(swX + 1.7, swY + 0.8, swX, swY - 2.1);
-        c.fill();
-        c.stroke();
-      };
-
-      // Vạch gồng sức nhỏ sau lưng khi đẩy hoặc kéo cực đại (KHÔNG có dây!)
-      const drawStrainMarks = (catXPos, catYPos, backDir, intensity, alphaMix = 1) => {
-        if (alphaMix <= 0.04 || intensity <= 0.42) return;
-        const stA = ((intensity - 0.42) / 0.58) * 0.62 * alphaMix;
-        ctx.save();
-        ctx.strokeStyle = propInk;
-        ctx.globalAlpha = stA;
-        ctx.lineCap = "round";
-        ctx.lineWidth = 1.25;
-        ctx.beginPath();
-        ctx.moveTo(catXPos + backDir * 20.5, catYPos - 15.5);
-        ctx.lineTo(catXPos + backDir * 24.0, catYPos - 17.5);
-        ctx.moveTo(catXPos + backDir * 21.5, catYPos - 10.5);
-        ctx.lineTo(catXPos + backDir * 25.0, catYPos - 11.2);
-        ctx.stroke();
-        ctx.restore();
-      };
-
-      // 2 tay trực tiếp ĐẨY (bên trái) hoặc KÉO (bên phải) ngay mép thành hạn mức (không dây!)
-      const drawStrainPaws = (mode, pal, outlineCol, rx, ry, mix = 1) => {
-        if (mix <= 0.04) return;
-        const pawList = isPullMode
-          ? [
-              // 2 tay vươn thẳng sang phải túm trực tiếp vào mép thành hạn mức, giãn căng theo pullHeave khi ngả người ra sau!
-              {
-                px: rx * (0.64 + 0.34 * mix) + pullHeave * 2.2 * mix,
-                py: -ry * 0.88 + pullHeave * 0.8 * mix,
-                rot: -1.36 - pullTiltVal * 0.85,
-                rw: 2.2 * mix,
-                rh: (5.2 + pullHeave * 1.2) * mix,
-              },
-              {
-                px: rx * (0.62 + 0.33 * mix) + pullHeave * 2.2 * mix,
-                py: -ry * 0.41 + pullHeave * 0.8 * mix,
-                rot: -1.44 - pullTiltVal * 0.85,
-                rw: 2.15 * mix,
-                rh: (5.0 + pullHeave * 1.2) * mix,
-              },
-            ]
-          : [
-              // 2 tay tì trực tiếp sang trái ép thẳng vào thành hạn mức đẩy ngược về!
-              {
-                px: -rx * (0.62 + 0.31 * mix),
-                py: -ry * 1.11,
-                rot: 1.48,
-                rw: 2.2 * mix,
-                rh: 4.6 * mix,
-              },
-              {
-                px: -rx * (0.60 + 0.30 * mix),
-                py: -ry * 0.64,
-                rot: 1.56,
-                rw: 2.15 * mix,
-                rh: 4.4 * mix,
-              },
-            ];
-
-        pawList.forEach((p) => {
-          ctx.save();
-          ctx.translate(p.px, p.py);
-          ctx.rotate(p.rot);
-          ctx.beginPath();
-          ctx.ellipse(0, 0, p.rw, p.rh, 0, 0, Math.PI * 2);
-          if (mode === "outline") {
-            ctx.fillStyle = outlineCol;
-            ctx.strokeStyle = outlineCol;
-            ctx.lineWidth = 4.2;
-            ctx.stroke();
-            ctx.fill();
-          } else {
-            ctx.fillStyle = pal.body;
-            ctx.fill();
-            if (isLotrSurface() && typeof fillNoriLotrClippedSleeve === "function") {
-              fillNoriLotrClippedSleeve(ctx, budgetLotrChar, p.rw, p.rh, "y");
-            }
-            if (isWizardSurface() && typeof fillNoriWizardClippedSleeve === "function") {
-              fillNoriWizardClippedSleeve(ctx, budgetWzChar, p.rw, p.rh, "y");
-            }
-          }
-          ctx.restore();
-        });
-      };
+      const drawStrainPaws = (mode, pal, outlineCol, rx, ry, mix = 1) =>
+        drawBudgetStrainPaws(ctx, mode, pal, outlineCol, rx, ry, mix, isPullMode, pullHeave, pullTiltVal, budgetLotrChar, budgetWzChar);
 
       if (budgetCat.isPetting || (budgetCat.petMix > 0.04 && budgetCat.bellyTimer <= 0 && budgetCat.tapTimer <= 0)) {
         // Đang xoa đầu:
@@ -2298,7 +2282,7 @@ function ensureBudgetCatLoop() {
           lotrSkipEyes: pm > 0.25,
           showShadow: false,
           extraPass: strainRem > 0.05 ? (mode, pal, outlineCol, rx, ry) => drawStrainPaws(mode, pal, outlineCol, rx, ry, strainRem) : null,
-          faceDraw: pm > 0.25 ? drawPettingHappyFace : (c, pal) => (isStrainMode ? drawStrainEffortFace(c, pal, isPullMode ? -1 : 1) : drawFrugalFace(c, pal)),
+          faceDraw: pm > 0.25 ? drawPettingHappyFace : (c, pal) => (isStrainMode ? drawBudgetStrainEffortFace(c, pal, isPullMode ? -1 : 1) : drawBudgetFrugalFace(c, pal)),
         });
         if (r < 0.5) {
           if (isChiikawaSurface()) {
@@ -2405,15 +2389,19 @@ function ensureBudgetCatLoop() {
             faceDraw: !isExitingBelly
               ? drawPettingHappyFace
               : r < 0.5
-              ? drawRichHappyFace
+              ? drawBudgetRichHappyFace
               : isStrainMode
-              ? (c, pal) => drawStrainEffortFace(c, pal, isPullMode ? -1 : 1)
-              : drawTearyBrokeFace,
+              ? (c, pal) => drawBudgetStrainEffortFace(c, pal, isPullMode ? -1 : 1)
+              : drawBudgetTearyBrokeFace,
           });
         }
 
         if (r < 0.5) {
-          if (isLotrSurface() || isWizardSurface()) {
+          if (_isCkB) {
+            const sideX = Math.min(cw - 14, cx + 22);
+            const sideY = baseGroundY - 5.0;
+            drawCashBundleMini(ctx, sideX, sideY, 0.08 * propBesideMix, propInk, 0.92, 1.0);
+          } else if (isLotrSurface() || isWizardSurface()) {
             const sideX = Math.max(14, cx - 22);
             const sideY = baseGroundY - 3.8 * richPileMix - 3.6;
             const px = sideX;
@@ -2446,13 +2434,13 @@ function ensureBudgetCatLoop() {
             drawSparseBillsBed(ctx, cx, 48.2, sparseBedMix, propInk, budgetCat.clock, "front");
           }
         } else {
-          const headY = baseGroundY - 21.5;
+          const headY = _isCkB ? baseGroundY - 27.8 : baseGroundY - 21.5;
           const restX = Math.max(16, Math.min(cw - 16, cx + fallDir * 32));
           const restY = 42.0;
           const wx = cx + (restX - cx) * propBesideMix;
           const wy = headY + (restY - headY) * propBesideMix - arcLift - landingBounce;
           const wRot = fallDir * 0.24 * propBesideMix;
-          drawLeatherWalletMini(ctx, wx, wy, wRot, propInk, 1.0, 1.0);
+          drawLeatherWalletMini(ctx, wx, wy, wRot, propInk, _isCkB ? 0.92 : 1.0, 1.0);
         }
       } else if (budgetCat.tapTimer > 0 && budgetCat.tapAction === "countMoney") {
         // TAP DƯỚI 50%: Sấp tiền từ trên đầu hạ mượt xuống tay -> đếm tiền bay lất phất -> đặt mượt lại lên đầu!
@@ -2520,7 +2508,7 @@ function ensureBudgetCatLoop() {
               drawChiikawaMouth(c, pal, { type: "w", my: 0.55, w: 2.28, openSmile: true });
               return;
             }
-            drawRichHappyFace(c, pal);
+            drawBudgetRichHappyFace(c, pal);
             if (activeCount > 0.25) {
               c.save();
               c.globalAlpha = activeCount;
@@ -2533,9 +2521,9 @@ function ensureBudgetCatLoop() {
           },
         });
 
-        const _isSideBundle = isLotrSurface() || isWizardSurface();
-        const headX = _isSideBundle ? Math.max(14, cx - 22) : cx;
-        const headY = _isSideBundle ? baseGroundY - 3.6 : baseGroundY - 23.8;
+        const _isSideBundle = _isCkB || isLotrSurface() || isWizardSurface();
+        const headX = _isCkB ? Math.min(cw - 14, cx + 22) : _isSideBundle ? Math.max(14, cx - 22) : cx;
+        const headY = _isCkB ? baseGroundY - 5.0 : _isSideBundle ? baseGroundY - 3.6 : baseGroundY - 23.8;
         const handX = cx + 19;
         const handY = 39.2 - bob * 0.4;
         const arcLift = Math.sin(blend * Math.PI) * (_isSideBundle ? 4.2 : 7.5);
@@ -2641,8 +2629,8 @@ function ensureBudgetCatLoop() {
           },
           faceDraw: (c, pal) => {
             if (blend < 0.25) {
-              if (isStrainMode) drawStrainEffortFace(c, pal, isPullMode ? -1 : 1);
-              else drawFrugalFace(c, pal);
+              if (isStrainMode) drawBudgetStrainEffortFace(c, pal, isPullMode ? -1 : 1);
+              else drawBudgetFrugalFace(c, pal);
               return;
             }
             c.strokeStyle = "#4E8FE2";
@@ -2832,7 +2820,7 @@ function ensureBudgetCatLoop() {
                 c.stroke();
               }
             } else {
-              drawTearyBrokeFace(c, pal);
+              drawBudgetTearyBrokeFace(c, pal);
             }
           },
         });
@@ -2993,7 +2981,7 @@ function ensureBudgetCatLoop() {
           saberSide: 1,
           faceDraw: (c, pal) => {
             const usagiGrinNow = usagiDeadpanHop > 1.2 || budgetCat.hopTimer > 0.04;
-            drawRichHappyFace(c, pal, usagiGrinNow);
+            drawBudgetRichHappyFace(c, pal, usagiGrinNow);
             if (usagiSmug && pal && pal.id === "usagi") {
               c.strokeStyle = pal.mouthLine;
               c.lineWidth = 1.45;
@@ -3019,7 +3007,7 @@ function ensureBudgetCatLoop() {
         // ~85%–99% (THANH SÁT NGƯỜI): Nori túm trực tiếp 2 tay vào mép thanh hạn mức (không dây), ngả người ra sau kéo về, trên đầu vẫn đội tờ tiền mỏng!
         const catX = cx + pullShiftX;
         const catY = pullGroundY - wakeHop;
-        drawStrainMarks(catX, catY, -1, pullHeave, 1.0);
+        drawBudgetStrainMarks(ctx, propInk, catX, catY, -1, pullHeave, 1.0);
         drawExactNoriBase(ctx, {
           chiikawaChar: budgetCkChar,
           chiikawaExpr: pullHeave > 0.45 ? "strain" : "grimace",
@@ -3036,7 +3024,7 @@ function ensureBudgetCatLoop() {
           tilt: pullTiltVal,
           showShadow: false,
           extraPass: (mode, pal, outlineCol, rx, ry) => drawStrainPaws(mode, pal, outlineCol, rx, ry, 1.0),
-          faceDraw: (c, pal) => drawStrainEffortFace(c, pal, -1),
+          faceDraw: (c, pal) => drawBudgetStrainEffortFace(c, pal, -1),
         });
         const billX = catX + Math.sin(pullTiltVal) * (isChiikawaSurface() ? 23.0 : 21.5);
         const billY = catY - Math.cos(pullTiltVal) * (isChiikawaSurface() ? 24.4 : 22.8) - pullSqVal * 12;
@@ -3045,7 +3033,7 @@ function ensureBudgetCatLoop() {
         // 50%–~84%: Nori đứng ngay bên phải mép thanh hạn mức, tì cả 2 tay thẳng vào thành thanh đẩy ngược về bên trái, trên đầu vẫn đội tờ tiền mỏng!
         const catX = cx + pushShiftX;
         const catY = pushGroundY - wakeHop;
-        drawStrainMarks(catX, catY, 1, pushPulse, 1.0);
+        drawBudgetStrainMarks(ctx, propInk, catX, catY, 1, pushPulse, 1.0);
         drawExactNoriBase(ctx, {
           chiikawaChar: budgetCkChar,
           chiikawaExpr: pushPulse > 0.45 ? "strain" : "grimace",
@@ -3064,7 +3052,7 @@ function ensureBudgetCatLoop() {
           moveMix: 0.35 * pushPulse,
           showShadow: false,
           extraPass: (mode, pal, outlineCol, rx, ry) => drawStrainPaws(mode, pal, outlineCol, rx, ry, 1.0),
-          faceDraw: (c, pal) => drawStrainEffortFace(c, pal, 1),
+          faceDraw: (c, pal) => drawBudgetStrainEffortFace(c, pal, 1),
         });
         const billX = catX + Math.sin(pushTiltVal) * (isChiikawaSurface() ? 23.0 : 21.5);
         const billY = catY - Math.cos(pushTiltVal) * (isChiikawaSurface() ? 24.4 : 22.8) - pushSqVal * 12;
@@ -3086,7 +3074,7 @@ function ensureBudgetCatLoop() {
           showShadow: false,
           showSaber: true,
           saberSide: -1,
-          faceDraw: drawTearyBrokeFace,
+          faceDraw: drawBudgetTearyBrokeFace,
         });
         if (isChiikawaSurface()) {
           const hwTilt = -0.03 + brokeSigh * 0.02;
@@ -3284,6 +3272,7 @@ function ensureHunterCatLoop() {
         tilt: isPet ? Math.sin(hunterCat.clock * 6.8) * 0.055 : isTired ? (isCkHunt ? Math.sin(hunterCat.clock * 2.8) * 0.045 : -0.05 * yawnOpen) : isCkNightDoze ? (0.088 + Math.sin(hunterCat.clock * 2.2) * 0.024) : (isCkHunt ? (isCeleb ? Math.sin(hunterCat.timer * 10.5) * 0.12 : 0.065 + Math.sin(tapCycle * 0.5) * 0.016) : 0),
         showShadow: false,
         extraPass: (mode, pal, outlineCol, rx, ry) => {
+          if (isPet) return;
           const applyShape = (rw0, rh0) => {
             if (mode === "outline") {
               ctx.fillStyle = outlineCol;
@@ -3536,7 +3525,12 @@ function ensureHunterCatLoop() {
   hunterCat.rafId = requestAnimationFrame(tick);
 }
 let modalCatRafId = null;
+let modalCatMeowTimer = 0;
+let _resumeModalCelebrateCat = null;
 function stopModalCelebrateCat() {
+  clearTimeout(modalCatMeowTimer);
+  modalCatMeowTimer = 0;
+  _resumeModalCelebrateCat = null;
   if (modalCatRafId !== null) {
     cancelAnimationFrame(modalCatRafId);
     modalCatRafId = null;
@@ -3544,13 +3538,21 @@ function stopModalCelebrateCat() {
   const cvs = document.getElementById("modalCatCanvas");
   if (cvs) cvs.classList.remove("show");
 }
+function resumeModalCelebrateCat() {
+  if (typeof _resumeModalCelebrateCat === "function") _resumeModalCelebrateCat();
+}
 function startModalCelebrateCat() {
   stopModalCelebrateCat();
   if (state.catEnabled === false) return;
   const cvs = document.getElementById("modalCatCanvas");
   if (!cvs) return;
   cvs.classList.add("show");
-  setTimeout(() => SFX.catMeow("happy", isLotrSurface() ? getLotrCharForSlot("modal") : "hachiware"), 120);
+  modalCatMeowTimer = setTimeout(() => {
+    modalCatMeowTimer = 0;
+    if (cvs.classList.contains("show") && state.catEnabled !== false && !document.hidden) {
+      SFX.catMeow("happy", isLotrSurface() ? getLotrCharForSlot("modal") : "hachiware");
+    }
+  }, 120);
   const dpr = typeof getAppRenderDpr === "function" ? getAppRenderDpr(3) : Math.min(window.devicePixelRatio || 1, 2);
   cvs.width = Math.round(144 * dpr);
   cvs.height = Math.round(44 * dpr);
@@ -3559,9 +3561,14 @@ function startModalCelebrateCat() {
   let lastTs = performance.now();
 
   const tick = (now) => {
-    if (!cvs.classList.contains("show") || state.catEnabled === false || document.hidden || !(modalBackdrop && modalBackdrop.classList.contains("open"))) {
+    if (!cvs.classList.contains("show") || state.catEnabled === false || !(modalBackdrop && modalBackdrop.classList.contains("open"))) {
       modalCatRafId = null;
+      _resumeModalCelebrateCat = null;
       cvs.classList.remove("show");
+      return;
+    }
+    if (document.hidden) {
+      modalCatRafId = null;
       return;
     }
     const dt = Math.min(0.033, Math.max(0.004, (now - lastTs) / 1000));
@@ -3709,7 +3716,13 @@ function startModalCelebrateCat() {
 
     modalCatRafId = requestAnimationFrame(tick);
   };
-  modalCatRafId = requestAnimationFrame(tick);
+  _resumeModalCelebrateCat = () => {
+    if (modalCatRafId !== null) return;
+    if (!cvs.classList.contains("show") || state.catEnabled === false || document.hidden || !(modalBackdrop && modalBackdrop.classList.contains("open"))) return;
+    lastTs = performance.now();
+    modalCatRafId = requestAnimationFrame(tick);
+  };
+  _resumeModalCelebrateCat();
 }
 /* ============================================================
    4. MÈO SOI KÍNH LÚP KHI TÌM KHÔNG THẤY SÁCH / QUÀ
@@ -3769,8 +3782,11 @@ function mountSearchMagnifierCat(container) {
     },
   });
 
+  const hostView = canvas.closest(".view");
+  const isHostActive = () => !hostView || hostView.classList.contains("active");
+
   const tick = (now) => {
-    if (!canvas.isConnected || state.catEnabled === false || document.hidden || (modalBackdrop && modalBackdrop.classList.contains("open"))) {
+    if (!canvas.isConnected || !isHostActive() || state.catEnabled === false || document.hidden || (modalBackdrop && modalBackdrop.classList.contains("open"))) {
       searchCatRafId = null;
       return;
     }
@@ -4060,28 +4076,19 @@ function mountSearchMagnifierCat(container) {
   };
   _activeSearchCatResume = () => {
     if (searchCatRafId !== null) return;
-    if (!canvas.isConnected || state.catEnabled === false || document.hidden || (modalBackdrop && modalBackdrop.classList.contains("open"))) return;
+    if (!canvas.isConnected || !isHostActive() || state.catEnabled === false || document.hidden || (modalBackdrop && modalBackdrop.classList.contains("open"))) return;
     lastTs = performance.now();
     searchCatRafId = requestAnimationFrame(tick);
   };
   _activeSearchCatResume();
 }
-// Tự đánh thức Mèo Gác Két / Mèo Thợ Săn khi chuyển tab hoặc quay lại từ nền iPhone
-document.addEventListener("click", (e) => {
-  const tabBtn = e.target.closest(".tab-btn[data-tab]");
-  if (!tabBtn) return;
-  const tab = tabBtn.dataset.tab;
-  setTimeout(() => {
-    if (tab === "spending") ensureBudgetCatLoop();
-    else if (tab === "news") ensureHunterCatLoop();
-  }, 40);
-});
 document.addEventListener("visibilitychange", () => {
   if (document.visibilityState === "visible" && state.catEnabled !== false) {
     if (typeof ensureCatLoop === "function") ensureCatLoop();
     ensureBudgetCatLoop();
     ensureHunterCatLoop();
     resumeSearchMagnifierCat();
+    resumeModalCelebrateCat();
   } else {
     if (typeof stopCatLoop === "function") stopCatLoop();
     stopBudgetCatLoop();
@@ -4089,7 +4096,3 @@ document.addEventListener("visibilitychange", () => {
     stopSearchMagnifierCat();
   }
 });
-resizeCatCanvas();
-nori.x = getGroupCenterX(filters.bookGroup || "all");
-nori.targetX = nori.x;
-ensureCatLoop();

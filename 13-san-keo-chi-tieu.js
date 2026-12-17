@@ -8,6 +8,7 @@
 /* ===== news.js (Tab 3: Săn kèo / Wishlist & Lấp lỗ) ===== */
 
 function parseMoneyInput(raw) {
+  if (typeof parseMoneyVal === "function") return parseMoneyVal(raw);
   const digits = String(raw ?? "").replace(/[^\d]/g, "");
   return digits ? Math.max(0, Number(digits) || 0) : 0;
 }
@@ -19,65 +20,25 @@ function normalizeVolNum(n) {
 }
 
 function parseTargetVolList(raw, maxCount = 150) {
+  if (typeof parseVolumesSpec === "function") {
+    return parseVolumesSpec(raw, { minVal: 0.1, maxCount, fallbackToOne: false, roundDec: true });
+  }
   const out = new Set();
-  const addNum = (val) => {
-    const n = normalizeVolNum(val);
-    if (n !== null && out.size < maxCount) out.add(n);
-  };
-
   if (Array.isArray(raw)) {
-    raw.forEach(addNum);
-  } else {
-    const cleaned = String(raw ?? "")
-      .replace(/[–—~]/g, "-")
-      .replace(/\s*(?:đến|den|tới|toi|to)\s*/gi, "-")
-      .replace(/(?:tập|tap|vol\.?|#)/gi, " ")
-      .replace(/\s*-\s*/g, "-")
-      .trim();
-    if (cleaned) {
-      const tokens = cleaned.split(/[,;\s/&+]+/).filter(Boolean);
-      for (const tok of tokens) {
-        const rangeM = tok.match(/^(\d+(?:\.\d+)?)-(\d+(?:\.\d+)?)$/);
-        if (rangeM) {
-          let a = normalizeVolNum(rangeM[1]);
-          let b = normalizeVolNum(rangeM[2]);
-          if (a === null || b === null) continue;
-          if (a > b) [a, b] = [b, a];
-          if (Number.isInteger(a) && Number.isInteger(b)) {
-            const limitEnd = Math.min(b, a + maxCount - 1);
-            for (let k = a; k <= limitEnd && out.size < maxCount; k++) out.add(k);
-          } else {
-            addNum(a);
-            addNum(b);
-          }
-        } else {
-          const singleM = tok.match(/^(\d+(?:\.\d+)?)$/);
-          if (singleM) addNum(singleM[1]);
-        }
-      }
-    }
+    raw.forEach((v) => {
+      const n = normalizeVolNum(v);
+      if (n !== null && out.size < maxCount) out.add(n);
+    });
   }
   return [...out].sort((a, b) => a - b);
 }
 
 function formatTargetVolList(volsOrRaw) {
   const nums = parseTargetVolList(volsOrRaw);
-  if (!nums.length) return "";
-  const parts = [];
-  let start = nums[0];
-  let prev = nums[0];
-  for (let i = 1; i < nums.length; i++) {
-    const cur = nums[i];
-    if (Number.isInteger(prev) && Number.isInteger(cur) && cur === prev + 1) {
-      prev = cur;
-    } else {
-      parts.push(start === prev ? String(start) : `${start}-${prev}`);
-      start = cur;
-      prev = cur;
-    }
+  if (typeof formatVolumesSpec === "function") {
+    return formatVolumesSpec(nums, { pairAsRange: true, emptyText: "" });
   }
-  parts.push(start === prev ? String(start) : `${start}-${prev}`);
-  return parts.join(", ");
+  return nums.join(", ");
 }
 
 function getPinTargetVols(item) {
@@ -141,17 +102,13 @@ function collectAllMissingGaps() {
       if (isSpecialSection(sec)) return;
       const missing = findMissingVolumes(sec.volumes || []);
       if (missing.length) {
-        const lastVol = (sec.volumes || [])[(sec.volumes || []).length - 1];
-        const estUnit = lastVol ? Number(lastVol.paidPrice) || 30000 : 30000;
         gaps.push({
           seriesId: s.id,
           sectionId: sec.id,
           title: s.title,
           sectionName: sec.name,
           publisher: s.publisher || "Khác",
-          cover: resolveImg(s.cover),
           missing,
-          estTotal: estUnit * missing.length,
         });
       }
     });
@@ -968,6 +925,12 @@ async function openManualPinForm(editId = null) {
         const finalVolText = isFes ? "" : formatTargetVolList(finalVols);
         const rawUrl = String(fd.get("url") || "").trim();
         const cleanedUrl = extractSafeDealUrl(rawUrl);
+        if (rawUrl && !cleanedUrl) {
+          SFX.error();
+          showToast("Link chưa đúng định dạng (VD: https://...). Kiểm tra lại hoặc xoá trống.");
+          body.querySelector("#pinUrlIn")?.focus();
+          return;
+        }
 
         const rec = {
           id: existing?.id || "man_" + uid(),
@@ -1531,16 +1494,18 @@ async function openQuickImportFromNews(item) {
 
           const boughtSet = new Set(parsedVols);
           const remainingVols = dealVols.filter((n) => !boughtSet.has(n));
-          if (removeFromWishlist || !remainingVols.length) {
+          if (removeFromWishlist) {
             state.pinned = (state.pinned || []).filter((p) => p.id !== item.id);
             toastMsg = `Đã nhập ${count} tập (${formatTargetVolList(parsedVols)}) của "${existing.title}" vào Tủ sách.`;
-          } else {
+          } else if (remainingVols.length > 0 && remainingVols.length < dealVols.length) {
             const targetPin = (state.pinned || []).find((p) => p.id === item.id);
             if (targetPin) {
               targetPin.targetVols = remainingVols;
               targetPin.targetVol = formatTargetVolList(remainingVols);
             }
             toastMsg = `Đã nhập Tập ${formatTargetVolList(parsedVols)} — giữ lại Tập ${formatTargetVolList(remainingVols)} trong Wishlist.`;
+          } else {
+            toastMsg = `Đã nhập ${count} tập (${formatTargetVolList(parsedVols)}) của "${existing.title}" — giữ nguyên kèo trong Wishlist.`;
           }
         } else {
           let group = (state.giftGroups || []).find((g) => normVN(g.title) === normVN(name));
@@ -2162,11 +2127,14 @@ function renderSpending(animateSpending = false) {
   if (bMonthEl) bMonthEl.textContent = `Hạn mức tháng ${currentYM.slice(5)}/${currentYM.slice(0, 4)}`;
   if (bSpentEl) bSpentEl.textContent = fmtMoney(thisMonthSpent);
   if (bLimitEl) bLimitEl.textContent = `/ ${fmtMoney(limit)}`;
-  const isOverBudget = limit === 0 ? thisMonthSpent > 0 : thisMonthSpent >= limit;
-  const isWarnBudget = !isOverBudget && limit > 0 && thisMonthSpent / limit >= 0.5;
+  const catRatio = limit === 0 ? (thisMonthSpent > 0 ? 1.2 : 0) : thisMonthSpent / limit;
   if (bar) {
-    bar.classList.toggle("warn", isWarnBudget);
-    bar.classList.toggle("over", isOverBudget);
+    if (typeof updateBudgetVaultCat !== "function") {
+      const isOverBudget = catRatio >= 1.0;
+      const isWarnBudget = catRatio >= 0.5 && catRatio < 1.0;
+      bar.classList.toggle("warn", isWarnBudget);
+      bar.classList.toggle("over", isOverBudget);
+    }
     if (animateSpending && isRichFx()) {
       bar.style.width = "0%";
       requestAnimationFrame(() => requestAnimationFrame(() => { bar.style.width = `${pct}%`; }));
@@ -2178,11 +2146,12 @@ function renderSpending(animateSpending = false) {
     legacyVols || legacyGifts
       ? ` · Đã tách ${legacyVols} tập${legacyGifts ? ` & ${legacyGifts} quà` : ""} mua từ trước (${fmtMoney(legacyPaid)}).`
       : "";
-  const catRatio = limit === 0 ? (thisMonthSpent > 0 ? 1.2 : 0) : thisMonthSpent / limit;
   if (typeof updateBudgetVaultCat === "function") updateBudgetVaultCat(catRatio);
   const baseBudgetTxt =
     thisMonthSpent > limit
       ? `Đã vượt hạn mức tháng ${fmtMoney(thisMonthSpent - limit)}`
+      : limit > 0 && thisMonthSpent === limit
+      ? "Đã chạm đúng hạn mức tháng (100%)"
       : `Còn dư ${fmtMoney(limit - thisMonthSpent)} trong tháng này (${pct}%)`;
   if (bNoteEl) {
     bNoteEl.textContent = legacySummary

@@ -6,16 +6,12 @@
 "use strict";
 
 // =========================================================================
-// 0B. PHONG CÁCH PHÙ THỦY (HOGWARTS GREAT HALL · NẾN BAY · CHẬU TƯỞNG KÝ PENSIEVE)
-// =========================================================================
-
-// =========================================================================
 // 0C. PHONG CÁCH TRUNG ĐỊA v180 — CHAU CHUỐT MÂY · ÁNH SÁNG VOLUMETRIC · FIX CHUẨN PC 4 VÙNG ĐẤT
 //     (MINAS TIRITH · RIVENDELL · MORDOR · ARGONATH SÔNG ANDUIN)
 // =========================================================================
 
 function veNenTu_TrungDia(S) {
-  let { themeId, stageW, stageH, surfaceId, key, rawSurf, surf, w, h, rawDpr, bgDpr, dprTag, cacheKey, c, ctx, isDark, isMid, fh, fy } = S;
+  let { key, w, h, bgDpr, cacheKey, c, ctx, isDark, isMid, fh, fy } = S;
   {
     const M = getLotrSceneMetrics(w, h);
     const { cx, isWide, unit } = M;
@@ -267,47 +263,6 @@ function veNenTu_TrungDia(S) {
       ctx.quadraticCurveTo(4.8, -3.2, 0, 0.8);
       ctx.closePath();
       ctx.fill();
-      ctx.restore();
-    };
-
-    // Helper 5: Bóng Fellbeast (Thú bay Nazgûl) trên bầu trời Mordor
-    const drawFellbeast = (fx, fyPos, sc, tilt, bodyCol, rimCol) => {
-      ctx.save();
-      ctx.translate(fx, fyPos);
-      ctx.rotate(tilt || 0);
-      ctx.scale(sc, sc);
-      ctx.fillStyle = bodyCol;
-      ctx.beginPath();
-      ctx.moveTo(-2, 0);
-      ctx.quadraticCurveTo(-10, -10, -21, -5.5);
-      ctx.quadraticCurveTo(-16, -2.5, -18, 1.5);
-      ctx.quadraticCurveTo(-12.5, -0.8, -11.5, 3.0);
-      ctx.quadraticCurveTo(-6.5, 0.5, -2.5, 2.8);
-      ctx.quadraticCurveTo(-0.5, 8.5, 1.2, 13.5);
-      ctx.lineTo(2.4, 11.2);
-      ctx.quadraticCurveTo(1.6, 7.2, 2.6, 2.8);
-      ctx.quadraticCurveTo(6.5, 0.5, 11.5, 3.0);
-      ctx.quadraticCurveTo(12.5, -0.8, 18, 1.5);
-      ctx.quadraticCurveTo(16, -2.5, 21, -5.5);
-      ctx.quadraticCurveTo(10, -10, 2, 0);
-      ctx.lineTo(1.6, -6.5);
-      ctx.lineTo(4.6, -10.2);
-      ctx.lineTo(1.8, -9.2);
-      ctx.lineTo(0.2, -12.0);
-      ctx.lineTo(-1.2, -8.8);
-      ctx.lineTo(-1.8, -4.2);
-      ctx.closePath();
-      ctx.fill();
-      if (rimCol) {
-        ctx.strokeStyle = rimCol;
-        ctx.lineWidth = 0.85;
-        ctx.beginPath();
-        ctx.moveTo(-20, -5.2);
-        ctx.quadraticCurveTo(-10, -9.2, -2, -0.2);
-        ctx.moveTo(20, -5.2);
-        ctx.quadraticCurveTo(10, -9.2, 2, -0.2);
-        ctx.stroke();
-      }
       ctx.restore();
     };
 
@@ -684,7 +639,7 @@ function veNenTu_TrungDia(S) {
             const u = (b + 0.5) / bldgCount;
             const bx = cx - tw * 0.465 + u * (tw * 0.93);
             if (Math.abs(bx - cx) < 16.5 * gS) continue;
-            const curveY = yTop + 4 - 4 * u * (1 - u) * archLift;
+            const curveY = yTop + 4 - 2 * u * (1 - u) * (archLift + 4);
             const isTower = (b + t * 2) % 5 === 0;
             const isDomeHall = !isTower && (b + t) % 3 === 0;
             const bh = (isTower ? (14.5 + (b % 4) * 2.1) : isDomeHall ? (8.5 + (b % 3) * 1.8) : (6.8 + ((b * 7 + t * 5) % 7))) * gS;
@@ -782,7 +737,7 @@ function veNenTu_TrungDia(S) {
           const u = bi / buttCount;
           const bx = cx - tw * 0.46 + u * (tw * 0.92);
           if (Math.abs(bx - cx) < 18 * gS) continue;
-          const bTopY = yTop + 4 - 4 * u * (1 - u) * archLift;
+          const bTopY = yTop + 4 - 2 * u * (1 - u) * (archLift + 4);
           const bW = (isFirstOuterWall ? 3.0 : 2.4) * gS;
           ctx.fillStyle = isFirstOuterWall
             ? (u < 0.5 ? "rgba(104, 126, 152, 0.34)" : "rgba(12, 18, 28, 0.52)")
@@ -814,7 +769,7 @@ function veNenTu_TrungDia(S) {
           const u = m / merlonCount;
           const mx = cx - tw * 0.47 + u * (tw * 0.94);
           if (Math.abs(mx - cx) < 14 * gS) continue;
-          const curveY = yTop + 4 - 4 * u * (1 - u) * (archLift + 3.5);
+          const curveY = yTop + 4 - 2 * u * (1 - u) * (archLift + 4);
           ctx.fillStyle = isFirstOuterWall ? (u < 0.5 ? "#495B72" : "#223042") : (u > 0.55 ? "#829CB8" : "#FFFDF8");
           ctx.fillRect(mx - 1.5, curveY - 2.3, 3.0, 2.7);
         }
@@ -847,7 +802,7 @@ function veNenTu_TrungDia(S) {
           const u = j / winN;
           const wx = cx - tw * 0.44 + u * (tw * 0.88);
           if (Math.abs(wx - cx) < 17 * gS) continue;
-          const wy = yTop + 7.5 - 4 * u * (1 - u) * (archLift * 0.55);
+          const wy = yTop + 7.5 - 2 * u * (1 - u) * (archLift + 4);
           const isLitWin = u > 0.54 && (t * 3 + j) % 4 === 0;
           ctx.fillStyle = isLitWin
             ? "rgba(255, 224, 142, 0.90)"
@@ -5339,7 +5294,7 @@ function drawLotrAtmosphereOverlay(ctx, w, h, baseKey) {
   const M = typeof getLotrSceneMetrics === "function"
     ? getLotrSceneMetrics(w, h)
     : { cx: w * 0.5, fh: Math.round(Math.max(54, Math.min(64, h * 0.135))), fy: h - Math.round(Math.max(54, Math.min(64, h * 0.135))), isWide: w >= 540, mtSunX: w * 0.14, mtSunY: h * 0.14, beaconL: [w * 0.09, h * 0.32], beaconR: [w * 0.80, h * 0.24], topCitadelY: h * 0.26, citScale: 1, rvMoonX: w * 0.70, rvMoonY: h * 0.15, wfLeftBotX: w * 0.35, wfRightBotX: w * 0.65, canyonHalf: w * 0.24, sanctLL: [w * 0.24, h * 0.56], sanctLR: [w * 0.76, h * 0.56], mdX: w * 0.25, mdPeakY: h * 0.24, bdX: w * 0.76, eyeY: h * 0.18, sammathX: w * 0.34, sammathY: h * 0.48, gorgHorizonY: h * 0.66, mgX: w * 0.48, unit: 1, eyeBaseAngle: 0.46 };
-  const { cx, fh, fy, isWide } = M;
+  const { cx, fh, fy } = M;
   const t = cabDust.clock;
 
   // 0. Mây trôi chậm tầng cao đồng bộ màu cho Minas Tirith / Rivendell / Mordor
@@ -5979,7 +5934,6 @@ function drawNoriLotrCloak(ctx, rx, ry, faceShift, outlineCol, clock = 0, backVi
   if (!isLotrSurface()) return;
   const role = resolveLotrOutfitRole(lotrChar);
   const st = getLotrRoleStyle(role);
-  const lp = getLotrPropPalette();
   const shift = backView ? 0 : faceShift * 0.56;
   const faceDir = rig && typeof rig.faceDir === "number" ? rig.faceDir : (faceShift / 3.4);
   const moveMix = rig && typeof rig.moveMix === "number" ? rig.moveMix : 0;
@@ -6866,14 +6820,14 @@ function drawNoriLotrRingShape(ctx, outlineCol, clock = 0, isDropped = false, ri
   ctx.restore();
 }
 
-function drawNoriLotrRing(ctx, rx, ry, outlineCol, clock = 0, tiltExtra = 0) {
+function drawNoriLotrRing(ctx, rx, ry, outlineCol, clock = 0, tiltExtra = 0, rig = null) {
   if (!isLotrSurface()) return;
   const bob = Math.sin(clock * 3.1) * 0.45;
   const sway = Math.sin(clock * 2.4) * 0.035;
   ctx.save();
   ctx.translate(-0.4, -ry * 1.88 + bob);
   ctx.rotate(-0.09 + sway + tiltExtra);
-  drawNoriLotrRingShape(ctx, outlineCol, clock, false);
+  drawNoriLotrRingShape(ctx, outlineCol, clock, false, rig);
   ctx.restore();
 }
 

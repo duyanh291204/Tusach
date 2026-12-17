@@ -108,12 +108,17 @@ function getSeriesVolSummaryHtml(s) {
   const allVols = getAllSeriesVolumes(s);
   if (!allVols.length) return "";
   const rangeTxt = formatVolRangesCompact(allVols);
+  const ownedNormalSet = new Set();
   const missSet = new Set();
   (s.sections || []).forEach((sec) => {
     if (isSpecialSection(sec)) return;
+    (sec.volumes || []).forEach((v) => {
+      const n = Number(v.number);
+      if (Number.isInteger(n) && n >= 1) ownedNormalSet.add(n);
+    });
     findMissingVolumes(sec.volumes || []).forEach((n) => missSet.add(n));
   });
-  const missing = [...missSet].sort((a, b) => a - b);
+  const missing = [...missSet].filter((n) => !ownedNormalSet.has(n)).sort((a, b) => a - b);
   if (!missing.length) return `<span>${esc(rangeTxt)}</span>`;
   const missTxt = missing.length <= 4 ? missing.join(", ") : `${missing.slice(0, 3).join(", ")}… (+${missing.length - 3})`;
   return `<span>${esc(rangeTxt)}</span> · <span class="vol-summary-missing">thiếu ${esc(missTxt)}</span>`;
@@ -212,6 +217,14 @@ function refreshBooksLight(seriesId = null) {
         }
         const covEl = el.querySelector(".book-cover");
         if (covEl) {
+          if (coverSrcNow) {
+            const covImg = covEl.querySelector("img");
+            const thumbSrcNow = typeof resolveImgThumb === "function" ? resolveImgThumb(s.cover) : coverSrcNow;
+            if (covImg && thumbSrcNow && covImg.getAttribute("src") !== thumbSrcNow) {
+              covImg.src = thumbSrcNow;
+              covImg.alt = s.title || "";
+            }
+          }
           let fullTag = covEl.querySelector(".hanko-full");
           if (isFullNow && !fullTag) {
             fullTag = document.createElement("span");
@@ -236,8 +249,23 @@ function refreshBooksLight(seriesId = null) {
           renderBooks({ skipAnim: true, preserveScroll: true });
           return;
         }
+        if (coverSrcNow) {
+          const bgImg = el.querySelector(".row-bg-cover img");
+          if (bgImg) {
+            if (bgImg.getAttribute("src") !== coverSrcNow) bgImg.src = coverSrcNow;
+            bgImg.style.objectPosition = `center ${getCoverPosY(s)}%`;
+          }
+        }
+        if (!bookListCropEditMode) {
+          const barLbl = container.querySelector(".list-pos-bar > span");
+          if (barLbl) barLbl.textContent = `${list.length} ${unitLabel} · ${totalVolsAll} tập`;
+        }
         const titleRow = el.querySelector(".row-text-scrim > div:first-child");
         if (titleRow) {
+          const titleSpan = titleRow.querySelector("span:first-child");
+          if (titleSpan && !titleSpan.classList.contains("hanko-inline")) {
+            titleSpan.textContent = s.title;
+          }
           let fullInline = titleRow.querySelector(".hanko-inline");
           if (isFullNow && !fullInline) {
             fullInline = document.createElement("span");
@@ -445,7 +473,7 @@ function renderBooks(opts = {}) {
                                     ? (() => {
                                         const thUrl = getShelfThumb(coverSrc);
                                         return thUrl
-                                          ? `<span class="sp-cover-full"><img src="${esc(thUrl)}" alt="" decoding="async" /></span>`
+                                          ? `<span class="sp-cover-full"><img src="${esc(thUrl)}" data-orig-cov="${esc(coverSrc)}" data-thumb-ready="1" alt="" decoding="async" /></span>`
                                           : `<span class="sp-cover-full"><img data-orig-cov="${esc(coverSrc)}" alt="" decoding="async" style="visibility:hidden;" /></span>`;
                                       })()
                                     : ""
@@ -505,26 +533,40 @@ function renderBooks(opts = {}) {
     const shrinkQueue = [];
     let shrinkDraining = false;
 
+    const applySpineThumbUrl = (imEl, burl) => {
+      const unit = imEl.closest(".shelf-unit");
+      imEl.dataset.thumbReady = "1";
+      if (unit && unit.dataset.detached === "1") {
+        imEl.dataset.pausedSrc = burl;
+        imEl.removeAttribute("src");
+        imEl.style.visibility = "hidden";
+      } else {
+        delete imEl.dataset.pausedSrc;
+        imEl.src = burl;
+        imEl.style.visibility = "";
+      }
+    };
+
     const processSpineImg = (imEl) => {
       if (myShrinkGen !== window._shelfShrinkGen || !imEl.isConnected) return;
       const origSrc = imEl.dataset.origCov;
       if (!origSrc) return;
       const cached = window._shelfThumbCache.get(origSrc);
       if (cached) {
-        imEl.src = cached;
-        imEl.style.visibility = "";
-        imEl.removeAttribute("data-orig-cov");
+        applySpineThumbUrl(imEl, cached);
         return;
       }
       const tmp = new Image();
       tmp.decoding = "async";
+      tmp.onerror = () => {
+        if (myShrinkGen !== window._shelfShrinkGen || !imEl.isConnected) return;
+        applySpineThumbUrl(imEl, origSrc);
+      };
       tmp.onload = () => {
         if (myShrinkGen !== window._shelfShrinkGen || !imEl.isConnected) return;
         const existingCached = window._shelfThumbCache.get(origSrc);
         if (existingCached) {
-          imEl.src = existingCached;
-          imEl.style.visibility = "";
-          imEl.removeAttribute("data-orig-cov");
+          applySpineThumbUrl(imEl, existingCached);
           return;
         }
         let cvSrc = null, cvH = null, cv = null;
@@ -581,22 +623,25 @@ function renderBooks(opts = {}) {
           releaseCanvas(cvH); cvH = null;
           cv.toBlob((blob) => {
             releaseCanvas(cv); cv = null;
-            if (!blob) return;
+            if (myShrinkGen !== window._shelfShrinkGen || !imEl.isConnected) return;
+            if (!blob) {
+              applySpineThumbUrl(imEl, origSrc);
+              return;
+            }
             let burl = window._shelfThumbCache.get(origSrc);
             if (!burl) {
               burl = URL.createObjectURL(blob);
               setShelfThumbCache(origSrc, burl);
             }
-            if (myShrinkGen === window._shelfShrinkGen && imEl.isConnected) {
-              imEl.src = burl;
-              imEl.style.visibility = "";
-              imEl.removeAttribute("data-orig-cov");
-            }
+            applySpineThumbUrl(imEl, burl);
           }, "image/jpeg", 0.88);
         } catch {
           releaseCanvas(cvSrc);
           releaseCanvas(cvH);
           releaseCanvas(cv);
+          if (myShrinkGen === window._shelfShrinkGen && imEl.isConnected) {
+            applySpineThumbUrl(imEl, origSrc);
+          }
         }
       };
       tmp.src = origSrc;
@@ -625,7 +670,7 @@ function renderBooks(opts = {}) {
     const hydrateShelfUnit = (unitEl) => {
       if (!unitEl || unitEl.dataset.hydrated === "1") return;
       unitEl.dataset.hydrated = "1";
-      unitEl.querySelectorAll(".sp-cover-full img[data-orig-cov]").forEach((imEl) => {
+      unitEl.querySelectorAll('.sp-cover-full img[data-orig-cov]:not([data-thumb-ready="1"])').forEach((imEl) => {
         shrinkQueue.push(imEl);
       });
       if (shrinkQueue.length && !shrinkDraining) {
@@ -653,6 +698,7 @@ function renderBooks(opts = {}) {
 
     const dehydrateShelfUnit = (unitEl) => {
       if (!unitEl || unitEl.dataset.hydrated !== "1") return;
+      unitEl.dataset.detached = "1";
       unitEl.querySelectorAll(".sp-cover-full img").forEach((imEl) => {
         if (imEl.src && !imEl.dataset.pausedSrc) {
           imEl.dataset.pausedSrc = imEl.src;
@@ -664,18 +710,37 @@ function renderBooks(opts = {}) {
 
     const rehydrateShelfUnit = (unitEl) => {
       if (!unitEl) return;
+      delete unitEl.dataset.detached;
       if (unitEl.dataset.hydrated !== "1") {
         hydrateShelfUnit(unitEl);
         return;
       }
+      let needDrain = false;
       unitEl.querySelectorAll(".sp-cover-full img[data-paused-src]").forEach((imEl) => {
         const ps = imEl.dataset.pausedSrc;
         delete imEl.dataset.pausedSrc;
+        const origSrc = imEl.dataset.origCov || "";
+        if (origSrc && ps && ps.startsWith("blob:")) {
+          const liveCached = window._shelfThumbCache instanceof Map ? window._shelfThumbCache.get(origSrc) : null;
+          if (liveCached) {
+            imEl.src = liveCached;
+            imEl.style.visibility = "";
+          } else {
+            delete imEl.dataset.thumbReady;
+            shrinkQueue.push(imEl);
+            needDrain = true;
+          }
+          return;
+        }
         if (ps) {
           imEl.src = ps;
           imEl.style.visibility = "";
         }
       });
+      if (needDrain && !shrinkDraining) {
+        shrinkDraining = true;
+        window._shelfShrinkTimer = setTimeout(drainShrinkQueue, 16);
+      }
     };
 
     const shelfUnits = [...container.querySelectorAll(".shelf-unit")];
@@ -884,7 +949,11 @@ function parseBatchSeriesLines(rawText, defaults) {
   const parseRange = (str) => {
     const s = (str || "").trim();
     let m = s.match(/^(\d+)\s*[-–~]\s*(\d+)$/);
-    if (m) return { from: Math.max(1, Number(m[1])), to: Math.max(1, Number(m[2])) };
+    if (m) {
+      const a = Math.max(1, Number(m[1]));
+      const b = Math.max(1, Number(m[2]));
+      return { from: Math.min(a, b), to: Math.max(a, b) };
+    }
     m = s.match(/^(\d+)\s*(?:tập|tap|q|quyển|quyen|vol)?$/i);
     if (m && Number(m[1]) >= 1 && Number(m[1]) <= 300) {
       return { from: 1, to: Number(m[1]) };
@@ -905,6 +974,7 @@ function parseBatchSeriesLines(rawText, defaults) {
       const parts = line.split("|").map((p) => p.trim()).filter(Boolean);
       title = parts[0] || "";
       let hasRangeFromLine = false;
+      let hasPriceFromLine = false;
       for (let i = 1; i < parts.length; i++) {
         const p = parts[i];
         const maybePub = parsePub(p);
@@ -918,7 +988,7 @@ function parseBatchSeriesLines(rawText, defaults) {
         }
         const isExplicitRange = /[-–~]|tập|tap|q|quyển|quyen|vol/i.test(p);
         const plainNum = /^\d+$/.test(p) ? Number(p) : NaN;
-        if (hasRangeFromLine && !isExplicitRange && Number.isFinite(plainNum) && plainNum <= 100) {
+        if ((hasRangeFromLine || hasPriceFromLine) && !isExplicitRange && Number.isFinite(plainNum) && plainNum <= 100) {
           discount = plainNum;
           continue;
         }
@@ -932,8 +1002,7 @@ function parseBatchSeriesLines(rawText, defaults) {
         const digits = Number(p.replace(/[^\d]/g, ""));
         if (digits >= 1000) {
           coverPrice = digits;
-        } else if (digits > 0 && digits <= 100 && p.match(/^\d+$/)) {
-          discount = digits;
+          hasPriceFromLine = true;
         }
       }
     } else {
@@ -942,14 +1011,18 @@ function parseBatchSeriesLines(rawText, defaults) {
       let m = line.match(/^(.*?)\s*[\(\[]\s*(\d+)\s*[-–~]\s*(\d+)\s*[\)\]]\s*$/);
       if (m) {
         title = m[1].trim();
-        from = Math.max(1, Number(m[2]));
-        to = Math.max(from, Number(m[3]));
+        const a = Math.max(1, Number(m[2]));
+        const b = Math.max(1, Number(m[3]));
+        from = Math.min(a, b);
+        to = Math.max(a, b);
       } else {
         m = line.match(/^(.*?)\s*[-–:,]?\s*(\d+)\s*[-–~]\s*(\d+)\s*(?:tập|tap|vol)?$/i);
         if (m && m[1].trim().length >= 2) {
           title = m[1].trim();
-          from = Math.max(1, Number(m[2]));
-          to = Math.max(from, Number(m[3]));
+          const a = Math.max(1, Number(m[2]));
+          const b = Math.max(1, Number(m[3]));
+          from = Math.min(a, b);
+          to = Math.max(a, b);
         } else {
           m = line.match(/^(.*?)\s*[-–:,(\s]+(\d+)\s*(?:tập|tap|quyển|quyen)\)?$/i);
           if (m && m[1].trim().length >= 2) {
@@ -985,7 +1058,8 @@ async function openSeriesForm(existingId = null, initialMode = "single") {
     await ensureImgKeysLoaded([s.cover]);
     if (!isModalOpenTokenCurrent(modalTok)) return;
   }
-  let currentCover = resolveImg(s?.cover || "");
+  let currentCoverRef = s?.cover || "";
+  let currentCover = resolveImg(currentCoverRef);
   let currentCoverPosY = getCoverPosY(s);
   const last = { ...DEFAULT_STATE.lastEntry, ...(state.lastEntry || {}) };
   const defCat = s
@@ -1336,8 +1410,9 @@ async function openSeriesForm(existingId = null, initialMode = "single") {
       posPreview.addEventListener("pointercancel", endDrag);
     }
 
-    const setPreview = (url) => {
-      currentCover = url || "";
+    const setPreview = (refOrUrl) => {
+      currentCoverRef = refOrUrl || "";
+      currentCover = resolveImg(currentCoverRef);
       previewBox.innerHTML = currentCover
         ? `<img src="${esc(currentCover)}" alt="" referrerpolicy="no-referrer" />`
         : "Bìa chữ";
@@ -1355,7 +1430,7 @@ async function openSeriesForm(existingId = null, initialMode = "single") {
       else closeModal();
     });
     clearBtn.addEventListener("click", () => {
-      if (currentCover) clearedCoverBackup = currentCover;
+      if (currentCoverRef) clearedCoverBackup = currentCoverRef;
       setPreview("");
       SFX.del();
       if (undoCoverBtn && clearedCoverBackup) undoCoverBtn.style.display = "";
@@ -1458,7 +1533,7 @@ async function openSeriesForm(existingId = null, initialMode = "single") {
         s.status = fd.get("status");
         s.totalVolumes = Math.max(0, Math.round(Number(fd.get("totalVolumes")) || 0));
         s.note = fd.get("note").trim();
-        s.cover = currentCover;
+        s.cover = currentCoverRef;
         s.coverPosY = currentCoverPosY;
         saveState();
         renderBooks();
@@ -1503,7 +1578,7 @@ async function openSeriesForm(existingId = null, initialMode = "single") {
         totalVolumes: Math.max(0, Math.round(Number(fd.get("totalVolumes")) || 0)),
         aliases: "",
         note: fd.get("note").trim(),
-        cover: currentCover,
+        cover: currentCoverRef,
         coverPosY: currentCoverPosY,
         sections: [],
         createdAt: chosenQuickDate,
@@ -1670,14 +1745,17 @@ async function openSeriesForm(existingId = null, initialMode = "single") {
           const newS = {
             id: uid(),
             title: it.title,
+            author: "",
             publisher: it.publisher,
             distributor: batchDistributor,
             spineLabelMode: "pub",
             category: defs.category,
             status: "Đang theo",
+            totalVolumes: 0,
             aliases: "",
             note: "",
             cover: "",
+            coverPosY: 25,
             sections: [],
             createdAt: chosenBatchDate,
           };
@@ -2067,7 +2145,8 @@ async function openSectionForm(seriesId, sectionId = null) {
     if (!isModalOpenTokenCurrent(modalTok)) return;
   }
   const presets = ["Bản thường", "Truyện tranh", "Light Novel", "Boxset", "Limited", "Tái bản", "Bìa cứng", "Artbook"];
-  let currentSecImg = resolveImg(sec?.image || "");
+  let currentSecImgRef = sec?.image || "";
+  let currentSecImg = resolveImg(currentSecImgRef);
 
   const html = `
     <form id="sectionForm" class="form-grid">
@@ -2114,8 +2193,9 @@ async function openSectionForm(seriesId, sectionId = null) {
     const previewEl = body.querySelector("#secImgPreview");
     const clearBtn = body.querySelector("#clearSecImgBtn");
 
-    const setSecPreview = (url) => {
-      currentSecImg = url || "";
+    const setSecPreview = (refOrUrl) => {
+      currentSecImgRef = refOrUrl || "";
+      currentSecImg = resolveImg(currentSecImgRef);
       previewEl.innerHTML = currentSecImg ? `<img src="${esc(currentSecImg)}" alt="" />` : "Chưa có";
       previewEl.style.cursor = currentSecImg ? "zoom-in" : "default";
       clearBtn.style.display = currentSecImg ? "" : "none";
@@ -2130,7 +2210,7 @@ async function openSectionForm(seriesId, sectionId = null) {
     let clearedSecImgBackup = "";
 
     clearBtn.addEventListener("click", () => {
-      if (currentSecImg) clearedSecImgBackup = currentSecImg;
+      if (currentSecImgRef) clearedSecImgBackup = currentSecImgRef;
       setSecPreview("");
       SFX.del();
       if (undoSecImgBtn && clearedSecImgBackup) undoSecImgBtn.style.display = "";
@@ -2165,7 +2245,8 @@ async function openSectionForm(seriesId, sectionId = null) {
         nameInput.focus();
       });
     });
-    body.querySelector("#backFromSecFormBtn").addEventListener("click", () => {
+    body.querySelector("#backFromSecFormBtn").addEventListener("click", async () => {
+      if (!(await checkModalDiscardConfirmed())) return;
       if (sec) openSectionDetail(seriesId, sec.id);
       else openSeriesDetail(seriesId);
     });
@@ -2178,18 +2259,18 @@ async function openSectionForm(seriesId, sectionId = null) {
       if (sec) {
         pushUndo(`sửa mục "${sec.name}"`);
         sec.name = name;
-        sec.image = currentSecImg;
+        sec.image = currentSecImgRef;
         sec.note = fd.get("note").trim();
         saveState();
         renderBooks();
         renderNews();
         openSectionDetail(seriesId, sec.id);
-        showToast("Đã cập nhật mục.");
+        showToast("Đã cập nhật mục.", { undoable: true });
       } else {
         const newSec = {
           id: uid(),
           name,
-          image: currentSecImg,
+          image: currentSecImgRef,
           note: fd.get("note").trim(),
           volumes: [],
         };

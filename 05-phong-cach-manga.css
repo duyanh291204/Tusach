@@ -219,6 +219,8 @@ html[data-surface="manga"],
 [data-surface="manga"] .mem-export-status,
 [data-surface="manga"] .bai-dropzone:not(.is-dragover),
 [data-surface="manga"] .concave-subbox,
+[data-surface="manga"] .bs-row,
+[data-surface="manga"] .vol-pick-box,
 [data-surface="manga"] .app-dialog-box {
   background: var(--mg-bg);
   border: 2px solid var(--mg-ink);
@@ -308,8 +310,11 @@ html[data-surface="manga"],
 [data-surface="manga"] .preset-chip,
 [data-surface="manga"] .check-inline,
 [data-surface="manga"] .boxset-hint,
-[data-surface="manga"] .vol-compact-cell:not(.is-boxset-cell):not(.is-limited-cell),
-[data-surface="manga"] .vol-card:not(.is-boxset-card):not(.is-limited-card),
+[data-surface="manga"] .books-bookstore-btn,
+[data-surface="manga"] .cross-link-btn,
+[data-surface="manga"] .vol-pick-chip:not(.active),
+[data-surface="manga"] .vol-pick-tag,
+[data-surface="manga"] .vol-pick-mini-btn,
 [data-surface="manga"] .date-vol-pill:not(.selected),
 [data-surface="manga"] .date-row-item,
 [data-surface="manga"] .books-filter-btn:not(.is-open):not(.has-active),
@@ -417,6 +422,7 @@ html[data-surface="manga"],
 [data-surface="manga"] .books-filter-btn.is-open,
 [data-surface="manga"] .books-filter-btn.has-active,
 [data-surface="manga"] .books-view-btn.is-open,
+[data-surface="manga"] .vol-pick-chip.active,
 [data-surface="manga"] .cat-color-btn.active {
   background: var(--mg-accent-bg);
   color: var(--mg-accent-ink);
@@ -484,6 +490,12 @@ html[data-surface="manga"],
 [data-surface="manga"] .fab-action:active,
 [data-surface="manga"] .vol-compact-cell:active,
 [data-surface="manga"] .vol-compact-cell.is-pressed,
+[data-surface="manga"] .vol-pick-chip:active,
+[data-surface="manga"] .vol-pick-chip.is-pressed,
+[data-surface="manga"] .vol-pick-tag:active,
+[data-surface="manga"] .vol-pick-tag.is-pressed,
+[data-surface="manga"] .vol-pick-mini-btn:active,
+[data-surface="manga"] .vol-pick-mini-btn.is-pressed,
 [data-surface="manga"] .cat-mgr-btn:active {
   transform: translate(2.5px, 2.5px) !important;
   box-shadow: 0 0 0 var(--mg-sh) !important;
@@ -590,6 +602,10 @@ html[data-surface="manga"],
 }
 
 /* Thẻ tập bên trong mục (Limited / Boxset giữ ánh kim + viền mực sắc) */
+[data-surface="manga"] .vol-card:not(.is-boxset-card):not(.is-limited-card) {
+  background: var(--mg-bg);
+}
+
 [data-surface="manga"] .vol-card {
   border: 1.5px solid var(--mg-ink);
   border-radius: 5px;
@@ -604,6 +620,10 @@ html[data-surface="manga"],
 [data-surface="manga"] .vol-card-media::before {
   background: none;
   box-shadow: none;
+}
+
+[data-surface="manga"] .vol-compact-cell:not(.is-boxset-cell):not(.is-limited-cell) {
+  background: var(--mg-bg);
 }
 
 [data-surface="manga"] .vol-compact-cell {

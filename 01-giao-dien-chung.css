@@ -611,12 +611,8 @@ a {
 .book-row.has-bg-cover,
 .gift-group-card.has-bg-cover {
   color: #FFFFFF;
-  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.94), 0 0 8px rgba(0, 0, 0, 0.62);
-}
-
-.book-row.has-bg-cover,
-.gift-group-card.has-bg-cover {
   border-color: rgba(128, 118, 104, 0.28);
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.94), 0 0 8px rgba(0, 0, 0, 0.62);
 }
 
 .book-row.has-bg-cover .small-muted,

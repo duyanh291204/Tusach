@@ -144,7 +144,7 @@ function isOverMonthlyBudget() {
       if (!m.isLegacy && (m.date || "").slice(0, 7) === ym) spent += Number(m.price) || 0;
     }
   }
-  const val = spent > limit;
+  const val = limit === 0 ? spent > 0 : spent >= limit;
   _budgetOverCache = { ym, rev: stateRevision, limit, val };
   return val;
 }
@@ -173,7 +173,6 @@ const nori = {
   exprTimer: 0,
   exprCooldown: 1.5,
   lastExpr: "",
-  pendingEvent: "",    // queued reaction when user returns to Tủ sách
   isPetting: false,
   petPressTimer: null,
   petHoldActive: false,
@@ -484,8 +483,10 @@ function onNoriTabSwitch(groupName) {
     nori.dir = nori.targetX > nori.x ? 1 : -1;
   }
 
-  nori.expr = "none";
-  nori.exprTimer = 0;
+  if (!wokeFromSleep) {
+    nori.expr = "none";
+    nori.exprTimer = 0;
+  }
   nori.exprCooldown = 1.3 + Math.random() * 1.0;
 
   if (isFast) {
@@ -546,6 +547,11 @@ if (catHitBox) {
       nori.petHoldActive = false;
       nori.isPetting = false;
       // Chiikawa giữ 100% mặt decal gốc (cười rưng rưng bắn tim); theme Nori lăn ngửa làm nũng!
+      const mainSfxChar = typeof isChiikawaSurface === "function" && isChiikawaSurface()
+        ? "chiikawa"
+        : typeof isLotrSurface === "function" && isLotrSurface() && typeof getLotrCharForSlot === "function"
+        ? getLotrCharForSlot("main")
+        : "";
       if (typeof isChiikawaSurface === "function" && isChiikawaSurface()) {
         triggerNoriExpression("love", 2.8, false);
         spawnNoriParticle("heart", nori.x - 10, 12, { vx: -7, vy: -15, life: 0.95, size: 4.4 });
@@ -553,15 +559,20 @@ if (catHitBox) {
       } else {
         triggerNoriExpression("bellyup", 3.4, false);
       }
-      SFX.catPurr(0.34, "chiikawa");
+      SFX.catPurr(0.34, mainSfxChar);
       return;
     }
     if (wasCancel || state.catEnabled === false) return;
+    const mainTapChar = typeof isChiikawaSurface === "function" && isChiikawaSurface()
+      ? "chiikawa"
+      : typeof isLotrSurface === "function" && isLotrSurface() && typeof getLotrCharForSlot === "function"
+      ? getLotrCharForSlot("main")
+      : "";
     // Chạm nhanh — luôn kêu rõ ràng kể cả chạm liên tiếp
     if (nori.state === "tired") {
       nori.wobble = 1.0;
       spawnNoriParticle("sweat", nori.x + 11, 16, { vx: 20, vy: -30, life: 0.58, size: 2.8 });
-      SFX.catTired("chiikawa");
+      SFX.catTired(mainTapChar);
       return;
     }
     const wasAsleep = nori.state === "sleep";
@@ -569,14 +580,14 @@ if (catHitBox) {
     if (wasAsleep) nori.state = "idle";
     if (nori.expr === "bellyup") {
       // Chạm bụng lúc đang nằm ngửa -> quẫy chân thích thú kêu "prrr-mew~" bắn tim!
-      SFX.catPurr(0.36, "chiikawa");
+      SFX.catPurr(0.36, mainTapChar);
       nori.exprTimer = 3.2;
       nori.squashV = 4.2;
       spawnNoriParticle("heart", nori.x - 11, 11, { vx: -10, vy: -18, life: 0.9, size: 4.8 });
       spawnNoriParticle("heart", nori.x + 11, 11, { vx: 10, vy: -18, life: 0.9, size: 4.8 });
       spawnNoriParticle("star", nori.x, 8, { vx: 0, vy: -15, life: 0.85, size: 4.2 });
     } else {
-      SFX.catMeow(wasAsleep ? "sleepy" : (nori.expr === "cry" || nori.expr === "dance" || nori.expr === "brave" || nori.expr === "happy" ? nori.expr : "normal"), isLotrSurface() ? getLotrCharForSlot("main") : "chiikawa");
+      SFX.catMeow(wasAsleep ? "sleepy" : (nori.expr === "cry" || nori.expr === "dance" || nori.expr === "brave" || nori.expr === "happy" ? nori.expr : "normal"), mainTapChar);
       triggerNoriExpression("", 2.2, true);
     }
   };
@@ -990,228 +1001,20 @@ function traceNoriEar(ctx, side, rx, ry, droop) {
   ctx.quadraticCurveTo(side * rx * 0.92, ty + 1.3, bx2, by2);
   ctx.closePath();
 }
-// Nằm ngửa ra làm nũng (lăn lộn lộ bụng trắng + 4 chân quẫy lên trời + mắt long lanh)
+// Nằm ngửa ra làm nũng — dùng chung engine drawExactBellyUpNori để tránh lặp code
 function drawNoriBellyUp(ctx, pal, outlineCol, groundY, wobbleX, scaleX, scaleY) {
-  const wiggleSpeed = nori.isPetting ? 11.5 : 6.2;
-  const rock = Math.sin(nori.clock * wiggleSpeed) * 0.11;
-  // Giữ dáng tròn múp tự nhiên (không bị bẹp dí)
-  const brx = 17.2;
-  const bry = 9.5;
-
-  ctx.save();
-  ctx.translate(nori.x + wobbleX, groundY - 0.8 + nori.hopY);
-  ctx.rotate(rock);
-  ctx.scale(scaleX, scaleY);
-  ctx.lineCap = "round";
-  ctx.lineJoin = "round";
-
-  // 4 chân nhỏ giơ lên trời quẫy quẫy
-  const pawDefs = [
-    { x: -brx * 0.62, y: -bry * 1.68, rw: 2.35, rh: 3.4, baseRot: -0.42, phase: 0 },
-    { x: -brx * 0.24, y: -bry * 1.92, rw: 2.25, rh: 3.2, baseRot: -0.16, phase: 1.5 },
-    { x: brx * 0.24, y: -bry * 1.92, rw: 2.25, rh: 3.2, baseRot: 0.16, phase: 3.1 },
-    { x: brx * 0.62, y: -bry * 1.68, rw: 2.35, rh: 3.4, baseRot: 0.42, phase: 4.6 },
-  ];
-
-  const traceBellyBody = () => {
-    ctx.beginPath();
-    ctx.moveTo(0, 0);
-    ctx.bezierCurveTo(brx * 0.92, 0, brx * 1.1, -bry * 0.3, brx * 1.0, -bry * 0.96);
-    ctx.bezierCurveTo(brx * 0.9, -bry * 1.64, brx * 0.56, -bry * 1.88, 0, -bry * 1.88);
-    ctx.bezierCurveTo(-brx * 0.56, -bry * 1.88, -brx * 0.9, -bry * 1.64, -brx * 1.0, -bry * 0.96);
-    ctx.bezierCurveTo(-brx * 1.1, -bry * 0.3, -brx * 0.92, 0, 0, 0);
-    ctx.closePath();
-  };
-
-  const traceFlippedEar = (side) => {
-    // 2 tai áp xuống dưới bên hông (đầu ngửa dựa sát mép thanh)
-    const bx1 = side * brx * 0.56;
-    const by1 = -bry * 0.12;
-    const bx2 = side * brx * 0.94;
-    const by2 = -bry * 0.68;
-    const tx = side * (brx * 1.16);
-    const ty = -bry * 0.06 + Math.sin(nori.clock * wiggleSpeed + side) * 0.65;
-    ctx.beginPath();
-    ctx.moveTo(bx1, by1);
-    ctx.quadraticCurveTo(side * brx * 0.98, ty + 1.1, tx, ty);
-    ctx.quadraticCurveTo(side * brx * 1.12, by2 + 1.4, bx2, by2);
-    ctx.closePath();
-  };
-
-  const paintBellyPass = (mode) => {
-    const apply = () => {
-      if (mode === "outline") {
-        ctx.fillStyle = outlineCol;
-        ctx.strokeStyle = outlineCol;
-        ctx.lineWidth = 4.2;
-        ctx.stroke();
-        ctx.fill();
-      } else {
-        ctx.fillStyle = pal.body;
-        ctx.fill();
-      }
-    };
-
-    // Tai áp dưới
-    traceFlippedEar(-1);
-    apply();
-    traceFlippedEar(1);
-    apply();
-
-    // 4 chân quẫy lên trời
-    pawDefs.forEach((p) => {
-      const kick = Math.sin(nori.clock * 13.0 + p.phase);
-      const lift = kick * 1.45;
-      const rot = p.baseRot + kick * 0.32;
-      ctx.save();
-      ctx.translate(p.x, p.y - lift);
-      ctx.rotate(rot);
-      ctx.beginPath();
-      ctx.ellipse(0, 0, p.rw, p.rh, 0, 0, Math.PI * 2);
-      apply();
-      ctx.restore();
-    });
-
-    // Thân bánh bao nằm ngửa
-    traceBellyBody();
-    apply();
-  };
-
-  const _ltBellyRole = isLotrSurface() ? getLotrCharForSlot("main") : null;
-  const _wzBellyRole = isWizardSurface() ? getWizardCharForSlot("main") : null;
-  if (_ltBellyRole && typeof drawNoriLotrBellyUpBack === "function") {
-    drawNoriLotrBellyUpBack(ctx, _ltBellyRole, brx, bry, outlineCol, nori.clock);
-  }
-  if (_wzBellyRole && typeof drawNoriWizardBellyUpBack === "function") {
-    drawNoriWizardBellyUpBack(ctx, _wzBellyRole, brx, bry, outlineCol, nori.clock);
-  }
-
-  // PASS 1 & 2: Viền ngoài + màu lông liền khối
-  paintBellyPass("outline");
-  paintBellyPass("fill");
-
-  // Đệm thịt hồng siêu nhỏ trên đầu 4 bàn chân giơ lên trời
-  pawDefs.forEach((p) => {
-    const kick = Math.sin(nori.clock * 13.0 + p.phase);
-    const lift = kick * 1.45;
-    const rot = p.baseRot + kick * 0.32;
-    ctx.save();
-    ctx.translate(p.x, p.y - lift);
-    ctx.rotate(rot);
-    ctx.fillStyle = pal.cheek;
-    ctx.globalAlpha = 0.85;
-    ctx.beginPath();
-    ctx.ellipse(0, -1.0, 1.1, 0.9, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.restore();
+  drawExactBellyUpNori(ctx, {
+    x: nori.x + wobbleX,
+    y: groundY + nori.hopY,
+    clock: nori.clock,
+    isPetting: nori.isPetting,
+    scaleX,
+    scaleY,
+    wiggleColor: pal?.pink || outlineCol,
+    wiggleLineWidth: 1.25,
+    wiggleOffset: 3.4,
+    wiggleRadius: 3.0,
   });
-
-  // PASS 3: Bụng trắng múp hướng lên trên
-  ctx.save();
-  traceBellyBody();
-  ctx.clip();
-  const bellyPulse = Math.sin(nori.clock * 5.0) * 0.45;
-  ctx.fillStyle = pal.belly || "#FFFFFF";
-  ctx.beginPath();
-  ctx.ellipse(0, -bry * 1.48, brx * 0.56, bry * 0.62 + bellyPulse * 0.35, 0, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.restore();
-
-  if (_ltBellyRole && typeof drawNoriLotrBellyUpFront === "function") {
-    drawNoriLotrBellyUpFront(ctx, _ltBellyRole, brx, bry, outlineCol, nori.clock, traceBellyBody, pawDefs);
-  }
-  if (_wzBellyRole && typeof drawNoriWizardBellyUpFront === "function") {
-    drawNoriWizardBellyUpFront(ctx, _wzBellyRole, brx, bry, outlineCol, nori.clock, traceBellyBody, pawDefs);
-  }
-
-  // PASS 4: Khuôn mặt NGƯỢC CHIỀU (vì mèo đang nằm ngửa đầu xuống đất, bụng lên trời!)
-  ctx.save();
-  ctx.translate(0, -bry * 0.62);
-  ctx.scale(1, -1); // Lật ngược mặt chuẩn tư thế nằm ngửa!
-
-  // Má hồng ửng cute
-  ctx.fillStyle = pal.cheek;
-  ctx.globalAlpha = 0.82;
-  ctx.beginPath();
-  ctx.ellipse(-8.0, 1.4, 2.4, 1.35, 0, 0, Math.PI * 2);
-  ctx.ellipse(8.0, 1.4, 2.4, 1.35, 0, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.globalAlpha = 1;
-
-  // Mắt cười > < hoặc mắt long lanh (vẽ trong hệ tọa độ đã lật ngược)
-  ctx.strokeStyle = pal.mouthLine;
-  ctx.lineWidth = 1.7;
-  if (Math.sin(nori.clock * 3.2) > -0.35) {
-    ctx.beginPath();
-    ctx.moveTo(-7.2, -1.8);
-    ctx.lineTo(-4.5, -0.3);
-    ctx.lineTo(-7.2, 1.2);
-    ctx.moveTo(7.2, -1.8);
-    ctx.lineTo(4.5, -0.3);
-    ctx.lineTo(7.2, 1.2);
-    ctx.stroke();
-  } else {
-    const drawPleadEye = (ex) => {
-      ctx.fillStyle = pal.isBlack ? "#FFFDF7" : pal.eye;
-      ctx.beginPath();
-      ctx.ellipse(ex, -0.3, 2.15, 2.35, 0, 0, Math.PI * 2);
-      ctx.fill();
-      if (pal.isBlack) {
-        ctx.fillStyle = "#1D1F28";
-        ctx.beginPath();
-        ctx.ellipse(ex, -0.3, 1.35, 1.45, 0, 0, Math.PI * 2);
-        ctx.fill();
-      }
-      ctx.fillStyle = "#FFFFFF";
-      ctx.beginPath();
-      ctx.arc(ex - 0.7, -1.0, 0.85, 0, Math.PI * 2);
-      ctx.arc(ex + 0.6, 0.45, 0.45, 0, Math.PI * 2);
-      ctx.fill();
-    };
-    drawPleadEye(-5.6);
-    drawPleadEye(5.6);
-  }
-
-  const _ltBellyHasBeard = Boolean(_ltBellyRole && typeof hasLotrBeard === "function" && hasLotrBeard(_ltBellyRole));
-  const _wzBellyHasBeard = Boolean(_wzBellyRole && typeof hasWizardBeard === "function" && hasWizardBeard(_wzBellyRole));
-  if (!_ltBellyHasBeard && !_wzBellyHasBeard) {
-    // Miệng ω nhỏ xinh hơi hé hồng (cũng ngược chiều chuẩn khớp khuôn mặt ngửa)
-    ctx.fillStyle = pal.pink;
-    ctx.strokeStyle = pal.mouthLine;
-    ctx.lineWidth = 1.4;
-    ctx.beginPath();
-    ctx.moveTo(-2.6, 0.6);
-    ctx.quadraticCurveTo(-1.3, 2.1, 0, 0.8);
-    ctx.quadraticCurveTo(1.3, 2.1, 2.6, 0.6);
-    ctx.bezierCurveTo(2.3, 3.6, -2.3, 3.6, -2.6, 0.6);
-    ctx.closePath();
-    ctx.fill();
-    ctx.stroke();
-  }
-
-  drawNoriWizardFaceGear(ctx, pal, nori.clock, _wzBellyRole || getWizardCharForSlot("main"), 0, 0);
-  if (_ltBellyHasBeard && typeof drawNoriLotrFaceBeard === "function") {
-    drawNoriLotrFaceBeard(ctx, _ltBellyRole, pal, outlineCol, { clock: nori.clock, openMouth: true, isBellyUp: true, mouthY: 0.6, spread: 2.9 });
-  }
-  if (_wzBellyHasBeard && typeof drawNoriWizardFaceBeard === "function") {
-    drawNoriWizardFaceBeard(ctx, _wzBellyRole, pal, outlineCol, { clock: nori.clock, openMouth: true, isBellyUp: true, mouthY: 0.6, spread: 2.9 });
-  }
-
-  ctx.restore(); // end upside-down face
-
-  // Vệt rung nhẹ hai bên hông
-  const wAlpha = 0.3 + Math.abs(Math.sin(nori.clock * wiggleSpeed)) * 0.35;
-  ctx.strokeStyle = pal.pink;
-  ctx.globalAlpha = wAlpha;
-  ctx.lineWidth = 1.25;
-  ctx.beginPath();
-  ctx.arc(-brx - 3.4, -bry * 0.95, 3.0, 0.72 * Math.PI, 1.28 * Math.PI);
-  ctx.stroke();
-  ctx.beginPath();
-  ctx.arc(brx + 3.4, -bry * 0.95, 3.0, -0.28 * Math.PI, 0.28 * Math.PI);
-  ctx.stroke();
-
-  ctx.restore();
 }
 // 2-Pass Silhouette Union: tai + thân + chân trước/sau RÕ RÀNG (không bao giờ giống bạch tuộc!)
 function paintNoriUnifiedSilhouette(ctx, geom, mode, pal, outlineCol) {
@@ -1305,11 +1108,10 @@ function drawNoriScene() {
   const isSfNori = isSciFiSurface();
   const isWzNori = isWizardSurface();
   const isLtNori = isLotrSurface();
-  const isCkNori = isChiikawaSurface();
   const sfDustRgb = isSfNori ? getSciFiPropPalette().saberRgb : "";
   const wzDustRgb = isWzNori ? getWizardPropPalette().magicRgb : "";
   const ltDustRgb = isLtNori ? getLotrPropPalette().emberRgb : "";
-  const ckDustRgb = isCkNori ? getChiikawaPropPalette().sparkRgb : "";
+  const ckDustRgb = _isCkMain ? getChiikawaPropPalette().sparkRgb : "";
   nori.particles.forEach((p) => {
     if (p.kind !== "dust") return;
     const a = Math.max(0, 1 - p.age / p.life);
@@ -1325,7 +1127,7 @@ function drawNoriScene() {
       if (a > 0.36 && typeof drawNoriSparkle === "function") {
         drawNoriSparkle(ctx, p.x, p.y - 1.2, p.size * 0.66, a * 0.85);
       }
-    } else if (isCkNori) {
+    } else if (_isCkMain) {
       ctx.fillStyle = `rgba(${ckDustRgb}, ${(a * 0.72).toFixed(2)})`;
       ctx.beginPath();
       ctx.arc(p.x, p.y, p.size * (0.55 + (1 - a) * 0.45), 0, Math.PI * 2);
@@ -1422,7 +1224,7 @@ function drawNoriScene() {
     const rollP = Math.min(1, (nori.bellyMix - 0.45) / 0.45);
     const bSx = scaleX * (1 + (1 - rollP) * 0.14);
     const bSy = scaleY * (0.86 + rollP * 0.14);
-    if (isCkNori) {
+    if (_isCkMain) {
       drawChiikawaBellyUp(ctx, "chiikawa", { x: nori.x + wobbleX, y: groundY + nori.hopY, clock: nori.clock, isPetting: nori.isPetting, scaleX: bSx, scaleY: bSy });
     } else {
       drawNoriBellyUp(ctx, pal, outlineCol, groundY, wobbleX, bSx, bSy);
@@ -2519,6 +2321,8 @@ window.addEventListener("resize", () => {
   if (appReady && state.bookView === "shelf") {
     clearTimeout(_shelfResizeTimer);
     _shelfResizeTimer = setTimeout(() => {
+      const bv = document.getElementById("view-books");
+      if (bv && !bv.classList.contains("active")) return;
       const c = document.getElementById("booksContainer");
       if (!c) return;
       const w = Math.max(300, Math.min(1080, (c.clientWidth || window.innerWidth - 32) - 8));
@@ -3544,14 +3348,16 @@ function drawExactBellyUpNori(ctx, opts = {}) {
   ctx.restore();
 
   const wAlpha = 0.3 + Math.abs(Math.sin(clock * wiggleSpeed)) * 0.35;
-  ctx.strokeStyle = outlineCol;
+  const wOff = opts.wiggleOffset ?? 3.6;
+  const wRad = opts.wiggleRadius ?? 3.2;
+  ctx.strokeStyle = opts.wiggleColor || outlineCol;
   ctx.globalAlpha = wAlpha;
-  ctx.lineWidth = 1.15;
+  ctx.lineWidth = opts.wiggleLineWidth ?? 1.15;
   ctx.beginPath();
-  ctx.arc(-brx - 3.6, -bry * 0.95, 3.2, 0.72 * Math.PI, 1.28 * Math.PI);
+  ctx.arc(-brx - wOff, -bry * 0.95, wRad, 0.72 * Math.PI, 1.28 * Math.PI);
   ctx.stroke();
   ctx.beginPath();
-  ctx.arc(brx + 3.6, -bry * 0.95, 3.2, -0.28 * Math.PI, 0.28 * Math.PI);
+  ctx.arc(brx + wOff, -bry * 0.95, wRad, -0.28 * Math.PI, 0.28 * Math.PI);
   ctx.stroke();
 
   ctx.restore();

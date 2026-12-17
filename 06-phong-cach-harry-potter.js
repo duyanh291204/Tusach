@@ -5301,7 +5301,7 @@ function drawWizardAtmosphereOverlay(ctx, w, h, baseKey) {
       ctx.lineWidth = 1.0;
       ctx.beginPath(); ctx.moveTo(gx - 8, gy); ctx.lineTo(gx + 8, gy); ctx.stroke();
     }
-  } else if (baseKey === "mid") {
+  } else if (baseKey === "mid" || baseKey === "midnight") {
     // RAVENCLAW v194 ULTRA (0 gradient/shadowBlur trong rAF!):
     //   • Mây đêm viền bạc trôi + Sao băng pre-rendered + Vòng Thiên Cầu Astrolabe xoay chậm với 3 hành tinh phát sáng
     //   • Thần Hộ Mệnh Hươu Đực Ánh Bạc 24-frame (Silver Stag Patronus) phi nước đại & dừng bước kiêu hãnh trên mặt Hồ Đóng Băng!
@@ -6315,13 +6315,16 @@ function drawNoriWizardScarf(ctx, rx, ry, faceShift, outlineCol, clock = 0, back
       ctx.quadraticCurveTo(-1.2, 2.5, -2.0, -0.4);
       ctx.closePath();
       ctx.fill();
+      ctx.save();
+      ctx.clip();
       ctx.fillStyle = wp.scarfB;
-      ctx.fillRect(-1.3, 1.5, 3.8, 1.35);
+      ctx.fillRect(-2.4, 1.5, 5.8, 1.35);
+      ctx.restore();
       ctx.stroke();
       ctx.restore();
     }
     if (typeof _drawWizardBackItem === "function") {
-      _drawWizardBackItem(ctx, role, rx, ry, outlineCol, clock, dir, 0, moveMix, gait, true);
+      _drawWizardBackItem(ctx, role, rx, ry, outlineCol, clock, dir, 0, moveMix, gait, true, rig);
     }
     ctx.restore();
     return;
@@ -6669,18 +6672,24 @@ function drawNoriWizardScarf(ctx, rx, ry, faceShift, outlineCol, clock = 0, back
     ctx.quadraticCurveTo(shift, sY + 5.2, xHalf * 0.92, sY + 2.2);
     ctx.stroke();
 
+    const traceScarfBand = () => {
+      ctx.beginPath();
+      ctx.moveTo(-xHalf, sY - 1.1);
+      ctx.quadraticCurveTo(shift, sY + 2.0, xHalf, sY - 1.1);
+      ctx.quadraticCurveTo(xHalf * 1.02, sY + 0.6, xHalf * 0.95, sY + 1.8);
+      ctx.quadraticCurveTo(shift, sY + 4.6, -xHalf * 0.95, sY + 1.8);
+      ctx.quadraticCurveTo(-xHalf * 1.02, sY + 0.6, -xHalf, sY - 1.1);
+      ctx.closePath();
+    };
     ctx.save();
-    ctx.beginPath();
-    ctx.moveTo(-xHalf, sY - 1.1);
-    ctx.quadraticCurveTo(shift, sY + 2.0, xHalf, sY - 1.1);
-    ctx.quadraticCurveTo(xHalf * 1.02, sY + 0.6, xHalf * 0.95, sY + 1.8);
-    ctx.quadraticCurveTo(shift, sY + 4.6, -xHalf * 0.95, sY + 1.8);
-    ctx.quadraticCurveTo(-xHalf * 1.02, sY + 0.6, -xHalf, sY - 1.1);
-    ctx.closePath();
+    traceScarfBand();
     ctx.fillStyle = wp.scarfA;
     ctx.fill();
 
-    // Sọc màu phụ dệt mảnh
+    // Sọc màu phụ dệt mảnh (clip gọn trong thân khăn)
+    ctx.save();
+    traceScarfBand();
+    ctx.clip();
     ctx.fillStyle = wp.scarfB;
     const bandT = [0.16, 0.36, 0.58, 0.78];
     const dtH = 0.048;
@@ -6696,8 +6705,10 @@ function drawNoriWizardScarf(ctx, rx, ry, faceShift, outlineCol, clock = 0, back
       ctx.closePath();
       ctx.fill();
     }
+    ctx.restore();
 
-    // Khối sáng-tối tròn mềm tạo độ dày len cuộn
+    // Khối sáng-tối tròn mềm tạo độ dày len cuộn + viền toàn bộ vòng khăn
+    traceScarfBand();
     const shG = ctx.createLinearGradient(-xHalf, sY - 1, xHalf, sY + 4);
     shG.addColorStop(0, "rgba(0,0,0,0.34)");
     shG.addColorStop(0.28, "rgba(255,255,255,0.16)");
@@ -6725,9 +6736,12 @@ function drawNoriWizardScarf(ctx, rx, ry, faceShift, outlineCol, clock = 0, back
     ctx.bezierCurveTo(-1.8, 3.8, -0.9, 1.9, -1.8, -0.3);
     ctx.closePath();
     ctx.fill();
+    ctx.save();
+    ctx.clip();
     ctx.fillStyle = wp.scarfB;
-    ctx.fillRect(-1.1, 1.4, 3.3, 1.15);
-    ctx.fillRect(-0.9, 3.6, 3.2, 0.95);
+    ctx.fillRect(-2.4, 1.4, 5.8, 1.15);
+    ctx.fillRect(-2.4, 3.6, 5.8, 0.95);
+    ctx.restore();
     ctx.stroke();
     // Nút gập tròn trên đầu đuôi khăn
     ctx.fillStyle = wp.scarfA;
@@ -6754,8 +6768,11 @@ function drawNoriWizardScarf(ctx, rx, ry, faceShift, outlineCol, clock = 0, back
     ctx.lineTo(-1.2, 5.4);
     ctx.closePath();
     ctx.fill();
+    ctx.save();
+    ctx.clip();
     ctx.fillStyle = "#231D16";
-    ctx.fillRect(-1.1, 1.5, 3.3, 1.25);
+    ctx.fillRect(-2.4, 1.5, 5.8, 1.25);
+    ctx.restore();
     ctx.stroke();
     ctx.restore();
   }
@@ -9304,6 +9321,8 @@ function _drawRavenclawFaceGear(ctx, role, pal, clock, faceDir, lookY) {
       ctx.lineWidth = 0.5;
       ctx.beginPath();
       ctx.ellipse(rx0 - 0.7, sy - 1.8, 0.9, 0.55, -0.5, 0, Math.PI * 2);
+      ctx.fill(); ctx.stroke();
+      ctx.beginPath();
       ctx.ellipse(rx0 + 0.7, sy - 1.8, 0.9, 0.55, 0.5, 0, Math.PI * 2);
       ctx.fill(); ctx.stroke();
       const rg = ctx.createRadialGradient(rx0 - 0.4, sy - 0.2, 0.3, rx0, sy + 0.5, 2.2);
@@ -10028,7 +10047,6 @@ function drawNoriWizardFaceFraming(ctx, wzChar, rx, ry, outlineCol, clock = 0, r
   if (!isWizardSurface()) return;
   const role = resolveWizardOutfitRole(wzChar);
   if (_drawGryffindorFaceFraming(ctx, role, rx, ry, outlineCol, clock, rig)) return;
-  if (_drawSlytherinFaceFraming(ctx, role, rx, ry, outlineCol, clock, rig)) return;
   if (_drawRavenclawFaceFraming(ctx, role, rx, ry, outlineCol, clock, rig)) return;
   _drawHufflepuffFaceFraming(ctx, role, rx, ry, outlineCol, clock, rig);
 }
@@ -10133,7 +10151,7 @@ function drawNoriWizardBellyUpFront(ctx, wzChar, brx, bry, outlineCol, clock, tr
       ctx.fillStyle = "#FFD858";
       ctx.beginPath(); ctx.arc(gx, -bry * 1.24, 1.35, 0, Math.PI * 2); ctx.fill();
     });
-  } else {
+  } else if (!st.noCape) {
     const cg = ctx.createLinearGradient(-brx, -bry * 1.4, brx, -bry * 0.8);
     cg.addColorStop(0, st.shade);
     cg.addColorStop(0.5, st.main);
@@ -10174,7 +10192,7 @@ function drawNoriWizardBellyUpFront(ctx, wzChar, brx, bry, outlineCol, clock, tr
   }
   ctx.restore();
 
-  if (role !== "niffler") {
+  if (role !== "niffler" && !st.noCape) {
     ctx.fillStyle = role === "snape" || role === "lucius" ? "#2AE888" : role === "umbridge" ? "#FFF2F6" : wp.gold;
     ctx.strokeStyle = outlineCol;
     ctx.lineWidth = 0.78;
@@ -10381,7 +10399,7 @@ function drawNoriDroppedGear(ctx, opts) {
     ctx.save();
     ctx.translate(px, py);
     ctx.rotate(rot);
-    drawNoriLotrHeadgearShape(ctx, (opts && opts.lotrChar) || getLotrCharForSlot("main"), outlineCol, clock, true);
+    drawNoriLotrHeadgearShape(ctx, ltDropRole, outlineCol, clock, true);
     ctx.restore();
   }
 }

@@ -6,12 +6,12 @@
 "use strict";
 
 // =========================================================================
-// 0. PHONG CÁCH TƯƠNG LAI (DYSTOPIAN BRUTALIST — BUỒNG CÁCH LY BÊ-TÔNG & THÉP ĐẶC)
-//    Tường mảng khối kiến trúc đặc ruột + đèn máng công nghiệp + bệ thép vạch cảnh báo
+// 0. PHONG CÁCH STAR WARS (4 CHIẾN TUYẾN: DEATH STAR · REBEL BASE · STORMTROOPER · TATOOINE)
+//    Khoang tàu quan sát vát góc 45° + hologram phe phái + bệ phóng lục giác
 // =========================================================================
 
 function veNenTu_StarWars(S) {
-  let { themeId, stageW, stageH, surfaceId, key, rawSurf, surf, w, h, rawDpr, bgDpr, dprTag, cacheKey, c, ctx, isDark, isMid, fh, fy } = S;
+  let { key, w, h, cacheKey, c, ctx, isDark, isMid, fh, fy } = S;
   {
     // Nội thất 4 Chiến tuyến STAR WARS: Death Star (dark) · Rebel Base (midnight) · Stormtrooper (light) · Tatooine (sand)
     const isSand = key === "sand";
@@ -21,7 +21,7 @@ function veNenTu_StarWars(S) {
         ? {
             tagL: "DEATH STAR // SECTOR-04", tagR: "IMPERIAL",
             wallTop: "#06080D", wallMid: "#0E121B", wallBot: "#07090F",
-            panelFill: "#141923", seamCol: "#283242", hiCol: "rgba(255,255,255,0.09)",
+            panelFill: "#141923", seamCol: "#283242",
             accHex: "#FF2E3A", accRgb: "255,46,58", coreRgb: "255,220,224",
             win0: "#020308", win1: "#090D18", win2: "#160B12",
             fl0: "#080A10", fl1: "#131823", fl2: "#05070B",
@@ -32,7 +32,7 @@ function veNenTu_StarWars(S) {
         ? {
             tagL: "REBEL BASE // YAVIN-4", tagR: "ALLIANCE",
             wallTop: "#040915", wallMid: "#0B162C", wallBot: "#050B18",
-            panelFill: "#10203C", seamCol: "#233E68", hiCol: "rgba(170,225,255,0.14)",
+            panelFill: "#10203C", seamCol: "#233E68",
             accHex: "#38BDF8", accRgb: "56,189,248", coreRgb: "224,248,255",
             win0: "#020612", win1: "#08152E", win2: "#10284A",
             fl0: "#050B18", fl1: "#0F1E38", fl2: "#030710",
@@ -43,7 +43,7 @@ function veNenTu_StarWars(S) {
         ? {
             tagL: "TATOOINE // MOS EISLEY", tagR: "OUTER RIM",
             wallTop: "#3B2D1E", wallMid: "#523F2B", wallBot: "#36281A",
-            panelFill: "#644D35", seamCol: "#8C6F4E", hiCol: "rgba(255,232,190,0.22)",
+            panelFill: "#644D35", seamCol: "#8C6F4E",
             accHex: "#F59E0B", accRgb: "245,158,11", coreRgb: "255,244,206",
             win0: "#6E4226", win1: "#C47A3C", win2: "#F2C078",
             fl0: "#34271A", fl1: "#4C3A27", fl2: "#261C12",
@@ -53,7 +53,7 @@ function veNenTu_StarWars(S) {
         : {
             tagL: "TANTIVE IV // DECK-01", tagR: "STORMTROOPER",
             wallTop: "#CFD8E4", wallMid: "#E4EBF4", wallBot: "#C6D1DF",
-            panelFill: "#F2F6FB", seamCol: "#8A9BB0", hiCol: "rgba(255,255,255,0.85)",
+            panelFill: "#F2F6FB", seamCol: "#8A9BB0",
             accHex: "#D92626", accRgb: "217,38,38", coreRgb: "255,242,242",
             win0: "#141D2B", win1: "#1E2B3E", win2: "#2C3D54",
             fl0: "#AEBCCE", fl1: "#C9D5E4", fl2: "#99A9BE",

@@ -5,8 +5,7 @@
    ===================================================================== */
 "use strict";
 
-document.addEventListener("pointercancel", releasePressedEl, { passive: true });
-document.addEventListener("scroll", releasePressedEl, { passive: true, capture: true });
+document.addEventListener("scroll", () => releasePressedEl(true), { passive: true, capture: true });
 // Hiệu ứng & Chuyển động
 function isRichFx() {
   return (state.fxLevel || "rich") !== "minimal" && !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -486,21 +485,9 @@ function applyUiSurface() {
   }
 }
 function applyTheme() {
-  const sf = getUiSurfaceId();
-  const info = getThemeInfo(state.theme, sf);
-  if (state.theme !== info.id) {
-    state.theme = info.id;
-  }
-  document.documentElement.setAttribute("data-theme", info.id);
-  window._cachedTheme = info.id;
   applyUiSurface();
-  syncThemeButtonUI();
-  syncMetaThemeColor();
   if (appReady && state.bookView === "shelf" && typeof renderBooks === "function") {
     renderBooks();
-  }
-  if (appReady && typeof refreshCabinetStaticBg === "function") {
-    refreshCabinetStaticBg();
   }
 }
 // Modal helpers (with smooth open/close & drill-down step transition)
@@ -787,9 +774,14 @@ function wireCoverStripSearch(searchEl, stripEl) {
   });
 }
 let _modalHistPushed = false;
-let _modalPopIgnore = false;
+let _modalPopIgnoreCount = 0;
+let _modalPopIgnoreTimer = null;
 function _pushModalHistoryOnce() {
   if (_modalHistPushed || typeof history === "undefined" || typeof history.pushState !== "function") return;
+  if (history.state && history.state.__tusachModal && _modalPopIgnoreCount === 0) {
+    _modalHistPushed = true;
+    return;
+  }
   try {
     const prev = history.state && typeof history.state === "object" ? history.state : {};
     history.pushState({ ...prev, __tusachModal: 1 }, "");
@@ -800,14 +792,16 @@ function _popModalHistoryIfNeeded() {
   if (!_modalHistPushed) return;
   _modalHistPushed = false;
   if (typeof history !== "undefined" && history.state && history.state.__tusachModal) {
-    _modalPopIgnore = true;
-    try { history.back(); } catch { _modalPopIgnore = false; }
-    setTimeout(() => { _modalPopIgnore = false; }, 400);
+    _modalPopIgnoreCount++;
+    clearTimeout(_modalPopIgnoreTimer);
+    _modalPopIgnoreTimer = setTimeout(() => { _modalPopIgnoreCount = 0; }, 500);
+    try { history.back(); } catch { _modalPopIgnoreCount = Math.max(0, _modalPopIgnoreCount - 1); }
   }
 }
 window.addEventListener("popstate", () => {
-  if (_modalPopIgnore) {
-    _modalPopIgnore = false;
+  if (_modalPopIgnoreCount > 0) {
+    _modalPopIgnoreCount--;
+    if (_modalPopIgnoreCount === 0) clearTimeout(_modalPopIgnoreTimer);
     return;
   }
   if (!_modalHistPushed) return;
@@ -1188,6 +1182,10 @@ modalBackdrop.addEventListener("click", (e) => {
   e.stopPropagation();
   modalBackdropDownOnSelf = false;
   if (isModalProtectedFromBackdropClose()) return;
+  if (typeof modalDirtyGuardFn === "function") {
+    requestCloseModal();
+    return;
+  }
   closeModal();
 });
 // Header Summary

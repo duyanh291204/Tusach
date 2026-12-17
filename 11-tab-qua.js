@@ -255,7 +255,7 @@ function renderMerch() {
       return false;
     }
     if (q) {
-      const giftNames = (g.gifts || []).map((it) => `${it.name} ${it.note || ""}`).join(" ");
+      const giftNames = (g.gifts || []).map((it) => `${it.name} ${it.source || ""} ${it.note || ""}`).join(" ");
       const hay = normVN(`${g.title} ${g.publisher} ${g.note || ""} ${giftNames}`);
       if (!hay.includes(q)) return false;
     }
@@ -303,7 +303,7 @@ function renderMerch() {
     list.forEach((g) => {
       (g.gifts || []).forEach((it) => {
         if (q) {
-          const hay = normVN(`${g.title} ${g.publisher} ${it.name} ${it.note || ""} ${it.source || ""}`);
+          const hay = normVN(`${g.title} ${g.publisher} ${g.note || ""} ${it.name} ${it.note || ""} ${it.source || ""}`);
           if (!hay.includes(q)) return;
         }
         allCards.push({ g, it });
@@ -999,17 +999,18 @@ async function openGiftGroupForm(groupId = null, prefillSeriesId = null) {
   const modalTok = claimModalOpenToken();
   const g = groupId ? state.giftGroups.find((x) => x.id === groupId) : null;
   const prefillS = !g && prefillSeriesId ? (state.series || []).find((x) => x.id === prefillSeriesId) : null;
+  const linkedInit = g ? findLinkedSeriesForGiftGroup(g) : null;
   if (g) {
-    const linked = findLinkedSeriesForGiftGroup(g);
-    await ensureImgKeysLoaded([g.cover, linked?.cover]);
+    await ensureImgKeysLoaded([g.cover, linkedInit?.cover]);
     if (!isModalOpenTokenCurrent(modalTok)) return;
   } else if (prefillS?.cover) {
     await ensureImgKeysLoaded([prefillS.cover]);
     if (!isModalOpenTokenCurrent(modalTok)) return;
   }
+  let isCustomCover = Boolean(g?.customCover || (g?.cover && (!linkedInit || !linkedInit.cover || g.cover !== linkedInit.cover)));
+  let currentCoverRef = g ? (isCustomCover ? (g.cover || "") : "") : "";
   let currentCover = g ? getGiftGroupCoverSrc(g) : (prefillS ? resolveImg(prefillS.cover) : "");
   let currentCoverPosY = g ? getGiftGroupCoverPosY(g) : (prefillS ? getCoverPosY(prefillS) : 25);
-  let isCustomCover = Boolean(g?.customCover);
   let isCustomPosY = Boolean(g?.customPosY);
 
   // Chọn nhanh bằng ảnh bìa truyện giống bên Săn kèo (ưu tiên bộ chưa có bên tab Quà)
@@ -1179,8 +1180,9 @@ async function openGiftGroupForm(groupId = null, prefillSeriesId = null) {
       ggPosPreview.addEventListener("pointercancel", endDrag);
     }
 
-    const setGgPreview = (url) => {
-      currentCover = url || "";
+    const setGgPreview = (refVal, previewUrl) => {
+      currentCoverRef = refVal || "";
+      currentCover = previewUrl || "";
       previewEl.innerHTML = currentCover ? `<img src="${esc(currentCover)}" alt="" />` : "Chưa có";
       clearBtn.style.display = currentCover ? "" : "none";
       if (ggPosWrap) ggPosWrap.style.display = currentCover ? "" : "none";
@@ -1211,7 +1213,7 @@ async function openGiftGroupForm(groupId = null, prefillSeriesId = null) {
             delete titleInput.dataset.autoFilled;
             if (ggPosTitleEl) ggPosTitleEl.textContent = "Tên bộ có quà";
           }
-          if (!isCustomCover) setGgPreview("");
+          if (!isCustomCover) setGgPreview("", "");
           titleInput.focus();
           return;
         }
@@ -1225,25 +1227,23 @@ async function openGiftGroupForm(groupId = null, prefillSeriesId = null) {
         isCustomPosY = false;
         if (s.cover) {
           syncGgPosUI(getCoverPosY(s));
-          setGgPreview(resolveImg(s.cover));
+          setGgPreview("", resolveImg(s.cover));
         } else {
-          setGgPreview("");
+          setGgPreview("", "");
         }
         showToast(`Đã chọn từ Tủ sách: ${s.title}`);
       });
     }
 
     const undoGgCoverBtn = body.querySelector("#undoGgCoverBtn");
-    let clearedGgBackup = "";
-    let clearedGgWasCustom = false;
+    let clearedGgBackup = null;
 
     clearBtn.addEventListener("click", () => {
-      if (currentCover) {
-        clearedGgBackup = currentCover;
-        clearedGgWasCustom = isCustomCover;
+      if (currentCoverRef || currentCover) {
+        clearedGgBackup = { ref: currentCoverRef, preview: currentCover, wasCustom: isCustomCover };
       }
       isCustomCover = false;
-      setGgPreview("");
+      setGgPreview("", "");
       SFX.del();
       if (undoGgCoverBtn && clearedGgBackup) undoGgCoverBtn.style.display = "";
       showToast("Đã xoá ảnh riêng — sẽ tự đồng bộ theo ảnh bộ truyện nếu có.");
@@ -1252,10 +1252,9 @@ async function openGiftGroupForm(groupId = null, prefillSeriesId = null) {
     if (undoGgCoverBtn) {
       undoGgCoverBtn.addEventListener("click", () => {
         if (!clearedGgBackup) return;
-        isCustomCover = clearedGgWasCustom;
-        setGgPreview(clearedGgBackup);
-        clearedGgBackup = "";
-        clearedGgWasCustom = false;
+        isCustomCover = clearedGgBackup.wasCustom;
+        setGgPreview(clearedGgBackup.ref, clearedGgBackup.preview);
+        clearedGgBackup = null;
         undoGgCoverBtn.style.display = "none";
         SFX.undo();
         showToast("Đã khôi phục ảnh.");
@@ -1269,7 +1268,7 @@ async function openGiftGroupForm(groupId = null, prefillSeriesId = null) {
       const cropped = await openImageCropper(file, { ratio: 2 / 3, maxW: 760, maxH: 1140, quality: 0.85, title: "Cắt ảnh đại diện bộ quà" });
       if (cropped) {
         isCustomCover = true;
-        setGgPreview(cropped);
+        setGgPreview(cropped, cropped);
         if (undoGgCoverBtn) undoGgCoverBtn.style.display = "none";
       }
     });
@@ -1293,11 +1292,12 @@ async function openGiftGroupForm(groupId = null, prefillSeriesId = null) {
         g.publisher = resolvedPub;
         g.note = fd.get("note").trim();
         g.createdAt = chosenGgDate;
-        g.cover = isCustomCover ? currentCover : "";
-        g.customCover = isCustomCover && Boolean(currentCover);
+        g.cover = isCustomCover ? currentCoverRef : "";
+        g.customCover = isCustomCover && Boolean(currentCoverRef);
         g.coverPosY = currentCoverPosY;
         g.customPosY = isCustomPosY;
         saveState();
+        updateHeaderSummary();
         renderMerch();
         renderSpending();
         openGiftGroupDetail(g.id);
@@ -1308,8 +1308,8 @@ async function openGiftGroupForm(groupId = null, prefillSeriesId = null) {
           id: uid(),
           title,
           publisher: resolvedPub,
-          cover: isCustomCover ? currentCover : "",
-          customCover: isCustomCover && Boolean(currentCover),
+          cover: isCustomCover ? currentCoverRef : "",
+          customCover: isCustomCover && Boolean(currentCoverRef),
           coverPosY: currentCoverPosY,
           customPosY: isCustomPosY,
           note: fd.get("note").trim(),
@@ -1318,6 +1318,7 @@ async function openGiftGroupForm(groupId = null, prefillSeriesId = null) {
         };
         state.giftGroups.unshift(newG);
         saveState();
+        updateHeaderSummary();
         renderMerch();
         openGiftItemForm(newG.id);
         showToast(`Đã tạo "${title}" — nhập luôn món quà đầu tiên nhé.`, { undoable: true });
@@ -1544,6 +1545,7 @@ async function openGiftGroupDetail(groupId, filterStatus = "Tất cả") {
       pushUndo(`xoá bộ quà "${g.title}"`);
       state.giftGroups = state.giftGroups.filter((x) => x.id !== groupId);
       saveState();
+      updateHeaderSummary();
       renderMerch();
       renderSpending();
       closeModal({ silent: true });
@@ -1573,12 +1575,13 @@ async function openGiftGroupDetail(groupId, filterStatus = "Tất cả") {
         const it = (g.gifts || []).find((x) => x.id === btn.dataset.cycleGift);
         if (!it) return;
         const nextIdx = (MERCH_STATUSES.indexOf(it.status) + 1) % MERCH_STATUSES.length;
+        pushUndo(`đổi trạng thái quà "${it.name}"`);
         it.status = MERCH_STATUSES[nextIdx];
         SFX.status(nextIdx);
         saveState();
         renderMerch();
         openGiftGroupDetail(groupId, filterStatus);
-        showToast(`Đổi trạng thái -> ${it.status}`);
+        showToast(`Đổi trạng thái -> ${it.status}`, { undoable: true });
       });
     });
 
@@ -1605,7 +1608,8 @@ async function openGiftItemForm(groupId, giftId = null) {
   const it = giftId ? (g.gifts || []).find((x) => x.id === giftId) : null;
   await ensureImgKeysLoaded([it?.image, g.cover]);
   if (!isModalOpenTokenCurrent(modalTok)) return;
-  let currentImage = resolveImg(it?.image || "");
+  let currentImageRef = it?.image || "";
+  let currentImage = resolveImg(currentImageRef);
 
   const html = `
     <form id="giftItemForm" class="form-grid">
@@ -1704,8 +1708,9 @@ async function openGiftItemForm(groupId, giftId = null) {
     };
     applyGiftItemAmbient(currentImage);
 
-    const setGiftPreview = (url) => {
-      currentImage = url || "";
+    const setGiftPreview = (refVal, previewUrl) => {
+      currentImageRef = refVal || "";
+      currentImage = previewUrl || "";
       previewEl.innerHTML = currentImage ? `<img src="${esc(currentImage)}" alt="" />` : "Chưa có";
       previewEl.style.cursor = currentImage ? "zoom-in" : "default";
       clearBtn.style.display = currentImage ? "" : "none";
@@ -1720,7 +1725,7 @@ async function openGiftItemForm(groupId, giftId = null) {
     const undoGiftImgBtn = body.querySelector("#undoGiftImgBtn");
     const giftLegacyChk = body.querySelector("#giftLegacyChk");
     const giftDateInput = body.querySelector("#giftDateInput");
-    let clearedGiftImgBackup = "";
+    let clearedGiftImgBackup = null;
 
     let giftDateTouched = false;
     if (giftDateInput) {
@@ -1728,8 +1733,10 @@ async function openGiftItemForm(groupId, giftId = null) {
     }
 
     clearBtn.addEventListener("click", () => {
-      if (currentImage) clearedGiftImgBackup = currentImage;
-      setGiftPreview("");
+      if (currentImageRef || currentImage) {
+        clearedGiftImgBackup = { ref: currentImageRef, preview: currentImage };
+      }
+      setGiftPreview("", "");
       SFX.del();
       if (undoGiftImgBtn && clearedGiftImgBackup) undoGiftImgBtn.style.display = "";
       showToast("Đã xoá ảnh quà — bấm 'Hoàn tác ảnh' nếu lỡ tay.");
@@ -1738,8 +1745,8 @@ async function openGiftItemForm(groupId, giftId = null) {
     if (undoGiftImgBtn) {
       undoGiftImgBtn.addEventListener("click", () => {
         if (!clearedGiftImgBackup) return;
-        setGiftPreview(clearedGiftImgBackup);
-        clearedGiftImgBackup = "";
+        setGiftPreview(clearedGiftImgBackup.ref, clearedGiftImgBackup.preview);
+        clearedGiftImgBackup = null;
         undoGiftImgBtn.style.display = "none";
         SFX.undo();
         showToast("Đã khôi phục ảnh quà.");
@@ -1752,7 +1759,7 @@ async function openGiftItemForm(groupId, giftId = null) {
       if (!file) return;
       const cropped = await openImageCropper(file, { ratio: 1, maxW: 760, maxH: 760, quality: 0.85, title: "Cắt ảnh quà" });
       if (cropped) {
-        setGiftPreview(cropped);
+        setGiftPreview(cropped, cropped);
         if (undoGiftImgBtn) undoGiftImgBtn.style.display = "none";
       }
     });
@@ -1766,6 +1773,7 @@ async function openGiftItemForm(groupId, giftId = null) {
         pushUndo(`xoá quà "${it.name}"`);
         g.gifts = (g.gifts || []).filter((x) => x.id !== giftId);
         saveState();
+        updateHeaderSummary();
         renderMerch();
         renderSpending();
         openGiftGroupDetail(groupId);
@@ -1790,7 +1798,7 @@ async function openGiftItemForm(groupId, giftId = null) {
         date: chosenGiftDate,
         dateCustom: !giftIsLegacyVal && Boolean(giftDateTouched || it?.dateCustom || (chosenGiftDate !== baselineGiftDate)),
         isLegacy: giftIsLegacyVal,
-        image: currentImage,
+        image: currentImageRef,
         note: fd.get("note").trim(),
       };
       if (!rec.name) return;
@@ -1798,12 +1806,14 @@ async function openGiftItemForm(groupId, giftId = null) {
       if (it) {
         pushUndo(`sửa quà "${it.name}"`);
         const idx = g.gifts.findIndex((x) => x.id === giftId);
-        g.gifts[idx] = rec;
+        if (idx >= 0) g.gifts[idx] = rec;
+        else g.gifts.unshift(rec);
       } else {
         pushUndo(`thêm quà "${rec.name}"`);
         g.gifts.unshift(rec);
       }
       saveState();
+      updateHeaderSummary();
       renderMerch();
       renderSpending();
       openGiftGroupDetail(groupId);

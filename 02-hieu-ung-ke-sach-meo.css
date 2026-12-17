@@ -100,11 +100,6 @@ body {
   box-shadow: 0 0 10px rgba(166, 50, 41, 0.35);
 }
 
-@keyframes overBudgetPulse {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.72; }
-}
-
 /* Micro-interactions: Undo wiggle, Save flash, Status flip */
 .undo-wiggle {
   animation: undoWiggleAnim 0.45s cubic-bezier(0.36, 0.07, 0.19, 0.97);
@@ -2107,10 +2102,6 @@ body {
 .cabinet-frame:not(.is-open) .cabinet-item {
   pointer-events: none;
   opacity: 0.72;
-}
-
-.cabinet-item {
-  transition: border-color 0.22s ease, box-shadow 0.22s ease;
 }
 
 .cabinet-item.is-selected {

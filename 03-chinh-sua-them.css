@@ -1508,7 +1508,7 @@
   line-height: 1.45;
   padding: 6px 8px;
   border-radius: 8px;
-  background: var(--bg-soft, rgba(0, 0, 0, 0.04));
+  background: var(--surface-2);
 }
 .qc-batch-row.is-dup-warn {
   opacity: 0.78;

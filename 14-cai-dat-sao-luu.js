@@ -638,10 +638,15 @@ function openSettingsModal(initialTab = null) {
       setResetCatsBtn.addEventListener("click", async () => {
         if (!(await appConfirm('Khôi phục 3 ngăn mặc định ("Truyện", "Văn học", "Kiến thức")? Các bộ đang có vẫn được giữ nguyên.', { title: "Đặt lại ngăn kệ", danger: false }))) return;
         pushUndo("đặt lại ngăn kệ mặc định");
-        const extraUsed = new Set();
+        const seenNorm = new Set(DEFAULT_BOOK_CATEGORIES.map((d) => normVN(d)));
+        const extraUsed = [];
         (state.series || []).forEach((s) => {
           const c = String(s?.category || "").trim();
-          if (c && !DEFAULT_BOOK_CATEGORIES.some((d) => normVN(d) === normVN(c))) extraUsed.add(c);
+          const ck = normVN(c);
+          if (c && ck && !seenNorm.has(ck)) {
+            seenNorm.add(ck);
+            extraUsed.push(c);
+          }
         });
         state.bookCategories = [...DEFAULT_BOOK_CATEGORIES, ...extraUsed];
         filters.bookGroup = "all";
@@ -805,12 +810,13 @@ function openSettingsModal(initialTab = null) {
         showToast("Hãy nhập tên nhà phát hành trước nhé.");
         return;
       }
+      pushUndo(`thêm NPH "${raw}"`);
       const saved = registerCustomDistributor(raw);
       setCustomDistIn.value = "";
       saveState();
       renderSettingsCustomDists();
       SFX.pop();
-      showToast(`Đã thêm nhà phát hành "${saved}"!`);
+      showToast(`Đã thêm nhà phát hành "${saved}"!`, { undoable: true });
     };
     if (setAddCustomDistBtn) setAddCustomDistBtn.addEventListener("click", commitSettingsCustomDist);
     if (setCustomDistIn) {
@@ -829,13 +835,14 @@ function openSettingsModal(initialTab = null) {
         showToast("Hãy nhập tên NXB trước nhé.");
         return;
       }
+      pushUndo(`thêm NXB "${raw}"`);
       const saved = registerCustomPublisher(raw);
       setCustomPubIn.value = "";
       saveState();
       renderAll();
       renderSettingsCustomPubs();
       SFX.pop();
-      showToast(`Đã thêm NXB "${saved}" — chọn được ở mọi mục!`);
+      showToast(`Đã thêm NXB "${saved}" — chọn được ở mọi mục!`, { undoable: true });
     };
     if (setAddCustomPubBtn) setAddCustomPubBtn.addEventListener("click", commitSettingsCustomPub);
     if (setCustomPubIn) {
@@ -899,9 +906,10 @@ function openSettingsModal(initialTab = null) {
           needIdb.push(k);
         }
       }
+      const packedFromMem = refKeys.length - needIdb.length;
       for (let i = 0; i < needIdb.length; i += 20) {
         const batch = needIdb.slice(i, i + 20);
-        if (expBtn.isConnected) expBtn.textContent = `Đóng gói ${Math.min(refKeys.length, i + batch.length)}/${refKeys.length}...`;
+        if (expBtn.isConnected) expBtn.textContent = `Đóng gói ${Math.min(refKeys.length, packedFromMem + i + batch.length)}/${refKeys.length}...`;
         const fetched = await idbGetImagesBatch(batch);
         for (let j = 0; j < batch.length; j++) {
           const k = batch[j];
@@ -1007,6 +1015,7 @@ function openSettingsModal(initialTab = null) {
       invalidateImgBlobCache();
       savedIdbImgKeys.clear();
       state = keepLocalSecrets(migrateStateData(sh));
+      await ensureImgKeysLoaded(collectTopLevelImgKeys(state));
       saveState();
       applyTheme();
       applyFxLevel();
@@ -1232,8 +1241,14 @@ function recompressDataUrl(dataUrl, maxW = 760, maxH = 1140, quality = 0.85) {
         c.width = w;
         c.height = h;
         const ctx = c.getContext("2d");
-        ctx.fillStyle = "#FFFFFF";
-        ctx.fillRect(0, 0, w, h);
+        const keepAlpha =
+          (dataUrl.startsWith("data:image/png") || dataUrl.startsWith("data:image/webp")) &&
+          typeof canEncodeWebpCanvas === "function" &&
+          canEncodeWebpCanvas();
+        if (!keepAlpha) {
+          ctx.fillStyle = "#FFFFFF";
+          ctx.fillRect(0, 0, w, h);
+        }
         ctx.drawImage(img, 0, 0, w, h);
         const out = encodeCanvasOptimal(c, quality);
         releaseCanvas(c);
@@ -1262,13 +1277,13 @@ async function optimizeAllImagesInState(targetState, onProgress = null, cancelCt
     const orig = pool[k] || (isLiveState ? await getImageDataUrlAsync(k) : "");
     let activeKey = k;
     let activeData = orig;
-    if (orig) imgByteSizeMap.set(k, orig.length);
+    if (isLiveState && orig) imgByteSizeMap.set(k, orig.length);
     if (orig && orig.length >= 180000) {
       const nextUrl = await recompressDataUrl(orig, 960, 1440, 0.85);
       if (nextUrl.length < orig.length) {
         const newKey = hashStringFast(nextUrl);
-        imgByteSizeMap.set(newKey, nextUrl.length);
         if (isLiveState) {
+          imgByteSizeMap.set(newKey, nextUrl.length);
           try {
             await idbSaveImagesOnly([[newKey, nextUrl]]);
             savedIdbImgKeys.add(newKey);
@@ -1278,20 +1293,19 @@ async function optimizeAllImagesInState(targetState, onProgress = null, cancelCt
             pool[newKey] = nextUrl;
             savedIdbImgKeys.delete(newKey);
           }
+          savedIdbImgKeys.delete(k);
+          invalidateImgBlobCache(k);
+          if (topKeys.has(k)) {
+            cacheBlobUrlForKey(newKey, nextUrl);
+          }
         } else {
           pool[newKey] = nextUrl;
           if (newKey !== k) delete pool[k];
-          savedIdbImgKeys.delete(newKey);
         }
         if (newKey !== k) keyRemap.set(k, newKey);
         activeKey = newKey;
         activeData = nextUrl;
         optimizedCount++;
-        savedIdbImgKeys.delete(k);
-        invalidateImgBlobCache(k);
-        if (isLiveState && topKeys.has(k)) {
-          cacheBlobUrlForKey(newKey, nextUrl);
-        }
       }
     }
     if (isLiveState && activeData && topKeys.has(k) && typeof generateThumbDataUrl === "function") {
@@ -1462,7 +1476,7 @@ document.getElementById("importFileInput").addEventListener("change", async (e) 
 
     // Tương thích ngược 100% với file .json cũ
     if (sizeMB > 20) {
-      showToast(`Đang đọc file cũ (${sizeMB.toFixed(1)} MB) & tự tối ưu ảnh 760×1140...`, { duration: 15000 });
+      showToast(`Đang đọc file cũ (${sizeMB.toFixed(1)} MB) & tự tối ưu ảnh 960×1440...`, { duration: 15000 });
     }
     const rawText = await file.text();
     const parsed = JSON.parse(rawText);
@@ -1503,13 +1517,14 @@ document.getElementById("importFileInput").addEventListener("change", async (e) 
     if (sizeMB > 18) {
       const res = await optimizeAllImagesInState(migrated, (cur, tot) => {
         if (cur % 5 === 0 || cur === tot) {
-          showToast(`Đang tối ưu ảnh ${cur}/${tot} (760×1140)...`, { duration: 6000 });
+          showToast(`Đang tối ưu ảnh ${cur}/${tot} (960×1440)...`, { duration: 6000 });
         }
       });
       invalidateImgBlobCache();
       savedIdbImgKeys.clear();
       state = migrated;
       pruneUndoImageBank();
+      await ensureImgKeysLoaded(collectTopLevelImgKeys(state));
       saveState({ immediate: true });
       applyTheme();
       applyFxLevel();

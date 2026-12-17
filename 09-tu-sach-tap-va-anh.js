@@ -275,6 +275,12 @@ function openBatchPriceModal(seriesId, sectionId = null) {
         else if (m === "ckOnly") discOnlyIn.value = pct;
         else {
           const tc = Math.max(0, Number(totalCoverIn.value) || 0);
+          if (tc <= 0) {
+            SFX.error();
+            showToast("Hãy nhập Tổng giá bìa trước khi chọn % chiết khấu.");
+            totalCoverIn.focus();
+            return;
+          }
           totalPaidIn.value = Math.round(tc * (1 - pct / 100));
         }
         SFX.filter();
@@ -532,8 +538,11 @@ function openBatchDateModal(seriesId, sectionId = null) {
       if (pickCountLbl) pickCountLbl.textContent = `Đã chọn ${pickedIds.size}/${entries.length} tập`;
       const tgts = getBatchTargets();
       const dVal = dateIn.value || todayISO();
+      const isLeg = Boolean(keepLegacyChk && keepLegacyChk.checked);
       summaryEl.textContent = tgts.length
-        ? `Cập nhật ngày ${fmtDateVNShort(dVal)} cho ${tgts.length} tập · Tự đồng bộ vào Kỷ niệm.`
+        ? isLeg
+          ? `Cập nhật ngày ${fmtDateVNShort(dVal)} cho ${tgts.length} tập · Đánh dấu 'Mua từ trước' (không tính vào Kỷ niệm & hạn mức tháng).`
+          : `Cập nhật ngày ${fmtDateVNShort(dVal)} cho ${tgts.length} tập · Tự đồng bộ vào Kỷ niệm.`
         : "Chưa có tập nào khớp phạm vi đang chọn.";
     };
 
@@ -557,6 +566,7 @@ function openBatchDateModal(seriesId, sectionId = null) {
     });
 
     [fromIn, toIn, dateIn].forEach((el) => el.addEventListener("input", refreshSummary));
+    if (keepLegacyChk) keepLegacyChk.addEventListener("change", refreshSummary);
 
     body.querySelectorAll("#bdDatePresets [data-dshift]").forEach((btn) => {
       btn.addEventListener("click", () => {
@@ -624,7 +634,7 @@ function openBatchDateModal(seriesId, sectionId = null) {
       SFX.success();
       spawnCelebration(undefined, undefined, 14);
       goBack();
-      showToast(`Đã cập nhật ngày ${fmtDateVNShort(chosenDate)} cho ${targets.length} tập & đồng bộ Kỷ niệm!`, { undoable: true });
+      showToast(keepLegacy ? `Đã cập nhật ngày ${fmtDateVNShort(chosenDate)} cho ${targets.length} tập (Mua từ trước).` : `Đã cập nhật ngày ${fmtDateVNShort(chosenDate)} cho ${targets.length} tập & đồng bộ Kỷ niệm!`, { undoable: true });
     });
 
     eachForm.addEventListener("submit", (e) => {
@@ -677,7 +687,8 @@ async function openVolumeForm(seriesId, sectionId, volId = null, prefillVolNum =
   const groupSiblings = v?.groupId
     ? (sec.volumes || []).filter((x) => x.groupId === v.groupId)
     : [];
-  let currentImg = resolveImg(v?.image || "");
+  let currentImgRef = v?.image || "";
+  let currentImg = resolveImg(currentImgRef);
   const defaultNum = v ? v.number : prefillVolNum ?? maxNum + 1;
 
   const html = `
@@ -825,8 +836,9 @@ async function openVolumeForm(seriesId, sectionId, volId = null, prefillVolNum =
     });
     refreshCkInfo();
 
-    const setVolPreview = (url) => {
-      currentImg = url || "";
+    const setVolPreview = (refOrUrl) => {
+      currentImgRef = refOrUrl || "";
+      currentImg = resolveImg(currentImgRef);
       previewEl.innerHTML = currentImg ? `<img src="${esc(currentImg)}" alt="" />` : "Chưa có";
       previewEl.style.cursor = currentImg ? "zoom-in" : "default";
       clearBtn.style.display = currentImg ? "" : "none";
@@ -848,7 +860,7 @@ async function openVolumeForm(seriesId, sectionId, volId = null, prefillVolNum =
     }
 
     clearBtn.addEventListener("click", () => {
-      if (currentImg) clearedVolImgBackup = currentImg;
+      if (currentImgRef) clearedVolImgBackup = currentImgRef;
       setVolPreview("");
       SFX.del();
       if (undoVolImgBtn && clearedVolImgBackup) undoVolImgBtn.style.display = "";
@@ -877,7 +889,10 @@ async function openVolumeForm(seriesId, sectionId, volId = null, prefillVolNum =
       }
     });
 
-    body.querySelector("#backSecBtn").addEventListener("click", () => openSectionDetail(seriesId, sectionId));
+    body.querySelector("#backSecBtn").addEventListener("click", async () => {
+      if (!(await checkModalDiscardConfirmed())) return;
+      openSectionDetail(seriesId, sectionId);
+    });
 
     const delBtn = body.querySelector("#delVolBtn");
     if (delBtn) {
@@ -927,7 +942,7 @@ async function openVolumeForm(seriesId, sectionId, volId = null, prefillVolNum =
         dateCustom: !isLegacyVal && Boolean(volDateTouched || v?.dateCustom || (chosenDate !== baselineDate)),
         memoryTag: (fd.get("memoryTag") || "").trim(),
         isLegacy: isLegacyVal,
-        image: currentImg,
+        image: currentImgRef,
         note: (fd.get("note") || "").trim(),
         groupId: v?.groupId || "",
         groupLabel: v?.groupLabel || "",
@@ -955,7 +970,7 @@ async function openVolumeForm(seriesId, sectionId, volId = null, prefillVolNum =
         openVolumeForm(seriesId, sectionId, null, nextN);
       } else {
         openSectionDetail(seriesId, sectionId);
-        showToast(v ? "Đã lưu tập." : `Đã thêm tập ${rec.number}.`);
+        showToast(v ? "Đã lưu tập." : `Đã thêm tập ${rec.number}.`, { undoable: true });
       }
     };
 
@@ -1133,6 +1148,12 @@ function openBulkVolumeForm(seriesId, sectionId) {
         const pct = Number(btn.dataset.bck);
         if (modeSel.value === "total") {
           const tc = Math.max(0, Number(form.totalCover.value) || 0);
+          if (tc <= 0) {
+            SFX.error();
+            showToast("Hãy nhập Tổng giá bìa trước khi chọn % chiết khấu.");
+            form.totalCover.focus();
+            return;
+          }
           form.totalPaid.value = Math.round(tc * (1 - pct / 100));
         } else {
           form.discount.value = pct;
@@ -1183,7 +1204,10 @@ function openBulkVolumeForm(seriesId, sectionId) {
       }
     });
 
-    body.querySelector("#backBulkBtn").addEventListener("click", () => openSectionDetail(seriesId, sectionId));
+    body.querySelector("#backBulkBtn").addEventListener("click", async () => {
+      if (!(await checkModalDiscardConfirmed())) return;
+      openSectionDetail(seriesId, sectionId);
+    });
     const undoBulkBtn = body.querySelector("#undoBulkActionBtn");
     if (undoBulkBtn) {
       undoBulkBtn.addEventListener("click", () => {
@@ -1578,9 +1602,16 @@ function openBatchAttachImagesModal(seriesId, sectionId) {
           showToast("Đã đặt lại dùng ảnh gốc cho toàn bộ.");
           return;
         }
+        const baiBackBtn = body.querySelector("#baiBackBtn");
+        const setBusyControls = (busy) => {
+          applyBtn.disabled = busy;
+          batchCropBtn.disabled = busy;
+          revBtn.disabled = busy;
+          clearBtn.disabled = busy;
+          if (baiBackBtn) baiBackBtn.disabled = busy;
+        };
         isBusy = true;
-        applyBtn.disabled = true;
-        batchCropBtn.disabled = true;
+        setBusyControls(true);
         pickedItems[0].croppedDataUrl = res.dataUrl;
         for (let i = 1; i < pickedItems.length; i++) {
           if (isClosed) break;
@@ -1594,13 +1625,14 @@ function openBatchAttachImagesModal(seriesId, sectionId) {
           revokeAllUrls();
           return;
         }
-        batchCropBtn.disabled = false;
+        setBusyControls(false);
         SFX.success();
         renderPreview();
         showToast(`Đã cắt đồng loạt xong ${pickedItems.length} ảnh!`);
       });
 
       revBtn.addEventListener("click", () => {
+        if (isBusy) return;
         pickedItems.reverse();
         SFX.filter();
         renderPreview();
@@ -1611,13 +1643,18 @@ function openBatchAttachImagesModal(seriesId, sectionId) {
       );
 
       clearBtn.addEventListener("click", async () => {
+        if (isBusy) return;
         if (pickedItems.length && !(await appConfirm(`Xoá hết ${pickedItems.length} ảnh khỏi danh sách?`, { danger: true }))) return;
+        if (isBusy) return;
         revokeAllUrls();
         renderPreview();
       });
 
-      body.querySelector("#baiBackBtn").addEventListener("click", async () => {
+      const baiBackBtnEl = body.querySelector("#baiBackBtn");
+      baiBackBtnEl.addEventListener("click", async () => {
+        if (isBusy) return;
         if (pickedItems.length && !(await appConfirm(`Quay lại sẽ bỏ ${pickedItems.length} ảnh vừa chọn. Tiếp tục?`, { title: "Bỏ ảnh đã chọn?", danger: true }))) return;
+        if (isBusy) return;
         openSectionDetail(seriesId, sectionId);
       });
 
@@ -1632,18 +1669,12 @@ function openBatchAttachImagesModal(seriesId, sectionId) {
         }
         isBusy = true;
         applyBtn.disabled = true;
+        batchCropBtn.disabled = true;
+        revBtn.disabled = true;
+        clearBtn.disabled = true;
+        baiBackBtnEl.disabled = true;
         const workItems = pickedItems.slice(0, count);
-        pushUndo(`gắn ${count} ảnh vào "${sec.name}"`);
-
-        const lastVol = sortedVols[sortedVols.length - 1];
-        const last = { ...DEFAULT_STATE.lastEntry, ...(state.lastEntry || {}) };
-        const defCp = lastVol ? Number(lastVol.coverPrice) || 0 : Number(last.coverPrice) || 35000;
-        const defPp = lastVol
-          ? Number(lastVol.paidPrice) || 0
-          : Math.round(defCp * (1 - (Number(last.discount) || 0) / 100));
-
-        sec.volumes = sec.volumes || [];
-        let okCount = 0;
+        const prepared = [];
 
         for (let i = 0; i < count; i++) {
           if (isClosed) break;
@@ -1652,44 +1683,66 @@ function openBatchAttachImagesModal(seriesId, sectionId) {
             const item = workItems[i];
             const dataUrl = item.croppedDataUrl || (await compressImageFile(item.file, 760, 1140, 0.85));
             if (isClosed) break;
-            const tgt = plan[i];
-            if (tgt.existingVol) {
-              tgt.existingVol.image = dataUrl;
-            } else {
-              sec.volumes.push({
-                id: uid(),
-                number: tgt.number,
-                title: "",
-                coverPrice: defCp,
-                paidPrice: defPp,
-                date: todayISO(),
-                isLegacy: false,
-                image: dataUrl,
-                note: "",
-                groupId: "",
-                groupLabel: "",
-              });
-            }
-            if (!s.cover && i === 0) s.cover = dataUrl;
-            okCount++;
+            if (dataUrl) prepared.push({ tgt: plan[i], dataUrl });
           } catch {}
         }
 
         isBusy = false;
-        if (okCount > 0) {
-          saveState();
-          renderBooks();
-          renderNews();
-          renderSpending();
-        }
         if (isClosed) {
           revokeAllUrls();
           return;
         }
+        if (!prepared.length) {
+          batchCropBtn.disabled = false;
+          revBtn.disabled = false;
+          clearBtn.disabled = false;
+          baiBackBtnEl.disabled = false;
+          renderPreview();
+          SFX.error();
+          showToast("Không nạp được ảnh nào, hãy thử chọn ảnh khác.");
+          return;
+        }
+
+        pushUndo(`gắn ${prepared.length} ảnh vào "${sec.name}"`);
+        const lastVol = sortedVols[sortedVols.length - 1];
+        const last = { ...DEFAULT_STATE.lastEntry, ...(state.lastEntry || {}) };
+        const defCp = lastVol ? Number(lastVol.coverPrice) || 0 : Number(last.coverPrice) || 35000;
+        const defPp = lastVol
+          ? Number(lastVol.paidPrice) || 0
+          : Math.round(defCp * (1 - (Number(last.discount) || 0) / 100));
+
+        sec.volumes = sec.volumes || [];
+        prepared.forEach(({ tgt, dataUrl }) => {
+          if (tgt.existingVol) {
+            tgt.existingVol.image = dataUrl;
+          } else {
+            sec.volumes.push({
+              id: uid(),
+              number: tgt.number,
+              title: "",
+              coverPrice: defCp,
+              paidPrice: defPp,
+              date: todayISO(),
+              dateCustom: false,
+              memoryTag: "",
+              isLegacy: false,
+              image: dataUrl,
+              note: "",
+              groupId: "",
+              groupLabel: "",
+            });
+          }
+          if (!s.cover) s.cover = dataUrl;
+        });
+
+        saveState();
+        renderBooks();
+        renderNews();
+        renderSpending();
         openSectionDetail(seriesId, sectionId);
         SFX.success();
         spawnCelebration(undefined, undefined, 18);
-        showToast(`Đã gắn ${okCount} ảnh (nét căng · siêu nhẹ) vào "${sec.name}"!`, { undoable: true });
+        showToast(`Đã gắn ${prepared.length} ảnh (nét căng · siêu nhẹ) vào "${sec.name}"!`, { undoable: true });
       });
 
       renderPreview();
@@ -1776,12 +1829,17 @@ function collectBookstoreCheckItems() {
       if (Number.isFinite(n) && (maxVol === null || n > maxVol)) maxVol = n;
     }
 
-    // Gom toàn bộ tập thiếu trên các mục bản thường
+    // Gom toàn bộ tập thiếu trên các mục bản thường (loại số tập đã sở hữu ở mục bản thường khác)
+    const ownedNormalSet = new Set();
     const missSet = new Set();
     normalSecs.forEach((sec) => {
+      (sec.volumes || []).forEach((v) => {
+        const n = Number(v.number);
+        if (Number.isInteger(n) && n >= 1) ownedNormalSet.add(n);
+      });
       findMissingVolumes(sec.volumes || []).forEach((n) => missSet.add(n));
     });
-    const missing = [...missSet].sort((a, b) => a - b);
+    const missing = [...missSet].filter((n) => !ownedNormalSet.has(n)).sort((a, b) => a - b);
 
     const isFull = isSeriesFull(s);
     const isOngoing = (s.status || "Đang theo") === "Đang theo" && !isFull;
@@ -1844,7 +1902,11 @@ function openBookstoreCheckModal(initialTab = "ongoing") {
       const pubCounts = new Map();
       base.forEach((it) => {
         const p = findCanonicalPublisher(it.series.publisher);
+        const d = it.series.distributor ? findCanonicalPublisher(it.series.distributor) : "";
         pubCounts.set(p, (pubCounts.get(p) || 0) + 1);
+        if (d && d !== p && d !== "Khác") {
+          pubCounts.set(d, (pubCounts.get(d) || 0) + 1);
+        }
       });
       const pubs = [...pubCounts.entries()].sort((a, b) => b[1] - a[1] || VI_COLLATOR.compare(a[0], b[0]));
       if (activePub !== "Tất cả" && !pubCounts.has(activePub)) activePub = "Tất cả";
@@ -1868,7 +1930,11 @@ function openBookstoreCheckModal(initialTab = "ongoing") {
       const q = normVN(searchQ);
       const qComp = q.replace(/\s+/g, "");
       const filtered = base.filter((it) => {
-        if (activePub !== "Tất cả" && findCanonicalPublisher(it.series.publisher) !== activePub) return false;
+        if (activePub !== "Tất cả") {
+          const pubHit = findCanonicalPublisher(it.series.publisher) === activePub;
+          const distHit = activePub !== "Khác" && Boolean(it.series.distributor) && findCanonicalPublisher(it.series.distributor) === activePub;
+          if (!pubHit && !distHit) return false;
+        }
         if (q) {
           const hayComp = it.searchHay.replace(/\s+/g, "");
           if (!it.searchHay.includes(q) && !(qComp.length >= 2 && hayComp.includes(qComp))) return false;
@@ -1900,10 +1966,13 @@ function openBookstoreCheckModal(initialTab = "ongoing") {
         return;
       }
 
+      const pendingCoverRefs = [];
       listEl.innerHTML = filtered
         .map((it) => {
           const s = it.series;
-          const covSrc = resolveImg(s.cover);
+          const covSrc = typeof resolveImgThumb === "function" ? resolveImgThumb(s.cover) : resolveImg(s.cover);
+          const hasUnloadedCover = !covSrc && typeof s.cover === "string" && s.cover.startsWith("img:");
+          if (hasUnloadedCover) pendingCoverRefs.push(s.cover);
           const missTxt = it.missing.length
             ? it.missing.length <= 6
               ? it.missing.join(", ")
@@ -1915,12 +1984,13 @@ function openBookstoreCheckModal(initialTab = "ongoing") {
             ? `<div class="bs-ok-line mono">Đủ mạch đến T.${esc(it.maxVol)} ✓</div>`
             : `<div class="small-muted" style="font-size:11px;">Chưa có tập nào</div>`;
           const maxLabel = it.maxVol !== null ? `T.${it.maxVol}` : "0 tập";
+          const targetVol = activeTab === "missing" && it.missing.length ? it.missing[0] : it.nextVol;
           const pubLine = `${s.publisher || "Khác"}${s.distributor ? ` · ${s.distributor}` : ""} · ${it.totalOwned} tập${
             Number(s.totalVolumes) > 1 ? `/${Math.round(Number(s.totalVolumes))}` : ""
           }`;
           return `
             <div class="bs-row" data-bs-open="${esc(s.id)}">
-              <div class="bs-cover" style="${covSrc ? "" : `border-left:3px solid ${pubColorVar(s.publisher)}`}">
+              <div class="bs-cover" ${hasUnloadedCover ? `data-bs-cov-ref="${esc(s.cover)}"` : ""} style="${covSrc ? "" : `border-left:3px solid ${pubColorVar(s.publisher)}`}">
                 ${
                   covSrc
                     ? `<img src="${esc(covSrc)}" alt="" loading="lazy" decoding="async" />`
@@ -1934,11 +2004,26 @@ function openBookstoreCheckModal(initialTab = "ongoing") {
               </div>
               <div class="bs-right">
                 <div class="bs-latest mono" title="Tập mới nhất đang có">${esc(maxLabel)}</div>
-                <button type="button" class="btn btn-sm btn-primary bs-quick-btn mono" data-bs-add="${esc(s.id)}::${esc(it.primarySec ? it.primarySec.id : "")}::${esc(it.nextVol)}" title="Thêm nhanh Tập ${esc(it.nextVol)}">+ T.${esc(it.nextVol)}</button>
+                <button type="button" class="btn btn-sm btn-primary bs-quick-btn mono" data-bs-add="${esc(s.id)}::${esc(it.primarySec ? it.primarySec.id : "")}::${esc(targetVol)}" title="Thêm nhanh Tập ${esc(targetVol)}">+ T.${esc(targetVol)}</button>
               </div>
             </div>`;
         })
         .join("");
+
+      if (pendingCoverRefs.length && typeof ensureImgKeysLoaded === "function") {
+        ensureImgKeysLoaded(pendingCoverRefs).then(() => {
+          if (!listEl.isConnected) return;
+          listEl.querySelectorAll(".bs-cover[data-bs-cov-ref]").forEach((box) => {
+            const ref = box.dataset.bsCovRef;
+            const src = typeof resolveImgThumb === "function" ? resolveImgThumb(ref) : resolveImg(ref);
+            if (src) {
+              box.removeAttribute("data-bs-cov-ref");
+              box.style.borderLeft = "";
+              box.innerHTML = `<img src="${esc(src)}" alt="" loading="lazy" decoding="async" />`;
+            }
+          });
+        });
+      }
     };
 
     tabSw.addEventListener("click", (e) => {

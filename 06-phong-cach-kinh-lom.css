@@ -284,11 +284,28 @@ html[data-surface="glass"],
 [data-surface="glass"] .qc-batch-row,
 [data-surface="glass"] .mem-export-status,
 [data-surface="glass"] .bai-dropzone:not(.is-dragover),
-[data-surface="glass"] .concave-subbox {
-  border-radius: 14px;
+[data-surface="glass"] .concave-subbox,
+[data-surface="glass"] .bs-row {
   background: var(--gl-card-bg);
   border: 1px solid var(--gl-card-border);
   box-shadow: var(--gl-card-shadow);
+}
+
+[data-surface="glass"] .panel,
+[data-surface="glass"] .merch-card,
+[data-surface="glass"] .news-card,
+[data-surface="glass"] .section-card,
+[data-surface="glass"] .quick-box,
+[data-surface="glass"] .books-filter-panel,
+[data-surface="glass"] .empty,
+[data-surface="glass"] .book-row:not(.has-bg-cover),
+[data-surface="glass"] .gift-group-card:not(.has-bg-cover),
+[data-surface="glass"] .drill-item:not(.has-bg-cover),
+[data-surface="glass"] .qc-batch-row,
+[data-surface="glass"] .mem-export-status,
+[data-surface="glass"] .bai-dropzone:not(.is-dragover),
+[data-surface="glass"] .concave-subbox {
+  border-radius: 14px;
 }
 
 [data-surface="glass"] .empty,
@@ -298,7 +315,8 @@ html[data-surface="glass"],
 
 [data-surface="glass"] .kpi-card,
 [data-surface="glass"] .gift-kpi,
-[data-surface="glass"] .phys-stat {
+[data-surface="glass"] .phys-stat,
+[data-surface="glass"] .bs-row {
   border-radius: 13px;
 }
 
@@ -322,13 +340,18 @@ html[data-surface="glass"],
 [data-surface="glass"] .scope-switch-3,
 [data-surface="glass"] .scope-switch,
 [data-surface="glass"] .seg {
-  padding: 3px;
-  gap: 3px;
-  border-radius: 12px;
   background: var(--gl-well-bg);
   border: 1px solid var(--gl-well-border);
   box-shadow: var(--gl-well-shadow);
   overflow: visible;
+}
+
+[data-surface="glass"] .scope-switch-4,
+[data-surface="glass"] .scope-switch-3,
+[data-surface="glass"] .scope-switch {
+  padding: 3px;
+  gap: 3px;
+  border-radius: 12px;
 }
 
 [data-surface="glass"] .seg {
@@ -341,9 +364,14 @@ html[data-surface="glass"],
 [data-surface="glass"] .scope-switch-3 button,
 [data-surface="glass"] .scope-switch button,
 [data-surface="glass"] .seg button {
-  border-radius: 9px;
   border: 1px solid transparent;
   background: transparent;
+}
+
+[data-surface="glass"] .scope-switch-4 button,
+[data-surface="glass"] .scope-switch-3 button,
+[data-surface="glass"] .scope-switch button {
+  border-radius: 9px;
 }
 
 [data-surface="glass"] #bookGroupSwitch button {
@@ -383,10 +411,12 @@ html[data-surface="glass"],
 }
 
 /* 6. Nút bấm, Chip viên nang, Tag, Sort & Ô tìm kiếm rãnh kính sâu */
-[data-surface="glass"] .icon-btn:not(.undo-ready),
 [data-surface="glass"] .btn:not(.btn-primary):not(.btn-danger):not(.is-open):not(.has-active),
 [data-surface="glass"] .books-filter-btn:not(.is-open):not(.has-active),
 [data-surface="glass"] .books-view-btn:not(.is-open),
+[data-surface="glass"] .books-bookstore-btn,
+[data-surface="glass"] .cross-link-btn,
+[data-surface="glass"] .vol-pick-mini-btn,
 [data-surface="glass"] .sort-select,
 [data-surface="glass"] .check-inline,
 [data-surface="glass"] .boxset-hint,
@@ -407,14 +437,13 @@ html[data-surface="glass"],
   box-shadow: var(--gl-btn-shadow);
 }
 
-[data-surface="glass"] .icon-btn:not(.undo-ready) {
-  border-radius: 99px;
-}
-
+[data-surface="glass"] .icon-btn:not(.undo-ready),
 [data-surface="glass"] .chip:not(.active),
 [data-surface="glass"] .ck-btn:not(.active),
 [data-surface="glass"] .preset-chip,
-[data-surface="glass"] .tag-mgr-chip {
+[data-surface="glass"] .tag-mgr-chip,
+[data-surface="glass"] .vol-pick-chip:not(.active),
+[data-surface="glass"] .vol-pick-tag {
   border-radius: 99px;
   background: var(--gl-btn-bg);
   border: 1px solid var(--gl-btn-border);
@@ -422,7 +451,8 @@ html[data-surface="glass"],
 }
 
 [data-surface="glass"] .chip.active,
-[data-surface="glass"] .ck-btn.active {
+[data-surface="glass"] .ck-btn.active,
+[data-surface="glass"] .vol-pick-chip.active {
   border-radius: 99px;
   background: var(--gl-pill-bg);
   color: var(--gl-pill-ink);
@@ -528,7 +558,6 @@ html[data-surface="glass"],
 
 [data-surface="glass"] .view-pop,
 [data-surface="glass"] .fab-action {
-  border-radius: 13px;
   background: var(--gl-pop-bg);
   -webkit-backdrop-filter: blur(16px) saturate(1.4);
   backdrop-filter: blur(16px) saturate(1.4);
@@ -537,6 +566,10 @@ html[data-surface="glass"],
     inset 0 1px 0 var(--gl-rim-hi),
     inset 0 -1.5px 4px var(--gl-rim-lo),
     0 12px 30px rgba(0, 0, 0, 0.18);
+}
+
+[data-surface="glass"] .view-pop {
+  border-radius: 13px;
 }
 
 [data-surface="glass"] .fab-action {
@@ -599,6 +632,14 @@ html[data-surface="glass"],
 }
 
 /* 9. CHẾ ĐỘ KỆ SÁCH — Giữ nguyên đầu gáy vàng/theme sạch không màng đen + nâng tầm ván kệ kính-gỗ & nhãn tầng */
+[data-surface="glass"] .shelf-bay-cavity {
+  border-radius: 12px 12px 4px 4px;
+  background: var(--gl-well-bg);
+  border: 1px solid var(--gl-well-border);
+  border-bottom: none;
+  box-shadow: var(--gl-well-shadow);
+}
+
 [data-surface="glass"] .shelf-bay-meta.is-floating span:first-child {
   padding: 2px 9px;
   border-radius: 99px;
@@ -938,6 +979,7 @@ html[data-surface="glass"],
     0 5px 14px rgba(0, 0, 0, 0.16);
 }
 
+[data-surface="glass"] .vol-pick-box,
 [data-surface="glass"] .row-pos-editor {
   border-radius: 13px;
   background: var(--gl-well-bg);

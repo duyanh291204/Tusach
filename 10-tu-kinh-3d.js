@@ -913,7 +913,8 @@ function buildCabinetStaticBgUrl(themeId, stageW, stageH, surfaceId) {
   const surf = (rawSurf === "scifi" || rawSurf === "manga" || rawSurf === "wizard" || rawSurf === "lotr" || rawSurf === "chiikawa") ? rawSurf : "classic";
   const { w, h } = getCabinetBgDims(stageW, stageH);
   const rawDpr = typeof window !== "undefined" ? (window.devicePixelRatio || 2) : 2;
-  const bgDpr = Math.min(3, Math.max(2, Number(rawDpr) || 2));
+  const maxDpr = w >= 920 ? 2 : 3;
+  const bgDpr = Math.min(maxDpr, Math.max(2, Number(rawDpr) || 2));
   const dprTag = bgDpr.toFixed(2);
   const cacheKey = `${surf}_${key}_${w}x${h}@${dprTag}`;
   if (_cabBgCache.has(cacheKey)) {
@@ -961,10 +962,10 @@ function refreshCabinetStaticBg() {
   const sh = (rect && rect.height >= 120) ? rect.height : (stage ? stage.clientHeight : 0);
   const themeId = document.documentElement.getAttribute("data-theme") || state.theme || "light";
   const surfId = (typeof getUiSurfaceId === "function" ? getUiSurfaceId() : (document.documentElement.getAttribute("data-surface") || "classic"));
-  const rawDpr = typeof window !== "undefined" ? (window.devicePixelRatio || 2) : 2;
-  const maxDpr = sw >= 920 ? 2 : 3;
-  const bgDpr = Math.min(maxDpr, Math.max(2, Number(rawDpr) || 2)).toFixed(2);
   const { w, h } = getCabinetBgDims(sw, sh);
+  const rawDpr = typeof window !== "undefined" ? (window.devicePixelRatio || 2) : 2;
+  const maxDpr = w >= 920 ? 2 : 3;
+  const bgDpr = Math.min(maxDpr, Math.max(2, Number(rawDpr) || 2)).toFixed(2);
   const sig = `${surfId}_${themeId}_${w}x${h}@${bgDpr}`;
   if (img.dataset.bgSig === sig && img.getAttribute("src")) return;
   img.dataset.bgSig = sig;
@@ -1030,8 +1031,11 @@ let cabinetSelectedEl = null;
 let cabinetLastSelKey = "";
 let cabinetCurrentSelectedSpec = null;
 function updateCabinetSelectedLine(bestSp) {
-  const lineEl = cabinetSelectedEl || document.getElementById("cabinetSelectedLine");
-  if (!lineEl || !lineEl.isConnected) return;
+  let lineEl = cabinetSelectedEl && cabinetSelectedEl.isConnected ? cabinetSelectedEl : document.getElementById("cabinetSelectedLine");
+  if (!lineEl || !lineEl.isConnected) {
+    cabinetSelectedEl = null;
+    return;
+  }
   cabinetSelectedEl = lineEl;
   if (!cabinetIsOpen || !bestSp) {
     lineEl.classList.add("is-hidden");
@@ -1173,7 +1177,6 @@ const cabCat = {
   pounceCD: 2.6,
   pounceTargetX: 0,
   pounceMoteSide: -1,
-  pounceBackView: false,
   pounceRunTime: 0,
   knockLookDir: 0,
   gearDrop: { mix: 0, dir: -1, bounceT: 0, returning: false },
@@ -1969,7 +1972,6 @@ function initCabinetCat(canvasEl, hitEl, frameEl) {
   cabCat.pounceCD = 6.5 + Math.random() * 5.0;
   cabCat.pounceTargetX = 0;
   cabCat.pounceMoteSide = -1;
-  cabCat.pounceBackView = false;
   cabCat.pounceRunTime = 0;
   cabCat.knockLookDir = 0;
   cabCat.gearDrop = { mix: 0, dir: -1, bounceT: 0, returning: false };
@@ -2040,6 +2042,11 @@ function updateAndDrawCabinetCat(dt) {
   const ctx = cabCat.ctx;
   if (!canvas || !ctx || !canvas.isConnected) return;
   if (!syncCabinetCatSize(false)) return;
+  if (state.catEnabled === false) {
+    ctx.setTransform(cabCat.dpr, 0, 0, cabCat.dpr, 0, 0);
+    ctx.clearRect(0, 0, cabCat.w, cabCat.h);
+    return;
+  }
   const hasCabParticles = Array.isArray(cabCat.particles) && cabCat.particles.length > 0;
   const isSpinActive = cabinetIsOpen && (cabinetDragging || Math.abs(cabinetVelY) > 0.08 || Math.abs(cabinetVelX) > 0.08);
   const cabGearMoving = Boolean(
@@ -2068,12 +2075,6 @@ function updateAndDrawCabinetCat(dt) {
   } else {
     cabCat._idleAcc = 0;
   }
-  if (state.catEnabled === false) {
-    ctx.setTransform(cabCat.dpr, 0, 0, cabCat.dpr, 0, 0);
-    ctx.clearRect(0, 0, cabCat.w, cabCat.h);
-    return;
-  }
-
   cabCat.clock += dt;
   if (cabCat.bellyTimer > 0 && !cabCat.isPetting) {
     cabCat.bellyTimer = Math.max(0, cabCat.bellyTimer - dt);
@@ -2094,8 +2095,9 @@ function updateAndDrawCabinetCat(dt) {
       p.y += p.vy * dt;
       if (p.kind === "sweat") p.vy += 120 * dt;
       if (p.kind === "dust") {
-        p.vx *= 0.91;
-        p.vy *= 0.91;
+        const damp = Math.pow(0.91, dt * 60);
+        p.vx *= damp;
+        p.vy *= damp;
       }
       if (p.age >= p.life) cabCat.particles.splice(i, 1);
     }
@@ -2127,8 +2129,9 @@ function updateAndDrawCabinetCat(dt) {
       cabCat.watchY = smoothCab(cabCat.watchY, cabCat.ptrNormY, 16);
     } else if (cabinetIsOpen && spinSpeed > 0.35) {
       cabCat.watchMix = smoothCab(cabCat.watchMix, 1, 10);
-      const tgtWatchDir = Math.abs(cabinetVelY) > 0.15 ? Math.max(-1, Math.min(1, cabinetVelY * 0.42)) : cabCat.watchDir * 0.92;
-      const tgtWatchY = Math.abs(cabinetVelX) > 0.15 ? Math.max(-1, Math.min(1, -cabinetVelX * 0.48)) : cabCat.watchY * 0.92;
+      const gazeDecay = Math.pow(0.92, dt * 60);
+      const tgtWatchDir = Math.abs(cabinetVelY) > 0.15 ? Math.max(-1, Math.min(1, cabinetVelY * 0.42)) : cabCat.watchDir * gazeDecay;
+      const tgtWatchY = Math.abs(cabinetVelX) > 0.15 ? Math.max(-1, Math.min(1, -cabinetVelX * 0.48)) : cabCat.watchY * gazeDecay;
       cabCat.watchDir = smoothCab(cabCat.watchDir, tgtWatchDir, 10);
       cabCat.watchY = smoothCab(cabCat.watchY, tgtWatchY, 10);
     } else if (cabCat.evalNod > 0) {
@@ -2248,7 +2251,6 @@ function updateAndDrawCabinetCat(dt) {
             : Math.random() < 0.5
             ? -1
             : 1;
-        cabCat.pounceBackView = false;
         cabCat.pounceRunTime = 0;
         cabCat.ptrActive = false;
         cabCat.watchMix = 0;
@@ -2516,7 +2518,8 @@ function updateAndDrawCabinetCat(dt) {
       cabCat.phase = "pullClose";
       cabCat.timer = 0;
       cabCat.sweatCD = 0.15;
-      SFX.catMeow("effort", typeof isLotrSurface === "function" && isLotrSurface() && typeof getLotrCharForSlot === "function" ? getLotrCharForSlot("cabinet") : "momonga");
+      const _effortChar = typeof isLotrSurface === "function" && isLotrSurface() && typeof getLotrCharForSlot === "function" ? getLotrCharForSlot("cabinet") : (typeof isChiikawaSurface === "function" && isChiikawaSurface() ? "momonga" : "");
+      SFX.catMeow("effort", _effortChar);
     }
   } else if (cabCat.phase === "pullClose") {
     // BƯỚC 3: Kéo cánh tủ từ mép phải về giữa bằng 1 tay — cánh cửa bám chặt đúng tọa độ bàn tay!
@@ -2689,6 +2692,7 @@ function updateAndDrawCabinetCat(dt) {
       wizardChar: wzCabRole,
     });
     drawCabGearOverlay(cabCat.h - 4, 0);
+    drawCabCatParticles(ctx, outlineNow, false);
     return;
   }
 

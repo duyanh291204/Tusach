@@ -43,11 +43,8 @@
   --wz-bay-mid: #282012;
   --wz-bay-bot: #151008;
   --wz-bay-slat: rgba(255, 226, 124, 0.05);
-  --wz-light-core: #FFF5C2;
-  --wz-light-edge: #EAB220;
   --wz-light-halo: rgba(255, 214, 72, 0.70);
   --wz-light-a: rgba(255, 218, 86, 0.42);
-  --wz-light-b: rgba(226, 164, 28, 0.18);
   --wz-candle-glow: rgba(255, 216, 86, 0.48);
   --wz-plank: linear-gradient(180deg, #3B311E 0%, #261F13 54%, #16120B 100%);
   --wz-brass: linear-gradient(180deg, #FFE484 0%, #DFAA20 56%, #8F6808 100%);
@@ -104,11 +101,8 @@
   --wz-bay-mid: #240A0E;
   --wz-bay-bot: #120406;
   --wz-bay-slat: rgba(255, 212, 134, 0.042);
-  --wz-light-core: #FFEBC0;
-  --wz-light-edge: #E0922C;
   --wz-light-halo: rgba(255, 194, 88, 0.68);
   --wz-light-a: rgba(255, 198, 96, 0.38);
-  --wz-light-b: rgba(212, 72, 54, 0.18);
   --wz-candle-glow: rgba(255, 204, 102, 0.46);
   --wz-plank: linear-gradient(180deg, #4A181D 0%, #2F0E12 54%, #1A0709 100%);
   --wz-brass: linear-gradient(180deg, #F8D47C 0%, #C8922E 56%, #7C5412 100%);
@@ -154,11 +148,8 @@
   --wz-bay-mid: #0A2016;
   --wz-bay-bot: #040F0A;
   --wz-bay-slat: rgba(164, 232, 198, 0.044);
-  --wz-light-core: #E6FFF2;
-  --wz-light-edge: #46C88C;
   --wz-light-halo: rgba(138, 236, 186, 0.66);
   --wz-light-a: rgba(138, 236, 186, 0.36);
-  --wz-light-b: rgba(38, 158, 104, 0.16);
   --wz-candle-glow: rgba(146, 238, 192, 0.44);
   --wz-plank: linear-gradient(180deg, #173828 0%, #0E251A 54%, #07150E 100%);
   --wz-brass: linear-gradient(180deg, #EEF7FA 0%, #A9C2CA 56%, #5B7680 100%);
@@ -210,11 +201,8 @@
   --wz-bay-mid: #0B1836;
   --wz-bay-bot: #050B1C;
   --wz-bay-slat: rgba(180, 218, 255, 0.044);
-  --wz-light-core: #E6F4FF;
-  --wz-light-edge: #68B4FF;
   --wz-light-halo: rgba(154, 214, 255, 0.66);
   --wz-light-a: rgba(154, 214, 255, 0.36);
-  --wz-light-b: rgba(74, 144, 226, 0.15);
   --wz-candle-glow: rgba(176, 222, 255, 0.44);
   --wz-plank: linear-gradient(180deg, #1F345C 0%, #132240 54%, #0A1326 100%);
   --wz-brass: linear-gradient(180deg, #F2CC82 0%, #BC883C 56%, #74521E 100%);
@@ -364,6 +352,8 @@ html[data-surface="wizard"],
 [data-surface="wizard"] .mem-export-status,
 [data-surface="wizard"] .bai-dropzone:not(.is-dragover),
 [data-surface="wizard"] .concave-subbox,
+[data-surface="wizard"] .vol-pick-box,
+[data-surface="wizard"] .bs-row,
 [data-surface="wizard"] .app-dialog-box {
   border-radius: 6px;
   background: var(--wz-card);
@@ -525,6 +515,11 @@ html[data-surface="wizard"],
 [data-surface="wizard"] .date-row-item,
 [data-surface="wizard"] .books-filter-btn:not(.is-open):not(.has-active),
 [data-surface="wizard"] .books-view-btn:not(.is-open),
+[data-surface="wizard"] .books-bookstore-btn,
+[data-surface="wizard"] .cross-link-btn,
+[data-surface="wizard"] .vol-pick-chip:not(.active),
+[data-surface="wizard"] .vol-pick-tag,
+[data-surface="wizard"] .vol-pick-mini-btn,
 [data-surface="wizard"] .view-pop,
 [data-surface="wizard"] .fab-action,
 [data-surface="wizard"] .sort-select,
@@ -596,6 +591,7 @@ html[data-surface="wizard"],
 [data-surface="wizard"] .books-filter-btn.is-open,
 [data-surface="wizard"] .books-filter-btn.has-active,
 [data-surface="wizard"] .books-view-btn.is-open,
+[data-surface="wizard"] .vol-pick-chip.active,
 [data-surface="wizard"] .cat-color-btn.active,
 [data-surface="wizard"] .view-pop button.active {
   background: linear-gradient(180deg, var(--wz-wax-hi) 0%, var(--wz-wax) 62%, var(--wz-wax-deep) 100%);
@@ -1362,3 +1358,21 @@ html[data-surface="wizard"],
   border-color: var(--wz-gold);
 }
 
+/* Đồng bộ Tab Săn kèo (chuyển từ 10-phong-cach-chiikawa.css về đúng file Harry Potter) */
+[data-surface="wizard"] .pin-cov-item {
+  border: 1.5px solid transparent;
+}
+[data-surface="wizard"] .pin-cov-item.active {
+  border-radius: 6px;
+  background: linear-gradient(180deg, var(--wz-wax-hi) 0%, var(--wz-wax) 62%, var(--wz-wax-deep) 100%);
+  border-color: var(--wz-gold);
+  box-shadow: inset 0 0 0 1px rgba(244, 210, 128, 0.28), 0 2px 7px var(--wz-sh);
+}
+[data-surface="wizard"] .pin-cov-item.active .pin-cov-lbl {
+  color: var(--wz-wax-ink);
+}
+[data-surface="wizard"] .pin-cov-box,
+[data-surface="wizard"] .news-thumb {
+  border-radius: 5px;
+  border: 1px solid var(--wz-gold-soft);
+}

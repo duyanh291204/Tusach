@@ -234,6 +234,7 @@ html[data-surface="emboss"],
 [data-surface="emboss"] .mem-export-status,
 [data-surface="emboss"] .bai-dropzone:not(.is-dragover),
 [data-surface="emboss"] .concave-subbox,
+[data-surface="emboss"] .bs-row,
 [data-surface="emboss"] .app-dialog-box {
   border-radius: 12px;
   background: var(--em-card);
@@ -392,6 +393,11 @@ html[data-surface="emboss"],
 [data-surface="emboss"] .date-row-item,
 [data-surface="emboss"] .books-filter-btn:not(.is-open):not(.has-active),
 [data-surface="emboss"] .books-view-btn:not(.is-open),
+[data-surface="emboss"] .books-bookstore-btn,
+[data-surface="emboss"] .cross-link-btn,
+[data-surface="emboss"] .vol-pick-chip:not(.active),
+[data-surface="emboss"] .vol-pick-tag,
+[data-surface="emboss"] .vol-pick-mini-btn,
 [data-surface="emboss"] .view-pop,
 [data-surface="emboss"] .fab-action,
 [data-surface="emboss"] .sort-select,
@@ -418,6 +424,7 @@ html[data-surface="emboss"],
 [data-surface="emboss"] .books-filter-btn.is-open,
 [data-surface="emboss"] .books-filter-btn.has-active,
 [data-surface="emboss"] .books-view-btn.is-open,
+[data-surface="emboss"] .vol-pick-chip.active,
 [data-surface="emboss"] .cat-color-btn.active {
   border-radius: 9px;
   background: var(--em-active-bg);
@@ -467,6 +474,12 @@ html[data-surface="emboss"],
 [data-surface="emboss"] .fab-action:active,
 [data-surface="emboss"] .vol-compact-cell:active,
 [data-surface="emboss"] .vol-compact-cell.is-pressed,
+[data-surface="emboss"] .vol-pick-chip:active,
+[data-surface="emboss"] .vol-pick-chip.is-pressed,
+[data-surface="emboss"] .vol-pick-tag:active,
+[data-surface="emboss"] .vol-pick-tag.is-pressed,
+[data-surface="emboss"] .vol-pick-mini-btn:active,
+[data-surface="emboss"] .vol-pick-mini-btn.is-pressed,
 [data-surface="emboss"] .cat-mgr-btn:active {
   transform: scale(0.985) !important;
   filter: none !important;
@@ -707,6 +720,16 @@ html[data-surface="emboss"],
   border-bottom: 1px solid var(--em-groove-dark);
   box-shadow: 0 1px 0 var(--em-groove-light);
   text-shadow: var(--em-txt-emboss);
+}
+
+[data-surface="emboss"] .shelf-bay-cavity {
+  border-radius: 10px 10px 4px 4px;
+  background: var(--em-shelf-cav);
+  border: 1px solid var(--em-border);
+  border-bottom: none;
+  box-shadow:
+    inset 3px 4px 10px var(--em-lo),
+    inset -2px -2px 6px var(--em-hi);
 }
 
 [data-surface="emboss"] .shelf-bay-meta.is-floating {
@@ -1079,6 +1102,7 @@ html[data-surface="emboss"],
   border-radius: 6px;
 }
 
+[data-surface="emboss"] .vol-pick-box,
 [data-surface="emboss"] .row-pos-editor {
   border-radius: 11px;
   background: var(--em-well);

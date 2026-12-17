@@ -3,8 +3,8 @@
   "short_name": "Tủ Sách",
   "start_url": "./index.html",
   "display": "standalone",
-  "background_color": "#F6F5F1",
-  "theme_color": "#F6F5F1",
+  "background_color": "#FBF4E2",
+  "theme_color": "#FBF4E2",
   "icons": [
     {
       "src": "./apple-touch-icon.png",

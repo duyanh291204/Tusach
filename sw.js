@@ -3,7 +3,7 @@
 
 // Không cần tăng số này mỗi lần sửa file nữa: app luôn hỏi máy chủ bản mới nhất trước (no-cache).
 // Chỉ tăng khi THÊM / XOÁ / ĐỔI TÊN file (và nhớ sửa danh sách PRECACHE_URLS bên dưới).
-const CACHE_VER = "tusach-shell-v206";
+const CACHE_VER = "tusach-shell-v207";
 const FONT_CACHE = "tusach-fonts-v1";
 const PRECACHE_URLS = [
   "./",
@@ -38,23 +38,26 @@ const PRECACHE_URLS = [
   "./18-cloud-khoi-dong.js",
   "./manifest.json",
   "./apple-touch-icon.png",
+  "./icon-512.png",
 ];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
-    caches.open(CACHE_VER).then((cache) =>
-      Promise.allSettled(
-        PRECACHE_URLS.map((url) =>
-          fetch(new Request(url, { cache: "reload" }))
-            .then((res) => {
-              if (res && res.ok) return cache.put(url, res);
-            })
-            .catch(() => {})
+    caches
+      .open(CACHE_VER)
+      .then((cache) =>
+        Promise.allSettled(
+          PRECACHE_URLS.map((url) =>
+            fetch(new Request(url, { cache: "reload" }))
+              .then((res) => {
+                if (res && res.status === 200) return cache.put(url, res);
+              })
+              .catch(() => {})
+          )
         )
       )
-    )
+      .then(() => self.skipWaiting())
   );
-  self.skipWaiting();
 });
 
 self.addEventListener("activate", (event) => {
@@ -64,7 +67,11 @@ self.addEventListener("activate", (event) => {
       .then((keys) =>
         Promise.all(
           keys
-            .filter((k) => k.startsWith("tusach-shell-") && k !== CACHE_VER)
+            .filter(
+              (k) =>
+                (k.startsWith("tusach-shell-") && k !== CACHE_VER) ||
+                (k.startsWith("tusach-fonts-") && k !== FONT_CACHE)
+            )
             .map((k) => caches.delete(k))
         )
       )
@@ -73,15 +80,19 @@ self.addEventListener("activate", (event) => {
 });
 
 function fetchWithTimeoutSW(req, ms) {
+  const ctrl = typeof AbortController === "function" ? new AbortController() : null;
   return new Promise((resolve, reject) => {
     let settled = false;
     const timer = setTimeout(() => {
       if (!settled) {
         settled = true;
+        if (ctrl) {
+          try { ctrl.abort(); } catch {}
+        }
         reject(new Error("timeout"));
       }
     }, ms);
-    fetch(req)
+    fetch(req, ctrl ? { signal: ctrl.signal } : undefined)
       .then((res) => {
         clearTimeout(timer);
         if (!settled) {
@@ -114,13 +125,17 @@ self.addEventListener("fetch", (event) => {
           cache.match(req).then((cached) => {
             const net = fetch(req)
               .then((res) => {
-                if (res && (res.ok || res.type === "opaque")) {
+                if (res && (res.status === 200 || res.type === "opaque")) {
                   cache.put(req, res.clone()).catch(() => {});
                 }
                 return res;
               })
-              .catch(() => cached);
-            return cached || net;
+              .catch(() => cached || new Response("", { status: 504 }));
+            if (cached) {
+              event.waitUntil(net);
+              return cached;
+            }
+            return net;
           })
         )
       );
@@ -129,27 +144,40 @@ self.addEventListener("fetch", (event) => {
   }
 
   // Không cache file sw.js để trình duyệt luôn kiểm tra bản SW mới nhất
-  if (url.pathname.endsWith("/sw.js") || url.pathname === "/sw.js") return;
+  if (url.pathname.endsWith("/sw.js")) return;
+
+  // Bỏ qua Range requests (VD: Safari tải nhạc nền .mp3 theo từng đoạn -> status 206 không cache.put được)
+  if (req.headers.has("range")) return;
 
   const isNav = req.mode === "navigate" || req.destination === "document";
 
   event.respondWith(
     (async () => {
       const cache = await caches.open(CACHE_VER);
-      let cached = await cache.match(req);
+      const cacheKey = isNav ? new Request(url.origin + url.pathname) : req;
+      let cached = await cache.match(cacheKey);
       if (!cached) cached = await cache.match(req, { ignoreSearch: true });
 
       // Chỉ áp timeout ngắn khi ĐÃ có bản cache dự phòng; chưa có cache thì chờ tải xong hẳn để không bao giờ rớt CSS!
       try {
-        // cache: "no-cache" = luôn hỏi máy chủ xem file có đổi không → sửa 1 file chỉ cần up đúng file đó
-        const fresh = new Request(req, { cache: "no-cache" });
-        const res = cached ? await fetchWithTimeoutSW(fresh, isNav ? 3500 : 4000) : await fetch(fresh);
-        if (res && res.ok) {
-          cache.put(req, res.clone()).catch(() => {});
+        // Tạo Request mới từ req.url (tránh lỗi mode: "navigate" / redirect: "manual" trên Safari)
+        const fresh = new Request(req.url, { cache: "no-cache", credentials: "same-origin" });
+        const rawRes = cached ? await fetchWithTimeoutSW(fresh, isNav ? 3500 : 4000) : await fetch(fresh);
+        if (rawRes && rawRes.status === 200) {
+          // Bỏ cờ redirected khi trả về cho navigate request để tránh lỗi SW redirect mode trên trình duyệt
+          const res =
+            isNav && rawRes.redirected
+              ? new Response(rawRes.body, {
+                  status: rawRes.status,
+                  statusText: rawRes.statusText,
+                  headers: rawRes.headers,
+                })
+              : rawRes;
+          cache.put(cacheKey, res.clone()).catch(() => {});
           return res;
         }
         if (cached) return cached;
-        return res;
+        return rawRes;
       } catch {
         if (cached) return cached;
         if (isNav) {

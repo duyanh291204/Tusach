@@ -119,7 +119,7 @@ async function openTimelapseModal(initialMode = null) {
       topSeries = s;
       topSeriesSpent = sSpent;
     }
-    const pub = s.publisher || "Khác";
+    const pub = findCanonicalPublisher(s.publisher);
     pubVols[pub] = (pubVols[pub] || 0) + vols.length;
     (s.sections || []).forEach((sec) => {
       (sec.volumes || []).forEach((v) => {
@@ -187,12 +187,18 @@ async function openTimelapseModal(initialMode = null) {
     const byDay = new Map();
     entriesList.forEach((x) => {
       if (!byDay.has(x.date)) {
-        byDay.set(x.date, { date: x.date, items: [], spent: 0, cover: 0, tags: new Set(), seriesMap: new Map() });
+        byDay.set(x.date, { date: x.date, items: [], spent: 0, cover: 0, saleCover: 0, salePaid: 0, tags: new Set(), seriesMap: new Map() });
       }
       const d = byDay.get(x.date);
       d.items.push(x);
-      d.spent += Number(x.vol.paidPrice) || 0;
-      d.cover += Number(x.vol.coverPrice) || 0;
+      const vp = Number(x.vol.paidPrice) || 0;
+      const vc = Number(x.vol.coverPrice) || 0;
+      d.spent += vp;
+      d.cover += vc;
+      if (vc > 0 && vp > 0) {
+        d.saleCover += vc;
+        d.salePaid += vp;
+      }
       if (x.memoryTag) d.tags.add(x.memoryTag);
       const sid = x.series.id;
       if (!d.seriesMap.has(sid)) d.seriesMap.set(sid, { series: x.series, vols: [], spent: 0 });
@@ -249,7 +255,7 @@ async function openTimelapseModal(initialMode = null) {
       .map((s) => ({ title: s.title, src: resolveImg(s.cover) }));
 
     const favPubCovers = state.series
-      .filter((s) => s.publisher === favPub && resolveImg(s.cover))
+      .filter((s) => findCanonicalPublisher(s.publisher) === favPub && resolveImg(s.cover))
       .slice(0, 3)
       .map((s) => ({ title: s.title, src: resolveImg(s.cover) }));
 
@@ -504,7 +510,7 @@ async function openTimelapseModal(initialMode = null) {
       const sArr = [...h.seriesMap.values()].sort((a, b) => b.vols.length - a.vols.length || b.spent - a.spent);
       const covers = getHaulCovers(h, 3);
       const tagStr = [...h.tags][0] || "";
-      const savedDay = Math.max(0, h.cover - h.spent);
+      const savedDay = Math.max(0, h.saleCover - h.salePaid);
       const isSingleSeries = sArr.length === 1;
       const titleTxt = isSingleSeries
         ? `${sArr[0].series.title} (${formatVolNumsShort(sArr[0].vols)})`
@@ -716,7 +722,7 @@ async function openTimelapseModal(initialMode = null) {
       let cm = 1.5;
       if (isTextBook) cm = 2.3;
       else if (/artbook/i.test(x.section?.name || "")) cm = 1.8;
-      else if (/light novel| ln /i.test(x.section?.name || "")) cm = 2.0;
+      else if (/light novel|\bln\b/i.test(x.section?.name || "")) cm = 2.0;
       return sum + cm;
     }, 0);
     const addedMeters = (addedCm / 100).toFixed(2).replace(".", ",");
@@ -737,7 +743,7 @@ async function openTimelapseModal(initialMode = null) {
       mr.count += 1;
       mr.spent += Number(x.vol.paidPrice) || 0;
 
-      const pub = x.series.publisher || "Khác";
+      const pub = findCanonicalPublisher(x.series.publisher);
       byPub[pub] = (byPub[pub] || 0) + 1;
     });
 
@@ -913,6 +919,8 @@ async function openTimelapseModal(initialMode = null) {
     let synthMaster = null;
     let synthDelay = null;
     let synthStep = 0;
+    let recordingActive = false;
+    let bgmVisHandler = null;
 
     const notify = () => {
       if (typeof onStateChange === "function") {
@@ -1178,8 +1186,9 @@ async function openTimelapseModal(initialMode = null) {
     const syncBusMute = () => {
       if (busGain && audioCtx) {
         const now = audioCtx.currentTime;
+        const shouldSilence = muted || document.hidden;
         busGain.gain.cancelScheduledValues(now);
-        busGain.gain.setTargetAtTime(muted ? 0.0001 : 1.0, now, 0.05);
+        busGain.gain.setTargetAtTime(shouldSilence ? 0.0001 : 1.0, now, 0.05);
       }
     };
 
@@ -1189,6 +1198,16 @@ async function openTimelapseModal(initialMode = null) {
         muted = !isSoundOn();
         const ctx = ensureAudioCtx(true);
         if (ctx) ensureBus(ctx);
+        if (!bgmVisHandler) {
+          bgmVisHandler = () => {
+            if (!active) return;
+            syncBusMute();
+            if (!document.hidden && !muted && audioCtx && audioCtx.state !== "running") {
+              audioCtx.resume().catch(() => {});
+            }
+          };
+          document.addEventListener("visibilitychange", bgmVisHandler);
+        }
 
         // 1. Nạp file MP3 gốc đã lưu trong máy (IndexedDB — hỗ trợ cả ArrayBuffer mới lẫn Blob cũ)
         if (ctx) {
@@ -1201,9 +1220,9 @@ async function openTimelapseModal(initialMode = null) {
                   : savedRec.blob && typeof savedRec.blob.arrayBuffer === "function"
                   ? await savedRec.blob.arrayBuffer()
                   : null;
-              if (active && rawBuf && rawBuf.byteLength > 1000) {
+              if (active && !recordingActive && rawBuf && rawBuf.byteLength > 1000) {
                 const ab = await decodeArrayBufferSafe(ctx, rawBuf);
-                if (active && playDecodedBuffer(ab, savedRec.name || "Demons · MP3")) return;
+                if (active && !recordingActive && playDecodedBuffer(ab, savedRec.name || "Demons · MP3")) return;
               }
             }
           } catch {}
@@ -1211,18 +1230,18 @@ async function openTimelapseModal(initialMode = null) {
           // 2. Thử tự tải file ./demons.mp3 đặt cùng thư mục GitHub Pages
           try {
             const res = await fetchWithTimeout("./demons.mp3", { cache: "force-cache" }, 4500);
-            if (active && res.ok) {
+            if (active && !recordingActive && res.ok) {
               const rawBuf = await res.arrayBuffer();
-              if (active && rawBuf.byteLength > 1000) {
+              if (active && !recordingActive && rawBuf.byteLength > 1000) {
                 const ab = await decodeArrayBufferSafe(ctx, rawBuf);
-                if (active && playDecodedBuffer(ab, "Demons · Imagine Dragons")) return;
+                if (active && !recordingActive && playDecodedBuffer(ab, "Demons · Imagine Dragons")) return;
               }
             }
           } catch {}
         }
 
         // 3. Tự phát ngay bản phối Piano + Pad "Demons" dựng sẵn
-        if (active) startSynth();
+        if (active && !recordingActive) startSynth();
       },
       async setCustomFile(file) {
         if (!file) return false;
@@ -1261,6 +1280,7 @@ async function openTimelapseModal(initialMode = null) {
         return muted;
       },
       attachRecorderDest() {
+        recordingActive = true;
         if (muted) return null;
         const ctx = ensureAudioCtx(true);
         if (!ctx || typeof ctx.createMediaStreamDestination !== "function") return null;
@@ -1277,6 +1297,7 @@ async function openTimelapseModal(initialMode = null) {
         return recordDest.stream;
       },
       detachRecorderDest() {
+        recordingActive = false;
         if (busGain && recordDest) {
           try { busGain.disconnect(recordDest); } catch {}
         }
@@ -1295,6 +1316,10 @@ async function openTimelapseModal(initialMode = null) {
       },
       stop() {
         active = false;
+        if (bgmVisHandler) {
+          document.removeEventListener("visibilitychange", bgmVisHandler);
+          bgmVisHandler = null;
+        }
         this.detachRecorderDest();
         stopBufferSrc();
         stopSynth();
@@ -1875,6 +1900,7 @@ async function openTimelapseModal(initialMode = null) {
       paused = false;
       lastTs = performance.now();
       renderSlide(0);
+      ensureStoryTick();
     };
 
     // 1) Tải ảnh PNG HD (1080x1920 chuẩn Story) của slide đang xem
@@ -2263,12 +2289,7 @@ async function openTimelapseModal(initialMode = null) {
     };
     document.addEventListener("keydown", onMemKey);
 
-    modeSwitch.addEventListener("click", () => setTimeout(ensureStoryTick, 0));
-    monthSel.addEventListener("change", () => setTimeout(ensureStoryTick, 0));
-    yearSel.addEventListener("change", () => setTimeout(ensureStoryTick, 0));
-
     loadCurrentDeck();
-    ensureStoryTick();
     cleanupMemKey = () => document.removeEventListener("keydown", onMemKey);
   }, () => {
     if (typeof cleanupMemKey === "function") {
@@ -2315,7 +2336,7 @@ async function openVolumeBookFlip(seriesId, sectionId, volId) {
   const holo = specialLbl === "LIMITED";
   const cp = Number(v.coverPrice) || 0;
   const pp = Number(v.paidPrice) || 0;
-  const discPct = cp > 0 && pp <= cp ? Math.round(((cp - pp) / cp) * 100) : 0;
+  const discPct = cp > 0 && pp > 0 && pp <= cp ? Math.round(((cp - pp) / cp) * 100) : 0;
 
   const frontHtml = coverImg
     ? `<img src="${esc(coverImg)}" alt="Tập ${esc(v.number)}" />

@@ -138,7 +138,9 @@ function playCatPurrVoice(duration = 0.6, delay = 0) {
       lfo.type = "sine";
       lfo.frequency.value = 23;
       const lfoDepth = ctx.createGain();
-      lfoDepth.gain.value = 0.022;
+      lfoDepth.gain.setValueAtTime(0.022, now);
+      lfoDepth.gain.setValueAtTime(0.022, now + Math.max(0.14, dur - 0.14));
+      lfoDepth.gain.linearRampToValueAtTime(0, tEnd);
 
       const amp = ctx.createGain();
       amp.gain.setValueAtTime(0.0001, now);
@@ -177,14 +179,21 @@ function _stopActiveCkVoices(ctx) {
   for (let i = 0; i < _ckActiveVoices.length; i++) {
     const v = _ckActiveVoices[i];
     try {
+      const isFuture = typeof v.startTime === "number" && v.startTime > now;
       if (v.gain && v.gain.gain) {
-        v.gain.gain.cancelScheduledValues(now);
-        v.gain.gain.setValueAtTime(Math.max(0.0001, v.gain.gain.value || 0.01), now);
-        v.gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.012);
+        v.gain.gain.cancelScheduledValues(0);
+        if (isFuture) {
+          v.gain.gain.setValueAtTime(0.0001, now);
+          try { v.gain.disconnect(); } catch {}
+        } else {
+          v.gain.gain.setValueAtTime(Math.max(0.0001, v.gain.gain.value || 0.01), now);
+          v.gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.012);
+        }
       }
       if (v.osc) {
+        const stopAt = isFuture ? v.startTime + 0.001 : now + 0.015;
         v.osc.forEach((o) => {
-          try { o.stop(now + 0.015); } catch {}
+          try { o.stop(stopAt); } catch {}
         });
       }
     } catch {}
@@ -260,7 +269,7 @@ function playChiikawaChirp(opts = {}) {
       lp.connect(outG);
       outG.connect(ctx.destination);
 
-      const entry = { osc: oscList, gain: outG };
+      const entry = { osc: oscList, gain: outG, startTime: now };
       _ckActiveVoices.push(entry);
       o1.onended = () => {
         const idx = _ckActiveVoices.indexOf(entry);
@@ -961,8 +970,8 @@ function getDetNoiseBuffer(ctx, duration, decayPow = 2.6, shape = "decay", seed 
   return buf;
 }
 function playModalResonance(opts) {
-  const ctx = ensureAudioCtx();
-  if (!ctx) return;
+  if (!isSoundOn()) return;
+  runWithAudioCtx((ctx) => {
   try {
     const now = ctx.currentTime + (opts.delay || 0);
     const bodyDur = opts.bodyDur || 0.032;
@@ -1008,10 +1017,11 @@ function playModalResonance(opts) {
       });
     }
   } catch {}
+  });
 }
 function playCleanChime(freq, duration = 0.13, gain = 0.085, delay = 0, overtoneRatio = 2.0) {
-  const ctx = ensureAudioCtx();
-  if (!ctx) return;
+  if (!isSoundOn()) return;
+  runWithAudioCtx((ctx) => {
   try {
     const now = ctx.currentTime + delay;
     const o1 = ctx.createOscillator();
@@ -1037,10 +1047,11 @@ function playCleanChime(freq, duration = 0.13, gain = 0.085, delay = 0, overtone
     o1.stop(now + duration + 0.015);
     o2.stop(now + 0.045);
   } catch {}
+  });
 }
 function playPaperBrush(cutoff = 1250, duration = 0.052, gain = 0.048, delay = 0, seed = 0x11223344) {
-  const ctx = ensureAudioCtx();
-  if (!ctx) return;
+  if (!isSoundOn()) return;
+  runWithAudioCtx((ctx) => {
   try {
     const buf = getDetNoiseBuffer(ctx, duration, 1.0, "arch", seed);
     const src = ctx.createBufferSource();
@@ -1059,6 +1070,7 @@ function playPaperBrush(cutoff = 1250, duration = 0.052, gain = 0.048, delay = 0
     g.connect(ctx.destination);
     src.start(now);
   } catch {}
+  });
 }
 // Bộ phát chất liệu âm chuẩn cho từng giọng (pitchScale giúp mỗi mục có sắc thái riêng rõ rệt)
 function playVoiceStrike(voice, pitchScale = 1.0, delay = 0, gainScale = 1.0) {
@@ -1103,6 +1115,7 @@ function playVoiceStrike(voice, pitchScale = 1.0, delay = 0, gainScale = 1.0) {
 const SFX = {
   // 1. Nút bấm hành động chung
   tap() {
+    if (!isSoundOn()) return;
     const v = getSectionVoice("book");
     if (v === "off") return;
     markSfx();
@@ -1147,6 +1160,7 @@ const SFX = {
 
   // 2. Thanh lọc chip / NXB / Chế độ Lưới-Dòng-Kệ / %CK (cố định Tactile giòn nhẹ)
   filter() {
+    if (!isSoundOn()) return;
     const v = getSectionVoice("filter");
     if (v === "off") return;
     markSfx();
@@ -1163,6 +1177,7 @@ const SFX = {
 
   // 3. 4 Tab chính dưới đáy: MỖI TAB 1 ĐẶC TRƯNG & CAO ĐỘ RIÊNG BIỆT!
   tab(tabName = "books") {
+    if (!isSoundOn()) return;
     const v = getSectionVoice("tabs");
     if (v === "off") return;
     markSfx();
@@ -1222,6 +1237,7 @@ const SFX = {
 
   // 4. Mở thẻ sách / Mở mục / Mở tập (2 nhịp lật mở đi lên)
   openBook() {
+    if (!isSoundOn()) return;
     const v = getSectionVoice("book");
     if (v === "off") return;
     markSfx();
@@ -1250,6 +1266,7 @@ const SFX = {
   // Mở bảng/modal chung (chỉ kêu nếu trước đó chưa có tiếng chuyên biệt như openBook / shelfPull / shutter)
   open() {
     if (performance.now() - lastSfxAt < 320) return;
+    if (!isSoundOn()) return;
     const v = getSectionVoice("book");
     if (v === "off") return;
     markSfx();
@@ -1259,6 +1276,7 @@ const SFX = {
 
   // 5. Rút sách khỏi Kệ gỗ (tiếng trượt ma sát + khấc rút riêng biệt cho chế độ Kệ)
   shelfPull() {
+    if (!isSoundOn()) return;
     const v = getSectionVoice("shelf");
     if (v === "off") return;
     markSfx();
@@ -1269,6 +1287,7 @@ const SFX = {
 
   // 6. Đóng bảng / Huỷ / Quay lại (1 nhịp trầm gọn gập xuống)
   close() {
+    if (!isSoundOn()) return;
     const v = getSectionVoice("close");
     if (v === "off") return;
     markSfx();
@@ -1277,6 +1296,7 @@ const SFX = {
 
   // 7. Thêm nhanh 1 tập / Gắn ảnh / Bật tiếng
   pop() {
+    if (!isSoundOn()) return;
     const v = getSectionVoice("save");
     if (v === "off") return;
     markSfx();
@@ -1286,6 +1306,7 @@ const SFX = {
 
   // Đổi trạng thái Quà (2 bậc rõ ràng: Đã có / Đang săn)
   status(idx = 0) {
+    if (!isSoundOn()) return;
     const v = getSectionVoice("filter");
     if (v === "off") return;
     markSfx();
@@ -1296,6 +1317,7 @@ const SFX = {
 
   // 8. Lưu thành công / Nhập nhiều bộ / AI đọc xong
   success() {
+    if (!isSoundOn()) return;
     const v = getSectionVoice("save");
     if (v === "off") return;
     markSfx();
@@ -1329,6 +1351,7 @@ const SFX = {
 
   // 9. Xoá (2 nhịp rơi trầm dứt khoát)
   del() {
+    if (!isSoundOn()) return;
     const v = getSectionVoice("del");
     if (v === "off") return;
     markSfx();
@@ -1347,6 +1370,7 @@ const SFX = {
 
   // Hoàn tác (2 nhịp kéo ngược đi lên)
   undo() {
+    if (!isSoundOn()) return;
     const v = getSectionVoice("del");
     if (v === "off") return;
     markSfx();
@@ -1356,6 +1380,7 @@ const SFX = {
 
   // 10. Chụp bìa AI (Màn trập máy ảnh cơ)
   shutter() {
+    if (!isSoundOn()) return;
     const v = getSectionVoice("camera");
     if (v === "off") return;
     markSfx();
@@ -1365,6 +1390,7 @@ const SFX = {
 
   // Công tắc đèn Đèn bàn / Giấy ấm
   lamp(toDark) {
+    if (!isSoundOn()) return;
     const v = getSectionVoice("filter");
     if (v === "off") return;
     markSfx();
