@@ -628,7 +628,6 @@ async function openManualPinForm(editId = null) {
     }
 
     let prevAutoTitle = matchedInit ? matchedInit.title : "";
-    let quickVolPages = 1;
     let isSubmitting = false;
 
     const getCurrentSeriesObj = () => {
@@ -656,7 +655,7 @@ async function openManualPinForm(editId = null) {
 
       if (volSelectedList) {
         if (!selectedVols.length) {
-          volSelectedList.innerHTML = `<span class="small-muted" style="font-size:11.5px;">Chạm số tập bên dưới hoặc gõ nhanh (VD: 2, 5, 8-10)</span>`;
+          volSelectedList.innerHTML = `<span class="small-muted" style="font-size:11.5px;">Nhập nhiều tập cách nhau bằng dấu phẩy hoặc gạch ngang (VD: 2, 5, 8-10)</span>`;
         } else {
           volSelectedList.innerHTML = selectedVols
             .map(
@@ -669,62 +668,31 @@ async function openManualPinForm(editId = null) {
 
       if (!volSuggestWrap) return;
 
-      const ownedSet = new Set(
-        (secObj?.volumes || []).map((v) => normalizeVolNum(v.number)).filter((n) => n !== null)
-      );
       const missingVols = secObj && !isSpecialSection(secObj) ? findMissingVolumes(secObj.volumes || []) : [];
-      const maxOwned = (secObj?.volumes || []).reduce(
-        (m, v) => Math.max(m, Math.floor(Number(v.number) || 0)),
-        0
-      );
-
-      const suggestStart = sObj && maxOwned > 0 ? maxOwned + 1 : 1;
-      const pageCount = quickVolPages * 12;
-      const nextNums = [];
-      let cursor = suggestStart;
-      while (nextNums.length < pageCount && cursor < suggestStart + pageCount + 80) {
-        if (!ownedSet.has(cursor)) nextNums.push(cursor);
-        cursor++;
+      if (!missingVols.length) {
+        volSuggestWrap.innerHTML = "";
+        volSuggestWrap.style.display = "none";
+        return;
       }
 
-      let suggestHtml = "";
-      if (missingVols.length) {
-        const shownGaps = missingVols.slice(0, 30);
-        const allGapsSelected = shownGaps.every((n) => selectedSet.has(n));
-        suggestHtml += `
-          <div class="vol-pick-group">
-            <div class="vol-pick-group-head">
-              <span class="small-muted">Tập đang thiếu trong mục (${missingVols.length})</span>
-              <button type="button" class="preset-chip vol-pick-mini-btn" data-toggle-all-gaps="1">${allGapsSelected ? "Bỏ hết tập thiếu" : "+ Chọn hết tập thiếu"}</button>
-            </div>
-            <div class="vol-pick-chips">
-              ${shownGaps
-                .map(
-                  (n) =>
-                    `<button type="button" class="ck-btn vol-pick-chip is-gap mono ${selectedSet.has(n) ? "active" : ""}" data-toggle-vol="${n}">${n}</button>`
-                )
-                .join("")}
-            </div>
-          </div>`;
-      }
-
-      suggestHtml += `
+      const shownGaps = missingVols.slice(0, 30);
+      const allGapsSelected = shownGaps.every((n) => selectedSet.has(n));
+      volSuggestWrap.style.display = "";
+      volSuggestWrap.innerHTML = `
         <div class="vol-pick-group">
           <div class="vol-pick-group-head">
-            <span class="small-muted">${sObj && maxOwned > 0 ? `Tập tiếp theo (từ tập ${suggestStart})` : "Chọn nhanh số tập"}</span>
-            <button type="button" class="preset-chip vol-pick-mini-btn" data-more-vols="1">+12 tập</button>
+            <span class="small-muted">Tập đang thiếu trong mục (${missingVols.length})</span>
+            <button type="button" class="preset-chip vol-pick-mini-btn" data-toggle-all-gaps="1">${allGapsSelected ? "Bỏ hết tập thiếu" : "+ Chọn hết tập thiếu"}</button>
           </div>
           <div class="vol-pick-chips">
-            ${nextNums
+            ${shownGaps
               .map(
                 (n) =>
-                  `<button type="button" class="ck-btn vol-pick-chip mono ${selectedSet.has(n) ? "active" : ""}" data-toggle-vol="${n}">${n}</button>`
+                  `<button type="button" class="ck-btn vol-pick-chip is-gap mono ${selectedSet.has(n) ? "active" : ""}" data-toggle-vol="${n}">${n}</button>`
               )
               .join("")}
           </div>
         </div>`;
-
-      volSuggestWrap.innerHTML = suggestHtml;
     };
 
     const addFromVolInput = (silentIfEmpty = false) => {
@@ -784,13 +752,6 @@ async function openManualPinForm(editId = null) {
     }
     if (volSuggestWrap) {
       volSuggestWrap.addEventListener("click", (e) => {
-        const moreBtn = e.target.closest("[data-more-vols]");
-        if (moreBtn) {
-          quickVolPages = Math.min(quickVolPages + 1, 10);
-          renderVolPicker();
-          SFX.filter();
-          return;
-        }
         const allGapsBtn = e.target.closest("[data-toggle-all-gaps]");
         if (allGapsBtn) {
           const sObj = getCurrentSeriesObj();
@@ -896,7 +857,6 @@ async function openManualPinForm(editId = null) {
         ? "VD: Standee mica, Shikishi, Card bo góc..."
         : "VD: Kèm tranh Metalize, săn trên Fahasa 0h...";
 
-      if (fromUserChange) quickVolPages = 1;
       renderVolPicker();
     };
 
@@ -915,7 +875,6 @@ async function openManualPinForm(editId = null) {
       delete titleIn.dataset.autoFilled;
     });
     secSel.addEventListener("change", () => {
-      quickVolPages = 1;
       renderVolPicker();
     });
     typeSel.addEventListener("change", () => syncSeriesMeta(false));

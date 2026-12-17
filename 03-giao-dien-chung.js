@@ -545,36 +545,31 @@ function _openAppDialogInternal({ mode = "confirm", title = "Xác nhận", messa
     const cancelBtn = document.getElementById("appDialogCancelBtn");
 
     if (!bd || !titleEl || !msgEl || !inpEl || !okBtn || !cancelBtn) {
-      if (mode === "prompt") resolve(window.prompt(message, defaultValue));
-      else if (mode === "alert") { window.alert(message); resolve(true); }
-      else resolve(window.confirm(message));
+      try {
+        if (mode === "prompt") resolve(window.prompt(message, defaultValue));
+        else if (mode === "alert") { window.alert(message); resolve(true); }
+        else resolve(window.confirm(message));
+      } catch {
+        resolve(mode === "prompt" ? null : mode === "alert");
+      }
       return;
     }
 
-    titleEl.textContent = title;
-    msgEl.textContent = message;
-    okBtn.textContent = okText;
-    cancelBtn.textContent = cancelText;
-    okBtn.classList.toggle("btn-danger-solid", Boolean(danger));
-    okBtn.classList.toggle("btn-primary", !danger);
-    cancelBtn.style.display = mode === "alert" ? "none" : "";
-
-    if (mode === "prompt") {
-      inpEl.style.display = "block";
-      inpEl.value = String(defaultValue ?? "");
-      inpEl.placeholder = placeholder || "";
-      inpEl.setAttribute("inputmode", inputMode || "text");
-    } else {
-      inpEl.style.display = "none";
-      inpEl.value = "";
+    if (typeof _appDialogActiveClose === "function") {
+      try { _appDialogActiveClose(); } catch {}
     }
 
     let settled = false;
+    const onBtnPointerDown = (e) => {
+      if (e && typeof e.preventDefault === "function") e.preventDefault();
+    };
     const finish = (val) => {
       if (settled) return;
       settled = true;
       _appDialogActiveClose = null;
       bd.classList.remove("open");
+      okBtn.removeEventListener("pointerdown", onBtnPointerDown);
+      cancelBtn.removeEventListener("pointerdown", onBtnPointerDown);
       okBtn.removeEventListener("click", onOk);
       cancelBtn.removeEventListener("click", onCancel);
       bd.removeEventListener("click", onBackdropClick);
@@ -582,18 +577,20 @@ function _openAppDialogInternal({ mode = "confirm", title = "Xác nhận", messa
       resolve(val);
     };
 
-    const onOk = () => {
-      if (performance.now() - lastSfxAt >= 110) SFX.tap();
+    const onOk = (e) => {
+      if (e && typeof e.stopPropagation === "function") e.stopPropagation();
+      try { if (performance.now() - lastSfxAt >= 110) SFX.tap(); } catch {}
       if (mode === "prompt") finish(inpEl.value);
       else finish(true);
     };
-    const onCancel = () => {
-      if (performance.now() - lastSfxAt >= 110) SFX.close();
+    const onCancel = (e) => {
+      if (e && typeof e.stopPropagation === "function") e.stopPropagation();
+      try { if (performance.now() - lastSfxAt >= 110) SFX.close(); } catch {}
       if (mode === "prompt") finish(null);
       else finish(false);
     };
     const onBackdropClick = (e) => {
-      if (e.target === bd) onCancel();
+      if (e.target === bd) onCancel(e);
     };
     const onKey = (e) => {
       if (e.key === "Escape") {
@@ -607,19 +604,45 @@ function _openAppDialogInternal({ mode = "confirm", title = "Xác nhận", messa
       }
     };
 
-    _appDialogActiveClose = onCancel;
-    okBtn.addEventListener("click", onOk);
-    cancelBtn.addEventListener("click", onCancel);
-    bd.addEventListener("click", onBackdropClick);
-    document.addEventListener("keydown", onKey, true);
+    try {
+      titleEl.textContent = title;
+      msgEl.textContent = message;
+      okBtn.textContent = okText;
+      cancelBtn.textContent = cancelText;
+      okBtn.classList.toggle("btn-danger-solid", Boolean(danger));
+      okBtn.classList.toggle("btn-primary", !danger);
+      cancelBtn.style.display = mode === "alert" ? "none" : "";
 
-    bd.classList.add("open");
-    SFX.open();
-    if (mode === "prompt") {
-      setTimeout(() => {
-        inpEl.focus();
-        try { inpEl.select(); } catch {}
-      }, 40);
+      if (mode === "prompt") {
+        inpEl.style.display = "block";
+        inpEl.value = String(defaultValue ?? "");
+        inpEl.placeholder = placeholder || "";
+        inpEl.setAttribute("inputmode", inputMode || "text");
+      } else {
+        inpEl.style.display = "none";
+        inpEl.value = "";
+      }
+
+      _appDialogActiveClose = onCancel;
+      okBtn.addEventListener("pointerdown", onBtnPointerDown);
+      cancelBtn.addEventListener("pointerdown", onBtnPointerDown);
+      okBtn.addEventListener("click", onOk);
+      cancelBtn.addEventListener("click", onCancel);
+      bd.addEventListener("click", onBackdropClick);
+      document.addEventListener("keydown", onKey, true);
+
+      bd.classList.add("open");
+      try { SFX.open(); } catch {}
+      if (mode === "prompt") {
+        setTimeout(() => {
+          try {
+            inpEl.focus();
+            inpEl.select();
+          } catch {}
+        }, 40);
+      }
+    } catch {
+      finish(mode === "prompt" ? null : mode === "alert");
     }
   });
 }
@@ -682,14 +705,26 @@ async function checkModalDiscardConfirmed() {
   }
   return true;
 }
+let _modalCloseConfirming = false;
 async function requestCloseModal(e) {
   if (e && typeof e.preventDefault === "function") {
     e.preventDefault();
     e.stopPropagation();
   }
-  if (!modalBackdrop.classList.contains("open") || modalBackdrop.classList.contains("closing")) return;
-  if (!(await checkModalDiscardConfirmed())) return;
-  closeModal();
+  if (!modalBackdrop || !modalBackdrop.classList.contains("open") || modalBackdrop.classList.contains("closing")) return;
+  if (_modalCloseConfirming) return;
+  _modalCloseConfirming = true;
+  try {
+    const ae = document.activeElement;
+    if (ae && modalBackdrop.contains(ae) && typeof ae.blur === "function") {
+      try { ae.blur(); } catch {}
+    }
+    const ok = await checkModalDiscardConfirmed();
+    if (!ok) return;
+    closeModal();
+  } finally {
+    _modalCloseConfirming = false;
+  }
 }
 modalBodyEl.addEventListener("input", (e) => {
   if (e.target && e.target.classList && e.target.classList.contains("cov-strip-search")) return;
@@ -767,7 +802,7 @@ function _popModalHistoryIfNeeded() {
   if (typeof history !== "undefined" && history.state && history.state.__tusachModal) {
     _modalPopIgnore = true;
     try { history.back(); } catch { _modalPopIgnore = false; }
-    setTimeout(() => { _modalPopIgnore = false; }, 160);
+    setTimeout(() => { _modalPopIgnore = false; }, 400);
   }
 }
 window.addEventListener("popstate", () => {
@@ -812,6 +847,7 @@ function openModal(title, html, onMount, onClose = null) {
     try { currentModalCleanup(); } catch {}
     currentModalCleanup = null;
   }
+  _modalCloseConfirming = false;
   modalDirty = false;
   modalDirtyGuardFn = null;
   const wasAlreadyOpen = modalBackdrop.classList.contains("open") && !modalBackdrop.classList.contains("closing");
@@ -853,11 +889,19 @@ function openModal(title, html, onMount, onClose = null) {
 }
 function closeModal(opts = null) {
   modalOpenSeq++;
+  _modalCloseConfirming = false;
   modalDirty = false;
   modalDirtyGuardFn = null;
   lastModalCloseAt = performance.now();
+  const ae = document.activeElement;
+  if (ae && modalBackdrop && modalBackdrop.contains(ae) && typeof ae.blur === "function") {
+    try { ae.blur(); } catch {}
+  }
+  document.body.classList.remove("kb-open");
   if (!(opts && opts.fromPopstate)) _popModalHistoryIfNeeded();
-  if (!(opts && opts.silent) && modalBackdrop.classList.contains("open") && !modalBackdrop.classList.contains("closing")) SFX.close();
+  if (!(opts && opts.silent) && modalBackdrop.classList.contains("open") && !modalBackdrop.classList.contains("closing")) {
+    try { SFX.close(); } catch {}
+  }
   if (typeof currentModalCleanup === "function") {
     try { currentModalCleanup(); } catch {}
     currentModalCleanup = null;
@@ -878,11 +922,11 @@ function closeModal(opts = null) {
     }, 260);
   };
   const resumeVisibleCats = () => {
-    if (typeof ensureCatLoop === "function") ensureCatLoop();
-    if (typeof ensureBudgetCatLoop === "function") ensureBudgetCatLoop();
-    if (typeof ensureHunterCatLoop === "function") ensureHunterCatLoop();
-    if (typeof resumeCabinetOrbitIfVisible === "function") resumeCabinetOrbitIfVisible();
-    if (typeof resumeSearchMagnifierCat === "function") resumeSearchMagnifierCat();
+    try { if (typeof ensureCatLoop === "function") ensureCatLoop(); } catch {}
+    try { if (typeof ensureBudgetCatLoop === "function") ensureBudgetCatLoop(); } catch {}
+    try { if (typeof ensureHunterCatLoop === "function") ensureHunterCatLoop(); } catch {}
+    try { if (typeof resumeCabinetOrbitIfVisible === "function") resumeCabinetOrbitIfVisible(); } catch {}
+    try { if (typeof resumeSearchMagnifierCat === "function") resumeSearchMagnifierCat(); } catch {}
   };
   if (!isRichFx()) {
     modalBackdrop.classList.remove("open", "closing");
@@ -901,7 +945,29 @@ function closeModal(opts = null) {
     resumeVisibleCats();
   }, 200);
 }
-document.getElementById("modalCloseBtn").addEventListener("click", requestCloseModal);
+const modalCloseBtnEl = document.getElementById("modalCloseBtn");
+if (modalCloseBtnEl) {
+  let _closeBtnDownAt = 0;
+  let _closeBtnHandledAt = 0;
+  // Chặn iOS Safari đóng bàn phím làm tụt modal khiến mất sự kiện click khi chạm nút Đóng
+  modalCloseBtnEl.addEventListener("pointerdown", (e) => {
+    _closeBtnDownAt = performance.now();
+    if (e && typeof e.preventDefault === "function") e.preventDefault();
+  });
+  modalCloseBtnEl.addEventListener("pointerup", (e) => {
+    if (performance.now() - _closeBtnDownAt > 1200) return;
+    _closeBtnHandledAt = performance.now();
+    requestCloseModal(e);
+  });
+  modalCloseBtnEl.addEventListener("click", (e) => {
+    if (performance.now() - _closeBtnHandledAt < 450) {
+      e.preventDefault();
+      e.stopPropagation();
+      return;
+    }
+    requestCloseModal(e);
+  });
+}
 document.addEventListener("keydown", (e) => {
   if (e.key !== "Escape") return;
   const dlgBd = document.getElementById("appDialogBackdrop");
@@ -1097,10 +1163,9 @@ const modalSheetEl = modalBackdrop.querySelector(".modal");
 if (modalSheetEl) {
   modalSheetEl.addEventListener("pointerdown", (e) => {
     modalBackdropDownOnSelf = false;
-    e.stopPropagation();
-  });
-  modalSheetEl.addEventListener("click", (e) => {
-    e.stopPropagation();
+    // Giữ nút Huỷ / Đóng không bị mất click khi bàn phím iOS thu gọn
+    const cancelHit = e.target && e.target.closest ? e.target.closest("#modalCloseBtn, #cancelPinBtn, #qiCancel") : null;
+    if (cancelHit) e.preventDefault();
   });
 }
 modalBackdrop.addEventListener("pointerdown", (e) => {
