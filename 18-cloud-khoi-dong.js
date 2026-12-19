@@ -1269,7 +1269,7 @@ document.getElementById("bookGroupSwitch").addEventListener("click", (e) => {
   filters.bookGroup = grp;
   btns.forEach((b) => b.classList.toggle("active", b === btn));
   clearTimeout(_groupRenderRaf);
-  scheduleAfterNoriMove(() => renderBooks(), 2200);
+  scheduleAfterNoriMove(() => renderBooks({ skipAnim: true }), 2200);
 });
 document.getElementById("bookSortSel").addEventListener("change", (e) => {
   filters.bookSort = e.target.value;
