@@ -1728,4 +1728,26 @@ const SFX = {
     markSfx();
     playChiikawaCharSound("momonga", mood);
   },
+
+  // Tiếng cộp con dấu gỗ nện giấy (đóng dấu ĐÃ SĂN trên Bảng Ghim)
+  stamp() {
+    if (!isSoundOn()) return;
+    markSfx();
+    playModalResonance({
+      delay: 0,
+      f1: 195,
+      f2: 72,
+      bodyDur: 0.056,
+      gain: 0.20,
+      wave: "sine",
+      noiseDur: 0.026,
+      decayPow: 2.2,
+      seed: 0x53544d50,
+      modes: [
+        { freq: 620, q: 2.6, amp: 0.95 },
+        { freq: 1480, q: 3.4, amp: 0.56 },
+      ],
+    });
+    playPaperBrush(980, 0.044, 0.056, 0.008, 0x53544d51);
+  },
 };

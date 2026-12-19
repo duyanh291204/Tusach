@@ -1277,4 +1277,131 @@ html[data-surface="manga"],
     border-radius: 5px;
   }
 }
+/* 14. BẢNG GHIM TRUY NÃ — PHONG CÁCH MANGA / BÓNG CỨNG PHÍM CƠ */
+[data-surface="manga"] .bb-board {
+  border-radius: 8px;
+  background-color: var(--mg-shelf-cav);
+  background-image: radial-gradient(var(--mg-dot) 1.35px, transparent 1.35px);
+  background-size: 9px 9px;
+  background-position: 0 0;
+  border: 2.5px solid var(--mg-ink);
+  box-shadow: 5px 5px 0 var(--mg-sh);
+}
 
+[data-surface="manga"] .bb-card {
+  border-radius: 5px;
+  padding: 13px 8px 8px;
+  background: var(--mg-bg);
+  border: 2px solid var(--mg-ink);
+  box-shadow:
+    2px 2px 0 var(--mg-paper-edge),
+    4.5px 4.5px 0 var(--mg-sh);
+}
+
+/* Chốt ghim kiểu băng dính phẳng viền mực Comic */
+[data-surface="manga"] .bb-pin {
+  top: -6px;
+  width: 30px;
+  height: 11px;
+  border-radius: 2px;
+  background: var(--mg-accent-bg);
+  border: 1.5px solid var(--mg-ink);
+  box-shadow: 2px 2px 0 var(--mg-sh);
+}
+
+[data-surface="manga"] .bb-pin::after {
+  display: none;
+}
+
+[data-surface="manga"] .bb-media {
+  border-radius: 3px;
+  border: 2px solid var(--mg-ink);
+}
+
+[data-surface="manga"] .bb-count-badge {
+  border-radius: 3px;
+  background: var(--mg-bg);
+  color: var(--ink);
+  border: 1.5px solid var(--mg-ink);
+  box-shadow: 1.5px 1.5px 0 var(--mg-sh);
+  font-weight: 800;
+}
+
+[data-surface="manga"] .bb-countdown {
+  top: 7px;
+  right: -5px;
+  border-radius: 3px;
+  background: var(--mg-stamp-bg);
+  color: var(--mg-stamp-ink);
+  border: 1.5px solid var(--mg-ink);
+  box-shadow: 2px 2px 0 var(--mg-sh);
+  transform: rotate(-4deg);
+}
+
+[data-surface="manga"] .bb-countdown.is-today {
+  animation: bbMangaTodayPulse 2.1s ease-in-out infinite;
+}
+
+body.fx-lite [data-surface="manga"] .bb-countdown.is-today {
+  animation: none;
+}
+
+@keyframes bbMangaTodayPulse {
+  0%, 100% { transform: rotate(-4deg) scale(1); }
+  50% { transform: rotate(-4deg) scale(1.06); }
+}
+
+[data-surface="manga"] .bb-countdown.is-past {
+  background: var(--mg-sub);
+  color: var(--muted);
+  border-color: var(--mg-ink);
+}
+
+[data-surface="manga"] .bb-title {
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+[data-surface="manga"] .bb-bounty {
+  margin-top: 5px;
+  padding: 5px 6px 4px;
+  border-top: 1.5px dashed var(--mg-ink);
+  border-radius: 3px;
+  background: var(--mg-sub);
+}
+
+[data-surface="manga"] .bb-bounty-lbl {
+  font-weight: 800;
+  color: var(--ink);
+}
+
+[data-surface="manga"] .bb-bounty-val {
+  font-weight: 800;
+  color: var(--mg-accent-bg);
+}
+
+/* Ấn lún phím cơ chuẩn Manga */
+[data-surface="manga"] .bb-card:active,
+[data-surface="manga"] .bb-card.is-pressed {
+  transform: rotate(0deg) translate(3px, 3px) !important;
+  box-shadow: 1px 1px 0 var(--mg-sh) !important;
+}
+
+[data-surface="manga"] .bb-stamp {
+  border: 2.5px solid var(--mg-ink);
+  outline: 2px solid var(--mg-stamp-bg);
+  outline-offset: -4.5px;
+  border-radius: 3px;
+  background: var(--mg-stamp-bg);
+  color: var(--mg-stamp-ink);
+  box-shadow: 3px 3px 0 var(--mg-sh);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  [data-surface="manga"] .bb-card:hover {
+    transform: rotate(0deg) translate(-1.5px, -2px);
+    box-shadow:
+      2.5px 2.5px 0 var(--mg-paper-edge),
+      6px 6px 0 var(--mg-sh);
+  }
+}

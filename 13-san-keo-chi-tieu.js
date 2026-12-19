@@ -133,6 +133,147 @@ function countdownText(dateStr) {
   return `${dateStr} (đã qua ${Math.abs(diff)} ngày)`;
 }
 
+function getBountyCountdownBadge(dateStr) {
+  if (!dateStr) return null;
+  const target = new Date(dateStr + "T00:00:00");
+  if (isNaN(target.getTime())) return null;
+  const now = new Date();
+  now.setHours(0, 0, 0, 0);
+  const diff = Math.round((target - now) / 86400000);
+  if (diff === 0) return { text: "HÔM NAY", cls: "is-today" };
+  if (diff > 0 && diff <= 7) return { text: `CÒN ${diff} NGÀY`, cls: "is-soon" };
+  if (diff > 7) return { text: `CÒN ${diff}N`, cls: "is-upcoming" };
+  return { text: `QUA ${Math.abs(diff)}N`, cls: "is-past" };
+}
+
+function getBountyCardSubLine(grp) {
+  const allVols = [];
+  (grp.items || []).forEach((it) => {
+    const tv = getPinTargetVols(it);
+    if (tv.length) allVols.push(...tv);
+  });
+  const pub = grp.publisher || "Khác";
+  const volText = allVols.length ? formatTargetVolList(allVols) : "";
+  if (volText) return `${pub} · T.${volText}`;
+  if (grp.items && grp.items.length === 1 && grp.items[0].type) {
+    return `${pub} · ${typeLabel(grp.items[0].type)}`;
+  }
+  return pub;
+}
+
+function findBountyCardByGroupKey(groupKey) {
+  const container = document.getElementById("newsContainer");
+  if (!container || !groupKey) return null;
+  const cards = container.querySelectorAll(".bb-card[data-bb-group]");
+  for (let i = 0; i < cards.length; i++) {
+    if (cards[i].dataset.bbGroup === groupKey) return cards[i];
+  }
+  return null;
+}
+
+function playBountyCapturedFx(cardEl, opts = {}) {
+  const targetTab = opts.targetTab === "merch" ? "merch" : "books";
+  const flyAway = Boolean(opts.flyAway);
+  const onDone = typeof opts.onDone === "function" ? opts.onDone : () => {};
+
+  if (!cardEl || !cardEl.isConnected) {
+    onDone();
+    return;
+  }
+
+  try {
+    cardEl.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  } catch {}
+
+  cardEl.classList.remove("is-stamping");
+  void cardEl.offsetWidth;
+  cardEl.classList.add("is-stamping");
+
+  if (typeof SFX !== "undefined" && typeof SFX.stamp === "function") {
+    SFX.stamp();
+  }
+
+  const richFx = typeof isRichFx === "function" ? isRichFx() : true;
+  if (!richFx || !flyAway) {
+    setTimeout(() => {
+      if (cardEl && cardEl.isConnected) cardEl.classList.remove("is-stamping");
+      onDone();
+    }, 560);
+    return;
+  }
+
+  setTimeout(() => {
+    if (!cardEl || !cardEl.isConnected) {
+      onDone();
+      return;
+    }
+    const rect = cardEl.getBoundingClientRect();
+    const targetBtn = document.querySelector(`.tab-btn[data-tab="${targetTab}"]`);
+    if (!targetBtn || rect.width < 10 || rect.height < 10) {
+      onDone();
+      return;
+    }
+
+    const tRect = targetBtn.getBoundingClientRect();
+    const dx = tRect.left + tRect.width * 0.5 - (rect.left + rect.width * 0.5);
+    const dy = tRect.top + tRect.height * 0.5 - (rect.top + rect.height * 0.5);
+
+    const clone = cardEl.cloneNode(true);
+    clone.classList.remove("bb-card-in", "fx-card-in", "is-stamping", "is-pressed");
+    clone.classList.add("bb-fly-clone");
+    clone.style.left = rect.left + "px";
+    clone.style.top = rect.top + "px";
+    clone.style.width = rect.width + "px";
+    clone.style.height = rect.height + "px";
+    document.body.appendChild(clone);
+
+    cardEl.style.opacity = "0";
+    cardEl.style.pointerEvents = "none";
+
+    const finishFly = () => {
+      if (clone.parentNode) clone.parentNode.removeChild(clone);
+      targetBtn.classList.remove("bb-tab-catch");
+      void targetBtn.offsetWidth;
+      targetBtn.classList.add("bb-tab-catch");
+      setTimeout(() => targetBtn.classList.remove("bb-tab-catch"), 420);
+      onDone();
+    };
+
+    if (typeof clone.animate === "function") {
+      const anim = clone.animate(
+        [
+          { transform: "translate3d(0px, 0px, 0) scale(1) rotate(0deg)", opacity: 1 },
+          {
+            transform: `translate3d(${(dx * 0.36).toFixed(1)}px, ${(dy * 0.22 - 34).toFixed(1)}px, 0) scale(0.74) rotate(-8deg)`,
+            opacity: 0.96,
+            offset: 0.38,
+          },
+          {
+            transform: `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0) scale(0.14) rotate(14deg)`,
+            opacity: 0.14,
+          },
+        ],
+        { duration: 460, easing: "cubic-bezier(0.32, 0.08, 0.24, 1)", fill: "forwards" }
+      );
+      let doneCalled = false;
+      const safeFinish = () => {
+        if (doneCalled) return;
+        doneCalled = true;
+        finishFly();
+      };
+      anim.onfinish = safeFinish;
+      setTimeout(safeFinish, 520);
+    } else {
+      clone.style.transition = "transform 0.44s cubic-bezier(0.32, 0.08, 0.24, 1), opacity 0.44s ease";
+      requestAnimationFrame(() => {
+        clone.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0) scale(0.14) rotate(14deg)`;
+        clone.style.opacity = "0.14";
+      });
+      setTimeout(finishFly, 470);
+    }
+  }, 460);
+}
+
 function collectAllMissingGaps() {
   const gaps = [];
   (state.series || []).forEach((s) => {
@@ -492,6 +633,12 @@ function ensureNewsContainerDelegation(container) {
     if (toggleHead) {
       e.preventDefault();
       toggleHead.click();
+      return;
+    }
+    const openGrid = (e.target && e.target.closest ? e.target.closest("[data-open-wish-group]") : null);
+    if (openGrid) {
+      e.preventDefault();
+      openGrid.click();
     }
   });
 
@@ -623,7 +770,7 @@ function renderNews() {
 
   const q = normVN(filters.wishlistSearch || "");
   const scope = filters.newsScope || "all";
-  const newsView = state.newsView === "grid" ? "grid" : "list";
+  const newsView = state.newsView === "list" ? "list" : "grid";
   const allGaps = collectAllMissingGaps();
   const totalMissingVols = allGaps.reduce((a, g) => a + g.missing.length, 0);
   const allWishlist = state.pinned;
@@ -724,6 +871,9 @@ function renderNews() {
     grpSummary.textContent = `${wishGroups.length} bộ · ${filteredWish.length} kèo`;
   }
   document.querySelectorAll("#newsViewSeg button[data-nmode]").forEach((b) => {
+    if (b.dataset.nmode === "grid" && b.textContent.trim() !== "Bảng ghim") {
+      b.textContent = "Bảng ghim";
+    }
     b.classList.toggle("active", b.dataset.nmode === newsView);
   });
 
@@ -773,36 +923,43 @@ function renderNews() {
       if (newsView === "grid") {
         htmlParts.push(`
           <div>
-            <div class="panel-title" style="margin-bottom:8px;">Wishlist & Kèo đang săn (${wishGroups.length} bộ · ${filteredWish.length} kèo)</div>
-            <div class="book-grid wish-grid">
-              ${wishGroups
-                .map((g, idx) => {
-                  const coverSrc = typeof resolveImgThumb === "function" ? resolveImgThumb(g.coverRef) : resolveImg(g.coverRef);
-                  const coverHtml = coverSrc
-                    ? `<img src="${esc(coverSrc)}" alt="${esc(g.title)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" />`
-                    : `<div class="typo-cover" style="border-left-color:${pubColorVar(g.publisher)}">
-                         <div class="typo-pub mono">${esc(g.publisher || "Khác")}</div>
-                         <div class="typo-title">${esc(g.title)}</div>
-                         <div class="typo-cat mono">${g.items.length} kèo săn</div>
-                       </div>`;
-                  const estText = g.totalEst > 0 ? fmtMoney(g.totalEst) : "Chưa đặt";
-                  return `
-                    <article class="book-card wish-grid-card fx-card-in" style="--stagger:${Math.min(idx, 18)}" data-open-wish-group="${esc(g.key)}">
-                      <div class="book-cover wish-grid-cover">
-                        ${coverHtml}
-                        <span class="wish-grid-count-badge mono">${g.items.length} kèo</span>
-                        <span class="cover-badge mono">${g.totalEst > 0 ? fmtMoney(g.totalEst) : esc(g.publisher || "Khác")}</span>
-                      </div>
-                      <div class="book-info">
-                        <div class="book-name">${esc(g.title)}</div>
-                        <div class="book-meta">
-                          <span>${esc(g.publisher || "Khác")}</span>
-                          <span class="mono">${estText}</span>
+            <div class="panel-title" style="margin-bottom:8px;">Bảng truy nã & Kèo đang săn (${wishGroups.length} bộ · ${filteredWish.length} kèo)</div>
+            <div class="bb-board">
+              <div class="bb-grid">
+                ${wishGroups
+                  .map((g, idx) => {
+                    const coverSrc = typeof resolveImgThumb === "function" ? resolveImgThumb(g.coverRef) : resolveImg(g.coverRef);
+                    const coverHtml = coverSrc
+                      ? `<img src="${esc(coverSrc)}" alt="${esc(g.title)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" />`
+                      : `<div class="typo-cover" style="border-left-color:${pubColorVar(g.publisher)}">
+                           <div class="typo-pub mono">${esc(g.publisher || "Khác")}</div>
+                           <div class="typo-title">${esc(g.title)}</div>
+                           <div class="typo-cat mono">${g.items.length} kèo săn</div>
+                         </div>`;
+                    const estText = g.totalEst > 0 ? fmtMoney(g.totalEst) : "Chưa đặt";
+                    const cdBadge = getBountyCountdownBadge(g.earliestDate);
+                    const subLine = getBountyCardSubLine(g);
+                    return `
+                      <article class="bb-card bb-card-in" style="--stagger:${Math.min(idx, 18)}" role="button" tabindex="0" data-open-wish-group="${esc(g.key)}" data-bb-group="${esc(g.key)}">
+                        <span class="bb-pin" aria-hidden="true"></span>
+                        ${cdBadge ? `<span class="bb-countdown mono ${cdBadge.cls}">${esc(cdBadge.text)}</span>` : ""}
+                        <div class="bb-media">
+                          ${coverHtml}
+                          ${g.items.length > 1 ? `<span class="bb-count-badge mono">${g.items.length} kèo</span>` : ""}
                         </div>
-                      </div>
-                    </article>`;
-                })
-                .join("")}
+                        <div class="bb-body">
+                          <div class="bb-title">${esc(g.title)}</div>
+                          <div class="bb-sub">${esc(subLine)}</div>
+                          <div class="bb-bounty">
+                            <span class="bb-bounty-lbl">DỰ CHI</span>
+                            <span class="bb-bounty-val mono">${estText}</span>
+                          </div>
+                        </div>
+                        <div class="bb-stamp" aria-hidden="true"><span>ĐÃ SĂN</span></div>
+                      </article>`;
+                  })
+                  .join("")}
+              </div>
             </div>
           </div>`);
       } else {
@@ -1888,6 +2045,8 @@ async function openQuickImportFromNews(item) {
         const priceMode = String(fd.get("priceMode") || "total");
         const removeFromWishlist = Boolean(fd.get("removeFromWishlist"));
 
+        const capturedGroupKey = resolveWishlistGroupInfo(item).key;
+        const capturedCardEl = findBountyCardByGroupKey(capturedGroupKey);
         pushUndo(`nhập kho nhanh "${name}"`);
 
         let toastMsg = "";
@@ -2024,9 +2183,37 @@ async function openQuickImportFromNews(item) {
 
         saveState();
         closeModal({ silent: true });
-        safeRefreshDealViews(true);
-        SFX.success();
-        showToast(toastMsg);
+
+        if (capturedCardEl && capturedCardEl.isConnected) {
+          if (typeof renderBooks === "function") {
+            try { renderBooks(); } catch (err) { console.warn("renderBooks error:", err); }
+          }
+          if (typeof renderMerch === "function") {
+            try { renderMerch(); } catch (err) { console.warn("renderMerch error:", err); }
+          }
+          if (typeof renderSpending === "function") {
+            try { renderSpending(); } catch (err) { console.warn("renderSpending error:", err); }
+          }
+          const postGroups = buildWishlistGroups(state.pinned || []);
+          const stillHasGroup = postGroups.some(
+            (g) => g.key === capturedGroupKey || (item.linkedSeriesId && g.seriesId === item.linkedSeriesId)
+          );
+          setTimeout(() => {
+            playBountyCapturedFx(capturedCardEl, {
+              targetTab: isBookTarget ? "books" : "merch",
+              flyAway: !stillHasGroup,
+              onDone: () => {
+                try { renderNews(); } catch (err) { console.warn("renderNews error:", err); }
+                SFX.success();
+                showToast(toastMsg);
+              },
+            });
+          }, 110);
+        } else {
+          safeRefreshDealViews(true);
+          SFX.success();
+          showToast(toastMsg);
+        }
       } finally {
         isSubmitting = false;
       }
