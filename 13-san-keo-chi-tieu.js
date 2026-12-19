@@ -146,6 +146,31 @@ function getBountyCountdownBadge(dateStr) {
   return { text: `QUA ${Math.abs(diff)}N`, cls: "is-past" };
 }
 
+const _NEWS_VIEW_LS_KEY = "tusach_news_view_mode";
+let _bountyNewsView = null;
+
+function getEffectiveNewsView() {
+  if (_bountyNewsView === "board" || _bountyNewsView === "grid" || _bountyNewsView === "list") {
+    return _bountyNewsView;
+  }
+  try {
+    const saved = localStorage.getItem(_NEWS_VIEW_LS_KEY);
+    if (saved === "board" || saved === "grid" || saved === "list") {
+      _bountyNewsView = saved;
+      return _bountyNewsView;
+    }
+  } catch {}
+  _bountyNewsView = state.newsView === "list" ? "list" : state.newsView === "grid" ? "grid" : "board";
+  return _bountyNewsView;
+}
+
+function setEffectiveNewsView(mode) {
+  const next = mode === "list" ? "list" : mode === "grid" ? "grid" : "board";
+  _bountyNewsView = next;
+  try { localStorage.setItem(_NEWS_VIEW_LS_KEY, next); } catch {}
+  state.newsView = next;
+}
+
 function ensureNewsBoardModeButton() {
   const seg = document.getElementById("newsViewSeg");
   if (!seg) return;
@@ -153,20 +178,33 @@ function ensureNewsBoardModeButton() {
   if (gridBtn && gridBtn.textContent.trim() !== "Lưới") {
     gridBtn.textContent = "Lưới";
   }
-  let boardBtn = seg.querySelector('button[data-nmode="board"]');
+  seg.querySelectorAll('button[data-nmode="board"]').forEach((el) => el.remove());
+
+  let boardBtn = seg.querySelector('button[data-bb-mode="board"]');
   if (!boardBtn) {
     boardBtn = document.createElement("button");
     boardBtn.type = "button";
-    boardBtn.dataset.nmode = "board";
+    boardBtn.dataset.bbMode = "board";
     boardBtn.textContent = "Bảng ghim";
-    boardBtn.addEventListener("click", () => {
-      if (state.newsView === "board") return;
-      state.newsView = "board";
-      saveState();
+    seg.appendChild(boardBtn);
+  }
+
+  if (seg.dataset.bbSegCapture !== "1") {
+    seg.dataset.bbSegCapture = "1";
+    seg.addEventListener("click", (e) => {
+      const btn = e.target && e.target.closest ? e.target.closest("button") : null;
+      if (!btn || !seg.contains(btn)) return;
+      const mode = btn.dataset.bbMode || btn.dataset.nmode || "";
+      if (mode !== "list" && mode !== "grid" && mode !== "board") return;
+      e.preventDefault();
+      e.stopPropagation();
+      e.stopImmediatePropagation();
+      if (getEffectiveNewsView() === mode) return;
+      setEffectiveNewsView(mode);
+      if (typeof saveState === "function") saveState();
       renderNews();
       if (typeof SFX !== "undefined" && typeof SFX.filter === "function") SFX.filter();
-    });
-    seg.appendChild(boardBtn);
+    }, true);
   }
 }
 
@@ -794,7 +832,7 @@ function renderNews() {
 
   const q = normVN(filters.wishlistSearch || "");
   const scope = filters.newsScope || "all";
-  const newsView = state.newsView === "list" ? "list" : state.newsView === "grid" ? "grid" : "board";
+  const newsView = getEffectiveNewsView();
   const allGaps = collectAllMissingGaps();
   const totalMissingVols = allGaps.reduce((a, g) => a + g.missing.length, 0);
   const allWishlist = state.pinned;
@@ -895,8 +933,9 @@ function renderNews() {
     grpSummary.textContent = `${wishGroups.length} bộ · ${filteredWish.length} kèo`;
   }
   ensureNewsBoardModeButton();
-  document.querySelectorAll("#newsViewSeg button[data-nmode]").forEach((b) => {
-    b.classList.toggle("active", b.dataset.nmode === newsView);
+  document.querySelectorAll("#newsViewSeg button").forEach((b) => {
+    const mode = b.dataset.nmode || b.dataset.bbMode || "";
+    b.classList.toggle("active", mode === newsView);
   });
 
   const htmlParts = [];
