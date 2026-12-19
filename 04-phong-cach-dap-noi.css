@@ -1215,41 +1215,77 @@ html[data-surface="emboss"],
       inset -1px -1px 3px var(--em-hi);
   }
 }
-/* 14. BẢNG GHIM TRUY NÃ — PHONG CÁCH GIẤY DẬP NỔI (LETTERPRESS & BLIND EMBOSS) */
+
+/* 14. BẢNG GHIM TRUY NÃ — PHONG CÁCH GIẤY DẬP NỔI (4 THẺ/DÒNG + DARK/MIDNIGHT RÕ NÉT) */
 [data-surface="emboss"] .bb-board {
-  border-radius: 14px;
+  border-radius: 13px;
   background-color: var(--em-well);
   background-image:
     radial-gradient(var(--em-grain-a) 1.1px, transparent 1.1px),
     repeating-linear-gradient(0deg, var(--em-grain-a) 0px, var(--em-grain-a) 1px, transparent 1px, transparent 6px);
-  background-size: 12px 12px, auto;
+  background-size: 11px 11px, auto;
   border: 1px solid var(--em-groove-dark);
   box-shadow:
-    inset 3.5px 4.5px 11px var(--em-lo-deep),
-    inset -2.5px -2.5px 7px var(--em-hi),
+    inset 3px 4px 10px var(--em-lo-deep),
+    inset -2px -2px 6px var(--em-hi),
     0 1px 0 var(--em-groove-light);
 }
 
+[data-theme="dark"][data-surface="emboss"] .bb-board {
+  background-color: #0E0D0C;
+  border-color: rgba(255, 240, 212, 0.16);
+}
+
+[data-theme="midnight"][data-surface="emboss"] .bb-board {
+  background-color: #080E18;
+  border-color: rgba(196, 224, 255, 0.18);
+}
+
 [data-surface="emboss"] .bb-card {
-  border-radius: 11px;
-  padding: 16px 9px 10px;
+  border-radius: 9px;
+  padding: 10px 4.5px 6px;
   background: var(--em-card);
   border: 1px solid var(--em-border);
   box-shadow:
-    4px 5px 12px var(--em-lo),
-    -2.5px -2.5px 7px var(--em-hi),
+    3px 4px 9px var(--em-lo),
+    -2px -2px 5px var(--em-hi),
     inset 1px 1px 0 var(--em-hi);
+}
+
+[data-theme="dark"][data-surface="emboss"] .bb-card {
+  background: linear-gradient(155deg, #2B2824 0%, #201E1B 100%);
+  border-color: rgba(255, 242, 216, 0.22);
+  box-shadow:
+    3px 4px 10px rgba(0, 0, 0, 0.72),
+    -1.5px -1.5px 4px rgba(255, 246, 228, 0.09),
+    inset 1px 1px 0 rgba(255, 246, 228, 0.14);
+}
+
+[data-theme="midnight"][data-surface="emboss"] .bb-card {
+  background: linear-gradient(155deg, #20314D 0%, #162338 100%);
+  border-color: rgba(196, 224, 255, 0.24);
+  box-shadow:
+    3px 4px 10px rgba(2, 6, 14, 0.74),
+    -1.5px -1.5px 4px rgba(196, 224, 255, 0.10),
+    inset 1px 1px 0 rgba(210, 232, 255, 0.16);
+}
+
+@media (min-width: 640px) {
+  [data-surface="emboss"] .bb-card {
+    border-radius: 11px;
+    padding: 13px 7px 8px;
+  }
 }
 
 /* Viền ép khuôn chìm mảnh đồng bộ thẻ KPI của Dập nổi */
 [data-surface="emboss"] .bb-card::before {
   content: "";
   position: absolute;
-  inset: 4px;
-  border-radius: 7.5px;
+  inset: 2.5px;
+  border-radius: 6.5px;
   border: 1px solid var(--em-groove-dark);
   box-shadow: inset 1px 1px 0 var(--em-groove-light);
-  opacity: 0.42;
+  opacity: 0.36;
   pointer-events: none;
   z-index: 0;
 }
@@ -1261,57 +1297,65 @@ html[data-surface="emboss"],
 }
 
 [data-surface="emboss"] .bb-pin {
-  top: 5px;
-  width: 12px;
-  height: 12px;
+  top: 2.5px;
+  width: 8px;
+  height: 8px;
   background: var(--em-cta-bg);
   border: 1px solid var(--em-cta-border);
   box-shadow:
-    1.5px 2px 4px var(--em-lo-deep),
-    -1px -1px 2px var(--em-hi),
-    0 0 0 2px var(--em-well);
+    1px 1.5px 3px var(--em-lo-deep),
+    -0.5px -0.5px 1.5px var(--em-hi),
+    0 0 0 1.5px var(--em-well);
 }
 
 [data-surface="emboss"] .bb-pin::after {
-  background: rgba(255, 253, 248, 0.56);
+  background: rgba(255, 253, 248, 0.60);
 }
 
-/* Khung passe-partout 4px ôm ảnh bìa đồng bộ chế độ Lưới Dập nổi */
+@media (min-width: 640px) {
+  [data-surface="emboss"] .bb-pin {
+    top: 4px;
+    width: 10px;
+    height: 10px;
+  }
+}
+
+/* Khung passe-partout gọn ôm ảnh bìa đồng bộ chế độ Lưới Dập nổi */
 [data-surface="emboss"] .bb-media {
-  padding: 4px;
-  border-radius: 9px;
+  padding: 2.5px;
+  border-radius: 6.5px;
   background: var(--em-card);
   border: 1px solid var(--em-border);
   box-shadow:
-    inset 1.5px 2px 4px var(--em-lo),
-    inset -1.5px -1.5px 3px var(--em-hi);
+    inset 1px 1.5px 3px var(--em-lo),
+    inset -1px -1px 2px var(--em-hi);
 }
 
 [data-surface="emboss"] .bb-media img,
 [data-surface="emboss"] .bb-media .typo-cover {
-  border-radius: 5px;
+  border-radius: 4px;
 }
 
 [data-surface="emboss"] .bb-count-badge {
-  top: 8px;
-  left: 8px;
-  border-radius: 6px;
+  top: 5px;
+  left: 5px;
+  border-radius: 4px;
   background: var(--em-frame-bg);
   color: var(--ink);
   border: 1px solid var(--em-border);
-  box-shadow: 1.5px 2px 4px rgba(0, 0, 0, 0.24), inset 1px 1px 0 var(--em-hi);
+  box-shadow: 1px 1.5px 3px rgba(0, 0, 0, 0.24), inset 1px 1px 0 var(--em-hi);
 }
 
 [data-surface="emboss"] .bb-countdown {
-  top: 11px;
-  right: -3px;
-  border-radius: 6px;
+  top: 6px;
+  right: -2px;
+  border-radius: 4.5px;
   background: var(--em-bar-over);
   color: #FFFBF2;
-  border: 1px solid rgba(90, 24, 18, 0.35);
+  border: 1px solid rgba(90, 24, 18, 0.38);
   box-shadow:
-    2px 2.5px 5px var(--em-lo-deep),
-    inset 0 1px 0 rgba(255, 255, 255, 0.26);
+    1.5px 2px 4px var(--em-lo-deep),
+    inset 0 1px 0 rgba(255, 255, 255, 0.28);
 }
 
 [data-surface="emboss"] .bb-countdown.is-past {
@@ -1325,8 +1369,8 @@ html[data-surface="emboss"],
 }
 
 [data-surface="emboss"] .bb-bounty {
-  margin-top: 5px;
-  padding: 6px 4px 2px;
+  margin-top: 3.5px;
+  padding: 3.5px 2px 1.5px;
   border-top: 1px solid var(--em-groove-dark);
   border-radius: 0;
   background: transparent;
@@ -1338,12 +1382,20 @@ html[data-surface="emboss"],
   text-shadow: var(--em-txt-emboss);
 }
 
+[data-theme="dark"][data-surface="emboss"] .bb-bounty-val {
+  color: #F4A97E;
+}
+
+[data-theme="midnight"][data-surface="emboss"] .bb-bounty-val {
+  color: #93CBFF;
+}
+
 [data-surface="emboss"] .bb-card:active,
 [data-surface="emboss"] .bb-card.is-pressed {
-  transform: rotate(0deg) scale(0.985) !important;
+  transform: rotate(0deg) scale(0.975) !important;
   box-shadow:
-    inset 2.5px 2.5px 6px var(--em-lo),
-    inset -2px -2px 5px var(--em-hi) !important;
+    inset 2px 2px 5px var(--em-lo),
+    inset -1.5px -1.5px 4px var(--em-hi) !important;
 }
 
 [data-surface="emboss"] .bb-stamp {
@@ -1351,15 +1403,15 @@ html[data-surface="emboss"],
   outline-color: var(--em-bar-over);
   color: var(--em-bar-over);
   background: var(--em-frame-bg);
-  box-shadow: 2px 3px 8px var(--em-lo-deep);
+  box-shadow: 2px 2.5px 7px var(--em-lo-deep);
 }
 
 @media (hover: hover) and (pointer: fine) {
   [data-surface="emboss"] .bb-card:hover {
     border-color: var(--em-accent-dot);
     box-shadow:
-      5px 7px 15px var(--em-lo-deep),
-      -3px -3px 8px var(--em-hi),
+      4px 6px 14px var(--em-lo-deep),
+      -2.5px -2.5px 7px var(--em-hi),
       inset 1px 1px 0 var(--em-hi);
   }
 }

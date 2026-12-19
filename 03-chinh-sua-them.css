@@ -1796,156 +1796,157 @@ body.kb-open .fab-wrap {
   flex-direction: column;
   gap: 9px;
 }
+
 /* =====================================================================
-   BOUNTY BOARD / BẢNG GHIM TRUY NÃ (KHUNG CHUNG + BAN ĐẦU + ANIMATION)
+   BOUNTY BOARD / BẢNG GHIM TRUY NÃ v2 (4 THẺ/DÒNG + DARK/MIDNIGHT RÕ NÉT)
    ===================================================================== */
 :root {
-  --bb-board-bg: #C79A63;
-  --bb-board-speck-a: rgba(94, 56, 22, 0.16);
+  --bb-board-bg: #C89B64;
+  --bb-board-speck-a: rgba(92, 54, 20, 0.16);
   --bb-board-speck-b: rgba(255, 244, 214, 0.22);
   --bb-board-frame: #84542C;
   --bb-board-frame-hi: rgba(255, 236, 200, 0.34);
   --bb-board-inner-sh: rgba(64, 34, 10, 0.32);
   --bb-card-bg: #FFFBF0;
-  --bb-card-border: rgba(164, 126, 74, 0.52);
+  --bb-card-border: rgba(154, 114, 62, 0.56);
   --bb-card-shadow:
-    0 3px 8px rgba(56, 32, 10, 0.22),
+    0 2.5px 6px rgba(56, 32, 10, 0.22),
     0 1px 2px rgba(56, 32, 10, 0.14);
   --bb-card-hover-shadow:
-    0 10px 20px rgba(56, 32, 10, 0.28),
+    0 8px 18px rgba(56, 32, 10, 0.28),
     0 2px 5px rgba(56, 32, 10, 0.16);
   --bb-pin-bg: radial-gradient(circle at 34% 30%, #F07366 0%, #BD3427 58%, #7C1B12 100%);
   --bb-pin-border: rgba(92, 20, 14, 0.65);
   --bb-pin-shadow:
-    0 2.5px 4px rgba(48, 22, 6, 0.42),
-    inset 0 1px 1.5px rgba(255, 224, 218, 0.65);
-  --bb-media-border: rgba(154, 118, 72, 0.38);
-  --bb-divider: rgba(156, 118, 68, 0.44);
-  --bb-bounty-bg: rgba(242, 225, 189, 0.46);
-  --bb-bounty-ink: #8E3F19;
+    0 2px 3.5px rgba(48, 22, 6, 0.42),
+    inset 0 1px 1px rgba(255, 224, 218, 0.65);
+  --bb-media-border: rgba(154, 118, 72, 0.40);
+  --bb-divider: rgba(156, 118, 68, 0.46);
+  --bb-bounty-bg: rgba(240, 221, 182, 0.52);
+  --bb-bounty-ink: #923F16;
+  --bb-title-ink: var(--ink);
+  --bb-sub-ink: var(--muted);
   --bb-stamp-col: #C62828;
-  --bb-stamp-bg: rgba(255, 246, 244, 0.88);
+  --bb-stamp-bg: rgba(255, 246, 244, 0.90);
 }
 
 [data-theme="dark"] {
-  --bb-board-bg: #261E18;
-  --bb-board-speck-a: rgba(0, 0, 0, 0.34);
-  --bb-board-speck-b: rgba(255, 226, 184, 0.06);
-  --bb-board-frame: #3D2F24;
-  --bb-board-frame-hi: rgba(255, 232, 198, 0.14);
-  --bb-board-inner-sh: rgba(0, 0, 0, 0.68);
-  --bb-card-bg: #211E1B;
-  --bb-card-border: rgba(255, 240, 210, 0.20);
+  --bb-board-bg: #15120F;
+  --bb-board-speck-a: rgba(0, 0, 0, 0.46);
+  --bb-board-speck-b: rgba(255, 232, 196, 0.085);
+  --bb-board-frame: #4E3D2F;
+  --bb-board-frame-hi: rgba(255, 236, 204, 0.22);
+  --bb-board-inner-sh: rgba(0, 0, 0, 0.78);
+  --bb-card-bg: #2A2622;
+  --bb-card-border: rgba(255, 240, 210, 0.34);
   --bb-card-shadow:
-    0 5px 12px rgba(0, 0, 0, 0.56),
-    0 1px 3px rgba(0, 0, 0, 0.40);
+    0 4px 10px rgba(0, 0, 0, 0.62),
+    0 1px 2px rgba(0, 0, 0, 0.44);
   --bb-card-hover-shadow:
-    0 12px 24px rgba(0, 0, 0, 0.68),
-    0 2px 6px rgba(0, 0, 0, 0.48);
-  --bb-pin-bg: radial-gradient(circle at 34% 30%, #F59D73 0%, #CF5C3A 58%, #822E1A 100%);
-  --bb-pin-border: rgba(255, 212, 192, 0.35);
+    0 10px 20px rgba(0, 0, 0, 0.74),
+    0 2px 6px rgba(0, 0, 0, 0.52);
+  --bb-pin-bg: radial-gradient(circle at 34% 30%, #FFAE82 0%, #DF6640 58%, #8F321A 100%);
+  --bb-pin-border: rgba(255, 226, 208, 0.50);
   --bb-pin-shadow:
-    0 3px 5px rgba(0, 0, 0, 0.68),
-    inset 0 1px 1.5px rgba(255, 238, 226, 0.55);
-  --bb-media-border: rgba(255, 240, 210, 0.16);
-  --bb-divider: rgba(255, 240, 210, 0.18);
-  --bb-bounty-bg: rgba(255, 240, 210, 0.06);
-  --bb-bounty-ink: #E8A67A;
-  --bb-stamp-col: #EA5D52;
-  --bb-stamp-bg: rgba(28, 18, 17, 0.90);
+    0 2.5px 4.5px rgba(0, 0, 0, 0.74),
+    inset 0 1px 1.5px rgba(255, 242, 232, 0.65);
+  --bb-media-border: rgba(255, 240, 210, 0.28);
+  --bb-divider: rgba(255, 240, 210, 0.28);
+  --bb-bounty-bg: rgba(255, 232, 194, 0.12);
+  --bb-bounty-ink: #FFBE8F;
+  --bb-title-ink: #FAF5EC;
+  --bb-sub-ink: #C9C0B4;
+  --bb-stamp-col: #FF6E62;
+  --bb-stamp-bg: rgba(26, 17, 16, 0.92);
 }
 
 [data-theme="midnight"] {
-  --bb-board-bg: #132033;
-  --bb-board-speck-a: rgba(4, 10, 22, 0.38);
-  --bb-board-speck-b: rgba(180, 216, 255, 0.065);
-  --bb-board-frame: #233754;
-  --bb-board-frame-hi: rgba(206, 232, 255, 0.16);
-  --bb-board-inner-sh: rgba(3, 8, 18, 0.72);
-  --bb-card-bg: #172438;
-  --bb-card-border: rgba(206, 230, 255, 0.22);
+  --bb-board-bg: #0A111D;
+  --bb-board-speck-a: rgba(2, 6, 14, 0.50);
+  --bb-board-speck-b: rgba(188, 222, 255, 0.09);
+  --bb-board-frame: #314C74;
+  --bb-board-frame-hi: rgba(214, 236, 255, 0.24);
+  --bb-board-inner-sh: rgba(2, 6, 14, 0.80);
+  --bb-card-bg: #1D2C44;
+  --bb-card-border: rgba(206, 230, 255, 0.36);
   --bb-card-shadow:
-    0 5px 13px rgba(3, 8, 18, 0.58),
-    0 1px 3px rgba(3, 8, 18, 0.42);
+    0 4px 11px rgba(2, 6, 14, 0.64),
+    0 1px 2px rgba(2, 6, 14, 0.46);
   --bb-card-hover-shadow:
-    0 12px 26px rgba(3, 8, 18, 0.72),
-    0 2px 6px rgba(3, 8, 18, 0.50);
-  --bb-pin-bg: radial-gradient(circle at 34% 30%, #9FD2FF 0%, #4E93DE 58%, #24528A 100%);
-  --bb-pin-border: rgba(220, 240, 255, 0.38);
+    0 10px 22px rgba(2, 6, 14, 0.76),
+    0 2px 6px rgba(2, 6, 14, 0.54);
+  --bb-pin-bg: radial-gradient(circle at 34% 30%, #BCE0FF 0%, #5CA4EE 58%, #285C99 100%);
+  --bb-pin-border: rgba(226, 242, 255, 0.54);
   --bb-pin-shadow:
-    0 3px 5px rgba(2, 6, 14, 0.70),
-    inset 0 1px 1.5px rgba(240, 248, 255, 0.65);
-  --bb-media-border: rgba(206, 230, 255, 0.18);
-  --bb-divider: rgba(206, 230, 255, 0.18);
-  --bb-bounty-bg: rgba(154, 206, 255, 0.07);
-  --bb-bounty-ink: #84C0FF;
-  --bb-stamp-col: #F06A64;
-  --bb-stamp-bg: rgba(15, 23, 36, 0.92);
+    0 2.5px 4.5px rgba(2, 6, 14, 0.76),
+    inset 0 1px 1.5px rgba(244, 250, 255, 0.72);
+  --bb-media-border: rgba(206, 230, 255, 0.28);
+  --bb-divider: rgba(206, 230, 255, 0.28);
+  --bb-bounty-bg: rgba(154, 206, 255, 0.13);
+  --bb-bounty-ink: #9ED2FF;
+  --bb-title-ink: #F2F7FF;
+  --bb-sub-ink: #BACDE4;
+  --bb-stamp-col: #FF7872;
+  --bb-stamp-bg: rgba(14, 22, 36, 0.92);
 }
 
 .bb-board {
   position: relative;
-  padding: 16px 12px 18px;
-  border-radius: 12px;
+  padding: 11px 6px 13px;
+  border-radius: 11px;
   background-color: var(--bb-board-bg);
   background-image:
     radial-gradient(var(--bb-board-speck-a) 1px, transparent 1px),
     radial-gradient(var(--bb-board-speck-b) 1px, transparent 1px);
-  background-size: 14px 14px, 19px 19px;
-  background-position: 0 0, 7px 9px;
-  border: 5px solid var(--bb-board-frame);
+  background-size: 13px 13px, 18px 18px;
+  background-position: 0 0, 6px 8px;
+  border: 3px solid var(--bb-board-frame);
   box-shadow:
-    inset 0 3px 10px var(--bb-board-inner-sh),
+    inset 0 3px 9px var(--bb-board-inner-sh),
     inset 0 1px 0 var(--bb-board-frame-hi),
-    0 3px 10px rgba(0, 0, 0, 0.12);
+    0 3px 9px rgba(0, 0, 0, 0.12);
   overflow: visible;
 }
 
 .bb-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 18px 13px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 11px 6px;
   align-items: start;
 }
 
 @media (min-width: 640px) {
   .bb-board {
-    padding: 20px 16px 22px;
+    padding: 16px 12px 18px;
+    border-width: 4px;
   }
-  .bb-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 20px 16px;
-  }
-}
-
-@media (min-width: 840px) {
-  .bb-grid {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 20px 17px;
-  }
-}
-
-@media (min-width: 1040px) {
   .bb-grid {
     grid-template-columns: repeat(5, minmax(0, 1fr));
-    gap: 22px 18px;
+    gap: 15px 10px;
+  }
+}
+
+@media (min-width: 900px) {
+  .bb-grid {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 16px 12px;
   }
 }
 
 .bb-card {
-  --bb-rot: -1.6deg;
+  --bb-rot: -1.3deg;
   position: relative;
   display: flex;
   flex-direction: column;
-  padding: 15px 8px 9px;
-  border-radius: 5px;
+  padding: 9px 4px 5px;
+  border-radius: 4px;
   background: var(--bb-card-bg);
   border: 1px solid var(--bb-card-border);
   box-shadow: var(--bb-card-shadow);
-  color: var(--ink);
+  color: var(--bb-title-ink);
   cursor: pointer;
   transform: rotate(var(--bb-rot));
-  transform-origin: 50% 10px;
+  transform-origin: 50% 6px;
   transition:
     transform 0.2s cubic-bezier(0.22, 1, 0.36, 1),
     box-shadow 0.2s ease,
@@ -1956,14 +1957,21 @@ body.kb-open .fab-wrap {
   outline: none;
 }
 
-.bb-card:nth-child(5n + 1) { --bb-rot: -1.8deg; }
-.bb-card:nth-child(5n + 2) { --bb-rot: 1.4deg; }
-.bb-card:nth-child(5n + 3) { --bb-rot: -0.9deg; }
-.bb-card:nth-child(5n + 4) { --bb-rot: 1.9deg; }
-.bb-card:nth-child(5n + 5) { --bb-rot: -1.3deg; }
+.bb-card:nth-child(5n + 1) { --bb-rot: -1.4deg; }
+.bb-card:nth-child(5n + 2) { --bb-rot: 1.1deg; }
+.bb-card:nth-child(5n + 3) { --bb-rot: -0.8deg; }
+.bb-card:nth-child(5n + 4) { --bb-rot: 1.5deg; }
+.bb-card:nth-child(5n + 5) { --bb-rot: -1.1deg; }
+
+@media (min-width: 640px) {
+  .bb-card {
+    padding: 12px 6px 7px;
+    border-radius: 5px;
+  }
+}
 
 .bb-card.bb-card-in {
-  animation: bbCardIn 0.26s cubic-bezier(0.22, 1, 0.36, 1) calc(var(--stagger, 0) * 26ms) backwards;
+  animation: bbCardIn 0.24s cubic-bezier(0.22, 1, 0.36, 1) calc(var(--stagger, 0) * 22ms) backwards;
 }
 
 body.fx-lite .bb-card.bb-card-in {
@@ -1973,7 +1981,7 @@ body.fx-lite .bb-card.bb-card-in {
 @keyframes bbCardIn {
   from {
     opacity: 0;
-    transform: translateY(10px) rotate(var(--bb-rot)) scale(0.96);
+    transform: translateY(8px) rotate(var(--bb-rot)) scale(0.96);
   }
   to {
     opacity: 1;
@@ -1983,21 +1991,21 @@ body.fx-lite .bb-card.bb-card-in {
 
 .bb-card:active,
 .bb-card.is-pressed {
-  transform: rotate(0deg) scale(0.97);
+  transform: rotate(0deg) scale(0.96);
 }
 
 .bb-card:focus-visible {
   box-shadow: var(--bb-card-hover-shadow), 0 0 0 2px var(--accent);
 }
 
-/* Đinh ghim tròn 3D ở đỉnh tờ lệnh */
+/* Đinh ghim tròn 3D gọn tỷ lệ thẻ 4 cột */
 .bb-pin {
   position: absolute;
-  top: 4px;
+  top: 2px;
   left: 50%;
   transform: translateX(-50%);
-  width: 12px;
-  height: 12px;
+  width: 8px;
+  height: 8px;
   border-radius: 50%;
   background: var(--bb-pin-bg);
   border: 1px solid var(--bb-pin-border);
@@ -2009,12 +2017,26 @@ body.fx-lite .bb-card.bb-card-in {
 .bb-pin::after {
   content: "";
   position: absolute;
-  top: 2px;
-  left: 2.5px;
-  width: 3.5px;
-  height: 3.5px;
+  top: 1px;
+  left: 1.5px;
+  width: 2.4px;
+  height: 2.4px;
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.72);
+  background: rgba(255, 255, 255, 0.78);
+}
+
+@media (min-width: 640px) {
+  .bb-pin {
+    top: 3px;
+    width: 10px;
+    height: 10px;
+  }
+  .bb-pin::after {
+    top: 1.5px;
+    left: 2px;
+    width: 3px;
+    height: 3px;
+  }
 }
 
 /* Ảnh bìa bên trong tờ lệnh */
@@ -2022,7 +2044,7 @@ body.fx-lite .bb-card.bb-card-in {
   position: relative;
   aspect-ratio: 2 / 3;
   width: 100%;
-  border-radius: 4px;
+  border-radius: 3px;
   overflow: hidden;
   background: var(--surface-2);
   border: 1px solid var(--bb-media-border);
@@ -2039,48 +2061,76 @@ body.fx-lite .bb-card.bb-card-in {
 }
 
 .bb-media .typo-cover {
-  border-left-width: 3px;
+  padding: 5px 4px;
+  border-left-width: 2.5px;
+}
+
+.bb-media .typo-pub {
+  font-size: 7.5px;
+}
+
+.bb-media .typo-title {
+  font-size: 9.5px;
+  -webkit-line-clamp: 3;
+}
+
+.bb-media .typo-cat {
+  font-size: 7.5px;
+  padding-top: 3px;
 }
 
 .bb-count-badge {
   position: absolute;
-  top: 5px;
-  left: 5px;
+  top: 3px;
+  left: 3px;
   z-index: 4;
-  background: rgba(20, 17, 14, 0.84);
+  background: rgba(18, 15, 12, 0.86);
   color: #FAF8F4;
-  font-size: 9.5px;
+  font-size: 7.5px;
   font-weight: 700;
-  padding: 2px 6px;
-  border-radius: 4px;
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  line-height: 1.2;
+  padding: 1px 4px;
+  border-radius: 3px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  line-height: 1.25;
 }
 
-/* Tem đỏ đếm ngược ngày mở bán */
+/* Tem đỏ đếm ngược ngày mở bán — siêu gọn cho 4 cột */
 .bb-countdown {
   position: absolute;
-  top: 10px;
-  right: -5px;
+  top: 5px;
+  right: -3px;
   z-index: 7;
-  padding: 2.5px 6px;
-  border-radius: 3px;
-  font-size: 9px;
+  padding: 1.5px 3.5px;
+  border-radius: 2.5px;
+  font-size: 7px;
   font-weight: 800;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.02em;
   line-height: 1.15;
   color: #FFFDF8;
   background: #C62828;
-  border: 1px solid rgba(92, 12, 12, 0.45);
-  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.26);
+  border: 1px solid rgba(92, 12, 12, 0.50);
+  box-shadow: 0 1.5px 4px rgba(0, 0, 0, 0.30);
   transform: rotate(5deg);
   pointer-events: none;
   white-space: nowrap;
 }
 
+@media (min-width: 640px) {
+  .bb-count-badge {
+    font-size: 8.5px;
+    padding: 1.5px 5px;
+  }
+  .bb-countdown {
+    top: 8px;
+    right: -4px;
+    padding: 2px 5px;
+    font-size: 8px;
+  }
+}
+
 .bb-countdown.is-today {
-  background: #D92626;
-  box-shadow: 0 2px 8px rgba(217, 38, 38, 0.46);
+  background: #DF2828;
+  box-shadow: 0 2px 7px rgba(223, 40, 40, 0.52);
   animation: bbTodayPulse 2.1s ease-in-out infinite;
 }
 
@@ -2089,17 +2139,17 @@ body.fx-lite .bb-countdown.is-today {
 }
 
 .bb-countdown.is-soon {
-  background: #C83226;
+  background: #CC3326;
 }
 
 .bb-countdown.is-upcoming {
-  background: #9E3E30;
+  background: #A44234;
 }
 
 .bb-countdown.is-past {
-  background: #6E6258;
-  color: #F4EFE8;
-  border-color: rgba(40, 34, 28, 0.35);
+  background: #6D6259;
+  color: #F6F1EA;
+  border-color: rgba(40, 34, 28, 0.42);
 }
 
 @keyframes bbTodayPulse {
@@ -2111,82 +2161,124 @@ body.fx-lite .bb-countdown.is-today {
 .bb-body {
   display: flex;
   flex-direction: column;
-  padding-top: 7px;
-  gap: 3px;
+  padding-top: 4px;
+  gap: 1.5px;
   flex: 1;
+  min-width: 0;
 }
 
 .bb-title {
-  font-size: 12.5px;
+  font-size: 10px;
   font-weight: 700;
-  line-height: 1.28;
-  color: var(--ink);
+  line-height: 1.22;
+  color: var(--bb-title-ink);
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
-  min-height: 2.56em;
+  min-height: 2.44em;
+  word-break: break-word;
 }
 
 .bb-sub {
-  font-size: 10.5px;
-  color: var(--muted);
+  font-size: 8.5px;
+  line-height: 1.2;
+  color: var(--bb-sub-ink);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
 .bb-bounty {
-  margin-top: 4px;
-  padding: 5px 6px 4px;
+  margin-top: 3px;
+  padding: 3px 3px 2.5px;
   border-top: 1px dashed var(--bb-divider);
-  border-radius: 3px;
+  border-radius: 2.5px;
   background: var(--bb-bounty-bg);
   display: flex;
   align-items: baseline;
-  justify-content: space-between;
-  gap: 4px;
+  justify-content: center;
+  gap: 3px;
+  min-width: 0;
 }
 
 .bb-bounty-lbl {
-  font-size: 8.5px;
+  display: none;
+  font-size: 7.5px;
   font-weight: 700;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.04em;
   text-transform: uppercase;
-  color: var(--muted);
+  color: var(--bb-sub-ink);
   flex-shrink: 0;
 }
 
 .bb-bounty-val {
-  font-size: 12px;
+  font-size: 9.5px;
   font-weight: 700;
+  line-height: 1.15;
   color: var(--bb-bounty-ink);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+  letter-spacing: -0.02em;
+}
+
+@media (min-width: 640px) {
+  .bb-body {
+    padding-top: 6px;
+    gap: 2.5px;
+  }
+  .bb-title {
+    font-size: 11.5px;
+    min-height: 2.44em;
+  }
+  .bb-sub {
+    font-size: 9.5px;
+  }
+  .bb-bounty {
+    margin-top: 4px;
+    padding: 4px 5px 3.5px;
+    justify-content: space-between;
+  }
+  .bb-bounty-lbl {
+    display: inline;
+  }
+  .bb-bounty-val {
+    font-size: 11px;
+    letter-spacing: 0;
+  }
 }
 
 /* Con dấu đỏ "ĐÃ SĂN" */
 .bb-stamp {
   position: absolute;
-  top: 44%;
+  top: 42%;
   left: 50%;
   z-index: 12;
   transform: translate(-50%, -50%) rotate(-14deg) scale(2.4);
   opacity: 0;
   pointer-events: none;
-  padding: 4px 10px;
-  border: 2.5px solid var(--bb-stamp-col);
+  padding: 2.5px 6px;
+  border: 2px solid var(--bb-stamp-col);
   outline: 1px solid var(--bb-stamp-col);
-  outline-offset: -4.5px;
-  border-radius: 4px;
+  outline-offset: -3.5px;
+  border-radius: 3.5px;
   background: var(--bb-stamp-bg);
   color: var(--bb-stamp-col);
-  font-size: 13.5px;
+  font-size: 9.5px;
   font-weight: 900;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.08em;
   white-space: nowrap;
-  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.22);
+  box-shadow: 0 2.5px 8px rgba(0, 0, 0, 0.28);
+}
+
+@media (min-width: 640px) {
+  .bb-stamp {
+    padding: 3.5px 8px;
+    font-size: 12px;
+    border-width: 2.5px;
+    outline-offset: -4.5px;
+  }
 }
 
 .bb-card.is-stamping {

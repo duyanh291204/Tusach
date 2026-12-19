@@ -140,10 +140,34 @@ function getBountyCountdownBadge(dateStr) {
   const now = new Date();
   now.setHours(0, 0, 0, 0);
   const diff = Math.round((target - now) / 86400000);
-  if (diff === 0) return { text: "HÔM NAY", cls: "is-today" };
-  if (diff > 0 && diff <= 7) return { text: `CÒN ${diff} NGÀY`, cls: "is-soon" };
+  if (diff === 0) return { text: "H.NAY", cls: "is-today" };
+  if (diff > 0 && diff <= 7) return { text: `CÒN ${diff}N`, cls: "is-soon" };
   if (diff > 7) return { text: `CÒN ${diff}N`, cls: "is-upcoming" };
   return { text: `QUA ${Math.abs(diff)}N`, cls: "is-past" };
+}
+
+function ensureNewsBoardModeButton() {
+  const seg = document.getElementById("newsViewSeg");
+  if (!seg) return;
+  const gridBtn = seg.querySelector('button[data-nmode="grid"]');
+  if (gridBtn && gridBtn.textContent.trim() !== "Lưới") {
+    gridBtn.textContent = "Lưới";
+  }
+  let boardBtn = seg.querySelector('button[data-nmode="board"]');
+  if (!boardBtn) {
+    boardBtn = document.createElement("button");
+    boardBtn.type = "button";
+    boardBtn.dataset.nmode = "board";
+    boardBtn.textContent = "Bảng ghim";
+    boardBtn.addEventListener("click", () => {
+      if (state.newsView === "board") return;
+      state.newsView = "board";
+      saveState();
+      renderNews();
+      if (typeof SFX !== "undefined" && typeof SFX.filter === "function") SFX.filter();
+    });
+    seg.appendChild(boardBtn);
+  }
 }
 
 function getBountyCardSubLine(grp) {
@@ -770,7 +794,7 @@ function renderNews() {
 
   const q = normVN(filters.wishlistSearch || "");
   const scope = filters.newsScope || "all";
-  const newsView = state.newsView === "list" ? "list" : "grid";
+  const newsView = state.newsView === "list" ? "list" : state.newsView === "grid" ? "grid" : "board";
   const allGaps = collectAllMissingGaps();
   const totalMissingVols = allGaps.reduce((a, g) => a + g.missing.length, 0);
   const allWishlist = state.pinned;
@@ -870,10 +894,8 @@ function renderNews() {
   if (grpSummary) {
     grpSummary.textContent = `${wishGroups.length} bộ · ${filteredWish.length} kèo`;
   }
+  ensureNewsBoardModeButton();
   document.querySelectorAll("#newsViewSeg button[data-nmode]").forEach((b) => {
-    if (b.dataset.nmode === "grid" && b.textContent.trim() !== "Bảng ghim") {
-      b.textContent = "Bảng ghim";
-    }
     b.classList.toggle("active", b.dataset.nmode === newsView);
   });
 
@@ -920,7 +942,7 @@ function renderNews() {
   // PHẦN 2: WISHLIST / KÈO ĐANG SĂN (GOM THEO BỘ — DÒNG KIỂU KỆ SÁCH / LƯỚI)
   if (scope === "all" || scope === "wishlist") {
     if (wishGroups.length) {
-      if (newsView === "grid") {
+      if (newsView === "board") {
         htmlParts.push(`
           <div>
             <div class="panel-title" style="margin-bottom:8px;">Bảng truy nã & Kèo đang săn (${wishGroups.length} bộ · ${filteredWish.length} kèo)</div>
@@ -960,6 +982,41 @@ function renderNews() {
                   })
                   .join("")}
               </div>
+            </div>
+          </div>`);
+      } else if (newsView === "grid") {
+        htmlParts.push(`
+          <div>
+            <div class="panel-title" style="margin-bottom:8px;">Wishlist & Kèo đang săn (${wishGroups.length} bộ · ${filteredWish.length} kèo)</div>
+            <div class="book-grid wish-grid">
+              ${wishGroups
+                .map((g, idx) => {
+                  const coverSrc = typeof resolveImgThumb === "function" ? resolveImgThumb(g.coverRef) : resolveImg(g.coverRef);
+                  const coverHtml = coverSrc
+                    ? `<img src="${esc(coverSrc)}" alt="${esc(g.title)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" />`
+                    : `<div class="typo-cover" style="border-left-color:${pubColorVar(g.publisher)}">
+                         <div class="typo-pub mono">${esc(g.publisher || "Khác")}</div>
+                         <div class="typo-title">${esc(g.title)}</div>
+                         <div class="typo-cat mono">${g.items.length} kèo săn</div>
+                       </div>`;
+                  const estText = g.totalEst > 0 ? fmtMoney(g.totalEst) : "Chưa đặt";
+                  return `
+                    <article class="book-card wish-grid-card fx-card-in" style="--stagger:${Math.min(idx, 18)}" data-open-wish-group="${esc(g.key)}">
+                      <div class="book-cover wish-grid-cover">
+                        ${coverHtml}
+                        <span class="wish-grid-count-badge mono">${g.items.length} kèo</span>
+                        <span class="cover-badge mono">${g.totalEst > 0 ? fmtMoney(g.totalEst) : esc(g.publisher || "Khác")}</span>
+                      </div>
+                      <div class="book-info">
+                        <div class="book-name">${esc(g.title)}</div>
+                        <div class="book-meta">
+                          <span>${esc(g.publisher || "Khác")}</span>
+                          <span class="mono">${estText}</span>
+                        </div>
+                      </div>
+                    </article>`;
+                })
+                .join("")}
             </div>
           </div>`);
       } else {

@@ -1101,98 +1101,138 @@ html[data-surface="glass"],
     border-radius: 10px;
   }
 }
-/* 13. BẢNG GHIM TRUY NÃ — PHONG CÁCH KÍNH LÕM QUANG HỌC (60FPS, 0 BACKDROP-FILTER TRÊN THẺ CUỘN) */
+
+/* 13. BẢNG GHIM TRUY NÃ — PHONG CÁCH KÍNH LÕM (4 THẺ/DÒNG + DARK/MIDNIGHT RÕ NÉT, 60FPS) */
 [data-surface="glass"] .bb-board {
-  border-radius: 16px;
+  border-radius: 15px;
   background: var(--gl-well-bg);
   background-image: none;
   border: 1px solid var(--gl-well-border);
   box-shadow: var(--gl-well-shadow);
 }
 
+[data-theme="dark"][data-surface="glass"] .bb-board {
+  background: linear-gradient(180deg, #080707 0%, #100F0E 100%);
+  border-color: rgba(255, 244, 214, 0.20);
+}
+
+[data-theme="midnight"][data-surface="glass"] .bb-board {
+  background: linear-gradient(180deg, #050911 0%, #0B1321 100%);
+  border-color: rgba(210, 232, 255, 0.22);
+}
+
 [data-surface="glass"] .bb-card {
-  border-radius: 14px;
-  padding: 16px 9px 10px;
+  border-radius: 10px;
+  padding: 10px 4.5px 6px;
   background: var(--gl-card-bg);
   border: 1px solid var(--gl-card-border);
   box-shadow: var(--gl-card-shadow);
 }
 
+[data-theme="dark"][data-surface="glass"] .bb-card {
+  background:
+    radial-gradient(ellipse 84% 48% at 50% 108%, rgba(255, 242, 210, 0.16) 0%, rgba(255, 242, 210, 0) 68%),
+    linear-gradient(180deg, #1E1C1A 0%, #272420 52%, #302C27 100%);
+  border-color: rgba(255, 244, 214, 0.30);
+}
+
+[data-theme="midnight"][data-surface="glass"] .bb-card {
+  background:
+    radial-gradient(ellipse 84% 48% at 50% 108%, rgba(216, 238, 255, 0.18) 0%, rgba(216, 238, 255, 0) 68%),
+    linear-gradient(180deg, #132035 0%, #1B2C47 52%, #233859 100%);
+  border-color: rgba(216, 236, 255, 0.32);
+}
+
+@media (min-width: 640px) {
+  [data-surface="glass"] .bb-card {
+    border-radius: 13px;
+    padding: 13px 7px 8px;
+  }
+}
+
 /* Chốt ghim kiểu viên cầu nam châm pha lê Liquid Glass */
 [data-surface="glass"] .bb-pin {
-  top: 4px;
-  width: 13px;
-  height: 13px;
+  top: 2px;
+  width: 9px;
+  height: 9px;
   border-radius: 50%;
   background:
-    radial-gradient(ellipse 65% 42% at 45% 24%, rgba(255, 255, 255, 0.92) 0%, rgba(255, 255, 255, 0) 70%),
+    radial-gradient(ellipse 65% 42% at 45% 24%, rgba(255, 255, 255, 0.94) 0%, rgba(255, 255, 255, 0) 70%),
     linear-gradient(180deg, #E7C88E 0%, #F5E1B8 55%, #FFF8E6 100%);
   border: 1px solid var(--gl-pill-border);
   box-shadow:
-    inset 0 1.5px 3px rgba(108, 70, 22, 0.18),
-    inset 0 -1.5px 3px rgba(255, 255, 255, 0.92),
-    0 2.5px 6px rgba(74, 48, 22, 0.24);
+    inset 0 1px 2px rgba(108, 70, 22, 0.18),
+    inset 0 -1px 2px rgba(255, 255, 255, 0.92),
+    0 2px 5px rgba(74, 48, 22, 0.24);
 }
 
 [data-theme="dark"][data-surface="glass"] .bb-pin {
   background:
-    radial-gradient(ellipse 62% 40% at 45% 22%, rgba(255, 250, 236, 0.42) 0%, rgba(255, 250, 236, 0) 72%),
-    linear-gradient(180deg, #1E1C19 0%, #2F2B26 58%, #413B33 100%);
-  border-color: rgba(255, 244, 214, 0.36);
+    radial-gradient(ellipse 62% 40% at 45% 22%, rgba(255, 250, 236, 0.56) 0%, rgba(255, 250, 236, 0) 72%),
+    linear-gradient(180deg, #2D2A26 0%, #443E37 58%, #5A5248 100%);
+  border-color: rgba(255, 244, 214, 0.48);
   box-shadow:
-    inset 0 2px 4px rgba(0, 0, 0, 0.62),
-    inset 0 -1.5px 3px rgba(255, 242, 206, 0.26),
-    0 3px 7px rgba(0, 0, 0, 0.56);
+    inset 0 1.5px 3px rgba(0, 0, 0, 0.58),
+    inset 0 -1px 2.5px rgba(255, 242, 206, 0.34),
+    0 2.5px 6px rgba(0, 0, 0, 0.58);
 }
 
 [data-theme="midnight"][data-surface="glass"] .bb-pin {
   background:
-    radial-gradient(ellipse 62% 40% at 45% 22%, rgba(235, 246, 255, 0.48) 0%, rgba(235, 246, 255, 0) 72%),
-    linear-gradient(180deg, #152338 0%, #243A5A 58%, #34527D 100%);
-  border-color: rgba(220, 238, 255, 0.42);
+    radial-gradient(ellipse 62% 40% at 45% 22%, rgba(235, 246, 255, 0.62) 0%, rgba(235, 246, 255, 0) 72%),
+    linear-gradient(180deg, #1E3250 0%, #314E7A 58%, #476EA6 100%);
+  border-color: rgba(220, 238, 255, 0.54);
   box-shadow:
-    inset 0 2px 4px rgba(3, 8, 18, 0.64),
-    inset 0 -1.5px 3px rgba(210, 234, 255, 0.28),
-    0 3px 7px rgba(3, 8, 18, 0.58);
+    inset 0 1.5px 3px rgba(3, 8, 18, 0.60),
+    inset 0 -1px 2.5px rgba(210, 234, 255, 0.36),
+    0 2.5px 6px rgba(3, 8, 18, 0.60);
 }
 
 [data-surface="glass"] .bb-pin::after {
   display: none;
 }
 
+@media (min-width: 640px) {
+  [data-surface="glass"] .bb-pin {
+    top: 3.5px;
+    width: 11px;
+    height: 11px;
+  }
+}
+
 [data-surface="glass"] .bb-media {
-  border-radius: 10px;
+  border-radius: 7px;
   border: 1px solid var(--gl-card-border);
   box-shadow:
     inset 0 1px 0 var(--gl-rim-hi),
-    0 4px 12px rgba(0, 0, 0, 0.14);
+    0 3px 9px rgba(0, 0, 0, 0.14);
 }
 
 [data-surface="glass"] .bb-count-badge {
   border-radius: 99px;
-  padding: 2px 7px;
+  padding: 1px 5px;
 }
 
-/* Tem đếm ngược dạng viên nang thủy tinh dịu mắt */
+/* Tem đếm ngược dạng viên nang thủy tinh gọn */
 [data-surface="glass"] .bb-countdown {
-  top: 10px;
+  top: 5px;
   right: -2px;
   border-radius: 99px;
-  padding: 2.5px 8px;
-  background: linear-gradient(180deg, rgba(218, 66, 56, 0.92) 0%, rgba(176, 42, 34, 0.92) 100%);
-  border: 1px solid rgba(255, 220, 214, 0.55);
+  padding: 1.5px 5px;
+  background: linear-gradient(180deg, rgba(224, 68, 58, 0.94) 0%, rgba(178, 42, 34, 0.94) 100%);
+  border: 1px solid rgba(255, 224, 218, 0.58);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.42),
-    0 3px 8px rgba(140, 24, 18, 0.30);
+    0 2px 6px rgba(140, 24, 18, 0.30);
 }
 
 [data-theme="dark"][data-surface="glass"] .bb-countdown,
 [data-theme="midnight"][data-surface="glass"] .bb-countdown {
-  background: linear-gradient(180deg, rgba(212, 74, 68, 0.86) 0%, rgba(154, 42, 38, 0.88) 100%);
-  border-color: rgba(255, 210, 206, 0.34);
+  background: linear-gradient(180deg, rgba(224, 82, 74, 0.92) 0%, rgba(168, 46, 42, 0.94) 100%);
+  border-color: rgba(255, 218, 214, 0.42);
   box-shadow:
-    inset 0 1px 0 rgba(255, 232, 228, 0.28),
-    0 3px 10px rgba(0, 0, 0, 0.46);
+    inset 0 1px 0 rgba(255, 236, 232, 0.32),
+    0 2.5px 8px rgba(0, 0, 0, 0.48);
 }
 
 [data-surface="glass"] .bb-countdown.is-past {
@@ -1203,8 +1243,8 @@ html[data-surface="glass"],
 }
 
 [data-surface="glass"] .bb-bounty {
-  margin-top: 5px;
-  padding: 6px 4px 2px;
+  margin-top: 3.5px;
+  padding: 3.5px 2px 1.5px;
   border-top: 1px solid var(--gl-chrome-border);
   border-radius: 0;
   background: transparent;
@@ -1214,18 +1254,26 @@ html[data-surface="glass"],
   color: var(--accent);
 }
 
+[data-theme="dark"][data-surface="glass"] .bb-bounty-val {
+  color: #FFBC8C;
+}
+
+[data-theme="midnight"][data-surface="glass"] .bb-bounty-val {
+  color: #96CEFF;
+}
+
 [data-surface="glass"] .bb-card:active,
 [data-surface="glass"] .bb-card.is-pressed {
-  transform: rotate(0deg) scale(0.96) !important;
+  transform: rotate(0deg) scale(0.95) !important;
   box-shadow: var(--gl-well-shadow) !important;
 }
 
 [data-surface="glass"] .bb-stamp {
   border-width: 2px;
-  border-radius: 9px;
+  border-radius: 7px;
   background: var(--gl-pop-bg);
   box-shadow:
-    0 0 14px rgba(224, 68, 58, 0.32),
+    0 0 12px rgba(224, 68, 58, 0.34),
     inset 0 1px 0 rgba(255, 255, 255, 0.45);
 }
 
@@ -1234,13 +1282,13 @@ html[data-surface="glass"],
     border-color: var(--gl-pill-border);
     box-shadow:
       var(--gl-card-shadow),
-      0 10px 24px rgba(0, 0, 0, 0.16);
+      0 8px 20px rgba(0, 0, 0, 0.16);
   }
   [data-theme="dark"][data-surface="glass"] .bb-card:hover,
   [data-theme="midnight"][data-surface="glass"] .bb-card:hover {
     box-shadow:
       var(--gl-card-shadow),
-      0 12px 28px rgba(0, 0, 0, 0.52),
+      0 10px 24px rgba(0, 0, 0, 0.56),
       0 0 0 1px var(--gl-rim-hi);
   }
 }
