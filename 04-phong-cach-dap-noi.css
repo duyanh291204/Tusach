@@ -1347,8 +1347,8 @@ html[data-surface="emboss"],
 }
 
 [data-surface="emboss"] .bb-countdown {
-  top: 6px;
-  right: -2px;
+  top: 5px;
+  right: 4px;
   border-radius: 4.5px;
   background: var(--em-bar-over);
   color: #FFFBF2;
@@ -1369,7 +1369,7 @@ html[data-surface="emboss"],
 }
 
 [data-surface="emboss"] .bb-bounty {
-  margin-top: 3.5px;
+  margin-top: auto;
   padding: 3.5px 2px 1.5px;
   border-top: 1px solid var(--em-groove-dark);
   border-radius: 0;
@@ -1392,7 +1392,7 @@ html[data-surface="emboss"],
 
 [data-surface="emboss"] .bb-card:active,
 [data-surface="emboss"] .bb-card.is-pressed {
-  transform: rotate(0deg) scale(0.975) !important;
+  transform: scale(0.975) !important;
   box-shadow:
     inset 2px 2px 5px var(--em-lo),
     inset -1.5px -1.5px 4px var(--em-hi) !important;

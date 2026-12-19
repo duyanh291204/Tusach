@@ -1369,26 +1369,13 @@ html[data-surface="manga"],
 
 [data-surface="manga"] .bb-countdown {
   top: 4px;
-  right: -3px;
+  right: 3px;
   border-radius: 2.5px;
   background: var(--mg-stamp-bg);
   color: var(--mg-stamp-ink);
   border: 1px solid var(--mg-ink);
   box-shadow: 1.5px 1.5px 0 var(--mg-sh);
-  transform: rotate(-4deg);
-}
-
-[data-surface="manga"] .bb-countdown.is-today {
-  animation: bbMangaTodayPulse 2.1s ease-in-out infinite;
-}
-
-body.fx-lite [data-surface="manga"] .bb-countdown.is-today {
-  animation: none;
-}
-
-@keyframes bbMangaTodayPulse {
-  0%, 100% { transform: rotate(-4deg) scale(1); }
-  50% { transform: rotate(-4deg) scale(1.06); }
+  transform: none;
 }
 
 [data-surface="manga"] .bb-countdown.is-past {
@@ -1403,7 +1390,7 @@ body.fx-lite [data-surface="manga"] .bb-countdown.is-today {
 }
 
 [data-surface="manga"] .bb-bounty {
-  margin-top: 3px;
+  margin-top: auto;
   padding: 3px 3px 2.5px;
   border-top: 1.5px dashed var(--mg-ink);
   border-radius: 2.5px;
@@ -1439,7 +1426,7 @@ body.fx-lite [data-surface="manga"] .bb-countdown.is-today {
 /* Ấn lún phím cơ chuẩn Manga */
 [data-surface="manga"] .bb-card:active,
 [data-surface="manga"] .bb-card.is-pressed {
-  transform: rotate(0deg) translate(2px, 2px) !important;
+  transform: translate(2px, 2px) !important;
   box-shadow: 0.5px 0.5px 0 var(--mg-sh) !important;
 }
 
@@ -1455,7 +1442,7 @@ body.fx-lite [data-surface="manga"] .bb-countdown.is-today {
 
 @media (hover: hover) and (pointer: fine) {
   [data-surface="manga"] .bb-card:hover {
-    transform: rotate(0deg) translate(-1px, -1.5px);
+    transform: translate(-1px, -1.5px);
     box-shadow: 4px 4px 0 var(--mg-sh);
   }
 }

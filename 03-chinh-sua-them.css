@@ -1911,8 +1911,8 @@ body.kb-open .fab-wrap {
 .bb-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 11px 6px;
-  align-items: start;
+  gap: 10px 6px;
+  align-items: stretch;
 }
 
 @media (min-width: 640px) {
@@ -1934,7 +1934,6 @@ body.kb-open .fab-wrap {
 }
 
 .bb-card {
-  --bb-rot: -1.3deg;
   position: relative;
   display: flex;
   flex-direction: column;
@@ -1945,8 +1944,7 @@ body.kb-open .fab-wrap {
   box-shadow: var(--bb-card-shadow);
   color: var(--bb-title-ink);
   cursor: pointer;
-  transform: rotate(var(--bb-rot));
-  transform-origin: 50% 6px;
+  transform: none;
   transition:
     transform 0.2s cubic-bezier(0.22, 1, 0.36, 1),
     box-shadow 0.2s ease,
@@ -1956,12 +1954,6 @@ body.kb-open .fab-wrap {
   touch-action: manipulation;
   outline: none;
 }
-
-.bb-card:nth-child(5n + 1) { --bb-rot: -1.4deg; }
-.bb-card:nth-child(5n + 2) { --bb-rot: 1.1deg; }
-.bb-card:nth-child(5n + 3) { --bb-rot: -0.8deg; }
-.bb-card:nth-child(5n + 4) { --bb-rot: 1.5deg; }
-.bb-card:nth-child(5n + 5) { --bb-rot: -1.1deg; }
 
 @media (min-width: 640px) {
   .bb-card {
@@ -1981,17 +1973,17 @@ body.fx-lite .bb-card.bb-card-in {
 @keyframes bbCardIn {
   from {
     opacity: 0;
-    transform: translateY(8px) rotate(var(--bb-rot)) scale(0.96);
+    transform: translateY(8px) scale(0.96);
   }
   to {
     opacity: 1;
-    transform: translateY(0) rotate(var(--bb-rot)) scale(1);
+    transform: translateY(0) scale(1);
   }
 }
 
 .bb-card:active,
 .bb-card.is-pressed {
-  transform: rotate(0deg) scale(0.96);
+  transform: scale(0.96);
 }
 
 .bb-card:focus-visible {
@@ -2097,8 +2089,8 @@ body.fx-lite .bb-card.bb-card-in {
 /* Tem đỏ đếm ngược ngày mở bán — siêu gọn cho 4 cột */
 .bb-countdown {
   position: absolute;
-  top: 5px;
-  right: -3px;
+  top: 4px;
+  right: 3px;
   z-index: 7;
   padding: 1.5px 3.5px;
   border-radius: 2.5px;
@@ -2110,7 +2102,7 @@ body.fx-lite .bb-card.bb-card-in {
   background: #C62828;
   border: 1px solid rgba(92, 12, 12, 0.50);
   box-shadow: 0 1.5px 4px rgba(0, 0, 0, 0.30);
-  transform: rotate(5deg);
+  transform: none;
   pointer-events: none;
   white-space: nowrap;
 }
@@ -2121,8 +2113,8 @@ body.fx-lite .bb-card.bb-card-in {
     padding: 1.5px 5px;
   }
   .bb-countdown {
-    top: 8px;
-    right: -4px;
+    top: 6px;
+    right: 4px;
     padding: 2px 5px;
     font-size: 8px;
   }
@@ -2153,8 +2145,8 @@ body.fx-lite .bb-countdown.is-today {
 }
 
 @keyframes bbTodayPulse {
-  0%, 100% { transform: rotate(5deg) scale(1); }
-  50% { transform: rotate(5deg) scale(1.06); }
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.06); }
 }
 
 /* Phần chữ & tiền thưởng dưới ảnh bìa */
@@ -2183,6 +2175,7 @@ body.fx-lite .bb-countdown.is-today {
 .bb-sub {
   font-size: 8.5px;
   line-height: 1.2;
+  margin-bottom: 3px;
   color: var(--bb-sub-ink);
   white-space: nowrap;
   overflow: hidden;
@@ -2190,7 +2183,7 @@ body.fx-lite .bb-countdown.is-today {
 }
 
 .bb-bounty {
-  margin-top: 3px;
+  margin-top: auto;
   padding: 3px 3px 2.5px;
   border-top: 1px dashed var(--bb-divider);
   border-radius: 2.5px;
@@ -2236,7 +2229,7 @@ body.fx-lite .bb-countdown.is-today {
     font-size: 9.5px;
   }
   .bb-bounty {
-    margin-top: 4px;
+    margin-top: auto;
     padding: 4px 5px 3.5px;
     justify-content: space-between;
   }
@@ -2340,7 +2333,7 @@ body.fx-lite .bb-countdown.is-today {
 
 @media (hover: hover) and (pointer: fine) {
   .bb-card:hover {
-    transform: rotate(0deg) translateY(-3px);
+    transform: translateY(-2.5px);
     z-index: 5;
     box-shadow: var(--bb-card-hover-shadow);
   }

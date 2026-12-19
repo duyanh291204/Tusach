@@ -1216,7 +1216,7 @@ html[data-surface="glass"],
 /* Tem đếm ngược dạng viên nang thủy tinh gọn */
 [data-surface="glass"] .bb-countdown {
   top: 5px;
-  right: -2px;
+  right: 4px;
   border-radius: 99px;
   padding: 1.5px 5px;
   background: linear-gradient(180deg, rgba(224, 68, 58, 0.94) 0%, rgba(178, 42, 34, 0.94) 100%);
@@ -1243,7 +1243,7 @@ html[data-surface="glass"],
 }
 
 [data-surface="glass"] .bb-bounty {
-  margin-top: 3.5px;
+  margin-top: auto;
   padding: 3.5px 2px 1.5px;
   border-top: 1px solid var(--gl-chrome-border);
   border-radius: 0;
@@ -1264,7 +1264,7 @@ html[data-surface="glass"],
 
 [data-surface="glass"] .bb-card:active,
 [data-surface="glass"] .bb-card.is-pressed {
-  transform: rotate(0deg) scale(0.95) !important;
+  transform: scale(0.95) !important;
   box-shadow: var(--gl-well-shadow) !important;
 }
 
