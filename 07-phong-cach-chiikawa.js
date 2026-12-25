@@ -495,12 +495,21 @@ function veNenTu_Chiikawa(S) {
       // LỚP 1: BẦU TRỜI ĐÊM SAO BĂNG 6 MỐC + DẢI NGÂN HÀ + CỰC QUANG 2 TẦNG + TRĂNG LƯỠI LIỀM
       // =====================================================================
       const skyG = ctx.createLinearGradient(0, 0, 0, fy);
-      skyG.addColorStop(0, "#030714");
-      skyG.addColorStop(0.22, "#0A1732");
-      skyG.addColorStop(0.46, "#122B56");
-      skyG.addColorStop(0.70, "#1C4278");
-      skyG.addColorStop(0.88, "#285792");
-      skyG.addColorStop(1, "#366EA8");
+      if (isMid) {
+        skyG.addColorStop(0, "#050C1C");
+        skyG.addColorStop(0.22, "#0B1B3B");
+        skyG.addColorStop(0.46, "#143060");
+        skyG.addColorStop(0.70, "#1E4680");
+        skyG.addColorStop(0.88, "#295C9A");
+        skyG.addColorStop(1, "#3872B0");
+      } else {
+        skyG.addColorStop(0, "#090F1D");
+        skyG.addColorStop(0.22, "#101A30");
+        skyG.addColorStop(0.46, "#16294C");
+        skyG.addColorStop(0.70, "#1F3C6B");
+        skyG.addColorStop(0.88, "#294F84");
+        skyG.addColorStop(1, "#34629A");
+      }
       ctx.fillStyle = skyG;
       ctx.fillRect(0, 0, w, fy);
 
@@ -714,10 +723,10 @@ function veNenTu_Chiikawa(S) {
       ctx.closePath();
       // Gradient đất đêm-rêu liền 1 mạch từ bờ cỏ ngoài cửa hang (fy*0.77) xuống tận đáy tiền cảnh h!
       const seamlessNightG = ctx.createLinearGradient(0, fy * 0.76, 0, h);
-      seamlessNightG.addColorStop(0, "#173056");
-      seamlessNightG.addColorStop(0.36, "#122646");
-      seamlessNightG.addColorStop(0.72, "#0E1D38");
-      seamlessNightG.addColorStop(1, "#081224");
+      seamlessNightG.addColorStop(0, isMid ? "#163058" : "#17253D");
+      seamlessNightG.addColorStop(0.36, isMid ? "#122648" : "#142035");
+      seamlessNightG.addColorStop(0.72, isMid ? "#0E1D38" : "#10192B");
+      seamlessNightG.addColorStop(1, isMid ? "#081224" : "#0B111E");
       ctx.fillStyle = seamlessNightG;
       ctx.fill();
       ctx.clip();
@@ -796,10 +805,17 @@ function veNenTu_Chiikawa(S) {
 
       // Thân đá hang chuyển sắc: ấm nâu mật ong bên trái (đèn hang) vs xanh đá lam lạnh bên phải (ánh trăng)!
       const caveRockG = ctx.createLinearGradient(0, 0, w, h);
-      caveRockG.addColorStop(0, "#1E1B2B");
-      caveRockG.addColorStop(0.28, "#312735");
-      caveRockG.addColorStop(0.68, "#16223A");
-      caveRockG.addColorStop(1, "#0B1324");
+      if (isMid) {
+        caveRockG.addColorStop(0, "#161E34");
+        caveRockG.addColorStop(0.28, "#23283F");
+        caveRockG.addColorStop(0.68, "#14233C");
+        caveRockG.addColorStop(1, "#0B1426");
+      } else {
+        caveRockG.addColorStop(0, "#1C2133");
+        caveRockG.addColorStop(0.28, "#2B2B3D");
+        caveRockG.addColorStop(0.68, "#18243A");
+        caveRockG.addColorStop(1, "#0E1422");
+      }
       ctx.save();
       traceCaveFrame();
       ctx.fillStyle = caveRockG;
@@ -1654,12 +1670,12 @@ function veNenTu_Chiikawa(S) {
       // LỚP 1: BẦU TRỜI RÁNG CHIỀU GHIBLI 6 MỐC + MẶT TRỜI LẶN + MÂY ALPHA-OFFSET (Chim chiều bay 6-frame ở merch.js!)
       // =====================================================================
       const skyG = ctx.createLinearGradient(0, 0, 0, fy * 0.90);
-      skyG.addColorStop(0, "#763454");
-      skyG.addColorStop(0.18, "#BA5248");
-      skyG.addColorStop(0.40, "#EA8B4A");
-      skyG.addColorStop(0.66, "#F9C466");
-      skyG.addColorStop(0.86, "#FEE59E");
-      skyG.addColorStop(1, "#FFF6D2");
+      skyG.addColorStop(0, "#C8827C");
+      skyG.addColorStop(0.18, "#E6A476");
+      skyG.addColorStop(0.40, "#F7C678");
+      skyG.addColorStop(0.66, "#FDE08D");
+      skyG.addColorStop(0.86, "#FEF0B4");
+      skyG.addColorStop(1, "#FFF9DC");
       ctx.fillStyle = skyG;
       ctx.fillRect(0, 0, w, fy + 2);
 
@@ -1700,9 +1716,9 @@ function veNenTu_Chiikawa(S) {
       // LỚP 3: CẢNH XA PHỐ CỔ HOÀNG HÔN (NÚI 2 TẦNG ĐA TẦN + THÁP CHÙA & MÁI PHỐ + RẶNG PHONG + ĐỀN TORII + ĐÈN ĐÁ TŌRŌ + PHỐ ĐÁ LIỀN MẠCH!)
       // =====================================================================
       const ultraMtG = ctx.createLinearGradient(0, fy * 0.38, 0, fy * 0.70);
-      ultraMtG.addColorStop(0, "rgba(148, 80, 102, 0.58)");
-      ultraMtG.addColorStop(0.55, "rgba(196, 118, 98, 0.44)");
-      ultraMtG.addColorStop(1, "rgba(248, 194, 126, 0.14)");
+      ultraMtG.addColorStop(0, "rgba(176, 124, 118, 0.46)");
+      ultraMtG.addColorStop(0.55, "rgba(218, 162, 118, 0.34)");
+      ultraMtG.addColorStop(1, "rgba(248, 218, 152, 0.12)");
       ctx.fillStyle = ultraMtG;
       ctx.beginPath();
       ctx.moveTo(0, fy);
@@ -1728,9 +1744,9 @@ function veNenTu_Chiikawa(S) {
       }
       ctx.lineTo(w, fy); ctx.closePath();
       const farRidgeG = ctx.createLinearGradient(0, fy * 0.52, 0, fy * 0.86);
-      farRidgeG.addColorStop(0, "rgba(158, 86, 72, 0.80)");
-      farRidgeG.addColorStop(0.52, "rgba(202, 126, 84, 0.62)");
-      farRidgeG.addColorStop(1, "rgba(246, 196, 124, 0.24)");
+      farRidgeG.addColorStop(0, "rgba(184, 132, 96, 0.68)");
+      farRidgeG.addColorStop(0.52, "rgba(222, 168, 112, 0.52)");
+      farRidgeG.addColorStop(1, "rgba(248, 216, 148, 0.22)");
       ctx.fillStyle = farRidgeG;
       ctx.fill();
       ctx.clip();
@@ -1841,11 +1857,11 @@ function veNenTu_Chiikawa(S) {
 
       // 3D. ĐƯỜNG PHỐ LÁT ĐÁ CỔ HOÀNG HÔN LIỀN MẠCH (fy * 0.745 -> h) + PHỦ VÂN ĐÁ PROCEDURAL!
       const alleyRoadG = ctx.createLinearGradient(0, fy * 0.74, 0, h);
-      alleyRoadG.addColorStop(0, "#EAB274");
-      alleyRoadG.addColorStop(0.24, "#CF8D54");
-      alleyRoadG.addColorStop(0.56, "#A66A40");
-      alleyRoadG.addColorStop(0.82, "#834F34");
-      alleyRoadG.addColorStop(1, "#5E3826");
+      alleyRoadG.addColorStop(0, "#F5D89C");
+      alleyRoadG.addColorStop(0.24, "#E8C07E");
+      alleyRoadG.addColorStop(0.56, "#D2A362");
+      alleyRoadG.addColorStop(0.82, "#B8864C");
+      alleyRoadG.addColorStop(1, "#9C6D3D");
       ctx.fillStyle = alleyRoadG;
       ctx.fillRect(0, fy * 0.745, w, h - fy * 0.745 + 2);
       applyCkTexPat(uTex.pat, 0, fy * 0.745, w, h - fy * 0.745 + 2, 0.16);
@@ -2472,10 +2488,10 @@ function veNenTu_Chiikawa(S) {
 
       ctx.clip();
       const spWaterG = ctx.createLinearGradient(uPuddleX, pudTopY, uPuddleX, pudBotY);
-      spWaterG.addColorStop(0, "#6E3648");
-      spWaterG.addColorStop(0.32, "#B85C42");
-      spWaterG.addColorStop(0.68, "#EC9E4E");
-      spWaterG.addColorStop(1, "#FAD884");
+      spWaterG.addColorStop(0, "#986468");
+      spWaterG.addColorStop(0.32, "#CE8A62");
+      spWaterG.addColorStop(0.68, "#F2BA6C");
+      spWaterG.addColorStop(1, "#FCE69C");
       ctx.fillStyle = spWaterG;
       ctx.fillRect(uPuddleX - uPuddleRx * 1.25, pudTopY - 4, uPuddleRx * 2.5, pudH + 8);
 
@@ -2833,12 +2849,12 @@ function veNenTu_Chiikawa(S) {
       // LỚP 1: BẦU TRỜI SƯƠNG SỚM BÌA RỪNG GHIBLI 6 MỐC (XANH BĂNG TRONG -> OẢI HƯƠNG -> HỒNG ĐÀO SÁNG) + MÂY ALPHA-OFFSET BACKLIT RIM
       // =====================================================================
       const skyG = ctx.createLinearGradient(0, 0, 0, fy * 0.90);
-      skyG.addColorStop(0, "#6EB2EC");
-      skyG.addColorStop(0.24, "#96CEF8");
-      skyG.addColorStop(0.50, "#CBE8FD");
-      skyG.addColorStop(0.74, "#E9ECFA");
-      skyG.addColorStop(0.90, "#FCE2EE");
-      skyG.addColorStop(1, "#FFF1EC");
+      skyG.addColorStop(0, "#82BFF2");
+      skyG.addColorStop(0.24, "#A8D8FB");
+      skyG.addColorStop(0.50, "#D4ECFE");
+      skyG.addColorStop(0.74, "#ECF4FE");
+      skyG.addColorStop(0.90, "#FCEBF4");
+      skyG.addColorStop(1, "#FFF5F4");
       ctx.fillStyle = skyG;
       ctx.fillRect(0, 0, w, fy);
 
@@ -3230,10 +3246,10 @@ function veNenTu_Chiikawa(S) {
       ctx.save();
       traceForestFloor();
       const meadowG = ctx.createLinearGradient(0, fy * 0.70, 0, h);
-      meadowG.addColorStop(0, "#A6E0C4");
-      meadowG.addColorStop(0.32, "#7DC6A6");
-      meadowG.addColorStop(0.66, "#5AA68A");
-      meadowG.addColorStop(1, "#3A7C66");
+      meadowG.addColorStop(0, "#C4EEDF");
+      meadowG.addColorStop(0.32, "#A6DFCA");
+      meadowG.addColorStop(0.66, "#88CCB6");
+      meadowG.addColorStop(1, "#6BB49F");
       ctx.fillStyle = meadowG; ctx.fill();
       ctx.clip();
 
@@ -4462,12 +4478,12 @@ function veNenTu_Chiikawa(S) {
       // LỚP 1: BẦU TRỜI BÌNH MINH GHIBLI TRONG TRẺO 6 MỐC + MẶT TRỜI SỚM TRÊN-PHẢI
       // =====================================================================
       const skyG = ctx.createLinearGradient(0, 0, 0, fy * 0.88);
-      skyG.addColorStop(0, "#4E98DE");
-      skyG.addColorStop(0.20, "#72BAF2");
-      skyG.addColorStop(0.45, "#A5D9FA");
-      skyG.addColorStop(0.70, "#D9F0FE");
-      skyG.addColorStop(0.88, "#FBF3DE");
-      skyG.addColorStop(1, "#FFE7C6");
+      skyG.addColorStop(0, "#6BAEE6");
+      skyG.addColorStop(0.20, "#8EC8F6");
+      skyG.addColorStop(0.45, "#BCE2FB");
+      skyG.addColorStop(0.70, "#E2F3FE");
+      skyG.addColorStop(0.88, "#FCF3E0");
+      skyG.addColorStop(1, "#FFEBD4");
       ctx.fillStyle = skyG;
       ctx.fillRect(0, 0, w, fy + 2);
 
@@ -4905,11 +4921,11 @@ function veNenTu_Chiikawa(S) {
       ctx.save();
       traceMeadow();
       const meadowG = ctx.createLinearGradient(0, fy * 0.68, 0, h);
-      meadowG.addColorStop(0, "#97CA6A");
-      meadowG.addColorStop(0.26, "#78B256");
-      meadowG.addColorStop(0.58, "#5A9447");
-      meadowG.addColorStop(0.84, "#42773C");
-      meadowG.addColorStop(1, "#305E32");
+      meadowG.addColorStop(0, "#A8D67E");
+      meadowG.addColorStop(0.26, "#8EC26A");
+      meadowG.addColorStop(0.58, "#74AA5A");
+      meadowG.addColorStop(0.84, "#5C914B");
+      meadowG.addColorStop(1, "#4A7A40");
       ctx.fillStyle = meadowG; ctx.fill();
       ctx.clip();
       applyCkTexPat(cTex.pat, 0, fy * 0.66, w, h - fy * 0.66, 0.16);
@@ -6348,7 +6364,7 @@ function veNenTu_Chiikawa(S) {
     // Vignette chiều sâu dịu quanh rìa tủ kính (ĐÃ BỎ ĐƯỜNG CẮT CỨNG `fy - 0.5` ĐỂ NỀN & SÀN LIỀN MẠCH 100%!)
     const vigG = ctx.createRadialGradient(cx, h * 0.48, Math.min(w, h) * 0.36, cx, h * 0.50, Math.max(w, h) * 0.76);
     vigG.addColorStop(0, "rgba(0,0,0,0)");
-    vigG.addColorStop(1, isCkDark ? "rgba(4,10,24,0.40)" : "rgba(74,54,44,0.12)");
+    vigG.addColorStop(1, isCkDark ? "rgba(6,12,26,0.36)" : "rgba(92,70,58,0.09)");
     ctx.fillStyle = vigG;
     ctx.fillRect(0, 0, w, h);
 

@@ -331,12 +331,12 @@ function veNenTu_TrungDia(S) {
       // LỚP 1: BẦU TRỜI BÌNH MINH BẠCH SƠN 6 MỐC SÂU & TRONG TRẺO (0 SAO TREO BAN NGÀY!)
       // =====================================================================
       const skyG = ctx.createLinearGradient(0, 0, 0, fy);
-      skyG.addColorStop(0, "#152C4C");
-      skyG.addColorStop(0.20, "#2B5484");
-      skyG.addColorStop(0.45, "#5B8BB9");
-      skyG.addColorStop(0.70, "#9BC0DE");
-      skyG.addColorStop(0.88, "#D8E5EE");
-      skyG.addColorStop(1, "#F8ECDA");
+      skyG.addColorStop(0, "#2A4A72");
+      skyG.addColorStop(0.20, "#4873A2");
+      skyG.addColorStop(0.45, "#7AA3CB");
+      skyG.addColorStop(0.70, "#B4CFE7");
+      skyG.addColorStop(0.88, "#E3ECF4");
+      skyG.addColorStop(1, "#F5EDE0");
       ctx.fillStyle = skyG;
       ctx.fillRect(0, 0, w, fy);
 
@@ -549,9 +549,9 @@ function veNenTu_TrungDia(S) {
       ctx.lineTo(w, fy);
       ctx.closePath();
       const hillG = ctx.createLinearGradient(0, fy * 0.57, 0, fy);
-      hillG.addColorStop(0, "#6E8DA6");
-      hillG.addColorStop(0.48, "#4E6C86");
-      hillG.addColorStop(1, "#2F4760");
+      hillG.addColorStop(0, "#7594AE");
+      hillG.addColorStop(0.48, "#56748F");
+      hillG.addColorStop(1, "#38506A");
       ctx.fillStyle = hillG;
       ctx.fill();
       ctx.clip();
@@ -1107,9 +1107,9 @@ function veNenTu_TrungDia(S) {
       ctx.clip();
 
       const flG = ctx.createLinearGradient(0, fy, 0, h);
-      flG.addColorStop(0, "#1E2E42");
-      flG.addColorStop(0.46, "#2E435E");
-      flG.addColorStop(1, "#142030");
+      flG.addColorStop(0, "#334459");
+      flG.addColorStop(0.46, "#465B75");
+      flG.addColorStop(1, "#28374A");
       ctx.fillStyle = flG;
       ctx.fillRect(0, fy, w, fh);
 
@@ -1239,8 +1239,8 @@ function veNenTu_TrungDia(S) {
       if (typeof releaseCanvas === "function") releaseCanvas(mtGrain);
 
       const mtVig = ctx.createRadialGradient(cx, h * 0.48, Math.min(w, h) * 0.36, cx, h * 0.50, Math.max(w, h) * 0.78);
-      mtVig.addColorStop(0, "rgba(24, 44, 70, 0)");
-      mtVig.addColorStop(1, "rgba(20, 36, 58, 0.30)");
+      mtVig.addColorStop(0, "rgba(26, 40, 62, 0)");
+      mtVig.addColorStop(1, "rgba(26, 40, 62, 0.24)");
       ctx.fillStyle = mtVig;
       ctx.fillRect(0, 0, w, h);
 
@@ -1315,11 +1315,11 @@ function veNenTu_TrungDia(S) {
       // LỚP 1: BẦU TRỜI ĐÊM IMLADRIS 6 MỐC + DẢI NGÂN HÀ KÉP + TRĂNG LƯỠI LIỀM BẠC
       // =====================================================================
       const skyG = ctx.createLinearGradient(0, 0, 0, fy);
-      skyG.addColorStop(0, "#020612");
-      skyG.addColorStop(0.22, "#061229");
-      skyG.addColorStop(0.46, "#0F2448");
-      skyG.addColorStop(0.70, "#1A3A6A");
-      skyG.addColorStop(0.88, "#264F84");
+      skyG.addColorStop(0, "#050B18");
+      skyG.addColorStop(0.22, "#0B162C");
+      skyG.addColorStop(0.46, "#122648");
+      skyG.addColorStop(0.70, "#1B3A68");
+      skyG.addColorStop(0.88, "#264F82");
       skyG.addColorStop(1, "#35669A");
       ctx.fillStyle = skyG;
       ctx.fillRect(0, 0, w, fy);
@@ -2009,9 +2009,9 @@ function veNenTu_TrungDia(S) {
       ctx.clip();
 
       const flG = ctx.createLinearGradient(0, fy, 0, h);
-      flG.addColorStop(0, "#051024");
-      flG.addColorStop(0.46, "#0E264A");
-      flG.addColorStop(1, "#040B1A");
+      flG.addColorStop(0, "#081224");
+      flG.addColorStop(0.46, "#12294C");
+      flG.addColorStop(1, "#060D1A");
       ctx.fillStyle = flG;
       ctx.fillRect(0, fy, w, fh);
 
@@ -2351,12 +2351,12 @@ function veNenTu_TrungDia(S) {
       // LỚP 1: BẦU TRỜI BÃO TRO MORDOR 6 MỐC (TÍM-THAN LẠNH TRÊN CAO -> ĐỎ SẪM CHÂN TRỜI) + QUẦNG LỬA KÉP
       // =====================================================================
       const skyG = ctx.createLinearGradient(0, 0, 0, fy);
-      skyG.addColorStop(0, "#050306");
-      skyG.addColorStop(0.18, "#14080C");
-      skyG.addColorStop(0.40, "#320F0E");
-      skyG.addColorStop(0.64, "#611D11");
-      skyG.addColorStop(0.84, "#922E13");
-      skyG.addColorStop(1, "#BA4417");
+      skyG.addColorStop(0, "#090708");
+      skyG.addColorStop(0.18, "#130E0E");
+      skyG.addColorStop(0.40, "#1F1614");
+      skyG.addColorStop(0.64, "#331E18");
+      skyG.addColorStop(0.84, "#562B1A");
+      skyG.addColorStop(1, "#7D3B19");
       ctx.fillStyle = skyG;
       ctx.fillRect(0, 0, w, fy);
 
@@ -2429,9 +2429,9 @@ function veNenTu_TrungDia(S) {
       ctx.lineTo(w, fy);
       ctx.closePath();
       const farAshG = ctx.createLinearGradient(0, fy * 0.44, 0, gorgHorizonY + 12);
-      farAshG.addColorStop(0, "rgba(66, 26, 21, 0.74)");
-      farAshG.addColorStop(0.58, "rgba(42, 15, 14, 0.84)");
-      farAshG.addColorStop(1, "rgba(28, 11, 11, 0.94)");
+      farAshG.addColorStop(0, "rgba(44, 34, 32, 0.78)");
+      farAshG.addColorStop(0.58, "rgba(28, 21, 20, 0.88)");
+      farAshG.addColorStop(1, "rgba(18, 14, 13, 0.95)");
       ctx.fillStyle = farAshG;
       ctx.fill();
       ctx.clip();
@@ -2465,10 +2465,10 @@ function veNenTu_TrungDia(S) {
       ctx.lineTo(w, fy + 4);
       ctx.closePath();
       const gorgG = ctx.createLinearGradient(0, gorgHorizonY - 6, 0, fy + 4);
-      gorgG.addColorStop(0, "#2B1310");
-      gorgG.addColorStop(0.38, "#1B0C0B");
-      gorgG.addColorStop(0.76, "#120809");
-      gorgG.addColorStop(1, "#0C0506");
+      gorgG.addColorStop(0, "#211715");
+      gorgG.addColorStop(0.38, "#151110");
+      gorgG.addColorStop(0.76, "#0F0B0B");
+      gorgG.addColorStop(1, "#0A0808");
       ctx.fillStyle = gorgG;
       ctx.fill();
       ctx.clip();
@@ -2476,7 +2476,7 @@ function veNenTu_TrungDia(S) {
       // Các sống đồi tro bậc thang mờ + phủ vân đá bazan xỉ tạo chiều sâu mênh mông của Gorgoroth
       for (let r = 0; r < 3; r++) {
         const ryBase = gorgHorizonY + (r + 1) * ((fy - gorgHorizonY) * 0.26);
-        ctx.fillStyle = r === 0 ? "rgba(40, 17, 14, 0.58)" : r === 1 ? "rgba(24, 10, 10, 0.70)" : "rgba(15, 7, 8, 0.80)";
+        ctx.fillStyle = r === 0 ? "rgba(32, 24, 22, 0.62)" : r === 1 ? "rgba(20, 15, 14, 0.74)" : "rgba(13, 10, 9, 0.84)";
         ctx.beginPath();
         ctx.moveTo(0, fy + 2);
         for (let i = 0; i <= 20; i++) {
@@ -2634,10 +2634,10 @@ function veNenTu_TrungDia(S) {
       ctx.save();
       traceMountDoom();
       const mdBodyG = ctx.createLinearGradient(mdX - mdW * 0.3, mdPeakY, mdX + mdW * 0.4, fy);
-      mdBodyG.addColorStop(0, "#3E170F");
-      mdBodyG.addColorStop(0.28, "#230C0B");
-      mdBodyG.addColorStop(0.68, "#130708");
-      mdBodyG.addColorStop(1, "#090405");
+      mdBodyG.addColorStop(0, "#2E1C18");
+      mdBodyG.addColorStop(0.28, "#1D1412");
+      mdBodyG.addColorStop(0.68, "#120D0C");
+      mdBodyG.addColorStop(1, "#0B0808");
       ctx.fillStyle = mdBodyG;
       ctx.fill();
       ctx.clip();
@@ -3043,9 +3043,9 @@ function veNenTu_TrungDia(S) {
       ctx.clip();
 
       const flG = ctx.createLinearGradient(0, fy, 0, h);
-      flG.addColorStop(0, "#120708");
-      flG.addColorStop(0.44, "#1F0D0B");
-      flG.addColorStop(1, "#080406");
+      flG.addColorStop(0, "#151110");
+      flG.addColorStop(0.44, "#211715");
+      flG.addColorStop(1, "#0C0908");
       ctx.fillStyle = flG;
       ctx.fillRect(0, fy, w, fh);
 
@@ -3078,9 +3078,9 @@ function veNenTu_TrungDia(S) {
 
       // Ánh hắt ấm của Con Mắt Sauron & Orodruin phản nhẹ trên các phiến đá obsidian
       const obsidianGlow = ctx.createRadialGradient(cx, fy + fh * 0.40, 8, cx, fy + fh * 0.44, Math.min(w * 0.46, 250));
-      obsidianGlow.addColorStop(0, "rgba(255, 170, 68, 0.38)");
-      obsidianGlow.addColorStop(0.48, "rgba(214, 68, 20, 0.16)");
-      obsidianGlow.addColorStop(1, "rgba(180, 42, 12, 0)");
+      obsidianGlow.addColorStop(0, "rgba(255, 176, 76, 0.34)");
+      obsidianGlow.addColorStop(0.48, "rgba(228, 104, 34, 0.16)");
+      obsidianGlow.addColorStop(1, "rgba(228, 104, 34, 0)");
       ctx.fillStyle = obsidianGlow;
       ctx.fillRect(0, fy, w, fh);
 
@@ -3208,12 +3208,12 @@ function veNenTu_TrungDia(S) {
       Math.cos(t * 29.7 + off * 2.4) * 0.18;
 
     const pal = {
-      sky0: "#426E76", sky1: "#6A9590", sky2: "#A0B39C", sky3: "#D6C99E", sky4: "#F4D7A6", sky5: "#FFEBC4",
-      farMt: "rgba(82, 124, 126, 0.44)", midMt: "rgba(52, 82, 86, 0.68)", deepMt: "rgba(33, 55, 60, 0.86)",
-      vInk: "#1D2F34", vShadow: "#2E484D", vCool: "#3E5E64", vDark: "#466668", vMid: "#7A9790", vHi: "#DACCA4", vSpec: "#FFF6E2",
-      mossDark: "rgba(34, 62, 44, 0.68)", mossLit: "rgba(112, 142, 88, 0.54)",
-      fl0: "#20363B", fl1: "#2E4D52", fl2: "#152529",
-      rvEdge: "rgba(174, 192, 170, 0.40)", rvCore: "rgba(255, 234, 192, 0.84)",
+      sky0: "#547B6A", sky1: "#7CA188", sky2: "#B3C3A0", sky3: "#DFD4AC", sky4: "#F3E1B2", sky5: "#FFF2CE",
+      farMt: "rgba(86, 118, 98, 0.42)", midMt: "rgba(52, 82, 64, 0.66)", deepMt: "rgba(33, 56, 42, 0.86)",
+      vInk: "#1D2C23", vShadow: "#32493A", vCool: "#425F4B", vDark: "#536E56", vMid: "#899A7E", vHi: "#E5D8B2", vSpec: "#FFF7E2",
+      mossDark: "rgba(37, 84, 56, 0.72)", mossLit: "rgba(116, 152, 88, 0.58)",
+      fl0: "#1D3228", fl1: "#2A4738", fl2: "#14221B",
+      rvEdge: "rgba(184, 204, 172, 0.42)", rvCore: "rgba(255, 236, 194, 0.86)",
     };
 
     // Procedural Granite Stone Tile (128×128) — hạt khoáng + khe nứt vi mô phá sạch bề mặt vector phẳng
@@ -4232,9 +4232,9 @@ function veNenTu_TrungDia(S) {
 
     // Lớp hấp thụ màu nước xanh sâu hòa quyện ảnh phản chiếu thật vào dòng sông Anduin
     const waterTintG = ctx.createLinearGradient(0, refStartY, 0, h);
-    waterTintG.addColorStop(0, "rgba(22, 42, 46, 0.24)");
-    waterTintG.addColorStop(0.55, "rgba(20, 38, 42, 0.42)");
-    waterTintG.addColorStop(1, "rgba(12, 24, 28, 0.62)");
+    waterTintG.addColorStop(0, "rgba(20, 38, 29, 0.24)");
+    waterTintG.addColorStop(0.55, "rgba(22, 42, 32, 0.42)");
+    waterTintG.addColorStop(1, "rgba(13, 25, 19, 0.60)");
     ctx.fillStyle = waterTintG;
     ctx.fillRect(0, refStartY, w, refH);
 
@@ -4425,8 +4425,8 @@ function veNenTu_TrungDia(S) {
     if (typeof releaseCanvas === "function") releaseCanvas(argGrain);
 
     const cornerVig = ctx.createRadialGradient(cx, h * 0.48, Math.min(w, h) * 0.34, cx, h * 0.50, Math.max(w, h) * 0.74);
-    cornerVig.addColorStop(0, "rgba(32, 52, 56, 0)");
-    cornerVig.addColorStop(1, "rgba(22, 38, 42, 0.38)");
+    cornerVig.addColorStop(0, "rgba(24, 38, 30, 0)");
+    cornerVig.addColorStop(1, "rgba(20, 32, 24, 0.34)");
     ctx.fillStyle = cornerVig;
     ctx.fillRect(0, 0, w, h);
 

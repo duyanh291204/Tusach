@@ -19,9 +19,7 @@ const DEFAULT_STATE = {
   catEnabled: true,
   catNoSleep: false,
   catSoundEnabled: true,
-  catSpeechEnabled: true,
   catTreatCount: 0,
-  catPlayCount: 0,
   catCoat: "blue", // "blue" | "yellow" | "gray" | "white" | "black"
   soundEnabled: true,
   audioTheme: "auto", // "auto" hoặc 1 trong 8 surface
@@ -749,9 +747,9 @@ function migrateStateData(rawObj) {
   merged.ambientVolume = clampVol(rawObj?.ambientVolume, 0.55, 1.2);
   merged.ambientMode = ["off", "rain", "fireplace", "forest", "cosmos", "cafe", "library", "magic"].includes(rawObj?.ambientMode) ? rawObj.ambientMode : "off";
   merged.hapticsEnabled = rawObj?.hapticsEnabled !== false;
-  merged.catSpeechEnabled = rawObj?.catSpeechEnabled !== false;
+  delete merged.catSpeechEnabled;
+  delete merged.catPlayCount;
   merged.catTreatCount = Math.max(0, Math.round(Number(rawObj?.catTreatCount) || 0));
-  merged.catPlayCount = Math.max(0, Math.round(Number(rawObj?.catPlayCount) || 0));
   merged.exLibrisOwner = String(rawObj?.exLibrisOwner || "").trim().slice(0, 64);
   merged.cabinetAutoOrbit = Boolean(rawObj?.cabinetAutoOrbit);
   merged.cabinetLightMode = ["auto", "warm", "cool", "rainbow"].includes(rawObj?.cabinetLightMode) ? rawObj.cabinetLightMode : "auto";
@@ -1434,9 +1432,7 @@ const DEVICE_PREF_KEYS = [
   "catEnabled",
   "catNoSleep",
   "catSoundEnabled",
-  "catSpeechEnabled",
   "catTreatCount",
-  "catPlayCount",
   "catCoat",
   "soundEnabled",
   "audioTheme",
@@ -2694,7 +2690,7 @@ const FILTER_CLICK_SEL =
 const BACK_CLICK_SEL =
   "#backToSeriesBtn, #backFromSecFormBtn, #backSecBtn, #backBulkBtn, #lbDoneBtn, #backGiftGroupBtn, #appDialogCancelBtn, #cancelSeriesBtn, #cancelBatchBtn, #cancelPinBtn, #qiCancel, #cancelGgBtn";
 const SILENT_FALLBACK_SEL =
-  "#themeBtn, #ambientQuickBtn, #undoBtn, #modalCloseBtn, .status-cycle, .tab-btn, .shelf-book-group, #bookGroupSwitch button, [data-sndval], [data-amb], .nori-treat-btn, #noriToyBtn, .nori-toy-btn, .shelf-decor-prop";
+  "#themeBtn, #ambientQuickBtn, #undoBtn, #modalCloseBtn, .status-cycle, .tab-btn, .shelf-book-group, #bookGroupSwitch button, [data-sndval], [data-amb], .nori-treat-btn, .shelf-decor-prop";
 document.addEventListener("click", (e) => {
   // Nếu nút vừa bấm đã tự phát tiếng chuyên biệt (mở sách, rút kệ, lưu, xoá, đóng, chuyển tab...) -> bỏ qua không phát chồng!
   if (performance.now() - lastSfxAt < 110) return;

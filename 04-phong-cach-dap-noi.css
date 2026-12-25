@@ -799,8 +799,12 @@ html[data-surface="emboss"],
 /* 10. TỦ KÍNH 3D — HỘP BÌA / GỖ ÉP NỔI MỀM + SÀN BÓNG GƯƠNG PHẢN QUANG */
 [data-surface="emboss"] .cabinet-frame {
   border-radius: 14px;
-  background: var(--em-cab-frame);
-  border: 1px solid var(--em-border);
+  background-color: var(--em-frame-bg);
+  background-image:
+    repeating-linear-gradient(0deg, var(--em-grain-a) 0px, var(--em-grain-a) 1px, transparent 1px, transparent 6px),
+    repeating-linear-gradient(90deg, var(--em-grain-b) 0px, var(--em-grain-b) 1px, transparent 1px, transparent 6px),
+    var(--em-cab-frame);
+  border: 1.5px solid var(--em-border);
   box-shadow:
     5px 6px 15px var(--em-lo-deep),
     -3px -3px 8px var(--em-hi),
@@ -809,10 +813,25 @@ html[data-surface="emboss"],
 
 [data-surface="emboss"] .cabinet-stage {
   border-radius: 9px;
+  background-color: var(--em-well);
   border: 1px solid var(--em-groove-dark);
   box-shadow:
     inset 3px 4px 10px var(--em-lo-deep),
     inset -2px -2px 6px var(--em-hi);
+}
+
+[data-theme="dark"][data-surface="emboss"] .cabinet-frame,
+[data-theme="midnight"][data-surface="emboss"] .cabinet-frame {
+  border-color: var(--em-border);
+  box-shadow:
+    6px 7px 18px var(--em-lo-deep),
+    -2px -2px 6px var(--em-hi),
+    inset 1px 1px 0 var(--em-groove-light);
+}
+
+[data-theme="dark"][data-surface="emboss"] .cabinet-stage,
+[data-theme="midnight"][data-surface="emboss"] .cabinet-stage {
+  border-color: var(--em-border);
 }
 
 [data-surface="emboss"] .cabinet-item {
@@ -1216,29 +1235,29 @@ html[data-surface="emboss"],
   }
 }
 
-/* 14. BẢNG GHIM TRUY NÃ — PHONG CÁCH GIẤY DẬP NỔI (4 THẺ/DÒNG + DARK/MIDNIGHT RÕ NÉT) */
+/* 14. BẢNG GHIM TRUY NÃ — PHONG CÁCH GIẤY DẬP NỔI (SHADOWBOX COTTON, KHÔNG CHẤM CORK) */
 [data-surface="emboss"] .bb-board {
   border-radius: 13px;
   background-color: var(--em-well);
   background-image:
-    radial-gradient(var(--em-grain-a) 1.1px, transparent 1.1px),
-    repeating-linear-gradient(0deg, var(--em-grain-a) 0px, var(--em-grain-a) 1px, transparent 1px, transparent 6px);
-  background-size: 11px 11px, auto;
-  border: 1px solid var(--em-groove-dark);
+    repeating-linear-gradient(0deg, var(--em-grain-a) 0px, var(--em-grain-a) 1px, transparent 1px, transparent 6px),
+    repeating-linear-gradient(90deg, var(--em-grain-b) 0px, var(--em-grain-b) 1px, transparent 1px, transparent 6px);
+  background-size: auto;
+  border: 1.5px solid var(--em-groove-dark);
   box-shadow:
     inset 3px 4px 10px var(--em-lo-deep),
     inset -2px -2px 6px var(--em-hi),
     0 1px 0 var(--em-groove-light);
 }
 
-[data-theme="dark"][data-surface="emboss"] .bb-board {
-  background-color: #0E0D0C;
-  border-color: rgba(255, 240, 212, 0.16);
-}
-
+[data-theme="dark"][data-surface="emboss"] .bb-board,
 [data-theme="midnight"][data-surface="emboss"] .bb-board {
-  background-color: #080E18;
-  border-color: rgba(196, 224, 255, 0.18);
+  background-color: var(--em-well);
+  border-color: var(--em-border);
+  box-shadow:
+    inset 3px 4px 11px var(--em-lo-deep),
+    inset -2px -2px 6px var(--em-hi),
+    0 1px 0 var(--em-groove-light);
 }
 
 [data-surface="emboss"] .bb-card {
@@ -1246,6 +1265,7 @@ html[data-surface="emboss"],
   padding: 10px 4.5px 6px;
   background: var(--em-card);
   border: 1px solid var(--em-border);
+  color: var(--ink);
   box-shadow:
     3px 4px 9px var(--em-lo),
     -2px -2px 5px var(--em-hi),
@@ -1253,21 +1273,21 @@ html[data-surface="emboss"],
 }
 
 [data-theme="dark"][data-surface="emboss"] .bb-card {
-  background: linear-gradient(155deg, #2B2824 0%, #201E1B 100%);
-  border-color: rgba(255, 242, 216, 0.22);
+  background: linear-gradient(155deg, #272420 0%, #1C1A17 100%);
+  border-color: rgba(255, 244, 224, 0.14);
   box-shadow:
-    3px 4px 10px rgba(0, 0, 0, 0.72),
-    -1.5px -1.5px 4px rgba(255, 246, 228, 0.09),
-    inset 1px 1px 0 rgba(255, 246, 228, 0.14);
+    3px 4px 10px var(--em-lo-deep),
+    -1.5px -1.5px 4px var(--em-hi),
+    inset 1px 1px 0 var(--em-groove-light);
 }
 
 [data-theme="midnight"][data-surface="emboss"] .bb-card {
-  background: linear-gradient(155deg, #20314D 0%, #162338 100%);
-  border-color: rgba(196, 224, 255, 0.24);
+  background: linear-gradient(155deg, #1E2E48 0%, #142034 100%);
+  border-color: rgba(196, 224, 255, 0.16);
   box-shadow:
-    3px 4px 10px rgba(2, 6, 14, 0.74),
-    -1.5px -1.5px 4px rgba(196, 224, 255, 0.10),
-    inset 1px 1px 0 rgba(210, 232, 255, 0.16);
+    3px 4px 10px var(--em-lo-deep),
+    -1.5px -1.5px 4px var(--em-hi),
+    inset 1px 1px 0 var(--em-groove-light);
 }
 
 @media (min-width: 640px) {
@@ -1300,12 +1320,22 @@ html[data-surface="emboss"],
   top: 2.5px;
   width: 8px;
   height: 8px;
-  background: var(--em-cta-bg);
-  border: 1px solid var(--em-cta-border);
+  background: radial-gradient(circle at 35% 30%, #F7DFB0 0%, #B8863B 62%, #7D541E 100%);
+  border: 1px solid rgba(110, 74, 26, 0.55);
   box-shadow:
     1px 1.5px 3px var(--em-lo-deep),
     -0.5px -0.5px 1.5px var(--em-hi),
     0 0 0 1.5px var(--em-well);
+}
+
+[data-theme="dark"][data-surface="emboss"] .bb-pin {
+  background: radial-gradient(circle at 35% 30%, #F2C89C 0%, #C77E52 62%, #7A4324 100%);
+  border-color: var(--em-cta-border);
+}
+
+[data-theme="midnight"][data-surface="emboss"] .bb-pin {
+  background: radial-gradient(circle at 35% 30%, #E8F3FF 0%, #7BAFE6 62%, #3D6A9E 100%);
+  border-color: var(--em-cta-border);
 }
 
 [data-surface="emboss"] .bb-pin::after {
@@ -1365,7 +1395,12 @@ html[data-surface="emboss"],
 }
 
 [data-surface="emboss"] .bb-title {
+  color: var(--ink);
   text-shadow: var(--em-txt-emboss);
+}
+
+[data-surface="emboss"] .bb-sub {
+  color: var(--muted);
 }
 
 [data-surface="emboss"] .bb-bounty {
@@ -1375,6 +1410,10 @@ html[data-surface="emboss"],
   border-radius: 0;
   background: transparent;
   box-shadow: inset 0 1px 0 var(--em-groove-light);
+}
+
+[data-surface="emboss"] .bb-bounty-lbl {
+  color: var(--muted);
 }
 
 [data-surface="emboss"] .bb-bounty-val {

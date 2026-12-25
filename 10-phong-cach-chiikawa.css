@@ -220,6 +220,57 @@
   --active-border: var(--ck-acc-hi);
 }
 
+[data-theme="midnight"][data-surface="chiikawa"] {
+  --ck-page: #0B1528;
+  --ck-bg-svg: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22320%22%20height%3D%22220%22%20viewBox%3D%220%200%20320%20220%22%20fill%3D%22none%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%20%3Cpath%20d%3D%22M44%2046%20L46.5%2052%20L53%2054%20L46.5%2056%20L44%2062%20L41.5%2056%20L35%2054%20L41.5%2052%20Z%22%20stroke%3D%22rgba%28126%2C200%2C246%2C0.28%29%22%20stroke-width%3D%221.15%22%2F%3E%20%3Cpath%20d%3D%22M242%2054%20A12%2012%200%201%200%20255%2072%20A9%209%200%201%201%20242%2054%20Z%22%20stroke%3D%22rgba%28255%2C236%2C172%2C0.26%29%22%20stroke-width%3D%221.25%22%2F%3E%20%3Ccircle%20cx%3D%22114%22%20cy%3D%2264%22%20r%3D%221.9%22%20fill%3D%22rgba%28210%2C232%2C255%2C0.20%29%22%2F%3E%20%3Ccircle%20cx%3D%22204%22%20cy%3D%22128%22%20r%3D%221.8%22%20fill%3D%22rgba%28126%2C200%2C246%2C0.22%29%22%2F%3E%20%3C%2Fsvg%3E");
+  --ck-top-glow: rgba(126, 200, 246, 0.18);
+  --ck-card: #14223D;
+  --ck-card-2: #1B2D4E;
+  --ck-well: #081020;
+  --ck-ink: #EEF6FF;
+  --ck-muted: #93AFD4;
+  --ck-stroke: #568CC4;
+  --ck-stroke-soft: rgba(126, 200, 246, 0.28);
+  --ck-sh: rgba(2, 6, 16, 0.62);
+  --ck-acc: #7EC8F6;
+  --ck-acc-hi: #B2E2FF;
+  --ck-acc-ink: #0B1528;
+  --ck-acc-soft: rgba(126, 200, 246, 0.20);
+  --ck-active-bg: #7EC8F6;
+  --ck-active-ink: #0B1528;
+  --ck-chrome: rgba(11, 21, 40, 0.92);
+  --ck-bay-top: #0A1324;
+  --ck-bay-mid: #12203A;
+  --ck-bay-bot: #091120;
+  --ck-led-a: rgba(226, 244, 255, 0.34);
+  --ck-led-b: rgba(126, 200, 246, 0.18);
+  --ck-plank: linear-gradient(180deg, #253D66 0%, #172846 100%);
+  --ck-cap-bg: #1B2D4E;
+  --ck-cap-ink: #EEF6FF;
+  --ck-vol-bg: #14223D;
+  --ck-vol-ink: #EEF6FF;
+  --ck-bar-green: #52C48E;
+  --ck-bar-warn: #F2BE52;
+  --ck-bar-over: #EC7282;
+  --ck-bar-chart: linear-gradient(90deg, #7EC8F6 0%, #B2E2FF 100%);
+  --ck-cab-frame: #182846;
+  --ck-stamp-bg: #1F3D66;
+  --ck-stamp-ink: #D8F0FF;
+  --ck-stamp-border: #7EC8F6;
+  --bg: var(--ck-page);
+  --surface: var(--ck-card);
+  --surface-2: var(--ck-well);
+  --ink: var(--ck-ink);
+  --muted: var(--ck-muted);
+  --line: var(--ck-stroke-soft);
+  --line-strong: var(--ck-stroke);
+  --accent: var(--ck-acc);
+  --accent-soft: var(--ck-acc-soft);
+  --active-bg: var(--ck-active-bg);
+  --active-ink: var(--ck-active-ink);
+  --active-border: var(--ck-acc-hi);
+}
+
 [data-surface="chiikawa"] ::selection {
   background: var(--ck-acc-soft);
   color: var(--ck-ink);
@@ -790,11 +841,23 @@ html[data-surface="chiikawa"],
   border-radius: 16px;
   background: var(--ck-cab-frame);
   border: 2px solid var(--ck-stroke);
-  box-shadow: 0 4px 0 var(--ck-sh);
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.56),
+    inset 0 0 0 2px var(--ck-card-2),
+    0 4px 0 var(--ck-sh);
+}
+
+[data-theme="dark"][data-surface="chiikawa"] .cabinet-frame,
+[data-theme="midnight"][data-surface="chiikawa"] .cabinet-frame {
+  box-shadow:
+    inset 0 1px 0 rgba(186, 228, 255, 0.24),
+    inset 0 0 0 2px var(--ck-acc-soft),
+    0 4px 0 var(--ck-sh);
 }
 
 [data-surface="chiikawa"] .cabinet-stage {
   border-radius: 11px;
+  background: linear-gradient(180deg, var(--ck-bay-top) 0%, var(--ck-bay-mid) 56%, var(--ck-bay-bot) 100%);
   border: 1.5px solid var(--ck-stroke);
   box-shadow: none;
 }
@@ -1237,7 +1300,8 @@ html[data-surface="chiikawa"],
     inset 12px 0 20px rgba(34, 76, 114, 0.10),
     inset -12px 0 20px rgba(34, 76, 114, 0.10);
 }
-[data-theme="dark"][data-surface="chiikawa"] .cabinet-stage::after {
+[data-theme="dark"][data-surface="chiikawa"] .cabinet-stage::after,
+[data-theme="midnight"][data-surface="chiikawa"] .cabinet-stage::after {
   box-shadow:
     inset 0 2px 0 rgba(186, 228, 255, 0.46),
     inset 0 18px 34px rgba(8, 16, 34, 0.46),
@@ -1272,20 +1336,28 @@ html[data-surface="chiikawa"],
   color: var(--ck-active-ink);
 }
 
-/* WAVE 3: Bảng Ghim Sticker Pastel Nagano (Chiikawa Pinboard) & Khung Viền Khâu Mềm */
+/* WAVE 3: Bảng Nhiệm Vụ Chiikawa Pastel Nagano (Labor/Quest Board — 5 Sub-Themes) & Khung Viền Khâu Mềm */
 [data-surface="chiikawa"] .bb-board {
   border-radius: 16px;
-  background-color: var(--ck-card-2);
+  background-color: var(--ck-well);
   background-image:
     radial-gradient(var(--ck-acc-soft) 2px, transparent 2px),
-    radial-gradient(rgba(255, 255, 255, 0.55) 1.5px, transparent 1.5px);
+    radial-gradient(rgba(255, 255, 255, 0.45) 1.4px, transparent 1.4px);
   background-size: 18px 18px, 18px 18px;
   background-position: 0 0, 9px 9px;
   border: 2px solid var(--ck-stroke);
-  box-shadow: 0 4px 0 var(--ck-sh);
+  box-shadow:
+    inset 0 0 0 2.5px var(--ck-card-2),
+    0 4px 0 var(--ck-sh);
+}
+[data-theme="dark"][data-surface="chiikawa"] .bb-board,
+[data-theme="midnight"][data-surface="chiikawa"] .bb-board {
+  background-image:
+    radial-gradient(var(--ck-acc-soft) 2px, transparent 2px),
+    radial-gradient(rgba(186, 228, 255, 0.14) 1.3px, transparent 1.3px);
 }
 [data-surface="chiikawa"] .bb-card {
-  border-radius: 11px;
+  border-radius: 12px;
   background: var(--ck-card);
   border: 1.5px solid var(--ck-stroke);
   box-shadow: 0 2.5px 0 var(--ck-sh);
@@ -1302,10 +1374,56 @@ html[data-surface="chiikawa"],
   border: 1.5px solid var(--ck-stroke);
   box-shadow: 0 1.5px 0 var(--ck-sh);
 }
+[data-surface="chiikawa"] .bb-pin::after {
+  background: rgba(255, 255, 255, 0.85);
+}
+@media (min-width: 640px) {
+  [data-surface="chiikawa"] .bb-pin {
+    width: 12px;
+    height: 12px;
+  }
+}
+[data-surface="chiikawa"] .bb-title {
+  color: var(--ck-ink);
+}
+[data-surface="chiikawa"] .bb-sub {
+  color: var(--ck-muted);
+}
+[data-surface="chiikawa"] .bb-countdown {
+  border-radius: 99px;
+  background: var(--ck-acc);
+  color: var(--ck-acc-ink);
+  border: 1.5px solid var(--ck-stroke);
+  box-shadow: 0 1.5px 0 var(--ck-sh);
+}
+[data-surface="chiikawa"] .bb-countdown.is-past {
+  background: var(--ck-well);
+  color: var(--ck-muted);
+  border-color: var(--ck-stroke-soft);
+  box-shadow: none;
+}
 [data-surface="chiikawa"] .bb-bounty {
   border-radius: 99px;
   background: var(--ck-acc-soft);
+  border-top: none;
+  border: 1px solid var(--ck-stroke-soft);
   color: var(--ck-ink);
+}
+[data-surface="chiikawa"] .bb-bounty-lbl {
+  color: var(--ck-muted);
+}
+[data-surface="chiikawa"] .bb-bounty-val {
+  color: var(--accent);
+  font-weight: 800;
+}
+[data-surface="chiikawa"] .bb-stamp {
+  border-radius: 10px;
+  background: var(--ck-stamp-bg);
+  color: var(--ck-stamp-ink);
+  border: 2px solid var(--ck-stamp-border);
+  outline: 1.5px dashed var(--ck-stamp-border);
+  outline-offset: -4px;
+  box-shadow: 0 2.5px 0 var(--ck-sh);
 }
 [data-surface="chiikawa"] .modal-head {
   border-bottom: 1.5px dashed var(--ck-stroke-soft);

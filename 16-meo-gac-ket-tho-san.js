@@ -1778,14 +1778,6 @@ function updateBudgetVaultCat(ratio) {
   if (prevTier !== undefined && prevTier !== nextTier) {
     budgetCat.hopTimer = 0.48;
     budgetCat.wakeTimer = Math.max(budgetCat.wakeTimer || 0, 6.0);
-    if (state.catEnabled !== false && typeof showMascotSpeechBubble === "function") {
-      const tierMsgs = {
-        0: "Hạn mức về vùng xanh (<50%) rồi — két lại rủng rỉnh nha! 💚",
-        1: "Chạm ngưỡng vàng (50%+) rồi! Cân nhắc kỹ từng kèo nhé 💛",
-        2: "Báo động đỏ! Đã vượt 100% hạn mức tháng rồi nè! ❤️‍🔥",
-      };
-      showMascotSpeechBubble("budget", tierMsgs[nextTier]);
-    }
   }
   const track = document.getElementById("budgetStageTrack");
   if (track) track.classList.toggle("no-cat", state.catEnabled === false);
@@ -1822,7 +1814,6 @@ function updateBudgetVaultCat(ratio) {
             SFX.catMeow("sad", isLotrSurface() ? "gollum" : "hachiware");
           }
           ensureBudgetCatLoop();
-          if (typeof maybeShowMascotBubble === "function") maybeShowMascotBubble("budget");
         },
         onPetStart: () => {
           budgetCat.isPetting = true;
@@ -1831,7 +1822,6 @@ function updateBudgetVaultCat(ratio) {
           budgetCat.tapTimer = 0;
           budgetCat.wakeTimer = 8.0;
           ensureBudgetCatLoop();
-          if (typeof maybeShowMascotBubble === "function") maybeShowMascotBubble("budget");
         },
         onPetEnd: () => {
           budgetCat.isPetting = false;
@@ -3164,7 +3154,6 @@ function ensureHunterCatLoop() {
       shouldIgnore: (e) => Boolean(e.target && e.target.closest && e.target.closest(".toolbar")),
       onTap: () => {
         if (hunterCat.phase !== "celebrate") triggerHunterTired();
-        if (typeof maybeShowMascotBubble === "function") maybeShowMascotBubble("hunter");
       },
       onPetStart: () => {
         hunterCat.isPetting = true;
@@ -4094,69 +4083,142 @@ function mountSearchMagnifierCat(container) {
       ctx.lineTo(-0.4, -3.2);
       ctx.stroke();
     } else if (typeof isGlassSurface === "function" && isGlassSurface()) {
-      // Thấu kính pha lê lăng kính (Optical Concave Glass)
-      ctx.strokeStyle = "#64748B";
-      ctx.lineWidth = 2.8;
+      // Thấu kính quang học Kính Lõm đồng bộ 3 chế độ (vàng kem ấm / obsidian khói / sapphire đêm)
+      const th = typeof getNoriSurfaceTheme === "function"
+        ? getNoriSurfaceTheme()
+        : (window._cachedTheme || document.documentElement.getAttribute("data-theme") || "light");
+      const glPal = th === "midnight"
+        ? {
+            handleOut: "#152338",
+            handleIn: "#9BB8D8",
+            rimOut: "#3C587E",
+            rimIn: "rgba(220, 238, 255, 0.80)",
+            lensA: "rgba(248, 251, 255, 0.56)",
+            lensB: "rgba(182, 214, 248, 0.36)",
+            lensC: "rgba(15, 26, 44, 0.52)",
+            glint: "rgba(248, 251, 255, 0.94)",
+          }
+        : th === "dark"
+        ? {
+            handleOut: "#1C1A17",
+            handleIn: "#D8CCB8",
+            rimOut: "#5E564B",
+            rimIn: "rgba(255, 244, 214, 0.72)",
+            lensA: "rgba(255, 248, 228, 0.48)",
+            lensB: "rgba(221, 210, 190, 0.28)",
+            lensC: "rgba(26, 24, 22, 0.56)",
+            glint: "rgba(255, 248, 228, 0.90)",
+          }
+        : {
+            handleOut: "#7A5727",
+            handleIn: "#E8C484",
+            rimOut: "#9C7034",
+            rimIn: "#FFF7E4",
+            lensA: "rgba(255, 253, 247, 0.88)",
+            lensB: "rgba(249, 240, 220, 0.62)",
+            lensC: "rgba(226, 190, 126, 0.42)",
+            glint: "rgba(255, 255, 255, 0.96)",
+          };
+      ctx.strokeStyle = glPal.handleOut;
+      ctx.lineWidth = 2.4;
       ctx.beginPath();
-      ctx.moveTo(dir * 3.2, 4.2);
-      ctx.lineTo(dir * 7.6, 10.2);
+      ctx.moveTo(dir * 3.3, 4.3);
+      ctx.lineTo(dir * 7.4, 9.9);
       ctx.stroke();
-      ctx.strokeStyle = "#E2F4FF";
-      ctx.lineWidth = 1.3;
+      ctx.strokeStyle = glPal.handleIn;
+      ctx.lineWidth = 1.15;
       ctx.stroke();
 
-      const gl = ctx.createRadialGradient(-1.8, -1.8, 0.5, 0, 0, 6.4);
-      gl.addColorStop(0, "rgba(255, 255, 255, 0.92)");
-      gl.addColorStop(0.52, "rgba(128, 224, 255, 0.56)");
-      gl.addColorStop(1, "rgba(245, 168, 208, 0.34)");
+      const gl = ctx.createRadialGradient(-1.7, -1.7, 0.4, 0, 0, 6.1);
+      gl.addColorStop(0, glPal.lensA);
+      gl.addColorStop(0.55, glPal.lensB);
+      gl.addColorStop(1, glPal.lensC);
       ctx.fillStyle = gl;
       ctx.beginPath();
-      ctx.arc(0, 0, 6.3, 0, Math.PI * 2);
+      ctx.arc(0, 0, 6.0, 0, Math.PI * 2);
       ctx.fill();
 
-      ctx.strokeStyle = "#4BA3C7";
-      ctx.lineWidth = 1.5;
-      ctx.stroke();
-      ctx.strokeStyle = "rgba(255, 255, 255, 0.95)";
-      ctx.lineWidth = 1.05;
-      ctx.beginPath();
-      ctx.arc(0, 0, 4.8, Math.PI * 1.05 + Math.sin(clock * 2.2) * 0.25, Math.PI * 1.55 + Math.sin(clock * 2.2) * 0.25);
-      ctx.stroke();
-      if (typeof drawNoriSparkle === "function") drawNoriSparkle(ctx, 1.8, 1.8, 2.3, 0.9);
-    } else if (typeof isEmbossSurface === "function" && isEmbossSurface()) {
-      // Kính lúp đồng thau cổ điển (Letterpress / Emboss)
-      ctx.strokeStyle = "#4A2E14";
-      ctx.lineWidth = 3.2;
-      ctx.beginPath();
-      ctx.moveTo(dir * 3.2, 4.2);
-      ctx.lineTo(dir * 7.8, 10.6);
-      ctx.stroke();
-      ctx.strokeStyle = "#9C6B3B";
+      ctx.strokeStyle = glPal.rimOut;
       ctx.lineWidth = 1.65;
       ctx.stroke();
-
-      ctx.fillStyle = "rgba(255, 248, 226, 0.62)";
+      ctx.strokeStyle = glPal.rimIn;
+      ctx.lineWidth = 0.8;
       ctx.beginPath();
-      ctx.arc(0, 0, 6.1, 0, Math.PI * 2);
+      ctx.arc(0, 0, 5.2, 0, Math.PI * 2);
+      ctx.stroke();
+
+      const sweep = Math.sin(clock * 2.0) * 0.14;
+      ctx.strokeStyle = glPal.glint;
+      ctx.lineWidth = 0.95;
+      ctx.beginPath();
+      ctx.arc(0, 0, 4.3, Math.PI * 1.08 + sweep, Math.PI * 1.50 + sweep);
+      ctx.stroke();
+    } else if (typeof isEmbossSurface === "function" && isEmbossSurface()) {
+      // Kính đọc chữ mảnh dẻ phong cách Letterpress / Giấy Dập Nổi (đồng bộ light / dark / midnight)
+      const th = typeof getNoriSurfaceTheme === "function"
+        ? getNoriSurfaceTheme()
+        : (window._cachedTheme || document.documentElement.getAttribute("data-theme") || "light");
+      const emPal = th === "midnight"
+        ? {
+            handleOut: "#121D2E",
+            handleIn: "#4E688C",
+            rimOut: "#2A3E5C",
+            rimIn: "#9BB8D8",
+            ferrule: "#C6DAF0",
+            lens: "rgba(196, 224, 255, 0.22)",
+            glint: "rgba(235, 246, 255, 0.88)",
+          }
+        : th === "dark"
+        ? {
+            handleOut: "#171513",
+            handleIn: "#3E372E",
+            rimOut: "#4F4028",
+            rimIn: "#D2AF76",
+            ferrule: "#E8CF9F",
+            lens: "rgba(242, 216, 167, 0.22)",
+            glint: "rgba(255, 246, 228, 0.86)",
+          }
+        : {
+            handleOut: "#4D2612",
+            handleIn: "#9C4E24",
+            rimOut: "#6B4A1B",
+            rimIn: "#B58842",
+            ferrule: "#E2BE79",
+            lens: "rgba(244, 236, 224, 0.56)",
+            glint: "rgba(255, 253, 248, 0.90)",
+          };
+      ctx.strokeStyle = emPal.handleOut;
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.moveTo(dir * 3.3, 4.3);
+      ctx.lineTo(dir * 7.4, 9.9);
+      ctx.stroke();
+      ctx.strokeStyle = emPal.handleIn;
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+
+      ctx.fillStyle = emPal.lens;
+      ctx.beginPath();
+      ctx.arc(0, 0, 5.9, 0, Math.PI * 2);
       ctx.fill();
 
-      ctx.strokeStyle = "#6B4A1B";
-      ctx.lineWidth = 2.4;
+      ctx.strokeStyle = emPal.rimOut;
+      ctx.lineWidth = 1.85;
       ctx.stroke();
-      ctx.strokeStyle = "#D6A650";
-      ctx.lineWidth = 1.35;
+      ctx.strokeStyle = emPal.rimIn;
+      ctx.lineWidth = 1.0;
       ctx.stroke();
 
-      ctx.strokeStyle = "rgba(255, 252, 240, 0.88)";
-      ctx.lineWidth = 1.0;
-      ctx.beginPath();
-      ctx.arc(0, 0, 4.6, Math.PI * 1.15, Math.PI * 1.5);
-      ctx.stroke();
-      ctx.fillStyle = "#F6DB96";
-      ctx.strokeStyle = "#6B4A1B";
+      ctx.strokeStyle = emPal.glint;
       ctx.lineWidth = 0.85;
       ctx.beginPath();
-      ctx.arc(dir * 3.4, 4.4, 1.35, 0, Math.PI * 2);
+      ctx.arc(0, 0, 4.4, Math.PI * 1.14, Math.PI * 1.48);
+      ctx.stroke();
+      ctx.fillStyle = emPal.ferrule;
+      ctx.strokeStyle = emPal.rimOut;
+      ctx.lineWidth = 0.75;
+      ctx.beginPath();
+      ctx.arc(dir * 3.4, 4.4, 1.15, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
     } else {

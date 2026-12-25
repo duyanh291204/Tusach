@@ -93,7 +93,7 @@ function syncAudioMixerGains() {
     if (masterBus) masterBus.gain.setTargetAtTime(mVol, now, 0.025);
     if (sfxBus) sfxBus.gain.setTargetAtTime(sVol, now, 0.025);
     if (catBus) catBus.gain.setTargetAtTime(cVol, now, 0.025);
-    if (ambientBus) ambientBus.gain.setTargetAtTime(aVol, now, 0.045);
+    if (ambientBus) ambientBus.gain.setTargetAtTime(aVol * 0.58, now, 0.045);
   } catch {}
 }
 // Gán CỐ ĐỊNH 100% âm thanh cho từng thanh / khu vực (không random, không cần chỉnh tay)
@@ -3387,23 +3387,13 @@ function _getSoftNoiseLoopBuffer(ctx) {
   const buf = ctx.createBuffer(2, len, ctx.sampleRate);
   for (let chIdx = 0; chIdx < 2; chIdx++) {
     const ch = buf.getChannelData(chIdx);
-    let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
     let seed = (0x5241494e + chIdx * 0x9e3779b9) >>> 0;
     for (let i = 0; i < len; i++) {
       seed = (seed + 0x6d2b79f5) >>> 0;
       let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
       t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
       const white = (((t ^ (t >>> 14)) >>> 0) / 4294967296) * 2 - 1;
-      // Paul Kellet pink noise filter
-      b0 = 0.99886 * b0 + white * 0.0555179;
-      b1 = 0.99332 * b1 + white * 0.0750759;
-      b2 = 0.96900 * b2 + white * 0.1538520;
-      b3 = 0.86650 * b3 + white * 0.3104856;
-      b4 = 0.55000 * b4 + white * 0.5329522;
-      b5 = -0.7616 * b5 - white * 0.0168980;
-      const pink = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + white * 0.5362) * 0.042;
-      b6 = white * 0.115926;
-      ch[i] = Math.max(-0.95, Math.min(0.95, pink));
+      ch[i] = white * 0.45;
     }
     const cf = Math.floor(ctx.sampleRate * 0.15);
     for (let i = 0; i < cf; i++) {
@@ -3474,408 +3464,410 @@ function startAmbientSoundscape(mode) {
 
   const nodes = [];
   let intervalId = 0;
+  const hasPan = typeof ctx.createStereoPanner === "function";
+
+  const connectOut = (node, pan = 0) => {
+    if (hasPan && Math.abs(pan) > 0.01) {
+      const p = ctx.createStereoPanner();
+      p.pan.value = Math.max(-0.85, Math.min(0.85, pan));
+      node.connect(p);
+      p.connect(out);
+    } else {
+      node.connect(out);
+    }
+  };
+
+  const playPureNote = ({
+    freq,
+    startAt,
+    dur,
+    gain,
+    attack = 0.012,
+    h2 = 0,
+    h2Dur = 0,
+    h2Type = "sine",
+    h3 = 0,
+    lpFreq = 0,
+    pan = 0,
+  }) => {
+    const o1 = ctx.createOscillator();
+    const g1 = ctx.createGain();
+    o1.type = "sine";
+    o1.frequency.setValueAtTime(freq, startAt);
+    g1.gain.setValueAtTime(0.0001, startAt);
+    g1.gain.linearRampToValueAtTime(gain, startAt + attack);
+    g1.gain.exponentialRampToValueAtTime(0.0001, startAt + dur);
+
+    let destNode = out;
+    if (lpFreq > 0) {
+      const lp = ctx.createBiquadFilter();
+      lp.type = "lowpass";
+      lp.frequency.value = lpFreq;
+      lp.Q.value = 0.707;
+      connectOut(lp, pan);
+      destNode = lp;
+      g1.connect(destNode);
+    } else {
+      connectOut(g1, pan);
+    }
+
+    o1.connect(g1);
+    o1.start(startAt);
+    o1.stop(startAt + dur + 0.03);
+
+    if (h2 > 0) {
+      const d2 = h2Dur || dur * 0.45;
+      const o2 = ctx.createOscillator();
+      const g2 = ctx.createGain();
+      o2.type = h2Type;
+      o2.frequency.setValueAtTime(freq * 2.0, startAt);
+      g2.gain.setValueAtTime(0.0001, startAt);
+      g2.gain.linearRampToValueAtTime(gain * h2, startAt + attack);
+      g2.gain.exponentialRampToValueAtTime(0.0001, startAt + d2);
+      o2.connect(g2);
+      if (lpFreq > 0) g2.connect(destNode);
+      else connectOut(g2, pan);
+      o2.start(startAt);
+      o2.stop(startAt + d2 + 0.03);
+    }
+
+    if (h3 > 0) {
+      const d3 = dur * 0.25;
+      const o3 = ctx.createOscillator();
+      const g3 = ctx.createGain();
+      o3.type = "sine";
+      o3.frequency.setValueAtTime(freq * 3.0, startAt);
+      g3.gain.setValueAtTime(0.0001, startAt);
+      g3.gain.linearRampToValueAtTime(gain * h3, startAt + attack);
+      g3.gain.exponentialRampToValueAtTime(0.0001, startAt + d3);
+      o3.connect(g3);
+      if (lpFreq > 0) g3.connect(destNode);
+      else connectOut(g3, pan);
+      o3.start(startAt);
+      o3.stop(startAt + d3 + 0.03);
+    }
+  };
 
   if (mode === "rain") {
+    // Mưa hiên nhà êm dịu: shimmer lá cây cao tần (1400-3800Hz, tuyệt đối không ù trầm) + giọt nước nhẹ
     const src = ctx.createBufferSource();
     src.buffer = _getSoftNoiseLoopBuffer(ctx);
     src.loop = true;
+    const hp1 = ctx.createBiquadFilter();
+    hp1.type = "highpass";
+    hp1.frequency.value = 1400;
+    hp1.Q.value = 0.707;
+    const hp2 = ctx.createBiquadFilter();
+    hp2.type = "highpass";
+    hp2.frequency.value = 1050;
+    hp2.Q.value = 0.707;
     const lp = ctx.createBiquadFilter();
     lp.type = "lowpass";
-    lp.frequency.value = 1350;
-    const hp = ctx.createBiquadFilter();
-    hp.type = "highpass";
-    hp.frequency.value = 190;
-    const lfo = ctx.createOscillator();
-    const lfoG = ctx.createGain();
-    lfo.frequency.value = 0.09;
-    lfoG.gain.value = 260;
-    lfo.connect(lfoG);
-    lfoG.connect(lp.frequency);
+    lp.frequency.value = 3800;
+    lp.Q.value = 0.707;
     const g = ctx.createGain();
-    g.gain.value = 0.34;
-    src.connect(hp);
-    hp.connect(lp);
-    lp.connect(g);
-    g.connect(out);
-    src.start();
-    lfo.start();
-    nodes.push(src, lfo);
-
-    intervalId = setInterval(() => {
-      if (document.hidden || !audioCtx || audioCtx.state !== "running") return;
-      if (Math.random() > 0.58) return;
-      const now = ctx.currentTime;
-      const o = ctx.createOscillator();
-      const dg = ctx.createGain();
-      const f = 580 + Math.random() * 680;
-      o.type = "sine";
-      o.frequency.setValueAtTime(f * 0.85, now);
-      o.frequency.exponentialRampToValueAtTime(f * 1.18, now + 0.05);
-      dg.gain.setValueAtTime(0.0001, now);
-      dg.gain.linearRampToValueAtTime(0.022 + Math.random() * 0.018, now + 0.006);
-      dg.gain.exponentialRampToValueAtTime(0.0001, now + 0.09);
-      o.connect(dg);
-      dg.connect(out);
-      o.start(now);
-      o.stop(now + 0.1);
-    }, 340);
-  } else if (mode === "fireplace") {
-    const src = ctx.createBufferSource();
-    src.buffer = _getSoftNoiseLoopBuffer(ctx);
-    src.loop = true;
-    const lp = ctx.createBiquadFilter();
-    lp.type = "lowpass";
-    lp.frequency.value = 340;
-    const g = ctx.createGain();
-    g.gain.value = 0.52;
-    src.connect(lp);
+    g.gain.value = 0.042;
+    src.connect(hp1);
+    hp1.connect(hp2);
+    hp2.connect(lp);
     lp.connect(g);
     g.connect(out);
     src.start();
     nodes.push(src);
 
-    const hearthScale = [261.63, 329.63, 392.0, 493.88, 523.25];
+    const triggerRaindrop = (startAt) => {
+      const f = 680 + Math.random() * 570;
+      const dur = 0.06 + Math.random() * 0.03;
+      const o = ctx.createOscillator();
+      const dg = ctx.createGain();
+      o.type = "sine";
+      o.frequency.setValueAtTime(f * 0.92, startAt);
+      o.frequency.exponentialRampToValueAtTime(f * 1.12, startAt + dur * 0.55);
+      dg.gain.setValueAtTime(0.0001, startAt);
+      dg.gain.linearRampToValueAtTime(0.012 + Math.random() * 0.010, startAt + 0.006);
+      dg.gain.exponentialRampToValueAtTime(0.0001, startAt + dur);
+      o.connect(dg);
+      connectOut(dg, (Math.random() - 0.5) * 1.1);
+      o.start(startAt);
+      o.stop(startAt + dur + 0.02);
+    };
+
+    triggerRaindrop(ctx.currentTime + 0.22);
+    intervalId = setInterval(() => {
+      if (document.hidden || !audioCtx || audioCtx.state !== "running") return;
+      if (Math.random() > 0.54) return;
+      const now = ctx.currentTime;
+      triggerRaindrop(now);
+      if (Math.random() < 0.24) {
+        triggerRaindrop(now + 0.09 + Math.random() * 0.11);
+      }
+    }, 320);
+  } else if (mode === "fireplace") {
+    // Lò sưởi ấm áp: không loop ồn nền — chỉ tiếng củi nổ lách tách cao tần + gảy đàn ấm áp thoảng qua
+    const hearthScale = [130.81, 196.0, 329.63, 493.88]; // C3, G3, E4, B4
+    let nextPluckAt = ctx.currentTime + 0.35;
     intervalId = setInterval(() => {
       if (document.hidden || !audioCtx || audioCtx.state !== "running") return;
       const now = ctx.currentTime;
-      const bursts = 1 + (Math.random() < 0.35 ? 1 : 0);
+      const bursts = 1 + (Math.random() < 0.32 ? 1 : 0);
       for (let b = 0; b < bursts; b++) {
-        if (Math.random() > 0.72) continue;
-        const dt = b * (0.04 + Math.random() * 0.06);
-        const nBuf = getDetNoiseBuffer(ctx, 0.028, 3.2, "decay", 0x46495245 + ((Math.random() * 999) | 0));
+        if (Math.random() > 0.65) continue;
+        const dt = b * (0.045 + Math.random() * 0.065);
+        const dur = 0.012 + Math.random() * 0.016;
+        const nBuf = getDetNoiseBuffer(ctx, dur, 3.4, "decay", 0x46495245 + ((Math.random() * 999) | 0));
         const ns = ctx.createBufferSource();
         ns.buffer = nBuf;
+        const hp = ctx.createBiquadFilter();
+        hp.type = "highpass";
+        hp.frequency.value = 1200;
         const bp = ctx.createBiquadFilter();
         bp.type = "bandpass";
-        bp.frequency.value = 1400 + Math.random() * 1900;
-        bp.Q.value = 2.4;
+        bp.frequency.value = 2400 + Math.random() * 2800;
+        bp.Q.value = 2.6;
         const cg = ctx.createGain();
         cg.gain.setValueAtTime(0.0001, now + dt);
-        cg.gain.linearRampToValueAtTime(0.045 + Math.random() * 0.04, now + dt + 0.002);
-        cg.gain.exponentialRampToValueAtTime(0.0001, now + dt + 0.028);
-        ns.connect(bp);
+        cg.gain.linearRampToValueAtTime(0.02 + Math.random() * 0.03, now + dt + 0.002);
+        cg.gain.exponentialRampToValueAtTime(0.0001, now + dt + dur);
+        ns.connect(hp);
+        hp.connect(bp);
         bp.connect(cg);
-        cg.connect(out);
+        connectOut(cg, (Math.random() - 0.5) * 0.75);
         ns.start(now + dt);
       }
-      if (Math.random() < 0.12) {
+      if (now >= nextPluckAt && Math.random() < 0.22) {
         const f = hearthScale[(Math.random() * hearthScale.length) | 0];
-        const o = ctx.createOscillator();
-        const og = ctx.createGain();
-        o.type = "sine";
-        o.frequency.setValueAtTime(f, now + 0.05);
-        og.gain.setValueAtTime(0.0001, now + 0.05);
-        og.gain.linearRampToValueAtTime(0.018, now + 0.08);
-        og.gain.exponentialRampToValueAtTime(0.0001, now + 1.35);
-        o.connect(og);
-        og.connect(out);
-        o.start(now + 0.05);
-        o.stop(now + 1.4);
+        playPureNote({
+          freq: f,
+          startAt: now + 0.04,
+          dur: 1.4,
+          gain: 0.022,
+          attack: 0.008,
+          h2: 0.22,
+          h2Dur: 0.55,
+          h3: 0.06,
+          lpFreq: 1800,
+          pan: (Math.random() - 0.5) * 0.4,
+        });
+        nextPluckAt = now + 2.4 + Math.random() * 2.2;
       }
-    }, 260);
+    }, 240);
   } else if (mode === "forest") {
-    const src = ctx.createBufferSource();
-    src.buffer = _getSoftNoiseLoopBuffer(ctx);
-    src.loop = true;
-    const bp = ctx.createBiquadFilter();
-    bp.type = "bandpass";
-    bp.frequency.value = 620;
-    bp.Q.value = 0.85;
-    const lfo = ctx.createOscillator();
-    const lfoG = ctx.createGain();
-    lfo.frequency.value = 0.14;
-    lfoG.gain.value = 240;
-    lfo.connect(lfoG);
-    lfoG.connect(bp.frequency);
-    const g = ctx.createGain();
-    g.gain.value = 0.24;
-    src.connect(bp);
-    bp.connect(g);
-    g.connect(out);
-    src.start();
-    lfo.start();
-    nodes.push(src, lfo);
+    // Chuông gió & Rừng sớm: không tiếng gió rít — chuông gió ngũ cung trong trẻo + chim hót xa xăm
+    const chimeNotes = [523.25, 587.33, 659.25, 783.99, 880.0, 1046.5]; // C5, D5, E5, G5, A5, C6
+    let nextBirdAt = ctx.currentTime + 2.2;
 
-    const chimeNotes = [523.25, 587.33, 659.25, 783.99, 880.0, 1046.5, 1174.66];
-    intervalId = setInterval(() => {
-      if (document.hidden || !audioCtx || audioCtx.state !== "running") return;
-      if (Math.random() > 0.42) return;
-      const now = ctx.currentTime;
+    const triggerChime = (startAt) => {
       const f = chimeNotes[(Math.random() * chimeNotes.length) | 0];
-      const o1 = ctx.createOscillator();
-      const o2 = ctx.createOscillator();
-      const cg = ctx.createGain();
-      o1.type = "sine";
-      o2.type = "triangle";
-      o1.frequency.setValueAtTime(f, now);
-      o2.frequency.setValueAtTime(f * 2.0, now);
-      const g2 = ctx.createGain();
-      g2.gain.value = 0.18;
-      cg.gain.setValueAtTime(0.0001, now);
-      cg.gain.linearRampToValueAtTime(0.026 + Math.random() * 0.016, now + 0.012);
-      cg.gain.exponentialRampToValueAtTime(0.0001, now + 1.45);
-      o1.connect(cg);
-      o2.connect(g2);
-      g2.connect(cg);
-      cg.connect(out);
-      o1.start(now);
-      o2.start(now);
-      o1.stop(now + 1.5);
-      o2.stop(now + 0.6);
-    }, 680);
-  } else if (mode === "cosmos") {
-    const padFreqs = [110.0, 164.81, 220.0, 277.18, 329.63];
-    padFreqs.forEach((f, idx) => {
-      const o = ctx.createOscillator();
-      const lp = ctx.createBiquadFilter();
-      const pg = ctx.createGain();
-      o.type = idx % 2 === 0 ? "sine" : "triangle";
-      o.frequency.value = f * (1 + (idx - 2) * 0.0018);
-      lp.type = "lowpass";
-      lp.frequency.value = 540;
-      pg.gain.value = idx === 0 ? 0.055 : 0.028;
-      const lfo = ctx.createOscillator();
-      const lfoG = ctx.createGain();
-      lfo.frequency.value = 0.07 + idx * 0.023;
-      lfoG.gain.value = 0.010;
-      lfo.connect(lfoG);
-      lfoG.connect(pg.gain);
-      o.connect(lp);
-      lp.connect(pg);
-      pg.connect(out);
-      o.start();
-      lfo.start();
-      nodes.push(o, lfo);
-    });
-    const starNotes = [880.0, 1108.73, 1318.51, 1661.22];
+      playPureNote({
+        freq: f,
+        startAt,
+        dur: 2.2,
+        gain: 0.020 + Math.random() * 0.010,
+        attack: 0.014,
+        h2: 0.16,
+        h2Dur: 0.85,
+        pan: (Math.random() - 0.5) * 0.9,
+      });
+    };
+
+    const triggerBird = (startAt) => {
+      const f1 = 2200 + Math.random() * 900;
+      const f2 = Math.min(3400, Math.max(2200, f1 * (0.88 + Math.random() * 0.26)));
+      const pan = (Math.random() < 0.5 ? -1 : 1) * (0.35 + Math.random() * 0.4);
+      [
+        { f: f1, dt: 0, glide: 1.14, d: 0.065 },
+        { f: f2, dt: 0.115, glide: 0.92, d: 0.075 },
+      ].forEach((n) => {
+        const o = ctx.createOscillator();
+        const bg = ctx.createGain();
+        const t0 = startAt + n.dt;
+        o.type = "sine";
+        o.frequency.setValueAtTime(n.f, t0);
+        o.frequency.exponentialRampToValueAtTime(n.f * n.glide, t0 + n.d);
+        bg.gain.setValueAtTime(0.0001, t0);
+        bg.gain.linearRampToValueAtTime(0.011, t0 + 0.012);
+        bg.gain.exponentialRampToValueAtTime(0.0001, t0 + n.d);
+        o.connect(bg);
+        connectOut(bg, pan);
+        o.start(t0);
+        o.stop(t0 + n.d + 0.02);
+      });
+    };
+
+    triggerChime(ctx.currentTime + 0.12);
     intervalId = setInterval(() => {
       if (document.hidden || !audioCtx || audioCtx.state !== "running") return;
-      if (Math.random() > 0.34) return;
       const now = ctx.currentTime;
+      if (Math.random() < 0.42) {
+        triggerChime(now);
+        if (Math.random() < 0.22) triggerChime(now + 0.22);
+      } else if (now >= nextBirdAt && Math.random() < 0.16) {
+        triggerBird(now + 0.06);
+        nextBirdAt = now + 4.8 + Math.random() * 4.2;
+      }
+    }, 700);
+  } else if (mode === "cosmos") {
+    // Đêm sao thanh tĩnh: không oscillator ù nền — nốt hộp nhạc / kalimba tinh thể thưa nhẹ
+    const starNotes = [587.33, 739.99, 880.0, 987.77, 1174.66, 1479.98]; // D5, F#5, A5, B5, D6, F#6
+    const triggerStar = (startAt, gainScale = 1.0) => {
       const f = starNotes[(Math.random() * starNotes.length) | 0];
-      const o = ctx.createOscillator();
-      const sg = ctx.createGain();
-      o.type = "sine";
-      o.frequency.setValueAtTime(f, now);
-      sg.gain.setValueAtTime(0.0001, now);
-      sg.gain.linearRampToValueAtTime(0.018, now + 0.04);
-      sg.gain.exponentialRampToValueAtTime(0.0001, now + 1.6);
-      o.connect(sg);
-      sg.connect(out);
-      o.start(now);
-      o.stop(now + 1.65);
+      playPureNote({
+        freq: f,
+        startAt,
+        dur: 2.6,
+        gain: (0.018 + Math.random() * 0.007) * gainScale,
+        attack: 0.015,
+        h2: 0.12,
+        h2Dur: 0.65,
+        pan: (Math.random() - 0.5) * 0.9,
+      });
+    };
+
+    triggerStar(ctx.currentTime + 0.1, 1.0);
+    intervalId = setInterval(() => {
+      if (document.hidden || !audioCtx || audioCtx.state !== "running") return;
+      if (Math.random() > 0.38) return;
+      const now = ctx.currentTime;
+      triggerStar(now, 1.0);
+      if (Math.random() < 0.25) {
+        triggerStar(now + 0.38, 0.62);
+      }
     }, 920);
   } else if (mode === "cafe") {
-    const src = ctx.createBufferSource();
-    src.buffer = _getSoftNoiseLoopBuffer(ctx);
-    src.loop = true;
-    const hp = ctx.createBiquadFilter();
-    hp.type = "highpass";
-    hp.frequency.value = 120;
-    const lp = ctx.createBiquadFilter();
-    lp.type = "lowpass";
-    lp.frequency.value = 780;
-    const lfo = ctx.createOscillator();
-    const lfoG = ctx.createGain();
-    lfo.frequency.value = 0.11;
-    lfoG.gain.value = 95;
-    lfo.connect(lfoG);
-    lfoG.connect(lp.frequency);
-    const g = ctx.createGain();
-    g.gain.value = 0.24;
-    src.connect(hp);
-    hp.connect(lp);
-    lp.connect(g);
-    g.connect(out);
-    src.start();
-    lfo.start();
-    nodes.push(src, lfo);
-
-    const rhodesChords = [
-      [174.61, 220.0, 261.63, 329.63], // Fmaj7
-      [130.81, 164.81, 196.0, 246.94], // Cmaj7
-      [146.83, 174.61, 220.0, 261.63], // Dm7
-      [116.54, 146.83, 174.61, 220.0], // Bbmaj7
+    // Quán cà phê sách Lo-fi: không tiếng rè đĩa than — hợp âm felt-piano Lo-fi gõ nhẹ từng ngón + tiếng tách sứ thoảng
+    const cafeChords = [
+      [174.61, 261.63, 329.63, 440.0],  // Fmaj7
+      [164.81, 246.94, 293.66, 392.0],  // Em7
+      [146.83, 220.0, 261.63, 349.23],  // Dm7
+      [130.81, 196.0, 246.94, 329.63],  // Cmaj7
     ];
     let cafeTick = 0;
-    intervalId = setInterval(() => {
-      if (document.hidden || !audioCtx || audioCtx.state !== "running") return;
+    let nextClinkAt = ctx.currentTime + 3.2;
+
+    const triggerCafeTick = () => {
       const now = ctx.currentTime;
       const step = cafeTick++;
       if (step % 4 === 0) {
-        const chord = rhodesChords[(step / 4) % rhodesChords.length];
+        const chord = cafeChords[Math.floor(step / 4) % cafeChords.length];
         chord.forEach((f, idx) => {
-          const dt = idx * 0.045;
-          const o1 = ctx.createOscillator();
-          const o2 = ctx.createOscillator();
-          const flt = ctx.createBiquadFilter();
-          const cg = ctx.createGain();
-          o1.type = "sine";
-          o2.type = "triangle";
-          o1.frequency.setValueAtTime(f, now + dt);
-          o2.frequency.setValueAtTime(f * 2.0, now + dt);
-          flt.type = "lowpass";
-          flt.frequency.value = 940;
-          const g2 = ctx.createGain();
-          g2.gain.value = 0.14;
-          cg.gain.setValueAtTime(0.0001, now + dt);
-          cg.gain.linearRampToValueAtTime(0.022, now + dt + 0.075);
-          cg.gain.exponentialRampToValueAtTime(0.0001, now + dt + 2.25);
-          o1.connect(flt);
-          o2.connect(g2);
-          g2.connect(flt);
-          flt.connect(cg);
-          cg.connect(out);
-          o1.start(now + dt);
-          o2.start(now + dt);
-          o1.stop(now + dt + 2.3);
-          o2.stop(now + dt + 1.1);
+          const dt = idx * 0.068 + Math.random() * 0.018;
+          playPureNote({
+            freq: f,
+            startAt: now + dt,
+            dur: 2.4,
+            gain: 0.017,
+            attack: 0.022,
+            h2: 0.10,
+            h2Dur: 0.45,
+            h2Type: "triangle",
+            lpFreq: 1400,
+            pan: (idx - 1.5) * 0.16,
+          });
         });
+      } else if (now >= nextClinkAt && Math.random() < 0.12) {
+        const dt = 0.12 + Math.random() * 0.22;
+        playPureNote({
+          freq: 3600,
+          startAt: now + dt,
+          dur: 0.075,
+          gain: 0.009,
+          attack: 0.002,
+          h2: 0.24,
+          h2Dur: 0.05,
+          pan: 0.35,
+        });
+        nextClinkAt = now + 5.5 + Math.random() * 4.5;
       }
-      if (Math.random() < 0.15) {
-        const dt = 0.12 + Math.random() * 0.25;
-        const c1 = ctx.createOscillator();
-        const c2 = ctx.createOscillator();
-        const cg = ctx.createGain();
-        const base = 2380 + Math.random() * 420;
-        c1.type = "sine";
-        c2.type = "sine";
-        c1.frequency.setValueAtTime(base, now + dt);
-        c2.frequency.setValueAtTime(base * 1.54, now + dt);
-        const g2 = ctx.createGain();
-        g2.gain.value = 0.35;
-        cg.gain.setValueAtTime(0.0001, now + dt);
-        cg.gain.linearRampToValueAtTime(0.013, now + dt + 0.002);
-        cg.gain.exponentialRampToValueAtTime(0.0001, now + dt + 0.085);
-        c1.connect(cg);
-        c2.connect(g2);
-        g2.connect(cg);
-        cg.connect(out);
-        c1.start(now + dt);
-        c2.start(now + dt);
-        c1.stop(now + dt + 0.095);
-        c2.stop(now + dt + 0.075);
-      }
-    }, 650);
-  } else if (mode === "library") {
-    const src = ctx.createBufferSource();
-    src.buffer = _getSoftNoiseLoopBuffer(ctx);
-    src.loop = true;
-    const lp = ctx.createBiquadFilter();
-    lp.type = "lowpass";
-    lp.frequency.value = 280;
-    const g = ctx.createGain();
-    g.gain.value = 0.36;
-    src.connect(lp);
-    lp.connect(g);
-    g.connect(out);
-    src.start();
-    nodes.push(src);
+    };
 
-    let libTick = 0;
+    triggerCafeTick();
     intervalId = setInterval(() => {
       if (document.hidden || !audioCtx || audioCtx.state !== "running") return;
+      triggerCafeTick();
+    }, 700);
+  } else if (mode === "library") {
+    // Thư viện cổ đêm khuya: không tiếng ù phòng — đồng hồ quả lắc gỗ gõ êm (1350/1080Hz) + tiếng lật trang thoáng qua
+    let libTick = 0;
+    let nextPageAt = ctx.currentTime + 3.0;
+
+    const triggerLibTick = () => {
       const now = ctx.currentTime;
       const isTick = (libTick++ % 2) === 0;
-      const nBuf = getDetNoiseBuffer(ctx, 0.022, 3.6, "decay", isTick ? 0x434c4b31 : 0x434c4b32);
+      const nBuf = getDetNoiseBuffer(ctx, 0.018, 3.6, "decay", isTick ? 0x434c4b31 : 0x434c4b32);
       const ns = ctx.createBufferSource();
       ns.buffer = nBuf;
       const bp = ctx.createBiquadFilter();
       bp.type = "bandpass";
-      bp.frequency.value = isTick ? 1680 : 1240;
+      bp.frequency.value = isTick ? 1350 : 1080;
       bp.Q.value = 5.4;
       const ng = ctx.createGain();
       ng.gain.setValueAtTime(0.0001, now);
-      ng.gain.linearRampToValueAtTime(0.036, now + 0.0015);
-      ng.gain.exponentialRampToValueAtTime(0.0001, now + 0.022);
+      ng.gain.linearRampToValueAtTime(0.032, now + 0.0015);
+      ng.gain.exponentialRampToValueAtTime(0.0001, now + 0.018);
       ns.connect(bp);
       bp.connect(ng);
       ng.connect(out);
       ns.start(now);
 
-      const wo = ctx.createOscillator();
-      const wg = ctx.createGain();
-      wo.type = "triangle";
-      wo.frequency.setValueAtTime(isTick ? 420 : 330, now);
-      wo.frequency.exponentialRampToValueAtTime(isTick ? 185 : 150, now + 0.022);
-      wg.gain.setValueAtTime(0.0001, now);
-      wg.gain.linearRampToValueAtTime(0.022, now + 0.0015);
-      wg.gain.exponentialRampToValueAtTime(0.0001, now + 0.024);
-      wo.connect(wg);
-      wg.connect(out);
-      wo.start(now);
-      wo.stop(now + 0.03);
-
-      if (Math.random() < 0.12) {
-        const dt = 0.35;
-        const pBuf = getDetNoiseBuffer(ctx, 0.22, 1.0, "arch", 0x50414745);
+      if (now >= nextPageAt && Math.random() < 0.14) {
+        const dt = 0.36;
+        const pBuf = getDetNoiseBuffer(ctx, 0.14, 1.0, "arch", 0x50414745);
         const ps = ctx.createBufferSource();
         ps.buffer = pBuf;
-        const pbp = ctx.createBiquadFilter();
-        pbp.type = "bandpass";
-        pbp.frequency.value = 1320;
-        pbp.Q.value = 1.15;
+        const php = ctx.createBiquadFilter();
+        php.type = "highpass";
+        php.frequency.value = 1800;
+        php.Q.value = 0.707;
+        const plp = ctx.createBiquadFilter();
+        plp.type = "lowpass";
+        plp.frequency.value = 5200;
+        plp.Q.value = 0.707;
         const pg = ctx.createGain();
         pg.gain.setValueAtTime(0.0001, now + dt);
-        pg.gain.linearRampToValueAtTime(0.022, now + dt + 0.06);
-        pg.gain.exponentialRampToValueAtTime(0.0001, now + dt + 0.22);
-        ps.connect(pbp);
-        pbp.connect(pg);
-        pg.connect(out);
+        pg.gain.linearRampToValueAtTime(0.018, now + dt + 0.04);
+        pg.gain.exponentialRampToValueAtTime(0.0001, now + dt + 0.14);
+        ps.connect(php);
+        php.connect(plp);
+        plp.connect(pg);
+        connectOut(pg, (Math.random() - 0.5) * 0.5);
         ps.start(now + dt);
+        nextPageAt = now + 4.5 + Math.random() * 4.5;
       }
-    }, 1000);
-  } else if (mode === "magic") {
-    const fifths = [130.81, 196.0, 261.63, 392.0];
-    fifths.forEach((f, idx) => {
-      const o = ctx.createOscillator();
-      const lp = ctx.createBiquadFilter();
-      const pg = ctx.createGain();
-      o.type = idx % 2 === 0 ? "sine" : "triangle";
-      o.frequency.value = f * (1 + (idx - 1.5) * 0.0016);
-      lp.type = "lowpass";
-      lp.frequency.value = 680;
-      pg.gain.value = idx === 0 ? 0.048 : 0.024;
-      const lfo = ctx.createOscillator();
-      const lfoG = ctx.createGain();
-      lfo.frequency.value = 0.065 + idx * 0.022;
-      lfoG.gain.value = 0.009;
-      lfo.connect(lfoG);
-      lfoG.connect(pg.gain);
-      o.connect(lp);
-      lp.connect(pg);
-      pg.connect(out);
-      o.start();
-      lfo.start();
-      nodes.push(o, lfo);
-    });
-    const magicNotes = [523.25, 659.25, 739.99, 783.99, 987.77, 1174.66, 1318.51];
+    };
+
+    triggerLibTick();
     intervalId = setInterval(() => {
       if (document.hidden || !audioCtx || audioCtx.state !== "running") return;
-      if (Math.random() > 0.46) return;
-      const now = ctx.currentTime;
-      const f = magicNotes[(Math.random() * magicNotes.length) | 0];
-      const o1 = ctx.createOscillator();
-      const o2 = ctx.createOscillator();
-      const cg = ctx.createGain();
-      o1.type = "sine";
-      o2.type = "triangle";
-      o1.frequency.setValueAtTime(f, now);
-      o2.frequency.setValueAtTime(f * 2.0, now);
-      const g2 = ctx.createGain();
-      g2.gain.value = 0.22;
-      cg.gain.setValueAtTime(0.0001, now);
-      cg.gain.linearRampToValueAtTime(0.024 + Math.random() * 0.012, now + 0.008);
-      cg.gain.exponentialRampToValueAtTime(0.0001, now + 1.45);
-      o1.connect(cg);
-      o2.connect(g2);
-      g2.connect(cg);
-      cg.connect(out);
-      o1.start(now);
-      o2.start(now);
-      o1.stop(now + 1.5);
-      o2.stop(now + 0.7);
-    }, 780);
+      triggerLibTick();
+    }, 1000);
+  } else if (mode === "magic") {
+    // Đại sảnh phép thuật & Chuông sao: không drone quãng 5 — rải nốt celesta & đàn hạc tiên thưa dịu
+    const magicNotes = [659.25, 783.99, 987.77, 1244.51, 1318.51, 1567.98]; // E5, G5, B5, D#6, E6, G6
+    const triggerArp = (startAt, count = 3) => {
+      const startIdx = (Math.random() * magicNotes.length) | 0;
+      const dir = Math.random() < 0.7 ? 1 : -1;
+      for (let i = 0; i < count; i++) {
+        const idx = (startIdx + i * dir + magicNotes.length * 2) % magicNotes.length;
+        playPureNote({
+          freq: magicNotes[idx],
+          startAt: startAt + i * 0.105,
+          dur: 1.75,
+          gain: 0.016 + Math.random() * 0.005,
+          attack: 0.009,
+          h2: 0.18,
+          h2Dur: 0.7,
+          h3: 0.06,
+          pan: ((i - (count - 1) / 2) * 0.35),
+        });
+      }
+    };
+
+    triggerArp(ctx.currentTime + 0.1, 3);
+    intervalId = setInterval(() => {
+      if (document.hidden || !audioCtx || audioCtx.state !== "running") return;
+      if (Math.random() > 0.42) return;
+      triggerArp(ctx.currentTime, Math.random() < 0.45 ? 3 : 1);
+    }, 840);
   }
 
   _ambCleanup = () => {

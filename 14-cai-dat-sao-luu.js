@@ -306,13 +306,6 @@ function openSettingsModal(initialTab = null) {
                 <button type="button" class="btn btn-sm" id="testCatSoundBtn" style="height:26px; padding:0 8px; font-size:11px;">Nghe thử</button>
               </div>
             </div>
-            <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; padding-top:5px; border-top:1px dashed var(--line);">
-              <span class="small-muted" style="font-size:11.5px;">Thoại thông minh khi chạm Mascot:</span>
-              <div class="seg" id="catSpeechSeg">
-                <button type="button" class="${state.catSpeechEnabled !== false ? "active" : ""}" data-catsp="on">Bật</button>
-                <button type="button" class="${state.catSpeechEnabled === false ? "active" : ""}" data-catsp="off">Tắt</button>
-              </div>
-            </div>
           </div>
         </div>
       </div>
@@ -645,18 +638,6 @@ function openSettingsModal(initialTab = null) {
         }
         SFX.catMeow("happy");
         setTimeout(() => SFX.catPurr(0.45), 340);
-      });
-    }
-    const catSpSeg = body.querySelector("#catSpeechSeg");
-    if (catSpSeg) {
-      catSpSeg.addEventListener("click", (e) => {
-        const btn = e.target && e.target.closest ? e.target.closest("button[data-catsp]") : null;
-        if (!btn) return;
-        state.catSpeechEnabled = btn.dataset.catsp === "on";
-        saveState();
-        catSpSeg.querySelectorAll("button").forEach((b) => b.classList.toggle("active", b === btn));
-        SFX.filter();
-        showToast(state.catSpeechEnabled ? "Đã bật bong bóng thoại Mascot!" : "Đã tắt bong bóng thoại Mascot.");
       });
     }
 

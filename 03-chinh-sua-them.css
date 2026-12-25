@@ -1797,97 +1797,150 @@ body.kb-open .fab-wrap {
   gap: 9px;
 }
 
+/* Đồng bộ khung & nền Tủ kính 3D mặc định (Giấy & Gỗ ấm / Đèn bàn / Xanh đêm) */
+.cabinet-frame {
+  border-radius: 13px;
+  background: linear-gradient(155deg, #FBF2DD 0%, #EFE0BE 54%, #DFC89B 100%);
+  border: 1.5px solid rgba(176, 134, 72, 0.58);
+  box-shadow:
+    0 10px 24px rgba(108, 76, 38, 0.18),
+    inset 0 1px 0 rgba(255, 253, 246, 0.86),
+    inset 0 -2px 5px rgba(146, 108, 54, 0.18);
+}
+
+.cabinet-stage {
+  background: linear-gradient(180deg, #E2CBA2 0%, #D2B484 58%, #C09C67 100%);
+  border: 1px solid rgba(156, 114, 58, 0.44);
+  box-shadow:
+    inset 0 10px 22px rgba(96, 64, 24, 0.24),
+    inset 0 0 0 1px rgba(255, 248, 228, 0.34);
+}
+
+[data-theme="dark"] .cabinet-frame {
+  background: linear-gradient(155deg, #272320 0%, #1D1A18 54%, #141210 100%);
+  border-color: rgba(255, 240, 210, 0.20);
+  box-shadow:
+    0 14px 32px rgba(0, 0, 0, 0.60),
+    inset 0 1px 0 rgba(255, 248, 228, 0.14),
+    inset 0 -2px 6px rgba(0, 0, 0, 0.62);
+}
+
+[data-theme="dark"] .cabinet-stage {
+  background: linear-gradient(180deg, #1A1815 0%, #151311 58%, #100E0D 100%);
+  border-color: rgba(255, 240, 210, 0.14);
+  box-shadow:
+    inset 0 12px 26px rgba(0, 0, 0, 0.66),
+    inset 0 0 0 1px rgba(255, 244, 214, 0.08);
+}
+
+[data-theme="midnight"] .cabinet-frame {
+  background: linear-gradient(155deg, #1E2E47 0%, #152135 54%, #0E1726 100%);
+  border-color: rgba(206, 230, 255, 0.22);
+  box-shadow:
+    0 14px 32px rgba(4, 9, 18, 0.62),
+    inset 0 1px 0 rgba(214, 236, 255, 0.18),
+    inset 0 -2px 6px rgba(4, 10, 20, 0.60);
+}
+
+[data-theme="midnight"] .cabinet-stage {
+  background: linear-gradient(180deg, #111C2E 0%, #0D1626 58%, #09101C 100%);
+  border-color: rgba(206, 230, 255, 0.16);
+  box-shadow:
+    inset 0 12px 26px rgba(3, 8, 18, 0.68),
+    inset 0 0 0 1px rgba(180, 216, 255, 0.10);
+}
+
 /* =====================================================================
    BOUNTY BOARD / BẢNG GHIM TRUY NÃ v2 (4 THẺ/DÒNG + DARK/MIDNIGHT RÕ NÉT)
    ===================================================================== */
 :root {
-  --bb-board-bg: #C89B64;
-  --bb-board-speck-a: rgba(92, 54, 20, 0.16);
-  --bb-board-speck-b: rgba(255, 244, 214, 0.22);
-  --bb-board-frame: #84542C;
-  --bb-board-frame-hi: rgba(255, 236, 200, 0.34);
-  --bb-board-inner-sh: rgba(64, 34, 10, 0.32);
+  --bb-board-bg: #DFC9A6;
+  --bb-board-speck-a: rgba(112, 80, 42, 0.11);
+  --bb-board-speck-b: rgba(255, 250, 236, 0.28);
+  --bb-board-frame: #9A7449;
+  --bb-board-frame-hi: rgba(255, 246, 224, 0.44);
+  --bb-board-inner-sh: rgba(78, 52, 22, 0.22);
   --bb-card-bg: #FFFBF0;
-  --bb-card-border: rgba(154, 114, 62, 0.56);
+  --bb-card-border: rgba(176, 136, 78, 0.46);
   --bb-card-shadow:
-    0 2.5px 6px rgba(56, 32, 10, 0.22),
-    0 1px 2px rgba(56, 32, 10, 0.14);
+    0 2.5px 6px rgba(68, 44, 18, 0.16),
+    0 1px 2px rgba(68, 44, 18, 0.10);
   --bb-card-hover-shadow:
-    0 8px 18px rgba(56, 32, 10, 0.28),
-    0 2px 5px rgba(56, 32, 10, 0.16);
-  --bb-pin-bg: radial-gradient(circle at 34% 30%, #F07366 0%, #BD3427 58%, #7C1B12 100%);
-  --bb-pin-border: rgba(92, 20, 14, 0.65);
+    0 8px 18px rgba(68, 44, 18, 0.22),
+    0 2px 5px rgba(68, 44, 18, 0.12);
+  --bb-pin-bg: radial-gradient(circle at 34% 30%, #EE896E 0%, #B8452E 58%, #7B2415 100%);
+  --bb-pin-border: rgba(96, 28, 16, 0.56);
   --bb-pin-shadow:
-    0 2px 3.5px rgba(48, 22, 6, 0.42),
-    inset 0 1px 1px rgba(255, 224, 218, 0.65);
-  --bb-media-border: rgba(154, 118, 72, 0.40);
-  --bb-divider: rgba(156, 118, 68, 0.46);
-  --bb-bounty-bg: rgba(240, 221, 182, 0.52);
-  --bb-bounty-ink: #923F16;
+    0 2px 3.5px rgba(48, 22, 6, 0.36),
+    inset 0 1px 1px rgba(255, 228, 220, 0.68);
+  --bb-media-border: rgba(164, 126, 76, 0.36);
+  --bb-divider: rgba(164, 126, 76, 0.42);
+  --bb-bounty-bg: rgba(235, 214, 174, 0.56);
+  --bb-bounty-ink: #8C421C;
   --bb-title-ink: var(--ink);
   --bb-sub-ink: var(--muted);
-  --bb-stamp-col: #C62828;
-  --bb-stamp-bg: rgba(255, 246, 244, 0.90);
+  --bb-stamp-col: #B43228;
+  --bb-stamp-bg: rgba(255, 248, 240, 0.94);
 }
 
 [data-theme="dark"] {
-  --bb-board-bg: #15120F;
-  --bb-board-speck-a: rgba(0, 0, 0, 0.46);
-  --bb-board-speck-b: rgba(255, 232, 196, 0.085);
-  --bb-board-frame: #4E3D2F;
-  --bb-board-frame-hi: rgba(255, 236, 204, 0.22);
-  --bb-board-inner-sh: rgba(0, 0, 0, 0.78);
-  --bb-card-bg: #2A2622;
-  --bb-card-border: rgba(255, 240, 210, 0.34);
+  --bb-board-bg: #1B1815;
+  --bb-board-speck-a: rgba(0, 0, 0, 0.36);
+  --bb-board-speck-b: rgba(255, 238, 208, 0.065);
+  --bb-board-frame: #65503A;
+  --bb-board-frame-hi: rgba(255, 238, 206, 0.22);
+  --bb-board-inner-sh: rgba(0, 0, 0, 0.72);
+  --bb-card-bg: #26221E;
+  --bb-card-border: rgba(255, 240, 210, 0.28);
   --bb-card-shadow:
-    0 4px 10px rgba(0, 0, 0, 0.62),
-    0 1px 2px rgba(0, 0, 0, 0.44);
+    0 4px 10px rgba(0, 0, 0, 0.58),
+    0 1px 2px rgba(0, 0, 0, 0.40);
   --bb-card-hover-shadow:
-    0 10px 20px rgba(0, 0, 0, 0.74),
-    0 2px 6px rgba(0, 0, 0, 0.52);
-  --bb-pin-bg: radial-gradient(circle at 34% 30%, #FFAE82 0%, #DF6640 58%, #8F321A 100%);
-  --bb-pin-border: rgba(255, 226, 208, 0.50);
+    0 10px 20px rgba(0, 0, 0, 0.70),
+    0 2px 6px rgba(0, 0, 0, 0.48);
+  --bb-pin-bg: radial-gradient(circle at 34% 30%, #F7BD8A 0%, #CE6E4E 58%, #853820 100%);
+  --bb-pin-border: rgba(255, 226, 208, 0.46);
   --bb-pin-shadow:
-    0 2.5px 4.5px rgba(0, 0, 0, 0.74),
+    0 2.5px 4.5px rgba(0, 0, 0, 0.70),
     inset 0 1px 1.5px rgba(255, 242, 232, 0.65);
-  --bb-media-border: rgba(255, 240, 210, 0.28);
-  --bb-divider: rgba(255, 240, 210, 0.28);
-  --bb-bounty-bg: rgba(255, 232, 194, 0.12);
-  --bb-bounty-ink: #FFBE8F;
+  --bb-media-border: rgba(255, 240, 210, 0.24);
+  --bb-divider: rgba(255, 240, 210, 0.24);
+  --bb-bounty-bg: rgba(255, 232, 194, 0.11);
+  --bb-bounty-ink: #F3BA8B;
   --bb-title-ink: #FAF5EC;
   --bb-sub-ink: #C9C0B4;
-  --bb-stamp-col: #FF6E62;
-  --bb-stamp-bg: rgba(26, 17, 16, 0.92);
+  --bb-stamp-col: #EB6E64;
+  --bb-stamp-bg: rgba(26, 21, 18, 0.94);
 }
 
 [data-theme="midnight"] {
-  --bb-board-bg: #0A111D;
-  --bb-board-speck-a: rgba(2, 6, 14, 0.50);
-  --bb-board-speck-b: rgba(188, 222, 255, 0.09);
-  --bb-board-frame: #314C74;
+  --bb-board-bg: #101B2D;
+  --bb-board-speck-a: rgba(4, 10, 22, 0.42);
+  --bb-board-speck-b: rgba(206, 230, 255, 0.07);
+  --bb-board-frame: #2E4362;
   --bb-board-frame-hi: rgba(214, 236, 255, 0.24);
-  --bb-board-inner-sh: rgba(2, 6, 14, 0.80);
-  --bb-card-bg: #1D2C44;
-  --bb-card-border: rgba(206, 230, 255, 0.36);
+  --bb-board-inner-sh: rgba(3, 8, 18, 0.76);
+  --bb-card-bg: #1A2840;
+  --bb-card-border: rgba(206, 230, 255, 0.30);
   --bb-card-shadow:
-    0 4px 11px rgba(2, 6, 14, 0.64),
-    0 1px 2px rgba(2, 6, 14, 0.46);
+    0 4px 11px rgba(2, 6, 14, 0.60),
+    0 1px 2px rgba(2, 6, 14, 0.42);
   --bb-card-hover-shadow:
-    0 10px 22px rgba(2, 6, 14, 0.76),
-    0 2px 6px rgba(2, 6, 14, 0.54);
-  --bb-pin-bg: radial-gradient(circle at 34% 30%, #BCE0FF 0%, #5CA4EE 58%, #285C99 100%);
-  --bb-pin-border: rgba(226, 242, 255, 0.54);
+    0 10px 22px rgba(2, 6, 14, 0.72),
+    0 2px 6px rgba(2, 6, 14, 0.50);
+  --bb-pin-bg: radial-gradient(circle at 34% 30%, #BCE0FF 0%, #68A8EA 58%, #2E609C 100%);
+  --bb-pin-border: rgba(226, 242, 255, 0.50);
   --bb-pin-shadow:
-    0 2.5px 4.5px rgba(2, 6, 14, 0.76),
+    0 2.5px 4.5px rgba(2, 6, 14, 0.72),
     inset 0 1px 1.5px rgba(244, 250, 255, 0.72);
-  --bb-media-border: rgba(206, 230, 255, 0.28);
-  --bb-divider: rgba(206, 230, 255, 0.28);
-  --bb-bounty-bg: rgba(154, 206, 255, 0.13);
+  --bb-media-border: rgba(206, 230, 255, 0.24);
+  --bb-divider: rgba(206, 230, 255, 0.24);
+  --bb-bounty-bg: rgba(154, 206, 255, 0.12);
   --bb-bounty-ink: #9ED2FF;
   --bb-title-ink: #F2F7FF;
   --bb-sub-ink: #BACDE4;
   --bb-stamp-col: #FF7872;
-  --bb-stamp-bg: rgba(14, 22, 36, 0.92);
+  --bb-stamp-bg: rgba(14, 22, 36, 0.94);
 }
 
 .bb-board {

@@ -20,45 +20,45 @@ function veNenTu_StarWars(S) {
       swMode === "deathstar"
         ? {
             tagL: "DEATH STAR // SECTOR-04", tagR: "IMPERIAL",
-            wallTop: "#06080D", wallMid: "#0E121B", wallBot: "#07090F",
-            panelFill: "#141923", seamCol: "#283242",
-            accHex: "#FF2E3A", accRgb: "255,46,58", coreRgb: "255,220,224",
-            win0: "#020308", win1: "#090D18", win2: "#160B12",
-            fl0: "#080A10", fl1: "#131823", fl2: "#05070B",
-            padFill: "#1A202D", padInner: "#080B10",
-            txtCol: "rgba(220,230,245,0.52)",
+            wallTop: "#0B0E14", wallMid: "#141922", wallBot: "#0C1017",
+            panelFill: "#1B212C", seamCol: "#2D3748",
+            accHex: "#E02B38", accRgb: "224,43,56", coreRgb: "255,224,228",
+            win0: "#03050A", win1: "#0A0F1A", win2: "#170C13",
+            fl0: "#0A0D13", fl1: "#161C27", fl2: "#080A0F",
+            padFill: "#1D2432", padInner: "#0A0D14",
+            txtCol: "rgba(232,238,248,0.62)",
           }
         : swMode === "rebel"
         ? {
             tagL: "REBEL BASE // YAVIN-4", tagR: "ALLIANCE",
-            wallTop: "#040915", wallMid: "#0B162C", wallBot: "#050B18",
-            panelFill: "#10203C", seamCol: "#233E68",
+            wallTop: "#081222", wallMid: "#0E1D34", wallBot: "#091528",
+            panelFill: "#13253E", seamCol: "#274878",
             accHex: "#38BDF8", accRgb: "56,189,248", coreRgb: "224,248,255",
-            win0: "#020612", win1: "#08152E", win2: "#10284A",
-            fl0: "#050B18", fl1: "#0F1E38", fl2: "#030710",
-            padFill: "#152848", padInner: "#060F20",
-            txtCol: "rgba(192,232,255,0.56)",
+            win0: "#030815", win1: "#091732", win2: "#122B50",
+            fl0: "#071020", fl1: "#11223E", fl2: "#050B16",
+            padFill: "#162C4E", padInner: "#081326",
+            txtCol: "rgba(198,236,255,0.64)",
           }
         : swMode === "tatooine"
         ? {
             tagL: "TATOOINE // MOS EISLEY", tagR: "OUTER RIM",
-            wallTop: "#3B2D1E", wallMid: "#523F2B", wallBot: "#36281A",
-            panelFill: "#644D35", seamCol: "#8C6F4E",
-            accHex: "#F59E0B", accRgb: "245,158,11", coreRgb: "255,244,206",
-            win0: "#6E4226", win1: "#C47A3C", win2: "#F2C078",
-            fl0: "#34271A", fl1: "#4C3A27", fl2: "#261C12",
-            padFill: "#5C4732", padInner: "#281D13",
-            txtCol: "rgba(255,236,198,0.68)",
+            wallTop: "#DFCCA6", wallMid: "#EAD8B8", wallBot: "#D4B88A",
+            panelFill: "#F2E4C8", seamCol: "#B57C36",
+            accHex: "#D97706", accRgb: "217,119,6", coreRgb: "255,244,210",
+            win0: "#6E4424", win1: "#C97D3B", win2: "#F2C47C",
+            fl0: "#C9AD7E", fl1: "#D9C096", fl2: "#B39362",
+            padFill: "#5C4228", padInner: "#2E1F12",
+            txtCol: "rgba(58,38,18,0.72)",
           }
         : {
             tagL: "TANTIVE IV // DECK-01", tagR: "STORMTROOPER",
-            wallTop: "#CFD8E4", wallMid: "#E4EBF4", wallBot: "#C6D1DF",
-            panelFill: "#F2F6FB", seamCol: "#8A9BB0",
-            accHex: "#D92626", accRgb: "217,38,38", coreRgb: "255,242,242",
+            wallTop: "#DAE3EE", wallMid: "#E8EEF5", wallBot: "#D0DBE8",
+            panelFill: "#F4F7FB", seamCol: "#5C6D82",
+            accHex: "#D92626", accRgb: "217,38,38", coreRgb: "255,244,244",
             win0: "#141D2B", win1: "#1E2B3E", win2: "#2C3D54",
-            fl0: "#AEBCCE", fl1: "#C9D5E4", fl2: "#99A9BE",
-            padFill: "#222E40", padInner: "#101722",
-            txtCol: "rgba(24,36,54,0.60)",
+            fl0: "#B8C4D4", fl1: "#CBD5E3", fl2: "#AAB8CC",
+            padFill: "#243144", padInner: "#121A26",
+            txtCol: "rgba(18,26,38,0.68)",
           };
 
     // 1. Nền khoang tàu Star Wars
@@ -92,9 +92,9 @@ function veNenTu_StarWars(S) {
       const startY = 34;
       const endY = fy - 28;
       for (let yy = startY; yy < endY; yy += 16) {
-        ctx.fillStyle = swMode === "stormtrooper" ? "rgba(30,44,64,0.22)" : "rgba(0,0,0,0.45)";
+        ctx.fillStyle = swMode === "stormtrooper" ? "rgba(44,60,82,0.24)" : swMode === "tatooine" ? "rgba(110,68,28,0.24)" : "rgba(0,0,0,0.45)";
         ctx.fillRect(sx - slitW * 0.5, yy, slitW, slitH);
-        ctx.fillStyle = swMode === "tatooine" ? "rgba(255,212,130,0.42)" : swMode === "rebel" ? "rgba(120,210,255,0.42)" : swMode === "deathstar" ? "rgba(255,244,244,0.42)" : "rgba(255,255,255,0.88)";
+        ctx.fillStyle = swMode === "tatooine" ? "rgba(255,236,184,0.92)" : swMode === "rebel" ? "rgba(120,210,255,0.46)" : swMode === "deathstar" ? "rgba(255,230,232,0.44)" : "rgba(255,255,255,0.92)";
         ctx.fillRect(sx - slitW * 0.5 + 1.5, yy + 1.5, slitW - 3, slitH - 3);
       }
     };

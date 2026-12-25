@@ -60,6 +60,12 @@
   --wz-h-huff: #D49A14;
   --wz-h-slyth: #1B6E46;
   --wz-h-raven: #1F4E92;
+  --wz-bb-bg: #DCC06B;
+  --wz-bb-speck: rgba(94, 62, 16, 0.13);
+  --wz-bb-bounty-bg: rgba(194, 140, 16, 0.18);
+  --wz-bb-bounty-ink: #6E4A04;
+  --wz-bb-stamp-bg: rgba(255, 248, 224, 0.94);
+  --wz-bb-stamp-col: #9E1E24;
   --bg: var(--wz-page);
   --surface: var(--wz-card-solid);
   --surface-2: var(--wz-well);
@@ -118,6 +124,12 @@
   --wz-h-huff: #E8B43C;
   --wz-h-slyth: #2A966A;
   --wz-h-raven: #3D72C2;
+  --wz-bb-bg: #1F0A0D;
+  --wz-bb-speck: rgba(235, 184, 68, 0.12);
+  --wz-bb-bounty-bg: rgba(235, 184, 68, 0.16);
+  --wz-bb-bounty-ink: #FFE08A;
+  --wz-bb-stamp-bg: rgba(34, 10, 14, 0.94);
+  --wz-bb-stamp-col: #F4C752;
 }
 
 [data-theme="emerald"][data-surface="wizard"] {
@@ -171,6 +183,12 @@
   --amber: #D8B454;
   --amber-soft: #262010;
   --danger: #E26B66;
+  --wz-bb-bg: #07160F;
+  --wz-bb-speck: rgba(184, 207, 214, 0.12);
+  --wz-bb-bounty-bg: rgba(184, 207, 214, 0.14);
+  --wz-bb-bounty-ink: #DCEEF2;
+  --wz-bb-stamp-bg: rgba(7, 22, 15, 0.94);
+  --wz-bb-stamp-col: #62E0A0;
 }
 
 [data-theme="midnight"][data-surface="wizard"] {
@@ -218,6 +236,12 @@
   --wz-h-huff: #E4B246;
   --wz-h-slyth: #2DA37B;
   --wz-h-raven: #4A8EE6;
+  --wz-bb-bg: #081226;
+  --wz-bb-speck: rgba(216, 162, 86, 0.14);
+  --wz-bb-bounty-bg: rgba(216, 162, 86, 0.16);
+  --wz-bb-bounty-ink: #F6D896;
+  --wz-bb-stamp-bg: rgba(8, 17, 36, 0.94);
+  --wz-bb-stamp-col: #F6D896;
 }
 
 /* 1. Nền Bản đồ Đạo tặc & Bảo bối Tử thần (Dấu chân bước đi · Deathly Hallows · Snitch · Tia chớp ⚡) */
@@ -921,12 +945,12 @@ html[data-surface="wizard"],
 /* 8. TỦ KÍNH 3D HARRY POTTER v150 — 4 BỐI CẢNH NHÀ HOGWARTS · VIỀN HẮT SÁNG NỘI CẢNH (z-index: 150) · CỬA KÍNH GHÉP CHÌ 4 NHÀ */
 [data-surface="wizard"] .cabinet-frame {
   border-radius: 10px;
-  background: linear-gradient(155deg, #4B3A1E 0%, #2D2312 52%, #19130A 100%);
+  background: linear-gradient(155deg, #6E5428 0%, #4A3718 52%, #2B1F0D 100%);
   border: 2px solid var(--wz-gold);
   box-shadow:
-    inset 0 1px 0 rgba(255, 244, 198, 0.38),
-    inset 0 0 0 2px rgba(255, 224, 128, 0.14),
-    0 14px 32px rgba(24, 16, 6, 0.46);
+    inset 0 1px 0 rgba(255, 244, 198, 0.42),
+    inset 0 0 0 2px rgba(255, 224, 128, 0.18),
+    0 14px 32px rgba(36, 24, 8, 0.34);
 }
 
 [data-theme="dark"][data-surface="wizard"] .cabinet-frame {
@@ -1377,15 +1401,15 @@ html[data-surface="wizard"],
   border: 1px solid var(--wz-gold-soft);
 }
 
-/* WAVE 3: Tường Sắc Lệnh Hogwarts / Nhật Báo Tiên Tri (Wanted Board) & Hoa Văn Modal */
+/* WAVE 3: Tường Sắc Lệnh Hogwarts / Nhật Báo Tiên Tri (Wanted Board — 4 Nhà) & Hoa Văn Modal */
 [data-surface="wizard"] .bb-board {
   border-radius: 10px;
-  background-color: var(--wz-well);
+  background-color: var(--wz-bb-bg);
   background-image:
-    radial-gradient(var(--wz-gold-soft) 1px, transparent 1px),
-    linear-gradient(180deg, rgba(0, 0, 0, 0.14) 0%, transparent 32%, rgba(0, 0, 0, 0.18) 100%);
+    radial-gradient(var(--wz-bb-speck) 1.1px, transparent 1.1px),
+    linear-gradient(180deg, rgba(0, 0, 0, 0.12) 0%, transparent 32%, rgba(0, 0, 0, 0.16) 100%);
   background-size: 18px 18px, 100% 100%;
-  border: 3px solid var(--wz-gold);
+  border: 2.5px solid var(--wz-gold);
   box-shadow:
     inset 0 0 0 2px var(--wz-ink-border),
     inset 0 4px 12px var(--wz-sh),
@@ -1398,6 +1422,9 @@ html[data-surface="wizard"],
   box-shadow: inset 0 1px 0 rgba(255, 248, 224, 0.25), 0 4px 10px var(--wz-sh);
   color: var(--wz-ink);
 }
+[data-surface="wizard"] .bb-media {
+  border-color: var(--wz-gold-soft);
+}
 [data-surface="wizard"] .bb-pin {
   width: 10px;
   height: 10px;
@@ -1405,9 +1432,38 @@ html[data-surface="wizard"],
   border: 1px solid var(--wz-gold);
   box-shadow: 0 2px 4px var(--wz-sh);
 }
+[data-surface="wizard"] .bb-title {
+  color: var(--wz-ink);
+}
+[data-surface="wizard"] .bb-sub {
+  color: var(--wz-muted);
+}
+[data-surface="wizard"] .bb-countdown {
+  background: var(--wz-wax);
+  color: var(--wz-wax-ink);
+  border-color: var(--wz-gold);
+}
+[data-surface="wizard"] .bb-countdown.is-past {
+  background: var(--wz-well);
+  color: var(--wz-muted);
+  border-color: var(--wz-gold-soft);
+}
 [data-surface="wizard"] .bb-bounty {
-  background: rgba(212, 168, 74, 0.16);
-  color: var(--wz-gold);
+  background: var(--wz-bb-bounty-bg);
+  border-top: 1px dashed var(--wz-gold-soft);
+  border-radius: 3px;
+}
+[data-surface="wizard"] .bb-bounty-lbl {
+  color: var(--wz-muted);
+}
+[data-surface="wizard"] .bb-bounty-val {
+  color: var(--wz-bb-bounty-ink);
+}
+[data-surface="wizard"] .bb-stamp {
+  border-color: var(--wz-bb-stamp-col);
+  outline-color: var(--wz-bb-stamp-col);
+  color: var(--wz-bb-stamp-col);
+  background: var(--wz-bb-stamp-bg);
 }
 [data-surface="wizard"] .modal-head {
   border-bottom: 1.5px double var(--wz-gold-soft);

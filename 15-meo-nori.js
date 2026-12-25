@@ -200,20 +200,6 @@ const nori = {
   zzzCD: 0,
   fxCD: 0,
   gearDrop: { mix: 0, dir: 1, bounceT: 0, returning: false },
-  toy: {
-    active: false,
-    x: 0,
-    y: 0,
-    vx: 0,
-    vy: 0,
-    rot: 0,
-    vrot: 0,
-    icon: "🧶",
-    color: "#E05A47",
-    age: 0,
-    bounces: 0,
-    caughtTimer: 0,
-  },
   particles: [],
 };
 let _groupCenterCache = new Map();
@@ -593,7 +579,6 @@ if (catHitBox) {
     } else {
       SFX.catMeow(wasAsleep ? "sleepy" : (nori.expr === "cry" || nori.expr === "dance" || nori.expr === "brave" || nori.expr === "happy" ? nori.expr : "normal"), isLotrSurface() ? getLotrCharForSlot("main") : "chiikawa");
       triggerNoriExpression("", 2.2, true);
-      if (typeof maybeShowMascotBubble === "function") maybeShowMascotBubble("books");
     }
   };
 
@@ -698,92 +683,6 @@ function updateNoriPhysics(dt) {
   const dist = Math.abs(dx);
   const lateNight = isLateNightHour();
   const sleepDelay = 4.2; // Chỉ đi ngủ sau 23h (23:00–05:00)
-
-  // Vật lý đồ chơi tung cho Nori vồ
-  if (nori.toy && nori.toy.active) {
-    const t = nori.toy;
-    const stageW = Math.max(160, nori.w || 340);
-    const minX = 16;
-    const maxX = Math.max(40, stageW - 16);
-    const floorY = 32.5;
-    t.age += dt;
-    t.vy += 460 * dt;
-    t.x += t.vx * dt;
-    t.y += t.vy * dt;
-    t.rot += t.vrot * dt;
-    if (t.y < 7) {
-      t.y = 7;
-      if (t.vy < 0) t.vy *= -0.5;
-    }
-    if (t.y >= floorY) {
-      t.y = floorY;
-      if (Math.abs(t.vy) > 42) {
-        t.vy = -Math.abs(t.vy) * 0.72;
-        t.vx *= 0.92;
-        t.vrot *= 0.88;
-        t.bounces++;
-        if (typeof SFX.toyBounce === "function") SFX.toyBounce(Math.min(1.4, 0.75 + Math.abs(t.vy) / 220));
-        spawnNoriParticle("dust", t.x, 36.5, { vx: (Math.random() - 0.5) * 28, vy: -8, life: 0.28, size: 2.2 });
-      } else {
-        t.vy = 0;
-        t.vx *= 0.95;
-        t.vrot *= 0.9;
-      }
-    }
-    if (t.x <= minX) {
-      t.x = minX;
-      t.vx = Math.abs(t.vx) * 0.84;
-      t.vrot = -t.vrot;
-      if (typeof SFX.toyBounce === "function") SFX.toyBounce(0.95);
-    } else if (t.x >= maxX) {
-      t.x = maxX;
-      t.vx = -Math.abs(t.vx) * 0.84;
-      t.vrot = -t.vrot;
-      if (typeof SFX.toyBounce === "function") SFX.toyBounce(0.95);
-    }
-
-    nori.targetX = Math.max(20, Math.min(maxX, t.x));
-    if (nori.state === "sleep" || nori.state === "tired") {
-      nori.state = "run";
-      nori.tiredTimer = 0;
-      nori.stamina = Math.max(60, nori.stamina);
-    } else if (nori.state === "idle" && Math.abs(nori.targetX - nori.x) > 10) {
-      nori.state = "run";
-    }
-
-    if ((t.age > 0.25 && Math.abs(nori.x - t.x) < 19 && t.y >= 16) || t.age > 4.2) {
-      t.active = false;
-      t.caughtTimer = 0.22;
-      nori.x = Math.max(20, Math.min(maxX, t.x));
-      nori.targetX = nori.x;
-      nori.vx = 0;
-      nori.state = "idle";
-      nori.idleTimer = 0;
-      nori.hopV = -170;
-      nori.squashV = 4.6;
-      triggerNoriExpression("love", 2.1, false);
-      state.catPlayCount = Math.max(0, Number(state?.catPlayCount) || 0) + 1;
-      saveState();
-      syncNoriTreatButtonUI();
-      for (let i = 0; i < 5; i++) {
-        spawnNoriParticle(i % 2 === 0 ? "heart" : "star", nori.x + (i - 2) * 8, 10, {
-          vx: (i - 2) * 11,
-          vy: -18 - Math.random() * 7,
-          life: 0.95,
-          size: 4.6,
-        });
-      }
-      if (typeof SFX.treat === "function") {
-        SFX.treat(isLotrSurface() ? getLotrCharForSlot("main") : "chiikawa");
-      } else {
-        SFX.catMeow("happy", isLotrSurface() ? getLotrCharForSlot("main") : "chiikawa");
-      }
-      const toyInfo = getCurrentToyInfo();
-      showMascotSpeechBubble("books", `Vồ trúng ${toyInfo.icon} ${toyInfo.name} rồi! Đã chơi ${state.catPlayCount} lần ★`);
-    }
-  } else if (nori.toy && nori.toy.caughtTimer > 0) {
-    nori.toy.caughtTimer = Math.max(0, nori.toy.caughtTimer - dt);
-  }
 
   if (nori.isPetting) {
     nori.idleTimer = 0;
@@ -2509,32 +2408,6 @@ function drawNoriScene() {
     });
   }
 
-  // 3b. Đồ chơi đang bay/nảy trên sân
-  if (nori.toy && (nori.toy.active || nori.toy.caughtTimer > 0)) {
-    const t = nori.toy;
-    const popScale = t.active ? 1 : Math.max(0, t.caughtTimer / 0.22);
-    const heightRatio = Math.max(0.25, 1 - (32.5 - t.y) / 36);
-    ctx.save();
-    ctx.fillStyle = isDark ? "rgba(0, 0, 0, 0.42)" : "rgba(28, 25, 22, 0.16)";
-    ctx.beginPath();
-    ctx.ellipse(t.x, groundY + 0.5, 5.2 * heightRatio * popScale, 1.4 * heightRatio * popScale, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.translate(t.x, t.y);
-    ctx.rotate(t.rot);
-    ctx.scale(popScale, popScale);
-    ctx.fillStyle = t.color || "#E05A47";
-    ctx.globalAlpha = 0.22;
-    ctx.beginPath();
-    ctx.arc(0, 0, 7.2, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.globalAlpha = 1;
-    ctx.font = '13px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    ctx.fillText(t.icon || "🧶", 0, 0.5);
-    ctx.restore();
-  }
-
   // 4. Particles phía trước
   nori.particles.forEach((p) => {
     if (p.kind === "dust") return;
@@ -2606,7 +2479,7 @@ function shouldRunCatLoop() {
   if (!catLoop._booksView) catLoop._booksView = document.getElementById("view-books");
   if (catLoop._booksView && !catLoop._booksView.classList.contains("active")) return false;
   if (modalBackdrop && modalBackdrop.classList.contains("open")) return false;
-  if (_noriScrollY > 130 && nori.state !== "walk" && nori.state !== "run" && !(nori.toy && nori.toy.active)) return false;
+  if (_noriScrollY > 130 && nori.state !== "walk" && nori.state !== "run") return false;
   return true;
 }
 function stopCatLoop() {
@@ -2630,8 +2503,7 @@ function catLoop(ts) {
   }
   catRafId = requestAnimationFrame(catLoop);
   const gearMoving = Boolean(nori.gearDrop && ((nori.gearDrop.mix > 0.005 && nori.gearDrop.mix < 0.995) || (nori.gearDrop.bounceT > 0 && nori.gearDrop.bounceT < 1)));
-  const toyActive = Boolean(nori.toy && (nori.toy.active || nori.toy.caughtTimer > 0));
-  const isActiveAnim = nori.state !== "idle" || nori.expr !== "none" || nori.particles.length > 0 || Math.abs(nori.hopY) > 0.2 || nori.isPetting || Math.abs(nori.squash) > 0.008 || Math.abs(nori.squashV) > 0.08 || nori.moveMix > 0.02 || Math.abs(nori.tilt) > 0.008 || gearMoving || toyActive;
+  const isActiveAnim = nori.state !== "idle" || nori.expr !== "none" || nori.particles.length > 0 || Math.abs(nori.hopY) > 0.2 || nori.isPetting || Math.abs(nori.squash) > 0.008 || Math.abs(nori.squashV) > 0.08 || nori.moveMix > 0.02 || Math.abs(nori.tilt) > 0.008 || gearMoving;
   // Khi ngồi nghỉ yên giảm vẽ xuống ~20fps để 0% tranh GPU với kệ sách; khi chạy/chạm giữ trọn 60fps mượt tuyệt đối
   if (!isActiveAnim && ts - lastCatDraw < 48) return;
   const isMovingLoop = nori.state === "walk" || nori.state === "run";
@@ -3770,7 +3642,7 @@ function drawPettingHappyFace(c, pal, _oCol, skipMouth = false) {
 
 // =========================================================================
 // PHỤ KIỆN MASCOT CHO 3 PHONG CÁCH NGHỆ THUẬT (MANGA · KÍNH LÕM · DẬP NỔI)
-// + BONG BÓNG THOẠI THÔNG MINH & THƯỞNG QUÀ TƯƠNG TÁC CHO NORI (WAVE 2)
+// + THƯỞNG QUÀ TƯƠNG TÁC CHO NORI
 // =========================================================================
 function isMangaSurface() {
   return _ensureNoriSurfCache().surf === "manga";
@@ -3780,6 +3652,9 @@ function isGlassSurface() {
 }
 function isEmbossSurface() {
   return _ensureNoriSurfCache().surf === "emboss";
+}
+function getNoriSurfaceTheme() {
+  return _ensureNoriSurfCache().theme || window._cachedTheme || document.documentElement.getAttribute("data-theme") || "light";
 }
 
 function drawNoriStyleSurfaceCollar(ctx, rx, ry, faceShift, outlineCol, clock) {
@@ -3802,53 +3677,161 @@ function drawNoriStyleSurfaceCollar(ctx, rx, ry, faceShift, outlineCol, clock) {
     ctx.stroke();
     ctx.restore();
   } else if (isGlassSurface()) {
-    // Vòng cổ lăng kính pha lê ngũ sắc
-    const pulse = 0.72 + 0.28 * Math.sin(clock * 3.6);
+    // Vòng cổ kính mờ thanh mảnh & giọt pha lê ngọc trai tinh xảo giữa cổ
+    const th = getNoriSurfaceTheme();
+    const glPal = th === "midnight"
+      ? {
+          band: "rgba(207, 226, 248, 0.48)",
+          bandRim: "rgba(220, 238, 255, 0.84)",
+          gemTop: "#F8FBFF",
+          gemMid: "rgba(186, 214, 246, 0.76)",
+          gemBot: "rgba(15, 26, 44, 0.86)",
+          gemRim: "rgba(196, 224, 255, 0.90)",
+          spec: "rgba(255, 255, 255, 0.94)",
+        }
+      : th === "dark"
+      ? {
+          band: "rgba(234, 226, 211, 0.42)",
+          bandRim: "rgba(255, 244, 214, 0.76)",
+          gemTop: "#FAF6EE",
+          gemMid: "rgba(221, 210, 190, 0.74)",
+          gemBot: "rgba(26, 24, 22, 0.88)",
+          gemRim: "rgba(244, 232, 206, 0.86)",
+          spec: "rgba(255, 252, 244, 0.92)",
+        }
+      : {
+          band: "rgba(232, 196, 132, 0.62)",
+          bandRim: "rgba(182, 142, 82, 0.86)",
+          gemTop: "#FFFDF7",
+          gemMid: "rgba(243, 217, 166, 0.88)",
+          gemBot: "rgba(196, 150, 76, 0.85)",
+          gemRim: "rgba(164, 120, 58, 0.92)",
+          spec: "rgba(255, 255, 255, 0.96)",
+        };
+    const shimmer = 0.86 + 0.14 * Math.sin(clock * 2.8);
+    const gx = faceShift * 0.46;
+    const gy = -ry * 0.21;
     ctx.save();
-    ctx.strokeStyle = "rgba(155, 224, 255, 0.85)";
-    ctx.lineWidth = 1.5;
+    ctx.strokeStyle = glPal.bandRim;
+    ctx.lineWidth = 1.45;
     ctx.beginPath();
-    ctx.arc(faceShift * 0.45, -ry * 0.58, rx * 0.52, 0.16 * Math.PI, 0.84 * Math.PI);
+    ctx.arc(faceShift * 0.44, -ry * 0.60, rx * 0.50, 0.18 * Math.PI, 0.82 * Math.PI);
     ctx.stroke();
-    // Viên pha lê thoi lấp lánh giữa ngực
-    const gx = faceShift * 0.45;
-    const gy = -ry * 0.22;
-    ctx.fillStyle = `rgba(140, 220, 255, ${pulse.toFixed(2)})`;
-    ctx.strokeStyle = outlineCol;
-    ctx.lineWidth = 1.0;
+    ctx.strokeStyle = glPal.band;
+    ctx.lineWidth = 0.9;
+    ctx.stroke();
+
+    // Mặt giọt sương kính lõm nhỏ xinh (dewdrop charm)
+    const gg = ctx.createRadialGradient(gx - 0.7, gy - 0.9, 0.25, gx, gy, 2.5);
+    gg.addColorStop(0, glPal.gemTop);
+    gg.addColorStop(0.55, glPal.gemMid);
+    gg.addColorStop(1, glPal.gemBot);
+    ctx.fillStyle = gg;
+    ctx.strokeStyle = glPal.gemRim;
+    ctx.lineWidth = 0.9;
     ctx.beginPath();
-    ctx.moveTo(gx, gy - 2.6);
-    ctx.lineTo(gx + 2.1, gy);
-    ctx.lineTo(gx, gy + 2.6);
-    ctx.lineTo(gx - 2.1, gy);
+    ctx.moveTo(gx, gy - 2.35);
+    ctx.bezierCurveTo(gx + 1.85, gy - 0.35, gx + 1.75, gy + 2.05, gx, gy + 2.15);
+    ctx.bezierCurveTo(gx - 1.75, gy + 2.05, gx - 1.85, gy - 0.35, gx, gy - 2.35);
     ctx.closePath();
     ctx.fill();
+    ctx.stroke();
+
+    ctx.globalAlpha = shimmer;
+    ctx.strokeStyle = glPal.spec;
+    ctx.lineWidth = 0.75;
+    ctx.beginPath();
+    ctx.arc(gx - 0.25, gy + 0.2, 1.15, Math.PI * 1.05, Math.PI * 1.55);
     ctx.stroke();
     ctx.restore();
   } else if (isEmbossSurface()) {
-    // Nơ cổ đồng thau cổ điển (Antique Brass Bowtie)
-    const bx = faceShift * 0.5;
+    // Dây cổ ruy-băng giấy khâu chỉ mảnh + nơ kraft xếp gọn gàng & ghim đồng dập nổi
+    const th = getNoriSurfaceTheme();
+    const emPal = th === "midnight"
+      ? {
+          ribbon: "#1C2A42",
+          stitch: "rgba(155, 184, 216, 0.78)",
+          bow: "#253856",
+          bowShade: "#162235",
+          pin: "#9BB8D8",
+          pinHi: "#DFECFA",
+        }
+      : th === "dark"
+      ? {
+          ribbon: "#25221E",
+          stitch: "rgba(210, 175, 118, 0.76)",
+          bow: "#342F28",
+          bowShade: "#1D1A17",
+          pin: "#D2AF76",
+          pinHi: "#F4E4C4",
+        }
+      : {
+          ribbon: "#9C4E24",
+          stitch: "rgba(244, 236, 224, 0.85)",
+          bow: "#AC592B",
+          bowShade: "#86411C",
+          pin: "#B58842",
+          pinHi: "#F4ECE0",
+        };
+    const bx = faceShift * 0.48;
     const by = -ry * 0.34;
     ctx.save();
-    ctx.fillStyle = "#C59648";
+    // Dây cổ ôm sát thân với đường khâu mảnh
     ctx.strokeStyle = outlineCol;
-    ctx.lineWidth = 1.15;
+    ctx.lineWidth = 2.05;
     ctx.beginPath();
-    ctx.moveTo(bx, by);
-    ctx.lineTo(bx - 4.4, by - 2.2);
-    ctx.lineTo(bx - 4.4, by + 2.2);
+    ctx.arc(faceShift * 0.44, -ry * 0.60, rx * 0.50, 0.18 * Math.PI, 0.82 * Math.PI);
+    ctx.stroke();
+    ctx.strokeStyle = emPal.ribbon;
+    ctx.lineWidth = 1.2;
+    ctx.stroke();
+    ctx.save();
+    ctx.strokeStyle = emPal.stitch;
+    ctx.lineWidth = 0.6;
+    ctx.setLineDash([1.3, 1.4]);
+    ctx.stroke();
+    ctx.restore();
+
+    // Nơ kraft gấp phẳng gọn xinh
+    ctx.fillStyle = emPal.bow;
+    ctx.strokeStyle = outlineCol;
+    ctx.lineWidth = 0.95;
+    ctx.beginPath();
+    ctx.moveTo(bx - 0.5, by - 0.4);
+    ctx.quadraticCurveTo(bx - 3.2, by - 2.1, bx - 3.6, by - 0.9);
+    ctx.lineTo(bx - 3.4, by + 1.0);
+    ctx.quadraticCurveTo(bx - 2.9, by + 2.0, bx - 0.5, by + 0.4);
     ctx.closePath();
-    ctx.moveTo(bx, by);
-    ctx.lineTo(bx + 4.4, by - 2.2);
-    ctx.lineTo(bx + 4.4, by + 2.2);
+    ctx.moveTo(bx + 0.5, by - 0.4);
+    ctx.quadraticCurveTo(bx + 3.2, by - 2.1, bx + 3.6, by - 0.9);
+    ctx.lineTo(bx + 3.4, by + 1.0);
+    ctx.quadraticCurveTo(bx + 2.9, by + 2.0, bx + 0.5, by + 0.4);
     ctx.closePath();
     ctx.fill();
     ctx.stroke();
-    ctx.fillStyle = "#F5D996";
+
+    // Nếp gấp nhỏ giữa cánh nơ
+    ctx.strokeStyle = emPal.bowShade;
+    ctx.lineWidth = 0.7;
     ctx.beginPath();
-    ctx.arc(bx, by, 1.45, 0, Math.PI * 2);
+    ctx.moveTo(bx - 1.2, by);
+    ctx.lineTo(bx - 2.7, by);
+    ctx.moveTo(bx + 1.2, by);
+    ctx.lineTo(bx + 2.7, by);
+    ctx.stroke();
+
+    // Ghim đồng thau dập nổi giữa nơ
+    ctx.fillStyle = emPal.pin;
+    ctx.strokeStyle = outlineCol;
+    ctx.lineWidth = 0.85;
+    ctx.beginPath();
+    ctx.arc(bx, by, 1.3, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
+    ctx.fillStyle = emPal.pinHi;
+    ctx.beginPath();
+    ctx.arc(bx - 0.35, by - 0.35, 0.42, 0, Math.PI * 2);
+    ctx.fill();
     ctx.restore();
   }
 }
@@ -3876,34 +3859,106 @@ function drawNoriStyleSurfaceHat(ctx, rx, ry, faceShift, outlineCol, clock) {
     ctx.fillRect(-5.8, 1.6, 11.6, 1.7);
     ctx.restore();
   } else if (isGlassSurface()) {
-    // Halo pha lê nhỏ lơ lửng trên đỉnh đầu
-    const bob = Math.sin(clock * 3.0) * 1.1;
+    // Kẹp tóc giọt pha lê kính mờ siêu mảnh nép gọn chân tai phải
+    const th = getNoriSurfaceTheme();
+    const glPal = th === "midnight"
+      ? {
+          clip: "rgba(15, 26, 44, 0.72)",
+          rim: "rgba(210, 232, 255, 0.88)",
+          beadTop: "#F8FBFF",
+          beadBot: "rgba(148, 192, 240, 0.86)",
+          spec: "rgba(255, 255, 255, 0.94)",
+        }
+      : th === "dark"
+      ? {
+          clip: "rgba(26, 24, 22, 0.76)",
+          rim: "rgba(255, 244, 214, 0.84)",
+          beadTop: "#FAF6EE",
+          beadBot: "rgba(214, 198, 168, 0.86)",
+          spec: "rgba(255, 252, 244, 0.92)",
+        }
+      : {
+          clip: "rgba(255, 253, 247, 0.82)",
+          rim: "rgba(176, 134, 72, 0.90)",
+          beadTop: "#FFFDF7",
+          beadBot: "rgba(232, 196, 132, 0.92)",
+          spec: "rgba(255, 255, 255, 0.96)",
+        };
+    const glint = 0.82 + 0.18 * Math.sin(clock * 2.5);
     ctx.save();
-    ctx.translate(faceShift * 0.3, -ry * 2.28 + bob);
-    ctx.strokeStyle = "rgba(130, 214, 255, 0.9)";
-    ctx.lineWidth = 1.35;
+    ctx.translate(rx * 0.49 + faceShift * 0.22, -ry * 1.56);
+    ctx.rotate(0.42);
+    // Thanh kẹp uốn cong ôm theo đường đầu
+    ctx.fillStyle = glPal.clip;
+    ctx.strokeStyle = glPal.rim;
+    ctx.lineWidth = 0.9;
     ctx.beginPath();
-    ctx.ellipse(0, 0, 6.2, 1.7, 0, 0, Math.PI * 2);
+    ctx.roundRect(-2.4, -0.75, 4.6, 1.5, 0.75);
+    ctx.fill();
+    ctx.stroke();
+
+    // Giọt pha lê quang học nhỏ xíu gắn đầu kẹp
+    const bg = ctx.createRadialGradient(1.45, -0.35, 0.2, 1.75, 0, 1.75);
+    bg.addColorStop(0, glPal.beadTop);
+    bg.addColorStop(1, glPal.beadBot);
+    ctx.fillStyle = bg;
+    ctx.beginPath();
+    ctx.ellipse(1.75, 0.05, 1.45, 1.15, -0.15, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.globalAlpha = glint;
+    ctx.strokeStyle = glPal.spec;
+    ctx.lineWidth = 0.7;
+    ctx.beginPath();
+    ctx.moveTo(-1.3, -0.3);
+    ctx.lineTo(0.4, -0.3);
     ctx.stroke();
     ctx.restore();
   } else if (isEmbossSurface()) {
-    // Vương miện giấy Origami / Đồng thau nhỏ xinh
+    // Thẻ góc giấy / ruy-băng đánh dấu sách gấp origami tí hon cài gọn chân tai phải
+    const th = getNoriSurfaceTheme();
+    const emPal = th === "midnight"
+      ? { paper: "#1C2A42", fold: "#9BB8D8", rivet: "#DFECFA" }
+      : th === "dark"
+      ? { paper: "#25221E", fold: "#D2AF76", rivet: "#F4E4C4" }
+      : { paper: "#F4ECE0", fold: "#9C4E24", rivet: "#B58842" };
     ctx.save();
-    ctx.translate(faceShift * 0.3, -ry * 1.92);
-    ctx.fillStyle = "#E5BE73";
+    ctx.translate(rx * 0.49 + faceShift * 0.22, -ry * 1.56);
+    ctx.rotate(0.40);
+    // Thân thẻ giấy gấp hình ruy-băng bookmark có đuôi cắt chữ V nhẹ
+    ctx.fillStyle = emPal.paper;
     ctx.strokeStyle = outlineCol;
-    ctx.lineWidth = 1.3;
+    ctx.lineWidth = 1.0;
     ctx.beginPath();
-    ctx.moveTo(-5.2, 1.2);
-    ctx.lineTo(-4.6, -3.8);
-    ctx.lineTo(-1.8, -1.2);
-    ctx.lineTo(0, -4.8);
-    ctx.lineTo(1.8, -1.2);
-    ctx.lineTo(4.6, -3.8);
-    ctx.lineTo(5.2, 1.2);
+    ctx.moveTo(-2.5, -1.55);
+    ctx.lineTo(2.4, -1.55);
+    ctx.lineTo(2.4, 1.45);
+    ctx.lineTo(0.4, 0.75);
+    ctx.lineTo(-2.5, 1.45);
     ctx.closePath();
     ctx.fill();
     ctx.stroke();
+
+    // Mép gấp màu nhấn bên trên & đinh tán đồng dập nổi nhỏ xíu
+    ctx.fillStyle = emPal.fold;
+    ctx.beginPath();
+    ctx.moveTo(-2.4, -1.5);
+    ctx.lineTo(2.3, -1.5);
+    ctx.lineTo(2.3, -0.25);
+    ctx.lineTo(-2.4, -0.25);
+    ctx.closePath();
+    ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(-2.4, -0.25);
+    ctx.lineTo(2.3, -0.25);
+    ctx.lineWidth = 0.7;
+    ctx.stroke();
+
+    ctx.fillStyle = emPal.rivet;
+    ctx.beginPath();
+    ctx.arc(-1.05, -0.85, 0.55, 0, Math.PI * 2);
+    ctx.fill();
     ctx.restore();
   }
 }
@@ -3953,238 +4008,19 @@ function getCurrentTreatInfo() {
   return SURFACE_TREAT_MAP[sf] || SURFACE_TREAT_MAP.classic;
 }
 
-const SURFACE_TOY_MAP = {
-  classic: { icon: "🧶", name: "Cuộn len đỏ", color: "#E05A47" },
-  emboss: { icon: "🧶", name: "Cuộn len dệt vàng", color: "#C59648" },
-  glass: { icon: "🔮", name: "Bi pha lê", color: "#68C4FF" },
-  manga: { icon: "🖋", name: "Bút mực nảy", color: "#D94330" },
-  scifi: { icon: "🛰", name: "Drone tập huấn", color: "#38BDF8" },
-  wizard: { icon: "🪽", name: "Trái Snitch Vàng", color: "#F5C242" },
-  lotr: { icon: "💍", name: "Chiếc Nhẫn Chói", color: "#E49B26" },
-  chiikawa: { icon: "🎈", name: "Bóng bay pastel", color: "#FF8DA6" },
-};
-
-function getCurrentToyInfo() {
-  const sf = typeof getUiSurfaceId === "function" ? getUiSurfaceId() : "classic";
-  return SURFACE_TOY_MAP[sf] || SURFACE_TOY_MAP.classic;
-}
-
-function bindNoriProfileTrigger(btn) {
-  if (!btn || btn.dataset.noriProfileBound === "1") return;
-  btn.dataset.noriProfileBound = "1";
-  btn.addEventListener("contextmenu", (e) => {
-    e.preventDefault();
-    e.stopPropagation();
-    openNoriProfileModal();
-  });
-  let pressTimer = null;
-  let startX = 0;
-  let startY = 0;
-  const cancelPress = () => {
-    if (pressTimer) {
-      clearTimeout(pressTimer);
-      pressTimer = null;
-    }
-  };
-  btn.addEventListener("pointerdown", (e) => {
-    if (e.pointerType !== "touch" && e.button !== 0) return;
-    cancelPress();
-    startX = e.clientX;
-    startY = e.clientY;
-    pressTimer = setTimeout(() => {
-      pressTimer = null;
-      btn.dataset.suppressClickUntil = String(performance.now() + 650);
-      openNoriProfileModal();
-    }, 420);
-  });
-  btn.addEventListener("pointermove", (e) => {
-    if (!pressTimer) return;
-    if (Math.hypot(e.clientX - startX, e.clientY - startY) > 10) cancelPress();
-  }, { passive: true });
-  btn.addEventListener("pointerup", cancelPress);
-  btn.addEventListener("pointercancel", cancelPress);
-  btn.addEventListener("pointerleave", cancelPress);
-}
-
-function ensureNoriToyButton() {
-  const stage = document.getElementById("bookGroupStage");
-  if (!stage) return null;
-  const treatBtn = document.getElementById("noriTreatBtn");
-  if (treatBtn) bindNoriProfileTrigger(treatBtn);
-  let toyBtn = document.getElementById("noriToyBtn");
-  if (!toyBtn) {
-    toyBtn = document.createElement("button");
-    toyBtn.type = "button";
-    toyBtn.id = "noriToyBtn";
-    toyBtn.className = "nori-toy-btn";
-    toyBtn.setAttribute("aria-label", "Tung đồ chơi cho Nori");
-    const ico = document.createElement("span");
-    ico.className = "toy-ico";
-    ico.id = "noriToyIcon";
-    ico.textContent = getCurrentToyInfo().icon;
-    toyBtn.appendChild(ico);
-    if (treatBtn && treatBtn.parentNode === stage) {
-      stage.insertBefore(toyBtn, treatBtn);
-    } else {
-      stage.appendChild(toyBtn);
-    }
-    toyBtn.addEventListener("click", (e) => {
-      e.stopPropagation();
-      if (Number(toyBtn.dataset.suppressClickUntil || 0) > performance.now()) {
-        e.preventDefault();
-        return;
-      }
-      tossNoriToy();
-    });
-  }
-  bindNoriProfileTrigger(toyBtn);
-  return toyBtn;
-}
-
 function syncNoriTreatButtonUI() {
-  const toyBtn = ensureNoriToyButton();
   const btn = document.getElementById("noriTreatBtn");
   const ico = document.getElementById("noriTreatIcon");
   if (btn && ico) {
     const info = getCurrentTreatInfo();
     ico.textContent = info.icon;
     const cnt = Math.max(0, Number(state?.catTreatCount) || 0);
-    btn.title = `Thưởng ${info.name} cho Nori${cnt > 0 ? ` (đã thưởng ${cnt} lần)` : ""} · Giữ để xem hồ sơ`;
+    btn.title = `Thưởng ${info.name} cho Nori${cnt > 0 ? ` (đã thưởng ${cnt} lần)` : ""}`;
   }
-  if (toyBtn) {
-    const toyIco = document.getElementById("noriToyIcon");
-    const toyInfo = getCurrentToyInfo();
-    if (toyIco) toyIco.textContent = toyInfo.icon;
-    const playCnt = Math.max(0, Number(state?.catPlayCount) || 0);
-    toyBtn.title = `Tung ${toyInfo.name} cho Nori${playCnt > 0 ? ` (đã vồ ${playCnt} lần)` : ""} · Giữ để xem hồ sơ`;
-  }
-}
-
-let _lastBubbleAt = 0;
-function buildContextualMascotLines(slot = "books") {
-  const sf = typeof getUiSurfaceId === "function" ? getUiSurfaceId() : "classic";
-  const series = state?.series || [];
-  let totalVols = 0;
-  let unreadVols = 0;
-  let almostFullTitle = "";
-  series.forEach((s) => {
-    const vs = typeof getAllSeriesVolumes === "function" ? getAllSeriesVolumes(s) : [];
-    totalVols += vs.length;
-    vs.forEach((v) => { if (!v.isRead) unreadVols++; });
-    const tot = Number(s.totalVolumes) || 0;
-    if (!almostFullTitle && tot > 1 && s.status !== "Đã full") {
-      const dist = typeof getDistinctVolumeCount === "function" ? getDistinctVolumeCount(s) : vs.length;
-      if (tot - dist === 1) almostFullTitle = s.title;
-    }
-  });
-
-  if (slot === "hunter") {
-    const pins = state?.pinned || [];
-    const lines = [];
-    if (pins.length > 0) {
-      const p0 = pins[0];
-      lines.push(`Đang canh ${pins.length} kèo thơm — nhớ để mắt tới "${p0.title}" nha!`);
-    } else {
-      lines.push("Bảng săn đang trống trơn, bấm + Kèo săn để mình canh tiếp nhé!");
-    }
-    if (sf === "scifi") lines.push("Radar Holo đã khoá mục tiêu! Không bỏ sót tập tái bản nào đâu~");
-    else if (sf === "wizard") lines.push("Cú mèo đang bay đi dò tin sách mới khắp Hẻm Xéo rồi!");
-    else if (sf === "lotr") lines.push("Quả cầu Palantír đang soi từng kèo hiếm khắp Trung Địa!");
-    else if (sf === "chiikawa") lines.push("Hachiware đang gõ phím canh flash sale cật lực nè~!");
-    else lines.push("Gõ phím săn sale lạch cạch... Quyết không mua hớ giá bìa!");
-    return lines;
-  }
-
-  if (slot === "budget") {
-    const r = typeof budgetCat !== "undefined" ? (budgetCat.ratio || 0) : 0;
-    if (r >= 1.0) {
-      return [
-        "Áaa vượt hạn mức tháng rồi! Mình chuyển qua ăn mì gói giữ tủ nha...",
-        sf === "lotr" ? "Kho báu Erebor cạn đáy rồi người giữ nhẫn ơi!" : "Ví mỏng dính rồi, phanh tay chờ sang tháng mới thôi~",
-      ];
-    }
-    if (r >= 0.5) {
-      return [
-        `Đã tiêu ${Math.round(r * 100)}% hạn mức tháng rồi, lựa kèo thật kỹ nhé!`,
-        "Sắp chạm vạch vàng rồi, mình đang gồng giữ phanh phụ bạn nè!",
-      ];
-    }
-    return [
-      `Mới dùng ${Math.round(r * 100)}% hạn mức tháng — két vẫn rủng rỉnh lắm nha!`,
-      sf === "wizard" ? "Hầm vàng Gringotts vẫn đầy ắp Galleon lấp lánh!" : "Ngân sách tháng này siêu đẹp, thưởng thêm 1 cuốn cũng ổn đó~",
-    ];
-  }
-
-  const lines = [];
-  if (typeof isLateNightHour === "function" && isLateNightHour()) {
-    lines.push("Khuya rồi đó~ Đọc nốt chương này rồi đi ngủ sớm với mình nha 💤");
-  }
-  if (totalVols > 0) {
-    lines.push(`Tủ mình đã gom được ${totalVols} cuốn thuộc ${series.length} bộ rồi đó!`);
-  }
-  if (almostFullTitle) {
-    lines.push(`Bộ "${almostFullTitle}" chỉ còn đúng 1 tập nữa là FULL trọn bộ kìa!`);
-  }
-  if (unreadVols > 0 && unreadVols < totalVols) {
-    lines.push(`Bạn còn ${unreadVols} cuốn trong tủ chưa đánh dấu Đã đọc kìa~`);
-  }
-  if (sf === "scifi") lines.push("Thần lực luôn ở bên tủ sách của bạn! ✦");
-  else if (sf === "wizard") lines.push("Lumos! Chiếu sáng từng gáy sách phép thuật tại Hogwarts~");
-  else if (sf === "lotr") lines.push("Một tủ sách để thống trị tất cả — không thiếu cuốn nào!");
-  else if (sf === "chiikawa") lines.push("Yaha~! Hôm nay mở tủ ngắm bìa truyện cùng tụi mình nhé!");
-  else if (sf === "manga") lines.push("Mùi giấy in & mực truyện tranh mới tinh thích quá đi~!");
-  else lines.push("Giữ nhẹ vào đầu mình để nghe tiếng gừ gừ êm tai nha~");
-  return lines;
-}
-
-function showMascotSpeechBubble(slot = "books", customText = "") {
-  if (state?.catSpeechEnabled === false && !customText) return;
-  const stageMap = {
-    books: document.getElementById("bookGroupStage"),
-    hunter: document.getElementById("hunterCatStage"),
-    budget: document.getElementById("budgetStageTrack"),
-  };
-  const host = stageMap[slot] || stageMap.books;
-  if (!host) return;
-
-  host.querySelectorAll(".mascot-speech-bubble").forEach((b) => b.remove());
-  const pool = customText ? [customText] : buildContextualMascotLines(slot);
-  if (!pool.length) return;
-  const msg = pool[Math.floor(Math.random() * pool.length)];
-
-  const bub = document.createElement("div");
-  bub.className = "mascot-speech-bubble";
-  bub.textContent = msg;
-
-  const hostW = host.clientWidth || 320;
-  let anchorX = hostW * 0.5;
-  if (slot === "books" && typeof nori !== "undefined") anchorX = nori.x || hostW * 0.3;
-  else if (slot === "hunter") anchorX = Math.max(42, Math.min(hostW - 130, hostW * 0.28));
-  else if (slot === "budget") anchorX = hostW * 0.5;
-
-  const clampedLeft = Math.max(110, Math.min(hostW - 110, anchorX));
-  bub.style.left = `${Math.round(clampedLeft)}px`;
-  bub.style.top = slot === "budget" ? "2px" : "-30px";
-  bub.style.transform = "translateX(-50%)";
-  const tailOffsetPct = Math.max(18, Math.min(82, 50 + ((anchorX - clampedLeft) / 200) * 100));
-  bub.style.setProperty("--tail-x", `${tailOffsetPct.toFixed(0)}%`);
-
-  host.appendChild(bub);
-  setTimeout(() => bub.classList.add("is-fading"), 3100);
-  setTimeout(() => { try { bub.remove(); } catch {} }, 3360);
-}
-
-function maybeShowMascotBubble(slot = "books") {
-  if (state?.catSpeechEnabled === false) return;
-  const now = performance.now();
-  if (now - _lastBubbleAt < 2400) return;
-  _lastBubbleAt = now;
-  showMascotSpeechBubble(slot);
 }
 
 function feedNoriTreat() {
   if (state.catEnabled === false) return;
-  const info = getCurrentTreatInfo();
   state.catTreatCount = Math.max(0, Number(state.catTreatCount) || 0) + 1;
   saveState();
   syncNoriTreatButtonUI();
@@ -4221,176 +4057,14 @@ function feedNoriTreat() {
   if (typeof SFX.treat === "function") {
     SFX.treat(isLotrSurface() ? getLotrCharForSlot("main") : "chiikawa");
   }
-  showMascotSpeechBubble("books", `Măm măm ${info.icon} ${info.name} ngon tuyệt! (Đã thưởng ${state.catTreatCount} lần ♥)`);
   ensureCatLoop();
-}
-
-function tossNoriToy() {
-  if (state.catEnabled === false) return;
-  ensureAudioCtx();
-  const toyInfo = getCurrentToyInfo();
-  const stageW = Math.max(220, nori.w || 340);
-  const startX = Math.max(24, Math.min(stageW - 24, stageW - 36));
-  const vx = -(155 + Math.random() * 85);
-  nori.toy = {
-    active: true,
-    x: startX,
-    y: 11,
-    vx,
-    vy: -(120 + Math.random() * 50),
-    rot: 0,
-    vrot: -9 - Math.random() * 5,
-    icon: toyInfo.icon,
-    color: toyInfo.color,
-    age: 0,
-    bounces: 0,
-    caughtTimer: 0,
-  };
-
-  const toyBtn = document.getElementById("noriToyBtn");
-  if (toyBtn) {
-    toyBtn.classList.remove("is-popping");
-    void toyBtn.offsetWidth;
-    toyBtn.classList.add("is-popping");
-    setTimeout(() => toyBtn.classList.remove("is-popping"), 260);
-  }
-
-  if (nori.state === "sleep" || nori.state === "tired") {
-    nori.state = "idle";
-    nori.tiredTimer = 0;
-    nori.stamina = Math.max(65, nori.stamina);
-  }
-  nori.idleTimer = 0;
-  nori.targetX = Math.max(20, Math.min(stageW - 20, startX));
-  nori.state = "run";
-  nori.dir = nori.targetX >= nori.x ? 1 : -1;
-  nori.expr = "gasp";
-  nori.exprTimer = 0.55;
-  nori.squashV = 3.4;
-  ensureCatLoop();
-}
-
-function triggerNoriBellyRub() {
-  if (state.catEnabled === false) return;
-  ensureAudioCtx();
-  if (nori.state === "sleep" || nori.state === "tired") {
-    nori.state = "idle";
-    nori.tiredTimer = 0;
-    nori.stamina = 100;
-  }
-  nori.idleTimer = 0;
-  nori.squashV = 4.0;
-  triggerNoriExpression("bellyup", 3.6, false);
-  for (let i = 0; i < 4; i++) {
-    spawnNoriParticle(i % 2 === 0 ? "heart" : "star", nori.x + (i - 1.5) * 9, 10, {
-      vx: (i - 1.5) * 9,
-      vy: -16 - Math.random() * 5,
-      life: 0.95,
-      size: 4.5,
-    });
-  }
-  SFX.catPurr(0.45, "chiikawa");
-  showMascotSpeechBubble("books", "Prrr~ Gãi đúng chỗ ngứa rồi, thích quá đi ♥");
-  ensureCatLoop();
-}
-
-function getNoriFriendshipInfo() {
-  const treatCount = Math.max(0, Number(state?.catTreatCount) || 0);
-  const playCount = Math.max(0, Number(state?.catPlayCount) || 0);
-  const series = state?.series || [];
-  let totalVolumes = 0;
-  for (let i = 0; i < series.length; i++) {
-    const vs = typeof getAllSeriesVolumes === "function" ? getAllSeriesVolumes(series[i]) : [];
-    totalVolumes += vs.length;
-  }
-  const xp = treatCount * 2 + playCount * 2 + totalVolumes;
-  const tiers = [
-    { min: 0, max: 25, title: "Tân Binh Giữ Kệ", badge: "🌱" },
-    { min: 25, max: 80, title: "Quản Thủ Chăm Chỉ", badge: "📘" },
-    { min: 80, max: 200, title: "Đại Vương Gáy Vàng", badge: "👑" },
-    { min: 200, max: null, title: "Thần Hộ Mệnh Tủ Sách", badge: "✦" },
-  ];
-  let tier = tiers[0];
-  for (let i = 0; i < tiers.length; i++) {
-    if (xp >= tiers[i].min) tier = tiers[i];
-  }
-  const pct = tier.max === null
-    ? 100
-    : Math.max(4, Math.min(100, Math.round(((xp - tier.min) / (tier.max - tier.min)) * 100)));
-  const remain = tier.max === null ? 0 : Math.max(0, tier.max - xp);
-  return { treatCount, playCount, totalVolumes, xp, tier, pct, remain };
-}
-
-function openNoriProfileModal() {
-  if (typeof openModal !== "function") return;
-  const info = getNoriFriendshipInfo();
-  const treatInfo = getCurrentTreatInfo();
-  const toyInfo = getCurrentToyInfo();
-  const nextNote = info.tier.max === null
-    ? "Đã đạt danh hiệu tối đa ✦"
-    : `Còn ${info.remain} XP nữa lên cấp tiếp theo`;
-
-  const html = `
-    <div class="nori-profile-card">
-      <div class="nori-profile-hero">
-        <div class="nori-profile-avatar">${info.tier.badge}</div>
-        <div style="min-width:0; flex:1;">
-          <div class="nori-profile-rank">${esc(info.tier.title)}</div>
-          <div class="nori-profile-xp-meta mono">${info.xp} XP · ${esc(nextNote)}</div>
-        </div>
-      </div>
-      <div class="nori-profile-xp-track" aria-label="Tiến độ thân thiết của Nori">
-        <div class="nori-profile-xp-fill" style="width:${info.pct}%"></div>
-      </div>
-      <div class="nori-profile-stats">
-        <div class="nori-profile-stat">
-          <div class="nori-profile-stat-val mono">${treatInfo.icon} ${info.treatCount}</div>
-          <div class="nori-profile-stat-lbl">Lần ăn bánh</div>
-        </div>
-        <div class="nori-profile-stat">
-          <div class="nori-profile-stat-val mono">${toyInfo.icon} ${info.playCount}</div>
-          <div class="nori-profile-stat-lbl">Lần vồ đồ chơi</div>
-        </div>
-        <div class="nori-profile-stat">
-          <div class="nori-profile-stat-val mono">📚 ${info.totalVolumes}</div>
-          <div class="nori-profile-stat-lbl">Tập canh giữ</div>
-        </div>
-      </div>
-      <div class="nori-profile-actions">
-        <button type="button" class="btn btn-primary btn-sm" id="noriProfTreatBtn">${treatInfo.icon} Thưởng bánh</button>
-        <button type="button" class="btn btn-sm" id="noriProfToyBtn">${toyInfo.icon} Tung đồ chơi</button>
-        <button type="button" class="btn btn-sm" id="noriProfBellyBtn">🐾 Gãi bụng Nori</button>
-      </div>
-    </div>
-  `;
-
-  openModal("🐾 Hồ Sơ Quản Thủ Nori", html, (body) => {
-    body.querySelector("#noriProfTreatBtn")?.addEventListener("click", () => {
-      if (typeof closeModal === "function") closeModal();
-      setTimeout(() => feedNoriTreat(), 180);
-    });
-    body.querySelector("#noriProfToyBtn")?.addEventListener("click", () => {
-      if (typeof closeModal === "function") closeModal();
-      setTimeout(() => tossNoriToy(), 180);
-    });
-    body.querySelector("#noriProfBellyBtn")?.addEventListener("click", () => {
-      if (typeof closeModal === "function") closeModal();
-      setTimeout(() => triggerNoriBellyRub(), 180);
-    });
-  });
 }
 
 const _noriTreatBtnEl = document.getElementById("noriTreatBtn");
 if (_noriTreatBtnEl) {
   _noriTreatBtnEl.addEventListener("click", (e) => {
     e.stopPropagation();
-    if (Number(_noriTreatBtnEl.dataset.suppressClickUntil || 0) > performance.now()) {
-      e.preventDefault();
-      return;
-    }
     feedNoriTreat();
   });
-  bindNoriProfileTrigger(_noriTreatBtnEl);
 }
-ensureNoriToyButton();
 setTimeout(syncNoriTreatButtonUI, 60);

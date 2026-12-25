@@ -3270,9 +3270,8 @@ body {
   padding: 7px 10px;
 }
 
-/* Nút thưởng quà & tung đồ chơi nhỏ xinh cho Nori + Bong bóng thoại Mascot */
-.nori-treat-btn,
-.nori-toy-btn {
+/* Nút thưởng quà nhỏ xinh cho Nori */
+.nori-treat-btn {
   position: absolute;
   top: 4px;
   right: 4px;
@@ -3292,252 +3291,17 @@ body {
   user-select: none;
   transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.18s ease;
 }
-.nori-toy-btn {
-  right: 34px;
-}
-.nori-treat-btn:hover,
-.nori-toy-btn:hover {
+.nori-treat-btn:hover {
   transform: scale(1.1);
 }
 .nori-treat-btn:active,
-.nori-treat-btn.is-popping,
-.nori-toy-btn:active,
-.nori-toy-btn.is-popping {
+.nori-treat-btn.is-popping {
   transform: scale(0.88) rotate(-10deg);
   background: var(--accent-soft);
 }
-.group-switch-stage.no-cat .nori-treat-btn,
-.group-switch-stage.no-cat .nori-toy-btn {
+.group-switch-stage.no-cat .nori-treat-btn {
   display: none;
 }
 
-.mascot-speech-bubble {
-  position: absolute;
-  z-index: 25;
-  max-width: min(265px, 82vw);
-  padding: 5px 10px;
-  border-radius: 12px;
-  background: var(--surface);
-  color: var(--ink);
-  border: 1.5px solid var(--line-strong);
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.16);
-  font-size: 11.5px;
-  font-weight: 600;
-  line-height: 1.35;
-  pointer-events: none;
-  white-space: normal;
-  text-align: center;
-  animation: mascotBubbleIn 0.24s cubic-bezier(0.22, 1.35, 0.36, 1) both;
-}
-.mascot-speech-bubble::after {
-  content: "";
-  position: absolute;
-  bottom: -5px;
-  left: var(--tail-x, 50%);
-  width: 8px;
-  height: 8px;
-  background: var(--surface);
-  border-right: 1.5px solid var(--line-strong);
-  border-bottom: 1.5px solid var(--line-strong);
-  transform: translateX(-50%) rotate(45deg);
-}
-.mascot-speech-bubble.is-fading {
-  opacity: 0;
-  transform: translateY(-4px) scale(0.95);
-  transition: opacity 0.22s ease, transform 0.22s ease;
-}
-
-/* Bong bóng thoại riêng cho 7 phong cách còn lại (classic giữ nền giấy mặc định ở trên) */
-[data-surface="manga"] .mascot-speech-bubble {
-  border-radius: 10px;
-  background: var(--mg-in, #FFFFFF);
-  color: var(--mg-ink, #1E1A17);
-  border: 2px solid var(--mg-ink, #1E1A17);
-  box-shadow: 2.5px 2.5px 0 var(--mg-sh, #1E1A17);
-  font-weight: 700;
-}
-[data-surface="manga"] .mascot-speech-bubble::after {
-  bottom: -6px;
-  background: var(--mg-in, #FFFFFF);
-  border-right: 2px solid var(--mg-ink, #1E1A17);
-  border-bottom: 2px solid var(--mg-ink, #1E1A17);
-}
-
-[data-surface="scifi"] .mascot-speech-bubble {
-  border-radius: 6px;
-  background: var(--sf-vol-bg, rgba(12, 22, 38, 0.94));
-  color: var(--sf-vol-ink, #E6F4FF);
-  border: 1px solid var(--sf-acc, #38BDF8);
-  box-shadow: 0 0 14px var(--sf-acc-glow, rgba(56, 189, 248, 0.36)), inset 0 0 8px rgba(56, 189, 248, 0.14);
-  font-family: "IBM Plex Mono", monospace;
-  font-size: 11px;
-}
-[data-surface="scifi"] .mascot-speech-bubble::after {
-  background: var(--sf-vol-bg, rgba(12, 22, 38, 0.94));
-  border-right: 1px solid var(--sf-acc, #38BDF8);
-  border-bottom: 1px solid var(--sf-acc, #38BDF8);
-}
-
-[data-surface="wizard"] .mascot-speech-bubble {
-  border-radius: 10px;
-  background: var(--wz-card, linear-gradient(180deg, #FFF6D4 0%, #EED788 100%));
-  color: var(--wz-ink, #211B12);
-  border: 1.5px solid var(--wz-gold, #C28C10);
-  box-shadow: 0 6px 16px var(--wz-sh, rgba(46, 35, 12, 0.26)), inset 0 0 0 1px rgba(255, 240, 156, 0.42);
-  font-family: var(--wz-serif, "Cormorant Garamond", Georgia, serif);
-  font-size: 12.5px;
-  font-weight: 700;
-}
-[data-surface="wizard"] .mascot-speech-bubble::after {
-  background: var(--wz-card-solid, #F7E5A8);
-  border-right: 1.5px solid var(--wz-gold, #C28C10);
-  border-bottom: 1.5px solid var(--wz-gold, #C28C10);
-}
-
-[data-surface="lotr"] .mascot-speech-bubble {
-  border-radius: 10px;
-  background: var(--lt-card, linear-gradient(180deg, #FAF5E6 0%, #ECE4CE 100%));
-  color: var(--lt-ink, #1E2820);
-  border: 1.5px solid var(--lt-gold, #BD8B2D);
-  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.22), 0 0 0 1px rgba(244, 211, 120, 0.34);
-  font-family: var(--lt-serif, "Cormorant Garamond", Georgia, serif);
-  font-size: 12.5px;
-  font-weight: 700;
-}
-[data-surface="lotr"] .mascot-speech-bubble::after {
-  background: var(--lt-card-solid, #F3ECD9);
-  border-right: 1.5px solid var(--lt-gold, #BD8B2D);
-  border-bottom: 1.5px solid var(--lt-gold, #BD8B2D);
-}
-
-[data-surface="chiikawa"] .mascot-speech-bubble {
-  border-radius: 16px;
-  background: var(--ck-card, #FFFFFF);
-  color: var(--ck-ink, #362A29);
-  border: 2px solid var(--ck-stroke, #362A29);
-  box-shadow: 0 3px 0 var(--ck-sh, rgba(54, 42, 41, 0.16));
-}
-[data-surface="chiikawa"] .mascot-speech-bubble::after {
-  bottom: -6px;
-  background: var(--ck-card, #FFFFFF);
-  border-right: 2px solid var(--ck-stroke, #362A29);
-  border-bottom: 2px solid var(--ck-stroke, #362A29);
-}
-
-[data-surface="glass"] .mascot-speech-bubble {
-  border-radius: 16px;
-  background: var(--gl-chrome-bg, rgba(252, 245, 229, 0.84));
-  color: var(--ink);
-  border: 1px solid var(--gl-chrome-border, rgba(186, 146, 88, 0.42));
-  -webkit-backdrop-filter: blur(12px) saturate(1.25);
-  backdrop-filter: blur(12px) saturate(1.25);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.78), 0 8px 20px rgba(0, 0, 0, 0.14);
-}
-[data-surface="glass"] .mascot-speech-bubble::after {
-  background: var(--gl-chrome-bg, rgba(252, 245, 229, 0.84));
-  border-right: 1px solid var(--gl-chrome-border, rgba(186, 146, 88, 0.42));
-  border-bottom: 1px solid var(--gl-chrome-border, rgba(186, 146, 88, 0.42));
-}
-
-[data-surface="emboss"] .mascot-speech-bubble {
-  border-radius: 12px;
-  background: var(--em-card, linear-gradient(155deg, #FAF4E6 0%, #EFE3CA 100%));
-  color: var(--ink);
-  border: 1px solid var(--em-border, rgba(196, 166, 120, 0.34));
-  box-shadow: -3px -3px 7px var(--em-hi, rgba(255, 254, 250, 0.94)), 4px 4px 10px var(--em-lo-deep, rgba(108, 74, 34, 0.28));
-}
-[data-surface="emboss"] .mascot-speech-bubble::after {
-  background: var(--em-well, #E8D9BC);
-  border-right: 1px solid var(--em-border, rgba(196, 166, 120, 0.34));
-  border-bottom: 1px solid var(--em-border, rgba(196, 166, 120, 0.34));
-}
-
-@keyframes mascotBubbleIn {
-  0% { opacity: 0; transform: translateY(6px) scale(0.88); }
-  100% { opacity: 1; transform: translateY(0) scale(1); }
-}
-
-/* Hồ Sơ Quản Thủ Nori (Friendship Modal) */
-.nori-profile-card {
-  display: grid;
-  gap: 12px;
-}
-.nori-profile-hero {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 12px;
-  border-radius: 12px;
-  background: var(--surface-2);
-  border: 1px solid var(--line);
-}
-.nori-profile-avatar {
-  width: 48px;
-  height: 48px;
-  border-radius: 14px;
-  background: var(--accent-soft);
-  border: 1.5px solid var(--line-strong);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 24px;
-  flex-shrink: 0;
-}
-.nori-profile-rank {
-  font-size: 14.5px;
-  font-weight: 700;
-  color: var(--ink);
-  line-height: 1.25;
-}
-.nori-profile-xp-meta {
-  font-size: 11.5px;
-  color: var(--muted);
-  margin-top: 2px;
-}
-.nori-profile-xp-track {
-  height: 8px;
-  border-radius: 99px;
-  background: var(--surface-2);
-  border: 1px solid var(--line);
-  overflow: hidden;
-}
-.nori-profile-xp-fill {
-  height: 100%;
-  border-radius: 99px;
-  background: linear-gradient(90deg, var(--accent), #E59D3E);
-  transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
-}
-.nori-profile-stats {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px;
-}
-.nori-profile-stat {
-  padding: 9px 6px;
-  border-radius: 10px;
-  background: var(--surface-2);
-  border: 1px solid var(--line);
-  text-align: center;
-}
-.nori-profile-stat-val {
-  font-size: 15px;
-  font-weight: 700;
-  color: var(--ink);
-}
-.nori-profile-stat-lbl {
-  font-size: 10.5px;
-  color: var(--muted);
-  margin-top: 2px;
-}
-.nori-profile-actions {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 7px;
-}
-.nori-profile-actions .btn {
-  padding: 0 6px;
-  font-size: 11.5px;
-  height: 36px;
-}
 
 

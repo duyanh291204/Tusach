@@ -747,9 +747,9 @@ function veNenTu_HarryPotter(S) {
       // 1. Tường đá cổ Đại Sảnh Đường + Vân đá sa thạch procedural + Ánh đuốc hắt ấm lên tường
       drawStoneMasonry(
         0, 0, w, fy,
-        [[0, "#140507"], [0.50, "#2B0D11"], [1, "#120406"]],
-        "rgba(255,214,136,0.06)",
-        "rgba(6,1,2,0.48)"
+        [[0, "#190709"], [0.50, "#2E0F14"], [1, "#160608"]],
+        "rgba(244,200,104,0.08)",
+        "rgba(10,2,4,0.44)"
       );
       applyWzStonePat(gStone.pat, 0, 0, w, fy, 0.24);
       // Hào quang đuốc ấm hắt rộng 2 bên vách tường đá
@@ -1329,7 +1329,7 @@ function veNenTu_HarryPotter(S) {
       ctx.restore();
 
       // Khung đá vòm nan quạt Gothic (Carved Stone Voussoirs) + viền đồng cổ sâu khối!
-      drawGothicArchVoussoirs(cx, archTop, archHW, fy, 0.42, "#461A1E", "#1F090C", "rgba(8,2,3,0.72)", "rgba(240,196,86,0.42)");
+      drawGothicArchVoussoirs(cx, archTop, archHW, fy, 0.42, "#521E23", "#260B0E", "rgba(10,2,4,0.68)", "rgba(240,196,86,0.48)");
       ctx.strokeStyle = "rgba(10,2,3,0.86)"; ctx.lineWidth = 4.6; ctx.stroke();
       ctx.strokeStyle = "rgba(238,192,76,0.74)"; ctx.lineWidth = 1.55; ctx.stroke();
       tracePointedArch(cx, archTop + 8, archHW - 8, fy, 0.42);
@@ -1344,9 +1344,9 @@ function veNenTu_HarryPotter(S) {
         ctx.beginPath(); ctx.rect(px0, 0, pilW, fy); ctx.clip();
         const pG = ctx.createLinearGradient(px0, 0, px0 + pilW, 0);
         if (idx === 0) {
-          pG.addColorStop(0, "#120406"); pG.addColorStop(0.70, "#240A0D"); pG.addColorStop(1, "#3A1317");
+          pG.addColorStop(0, "#160508"); pG.addColorStop(0.70, "#290B10"); pG.addColorStop(1, "#42161C");
         } else {
-          pG.addColorStop(0, "#3A1317"); pG.addColorStop(0.30, "#240A0D"); pG.addColorStop(1, "#120406");
+          pG.addColorStop(0, "#42161C"); pG.addColorStop(0.30, "#290B10"); pG.addColorStop(1, "#160508");
         }
         ctx.fillStyle = pG;
         ctx.fillRect(px0, 0, pilW, fy);
@@ -1370,7 +1370,7 @@ function veNenTu_HarryPotter(S) {
       // (8 cây Nến Bay Đại Sảnh Đường được vẽ bồng bềnh nổi thật 60fps trong merch.js!)
 
       const gVig = ctx.createRadialGradient(cx, fy * 0.48, 30, cx, fy * 0.50, Math.max(w * 0.65, fy * 0.78));
-      gVig.addColorStop(0, "rgba(0,0,0,0)"); gVig.addColorStop(0.65, "rgba(14,4,6,0.12)"); gVig.addColorStop(1, "rgba(8,2,3,0.56)");
+      gVig.addColorStop(0, "rgba(0,0,0,0)"); gVig.addColorStop(0.65, "rgba(18,5,8,0.10)"); gVig.addColorStop(1, "rgba(12,3,5,0.46)");
       ctx.fillStyle = gVig; ctx.fillRect(0, 0, w, fy);
 
       // 4. SÀN ĐẠI SẢNH ĐƯỜNG (fy -> h): PHẢN CHIẾU THẬT MỜ + ĐÁ LÁT CỔ VÂN PROCEDURAL + THẢM NHUNG ĐỎ GẤM VÀNG!
@@ -1383,7 +1383,7 @@ function veNenTu_HarryPotter(S) {
 
       ctx.save(); ctx.beginPath(); ctx.rect(0, fy, w, fh); ctx.clip();
       const flG = ctx.createLinearGradient(0, fy, 0, h);
-      flG.addColorStop(0, "#140508"); flG.addColorStop(0.46, "#280D11"); flG.addColorStop(1, "#0C0305");
+      flG.addColorStop(0, "#160608"); flG.addColorStop(0.46, "#2A0E13"); flG.addColorStop(1, "#100406");
       ctx.fillStyle = flG; ctx.fillRect(0, fy, w, fh);
 
       // Phản chiếu mờ của vòm cửa hoàng hôn & 2 đuốc treo lên mặt phiến đá bóng
@@ -1485,9 +1485,9 @@ function veNenTu_HarryPotter(S) {
       // 1. Tường đá hầm ngầm Slytherin + Vân đá rêu ẩm procedural + Ánh đuốc lục bảo hắt tường + Vệt rỉ nước ẩm
       drawStoneMasonry(
         0, 0, w, fy,
-        [[0, "#040E09"], [0.52, "#0B2117"], [1, "#040C08"]],
-        "rgba(162,226,196,0.06)",
-        "rgba(2,7,4,0.56)"
+        [[0, "#0A1712"], [0.52, "#142920"], [1, "#08140F"]],
+        "rgba(184,218,214,0.075)",
+        "rgba(3,10,7,0.52)"
       );
       applyWzStonePat(sStone.pat, 0, 0, w, fy, 0.24);
 
@@ -1905,7 +1905,7 @@ function veNenTu_HarryPotter(S) {
         ctx.beginPath(); ctx.moveTo(mx, archTop + 34); ctx.lineTo(mx, fy); ctx.stroke();
       });
       ctx.restore();
-      drawGothicArchVoussoirs(cx, archTop, mainHW, fy, 0.44, "#1B4634", "#081C13", "rgba(2,9,5,0.82)", "rgba(186,232,220,0.46)");
+      drawGothicArchVoussoirs(cx, archTop, mainHW, fy, 0.44, "#1E4235", "#0C2119", "rgba(3,10,7,0.78)", "rgba(184,214,224,0.48)");
       ctx.strokeStyle = "rgba(2,8,5,0.88)"; ctx.lineWidth = 4.6; ctx.stroke();
       ctx.strokeStyle = "rgba(198,224,232,0.68)"; ctx.lineWidth = 1.55; ctx.stroke();
       tracePointedArch(cx, archTop + 8, mainHW - 8, fy, 0.44);
@@ -1936,9 +1936,9 @@ function veNenTu_HarryPotter(S) {
         ctx.beginPath(); ctx.rect(px0, 0, pilW, fy); ctx.clip();
         const pG = ctx.createLinearGradient(px0, 0, px0 + pilW, 0);
         if (idx === 0) {
-          pG.addColorStop(0, "#040F0A"); pG.addColorStop(0.70, "#0A2016"); pG.addColorStop(1, "#143828");
+          pG.addColorStop(0, "#091611"); pG.addColorStop(0.70, "#11261E"); pG.addColorStop(1, "#1B3A2E");
         } else {
-          pG.addColorStop(0, "#143828"); pG.addColorStop(0.30, "#0A2016"); pG.addColorStop(1, "#040F0A");
+          pG.addColorStop(0, "#1B3A2E"); pG.addColorStop(0.30, "#11261E"); pG.addColorStop(1, "#091611");
         }
         ctx.fillStyle = pG;
         ctx.fillRect(px0, 0, pilW, fy);
@@ -1973,7 +1973,7 @@ function veNenTu_HarryPotter(S) {
 
       ctx.save(); ctx.beginPath(); ctx.rect(0, fy, w, fh); ctx.clip();
       const sFlG = ctx.createLinearGradient(0, fy, 0, h);
-      sFlG.addColorStop(0, "#04110B"); sFlG.addColorStop(0.46, "#0B2418"); sFlG.addColorStop(1, "#020906");
+      sFlG.addColorStop(0, "#091610"); sFlG.addColorStop(0.46, "#122920"); sFlG.addColorStop(1, "#06100C");
       ctx.fillStyle = sFlG; ctx.fillRect(0, fy, w, fh);
 
       // Phản chiếu thật của các vòm kính Hồ Đen & đuốc lửa xanh trên phiến đá ẩm ướt
@@ -2081,9 +2081,9 @@ function veNenTu_HarryPotter(S) {
       // 1. Tường đá Tháp Thiên Văn + Vân đá phiến procedural + Quầng đèn lồng tường đồng cổ hắt ấm
       drawStoneMasonry(
         0, 0, w, fy,
-        [[0, "#030815"], [0.52, "#0B1733"], [1, "#040A1A"]],
-        "rgba(176,214,255,0.06)",
-        "rgba(2,5,14,0.56)"
+        [[0, "#0B1529"], [0.52, "#142544"], [1, "#091224"]],
+        "rgba(180,214,255,0.07)",
+        "rgba(3,7,18,0.52)"
       );
       applyWzStonePat(rStone.pat, 0, 0, w, fy, 0.24);
 
@@ -2749,7 +2749,7 @@ function veNenTu_HarryPotter(S) {
       ctx.restore();
 
       // Khung Đá Vòm Nan Quạt Gothic (Carved Stone Voussoirs) + Viền đồng cổ & bạc ánh trăng!
-      drawGothicArchVoussoirs(cx, archTop, archHW, fy, 0.48, "#1E3A6C", "#08142C", "rgba(2,5,14,0.84)", "rgba(218,168,94,0.46)");
+      drawGothicArchVoussoirs(cx, archTop, archHW, fy, 0.48, "#213E70", "#0D1C3B", "rgba(3,7,18,0.80)", "rgba(216,162,86,0.52)");
       ctx.strokeStyle = "rgba(2,5,14,0.88)"; ctx.lineWidth = 4.6; ctx.stroke();
       ctx.strokeStyle = "rgba(218,168,94,0.72)"; ctx.lineWidth = 1.55; ctx.stroke();
       tracePointedArch(cx, archTop + 8, archHW - 8, fy, 0.48);
@@ -2764,9 +2764,9 @@ function veNenTu_HarryPotter(S) {
         ctx.beginPath(); ctx.rect(px0, 0, pilW, fy); ctx.clip();
         const pG = ctx.createLinearGradient(px0, 0, px0 + pilW, 0);
         if (idx === 0) {
-          pG.addColorStop(0, "#040916"); pG.addColorStop(0.70, "#0A1732"); pG.addColorStop(1, "#182F5E");
+          pG.addColorStop(0, "#0A1426"); pG.addColorStop(0.70, "#132445"); pG.addColorStop(1, "#1E3768");
         } else {
-          pG.addColorStop(0, "#182F5E"); pG.addColorStop(0.30, "#0A1732"); pG.addColorStop(1, "#040916");
+          pG.addColorStop(0, "#1E3768"); pG.addColorStop(0.30, "#132445"); pG.addColorStop(1, "#0A1426");
         }
         ctx.fillStyle = pG;
         ctx.fillRect(px0, 0, pilW, fy);
@@ -2831,7 +2831,7 @@ function veNenTu_HarryPotter(S) {
 
       ctx.save(); ctx.beginPath(); ctx.rect(0, fy, w, fh); ctx.clip();
       const rFlG = ctx.createLinearGradient(0, fy, 0, h);
-      rFlG.addColorStop(0, "#050C1E"); rFlG.addColorStop(0.48, "#0F2246"); rFlG.addColorStop(1, "#030814");
+      rFlG.addColorStop(0, "#091326"); rFlG.addColorStop(0.48, "#13264A"); rFlG.addColorStop(1, "#060D1C");
       ctx.fillStyle = rFlG; ctx.fillRect(0, fy, w, fh);
 
       // Phản chiếu mờ của vòm cửa đêm trăng & 2 đèn lồng đồng lên mặt sàn cẩm thạch đánh bóng
@@ -2926,21 +2926,21 @@ function veNenTu_HarryPotter(S) {
     //         Sàn đá sa thạch & gỗ sồi phản chiếu thật lật trục Y + Lối thảm dệt vàng-đen Hufflepuff + Film Grain!)
     //        (Hero Creature: Bằng mã Buckbeak 24-frame 3D bay vỗ cánh & lượn 60fps được vẽ ở merch.js -> nền sạch 100% không trùng bóng!)
     // =========================================================================
-    const hStone = createWzStoneTile(0x48554646, [12, 6, -6], "rgba(26, 16, 6, 0.42)", 22);
+    const hStone = createWzStoneTile(0x48554646, [14, 8, -8], "rgba(128, 96, 36, 0.28)", 22);
 
     drawStoneMasonry(
       0, 0, w, fy,
-      [[0, "#23190D"], [0.50, "#3A2B14"], [1, "#1D1409"]],
-      "rgba(255,226,132,0.085)",
-      "rgba(14,8,3,0.48)"
+      [[0, "#DFC884"], [0.50, "#EFE0A8"], [1, "#D2B76E"]],
+      "rgba(255,252,232,0.45)",
+      "rgba(136,98,32,0.28)"
     );
-    applyWzStonePat(hStone.pat, 0, 0, w, fy, 0.24);
+    applyWzStonePat(hStone.pat, 0, 0, w, fy, 0.20);
 
     // Ánh nắng bình minh ấm hắt dịu từ lòng vòm kính ra 2 vách đá sa thạch bên cạnh
     const hWallBounce = ctx.createRadialGradient(cx, fy * 0.48, archHW * 0.52, cx, fy * 0.50, w * 0.64);
-    hWallBounce.addColorStop(0, "rgba(255, 226, 128, 0.16)");
-    hWallBounce.addColorStop(0.55, "rgba(226, 174, 72, 0.06)");
-    hWallBounce.addColorStop(1, "rgba(28, 18, 8, 0)");
+    hWallBounce.addColorStop(0, "rgba(255, 246, 198, 0.34)");
+    hWallBounce.addColorStop(0.55, "rgba(244, 212, 120, 0.14)");
+    hWallBounce.addColorStop(1, "rgba(226, 188, 108, 0)");
     ctx.fillStyle = hWallBounce;
     ctx.fillRect(0, 0, w, fy);
 
@@ -3398,22 +3398,22 @@ function veNenTu_HarryPotter(S) {
 
     // Bệ tường gỗ sồi & đá sa thạch ở chân cửa kính (có phào chỉ vàng đồng)
     const sillG = ctx.createLinearGradient(0, fy - 12, 0, fy);
-    sillG.addColorStop(0, "#543E1E"); sillG.addColorStop(0.5, "#3E2D16"); sillG.addColorStop(1, "#261B0D");
+    sillG.addColorStop(0, "#9A7434"); sillG.addColorStop(0.5, "#7A5924"); sillG.addColorStop(1, "#5C4118");
     ctx.fillStyle = sillG;
     ctx.fillRect(cx - archHW, fy - 11.5, archHW * 2, 11.5);
-    ctx.fillStyle = "rgba(255,220,108,0.62)";
+    ctx.fillStyle = "rgba(255,238,162,0.72)";
     ctx.fillRect(cx - archHW, fy - 12.0, archHW * 2, 1.45);
     ctx.restore();
 
     // 2D. KHUNG ĐÁ VÒM NAN QUẠT GOTHIC SA THẠCH ẤM (Carved Sandstone Voussoirs + Inner AO + Viền đồng vàng!)
     drawGothicArchVoussoirs(
       cx, archTop, archHW, fy, 0.50,
-      "#6B522A", "#2C200F", "rgba(16, 10, 4, 0.74)", "rgba(255, 224, 118, 0.68)"
+      "#D6B86E", "#9E7A38", "rgba(78, 54, 18, 0.45)", "rgba(255, 244, 192, 0.78)"
     );
     tracePointedArch(cx, archTop, archHW, fy, 0.50);
-    ctx.strokeStyle = "rgba(242,190,52,0.78)"; ctx.lineWidth = 1.65; ctx.stroke();
+    ctx.strokeStyle = "rgba(194,140,16,0.82)"; ctx.lineWidth = 1.65; ctx.stroke();
     tracePointedArch(cx, archTop + 8, archHW - 8, fy, 0.50);
-    ctx.strokeStyle = "rgba(255,232,140,0.44)"; ctx.lineWidth = 0.85; ctx.stroke();
+    ctx.strokeStyle = "rgba(255,238,166,0.52)"; ctx.lineWidth = 0.85; ctx.stroke();
     ctx.restore();
 
     drawApexHouseCrest(cx, archTop, Math.min(14.5, fy * 0.048), "hufflepuff");
@@ -3423,18 +3423,18 @@ function veNenTu_HarryPotter(S) {
       ctx.save();
       const pG = ctx.createLinearGradient(px0, 0, px0 + pilW, 0);
       if (idx === 0) {
-        pG.addColorStop(0, "#1A1208"); pG.addColorStop(0.70, "#382812"); pG.addColorStop(1, "#624922");
+        pG.addColorStop(0, "#B69148"); pG.addColorStop(0.70, "#D8B96E"); pG.addColorStop(1, "#EDE0AA");
       } else {
-        pG.addColorStop(0, "#624922"); pG.addColorStop(0.30, "#382812"); pG.addColorStop(1, "#1A1208");
+        pG.addColorStop(0, "#EDE0AA"); pG.addColorStop(0.30, "#D8B96E"); pG.addColorStop(1, "#B69148");
       }
       ctx.fillStyle = pG;
       ctx.fillRect(px0, 0, pilW, fy);
-      applyWzStonePat(hStone.pat, px0, 0, pilW, fy, 0.28);
+      applyWzStonePat(hStone.pat, px0, 0, pilW, fy, 0.22);
       ctx.restore();
     });
-    ctx.fillStyle = "rgba(255,228,130,0.28)";
+    ctx.fillStyle = "rgba(255,248,214,0.48)";
     ctx.fillRect(pilW - 2, 0, 2, fy); ctx.fillRect(w - pilW, 0, 2, fy);
-    ctx.fillStyle = "#F0BC32"; ctx.globalAlpha = 0.66;
+    ctx.fillStyle = "#C28C10"; ctx.globalAlpha = 0.78;
     ctx.fillRect(0, 24, pilW, 2.2); ctx.fillRect(w - pilW, 24, pilW, 2.2);
     ctx.fillRect(0, fy - 14, pilW, 2.2); ctx.fillRect(w - pilW, fy - 14, pilW, 2.2);
     ctx.globalAlpha = 1;
@@ -3470,7 +3470,7 @@ function veNenTu_HarryPotter(S) {
     });
 
     const hVig = ctx.createRadialGradient(cx, fy * 0.46, 36, cx, fy * 0.48, Math.max(w * 0.68, fy * 0.80));
-    hVig.addColorStop(0, "rgba(0,0,0,0)"); hVig.addColorStop(0.68, "rgba(28,20,8,0.08)"); hVig.addColorStop(1, "rgba(18,12,5,0.46)");
+    hVig.addColorStop(0, "rgba(0,0,0,0)"); hVig.addColorStop(0.68, "rgba(112,82,24,0.06)"); hVig.addColorStop(1, "rgba(74,52,14,0.24)");
     ctx.fillStyle = hVig; ctx.fillRect(0, 0, w, fy);
 
     // 4. SÀN ĐÁ SA THẠCH & GỖ SỒI NHÀ KÍNH PHẢN CHIẾU THẬT LẬT TRỤC Y + THẢM DỆT VÀNG-ĐEN HUFFLEPUFF!
@@ -3483,7 +3483,7 @@ function veNenTu_HarryPotter(S) {
 
     ctx.save(); ctx.beginPath(); ctx.rect(0, fy, w, fh); ctx.clip();
     const hFlG = ctx.createLinearGradient(0, fy, 0, h);
-    hFlG.addColorStop(0, "#22190B"); hFlG.addColorStop(0.45, "#423217"); hFlG.addColorStop(1, "#1C1308");
+    hFlG.addColorStop(0, "#C6A45C"); hFlG.addColorStop(0.45, "#DFC37C"); hFlG.addColorStop(1, "#B08C44");
     ctx.fillStyle = hFlG; ctx.fillRect(0, fy, w, fh);
 
     // Phản chiếu nắng sớm mềm từ vòm kính Nhà kính lên mặt sàn đá đánh bóng
@@ -3504,16 +3504,16 @@ function veNenTu_HarryPotter(S) {
     for (let i = -5; i <= 5; i++) {
       const bx = cx + i * (w / 5.4);
       const tx = cx + (bx - cx) * ((fy - vpY) / (h - vpY));
-      ctx.strokeStyle = "rgba(18, 12, 5, 0.48)"; ctx.lineWidth = 1.2;
+      ctx.strokeStyle = "rgba(98, 70, 22, 0.32)"; ctx.lineWidth = 1.2;
       ctx.beginPath(); ctx.moveTo(tx, fy); ctx.lineTo(bx, h); ctx.stroke();
-      ctx.strokeStyle = "rgba(255, 226, 124, 0.14)"; ctx.lineWidth = 0.65;
+      ctx.strokeStyle = "rgba(255, 248, 214, 0.32)"; ctx.lineWidth = 0.65;
       ctx.beginPath(); ctx.moveTo(tx + 0.85, fy); ctx.lineTo(bx + 0.85, h); ctx.stroke();
     }
     [0.34, 0.68].forEach((r) => {
       const ly = fy + fh * r;
-      ctx.strokeStyle = "rgba(18, 12, 5, 0.42)"; ctx.lineWidth = 1.05;
+      ctx.strokeStyle = "rgba(98, 70, 22, 0.28)"; ctx.lineWidth = 1.05;
       ctx.beginPath(); ctx.moveTo(0, ly); ctx.lineTo(w, ly); ctx.stroke();
-      ctx.strokeStyle = "rgba(255, 226, 124, 0.11)"; ctx.lineWidth = 0.65;
+      ctx.strokeStyle = "rgba(255, 248, 214, 0.24)"; ctx.lineWidth = 0.65;
       ctx.beginPath(); ctx.moveTo(0, ly + 0.85); ctx.lineTo(w, ly + 0.85); ctx.stroke();
     });
 
@@ -3527,15 +3527,15 @@ function veNenTu_HarryPotter(S) {
       ctx.closePath();
     };
     traceHoneyRug(3.0);
-    ctx.fillStyle = "rgba(12, 8, 3, 0.48)";
+    ctx.fillStyle = "rgba(74, 52, 14, 0.28)";
     ctx.fill();
 
     ctx.save();
     traceHoneyRug(0);
     const rugG = ctx.createLinearGradient(0, fy, 0, h);
-    rugG.addColorStop(0, "rgba(128, 92, 22, 0.86)");
-    rugG.addColorStop(0.52, "rgba(104, 72, 18, 0.90)");
-    rugG.addColorStop(1, "rgba(66, 44, 12, 0.94)");
+    rugG.addColorStop(0, "rgba(164, 118, 28, 0.84)");
+    rugG.addColorStop(0.52, "rgba(138, 96, 20, 0.88)");
+    rugG.addColorStop(1, "rgba(102, 68, 12, 0.92)");
     ctx.fillStyle = rugG;
     ctx.fill();
     ctx.clip();

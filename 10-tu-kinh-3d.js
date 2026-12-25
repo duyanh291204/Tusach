@@ -550,267 +550,383 @@ function drawClassicCabinetLed(ctx, w, h, isDark, isMid) {
 // =========================================================================
 
 function veNenTu_Manga(S) {
-  let { themeId, stageW, stageH, surfaceId, key, rawSurf, surf, w, h, rawDpr, bgDpr, dprTag, cacheKey, c, ctx, isDark, isMid, fh, fy } = S;
-  {
-    const wallBg = isDark ? "#171513" : isMid ? "#0E1726" : "#F5E7C8";
-    const wallDot = isDark ? "rgba(239,226,202,0.11)" : isMid ? "rgba(216,232,252,0.12)" : "rgba(44,29,17,0.10)";
-    const beamCol = isDark ? "rgba(227,121,78,0.12)" : isMid ? "rgba(91,163,236,0.14)" : "rgba(255,251,241,0.58)";
-    const inkCol = isDark ? "#EFE2CA" : isMid ? "#D8E8FC" : "#2C1D11";
-    const gridCol = isDark ? "rgba(239,226,202,0.28)" : isMid ? "rgba(155,196,246,0.30)" : "rgba(44,29,17,0.24)";
-    const floorBg = isDark ? "#23201C" : isMid ? "#16243A" : "#E8D2A4";
-    const floorBot = isDark ? "#181613" : isMid ? "#0F1A2C" : "#DBBE84";
-    const shadowCol = isDark ? "rgba(0,0,0,0.55)" : isMid ? "rgba(3,7,14,0.58)" : "rgba(44,29,17,0.28)";
+  let { w, h, cacheKey, c, ctx, isDark, isMid, fh, fy } = S;
+  const wallTop = isDark ? "#181614" : isMid ? "#101928" : "#F6E9CE";
+  const wallBot = isDark ? "#1F1D1A" : isMid ? "#162235" : "#FFFBF1";
+  const wallDot = isDark ? "rgba(242,226,198,0.095)" : isMid ? "rgba(196,220,255,0.105)" : "rgba(68,44,22,0.09)";
+  const beamCol = isDark ? "rgba(227,121,78,0.11)" : isMid ? "rgba(91,163,236,0.13)" : "rgba(255,255,255,0.62)";
+  const inkCol = isDark ? "#EFE2CA" : isMid ? "#D8E8FC" : "#2C1D11";
+  const subInkCol = isDark ? "rgba(239,226,202,0.22)" : isMid ? "rgba(155,196,246,0.24)" : "rgba(44,29,17,0.18)";
+  const gridCol = isDark ? "rgba(239,226,202,0.24)" : isMid ? "rgba(155,196,246,0.26)" : "rgba(44,29,17,0.20)";
+  const floorBg = isDark ? "#2A2723" : isMid ? "#1E2E47" : "#F6E9CE";
+  const floorBot = isDark ? "#1A1815" : isMid ? "#101A2B" : "#EBD8B2";
+  const shadowCol = isDark ? "rgba(0,0,0,0.52)" : isMid ? "rgba(3,7,14,0.56)" : "rgba(44,29,17,0.20)";
+  const accentCol = isDark ? "#E3794E" : isMid ? "#5BA3EC" : "#E86A38";
+  const ledCoreCol = isDark ? "#FFEAB8" : isMid ? "#EFF8FF" : "#FFF8C9";
 
-    // Nền tường phẳng comic
-    ctx.fillStyle = wallBg;
-    ctx.fillRect(0, 0, w, fy);
+  // Nền tường giấy truyện tranh hài hòa với --mg-sub & --mg-bg
+  const wallGrad = ctx.createLinearGradient(0, 0, 0, fy);
+  wallGrad.addColorStop(0, wallTop);
+  wallGrad.addColorStop(1, wallBot);
+  ctx.fillStyle = wallGrad;
+  ctx.fillRect(0, 0, w, fy);
 
-    // Chùm sáng spotlight hình thang đồ họa từ đỉnh tủ
-    ctx.save();
-    ctx.beginPath();
-    ctx.moveTo(w * 0.12, 0);
-    ctx.lineTo(w * 0.88, 0);
-    ctx.lineTo(w * 0.98, fy);
-    ctx.lineTo(w * 0.02, fy);
-    ctx.closePath();
-    ctx.fillStyle = beamCol;
-    ctx.fill();
-    ctx.restore();
+  // Chùm sáng spotlight hình thang đồ họa từ đỉnh tủ
+  ctx.save();
+  ctx.beginPath();
+  ctx.moveTo(w * 0.14, 0);
+  ctx.lineTo(w * 0.86, 0);
+  ctx.lineTo(w * 0.96, fy);
+  ctx.lineTo(w * 0.04, fy);
+  ctx.closePath();
+  ctx.fillStyle = beamCol;
+  ctx.fill();
+  ctx.restore();
 
-    // Chấm bi halftone / screentone sắc gọn
-    ctx.fillStyle = wallDot;
-    const step = 11;
-    for (let y = 6; y < fy - 4; y += step) {
-      const shift = (Math.floor(y / step) % 2) * (step * 0.5);
-      for (let x = 5 + shift; x < w - 4; x += step) {
-        ctx.beginPath();
-        ctx.arc(x, y, 1.35, 0, Math.PI * 2);
-        ctx.fill();
-      }
-    }
-
-    // Khung panel comic mảnh phía sau
-    ctx.strokeStyle = gridCol;
-    ctx.lineWidth = 1.5;
-    ctx.strokeRect(12, 12, w - 24, fy - 22);
-
-    // Đèn thanh comic đỉnh tủ (dài rộng hơn)
-    ctx.fillStyle = isDark ? "#E3794E" : isMid ? "#5BA3EC" : "#E86A38";
-    ctx.fillRect(w * 0.12, 0, w * 0.76, 5.5);
-    ctx.strokeStyle = inkCol;
-    ctx.lineWidth = 1.5;
-    ctx.strokeRect(w * 0.12, 0.75, w * 0.76, 5.0);
-
-    // Sàn tủ kính: Lưới phối cảnh Comic (Perspective Grid)
-    const flGrad = ctx.createLinearGradient(0, fy, 0, h);
-    flGrad.addColorStop(0, floorBg);
-    flGrad.addColorStop(1, floorBot);
-    ctx.fillStyle = flGrad;
-    ctx.fillRect(0, fy, w, fh);
-
-    ctx.save();
-    ctx.beginPath();
-    ctx.rect(0, fy, w, fh);
-    ctx.clip();
-    ctx.strokeStyle = gridCol;
-    ctx.lineWidth = 1.15;
-
-    // Đường kẻ ngang chia chiều sâu
-    const hRows = [0.22, 0.50, 0.80];
-    hRows.forEach((f) => {
-      const yy = Math.round(fy + fh * f) + 0.5;
+  // Chấm bi halftone / screentone chuyển sắc tinh tế (thưa ở tâm để tôn quà 3D)
+  ctx.fillStyle = wallDot;
+  const step = 11;
+  for (let y = 7; y < fy - 6; y += step) {
+    const shift = (Math.floor(y / step) % 2) * (step * 0.5);
+    const yNorm = y / Math.max(1, fy);
+    for (let x = 6 + shift; x < w - 6; x += step) {
+      const xDist = Math.abs(x - w * 0.5) / Math.max(1, w * 0.5);
+      const tone = Math.max(0.28, 1 - yNorm * 0.45 + xDist * 0.25);
+      const rad = 0.85 + Math.min(0.6, tone * 0.5);
       ctx.beginPath();
-      ctx.moveTo(0, yy);
-      ctx.lineTo(w, yy);
-      ctx.stroke();
-    });
-
-    // Đường kẻ dọc tụ về tâm phối cảnh
-    const vpX = w * 0.5;
-    const vpY = fy - fh * 1.45;
-    const cols = Math.max(8, Math.round(w / 44));
-    for (let i = -cols; i <= cols; i++) {
-      const botX = vpX + i * (w / cols) * 1.15;
-      const topX = vpX + (botX - vpX) * ((fy - vpY) / (h - vpY));
-      ctx.beginPath();
-      ctx.moveTo(topX, fy);
-      ctx.lineTo(botX, h);
-      ctx.stroke();
+      ctx.arc(x, y, rad, 0, Math.PI * 2);
+      ctx.fill();
     }
-
-    // Bóng đổ khối cứng kiểu comic dưới cụm vật phẩm
-    ctx.fillStyle = shadowCol;
-    ctx.beginPath();
-    ctx.ellipse(w * 0.5, fy + fh * 0.52, Math.min(118, w * 0.30), fh * 0.17, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.restore();
-
-    // Đường chân tường mực cứng 2px tách rõ vách và sàn
-    ctx.fillStyle = inkCol;
-    ctx.fillRect(0, fy - 1, w, 2);
-
-    return _storeCabinetBgCache(cacheKey, c);
   }
+
+  // Khung panel comic sắc nét + viền chỉ mảnh bên trong
+  ctx.strokeStyle = inkCol;
+  ctx.lineWidth = 2;
+  ctx.strokeRect(10, 10, w - 20, fy - 18);
+  ctx.strokeStyle = subInkCol;
+  ctx.lineWidth = 1;
+  ctx.strokeRect(14, 14, w - 28, fy - 26);
+
+  // Đèn thanh comic đỉnh tủ
+  const barW = w * 0.72;
+  const barX = (w - barW) * 0.5;
+  ctx.fillStyle = accentCol;
+  ctx.fillRect(barX, 0, barW, 6.5);
+  ctx.fillStyle = ledCoreCol;
+  ctx.fillRect(barX + 8, 1.2, barW - 16, 2.2);
+  ctx.strokeStyle = inkCol;
+  ctx.lineWidth = 1.6;
+  ctx.strokeRect(barX, 0.8, barW, 5.8);
+
+  // Sàn tủ kính: Lưới phối cảnh Comic khớp tông giấy
+  const flGrad = ctx.createLinearGradient(0, fy, 0, h);
+  flGrad.addColorStop(0, floorBg);
+  flGrad.addColorStop(1, floorBot);
+  ctx.fillStyle = flGrad;
+  ctx.fillRect(0, fy, w, fh);
+
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(0, fy, w, fh);
+  ctx.clip();
+  ctx.strokeStyle = gridCol;
+  ctx.lineWidth = 1.1;
+
+  // Đường kẻ ngang chia chiều sâu
+  const hRows = [0.22, 0.50, 0.80];
+  hRows.forEach((f) => {
+    const yy = Math.round(fy + fh * f) + 0.5;
+    ctx.beginPath();
+    ctx.moveTo(0, yy);
+    ctx.lineTo(w, yy);
+    ctx.stroke();
+  });
+
+  // Đường kẻ dọc tụ về tâm phối cảnh
+  const vpX = w * 0.5;
+  const vpY = fy - fh * 1.45;
+  const cols = Math.max(8, Math.round(w / 44));
+  for (let i = -cols; i <= cols; i++) {
+    const botX = vpX + i * (w / cols) * 1.15;
+    const topX = vpX + (botX - vpX) * ((fy - vpY) / (h - vpY));
+    ctx.beginPath();
+    ctx.moveTo(topX, fy);
+    ctx.lineTo(botX, h);
+    ctx.stroke();
+  }
+
+  // Bóng đổ khối cứng kiểu comic dưới cụm vật phẩm
+  ctx.fillStyle = shadowCol;
+  ctx.beginPath();
+  ctx.ellipse(w * 0.5, fy + fh * 0.52, Math.min(118, w * 0.30), fh * 0.17, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+
+  // Đường chân tường mực cứng 2px tách rõ vách và sàn
+  ctx.fillStyle = inkCol;
+  ctx.fillRect(0, fy - 1, w, 2);
+
+  return _storeCabinetBgCache(cacheKey, c);
 }
 
 function veNenTu_Glass(S) {
   let { w, h, cacheKey, c, ctx, isDark, isMid, fh, fy } = S;
-  const wallGrad = ctx.createLinearGradient(0, 0, w, fy);
+
+  // 1. Vách kính lõm quang học khớp 100% --gl-card-bg của 06-phong-cach-kinh-lom.css
+  const wallGrad = ctx.createLinearGradient(0, 0, 0, fy);
   if (isDark) {
-    wallGrad.addColorStop(0, "#151821");
-    wallGrad.addColorStop(0.5, "#1E222E");
-    wallGrad.addColorStop(1, "#13161E");
+    wallGrad.addColorStop(0, "#131211");
+    wallGrad.addColorStop(0.48, "#1B1917");
+    wallGrad.addColorStop(1, "#23201D");
   } else if (isMid) {
-    wallGrad.addColorStop(0, "#0C182B");
-    wallGrad.addColorStop(0.5, "#152845");
-    wallGrad.addColorStop(1, "#0A1424");
+    wallGrad.addColorStop(0, "#0D1523");
+    wallGrad.addColorStop(0.48, "#131F32");
+    wallGrad.addColorStop(1, "#1B2B44");
   } else {
-    wallGrad.addColorStop(0, "#EEF4FA");
-    wallGrad.addColorStop(0.5, "#F9FCFF");
-    wallGrad.addColorStop(1, "#E3ECF6");
+    wallGrad.addColorStop(0, "#EFE1C4");
+    wallGrad.addColorStop(0.48, "#FAF3E2");
+    wallGrad.addColorStop(1, "#FFFDF8");
   }
   ctx.fillStyle = wallGrad;
   ctx.fillRect(0, 0, w, fy);
 
-  // 2 Quả cầu ánh sáng khúc xạ studio (Dual Ambient Studio Orbs)
-  const orb1 = ctx.createRadialGradient(w * 0.24, fy * 0.32, 4, w * 0.24, fy * 0.32, w * 0.44);
-  orb1.addColorStop(0, isDark ? "rgba(120, 196, 255, 0.20)" : isMid ? "rgba(96, 205, 255, 0.24)" : "rgba(125, 200, 255, 0.32)");
-  orb1.addColorStop(1, "rgba(125, 200, 255, 0)");
+  // 2. Quầng khúc xạ studio đồng bộ --gl-orb-1 & --gl-orb-2
+  const orb1 = ctx.createRadialGradient(w * 0.24, fy * 0.30, 4, w * 0.24, fy * 0.30, w * 0.48);
+  orb1.addColorStop(0, isDark ? "rgba(255, 232, 186, 0.11)" : isMid ? "rgba(124, 186, 255, 0.18)" : "rgba(255, 252, 240, 0.72)");
+  orb1.addColorStop(1, "rgba(255, 255, 255, 0)");
   ctx.fillStyle = orb1;
   ctx.fillRect(0, 0, w, fy);
 
-  const orb2 = ctx.createRadialGradient(w * 0.78, fy * 0.64, 4, w * 0.78, fy * 0.64, w * 0.42);
-  orb2.addColorStop(0, isDark ? "rgba(244, 162, 208, 0.15)" : isMid ? "rgba(167, 139, 250, 0.19)" : "rgba(255, 186, 216, 0.28)");
-  orb2.addColorStop(1, "rgba(255, 186, 216, 0)");
+  const orb2 = ctx.createRadialGradient(w * 0.78, fy * 0.62, 4, w * 0.78, fy * 0.62, w * 0.44);
+  orb2.addColorStop(0, isDark ? "rgba(206, 130, 82, 0.09)" : isMid ? "rgba(95, 179, 156, 0.13)" : "rgba(235, 198, 134, 0.24)");
+  orb2.addColorStop(1, "rgba(255, 255, 255, 0)");
   ctx.fillStyle = orb2;
   ctx.fillRect(0, 0, w, fy);
 
-  // Vách kính lõm bảo tàng (Concave Acrylic Vitrine Ribs)
+  // 3. Độ sâu lòng kính lõm phía trên & vầng tụ sáng (caustic crescent) mép dưới kính
+  const topRecess = ctx.createLinearGradient(0, 0, 0, 26);
+  topRecess.addColorStop(0, isDark ? "rgba(0,0,0,0.42)" : isMid ? "rgba(3,8,18,0.46)" : "rgba(136,98,46,0.12)");
+  topRecess.addColorStop(1, "rgba(0,0,0,0)");
+  ctx.fillStyle = topRecess;
+  ctx.fillRect(0, 0, w, 26);
+
   ctx.save();
-  ctx.strokeStyle = isDark || isMid ? "rgba(255,255,255,0.10)" : "rgba(255,255,255,0.78)";
-  ctx.lineWidth = 1.2;
+  ctx.translate(w * 0.5, fy + 4);
+  ctx.scale(1.0, 0.46);
+  const causticR = Math.max(w * 0.46, 180);
+  const causticCrescent = ctx.createRadialGradient(0, 0, 8, 0, 0, causticR);
+  causticCrescent.addColorStop(0, isDark ? "rgba(255, 242, 210, 0.13)" : isMid ? "rgba(216, 238, 255, 0.15)" : "rgba(255, 254, 248, 0.90)");
+  causticCrescent.addColorStop(0.65, isDark ? "rgba(255, 242, 210, 0.04)" : isMid ? "rgba(216, 238, 255, 0.05)" : "rgba(255, 252, 240, 0.32)");
+  causticCrescent.addColorStop(1, "rgba(255, 255, 255, 0)");
+  ctx.fillStyle = causticCrescent;
+  ctx.beginPath();
+  ctx.arc(0, 0, causticR, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+
+  // 4. Khung vách kính mờ & các thanh chia khoang tinh tế
+  ctx.save();
   ctx.beginPath();
   ctx.roundRect(14, 14, w - 28, fy - 24, 16);
+  ctx.strokeStyle = isDark ? "rgba(255,244,214,0.14)" : isMid ? "rgba(220,238,255,0.17)" : "rgba(182,142,82,0.30)";
+  ctx.lineWidth = 1.2;
   ctx.stroke();
+
+  ctx.beginPath();
+  ctx.roundRect(15.2, 15.2, w - 30.4, fy - 26.4, 15);
+  ctx.strokeStyle = isDark ? "rgba(255,248,228,0.07)" : isMid ? "rgba(240,248,255,0.08)" : "rgba(255,255,255,0.86)";
+  ctx.lineWidth = 1;
+  ctx.stroke();
+
   for (let i = 1; i <= 3; i++) {
-    const rx = (w / 4) * i;
+    const rx = Math.round((w / 4) * i) + 0.5;
     ctx.beginPath();
     ctx.moveTo(rx, 18);
     ctx.lineTo(rx, fy - 14);
-    ctx.strokeStyle = isDark || isMid ? "rgba(255,255,255,0.045)" : "rgba(160,185,215,0.18)";
+    ctx.strokeStyle = isDark ? "rgba(255,244,214,0.055)" : isMid ? "rgba(210,232,255,0.07)" : "rgba(255,255,255,0.52)";
+    ctx.lineWidth = 1.2;
     ctx.stroke();
+    if (!isDark && !isMid) {
+      ctx.beginPath();
+      ctx.moveTo(rx + 1.2, 18);
+      ctx.lineTo(rx + 1.2, fy - 14);
+      ctx.strokeStyle = "rgba(182,142,82,0.12)";
+      ctx.lineWidth = 0.8;
+      ctx.stroke();
+    }
   }
   ctx.restore();
 
-  // Thanh đèn LED Titanium mảnh đỉnh tủ
-  const ledG = ctx.createLinearGradient(w * 0.18, 0, w * 0.82, 0);
+  // 5. Thanh đèn quang học mảnh đỉnh tủ
+  const ledG = ctx.createLinearGradient(w * 0.16, 0, w * 0.84, 0);
   ledG.addColorStop(0, "rgba(255,255,255,0)");
-  ledG.addColorStop(0.2, isDark || isMid ? "rgba(186,230,255,0.85)" : "rgba(255,255,255,0.98)");
-  ledG.addColorStop(0.8, isDark || isMid ? "rgba(186,230,255,0.85)" : "rgba(255,255,255,0.98)");
+  ledG.addColorStop(0.22, isDark ? "rgba(255,244,214,0.72)" : isMid ? "rgba(210,236,255,0.85)" : "rgba(255,254,246,0.96)");
+  ledG.addColorStop(0.78, isDark ? "rgba(255,244,214,0.72)" : isMid ? "rgba(210,236,255,0.85)" : "rgba(255,254,246,0.96)");
   ledG.addColorStop(1, "rgba(255,255,255,0)");
   ctx.fillStyle = ledG;
-  ctx.fillRect(w * 0.15, 2, w * 0.7, 3.5);
+  ctx.fillRect(w * 0.15, 2, w * 0.7, 3.2);
 
-  // Sàn kính gương phản chiếu (Frosted Mirror Deck)
+  // 6. Sàn kính phản quang (Alabaster-glass / Smoked Obsidian / Sapphire)
   const flG = ctx.createLinearGradient(0, fy, 0, h);
   if (isDark) {
-    flG.addColorStop(0, "#242938");
-    flG.addColorStop(1, "#12151E");
+    flG.addColorStop(0, "#211E1B");
+    flG.addColorStop(0.45, "#161412");
+    flG.addColorStop(1, "#100F0E");
   } else if (isMid) {
-    flG.addColorStop(0, "#1A3152");
-    flG.addColorStop(1, "#0B1628");
+    flG.addColorStop(0, "#1A2B45");
+    flG.addColorStop(0.45, "#111E32");
+    flG.addColorStop(1, "#0B121E");
   } else {
-    flG.addColorStop(0, "#FFFFFF");
-    flG.addColorStop(0.35, "#EBF3FC");
-    flG.addColorStop(1, "#D5E3F2");
+    flG.addColorStop(0, "#FBF5E6");
+    flG.addColorStop(0.38, "#F2E5CA");
+    flG.addColorStop(1, "#E4D1AE");
   }
   ctx.fillStyle = flG;
   ctx.fillRect(0, fy, w, fh);
 
-  // Bóng phản quang elip mềm dưới tâm quả cầu quà
+  // Đổ bóng tiếp xúc nhẹ + quầng phản quang elip mềm dưới tâm vật phẩm
   const poolG = ctx.createRadialGradient(w * 0.5, fy + fh * 0.45, 4, w * 0.5, fy + fh * 0.45, w * 0.36);
-  poolG.addColorStop(0, isDark || isMid ? "rgba(140,210,255,0.18)" : "rgba(110,165,220,0.20)");
+  poolG.addColorStop(0, isDark ? "rgba(255,236,196,0.14)" : isMid ? "rgba(164,214,255,0.18)" : "rgba(255,252,242,0.75)");
   poolG.addColorStop(1, "rgba(0,0,0,0)");
   ctx.fillStyle = poolG;
   ctx.fillRect(0, fy, w, fh);
 
-  ctx.fillStyle = isDark || isMid ? "rgba(210,238,255,0.38)" : "rgba(255,255,255,0.95)";
+  if (!isDark && !isMid) {
+    ctx.save();
+    ctx.translate(w * 0.5, fy + fh * 0.52);
+    ctx.scale(1.0, 0.16);
+    const contactG = ctx.createRadialGradient(0, 0, 8, 0, 0, Math.min(130, w * 0.32));
+    contactG.addColorStop(0, "rgba(138,100,48,0.14)");
+    contactG.addColorStop(0.6, "rgba(138,100,48,0.05)");
+    contactG.addColorStop(1, "rgba(138,100,48,0)");
+    ctx.fillStyle = contactG;
+    ctx.beginPath();
+    ctx.arc(0, 0, Math.min(130, w * 0.32), 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  // Viền mép kính sáng tại chân tường
+  if (!isDark && !isMid) {
+    ctx.fillStyle = "rgba(182,142,82,0.24)";
+    ctx.fillRect(0, fy - 1, w, 1);
+  }
+  ctx.fillStyle = isDark ? "rgba(255,244,214,0.28)" : isMid ? "rgba(220,238,255,0.36)" : "rgba(255,255,255,0.94)";
   ctx.fillRect(0, fy, w, 1.5);
   return _storeCabinetBgCache(cacheKey, c);
 }
 
 function veNenTu_Emboss(S) {
   let { w, h, cacheKey, c, ctx, isDark, isMid, fh, fy } = S;
-  const bgCol = isDark ? "#1B1A18" : isMid ? "#131D2D" : "#F3EBDD";
-  const insetCol = isDark ? "#151412" : isMid ? "#0E1624" : "#EAE0CE";
-  const hiLine = isDark ? "rgba(255,248,232,0.10)" : isMid ? "rgba(220,238,255,0.12)" : "rgba(255,255,255,0.86)";
-  const shLine = isDark ? "rgba(0,0,0,0.62)" : isMid ? "rgba(2,6,14,0.65)" : "rgba(128,102,68,0.26)";
-  const brass = isDark ? "#C89D54" : isMid ? "#9BBCE0" : "#B58942";
+  const bgCol = isDark ? "#1A1816" : isMid ? "#111C2D" : "#F4ECE0";
+  const insetCol = isDark ? "#131210" : isMid ? "#0C1421" : "#EAE0D0";
+  const hiLine = isDark ? "rgba(255,246,228,0.085)" : isMid ? "rgba(196,224,255,0.10)" : "rgba(255,254,250,0.92)";
+  const shLine = isDark ? "rgba(0,0,0,0.68)" : isMid ? "rgba(3,8,16,0.74)" : "rgba(126,90,44,0.24)";
+  const accentMark = isDark ? "#D6AE68" : isMid ? "#9ABCE0" : "#9C4E24";
 
   ctx.fillStyle = bgCol;
   ctx.fillRect(0, 0, w, fy);
 
   // Hốc trưng bày Passe-Partout dập chìm 2 tầng
   const pad = 14;
+  const innerW = w - pad * 2;
+  const innerH = fy - pad - 10;
   ctx.fillStyle = insetCol;
   ctx.beginPath();
-  ctx.roundRect(pad, pad, w - pad * 2, fy - pad - 10, 10);
+  ctx.roundRect(pad, pad, innerW, innerH, 10);
   ctx.fill();
 
-  // Bóng dập chìm trên-trái & sáng dưới-phải
-  ctx.strokeStyle = shLine;
-  ctx.lineWidth = 1.6;
-  ctx.strokeRect(pad + 0.5, pad + 0.5, w - pad * 2 - 1, fy - pad - 11);
-  ctx.strokeStyle = hiLine;
-  ctx.lineWidth = 1.2;
-  ctx.strokeRect(pad + 2, pad + 2, w - pad * 2 - 4, fy - pad - 14);
-
-  // Vân giấy cotton đan chéo cực mịn
+  // Viền rãnh dập chìm đôi bo góc khớp khít
   ctx.save();
-  ctx.strokeStyle = isDark || isMid ? "rgba(255,255,255,0.022)" : "rgba(120,92,58,0.042)";
+  ctx.beginPath();
+  ctx.roundRect(pad + 0.5, pad + 0.5, innerW - 1, innerH - 1, 10);
+  ctx.strokeStyle = shLine;
+  ctx.lineWidth = 1.5;
+  ctx.stroke();
+
+  ctx.beginPath();
+  ctx.roundRect(pad + 2, pad + 2, innerW - 4, innerH - 4, 8.5);
+  ctx.strokeStyle = hiLine;
+  ctx.lineWidth = 1.1;
+  ctx.stroke();
+
+  // Rãnh phụ tầng thứ 2 mảnh tinh tế
+  ctx.beginPath();
+  ctx.roundRect(pad + 5.5, pad + 5.5, innerW - 11, innerH - 11, 6.5);
+  ctx.strokeStyle = isDark ? "rgba(255,244,224,0.035)" : isMid ? "rgba(196,224,255,0.045)" : "rgba(126,90,44,0.10)";
+  ctx.lineWidth = 0.8;
+  ctx.stroke();
+  ctx.restore();
+
+  // Vân giấy cotton dệt mịn hai chiều (khớp --em-grain-a & --em-grain-b)
+  ctx.save();
+  ctx.beginPath();
+  ctx.roundRect(pad + 2, pad + 2, innerW - 4, innerH - 4, 8.5);
+  ctx.clip();
+  ctx.strokeStyle = isDark ? "rgba(255,244,224,0.018)" : isMid ? "rgba(196,222,255,0.022)" : "rgba(128,92,48,0.028)";
   ctx.lineWidth = 1;
-  for (let y = pad + 6; y < fy - 12; y += 8) {
+  for (let y = pad + 6; y < fy - 12; y += 6) {
     ctx.beginPath();
-    ctx.moveTo(pad + 4, y);
-    ctx.lineTo(w - pad - 4, y);
+    ctx.moveTo(pad + 3, y);
+    ctx.lineTo(w - pad - 3, y);
+    ctx.stroke();
+  }
+  ctx.strokeStyle = isDark ? "rgba(0,0,0,0.08)" : isMid ? "rgba(3,8,16,0.09)" : "rgba(255,254,248,0.18)";
+  for (let x = pad + 6; x < w - pad - 4; x += 6) {
+    ctx.beginPath();
+    ctx.moveTo(x, pad + 3);
+    ctx.lineTo(x, fy - 12);
     ctx.stroke();
   }
   ctx.restore();
 
-  // 4 Khuy góc đồng thau chạm nổi (Antique Brass Corner Plaques)
+  // 4 Khuy góc in chìm tinh gọn (Terracotta / Champagne Brass / Pewter Silver)
   const corners = [
-    [pad + 8, pad + 8, 1, 1],
-    [w - pad - 8, pad + 8, -1, 1],
-    [pad + 8, fy - 18, 1, -1],
-    [w - pad - 8, fy - 18, -1, -1],
+    [pad + 10, pad + 10, 1, 1],
+    [w - pad - 10, pad + 10, -1, 1],
+    [pad + 10, fy - 20, 1, -1],
+    [w - pad - 10, fy - 20, -1, -1],
   ];
-  ctx.strokeStyle = brass;
-  ctx.lineWidth = 1.5;
+  ctx.strokeStyle = accentMark;
+  ctx.lineWidth = 1.35;
   corners.forEach(([cx, cy, dx, dy]) => {
     ctx.beginPath();
-    ctx.moveTo(cx, cy + dy * 9);
+    ctx.moveTo(cx, cy + dy * 8);
     ctx.lineTo(cx, cy);
-    ctx.lineTo(cx + dx * 9, cy);
+    ctx.lineTo(cx + dx * 8, cy);
     ctx.stroke();
-    ctx.fillStyle = brass;
+    ctx.fillStyle = accentMark;
     ctx.beginPath();
-    ctx.arc(cx + dx * 3.5, cy + dy * 3.5, 1.4, 0, Math.PI * 2);
+    ctx.arc(cx + dx * 3.5, cy + dy * 3.5, 1.25, 0, Math.PI * 2);
     ctx.fill();
   });
 
-  // Đèn rọi bảo tàng ấm dịu từ đỉnh hốc
-  const wash = ctx.createRadialGradient(w * 0.5, pad, 8, w * 0.5, fy * 0.45, w * 0.55);
-  wash.addColorStop(0, isDark ? "rgba(255,222,168,0.16)" : isMid ? "rgba(195,226,255,0.16)" : "rgba(255,252,242,0.72)");
+  // Đèn rọi bảo tàng dịu nhẹ từ đỉnh hốc
+  const wash = ctx.createRadialGradient(w * 0.5, pad, 8, w * 0.5, fy * 0.45, w * 0.56);
+  wash.addColorStop(0, isDark ? "rgba(242,216,167,0.11)" : isMid ? "rgba(182,216,252,0.12)" : "rgba(255,253,246,0.56)");
   wash.addColorStop(1, "rgba(255,255,255,0)");
   ctx.fillStyle = wash;
-  ctx.fillRect(pad, pad, w - pad * 2, fy - pad - 10);
+  ctx.fillRect(pad, pad, innerW, innerH);
 
-  // Sàn bệ nhung dập nổi
+  // Sàn bệ giấy bảo tàng / chữ nổi lì khớp --em-plank
   const flG = ctx.createLinearGradient(0, fy, 0, h);
-  flG.addColorStop(0, isDark ? "#252320" : isMid ? "#1A283E" : "#EFE5D4");
-  flG.addColorStop(1, isDark ? "#171614" : isMid ? "#101A2A" : "#DFD1BA");
+  flG.addColorStop(0, isDark ? "#23201D" : isMid ? "#1A2940" : "#F3E7D2");
+  flG.addColorStop(1, isDark ? "#171513" : isMid ? "#101A2B" : "#E4D3B5");
   ctx.fillStyle = flG;
   ctx.fillRect(0, fy, w, fh);
+
+  // Bóng tiếp xúc rất mềm dưới tâm cụm vật phẩm
+  ctx.save();
+  ctx.translate(w * 0.5, fy + fh * 0.52);
+  ctx.scale(1.0, 0.16);
+  const flShadow = ctx.createRadialGradient(0, 0, 8, 0, 0, Math.min(136, w * 0.34));
+  flShadow.addColorStop(0, isDark ? "rgba(0,0,0,0.42)" : isMid ? "rgba(2,6,14,0.46)" : "rgba(126,90,44,0.16)");
+  flShadow.addColorStop(1, "rgba(0,0,0,0)");
+  ctx.fillStyle = flShadow;
+  ctx.beginPath();
+  ctx.arc(0, 0, Math.min(136, w * 0.34), 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
 
   ctx.fillStyle = hiLine;
   ctx.fillRect(0, fy, w, 1.5);
@@ -824,60 +940,60 @@ function veNenTu_Emboss(S) {
 // 1. Nền gốc khoang tủ
 
 function veNenTu_CoDien(S) {
-  let { themeId, stageW, stageH, surfaceId, key, rawSurf, surf, w, h, rawDpr, bgDpr, dprTag, cacheKey, c, ctx, isDark, isMid, fh, fy } = S;
+  let { w, h, cacheKey, c, ctx, isDark, isMid, fh, fy } = S;
   {
   const baseGrad = ctx.createLinearGradient(0, 0, 0, h);
   if (isDark) {
-    baseGrad.addColorStop(0, "#1F1E1D");
-    baseGrad.addColorStop(0.58, "#181716");
-    baseGrad.addColorStop(1, "#121110");
+    baseGrad.addColorStop(0, "#211E1B");
+    baseGrad.addColorStop(0.58, "#1A1816");
+    baseGrad.addColorStop(1, "#141312");
   } else if (isMid) {
-    baseGrad.addColorStop(0, "#162235");
-    baseGrad.addColorStop(0.58, "#111B2B");
-    baseGrad.addColorStop(1, "#0C1421");
+    baseGrad.addColorStop(0, "#162336");
+    baseGrad.addColorStop(0.58, "#121C2C");
+    baseGrad.addColorStop(1, "#0D1522");
   } else {
-    baseGrad.addColorStop(0, "#D9B67C");
-    baseGrad.addColorStop(0.58, "#C7A063");
-    baseGrad.addColorStop(1, "#B2894C");
+    baseGrad.addColorStop(0, "#F6ECD6");
+    baseGrad.addColorStop(0.58, "#EFE2C6");
+    baseGrad.addColorStop(1, "#E3CFA8");
   }
   ctx.fillStyle = baseGrad;
   ctx.fillRect(0, 0, w, h);
 
-  // 2. Vách gỗ sọc dọc tinh tế
+  // 2. Vách gỗ sọc dọc tinh tế (honey-oak sáng ấm / walnut / slate-wood)
   for (let x = 0; x < w; x += 16) {
     ctx.fillStyle = isDark
-      ? "rgba(255,255,255,0.026)"
+      ? "rgba(255,246,228,0.032)"
       : isMid
-      ? "rgba(200,225,255,0.036)"
-      : "rgba(255,248,230,0.08)";
+      ? "rgba(196,224,255,0.04)"
+      : "rgba(255,252,244,0.28)";
     ctx.fillRect(x, 0, 2, h);
     ctx.fillStyle = isDark
-      ? "rgba(0,0,0,0.18)"
+      ? "rgba(0,0,0,0.22)"
       : isMid
-      ? "rgba(4,10,20,0.22)"
-      : "rgba(120,82,34,0.10)";
+      ? "rgba(4,10,20,0.24)"
+      : "rgba(156,118,68,0.08)";
     ctx.fillRect(x + 2, 0, 4, h);
   }
 
   // 3. Vignette viền hốc tủ
   const vig = ctx.createRadialGradient(w * 0.5, h * 0.46, 30, w * 0.5, h * 0.46, Math.max(w * 0.58, h * 0.65));
   if (isDark) {
-    vig.addColorStop(0, "rgba(255,250,242,0.06)");
-    vig.addColorStop(0.58, "rgba(26,25,24,0.06)");
-    vig.addColorStop(1, "rgba(0,0,0,0.58)");
+    vig.addColorStop(0, "rgba(255,246,228,0.055)");
+    vig.addColorStop(0.58, "rgba(28,26,24,0.06)");
+    vig.addColorStop(1, "rgba(8,7,6,0.56)");
   } else if (isMid) {
-    vig.addColorStop(0, "rgba(255,255,255,0.08)");
-    vig.addColorStop(0.58, "rgba(22,34,53,0.08)");
+    vig.addColorStop(0, "rgba(220,238,255,0.07)");
+    vig.addColorStop(0.58, "rgba(18,28,44,0.08)");
     vig.addColorStop(1, "rgba(4,10,20,0.56)");
   } else {
-    vig.addColorStop(0, "rgba(255,250,240,0.22)");
-    vig.addColorStop(0.58, "rgba(188,146,84,0.08)");
-    vig.addColorStop(1, "rgba(102,68,26,0.34)");
+    vig.addColorStop(0, "rgba(255,253,246,0.42)");
+    vig.addColorStop(0.58, "rgba(235,216,178,0.08)");
+    vig.addColorStop(1, "rgba(166,128,74,0.22)");
   }
   ctx.fillStyle = vig;
   ctx.fillRect(0, 0, w, h);
 
-  // 4. Hốc vòm kính phía sau
+  // 4. Hốc vòm kính phía sau + chỉ viền đồng thau ấm nhẹ
   ctx.save();
   const ax = Math.max(16, Math.round(w * 0.03)), ay = 16, aw = w - ax * 2, ah = h - 24;
   const ar = Math.min(165, Math.round(aw * 0.24), Math.round(ah * 0.42));
@@ -890,46 +1006,46 @@ function veNenTu_CoDien(S) {
   ctx.lineTo(ax + aw, ay + ah);
   const archGrad = ctx.createRadialGradient(w * 0.5, h * 0.40, 20, w * 0.5, h * 0.42, aw * 0.64);
   if (isDark) {
-    archGrad.addColorStop(0, "rgba(255,252,245,0.04)");
-    archGrad.addColorStop(0.7, "rgba(26,25,24,0.22)");
+    archGrad.addColorStop(0, "rgba(255,248,232,0.045)");
+    archGrad.addColorStop(0.7, "rgba(26,24,22,0.22)");
     archGrad.addColorStop(1, "rgba(10,9,8,0.46)");
   } else if (isMid) {
-    archGrad.addColorStop(0, "rgba(255,255,255,0.06)");
-    archGrad.addColorStop(0.7, "rgba(22,34,53,0.24)");
-    archGrad.addColorStop(1, "rgba(8,14,24,0.44)");
+    archGrad.addColorStop(0, "rgba(220,238,255,0.06)");
+    archGrad.addColorStop(0.7, "rgba(16,26,42,0.24)");
+    archGrad.addColorStop(1, "rgba(7,13,24,0.46)");
   } else {
-    archGrad.addColorStop(0, "rgba(255,250,242,0.14)");
-    archGrad.addColorStop(0.7, "rgba(154,114,58,0.16)");
-    archGrad.addColorStop(1, "rgba(108,74,30,0.28)");
+    archGrad.addColorStop(0, "rgba(255,253,246,0.34)");
+    archGrad.addColorStop(0.7, "rgba(228,208,170,0.14)");
+    archGrad.addColorStop(1, "rgba(192,158,104,0.20)");
   }
   ctx.fillStyle = archGrad;
   ctx.fill();
   const archStrokeGrad = ctx.createLinearGradient(0, ay, 0, ay + ah);
   if (isDark) {
-    archStrokeGrad.addColorStop(0, "rgba(255,252,244,0.015)");
-    archStrokeGrad.addColorStop(0.28, "rgba(255,252,244,0.055)");
-    archStrokeGrad.addColorStop(1, "rgba(255,252,244,0.03)");
+    archStrokeGrad.addColorStop(0, "rgba(218,176,104,0.04)");
+    archStrokeGrad.addColorStop(0.28, "rgba(218,176,104,0.14)");
+    archStrokeGrad.addColorStop(1, "rgba(218,176,104,0.05)");
   } else if (isMid) {
-    archStrokeGrad.addColorStop(0, "rgba(180,210,250,0.02)");
-    archStrokeGrad.addColorStop(0.28, "rgba(180,210,250,0.08)");
-    archStrokeGrad.addColorStop(1, "rgba(180,210,250,0.04)");
+    archStrokeGrad.addColorStop(0, "rgba(164,204,248,0.05)");
+    archStrokeGrad.addColorStop(0.28, "rgba(164,204,248,0.16)");
+    archStrokeGrad.addColorStop(1, "rgba(164,204,248,0.06)");
   } else {
-    archStrokeGrad.addColorStop(0, "rgba(255,248,230,0.06)");
-    archStrokeGrad.addColorStop(0.28, "rgba(255,248,230,0.22)");
-    archStrokeGrad.addColorStop(1, "rgba(255,248,230,0.12)");
+    archStrokeGrad.addColorStop(0, "rgba(188,148,88,0.14)");
+    archStrokeGrad.addColorStop(0.28, "rgba(255,252,242,0.55)");
+    archStrokeGrad.addColorStop(1, "rgba(188,148,88,0.24)");
   }
   ctx.strokeStyle = archStrokeGrad;
-  ctx.lineWidth = 1;
+  ctx.lineWidth = 1.1;
   ctx.stroke();
   ctx.restore();
 
   // 6. Ánh đèn tủ kính loang cực mịn
   drawClassicCabinetLed(ctx, w, h, isDark, isMid);
 
-  // 7. Đáy tủ kính kiểu SÀN BÓNG (gương sơn mài/kính bóng)
+  // 7. Đáy tủ kính kiểu SÀN BÓNG (gỗ ngà sáng / walnut / midnight slate-wood)
   const backAo = ctx.createLinearGradient(0, fy - 16, 0, fy);
   backAo.addColorStop(0, "rgba(0,0,0,0)");
-  backAo.addColorStop(1, isDark ? "rgba(0,0,0,0.62)" : isMid ? "rgba(2,6,14,0.64)" : "rgba(68,42,14,0.38)");
+  backAo.addColorStop(1, isDark ? "rgba(0,0,0,0.58)" : isMid ? "rgba(2,6,14,0.60)" : "rgba(138,104,58,0.18)");
   ctx.fillStyle = backAo;
   ctx.fillRect(0, fy - 16, w, 16);
 
@@ -940,23 +1056,23 @@ function veNenTu_CoDien(S) {
 
   const fGrad = ctx.createLinearGradient(0, fy, 0, h);
   if (isDark) {
-    fGrad.addColorStop(0, "#0C0B0A");
-    fGrad.addColorStop(0.18, "#181614");
-    fGrad.addColorStop(0.55, "#1E1B18");
-    fGrad.addColorStop(0.88, "#141210");
-    fGrad.addColorStop(1, "#0B0A09");
+    fGrad.addColorStop(0, "#0E0D0C");
+    fGrad.addColorStop(0.18, "#191715");
+    fGrad.addColorStop(0.55, "#211E1B");
+    fGrad.addColorStop(0.88, "#161412");
+    fGrad.addColorStop(1, "#0D0C0B");
   } else if (isMid) {
-    fGrad.addColorStop(0, "#070E1A");
-    fGrad.addColorStop(0.18, "#111E32");
-    fGrad.addColorStop(0.55, "#16263E");
-    fGrad.addColorStop(0.88, "#0E1A2C");
-    fGrad.addColorStop(1, "#060C16");
+    fGrad.addColorStop(0, "#09111D");
+    fGrad.addColorStop(0.18, "#121E31");
+    fGrad.addColorStop(0.55, "#182740");
+    fGrad.addColorStop(0.88, "#101B2D");
+    fGrad.addColorStop(1, "#080F1A");
   } else {
-    fGrad.addColorStop(0, "#7C5629");
-    fGrad.addColorStop(0.18, "#A37840");
-    fGrad.addColorStop(0.55, "#B5894F");
-    fGrad.addColorStop(0.88, "#946A35");
-    fGrad.addColorStop(1, "#724E22");
+    fGrad.addColorStop(0, "#D8C198");
+    fGrad.addColorStop(0.18, "#EFE2C8");
+    fGrad.addColorStop(0.55, "#F7EEDC");
+    fGrad.addColorStop(0.88, "#E8D4AE");
+    fGrad.addColorStop(1, "#D2B88C");
   }
   ctx.fillStyle = fGrad;
   ctx.fillRect(0, fy, w, fh);
@@ -965,9 +1081,9 @@ function veNenTu_CoDien(S) {
     const slatRef = ctx.createLinearGradient(0, fy, 0, h);
     slatRef.addColorStop(
       0,
-      isDark ? "rgba(255,244,220,0.065)" : isMid ? "rgba(210,232,255,0.08)" : "rgba(255,248,230,0.14)"
+      isDark ? "rgba(255,244,220,0.065)" : isMid ? "rgba(210,232,255,0.08)" : "rgba(255,252,242,0.28)"
     );
-    slatRef.addColorStop(0.65, "rgba(255,255,255,0.015)");
+    slatRef.addColorStop(0.65, "rgba(255,255,255,0.02)");
     slatRef.addColorStop(1, "rgba(255,255,255,0)");
     ctx.fillStyle = slatRef;
     ctx.fillRect(x, fy, 2, fh);
@@ -978,20 +1094,20 @@ function veNenTu_CoDien(S) {
   ctx.scale(1.0, 0.28);
   const floorPool = ctx.createRadialGradient(0, 0, 8, 0, 0, w * 0.46);
   if (isDark) {
-    floorPool.addColorStop(0, "rgba(255,238,184,0.36)");
-    floorPool.addColorStop(0.38, "rgba(246,206,124,0.17)");
+    floorPool.addColorStop(0, "rgba(255,238,184,0.34)");
+    floorPool.addColorStop(0.38, "rgba(246,206,124,0.16)");
     floorPool.addColorStop(0.72, "rgba(218,168,84,0.04)");
     floorPool.addColorStop(1, "rgba(218,168,84,0)");
   } else if (isMid) {
-    floorPool.addColorStop(0, "rgba(238,248,255,0.34)");
-    floorPool.addColorStop(0.38, "rgba(200,226,255,0.16)");
+    floorPool.addColorStop(0, "rgba(238,248,255,0.32)");
+    floorPool.addColorStop(0.38, "rgba(200,226,255,0.15)");
     floorPool.addColorStop(0.72, "rgba(164,198,240,0.038)");
     floorPool.addColorStop(1, "rgba(164,198,240,0)");
   } else {
-    floorPool.addColorStop(0, "rgba(255,250,226,0.52)");
-    floorPool.addColorStop(0.38, "rgba(255,234,178,0.24)");
-    floorPool.addColorStop(0.72, "rgba(244,204,126,0.055)");
-    floorPool.addColorStop(1, "rgba(244,204,126,0)");
+    floorPool.addColorStop(0, "rgba(255,253,242,0.68)");
+    floorPool.addColorStop(0.38, "rgba(255,244,210,0.30)");
+    floorPool.addColorStop(0.72, "rgba(235,204,142,0.08)");
+    floorPool.addColorStop(1, "rgba(235,204,142,0)");
   }
   ctx.fillStyle = floorPool;
   ctx.beginPath();
@@ -1004,17 +1120,17 @@ function veNenTu_CoDien(S) {
   ctx.scale(1.0, 0.38);
   const specStreak = ctx.createRadialGradient(0, 0, 4, 0, 0, w * 0.25);
   if (isDark) {
-    specStreak.addColorStop(0, "rgba(255,248,224,0.34)");
-    specStreak.addColorStop(0.45, "rgba(255,226,158,0.14)");
+    specStreak.addColorStop(0, "rgba(255,248,224,0.32)");
+    specStreak.addColorStop(0.45, "rgba(255,226,158,0.13)");
     specStreak.addColorStop(1, "rgba(255,226,158,0)");
   } else if (isMid) {
-    specStreak.addColorStop(0, "rgba(255,255,255,0.34)");
-    specStreak.addColorStop(0.45, "rgba(218,238,255,0.14)");
+    specStreak.addColorStop(0, "rgba(255,255,255,0.32)");
+    specStreak.addColorStop(0.45, "rgba(218,238,255,0.13)");
     specStreak.addColorStop(1, "rgba(218,238,255,0)");
   } else {
-    specStreak.addColorStop(0, "rgba(255,254,244,0.46)");
-    specStreak.addColorStop(0.45, "rgba(255,240,198,0.18)");
-    specStreak.addColorStop(1, "rgba(255,240,198,0)");
+    specStreak.addColorStop(0, "rgba(255,255,250,0.58)");
+    specStreak.addColorStop(0.45, "rgba(255,246,216,0.22)");
+    specStreak.addColorStop(1, "rgba(255,246,216,0)");
   }
   ctx.fillStyle = specStreak;
   ctx.beginPath();
@@ -1025,15 +1141,15 @@ function veNenTu_CoDien(S) {
   const diagSheen = ctx.createLinearGradient(w * 0.14, fy, w * 0.72, h);
   diagSheen.addColorStop(0, "rgba(255,255,255,0)");
   diagSheen.addColorStop(0.36, "rgba(255,255,255,0)");
-  diagSheen.addColorStop(0.48, isMid ? "rgba(235,246,255,0.11)" : isDark ? "rgba(255,246,220,0.095)" : "rgba(255,252,240,0.18)");
-  diagSheen.addColorStop(0.56, isMid ? "rgba(235,246,255,0.04)" : isDark ? "rgba(255,246,220,0.035)" : "rgba(255,252,240,0.06)");
+  diagSheen.addColorStop(0.48, isMid ? "rgba(235,246,255,0.11)" : isDark ? "rgba(255,246,220,0.095)" : "rgba(255,254,248,0.24)");
+  diagSheen.addColorStop(0.56, isMid ? "rgba(235,246,255,0.04)" : isDark ? "rgba(255,246,220,0.035)" : "rgba(255,254,248,0.08)");
   diagSheen.addColorStop(0.68, "rgba(255,255,255,0)");
   diagSheen.addColorStop(1, "rgba(255,255,255,0)");
   ctx.fillStyle = diagSheen;
   ctx.fillRect(0, fy, w, fh);
 
   const sideFloorVig = ctx.createLinearGradient(0, 0, w, 0);
-  const edgeCol = isDark ? "rgba(0,0,0,0.62)" : isMid ? "rgba(2,6,14,0.58)" : "rgba(62,38,12,0.36)";
+  const edgeCol = isDark ? "rgba(0,0,0,0.58)" : isMid ? "rgba(2,6,14,0.56)" : "rgba(148,112,62,0.20)";
   sideFloorVig.addColorStop(0, edgeCol);
   sideFloorVig.addColorStop(0.24, "rgba(0,0,0,0)");
   sideFloorVig.addColorStop(0.76, "rgba(0,0,0,0)");
@@ -1045,9 +1161,9 @@ function veNenTu_CoDien(S) {
   ctx.translate(w * 0.5, fy + fh * 0.52);
   ctx.scale(1.0, 0.145);
   const castPenumbra = ctx.createRadialGradient(0, 0, 10, 0, 0, 146);
-  castPenumbra.addColorStop(0, isDark ? "rgba(0,0,0,0.62)" : isMid ? "rgba(2,5,12,0.64)" : "rgba(54,32,10,0.44)");
-  castPenumbra.addColorStop(0.46, isDark ? "rgba(0,0,0,0.32)" : isMid ? "rgba(2,5,12,0.34)" : "rgba(54,32,10,0.20)");
-  castPenumbra.addColorStop(0.78, isDark ? "rgba(0,0,0,0.08)" : isMid ? "rgba(2,5,12,0.09)" : "rgba(54,32,10,0.04)");
+  castPenumbra.addColorStop(0, isDark ? "rgba(0,0,0,0.60)" : isMid ? "rgba(2,5,12,0.62)" : "rgba(116,84,42,0.26)");
+  castPenumbra.addColorStop(0.46, isDark ? "rgba(0,0,0,0.30)" : isMid ? "rgba(2,5,12,0.32)" : "rgba(116,84,42,0.12)");
+  castPenumbra.addColorStop(0.78, isDark ? "rgba(0,0,0,0.08)" : isMid ? "rgba(2,5,12,0.09)" : "rgba(116,84,42,0.03)");
   castPenumbra.addColorStop(1, "rgba(0,0,0,0)");
   ctx.fillStyle = castPenumbra;
   ctx.beginPath();
@@ -1059,14 +1175,14 @@ function veNenTu_CoDien(S) {
 
   const rimGrad = ctx.createLinearGradient(0, 0, w, 0);
   rimGrad.addColorStop(0, "rgba(255,255,255,0)");
-  rimGrad.addColorStop(0.22, isMid ? "rgba(210,234,255,0.12)" : isDark ? "rgba(255,238,194,0.12)" : "rgba(255,250,232,0.22)");
-  rimGrad.addColorStop(0.5, isMid ? "rgba(246,252,255,0.34)" : isDark ? "rgba(255,246,210,0.32)" : "rgba(255,254,242,0.52)");
-  rimGrad.addColorStop(0.78, isMid ? "rgba(210,234,255,0.12)" : isDark ? "rgba(255,238,194,0.12)" : "rgba(255,250,232,0.22)");
+  rimGrad.addColorStop(0.22, isMid ? "rgba(210,234,255,0.12)" : isDark ? "rgba(255,238,194,0.14)" : "rgba(255,252,240,0.34)");
+  rimGrad.addColorStop(0.5, isMid ? "rgba(246,252,255,0.34)" : isDark ? "rgba(255,246,210,0.34)" : "rgba(255,254,248,0.68)");
+  rimGrad.addColorStop(0.78, isMid ? "rgba(210,234,255,0.12)" : isDark ? "rgba(255,238,194,0.14)" : "rgba(255,252,240,0.34)");
   rimGrad.addColorStop(1, "rgba(255,255,255,0)");
   ctx.fillStyle = rimGrad;
   ctx.fillRect(0, fy, w, 1.5);
 
-  ctx.fillStyle = isDark ? "rgba(0,0,0,0.55)" : isMid ? "rgba(2,6,14,0.58)" : "rgba(62,38,12,0.28)";
+  ctx.fillStyle = isDark ? "rgba(0,0,0,0.55)" : isMid ? "rgba(2,6,14,0.58)" : "rgba(138,104,58,0.18)";
   ctx.fillRect(0, h - 3, w, 3);
 
   return _storeCabinetBgCache(cacheKey, c);
@@ -2076,14 +2192,15 @@ function drawSciFiAtmosphereOverlay(ctx, w, h, baseKey, clock) {
 
 function drawMangaAtmosphereOverlay(ctx, w, h, baseKey, clock) {
   ctx.save();
-  const isDk = baseKey === "dark" || baseKey === "mid";
-  const lineCol = isDk ? "rgba(255,235,200,0.08)" : "rgba(44,29,17,0.075)";
+  const isDk = baseKey === "dark";
+  const isMd = baseKey === "mid";
+  const lineCol = isDk ? "rgba(239,226,202,0.075)" : isMd ? "rgba(186,222,255,0.085)" : "rgba(44,29,17,0.065)";
   ctx.strokeStyle = lineCol;
-  ctx.lineWidth = 1.05;
+  ctx.lineWidth = 1.0;
   const cx = w * 0.5;
   const cy = h * 0.46;
   const rOuter = Math.hypot(w, h) * 0.62;
-  const rInner = Math.min(w, h) * 0.36;
+  const rInner = Math.min(w, h) * 0.37;
   for (let i = 0; i < 16; i++) {
     const ang = (i / 16) * Math.PI * 2 + Math.sin(clock * 0.8 + i) * 0.015;
     const pulse = 0.88 + 0.12 * Math.sin(clock * 3.2 + i * 1.7);
@@ -2092,21 +2209,27 @@ function drawMangaAtmosphereOverlay(ctx, w, h, baseKey, clock) {
     ctx.lineTo(cx + Math.cos(ang) * rOuter, cy + Math.sin(ang) * rOuter);
     ctx.stroke();
   }
-  // Sao 4 cánh manga ✦ lấp lánh ở 4 góc panel
+  // Sao 4 cánh manga ✦ lấp lánh đồng bộ màu nhấn --mg-accent-bg
   const starPts = [[w * 0.14, h * 0.2], [w * 0.86, h * 0.22], [w * 0.16, h * 0.72], [w * 0.84, h * 0.68]];
-  ctx.fillStyle = isDk ? "#F6C453" : "#D95D39";
+  const glintCol = isDk ? "#E3794E" : isMd ? "#5BA3EC" : "#E86A38";
+  const coreCol = isDk ? "#FFEAB8" : isMd ? "#EFF8FF" : "#FFF8C9";
   starPts.forEach(([sx, sy], idx) => {
-    const sc = 0.45 + 0.55 * Math.abs(Math.sin(clock * 2.4 + idx * 1.3));
-    const r = 4.5 * sc;
+    const sc = 0.42 + 0.58 * Math.abs(Math.sin(clock * 2.2 + idx * 1.3));
+    const r = 4.4 * sc;
     ctx.save();
     ctx.translate(sx, sy);
-    ctx.globalAlpha = 0.35 + sc * 0.4;
+    ctx.globalAlpha = 0.30 + sc * 0.42;
+    ctx.fillStyle = glintCol;
     ctx.beginPath();
     ctx.moveTo(0, -r);
     ctx.quadraticCurveTo(0, 0, r, 0);
     ctx.quadraticCurveTo(0, 0, 0, r);
     ctx.quadraticCurveTo(0, 0, -r, 0);
     ctx.quadraticCurveTo(0, 0, 0, -r);
+    ctx.fill();
+    ctx.fillStyle = coreCol;
+    ctx.beginPath();
+    ctx.arc(0, 0, Math.max(0.7, r * 0.22), 0, Math.PI * 2);
     ctx.fill();
     ctx.restore();
   });
@@ -2115,15 +2238,48 @@ function drawMangaAtmosphereOverlay(ctx, w, h, baseKey, clock) {
 
 function drawGlassAtmosphereOverlay(ctx, w, h, baseKey, clock) {
   ctx.save();
-  const isDk = baseKey === "dark" || baseKey === "mid";
+  const isDk = baseKey === "dark";
+  const isMd = baseKey === "mid";
   const shift = Math.sin(clock * 0.55) * w * 0.12;
   const g = ctx.createLinearGradient(w * 0.15 + shift, 0, w * 0.85 - shift, h * 0.85);
   g.addColorStop(0, "rgba(255,255,255,0)");
-  g.addColorStop(0.42, isDk ? "rgba(130, 210, 255, 0.065)" : "rgba(255, 255, 255, 0.32)");
-  g.addColorStop(0.54, isDk ? "rgba(236, 170, 255, 0.055)" : "rgba(195, 230, 255, 0.22)");
+  if (isDk) {
+    g.addColorStop(0.42, "rgba(255, 242, 210, 0.065)");
+    g.addColorStop(0.54, "rgba(235, 192, 134, 0.045)");
+  } else if (isMd) {
+    g.addColorStop(0.42, "rgba(210, 234, 255, 0.075)");
+    g.addColorStop(0.54, "rgba(140, 202, 255, 0.055)");
+  } else {
+    g.addColorStop(0.42, "rgba(255, 254, 248, 0.34)");
+    g.addColorStop(0.54, "rgba(246, 224, 176, 0.20)");
+  }
   g.addColorStop(1, "rgba(255,255,255,0)");
   ctx.fillStyle = g;
   ctx.fillRect(0, 0, w, h);
+
+  // Hạt ánh sáng thấu kính dịu nhẹ đồng bộ từng mode
+  const moteRgb = isMd ? "214, 238, 255" : isDk ? "255, 240, 204" : "255, 252, 240";
+  const rimGlowRgb = isMd ? "156, 212, 255" : isDk ? "244, 214, 158" : "235, 198, 134";
+  for (let i = 0; i < 10; i++) {
+    const t = ((clock * (0.025 + (i % 3) * 0.008)) + i * 0.11) % 1;
+    const vFade = Math.sin(t * Math.PI);
+    const pulse = 0.45 + 0.55 * Math.sin(clock * (1.3 + (i % 3) * 0.4) + i * 1.7);
+    const alpha = vFade * pulse * (isDk || isMd ? 0.38 : 0.48);
+    if (alpha < 0.04) continue;
+    const px = w * (0.16 + ((i * 0.17) % 0.68)) + Math.sin(clock * 0.6 + i * 1.3) * 10;
+    const py = h * 0.14 + t * (h * 0.68);
+    const r = 1.0 + (i % 3) * 0.4;
+    ctx.globalAlpha = alpha * 0.35;
+    ctx.fillStyle = `rgb(${rimGlowRgb})`;
+    ctx.beginPath();
+    ctx.arc(px, py, r * 3.2, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.globalAlpha = alpha;
+    ctx.fillStyle = `rgb(${moteRgb})`;
+    ctx.beginPath();
+    ctx.arc(px, py, r, 0, Math.PI * 2);
+    ctx.fill();
+  }
   ctx.restore();
 }
 
@@ -2134,57 +2290,57 @@ function drawEmbossAtmosphereOverlay(ctx, w, h, baseKey, clock) {
   const fh = Math.round(Math.max(54, Math.min(64, h * 0.135)));
   const fy = h - fh;
   const pad = 14;
-  const brassRgb = isMd ? "182, 216, 252" : isDk ? "244, 198, 114" : "212, 162, 68";
-  const moteRgb = isMd ? "220, 238, 255" : "255, 232, 168";
+  const brassRgb = isMd ? "176, 206, 238" : isDk ? "232, 194, 126" : "202, 152, 86";
+  const moteRgb = isMd ? "204, 226, 250" : isDk ? "248, 226, 178" : "242, 214, 162";
 
-  // 1. Soft diagonal brass frame glint sweep across the museum passe-partout
-  const sweepProg = (clock * 0.18) % 1;
+  // 1. Ánh lướt cực dịu ngang khung Passe-Partout bảo tàng
+  const sweepProg = (clock * 0.16) % 1;
   const sx0 = -w * 0.45 + sweepProg * (w * 1.9);
-  const glint = ctx.createLinearGradient(sx0, 0, sx0 + w * 0.36, fy);
+  const glint = ctx.createLinearGradient(sx0, 0, sx0 + w * 0.34, fy);
   glint.addColorStop(0, `rgba(${brassRgb}, 0)`);
-  glint.addColorStop(0.44, `rgba(${brassRgb}, ${isDk || isMd ? "0.065" : "0.10"})`);
-  glint.addColorStop(0.52, `rgba(255, 250, 234, ${isDk || isMd ? "0.09" : "0.18"})`);
-  glint.addColorStop(0.60, `rgba(${brassRgb}, ${isDk || isMd ? "0.055" : "0.08"})`);
+  glint.addColorStop(0.44, `rgba(${brassRgb}, ${isDk || isMd ? "0.045" : "0.065"})`);
+  glint.addColorStop(0.52, `rgba(255, 252, 244, ${isDk || isMd ? "0.065" : "0.12"})`);
+  glint.addColorStop(0.60, `rgba(${brassRgb}, ${isDk || isMd ? "0.04" : "0.055"})`);
   glint.addColorStop(1, `rgba(${brassRgb}, 0)`);
   ctx.fillStyle = glint;
   ctx.fillRect(pad, pad, Math.max(0, w - pad * 2), Math.max(0, fy - pad - 10));
 
-  // Subtle brass corner plaque shimmer
+  // Lấp lánh rất nhẹ ở 4 khuy góc
   const cornerPts = [
-    [pad + 11, pad + 11],
-    [w - pad - 11, pad + 11],
-    [pad + 11, fy - 21],
-    [w - pad - 11, fy - 21],
+    [pad + 13.5, pad + 13.5],
+    [w - pad - 13.5, pad + 13.5],
+    [pad + 13.5, fy - 23.5],
+    [w - pad - 13.5, fy - 23.5],
   ];
   for (let i = 0; i < cornerPts.length; i++) {
     const [cx0, cy0] = cornerPts[i];
-    const tw = Math.pow(Math.max(0, Math.sin(clock * 1.35 + i * 1.65)), 5);
+    const tw = Math.pow(Math.max(0, Math.sin(clock * 1.25 + i * 1.65)), 6);
     if (tw < 0.08) continue;
-    ctx.globalAlpha = tw * (isDk || isMd ? 0.55 : 0.65);
+    ctx.globalAlpha = tw * (isDk || isMd ? 0.42 : 0.48);
     ctx.fillStyle = `rgb(${brassRgb})`;
     ctx.beginPath();
-    ctx.arc(cx0, cy0, 1.8 + tw * 1.4, 0, Math.PI * 2);
+    ctx.arc(cx0, cy0, 1.4 + tw * 1.1, 0, Math.PI * 2);
     ctx.fill();
   }
 
-  // 2. Warm museum golden motes drifting in the top spotlight cone
-  for (let i = 0; i < 16; i++) {
-    const t = ((clock * (0.022 + (i % 4) * 0.006)) + i * 0.067) % 1;
+  // 2. Hạt bụi giấy & ánh nắng bảo tàng thanh thoát trong vùng rọi
+  for (let i = 0; i < 14; i++) {
+    const t = ((clock * (0.020 + (i % 4) * 0.005)) + i * 0.071) % 1;
     const vFade = Math.sin(t * Math.PI);
-    const pulse = 0.45 + 0.55 * Math.sin(clock * (1.4 + (i % 3) * 0.45) + i * 1.9);
-    const alpha = vFade * pulse * (isDk || isMd ? 0.52 : 0.64);
+    const pulse = 0.45 + 0.55 * Math.sin(clock * (1.3 + (i % 3) * 0.4) + i * 1.9);
+    const alpha = vFade * pulse * (isDk || isMd ? 0.38 : 0.42);
     if (alpha < 0.04) continue;
     const spread = Math.sin(i * 2.47) * 0.42;
-    const px = w * 0.5 + spread * w * (0.45 + t * 0.35) + Math.sin(clock * 0.7 + i * 1.4) * 8;
+    const px = w * 0.5 + spread * w * (0.45 + t * 0.35) + Math.sin(clock * 0.65 + i * 1.4) * 7;
     const py = pad + 10 + t * Math.max(40, fy - pad - 24);
-    const r = 1.1 + (i % 3) * 0.45;
-    ctx.globalAlpha = alpha * 0.32;
+    const r = 0.95 + (i % 3) * 0.35;
+    ctx.globalAlpha = alpha * 0.28;
     ctx.fillStyle = `rgb(${moteRgb})`;
     ctx.beginPath();
-    ctx.arc(px, py, r * 3.4, 0, Math.PI * 2);
+    ctx.arc(px, py, r * 3.0, 0, Math.PI * 2);
     ctx.fill();
     ctx.globalAlpha = alpha;
-    ctx.fillStyle = isMd ? "#F2F8FF" : "#FFF6D6";
+    ctx.fillStyle = isMd ? "#EAF3FE" : "#FFFDF6";
     ctx.beginPath();
     ctx.arc(px, py, r, 0, Math.PI * 2);
     ctx.fill();

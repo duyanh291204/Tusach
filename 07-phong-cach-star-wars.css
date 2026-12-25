@@ -58,6 +58,14 @@
   --sf-cell-warn: #E29418;
   --sf-cell-over: #DC2626;
   --sf-cell-gap: #CBD4E0;
+  --sf-cab-bg: linear-gradient(165deg, #FAFCFF 0%, #E7EEF7 56%, #D7E1EE 100%);
+  --sf-cab-border: #3B4E6B;
+  --sf-cab-stage: linear-gradient(180deg, #CFD9E6 0%, #DFE7F1 55%, #C6D2E2 100%);
+  --sf-bb-bg: #E9EFF6;
+  --sf-bb-grid: rgba(59, 78, 107, 0.12);
+  --sf-bb-frame: #3B4E6B;
+  --sf-bb-glow: rgba(217, 38, 38, 0.14);
+  --sf-bb-bounty-ink: #B91C1C;
   --bg: var(--sf-page);
   --surface: var(--sf-slab-solid);
   --surface-2: var(--sf-well);
@@ -117,6 +125,14 @@
   --sf-cell-warn: #F2A82C;
   --sf-cell-over: #FF333D;
   --sf-cell-gap: #06080C;
+  --sf-cab-bg: linear-gradient(165deg, #1A1F29 0%, #0E1219 56%, #07090D 100%);
+  --sf-cab-border: #394458;
+  --sf-cab-stage: linear-gradient(180deg, #07090E 0%, #0E131C 58%, #070A0F 100%);
+  --sf-bb-bg: #080B11;
+  --sf-bb-grid: rgba(255, 46, 58, 0.095);
+  --sf-bb-frame: #E8282E;
+  --sf-bb-glow: rgba(255, 46, 58, 0.24);
+  --sf-bb-bounty-ink: #FF6B72;
 }
 
 [data-theme="midnight"][data-surface="scifi"] {
@@ -165,6 +181,14 @@
   --sf-cell-warn: #F4B038;
   --sf-cell-over: #F43F5E;
   --sf-cell-gap: #040914;
+  --sf-cab-bg: linear-gradient(165deg, #112240 0%, #0A1529 56%, #050C1A 100%);
+  --sf-cab-border: #2D5285;
+  --sf-cab-stage: linear-gradient(180deg, #040A16 0%, #0A172E 58%, #050C1A 100%);
+  --sf-bb-bg: #050C1B;
+  --sf-bb-grid: rgba(56, 189, 248, 0.11);
+  --sf-bb-frame: #38BDF8;
+  --sf-bb-glow: rgba(56, 189, 248, 0.24);
+  --sf-bb-bounty-ink: #7DD3FC;
 }
 
 [data-theme="sand"][data-surface="scifi"] {
@@ -213,6 +237,14 @@
   --sf-cell-warn: #D98212;
   --sf-cell-over: #C43226;
   --sf-cell-gap: #D5BB90;
+  --sf-cab-bg: linear-gradient(165deg, #F6E9CE 0%, #E4CEAA 56%, #D0B385 100%);
+  --sf-cab-border: #7A5B3E;
+  --sf-cab-stage: linear-gradient(180deg, #382A1C 0%, #4B3927 58%, #2E2115 100%);
+  --sf-bb-bg: #D5BA8F;
+  --sf-bb-grid: rgba(116, 78, 34, 0.14);
+  --sf-bb-frame: #8B5A2B;
+  --sf-bb-glow: rgba(217, 119, 6, 0.22);
+  --sf-bb-bounty-ink: #9A4A04;
 }
 
 /* 1. Nền khoang phi thuyền kiến trúc: ánh sáng cầu chỉ huy + chiều sâu hành lang + vỏ giáp vát góc 45° SVG */
@@ -930,15 +962,21 @@ html[data-surface="scifi"],
 /* 8. TỦ KÍNH 3D — BUỒNG HOLOGRAM PHI THUYỀN (STARSHIP HOLO-VAULT) */
 [data-surface="scifi"] .cabinet-frame {
   border-radius: 8px;
-  background: var(--sf-slab);
-  border: 1.5px solid var(--sf-border-hi);
-  box-shadow: inset 0 1px 0 var(--sf-hi), 0 10px 28px var(--sf-sh);
+  background: var(--sf-cab-bg);
+  border: 1.5px solid var(--sf-cab-border);
+  box-shadow:
+    inset 0 1px 0 var(--sf-hi),
+    inset 0 0 0 1px var(--sf-acc-soft),
+    0 10px 28px var(--sf-sh);
 }
 
 [data-surface="scifi"] .cabinet-stage {
   border-radius: 5px;
+  background: var(--sf-cab-stage);
   border: 1px solid var(--sf-border-hi);
-  box-shadow: inset 0 10px 26px rgba(0, 0, 0, 0.48);
+  box-shadow:
+    inset 0 10px 26px rgba(0, 0, 0, 0.44),
+    inset 0 0 0 1px var(--sf-acc-soft);
 }
 
 [data-surface="scifi"] .cabinet-door {
@@ -1226,41 +1264,87 @@ html[data-surface="scifi"],
   border: 1px solid var(--sf-border-hi);
 }
 
-/* WAVE 3: Bảng Truy Nã Hologram (Star Wars Bounty Terminal) & Khung HUD Modal */
+/* WAVE 3: Bảng Truy Nã Hologram (Star Wars Bounty Terminal — 4 Sub-Themes) & Khung HUD Modal */
 [data-surface="scifi"] .bb-board {
   border-radius: 6px;
-  background-color: var(--sf-well);
+  background-color: var(--sf-bb-bg);
   background-image:
-    linear-gradient(rgba(56, 189, 248, 0.06) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(56, 189, 248, 0.06) 1px, transparent 1px);
+    linear-gradient(var(--sf-bb-grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--sf-bb-grid) 1px, transparent 1px);
   background-size: 16px 16px;
-  border: 2px solid var(--sf-acc);
+  border: 2px solid var(--sf-bb-frame);
   box-shadow:
-    inset 0 0 18px var(--sf-acc-soft),
+    inset 0 0 20px var(--sf-bb-glow),
+    inset 0 1px 0 var(--sf-hi),
     0 6px 18px var(--sf-sh);
+}
+[data-theme="dark"][data-surface="scifi"] .bb-board,
+[data-theme="midnight"][data-surface="scifi"] .bb-board {
+  background-image:
+    repeating-linear-gradient(0deg, transparent 0px, transparent 3px, var(--sf-bb-grid) 3px, var(--sf-bb-grid) 4px),
+    linear-gradient(var(--sf-bb-grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--sf-bb-grid) 1px, transparent 1px);
+  background-size: auto, 16px 16px, 16px 16px;
 }
 [data-surface="scifi"] .bb-card {
   border-radius: 4px;
   background: var(--sf-slab);
   border: 1px solid var(--sf-border-hi);
+  border-top: 2px solid var(--sf-acc);
   box-shadow: inset 0 1px 0 var(--sf-hi), 0 4px 10px var(--sf-sh);
   color: var(--sf-ink);
 }
+[data-surface="scifi"] .bb-media {
+  border-color: var(--sf-border-hi);
+  background: var(--sf-well);
+}
 [data-surface="scifi"] .bb-pin {
+  top: 2px;
   border-radius: 2px;
-  width: 12px;
-  height: 5px;
+  width: 14px;
+  height: 4.5px;
   background: var(--sf-acc);
-  border: 1px solid rgba(255, 255, 255, 0.55);
-  box-shadow: 0 0 8px var(--sf-acc);
+  border: 1px solid rgba(255, 255, 255, 0.58);
+  box-shadow: 0 0 8px var(--sf-acc-glow);
 }
 [data-surface="scifi"] .bb-pin::after {
   display: none;
 }
+[data-surface="scifi"] .bb-title {
+  color: var(--sf-ink);
+}
+[data-surface="scifi"] .bb-sub {
+  color: var(--sf-muted);
+}
+[data-surface="scifi"] .bb-countdown {
+  background: var(--sf-acc);
+  color: var(--sf-acc-ink);
+  border-color: rgba(255, 255, 255, 0.35);
+  box-shadow: 0 0 8px var(--sf-acc-glow);
+}
+[data-surface="scifi"] .bb-countdown.is-past {
+  background: var(--sf-well);
+  color: var(--sf-muted);
+  border-color: var(--sf-border);
+  box-shadow: none;
+}
 [data-surface="scifi"] .bb-bounty {
   background: var(--sf-acc-soft);
-  color: var(--sf-acc);
+  border-top: 1px solid var(--sf-border);
   border-radius: 3px;
+}
+[data-surface="scifi"] .bb-bounty-lbl {
+  color: var(--sf-muted);
+}
+[data-surface="scifi"] .bb-bounty-val {
+  color: var(--sf-bb-bounty-ink);
+}
+[data-surface="scifi"] .bb-stamp {
+  border-color: var(--sf-acc);
+  outline-color: var(--sf-acc);
+  color: var(--sf-acc);
+  background: var(--sf-badge-bg);
+  box-shadow: 0 0 12px var(--sf-acc-glow);
 }
 [data-surface="scifi"] .modal {
   box-shadow:
