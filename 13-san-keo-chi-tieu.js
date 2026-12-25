@@ -339,12 +339,27 @@ function playBountyCapturedFx(cardEl, opts = {}) {
 function collectAllMissingGaps() {
   const gaps = [];
   (state.series || []).forEach((s) => {
+    const totalVols = Number(s.totalVolumes) || 0;
     (s.sections || []).forEach((sec) => {
       // Chỉ đề xuất lấp lỗ cho bản thường (bỏ qua Limited / Đặc biệt / Boxset / Artbook)
       if (isSpecialSection(sec)) return;
-      const missing = findMissingVolumes(sec.volumes || []);
+      const vols = sec.volumes || [];
+      const internalMissing = findMissingVolumes(vols);
+      let maxNum = 0;
+      vols.forEach((v) => {
+        const n = Number(v.number);
+        if (Number.isInteger(n) && n > maxNum) maxNum = n;
+      });
+      const trailingMissing = [];
+      if (totalVols > 0 && maxNum > 0 && maxNum < totalVols) {
+        const endNum = Math.min(totalVols, maxNum + 30);
+        for (let k = maxNum + 1; k <= endNum; k++) {
+          trailingMissing.push(k);
+        }
+      }
+      const missing = [...internalMissing, ...trailingMissing];
       if (missing.length) {
-        const lastVol = (sec.volumes || [])[(sec.volumes || []).length - 1];
+        const lastVol = vols[vols.length - 1];
         const estUnit = lastVol ? Number(lastVol.paidPrice) || 30000 : 30000;
         gaps.push({
           seriesId: s.id,
@@ -354,6 +369,9 @@ function collectAllMissingGaps() {
           publisher: s.publisher || "Khác",
           cover: resolveImg(s.cover),
           missing,
+          internalCount: internalMissing.length,
+          trailingCount: trailingMissing.length,
+          totalVolumes: totalVols,
           estTotal: estUnit * missing.length,
         });
       }
@@ -364,6 +382,216 @@ function collectAllMissingGaps() {
 
 const _expandedWishGroups = new Set();
 let _lastWishlistGroupsMap = new Map();
+let newsQuickFilter = "all"; // "all" | "dated" | "noprice" | "giftfes"
+let wishSimActive = false;
+const _wishSimSelectedIds = new Set();
+
+function computeCurrentMonthSpent() {
+  const now = new Date();
+  const currentYM = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
+  let total = 0;
+  (state.series || []).forEach((s) => {
+    (s.sections || []).forEach((sec) => {
+      (sec.volumes || []).forEach((v) => {
+        if (!v.isLegacy && (v.date || "").slice(0, 7) === currentYM) {
+          total += Number(v.paidPrice) || 0;
+        }
+      });
+    });
+  });
+  (state.giftGroups || []).forEach((g) => {
+    (g.gifts || []).forEach((m) => {
+      if (!m.isLegacy && (m.date || "").slice(0, 7) === currentYM) {
+        total += Number(m.price) || 0;
+      }
+    });
+  });
+  return total;
+}
+
+function toggleWishSimGroupSelection(groupKey) {
+  const grp = _lastWishlistGroupsMap.get(groupKey) || getAllWishlistGroupByKey(groupKey);
+  if (!grp || !grp.items || !grp.items.length) return;
+  const allSelected = grp.items.every((it) => _wishSimSelectedIds.has(it.id));
+  grp.items.forEach((it) => {
+    if (allSelected) _wishSimSelectedIds.delete(it.id);
+    else _wishSimSelectedIds.add(it.id);
+  });
+  if (typeof SFX !== "undefined" && typeof SFX.filter === "function") SFX.filter();
+  renderNews();
+}
+
+function toggleWishSimItemSelection(itemId) {
+  if (!itemId) return;
+  if (_wishSimSelectedIds.has(itemId)) _wishSimSelectedIds.delete(itemId);
+  else _wishSimSelectedIds.add(itemId);
+  if (typeof SFX !== "undefined" && typeof SFX.filter === "function") SFX.filter();
+  renderNews();
+}
+
+function commitWishSimBatch() {
+  const selectedItems = (state.pinned || []).filter((p) => _wishSimSelectedIds.has(p.id));
+  if (!selectedItems.length) return;
+
+  if (!Array.isArray(state.series)) state.series = [];
+  if (!Array.isArray(state.giftGroups)) state.giftGroups = [];
+
+  pushUndo(`chốt nhập ${selectedItems.length} kèo Wishlist`);
+  const todayStr = todayISO();
+  let addedVolCount = 0;
+  let addedGiftCount = 0;
+  const committedIds = new Set();
+
+  selectedItems.forEach((item) => {
+    committedIds.add(item.id);
+    const dealVols = getPinTargetVols(item);
+    const isGiftOnly = item.type === "fes" || (item.type === "gift" && !dealVols.length);
+    const linkedSeries = item.linkedSeriesId
+      ? state.series.find((s) => s.id === item.linkedSeriesId)
+      : typeof findMatchingSeriesByTitle === "function"
+      ? findMatchingSeriesByTitle(item.linkedSeriesTitle || item.title)
+      : null;
+    const baseTitle = linkedSeries
+      ? linkedSeries.title
+      : String(item.linkedSeriesTitle || item.title || "Chưa đặt tên").trim() || "Chưa đặt tên";
+    const estPrice = Number(item.estPrice) || 0;
+    const carriedImg = item.image || "";
+
+    if (!isGiftOnly) {
+      let targetSeries =
+        linkedSeries || state.series.find((s) => normVN(s.title) === normVN(baseTitle)) || null;
+      if (!targetSeries) {
+        targetSeries = {
+          id: uid(),
+          title: baseTitle,
+          publisher: item.publisher || "Khác",
+          distributor: "",
+          spineLabelMode: "pub",
+          category: findCanonicalBookCategory("Truyện"),
+          status: "Đang theo",
+          aliases: "",
+          note: "",
+          cover: carriedImg,
+          sections: [],
+          createdAt: todayStr,
+        };
+        state.series.unshift(targetSeries);
+      } else if (!targetSeries.cover && carriedImg) {
+        targetSeries.cover = carriedImg;
+      }
+
+      const secName =
+        item.linkedSectionName ||
+        (item.type === "reprint" ? "Tái bản" : item.type === "gift" ? "Limited" : "Bản thường");
+      targetSeries.sections = targetSeries.sections || [];
+      let sec = targetSeries.sections.find((x) => normVN(x.name) === normVN(secName));
+      if (!sec) {
+        sec = { id: uid(), name: secName, image: "", note: "", volumes: [] };
+        targetSeries.sections.push(sec);
+      }
+
+      let volsToAdd = [...dealVols];
+      if (!volsToAdd.length) {
+        const allV = getAllSeriesVolumes(targetSeries);
+        const maxV = allV.reduce((m, v) => Math.max(m, Math.floor(Number(v.number) || 0)), 0);
+        volsToAdd = [maxV > 0 ? maxV + 1 : 1];
+      }
+
+      const count = volsToAdd.length;
+      const basePaid = count <= 1 ? estPrice : Math.floor(estPrice / count);
+      const remPaid = count <= 1 ? 0 : estPrice - basePaid * count;
+
+      volsToAdd.forEach((num, idx) => {
+        const isLast = idx === count - 1;
+        sec.volumes.push({
+          id: uid(),
+          number: num,
+          coverPrice: 0,
+          paidPrice: basePaid + (isLast ? remPaid : 0),
+          date: todayStr,
+          dateCustom: true,
+          isLegacy: false,
+          image: carriedImg,
+          note: item.gift ? `Quà: ${item.gift}` : "",
+        });
+        addedVolCount++;
+      });
+
+      if (item.gift && String(item.gift).trim()) {
+        let group = state.giftGroups.find((g) => normVN(g.title) === normVN(targetSeries.title));
+        if (!group) {
+          group = {
+            id: uid(),
+            title: targetSeries.title,
+            publisher: targetSeries.publisher || item.publisher || "Khác",
+            cover: targetSeries.cover || "",
+            note: "",
+            createdAt: todayStr,
+            gifts: [],
+          };
+          state.giftGroups.unshift(group);
+        }
+        group.gifts.unshift({
+          id: uid(),
+          name: String(item.gift).trim(),
+          quantity: 1,
+          price: 0,
+          source: "Kèm bản ĐB",
+          status: "Đã có",
+          date: todayStr,
+          dateCustom: true,
+          isLegacy: false,
+          image: "",
+          note: `Kèm Tập ${formatTargetVolList(volsToAdd)}`,
+        });
+        addedGiftCount++;
+      }
+    } else {
+      let group = state.giftGroups.find((g) => normVN(g.title) === normVN(baseTitle));
+      if (!group) {
+        group = {
+          id: uid(),
+          title: baseTitle,
+          publisher: item.publisher || linkedSeries?.publisher || "Khác",
+          cover: linkedSeries?.cover || carriedImg || "",
+          note: "",
+          createdAt: todayStr,
+          gifts: [],
+        };
+        state.giftGroups.unshift(group);
+      }
+      group.gifts.unshift({
+        id: uid(),
+        name: String(item.gift || item.title || baseTitle).trim(),
+        quantity: 1,
+        price: estPrice,
+        source: item.type === "fes" ? "Săn tại Fes" : "Kèm bản ĐB",
+        status: "Đã có",
+        date: todayStr,
+        dateCustom: true,
+        isLegacy: false,
+        image: carriedImg,
+        note: item.note || "",
+      });
+      addedGiftCount++;
+    }
+  });
+
+  state.pinned = (state.pinned || []).filter((p) => !committedIds.has(p.id));
+  _wishSimSelectedIds.clear();
+  wishSimActive = false;
+  saveState();
+  safeRefreshDealViews(true);
+  if (typeof spawnCelebration === "function") spawnCelebration();
+  if (typeof SFX !== "undefined" && typeof SFX.success === "function") SFX.success();
+
+  const parts = [];
+  if (addedVolCount > 0) parts.push(`${addedVolCount} tập`);
+  if (addedGiftCount > 0) parts.push(`${addedGiftCount} quà`);
+  showToast(`Đã chốt nhập ${selectedItems.length} kèo (${parts.join(", ") || "hoàn tất"}) vào tủ!`, {
+    undoable: true,
+  });
+}
 
 function resolveWishlistGroupInfo(item) {
   const seriesList = state.series || [];
@@ -514,9 +742,13 @@ function renderWishSubItemHtml(it, groupTitle = "", opts = {}) {
   const showSubTitle = Boolean(it.title && (!groupTitle || normVN(it.title) !== normVN(groupTitle) || !metaParts.length));
   const inModalAttr = opts.inModal ? ' data-in-wish-modal="1"' : "";
 
+  const showSimItemChk = Boolean(wishSimActive && !opts.inModal);
+  const simItemSel = showSimItemChk && _wishSimSelectedIds.has(it.id);
+
   return `
-    <div class="wish-sub-item" data-wish-item-id="${esc(it.id)}">
+    <div class="wish-sub-item ${showSimItemChk ? "is-sim-mode" : ""} ${simItemSel ? "is-sim-selected" : ""}" data-wish-item-id="${esc(it.id)}">
       <div class="wish-sub-head">
+        ${showSimItemChk ? `<span class="wish-sim-check mono" aria-hidden="true">${simItemSel ? "✓" : ""}</span>` : ""}
         <span class="tag ${typeTagClass(it.type)}">${typeLabel(it.type)}</span>
         ${tVols.length > 1 ? `<span class="tag tag-accent mono">${tVols.length} tập</span>` : ""}
         ${it.estPrice ? `<span class="wish-sub-price mono">${fmtMoney(it.estPrice)}</span>` : ""}
@@ -705,6 +937,44 @@ function ensureNewsContainerDelegation(container) {
   });
 
   container.addEventListener("click", async (e) => {
+    const qFilterBtn = (e.target && e.target.closest ? e.target.closest("[data-wish-qfilter]") : null);
+    if (qFilterBtn) {
+      newsQuickFilter = qFilterBtn.dataset.wishQfilter || "all";
+      if (typeof SFX !== "undefined" && typeof SFX.filter === "function") SFX.filter();
+      renderNews();
+      return;
+    }
+
+    const resetQFilterBtn = (e.target && e.target.closest ? e.target.closest("[data-reset-wish-qfilter]") : null);
+    if (resetQFilterBtn) {
+      newsQuickFilter = "all";
+      if (typeof SFX !== "undefined" && typeof SFX.filter === "function") SFX.filter();
+      renderNews();
+      return;
+    }
+
+    const simToggleBtn = (e.target && e.target.closest ? e.target.closest("[data-wish-sim-toggle]") : null);
+    if (simToggleBtn) {
+      wishSimActive = !wishSimActive;
+      if (typeof SFX !== "undefined" && typeof SFX.filter === "function") SFX.filter();
+      renderNews();
+      return;
+    }
+
+    const simClearBtn = (e.target && e.target.closest ? e.target.closest("[data-wish-sim-clear]") : null);
+    if (simClearBtn) {
+      _wishSimSelectedIds.clear();
+      if (typeof SFX !== "undefined" && typeof SFX.filter === "function") SFX.filter();
+      renderNews();
+      return;
+    }
+
+    const simCommitBtn = (e.target && e.target.closest ? e.target.closest("[data-wish-sim-commit]") : null);
+    if (simCommitBtn) {
+      commitWishSimBatch();
+      return;
+    }
+
     const emptyAddBtn = (e.target && e.target.closest ? e.target.closest("#emptyAddWishBtn") : null);
     if (emptyAddBtn) {
       openManualPinForm();
@@ -745,6 +1015,10 @@ function ensureNewsContainerDelegation(container) {
     if (openGridGroup) {
       const gKey = openGridGroup.dataset.openWishGroup;
       if (gKey) {
+        if (wishSimActive) {
+          toggleWishSimGroupSelection(gKey);
+          return;
+        }
         SFX.openBook();
         openWishlistGroupModal(gKey);
       }
@@ -755,6 +1029,11 @@ function ensureNewsContainerDelegation(container) {
     if (toggleGroupHead) {
       const gKey = toggleGroupHead.dataset.toggleWishGroup;
       if (!gKey) return;
+      const clickedChev = Boolean(e.target && e.target.closest && e.target.closest(".wish-row-chev"));
+      if (wishSimActive && !clickedChev) {
+        toggleWishSimGroupSelection(gKey);
+        return;
+      }
       const wrap = toggleGroupHead.closest(".wish-row-group");
       if (_expandedWishGroups.has(gKey)) {
         _expandedWishGroups.delete(gKey);
@@ -767,6 +1046,17 @@ function ensureNewsContainerDelegation(container) {
       }
       SFX.filter();
       return;
+    }
+
+    if (wishSimActive) {
+      const subItemEl = (e.target && e.target.closest ? e.target.closest(".wish-sub-item[data-wish-item-id]") : null);
+      const isActionControl = Boolean(
+        e.target && e.target.closest && e.target.closest("button, a, [data-zoom-wish]")
+      );
+      if (subItemEl && !isActionControl) {
+        toggleWishSimItemSelection(subItemEl.dataset.wishItemId);
+        return;
+      }
     }
 
     const importBtn = (e.target && e.target.closest ? e.target.closest("[data-import-wish]") : null);
@@ -829,6 +1119,10 @@ function renderNews() {
 
   ensureNewsContainerDelegation(container);
   if (!Array.isArray(state.pinned)) state.pinned = [];
+  const validPinIds = new Set(state.pinned.map((p) => p.id));
+  [..._wishSimSelectedIds].forEach((id) => {
+    if (!validPinIds.has(id)) _wishSimSelectedIds.delete(id);
+  });
 
   const q = normVN(filters.wishlistSearch || "");
   const scope = filters.newsScope || "all";
@@ -899,6 +1193,16 @@ function renderNews() {
 
   let filteredWish = allWishlist.filter((p) => {
     if (!matchPub(p.publisher || "Khác")) return false;
+    if (newsQuickFilter === "dated" && !String(p.releaseDate || "").trim()) return false;
+    if (newsQuickFilter === "noprice" && Number(p.estPrice) > 0) return false;
+    if (
+      newsQuickFilter === "giftfes" &&
+      p.type !== "gift" &&
+      p.type !== "fes" &&
+      !String(p.gift || "").trim()
+    ) {
+      return false;
+    }
     if (q) {
       const volStr = formatTargetVolList(getPinTargetVols(p)) || p.targetVol || "";
       const hay = normVN(
@@ -940,6 +1244,19 @@ function renderNews() {
 
   const htmlParts = [];
 
+  if (scope === "wishlist" || scope === "all") {
+    htmlParts.push(`
+      <div class="wish-quick-bar">
+        <div class="wish-quick-pills" role="group" aria-label="Lọc nhanh Wishlist">
+          <button type="button" class="wish-qpill ${newsQuickFilter === "all" ? "active" : ""}" data-wish-qfilter="all">Tất cả</button>
+          <button type="button" class="wish-qpill ${newsQuickFilter === "dated" ? "active" : ""}" data-wish-qfilter="dated">Có lịch ra</button>
+          <button type="button" class="wish-qpill ${newsQuickFilter === "noprice" ? "active" : ""}" data-wish-qfilter="noprice">Chưa điền giá</button>
+          <button type="button" class="wish-qpill ${newsQuickFilter === "giftfes" ? "active" : ""}" data-wish-qfilter="giftfes">Quà / Fes</button>
+        </div>
+        <button type="button" class="btn btn-sm wish-sim-toggle ${wishSimActive ? "btn-primary active" : ""}" data-wish-sim-toggle="1">🛒 Tính thử giỏ săn</button>
+      </div>`);
+  }
+
   // PHẦN 1: LẤP LỖ TẬP THIẾU
   if (scope === "all" || scope === "missing") {
     if (filteredGaps.length) {
@@ -954,6 +1271,7 @@ function renderNews() {
                 <div class="news-head">
                   <span class="tag" style="border-left:2px solid ${pubColorVar(g.publisher)}">${esc(g.publisher)}</span>
                   <span class="tag tag-amber">Thiếu ${g.missing.length} tập</span>
+                  ${g.trailingCount > 0 ? `<span class="tag tag-accent">Tới Full: +${g.trailingCount}</span>` : ""}
                   <button type="button" class="btn btn-sm" style="margin-left:auto; height:24px; font-size:11px;" data-open-gap-sec="${esc(g.seriesId + "::" + g.sectionId)}">Mở mục →</button>
                 </div>
                 <div style="font-size:14px; font-weight:600;">${esc(g.title)} <span class="small-muted" style="font-weight:400;">· ${esc(g.sectionName)}</span></div>
@@ -1000,9 +1318,14 @@ function renderNews() {
                     const estText = g.totalEst > 0 ? fmtMoney(g.totalEst) : "Chưa đặt";
                     const cdBadge = getBountyCountdownBadge(g.earliestDate);
                     const subLine = getBountyCardSubLine(g);
+                    const selCnt = wishSimActive ? g.items.filter((it) => _wishSimSelectedIds.has(it.id)).length : 0;
+                    const simAll = wishSimActive && selCnt === g.items.length;
+                    const simPart = wishSimActive && selCnt > 0 && selCnt < g.items.length;
+                    const simCls = wishSimActive ? `is-sim-mode ${simAll ? "is-sim-selected" : simPart ? "is-sim-partial" : ""}` : "";
                     return `
-                      <article class="bb-card bb-card-in" style="--stagger:${Math.min(idx, 18)}" role="button" tabindex="0" data-open-wish-group="${esc(g.key)}" data-bb-group="${esc(g.key)}">
+                      <article class="bb-card bb-card-in ${simCls}" style="--stagger:${Math.min(idx, 18)}" role="button" tabindex="0" data-open-wish-group="${esc(g.key)}" data-bb-group="${esc(g.key)}">
                         <span class="bb-pin" aria-hidden="true"></span>
+                        ${wishSimActive ? `<span class="wish-sim-check mono" aria-hidden="true">${simAll ? "✓" : simPart ? "•" : ""}</span>` : ""}
                         ${cdBadge ? `<span class="bb-countdown mono ${cdBadge.cls}">${esc(cdBadge.text)}</span>` : ""}
                         <div class="bb-media">
                           ${coverHtml}
@@ -1039,10 +1362,15 @@ function renderNews() {
                          <div class="typo-cat mono">${g.items.length} kèo săn</div>
                        </div>`;
                   const estText = g.totalEst > 0 ? fmtMoney(g.totalEst) : "Chưa đặt";
+                  const selCnt = wishSimActive ? g.items.filter((it) => _wishSimSelectedIds.has(it.id)).length : 0;
+                  const simAll = wishSimActive && selCnt === g.items.length;
+                  const simPart = wishSimActive && selCnt > 0 && selCnt < g.items.length;
+                  const simCls = wishSimActive ? `is-sim-mode ${simAll ? "is-sim-selected" : simPart ? "is-sim-partial" : ""}` : "";
                   return `
-                    <article class="book-card wish-grid-card fx-card-in" style="--stagger:${Math.min(idx, 18)}" data-open-wish-group="${esc(g.key)}">
+                    <article class="book-card wish-grid-card fx-card-in ${simCls}" style="--stagger:${Math.min(idx, 18)}" data-open-wish-group="${esc(g.key)}">
                       <div class="book-cover wish-grid-cover">
                         ${coverHtml}
+                        ${wishSimActive ? `<span class="wish-sim-check mono" aria-hidden="true">${simAll ? "✓" : simPart ? "•" : ""}</span>` : ""}
                         <span class="wish-grid-count-badge mono">${g.items.length} kèo</span>
                         <span class="cover-badge mono">${g.totalEst > 0 ? fmtMoney(g.totalEst) : esc(g.publisher || "Khác")}</span>
                       </div>
@@ -1070,13 +1398,18 @@ function renderNews() {
                   const sum = getWishGroupRowSummary(g);
                   const estLabel = g.totalEst > 0 ? fmtMoney(g.totalEst) : "Chưa đặt";
                   const noCoverAccent = !coverSrc ? `; border-left:3px solid ${pubColorVar(g.publisher)}` : "";
+                  const selCnt = wishSimActive ? g.items.filter((it) => _wishSimSelectedIds.has(it.id)).length : 0;
+                  const simAll = wishSimActive && selCnt === g.items.length;
+                  const simPart = wishSimActive && selCnt > 0 && selCnt < g.items.length;
+                  const simCls = wishSimActive ? `is-sim-mode ${simAll ? "is-sim-selected" : simPart ? "is-sim-partial" : ""}` : "";
                   return `
                     <div class="wish-row-group ${isExpanded ? "is-open" : ""}" data-wish-group-key="${esc(g.key)}">
-                      <div class="book-row wish-book-row ${idx < 18 ? "fx-card-in" : ""} ${coverSrc ? "has-bg-cover" : ""}" style="--stagger:${Math.min(idx, 18)}${noCoverAccent}" role="button" tabindex="0" aria-expanded="${isExpanded ? "true" : "false"}" data-toggle-wish-group="${esc(g.key)}">
+                      <div class="book-row wish-book-row ${idx < 18 ? "fx-card-in" : ""} ${coverSrc ? "has-bg-cover" : ""} ${simCls}" style="--stagger:${Math.min(idx, 18)}${noCoverAccent}" role="button" tabindex="0" aria-expanded="${isExpanded ? "true" : "false"}" data-toggle-wish-group="${esc(g.key)}">
                         ${coverSrc ? `<div class="row-bg-cover"><img src="${esc(coverSrc)}" style="object-position:center ${g.posY}%;" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" /></div>` : ""}
                         <div style="min-width:0;">
                           <div class="row-text-scrim">
                             <div style="font-weight:600; display:flex; align-items:center; gap:5px; min-width:0;">
+                              ${wishSimActive ? `<span class="wish-sim-check mono" aria-hidden="true">${simAll ? "✓" : simPart ? "•" : ""}</span>` : ""}
                               <span style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${esc(g.title)}</span>
                               ${sum.badgeText ? `<span class="hanko-inline">${esc(sum.badgeText)}</span>` : ""}
                             </div>
@@ -1106,6 +1439,13 @@ function renderNews() {
             </div>
           </div>`);
       }
+    } else if (allWishlist.length > 0 && newsQuickFilter !== "all") {
+      htmlParts.push(`
+        <div class="empty">
+          <div class="empty-title">Không có kèo nào khớp bộ lọc nhanh</div>
+          <div class="empty-desc">Thử đổi bộ lọc khác hoặc quay về xem toàn bộ Wishlist.</div>
+          <button type="button" class="btn btn-sm btn-primary" data-reset-wish-qfilter="1">Xem tất cả kèo</button>
+        </div>`);
     } else if (scope === "wishlist" || (scope === "all" && !filteredGaps.length)) {
       htmlParts.push(`
         <div class="empty">
@@ -1116,12 +1456,40 @@ function renderNews() {
     }
   }
 
+  if ((scope === "wishlist" || scope === "all") && wishSimActive) {
+    const selectedItems = allWishlist.filter((p) => _wishSimSelectedIds.has(p.id));
+    const selectedCount = selectedItems.length;
+    const selectedTotal = selectedItems.reduce((a, p) => a + (Number(p.estPrice) || 0), 0);
+    const budgetLimit = typeof getMonthlyBudgetLimit === "function" ? getMonthlyBudgetLimit() : 0;
+    const monthSpent = computeCurrentMonthSpent();
+    const budgetDiff = budgetLimit - (monthSpent + selectedTotal);
+    const budgetTxt =
+      budgetDiff >= 0
+        ? `Còn dư tháng ${fmtMoney(budgetDiff)}`
+        : `Vượt hạn mức +${fmtMoney(Math.abs(budgetDiff))}`;
+    htmlParts.push(`
+      <div class="wish-sim-bar" role="region" aria-label="Giỏ săn tạm tính">
+        <div class="wish-sim-info">
+          <span>Đã chọn <strong class="mono">${selectedCount}</strong> kèo · Dự chi <strong class="mono">${fmtMoney(selectedTotal)}</strong></span>
+          <span class="wish-sim-budget mono ${budgetDiff < 0 ? "is-over" : "is-ok"}">${budgetTxt}</span>
+        </div>
+        <div class="wish-sim-actions">
+          ${selectedCount > 0 ? `<button type="button" class="btn btn-sm" data-wish-sim-clear="1">Bỏ chọn</button>` : ""}
+          <button type="button" class="btn btn-sm btn-primary" data-wish-sim-commit="1" ${selectedCount === 0 ? "disabled" : ""}>✓ Chốt nhập lô chọn</button>
+        </div>
+      </div>`);
+  }
+
   container.innerHTML = htmlParts.join("");
 }
 
 async function openManualPinForm(editId = null, prefill = null) {
   const modalTok = claimModalOpenToken();
   if (!Array.isArray(state.pinned)) state.pinned = [];
+  const validPinIds = new Set(state.pinned.map((p) => p.id));
+  [..._wishSimSelectedIds].forEach((id) => {
+    if (!validPinIds.has(id)) _wishSimSelectedIds.delete(id);
+  });
   const existing = editId ? state.pinned.find((x) => x.id === editId) : null;
   const returnGroupKey = prefill && typeof prefill === "object" ? String(prefill.returnGroupKey || "") : "";
   const prefillGroupTitle = !existing && prefill && typeof prefill === "object" ? String(prefill.groupTitle || "").trim() : "";
@@ -1677,6 +2045,10 @@ async function openManualPinForm(editId = null, prefill = null) {
         };
 
         if (!Array.isArray(state.pinned)) state.pinned = [];
+  const validPinIds = new Set(state.pinned.map((p) => p.id));
+  [..._wishSimSelectedIds].forEach((id) => {
+    if (!validPinIds.has(id)) _wishSimSelectedIds.delete(id);
+  });
         pushUndo(existing ? `sửa kèo "${existing.title}"` : `thêm kèo "${rec.title}"`);
         if (existing) {
           const idx = state.pinned.findIndex((x) => x.id === existing.id);
@@ -2545,6 +2917,36 @@ async function openSpendingDrilldown(kind, key, label) {
       });
     });
     rows.sort((a, b) => b.paid - a.paid);
+  } else if (kind === "dist") {
+    const excludeLegacy = Boolean(state.spendingExcludeLegacy);
+    (state.series || []).forEach((s) => {
+      if (String(s.distributor || "").trim() !== key) return;
+      const vols = getAllSeriesVolumes(s).filter((v) => !(excludeLegacy && v.isLegacy));
+      let spent = 0, cover = 0, saleCover = 0, salePaid = 0;
+      vols.forEach((v) => {
+        const vp = Number(v.paidPrice) || 0;
+        const vc = Number(v.coverPrice) || 0;
+        spent += vp;
+        cover += vc;
+        if (vc > 0 && vp > 0) { saleCover += vc; salePaid += vp; }
+      });
+      totalUnitCount += vols.length;
+      rows.push({
+        kind: "series",
+        seriesId: s.id,
+        title: s.title,
+        sub: `${s.publisher || "Khác"} · ${(s.sections || []).length} mục`,
+        rightSub: `${vols.length} tập`,
+        paid: spent,
+        cover,
+        saleCover,
+        salePaid,
+        publisher: s.publisher,
+        coverRef: s.cover || "",
+        posY: getCoverPosY(s),
+      });
+    });
+    rows.sort((a, b) => b.paid - a.paid);
   } else if (kind === "cat") {
     if (key === "Quà & Đồ") {
       (state.giftGroups || []).forEach((g) => {
@@ -2644,7 +3046,7 @@ async function openSpendingDrilldown(kind, key, label) {
       ${listHtml}
     </div>`;
 
-  const prefix = kind === "month" ? "Chi tiêu" : kind === "pub" ? "NXB" : "Danh mục";
+  const prefix = kind === "month" ? "Chi tiêu" : kind === "pub" ? "NXB" : kind === "dist" ? "Nhà phát hành" : "Danh mục";
   openModal(`${prefix}: ${label}`, html, (body) => {
     body.querySelectorAll("[data-drill-idx]").forEach((btn) => {
       btn.addEventListener("click", () => {
@@ -2712,6 +3114,15 @@ function ensurePinnedListDelegation(pinContainer) {
 
 function renderSpending(animateSpending = false) {
   if (!Array.isArray(state.pinned)) state.pinned = [];
+  const validPinIds = new Set(state.pinned.map((p) => p.id));
+  [..._wishSimSelectedIds].forEach((id) => {
+    if (!validPinIds.has(id)) _wishSimSelectedIds.delete(id);
+  });
+  const excludeLegacy = Boolean(state.spendingExcludeLegacy);
+  document.querySelectorAll("#spendLegacyScopeSeg button[data-sscope]").forEach((b) => {
+    b.classList.toggle("active", (b.dataset.sscope === "new") === excludeLegacy);
+  });
+
   let bookPaid = 0;
   let bookCover = 0;
   let saleCover = 0;
@@ -2723,10 +3134,16 @@ function renderSpending(animateSpending = false) {
   getBookCategories().forEach((c) => { catTotals[c] = 0; });
   catTotals["Quà & Đồ"] = 0;
   const allMonthTotals = {};
+  const monthBookTotals = {};
+  const monthMerchTotals = {};
+  const distTotals = {};
+  const seriesStatsList = [];
 
   const now = new Date();
   const currentYM = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
   allMonthTotals[currentYM] = 0;
+  monthBookTotals[currentYM] = 0;
+  monthMerchTotals[currentYM] = 0;
 
   let legacyVols = 0;
   let legacyGifts = 0;
@@ -2737,27 +3154,41 @@ function renderSpending(animateSpending = false) {
     if (!pubTotals.hasOwnProperty(pubKey)) pubTotals[pubKey] = 0;
     const catKey = findCanonicalBookCategory(s.category);
     if (!catTotals.hasOwnProperty(catKey)) catTotals[catKey] = 0;
+    const distName = String(s.distributor || "").trim();
+    if (distName && !distTotals.hasOwnProperty(distName)) distTotals[distName] = 0;
+    let sPaid = 0;
+    let sSaved = 0;
+    let sVolCnt = 0;
     getAllSeriesVolumes(s).forEach((v) => {
       const p = Number(v.paidPrice) || 0;
       const c = Number(v.coverPrice) || 0;
-      bookPaid += p;
-      bookCover += c;
-      if (c > 0 && p > 0) {
-        saleCover += c;
-        salePaid += p;
-      }
-      pubTotals[pubKey] += p;
-      catTotals[catKey] += p;
       if (v.isLegacy) {
         legacyVols++;
         legacyPaid += p;
+        if (excludeLegacy) return;
       } else {
         const ym = (v.date || "").slice(0, 7);
         if (/^\d{4}-\d{2}$/.test(ym)) {
           allMonthTotals[ym] = (allMonthTotals[ym] || 0) + p;
+          monthBookTotals[ym] = (monthBookTotals[ym] || 0) + p;
         }
       }
+      bookPaid += p;
+      bookCover += c;
+      sPaid += p;
+      sVolCnt++;
+      if (c > 0 && p > 0) {
+        saleCover += c;
+        salePaid += p;
+        if (c > p) sSaved += c - p;
+      }
+      pubTotals[pubKey] += p;
+      catTotals[catKey] += p;
+      if (distName) distTotals[distName] += p;
     });
+    if (sPaid > 0 || sSaved > 0) {
+      seriesStatsList.push({ id: s.id, title: s.title, vols: sVolCnt, paid: sPaid, saved: sSaved });
+    }
   });
 
   (state.giftGroups || []).forEach((g) => {
@@ -2765,18 +3196,20 @@ function renderSpending(animateSpending = false) {
     if (!pubTotals.hasOwnProperty(pubKey)) pubTotals[pubKey] = 0;
     (g.gifts || []).forEach((m) => {
       const p = Number(m.price) || 0;
-      merchPaid += p;
-      pubTotals[pubKey] += p;
-      catTotals["Quà & Đồ"] += p;
       if (m.isLegacy) {
         legacyGifts++;
         legacyPaid += p;
+        if (excludeLegacy) return;
       } else {
         const ym = (m.date || "").slice(0, 7);
         if (/^\d{4}-\d{2}$/.test(ym)) {
           allMonthTotals[ym] = (allMonthTotals[ym] || 0) + p;
+          monthMerchTotals[ym] = (monthMerchTotals[ym] || 0) + p;
         }
       }
+      merchPaid += p;
+      pubTotals[pubKey] += p;
+      catTotals["Quà & Đồ"] += p;
     });
   });
 
@@ -2955,21 +3388,144 @@ function renderSpending(animateSpending = false) {
     }
   }
 
-  renderBars(
-    "chartMonths",
-    displayMonths.map((ym) => ({ key: ym, label: `T${ym.slice(5)}/${ym.slice(2, 4)}`, val: monthTotals[ym] || 0 })),
-    "month"
-  );
+  const monthEntries = displayMonths.map((ym) => ({
+    key: ym,
+    label: `T${ym.slice(5)}/${ym.slice(2, 4)}`,
+    val: monthTotals[ym] || 0,
+    bookVal: monthBookTotals[ym] || 0,
+    merchVal: monthMerchTotals[ym] || 0,
+  }));
+  const chartMonthsEl = document.getElementById("chartMonths");
+  if (chartMonthsEl) {
+    const maxMonth = Math.max(...monthEntries.map((e) => e.val), 1);
+    const showTick = limit > 0 && limit <= maxMonth;
+    const tickPct = showTick ? ((limit / maxMonth) * 100).toFixed(2) : "0";
+    const rowsHtml = monthEntries
+      .map((e, idx) => {
+        const totalPct = e.val > 0 ? Math.min(100, Math.round((e.val / maxMonth) * 100)) : 0;
+        const rawBookPct = e.bookVal > 0 ? Math.round((e.bookVal / maxMonth) * 100) : 0;
+        const bookPct = Math.min(totalPct, rawBookPct);
+        const merchPct = e.merchVal > 0 ? Math.max(0, totalPct - bookPct) : 0;
+        const initBookPct = animateSpending && isRichFx() ? 0 : bookPct;
+        const initMerchPct = animateSpending && isRichFx() ? 0 : merchPct;
+        const tip = `Chạm để xem chi tiết ${e.label} · Sách: ${fmtMoney(e.bookVal)} · Quà & Đồ: ${fmtMoney(e.merchVal)}`;
+        return `
+      <div class="bar-row is-clickable" data-bar-idx="${idx}" title="${esc(tip)}">
+        <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${esc(e.label)}</span>
+        <div class="bar-track is-stacked">
+          <div class="bar-fill" data-target-w="${bookPct}" style="width:${initBookPct}%; transition-delay:${idx * 30}ms"></div>
+          ${merchPct > 0 ? `<div class="bar-fill-merch" data-target-w="${merchPct}" style="width:${initMerchPct}%; transition-delay:${idx * 30 + 40}ms"></div>` : ""}
+          ${showTick ? `<span class="bar-budget-tick" style="left:${tickPct}%" title="Hạn mức tháng: ${esc(fmtMoney(limit))}"></span>` : ""}
+        </div>
+        <span class="bar-val mono">${fmtMoney(e.val)}</span>
+        <span class="bar-row-chev">›</span>
+      </div>`;
+      })
+      .join("");
+    const legendHtml = `
+      <div class="chart-stack-legend small-muted">
+        <span><i class="chart-leg-dot is-book"></i>Sách</span>
+        <span><i class="chart-leg-dot is-merch"></i>Quà &amp; Đồ</span>
+        ${showTick ? `<span><i class="chart-leg-dot is-budget"></i>Hạn mức (${fmtMoney(limit)})</span>` : ""}
+      </div>`;
+    chartMonthsEl.innerHTML = rowsHtml + legendHtml;
+    chartMonthsEl.querySelectorAll("[data-bar-idx]").forEach((rowEl) => {
+      rowEl.addEventListener("click", () => {
+        const entry = monthEntries[Number(rowEl.dataset.barIdx)];
+        if (!entry) return;
+        SFX.openBook();
+        openSpendingDrilldown("month", entry.key, entry.label);
+      });
+    });
+    if (animateSpending && isRichFx()) {
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          chartMonthsEl.querySelectorAll(".bar-fill[data-target-w], .bar-fill-merch[data-target-w]").forEach((f) => {
+            f.style.width = f.dataset.targetW + "%";
+          });
+        });
+      });
+    }
+  }
+
   renderBars(
     "chartPublishers",
     Object.entries(pubTotals).map(([k, v]) => ({ key: k, label: k, val: v })),
     "pub"
   );
+
+  const distEntries = Object.entries(distTotals)
+    .map(([k, v]) => ({ key: k, label: k, val: v }))
+    .sort((a, b) => b.val - a.val || VI_COLLATOR.compare(a.label, b.label));
+  const pubPanel = document.getElementById("chartPublishers")?.closest(".panel");
+  let distPanel = document.getElementById("spendingDistPanel");
+  if (distEntries.length && pubPanel) {
+    if (!distPanel) {
+      distPanel = document.createElement("section");
+      distPanel.className = "panel";
+      distPanel.id = "spendingDistPanel";
+      pubPanel.insertAdjacentElement("afterend", distPanel);
+    }
+    distPanel.innerHTML = `
+      <div class="panel-head">
+        <div class="panel-title">Theo nhà phát hành</div>
+        <span class="small-muted mono">${distEntries.length} đơn vị</span>
+      </div>
+      <div class="bar-list" id="chartDistributors"></div>`;
+    renderBars("chartDistributors", distEntries, "dist");
+  } else if (distPanel) {
+    distPanel.remove();
+  }
+
   renderBars(
     "chartCategories",
     Object.entries(catTotals).map(([k, v]) => ({ key: k, label: k, val: v })),
     "cat"
   );
+
+  // Bảng xếp hạng Đầu tư & Săn sale (Top 5)
+  const avgBadge = document.getElementById("avgDiscountBadge");
+  if (avgBadge) {
+    if (saleCover > 0 && saleCover >= salePaid) {
+      const avgPct = (((saleCover - salePaid) / saleCover) * 100).toFixed(1).replace(/\.0$/, "");
+      avgBadge.textContent = `Chiết khấu TB: -${avgPct}%`;
+    } else {
+      avgBadge.textContent = "";
+    }
+  }
+  const lbEl = document.getElementById("spendingLeaderboards");
+  if (lbEl) {
+    const topPaid = [...seriesStatsList].filter((x) => x.paid > 0).sort((a, b) => b.paid - a.paid).slice(0, 5);
+    const topSaved = [...seriesStatsList].filter((x) => x.saved > 0).sort((a, b) => b.saved - a.saved).slice(0, 5);
+    if (!topPaid.length) {
+      lbEl.innerHTML = `<div class="small-muted">Chưa có dữ liệu chi tiêu bộ truyện để xếp hạng.</div>`;
+    } else {
+      const renderLbCol = (title, arr, valFn) => `
+        <div>
+          <div class="lb-sub-title">${esc(title)}</div>
+          ${arr.length ? arr.map((it, idx) => `
+            <div class="lb-row" data-lb-series="${esc(it.id)}">
+              <div style="display:flex; align-items:center; gap:7px; min-width:0;">
+                <span class="lb-rank mono">${idx + 1}</span>
+                <span style="font-size:12.5px; font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${esc(it.title)}</span>
+              </div>
+              <span class="mono" style="font-size:12px; font-weight:700; flex-shrink:0;">${valFn(it)}</span>
+            </div>`).join("") : `<div class="small-muted" style="font-size:11.5px;">Chưa có mục giảm giá.</div>`}
+        </div>`;
+      lbEl.innerHTML = `<div class="lb-two-cols">
+        ${renderLbCol("Top 5 Bộ Đầu Tư Nhất", topPaid, (x) => fmtMoney(x.paid))}
+        ${renderLbCol("Top 5 Săn Sale Lời Nhất", topSaved, (x) => "-" + fmtMoney(x.saved))}
+      </div>`;
+      lbEl.querySelectorAll("[data-lb-series]").forEach((r) => {
+        r.addEventListener("click", () => {
+          if (typeof openSeriesDetail === "function") {
+            SFX.openBook();
+            openSeriesDetail(r.dataset.lbSeries);
+          }
+        });
+      });
+    }
+  }
 
   // Pinned watchlist
   const pinTotalLbl = document.getElementById("pinnedTotalLabel");

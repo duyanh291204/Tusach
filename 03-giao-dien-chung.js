@@ -369,14 +369,14 @@ const THEME_LIST = [
   { id: "midnight", label: "Xanh đêm", bg: "#0E1521", dot: "#1E304D", ink: "#E8F0FA", dark: true },
 ];
 const SURFACE_LIST = [
-  { id: "classic", label: "Ban đầu", group: "style" },
-  { id: "glass", label: "Kính lõm", group: "style" },
-  { id: "emboss", label: "Dập nổi", group: "style" },
-  { id: "manga", label: "Bóng cứng", group: "style" },
-  { id: "scifi", label: "Star Wars", group: "movie" },
-  { id: "wizard", label: "Harry Potter", group: "movie" },
-  { id: "lotr", label: "Lord of the Rings", group: "movie" },
-  { id: "chiikawa", label: "Chiikawa", group: "movie" },
+  { id: "classic", label: "Ban đầu", group: "style", swatches: ["#FBF4E2", "#9C4E24", "#356352"] },
+  { id: "glass", label: "Kính lõm", group: "style", swatches: ["#EAF4FF", "#7CC4FF", "#F5A8D0"] },
+  { id: "emboss", label: "Dập nổi", group: "style", swatches: ["#F2E9DA", "#C59648", "#6B533E"] },
+  { id: "manga", label: "Bóng cứng", group: "style", swatches: ["#FFFDF6", "#D94330", "#1E1A17"] },
+  { id: "scifi", label: "Star Wars", group: "movie", swatches: ["#090B10", "#E8282E", "#38BDF8"] },
+  { id: "wizard", label: "Harry Potter", group: "movie", swatches: ["#740001", "#1A472A", "#E6AE1E"] },
+  { id: "lotr", label: "Lord of the Rings", group: "movie", swatches: ["#2C6E44", "#8BC2F5", "#E47A26"] },
+  { id: "chiikawa", label: "Chiikawa", group: "movie", swatches: ["#F28CA3", "#F2C44E", "#7EC8F6"] },
 ];
 const SURFACE_THEME_PALETTES = {
   scifi: {
@@ -481,6 +481,7 @@ function applyUiSurface() {
   syncThemeButtonUI();
   syncMetaThemeColor();
   if (typeof window._syncNoriSurfaceCache === "function") window._syncNoriSurfaceCache();
+  if (typeof syncNoriTreatButtonUI === "function") syncNoriTreatButtonUI();
   if (appReady && typeof refreshCabinetStaticBg === "function") {
     refreshCabinetStaticBg();
   }

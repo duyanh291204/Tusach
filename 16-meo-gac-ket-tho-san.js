@@ -1772,6 +1772,21 @@ function drawNoodleCupMini(ctx, x, y, rot, outlineCol, scale = 1, alpha = 1, clo
 }
 function updateBudgetVaultCat(ratio) {
   budgetCat.ratio = Math.max(0, Number(ratio) || 0);
+  const nextTier = budgetCat.ratio < 0.5 ? 0 : budgetCat.ratio < 1.0 ? 1 : 2;
+  const prevTier = budgetCat._prevTier;
+  budgetCat._prevTier = nextTier;
+  if (prevTier !== undefined && prevTier !== nextTier) {
+    budgetCat.hopTimer = 0.48;
+    budgetCat.wakeTimer = Math.max(budgetCat.wakeTimer || 0, 6.0);
+    if (state.catEnabled !== false && typeof showMascotSpeechBubble === "function") {
+      const tierMsgs = {
+        0: "Hạn mức về vùng xanh (<50%) rồi — két lại rủng rỉnh nha! 💚",
+        1: "Chạm ngưỡng vàng (50%+) rồi! Cân nhắc kỹ từng kèo nhé 💛",
+        2: "Báo động đỏ! Đã vượt 100% hạn mức tháng rồi nè! ❤️‍🔥",
+      };
+      showMascotSpeechBubble("budget", tierMsgs[nextTier]);
+    }
+  }
   const track = document.getElementById("budgetStageTrack");
   if (track) track.classList.toggle("no-cat", state.catEnabled === false);
   const barEl = document.getElementById("budgetBar");
@@ -1807,6 +1822,7 @@ function updateBudgetVaultCat(ratio) {
             SFX.catMeow("sad", isLotrSurface() ? "gollum" : "hachiware");
           }
           ensureBudgetCatLoop();
+          if (typeof maybeShowMascotBubble === "function") maybeShowMascotBubble("budget");
         },
         onPetStart: () => {
           budgetCat.isPetting = true;
@@ -1815,6 +1831,7 @@ function updateBudgetVaultCat(ratio) {
           budgetCat.tapTimer = 0;
           budgetCat.wakeTimer = 8.0;
           ensureBudgetCatLoop();
+          if (typeof maybeShowMascotBubble === "function") maybeShowMascotBubble("budget");
         },
         onPetEnd: () => {
           budgetCat.isPetting = false;
@@ -3147,6 +3164,7 @@ function ensureHunterCatLoop() {
       shouldIgnore: (e) => Boolean(e.target && e.target.closest && e.target.closest(".toolbar")),
       onTap: () => {
         if (hunterCat.phase !== "celebrate") triggerHunterTired();
+        if (typeof maybeShowMascotBubble === "function") maybeShowMascotBubble("hunter");
       },
       onPetStart: () => {
         hunterCat.isPetting = true;
@@ -3550,6 +3568,15 @@ function startModalCelebrateCat() {
   const cvs = document.getElementById("modalCatCanvas");
   if (!cvs) return;
   cvs.classList.add("show");
+  if (!cvs._tapBound) {
+    cvs._tapBound = true;
+    cvs.addEventListener("click", (e) => {
+      e.stopPropagation();
+      cvs._extraHop = 7.5;
+      SFX.catMeow("celebrate", isLotrSurface() ? getLotrCharForSlot("modal") : "hachiware");
+      if (typeof spawnCelebrationFromEl === "function") spawnCelebrationFromEl(cvs, 16);
+    });
+  }
   setTimeout(() => SFX.catMeow("happy", isLotrSurface() ? getLotrCharForSlot("modal") : "hachiware"), 120);
   const dpr = typeof getAppRenderDpr === "function" ? getAppRenderDpr(3) : Math.min(window.devicePixelRatio || 1, 2);
   cvs.width = Math.round(144 * dpr);
@@ -3571,7 +3598,8 @@ function startModalCelebrateCat() {
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, 144, 44);
 
-    const hop = Math.abs(Math.sin(clock * 7.5)) * 4.5;
+    if (cvs._extraHop > 0) cvs._extraHop = Math.max(0, cvs._extraHop - dt * 18);
+    const hop = Math.abs(Math.sin(clock * 7.5)) * 4.5 + (cvs._extraHop || 0);
     const groundY = 39.2;
     const catX = 56;
 
@@ -4028,6 +4056,109 @@ function mountSearchMagnifierCat(container) {
       } else if (typeof drawNoriSparkle === "function") {
         drawNoriSparkle(ctx, Math.sin(clock * 4) * 1.8, Math.cos(clock * 4) * 1.4, 2.8, 0.92);
       }
+    } else if (typeof isMangaSurface === "function" && isMangaSurface()) {
+      // Kính lúp mực comic nét đậm (Manga Studio)
+      ctx.strokeStyle = "#18181B";
+      ctx.lineWidth = 3.4;
+      ctx.beginPath();
+      ctx.moveTo(dir * 3.0, 4.0);
+      ctx.lineTo(dir * 7.6, 10.4);
+      ctx.stroke();
+      ctx.strokeStyle = "#FFFFFF";
+      ctx.lineWidth = 0.9;
+      ctx.beginPath();
+      ctx.moveTo(dir * 3.8, 5.1);
+      ctx.lineTo(dir * 6.4, 8.6);
+      ctx.stroke();
+
+      ctx.fillStyle = "rgba(255, 253, 245, 0.86)";
+      ctx.strokeStyle = "#18181B";
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.arc(0, 0, 6.2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.strokeStyle = "#D94330";
+      ctx.lineWidth = 1.05;
+      ctx.beginPath();
+      ctx.arc(0, 0, 4.5, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.strokeStyle = "#18181B";
+      ctx.lineWidth = 1.1;
+      ctx.beginPath();
+      ctx.moveTo(-2.6, -2.2);
+      ctx.lineTo(-0.8, -4.0);
+      ctx.moveTo(-3.2, -0.4);
+      ctx.lineTo(-0.4, -3.2);
+      ctx.stroke();
+    } else if (typeof isGlassSurface === "function" && isGlassSurface()) {
+      // Thấu kính pha lê lăng kính (Optical Concave Glass)
+      ctx.strokeStyle = "#64748B";
+      ctx.lineWidth = 2.8;
+      ctx.beginPath();
+      ctx.moveTo(dir * 3.2, 4.2);
+      ctx.lineTo(dir * 7.6, 10.2);
+      ctx.stroke();
+      ctx.strokeStyle = "#E2F4FF";
+      ctx.lineWidth = 1.3;
+      ctx.stroke();
+
+      const gl = ctx.createRadialGradient(-1.8, -1.8, 0.5, 0, 0, 6.4);
+      gl.addColorStop(0, "rgba(255, 255, 255, 0.92)");
+      gl.addColorStop(0.52, "rgba(128, 224, 255, 0.56)");
+      gl.addColorStop(1, "rgba(245, 168, 208, 0.34)");
+      ctx.fillStyle = gl;
+      ctx.beginPath();
+      ctx.arc(0, 0, 6.3, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.strokeStyle = "#4BA3C7";
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.95)";
+      ctx.lineWidth = 1.05;
+      ctx.beginPath();
+      ctx.arc(0, 0, 4.8, Math.PI * 1.05 + Math.sin(clock * 2.2) * 0.25, Math.PI * 1.55 + Math.sin(clock * 2.2) * 0.25);
+      ctx.stroke();
+      if (typeof drawNoriSparkle === "function") drawNoriSparkle(ctx, 1.8, 1.8, 2.3, 0.9);
+    } else if (typeof isEmbossSurface === "function" && isEmbossSurface()) {
+      // Kính lúp đồng thau cổ điển (Letterpress / Emboss)
+      ctx.strokeStyle = "#4A2E14";
+      ctx.lineWidth = 3.2;
+      ctx.beginPath();
+      ctx.moveTo(dir * 3.2, 4.2);
+      ctx.lineTo(dir * 7.8, 10.6);
+      ctx.stroke();
+      ctx.strokeStyle = "#9C6B3B";
+      ctx.lineWidth = 1.65;
+      ctx.stroke();
+
+      ctx.fillStyle = "rgba(255, 248, 226, 0.62)";
+      ctx.beginPath();
+      ctx.arc(0, 0, 6.1, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.strokeStyle = "#6B4A1B";
+      ctx.lineWidth = 2.4;
+      ctx.stroke();
+      ctx.strokeStyle = "#D6A650";
+      ctx.lineWidth = 1.35;
+      ctx.stroke();
+
+      ctx.strokeStyle = "rgba(255, 252, 240, 0.88)";
+      ctx.lineWidth = 1.0;
+      ctx.beginPath();
+      ctx.arc(0, 0, 4.6, Math.PI * 1.15, Math.PI * 1.5);
+      ctx.stroke();
+      ctx.fillStyle = "#F6DB96";
+      ctx.strokeStyle = "#6B4A1B";
+      ctx.lineWidth = 0.85;
+      ctx.beginPath();
+      ctx.arc(dir * 3.4, 4.4, 1.35, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
     } else {
       ctx.strokeStyle = "#5A4636";
       ctx.lineWidth = 2.4;

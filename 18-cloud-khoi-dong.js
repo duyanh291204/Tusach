@@ -990,6 +990,12 @@ tabButtons.forEach((btn, idx) => {
     } else stopCabinetOrbit();
   });
 });
+document.getElementById("ambientQuickBtn")?.addEventListener("click", () => {
+  if (typeof cycleAmbientSoundscape === "function") {
+    const info = cycleAmbientSoundscape();
+    showToast(info.id === "off" ? "Đã tắt âm thanh không gian." : `Không gian: ${info.fullLabel}`);
+  }
+});
 document.getElementById("themeBtn").addEventListener("click", (e) => {
   const list = typeof getThemeListForSurface === "function" ? getThemeListForSurface() : THEME_LIST;
   const curIdx = list.findIndex((t) => t.id === state.theme);
@@ -1053,7 +1059,7 @@ const bookFilterResetBtn = document.getElementById("bookFilterResetBtn");
 const bookViewToggleBtn = document.getElementById("bookViewToggleBtn");
 const bookViewPop = document.getElementById("bookViewSeg");
 function syncBookFilterBadge() {
-  const hasFilter = filters.bookPub !== "Tất cả" || filters.bookSort !== "recent";
+  const hasFilter = filters.bookPub !== "Tất cả" || filters.bookSort !== "recent" || (filters.bookReadFilter && filters.bookReadFilter !== "all");
   if (bookFilterDot) bookFilterDot.classList.toggle("show", hasFilter);
   if (bookFilterToggleBtn) bookFilterToggleBtn.classList.toggle("has-active", hasFilter);
   if (bookFilterResetBtn) bookFilterResetBtn.style.display = hasFilter ? "" : "none";
@@ -1076,7 +1082,9 @@ if (bookFilterResetBtn) {
   bookFilterResetBtn.addEventListener("click", () => {
     filters.bookPub = "Tất cả";
     filters.bookSort = "recent";
+    filters.bookReadFilter = "all";
     document.querySelectorAll("#bookPubChips .chip").forEach((c) => c.classList.toggle("active", c.dataset.pub === "Tất cả"));
+    document.querySelectorAll("#bookQuickFilterChips .chip").forEach((c) => c.classList.toggle("active", c.dataset.bq === "all"));
     const sortEl = document.getElementById("bookSortSel");
     if (sortEl) sortEl.value = "recent";
     SFX.undo();
@@ -1084,6 +1092,15 @@ if (bookFilterResetBtn) {
     renderBooks();
   });
 }
+document.getElementById("bookQuickFilterChips")?.addEventListener("click", (e) => {
+  const btn = e.target && e.target.closest ? e.target.closest("button[data-bq]") : null;
+  if (!btn) return;
+  filters.bookReadFilter = btn.dataset.bq;
+  document.querySelectorAll("#bookQuickFilterChips .chip").forEach((c) => c.classList.toggle("active", c === btn));
+  SFX.filter();
+  syncBookFilterBadge();
+  renderBooks();
+});
 if (bookViewToggleBtn && bookViewPop) {
   bookViewToggleBtn.addEventListener("click", (e) => {
     e.stopPropagation();
@@ -1136,6 +1153,7 @@ if (merchFilterToggleBtn && merchFilterPanel) {
 if (merchSortSel) {
   merchSortSel.addEventListener("change", (e) => {
     filters.merchSort = e.target.value;
+    SFX.filter();
     syncMerchFilterBadge();
     renderMerch();
   });
@@ -1175,6 +1193,7 @@ if (newsFilterToggleBtn && newsFilterPanel) {
 if (newsSortSel) {
   newsSortSel.addEventListener("change", (e) => {
     filters.newsSort = e.target.value;
+    SFX.filter();
     syncNewsFilterBadge();
     renderNews();
   });
@@ -1188,6 +1207,18 @@ if (newsFilterResetBtn) {
     SFX.undo();
     syncNewsFilterBadge();
     renderNews();
+  });
+}
+const spendLegacyScopeSeg = document.getElementById("spendLegacyScopeSeg");
+if (spendLegacyScopeSeg) {
+  spendLegacyScopeSeg.addEventListener("click", (e) => {
+    const btn = e.target && e.target.closest ? e.target.closest("button[data-sscope]") : null;
+    if (!btn) return;
+    state.spendingExcludeLegacy = btn.dataset.sscope === "new";
+    saveState();
+    spendLegacyScopeSeg.querySelectorAll("button").forEach((b) => b.classList.toggle("active", b === btn));
+    SFX.filter();
+    renderSpending(true);
   });
 }
 // Chuyển khung thời gian biểu đồ Chi tiêu (6T / 12T / Tất cả)
@@ -1273,6 +1304,7 @@ document.getElementById("bookGroupSwitch").addEventListener("click", (e) => {
 });
 document.getElementById("bookSortSel").addEventListener("change", (e) => {
   filters.bookSort = e.target.value;
+  SFX.filter();
   syncBookFilterBadge();
   renderBooks();
 });
@@ -1295,6 +1327,7 @@ document.getElementById("bookViewSeg").addEventListener("click", (e) => {
   if (!btn) return;
   state.bookView = btn.dataset.mode;
   saveState();
+  SFX.filter();
   document.querySelectorAll("#bookViewSeg button").forEach((b) => b.classList.toggle("active", b === btn));
   if (bookViewPop) {
     bookViewPop.classList.remove("open");
@@ -1412,6 +1445,8 @@ async function initApp() {
       state.cloudSyncedFingerprint = computeDataFingerprint(state);
     }
     updateUndoBtnUI();
+    if (typeof syncAmbientButtonUI === "function") syncAmbientButtonUI();
+    if (typeof syncAudioMixerGains === "function") syncAudioMixerGains();
     if (typeof updateCloudIndicatorDot === "function") updateCloudIndicatorDot();
     if (typeof requestPersistentStorageSafe === "function") requestPersistentStorageSafe();
     if (typeof updateSettingsBackupDot === "function") updateSettingsBackupDot();

@@ -738,10 +738,16 @@ async function openVolumeForm(seriesId, sectionId, volId = null, prefillVolNum =
       </div>
 
 
-      <label class="check-inline">
-        <input type="checkbox" name="isLegacy" id="volLegacyChk" ${v?.isLegacy ? "checked" : ""} />
-        <span>Mua từ trước (không tính vào hạn mức tháng & Kỷ niệm Tháng/Năm)</span>
-      </label>
+      <div style="display:flex; flex-wrap:wrap; gap:12px;">
+        <label class="check-inline">
+          <input type="checkbox" name="isRead" id="volReadChk" ${v?.isRead ? "checked" : ""} />
+          <span><strong>Đã đọc xong</strong> tập này</span>
+        </label>
+        <label class="check-inline">
+          <input type="checkbox" name="isLegacy" id="volLegacyChk" ${v?.isLegacy ? "checked" : ""} />
+          <span>Mua từ trước (tách khỏi hạn mức tháng)</span>
+        </label>
+      </div>
 
       <div class="form-row-2">
         <div class="field">
@@ -917,6 +923,8 @@ async function openVolumeForm(seriesId, sectionId, volId = null, prefillVolNum =
       const chosenDate = fd.get("date") || todayISO();
       const baselineDate = v ? (v.date || "") : todayISO();
       const isLegacyVal = Boolean(volLegacyChk && volLegacyChk.checked);
+      const volReadChk = body.querySelector("#volReadChk");
+      const isReadVal = Boolean(volReadChk && volReadChk.checked);
       const parsedVolNum = Number(fd.get("number"));
       if (!Number.isFinite(parsedVolNum) || parsedVolNum < 0) {
         SFX.error();
@@ -933,6 +941,8 @@ async function openVolumeForm(seriesId, sectionId, volId = null, prefillVolNum =
         dateCustom: !isLegacyVal && Boolean(volDateTouched || v?.dateCustom || (chosenDate !== baselineDate)),
         memoryTag: (fd.get("memoryTag") || "").trim(),
         isLegacy: isLegacyVal,
+        isRead: isReadVal,
+        readDate: isReadVal ? (v?.readDate || todayISO()) : "",
         image: currentImg,
         note: (fd.get("note") || "").trim(),
         groupId: v?.groupId || "",
@@ -1813,23 +1823,45 @@ function collectBookstoreCheckItems() {
   return out;
 }
 function openBookstoreCheckModal(initialTab = "ongoing") {
-  const allItems = collectBookstoreCheckItems();
-  const ongoingItems = allItems.filter((x) => x.isOngoing);
-  const missingItems = allItems.filter((x) => x.missing.length > 0);
-  let activeTab = initialTab === "missing" && missingItems.length ? "missing" : "ongoing";
+  let allItems = collectBookstoreCheckItems();
+  let ongoingItems = allItems.filter((x) => x.isOngoing);
+  let missingItems = allItems.filter((x) => x.missing.length > 0);
+  const pinnedDeals = Array.isArray(state.pinned) ? state.pinned : [];
+  let activeTab =
+    initialTab === "wishlist" && pinnedDeals.length
+      ? "wishlist"
+      : initialTab === "missing" && missingItems.length
+      ? "missing"
+      : "ongoing";
   let activePub = "Tất cả";
   let searchQ = "";
+  let basketMode = false;
+  const basketMap = new Map();
+  let basketCk = [0, 10, 15, 20].includes(Number(state.lastEntry?.discount)) ? Number(state.lastEntry.discount) : 15;
+
+  const pinBySeriesId = new Map();
+  pinnedDeals.forEach((p) => {
+    const sid = p.linkedSeriesId || (typeof findMatchingSeriesByTitle === "function" ? findMatchingSeriesByTitle(p.linkedSeriesTitle || p.title)?.id : "");
+    if (sid) {
+      if (!pinBySeriesId.has(sid)) pinBySeriesId.set(sid, []);
+      pinBySeriesId.get(sid).push(p);
+    }
+  });
 
   const html = `
     <div class="form-grid" style="gap:9px;">
-      <div class="scope-switch" id="bsTabSwitch" style="margin-bottom:0;">
-        <button type="button" class="${activeTab === "ongoing" ? "active" : ""}" data-bstab="ongoing">Đang theo <span class="mono">(${ongoingItems.length})</span></button>
-        <button type="button" class="${activeTab === "missing" ? "active" : ""}" data-bstab="missing">Đang thiếu <span class="mono">(${missingItems.length})</span></button>
+      <div class="scope-switch-3" id="bsTabSwitch" style="margin-bottom:0;">
+        <button type="button" class="${activeTab === "ongoing" ? "active" : ""}" data-bstab="ongoing">Đang theo <span class="mono" id="bsCntOngoing">(${ongoingItems.length})</span></button>
+        <button type="button" class="${activeTab === "missing" ? "active" : ""}" data-bstab="missing">Thiếu tập <span class="mono" id="bsCntMissing">(${missingItems.length})</span></button>
+        <button type="button" class="${activeTab === "wishlist" ? "active" : ""}" data-bstab="wishlist">Kèo săn <span class="mono" id="bsCntWish">(${pinnedDeals.length})</span></button>
       </div>
 
-      <div class="search-wrap">
-        <svg class="search-ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.65" y2="16.65"/></svg>
-        <input type="search" class="search-input cov-strip-search" id="bsSearchInput" placeholder="Gõ nhanh tên truyện đang cầm trên tay..." autocomplete="off" />
+      <div style="display:flex; gap:6px; align-items:center;">
+        <div class="search-wrap" style="flex:1; min-width:0;">
+          <svg class="search-ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.65" y2="16.65"/></svg>
+          <input type="search" class="search-input cov-strip-search" id="bsSearchInput" placeholder="Gõ nhanh tên truyện đang cầm trên tay..." autocomplete="off" />
+        </div>
+        <button type="button" class="btn btn-sm" id="bsBasketModeBtn" style="height:36px; flex-shrink:0; display:${activeTab === "wishlist" ? "none" : "inline-flex"};">🛒 Chọn nhiều</button>
       </div>
 
       <div class="chip-row" id="bsPubChips" style="margin-bottom:0;"></div>
@@ -1837,24 +1869,45 @@ function openBookstoreCheckModal(initialTab = "ongoing") {
       <div class="small-muted mono" id="bsStatusLine" style="display:flex; justify-content:space-between; align-items:center; gap:6px;"></div>
 
       <div class="bs-list" id="bsListContainer"></div>
+      <div class="bookstore-basket-bar" id="bsBasketBar" style="display:none;"></div>
     </div>`;
 
   openModal("Đi nhà sách — Check 3s", html, (body) => {
     const tabSw = body.querySelector("#bsTabSwitch");
     const searchIn = body.querySelector("#bsSearchInput");
+    const basketModeBtn = body.querySelector("#bsBasketModeBtn");
     const pubRow = body.querySelector("#bsPubChips");
     const statusLine = body.querySelector("#bsStatusLine");
     const listEl = body.querySelector("#bsListContainer");
+    const basketBar = body.querySelector("#bsBasketBar");
+
+    const refreshItemPools = () => {
+      allItems = collectBookstoreCheckItems();
+      ongoingItems = allItems.filter((x) => x.isOngoing);
+      missingItems = allItems.filter((x) => x.missing.length > 0);
+      const co = body.querySelector("#bsCntOngoing");
+      const cm = body.querySelector("#bsCntMissing");
+      const cw = body.querySelector("#bsCntWish");
+      if (co) co.textContent = `(${ongoingItems.length})`;
+      if (cm) cm.textContent = `(${missingItems.length})`;
+      if (cw) cw.textContent = `(${(state.pinned || []).length})`;
+    };
 
     const getBaseList = () => (activeTab === "missing" ? missingItems : ongoingItems);
 
     const renderPubChips = () => {
-      const base = getBaseList();
       const pubCounts = new Map();
-      base.forEach((it) => {
-        const p = findCanonicalPublisher(it.series.publisher);
-        pubCounts.set(p, (pubCounts.get(p) || 0) + 1);
-      });
+      if (activeTab === "wishlist") {
+        (state.pinned || []).forEach((p) => {
+          const pub = findCanonicalPublisher(p.publisher || "Khác");
+          pubCounts.set(pub, (pubCounts.get(pub) || 0) + 1);
+        });
+      } else {
+        getBaseList().forEach((it) => {
+          const p = findCanonicalPublisher(it.series.publisher);
+          pubCounts.set(p, (pubCounts.get(p) || 0) + 1);
+        });
+      }
       const pubs = [...pubCounts.entries()].sort((a, b) => b[1] - a[1] || VI_COLLATOR.compare(a[0], b[0]));
       if (activePub !== "Tất cả" && !pubCounts.has(activePub)) activePub = "Tất cả";
       if (pubs.length <= 1) {
@@ -1873,9 +1926,49 @@ function openBookstoreCheckModal(initialTab = "ongoing") {
     };
 
     const renderRows = () => {
-      const base = getBaseList();
       const q = normVN(searchQ);
       const qComp = q.replace(/\s+/g, "");
+
+      if (activeTab === "wishlist") {
+        const pins = (state.pinned || []).filter((p) => {
+          if (activePub !== "Tất cả" && findCanonicalPublisher(p.publisher || "Khác") !== activePub) return false;
+          if (q) {
+            const hay = normVN(`${p.title} ${p.linkedSeriesTitle || ""} ${p.publisher || ""} ${p.targetVol || ""} ${p.gift || ""}`);
+            if (!hay.includes(q) && !(qComp.length >= 2 && hay.replace(/\s+/g, "").includes(qComp))) return false;
+          }
+          return true;
+        });
+        const estSum = pins.reduce((a, p) => a + (Number(p.estPrice) || 0), 0);
+        statusLine.innerHTML = `<span>${pins.length} kèo đang săn · Dự chi ${fmtMoney(estSum)}</span><span>Chạm Đã mua để nhập tủ</span>`;
+        if (!pins.length) {
+          listEl.innerHTML = `<div class="empty" style="padding:20px 14px;"><div class="empty-title" style="font-size:13px;">Chưa có kèo săn nào khớp bộ lọc</div><div class="empty-desc" style="margin-bottom:0;">Ghim kèo ở tab Săn kèo để khi đi nhà sách mở lên đối chiếu ngay tại đây!</div></div>`;
+          return;
+        }
+        listEl.innerHTML = pins.map((p) => {
+          const covSrc = resolveImg(p.image);
+          const volTxt = typeof formatTargetVolList === "function" && typeof getPinTargetVols === "function"
+            ? (formatTargetVolList(getPinTargetVols(p)) || p.targetVol || "")
+            : (p.targetVol || "");
+          return `
+            <div class="bs-row" data-bs-wish="${esc(p.id)}">
+              <div class="bs-cover" style="${covSrc ? "" : `border-left:3px solid ${pubColorVar(p.publisher)}`}">
+                ${covSrc ? `<img src="${esc(covSrc)}" alt="" loading="lazy" />` : `<span class="mono">🎯</span>`}
+              </div>
+              <div class="bs-main">
+                <div class="bs-title">${esc(p.title)}</div>
+                <div class="bs-meta">${esc(p.publisher || "Khác")}${volTxt ? ` · Tập ${esc(volTxt)}` : ""}${p.releaseDate ? ` · ${esc(p.releaseDate)}` : ""}</div>
+                ${p.gift ? `<div class="bs-ok-line">Quà: ${esc(p.gift)}</div>` : ""}
+              </div>
+              <div class="bs-right">
+                <div class="bs-latest mono">${p.estPrice ? fmtMoney(p.estPrice) : "--"}</div>
+                <button type="button" class="btn btn-sm btn-primary bs-quick-btn" data-bs-buywish="${esc(p.id)}">Đã mua →</button>
+              </div>
+            </div>`;
+        }).join("");
+        return;
+      }
+
+      const base = getBaseList();
       const filtered = base.filter((it) => {
         if (activePub !== "Tất cả" && findCanonicalPublisher(it.series.publisher) !== activePub) return false;
         if (q) {
@@ -1886,7 +1979,9 @@ function openBookstoreCheckModal(initialTab = "ongoing") {
       });
 
       const totalMissInView = filtered.reduce((a, x) => a + x.missing.length, 0);
-      statusLine.innerHTML = `<span>${filtered.length} bộ${totalMissInView ? ` · ${totalMissInView} tập thiếu` : ""}</span><span>Chạm bộ để mở · +T để thêm</span>`;
+      statusLine.innerHTML = basketMode
+        ? `<span>${filtered.length} bộ${totalMissInView ? ` · ${totalMissInView} tập thiếu` : ""}</span><span>Chạm bộ truyện để thêm vào giỏ</span>`
+        : `<span>${filtered.length} bộ${totalMissInView ? ` · ${totalMissInView} tập thiếu` : ""}</span><span>⚡ lưu 1 chạm · +T mở form</span>`;
 
       if (!filtered.length) {
         listEl.innerHTML = `
@@ -1913,10 +2008,15 @@ function openBookstoreCheckModal(initialTab = "ongoing") {
         .map((it) => {
           const s = it.series;
           const covSrc = resolveImg(s.cover);
+          const targetAddVol = activeTab === "missing" && it.missing.length ? it.missing[0] : it.nextVol;
           const missTxt = it.missing.length
             ? it.missing.length <= 6
               ? it.missing.join(", ")
               : `${it.missing.slice(0, 5).join(", ")}… (+${it.missing.length - 5})`
+            : "";
+          const linkedPins = pinBySeriesId.get(s.id) || [];
+          const pinNoteHtml = linkedPins.length
+            ? `<div class="bs-ok-line" style="color:var(--accent);">🎯 Đang ghim ${linkedPins.length} kèo săn</div>`
             : "";
           const subStatusHtml = it.missing.length
             ? `<div class="bs-missing-line mono">Thiếu: <strong>${esc(missTxt)}</strong></div>`
@@ -1927,8 +2027,14 @@ function openBookstoreCheckModal(initialTab = "ongoing") {
           const pubLine = `${s.publisher || "Khác"}${s.distributor ? ` · ${s.distributor}` : ""} · ${it.totalOwned} tập${
             Number(s.totalVolumes) > 1 ? `/${Math.round(Number(s.totalVolumes))}` : ""
           }`;
+          const payload = `${esc(s.id)}::${esc(it.primarySec ? it.primarySec.id : "")}::${esc(targetAddVol)}`;
+          const existingVols = it.primarySec ? (it.primarySec.volumes || []) : [];
+          const refV = existingVols[existingVols.length - 1];
+          const refCp = refV ? (Number(refV.coverPrice) || 0) : (Number(state.lastEntry?.coverPrice) || 35000);
+          const isBasketSel = basketMode && basketMap.has(s.id);
           return `
-            <div class="bs-row" data-bs-open="${esc(s.id)}">
+            <div class="bs-row ${isBasketSel ? "is-basket-sel" : ""}" data-bs-open="${esc(s.id)}" data-bs-sec="${esc(it.primarySec ? it.primarySec.id : "")}" data-bs-vol="${esc(targetAddVol)}" data-bs-cp="${refCp}" data-bs-title="${esc(s.title)}">
+              ${basketMode ? `<span class="bs-basket-check" aria-hidden="true">✓</span>` : ""}
               <div class="bs-cover" style="${covSrc ? "" : `border-left:3px solid ${pubColorVar(s.publisher)}`}">
                 ${
                   covSrc
@@ -1940,15 +2046,137 @@ function openBookstoreCheckModal(initialTab = "ongoing") {
                 <div class="bs-title">${esc(s.title)}</div>
                 <div class="bs-meta">${esc(pubLine)}</div>
                 ${subStatusHtml}
+                ${pinNoteHtml}
               </div>
               <div class="bs-right">
                 <div class="bs-latest mono" title="Tập mới nhất đang có">${esc(maxLabel)}</div>
-                <button type="button" class="btn btn-sm btn-primary bs-quick-btn mono" data-bs-add="${esc(s.id)}::${esc(it.primarySec ? it.primarySec.id : "")}::${esc(it.nextVol)}" title="Thêm nhanh Tập ${esc(it.nextVol)}">+ T.${esc(it.nextVol)}</button>
+                ${
+                  basketMode
+                    ? `<span class="tag tag-accent mono">+ T.${esc(targetAddVol)}</span>`
+                    : `<div style="display:flex; gap:4px;">
+                         ${it.primarySec ? `<button type="button" class="btn btn-sm bs-quick-btn mono" data-bs-fast="${payload}" title="Lưu tức thì Tập ${esc(targetAddVol)} theo giá tập gần nhất">⚡</button>` : ""}
+                         <button type="button" class="btn btn-sm btn-primary bs-quick-btn mono" data-bs-add="${payload}" title="Mở form thêm Tập ${esc(targetAddVol)}">+ T.${esc(targetAddVol)}</button>
+                       </div>`
+                }
               </div>
             </div>`;
         })
         .join("");
     };
+
+    const syncBasketBar = () => {
+      if (basketModeBtn) {
+        basketModeBtn.style.display = activeTab === "wishlist" ? "none" : "inline-flex";
+        basketModeBtn.classList.toggle("btn-primary", basketMode);
+        basketModeBtn.textContent = basketMode ? "✕ Xong" : "🛒 Chọn nhiều";
+      }
+      if (!basketBar) return;
+      const showBar = activeTab !== "wishlist" && (basketMode || basketMap.size > 0);
+      basketBar.style.display = showBar ? "flex" : "none";
+      if (!showBar) return;
+      const count = basketMap.size;
+      let estTotal = 0;
+      basketMap.forEach((item) => {
+        estTotal += Math.round((Number(item.coverPrice) || 0) * (1 - basketCk / 100));
+      });
+      basketBar.innerHTML = `
+        <div class="bookstore-basket-top">
+          <span class="small-muted mono">Giỏ: <strong>${count} cuốn</strong>${count ? ` · ~${fmtMoney(estTotal)}` : ""}</span>
+          <div class="bookstore-basket-ck">
+            <span class="small-muted" style="font-size:11px;">CK:</span>
+            ${[0, 10, 15, 20]
+              .map(
+                (pct) =>
+                  `<button type="button" class="ck-btn mono ${basketCk === pct ? "active" : ""}" data-bsck="${pct}" style="height:24px; padding:0 7px; font-size:11px;">${pct}%</button>`
+              )
+              .join("")}
+          </div>
+        </div>
+        <div class="bookstore-basket-foot">
+          <button type="button" class="btn btn-sm" id="bsBasketClearBtn" ${count ? "" : "disabled"}>Bỏ chọn</button>
+          <button type="button" class="btn btn-sm btn-primary" id="bsBasketCommitBtn" style="flex:1;" ${count ? "" : "disabled"}>✓ Nhập ${count} cuốn vào tủ</button>
+        </div>`;
+    };
+
+    if (basketModeBtn) {
+      basketModeBtn.addEventListener("click", () => {
+        basketMode = !basketMode;
+        SFX.filter();
+        renderRows();
+        syncBasketBar();
+      });
+    }
+
+    if (basketBar) {
+      basketBar.addEventListener("click", (e) => {
+        const ckBtn = e.target && e.target.closest ? e.target.closest("[data-bsck]") : null;
+        if (ckBtn) {
+          basketCk = Number(ckBtn.dataset.bsck) || 0;
+          SFX.filter();
+          syncBasketBar();
+          return;
+        }
+        const clearBtn = e.target && e.target.closest ? e.target.closest("#bsBasketClearBtn") : null;
+        if (clearBtn) {
+          basketMap.clear();
+          SFX.undo();
+          renderRows();
+          syncBasketBar();
+          return;
+        }
+        const commitBtn = e.target && e.target.closest ? e.target.closest("#bsBasketCommitBtn") : null;
+        if (commitBtn && basketMap.size > 0) {
+          pushUndo(`nhập nhanh ${basketMap.size} cuốn tại nhà sách`);
+          let addedCount = 0;
+          let lastSeriesId = null;
+          const dNow = todayISO();
+          basketMap.forEach((item) => {
+            const sObj = state.series.find((x) => x.id === item.seriesId);
+            if (!sObj) return;
+            sObj.sections = sObj.sections || [];
+            let secObj = item.secId ? sObj.sections.find((x) => x.id === item.secId) : sObj.sections[0];
+            if (!secObj) {
+              secObj = { id: uid(), name: "Bản thường", image: "", note: "", volumes: [] };
+              sObj.sections.push(secObj);
+            }
+            secObj.volumes = secObj.volumes || [];
+            const cp = Math.max(0, Number(item.coverPrice) || 0);
+            const pp = Math.round(cp * (1 - basketCk / 100));
+            secObj.volumes.push({
+              id: uid(),
+              number: item.nextVol,
+              title: "",
+              coverPrice: cp,
+              paidPrice: pp,
+              date: dNow,
+              dateCustom: false,
+              memoryTag: "Mua tại nhà sách",
+              isLegacy: false,
+              isRead: false,
+              readDate: "",
+              image: "",
+              note: "",
+              groupId: "",
+              groupLabel: "",
+            });
+            lastSeriesId = sObj.id;
+            addedCount++;
+          });
+          basketMap.clear();
+          saveState();
+          if (addedCount === 1 && lastSeriesId) refreshBooksLight(lastSeriesId);
+          else renderBooks({ skipAnim: true, preserveScroll: true });
+          renderNews();
+          renderSpending();
+          SFX.success();
+          if (typeof spawnCelebrationFromEl === "function") spawnCelebrationFromEl(commitBtn, 18);
+          refreshItemPools();
+          renderRows();
+          syncBasketBar();
+          showToast(`✓ Đã nhập ${addedCount} cuốn vào tủ (CK ${basketCk}%)!`, { undoable: true });
+        }
+      });
+    }
 
     tabSw.addEventListener("click", (e) => {
       const btn = e.target && e.target.closest ? e.target.closest("button[data-bstab]") : null;
@@ -1958,6 +2186,7 @@ function openBookstoreCheckModal(initialTab = "ongoing") {
       SFX.filter();
       renderPubChips();
       renderRows();
+      syncBasketBar();
     });
 
     pubRow.addEventListener("click", (e) => {
@@ -1975,20 +2204,100 @@ function openBookstoreCheckModal(initialTab = "ongoing") {
     });
 
     listEl.addEventListener("click", (e) => {
+      const buyWishBtn = e.target && e.target.closest ? e.target.closest("[data-bs-buywish]") : null;
+      if (buyWishBtn) {
+        e.stopPropagation();
+        const pinObj = (state.pinned || []).find((p) => p.id === buyWishBtn.dataset.bsBuywish);
+        if (pinObj && typeof openQuickImportFromNews === "function") {
+          SFX.openBook();
+          openQuickImportFromNews(pinObj);
+        }
+        return;
+      }
+      const fastBtn = e.target && e.target.closest ? e.target.closest("[data-bs-fast]") : null;
+      if (fastBtn) {
+        e.stopPropagation();
+        const [sid, secId, nextStr] = fastBtn.dataset.bsFast.split("::");
+        const sObj = state.series.find((x) => x.id === sid);
+        const secObj = sObj && (sObj.sections || []).find((x) => x.id === secId);
+        const nextN = Number(nextStr);
+        if (sObj && secObj && Number.isFinite(nextN)) {
+          const existingVols = secObj.volumes || [];
+          const refV = existingVols[existingVols.length - 1];
+          const cp = refV ? (Number(refV.coverPrice) || 0) : (Number(state.lastEntry?.coverPrice) || 35000);
+          const pp = refV ? (Number(refV.paidPrice) || 0) : Math.round(cp * (1 - (Number(state.lastEntry?.discount) || 0) / 100));
+          pushUndo(`thêm nhanh Tập ${nextN} (${sObj.title})`);
+          secObj.volumes = existingVols;
+          secObj.volumes.push({
+            id: uid(),
+            number: nextN,
+            title: "",
+            coverPrice: cp,
+            paidPrice: pp,
+            date: todayISO(),
+            dateCustom: false,
+            memoryTag: "Mua tại nhà sách",
+            isLegacy: false,
+            isRead: false,
+            readDate: "",
+            image: "",
+            note: "",
+            groupId: "",
+            groupLabel: "",
+          });
+          saveState();
+          refreshBooksLight(sObj.id);
+          renderNews();
+          renderSpending();
+          SFX.pop();
+          spawnCelebrationFromEl(fastBtn, 10);
+          showToast(`⚡ Đã thêm nhanh Tập ${nextN} (${sObj.title}) · ${fmtMoney(pp)}!`, { undoable: true });
+          refreshItemPools();
+          renderRows();
+        }
+        return;
+      }
       const addBtn = e.target && e.target.closest ? e.target.closest("[data-bs-add]") : null;
       if (addBtn) {
         e.stopPropagation();
         const [sid, secId, nextStr] = addBtn.dataset.bsAdd.split("::");
         SFX.openBook();
         if (secId) {
-        const nextN = Number(nextStr);
-        openVolumeForm(sid, secId, null, Number.isFinite(nextN) ? nextN : 1);
+          const nextN = Number(nextStr);
+          openVolumeForm(sid, secId, null, Number.isFinite(nextN) ? nextN : 1);
+        } else openSeriesDetail(sid);
+        return;
       }
-        else openSeriesDetail(sid);
+      const wishRow = e.target && e.target.closest ? e.target.closest("[data-bs-wish]") : null;
+      if (wishRow) {
+        const pinObj = (state.pinned || []).find((p) => p.id === wishRow.dataset.bsWish);
+        if (pinObj && typeof openQuickImportFromNews === "function") {
+          SFX.openBook();
+          openQuickImportFromNews(pinObj);
+        }
         return;
       }
       const row = e.target && e.target.closest ? e.target.closest("[data-bs-open]") : null;
       if (row) {
+        if (basketMode && activeTab !== "wishlist") {
+          const sid = row.dataset.bsOpen;
+          if (!sid) return;
+          if (basketMap.has(sid)) {
+            basketMap.delete(sid);
+          } else {
+            basketMap.set(sid, {
+              seriesId: sid,
+              secId: row.dataset.bsSec || "",
+              nextVol: Number(row.dataset.bsVol) || 1,
+              coverPrice: Number(row.dataset.bsCp) || 35000,
+              title: row.dataset.bsTitle || "",
+            });
+          }
+          SFX.filter();
+          row.classList.toggle("is-basket-sel", basketMap.has(sid));
+          syncBasketBar();
+          return;
+        }
         SFX.openBook();
         openSeriesDetail(row.dataset.bsOpen);
       }
@@ -1996,5 +2305,6 @@ function openBookstoreCheckModal(initialTab = "ongoing") {
 
     renderPubChips();
     renderRows();
+    syncBasketBar();
   });
 }

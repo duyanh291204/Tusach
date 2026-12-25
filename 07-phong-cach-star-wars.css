@@ -1225,3 +1225,104 @@ html[data-surface="scifi"],
   border-radius: 4px;
   border: 1px solid var(--sf-border-hi);
 }
+
+/* WAVE 3: Bảng Truy Nã Hologram (Star Wars Bounty Terminal) & Khung HUD Modal */
+[data-surface="scifi"] .bb-board {
+  border-radius: 6px;
+  background-color: var(--sf-well);
+  background-image:
+    linear-gradient(rgba(56, 189, 248, 0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(56, 189, 248, 0.06) 1px, transparent 1px);
+  background-size: 16px 16px;
+  border: 2px solid var(--sf-acc);
+  box-shadow:
+    inset 0 0 18px var(--sf-acc-soft),
+    0 6px 18px var(--sf-sh);
+}
+[data-surface="scifi"] .bb-card {
+  border-radius: 4px;
+  background: var(--sf-slab);
+  border: 1px solid var(--sf-border-hi);
+  box-shadow: inset 0 1px 0 var(--sf-hi), 0 4px 10px var(--sf-sh);
+  color: var(--sf-ink);
+}
+[data-surface="scifi"] .bb-pin {
+  border-radius: 2px;
+  width: 12px;
+  height: 5px;
+  background: var(--sf-acc);
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  box-shadow: 0 0 8px var(--sf-acc);
+}
+[data-surface="scifi"] .bb-pin::after {
+  display: none;
+}
+[data-surface="scifi"] .bb-bounty {
+  background: var(--sf-acc-soft);
+  color: var(--sf-acc);
+  border-radius: 3px;
+}
+[data-surface="scifi"] .modal {
+  box-shadow:
+    0 -2px 0 var(--sf-acc),
+    0 -12px 34px rgba(0, 0, 0, 0.45);
+}
+[data-surface="scifi"] .modal-head::after {
+  content: "◈ HOLO-DECK";
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 9px;
+  letter-spacing: 0.12em;
+  color: var(--sf-acc);
+  opacity: 0.72;
+  margin-left: auto;
+  margin-right: 8px;
+}
+
+/* WAVE 4: Studio Âm thanh, Tiến độ đọc, Lô tập, Bảng xếp hạng, Tủ kính & Săn kèo/Chi tiêu 2.0 */
+[data-surface="scifi"] .audio-studio-box,
+[data-surface="scifi"] .series-read-box {
+  background: var(--sf-well);
+  border: 1px solid var(--sf-border-hi);
+  border-radius: 5px;
+  box-shadow: inset 0 0 12px var(--sf-acc-soft), 0 3px 10px var(--sf-sh);
+  color: var(--sf-ink);
+}
+
+[data-surface="scifi"] .ambient-chip-btn {
+  background: var(--sf-slab);
+  border: 1px solid var(--sf-border-hi);
+  border-radius: 4px;
+  color: var(--sf-ink);
+  box-shadow: inset 0 1px 0 var(--sf-hi);
+}
+
+[data-surface="scifi"] .ambient-chip-btn.active {
+  background: var(--sf-acc);
+  border-color: var(--sf-acc);
+  color: var(--sf-active-ink);
+  box-shadow: 0 0 10px var(--sf-acc-soft);
+}
+
+[data-surface="scifi"] .vol-batch-bar,
+[data-surface="scifi"] .cabinet-ctrl-bar,
+[data-surface="scifi"] .wish-sim-bar {
+  background: var(--sf-slab);
+  border: 1.5px solid var(--sf-acc);
+  border-radius: 5px;
+  box-shadow: inset 0 1px 0 var(--sf-hi), 0 4px 14px var(--sf-sh);
+  color: var(--sf-ink);
+}
+
+[data-surface="scifi"] .lb-row,
+[data-surface="scifi"] .cab-showcase-card {
+  background: var(--sf-slab);
+  border: 1px solid var(--sf-border-hi);
+  border-radius: 4px;
+  box-shadow: inset 0 1px 0 var(--sf-hi), 0 3px 8px var(--sf-sh);
+  color: var(--sf-ink);
+}
+
+[data-surface="scifi"] .bar-fill-merch {
+  background: linear-gradient(90deg, var(--sf-acc), #38bdf8);
+  box-shadow: 0 0 8px var(--sf-acc-soft);
+}

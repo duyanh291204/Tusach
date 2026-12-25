@@ -40,6 +40,7 @@ function updateTimelapseBtnLabel() {
   }
 }
 async function openTimelapseModal(initialMode = null) {
+  if (typeof ensureCabMemStyles === "function") ensureCabMemStyles();
   if (!state.series.length) {
     showToast("Tủ sách chưa có bộ nào để xem kỷ niệm!");
     return;
@@ -435,6 +436,66 @@ async function openTimelapseModal(initialMode = null) {
             ? `<div class="mem-polaroid" style="transform:rotate(-2deg);"><img src="${esc(giftCovers[0])}" alt="" /><div class="mem-polaroid-cap mono">${phys.totalGiftQty} món</div></div>`
             : "",
         pills: [`${phys.totalGiftQty} món quà`, `${totalGiftOwnedQty} đã có`, `${(state.giftGroups || []).length} bộ có quà`],
+      });
+    }
+
+    // 9B. Hành Trình Đọc Sách & Bộ Yêu Thích
+    const readVols = allVols.filter((x) => Boolean(x.vol?.isRead));
+    const readCount = readVols.length;
+    const readPct = allVols.length ? Math.round((readCount / allVols.length) * 100) : 0;
+    const favRatedSeries = [...state.series]
+      .filter((s) => Boolean(s.favorite) || (Number(s.rating) || 0) > 0)
+      .sort((a, b) => (Number(b.rating) || 0) - (Number(a.rating) || 0) || (b.favorite ? 1 : 0) - (a.favorite ? 1 : 0) || getAllSeriesVolumes(b).length - getAllSeriesVolumes(a).length);
+    if (readCount > 0 || favRatedSeries.length > 0) {
+      const favOnlyCount = state.series.filter((s) => Boolean(s.favorite)).length;
+      const topRatedS = favRatedSeries.find((s) => (Number(s.rating) || 0) > 0) || favRatedSeries[0] || null;
+      const rCovers = [];
+      const seenR = new Set();
+      favRatedSeries.forEach((s) => {
+        const src = resolveImg(s.cover);
+        if (src && !seenR.has(src) && rCovers.length < 3) {
+          seenR.add(src);
+          rCovers.push(src);
+        }
+      });
+      if (rCovers.length < 3) {
+        readVols.forEach((x) => {
+          const src = resolveImg(x.vol.image) || resolveImg(x.series.cover);
+          if (src && !seenR.has(src) && rCovers.length < 3) {
+            seenR.add(src);
+            rCovers.push(src);
+          }
+        });
+      }
+      const favHighlights = favRatedSeries
+        .slice(0, 3)
+        .map((s) => `${s.title}${Number(s.rating) > 0 ? ` (${Number(s.rating)}★)` : s.favorite ? " (♥)" : ""}`)
+        .join(", ");
+      const rTitle =
+        readCount > 0 && favRatedSeries.length > 0
+          ? `Đã đọc ${readCount}/${allVols.length} cuốn · ${favRatedSeries.length} bộ yêu thích`
+          : readCount > 0
+          ? `Đã đọc trọn ${readCount} cuốn trên kệ (${readPct}%)`
+          : `${favRatedSeries.length} bộ truyện & sách yêu thích nhất`;
+      const rSub = `${readCount > 0 ? `Hoàn thành ${readPct}% tủ sách (${readCount}/${allVols.length} cuốn đã đọc). ` : ""}${
+        favRatedSeries.length ? `Nổi bật nhất: ${favHighlights}.` : "Mỗi trang sách đã lật đều để lại một dấu ấn riêng."
+      }`;
+      slides.push({
+        rgb: "218, 152, 86",
+        eyebrow: "HÀNH TRÌNH ĐỌC SÁCH & BỘ YÊU THÍCH",
+        title: rTitle,
+        sub: rSub,
+        mediaHtml:
+          rCovers.length >= 2
+            ? `<div class="mem-collage">${rCovers.map((u) => `<div class="mem-collage-item"><img src="${esc(u)}" alt="" /></div>`).join("")}</div>`
+            : rCovers.length === 1
+            ? `<div class="mem-polaroid" style="transform:rotate(-1.8deg);"><img src="${esc(rCovers[0])}" alt="" /><div class="mem-polaroid-cap mono">${readCount > 0 ? `${readCount} cuốn đã đọc` : "Yêu thích"}</div></div>`
+            : "",
+        pills: [
+          readCount > 0 ? `✓ Đã đọc ${readCount} cuốn (${readPct}%)` : "",
+          favOnlyCount > 0 ? `♥ ${favOnlyCount} bộ yêu thích` : "",
+          topRatedS && Number(topRatedS.rating) > 0 ? `★ ${topRatedS.title.slice(0, 16)} (${Number(topRatedS.rating)}★)` : "",
+        ].filter(Boolean),
       });
     }
 
@@ -1708,6 +1769,24 @@ async function openTimelapseModal(initialMode = null) {
           <span class="mono" id="memStepLabel">1 / 1</span>
           <span>Chạm trái / phải để chuyển · Giữ để dừng</span>
         </div>
+        <div class="mem-log-overlay" id="memLogOverlay" aria-hidden="true">
+          <div class="mem-log-head">
+            <span class="mem-log-title">📜 Nhật ký mua &amp; rước sách (<span class="mono" id="memLogDateCount">0</span> mốc)</span>
+            <div class="mem-log-head-btns">
+              <button type="button" class="mem-log-mini-btn" id="memLogOrderBtn">↑↓ Từ đầu</button>
+              <button type="button" class="mem-log-mini-btn" id="memLogCloseBtn">✕ Đóng</button>
+            </div>
+          </div>
+          <div class="mem-log-list" id="memLogList"></div>
+        </div>
+      </div>
+
+      <div class="mem-story-ctrl-bar" id="memStoryCtrlBar">
+        <div class="mem-story-ctrl-left">
+          <button type="button" class="btn btn-sm" id="memPlayPauseBtn" title="Phát hoặc tạm dừng trình chiếu">⏸ Tạm dừng</button>
+          <button type="button" class="btn btn-sm mono" id="memSpeedBtn" title="Đổi tốc độ chuyển slide">Tốc độ: 1x</button>
+        </div>
+        <button type="button" class="btn btn-sm" id="memLogBtn" title="Mở nhật ký toàn bộ ngày mua &amp; đợt rước sách">📜 Nhật ký</button>
       </div>
 
       <div class="mem-export-status" id="memExportStatus">
@@ -1752,6 +1831,20 @@ async function openTimelapseModal(initialMode = null) {
     const bgmPickBtn = body.querySelector("#memBgmPickBtn");
     const bgmResetBtn = body.querySelector("#memBgmResetBtn");
     const bgmFileIn = body.querySelector("#memBgmFileIn");
+    const playPauseBtn = body.querySelector("#memPlayPauseBtn");
+    const speedBtn = body.querySelector("#memSpeedBtn");
+    const logBtn = body.querySelector("#memLogBtn");
+    const logOverlay = body.querySelector("#memLogOverlay");
+    const logListEl = body.querySelector("#memLogList");
+    const logDateCountEl = body.querySelector("#memLogDateCount");
+    const logOrderBtn = body.querySelector("#memLogOrderBtn");
+    const logCloseBtn = body.querySelector("#memLogCloseBtn");
+
+    if (logOverlay) {
+      ["pointerdown", "pointerup", "click"].forEach((ev) => {
+        logOverlay.addEventListener(ev, (e) => e.stopPropagation());
+      });
+    }
 
     const dlImgBtn = body.querySelector("#memDownloadImgBtn");
     const dlVidBtn = body.querySelector("#memDownloadVidBtn");
@@ -1827,9 +1920,106 @@ async function openTimelapseModal(initialMode = null) {
     let barFills = [];
     let curIdx = 0;
     let slideProg = 0;
-    let paused = false;
+    let userPaused = false;
+    let holdPaused = false;
+    let logOpen = false;
+    let logDesc = false;
+    let speedIdx = 0;
+    const SPEED_MODES = [
+      { label: "1x", mult: 1 },
+      { label: "1.5x", mult: 1.5 },
+      { label: "Chậm", mult: 0.6 },
+    ];
     let lastTs = performance.now();
     const SLIDE_DUR = 4.6;
+    const isStoryPaused = () => userPaused || holdPaused || logOpen;
+
+    const syncPlayBtnUI = () => {
+      if (!playPauseBtn) return;
+      playPauseBtn.textContent = userPaused ? "▶ Phát tiếp" : "⏸ Tạm dừng";
+      playPauseBtn.classList.toggle("is-active", userPaused);
+    };
+
+    const renderChronoHaulLog = () => {
+      if (!logListEl) return;
+      const byDay = new Map();
+      const ensureDay = (dateKey) => {
+        if (!byDay.has(dateKey)) {
+          byDay.set(dateKey, { date: dateKey, volCount: 0, giftQty: 0, spent: 0, tags: new Set(), seriesMap: new Map(), gifts: [] });
+        }
+        return byDay.get(dateKey);
+      };
+      allVols.filter((x) => x.inMemory).forEach((x) => {
+        const d = ensureDay(x.date);
+        d.volCount += 1;
+        d.spent += Number(x.vol.paidPrice) || 0;
+        if (x.memoryTag) d.tags.add(x.memoryTag);
+        const sid = x.series.id;
+        if (!d.seriesMap.has(sid)) d.seriesMap.set(sid, { series: x.series, vols: [] });
+        d.seriesMap.get(sid).vols.push(x.vol);
+      });
+      allGifts.filter((x) => x.inMemory).forEach((x) => {
+        const d = ensureDay(x.date);
+        const qty = Math.max(1, Number(x.gift.quantity) || 1);
+        d.giftQty += qty;
+        d.spent += Math.max(0, Number(x.gift.price) || 0);
+        d.gifts.push({ group: x.group, gift: x.gift, qty });
+      });
+
+      const entries = [...byDay.values()].sort((a, b) =>
+        logDesc ? b.date.localeCompare(a.date) : a.date.localeCompare(b.date)
+      );
+      if (logDateCountEl) logDateCountEl.textContent = String(entries.length);
+      if (!entries.length) {
+        logListEl.innerHTML = `<div style="text-align:center; padding:26px 10px; font-size:12px; opacity:0.78;">Chưa có mốc ngày mua nào được ghi nhận (các cuốn đánh dấu "Mua từ trước" được tách riêng khỏi nhật ký hành trình).</div>`;
+        return;
+      }
+      const legacyCount = allVols.filter((x) => !x.inMemory).length + allGifts.filter((x) => !x.inMemory).length;
+      const rowsHtml = entries
+        .map((d) => {
+          const sLines = [...d.seriesMap.values()]
+            .sort((a, b) => b.vols.length - a.vols.length)
+            .map((r) => `${esc(r.series.title)} (${esc(formatVolNumsShort(r.vols))})`);
+          const gLines = d.gifts.map(
+            (gItem) => `🎁 ${esc(gItem.gift.name)}${gItem.qty > 1 ? ` ×${gItem.qty}` : ""} (${esc(gItem.group.title)})`
+          );
+          const countParts = [];
+          if (d.volCount > 0) countParts.push(`+${d.volCount} cuốn`);
+          if (d.giftQty > 0) countParts.push(`+${d.giftQty} quà`);
+          const tagsHtml = [...d.tags].length
+            ? `<div class="mem-log-tags">${[...d.tags].map((tg) => `<span class="mem-log-tag">${esc(tg)}</span>`).join("")}</div>`
+            : "";
+          return `
+            <div class="mem-log-entry">
+              <div class="mem-log-entry-top">
+                <span class="mem-log-date mono">${esc(fmtDateVN(d.date))}</span>
+                <span class="mono" style="opacity:0.86;">${esc(countParts.join(" · "))}${d.spent > 0 ? ` · ${fmtMoney(d.spent)}` : ""}</span>
+              </div>
+              <div class="mem-log-items">${[...sLines, ...gLines].join(" · ")}</div>
+              ${tagsHtml}
+            </div>`;
+        })
+        .join("");
+      const legacyNote = legacyCount > 0
+        ? `<div class="mono" style="font-size:10.5px; opacity:0.62; text-align:center; padding:4px 0 2px;">Ngoài ra còn ${legacyCount} cuốn/quà "Mua từ trước".</div>`
+        : "";
+      logListEl.innerHTML = rowsHtml + legacyNote;
+    };
+
+    const setLogOpen = (nextOpen) => {
+      logOpen = Boolean(nextOpen);
+      if (logOverlay) {
+        logOverlay.classList.toggle("open", logOpen);
+        logOverlay.setAttribute("aria-hidden", logOpen ? "false" : "true");
+      }
+      if (logBtn) logBtn.classList.toggle("is-active", logOpen);
+      if (logOpen) {
+        renderChronoHaulLog();
+        stopStoryTick();
+      } else {
+        ensureStoryTick();
+      }
+    };
 
     const renderSlide = (idx) => {
       if (!slides.length) return;
@@ -1872,7 +2062,9 @@ async function openTimelapseModal(initialMode = null) {
 
       barsEl.innerHTML = slides.map(() => `<div class="mem-bar-track"><div class="mem-bar-fill"></div></div>`).join("");
       barFills = [...barsEl.querySelectorAll(".mem-bar-fill")];
-      paused = false;
+      userPaused = false;
+      holdPaused = false;
+      syncPlayBtnUI();
       lastTs = performance.now();
       renderSlide(0);
     };
@@ -2166,21 +2358,22 @@ async function openTimelapseModal(initialMode = null) {
     };
 
     const tick = (now) => {
-      if (!card.isConnected || paused || document.hidden) {
+      if (!card.isConnected || isStoryPaused() || document.hidden) {
         rafId = null;
         return;
       }
       const dt = Math.min(0.05, Math.max(0.004, (now - lastTs) / 1000));
       lastTs = now;
       if (barFills[curIdx]) {
-        slideProg += dt / SLIDE_DUR;
+        slideProg += (dt * SPEED_MODES[speedIdx].mult) / SLIDE_DUR;
         if (slideProg >= 1) {
           if (curIdx < slides.length - 1) {
             renderSlide(curIdx + 1);
           } else {
             slideProg = 1;
             barFills[curIdx].style.width = "100%";
-            paused = true;
+            userPaused = true;
+            syncPlayBtnUI();
             rafId = null;
             return;
           }
@@ -2192,10 +2385,55 @@ async function openTimelapseModal(initialMode = null) {
     };
 
     const ensureStoryTick = () => {
-      if (rafId !== null || paused || document.hidden || !card.isConnected) return;
+      if (rafId !== null || isStoryPaused() || document.hidden || !card.isConnected) return;
       lastTs = performance.now();
       rafId = requestAnimationFrame(tick);
     };
+
+    if (playPauseBtn) {
+      playPauseBtn.addEventListener("click", () => {
+        SFX.filter();
+        if (userPaused && curIdx >= slides.length - 1 && slideProg >= 1) {
+          userPaused = false;
+          syncPlayBtnUI();
+          renderSlide(0);
+        } else {
+          userPaused = !userPaused;
+          syncPlayBtnUI();
+        }
+        if (isStoryPaused()) stopStoryTick();
+        else ensureStoryTick();
+      });
+    }
+
+    if (speedBtn) {
+      speedBtn.addEventListener("click", () => {
+        speedIdx = (speedIdx + 1) % SPEED_MODES.length;
+        speedBtn.textContent = `Tốc độ: ${SPEED_MODES[speedIdx].label}`;
+        SFX.filter();
+      });
+    }
+
+    if (logBtn) {
+      logBtn.addEventListener("click", () => {
+        SFX.openBook();
+        setLogOpen(!logOpen);
+      });
+    }
+    if (logCloseBtn) {
+      logCloseBtn.addEventListener("click", () => {
+        SFX.close();
+        setLogOpen(false);
+      });
+    }
+    if (logOrderBtn) {
+      logOrderBtn.addEventListener("click", () => {
+        logDesc = !logDesc;
+        logOrderBtn.textContent = logDesc ? "↑↓ Mới nhất" : "↑↓ Từ đầu";
+        SFX.filter();
+        renderChronoHaulLog();
+      });
+    }
 
     onMemVis = () => {
       if (document.hidden) stopStoryTick();
@@ -2209,19 +2447,21 @@ async function openTimelapseModal(initialMode = null) {
     let memDownId = null;
 
     card.addEventListener("pointerdown", (e) => {
+      if (logOpen) return;
       memDownAt = performance.now();
       memDownX = e.clientX;
       memDownY = e.clientY;
       memDownId = e.pointerId;
-      paused = true;
+      holdPaused = true;
       stopStoryTick();
     });
     card.addEventListener("pointerup", (e) => {
+      if (logOpen) return;
       const heldMs = performance.now() - memDownAt;
       const movedDist = Math.hypot(e.clientX - memDownX, e.clientY - memDownY);
       const isQuickTap = e.pointerId === memDownId && heldMs < 250 && movedDist < 12;
       memDownId = null;
-      paused = false;
+      holdPaused = false;
       if (isQuickTap) {
         const rect = card.getBoundingClientRect();
         const relX = (e.clientX - rect.left) / Math.max(1, rect.width);
@@ -2238,13 +2478,20 @@ async function openTimelapseModal(initialMode = null) {
     });
     card.addEventListener("pointercancel", () => {
       memDownId = null;
-      paused = false;
+      holdPaused = false;
       ensureStoryTick();
     });
 
     const onMemKey = (e) => {
       if (!card.isConnected) return;
       if (e.target && e.target.closest && e.target.closest("input, select, textarea")) return;
+      if (e.key === "Escape" && logOpen) {
+        e.preventDefault();
+        e.stopPropagation();
+        setLogOpen(false);
+        return;
+      }
+      if (logOpen) return;
       if (e.key === "ArrowLeft") {
         e.preventDefault();
         SFX.filter();
@@ -2256,8 +2503,14 @@ async function openTimelapseModal(initialMode = null) {
         else renderSlide(0);
       } else if (e.key === " ") {
         e.preventDefault();
-        paused = !paused;
-        if (paused) stopStoryTick();
+        if (userPaused && curIdx >= slides.length - 1 && slideProg >= 1) {
+          userPaused = false;
+          renderSlide(0);
+        } else {
+          userPaused = !userPaused;
+        }
+        syncPlayBtnUI();
+        if (isStoryPaused()) stopStoryTick();
         else ensureStoryTick();
       }
     };
@@ -2294,7 +2547,8 @@ async function openTimelapseModal(initialMode = null) {
 /* ============================================================
    2. LẬT BÌA 3D NHƯ CẦM SÁCH THẬT (CHỐNG NHÁY 100% TRÊN IOS SAFARI)
    ============================================================ */
-async function openVolumeBookFlip(seriesId, sectionId, volId) {
+async function openVolumeBookFlip(seriesId, sectionId, volId, opts = {}) {
+  if (typeof ensureCabMemStyles === "function") ensureCabMemStyles();
   const modalTok = claimModalOpenToken();
   const s = state.series.find((x) => x.id === seriesId);
   const sec = s ? (s.sections || []).find((x) => x.id === sectionId) : null;
@@ -2327,6 +2581,8 @@ async function openVolumeBookFlip(seriesId, sectionId, volId) {
        </div>`;
 
   const stampName = s.spineLabelMode === "dist" && s.distributor ? s.distributor : (s.publisher || "TỦ SÁCH");
+  const exOwner = (state.exLibrisOwner || "").trim();
+  const startOpen = Boolean(opts && opts.startOpen);
   const html = `
     <div class="crumb-bar">
       <button type="button" class="btn btn-sm" id="flipBackSecBtn">← ${esc(sec.name.slice(0, 22))}</button>
@@ -2337,7 +2593,7 @@ async function openVolumeBookFlip(seriesId, sectionId, volId) {
     </div>
 
     <div class="flip3d-stage">
-      <div class="flip3d-book" id="flip3dBook">
+      <div class="flip3d-book${startOpen ? " is-open" : ""}" id="flip3dBook">
         <div class="flip3d-page">
           <div>
             <div class="flip3d-colophon-head">
@@ -2365,33 +2621,47 @@ async function openVolumeBookFlip(seriesId, sectionId, volId) {
                 <span>Thực chi</span>
                 <strong class="mono">${fmtMoney(pp)}${discPct > 0 ? ` (-${discPct}%)` : ""}</strong>
               </div>
+              <div class="flip3d-row">
+                <span>Trạng thái đọc</span>
+                <strong style="color:${v.isRead ? "var(--forest)" : "var(--muted)"};">${v.isRead ? "✓ Đã đọc" : "Chưa đọc"}</strong>
+              </div>
+              ${v.memoryTag ? `<div class="flip3d-row"><span>Kỷ niệm</span><strong>${esc(v.memoryTag)}</strong></div>` : ""}
             </div>
             ${v.note ? `<div class="flip3d-note-box">${esc(v.note)}</div>` : ""}
           </div>
-          <div class="flip3d-stamp mono">${esc(stampName.toUpperCase())}</div>
+          <button type="button" class="flip3d-stamp mono is-editable" id="flipExLibrisStampBtn" title="Chạm để đặt tên chủ nhân dấu sách Ex Libris">
+            <span>${esc(stampName.toUpperCase())}</span>
+            <span class="flip3d-stamp-hint">✎ ${exOwner ? esc(exOwner) : "Đặt tên Ex Libris"}</span>
+          </button>
         </div>
 
         <div class="flip3d-cover">
           <div class="flip3d-front ${holo ? "is-holo" : ""}">${frontHtml}</div>
           <div class="flip3d-back">
             <div class="mono" style="font-size:10px; letter-spacing:0.08em; text-transform:uppercase; opacity:0.7;">EX LIBRIS</div>
-            <div style="font-size:13px; font-weight:700; margin:6px 0;">Tủ Sách</div>
+            <div style="font-size:13px; font-weight:700; margin:6px 0 2px;">${esc(exOwner || "Tủ Sách")}</div>
+            ${exOwner ? `<div class="mono" style="font-size:9px; opacity:0.62; margin-bottom:4px;">TỦ SÁCH</div>` : ""}
             <div style="font-size:11px; opacity:0.85;">${esc(s.title)}</div>
             <div class="mono" style="font-size:10.5px; margin-top:6px; opacity:0.75;">Tập ${esc(v.number)} · ${esc(s.publisher)}</div>
             ${s.distributor ? `<div class="mono" style="font-size:10px; margin-top:3px; opacity:0.72;">NPH: ${esc(s.distributor)}</div>` : ""}
           </div>
         </div>
       </div>
-      <div class="flip3d-hint" id="flip3dHint">Chạm vào bìa sách để lật mở 3D ↻</div>
+      <div class="flip3d-hint" id="flip3dHint">${startOpen ? "Chạm lần nữa để gập bìa lại ↺" : "Chạm bìa để lật mở 3D ↻ · Vuốt ngang để qua tập"}</div>
     </div>
 
     <div class="modal-actions" style="justify-content:space-between; flex-wrap:wrap;">
-      <label class="btn btn-sm" style="margin:0;">
-        ${v.image ? "Sửa ảnh" : "Thêm ảnh"}
-        <input type="file" id="flipPhotoInput" accept="image/*" style="display:none;" />
-      </label>
+      <div style="display:flex; gap:6px; flex-wrap:wrap;">
+        <label class="btn btn-sm" style="margin:0;">
+          ${v.image ? "Sửa ảnh" : "Thêm ảnh"}
+          <input type="file" id="flipPhotoInput" accept="image/*" style="display:none;" />
+        </label>
+        ${coverImg ? `<button type="button" class="btn btn-sm" id="flipZoomBtn">🔍 Phóng to</button>` : ""}
+        <button type="button" class="btn btn-sm ${v.isRead ? "btn-primary" : ""}" id="flipQuickReadBtn">${v.isRead ? "✓ Đã đọc" : "○ Đánh dấu đọc"}</button>
+        <button type="button" class="btn btn-sm" id="flipQuickNoteBtn">✎ Ghi chú</button>
+      </div>
       <div style="display:flex; gap:6px;">
-        <button type="button" class="btn btn-sm" id="flipToggleBtn">Lật mở bìa</button>
+        <button type="button" class="btn btn-sm" id="flipToggleBtn">${startOpen ? "Gập bìa lại" : "Lật mở bìa"}</button>
         <button type="button" class="btn btn-sm btn-primary" id="flipEditBtn">Sửa tập</button>
       </div>
     </div>`;
@@ -2419,8 +2689,92 @@ async function openVolumeBookFlip(seriesId, sectionId, volId) {
       else SFX.close();
     };
 
-    bookEl.addEventListener("click", () => setFlipped(!bookEl.classList.contains("is-open")));
+    bookEl.addEventListener("click", () => {
+      if (bookEl._swipedRecently) return;
+      setFlipped(!bookEl.classList.contains("is-open"));
+    });
     toggleBtn.addEventListener("click", () => setFlipped(!bookEl.classList.contains("is-open")));
+
+    // Vuốt ngang trái/phải trên điện thoại để chuyển tập trước/sau mượt mà
+    const stageEl = body.querySelector(".flip3d-stage");
+    if (stageEl) {
+      let sx = 0, sy = 0, tracking = false;
+      stageEl.addEventListener("pointerdown", (ev) => {
+        sx = ev.clientX;
+        sy = ev.clientY;
+        tracking = true;
+      }, { passive: true });
+      stageEl.addEventListener("pointerup", (ev) => {
+        if (!tracking) return;
+        tracking = false;
+        const dx = ev.clientX - sx;
+        const dy = ev.clientY - sy;
+        if (Math.abs(dx) >= 48 && Math.abs(dx) > Math.abs(dy) * 1.35) {
+          bookEl._swipedRecently = true;
+          setTimeout(() => { bookEl._swipedRecently = false; }, 180);
+          if (dx < 0 && nextVol) {
+            if (typeof SFX.pageFlip === "function") SFX.pageFlip(); else SFX.openBook();
+            openVolumeBookFlip(seriesId, sectionId, nextVol.id);
+          } else if (dx > 0 && prevVol) {
+            if (typeof SFX.pageFlip === "function") SFX.pageFlip(); else SFX.openBook();
+            openVolumeBookFlip(seriesId, sectionId, prevVol.id);
+          }
+        }
+      }, { passive: true });
+    }
+
+    body.querySelector("#flipZoomBtn")?.addEventListener("click", () => {
+      if (!coverImg || typeof openImageLightbox !== "function") return;
+      SFX.openBook();
+      openImageLightbox(coverImg, `${s.title} — ${v.title || `Tập ${v.number}`}`, () =>
+        openVolumeBookFlip(seriesId, sectionId, volId, { startOpen: bookEl.classList.contains("is-open") })
+      );
+    });
+
+    const exStampBtn = body.querySelector("#flipExLibrisStampBtn");
+    if (exStampBtn) {
+      ["pointerdown", "pointerup"].forEach((ev) => exStampBtn.addEventListener(ev, (e) => e.stopPropagation()));
+      exStampBtn.addEventListener("click", async (e) => {
+        e.stopPropagation();
+        const nextOwner = await appPrompt(
+          "Nhập tên chủ sở hữu hiển thị trên trang Ex Libris của mọi cuốn sách 3D (để trống để dùng mặc định):",
+          state.exLibrisOwner || "",
+          { title: "Dấu sách Ex Libris" }
+        );
+        if (nextOwner === null) return;
+        pushUndo("đổi tên dấu sách Ex Libris");
+        state.exLibrisOwner = nextOwner.trim();
+        saveState();
+        SFX.pop();
+        openVolumeBookFlip(seriesId, sectionId, volId, { startOpen: true });
+        showToast(state.exLibrisOwner ? `Đã cập nhật Ex Libris: ${state.exLibrisOwner}` : "Đã đặt lại Ex Libris mặc định.");
+      });
+    }
+
+    body.querySelector("#flipQuickReadBtn")?.addEventListener("click", (ev) => {
+      pushUndo(`đổi trạng thái đọc Tập ${v.number} (${s.title})`);
+      v.isRead = !v.isRead;
+      v.readDate = v.isRead ? todayISO() : "";
+      saveState();
+      renderBooks({ skipAnim: true, preserveScroll: true });
+      if (v.isRead) {
+        SFX.pop();
+        spawnCelebrationFromEl(ev.currentTarget, 10);
+      } else {
+        SFX.filter();
+      }
+      openVolumeBookFlip(seriesId, sectionId, volId);
+    });
+
+    body.querySelector("#flipQuickNoteBtn")?.addEventListener("click", async () => {
+      const nextNote = await appPrompt(`Ghi chú nhanh cho Tập ${v.number} (${s.title}):`, v.note || "", { title: "Ghi chú & Kỷ niệm tập" });
+      if (nextNote === null) return;
+      pushUndo(`sửa ghi chú Tập ${v.number} (${s.title})`);
+      v.note = nextNote.trim();
+      saveState();
+      SFX.pop();
+      openVolumeBookFlip(seriesId, sectionId, volId);
+    });
 
     body.querySelector("#flipBackSecBtn").addEventListener("click", () => openSectionDetail(seriesId, sectionId));
     if (prevVol) {

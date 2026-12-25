@@ -200,6 +200,20 @@ const nori = {
   zzzCD: 0,
   fxCD: 0,
   gearDrop: { mix: 0, dir: 1, bounceT: 0, returning: false },
+  toy: {
+    active: false,
+    x: 0,
+    y: 0,
+    vx: 0,
+    vy: 0,
+    rot: 0,
+    vrot: 0,
+    icon: "🧶",
+    color: "#E05A47",
+    age: 0,
+    bounces: 0,
+    caughtTimer: 0,
+  },
   particles: [],
 };
 let _groupCenterCache = new Map();
@@ -579,6 +593,7 @@ if (catHitBox) {
     } else {
       SFX.catMeow(wasAsleep ? "sleepy" : (nori.expr === "cry" || nori.expr === "dance" || nori.expr === "brave" || nori.expr === "happy" ? nori.expr : "normal"), isLotrSurface() ? getLotrCharForSlot("main") : "chiikawa");
       triggerNoriExpression("", 2.2, true);
+      if (typeof maybeShowMascotBubble === "function") maybeShowMascotBubble("books");
     }
   };
 
@@ -683,6 +698,92 @@ function updateNoriPhysics(dt) {
   const dist = Math.abs(dx);
   const lateNight = isLateNightHour();
   const sleepDelay = 4.2; // Chỉ đi ngủ sau 23h (23:00–05:00)
+
+  // Vật lý đồ chơi tung cho Nori vồ
+  if (nori.toy && nori.toy.active) {
+    const t = nori.toy;
+    const stageW = Math.max(160, nori.w || 340);
+    const minX = 16;
+    const maxX = Math.max(40, stageW - 16);
+    const floorY = 32.5;
+    t.age += dt;
+    t.vy += 460 * dt;
+    t.x += t.vx * dt;
+    t.y += t.vy * dt;
+    t.rot += t.vrot * dt;
+    if (t.y < 7) {
+      t.y = 7;
+      if (t.vy < 0) t.vy *= -0.5;
+    }
+    if (t.y >= floorY) {
+      t.y = floorY;
+      if (Math.abs(t.vy) > 42) {
+        t.vy = -Math.abs(t.vy) * 0.72;
+        t.vx *= 0.92;
+        t.vrot *= 0.88;
+        t.bounces++;
+        if (typeof SFX.toyBounce === "function") SFX.toyBounce(Math.min(1.4, 0.75 + Math.abs(t.vy) / 220));
+        spawnNoriParticle("dust", t.x, 36.5, { vx: (Math.random() - 0.5) * 28, vy: -8, life: 0.28, size: 2.2 });
+      } else {
+        t.vy = 0;
+        t.vx *= 0.95;
+        t.vrot *= 0.9;
+      }
+    }
+    if (t.x <= minX) {
+      t.x = minX;
+      t.vx = Math.abs(t.vx) * 0.84;
+      t.vrot = -t.vrot;
+      if (typeof SFX.toyBounce === "function") SFX.toyBounce(0.95);
+    } else if (t.x >= maxX) {
+      t.x = maxX;
+      t.vx = -Math.abs(t.vx) * 0.84;
+      t.vrot = -t.vrot;
+      if (typeof SFX.toyBounce === "function") SFX.toyBounce(0.95);
+    }
+
+    nori.targetX = Math.max(20, Math.min(maxX, t.x));
+    if (nori.state === "sleep" || nori.state === "tired") {
+      nori.state = "run";
+      nori.tiredTimer = 0;
+      nori.stamina = Math.max(60, nori.stamina);
+    } else if (nori.state === "idle" && Math.abs(nori.targetX - nori.x) > 10) {
+      nori.state = "run";
+    }
+
+    if ((t.age > 0.25 && Math.abs(nori.x - t.x) < 19 && t.y >= 16) || t.age > 4.2) {
+      t.active = false;
+      t.caughtTimer = 0.22;
+      nori.x = Math.max(20, Math.min(maxX, t.x));
+      nori.targetX = nori.x;
+      nori.vx = 0;
+      nori.state = "idle";
+      nori.idleTimer = 0;
+      nori.hopV = -170;
+      nori.squashV = 4.6;
+      triggerNoriExpression("love", 2.1, false);
+      state.catPlayCount = Math.max(0, Number(state?.catPlayCount) || 0) + 1;
+      saveState();
+      syncNoriTreatButtonUI();
+      for (let i = 0; i < 5; i++) {
+        spawnNoriParticle(i % 2 === 0 ? "heart" : "star", nori.x + (i - 2) * 8, 10, {
+          vx: (i - 2) * 11,
+          vy: -18 - Math.random() * 7,
+          life: 0.95,
+          size: 4.6,
+        });
+      }
+      if (typeof SFX.treat === "function") {
+        SFX.treat(isLotrSurface() ? getLotrCharForSlot("main") : "chiikawa");
+      } else {
+        SFX.catMeow("happy", isLotrSurface() ? getLotrCharForSlot("main") : "chiikawa");
+      }
+      const toyInfo = getCurrentToyInfo();
+      showMascotSpeechBubble("books", `Vồ trúng ${toyInfo.icon} ${toyInfo.name} rồi! Đã chơi ${state.catPlayCount} lần ★`);
+    }
+  } else if (nori.toy && nori.toy.caughtTimer > 0) {
+    nori.toy.caughtTimer = Math.max(0, nori.toy.caughtTimer - dt);
+  }
 
   if (nori.isPetting) {
     nori.idleTimer = 0;
@@ -1710,6 +1811,8 @@ function drawNoriScene() {
     }
   } else if (isDarthVaderNori()) {
     drawNoriDarthVaderSuit(ctx, rx, ry, faceShift, outlineCol, nori.clock, false, isVaderFull);
+  } else if (typeof drawNoriStyleSurfaceCollar === "function") {
+    drawNoriStyleSurfaceCollar(ctx, rx, ry, faceShift, outlineCol, nori.clock);
   }
 
   // Đạo cụ đặc trưng Chiikawa từ phim (Túi đeo chéo gấu hồng Tập 28 · Chĩa hồng Sasumata Tập 19 · Ôm manga đọc gật gù Tập 57!)
@@ -1852,6 +1955,8 @@ function drawNoriScene() {
       isSleeping: nori.sleepMix > 0.55,
       isAlert: nori.expr === "gasp" || nori.expr === "sparkle" || nori.expr === "pout",
     });
+  } else if (!gearDetached && nori.sleepMix <= 0.55 && typeof drawNoriStyleSurfaceHat === "function") {
+    drawNoriStyleSurfaceHat(ctx, rx, ry, faceShift, outlineCol, nori.clock);
   }
 
   // PASS 4: KHUÔN MẶT NORI BIỂU CẢM (bỏ qua khi mặt nạ giáp Darth Vader hoặc khi đã dùng sprite gốc Chiikawa)
@@ -2347,6 +2452,12 @@ function drawNoriScene() {
   }
 
 
+  // Ngòi bút sắt G-Pen hoạ sĩ truyện tranh ở phong cách Manga!
+  if (typeof isMangaSurface === "function" && isMangaSurface() && nori.sleepMix < 0.55 && !nori.isPetting && !showArms) {
+    const penSide = nori.moveMix > 0.15 ? nori.dir : 1;
+    drawNoriMangaGPen(ctx, rx, ry, penSide, outlineCol, nori.clock);
+  }
+
   if (nori.expr === "question" && nori.exprTimer > 0) {
     ctx.save();
     ctx.translate(0, -ry * 2.45 + Math.sin(nori.clock * 9) * 1.2);
@@ -2396,6 +2507,32 @@ function drawNoriScene() {
       outlineCol,
       canvasW: w,
     });
+  }
+
+  // 3b. Đồ chơi đang bay/nảy trên sân
+  if (nori.toy && (nori.toy.active || nori.toy.caughtTimer > 0)) {
+    const t = nori.toy;
+    const popScale = t.active ? 1 : Math.max(0, t.caughtTimer / 0.22);
+    const heightRatio = Math.max(0.25, 1 - (32.5 - t.y) / 36);
+    ctx.save();
+    ctx.fillStyle = isDark ? "rgba(0, 0, 0, 0.42)" : "rgba(28, 25, 22, 0.16)";
+    ctx.beginPath();
+    ctx.ellipse(t.x, groundY + 0.5, 5.2 * heightRatio * popScale, 1.4 * heightRatio * popScale, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.translate(t.x, t.y);
+    ctx.rotate(t.rot);
+    ctx.scale(popScale, popScale);
+    ctx.fillStyle = t.color || "#E05A47";
+    ctx.globalAlpha = 0.22;
+    ctx.beginPath();
+    ctx.arc(0, 0, 7.2, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.globalAlpha = 1;
+    ctx.font = '13px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(t.icon || "🧶", 0, 0.5);
+    ctx.restore();
   }
 
   // 4. Particles phía trước
@@ -2469,7 +2606,7 @@ function shouldRunCatLoop() {
   if (!catLoop._booksView) catLoop._booksView = document.getElementById("view-books");
   if (catLoop._booksView && !catLoop._booksView.classList.contains("active")) return false;
   if (modalBackdrop && modalBackdrop.classList.contains("open")) return false;
-  if (_noriScrollY > 130 && nori.state !== "walk" && nori.state !== "run") return false;
+  if (_noriScrollY > 130 && nori.state !== "walk" && nori.state !== "run" && !(nori.toy && nori.toy.active)) return false;
   return true;
 }
 function stopCatLoop() {
@@ -2493,7 +2630,8 @@ function catLoop(ts) {
   }
   catRafId = requestAnimationFrame(catLoop);
   const gearMoving = Boolean(nori.gearDrop && ((nori.gearDrop.mix > 0.005 && nori.gearDrop.mix < 0.995) || (nori.gearDrop.bounceT > 0 && nori.gearDrop.bounceT < 1)));
-  const isActiveAnim = nori.state !== "idle" || nori.expr !== "none" || nori.particles.length > 0 || Math.abs(nori.hopY) > 0.2 || nori.isPetting || Math.abs(nori.squash) > 0.008 || Math.abs(nori.squashV) > 0.08 || nori.moveMix > 0.02 || Math.abs(nori.tilt) > 0.008 || gearMoving;
+  const toyActive = Boolean(nori.toy && (nori.toy.active || nori.toy.caughtTimer > 0));
+  const isActiveAnim = nori.state !== "idle" || nori.expr !== "none" || nori.particles.length > 0 || Math.abs(nori.hopY) > 0.2 || nori.isPetting || Math.abs(nori.squash) > 0.008 || Math.abs(nori.squashV) > 0.08 || nori.moveMix > 0.02 || Math.abs(nori.tilt) > 0.008 || gearMoving || toyActive;
   // Khi ngồi nghỉ yên giảm vẽ xuống ~20fps để 0% tranh GPU với kệ sách; khi chạy/chạm giữ trọn 60fps mượt tuyệt đối
   if (!isActiveAnim && ts - lastCatDraw < 48) return;
   const isMovingLoop = nori.state === "walk" || nori.state === "run";
@@ -2786,6 +2924,11 @@ function drawExactNoriBase(ctx, opts) {
     }
   } else if (isDarthVaderNori()) {
     drawNoriDarthVaderSuit(ctx, rx, ry, faceShift, outlineCol, clkNow, false, isVaderFull);
+  } else if (typeof drawNoriStyleSurfaceCollar === "function") {
+    drawNoriStyleSurfaceCollar(ctx, rx, ry, faceShift, outlineCol, clkNow);
+    if (!skipHat && typeof drawNoriStyleSurfaceHat === "function") {
+      drawNoriStyleSurfaceHat(ctx, rx, ry, faceShift, outlineCol, clkNow);
+    }
   }
 
   // Khuôn mặt (hạ nhẹ riêng cho Chiikawa & Usagi đúng tỷ lệ đầu mochi Nagano; ẩn khi Vader đeo mũ kín)
@@ -2874,6 +3017,8 @@ function drawExactNoriBase(ctx, opts) {
       pawColor: pal.body,
       outlineCol,
     });
+  } else if (showSaber && typeof isMangaSurface === "function" && isMangaSurface()) {
+    drawNoriMangaGPen(ctx, rx, ry, saberSide, outlineCol, clkNow);
   }
 
   ctx.restore();
@@ -3622,3 +3767,630 @@ function drawPettingHappyFace(c, pal, _oCol, skipMouth = false) {
     }
   }
 }
+
+// =========================================================================
+// PHỤ KIỆN MASCOT CHO 3 PHONG CÁCH NGHỆ THUẬT (MANGA · KÍNH LÕM · DẬP NỔI)
+// + BONG BÓNG THOẠI THÔNG MINH & THƯỞNG QUÀ TƯƠNG TÁC CHO NORI (WAVE 2)
+// =========================================================================
+function isMangaSurface() {
+  return _ensureNoriSurfCache().surf === "manga";
+}
+function isGlassSurface() {
+  return _ensureNoriSurfCache().surf === "glass";
+}
+function isEmbossSurface() {
+  return _ensureNoriSurfCache().surf === "emboss";
+}
+
+function drawNoriStyleSurfaceCollar(ctx, rx, ry, faceShift, outlineCol, clock) {
+  if (isMangaSurface()) {
+    // Khăn quàng đỏ Mangaka thắt gọn trước ngực
+    ctx.save();
+    ctx.fillStyle = "#D94330";
+    ctx.strokeStyle = outlineCol;
+    ctx.lineWidth = 1.25;
+    ctx.beginPath();
+    ctx.ellipse(faceShift * 0.45, -ry * 0.48, rx * 0.56, 2.2, 0, 0.08 * Math.PI, 0.92 * Math.PI);
+    ctx.fill();
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(faceShift * 0.5 + 2.2, -ry * 0.34);
+    ctx.lineTo(faceShift * 0.5 + 5.2, -ry * 0.04);
+    ctx.lineTo(faceShift * 0.5 + 1.2, -ry * 0.08);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+  } else if (isGlassSurface()) {
+    // Vòng cổ lăng kính pha lê ngũ sắc
+    const pulse = 0.72 + 0.28 * Math.sin(clock * 3.6);
+    ctx.save();
+    ctx.strokeStyle = "rgba(155, 224, 255, 0.85)";
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.arc(faceShift * 0.45, -ry * 0.58, rx * 0.52, 0.16 * Math.PI, 0.84 * Math.PI);
+    ctx.stroke();
+    // Viên pha lê thoi lấp lánh giữa ngực
+    const gx = faceShift * 0.45;
+    const gy = -ry * 0.22;
+    ctx.fillStyle = `rgba(140, 220, 255, ${pulse.toFixed(2)})`;
+    ctx.strokeStyle = outlineCol;
+    ctx.lineWidth = 1.0;
+    ctx.beginPath();
+    ctx.moveTo(gx, gy - 2.6);
+    ctx.lineTo(gx + 2.1, gy);
+    ctx.lineTo(gx, gy + 2.6);
+    ctx.lineTo(gx - 2.1, gy);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+  } else if (isEmbossSurface()) {
+    // Nơ cổ đồng thau cổ điển (Antique Brass Bowtie)
+    const bx = faceShift * 0.5;
+    const by = -ry * 0.34;
+    ctx.save();
+    ctx.fillStyle = "#C59648";
+    ctx.strokeStyle = outlineCol;
+    ctx.lineWidth = 1.15;
+    ctx.beginPath();
+    ctx.moveTo(bx, by);
+    ctx.lineTo(bx - 4.4, by - 2.2);
+    ctx.lineTo(bx - 4.4, by + 2.2);
+    ctx.closePath();
+    ctx.moveTo(bx, by);
+    ctx.lineTo(bx + 4.4, by - 2.2);
+    ctx.lineTo(bx + 4.4, by + 2.2);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = "#F5D996";
+    ctx.beginPath();
+    ctx.arc(bx, by, 1.45, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+  }
+}
+
+function drawNoriStyleSurfaceHat(ctx, rx, ry, faceShift, outlineCol, clock) {
+  if (isMangaSurface()) {
+    // Mũ nồi Mangaka (Comic Artist Beret) đội lệch duyên dáng
+    ctx.save();
+    ctx.translate(faceShift * 0.35 - 1.4, -ry * 1.92);
+    ctx.rotate(-0.14);
+    ctx.fillStyle = "#D94330";
+    ctx.strokeStyle = outlineCol;
+    ctx.lineWidth = 1.45;
+    ctx.beginPath();
+    ctx.ellipse(0, 0, 8.2, 3.6, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    // Cuống mũ nồi nhỏ trên đỉnh
+    ctx.beginPath();
+    ctx.moveTo(0, -3.4);
+    ctx.lineTo(0.8, -5.2);
+    ctx.stroke();
+    // Vành băng mực đen bên dưới
+    ctx.fillStyle = "#261E1A";
+    ctx.fillRect(-5.8, 1.6, 11.6, 1.7);
+    ctx.restore();
+  } else if (isGlassSurface()) {
+    // Halo pha lê nhỏ lơ lửng trên đỉnh đầu
+    const bob = Math.sin(clock * 3.0) * 1.1;
+    ctx.save();
+    ctx.translate(faceShift * 0.3, -ry * 2.28 + bob);
+    ctx.strokeStyle = "rgba(130, 214, 255, 0.9)";
+    ctx.lineWidth = 1.35;
+    ctx.beginPath();
+    ctx.ellipse(0, 0, 6.2, 1.7, 0, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+  } else if (isEmbossSurface()) {
+    // Vương miện giấy Origami / Đồng thau nhỏ xinh
+    ctx.save();
+    ctx.translate(faceShift * 0.3, -ry * 1.92);
+    ctx.fillStyle = "#E5BE73";
+    ctx.strokeStyle = outlineCol;
+    ctx.lineWidth = 1.3;
+    ctx.beginPath();
+    ctx.moveTo(-5.2, 1.2);
+    ctx.lineTo(-4.6, -3.8);
+    ctx.lineTo(-1.8, -1.2);
+    ctx.lineTo(0, -4.8);
+    ctx.lineTo(1.8, -1.2);
+    ctx.lineTo(4.6, -3.8);
+    ctx.lineTo(5.2, 1.2);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+  }
+}
+
+function drawNoriMangaGPen(ctx, rx, ry, side, outlineCol, clock) {
+  const sw = Math.sin(clock * 5.2) * 0.08;
+  ctx.save();
+  ctx.translate(side * (rx * 0.88), -ry * 0.72);
+  ctx.rotate(side * (0.42 + sw));
+  // Cán gỗ bút G-Pen
+  ctx.fillStyle = "#6E3F24";
+  ctx.strokeStyle = outlineCol;
+  ctx.lineWidth = 1.25;
+  ctx.beginPath();
+  ctx.roundRect(-1.4, -4.5, 2.8, 9.5, 1.2);
+  ctx.fill();
+  ctx.stroke();
+  // Ngòi thép sáng + chấm mực đen đầu bút
+  ctx.fillStyle = "#E2E8F0";
+  ctx.beginPath();
+  ctx.moveTo(-1.3, -4.5);
+  ctx.lineTo(0, -9.6);
+  ctx.lineTo(1.3, -4.5);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+  ctx.fillStyle = "#18181B";
+  ctx.beginPath();
+  ctx.arc(0, -9.1, 0.85, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+}
+
+const SURFACE_TREAT_MAP = {
+  classic: { icon: "🐟", name: "Cá nướng Taiyaki" },
+  glass: { icon: "🍬", name: "Kẹo pha lê bạc hà" },
+  emboss: { icon: "🥐", name: "Bánh sừng bò bơ" },
+  manga: { icon: "🍡", name: "Bánh Dango họa sĩ" },
+  scifi: { icon: "⚡", name: "Pin năng lượng Kyber" },
+  wizard: { icon: "🍺", name: "Bia Bơ Ba Cây Chổi" },
+  lotr: { icon: "🍃", name: "Bánh Tiên Lembas" },
+  chiikawa: { icon: "🍮", name: "Pudding & Bánh dưa lưới" },
+};
+
+function getCurrentTreatInfo() {
+  const sf = typeof getUiSurfaceId === "function" ? getUiSurfaceId() : "classic";
+  return SURFACE_TREAT_MAP[sf] || SURFACE_TREAT_MAP.classic;
+}
+
+const SURFACE_TOY_MAP = {
+  classic: { icon: "🧶", name: "Cuộn len đỏ", color: "#E05A47" },
+  emboss: { icon: "🧶", name: "Cuộn len dệt vàng", color: "#C59648" },
+  glass: { icon: "🔮", name: "Bi pha lê", color: "#68C4FF" },
+  manga: { icon: "🖋", name: "Bút mực nảy", color: "#D94330" },
+  scifi: { icon: "🛰", name: "Drone tập huấn", color: "#38BDF8" },
+  wizard: { icon: "🪽", name: "Trái Snitch Vàng", color: "#F5C242" },
+  lotr: { icon: "💍", name: "Chiếc Nhẫn Chói", color: "#E49B26" },
+  chiikawa: { icon: "🎈", name: "Bóng bay pastel", color: "#FF8DA6" },
+};
+
+function getCurrentToyInfo() {
+  const sf = typeof getUiSurfaceId === "function" ? getUiSurfaceId() : "classic";
+  return SURFACE_TOY_MAP[sf] || SURFACE_TOY_MAP.classic;
+}
+
+function bindNoriProfileTrigger(btn) {
+  if (!btn || btn.dataset.noriProfileBound === "1") return;
+  btn.dataset.noriProfileBound = "1";
+  btn.addEventListener("contextmenu", (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    openNoriProfileModal();
+  });
+  let pressTimer = null;
+  let startX = 0;
+  let startY = 0;
+  const cancelPress = () => {
+    if (pressTimer) {
+      clearTimeout(pressTimer);
+      pressTimer = null;
+    }
+  };
+  btn.addEventListener("pointerdown", (e) => {
+    if (e.pointerType !== "touch" && e.button !== 0) return;
+    cancelPress();
+    startX = e.clientX;
+    startY = e.clientY;
+    pressTimer = setTimeout(() => {
+      pressTimer = null;
+      btn.dataset.suppressClickUntil = String(performance.now() + 650);
+      openNoriProfileModal();
+    }, 420);
+  });
+  btn.addEventListener("pointermove", (e) => {
+    if (!pressTimer) return;
+    if (Math.hypot(e.clientX - startX, e.clientY - startY) > 10) cancelPress();
+  }, { passive: true });
+  btn.addEventListener("pointerup", cancelPress);
+  btn.addEventListener("pointercancel", cancelPress);
+  btn.addEventListener("pointerleave", cancelPress);
+}
+
+function ensureNoriToyButton() {
+  const stage = document.getElementById("bookGroupStage");
+  if (!stage) return null;
+  const treatBtn = document.getElementById("noriTreatBtn");
+  if (treatBtn) bindNoriProfileTrigger(treatBtn);
+  let toyBtn = document.getElementById("noriToyBtn");
+  if (!toyBtn) {
+    toyBtn = document.createElement("button");
+    toyBtn.type = "button";
+    toyBtn.id = "noriToyBtn";
+    toyBtn.className = "nori-toy-btn";
+    toyBtn.setAttribute("aria-label", "Tung đồ chơi cho Nori");
+    const ico = document.createElement("span");
+    ico.className = "toy-ico";
+    ico.id = "noriToyIcon";
+    ico.textContent = getCurrentToyInfo().icon;
+    toyBtn.appendChild(ico);
+    if (treatBtn && treatBtn.parentNode === stage) {
+      stage.insertBefore(toyBtn, treatBtn);
+    } else {
+      stage.appendChild(toyBtn);
+    }
+    toyBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      if (Number(toyBtn.dataset.suppressClickUntil || 0) > performance.now()) {
+        e.preventDefault();
+        return;
+      }
+      tossNoriToy();
+    });
+  }
+  bindNoriProfileTrigger(toyBtn);
+  return toyBtn;
+}
+
+function syncNoriTreatButtonUI() {
+  const toyBtn = ensureNoriToyButton();
+  const btn = document.getElementById("noriTreatBtn");
+  const ico = document.getElementById("noriTreatIcon");
+  if (btn && ico) {
+    const info = getCurrentTreatInfo();
+    ico.textContent = info.icon;
+    const cnt = Math.max(0, Number(state?.catTreatCount) || 0);
+    btn.title = `Thưởng ${info.name} cho Nori${cnt > 0 ? ` (đã thưởng ${cnt} lần)` : ""} · Giữ để xem hồ sơ`;
+  }
+  if (toyBtn) {
+    const toyIco = document.getElementById("noriToyIcon");
+    const toyInfo = getCurrentToyInfo();
+    if (toyIco) toyIco.textContent = toyInfo.icon;
+    const playCnt = Math.max(0, Number(state?.catPlayCount) || 0);
+    toyBtn.title = `Tung ${toyInfo.name} cho Nori${playCnt > 0 ? ` (đã vồ ${playCnt} lần)` : ""} · Giữ để xem hồ sơ`;
+  }
+}
+
+let _lastBubbleAt = 0;
+function buildContextualMascotLines(slot = "books") {
+  const sf = typeof getUiSurfaceId === "function" ? getUiSurfaceId() : "classic";
+  const series = state?.series || [];
+  let totalVols = 0;
+  let unreadVols = 0;
+  let almostFullTitle = "";
+  series.forEach((s) => {
+    const vs = typeof getAllSeriesVolumes === "function" ? getAllSeriesVolumes(s) : [];
+    totalVols += vs.length;
+    vs.forEach((v) => { if (!v.isRead) unreadVols++; });
+    const tot = Number(s.totalVolumes) || 0;
+    if (!almostFullTitle && tot > 1 && s.status !== "Đã full") {
+      const dist = typeof getDistinctVolumeCount === "function" ? getDistinctVolumeCount(s) : vs.length;
+      if (tot - dist === 1) almostFullTitle = s.title;
+    }
+  });
+
+  if (slot === "hunter") {
+    const pins = state?.pinned || [];
+    const lines = [];
+    if (pins.length > 0) {
+      const p0 = pins[0];
+      lines.push(`Đang canh ${pins.length} kèo thơm — nhớ để mắt tới "${p0.title}" nha!`);
+    } else {
+      lines.push("Bảng săn đang trống trơn, bấm + Kèo săn để mình canh tiếp nhé!");
+    }
+    if (sf === "scifi") lines.push("Radar Holo đã khoá mục tiêu! Không bỏ sót tập tái bản nào đâu~");
+    else if (sf === "wizard") lines.push("Cú mèo đang bay đi dò tin sách mới khắp Hẻm Xéo rồi!");
+    else if (sf === "lotr") lines.push("Quả cầu Palantír đang soi từng kèo hiếm khắp Trung Địa!");
+    else if (sf === "chiikawa") lines.push("Hachiware đang gõ phím canh flash sale cật lực nè~!");
+    else lines.push("Gõ phím săn sale lạch cạch... Quyết không mua hớ giá bìa!");
+    return lines;
+  }
+
+  if (slot === "budget") {
+    const r = typeof budgetCat !== "undefined" ? (budgetCat.ratio || 0) : 0;
+    if (r >= 1.0) {
+      return [
+        "Áaa vượt hạn mức tháng rồi! Mình chuyển qua ăn mì gói giữ tủ nha...",
+        sf === "lotr" ? "Kho báu Erebor cạn đáy rồi người giữ nhẫn ơi!" : "Ví mỏng dính rồi, phanh tay chờ sang tháng mới thôi~",
+      ];
+    }
+    if (r >= 0.5) {
+      return [
+        `Đã tiêu ${Math.round(r * 100)}% hạn mức tháng rồi, lựa kèo thật kỹ nhé!`,
+        "Sắp chạm vạch vàng rồi, mình đang gồng giữ phanh phụ bạn nè!",
+      ];
+    }
+    return [
+      `Mới dùng ${Math.round(r * 100)}% hạn mức tháng — két vẫn rủng rỉnh lắm nha!`,
+      sf === "wizard" ? "Hầm vàng Gringotts vẫn đầy ắp Galleon lấp lánh!" : "Ngân sách tháng này siêu đẹp, thưởng thêm 1 cuốn cũng ổn đó~",
+    ];
+  }
+
+  const lines = [];
+  if (typeof isLateNightHour === "function" && isLateNightHour()) {
+    lines.push("Khuya rồi đó~ Đọc nốt chương này rồi đi ngủ sớm với mình nha 💤");
+  }
+  if (totalVols > 0) {
+    lines.push(`Tủ mình đã gom được ${totalVols} cuốn thuộc ${series.length} bộ rồi đó!`);
+  }
+  if (almostFullTitle) {
+    lines.push(`Bộ "${almostFullTitle}" chỉ còn đúng 1 tập nữa là FULL trọn bộ kìa!`);
+  }
+  if (unreadVols > 0 && unreadVols < totalVols) {
+    lines.push(`Bạn còn ${unreadVols} cuốn trong tủ chưa đánh dấu Đã đọc kìa~`);
+  }
+  if (sf === "scifi") lines.push("Thần lực luôn ở bên tủ sách của bạn! ✦");
+  else if (sf === "wizard") lines.push("Lumos! Chiếu sáng từng gáy sách phép thuật tại Hogwarts~");
+  else if (sf === "lotr") lines.push("Một tủ sách để thống trị tất cả — không thiếu cuốn nào!");
+  else if (sf === "chiikawa") lines.push("Yaha~! Hôm nay mở tủ ngắm bìa truyện cùng tụi mình nhé!");
+  else if (sf === "manga") lines.push("Mùi giấy in & mực truyện tranh mới tinh thích quá đi~!");
+  else lines.push("Giữ nhẹ vào đầu mình để nghe tiếng gừ gừ êm tai nha~");
+  return lines;
+}
+
+function showMascotSpeechBubble(slot = "books", customText = "") {
+  if (state?.catSpeechEnabled === false && !customText) return;
+  const stageMap = {
+    books: document.getElementById("bookGroupStage"),
+    hunter: document.getElementById("hunterCatStage"),
+    budget: document.getElementById("budgetStageTrack"),
+  };
+  const host = stageMap[slot] || stageMap.books;
+  if (!host) return;
+
+  host.querySelectorAll(".mascot-speech-bubble").forEach((b) => b.remove());
+  const pool = customText ? [customText] : buildContextualMascotLines(slot);
+  if (!pool.length) return;
+  const msg = pool[Math.floor(Math.random() * pool.length)];
+
+  const bub = document.createElement("div");
+  bub.className = "mascot-speech-bubble";
+  bub.textContent = msg;
+
+  const hostW = host.clientWidth || 320;
+  let anchorX = hostW * 0.5;
+  if (slot === "books" && typeof nori !== "undefined") anchorX = nori.x || hostW * 0.3;
+  else if (slot === "hunter") anchorX = Math.max(42, Math.min(hostW - 130, hostW * 0.28));
+  else if (slot === "budget") anchorX = hostW * 0.5;
+
+  const clampedLeft = Math.max(110, Math.min(hostW - 110, anchorX));
+  bub.style.left = `${Math.round(clampedLeft)}px`;
+  bub.style.top = slot === "budget" ? "2px" : "-30px";
+  bub.style.transform = "translateX(-50%)";
+  const tailOffsetPct = Math.max(18, Math.min(82, 50 + ((anchorX - clampedLeft) / 200) * 100));
+  bub.style.setProperty("--tail-x", `${tailOffsetPct.toFixed(0)}%`);
+
+  host.appendChild(bub);
+  setTimeout(() => bub.classList.add("is-fading"), 3100);
+  setTimeout(() => { try { bub.remove(); } catch {} }, 3360);
+}
+
+function maybeShowMascotBubble(slot = "books") {
+  if (state?.catSpeechEnabled === false) return;
+  const now = performance.now();
+  if (now - _lastBubbleAt < 2400) return;
+  _lastBubbleAt = now;
+  showMascotSpeechBubble(slot);
+}
+
+function feedNoriTreat() {
+  if (state.catEnabled === false) return;
+  const info = getCurrentTreatInfo();
+  state.catTreatCount = Math.max(0, Number(state.catTreatCount) || 0) + 1;
+  saveState();
+  syncNoriTreatButtonUI();
+
+  const btn = document.getElementById("noriTreatBtn");
+  if (btn) {
+    btn.classList.remove("is-popping");
+    void btn.offsetWidth;
+    btn.classList.add("is-popping");
+    setTimeout(() => btn.classList.remove("is-popping"), 260);
+  }
+
+  if (nori.state === "sleep" || nori.state === "tired") {
+    nori.state = "idle";
+    nori.tiredTimer = 0;
+    nori.stamina = 100;
+  }
+  nori.idleTimer = 0;
+  nori.hopV = -155;
+  nori.squashV = 4.2;
+  triggerNoriExpression("chew", 1.35, false);
+  setTimeout(() => {
+    if (nori.state === "idle") triggerNoriExpression("love", 2.0, false);
+  }, 1150);
+
+  for (let i = 0; i < 4; i++) {
+    spawnNoriParticle(i % 2 === 0 ? "heart" : "star", nori.x + (i - 1.5) * 9, 10, {
+      vx: (i - 1.5) * 9,
+      vy: -16 - Math.random() * 6,
+      life: 0.95,
+      size: 4.5,
+    });
+  }
+  if (typeof SFX.treat === "function") {
+    SFX.treat(isLotrSurface() ? getLotrCharForSlot("main") : "chiikawa");
+  }
+  showMascotSpeechBubble("books", `Măm măm ${info.icon} ${info.name} ngon tuyệt! (Đã thưởng ${state.catTreatCount} lần ♥)`);
+  ensureCatLoop();
+}
+
+function tossNoriToy() {
+  if (state.catEnabled === false) return;
+  ensureAudioCtx();
+  const toyInfo = getCurrentToyInfo();
+  const stageW = Math.max(220, nori.w || 340);
+  const startX = Math.max(24, Math.min(stageW - 24, stageW - 36));
+  const vx = -(155 + Math.random() * 85);
+  nori.toy = {
+    active: true,
+    x: startX,
+    y: 11,
+    vx,
+    vy: -(120 + Math.random() * 50),
+    rot: 0,
+    vrot: -9 - Math.random() * 5,
+    icon: toyInfo.icon,
+    color: toyInfo.color,
+    age: 0,
+    bounces: 0,
+    caughtTimer: 0,
+  };
+
+  const toyBtn = document.getElementById("noriToyBtn");
+  if (toyBtn) {
+    toyBtn.classList.remove("is-popping");
+    void toyBtn.offsetWidth;
+    toyBtn.classList.add("is-popping");
+    setTimeout(() => toyBtn.classList.remove("is-popping"), 260);
+  }
+
+  if (nori.state === "sleep" || nori.state === "tired") {
+    nori.state = "idle";
+    nori.tiredTimer = 0;
+    nori.stamina = Math.max(65, nori.stamina);
+  }
+  nori.idleTimer = 0;
+  nori.targetX = Math.max(20, Math.min(stageW - 20, startX));
+  nori.state = "run";
+  nori.dir = nori.targetX >= nori.x ? 1 : -1;
+  nori.expr = "gasp";
+  nori.exprTimer = 0.55;
+  nori.squashV = 3.4;
+  ensureCatLoop();
+}
+
+function triggerNoriBellyRub() {
+  if (state.catEnabled === false) return;
+  ensureAudioCtx();
+  if (nori.state === "sleep" || nori.state === "tired") {
+    nori.state = "idle";
+    nori.tiredTimer = 0;
+    nori.stamina = 100;
+  }
+  nori.idleTimer = 0;
+  nori.squashV = 4.0;
+  triggerNoriExpression("bellyup", 3.6, false);
+  for (let i = 0; i < 4; i++) {
+    spawnNoriParticle(i % 2 === 0 ? "heart" : "star", nori.x + (i - 1.5) * 9, 10, {
+      vx: (i - 1.5) * 9,
+      vy: -16 - Math.random() * 5,
+      life: 0.95,
+      size: 4.5,
+    });
+  }
+  SFX.catPurr(0.45, "chiikawa");
+  showMascotSpeechBubble("books", "Prrr~ Gãi đúng chỗ ngứa rồi, thích quá đi ♥");
+  ensureCatLoop();
+}
+
+function getNoriFriendshipInfo() {
+  const treatCount = Math.max(0, Number(state?.catTreatCount) || 0);
+  const playCount = Math.max(0, Number(state?.catPlayCount) || 0);
+  const series = state?.series || [];
+  let totalVolumes = 0;
+  for (let i = 0; i < series.length; i++) {
+    const vs = typeof getAllSeriesVolumes === "function" ? getAllSeriesVolumes(series[i]) : [];
+    totalVolumes += vs.length;
+  }
+  const xp = treatCount * 2 + playCount * 2 + totalVolumes;
+  const tiers = [
+    { min: 0, max: 25, title: "Tân Binh Giữ Kệ", badge: "🌱" },
+    { min: 25, max: 80, title: "Quản Thủ Chăm Chỉ", badge: "📘" },
+    { min: 80, max: 200, title: "Đại Vương Gáy Vàng", badge: "👑" },
+    { min: 200, max: null, title: "Thần Hộ Mệnh Tủ Sách", badge: "✦" },
+  ];
+  let tier = tiers[0];
+  for (let i = 0; i < tiers.length; i++) {
+    if (xp >= tiers[i].min) tier = tiers[i];
+  }
+  const pct = tier.max === null
+    ? 100
+    : Math.max(4, Math.min(100, Math.round(((xp - tier.min) / (tier.max - tier.min)) * 100)));
+  const remain = tier.max === null ? 0 : Math.max(0, tier.max - xp);
+  return { treatCount, playCount, totalVolumes, xp, tier, pct, remain };
+}
+
+function openNoriProfileModal() {
+  if (typeof openModal !== "function") return;
+  const info = getNoriFriendshipInfo();
+  const treatInfo = getCurrentTreatInfo();
+  const toyInfo = getCurrentToyInfo();
+  const nextNote = info.tier.max === null
+    ? "Đã đạt danh hiệu tối đa ✦"
+    : `Còn ${info.remain} XP nữa lên cấp tiếp theo`;
+
+  const html = `
+    <div class="nori-profile-card">
+      <div class="nori-profile-hero">
+        <div class="nori-profile-avatar">${info.tier.badge}</div>
+        <div style="min-width:0; flex:1;">
+          <div class="nori-profile-rank">${esc(info.tier.title)}</div>
+          <div class="nori-profile-xp-meta mono">${info.xp} XP · ${esc(nextNote)}</div>
+        </div>
+      </div>
+      <div class="nori-profile-xp-track" aria-label="Tiến độ thân thiết của Nori">
+        <div class="nori-profile-xp-fill" style="width:${info.pct}%"></div>
+      </div>
+      <div class="nori-profile-stats">
+        <div class="nori-profile-stat">
+          <div class="nori-profile-stat-val mono">${treatInfo.icon} ${info.treatCount}</div>
+          <div class="nori-profile-stat-lbl">Lần ăn bánh</div>
+        </div>
+        <div class="nori-profile-stat">
+          <div class="nori-profile-stat-val mono">${toyInfo.icon} ${info.playCount}</div>
+          <div class="nori-profile-stat-lbl">Lần vồ đồ chơi</div>
+        </div>
+        <div class="nori-profile-stat">
+          <div class="nori-profile-stat-val mono">📚 ${info.totalVolumes}</div>
+          <div class="nori-profile-stat-lbl">Tập canh giữ</div>
+        </div>
+      </div>
+      <div class="nori-profile-actions">
+        <button type="button" class="btn btn-primary btn-sm" id="noriProfTreatBtn">${treatInfo.icon} Thưởng bánh</button>
+        <button type="button" class="btn btn-sm" id="noriProfToyBtn">${toyInfo.icon} Tung đồ chơi</button>
+        <button type="button" class="btn btn-sm" id="noriProfBellyBtn">🐾 Gãi bụng Nori</button>
+      </div>
+    </div>
+  `;
+
+  openModal("🐾 Hồ Sơ Quản Thủ Nori", html, (body) => {
+    body.querySelector("#noriProfTreatBtn")?.addEventListener("click", () => {
+      if (typeof closeModal === "function") closeModal();
+      setTimeout(() => feedNoriTreat(), 180);
+    });
+    body.querySelector("#noriProfToyBtn")?.addEventListener("click", () => {
+      if (typeof closeModal === "function") closeModal();
+      setTimeout(() => tossNoriToy(), 180);
+    });
+    body.querySelector("#noriProfBellyBtn")?.addEventListener("click", () => {
+      if (typeof closeModal === "function") closeModal();
+      setTimeout(() => triggerNoriBellyRub(), 180);
+    });
+  });
+}
+
+const _noriTreatBtnEl = document.getElementById("noriTreatBtn");
+if (_noriTreatBtnEl) {
+  _noriTreatBtnEl.addEventListener("click", (e) => {
+    e.stopPropagation();
+    if (Number(_noriTreatBtnEl.dataset.suppressClickUntil || 0) > performance.now()) {
+      e.preventDefault();
+      return;
+    }
+    feedNoriTreat();
+  });
+  bindNoriProfileTrigger(_noriTreatBtnEl);
+}
+ensureNoriToyButton();
+setTimeout(syncNoriTreatButtonUI, 60);

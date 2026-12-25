@@ -128,7 +128,7 @@ function getSeriesSearchHaystack(s) {
   }
   const hit = _booksSearchCacheMap.get(s.id);
   if (hit !== undefined) return hit;
-  const parts = [s.title, s.author || "", s.publisher, s.distributor || "", s.category, s.aliases || "", s.note || ""];
+  const parts = [s.title, s.author || "", s.publisher, s.distributor || "", s.category, s.aliases || "", s.note || "", ...(Array.isArray(s.tags) ? s.tags : [])];
   (s.sections || []).forEach((sec) => {
     parts.push(sec.name || "", sec.note || "");
     (sec.volumes || []).forEach((v) => {
@@ -149,14 +149,41 @@ function formatCoverBadgeText(s, vols) {
   if (totV === 1 && distV === 1) return "1 tập";
   return totV > 0 ? `${distV}/${totV}` : `${vols.length} tập`;
 }
+function getSeriesReadStats(s) {
+  const vols = getAllSeriesVolumes(s);
+  let read = 0;
+  for (let i = 0; i < vols.length; i++) {
+    if (vols[i].isRead) read++;
+  }
+  const total = vols.length;
+  const pct = total > 0 ? Math.round((read / total) * 100) : 0;
+  return { read, total, pct };
+}
+function seriesHasInternalMissing(s) {
+  const secs = (s?.sections || []).filter((sec) => !isSpecialSection(sec));
+  return secs.some((sec) => findMissingVolumes(sec.volumes || []).length > 0);
+}
 function getFilteredSortedBooksList() {
   const q = normVN(filters.bookSearch);
+  const bq = filters.bookReadFilter || "all";
   let list = state.series.filter((s) => {
     if (filters.bookGroup !== "all" && normVN(s.category) !== normVN(filters.bookGroup)) return false;
     if (filters.bookPub !== "Tất cả") {
       const pubHit = matchPublisherFilter(s.publisher, filters.bookPub);
       const distHit = filters.bookPub !== "Khác" && Boolean(s.distributor) && matchPublisherFilter(s.distributor, filters.bookPub);
       if (!pubHit && !distHit) return false;
+    }
+    if (bq !== "all") {
+      if (bq === "fav" && !s.favorite && !(Number(s.rating) >= 4)) return false;
+      if (bq === "ongoing" && ((s.status || "Đang theo") !== "Đang theo" || isSeriesFull(s))) return false;
+      if (bq === "full" && !isSeriesFull(s)) return false;
+      if (bq === "missing" && !seriesHasInternalMissing(s)) return false;
+      if (bq === "unread" || bq === "reading" || bq === "read") {
+        const rs = getSeriesReadStats(s);
+        if (bq === "unread" && (rs.total === 0 || rs.read > 0)) return false;
+        if (bq === "reading" && (rs.total === 0 || rs.read === 0 || rs.read >= rs.total)) return false;
+        if (bq === "read" && (rs.total === 0 || rs.read < rs.total)) return false;
+      }
     }
     if (q) {
       if (!getSeriesSearchHaystack(s).includes(q)) return false;
@@ -174,6 +201,23 @@ function getFilteredSortedBooksList() {
       list.map((x) => [x.id, getAllSeriesVolumes(x).reduce((acc, v) => acc + (Number(v.paidPrice) || 0), 0)])
     );
     list = [...list].sort((a, b) => (spentMap.get(b.id) || 0) - (spentMap.get(a.id) || 0));
+  } else if (filters.bookSort === "latestBuy") {
+    const dateMap = new Map(
+      list.map((x) => {
+        let best = x.createdAt || "";
+        getAllSeriesVolumes(x).forEach((v) => {
+          if (!v.isLegacy && v.date && v.date > best) best = v.date;
+        });
+        return [x.id, best];
+      })
+    );
+    list = [...list].sort((a, b) => String(dateMap.get(b.id) || "").localeCompare(String(dateMap.get(a.id) || "")));
+  } else if (filters.bookSort === "rating") {
+    list = [...list].sort((a, b) => {
+      const ra = (Number(a.rating) || 0) + (a.favorite ? 0.5 : 0);
+      const rb = (Number(b.rating) || 0) + (b.favorite ? 0.5 : 0);
+      return rb - ra || VI_COLLATOR.compare(a.title || "", b.title || "");
+    });
   }
   return list;
 }
@@ -267,6 +311,7 @@ function refreshBooksLight(seriesId = null) {
   renderBooks({ skipAnim: true, preserveScroll: true });
 }
 function renderBooks(opts = {}) {
+  if (typeof syncBookSearchClearBtn === "function") syncBookSearchClearBtn();
   const container = document.getElementById("booksContainer");
   const savedScrollY = opts && opts.preserveScroll ? window.scrollY : null;
   const skipAnim = Boolean(opts && opts.skipAnim);
@@ -330,12 +375,21 @@ function renderBooks(opts = {}) {
                <div class="typo-title">${esc(s.title)}</div>
                <div class="typo-cat mono">${esc(s.category)}</div>
              </div>`;
+        const rs = getSeriesReadStats(s);
+        const favBadgeHtml = s.favorite || Number(s.rating) > 0
+          ? `<span class="cover-fav-pill mono">${s.favorite ? "♥" : ""}${Number(s.rating) > 0 ? `${s.favorite ? " " : ""}${s.rating}★` : ""}</span>`
+          : "";
+        const readBarHtml = rs.read > 0
+          ? `<span class="cover-read-bar" title="Đã đọc ${rs.read}/${rs.total} tập"><i style="width:${rs.pct}%"></i></span>`
+          : "";
         return `
           <article class="book-card ${!skipAnim && idx < 18 ? "fx-card-in" : ""}" ${!skipAnim && idx < 18 ? `style="--stagger:${idx}"` : ""} data-id="${esc(s.id)}">
             <div class="book-cover">
               ${coverHtml}
+              ${favBadgeHtml}
               ${isFull ? `<span class="hanko-full">FULL</span>` : ""}
               <span class="cover-badge mono">${badgeTxt}</span>
+              ${readBarHtml}
             </div>
             <div class="book-info">
               <div class="book-name">${esc(s.title)}</div>
@@ -456,7 +510,7 @@ function renderBooks(opts = {}) {
                               </span>
                             </button>`;
                         })
-                        .join("")}
+                        .join("")}${rowItems.length < perShelf ? renderShelfDecorPropHtml(rIdx) : ""}
                       </div>
                     </div>
                     <div class="shelf-plank"></div>
@@ -827,6 +881,19 @@ function renderBooks(opts = {}) {
       performance.now() - lastModalCloseAt < 520 ||
       performance.now() - lastModalStepAt < 380
     ) {
+      return;
+    }
+    const propBtn = e.target && e.target.closest ? e.target.closest(".shelf-decor-prop") : null;
+    if (propBtn && container.contains(propBtn)) {
+      e.stopPropagation();
+      if (typeof SFX.lamp === "function") SFX.lamp();
+      else SFX.pop();
+      propBtn.classList.remove("is-poked");
+      void propBtn.offsetWidth;
+      propBtn.classList.add("is-poked");
+      setTimeout(() => propBtn.classList.remove("is-poked"), 440);
+      if (typeof spawnCelebrationFromEl === "function") spawnCelebrationFromEl(propBtn, 7);
+      showToast(propBtn.dataset.propToast || "✨ Góc kệ sách thật ấm áp!");
       return;
     }
     const shelfBtn = e.target && e.target.closest ? e.target.closest("[data-shelf-id]") : null;
@@ -1853,7 +1920,27 @@ async function openSeriesDetail(seriesId) {
                 : ""
             }
             <span class="tag">${esc(s.category)}</span>
-            <span class="tag">${esc(s.status || "Đang theo")}</span>
+            <button type="button" class="tag ${s.status === "Đã full" ? "tag-forest" : s.status === "Tạm ngưng" ? "tag-amber" : ""} tag-status-cycle" id="cycleSeriesStatusBtn" title="Chạm để đổi trạng thái: Đang theo → Đã full → Tạm ngưng">${esc(s.status || "Đang theo")} ↻</button>
+          </div>
+          <div class="series-tag-row" id="seriesTagRow">
+            ${(Array.isArray(s.tags) ? s.tags : [])
+              .map(
+                (tg, tIdx) => `
+                  <span class="series-tag-chip">
+                    <button type="button" class="series-tag-lbl" data-filter-tag="${esc(tg)}" title="Lọc tủ sách theo nhãn ${esc(tg)}">${esc(tg)}</button>
+                    <button type="button" class="series-tag-x" data-del-tag="${tIdx}" title="Xoá nhãn ${esc(tg)}" aria-label="Xoá nhãn">×</button>
+                  </span>`
+              )
+              .join("")}
+            <button type="button" class="series-tag-add-btn" id="addSeriesTagBtn">+ Nhãn</button>
+          </div>
+          <div class="series-rating-row">
+            <button type="button" class="fav-heart-btn ${s.favorite ? "on" : ""}" id="toggleSeriesFavBtn" title="Đánh dấu bộ yêu thích">
+              <span>${s.favorite ? "♥ Đã thích" : "♡ Yêu thích"}</span>
+            </button>
+            <div class="star-rate-group" id="seriesStarGroup" title="Chấm sao bộ này">
+              ${[1, 2, 3, 4, 5].map((st) => `<button type="button" class="star-rate-btn ${(Number(s.rating) || 0) >= st ? "on" : ""}" data-srate="${st}">★</button>`).join("")}
+            </div>
           </div>
           <div class="mono small-muted" style="margin-top:8px;">
             ${sections.length} mục · ${allVols.length} tập${Number(s.totalVolumes) > 1 ? ` (${getDistinctVolumeCount(s)}/${Math.round(Number(s.totalVolumes))} bộ)` : ""} · Thực chi ${fmtMoney(totalPaid)}<br/>
@@ -1861,6 +1948,17 @@ async function openSeriesDetail(seriesId) {
           </div>
         </div>
       </div>
+      ${allVols.length ? (() => {
+        const rs = getSeriesReadStats(s);
+        return `
+          <div class="series-read-box">
+            <div class="series-read-head">
+              <span>Tiến độ đọc: <strong class="mono">${rs.read}/${rs.total} tập</strong> <span class="small-muted mono">(${rs.pct}%)</span></span>
+              <button type="button" class="btn btn-sm" id="toggleAllSeriesReadBtn" style="height:24px; padding:0 8px; font-size:11px;">${rs.read >= rs.total ? "↺ Bỏ đánh dấu đọc" : "✓ Đọc xong cả bộ"}</button>
+            </div>
+            <div class="series-read-track"><div class="series-read-fill" style="width:${rs.pct}%"></div></div>
+          </div>`;
+      })() : ""}
       ${s.note ? `<div class="small-muted concave-subbox" style="margin-top:8px; padding:7px 9px;">${esc(s.note)}</div>` : ""}
       ${giftCrossLinkHtml}
     </div>
@@ -1961,6 +2059,56 @@ async function openSeriesDetail(seriesId) {
     body.querySelector("#addSectionBtn").addEventListener("click", () => openSectionForm(seriesId));
     const emptyBtn = body.querySelector("#emptyCreateSecBtn");
     if (emptyBtn) emptyBtn.addEventListener("click", () => openSectionForm(seriesId));
+
+    body.querySelector("#toggleSeriesFavBtn")?.addEventListener("click", (e) => {
+      s.favorite = !s.favorite;
+      saveState();
+      renderBooks({ skipAnim: true, preserveScroll: true });
+      const btn = e.currentTarget;
+      btn.classList.toggle("on", s.favorite);
+      btn.innerHTML = `<span>${s.favorite ? "♥ Đã thích" : "♡ Yêu thích"}</span>`;
+      if (s.favorite) {
+        SFX.pop();
+        spawnCelebrationFromEl(btn, 10);
+      } else {
+        SFX.filter();
+      }
+    });
+
+    body.querySelector("#seriesStarGroup")?.addEventListener("click", (e) => {
+      const sb = e.target && e.target.closest ? e.target.closest("button[data-srate]") : null;
+      if (!sb) return;
+      const val = Number(sb.dataset.srate) || 0;
+      s.rating = Number(s.rating) === val ? 0 : val;
+      saveState();
+      renderBooks({ skipAnim: true, preserveScroll: true });
+      body.querySelectorAll("#seriesStarGroup .star-rate-btn").forEach((b) =>
+        b.classList.toggle("on", (Number(b.dataset.srate) || 0) <= (s.rating || 0))
+      );
+      SFX.filter();
+      showToast(s.rating ? `Đã chấm ${s.rating}★ cho "${s.title}"` : "Đã bỏ chấm sao.");
+    });
+
+    body.querySelector("#toggleAllSeriesReadBtn")?.addEventListener("click", (e) => {
+      const rsNow = getSeriesReadStats(s);
+      const nextRead = rsNow.read < rsNow.total;
+      pushUndo(`${nextRead ? "đánh dấu đã đọc" : "bỏ đã đọc"} bộ "${s.title}"`);
+      const dNow = todayISO();
+      allVols.forEach((v) => {
+        v.isRead = nextRead;
+        v.readDate = nextRead ? (v.readDate || dNow) : "";
+      });
+      saveState();
+      renderBooks({ skipAnim: true, preserveScroll: true });
+      if (nextRead) {
+        if (typeof SFX.milestone === "function") SFX.milestone();
+        else SFX.success();
+        spawnCelebrationFromEl(e.currentTarget, 16);
+      } else {
+        SFX.undo();
+      }
+      openSeriesDetail(seriesId);
+    });
     const spineCapBtn = body.querySelector("#toggleSpineCapBtn");
     if (spineCapBtn && s.distributor) {
       spineCapBtn.addEventListener("click", () => {
@@ -1974,6 +2122,78 @@ async function openSeriesDetail(seriesId) {
         showToast(`Gáy sách trên kệ sẽ hiển thị ${isDist ? "NPH" : "NXB"}: ${abbr}`);
       });
     }
+    body.querySelector("#cycleSeriesStatusBtn")?.addEventListener("click", () => {
+      const order = ["Đang theo", "Đã full", "Tạm ngưng"];
+      const cur = s.status || "Đang theo";
+      const next = order[(order.indexOf(cur) + 1) % order.length];
+      pushUndo(`đổi trạng thái "${s.title}" sang ${next}`);
+      s.status = next;
+      saveState();
+      renderBooks({ skipAnim: true, preserveScroll: true });
+      renderNews();
+      SFX.filter();
+      showToast(`Trạng thái "${s.title}": ${next}`, { undoable: true });
+      openSeriesDetail(seriesId);
+    });
+
+    body.querySelector("#addSeriesTagBtn")?.addEventListener("click", async () => {
+      const ans = await appPrompt("Nhập nhãn tuỳ chỉnh (VD: #Romcom, #TủCưng, #ĐọcLại):", "", {
+        title: `Gắn nhãn cho "${s.title}"`,
+      });
+      if (ans === null) return;
+      let clean = String(ans || "").trim().replace(/\s+/g, "");
+      if (!clean || clean === "#") return;
+      if (!clean.startsWith("#")) clean = "#" + clean;
+      s.tags = Array.isArray(s.tags) ? s.tags : [];
+      if (s.tags.some((t) => normVN(t) === normVN(clean))) {
+        showToast(`Nhãn ${clean} đã có rồi nhé.`);
+        return;
+      }
+      pushUndo(`gắn nhãn ${clean} cho "${s.title}"`);
+      s.tags.push(clean);
+      _booksSearchCacheMap.delete(s.id);
+      saveState();
+      SFX.pop();
+      showToast(`Đã gắn nhãn ${clean}.`, { undoable: true });
+      openSeriesDetail(seriesId);
+    });
+
+    body.querySelectorAll("[data-filter-tag]").forEach((btn) => {
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const tg = btn.dataset.filterTag || "";
+        if (!tg) return;
+        const searchIn = document.getElementById("bookSearch");
+        if (searchIn) searchIn.value = tg;
+        filters.bookSearch = tg;
+        if (typeof syncBookSearchClearBtn === "function") syncBookSearchClearBtn();
+        closeModal({ silent: true });
+        const booksTabBtn = document.querySelector('.tab-btn[data-tab="books"]');
+        if (booksTabBtn && !booksTabBtn.classList.contains("active")) {
+          booksTabBtn.click();
+        }
+        renderBooks();
+        SFX.filter();
+        showToast(`Đang lọc theo nhãn ${tg}`);
+      });
+    });
+
+    body.querySelectorAll("[data-del-tag]").forEach((btn) => {
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const idx = Number(btn.dataset.delTag);
+        if (!Array.isArray(s.tags) || idx < 0 || idx >= s.tags.length) return;
+        const removed = s.tags[idx];
+        pushUndo(`xoá nhãn ${removed} khỏi "${s.title}"`);
+        s.tags.splice(idx, 1);
+        _booksSearchCacheMap.delete(s.id);
+        saveState();
+        SFX.del();
+        showToast(`Đã xoá nhãn ${removed}.`, { undoable: true });
+        openSeriesDetail(seriesId);
+      });
+    });
+
     body.querySelector("#editSeriesBtn").addEventListener("click", () => {
       closeSeriesMenu();
       openSeriesForm(seriesId);
@@ -2282,7 +2502,7 @@ async function openSectionDetail(seriesId, sectionId) {
         const specialLbl = getSpecialBadgeLabel(sec, v);
         const cellCls = specialLbl === "BOXSET" ? "is-boxset-cell" : specialLbl === "LIMITED" ? "is-limited-cell" : "";
         return `
-          <button type="button" class="vol-compact-cell ${cellCls}" data-vol-id="${esc(v.id)}" title="${esc(volLbl)}">
+          <button type="button" class="vol-compact-cell ${cellCls} ${v.isRead ? "is-vol-read" : ""}" data-vol-id="${esc(v.id)}" title="${esc(volLbl)}${v.isRead ? " (Đã đọc)" : ""}">
             <span class="vol-compact-num">${esc(volLbl)}</span>
             <span class="vol-compact-price mono">${kPrice}</span>
           </button>`;
@@ -2307,6 +2527,7 @@ async function openSectionDetail(seriesId, sectionId) {
             <div class="vol-card-media ${specialLbl === "LIMITED" ? "is-holo" : ""}"${lazyAttr}>
               ${mediaHtml}
               ${specialLbl ? `<span class="holo-pill ${pillCls} mono">${specialLbl}</span>` : ""}
+              ${v.isRead ? `<span class="vol-read-tick" title="Đã đọc">✓</span>` : ""}
             </div>
             <div class="vol-card-body">
               <div class="vol-card-label">${esc(v.title || `Tập ${v.number}`)}</div>
@@ -2385,8 +2606,20 @@ async function openSectionDetail(seriesId, sectionId) {
       </div>
       <div style="display:flex; gap:5px; flex-wrap:wrap;">
         ${typeof undoStack !== "undefined" && undoStack.length ? `<button type="button" class="btn btn-sm" id="secUndoBtn" style="border-color:var(--accent); color:var(--accent); background:var(--accent-soft);" title="Hoàn tác: ${esc(undoStack[undoStack.length - 1].label)}">↺ Hoàn tác</button>` : ""}
+        ${vols.length ? `<button type="button" class="btn btn-sm" id="toggleBatchVolModeBtn">☑ Chọn</button>` : ""}
         <button type="button" class="btn btn-sm" id="addBulkVolBtn">+ Nhiều tập</button>
         <button type="button" class="btn btn-sm btn-primary" id="addOneVolBtn">+ 1 tập</button>
+      </div>
+    </div>
+
+    <div class="vol-batch-bar" id="volBatchActionBar" style="display:none;">
+      <span class="mono" style="font-size:11.5px; font-weight:700;" id="volBatchCountLbl">Đã chọn 0</span>
+      <div style="display:flex; gap:5px; flex-wrap:wrap;">
+        <button type="button" class="btn btn-sm" id="volBatchAllBtn" style="height:26px; padding:0 7px; font-size:11px;">Tất cả</button>
+        <button type="button" class="btn btn-sm" id="volBatchReadBtn" style="height:26px; padding:0 7px; font-size:11px;">✓ Đã đọc</button>
+        <button type="button" class="btn btn-sm" id="volBatchUnreadBtn" style="height:26px; padding:0 7px; font-size:11px;">Bỏ đọc</button>
+        ${(s.sections || []).length > 1 ? `<button type="button" class="btn btn-sm" id="volBatchMoveBtn" style="height:26px; padding:0 7px; font-size:11px;">⇄ Chuyển mục</button>` : ""}
+        <button type="button" class="btn btn-sm btn-danger" id="volBatchDelBtn" style="height:26px; padding:0 7px; font-size:11px;">Xoá</button>
       </div>
     </div>
 
@@ -2488,10 +2721,110 @@ async function openSectionDetail(seriesId, sectionId) {
     });
     body.querySelector("#addOneVolBtn").addEventListener("click", () => openVolumeForm(seriesId, sectionId));
     body.querySelector("#addBulkVolBtn").addEventListener("click", () => openBulkVolumeForm(seriesId, sectionId));
+
+    let batchSelectMode = false;
+    const selectedVolIds = new Set();
+    const batchBtn = body.querySelector("#toggleBatchVolModeBtn");
+    const batchBar = body.querySelector("#volBatchActionBar");
+    const batchCntLbl = body.querySelector("#volBatchCountLbl");
+    const syncBatchSelectionUI = () => {
+      if (batchBar) batchBar.style.display = batchSelectMode ? "flex" : "none";
+      if (batchBtn) {
+        batchBtn.classList.toggle("btn-primary", batchSelectMode);
+        batchBtn.textContent = batchSelectMode ? "✕ Xong" : "☑ Chọn";
+      }
+      if (batchCntLbl) batchCntLbl.textContent = `Đã chọn ${selectedVolIds.size}/${vols.length}`;
+      body.querySelectorAll("[data-vol-id]").forEach((el) => {
+        el.classList.toggle("is-batch-sel", batchSelectMode && selectedVolIds.has(el.dataset.volId));
+      });
+    };
+    if (batchBtn) {
+      batchBtn.addEventListener("click", () => {
+        batchSelectMode = !batchSelectMode;
+        if (!batchSelectMode) selectedVolIds.clear();
+        SFX.filter();
+        syncBatchSelectionUI();
+      });
+    }
+    body.querySelector("#volBatchAllBtn")?.addEventListener("click", () => {
+      if (selectedVolIds.size === vols.length) selectedVolIds.clear();
+      else vols.forEach((v) => selectedVolIds.add(v.id));
+      SFX.filter();
+      syncBatchSelectionUI();
+    });
+    const applyBatchRead = (markRead) => {
+      if (!selectedVolIds.size) { showToast("Hãy chạm chọn ít nhất 1 tập trước nhé."); return; }
+      pushUndo(`${markRead ? "đánh dấu đã đọc" : "bỏ đã đọc"} ${selectedVolIds.size} tập`);
+      const dNow = todayISO();
+      (sec.volumes || []).forEach((v) => {
+        if (selectedVolIds.has(v.id)) {
+          v.isRead = markRead;
+          v.readDate = markRead ? (v.readDate || dNow) : "";
+        }
+      });
+      saveState();
+      renderBooks({ skipAnim: true, preserveScroll: true });
+      if (markRead) SFX.success(); else SFX.undo();
+      showToast(`Đã ${markRead ? "đánh dấu đã đọc" : "bỏ đánh dấu"} ${selectedVolIds.size} tập.`, { undoable: true });
+      openSectionDetail(seriesId, sectionId);
+    };
+    body.querySelector("#volBatchReadBtn")?.addEventListener("click", () => applyBatchRead(true));
+    body.querySelector("#volBatchUnreadBtn")?.addEventListener("click", () => applyBatchRead(false));
+    body.querySelector("#volBatchMoveBtn")?.addEventListener("click", async () => {
+      if (!selectedVolIds.size) { showToast("Hãy chọn tập cần chuyển mục."); return; }
+      const otherSecs = (s.sections || []).filter((x) => x.id !== sectionId);
+      if (!otherSecs.length) return;
+      const targetDefault = otherSecs[0].name;
+      const namesHint = otherSecs.map((x, idx) => `${idx + 1}. ${x.name}`).join(" | ");
+      const ans = await appPrompt(`Nhập tên hoặc số thứ tự mục đích (${namesHint}):`, targetDefault, { title: `Chuyển ${selectedVolIds.size} tập sang mục khác` });
+      if (ans === null) return;
+      const trimmed = ans.trim();
+      const idxNum = Number(trimmed);
+      const destSec = (Number.isInteger(idxNum) && idxNum >= 1 && idxNum <= otherSecs.length)
+        ? otherSecs[idxNum - 1]
+        : otherSecs.find((x) => normVN(x.name) === normVN(trimmed));
+      if (!destSec) {
+        SFX.error();
+        showToast("Không tìm thấy mục đích khớp tên/số đã nhập.");
+        return;
+      }
+      pushUndo(`chuyển ${selectedVolIds.size} tập sang "${destSec.name}"`);
+      const moving = (sec.volumes || []).filter((v) => selectedVolIds.has(v.id));
+      sec.volumes = (sec.volumes || []).filter((v) => !selectedVolIds.has(v.id));
+      destSec.volumes = [...(destSec.volumes || []), ...moving];
+      saveState();
+      refreshBooksLight(seriesId);
+      SFX.success();
+      showToast(`Đã chuyển ${moving.length} tập sang "${destSec.name}"!`, { undoable: true });
+      openSectionDetail(seriesId, destSec.id);
+    });
+    body.querySelector("#volBatchDelBtn")?.addEventListener("click", async () => {
+      if (!selectedVolIds.size) { showToast("Hãy chọn tập cần xoá."); return; }
+      if (!(await appConfirm(`Xoá ${selectedVolIds.size} tập đã chọn khỏi "${sec.name}"?`, { danger: true }))) return;
+      pushUndo(`xoá ${selectedVolIds.size} tập (${s.title})`);
+      const cnt = selectedVolIds.size;
+      sec.volumes = (sec.volumes || []).filter((v) => !selectedVolIds.has(v.id));
+      saveState();
+      refreshBooksLight(seriesId);
+      renderNews();
+      renderSpending();
+      SFX.del();
+      showToast(`Đã xoá ${cnt} tập.`, { undoable: true });
+      openSectionDetail(seriesId, sectionId);
+    });
+
     body.querySelectorAll("[data-vol-id]").forEach((btn) => {
       btn.addEventListener("click", (e) => {
         e.preventDefault();
         e.stopPropagation();
+        if (batchSelectMode) {
+          const vid = btn.dataset.volId;
+          if (selectedVolIds.has(vid)) selectedVolIds.delete(vid);
+          else selectedVolIds.add(vid);
+          SFX.filter();
+          syncBatchSelectionUI();
+          return;
+        }
         SFX.openBook();
         if (typeof openVolumeBookFlip === "function") openVolumeBookFlip(seriesId, sectionId, btn.dataset.volId);
         else openVolumeForm(seriesId, sectionId, btn.dataset.volId);
@@ -2580,3 +2913,405 @@ async function openSectionDetail(seriesId, sectionId) {
     if (typeof cleanupSecMenu === "function") cleanupSecMenu();
   });
 }
+
+// ============================
+// ĐỒ TRANG TRÍ KỆ GỖ THEO PHONG CÁCH + XOÁ TÌM KIẾM + GỢI Ý "ĐỌC GÌ?"
+// ============================
+function getShelfDecorPropSpec(surfaceId, rowIdx = 0) {
+  const sid = surfaceId || "classic";
+  const specs = {
+    classic: {
+      label: "Chậu sen đá & đèn bàn mini",
+      toast: "🌿 Đèn bàn & chậu sen đá giữ góc đọc sách luôn ấm cúng!",
+      svg: `<svg viewBox="0 0 54 58" aria-hidden="true">
+        <ellipse cx="27" cy="55" rx="22" ry="2.5" fill="rgba(59,40,24,0.22)"/>
+        <!-- Đèn bàn mini -->
+        <rect x="29" y="49" width="15" height="4" rx="2" fill="#B68445" stroke="#5A3C1B" stroke-width="1.2"/>
+        <path d="M36 49 L36 31 L30 24" fill="none" stroke="#8C6232" stroke-width="2.4" stroke-linecap="round"/>
+        <path d="M22 25 L35 16 L41 25 Z" fill="#F8E2AF" stroke="#7A5226" stroke-width="1.2" stroke-linejoin="round"/>
+        <ellipse cx="30" cy="26" rx="6" ry="2.5" fill="rgba(255,222,120,0.45)"/>
+        <!-- Chậu sen đá -->
+        <path d="M8 43 L22 43 L20 53 L10 53 Z" fill="#C97349" stroke="#6B371E" stroke-width="1.2" stroke-linejoin="round"/>
+        <rect x="7" y="40" width="16" height="3.5" rx="1.2" fill="#DC8459" stroke="#6B371E" stroke-width="1.1"/>
+        <path d="M15 40 C10 34 7 36 10 40 C8 32 13 30 15 38 C17 30 22 32 20 40 C23 36 20 34 15 40 Z" fill="#5FA374" stroke="#2F5D42" stroke-width="1.1"/>
+        <path d="M15 38 C13 31 17 31 15 38 Z" fill="#84C697"/>
+      </svg>`,
+    },
+    glass: {
+      label: "Lăng kính pha lê",
+      toast: "💎 Lăng kính pha lê tán sắc ánh sáng cầu vồng lên kệ!",
+      svg: `<svg viewBox="0 0 52 58" aria-hidden="true">
+        <ellipse cx="26" cy="54" rx="17" ry="2.5" fill="rgba(80,120,170,0.22)"/>
+        <polygon points="26,12 41,49 11,49" fill="rgba(186,230,255,0.52)" stroke="#72B4DE" stroke-width="1.4" stroke-linejoin="round"/>
+        <polygon points="26,12 41,49 28,51" fill="rgba(255,255,255,0.38)"/>
+        <polygon points="26,12 11,49 28,51" fill="rgba(128,196,245,0.36)"/>
+        <line x1="26" y1="12" x2="28" y2="51" stroke="rgba(255,255,255,0.8)" stroke-width="1.2"/>
+        <path d="M6 34 L17 30" stroke="#FFD670" stroke-width="1.4" stroke-linecap="round" opacity="0.75"/>
+        <path d="M36 33 L47 28" stroke="#FF8FB1" stroke-width="1.3" stroke-linecap="round" opacity="0.8"/>
+        <path d="M37 36 L48 34" stroke="#85E8B8" stroke-width="1.3" stroke-linecap="round" opacity="0.8"/>
+        <path d="M38 39 L47 40" stroke="#89C4FF" stroke-width="1.3" stroke-linecap="round" opacity="0.8"/>
+      </svg>`,
+    },
+    emboss: {
+      label: "Đồng hồ cát đồng thau",
+      toast: "⏳ Đồng hồ cát đồng thau lật nhịp từng trang sách!",
+      svg: `<svg viewBox="0 0 50 58" aria-hidden="true">
+        <ellipse cx="25" cy="54" rx="16" ry="2.4" fill="rgba(60,40,18,0.24)"/>
+        <rect x="11" y="13" width="28" height="4" rx="1.5" fill="#C49A52" stroke="#684B1D" stroke-width="1.2"/>
+        <rect x="11" y="49" width="28" height="4" rx="1.5" fill="#C49A52" stroke="#684B1D" stroke-width="1.2"/>
+        <line x1="14" y1="17" x2="14" y2="49" stroke="#9C7638" stroke-width="2"/>
+        <line x1="36" y1="17" x2="36" y2="49" stroke="#9C7638" stroke-width="2"/>
+        <path d="M16 17 L34 17 C34 28 27 31 25 33 C23 31 16 28 16 17 Z" fill="rgba(255,250,235,0.7)" stroke="#7E5D28" stroke-width="1.2"/>
+        <path d="M16 49 L34 49 C34 38 27 35 25 33 C23 35 16 38 16 49 Z" fill="rgba(255,250,235,0.7)" stroke="#7E5D28" stroke-width="1.2"/>
+        <path d="M19 25 Q25 27 31 25 C29 29 26 31 25 32 C24 31 21 29 19 25 Z" fill="#E3B868"/>
+        <path d="M18 48 C19 42 23 40 25 39 C27 40 31 42 32 48 Z" fill="#D4A14C"/>
+        <line x1="25" y1="33" x2="25" y2="40" stroke="#E3B868" stroke-width="1.2" stroke-dasharray="1.5 1.5"/>
+      </svg>`,
+    },
+    manga: {
+      label: "Lọ mực G-Pen & Daruma",
+      toast: "🎋 Lọ mực G-Pen & Daruma mang may mắn cày trọn bộ!",
+      svg: `<svg viewBox="0 0 54 58" aria-hidden="true">
+        <ellipse cx="27" cy="54" rx="22" ry="2.4" fill="rgba(20,20,20,0.22)"/>
+        <!-- Lọ mực & bút G-Pen -->
+        <rect x="8" y="38" width="14" height="14" rx="2.5" fill="#2A2B30" stroke="#141416" stroke-width="1.2"/>
+        <rect x="10" y="34" width="10" height="4" rx="1" fill="#52555E" stroke="#141416" stroke-width="1.1"/>
+        <rect x="10" y="42" width="10" height="6" rx="1" fill="#FAF6EC"/>
+        <path d="M16 35 L23 14" stroke="#7E5333" stroke-width="2.6" stroke-linecap="round"/>
+        <polygon points="23,14 26,10 25,16" fill="#D7DCE4" stroke="#222" stroke-width="0.9"/>
+        <!-- Daruma -->
+        <path d="M27 43 C27 30 47 30 47 43 C47 51 42 53 37 53 C32 53 27 51 27 43 Z" fill="#D9362B" stroke="#6B140E" stroke-width="1.3"/>
+        <ellipse cx="37" cy="39" rx="6.5" ry="5" fill="#FCECD2" stroke="#6B140E" stroke-width="1"/>
+        <circle cx="34.5" cy="38.5" r="1.4" fill="#181614"/>
+        <circle cx="39.5" cy="38.5" r="1.4" fill="none" stroke="#181614" stroke-width="1.1"/>
+        <path d="M33 47 Q37 49 41 47" fill="none" stroke="#F4C752" stroke-width="1.4" stroke-linecap="round"/>
+      </svg>`,
+    },
+    scifi: {
+      label: "Khối Holocron phát sáng",
+      toast: "💠 Khối Holocron đang phát tín hiệu lưu trữ từ Jedi Temple!",
+      svg: `<svg viewBox="0 0 52 58" aria-hidden="true">
+        <ellipse cx="26" cy="54" rx="16" ry="2.4" fill="rgba(56,189,248,0.28)"/>
+        <polygon points="26,16 42,25 42,43 26,52 10,43 10,25" fill="#102942" stroke="#5ED4FF" stroke-width="1.5" stroke-linejoin="round"/>
+        <polygon points="26,16 42,25 26,34 10,25" fill="rgba(94,212,255,0.24)" stroke="#8AE3FF" stroke-width="1.1"/>
+        <line x1="26" y1="34" x2="26" y2="52" stroke="#5ED4FF" stroke-width="1.3"/>
+        <circle cx="26" cy="34" r="5" fill="#9AF0FF" opacity="0.88"/>
+        <circle cx="26" cy="34" r="9" fill="none" stroke="#F5C451" stroke-width="1.1" stroke-dasharray="3 2"/>
+      </svg>`,
+    },
+    wizard: {
+      label: "Vạc & lọ độc dược Hogwarts",
+      toast: "⚗️ Vạc đồng sủi bọt nhẹ cùng lọ Felix Felicis may mắn!",
+      svg: `<svg viewBox="0 0 54 58" aria-hidden="true">
+        <ellipse cx="27" cy="54" rx="22" ry="2.4" fill="rgba(25,20,18,0.26)"/>
+        <!-- Vạc Hogwarts -->
+        <path d="M10 34 C8 47 13 52 21 52 C29 52 34 47 32 34 Z" fill="#2A272D" stroke="#141216" stroke-width="1.3"/>
+        <ellipse cx="21" cy="34" rx="11" ry="3" fill="#433E48" stroke="#141216" stroke-width="1.2"/>
+        <ellipse cx="21" cy="34" rx="8" ry="1.8" fill="#52D681"/>
+        <circle cx="18" cy="28" r="2" fill="#80F2A7" opacity="0.8"/>
+        <circle cx="24" cy="24" r="1.5" fill="#80F2A7" opacity="0.7"/>
+        <!-- Lọ độc dược -->
+        <path d="M36 44 C36 39 46 39 46 44 C46 50 44 53 41 53 C38 53 36 50 36 44 Z" fill="#D97CF2" stroke="#53266B" stroke-width="1.2"/>
+        <rect x="39" y="36" width="4" height="4" fill="#F0D9F8" stroke="#53266B" stroke-width="1"/>
+        <rect x="38.5" y="33.5" width="5" height="2.8" rx="1" fill="#A67449" stroke="#54361C" stroke-width="0.9"/>
+      </svg>`,
+    },
+    lotr: {
+      label: "Đèn sao Phial of Galadriel",
+      toast: "✨ Ánh sáng Eärendil từ Phial of Galadriel soi sáng kệ sách!",
+      svg: `<svg viewBox="0 0 52 58" aria-hidden="true">
+        <ellipse cx="26" cy="54" rx="15" ry="2.4" fill="rgba(164,196,255,0.28)"/>
+        <path d="M16 42 C15 35 21 31 22 25 L30 25 C31 31 37 35 36 42 C36 49 32 52 26 52 C20 52 16 49 16 42 Z" fill="rgba(220,238,255,0.75)" stroke="#7EA4D6" stroke-width="1.4"/>
+        <path d="M22 25 L21 19 L31 19 L30 25 Z" fill="#D5DEEC" stroke="#6B88B4" stroke-width="1.1"/>
+        <circle cx="26" cy="40" r="6" fill="#FFF8D2" opacity="0.92"/>
+        <path d="M26 31 L27.6 38.4 L35 40 L27.6 41.6 L26 49 L24.4 41.6 L17 40 L24.4 38.4 Z" fill="#FFFDF0" stroke="#E0BA4E" stroke-width="0.8"/>
+      </svg>`,
+    },
+    chiikawa: {
+      label: "Gậy Sasumata & bánh dango",
+      toast: "🍡 Gậy Sasumata & xiên bánh dango ngọt lịm góc đọc truyện!",
+      svg: `<svg viewBox="0 0 54 58" aria-hidden="true">
+        <ellipse cx="27" cy="54" rx="22" ry="2.4" fill="rgba(210,120,145,0.24)"/>
+        <!-- Gậy Sasumata -->
+        <line x1="16" y1="52" x2="21" y2="23" stroke="#85B8E6" stroke-width="3" stroke-linecap="round"/>
+        <path d="M14 14 C14 23 28 23 28 14" fill="none" stroke="#85B8E6" stroke-width="3" stroke-linecap="round"/>
+        <!-- Xiên bánh Dango -->
+        <line x1="38" y1="52" x2="36" y2="20" stroke="#B6844E" stroke-width="2" stroke-linecap="round"/>
+        <circle cx="36.5" cy="24" r="5" fill="#F7A8BE" stroke="#8C4B5E" stroke-width="1.1"/>
+        <circle cx="37" cy="33" r="5" fill="#FFFDF6" stroke="#8C735B" stroke-width="1.1"/>
+        <circle cx="37.5" cy="42" r="5" fill="#9BD69E" stroke="#457848" stroke-width="1.1"/>
+      </svg>`,
+    },
+  };
+  return specs[sid] || specs.classic;
+}
+function renderShelfDecorPropHtml(rowIdx = 0) {
+  const sid = typeof getUiSurfaceId === "function" ? getUiSurfaceId() : "classic";
+  const spec = getShelfDecorPropSpec(sid, rowIdx);
+  return `<button type="button" class="shelf-decor-prop" data-shelf-prop="${esc(sid)}" data-prop-toast="${esc(spec.toast)}" title="${esc(spec.label)}" aria-label="${esc(spec.label)}">${spec.svg}</button>`;
+}
+
+function syncBookSearchClearBtn() {
+  const input = document.getElementById("bookSearch");
+  const btn = document.getElementById("bookSearchClearBtn");
+  const wrap = input ? input.closest(".search-wrap") : null;
+  if (!input || !btn || !wrap) return;
+  const show = Boolean((input.value || "").length > 0);
+  wrap.classList.toggle("has-clear", show);
+  btn.style.display = show ? "inline-flex" : "none";
+}
+
+function openRandomReadPickerModal() {
+  const allSeries = state.series || [];
+  if (!allSeries.length) {
+    SFX.error();
+    showToast("Tủ sách đang trống, hãy thêm bộ truyện trước nhé!");
+    return;
+  }
+
+  const buildCandidates = () => {
+    const unreadPool = [];
+    const fallbackPool = [];
+    allSeries.forEach((s) => {
+      const secs = s.sections || [];
+      const unreadVols = [];
+      secs.forEach((sec) => {
+        const specWeight = typeof isSpecialSection === "function" && isSpecialSection(sec) ? 1 : 0;
+        (sec.volumes || []).forEach((v) => {
+          if (!v.isRead) {
+            const n = Number(v.number);
+            unreadVols.push({ sec, vol: v, specWeight, num: Number.isFinite(n) ? n : 99999 });
+          }
+        });
+      });
+      unreadVols.sort((a, b) => a.specWeight - b.specWeight || a.num - b.num);
+      if (unreadVols.length) {
+        unreadPool.push({
+          series: s,
+          section: unreadVols[0].sec,
+          vol: unreadVols[0].vol,
+          unreadCount: unreadVols.length,
+        });
+      } else {
+        const allV = getAllSeriesVolumes(s);
+        fallbackPool.push({
+          series: s,
+          section: secs[0] || null,
+          vol: allV[0] || null,
+          unreadCount: 0,
+        });
+      }
+    });
+    return {
+      hasUnread: unreadPool.length > 0,
+      pool: unreadPool.length ? unreadPool : fallbackPool,
+    };
+  };
+
+  const { hasUnread, pool } = buildCandidates();
+  if (!pool.length) return;
+
+  const covKeysToLoad = pool.map((c) => c.series.cover).filter((ref) => typeof ref === "string" && ref.startsWith("img:"));
+  if (covKeysToLoad.length && typeof ensureImgKeysLoaded === "function") {
+    ensureImgKeysLoaded(covKeysToLoad.slice(0, 24));
+  }
+
+  const html = `
+    <div class="form-grid" style="gap:11px;">
+      ${
+        !hasUnread
+          ? `<div class="qc-status-box ok">Bạn đã đọc hết các tập có trong tủ! Gợi ý đọc lại ngẫu nhiên:</div>`
+          : `<div class="small-muted" style="text-align:center;">Ưu tiên các bộ còn tập chưa đọc (${pool.length} bộ sẵn sàng)</div>`
+      }
+      <div class="random-pick-card" id="rpCard">
+        <div class="random-pick-cover" id="rpCoverBox"></div>
+        <div style="min-width:0; width:100%;">
+          <div style="font-size:15px; font-weight:700; line-height:1.3;" id="rpTitle">Đang tung xúc xắc...</div>
+          <div class="small-muted mono" style="margin-top:4px;" id="rpMeta"></div>
+          <div style="margin-top:6px;" id="rpVolBadgeWrap"></div>
+        </div>
+      </div>
+      <div style="display:flex; flex-direction:column; gap:7px;">
+        <button type="button" class="btn btn-primary" id="rpMarkReadBtn" style="display:none;">✓ Đánh dấu đã đọc</button>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+          <button type="button" class="btn" id="rpRerollBtn">🎲 Quay cuốn khác</button>
+          <button type="button" class="btn" id="rpOpenSeriesBtn">Mở bộ truyện →</button>
+        </div>
+      </div>
+    </div>`;
+
+  let rollTimer = null;
+  let cancelled = false;
+  let currentPick = pool[0];
+
+  openModal("🎲 Hôm nay đọc gì?", html, (body) => {
+    const cardEl = body.querySelector("#rpCard");
+    const covBox = body.querySelector("#rpCoverBox");
+    const titleEl = body.querySelector("#rpTitle");
+    const metaEl = body.querySelector("#rpMeta");
+    const badgeWrap = body.querySelector("#rpVolBadgeWrap");
+    const markBtn = body.querySelector("#rpMarkReadBtn");
+    const rerollBtn = body.querySelector("#rpRerollBtn");
+    const openBtn = body.querySelector("#rpOpenSeriesBtn");
+
+    const formatVolNumText = (vol) => {
+      if (!vol) return "";
+      return vol.number !== undefined && vol.number !== null && String(vol.number) !== ""
+        ? `Tập ${vol.number}`
+        : (vol.title || "Tập lẻ");
+    };
+
+    const renderCandidate = (cand, isFinal = false) => {
+      currentPick = cand;
+      const s = cand.series;
+      const covSrc = resolveImg(s.cover);
+      if (covBox) {
+        covBox.innerHTML = covSrc
+          ? `<img src="${esc(covSrc)}" alt="${esc(s.title)}" referrerpolicy="no-referrer" />`
+          : `<div class="typo-cover" style="width:100%;height:100%;border-left-color:${pubColorVar(s.publisher)}"><div class="typo-pub mono">${esc(s.publisher)}</div><div class="typo-title">${esc(s.title)}</div><div class="typo-cat mono">${esc(s.category)}</div></div>`;
+      }
+      if (titleEl) titleEl.textContent = s.title;
+      if (metaEl) metaEl.textContent = `${s.publisher}${s.distributor ? ` · ${s.distributor}` : ""} · ${s.category}`;
+      const volLbl = formatVolNumText(cand.vol);
+      if (badgeWrap) {
+        if (cand.vol && hasUnread) {
+          badgeWrap.innerHTML = `<span class="tag tag-accent mono">${esc(volLbl)}${cand.section?.name ? ` · ${esc(cand.section.name)}` : ""}</span> <span class="small-muted mono">(còn ${cand.unreadCount} tập chưa đọc)</span>`;
+        } else if (cand.vol) {
+          badgeWrap.innerHTML = `<span class="tag tag-forest mono">Đọc lại ${esc(volLbl)}</span>`;
+        } else {
+          badgeWrap.innerHTML = `<span class="tag mono">Chưa có tập nào</span>`;
+        }
+      }
+      if (markBtn) {
+        if (isFinal && cand.vol && !cand.vol.isRead) {
+          markBtn.style.display = "inline-flex";
+          markBtn.disabled = false;
+          markBtn.textContent = `✓ Đánh dấu đã đọc ${volLbl}`;
+        } else {
+          markBtn.style.display = "none";
+        }
+      }
+    };
+
+    const runShuffle = (avoidSeriesId = null) => {
+      clearTimeout(rollTimer);
+      const fresh = buildCandidates();
+      const activePool = fresh.pool;
+      if (!activePool.length) return;
+      const selectable = activePool.length > 1 && avoidSeriesId
+        ? activePool.filter((c) => c.series.id !== avoidSeriesId)
+        : activePool;
+      const finalCand = selectable[Math.floor(Math.random() * selectable.length)] || activePool[0];
+      const delays = [65, 80, 95, 115, 145, 185];
+      let step = 0;
+
+      if (cardEl) cardEl.classList.add("is-shuffling");
+      if (rerollBtn) rerollBtn.disabled = true;
+      if (openBtn) openBtn.disabled = true;
+      if (markBtn) markBtn.style.display = "none";
+
+      const tick = () => {
+        if (cancelled || !body.isConnected) return;
+        if (step < 6) {
+          const previewCand = activePool[Math.floor(Math.random() * activePool.length)] || finalCand;
+          renderCandidate(previewCand, false);
+          if (typeof SFX.diceRoll === "function") SFX.diceRoll(step);
+          else SFX.filter();
+          const wait = delays[step] || 150;
+          step++;
+          rollTimer = setTimeout(tick, wait);
+          return;
+        }
+        if (cardEl) cardEl.classList.remove("is-shuffling");
+        if (rerollBtn) rerollBtn.disabled = false;
+        if (openBtn) openBtn.disabled = false;
+        renderCandidate(finalCand, true);
+        if (finalCand.series.cover && typeof ensureImgKeysLoaded === "function") {
+          ensureImgKeysLoaded([finalCand.series.cover]).then((n) => {
+            if (n > 0 && !cancelled && body.isConnected && currentPick?.series?.id === finalCand.series.id) {
+              renderCandidate(finalCand, true);
+            }
+          });
+        }
+        SFX.pop();
+        if (typeof spawnCelebrationFromEl === "function" && cardEl) {
+          spawnCelebrationFromEl(cardEl, 12);
+        }
+      };
+      tick();
+    };
+
+    rerollBtn?.addEventListener("click", () => {
+      runShuffle(currentPick?.series?.id || null);
+    });
+
+    markBtn?.addEventListener("click", () => {
+      if (!currentPick || !currentPick.vol) return;
+      const s = currentPick.series;
+      const v = currentPick.vol;
+      const volLbl = formatVolNumText(v);
+      pushUndo(`đánh dấu đã đọc ${volLbl} (${s.title})`);
+      v.isRead = true;
+      v.readDate = v.readDate || todayISO();
+      saveState();
+      renderBooks({ skipAnim: true, preserveScroll: true });
+      SFX.success();
+      if (typeof spawnCelebrationFromEl === "function") spawnCelebrationFromEl(markBtn, 12);
+      markBtn.disabled = true;
+      markBtn.textContent = `✓ Đã đọc ${volLbl}`;
+      showToast(`✓ Đã đánh dấu đã đọc ${volLbl} — ${s.title}`, { undoable: true });
+    });
+
+    openBtn?.addEventListener("click", () => {
+      if (!currentPick) return;
+      SFX.openBook();
+      openSeriesDetail(currentPick.series.id);
+    });
+
+    runShuffle(null);
+  }, () => {
+    cancelled = true;
+    clearTimeout(rollTimer);
+  });
+}
+
+(function initBooksToolbarEnhancements() {
+  const bookSearchEl = document.getElementById("bookSearch");
+  const searchWrap = bookSearchEl ? bookSearchEl.closest(".search-wrap") : null;
+  if (bookSearchEl && searchWrap && !searchWrap.querySelector("#bookSearchClearBtn")) {
+    const clearBtn = document.createElement("button");
+    clearBtn.type = "button";
+    clearBtn.className = "search-clear-btn";
+    clearBtn.id = "bookSearchClearBtn";
+    clearBtn.setAttribute("aria-label", "Xoá tìm kiếm");
+    clearBtn.title = "Xoá từ khoá";
+    clearBtn.textContent = "×";
+    searchWrap.appendChild(clearBtn);
+    bookSearchEl.addEventListener("input", syncBookSearchClearBtn);
+    clearBtn.addEventListener("click", () => {
+      bookSearchEl.value = "";
+      filters.bookSearch = "";
+      syncBookSearchClearBtn();
+      SFX.filter();
+      renderBooks();
+      bookSearchEl.focus();
+    });
+    syncBookSearchClearBtn();
+  }
+
+  const qfChips = document.getElementById("bookQuickFilterChips");
+  if (qfChips && !document.getElementById("randomReadPickBtn")) {
+    const pickBtn = document.createElement("button");
+    pickBtn.type = "button";
+    pickBtn.className = "chip random-pick-chip";
+    pickBtn.id = "randomReadPickBtn";
+    pickBtn.title = "Chọn ngẫu nhiên 1 tập chưa đọc";
+    pickBtn.textContent = "🎲 Đọc gì?";
+    pickBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      SFX.openBook();
+      openRandomReadPickerModal();
+    });
+    qfChips.appendChild(pickBtn);
+  }
+})();

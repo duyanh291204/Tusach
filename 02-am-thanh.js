@@ -12,8 +12,90 @@
 // - Cố định âm sắc chuẩn xác cho từng khu vực theo FIXED_SOUND_MAP
 // ============================
 let audioCtx = null;
+let masterBus = null;
+let sfxBus = null;
+let catBus = null;
+let ambientBus = null;
 let lastSfxAt = 0;
+let lastSliderTickAt = 0;
 const detBufferCache = new Map();
+
+const AUDIO_PACK_LIST = [
+  { id: "auto", label: "Tự động theo chủ đề" },
+  { id: "classic", label: "Giấy & Gỗ mộc" },
+  { id: "glass", label: "Pha lê & Giọt nước" },
+  { id: "emboss", label: "Đồng thau & Nhung" },
+  { id: "manga", label: "Mực G-Pen & Comic" },
+  { id: "scifi", label: "Star Wars (Saber & Holo)" },
+  { id: "wizard", label: "Hogwarts (Celesta & Đũa phép)" },
+  { id: "lotr", label: "Trung Địa (Hạc Tiên & Sáo Shire)" },
+  { id: "chiikawa", label: "Chiikawa (Anime Cute)" },
+];
+
+const AMBIENT_LIST = [
+  { id: "off", label: "Tắt", fullLabel: "Tắt nhạc nền", icon: "♪" },
+  { id: "rain", label: "Mưa hiên", fullLabel: "Mưa hiên nhà êm dịu", icon: "🌧" },
+  { id: "fireplace", label: "Lò sưởi", fullLabel: "Lò sưởi thư viện cổ", icon: "🔥" },
+  { id: "forest", label: "Chuông gió", fullLabel: "Gió rừng & Chuông gió", icon: "🍃" },
+  { id: "cosmos", label: "Đêm sao", fullLabel: "Đêm sao & Phi thuyền", icon: "✦" },
+  { id: "cafe", label: "Cà phê", fullLabel: "Quán cà phê sách Lo-fi", icon: "☕" },
+  { id: "library", label: "Thư viện", fullLabel: "Thư viện cổ đêm khuya", icon: "🕰" },
+  { id: "magic", label: "Phép thuật", fullLabel: "Đại sảnh phép thuật & Chuông sao", icon: "✨" },
+];
+
+function getActiveAudioSurface() {
+  const pref = state?.audioTheme || "auto";
+  if (pref && pref !== "auto") return pref;
+  return typeof getUiSurfaceId === "function" ? getUiSurfaceId() : "classic";
+}
+function isSciFiAudioActive() {
+  return getActiveAudioSurface() === "scifi";
+}
+function isMangaAudioActive() {
+  return getActiveAudioSurface() === "manga";
+}
+function isGlassAudioActive() {
+  return getActiveAudioSurface() === "glass";
+}
+function isEmbossAudioActive() {
+  return getActiveAudioSurface() === "emboss";
+}
+function triggerHaptic(kind = "light") {
+  if (state?.hapticsEnabled === false) return;
+  if (typeof navigator === "undefined" || typeof navigator.vibrate !== "function") return;
+  try {
+    if (kind === "heavy") navigator.vibrate([14, 24, 12]);
+    else if (kind === "medium") navigator.vibrate(11);
+    else if (kind === "celebrate") navigator.vibrate([10, 18, 10, 18, 16]);
+    else navigator.vibrate(6);
+  } catch {}
+}
+function getSfxDest(ctx) {
+  return sfxBus || masterBus || ctx.destination;
+}
+function getCatDest(ctx) {
+  return catBus || masterBus || ctx.destination;
+}
+function getAmbientDest(ctx) {
+  return ambientBus || masterBus || ctx.destination;
+}
+function getAudioDest(ctx, toCat = false) {
+  return toCat ? getCatDest(ctx) : getSfxDest(ctx);
+}
+function syncAudioMixerGains() {
+  if (!audioCtx) return;
+  const now = audioCtx.currentTime;
+  const mVol = state?.soundEnabled === false ? 0 : Math.max(0, Math.min(1.4, Number(state?.masterVolume ?? 1.0)));
+  const sVol = Math.max(0, Math.min(1.4, Number(state?.sfxVolume ?? 1.0)));
+  const cVol = state?.catSoundEnabled === false ? 0 : Math.max(0, Math.min(1.4, Number(state?.catVolume ?? 1.0)));
+  const aVol = Math.max(0, Math.min(1.2, Number(state?.ambientVolume ?? 0.55)));
+  try {
+    if (masterBus) masterBus.gain.setTargetAtTime(mVol, now, 0.025);
+    if (sfxBus) sfxBus.gain.setTargetAtTime(sVol, now, 0.025);
+    if (catBus) catBus.gain.setTargetAtTime(cVol, now, 0.025);
+    if (ambientBus) ambientBus.gain.setTargetAtTime(aVol, now, 0.045);
+  } catch {}
+}
 // Gán CỐ ĐỊNH 100% âm thanh cho từng thanh / khu vực (không random, không cần chỉnh tay)
 const FIXED_SOUND_MAP = {
   tabs: "marble",      // 4 Tab đáy (mỗi tab 1 cao độ riêng cố định)
@@ -106,7 +188,7 @@ function playCatMeowVoice(opts = {}) {
       o2.connect(g2);
       g1.connect(outG);
       g2.connect(outG);
-      outG.connect(ctx.destination);
+      outG.connect(getCatDest(ctx));
 
       o1.start(now);
       o2.start(now);
@@ -151,7 +233,7 @@ function playCatPurrVoice(duration = 0.6, delay = 0) {
 
       osc.connect(lp);
       lp.connect(amp);
-      amp.connect(ctx.destination);
+      amp.connect(getCatDest(ctx));
 
       osc.start(now);
       lfo.start(now);
@@ -165,7 +247,7 @@ function playCatPurrVoice(duration = 0.6, delay = 0) {
 // Mọi âm thanh nhân vật chạy qua kênh đơn âm có fade-out 12ms -> không bao giờ chồng chéo/đè nhau!
 // =========================================================================
 function isChiikawaAudioActive() {
-  return typeof getUiSurfaceId === "function" && getUiSurfaceId() === "chiikawa";
+  return getActiveAudioSurface() === "chiikawa";
 }
 let _ckActiveVoices = [];
 let _ckVoiceBusyUntilMs = 0;
@@ -258,7 +340,7 @@ function playChiikawaChirp(opts = {}) {
       g1.connect(lp);
       g2.connect(lp);
       lp.connect(outG);
-      outG.connect(ctx.destination);
+      outG.connect(getCatDest(ctx));
 
       const entry = { osc: oscList, gain: outG };
       _ckActiveVoices.push(entry);
@@ -513,7 +595,7 @@ function playChiikawaCharPurr(charId = "chiikawa", duration = 0.6) {
 // ÂM THANH HARRY POTTER v150 (CELESTA PHÉP THUẬT · TIẾNG VUNG ĐŨA LUMOS · CHUÔNG THÁP HOGWARTS)
 // =========================================================================
 function isWizardAudioActive() {
-  return typeof getUiSurfaceId === "function" && getUiSurfaceId() === "wizard";
+  return getActiveAudioSurface() === "wizard";
 }
 function getWizardAudioHouse() {
   const th = (typeof window !== "undefined" && window._cachedTheme) || state?.theme || "light";
@@ -523,7 +605,7 @@ function getWizardAudioHouse() {
   return "hufflepuff";
 }
 // Tiếng đàn Celesta pha lê đặc trưng Hogwarts (tầng 1 trong trẻo + bồi âm chuông thủy tinh)
-function playWizardCelesta(freq = 659.25, dur = 0.28, gain = 0.068, delay = 0) {
+function playWizardCelesta(freq = 659.25, dur = 0.28, gain = 0.068, delay = 0, toCat = false) {
   if (!isSoundOn()) return;
   runWithAudioCtx((ctx) => {
     try {
@@ -546,10 +628,11 @@ function playWizardCelesta(freq = 659.25, dur = 0.28, gain = 0.068, delay = 0) {
       g2.gain.linearRampToValueAtTime(gain * 0.28, now + 0.002);
       g2.gain.exponentialRampToValueAtTime(0.0001, now + Math.min(0.11, dur * 0.45));
 
+      const dest = getAudioDest(ctx, toCat);
       o1.connect(g1);
       o2.connect(g2);
-      g1.connect(ctx.destination);
-      g2.connect(ctx.destination);
+      g1.connect(dest);
+      g2.connect(dest);
       o1.start(now);
       o2.start(now);
       o1.stop(tEnd + 0.02);
@@ -558,21 +641,21 @@ function playWizardCelesta(freq = 659.25, dur = 0.28, gain = 0.068, delay = 0) {
   });
 }
 // Tiếng vung đũa phép + tia sáng Lumos / Alohomora nhẹ nhàng
-function playWizardWandSpark(up = true, gain = 0.052, delay = 0) {
+function playWizardWandSpark(up = true, gain = 0.052, delay = 0, toCat = false) {
   if (!isSoundOn()) return;
   const h = getWizardAudioHouse();
   const base = h === "slytherin" ? 587.33 : h === "ravenclaw" ? 659.25 : h === "hufflepuff" ? 523.25 : 622.25;
   const notes = up ? [base, base * 1.25, base * 1.5] : [base * 1.5, base * 1.18, base * 0.9];
-  playPaperBrush(up ? 1950 : 1280, 0.065, 0.024, delay, 0x485001);
+  playPaperBrush(up ? 1950 : 1280, 0.065, 0.024, delay, 0x485001, toCat);
   notes.forEach((f, idx) => {
-    playWizardCelesta(f, 0.16 + idx * 0.04, gain * (0.78 + idx * 0.10), delay + idx * 0.036);
+    playWizardCelesta(f, 0.16 + idx * 0.04, gain * (0.78 + idx * 0.10), delay + idx * 0.036, toCat);
   });
 }
 // =========================================================================
 // ÂM THANH TRUNG ĐỊA (LORD OF THE RINGS — ĐÀN HẠC TIÊN · ĐÁ MORIA · TÙ VÀ GONDOR · GIỌNG NHÂN VẬT)
 // =========================================================================
 function isLotrAudioActive() {
-  return typeof getUiSurfaceId === "function" && getUiSurfaceId() === "lotr";
+  return getActiveAudioSurface() === "lotr";
 }
 function getLotrAudioRealm() {
   const th = (typeof window !== "undefined" && window._cachedTheme) || state?.theme || "light";
@@ -582,7 +665,7 @@ function getLotrAudioRealm() {
   return "shire";
 }
 // Đàn hạc Tiên tộc (Elven Harp — Rivendell / Shire)
-function playLotrHarpPluck(freq = 440, dur = 0.24, gain = 0.082, delay = 0) {
+function playLotrHarpPluck(freq = 440, dur = 0.24, gain = 0.082, delay = 0, toCat = false) {
   if (!isSoundOn()) return;
   runWithAudioCtx((ctx) => {
     try {
@@ -610,11 +693,12 @@ function playLotrHarpPluck(freq = 440, dur = 0.24, gain = 0.082, delay = 0) {
       g2.gain.linearRampToValueAtTime(gain * 0.26, now + 0.003);
       g2.gain.exponentialRampToValueAtTime(0.0001, now + Math.min(0.11, dur * 0.55));
 
+      const dest = getAudioDest(ctx, toCat);
       o1.connect(lp);
       lp.connect(g1);
       o2.connect(g2);
-      g1.connect(ctx.destination);
-      g2.connect(ctx.destination);
+      g1.connect(dest);
+      g2.connect(dest);
 
       o1.start(now);
       o2.start(now);
@@ -624,10 +708,11 @@ function playLotrHarpPluck(freq = 440, dur = 0.24, gain = 0.082, delay = 0) {
   });
 }
 // Đá cổ Moria / Khối đá Minas Tirith trầm chắc
-function playLotrStoneClick(pitch = 1.0, delay = 0, gain = 0.13) {
+function playLotrStoneClick(pitch = 1.0, delay = 0, gain = 0.13, toCat = false) {
   if (!isSoundOn()) return;
   playModalResonance({
     delay,
+    dest: toCat ? "cat" : "sfx",
     f1: 215 * pitch,
     f2: 112 * pitch,
     bodyDur: 0.036,
@@ -643,7 +728,7 @@ function playLotrStoneClick(pitch = 1.0, delay = 0, gain = 0.13) {
   });
 }
 // Tù và Gondor / Kèn đồng Trung Địa (Horn of Gondor — ấm, vang hùng tráng)
-function playLotrHornNote(freq = 220, dur = 0.32, gain = 0.078, delay = 0) {
+function playLotrHornNote(freq = 220, dur = 0.32, gain = 0.078, delay = 0, toCat = false) {
   if (!isSoundOn()) return;
   runWithAudioCtx((ctx) => {
     try {
@@ -677,7 +762,7 @@ function playLotrHornNote(freq = 220, dur = 0.32, gain = 0.078, delay = 0) {
       o2.connect(gSub);
       gSub.connect(lp);
       lp.connect(g);
-      g.connect(ctx.destination);
+      g.connect(getAudioDest(ctx, toCat));
 
       o1.start(now);
       o2.start(now);
@@ -687,7 +772,7 @@ function playLotrHornNote(freq = 220, dur = 0.32, gain = 0.078, delay = 0) {
   });
 }
 // Tiếng trống trận Moria / Mordor (Deep War Drum)
-function playLotrDrumThud(freq = 92, dur = 0.16, gain = 0.14, delay = 0) {
+function playLotrDrumThud(freq = 92, dur = 0.16, gain = 0.14, delay = 0, toCat = false) {
   if (!isSoundOn()) return;
   runWithAudioCtx((ctx) => {
     try {
@@ -704,7 +789,7 @@ function playLotrDrumThud(freq = 92, dur = 0.16, gain = 0.14, delay = 0) {
       g.gain.exponentialRampToValueAtTime(0.0001, tEnd);
 
       osc.connect(g);
-      g.connect(ctx.destination);
+      g.connect(getAudioDest(ctx, toCat));
       osc.start(now);
       osc.stop(tEnd + 0.02);
     } catch {}
@@ -738,7 +823,7 @@ function playLotrShireFlute(f1 = 587.33, f2 = 659.25, dur = 0.22, gain = 0.075, 
       g.gain.exponentialRampToValueAtTime(0.0001, tEnd);
 
       osc.connect(g);
-      g.connect(ctx.destination);
+      g.connect(getCatDest(ctx));
       osc.start(now);
       vib.start(now);
       osc.stop(tEnd + 0.02);
@@ -876,33 +961,272 @@ function playLotrPropAccent(charId = "") {
   if (!isCatSoundOn()) return;
   const cid = resolveLotrAudioChar(charId);
   if (cid === "sam") {
-    playModalResonance({ f1: 310, f2: 270, bodyDur: 0.08, gain: 0.075, wave: "triangle", noiseDur: 0.012, seed: 0x53414d02, modes: [{ freq: 940, q: 7.5, amp: 0.7 }] });
+    playModalResonance({ dest: "cat", f1: 310, f2: 270, bodyDur: 0.08, gain: 0.075, wave: "triangle", noiseDur: 0.012, seed: 0x53414d02, modes: [{ freq: 940, q: 7.5, amp: 0.7 }] });
   } else if (cid === "aragorn") {
-    playLotrHornNote(246.94, 0.22, 0.048, 0.06);
+    playLotrHornNote(246.94, 0.22, 0.048, 0.06, true);
   } else if (cid === "legolas") {
-    playLotrHarpPluck(659.25, 0.20, 0.052, 0.04);
+    playLotrHarpPluck(659.25, 0.20, 0.052, 0.04, true);
   } else if (cid === "gandalf" || cid === "gandalfWhite") {
-    playLotrStoneClick(cid === "gandalfWhite" ? 1.16 : 0.94, 0, 0.085);
-    playCleanChime(cid === "gandalfWhite" ? 1174.66 : 880.0, 0.16, 0.036, 0.06, 2.0);
+    playLotrStoneClick(cid === "gandalfWhite" ? 1.16 : 0.94, 0, 0.085, true);
+    playCleanChime(cid === "gandalfWhite" ? 1174.66 : 880.0, 0.16, 0.036, 0.06, 2.0, true);
   } else if (cid === "gollum") {
-    playCleanChime(1760.0, 0.18, 0.036, 0.07, 2.6);
+    playCleanChime(1760.0, 0.18, 0.036, 0.07, 2.6, true);
   } else if (cid === "balrog" || cid === "witchking" || cid === "mordorFlame" || cid === "mordorMage") {
-    playLotrDrumThud(cid === "balrog" ? 78 : 88, 0.14, 0.085, 0.02);
+    playLotrDrumThud(cid === "balrog" ? 78 : 88, 0.14, 0.085, 0.02, true);
   } else {
     // Frodo / Bilbo: tiếng lấp lánh kiếm Sting / đồng vàng nhẹ
-    playCleanChime(1174.66, 0.18, 0.036, 0.08, 2.0);
+    playCleanChime(1174.66, 0.18, 0.036, 0.08, 2.0, true);
   }
+}
+// =========================================================================
+// ÂM THANH STAR WARS (LIGHTSABER PLASMA · HOLO-TERMINAL · DROID ASTROMECH · VADER BREATH)
+// + KÍNH LÕM (PHA LÊ GIỌT NƯỚC) · DẬP NỔI (ĐỒNG THAU) · MANGA (MỰC G-PEN & TAÏKO)
+// =========================================================================
+function getSciFiAudioFaction() {
+  const th = (typeof window !== "undefined" && window._cachedTheme) || state?.theme || "light";
+  if (th === "dark") return "vader";
+  if (th === "midnight") return "rebel";
+  if (th === "sand") return "tatooine";
+  return "trooper";
+}
+function playSciFiSaberSwing(up = true, pitch = 1.0, dur = 0.24, gain = 0.088, delay = 0) {
+  if (!isSoundOn()) return;
+  runWithAudioCtx((ctx) => {
+    try {
+      const fac = getSciFiAudioFaction();
+      const baseHz = (fac === "vader" ? 86 : fac === "rebel" ? 104 : fac === "tatooine" ? 112 : 96) * pitch;
+      const now = ctx.currentTime + delay;
+      const tEnd = now + dur;
+      const o1 = ctx.createOscillator();
+      const o2 = ctx.createOscillator();
+      o1.type = "sawtooth";
+      o2.type = "sawtooth";
+      const fStart = up ? baseHz * 0.88 : baseHz * 1.32;
+      const fPeak = up ? baseHz * 1.42 : baseHz * 0.96;
+      const fEnd = up ? baseHz * 1.05 : baseHz * 0.78;
+      o1.frequency.setValueAtTime(fStart, now);
+      o1.frequency.exponentialRampToValueAtTime(fPeak, now + dur * 0.42);
+      o1.frequency.exponentialRampToValueAtTime(fEnd, tEnd);
+      o2.frequency.setValueAtTime(fStart * 1.045, now);
+      o2.frequency.exponentialRampToValueAtTime(fPeak * 1.052, now + dur * 0.42);
+      o2.frequency.exponentialRampToValueAtTime(fEnd * 1.04, tEnd);
+
+      const lp = ctx.createBiquadFilter();
+      lp.type = "lowpass";
+      lp.Q.value = 3.2;
+      lp.frequency.setValueAtTime(up ? 260 : 980, now);
+      lp.frequency.exponentialRampToValueAtTime(up ? 1150 : 420, now + dur * 0.46);
+      lp.frequency.exponentialRampToValueAtTime(240, tEnd);
+
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(0.0001, now);
+      g.gain.linearRampToValueAtTime(gain, now + 0.018);
+      g.gain.setValueAtTime(gain * 0.82, now + dur * 0.62);
+      g.gain.exponentialRampToValueAtTime(0.0001, tEnd);
+
+      o1.connect(lp);
+      o2.connect(lp);
+      lp.connect(g);
+      g.connect(getSfxDest(ctx));
+      o1.start(now);
+      o2.start(now);
+      o1.stop(tEnd + 0.02);
+      o2.stop(tEnd + 0.02);
+    } catch {}
+  });
+}
+function playSciFiHoloBeep(freq = 1180, dur = 0.075, gain = 0.056, delay = 0, toCat = false) {
+  if (!isSoundOn()) return;
+  runWithAudioCtx((ctx) => {
+    try {
+      const now = ctx.currentTime + delay;
+      const tEnd = now + dur;
+      const car = ctx.createOscillator();
+      const mod = ctx.createOscillator();
+      const modG = ctx.createGain();
+      car.type = "sine";
+      mod.type = "triangle";
+      car.frequency.setValueAtTime(freq, now);
+      car.frequency.exponentialRampToValueAtTime(freq * 1.08, tEnd);
+      mod.frequency.setValueAtTime(freq * 1.5, now);
+      modG.gain.setValueAtTime(freq * 0.24, now);
+      modG.gain.exponentialRampToValueAtTime(1, tEnd);
+
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(0.0001, now);
+      g.gain.linearRampToValueAtTime(gain, now + 0.004);
+      g.gain.exponentialRampToValueAtTime(0.0001, tEnd);
+
+      mod.connect(modG);
+      modG.connect(car.frequency);
+      car.connect(g);
+      g.connect(getAudioDest(ctx, toCat));
+      car.start(now);
+      mod.start(now);
+      car.stop(tEnd + 0.015);
+      mod.stop(tEnd + 0.015);
+    } catch {}
+  });
+}
+let _droidChirpIdx = 0;
+function playSciFiDroidChirp(mood = "normal") {
+  if (!isCatSoundOn()) return;
+  const fac = getSciFiAudioFaction();
+  if (fac === "vader" && (mood === "tired" || mood === "sleepy" || mood === "sad")) {
+    playVaderBreath(0.42, 0.055, 0);
+    return;
+  }
+  const cyc = _droidChirpIdx++ % 4;
+  const notes =
+    mood === "happy" || mood === "celebrate"
+      ? [1180, 1680, 2120, 1860]
+      : mood === "question"
+      ? [920, 1240, 1840]
+      : mood === "sad" || mood === "pout"
+      ? [1120, 820, 620]
+      : cyc === 0
+      ? [1260, 1640, 1420]
+      : cyc === 1
+      ? [1480, 1120, 1760]
+      : cyc === 2
+      ? [1040, 1520]
+      : [1320, 1880, 1560];
+  runWithAudioCtx((ctx) => {
+    try {
+      notes.forEach((f, idx) => {
+        const now = ctx.currentTime + idx * 0.058;
+        const dur = 0.056;
+        const o = ctx.createOscillator();
+        const g = ctx.createGain();
+        o.type = "sine";
+        o.frequency.setValueAtTime(f * 0.88, now);
+        o.frequency.exponentialRampToValueAtTime(f * 1.12, now + dur * 0.65);
+        g.gain.setValueAtTime(0.0001, now);
+        g.gain.linearRampToValueAtTime(0.062, now + 0.006);
+        g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+        o.connect(g);
+        g.connect(getCatDest(ctx));
+        o.start(now);
+        o.stop(now + dur + 0.01);
+      });
+    } catch {}
+  });
+}
+function playVaderBreath(dur = 0.38, gain = 0.052, delay = 0) {
+  if (!isCatSoundOn()) return;
+  runWithAudioCtx((ctx) => {
+    try {
+      const now = ctx.currentTime + delay;
+      const buf = getDetNoiseBuffer(ctx, dur, 1.2, "arch", 0x56414452);
+      const src = ctx.createBufferSource();
+      src.buffer = buf;
+      const bp = ctx.createBiquadFilter();
+      bp.type = "bandpass";
+      bp.frequency.setValueAtTime(520, now);
+      bp.frequency.linearRampToValueAtTime(380, now + dur);
+      bp.Q.value = 2.8;
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(0.0001, now);
+      g.gain.linearRampToValueAtTime(gain, now + dur * 0.32);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+      src.connect(bp);
+      bp.connect(g);
+      g.connect(getCatDest(ctx));
+      src.start(now);
+    } catch {}
+  });
+}
+function playGlassDroplet(freq = 880, dur = 0.14, gain = 0.07, delay = 0, toCat = false) {
+  if (!isSoundOn()) return;
+  runWithAudioCtx((ctx) => {
+    try {
+      const now = ctx.currentTime + delay;
+      const o1 = ctx.createOscillator();
+      const o2 = ctx.createOscillator();
+      o1.type = "sine";
+      o2.type = "sine";
+      o1.frequency.setValueAtTime(freq * 0.78, now);
+      o1.frequency.exponentialRampToValueAtTime(freq * 1.16, now + Math.min(0.045, dur * 0.45));
+      o2.frequency.setValueAtTime(freq * 2.756, now);
+      const g1 = ctx.createGain();
+      const g2 = ctx.createGain();
+      g1.gain.setValueAtTime(0.0001, now);
+      g1.gain.linearRampToValueAtTime(gain, now + 0.004);
+      g1.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+      g2.gain.setValueAtTime(0.0001, now);
+      g2.gain.linearRampToValueAtTime(gain * 0.25, now + 0.002);
+      g2.gain.exponentialRampToValueAtTime(0.0001, now + dur * 0.55);
+      const dest = getAudioDest(ctx, toCat);
+      o1.connect(g1);
+      o2.connect(g2);
+      g1.connect(dest);
+      g2.connect(dest);
+      o1.start(now);
+      o2.start(now);
+      o1.stop(now + dur + 0.015);
+      o2.stop(now + dur * 0.6 + 0.015);
+    } catch {}
+  });
+}
+function playEmbossPress(pitch = 1.0, gain = 0.13, delay = 0, toCat = false) {
+  if (!isSoundOn()) return;
+  playModalResonance({
+    delay,
+    dest: toCat ? "cat" : "sfx",
+    f1: 240 * pitch,
+    f2: 118 * pitch,
+    bodyDur: 0.042,
+    gain,
+    wave: "triangle",
+    noiseDur: 0.014,
+    decayPow: 3.1,
+    seed: 0x454d4253,
+    modes: [
+      { freq: 780 * pitch, q: 5.2, amp: 0.76 },
+      { freq: 1920 * pitch, q: 7.4, amp: 0.36 },
+    ],
+  });
+}
+function playMangaInkSnap(pitch = 1.0, gain = 0.13, delay = 0, toCat = false) {
+  if (!isSoundOn()) return;
+  playPaperBrush(2250 * pitch, 0.036, 0.046 * (gain / 0.13), delay, 0x4d4e4741, toCat);
+  playModalResonance({
+    delay: delay + 0.008,
+    dest: toCat ? "cat" : "sfx",
+    f1: 380 * pitch,
+    f2: 145 * pitch,
+    bodyDur: 0.034,
+    gain,
+    wave: "triangle",
+    noiseDur: 0.011,
+    decayPow: 3.4,
+    seed: 0x4d4e4742,
+    modes: [
+      { freq: 1420 * pitch, q: 4.4, amp: 0.92 },
+      { freq: 3100 * pitch, q: 5.8, amp: 0.46 },
+    ],
+  });
 }
 function getSectionVoice(sectionKey) {
   return FIXED_SOUND_MAP[sectionKey] || "marble";
 }
 function ensureAudioCtx(force = false) {
-  if (!force && !isSoundOn()) return null;
+  const wantAmbient = (state?.ambientMode || "off") !== "off";
+  if (!force && !isSoundOn() && !wantAmbient) return null;
   try {
     const Ctor = window.AudioContext || window.webkitAudioContext;
     if (!Ctor) return null;
     if (!audioCtx) {
       audioCtx = new Ctor();
+      masterBus = audioCtx.createGain();
+      sfxBus = audioCtx.createGain();
+      catBus = audioCtx.createGain();
+      ambientBus = audioCtx.createGain();
+      sfxBus.connect(masterBus);
+      catBus.connect(masterBus);
+      ambientBus.connect(masterBus);
+      masterBus.connect(audioCtx.destination);
+      syncAudioMixerGains();
       const runWarm = () => {
         if (typeof SFX !== "undefined" && typeof SFX._warmCatStepBufs === "function") {
           SFX._warmCatStepBufs();
@@ -913,9 +1237,13 @@ function ensureAudioCtx(force = false) {
       } else {
         setTimeout(runWarm, 750);
       }
+    } else {
+      syncAudioMixerGains();
     }
     if (audioCtx.state !== "running") {
-      audioCtx.resume().catch(() => {});
+      audioCtx.resume().then(() => {
+        if (typeof _resumeAmbientIfNeeded === "function") _resumeAmbientIfNeeded();
+      }).catch(() => {});
     }
     return audioCtx;
   } catch {
@@ -925,14 +1253,28 @@ function ensureAudioCtx(force = false) {
 // Mở khoá AudioContext chắc chắn trên iOS Safari ngay khi chạm lần đầu và tự suspend() khi ẩn app để tiết kiệm pin
 ["touchstart", "touchend", "pointerdown", "click"].forEach((ev) => {
   document.addEventListener(ev, () => {
-    if (audioCtx && audioCtx.state !== "running" && !document.hidden && isSoundOn()) {
-      audioCtx.resume().catch(() => {});
+    const wantAmbient = (state?.ambientMode || "off") !== "off";
+    if (!document.hidden && (isSoundOn() || wantAmbient)) {
+      if (!audioCtx && wantAmbient) ensureAudioCtx(true);
+      else if (audioCtx && audioCtx.state !== "running") {
+        audioCtx.resume().then(() => {
+          if (typeof _resumeAmbientIfNeeded === "function") _resumeAmbientIfNeeded();
+        }).catch(() => {});
+      } else if (audioCtx && wantAmbient && typeof _resumeAmbientIfNeeded === "function") {
+        _resumeAmbientIfNeeded();
+      }
     }
   }, { passive: true, capture: true });
 });
 document.addEventListener("visibilitychange", () => {
-  if (document.hidden && audioCtx && audioCtx.state === "running") {
-    audioCtx.suspend().catch(() => {});
+  if (document.hidden) {
+    if (audioCtx && audioCtx.state === "running") {
+      audioCtx.suspend().catch(() => {});
+    }
+  } else if (audioCtx && (isSoundOn() || (state?.ambientMode || "off") !== "off")) {
+    audioCtx.resume().then(() => {
+      if (typeof _resumeAmbientIfNeeded === "function") _resumeAmbientIfNeeded();
+    }).catch(() => {});
   }
 });
 // Tạo buffer nhiễu CỐ ĐỊNH (seeded PRNG + chuẩn hoá biên độ) -> không bao giờ bị biến thiên random giữa các lần bấm!
@@ -972,6 +1314,7 @@ function playModalResonance(opts) {
     const now = ctx.currentTime + (opts.delay || 0);
     const bodyDur = opts.bodyDur || 0.032;
     const gain = opts.gain || 0.15;
+    const outDest = getAudioDest(ctx, opts.dest === "cat");
 
     if (opts.f1) {
       const osc = ctx.createOscillator();
@@ -985,7 +1328,7 @@ function playModalResonance(opts) {
       g.gain.linearRampToValueAtTime(gain, now + 0.002);
       g.gain.exponentialRampToValueAtTime(0.0001, now + bodyDur);
       osc.connect(g);
-      g.connect(ctx.destination);
+      g.connect(outDest);
       osc.start(now);
       osc.stop(now + bodyDur + 0.012);
     }
@@ -1008,13 +1351,13 @@ function playModalResonance(opts) {
         mg.gain.exponentialRampToValueAtTime(0.0001, now + nDur);
         src.connect(bp);
         bp.connect(mg);
-        mg.connect(ctx.destination);
+        mg.connect(outDest);
         src.start(now);
       });
     }
   } catch {}
 }
-function playCleanChime(freq, duration = 0.13, gain = 0.085, delay = 0, overtoneRatio = 2.0) {
+function playCleanChime(freq, duration = 0.13, gain = 0.085, delay = 0, overtoneRatio = 2.0, toCat = false) {
   const ctx = ensureAudioCtx();
   if (!ctx) return;
   try {
@@ -1033,17 +1376,18 @@ function playCleanChime(freq, duration = 0.13, gain = 0.085, delay = 0, overtone
     g2.gain.setValueAtTime(0.0001, now);
     g2.gain.linearRampToValueAtTime(gain * 0.2, now + 0.002);
     g2.gain.exponentialRampToValueAtTime(0.0001, now + Math.min(0.032, duration * 0.4));
+    const dest = getAudioDest(ctx, toCat);
     o1.connect(g1);
     o2.connect(g2);
-    g1.connect(ctx.destination);
-    g2.connect(ctx.destination);
+    g1.connect(dest);
+    g2.connect(dest);
     o1.start(now);
     o2.start(now);
     o1.stop(now + duration + 0.015);
     o2.stop(now + 0.045);
   } catch {}
 }
-function playPaperBrush(cutoff = 1250, duration = 0.052, gain = 0.048, delay = 0, seed = 0x11223344) {
+function playPaperBrush(cutoff = 1250, duration = 0.052, gain = 0.048, delay = 0, seed = 0x11223344, toCat = false) {
   const ctx = ensureAudioCtx();
   if (!ctx) return;
   try {
@@ -1061,46 +1405,47 @@ function playPaperBrush(cutoff = 1250, duration = 0.052, gain = 0.048, delay = 0
     g.gain.exponentialRampToValueAtTime(0.0001, now + duration);
     src.connect(bp);
     bp.connect(g);
-    g.connect(ctx.destination);
+    g.connect(getAudioDest(ctx, toCat));
     src.start(now);
   } catch {}
 }
 // Bộ phát chất liệu âm chuẩn cho từng giọng (pitchScale giúp mỗi mục có sắc thái riêng rõ rệt)
-function playVoiceStrike(voice, pitchScale = 1.0, delay = 0, gainScale = 1.0) {
+function playVoiceStrike(voice, pitchScale = 1.0, delay = 0, gainScale = 1.0, toCat = false) {
   if (voice === "off") return;
   const ps = pitchScale;
   const gs = gainScale;
+  const dest = toCat ? "cat" : "sfx";
   if (voice === "marble") {
     playModalResonance({
-      delay, f1: 310 * ps, f2: 165 * ps, bodyDur: 0.032, gain: 0.15 * gs, wave: "sine",
+      delay, dest, f1: 310 * ps, f2: 165 * ps, bodyDur: 0.032, gain: 0.15 * gs, wave: "sine",
       noiseDur: 0.017, decayPow: 2.8, seed: 0x202601,
       modes: [{ freq: 1180 * ps, q: 5.5, amp: 0.92 }, { freq: 2380 * ps, q: 6.2, amp: 0.48 }],
     });
   } else if (voice === "tactile") {
     playModalResonance({
-      delay, f1: 500 * ps, f2: 330 * ps, bodyDur: 0.011, gain: 0.075 * gs, wave: "triangle",
+      delay, dest, f1: 500 * ps, f2: 330 * ps, bodyDur: 0.011, gain: 0.075 * gs, wave: "triangle",
       noiseDur: 0.008, seed: 0x202602, modes: [{ freq: 2450 * ps, q: 3.8, amp: 0.75 }],
     });
     playModalResonance({
-      delay: delay + 0.012, f1: 365 * ps, f2: 185 * ps, bodyDur: 0.032, gain: 0.15 * gs, wave: "triangle",
+      delay: delay + 0.012, dest, f1: 365 * ps, f2: 185 * ps, bodyDur: 0.032, gain: 0.15 * gs, wave: "triangle",
       noiseDur: 0.015, seed: 0x202603, modes: [{ freq: 1560 * ps, q: 4.2, amp: 0.88 }],
     });
   } else if (voice === "console") {
     playModalResonance({
-      delay, f1: 510 * ps, f2: 375 * ps, bodyDur: 0.024, gain: 0.12 * gs, wave: "sine",
+      delay, dest, f1: 510 * ps, f2: 375 * ps, bodyDur: 0.024, gain: 0.12 * gs, wave: "sine",
       noiseDur: 0.01, seed: 0x202604, modes: [{ freq: 2150 * ps, q: 5.0, amp: 0.55 }],
     });
   } else if (voice === "watch") {
     playModalResonance({
-      delay, f1: 280 * ps, f2: 175 * ps, bodyDur: 0.015, gain: 0.12 * gs, wave: "sine",
+      delay, dest, f1: 280 * ps, f2: 175 * ps, bodyDur: 0.015, gain: 0.12 * gs, wave: "sine",
       noiseDur: 0.007, decayPow: 3.4, seed: 0x202605,
       modes: [{ freq: 2850 * ps, q: 6.2, amp: 1.0 }, { freq: 4350 * ps, q: 6.5, amp: 0.5 }],
     });
   } else {
     // "paper" — lật giấy + gõ bìa gỗ đặc ấm
-    playPaperBrush(1050 * ps, 0.048, 0.046 * gs, delay, 0x202606);
+    playPaperBrush(1050 * ps, 0.048, 0.046 * gs, delay, 0x202606, toCat);
     playModalResonance({
-      delay: delay + 0.014, f1: 245 * ps, f2: 135 * ps, bodyDur: 0.036, gain: 0.14 * gs, wave: "sine",
+      delay: delay + 0.014, dest, f1: 245 * ps, f2: 135 * ps, bodyDur: 0.036, gain: 0.14 * gs, wave: "sine",
       noiseDur: 0.015, decayPow: 2.5, seed: 0x202607, modes: [{ freq: 920 * ps, q: 3.2, amp: 0.72 }],
     });
   }
@@ -1111,6 +1456,23 @@ const SFX = {
     const v = getSectionVoice("book");
     if (v === "off") return;
     markSfx();
+    triggerHaptic("light");
+    if (isSciFiAudioActive()) {
+      playSciFiHoloBeep(1140, 0.068, 0.052, 0);
+      return;
+    }
+    if (isGlassAudioActive()) {
+      playGlassDroplet(920, 0.12, 0.064, 0);
+      return;
+    }
+    if (isEmbossAudioActive()) {
+      playEmbossPress(1.0, 0.125, 0);
+      return;
+    }
+    if (isMangaAudioActive()) {
+      playMangaInkSnap(1.04, 0.12, 0);
+      return;
+    }
     if (isWizardAudioActive()) {
       playWizardCelesta(987.77, 0.14, 0.046, 0);
       return;
@@ -1126,8 +1488,28 @@ const SFX = {
   groupSwitch(idx = 0, total = 4) {
     if (!isSoundOn()) return;
     markSfx();
+    triggerHaptic("light");
     const t = Math.max(2, Number(total) || 4);
     const ratio = Math.max(0, Math.min(1, idx / (t - 1)));
+    if (isSciFiAudioActive()) {
+      playSciFiHoloBeep(880 + ratio * 540, 0.075, 0.054, 0);
+      playSciFiSaberSwing(true, 0.92 + ratio * 0.24, 0.16, 0.055, 0.01);
+      return;
+    }
+    if (isGlassAudioActive()) {
+      const scale = [659.25, 783.99, 880.0, 1046.5, 1174.66];
+      const f = scale[Math.min(scale.length - 1, Math.round(ratio * (scale.length - 1)))];
+      playGlassDroplet(f, 0.14, 0.068, 0);
+      return;
+    }
+    if (isEmbossAudioActive()) {
+      playEmbossPress(0.9 + ratio * 0.28, 0.13, 0);
+      return;
+    }
+    if (isMangaAudioActive()) {
+      playMangaInkSnap(0.94 + ratio * 0.30, 0.125, 0);
+      return;
+    }
     if (isChiikawaAudioActive()) {
       const scale = [523.25, 587.33, 659.25, 783.99, 880.0, 1046.5];
       const f = scale[Math.min(scale.length - 1, Math.round(ratio * (scale.length - 1)))];
@@ -1155,6 +1537,27 @@ const SFX = {
     const v = getSectionVoice("filter");
     if (v === "off") return;
     markSfx();
+    triggerHaptic("light");
+    if (isSciFiAudioActive()) {
+      playSciFiHoloBeep(1420, 0.058, 0.048, 0);
+      return;
+    }
+    if (isGlassAudioActive()) {
+      playGlassDroplet(1120, 0.10, 0.056, 0);
+      return;
+    }
+    if (isEmbossAudioActive()) {
+      playEmbossPress(1.22, 0.11, 0);
+      return;
+    }
+    if (isMangaAudioActive()) {
+      playMangaInkSnap(1.24, 0.105, 0);
+      return;
+    }
+    if (isChiikawaAudioActive()) {
+      playCleanChime(1046.5, 0.075, 0.045, 0, 2.0);
+      return;
+    }
     if (isWizardAudioActive()) {
       playWizardCelesta(1174.66, 0.12, 0.042, 0);
       return;
@@ -1171,6 +1574,31 @@ const SFX = {
     const v = getSectionVoice("tabs");
     if (v === "off") return;
     markSfx();
+    triggerHaptic("medium");
+    if (isSciFiAudioActive()) {
+      const fMap = { books: 780, merch: 1020, news: 1280, spending: 1520 };
+      const f = fMap[tabName] || 960;
+      playSciFiSaberSwing(true, 0.88 + (f - 780) / 2200, 0.18, 0.072, 0);
+      playSciFiHoloBeep(f, 0.075, 0.052, 0.025);
+      return;
+    }
+    if (isGlassAudioActive()) {
+      const fMap = { books: 659.25, merch: 783.99, news: 987.77, spending: 1174.66 };
+      const f = fMap[tabName] || 783.99;
+      playGlassDroplet(f, 0.15, 0.072, 0);
+      playCleanChime(f * 1.5, 0.11, 0.036, 0.035, 2.756);
+      return;
+    }
+    if (isEmbossAudioActive()) {
+      const pMap = { books: 0.9, merch: 1.06, news: 1.2, spending: 1.34 };
+      playEmbossPress(pMap[tabName] || 1.0, 0.14, 0);
+      return;
+    }
+    if (isMangaAudioActive()) {
+      const pMap = { books: 0.92, merch: 1.1, news: 1.25, spending: 1.4 };
+      playMangaInkSnap(pMap[tabName] || 1.0, 0.135, 0);
+      return;
+    }
     if (isChiikawaAudioActive()) {
       const fMap = { books: 587.33, merch: 659.25, news: 783.99, spending: 880.0 };
       const f = fMap[tabName] || 659.25;
@@ -1230,6 +1658,28 @@ const SFX = {
     const v = getSectionVoice("book");
     if (v === "off") return;
     markSfx();
+    triggerHaptic("light");
+    if (isSciFiAudioActive()) {
+      playSciFiSaberSwing(true, 1.05, 0.22, 0.082, 0);
+      playSciFiHoloBeep(1360, 0.07, 0.048, 0.055);
+      return;
+    }
+    if (isGlassAudioActive()) {
+      playGlassDroplet(783.99, 0.13, 0.066, 0);
+      playGlassDroplet(1046.5, 0.16, 0.07, 0.048);
+      return;
+    }
+    if (isEmbossAudioActive()) {
+      playPaperBrush(1040, 0.048, 0.036, 0, 0x454d01);
+      playEmbossPress(0.95, 0.12, 0.01);
+      playEmbossPress(1.2, 0.11, 0.055);
+      return;
+    }
+    if (isMangaAudioActive()) {
+      playPaperBrush(1980, 0.055, 0.052, 0, 0x4d4e01);
+      playMangaInkSnap(1.12, 0.125, 0.025);
+      return;
+    }
     if (isChiikawaAudioActive()) {
       playPaperBrush(1180, 0.042, 0.032, 0, 0x3199);
       playCleanChime(659.25, 0.075, 0.045, 0.008, 2.0);
@@ -1258,6 +1708,41 @@ const SFX = {
     const v = getSectionVoice("book");
     if (v === "off") return;
     markSfx();
+    if (isSciFiAudioActive()) {
+      playSciFiHoloBeep(1080, 0.065, 0.048, 0);
+      playSciFiHoloBeep(1440, 0.075, 0.052, 0.042);
+      return;
+    }
+    if (isGlassAudioActive()) {
+      playGlassDroplet(740, 0.12, 0.06, 0);
+      playGlassDroplet(987.77, 0.14, 0.064, 0.045);
+      return;
+    }
+    if (isEmbossAudioActive()) {
+      playEmbossPress(0.94, 0.12, 0);
+      playEmbossPress(1.18, 0.11, 0.048);
+      return;
+    }
+    if (isMangaAudioActive()) {
+      playPaperBrush(1780, 0.048, 0.045, 0, 0x4d4e10);
+      playMangaInkSnap(1.08, 0.12, 0.022);
+      return;
+    }
+    if (isChiikawaAudioActive()) {
+      playCleanChime(659.25, 0.08, 0.044, 0, 2.0);
+      playCleanChime(880.0, 0.10, 0.048, 0.048, 2.0);
+      return;
+    }
+    if (isWizardAudioActive()) {
+      playWizardCelesta(659.25, 0.16, 0.048, 0);
+      playWizardCelesta(987.77, 0.22, 0.052, 0.045);
+      return;
+    }
+    if (isLotrAudioActive()) {
+      playLotrHarpPluck(440.0, 0.20, 0.066, 0);
+      playLotrHarpPluck(587.33, 0.24, 0.068, 0.05);
+      return;
+    }
     playVoiceStrike(v, 0.95, 0, 0.85);
     playVoiceStrike(v, 1.18, 0.045, 0.8);
   },
@@ -1267,6 +1752,47 @@ const SFX = {
     const v = getSectionVoice("shelf");
     if (v === "off") return;
     markSfx();
+    if (isSciFiAudioActive()) {
+      playSciFiSaberSwing(true, 0.96, 0.18, 0.068, 0);
+      playSciFiHoloBeep(1240, 0.065, 0.046, 0.032);
+      return;
+    }
+    if (isGlassAudioActive()) {
+      playPaperBrush(1260, 0.055, 0.032, 0, 0x4102);
+      playGlassDroplet(783.99, 0.12, 0.06, 0.015);
+      playGlassDroplet(1046.5, 0.14, 0.064, 0.058);
+      return;
+    }
+    if (isEmbossAudioActive()) {
+      playPaperBrush(920, 0.064, 0.046, 0, 0x4103);
+      playEmbossPress(0.92, 0.125, 0.022);
+      playEmbossPress(1.16, 0.115, 0.06);
+      return;
+    }
+    if (isMangaAudioActive()) {
+      playPaperBrush(1860, 0.062, 0.052, 0, 0x4104);
+      playMangaInkSnap(1.0, 0.12, 0.025);
+      playMangaInkSnap(1.24, 0.105, 0.062);
+      return;
+    }
+    if (isChiikawaAudioActive()) {
+      playPaperBrush(1140, 0.05, 0.034, 0, 0x4105);
+      playCleanChime(587.33, 0.075, 0.044, 0.02, 2.0);
+      playCleanChime(783.99, 0.09, 0.046, 0.06, 2.0);
+      return;
+    }
+    if (isWizardAudioActive()) {
+      playPaperBrush(1060, 0.056, 0.036, 0, 0x4106);
+      playWizardCelesta(587.33, 0.16, 0.048, 0.02);
+      playWizardCelesta(880.0, 0.20, 0.05, 0.062);
+      return;
+    }
+    if (isLotrAudioActive()) {
+      playPaperBrush(900, 0.064, 0.044, 0, 0x4107);
+      playLotrHarpPluck(392.0, 0.20, 0.068, 0.02);
+      playLotrHarpPluck(523.25, 0.22, 0.066, 0.062);
+      return;
+    }
     playPaperBrush(980, 0.072, 0.052, 0, 0x4101);
     playVoiceStrike(v, 0.94, 0.028, 0.92);
     playVoiceStrike(v, 1.22, 0.064, 0.82);
@@ -1277,6 +1803,35 @@ const SFX = {
     const v = getSectionVoice("close");
     if (v === "off") return;
     markSfx();
+    if (isSciFiAudioActive()) {
+      playSciFiSaberSwing(false, 0.94, 0.14, 0.058, 0);
+      playSciFiHoloBeep(720, 0.058, 0.042, 0.015);
+      return;
+    }
+    if (isGlassAudioActive()) {
+      playGlassDroplet(620, 0.11, 0.058, 0);
+      return;
+    }
+    if (isEmbossAudioActive()) {
+      playEmbossPress(0.78, 0.125, 0);
+      return;
+    }
+    if (isMangaAudioActive()) {
+      playMangaInkSnap(0.82, 0.12, 0);
+      return;
+    }
+    if (isChiikawaAudioActive()) {
+      playCleanChime(523.25, 0.075, 0.042, 0, 2.0);
+      return;
+    }
+    if (isWizardAudioActive()) {
+      playWizardCelesta(523.25, 0.15, 0.046, 0);
+      return;
+    }
+    if (isLotrAudioActive()) {
+      playLotrStoneClick(0.80, 0, 0.115);
+      return;
+    }
     playVoiceStrike(v, 0.78, 0, 0.9);
   },
 
@@ -1285,6 +1840,41 @@ const SFX = {
     const v = getSectionVoice("save");
     if (v === "off") return;
     markSfx();
+    if (isSciFiAudioActive()) {
+      playSciFiHoloBeep(1320, 0.065, 0.052, 0);
+      playSciFiHoloBeep(1760, 0.08, 0.048, 0.028);
+      return;
+    }
+    if (isGlassAudioActive()) {
+      playGlassDroplet(987.77, 0.12, 0.064, 0);
+      playCleanChime(1480, 0.10, 0.04, 0.022, 2.756);
+      return;
+    }
+    if (isEmbossAudioActive()) {
+      playEmbossPress(1.14, 0.125, 0);
+      playCleanChime(659.25, 0.09, 0.048, 0.02, 2.0);
+      return;
+    }
+    if (isMangaAudioActive()) {
+      playMangaInkSnap(1.18, 0.125, 0);
+      playCleanChime(880.0, 0.08, 0.045, 0.02, 2.0);
+      return;
+    }
+    if (isChiikawaAudioActive()) {
+      playCleanChime(880.0, 0.08, 0.048, 0, 2.0);
+      playCleanChime(1174.66, 0.10, 0.052, 0.028, 2.0);
+      return;
+    }
+    if (isWizardAudioActive()) {
+      playWizardCelesta(880.0, 0.14, 0.05, 0);
+      playWizardCelesta(1174.66, 0.18, 0.048, 0.028);
+      return;
+    }
+    if (isLotrAudioActive()) {
+      playLotrHarpPluck(587.33, 0.18, 0.072, 0);
+      playCleanChime(1174.66, 0.14, 0.044, 0.024, 2.0);
+      return;
+    }
     playVoiceStrike(v, 1.12, 0, 0.95);
     playCleanChime(587.33, 0.095, 0.065, 0.02, 2.0);
   },
@@ -1294,9 +1884,45 @@ const SFX = {
     const v = getSectionVoice("filter");
     if (v === "off") return;
     markSfx();
+    const step = Math.abs(idx | 0) % 3;
+    if (isSciFiAudioActive()) {
+      const fs = [920, 1220, 1520];
+      playSciFiHoloBeep(fs[step], 0.07, 0.052, 0);
+      return;
+    }
+    if (isGlassAudioActive()) {
+      const fs = [740, 987.77, 1244.51];
+      playGlassDroplet(fs[step], 0.13, 0.064, 0);
+      return;
+    }
+    if (isEmbossAudioActive()) {
+      const ps = [0.92, 1.08, 1.24];
+      playEmbossPress(ps[step], 0.125, 0);
+      return;
+    }
+    if (isMangaAudioActive()) {
+      const ps = [0.96, 1.12, 1.30];
+      playMangaInkSnap(ps[step], 0.12, 0);
+      return;
+    }
+    if (isChiikawaAudioActive()) {
+      const fs = [659.25, 783.99, 987.77];
+      playCleanChime(fs[step], 0.095, 0.048, 0, 2.0);
+      return;
+    }
+    if (isWizardAudioActive()) {
+      const fs = [659.25, 783.99, 987.77];
+      playWizardCelesta(fs[step], 0.18, 0.05, 0);
+      return;
+    }
+    if (isLotrAudioActive()) {
+      const fs = [440.0, 523.25, 659.25];
+      playLotrHarpPluck(fs[step], 0.20, 0.07, 0);
+      return;
+    }
     const freqs = [392.0, 493.88, 587.33];
-    playVoiceStrike(v, 1.05 + (idx % 3) * 0.14, 0, 0.82);
-    playCleanChime(freqs[idx % freqs.length], 0.11, 0.075, 0.014, 2.0);
+    playVoiceStrike(v, 1.05 + step * 0.14, 0, 0.82);
+    playCleanChime(freqs[step], 0.11, 0.075, 0.014, 2.0);
   },
 
   // 8. Lưu thành công / Nhập nhiều bộ / AI đọc xong
@@ -1304,6 +1930,20 @@ const SFX = {
     const v = getSectionVoice("save");
     if (v === "off") return;
     markSfx();
+    triggerHaptic("celebrate");
+    if (isSciFiAudioActive()) {
+      playSciFiSaberSwing(true, 1.0, 0.22, 0.082, 0);
+      playSciFiHoloBeep(1046.5, 0.08, 0.054, 0.04);
+      playSciFiHoloBeep(1318.51, 0.08, 0.056, 0.105);
+      playSciFiHoloBeep(1567.98, 0.14, 0.062, 0.17);
+      return;
+    }
+    if (isGlassAudioActive()) {
+      playGlassDroplet(783.99, 0.14, 0.068, 0);
+      playGlassDroplet(987.77, 0.15, 0.072, 0.065);
+      playGlassDroplet(1318.51, 0.22, 0.076, 0.13);
+      return;
+    }
     if (isChiikawaAudioActive()) {
       // 3 nốt glockenspiel pastel cực ngắn (~0.25s) kiểu chuyển cảnh tập Chiikawa
       if (audioCtx) _stopActiveCkVoices(audioCtx);
@@ -1337,6 +1977,17 @@ const SFX = {
     const v = getSectionVoice("del");
     if (v === "off") return;
     markSfx();
+    triggerHaptic("medium");
+    if (isSciFiAudioActive()) {
+      playSciFiSaberSwing(false, 0.88, 0.20, 0.085, 0);
+      playSciFiHoloBeep(540, 0.08, 0.05, 0.05);
+      return;
+    }
+    if (isChiikawaAudioActive()) {
+      playCleanChime(659.25, 0.08, 0.044, 0, 2.0);
+      playCleanChime(493.88, 0.11, 0.048, 0.06, 2.0);
+      return;
+    }
     if (isWizardAudioActive()) {
       playWizardWandSpark(false, 0.044, 0);
       return;
@@ -1355,6 +2006,41 @@ const SFX = {
     const v = getSectionVoice("del");
     if (v === "off") return;
     markSfx();
+    if (isSciFiAudioActive()) {
+      playSciFiHoloBeep(760, 0.065, 0.046, 0);
+      playSciFiHoloBeep(1160, 0.08, 0.054, 0.048);
+      return;
+    }
+    if (isGlassAudioActive()) {
+      playGlassDroplet(659.25, 0.12, 0.058, 0);
+      playGlassDroplet(987.77, 0.14, 0.066, 0.048);
+      return;
+    }
+    if (isEmbossAudioActive()) {
+      playEmbossPress(0.84, 0.115, 0);
+      playEmbossPress(1.16, 0.125, 0.05);
+      return;
+    }
+    if (isMangaAudioActive()) {
+      playMangaInkSnap(0.86, 0.11, 0);
+      playMangaInkSnap(1.18, 0.125, 0.048);
+      return;
+    }
+    if (isChiikawaAudioActive()) {
+      playCleanChime(587.33, 0.08, 0.044, 0, 2.0);
+      playCleanChime(880.0, 0.11, 0.05, 0.05, 2.0);
+      return;
+    }
+    if (isWizardAudioActive()) {
+      playWizardCelesta(587.33, 0.15, 0.046, 0);
+      playWizardCelesta(880.0, 0.21, 0.052, 0.05);
+      return;
+    }
+    if (isLotrAudioActive()) {
+      playLotrHarpPluck(392.0, 0.18, 0.066, 0);
+      playLotrHarpPluck(587.33, 0.24, 0.072, 0.05);
+      return;
+    }
     playVoiceStrike(v, 0.76, 0, 0.9);
     playVoiceStrike(v, 1.18, 0.05, 0.95);
   },
@@ -1364,6 +2050,41 @@ const SFX = {
     const v = getSectionVoice("camera");
     if (v === "off") return;
     markSfx();
+    if (isSciFiAudioActive()) {
+      playSciFiHoloBeep(1680, 0.048, 0.052, 0);
+      playSciFiHoloBeep(1120, 0.055, 0.044, 0.048);
+      return;
+    }
+    if (isGlassAudioActive()) {
+      playGlassDroplet(1320, 0.085, 0.062, 0);
+      playGlassDroplet(980, 0.095, 0.052, 0.048);
+      return;
+    }
+    if (isEmbossAudioActive()) {
+      playEmbossPress(1.22, 0.13, 0);
+      playEmbossPress(0.96, 0.11, 0.05);
+      return;
+    }
+    if (isMangaAudioActive()) {
+      playMangaInkSnap(1.26, 0.13, 0);
+      playMangaInkSnap(0.98, 0.11, 0.048);
+      return;
+    }
+    if (isChiikawaAudioActive()) {
+      playCleanChime(1318.51, 0.06, 0.048, 0, 2.0);
+      playCleanChime(987.77, 0.07, 0.042, 0.048, 2.0);
+      return;
+    }
+    if (isWizardAudioActive()) {
+      playWizardCelesta(1174.66, 0.12, 0.048, 0);
+      playWizardCelesta(880.0, 0.14, 0.042, 0.05);
+      return;
+    }
+    if (isLotrAudioActive()) {
+      playLotrStoneClick(1.26, 0, 0.12);
+      playLotrStoneClick(0.98, 0.05, 0.10);
+      return;
+    }
     playVoiceStrike(v, 1.18, 0, 1.0);
     playVoiceStrike(v, 0.92, 0.052, 0.82);
   },
@@ -1373,6 +2094,35 @@ const SFX = {
     const v = getSectionVoice("filter");
     if (v === "off") return;
     markSfx();
+    if (isSciFiAudioActive()) {
+      playSciFiSaberSwing(!toDark, toDark ? 0.88 : 1.1, 0.16, 0.068, 0);
+      playSciFiHoloBeep(toDark ? 820 : 1480, 0.065, 0.046, 0.02);
+      return;
+    }
+    if (isGlassAudioActive()) {
+      playGlassDroplet(toDark ? 720 : 1140, 0.13, 0.062, 0);
+      return;
+    }
+    if (isEmbossAudioActive()) {
+      playEmbossPress(toDark ? 0.86 : 1.22, 0.13, 0);
+      return;
+    }
+    if (isMangaAudioActive()) {
+      playMangaInkSnap(toDark ? 0.88 : 1.24, 0.125, 0);
+      return;
+    }
+    if (isChiikawaAudioActive()) {
+      playCleanChime(toDark ? 659.25 : 1046.5, 0.09, 0.048, 0, 2.0);
+      return;
+    }
+    if (isWizardAudioActive()) {
+      playWizardWandSpark(!toDark, 0.044, 0);
+      return;
+    }
+    if (isLotrAudioActive()) {
+      playLotrHarpPluck(toDark ? 392.0 : 587.33, 0.20, 0.07, 0);
+      return;
+    }
     playVoiceStrike(v, toDark ? 0.84 : 1.24, 0, 1.0);
   },
 
@@ -1380,6 +2130,41 @@ const SFX = {
   error() {
     if (!isSoundOn()) return;
     markSfx();
+    if (isSciFiAudioActive()) {
+      playSciFiHoloBeep(540, 0.075, 0.056, 0);
+      playSciFiHoloBeep(410, 0.11, 0.06, 0.085);
+      return;
+    }
+    if (isGlassAudioActive()) {
+      playGlassDroplet(520, 0.11, 0.062, 0);
+      playGlassDroplet(390, 0.14, 0.062, 0.09);
+      return;
+    }
+    if (isEmbossAudioActive()) {
+      playEmbossPress(0.76, 0.14, 0);
+      playEmbossPress(0.64, 0.14, 0.09);
+      return;
+    }
+    if (isMangaAudioActive()) {
+      playMangaInkSnap(0.78, 0.135, 0);
+      playMangaInkSnap(0.64, 0.135, 0.09);
+      return;
+    }
+    if (isChiikawaAudioActive()) {
+      playCleanChime(587.33, 0.085, 0.048, 0, 2.0);
+      playCleanChime(440.0, 0.12, 0.052, 0.09, 2.0);
+      return;
+    }
+    if (isWizardAudioActive()) {
+      playWizardCelesta(523.25, 0.14, 0.048, 0);
+      playWizardCelesta(392.0, 0.18, 0.052, 0.09);
+      return;
+    }
+    if (isLotrAudioActive()) {
+      playLotrDrumThud(104, 0.12, 0.12, 0);
+      playLotrDrumThud(76, 0.16, 0.13, 0.09);
+      return;
+    }
     playModalResonance({
       f1: 230, f2: 145, bodyDur: 0.038, gain: 0.15, wave: "triangle",
       noiseDur: 0.015, seed: 0x9901, modes: [{ freq: 720, q: 3.8, amp: 0.7 }],
@@ -1482,7 +2267,7 @@ const SFX = {
         const step = this._catStepIdx++ % 4;
         const src = ctx.createBufferSource();
         src.buffer = this._getCatStepBuf(ctx, isFast, step);
-        src.connect(ctx.destination);
+        src.connect(getCatDest(ctx));
         src.start(ctx.currentTime);
       } catch {}
     });
@@ -1501,13 +2286,22 @@ const SFX = {
       playChiikawaCharSound(charId || "chiikawa", mood);
       return;
     }
+    if (isSciFiAudioActive()) {
+      playSciFiDroidChirp(mood);
+      if (getSciFiAudioFaction() !== "vader") {
+        playCatMeowVoice({ delay: 0.05, fStart: 700, fPeak: 1120, fEnd: 880, dur: 0.22, peakAt: 0.44, gain: 0.075 });
+      }
+      return;
+    }
     if (isWizardAudioActive()) {
       playWizardCelesta(mood === "happy" || mood === "celebrate" ? 987.77 : 783.99, 0.16, 0.028, 0.02);
     }
     if (isLotrAudioActive()) {
-      // Giữ nguyên tiếng mèo Nori kêu, điểm thêm nhẹ âm đạo cụ Trung Địa theo đúng vùng đất & nhân vật
-      playLotrPropAccent(charId);
-      // Tiếp tục chạy tiếng mèo Nori bên dưới!
+      // Kích hoạt đầy đủ nhạc hiệu 9 nhân vật Trung Địa + tiếng mèo Nori ấm áp
+      const resolvedLotr = resolveLotrAudioChar(charId);
+      playLotrCharVoice(resolvedLotr, mood);
+      playCatMeowVoice({ delay: 0.06, fStart: 680, fPeak: 1080, fEnd: 840, dur: 0.24, peakAt: 0.42, gain: 0.078 });
+      return;
     }
     if (mood === "happy" || mood === "celebrate") {
       playCatMeowVoice({ fStart: 720, fPeak: 1160, fEnd: 920, dur: 0.24, peakAt: 0.45, gain: 0.12 });
@@ -1574,16 +2368,37 @@ const SFX = {
       playChiikawaCharPurr(charId || "chiikawa", duration);
       return;
     }
+    if (isSciFiAudioActive()) {
+      playCatPurrVoice(duration, 0);
+      if (getSciFiAudioFaction() === "vader") playVaderBreath(Math.min(0.45, duration * 0.7), 0.042, 0.04);
+      else playSciFiHoloBeep(760, 0.06, 0.024, 0.05, true);
+      return;
+    }
+    if (isGlassAudioActive()) {
+      playCatPurrVoice(duration, 0);
+      playGlassDroplet(880, 0.14, 0.026, 0.06, true);
+      return;
+    }
+    if (isEmbossAudioActive()) {
+      playCatPurrVoice(duration, 0);
+      playEmbossPress(0.92, 0.06, 0.05, true);
+      return;
+    }
+    if (isMangaAudioActive()) {
+      playCatPurrVoice(duration, 0);
+      playPaperBrush(1350, 0.08, 0.022, 0.04, 0x4d4e21, true);
+      return;
+    }
     if (isWizardAudioActive()) {
       playCatPurrVoice(duration, 0);
-      playWizardCelesta(659.25, 0.24, 0.026, 0.08);
+      playWizardCelesta(659.25, 0.24, 0.026, 0.08, true);
       return;
     }
     if (isLotrAudioActive()) {
       playCatPurrVoice(duration, 0);
       const r = getLotrAudioRealm();
       const f = r === "mordor" ? 293.66 : r === "minas" ? 440.0 : r === "rivendell" ? 523.25 : 392.0;
-      playLotrHarpPluck(f, 0.24, 0.032, 0.08);
+      playLotrHarpPluck(f, 0.24, 0.032, 0.08, true);
       return;
     }
     playCatPurrVoice(duration, 0);
@@ -1596,6 +2411,10 @@ const SFX = {
     markSfx();
     if (isChiikawaAudioActive()) {
       playChiikawaCharSound(charId || "chiikawa", "tired");
+      return;
+    }
+    if (isSciFiAudioActive()) {
+      playSciFiDroidChirp("tired");
       return;
     }
 
@@ -1613,15 +2432,47 @@ const SFX = {
     markSfx();
     if (isChiikawaAudioActive()) {
       playChiikawaCharSound(charId || "usagi", "happy");
-      playCleanChime(1568.0, 0.14, 0.042, 0.30, 2.0);
+      playCleanChime(1568.0, 0.14, 0.042, 0.30, 2.0, true);
+      return;
+    }
+    if (isSciFiAudioActive()) {
+      playSciFiDroidChirp("happy");
+      playSciFiHoloBeep(1320, 0.07, 0.042, 0.12, true);
+      playSciFiHoloBeep(1760, 0.10, 0.046, 0.19, true);
+      return;
+    }
+    if (isGlassAudioActive()) {
+      playCatMeowVoice({ fStart: 720, fPeak: 1180, fEnd: 900, dur: 0.28, peakAt: 0.42, gain: 0.115 });
+      playGlassDroplet(1318.5, 0.13, 0.052, 0.12, true);
+      playGlassDroplet(1760.0, 0.18, 0.056, 0.20, true);
+      return;
+    }
+    if (isEmbossAudioActive()) {
+      playEmbossPress(1.06, 0.09, 0.02, true);
+      playCatMeowVoice({ fStart: 700, fPeak: 1140, fEnd: 860, dur: 0.3, peakAt: 0.42, gain: 0.12 });
+      playCleanChime(1318.5, 0.12, 0.055, 0.14, 2.0, true);
+      playCleanChime(1760.0, 0.18, 0.06, 0.21, 2.0, true);
+      return;
+    }
+    if (isMangaAudioActive()) {
+      playMangaInkSnap(1.12, 0.085, 0.02, true);
+      playCatMeowVoice({ fStart: 700, fPeak: 1160, fEnd: 880, dur: 0.28, peakAt: 0.42, gain: 0.12 });
+      playCleanChime(1318.5, 0.12, 0.055, 0.14, 2.0, true);
+      playCleanChime(1760.0, 0.18, 0.06, 0.21, 2.0, true);
+      return;
+    }
+    if (isWizardAudioActive()) {
+      playCatMeowVoice({ fStart: 700, fPeak: 1140, fEnd: 860, dur: 0.28, peakAt: 0.42, gain: 0.115 });
+      playWizardCelesta(1318.5, 0.18, 0.048, 0.12, true);
+      playWizardCelesta(1760.0, 0.24, 0.052, 0.19, true);
       return;
     }
     if (isLotrAudioActive()) {
       playLotrPropAccent(charId || "usagi");
     }
     playCatMeowVoice({ fStart: 700, fPeak: 1140, fEnd: 860, dur: 0.3, peakAt: 0.42, gain: 0.12 });
-    playCleanChime(1318.5, 0.12, 0.06, 0.14, 2.0);
-    playCleanChime(1760.0, 0.18, 0.065, 0.21, 2.0);
+    playCleanChime(1318.5, 0.12, 0.06, 0.14, 2.0, true);
+    playCleanChime(1760.0, 0.18, 0.065, 0.21, 2.0, true);
   },
   catGlassOpen() {
     if (!isCatSoundOn()) return;
@@ -1629,6 +2480,11 @@ const SFX = {
     if (isChiikawaAudioActive()) {
       playChiikawaCharSound("momonga", "open");
       playCleanChime(1568.0, 0.15, 0.036, 0.32, 2.4);
+      return;
+    }
+    if (isSciFiAudioActive()) {
+      playSciFiSaberSwing(true, 1.12, 0.28, 0.09, 0);
+      playSciFiDroidChirp("happy");
       return;
     }
     if (isWizardAudioActive()) {
@@ -1647,6 +2503,11 @@ const SFX = {
     markSfx();
     if (isChiikawaAudioActive()) {
       playChiikawaCharSound("momonga", "snuggle");
+      return;
+    }
+    if (isSciFiAudioActive()) {
+      playSciFiSaberSwing(false, 0.85, 0.26, 0.088, 0);
+      if (getSciFiAudioFaction() === "vader") playVaderBreath(0.36, 0.048, 0.06);
       return;
     }
     if (isWizardAudioActive()) {
@@ -1668,13 +2529,43 @@ const SFX = {
   catKeyTap() {
     if (!isCatSoundOn()) return;
     markSfx();
+    if (isSciFiAudioActive()) {
+      playSciFiHoloBeep(1380, 0.045, 0.036, 0, true);
+      playSciFiHoloBeep(1540, 0.05, 0.036, 0.05, true);
+      playSciFiDroidChirp("normal");
+      return;
+    }
+    if (isGlassAudioActive()) {
+      playGlassDroplet(1180, 0.085, 0.044, 0, true);
+      playGlassDroplet(1360, 0.09, 0.042, 0.055, true);
+      playCatMeowVoice({ delay: 0.09, fStart: 640, fPeak: 1040, fEnd: 780, dur: 0.26, peakAt: 0.42, gain: 0.115 });
+      return;
+    }
+    if (isEmbossAudioActive()) {
+      playEmbossPress(1.24, 0.082, 0, true);
+      playEmbossPress(1.36, 0.078, 0.055, true);
+      playCatMeowVoice({ delay: 0.09, fStart: 620, fPeak: 1000, fEnd: 760, dur: 0.28, peakAt: 0.42, gain: 0.115 });
+      return;
+    }
+    if (isMangaAudioActive()) {
+      playMangaInkSnap(1.28, 0.08, 0, true);
+      playMangaInkSnap(1.42, 0.076, 0.055, true);
+      playCatMeowVoice({ delay: 0.09, fStart: 620, fPeak: 1020, fEnd: 780, dur: 0.26, peakAt: 0.42, gain: 0.115 });
+      return;
+    }
+    if (isWizardAudioActive()) {
+      playWizardCelesta(987.77, 0.11, 0.036, 0, true);
+      playWizardCelesta(1174.66, 0.12, 0.036, 0.055, true);
+      playCatMeowVoice({ delay: 0.09, fStart: 640, fPeak: 1040, fEnd: 780, dur: 0.26, peakAt: 0.42, gain: 0.115 });
+      return;
+    }
     if (isLotrAudioActive()) {
       playLotrPropAccent("hachiware");
       playCatMeowVoice({ delay: 0.09, fStart: 620, fPeak: 1000, fEnd: 760, dur: 0.28, peakAt: 0.42, gain: 0.12 });
       return;
     }
-    playVoiceStrike("tactile", 1.32, 0, 0.6);
-    playVoiceStrike("tactile", 1.44, 0.055, 0.55);
+    playVoiceStrike("tactile", 1.32, 0, 0.6, true);
+    playVoiceStrike("tactile", 1.44, 0.055, 0.55, true);
     if (isChiikawaAudioActive()) {
       playChiikawaCharSound("hachiware", "normal");
       return;
@@ -1684,8 +2575,43 @@ const SFX = {
   catGlassSqueak() {
     if (!isCatSoundOn()) return;
     markSfx();
-    playPaperBrush(2350, 0.065, 0.02, 0, 0x5531);
-    playCleanChime(2180, 0.055, 0.016, 0.03, 1.5);
+    if (isSciFiAudioActive()) {
+      playSciFiHoloBeep(1960, 0.045, 0.024, 0, true);
+      playSciFiHoloBeep(2240, 0.04, 0.02, 0.03, true);
+      return;
+    }
+    if (isGlassAudioActive()) {
+      playGlassDroplet(1860, 0.075, 0.032, 0, true);
+      playCleanChime(2320, 0.06, 0.02, 0.03, 1.5, true);
+      return;
+    }
+    if (isEmbossAudioActive()) {
+      playPaperBrush(1680, 0.06, 0.022, 0, 0x5532, true);
+      playEmbossPress(1.38, 0.045, 0.025, true);
+      return;
+    }
+    if (isMangaAudioActive()) {
+      playPaperBrush(2550, 0.055, 0.024, 0, 0x5533, true);
+      playMangaInkSnap(1.42, 0.048, 0.024, true);
+      return;
+    }
+    if (isChiikawaAudioActive()) {
+      playCleanChime(1980, 0.055, 0.026, 0, 1.5, true);
+      playCleanChime(2340, 0.05, 0.022, 0.028, 1.5, true);
+      return;
+    }
+    if (isWizardAudioActive()) {
+      playWizardCelesta(1760, 0.09, 0.024, 0, true);
+      playWizardCelesta(2093, 0.08, 0.02, 0.028, true);
+      return;
+    }
+    if (isLotrAudioActive()) {
+      playPaperBrush(1950, 0.06, 0.02, 0, 0x5534, true);
+      playLotrHarpPluck(1318.51, 0.09, 0.028, 0.024, true);
+      return;
+    }
+    playPaperBrush(2350, 0.065, 0.02, 0, 0x5531, true);
+    playCleanChime(2180, 0.055, 0.016, 0.03, 1.5, true);
   },
   catKnock() {
     if (!isCatSoundOn()) return;
@@ -1694,14 +2620,44 @@ const SFX = {
       playChiikawaCharSound("momonga", "knock");
       return;
     }
-    if (isLotrAudioActive()) {
-      playLotrStoneClick(1.28, 0, 0.11);
-      playLotrStoneClick(1.40, 0.09, 0.09);
+    if (isSciFiAudioActive()) {
+      playSciFiHoloBeep(960, 0.048, 0.038, 0, true);
+      playSciFiHoloBeep(1120, 0.048, 0.036, 0.085, true);
+      playSciFiDroidChirp("question");
+      return;
+    }
+    if (isGlassAudioActive()) {
+      playGlassDroplet(1120, 0.09, 0.048, 0, true);
+      playGlassDroplet(1280, 0.09, 0.044, 0.085, true);
       playCatMeowVoice({ delay: 0.14, fStart: 640, fPeak: 1140, fEnd: 940, dur: 0.22, peakAt: 0.54, gain: 0.105 });
       return;
     }
-    playVoiceStrike("marble", 1.55, 0, 0.44);
-    playVoiceStrike("marble", 1.68, 0.085, 0.40);
+    if (isEmbossAudioActive()) {
+      playEmbossPress(1.18, 0.088, 0, true);
+      playEmbossPress(1.32, 0.082, 0.085, true);
+      playCatMeowVoice({ delay: 0.14, fStart: 640, fPeak: 1140, fEnd: 940, dur: 0.22, peakAt: 0.54, gain: 0.105 });
+      return;
+    }
+    if (isMangaAudioActive()) {
+      playMangaInkSnap(1.22, 0.088, 0, true);
+      playMangaInkSnap(1.36, 0.082, 0.085, true);
+      playCatMeowVoice({ delay: 0.14, fStart: 640, fPeak: 1140, fEnd: 940, dur: 0.22, peakAt: 0.54, gain: 0.105 });
+      return;
+    }
+    if (isWizardAudioActive()) {
+      playWizardCelesta(880, 0.11, 0.038, 0, true);
+      playWizardCelesta(1046.5, 0.11, 0.036, 0.085, true);
+      playCatMeowVoice({ delay: 0.14, fStart: 640, fPeak: 1140, fEnd: 940, dur: 0.22, peakAt: 0.54, gain: 0.105 });
+      return;
+    }
+    if (isLotrAudioActive()) {
+      playLotrStoneClick(1.28, 0, 0.11, true);
+      playLotrStoneClick(1.40, 0.09, 0.09, true);
+      playCatMeowVoice({ delay: 0.14, fStart: 640, fPeak: 1140, fEnd: 940, dur: 0.22, peakAt: 0.54, gain: 0.105 });
+      return;
+    }
+    playVoiceStrike("marble", 1.55, 0, 0.44, true);
+    playVoiceStrike("marble", 1.68, 0.085, 0.40, true);
     playCatMeowVoice({ delay: 0.14, fStart: 640, fPeak: 1140, fEnd: 940, dur: 0.22, peakAt: 0.54, gain: 0.105 });
   },
   catDizzy() {
@@ -1711,14 +2667,47 @@ const SFX = {
       playChiikawaCharSound("momonga", "dizzy");
       return;
     }
+    if (isSciFiAudioActive()) {
+      playSciFiHoloBeep(980, 0.06, 0.036, 0, true);
+      playSciFiHoloBeep(760, 0.065, 0.034, 0.08, true);
+      playSciFiHoloBeep(580, 0.08, 0.032, 0.16, true);
+      playSciFiDroidChirp("sad");
+      return;
+    }
+    if (isGlassAudioActive()) {
+      playGlassDroplet(987.77, 0.10, 0.042, 0, true);
+      playGlassDroplet(783.99, 0.11, 0.04, 0.08, true);
+      playGlassDroplet(587.33, 0.13, 0.038, 0.16, true);
+      playCatMeowVoice({ delay: 0.04, fStart: 540, fPeak: 760, fEnd: 450, dur: 0.34, peakAt: 0.36, breathy: true, gain: 0.085 });
+      return;
+    }
+    if (isEmbossAudioActive()) {
+      playEmbossPress(1.04, 0.075, 0, true);
+      playEmbossPress(0.84, 0.075, 0.09, true);
+      playCatMeowVoice({ delay: 0.04, fStart: 540, fPeak: 760, fEnd: 450, dur: 0.34, peakAt: 0.36, breathy: true, gain: 0.085 });
+      return;
+    }
+    if (isMangaAudioActive()) {
+      playMangaInkSnap(1.08, 0.075, 0, true);
+      playMangaInkSnap(0.82, 0.075, 0.09, true);
+      playCatMeowVoice({ delay: 0.04, fStart: 540, fPeak: 760, fEnd: 450, dur: 0.34, peakAt: 0.36, breathy: true, gain: 0.085 });
+      return;
+    }
+    if (isWizardAudioActive()) {
+      playWizardCelesta(880.0, 0.13, 0.036, 0, true);
+      playWizardCelesta(739.99, 0.14, 0.034, 0.08, true);
+      playWizardCelesta(587.33, 0.18, 0.032, 0.16, true);
+      playCatMeowVoice({ delay: 0.04, fStart: 540, fPeak: 760, fEnd: 450, dur: 0.34, peakAt: 0.36, breathy: true, gain: 0.085 });
+      return;
+    }
     if (isLotrAudioActive()) {
       if (getLotrAudioRealm() === "mordor") {
-        playLotrDrumThud(84, 0.14, 0.08, 0);
-        playLotrStoneClick(0.85, 0.08, 0.075);
+        playLotrDrumThud(84, 0.14, 0.08, 0, true);
+        playLotrStoneClick(0.85, 0.08, 0.075, true);
       } else {
-        playLotrHarpPluck(587.33, 0.14, 0.05, 0);
-        playLotrHarpPluck(493.88, 0.15, 0.048, 0.08);
-        playLotrHarpPluck(392.0, 0.20, 0.045, 0.16);
+        playLotrHarpPluck(587.33, 0.14, 0.05, 0, true);
+        playLotrHarpPluck(493.88, 0.15, 0.048, 0.08, true);
+        playLotrHarpPluck(392.0, 0.20, 0.045, 0.16, true);
       }
     }
     playCatMeowVoice({ fStart: 540, fPeak: 760, fEnd: 450, dur: 0.36, peakAt: 0.36, breathy: true, gain: 0.09 });
@@ -1733,6 +2722,17 @@ const SFX = {
   stamp() {
     if (!isSoundOn()) return;
     markSfx();
+    triggerHaptic("heavy");
+    if (isSciFiAudioActive()) {
+      playSciFiSaberSwing(false, 1.18, 0.18, 0.11, 0);
+      playSciFiHoloBeep(1560, 0.09, 0.06, 0.04);
+      return;
+    }
+    if (isMangaAudioActive()) {
+      playMangaInkSnap(0.78, 0.18, 0);
+      playMangaInkSnap(1.16, 0.13, 0.04);
+      return;
+    }
     playModalResonance({
       delay: 0,
       f1: 195,
@@ -1750,4 +2750,1188 @@ const SFX = {
     });
     playPaperBrush(980, 0.044, 0.056, 0.008, 0x53544d51);
   },
+
+  // Cho Nori ăn bánh / thưởng quà
+  treat(charId = "") {
+    if (!isSoundOn()) return;
+    markSfx();
+    triggerHaptic("celebrate");
+    playPaperBrush(1650, 0.045, 0.04, 0, 0x54524554);
+    playCleanChime(880.0, 0.11, 0.055, 0.02, 2.0);
+    playCleanChime(1318.51, 0.16, 0.062, 0.085, 2.0);
+    if (isCatSoundOn()) {
+      setTimeout(() => this.catMeow("happy", charId), 90);
+    }
+  },
+
+  // Bong bóng thoại mascot bật lên nhẹ nhàng
+  bubble() {
+    if (!isSoundOn()) return;
+    markSfx();
+    if (isSciFiAudioActive()) {
+      playSciFiHoloBeep(1640, 0.05, 0.036, 0);
+      return;
+    }
+    playGlassDroplet(1046.5, 0.085, 0.042, 0);
+  },
+
+  // Lật trang bìa 3D Ex Libris
+  pageFlip() {
+    if (!isSoundOn()) return;
+    markSfx();
+    triggerHaptic("light");
+    playPaperBrush(1340, 0.088, 0.056, 0, 0x464c4950);
+    if (isWizardAudioActive()) playWizardCelesta(783.99, 0.18, 0.042, 0.03);
+    else if (isLotrAudioActive()) playLotrHarpPluck(523.25, 0.2, 0.055, 0.03);
+    else if (isSciFiAudioActive()) playSciFiHoloBeep(1240, 0.06, 0.042, 0.03);
+    else playVoiceStrike("paper", 1.08, 0.025, 0.72);
+  },
+
+  // Khấc trượt slider êm (zoom cắt ảnh, căn bìa, âm lượng)
+  sliderTick() {
+    if (!isSoundOn()) return;
+    const now = performance.now();
+    if (now - lastSliderTickAt < 58) return;
+    lastSliderTickAt = now;
+    playVoiceStrike("watch", 1.35, 0, 0.34);
+  },
+
+  // Cột mốc thành tựu (Full bộ, đọc xong cả bộ, đạt mốc tập)
+  milestone() {
+    if (!isSoundOn()) return;
+    markSfx();
+    triggerHaptic("celebrate");
+    const notes = [523.25, 659.25, 783.99, 1046.5];
+    notes.forEach((f, i) => {
+      if (isWizardAudioActive()) playWizardCelesta(f * 1.25, 0.26, 0.056, i * 0.055);
+      else if (isLotrAudioActive()) playLotrHarpPluck(f, 0.28, 0.072, i * 0.06);
+      else if (isSciFiAudioActive()) playSciFiHoloBeep(f * 1.5, 0.09, 0.054, i * 0.055);
+      else playCleanChime(f, 0.18 + i * 0.04, 0.068, i * 0.055, 2.0);
+    });
+  },
+
+  // Tiếng xúc xắc / vòng quay chọn ngẫu nhiên từng nấc (routed -> getSfxDest)
+  diceRoll(stepIdx = 0) {
+    if (!isSoundOn()) return;
+    markSfx();
+    const s = Math.abs(stepIdx | 0) % 12;
+    const pitch = Math.pow(2, s / 16);
+    if (isSciFiAudioActive()) {
+      playSciFiHoloBeep(960 * pitch, 0.038, 0.044, 0);
+      return;
+    }
+    if (isGlassAudioActive()) {
+      playGlassDroplet(780 * pitch, 0.075, 0.052, 0);
+      return;
+    }
+    if (isEmbossAudioActive()) {
+      playEmbossPress(0.92 * pitch, 0.095, 0);
+      return;
+    }
+    if (isMangaAudioActive()) {
+      playMangaInkSnap(0.96 * pitch, 0.095, 0);
+      return;
+    }
+    if (isChiikawaAudioActive()) {
+      playCleanChime(783.99 * pitch, 0.058, 0.042, 0, 2.0);
+      return;
+    }
+    if (isWizardAudioActive()) {
+      playWizardCelesta(659.25 * pitch, 0.11, 0.044, 0);
+      return;
+    }
+    if (isLotrAudioActive()) {
+      playLotrStoneClick(0.95 * pitch, 0, 0.098);
+      return;
+    }
+    runWithAudioCtx((ctx) => {
+      try {
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(520 * pitch, now);
+        osc.frequency.exponentialRampToValueAtTime(260 * pitch, now + 0.032);
+        g.gain.setValueAtTime(0.0001, now);
+        g.gain.linearRampToValueAtTime(0.095, now + 0.002);
+        g.gain.exponentialRampToValueAtTime(0.0001, now + 0.036);
+        osc.connect(g);
+        g.connect(getSfxDest(ctx));
+        osc.start(now);
+        osc.stop(now + 0.045);
+
+        const buf = getDetNoiseBuffer(ctx, 0.016, 3.0, "decay", 0x44494345 + s);
+        const ns = ctx.createBufferSource();
+        ns.buffer = buf;
+        const bp = ctx.createBiquadFilter();
+        bp.type = "bandpass";
+        bp.frequency.value = 1850 * pitch;
+        bp.Q.value = 4.6;
+        const ng = ctx.createGain();
+        ng.gain.setValueAtTime(0.0001, now);
+        ng.gain.linearRampToValueAtTime(0.058, now + 0.0015);
+        ng.gain.exponentialRampToValueAtTime(0.0001, now + 0.016);
+        ns.connect(bp);
+        bp.connect(ng);
+        ng.connect(getSfxDest(ctx));
+        ns.start(now);
+      } catch {}
+    });
+  },
+
+  // Tiếng đồ chơi nảy đàn hồi mềm mại cho mascot (routed -> getCatDest)
+  toyBounce(strength = 1) {
+    if (!isCatSoundOn()) return;
+    markSfx();
+    const st = Math.max(0.45, Math.min(1.55, Number(strength) || 1));
+    runWithAudioCtx((ctx) => {
+      try {
+        const now = ctx.currentTime;
+        const dur = 0.14 + 0.04 * st;
+        const base = 240 + 60 * st;
+        const o1 = ctx.createOscillator();
+        const o2 = ctx.createOscillator();
+        o1.type = "sine";
+        o2.type = "triangle";
+        o1.frequency.setValueAtTime(base * 0.72, now);
+        o1.frequency.exponentialRampToValueAtTime(base * 1.95, now + dur * 0.44);
+        o1.frequency.exponentialRampToValueAtTime(base * 1.32, now + dur);
+        o2.frequency.setValueAtTime(base * 1.44, now);
+        o2.frequency.exponentialRampToValueAtTime(base * 3.1, now + dur * 0.44);
+        o2.frequency.exponentialRampToValueAtTime(base * 2.1, now + dur);
+
+        const g1 = ctx.createGain();
+        const g2 = ctx.createGain();
+        const pk = Math.min(0.11, 0.068 * st);
+        g1.gain.setValueAtTime(0.0001, now);
+        g1.gain.linearRampToValueAtTime(pk, now + 0.008);
+        g1.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+        g2.gain.setValueAtTime(0.0001, now);
+        g2.gain.linearRampToValueAtTime(pk * 0.22, now + 0.006);
+        g2.gain.exponentialRampToValueAtTime(0.0001, now + dur * 0.7);
+
+        o1.connect(g1);
+        o2.connect(g2);
+        g1.connect(getCatDest(ctx));
+        g2.connect(getCatDest(ctx));
+        o1.start(now);
+        o2.start(now);
+        o1.stop(now + dur + 0.02);
+        o2.stop(now + dur + 0.02);
+      } catch {}
+    });
+    if (isChiikawaAudioActive()) {
+      playCleanChime(987.77 * (0.9 + 0.1 * st), 0.09, 0.028, 0.03, 2.0, true);
+    } else if (isWizardAudioActive()) {
+      playWizardCelesta(880.0 * (0.9 + 0.1 * st), 0.14, 0.026, 0.025, true);
+    } else if (isGlassAudioActive()) {
+      playGlassDroplet(960 * (0.9 + 0.1 * st), 0.11, 0.034, 0.02, true);
+    } else if (isSciFiAudioActive()) {
+      playSciFiHoloBeep(1180 * (0.9 + 0.1 * st), 0.055, 0.024, 0.02, true);
+    }
+  },
+
+  // Chuyển kênh nhạc nền không gian đọc sách
+  ambientToggle(isOn = true) {
+    if (!isSoundOn() && !isOn) return;
+    markSfx();
+    triggerHaptic("light");
+    if (isOn) {
+      playGlassDroplet(659.25, 0.16, 0.052, 0);
+      playCleanChime(987.77, 0.22, 0.048, 0.06, 2.0);
+    } else {
+      playCleanChime(523.25, 0.14, 0.042, 0, 2.0);
+    }
+  },
 };
+
+// =========================================================================
+// NHẠC NỀN KHÔNG GIAN ĐỌC SÁCH (100% WEB AUDIO OFFLINE · 0 MB · SIÊU NHẸ PIN)
+// 7 kênh: Mưa hiên (rain) · Lò sưởi (fireplace) · Chuông gió (forest) · Đêm sao (cosmos)
+//         Cà phê Lo-fi (cafe) · Thư viện cổ (library) · Phép thuật (magic)
+// =========================================================================
+let _ambActiveMode = "off";
+let _ambCleanup = null;
+let _ambLoopBufCache = null;
+let _ambSleepEndAt = 0;
+let _ambSleepMinutes = 0;
+let _ambSleepInterval = 0;
+let _ambSleepFadeTimeout = 0;
+let _ambPopEl = null;
+let _ambPopOutsideHandler = null;
+let _ambPopKeyHandler = null;
+let _ambVolSaveTimer = 0;
+
+function _getAmbientSleepRemainingMin() {
+  if (!_ambSleepEndAt || Date.now() >= _ambSleepEndAt) return 0;
+  return Math.max(1, Math.ceil((_ambSleepEndAt - Date.now()) / 60000));
+}
+
+function clearAmbientSleepTimer(restoreGain = false) {
+  if (_ambSleepInterval) {
+    clearInterval(_ambSleepInterval);
+    _ambSleepInterval = 0;
+  }
+  if (_ambSleepFadeTimeout) {
+    clearTimeout(_ambSleepFadeTimeout);
+    _ambSleepFadeTimeout = 0;
+  }
+  _ambSleepEndAt = 0;
+  _ambSleepMinutes = 0;
+  if (restoreGain) syncAudioMixerGains();
+  syncAmbientButtonUI();
+  _refreshAmbientPopoverUI();
+}
+
+function _tickAmbientSleepTimer() {
+  if (!_ambSleepEndAt) return;
+  if (Date.now() >= _ambSleepEndAt) {
+    if (_ambSleepInterval) {
+      clearInterval(_ambSleepInterval);
+      _ambSleepInterval = 0;
+    }
+    _ambSleepEndAt = 0;
+    _ambSleepMinutes = 0;
+    if ((state?.ambientMode || "off") !== "off" && audioCtx && ambientBus && audioCtx.state === "running") {
+      try {
+        const now = audioCtx.currentTime;
+        ambientBus.gain.cancelScheduledValues(now);
+        ambientBus.gain.setValueAtTime(Math.max(0.0001, ambientBus.gain.value || 0.01), now);
+        ambientBus.gain.linearRampToValueAtTime(0.0001, now + 1.25);
+      } catch {}
+      _ambSleepFadeTimeout = setTimeout(() => {
+        _ambSleepFadeTimeout = 0;
+        setAmbientSoundscape("off", { silent: true });
+      }, 1300);
+    } else {
+      setAmbientSoundscape("off", { silent: true });
+    }
+  } else {
+    syncAmbientButtonUI();
+    _refreshAmbientPopoverUI();
+  }
+}
+
+function setAmbientSleepTimer(minutes = 0) {
+  const mins = Math.max(0, Number(minutes) || 0);
+  clearAmbientSleepTimer(true);
+  if (mins <= 0) return 0;
+  _ambSleepMinutes = mins;
+  _ambSleepEndAt = Date.now() + mins * 60000;
+  _ambSleepInterval = setInterval(_tickAmbientSleepTimer, 5000);
+  syncAmbientButtonUI();
+  _refreshAmbientPopoverUI();
+  return mins;
+}
+
+function _ensureAmbientPopoverStyle() {
+  if (typeof document === "undefined" || document.getElementById("tusachAudioPopStyle")) return;
+  const st = document.createElement("style");
+  st.id = "tusachAudioPopStyle";
+  st.textContent = `
+#tusachAmbientPopover {
+  position: fixed;
+  z-index: 9999;
+  width: min(312px, calc(100vw - 24px));
+  padding: 12px;
+  border-radius: 16px;
+  background: var(--card, rgba(255, 255, 255, 0.96));
+  color: var(--text, #1f2937);
+  border: 1px solid var(--border, rgba(128, 128, 128, 0.24));
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.22);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  font-family: inherit;
+  font-size: 13px;
+  user-select: none;
+  -webkit-user-select: none;
+  animation: tsAmbPopIn 0.16s ease-out;
+}
+@keyframes tsAmbPopIn {
+  from { opacity: 0; transform: translateY(-6px) scale(0.97); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+.ts-amb-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+  font-weight: 700;
+  font-size: 13.5px;
+}
+.ts-amb-close {
+  border: 0;
+  background: transparent;
+  color: inherit;
+  opacity: 0.65;
+  cursor: pointer;
+  padding: 2px 6px;
+  border-radius: 8px;
+  font-size: 14px;
+  line-height: 1;
+}
+.ts-amb-close:hover { opacity: 1; background: rgba(128, 128, 128, 0.14); }
+.ts-amb-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  margin-bottom: 11px;
+}
+.ts-amb-ch {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 9px;
+  border-radius: 10px;
+  border: 1px solid var(--border, rgba(128, 128, 128, 0.22));
+  background: rgba(128, 128, 128, 0.06);
+  color: inherit;
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  text-align: left;
+  transition: transform 0.1s ease, background 0.15s ease, border-color 0.15s ease;
+}
+.ts-amb-ch:active { transform: scale(0.97); }
+.ts-amb-ch.is-active {
+  background: var(--accent, #6366f1);
+  border-color: var(--accent, #6366f1);
+  color: #fff;
+}
+.ts-amb-sec {
+  padding-top: 9px;
+  margin-top: 9px;
+  border-top: 1px solid var(--border, rgba(128, 128, 128, 0.18));
+}
+.ts-amb-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12px;
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+.ts-amb-slider {
+  width: 100%;
+  accent-color: var(--accent, #6366f1);
+  cursor: pointer;
+  margin: 2px 0;
+}
+.ts-amb-timer-row {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 5px;
+}
+.ts-amb-tbtn {
+  padding: 6px 4px;
+  border-radius: 9px;
+  border: 1px solid var(--border, rgba(128, 128, 128, 0.22));
+  background: rgba(128, 128, 128, 0.07);
+  color: inherit;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.ts-amb-tbtn.is-active {
+  background: var(--accent, #6366f1);
+  border-color: var(--accent, #6366f1);
+  color: #fff;
+}
+`;
+  (document.head || document.documentElement).appendChild(st);
+}
+
+function _positionAmbientPopover(pop, anchorBtn) {
+  if (!pop || !anchorBtn) return;
+  const r = anchorBtn.getBoundingClientRect();
+  const pr = pop.getBoundingClientRect();
+  const w = pr.width || 300;
+  const h = pr.height || 300;
+  const top = Math.max(12, Math.min(window.innerHeight - h - 12, r.bottom + 8));
+  const left = Math.max(12, Math.min(window.innerWidth - w - 12, r.right - w));
+  pop.style.top = `${Math.round(top)}px`;
+  pop.style.left = `${Math.round(left)}px`;
+}
+
+function _refreshAmbientPopoverUI() {
+  if (!_ambPopEl) return;
+  const mode = state?.ambientMode || "off";
+  _ambPopEl.querySelectorAll("[data-amb-id]").forEach((el) => {
+    el.classList.toggle("is-active", el.getAttribute("data-amb-id") === mode);
+  });
+  const pct = Math.round(Math.max(0, Math.min(1.2, Number(state?.ambientVolume ?? 0.55))) * 100);
+  const slider = _ambPopEl.querySelector("#tsAmbVolSlider");
+  const valEl = _ambPopEl.querySelector("#tsAmbVolVal");
+  if (slider && document.activeElement !== slider) slider.value = String(pct);
+  if (valEl) valEl.textContent = `${pct}%`;
+
+  const rem = _getAmbientSleepRemainingMin();
+  const activeMins = rem > 0 ? _ambSleepMinutes : 0;
+  const tStat = _ambPopEl.querySelector("#tsAmbTimerStatus");
+  if (tStat) tStat.textContent = rem > 0 ? `Còn ${rem}p` : "Không hẹn";
+  _ambPopEl.querySelectorAll("[data-amb-timer]").forEach((el) => {
+    el.classList.toggle("is-active", Number(el.getAttribute("data-amb-timer")) === activeMins);
+  });
+}
+
+function closeAmbientQuickPopover() {
+  if (_ambVolSaveTimer) {
+    clearTimeout(_ambVolSaveTimer);
+    _ambVolSaveTimer = 0;
+    if (typeof saveState === "function") saveState();
+  }
+  if (_ambPopOutsideHandler) {
+    document.removeEventListener("pointerdown", _ambPopOutsideHandler, true);
+    _ambPopOutsideHandler = null;
+  }
+  if (_ambPopKeyHandler) {
+    document.removeEventListener("keydown", _ambPopKeyHandler);
+    _ambPopKeyHandler = null;
+  }
+  if (_ambPopEl) {
+    _ambPopEl.remove();
+    _ambPopEl = null;
+  }
+}
+
+function openAmbientQuickPopover(anchorBtn) {
+  if (typeof document === "undefined") return;
+  const btn = anchorBtn || document.getElementById("ambientQuickBtn");
+  if (!btn) return;
+  _ensureAmbientPopoverStyle();
+  closeAmbientQuickPopover();
+
+  const pop = document.createElement("div");
+  pop.id = "tusachAmbientPopover";
+  pop.setAttribute("role", "dialog");
+  pop.setAttribute("aria-label", "Menu Không Gian Đọc Sách");
+
+  const chHtml = AMBIENT_LIST.map(
+    (item) => `<button type="button" class="ts-amb-ch" data-amb-id="${item.id}"><span>${item.icon}</span><span>${item.label}</span></button>`
+  ).join("");
+  const timerOpts = [
+    { min: 0, label: "Tắt hẹn" },
+    { min: 15, label: "15p" },
+    { min: 30, label: "30p" },
+    { min: 60, label: "60p" },
+  ];
+  const tHtml = timerOpts
+    .map((t) => `<button type="button" class="ts-amb-tbtn" data-amb-timer="${t.min}">${t.label}</button>`)
+    .join("");
+
+  const pct = Math.round(Math.max(0, Math.min(1.2, Number(state?.ambientVolume ?? 0.55))) * 100);
+  pop.innerHTML = `
+    <div class="ts-amb-head">
+      <span>🎧 Menu Không Gian Đọc Sách</span>
+      <button type="button" class="ts-amb-close" aria-label="Đóng">✕</button>
+    </div>
+    <div class="ts-amb-grid">${chHtml}</div>
+    <div class="ts-amb-sec">
+      <div class="ts-amb-row">
+        <label for="tsAmbVolSlider">Âm lượng nhạc nền</label>
+        <span id="tsAmbVolVal">${pct}%</span>
+      </div>
+      <input id="tsAmbVolSlider" class="ts-amb-slider" type="range" min="0" max="120" step="1" value="${pct}">
+    </div>
+    <div class="ts-amb-sec">
+      <div class="ts-amb-row">
+        <span>Hẹn giờ tắt</span>
+        <span id="tsAmbTimerStatus">Không hẹn</span>
+      </div>
+      <div class="ts-amb-timer-row">${tHtml}</div>
+    </div>
+  `;
+
+  document.body.appendChild(pop);
+  _ambPopEl = pop;
+  _refreshAmbientPopoverUI();
+  _positionAmbientPopover(pop, btn);
+
+  pop.querySelector(".ts-amb-close")?.addEventListener("click", () => {
+    SFX.tap();
+    closeAmbientQuickPopover();
+  });
+
+  pop.querySelectorAll("[data-amb-id]").forEach((el) => {
+    el.addEventListener("click", () => {
+      const id = el.getAttribute("data-amb-id") || "off";
+      setAmbientSoundscape(id);
+      _refreshAmbientPopoverUI();
+    });
+  });
+
+  const slider = pop.querySelector("#tsAmbVolSlider");
+  const valEl = pop.querySelector("#tsAmbVolVal");
+  if (slider) {
+    slider.addEventListener("input", () => {
+      const raw = Math.max(0, Math.min(120, Number(slider.value) || 0));
+      state.ambientVolume = raw / 100;
+      if (valEl) valEl.textContent = `${Math.round(raw)}%`;
+      syncAudioMixerGains();
+      SFX.sliderTick();
+      if (_ambVolSaveTimer) clearTimeout(_ambVolSaveTimer);
+      _ambVolSaveTimer = setTimeout(() => {
+        _ambVolSaveTimer = 0;
+        if (typeof saveState === "function") saveState();
+      }, 160);
+    });
+    slider.addEventListener("change", () => {
+      if (_ambVolSaveTimer) {
+        clearTimeout(_ambVolSaveTimer);
+        _ambVolSaveTimer = 0;
+      }
+      if (typeof saveState === "function") saveState();
+    });
+  }
+
+  pop.querySelectorAll("[data-amb-timer]").forEach((el) => {
+    el.addEventListener("click", () => {
+      const mins = Number(el.getAttribute("data-amb-timer")) || 0;
+      SFX.tap();
+      setAmbientSleepTimer(mins);
+    });
+  });
+
+  _ambPopOutsideHandler = (e) => {
+    if (!pop.contains(e.target) && !btn.contains(e.target)) {
+      closeAmbientQuickPopover();
+    }
+  };
+  _ambPopKeyHandler = (e) => {
+    if (e.key === "Escape") closeAmbientQuickPopover();
+  };
+  document.addEventListener("pointerdown", _ambPopOutsideHandler, true);
+  document.addEventListener("keydown", _ambPopKeyHandler);
+}
+
+function toggleAmbientQuickPopover(anchorBtn) {
+  if (_ambPopEl) closeAmbientQuickPopover();
+  else openAmbientQuickPopover(anchorBtn);
+}
+
+function _bindAmbientQuickPopover(btn) {
+  if (!btn || btn.dataset.ambPopBound === "1") return;
+  btn.dataset.ambPopBound = "1";
+
+  let lpTimer = 0;
+  let lpTriggered = false;
+  let suppressClickUntil = 0;
+  let startX = 0;
+  let startY = 0;
+
+  const clearLp = () => {
+    if (lpTimer) {
+      clearTimeout(lpTimer);
+      lpTimer = 0;
+    }
+  };
+
+  btn.addEventListener("contextmenu", (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    toggleAmbientQuickPopover(btn);
+  });
+
+  btn.addEventListener("touchstart", (e) => {
+    clearLp();
+    lpTriggered = false;
+    const t = e.touches && e.touches[0];
+    startX = t ? t.clientX : 0;
+    startY = t ? t.clientY : 0;
+    lpTimer = setTimeout(() => {
+      lpTimer = 0;
+      lpTriggered = true;
+      suppressClickUntil = performance.now() + 650;
+      triggerHaptic("medium");
+      openAmbientQuickPopover(btn);
+    }, 420);
+  }, { passive: true });
+
+  btn.addEventListener("touchmove", (e) => {
+    if (!lpTimer) return;
+    const t = e.touches && e.touches[0];
+    if (!t) return;
+    if (Math.hypot(t.clientX - startX, t.clientY - startY) > 10) clearLp();
+  }, { passive: true });
+
+  btn.addEventListener("touchend", clearLp, { passive: true });
+  btn.addEventListener("touchcancel", clearLp, { passive: true });
+
+  btn.addEventListener("click", (e) => {
+    if (lpTriggered || performance.now() < suppressClickUntil) {
+      lpTriggered = false;
+      e.preventDefault();
+      e.stopPropagation();
+      e.stopImmediatePropagation();
+    }
+  }, true);
+}
+
+if (typeof document !== "undefined") {
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", () => {
+      _bindAmbientQuickPopover(document.getElementById("ambientQuickBtn"));
+    });
+  } else {
+    _bindAmbientQuickPopover(document.getElementById("ambientQuickBtn"));
+  }
+}
+
+function _getSoftNoiseLoopBuffer(ctx) {
+  if (_ambLoopBufCache && _ambLoopBufCache.sampleRate === ctx.sampleRate) return _ambLoopBufCache;
+  const secs = 4;
+  const len = ctx.sampleRate * secs;
+  const buf = ctx.createBuffer(2, len, ctx.sampleRate);
+  for (let chIdx = 0; chIdx < 2; chIdx++) {
+    const ch = buf.getChannelData(chIdx);
+    let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
+    let seed = (0x5241494e + chIdx * 0x9e3779b9) >>> 0;
+    for (let i = 0; i < len; i++) {
+      seed = (seed + 0x6d2b79f5) >>> 0;
+      let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      const white = (((t ^ (t >>> 14)) >>> 0) / 4294967296) * 2 - 1;
+      // Paul Kellet pink noise filter
+      b0 = 0.99886 * b0 + white * 0.0555179;
+      b1 = 0.99332 * b1 + white * 0.0750759;
+      b2 = 0.96900 * b2 + white * 0.1538520;
+      b3 = 0.86650 * b3 + white * 0.3104856;
+      b4 = 0.55000 * b4 + white * 0.5329522;
+      b5 = -0.7616 * b5 - white * 0.0168980;
+      const pink = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + white * 0.5362) * 0.042;
+      b6 = white * 0.115926;
+      ch[i] = Math.max(-0.95, Math.min(0.95, pink));
+    }
+    const cf = Math.floor(ctx.sampleRate * 0.15);
+    for (let i = 0; i < cf; i++) {
+      const a = i / cf;
+      const tail = ch[len - cf + i];
+      ch[i] = ch[i] * a + tail * (1 - a);
+    }
+  }
+  _ambLoopBufCache = buf;
+  return buf;
+}
+
+function getAmbientInfo(id = state?.ambientMode) {
+  return AMBIENT_LIST.find((x) => x.id === id) || AMBIENT_LIST[0];
+}
+
+function syncAmbientButtonUI() {
+  const mode = state?.ambientMode || "off";
+  const info = getAmbientInfo(mode);
+  const btn = document.getElementById("ambientQuickBtn");
+  if (!btn) return;
+  _bindAmbientQuickPopover(btn);
+  const active = mode !== "off";
+  const rem = _getAmbientSleepRemainingMin();
+  btn.classList.toggle("is-playing", active);
+  btn.setAttribute("aria-pressed", String(active));
+  btn.title = active
+    ? `Không gian đọc sách: ${info.fullLabel}${rem > 0 ? ` (tắt sau ${rem}p)` : ""} · Bấm để đổi kênh, nhấn giữ / chuột phải để chỉnh`
+    : "Bật âm thanh không gian đọc sách (nhấn giữ / chuột phải để mở bảng chỉnh)";
+  const lbl = document.getElementById("ambientQuickLabel");
+  if (lbl) {
+    lbl.textContent = active
+      ? (rem > 0 ? `${info.label} · ${rem}p` : info.label)
+      : (rem > 0 ? `· ${rem}p` : "");
+  }
+}
+
+function stopAmbientSoundscape() {
+  if (_ambCleanup) {
+    const fn = _ambCleanup;
+    _ambCleanup = null;
+    try { fn(); } catch {}
+  }
+  _ambActiveMode = "off";
+}
+
+function startAmbientSoundscape(mode) {
+  if (!mode || mode === "off") {
+    stopAmbientSoundscape();
+    syncAmbientButtonUI();
+    return;
+  }
+  if (_ambActiveMode === mode && _ambCleanup) {
+    syncAudioMixerGains();
+    syncAmbientButtonUI();
+    return;
+  }
+  stopAmbientSoundscape();
+  const ctx = ensureAudioCtx(true);
+  if (!ctx) return;
+
+  _ambActiveMode = mode;
+  const dest = getAmbientDest(ctx);
+  const out = ctx.createGain();
+  out.gain.setValueAtTime(0.0001, ctx.currentTime);
+  out.gain.linearRampToValueAtTime(1.0, ctx.currentTime + 0.65);
+  out.connect(dest);
+
+  const nodes = [];
+  let intervalId = 0;
+
+  if (mode === "rain") {
+    const src = ctx.createBufferSource();
+    src.buffer = _getSoftNoiseLoopBuffer(ctx);
+    src.loop = true;
+    const lp = ctx.createBiquadFilter();
+    lp.type = "lowpass";
+    lp.frequency.value = 1350;
+    const hp = ctx.createBiquadFilter();
+    hp.type = "highpass";
+    hp.frequency.value = 190;
+    const lfo = ctx.createOscillator();
+    const lfoG = ctx.createGain();
+    lfo.frequency.value = 0.09;
+    lfoG.gain.value = 260;
+    lfo.connect(lfoG);
+    lfoG.connect(lp.frequency);
+    const g = ctx.createGain();
+    g.gain.value = 0.34;
+    src.connect(hp);
+    hp.connect(lp);
+    lp.connect(g);
+    g.connect(out);
+    src.start();
+    lfo.start();
+    nodes.push(src, lfo);
+
+    intervalId = setInterval(() => {
+      if (document.hidden || !audioCtx || audioCtx.state !== "running") return;
+      if (Math.random() > 0.58) return;
+      const now = ctx.currentTime;
+      const o = ctx.createOscillator();
+      const dg = ctx.createGain();
+      const f = 580 + Math.random() * 680;
+      o.type = "sine";
+      o.frequency.setValueAtTime(f * 0.85, now);
+      o.frequency.exponentialRampToValueAtTime(f * 1.18, now + 0.05);
+      dg.gain.setValueAtTime(0.0001, now);
+      dg.gain.linearRampToValueAtTime(0.022 + Math.random() * 0.018, now + 0.006);
+      dg.gain.exponentialRampToValueAtTime(0.0001, now + 0.09);
+      o.connect(dg);
+      dg.connect(out);
+      o.start(now);
+      o.stop(now + 0.1);
+    }, 340);
+  } else if (mode === "fireplace") {
+    const src = ctx.createBufferSource();
+    src.buffer = _getSoftNoiseLoopBuffer(ctx);
+    src.loop = true;
+    const lp = ctx.createBiquadFilter();
+    lp.type = "lowpass";
+    lp.frequency.value = 340;
+    const g = ctx.createGain();
+    g.gain.value = 0.52;
+    src.connect(lp);
+    lp.connect(g);
+    g.connect(out);
+    src.start();
+    nodes.push(src);
+
+    const hearthScale = [261.63, 329.63, 392.0, 493.88, 523.25];
+    intervalId = setInterval(() => {
+      if (document.hidden || !audioCtx || audioCtx.state !== "running") return;
+      const now = ctx.currentTime;
+      const bursts = 1 + (Math.random() < 0.35 ? 1 : 0);
+      for (let b = 0; b < bursts; b++) {
+        if (Math.random() > 0.72) continue;
+        const dt = b * (0.04 + Math.random() * 0.06);
+        const nBuf = getDetNoiseBuffer(ctx, 0.028, 3.2, "decay", 0x46495245 + ((Math.random() * 999) | 0));
+        const ns = ctx.createBufferSource();
+        ns.buffer = nBuf;
+        const bp = ctx.createBiquadFilter();
+        bp.type = "bandpass";
+        bp.frequency.value = 1400 + Math.random() * 1900;
+        bp.Q.value = 2.4;
+        const cg = ctx.createGain();
+        cg.gain.setValueAtTime(0.0001, now + dt);
+        cg.gain.linearRampToValueAtTime(0.045 + Math.random() * 0.04, now + dt + 0.002);
+        cg.gain.exponentialRampToValueAtTime(0.0001, now + dt + 0.028);
+        ns.connect(bp);
+        bp.connect(cg);
+        cg.connect(out);
+        ns.start(now + dt);
+      }
+      if (Math.random() < 0.12) {
+        const f = hearthScale[(Math.random() * hearthScale.length) | 0];
+        const o = ctx.createOscillator();
+        const og = ctx.createGain();
+        o.type = "sine";
+        o.frequency.setValueAtTime(f, now + 0.05);
+        og.gain.setValueAtTime(0.0001, now + 0.05);
+        og.gain.linearRampToValueAtTime(0.018, now + 0.08);
+        og.gain.exponentialRampToValueAtTime(0.0001, now + 1.35);
+        o.connect(og);
+        og.connect(out);
+        o.start(now + 0.05);
+        o.stop(now + 1.4);
+      }
+    }, 260);
+  } else if (mode === "forest") {
+    const src = ctx.createBufferSource();
+    src.buffer = _getSoftNoiseLoopBuffer(ctx);
+    src.loop = true;
+    const bp = ctx.createBiquadFilter();
+    bp.type = "bandpass";
+    bp.frequency.value = 620;
+    bp.Q.value = 0.85;
+    const lfo = ctx.createOscillator();
+    const lfoG = ctx.createGain();
+    lfo.frequency.value = 0.14;
+    lfoG.gain.value = 240;
+    lfo.connect(lfoG);
+    lfoG.connect(bp.frequency);
+    const g = ctx.createGain();
+    g.gain.value = 0.24;
+    src.connect(bp);
+    bp.connect(g);
+    g.connect(out);
+    src.start();
+    lfo.start();
+    nodes.push(src, lfo);
+
+    const chimeNotes = [523.25, 587.33, 659.25, 783.99, 880.0, 1046.5, 1174.66];
+    intervalId = setInterval(() => {
+      if (document.hidden || !audioCtx || audioCtx.state !== "running") return;
+      if (Math.random() > 0.42) return;
+      const now = ctx.currentTime;
+      const f = chimeNotes[(Math.random() * chimeNotes.length) | 0];
+      const o1 = ctx.createOscillator();
+      const o2 = ctx.createOscillator();
+      const cg = ctx.createGain();
+      o1.type = "sine";
+      o2.type = "triangle";
+      o1.frequency.setValueAtTime(f, now);
+      o2.frequency.setValueAtTime(f * 2.0, now);
+      const g2 = ctx.createGain();
+      g2.gain.value = 0.18;
+      cg.gain.setValueAtTime(0.0001, now);
+      cg.gain.linearRampToValueAtTime(0.026 + Math.random() * 0.016, now + 0.012);
+      cg.gain.exponentialRampToValueAtTime(0.0001, now + 1.45);
+      o1.connect(cg);
+      o2.connect(g2);
+      g2.connect(cg);
+      cg.connect(out);
+      o1.start(now);
+      o2.start(now);
+      o1.stop(now + 1.5);
+      o2.stop(now + 0.6);
+    }, 680);
+  } else if (mode === "cosmos") {
+    const padFreqs = [110.0, 164.81, 220.0, 277.18, 329.63];
+    padFreqs.forEach((f, idx) => {
+      const o = ctx.createOscillator();
+      const lp = ctx.createBiquadFilter();
+      const pg = ctx.createGain();
+      o.type = idx % 2 === 0 ? "sine" : "triangle";
+      o.frequency.value = f * (1 + (idx - 2) * 0.0018);
+      lp.type = "lowpass";
+      lp.frequency.value = 540;
+      pg.gain.value = idx === 0 ? 0.055 : 0.028;
+      const lfo = ctx.createOscillator();
+      const lfoG = ctx.createGain();
+      lfo.frequency.value = 0.07 + idx * 0.023;
+      lfoG.gain.value = 0.010;
+      lfo.connect(lfoG);
+      lfoG.connect(pg.gain);
+      o.connect(lp);
+      lp.connect(pg);
+      pg.connect(out);
+      o.start();
+      lfo.start();
+      nodes.push(o, lfo);
+    });
+    const starNotes = [880.0, 1108.73, 1318.51, 1661.22];
+    intervalId = setInterval(() => {
+      if (document.hidden || !audioCtx || audioCtx.state !== "running") return;
+      if (Math.random() > 0.34) return;
+      const now = ctx.currentTime;
+      const f = starNotes[(Math.random() * starNotes.length) | 0];
+      const o = ctx.createOscillator();
+      const sg = ctx.createGain();
+      o.type = "sine";
+      o.frequency.setValueAtTime(f, now);
+      sg.gain.setValueAtTime(0.0001, now);
+      sg.gain.linearRampToValueAtTime(0.018, now + 0.04);
+      sg.gain.exponentialRampToValueAtTime(0.0001, now + 1.6);
+      o.connect(sg);
+      sg.connect(out);
+      o.start(now);
+      o.stop(now + 1.65);
+    }, 920);
+  } else if (mode === "cafe") {
+    const src = ctx.createBufferSource();
+    src.buffer = _getSoftNoiseLoopBuffer(ctx);
+    src.loop = true;
+    const hp = ctx.createBiquadFilter();
+    hp.type = "highpass";
+    hp.frequency.value = 120;
+    const lp = ctx.createBiquadFilter();
+    lp.type = "lowpass";
+    lp.frequency.value = 780;
+    const lfo = ctx.createOscillator();
+    const lfoG = ctx.createGain();
+    lfo.frequency.value = 0.11;
+    lfoG.gain.value = 95;
+    lfo.connect(lfoG);
+    lfoG.connect(lp.frequency);
+    const g = ctx.createGain();
+    g.gain.value = 0.24;
+    src.connect(hp);
+    hp.connect(lp);
+    lp.connect(g);
+    g.connect(out);
+    src.start();
+    lfo.start();
+    nodes.push(src, lfo);
+
+    const rhodesChords = [
+      [174.61, 220.0, 261.63, 329.63], // Fmaj7
+      [130.81, 164.81, 196.0, 246.94], // Cmaj7
+      [146.83, 174.61, 220.0, 261.63], // Dm7
+      [116.54, 146.83, 174.61, 220.0], // Bbmaj7
+    ];
+    let cafeTick = 0;
+    intervalId = setInterval(() => {
+      if (document.hidden || !audioCtx || audioCtx.state !== "running") return;
+      const now = ctx.currentTime;
+      const step = cafeTick++;
+      if (step % 4 === 0) {
+        const chord = rhodesChords[(step / 4) % rhodesChords.length];
+        chord.forEach((f, idx) => {
+          const dt = idx * 0.045;
+          const o1 = ctx.createOscillator();
+          const o2 = ctx.createOscillator();
+          const flt = ctx.createBiquadFilter();
+          const cg = ctx.createGain();
+          o1.type = "sine";
+          o2.type = "triangle";
+          o1.frequency.setValueAtTime(f, now + dt);
+          o2.frequency.setValueAtTime(f * 2.0, now + dt);
+          flt.type = "lowpass";
+          flt.frequency.value = 940;
+          const g2 = ctx.createGain();
+          g2.gain.value = 0.14;
+          cg.gain.setValueAtTime(0.0001, now + dt);
+          cg.gain.linearRampToValueAtTime(0.022, now + dt + 0.075);
+          cg.gain.exponentialRampToValueAtTime(0.0001, now + dt + 2.25);
+          o1.connect(flt);
+          o2.connect(g2);
+          g2.connect(flt);
+          flt.connect(cg);
+          cg.connect(out);
+          o1.start(now + dt);
+          o2.start(now + dt);
+          o1.stop(now + dt + 2.3);
+          o2.stop(now + dt + 1.1);
+        });
+      }
+      if (Math.random() < 0.15) {
+        const dt = 0.12 + Math.random() * 0.25;
+        const c1 = ctx.createOscillator();
+        const c2 = ctx.createOscillator();
+        const cg = ctx.createGain();
+        const base = 2380 + Math.random() * 420;
+        c1.type = "sine";
+        c2.type = "sine";
+        c1.frequency.setValueAtTime(base, now + dt);
+        c2.frequency.setValueAtTime(base * 1.54, now + dt);
+        const g2 = ctx.createGain();
+        g2.gain.value = 0.35;
+        cg.gain.setValueAtTime(0.0001, now + dt);
+        cg.gain.linearRampToValueAtTime(0.013, now + dt + 0.002);
+        cg.gain.exponentialRampToValueAtTime(0.0001, now + dt + 0.085);
+        c1.connect(cg);
+        c2.connect(g2);
+        g2.connect(cg);
+        cg.connect(out);
+        c1.start(now + dt);
+        c2.start(now + dt);
+        c1.stop(now + dt + 0.095);
+        c2.stop(now + dt + 0.075);
+      }
+    }, 650);
+  } else if (mode === "library") {
+    const src = ctx.createBufferSource();
+    src.buffer = _getSoftNoiseLoopBuffer(ctx);
+    src.loop = true;
+    const lp = ctx.createBiquadFilter();
+    lp.type = "lowpass";
+    lp.frequency.value = 280;
+    const g = ctx.createGain();
+    g.gain.value = 0.36;
+    src.connect(lp);
+    lp.connect(g);
+    g.connect(out);
+    src.start();
+    nodes.push(src);
+
+    let libTick = 0;
+    intervalId = setInterval(() => {
+      if (document.hidden || !audioCtx || audioCtx.state !== "running") return;
+      const now = ctx.currentTime;
+      const isTick = (libTick++ % 2) === 0;
+      const nBuf = getDetNoiseBuffer(ctx, 0.022, 3.6, "decay", isTick ? 0x434c4b31 : 0x434c4b32);
+      const ns = ctx.createBufferSource();
+      ns.buffer = nBuf;
+      const bp = ctx.createBiquadFilter();
+      bp.type = "bandpass";
+      bp.frequency.value = isTick ? 1680 : 1240;
+      bp.Q.value = 5.4;
+      const ng = ctx.createGain();
+      ng.gain.setValueAtTime(0.0001, now);
+      ng.gain.linearRampToValueAtTime(0.036, now + 0.0015);
+      ng.gain.exponentialRampToValueAtTime(0.0001, now + 0.022);
+      ns.connect(bp);
+      bp.connect(ng);
+      ng.connect(out);
+      ns.start(now);
+
+      const wo = ctx.createOscillator();
+      const wg = ctx.createGain();
+      wo.type = "triangle";
+      wo.frequency.setValueAtTime(isTick ? 420 : 330, now);
+      wo.frequency.exponentialRampToValueAtTime(isTick ? 185 : 150, now + 0.022);
+      wg.gain.setValueAtTime(0.0001, now);
+      wg.gain.linearRampToValueAtTime(0.022, now + 0.0015);
+      wg.gain.exponentialRampToValueAtTime(0.0001, now + 0.024);
+      wo.connect(wg);
+      wg.connect(out);
+      wo.start(now);
+      wo.stop(now + 0.03);
+
+      if (Math.random() < 0.12) {
+        const dt = 0.35;
+        const pBuf = getDetNoiseBuffer(ctx, 0.22, 1.0, "arch", 0x50414745);
+        const ps = ctx.createBufferSource();
+        ps.buffer = pBuf;
+        const pbp = ctx.createBiquadFilter();
+        pbp.type = "bandpass";
+        pbp.frequency.value = 1320;
+        pbp.Q.value = 1.15;
+        const pg = ctx.createGain();
+        pg.gain.setValueAtTime(0.0001, now + dt);
+        pg.gain.linearRampToValueAtTime(0.022, now + dt + 0.06);
+        pg.gain.exponentialRampToValueAtTime(0.0001, now + dt + 0.22);
+        ps.connect(pbp);
+        pbp.connect(pg);
+        pg.connect(out);
+        ps.start(now + dt);
+      }
+    }, 1000);
+  } else if (mode === "magic") {
+    const fifths = [130.81, 196.0, 261.63, 392.0];
+    fifths.forEach((f, idx) => {
+      const o = ctx.createOscillator();
+      const lp = ctx.createBiquadFilter();
+      const pg = ctx.createGain();
+      o.type = idx % 2 === 0 ? "sine" : "triangle";
+      o.frequency.value = f * (1 + (idx - 1.5) * 0.0016);
+      lp.type = "lowpass";
+      lp.frequency.value = 680;
+      pg.gain.value = idx === 0 ? 0.048 : 0.024;
+      const lfo = ctx.createOscillator();
+      const lfoG = ctx.createGain();
+      lfo.frequency.value = 0.065 + idx * 0.022;
+      lfoG.gain.value = 0.009;
+      lfo.connect(lfoG);
+      lfoG.connect(pg.gain);
+      o.connect(lp);
+      lp.connect(pg);
+      pg.connect(out);
+      o.start();
+      lfo.start();
+      nodes.push(o, lfo);
+    });
+    const magicNotes = [523.25, 659.25, 739.99, 783.99, 987.77, 1174.66, 1318.51];
+    intervalId = setInterval(() => {
+      if (document.hidden || !audioCtx || audioCtx.state !== "running") return;
+      if (Math.random() > 0.46) return;
+      const now = ctx.currentTime;
+      const f = magicNotes[(Math.random() * magicNotes.length) | 0];
+      const o1 = ctx.createOscillator();
+      const o2 = ctx.createOscillator();
+      const cg = ctx.createGain();
+      o1.type = "sine";
+      o2.type = "triangle";
+      o1.frequency.setValueAtTime(f, now);
+      o2.frequency.setValueAtTime(f * 2.0, now);
+      const g2 = ctx.createGain();
+      g2.gain.value = 0.22;
+      cg.gain.setValueAtTime(0.0001, now);
+      cg.gain.linearRampToValueAtTime(0.024 + Math.random() * 0.012, now + 0.008);
+      cg.gain.exponentialRampToValueAtTime(0.0001, now + 1.45);
+      o1.connect(cg);
+      o2.connect(g2);
+      g2.connect(cg);
+      cg.connect(out);
+      o1.start(now);
+      o2.start(now);
+      o1.stop(now + 1.5);
+      o2.stop(now + 0.7);
+    }, 780);
+  }
+
+  _ambCleanup = () => {
+    if (intervalId) clearInterval(intervalId);
+    try {
+      const now = ctx.currentTime;
+      out.gain.cancelScheduledValues(now);
+      out.gain.setValueAtTime(Math.max(0.0001, out.gain.value || 0.2), now);
+      out.gain.exponentialRampToValueAtTime(0.0001, now + 0.18);
+    } catch {}
+    setTimeout(() => {
+      nodes.forEach((n) => {
+        try { n.stop(); } catch {}
+        try { n.disconnect(); } catch {}
+      });
+      try { out.disconnect(); } catch {}
+    }, 220);
+  };
+  syncAudioMixerGains();
+  syncAmbientButtonUI();
+}
+
+function _resumeAmbientIfNeeded() {
+  const mode = state?.ambientMode || "off";
+  if (mode !== "off" && !_ambCleanup) {
+    startAmbientSoundscape(mode);
+  }
+}
+
+function setAmbientSoundscape(nextMode, opts = {}) {
+  const valid = AMBIENT_LIST.some((x) => x.id === nextMode) ? nextMode : "off";
+  if (_ambSleepFadeTimeout) {
+    clearTimeout(_ambSleepFadeTimeout);
+    _ambSleepFadeTimeout = 0;
+    syncAudioMixerGains();
+  }
+  state.ambientMode = valid;
+  if (valid !== "off" && state.soundEnabled === false) {
+    state.soundEnabled = true;
+  }
+  if (!opts.silent) SFX.ambientToggle(valid !== "off");
+  if (valid === "off") {
+    stopAmbientSoundscape();
+    clearAmbientSleepTimer(false);
+  } else {
+    startAmbientSoundscape(valid);
+  }
+  syncAmbientButtonUI();
+  _refreshAmbientPopoverUI();
+  if (typeof saveState === "function" && !opts.skipSave) saveState();
+  return getAmbientInfo(valid);
+}
+
+function cycleAmbientSoundscape() {
+  const cur = state?.ambientMode || "off";
+  const idx = AMBIENT_LIST.findIndex((x) => x.id === cur);
+  const next = AMBIENT_LIST[(idx + 1) % AMBIENT_LIST.length] || AMBIENT_LIST[0];
+  return setAmbientSoundscape(next.id);
+}

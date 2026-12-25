@@ -1489,3 +1489,92 @@ html[data-surface="lotr"],
   border-radius: 5px;
   border: 1px solid var(--lt-gold-soft);
 }
+
+/* WAVE 3: Bảng Cáo Thị Đá & Giấy Da Trung Địa (Middle-earth Herald Board) & Khung Cổ Ngữ */
+[data-surface="lotr"] .bb-board {
+  border-radius: 9px;
+  background-color: var(--lt-well);
+  background-image:
+    radial-gradient(var(--lt-gold-soft) 1px, transparent 1px),
+    linear-gradient(180deg, rgba(0, 0, 0, 0.16) 0%, transparent 40%, rgba(0, 0, 0, 0.20) 100%);
+  background-size: 20px 20px, 100% 100%;
+  border: 3px solid var(--lt-gold);
+  box-shadow:
+    inset 0 0 0 1.5px var(--lt-ink-border),
+    inset 0 4px 12px var(--lt-sh),
+    0 6px 18px var(--lt-sh);
+}
+[data-surface="lotr"] .bb-card {
+  border-radius: 5px;
+  background: var(--lt-card);
+  border: 1.5px solid var(--lt-ink-border);
+  box-shadow: inset 0 1px 0 rgba(255, 248, 224, 0.22), 0 4px 10px var(--lt-sh);
+  color: var(--lt-ink);
+}
+[data-surface="lotr"] .bb-pin {
+  width: 9.5px;
+  height: 9.5px;
+  background: radial-gradient(circle at 35% 30%, #FFF2B8 0%, var(--lt-gold) 62%, #7D591D 100%);
+  border: 1px solid rgba(255, 246, 214, 0.72);
+  box-shadow: 0 2px 4px var(--lt-sh);
+}
+[data-surface="lotr"] .bb-bounty {
+  background: var(--lt-oath-bg);
+  color: var(--lt-oath-ink);
+}
+[data-surface="lotr"] .modal-head {
+  border-bottom: 1.5px double var(--lt-gold-soft);
+}
+[data-surface="lotr"] .modal-title::before {
+  content: "❖ ";
+  color: var(--lt-gold);
+  font-size: 0.88em;
+}
+
+/* WAVE 4: Studio Âm thanh, Tiến độ đọc, Lô tập, Bảng xếp hạng, Tủ kính & Săn kèo/Chi tiêu 2.0 */
+[data-surface="lotr"] .audio-studio-box,
+[data-surface="lotr"] .series-read-box {
+  background: var(--lt-well);
+  border: 1.5px solid var(--lt-gold-soft);
+  border-radius: 8px;
+  box-shadow: inset 0 2px 8px var(--lt-sh), inset 0 0 0 1px var(--lt-ink-border);
+  color: var(--lt-ink);
+}
+
+[data-surface="lotr"] .ambient-chip-btn {
+  background: var(--lt-card);
+  border: 1px solid var(--lt-gold-soft);
+  border-radius: 6px;
+  color: var(--lt-ink);
+  box-shadow: 0 2px 5px var(--lt-sh);
+}
+
+[data-surface="lotr"] .ambient-chip-btn.active {
+  background: linear-gradient(180deg, var(--lt-pri-hi) 0%, var(--lt-pri) 62%, var(--lt-pri-deep) 100%);
+  border-color: var(--lt-gold);
+  color: var(--lt-pri-ink);
+}
+
+[data-surface="lotr"] .vol-batch-bar,
+[data-surface="lotr"] .cabinet-ctrl-bar,
+[data-surface="lotr"] .wish-sim-bar {
+  background: var(--lt-card);
+  border: 1.5px solid var(--lt-gold);
+  border-radius: 8px;
+  box-shadow: inset 0 0 0 1px var(--lt-ink-border), 0 4px 14px var(--lt-sh);
+  color: var(--lt-ink);
+}
+
+[data-surface="lotr"] .lb-row,
+[data-surface="lotr"] .cab-showcase-card {
+  background: var(--lt-card);
+  border: 1.5px solid var(--lt-ink-border);
+  border-radius: 7px;
+  box-shadow: inset 0 1px 0 rgba(255, 248, 224, 0.2), 0 3px 8px var(--lt-sh);
+  color: var(--lt-ink);
+}
+
+[data-surface="lotr"] .bar-fill-merch {
+  background: linear-gradient(90deg, var(--lt-gold), var(--lt-oath-ink));
+  box-shadow: inset 0 1px 0 rgba(255, 248, 224, 0.3);
+}

@@ -785,11 +785,12 @@ function openAiPasteConfirmModal(items, rawSourceText = "", orderMeta = null, so
 
   const html = `
     <form id="aiPasteConfirmForm" class="form-grid">
-      <div class="qc-status-box ok">
+      <div class="qc-status-box ok" id="aiPasteStatusBox">
         Sẵn sàng nhập <strong>${items.length} bộ</strong> (${totalVolsEst} tập) · Khớp tủ <strong>${matchedCount}</strong> · Bộ mới <strong>${newCount}</strong>${
           totalGiftsFound ? ` · Kèm <strong>${totalGiftsFound}</strong> quà` : ""
         }. Chỉnh nhanh thông tin bên dưới nếu cần:
       </div>
+      <input type="file" id="aiRowCoverFileIn" accept="image/*" style="display:none;" />
 
       <div class="quick-box order-alloc-box" id="orderAllocBox" style="${hasOrderPanel ? "" : "display:none;"}">
         <div class="quick-box-head" style="margin-bottom:6px;">
@@ -831,15 +832,21 @@ function openAiPasteConfirmModal(items, rawSourceText = "", orderMeta = null, so
               : `<span class="tag tag-amber">Bộ mới</span>`;
             const defPrice = it.coverPrice > 0 ? it.coverPrice : "";
             const defPaid = it.paidPrice > 0 ? it.paidPrice : "";
+            const matchedS = it.matchedSeriesId ? state.series.find((x) => x.id === it.matchedSeriesId) : null;
+            const initCovSrc = matchedS?.cover ? resolveImg(matchedS.cover) : "";
             return `
               <div class="qc-batch-row ${dup.allDup ? "is-dup-warn" : ""}" data-airow-idx="${i}">
                 <input type="checkbox" name="pick_${i}" id="aipick_${i}" ${dup.allDup ? "" : "checked"} style="margin-top:4px;" />
                 <div style="min-width:0; display:flex; flex-direction:column; gap:5px;">
                   <div style="display:flex; gap:5px; align-items:center;">
+                    <button type="button" class="ai-row-cover-slot" data-aicov-btn="${i}" title="Chạm để gắn ảnh bìa cho bộ này">
+                      ${initCovSrc ? `<img src="${esc(initCovSrc)}" alt="" />` : `<span>+ Bìa</span>`}
+                    </button>
                     <select name="ser_${i}" data-aiser-idx="${i}" class="qc-mini-in" style="flex:1;">
                       ${seriesOptsHtml(it.matchedSeriesId)}
                     </select>
                     ${badge}
+                    <button type="button" class="ai-row-del-btn" data-aidel-row="${i}" title="Xoá dòng này khỏi danh sách" aria-label="Xoá dòng này">×</button>
                   </div>
                   <input type="text" name="title_${i}" id="aititle_${i}" value="${esc(it.title)}" placeholder="Tên bộ truyện / đầu sách *" class="qc-mini-in" style="font-weight:600; background:var(--surface) !important;" />
                   <div class="qc-mini-grid">
@@ -918,6 +925,16 @@ function openAiPasteConfirmModal(items, rawSourceText = "", orderMeta = null, so
         </div>
       </div>
 
+      <div class="field">
+        <label>Nhãn kỷ niệm đợt mua (tuỳ chọn)</label>
+        <input type="text" name="memoryTag" id="aiMemoryTagIn" placeholder="VD: Hội sách Fahasa, Đơn Shopee 11.11..." />
+      </div>
+
+      <label class="check-inline">
+        <input type="checkbox" id="aiMarkReadChk" />
+        <span>Đánh dấu các tập vừa nhập là Đã đọc</span>
+      </label>
+
       <label class="check-inline">
         <input type="checkbox" id="aiSkipDupChk" checked />
         <span>Bỏ qua tập đã có sẵn trong mục (chống trùng tập)</span>
@@ -949,10 +966,52 @@ function openAiPasteConfirmModal(items, rawSourceText = "", orderMeta = null, so
     </form>`;
 
   openModal(`Xem trước nhập ${items.length} bộ từ AI`, html, (body) => {
+    const deletedRows = new Set();
+    const rowCovers = new Map();
+    let pendingCoverRowIdx = -1;
+    const rowCovFileIn = body.querySelector("#aiRowCoverFileIn");
+
+    body.querySelectorAll("[data-aicov-btn]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        pendingCoverRowIdx = Number(btn.dataset.aicovBtn);
+        rowCovFileIn?.click();
+      });
+    });
+    if (rowCovFileIn) {
+      rowCovFileIn.addEventListener("change", async (e) => {
+        const file = e.target.files?.[0];
+        e.target.value = "";
+        const idx = pendingCoverRowIdx;
+        pendingCoverRowIdx = -1;
+        if (!file || idx < 0 || deletedRows.has(idx)) return;
+        const cropped = await openImageCropper(file, {
+          ratio: 2 / 3,
+          maxW: 760,
+          maxH: 1140,
+          quality: 0.85,
+          title: "Cắt ảnh bìa",
+        });
+        if (!cropped || !body.isConnected) return;
+        rowCovers.set(idx, cropped);
+        const slotBtn = body.querySelector(`[data-aicov-btn="${idx}"]`);
+        if (slotBtn) {
+          slotBtn.classList.add("has-img");
+          slotBtn.innerHTML = `<img src="${esc(cropped)}" alt="" />`;
+        }
+        SFX.pop();
+      });
+    }
+
     body.querySelectorAll("[data-aiser-idx]").forEach((sel) => {
       sel.addEventListener("change", () => {
         const idx = sel.dataset.aiserIdx;
+        const idxNum = Number(idx);
         const sObj = sel.value !== "__new__" ? state.series.find((x) => x.id === sel.value) : null;
+        const slotBtn = body.querySelector(`[data-aicov-btn="${idx}"]`);
+        if (slotBtn && !rowCovers.has(idxNum)) {
+          const exCov = sObj?.cover ? resolveImg(sObj.cover) : "";
+          slotBtn.innerHTML = exCov ? `<img src="${esc(exCov)}" alt="" />` : `<span>+ Bìa</span>`;
+        }
         if (!sObj) return;
         const tIn = body.querySelector(`#aititle_${idx}`);
         const aIn = body.querySelector(`#aiauthor_${idx}`);
@@ -989,7 +1048,7 @@ function openAiPasteConfirmModal(items, rawSourceText = "", orderMeta = null, so
 
     const globalDiscEl = body.querySelector("#aiGlobalDiscIn");
     const getGlobalDisc = () => Math.min(100, Math.max(0, Number(globalDiscEl?.value) || 0));
-    const allocatedLastVolDelta = new Map();
+    const allocatedVolDeltas = new Map();
     let _refreshOrderSummary = () => {};
 
     const syncItemCkUI = (idx) => {
@@ -1040,7 +1099,7 @@ function openAiPasteConfirmModal(items, rawSourceText = "", orderMeta = null, so
         btn.addEventListener("click", () => {
           const pct = Number(btn.dataset.aickPct);
           const cp = String(cpEl.value || "").trim() !== "" ? Math.max(0, Math.round(Number(cpEl.value) || 0)) : (last.coverPrice || 35000);
-          allocatedLastVolDelta.delete(i);
+          allocatedVolDeltas.delete(i);
           ckEl.value = String(pct);
           ppEl.value = String(Math.round(cp * (1 - pct / 100)));
           SFX.filter();
@@ -1050,7 +1109,7 @@ function openAiPasteConfirmModal(items, rawSourceText = "", orderMeta = null, so
       });
 
       ckEl.addEventListener("input", () => {
-        allocatedLastVolDelta.delete(i);
+        allocatedVolDeltas.delete(i);
         const raw = String(ckEl.value || "").trim();
         if (raw === "") {
           ppEl.value = "";
@@ -1064,7 +1123,7 @@ function openAiPasteConfirmModal(items, rawSourceText = "", orderMeta = null, so
       });
 
       cpEl.addEventListener("input", () => {
-        allocatedLastVolDelta.delete(i);
+        allocatedVolDeltas.delete(i);
         const rawCk = String(ckEl.value || "").trim();
         if (rawCk !== "") {
           const pct = Math.min(100, Math.max(0, Number(rawCk) || 0));
@@ -1076,7 +1135,7 @@ function openAiPasteConfirmModal(items, rawSourceText = "", orderMeta = null, so
       });
 
       ppEl.addEventListener("input", () => {
-        allocatedLastVolDelta.delete(i);
+        allocatedVolDeltas.delete(i);
         const rawPp = String(ppEl.value || "").trim();
         const cp = String(cpEl.value || "").trim() !== "" ? Math.max(0, Math.round(Number(cpEl.value) || 0)) : (last.coverPrice || 35000);
         if (rawPp === "") {
@@ -1118,6 +1177,7 @@ function openAiPasteConfirmModal(items, rawSourceText = "", orderMeta = null, so
       let sumPaid = 0;
       let sumVols = 0;
       for (let i = 0; i < items.length; i++) {
+        if (deletedRows.has(i)) continue;
         const pickEl = body.querySelector(`#aipick_${i}`);
         if (pickEl && !pickEl.checked) continue;
         const volsRaw = body.querySelector(`[name="vols_${i}"]`)?.value || items[i].volSpec || "1";
@@ -1126,8 +1186,10 @@ function openAiPasteConfirmModal(items, rawSourceText = "", orderMeta = null, so
         const cp = rawCpStr !== "" ? Math.max(0, Math.round(Number(rawCpStr) || 0)) : (last.coverPrice || 35000);
         const ppRaw = String(body.querySelector(`#aipp_${i}`)?.value || "").trim();
         const pp = ppRaw !== "" ? Math.max(0, Math.round(Number(ppRaw) || 0)) : Math.round(cp * (1 - getGlobalDisc() / 100));
+        const dArr = allocatedVolDeltas.get(i);
+        const dSum = Array.isArray(dArr) ? dArr.reduce((a, b) => a + b, 0) : 0;
         sumCover += cp * vCount;
-        sumPaid += pp * vCount + (allocatedLastVolDelta.get(i) || 0);
+        sumPaid += pp * vCount + dSum;
         sumVols += vCount;
       }
       const saved = Math.max(0, sumCover - sumPaid);
@@ -1139,7 +1201,7 @@ function openAiPasteConfirmModal(items, rawSourceText = "", orderMeta = null, so
     _refreshOrderSummary = updateOrderSummaryOnly;
 
     const reallocateOrderPrices = () => {
-      allocatedLastVolDelta.clear();
+      allocatedVolDeltas.clear();
       const finalPaid = Math.max(0, Math.round(Number(orderFinalPaidEl?.value) || 0));
       const shipFee = Math.max(0, Math.round(Number(orderShipFeeEl?.value) || 0));
       const incShip = Boolean(orderIncShipEl?.checked);
@@ -1151,6 +1213,7 @@ function openAiPasteConfirmModal(items, rawSourceText = "", orderMeta = null, so
       const rows = [];
       let sumWeight = 0;
       for (let i = 0; i < items.length; i++) {
+        if (deletedRows.has(i)) continue;
         const pickEl = body.querySelector(`#aipick_${i}`);
         if (pickEl && !pickEl.checked) continue;
         const volsRaw = body.querySelector(`[name="vols_${i}"]`)?.value || items[i].volSpec || "1";
@@ -1158,7 +1221,7 @@ function openAiPasteConfirmModal(items, rawSourceText = "", orderMeta = null, so
         const cp = Math.max(0, Math.round(Number(body.querySelector(`#aicp_${i}`)?.value) || 0));
         const unitW = items[i].listedPrice > 0 ? items[i].listedPrice : cp > 0 ? cp : 0;
         const rowW = unitW * vCount;
-        rows.push({ idx: i, vCount, unitW, rowW });
+        rows.push({ idx: i, vCount, unitW, rowW, allocUnit: 0 });
         sumWeight += rowW;
       }
       if (!rows.length) {
@@ -1175,13 +1238,67 @@ function openAiPasteConfirmModal(items, rawSourceText = "", orderMeta = null, so
         r.allocUnit = roundedUnit;
         runningSum += roundedUnit * r.vCount;
       });
-      const diff = targetTotal - runningSum;
-      const lastRow = rows[rows.length - 1];
-      if (lastRow && diff !== 0) {
-        if (lastRow.vCount === 1) {
-          lastRow.allocUnit = Math.max(0, lastRow.allocUnit + diff);
+      let diff = targetTotal - runningSum;
+      if (diff !== 0) {
+        if (rows.length === 1 && rows[0].vCount === 1) {
+          rows[0].allocUnit = Math.max(0, rows[0].allocUnit + diff);
         } else {
-          allocatedLastVolDelta.set(lastRow.idx, diff);
+          const uniform500 = Math.trunc(diff / totalBooks / 500) * 500;
+          if (uniform500 !== 0) {
+            rows.forEach((r) => {
+              const shifted = Math.max(0, r.allocUnit + uniform500);
+              const actualShift = shifted - r.allocUnit;
+              r.allocUnit = shifted;
+              diff -= actualShift * r.vCount;
+            });
+          }
+          if (diff !== 0) {
+            const slots = [];
+            rows.forEach((r) => {
+              const arr = new Array(r.vCount).fill(0);
+              allocatedVolDeltas.set(r.idx, arr);
+              for (let v = 0; v < r.vCount; v++) {
+                slots.push({ row: r, arr, v });
+              }
+            });
+            const stepSign = diff > 0 ? 1 : -1;
+            let rem = diff;
+            if (Math.abs(rem) >= 500 && slots.length > 0) {
+              const step500Count = Math.trunc(Math.abs(rem) / 500);
+              let sIdx = 0;
+              let guard = 0;
+              let placed = 0;
+              while (placed < step500Count && guard < step500Count * slots.length + 10) {
+                const sl = slots[sIdx % slots.length];
+                if (sl.row.allocUnit + sl.arr[sl.v] + stepSign * 500 >= 0) {
+                  sl.arr[sl.v] += stepSign * 500;
+                  rem -= stepSign * 500;
+                  placed++;
+                }
+                sIdx++;
+                guard++;
+              }
+            }
+            if (rem !== 0 && slots.length > 0) {
+              const base = Math.trunc(rem / slots.length);
+              let leftover = rem - base * slots.length;
+              for (let k = 0; k < slots.length; k++) {
+                const sl = slots[k];
+                let add = base;
+                if (leftover !== 0) {
+                  add += stepSign;
+                  leftover -= stepSign;
+                }
+                if (sl.row.allocUnit + sl.arr[sl.v] + add >= 0) {
+                  sl.arr[sl.v] += add;
+                } else {
+                  const clipped = -sl.row.allocUnit - sl.arr[sl.v];
+                  sl.arr[sl.v] += clipped;
+                  leftover += add - clipped;
+                }
+              }
+            }
+          }
         }
       }
       rows.forEach((r) => {
@@ -1221,6 +1338,28 @@ function openAiPasteConfirmModal(items, rawSourceText = "", orderMeta = null, so
         showToast("Đã chia ngược giá thực trả khớp tổng đơn!");
       });
     }
+    body.querySelectorAll("[data-aidel-row]").forEach((delBtn) => {
+      delBtn.addEventListener("click", () => {
+        const idx = Number(delBtn.dataset.aidelRow);
+        if (deletedRows.has(idx)) return;
+        deletedRows.add(idx);
+        const pickEl = body.querySelector(`#aipick_${idx}`);
+        if (pickEl) pickEl.checked = false;
+        allocatedVolDeltas.delete(idx);
+        rowCovers.delete(idx);
+        body.querySelector(`[data-airow-idx="${idx}"]`)?.remove();
+        const remainRows = items.length - deletedRows.size;
+        const statusBox = body.querySelector("#aiPasteStatusBox");
+        if (statusBox) {
+          statusBox.innerHTML = remainRows > 0
+            ? `Còn <strong>${remainRows} bộ</strong> trong danh sách chờ nhập. Chỉnh nhanh thông tin bên dưới nếu cần:`
+            : `Đã xoá hết các dòng trong danh sách. Bấm <strong>← Dán lại</strong> để dán danh sách mới.`;
+        }
+        SFX.del();
+        if (Number(orderFinalPaidEl?.value) > 0) reallocateOrderPrices();
+        else updateOrderSummaryOnly();
+      });
+    });
     for (let i = 0; i < items.length; i++) {
       body.querySelector(`#aipick_${i}`)?.addEventListener("change", () => {
         if (Number(orderFinalPaidEl?.value) > 0) reallocateOrderPrices();
@@ -1249,10 +1388,13 @@ function openAiPasteConfirmModal(items, rawSourceText = "", orderMeta = null, so
       const skipDup = Boolean(body.querySelector("#aiSkipDupChk")?.checked);
       const updateMeta = Boolean(body.querySelector("#aiUpdateMetaChk")?.checked);
       const importGifts = Boolean(body.querySelector("#aiImportGiftsChk")?.checked);
+      const batchMemoryTag = String(body.querySelector("#aiMemoryTagIn")?.value || "").trim();
+      const markReadOnImport = Boolean(body.querySelector("#aiMarkReadChk")?.checked);
       const defDateCustom = !isLegacy && Boolean(aiDateTouched || defDate !== todayISO());
 
       const picked = [];
       for (let i = 0; i < items.length; i++) {
+        if (deletedRows.has(i)) continue;
         if (!fd.get(`pick_${i}`)) continue;
         const orig = items[i];
         const serId = String(fd.get(`ser_${i}`) || "__new__");
@@ -1295,7 +1437,8 @@ function openAiPasteConfirmModal(items, rawSourceText = "", orderMeta = null, so
           coverPrice,
           paidPrice,
           itemDisc,
-          lastVolDelta: allocatedLastVolDelta.get(i) || 0,
+          volDeltas: allocatedVolDeltas.get(i) || [],
+          attachedCover: rowCovers.get(i) || "",
           note,
         });
       }
@@ -1332,18 +1475,21 @@ function openAiPasteConfirmModal(items, rawSourceText = "", orderMeta = null, so
             totalVolumes: it.totalVolumes || 0,
             aliases: "",
             note: it.note,
-            cover: "",
+            cover: it.attachedCover || "",
             createdAt: itemDate,
             sections: [],
           };
           state.series.unshift(s);
           createdSeries++;
-        } else if (updateMeta) {
-          if (it.author && !s.author) s.author = it.author;
-          if (it.distributor && !s.distributor) s.distributor = it.distributor;
-          if (it.totalVolumes && !s.totalVolumes) s.totalVolumes = it.totalVolumes;
-          if (it.status === "Đã full" && s.status !== "Đã full") s.status = "Đã full";
-          if (it.note && !s.note) s.note = it.note;
+        } else {
+          if (it.attachedCover) s.cover = it.attachedCover;
+          if (updateMeta) {
+            if (it.author && !s.author) s.author = it.author;
+            if (it.distributor && !s.distributor) s.distributor = it.distributor;
+            if (it.totalVolumes && !s.totalVolumes) s.totalVolumes = it.totalVolumes;
+            if (it.status === "Đã full" && s.status !== "Đã full") s.status = "Đã full";
+            if (it.note && !s.note) s.note = it.note;
+          }
         }
 
         s.sections = s.sections || [];
@@ -1368,8 +1514,9 @@ function openAiPasteConfirmModal(items, rawSourceText = "", orderMeta = null, so
               : det && det.coverPrice > 0
               ? Math.round(det.coverPrice * (1 - (it.itemDisc ?? disc) / 100))
               : it.paidPrice;
-          if (vIdx === it.volNums.length - 1 && it.lastVolDelta) {
-            vPp = Math.max(0, vPp + it.lastVolDelta);
+          const vDelta = Array.isArray(it.volDeltas) && vIdx < it.volDeltas.length ? (Number(it.volDeltas[vIdx]) || 0) : 0;
+          if (vDelta) {
+            vPp = Math.max(0, vPp + vDelta);
           }
           const vDate = (det && det.date) || itemDate;
           sec.volumes.push({
@@ -1380,7 +1527,10 @@ function openAiPasteConfirmModal(items, rawSourceText = "", orderMeta = null, so
             paidPrice: vPp,
             date: vDate,
             dateCustom: !isLegacy && Boolean((det && det.date) || itemDateCustom),
+            memoryTag: batchMemoryTag,
             isLegacy,
+            isRead: markReadOnImport,
+            readDate: markReadOnImport ? vDate : "",
             image: "",
             note: (det && det.note) || (it.volNums.length === 1 ? it.note : ""),
             groupId: "",

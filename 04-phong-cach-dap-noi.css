@@ -1415,3 +1415,57 @@ html[data-surface="emboss"],
       inset 1px 1px 0 var(--em-hi);
   }
 }
+
+/* WAVE 4: Studio Âm thanh, Tiến độ đọc, Lô tập, Bảng xếp hạng, Tủ kính & Săn kèo/Chi tiêu 2.0 */
+[data-surface="emboss"] .audio-studio-box,
+[data-surface="emboss"] .series-read-box {
+  background: var(--em-well);
+  border: 1px solid var(--em-border);
+  border-radius: 12px;
+  box-shadow:
+    inset 2px 2px 5px var(--em-lo),
+    inset -1.5px -1.5px 4px var(--em-hi);
+}
+
+[data-surface="emboss"] .ambient-chip-btn {
+  background: var(--em-frame-bg);
+  border: 1px solid var(--em-border);
+  box-shadow: 2px 2px 5px var(--em-lo), -1.5px -1.5px 4px var(--em-hi);
+}
+
+[data-surface="emboss"] .ambient-chip-btn.active {
+  background: var(--em-well);
+  border-color: var(--em-accent-dot);
+  box-shadow: inset 2px 2px 4px var(--em-lo), inset -1px -1px 3px var(--em-hi);
+}
+
+[data-surface="emboss"] .vol-batch-bar,
+[data-surface="emboss"] .cabinet-ctrl-bar,
+[data-surface="emboss"] .wish-sim-bar {
+  background: var(--em-frame-bg);
+  border: 1px solid var(--em-border);
+  border-radius: 12px;
+  box-shadow:
+    3px 4px 10px var(--em-lo-deep),
+    -2px -2px 6px var(--em-hi),
+    inset 1px 1px 0 var(--em-hi);
+}
+
+[data-surface="emboss"] .wish-sim-bar {
+  border-color: var(--em-accent-dot);
+}
+
+[data-surface="emboss"] .lb-row,
+[data-surface="emboss"] .cab-showcase-card {
+  background: var(--em-frame-bg);
+  border: 1px solid var(--em-border);
+  box-shadow:
+    2.5px 3px 8px var(--em-lo),
+    -1.5px -1.5px 5px var(--em-hi),
+    inset 1px 1px 0 var(--em-hi);
+}
+
+[data-surface="emboss"] .bar-fill-merch {
+  background: linear-gradient(90deg, var(--em-accent-dot), var(--amber));
+  box-shadow: inset 0 1px 0 var(--em-hi);
+}

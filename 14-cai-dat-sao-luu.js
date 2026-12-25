@@ -182,14 +182,20 @@ function openSettingsModal(initialTab = null) {
               <div class="surface-col-head">Phong cách</div>
               <div class="surface-col-list">
                 ${SURFACE_LIST.filter((sf) => sf.group !== "movie").map((sf) => `
-                  <button type="button" class="chip ${getUiSurfaceId() === sf.id ? "active" : ""}" data-surf="${sf.id}">${sf.label}</button>`).join("")}
+                  <button type="button" class="chip ${getUiSurfaceId() === sf.id ? "active" : ""}" data-surf="${sf.id}">
+                    <span>${esc(sf.label)}</span>
+                    <span class="surf-swatch-dots">${(sf.swatches || []).map((c) => `<i style="background:${c};"></i>`).join("")}</span>
+                  </button>`).join("")}
               </div>
             </div>
             <div class="surface-col">
               <div class="surface-col-head">Phim ảnh</div>
               <div class="surface-col-list">
                 ${SURFACE_LIST.filter((sf) => sf.group === "movie").map((sf) => `
-                  <button type="button" class="chip ${getUiSurfaceId() === sf.id ? "active" : ""}" data-surf="${sf.id}">${sf.label}</button>`).join("")}
+                  <button type="button" class="chip ${getUiSurfaceId() === sf.id ? "active" : ""}" data-surf="${sf.id}">
+                    <span>${esc(sf.label)}</span>
+                    <span class="surf-swatch-dots">${(sf.swatches || []).map((c) => `<i style="background:${c};"></i>`).join("")}</span>
+                  </button>`).join("")}
               </div>
             </div>
           </div>
@@ -221,6 +227,58 @@ function openSettingsModal(initialTab = null) {
         </div>
 
         <div class="field">
+          <label>Phòng âm thanh & Không gian đọc sách</label>
+          <div class="audio-studio-box">
+            <div>
+              <div class="small-muted" style="font-size:11.5px; margin-bottom:5px;">Nhạc nền không gian (100% tạo âm trực tiếp · chạy mượt cả khi Offline):</div>
+              <div class="ambient-chip-grid" id="settingsAmbientGrid">
+                ${(typeof AMBIENT_LIST !== "undefined" ? AMBIENT_LIST : []).map((a) => `
+                  <button type="button" class="ambient-chip-btn ${(state.ambientMode || "off") === a.id ? "active" : ""}" data-amb="${a.id}">
+                    <span class="amb-c-ico">${a.icon}</span>
+                    <span>${esc(a.label)}</span>
+                  </button>`).join("")}
+              </div>
+            </div>
+
+            <div class="audio-slider-grid">
+              <div class="audio-slider-item">
+                <div class="audio-slider-head"><span>Âm lượng tổng</span><span class="mono" id="volMasterLbl">${Math.round((state.masterVolume ?? 1) * 100)}%</span></div>
+                <input type="range" id="volMasterIn" min="0" max="140" step="5" value="${Math.round((state.masterVolume ?? 1) * 100)}" />
+              </div>
+              <div class="audio-slider-item">
+                <div class="audio-slider-head"><span>Nhạc nền Chill</span><span class="mono" id="volAmbientLbl">${Math.round((state.ambientVolume ?? 0.55) * 100)}%</span></div>
+                <input type="range" id="volAmbientIn" min="0" max="120" step="5" value="${Math.round((state.ambientVolume ?? 0.55) * 100)}" />
+              </div>
+              <div class="audio-slider-item">
+                <div class="audio-slider-head"><span>Tiếng bấm UI</span><span class="mono" id="volSfxLbl">${Math.round((state.sfxVolume ?? 1) * 100)}%</span></div>
+                <input type="range" id="volSfxIn" min="0" max="140" step="5" value="${Math.round((state.sfxVolume ?? 1) * 100)}" />
+              </div>
+              <div class="audio-slider-item">
+                <div class="audio-slider-head"><span>Giọng Mascot</span><span class="mono" id="volCatLbl">${Math.round((state.catVolume ?? 1) * 100)}%</span></div>
+                <input type="range" id="volCatIn" min="0" max="140" step="5" value="${Math.round((state.catVolume ?? 1) * 100)}" />
+              </div>
+            </div>
+
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; padding-top:4px; border-top:1px dashed var(--line);">
+              <div style="display:flex; align-items:center; gap:6px; flex:1; min-width:170px;">
+                <span class="small-muted" style="font-size:11.5px; white-space:nowrap;">Gói âm:</span>
+                <select class="sort-select" id="audioPackSel" style="flex:1; height:28px; font-size:12px;">
+                  ${(typeof AUDIO_PACK_LIST !== "undefined" ? AUDIO_PACK_LIST : [{ id: "auto", label: "Tự động theo chủ đề" }]).map((p) => `
+                    <option value="${p.id}" ${(state.audioTheme || "auto") === p.id ? "selected" : ""}>${esc(p.label)}</option>`).join("")}
+                </select>
+              </div>
+              <div style="display:flex; align-items:center; gap:5px;">
+                <span class="small-muted" style="font-size:11.5px;">Rung nhẹ:</span>
+                <div class="seg" id="hapticsSeg">
+                  <button type="button" class="${state.hapticsEnabled !== false ? "active" : ""}" data-hap="on">Bật</button>
+                  <button type="button" class="${state.hapticsEnabled === false ? "active" : ""}" data-hap="off">Tắt</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="field">
           <label>Mèo béo Nori</label>
           <div class="scope-switch-3" id="catEnableSwitch" style="margin-bottom:0;">
             <button type="button" class="${state.catEnabled !== false && !state.catNoSleep ? "active" : ""}" data-caten="on">Hiện Nori</button>
@@ -237,14 +295,23 @@ function openSettingsModal(initialTab = null) {
                 </button>`;
             }).join("")}
           </div>
-          <div class="concave-subbox" style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-top:8px; padding:6px 9px;">
-            <span class="small-muted" style="font-size:11.5px;">Tiếng kêu của Nori:</span>
-            <div style="display:flex; align-items:center; gap:6px;">
-              <div class="seg" id="catSoundSeg">
-                <button type="button" class="${state.catSoundEnabled !== false ? "active" : ""}" data-catsnd="on">Bật</button>
-                <button type="button" class="${state.catSoundEnabled === false ? "active" : ""}" data-catsnd="off">Tắt</button>
+          <div class="concave-subbox" style="display:grid; gap:7px; margin-top:8px; padding:7px 9px;">
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+              <span class="small-muted" style="font-size:11.5px;">Tiếng kêu của Nori:</span>
+              <div style="display:flex; align-items:center; gap:6px;">
+                <div class="seg" id="catSoundSeg">
+                  <button type="button" class="${state.catSoundEnabled !== false ? "active" : ""}" data-catsnd="on">Bật</button>
+                  <button type="button" class="${state.catSoundEnabled === false ? "active" : ""}" data-catsnd="off">Tắt</button>
+                </div>
+                <button type="button" class="btn btn-sm" id="testCatSoundBtn" style="height:26px; padding:0 8px; font-size:11px;">Nghe thử</button>
               </div>
-              <button type="button" class="btn btn-sm" id="testCatSoundBtn" style="height:26px; padding:0 8px; font-size:11px;">Nghe thử</button>
+            </div>
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; padding-top:5px; border-top:1px dashed var(--line);">
+              <span class="small-muted" style="font-size:11.5px;">Thoại thông minh khi chạm Mascot:</span>
+              <div class="seg" id="catSpeechSeg">
+                <button type="button" class="${state.catSpeechEnabled !== false ? "active" : ""}" data-catsp="on">Bật</button>
+                <button type="button" class="${state.catSpeechEnabled === false ? "active" : ""}" data-catsp="off">Tắt</button>
+              </div>
             </div>
           </div>
         </div>
@@ -300,9 +367,11 @@ function openSettingsModal(initialTab = null) {
         <div style="display:flex; flex-wrap:wrap; gap:8px;">
           <button class="btn btn-sm btn-primary" id="exportJsonBtn">Lưu đầy đủ (kèm ảnh)</button>
           <button class="btn btn-sm" id="exportLightJsonBtn" title="File siêu nhẹ chỉ vài trăm KB, lưu iCloud trong 1 giây">Backup nhanh (chỉ chữ)</button>
+          <button class="btn btn-sm" id="exportCsvBtn" title="Xuất bảng thống kê Excel / Google Sheets chuẩn tiếng Việt">Xuất Excel (.csv)</button>
           <button class="btn btn-sm" id="optimizeImgsBtn" title="Nén ảnh nặng + tạo Thumbnail WebP 260px cho kệ mượt">Tối ưu ảnh & Thumb</button>
           <button class="btn btn-sm btn-danger" id="cancelOptimizeBtn" style="display:none;">Hủy nén</button>
-          <button class="btn btn-sm" id="importJsonBtn">Nhập file (.json)</button>
+          <button class="btn btn-sm" id="importJsonBtn">Nhập đè (.json)</button>
+          <button class="btn btn-sm" id="mergeJsonBtn" title="Gộp thêm sách & quà mới từ file .json mà không xoá tủ hiện tại">Gộp thêm (.json)</button>
           <button class="btn btn-sm" id="recoverShadowBtn">Khôi phục bản chữ</button>
         </div>
 
@@ -420,10 +489,77 @@ function openSettingsModal(initialTab = null) {
         const btn = (e.target && e.target.closest ? e.target.closest("button[data-sndval]") : null);
         if (!btn) return;
         state.soundEnabled = btn.dataset.sndval === "on";
+        if (!state.soundEnabled && typeof stopAmbientSoundscape === "function") {
+          state.ambientMode = "off";
+          stopAmbientSoundscape();
+          syncAmbientButtonUI();
+          body.querySelectorAll("#settingsAmbientGrid button[data-amb]").forEach((b) =>
+            b.classList.toggle("active", b.dataset.amb === "off")
+          );
+        }
+        if (typeof syncAudioMixerGains === "function") syncAudioMixerGains();
         saveState();
         sndSwitch.querySelectorAll("button").forEach((b) => b.classList.toggle("active", b === btn));
         if (state.soundEnabled) SFX.pop();
         showToast(state.soundEnabled ? "Đã bật âm thanh ứng dụng." : "Đã tắt âm thanh.");
+      });
+    }
+
+    const ambGrid = body.querySelector("#settingsAmbientGrid");
+    if (ambGrid && typeof setAmbientSoundscape === "function") {
+      ambGrid.addEventListener("click", (e) => {
+        const btn = e.target && e.target.closest ? e.target.closest("button[data-amb]") : null;
+        if (!btn) return;
+        const info = setAmbientSoundscape(btn.dataset.amb);
+        ambGrid.querySelectorAll("button[data-amb]").forEach((b) => b.classList.toggle("active", b === btn));
+        if (sndSwitch) {
+          sndSwitch.querySelectorAll("button").forEach((b) =>
+            b.classList.toggle("active", b.dataset.sndval === (state.soundEnabled ? "on" : "off"))
+          );
+        }
+        showToast(info.id === "off" ? "Đã tắt nhạc nền không gian." : `Không gian đọc sách: ${info.fullLabel}`);
+      });
+    }
+
+    const bindVolSlider = (inSel, lblSel, stateKey) => {
+      const inp = body.querySelector(inSel);
+      const lbl = body.querySelector(lblSel);
+      if (!inp) return;
+      inp.addEventListener("input", () => {
+        const pct = Math.max(0, Number(inp.value) || 0);
+        state[stateKey] = Math.round(pct) / 100;
+        if (lbl) lbl.textContent = `${Math.round(pct)}%`;
+        if (typeof syncAudioMixerGains === "function") syncAudioMixerGains();
+        if (typeof SFX.sliderTick === "function") SFX.sliderTick();
+      });
+      inp.addEventListener("change", () => saveState());
+    };
+    bindVolSlider("#volMasterIn", "#volMasterLbl", "masterVolume");
+    bindVolSlider("#volAmbientIn", "#volAmbientLbl", "ambientVolume");
+    bindVolSlider("#volSfxIn", "#volSfxLbl", "sfxVolume");
+    bindVolSlider("#volCatIn", "#volCatLbl", "catVolume");
+
+    const audioPackSel = body.querySelector("#audioPackSel");
+    if (audioPackSel) {
+      audioPackSel.addEventListener("change", () => {
+        state.audioTheme = audioPackSel.value || "auto";
+        saveState();
+        SFX.openBook();
+        const found = (typeof AUDIO_PACK_LIST !== "undefined" ? AUDIO_PACK_LIST : []).find((x) => x.id === state.audioTheme);
+        showToast(`Gói âm thanh: ${found ? found.label : state.audioTheme}`);
+      });
+    }
+
+    const hapticsSeg = body.querySelector("#hapticsSeg");
+    if (hapticsSeg) {
+      hapticsSeg.addEventListener("click", (e) => {
+        const btn = (e.target && e.target.closest ? e.target.closest("button[data-hap]") : null);
+        if (!btn) return;
+        state.hapticsEnabled = btn.dataset.hap === "on";
+        saveState();
+        hapticsSeg.querySelectorAll("button").forEach((b) => b.classList.toggle("active", b === btn));
+        SFX.filter();
+        showToast(state.hapticsEnabled ? "Đã bật phản hồi rung nhẹ." : "Đã tắt phản hồi rung.");
       });
     }
 
@@ -509,6 +645,18 @@ function openSettingsModal(initialTab = null) {
         }
         SFX.catMeow("happy");
         setTimeout(() => SFX.catPurr(0.45), 340);
+      });
+    }
+    const catSpSeg = body.querySelector("#catSpeechSeg");
+    if (catSpSeg) {
+      catSpSeg.addEventListener("click", (e) => {
+        const btn = e.target && e.target.closest ? e.target.closest("button[data-catsp]") : null;
+        if (!btn) return;
+        state.catSpeechEnabled = btn.dataset.catsp === "on";
+        saveState();
+        catSpSeg.querySelectorAll("button").forEach((b) => b.classList.toggle("active", b === btn));
+        SFX.filter();
+        showToast(state.catSpeechEnabled ? "Đã bật bong bóng thoại Mascot!" : "Đã tắt bong bóng thoại Mascot.");
       });
     }
 
@@ -1064,7 +1212,15 @@ function openSettingsModal(initialTab = null) {
       }
     });
     body.querySelector("#importJsonBtn").addEventListener("click", () => {
+      window._importMergeMode = false;
       document.getElementById("importFileInput")?.click();
+    });
+    body.querySelector("#mergeJsonBtn")?.addEventListener("click", () => {
+      window._importMergeMode = true;
+      document.getElementById("importFileInput")?.click();
+    });
+    body.querySelector("#exportCsvBtn")?.addEventListener("click", () => {
+      exportLibraryToCsv();
     });
     body.querySelector("#loadSampleBtn").addEventListener("click", async () => {
       if (state.series.length && !(await appConfirm("Thêm 3 bộ mẫu vào tủ hiện tại?", { title: "Nạp bộ mẫu", danger: false }))) return;
@@ -1422,16 +1578,182 @@ async function parseNdjsonBackupStream(file, onProgress = null) {
   metaObj.images = fallbackPool;
   return { parsed: metaObj, imgCount, savedDirectToIdb };
 }
+function exportLibraryToCsv() {
+  try {
+    const csvCell = (val) => {
+      const s = String(val ?? "").replace(/"/g, '""');
+      return /[",\r\n]/.test(s) ? `"${s}"` : s;
+    };
+    const rows = [
+      ["Loại", "Tên bộ", "Tác giả", "NXB", "NPH", "Danh mục", "Trạng thái bộ", "Đánh giá (Sao)", "Mục / Nhóm", "Tập / Tên món", "Số lượng", "Giá bìa", "Thực chi", "Ngày mua", "Đã đọc", "Mua từ trước", "Kỷ niệm", "Ghi chú"],
+    ];
+    (state.series || []).forEach((s) => {
+      (s.sections || []).forEach((sec) => {
+        (sec.volumes || []).forEach((v) => {
+          rows.push([
+            "Sách",
+            s.title || "",
+            s.author || "",
+            s.publisher || "",
+            s.distributor || "",
+            s.category || "",
+            s.status || "Đang theo",
+            s.rating || "",
+            sec.name || "",
+            v.title ? `Tập ${v.number} - ${v.title}` : `Tập ${v.number}`,
+            1,
+            Number(v.coverPrice) || 0,
+            Number(v.paidPrice) || 0,
+            v.date || "",
+            v.isRead ? "Đã đọc" : "Chưa đọc",
+            v.isLegacy ? "Có" : "",
+            v.memoryTag || "",
+            v.note || "",
+          ]);
+        });
+      });
+    });
+    (state.giftGroups || []).forEach((g) => {
+      (g.gifts || []).forEach((it) => {
+        rows.push([
+          "Quà & Đồ",
+          g.title || "",
+          "",
+          g.publisher || "",
+          "",
+          "Quà & Đồ",
+          it.status || "Đã có",
+          "",
+          it.source || "",
+          it.name || "",
+          Math.max(1, Number(it.quantity) || 1),
+          "",
+          Number(it.price) || 0,
+          it.date || "",
+          "",
+          it.isLegacy ? "Có" : "",
+          "",
+          it.note || "",
+        ]);
+      });
+    });
+    const csvText = "\uFEFF" + rows.map((r) => r.map(csvCell).join(",")).join("\r\n");
+    const blob = new Blob([csvText], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `tu-sach-bang-ke-${todayISO()}.csv`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 12000);
+    SFX.success();
+    showToast(`Đã xuất bảng Excel (.csv) gồm ${rows.length - 1} dòng!`);
+  } catch (err) {
+    SFX.error();
+    showToast("Lỗi xuất CSV: " + (err?.message || "Thử lại sau."));
+  }
+}
+
+function mergeImportedStateIntoCurrent(incoming) {
+  let addedSeries = 0;
+  let addedVols = 0;
+  let addedGifts = 0;
+
+  if (incoming.images && typeof incoming.images === "object") {
+    state.images = state.images || {};
+    for (const k in incoming.images) {
+      if (incoming.images[k] && !state.images[k] && !savedIdbImgKeys.has(k)) {
+        state.images[k] = incoming.images[k];
+      }
+    }
+  }
+
+  (incoming.bookCategories || []).forEach((c) => {
+    if (c && !state.bookCategories.some((x) => normVN(x) === normVN(c))) {
+      state.bookCategories.push(c);
+    }
+  });
+  (incoming.customPublishers || []).forEach((p) => {
+    if (p && !state.customPublishers.some((x) => normVN(x) === normVN(p))) {
+      state.customPublishers.push(p);
+    }
+  });
+  (incoming.customDistributors || []).forEach((d) => {
+    if (d && !state.customDistributors.some((x) => normVN(x) === normVN(d))) {
+      state.customDistributors.push(d);
+    }
+  });
+
+  (incoming.series || []).forEach((incS) => {
+    const existS = (state.series || []).find(
+      (s) => s.id === incS.id || (normVN(s.title) === normVN(incS.title) && normVN(s.publisher) === normVN(incS.publisher))
+    );
+    if (!existS) {
+      const cloned = structuredClone(incS);
+      if ((state.series || []).some((s) => s.id === cloned.id)) cloned.id = uid();
+      state.series.push(cloned);
+      addedSeries++;
+      addedVols += getAllSeriesVolumes(cloned).length;
+    } else {
+      if (!existS.cover && incS.cover) existS.cover = incS.cover;
+      if (!existS.author && incS.author) existS.author = incS.author;
+      (incS.sections || []).forEach((incSec) => {
+        let existSec = (existS.sections || []).find((sec) => normVN(sec.name) === normVN(incSec.name));
+        if (!existSec) {
+          const secCopy = structuredClone(incSec);
+          secCopy.id = uid();
+          existS.sections = existS.sections || [];
+          existS.sections.push(secCopy);
+          addedVols += (secCopy.volumes || []).length;
+        } else {
+          existSec.volumes = existSec.volumes || [];
+          (incSec.volumes || []).forEach((incV) => {
+            const dup = existSec.volumes.some((v) => Number(v.number) === Number(incV.number) && normVN(v.title) === normVN(incV.title));
+            if (!dup) {
+              existSec.volumes.push({ ...structuredClone(incV), id: uid() });
+              addedVols++;
+            }
+          });
+        }
+      });
+    }
+  });
+
+  (incoming.giftGroups || []).forEach((incG) => {
+    const existG = (state.giftGroups || []).find((g) => g.id === incG.id || normVN(g.title) === normVN(incG.title));
+    if (!existG) {
+      const gCopy = structuredClone(incG);
+      if ((state.giftGroups || []).some((g) => g.id === gCopy.id)) gCopy.id = uid();
+      state.giftGroups.push(gCopy);
+      addedGifts += (gCopy.gifts || []).length;
+    } else {
+      existG.gifts = existG.gifts || [];
+      (incG.gifts || []).forEach((incIt) => {
+        const dup = existG.gifts.some((it) => normVN(it.name) === normVN(incIt.name));
+        if (!dup) {
+          existG.gifts.push({ ...structuredClone(incIt), id: uid() });
+          addedGifts++;
+        }
+      });
+    }
+  });
+
+  return { addedSeries, addedVols, addedGifts };
+}
+
 document.getElementById("importFileInput")?.addEventListener("change", async (e) => {
   const file = e.target.files?.[0];
   e.target.value = "";
+  const isMergeMode = Boolean(window._importMergeMode);
+  window._importMergeMode = false;
   if (!file) return;
   const sizeMB = file.size / (1024 * 1024);
   const curSeriesCnt = (state.series || []).length;
   const curGiftCnt = (state.giftGroups || []).length;
-  if (curSeriesCnt > 0 || curGiftCnt > 0) {
+  if ((curSeriesCnt > 0 || curGiftCnt > 0) && !isMergeMode) {
     const okImp = await appConfirm(
-      `Nhập file "${file.name}" (${sizeMB.toFixed(1)} MB) sẽ THAY THẾ toàn bộ dữ liệu hiện tại trên máy (${curSeriesCnt} bộ sách, ${curGiftCnt} bộ quà).\n\nBạn vẫn có thể bấm Hoàn tác nếu đổi ý. Tiếp tục?`,
+      `Nhập file "${file.name}" (${sizeMB.toFixed(1)} MB) sẽ THAY THẾ toàn bộ dữ liệu hiện tại trên máy (${curSeriesCnt} bộ sách, ${curGiftCnt} bộ quà).\n\n(Mẹo: dùng nút "Gộp thêm (.json)" nếu chỉ muốn cộng thêm sách mới mà không xoá tủ cũ). Tiếp tục ghi đè?`,
       { title: "Xác nhận nhập sao lưu", okText: "Nhập & Ghi đè", danger: true }
     );
     if (!okImp) return;
@@ -1446,9 +1768,20 @@ document.getElementById("importFileInput")?.addEventListener("change", async (e)
       const { parsed, imgCount, savedDirectToIdb } = await parseNdjsonBackupStream(file, (pct, cnt) => {
         showToast(`Đang nạp sao lưu ${pct}% (${cnt} ảnh)...`, { duration: 8000 });
       });
-      pushUndo("nhập file sao lưu");
       const migrated = keepLocalSecrets(migrateStateData(parsed));
       compactImagesInState(migrated);
+      if (isMergeMode) {
+        pushUndo("gộp thêm file sao lưu");
+        const mRes = mergeImportedStateIntoCurrent(migrated);
+        await ensureImgKeysLoaded(collectTopLevelImgKeys(state));
+        saveState({ immediate: true });
+        renderAll();
+        closeModal({ silent: true });
+        SFX.success();
+        showToast(`Đã gộp thêm ${mRes.addedSeries} bộ mới, ${mRes.addedVols} tập & ${mRes.addedGifts} quà!`, { undoable: true, duration: 4500 });
+        return;
+      }
+      pushUndo("nhập file sao lưu");
       invalidateImgBlobCache();
       if (!savedDirectToIdb) savedIdbImgKeys.clear();
       state = migrated;
@@ -1472,10 +1805,22 @@ document.getElementById("importFileInput")?.addEventListener("change", async (e)
     const rawText = await file.text();
     const parsed = JSON.parse(rawText);
     if (!Array.isArray(parsed.series)) throw new Error("Sai định dạng");
-    pushUndo("nhập file sao lưu");
     const isMetaOnlyBackup = Boolean(parsed.__tusach_meta_only);
     const migrated = keepLocalSecrets(migrateStateData(parsed));
     compactImagesInState(migrated);
+
+    if (isMergeMode) {
+      pushUndo("gộp thêm file sao lưu");
+      const mRes = mergeImportedStateIntoCurrent(migrated);
+      await ensureImgKeysLoaded(collectTopLevelImgKeys(state));
+      saveState({ immediate: true });
+      renderAll();
+      closeModal({ silent: true });
+      SFX.success();
+      showToast(`Đã gộp thêm ${mRes.addedSeries} bộ mới, ${mRes.addedVols} tập & ${mRes.addedGifts} quà!`, { undoable: true, duration: 4500 });
+      return;
+    }
+    pushUndo("nhập file sao lưu");
 
     let strippedMetaRefs = 0;
     if (isMetaOnlyBackup) {

@@ -1446,3 +1446,54 @@ html[data-surface="manga"],
     box-shadow: 4px 4px 0 var(--mg-sh);
   }
 }
+
+/* WAVE 4: Studio Âm thanh, Tiến độ đọc, Lô tập, Bảng xếp hạng, Tủ kính & Săn kèo/Chi tiêu 2.0 */
+[data-surface="manga"] .audio-studio-box,
+[data-surface="manga"] .series-read-box {
+  background: var(--mg-sub);
+  border: 2px solid var(--mg-ink);
+  border-radius: 4px;
+  box-shadow: 2.5px 2.5px 0 var(--mg-sh);
+}
+
+[data-surface="manga"] .ambient-chip-btn {
+  background: var(--surface);
+  border: 1.5px solid var(--mg-ink);
+  border-radius: 4px;
+  box-shadow: 1.5px 1.5px 0 var(--mg-sh);
+}
+
+[data-surface="manga"] .ambient-chip-btn.active {
+  background: var(--mg-accent-bg);
+  color: #fff;
+  transform: translate(1px, 1px);
+  box-shadow: 0.5px 0.5px 0 var(--mg-sh);
+}
+
+[data-surface="manga"] .vol-batch-bar,
+[data-surface="manga"] .cabinet-ctrl-bar,
+[data-surface="manga"] .wish-sim-bar {
+  background: var(--surface);
+  border: 2px solid var(--mg-ink);
+  border-radius: 4px;
+  box-shadow: 3px 3px 0 var(--mg-sh);
+}
+
+[data-surface="manga"] .lb-row,
+[data-surface="manga"] .cab-showcase-card {
+  background: var(--surface);
+  border: 2px solid var(--mg-ink);
+  border-radius: 4px;
+  box-shadow: 2px 2px 0 var(--mg-sh);
+}
+
+[data-surface="manga"] .bar-fill-merch {
+  background: repeating-linear-gradient(
+    -45deg,
+    var(--amber),
+    var(--amber) 4px,
+    var(--mg-accent-bg) 4px,
+    var(--mg-accent-bg) 6px
+  );
+  border-left: 1.5px solid var(--mg-ink);
+}

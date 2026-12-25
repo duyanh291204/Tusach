@@ -5,6 +5,238 @@
    ===================================================================== */
 "use strict";
 
+function ensureCabMemStyles() {
+  if (typeof document === "undefined" || !document.head) return;
+  if (document.getElementById("tusachCabMemStyle")) return;
+  const st = document.createElement("style");
+  st.id = "tusachCabMemStyle";
+  st.textContent = `
+    .cabinet-item.is-pinned-front {
+      border-color: #E5B94C !important;
+      box-shadow: 0 10px 24px rgba(178, 126, 30, 0.34), 0 0 0 1px rgba(255, 238, 178, 0.65) !important;
+    }
+    .cabinet-item-pin-badge {
+      position: absolute;
+      top: 4px;
+      left: 4px;
+      z-index: 4;
+      width: 17px;
+      height: 17px;
+      border-radius: 99px;
+      background: linear-gradient(135deg, #F8DC78 0%, #D99B26 100%);
+      color: #2B1A04;
+      font-size: 10px;
+      font-weight: 700;
+      line-height: 17px;
+      text-align: center;
+      border: 1px solid rgba(255, 250, 224, 0.85);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+      pointer-events: none;
+    }
+    .cab-pin-btn {
+      cursor: pointer;
+      transition: transform 0.14s ease, background-color 0.18s ease, border-color 0.18s ease;
+    }
+    .cab-pin-btn:active { transform: scale(0.95); }
+    .cab-pin-btn.is-pinned {
+      background: linear-gradient(135deg, #F7DD82 0%, #DDA438 100%);
+      color: #2B1A04;
+      border-color: #B9831E;
+      font-weight: 700;
+    }
+    .gift-batch-bar {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+      padding: 7px 9px;
+      border-radius: 8px;
+      border: 1px solid var(--line-strong);
+      background: var(--surface-2);
+    }
+    .gift-batch-bar.open { display: flex; }
+    .gift-batch-acts {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+    .gift-batch-chk {
+      display: none;
+      width: 19px;
+      height: 19px;
+      border-radius: 5px;
+      border: 1.5px solid var(--line-strong);
+      background: var(--surface);
+      color: transparent;
+      font-size: 11.5px;
+      font-weight: 700;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .merch-list.is-batch-mode .merch-card[data-gift-id] {
+      cursor: pointer;
+    }
+    .merch-list.is-batch-mode .gift-batch-chk {
+      display: inline-flex;
+    }
+    .merch-list.is-batch-mode .merch-card.is-batch-selected {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+    .merch-list.is-batch-mode .merch-card.is-batch-selected .gift-batch-chk {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #FFFFFF;
+    }
+    .mem-story-ctrl-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .mem-story-ctrl-left {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .mem-story-ctrl-bar .btn {
+      height: 30px;
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 0 10px;
+    }
+    .mem-story-ctrl-bar .btn.is-active {
+      background: var(--active-bg);
+      color: var(--active-ink);
+      border-color: var(--active-border);
+    }
+    .mem-log-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 15;
+      background: rgba(20, 15, 11, 0.96);
+      color: #FAF3E6;
+      display: none;
+      flex-direction: column;
+      padding: 13px 14px;
+      cursor: default;
+    }
+    .mem-log-overlay.open { display: flex; }
+    .mem-log-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-bottom: 8px;
+      margin-bottom: 8px;
+      border-bottom: 1px solid rgba(255, 244, 224, 0.16);
+      flex-shrink: 0;
+    }
+    .mem-log-title {
+      font-size: 12.5px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+    }
+    .mem-log-head-btns {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .mem-log-mini-btn {
+      height: 25px;
+      padding: 0 8px;
+      border-radius: 99px;
+      border: 1px solid rgba(255, 244, 224, 0.24);
+      background: rgba(255, 244, 224, 0.1);
+      color: #FFF4E2;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .mem-log-list {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding-right: 2px;
+      text-align: left;
+    }
+    .mem-log-entry {
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: rgba(255, 244, 224, 0.07);
+      border: 1px solid rgba(255, 244, 224, 0.14);
+    }
+    .mem-log-entry-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 11px;
+      margin-bottom: 4px;
+    }
+    .mem-log-date {
+      font-weight: 700;
+      color: #FFD99B;
+    }
+    .mem-log-items {
+      font-size: 11.5px;
+      line-height: 1.42;
+      color: rgba(250, 243, 230, 0.9);
+    }
+    .mem-log-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-top: 5px;
+    }
+    .mem-log-tag {
+      padding: 1px 6px;
+      border-radius: 99px;
+      font-size: 9.5px;
+      background: rgba(255, 217, 155, 0.16);
+      border: 1px solid rgba(255, 217, 155, 0.3);
+      color: #FFE5BA;
+    }
+    .flip3d-stamp.is-editable {
+      cursor: pointer;
+      background: rgba(168, 53, 40, 0.04);
+      display: inline-flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 1px;
+      transition: transform 0.14s ease, background-color 0.16s ease;
+    }
+    .flip3d-stamp.is-editable:hover {
+      background: rgba(168, 53, 40, 0.10);
+      transform: rotate(-4deg) scale(1.04);
+    }
+    .flip3d-stamp.is-editable:active {
+      transform: rotate(-4deg) scale(0.96);
+    }
+    .flip3d-stamp-hint {
+      font-size: 7.5px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      text-transform: none;
+      opacity: 0.78;
+    }
+  `;
+  document.head.appendChild(st);
+}
+ensureCabMemStyles();
+
+let cabinetResetTarget = null;
+
 function resumeCabinetOrbitIfVisible() {
   if (cabinetAnimId !== null) return;
   if (!cabinetActiveStage || !cabinetActiveStage.isConnected || !cabinetActiveSpecs.length) return;
@@ -53,6 +285,22 @@ function resumeCabinetOrbitIfVisible() {
     cabCat._wasIdleClosed = isIdleClosed;
     lastTs = now;
 
+    // Tự động xoay bàn trưng bày 3D (Auto-Orbit Turntable) mượt mà khi bật công tắc
+    if (cabinetResetTarget) {
+      const k = 1 - Math.exp(-10 * dt);
+      cabinetRotY += (cabinetResetTarget.y - cabinetRotY) * k;
+      cabinetRotX += (cabinetResetTarget.x - cabinetRotX) * k;
+      if (Math.abs(cabinetRotY - cabinetResetTarget.y) < 0.004 && Math.abs(cabinetRotX - cabinetResetTarget.x) < 0.004) {
+        cabinetRotY = cabinetResetTarget.y;
+        cabinetRotX = cabinetResetTarget.x;
+        cabinetResetTarget = null;
+      }
+      cabinetNeedsLayout = true;
+    } else if (cabinetIsOpen && state.cabinetAutoOrbit && !cabinetDragging && Math.abs(cabinetVelY) < 0.08 && Math.abs(cabinetVelX) < 0.08) {
+      cabinetRotY += 0.34 * dt;
+      cabinetNeedsLayout = true;
+    }
+
     // Chỉ cập nhật 17 thẻ 3D khi đang kéo hoặc có quán tính -> siêu mượt 60fps trên iPhone!
     if (!cabinetDragging && (Math.abs(cabinetVelY) > 0.001 || Math.abs(cabinetVelX) > 0.001)) {
       cabinetRotY += cabinetVelY * dt;
@@ -84,41 +332,92 @@ function startCabinetOrbit(stageEl, itemEls) {
   const n = itemEls.length;
   const goldenAngle = Math.PI * (3 - Math.sqrt(5));
 
-  // Xếp các món quà đều quanh mặt cầu 3D (Fibonacci Sphere)
-  const specs = itemEls.map((el, i) => {
-    let ux = 0;
-    let uy = 0;
-    let uz = 0.35;
-    if (n === 1) {
-      ux = 0; uy = 0; uz = 0.35;
-    } else if (n === 2) {
-      const side = i === 0 ? -1 : 1;
-      ux = side * 0.78;
-      uy = side * 0.1;
-      uz = -side * 0.56;
-    } else {
-      const y = 1 - ((i + 0.5) * 2) / n;
-      const r = Math.sqrt(Math.max(0, 1 - y * y));
-      const theta = goldenAngle * i;
-      ux = Math.cos(theta) * r;
-      uy = y * 0.92;
-      uz = Math.sin(theta) * r;
-    }
-    return {
-      el,
-      cabKey: el.dataset.cabItem || "",
-      itemName: el.dataset.cabName || "",
-      groupTitle: el.dataset.cabGroup || "",
-      price: Number(el.dataset.cabPrice) || 0,
-      qty: Math.max(1, Number(el.dataset.cabQty) || 1),
-      status: el.dataset.cabStatus || "Đã có",
-      ux,
-      uy,
-      uz,
-      phase: i * 1.15,
-      bobFreq: 1.35 + (i % 3) * 0.22,
-    };
+  const pinnedIndices = [];
+  const otherIndices = [];
+  itemEls.forEach((el, idx) => {
+    if (el.dataset.cabPinned === "1") pinnedIndices.push(idx);
+    else otherIndices.push(idx);
   });
+
+  const coords = new Array(n);
+  const pCount = pinnedIndices.length;
+  const oCount = otherIndices.length;
+
+  if (pCount === 0) {
+    // Xếp các món quà đều quanh mặt cầu 3D (Fibonacci Sphere)
+    for (let i = 0; i < n; i++) {
+      let ux = 0;
+      let uy = 0;
+      let uz = 0.35;
+      if (n === 1) {
+        ux = 0; uy = 0; uz = 0.35;
+      } else if (n === 2) {
+        const side = i === 0 ? -1 : 1;
+        ux = side * 0.78;
+        uy = side * 0.1;
+        uz = -side * 0.56;
+      } else {
+        const y = 1 - ((i + 0.5) * 2) / n;
+        const r = Math.sqrt(Math.max(0, 1 - y * y));
+        const theta = goldenAngle * i;
+        ux = Math.cos(theta) * r;
+        uy = y * 0.92;
+        uz = Math.sin(theta) * r;
+      }
+      coords[i] = { ux, uy, uz };
+    }
+  } else {
+    // Đặt các món "Ghim tâm điểm" ở vùng trung tâm mặt trước (uz gần +1)
+    for (let k = 0; k < pCount; k++) {
+      const idx = pinnedIndices[k];
+      if (k === 0) {
+        coords[idx] = { ux: 0, uy: 0, uz: 0.98 };
+      } else {
+        const cosPhi = Math.max(0.62, 0.90 - (k / Math.max(4, pCount + 1)) * 0.28);
+        const sinPhi = Math.sqrt(Math.max(0, 1 - cosPhi * cosPhi));
+        const ang = ((k - 1) / Math.max(1, pCount - 1)) * Math.PI * 2 - Math.PI * 0.4;
+        coords[idx] = {
+          ux: Math.cos(ang) * sinPhi,
+          uy: Math.sin(ang) * sinPhi * 0.85,
+          uz: cosPhi,
+        };
+      }
+    }
+    // Các món còn lại chia đều quanh phần cầu bên hông & phía sau để nhường tâm điểm
+    const zMin = -0.96;
+    const zMax = pCount >= 4 ? 0.35 : 0.55;
+    for (let j = 0; j < oCount; j++) {
+      const idx = otherIndices[j];
+      if (oCount === 1) {
+        coords[idx] = { ux: 0.68, uy: 0.12, uz: -0.72 };
+      } else {
+        const frac = j / (oCount - 1);
+        const uz = zMin + frac * (zMax - zMin);
+        const r = Math.sqrt(Math.max(0.04, 1 - uz * uz));
+        const theta = goldenAngle * (j + 1);
+        coords[idx] = {
+          ux: Math.cos(theta) * r,
+          uy: Math.sin(theta) * r * 0.90,
+          uz,
+        };
+      }
+    }
+  }
+
+  const specs = itemEls.map((el, i) => ({
+    el,
+    cabKey: el.dataset.cabItem || "",
+    itemName: el.dataset.cabName || "",
+    groupTitle: el.dataset.cabGroup || "",
+    price: Number(el.dataset.cabPrice) || 0,
+    qty: Math.max(1, Number(el.dataset.cabQty) || 1),
+    status: el.dataset.cabStatus || "Đã có",
+    ux: coords[i].ux,
+    uy: coords[i].uy,
+    uz: coords[i].uz,
+    phase: i * 1.15,
+    bobFreq: 1.35 + (i % 3) * 0.22,
+  }));
 
   cabinetActiveStage = stageEl;
   cabinetActiveSpecs = specs;
@@ -301,32 +600,74 @@ function renderMerch() {
   );
 
   if (merchMode === "gallery") {
-    const allCards = [];
+    const cabFilter = state.cabinetStatusFilter || "all";
+    let ownedCabCount = 0;
+    let huntingCabCount = 0;
+    const rawAllCards = [];
     list.forEach((g) => {
       (g.gifts || []).forEach((it) => {
         if (q) {
           const hay = normVN(`${g.title} ${g.publisher} ${it.name} ${it.note || ""} ${it.source || ""}`);
           if (!hay.includes(q)) return;
         }
-        allCards.push({ g, it });
+        if ((it.status || "Đã có") === "Đã có") ownedCabCount++;
+        else huntingCabCount++;
+        rawAllCards.push({ g, it });
       });
     });
 
+    const allCards = rawAllCards.filter(({ it }) => {
+      const st = it.status || "Đã có";
+      if (cabFilter === "owned") return st === "Đã có";
+      if (cabFilter === "hunting") return st !== "Đã có";
+      return true;
+    });
+
+    const lightLabels = { auto: "Đèn: Chuẩn", warm: "Đèn: Vàng ấm", cool: "Đèn: Băng", rainbow: "Đèn: Holo" };
+    const curLight = state.cabinetLightMode || "auto";
+    const cabToolbarHtml = `
+      <div class="cabinet-ctrl-bar" id="cabinetCtrlBar">
+        <div class="seg cab-status-seg" id="cabStatusSeg">
+          <button type="button" class="${cabFilter === "all" ? "active" : ""}" data-cabst="all">Tất cả (${rawAllCards.length})</button>
+          <button type="button" class="${cabFilter === "owned" ? "active" : ""}" data-cabst="owned">Đã có (${ownedCabCount})</button>
+          <button type="button" class="${cabFilter === "hunting" ? "active" : ""}" data-cabst="hunting">Săn (${huntingCabCount})</button>
+        </div>
+        <div class="cab-ctrl-right">
+          <button type="button" class="btn btn-sm cab-tool-pill" id="cabResetViewBtn" title="Xoay tủ kính về góc nhìn chuẩn chính diện">↺ Góc chuẩn</button>
+          <button type="button" class="btn btn-sm cab-tool-pill ${state.cabinetAutoOrbit ? "active" : ""}" id="cabAutoOrbitBtn" title="Bật/tắt bàn xoay tự động 360°">⟳ ${state.cabinetAutoOrbit ? "Đang xoay" : "Tự xoay"}</button>
+          <button type="button" class="btn btn-sm cab-tool-pill ${curLight !== "auto" ? "active" : ""}" id="cabLightModeBtn" title="Đổi ánh sáng đèn rọi trong tủ kính">${lightLabels[curLight] || "Đèn: Chuẩn"}</button>
+        </div>
+      </div>`;
+
     if (!allCards.length) {
       container.innerHTML = `
+        ${rawAllCards.length ? cabToolbarHtml : ""}
         <div class="empty">
-          <div class="empty-title">Tủ kính chưa có món quà nào</div>
-          <div class="empty-desc">Bấm vào từng bộ ở chế độ Danh sách hoặc tạo mới để thêm ảnh standee, postcard, shikishi vào trưng bày nhé.</div>
-          <button class="btn btn-sm btn-primary" id="switchBackMerchListBtn">Về Danh sách bộ</button>
+          <div class="empty-title">${rawAllCards.length ? "Không có món quà nào ở mục lọc này" : "Tủ kính chưa có món quà nào"}</div>
+          <div class="empty-desc">${rawAllCards.length ? "Đổi bộ lọc ở thanh trên để xem các món khác trong tủ kính nhé." : "Bấm vào từng bộ ở chế độ Danh sách hoặc tạo mới để thêm ảnh standee, postcard, shikishi vào trưng bày nhé."}</div>
+          <button class="btn btn-sm btn-primary" id="switchBackMerchListBtn">${rawAllCards.length ? "Hiện tất cả quà" : "Về Danh sách bộ"}</button>
         </div>`;
       const sb = container.querySelector("#switchBackMerchListBtn");
       if (sb) {
         sb.addEventListener("click", () => {
-          state.merchView = "list";
+          if (rawAllCards.length) {
+            state.cabinetStatusFilter = "all";
+          } else {
+            state.merchView = "list";
+          }
           saveState();
           renderMerch();
         });
       }
+      container.querySelector("#cabStatusSeg")?.addEventListener("click", (e) => {
+        const b = e.target && e.target.closest ? e.target.closest("button[data-cabst]") : null;
+        if (!b) return;
+        state.cabinetStatusFilter = b.dataset.cabst;
+        cabinetPage = 0;
+        saveState();
+        SFX.filter();
+        renderMerch();
+      });
       return;
     }
 
@@ -361,14 +702,16 @@ function renderMerch() {
       .map(({ g, it }) => {
         const imgSrc = resolveImg(it.image) || getGiftGroupCoverSrc(g);
         const qty = Math.max(1, Number(it.quantity) || 1);
+        const isPinnedFront = Boolean(it.pinnedFront);
         return `
-          <button type="button" class="cabinet-item" data-cab-item="${esc(g.id + "::" + it.id)}" data-cab-name="${esc(it.name)}" data-cab-group="${esc(g.title)}" data-cab-price="${Number(it.price) || 0}" data-cab-qty="${qty}" data-cab-status="${esc(it.status || "Đã có")}" title="${esc(it.name)} — ${esc(g.title)}">
+          <button type="button" class="cabinet-item${isPinnedFront ? " is-pinned-front" : ""}" data-cab-item="${esc(g.id + "::" + it.id)}" data-cab-name="${esc(it.name)}" data-cab-group="${esc(g.title)}" data-cab-price="${Number(it.price) || 0}" data-cab-qty="${qty}" data-cab-status="${esc(it.status || "Đã có")}" ${isPinnedFront ? 'data-cab-pinned="1"' : ""} title="${esc(it.name)} — ${esc(g.title)}">
             <span class="cabinet-item-media">
               ${
                 imgSrc
                   ? `<img src="${esc(imgSrc)}" alt="${esc(it.name)}" loading="lazy" decoding="async" />`
                   : `<span class="cabinet-item-fallback">${esc(it.name)}</span>`
               }
+              ${isPinnedFront ? `<span class="cabinet-item-pin-badge" aria-label="Ghim tâm điểm">★</span>` : ""}
               ${qty > 1 ? `<span class="cabinet-item-qty mono">x${qty}</span>` : ""}
             </span>
           </button>`;
@@ -396,6 +739,7 @@ function renderMerch() {
         : "";
 
     container.innerHTML = `
+      ${cabToolbarHtml}
       <div class="cabinet-wrap" style="--cab-item-sz:${cabItemSz}px;">
         <div class="cabinet-frame ${cabinetIsOpen ? "is-open" : ""} ${state.catEnabled === false ? "no-cat" : ""}" id="giftCabinetFrame">
           <div class="cabinet-stage" id="giftCabinetStage">
@@ -451,10 +795,60 @@ function renderMerch() {
         const it = g && (g.gifts || []).find((x) => x.id === iid);
         if (g && it) {
           SFX.openBook();
-          openGiftItemForm(gid, iid);
+          openCabinetGiftShowcase(gid, iid);
         }
       });
     }
+
+    container.querySelector("#cabStatusSeg")?.addEventListener("click", (e) => {
+      const b = e.target && e.target.closest ? e.target.closest("button[data-cabst]") : null;
+      if (!b) return;
+      state.cabinetStatusFilter = b.dataset.cabst;
+      cabinetPage = 0;
+      saveState();
+      SFX.filter();
+      renderMerch();
+    });
+    container.querySelector("#cabResetViewBtn")?.addEventListener("click", () => {
+      SFX.filter();
+      if (!cabinetIsOpen) setCabinetOpen(true);
+      cabinetVelY = 0;
+      cabinetVelX = 0;
+      const twoPi = Math.PI * 2;
+      cabinetRotY = ((cabinetRotY % twoPi) + twoPi + Math.PI) % twoPi - Math.PI;
+      if (typeof isRichFx === "function" && !isRichFx()) {
+        cabinetResetTarget = null;
+        cabinetRotY = 0;
+        cabinetRotX = 0;
+      } else {
+        cabinetResetTarget = { y: 0, x: 0 };
+      }
+      cabinetNeedsLayout = true;
+      resumeCabinetOrbitIfVisible();
+    });
+    container.querySelector("#cabAutoOrbitBtn")?.addEventListener("click", (e) => {
+      state.cabinetAutoOrbit = !state.cabinetAutoOrbit;
+      saveState();
+      SFX.filter();
+      const btn = e.currentTarget;
+      btn.classList.toggle("active", state.cabinetAutoOrbit);
+      btn.textContent = `⟳ ${state.cabinetAutoOrbit ? "Đang xoay" : "Tự xoay"}`;
+      if (state.cabinetAutoOrbit && !cabinetIsOpen) {
+        setCabinetOpen(true);
+      }
+      resumeCabinetOrbitIfVisible();
+    });
+    container.querySelector("#cabLightModeBtn")?.addEventListener("click", (e) => {
+      const modes = ["auto", "warm", "cool", "rainbow"];
+      const idx = modes.indexOf(state.cabinetLightMode || "auto");
+      const next = modes[(idx + 1) % modes.length];
+      state.cabinetLightMode = next;
+      saveState();
+      SFX.lamp(next === "cool");
+      const btn = e.currentTarget;
+      btn.classList.toggle("active", next !== "auto");
+      btn.textContent = lightLabels[next] || "Đèn: Chuẩn";
+    });
 
     initCabinetDust(container.querySelector("#cabinetDustCanvas"));
     initCabinetCat(container.querySelector("#cabinetCatCanvas"), catHitEl, frameEl);
@@ -645,6 +1039,7 @@ function renderMerch() {
       doorDragPendingSide = "";
       doorStageRect = rect;
       doorLastVelX = 0;
+      cabinetResetTarget = null;
       cabinetVelY = 0;
       cabinetVelX = 0;
 
@@ -809,7 +1204,7 @@ function renderMerch() {
             const it = g && (g.gifts || []).find((x) => x.id === iid);
             if (g && it) {
               SFX.openBook();
-              openGiftItemForm(gid, iid);
+              openCabinetGiftShowcase(gid, iid);
             }
           }
         }
@@ -996,6 +1391,101 @@ function renderMerch() {
     });
   });
 }
+function openCabinetGiftShowcase(groupId, itemId) {
+  const g = state.giftGroups.find((x) => x.id === groupId);
+  if (!g) return;
+  const it = (g.gifts || []).find((x) => x.id === itemId);
+  if (!it) return;
+  const imgSrc = resolveImg(it.image) || getGiftGroupCoverSrc(g);
+  const qty = Math.max(1, Number(it.quantity) || 1);
+  const isOwned = (it.status || "Đã có") === "Đã có";
+  const linkedSeries = findLinkedSeriesForGiftGroup(g);
+
+  const html = `
+    <div class="cab-showcase-card">
+      <div class="cab-showcase-media ambient-cover is-holo" id="cabShowcaseMedia" style="${imgSrc ? "cursor:zoom-in;" : ""}">
+        ${
+          imgSrc
+            ? `<img src="${esc(imgSrc)}" alt="${esc(it.name)}" />`
+            : `<div class="cab-showcase-empty">${esc(it.name)}</div>`
+        }
+        ${qty > 1 ? `<span class="cab-showcase-qty mono">×${qty}</span>` : ""}
+      </div>
+      <div class="cab-showcase-meta">
+        <div class="cab-showcase-badges">
+          <button type="button" class="tag status-cycle ${isOwned ? "is-owned" : "is-hunting"}" id="cabQuickToggleStatusBtn" title="Bấm để đổi nhanh trạng thái">
+            ${isOwned ? "✓ Đã có" : "◎ Đang săn"}
+          </button>
+          <button type="button" class="tag cab-pin-btn ${it.pinnedFront ? "is-pinned" : ""}" id="cabPinFrontBtn" aria-pressed="${Boolean(it.pinnedFront)}" title="Ghim món này ra mặt trước tâm điểm của tủ kính 3D">
+            ${it.pinnedFront ? "★ Đã ghim tâm điểm" : "★ Ghim tâm điểm"}
+          </button>
+          <span class="tag">${esc(it.source || "Kèm bản ĐB")}</span>
+          ${it.price > 0 ? `<span class="tag mono">${fmtMoney(it.price)}</span>` : `<span class="tag">Quà tặng kèm</span>`}
+          ${it.date ? `<span class="tag mono">${esc(it.date)}</span>` : ""}
+        </div>
+        <div class="cab-showcase-group">
+          Thuộc bộ: <strong>${esc(g.title)}</strong> <span class="small-muted">(${esc(g.publisher || "Khác")})</span>
+        </div>
+        ${it.note ? `<div class="cab-showcase-note">${esc(it.note)}</div>` : ""}
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap; justify-content:space-between; padding-top:8px; border-top:1px solid var(--line);">
+        <div style="display:flex; gap:6px;">
+          <button type="button" class="btn btn-sm" id="cabOpenGroupBtn">Xem bộ quà</button>
+          ${linkedSeries ? `<button type="button" class="btn btn-sm" id="cabOpenSeriesBtn">Tới bộ truyện</button>` : ""}
+        </div>
+        <button type="button" class="btn btn-sm btn-primary" id="cabEditGiftBtn">✎ Chỉnh sửa</button>
+      </div>
+    </div>`;
+
+  openModal(it.name || "Trưng bày quà", html, (body) => {
+    const mediaEl = body.querySelector("#cabShowcaseMedia");
+    if (mediaEl && imgSrc && typeof openImageLightbox === "function") {
+      mediaEl.addEventListener("click", () => {
+        openImageLightbox(imgSrc, `${it.name} — ${g.title}`);
+      });
+    }
+    body.querySelector("#cabQuickToggleStatusBtn")?.addEventListener("click", (e) => {
+      pushUndo(`đổi trạng thái quà "${it.name}"`);
+      it.status = (it.status || "Đã có") === "Đã có" ? "Đang săn" : "Đã có";
+      saveState();
+      SFX.status(it.status === "Đã có" ? 1 : 0);
+      if (it.status === "Đã có" && typeof spawnCelebrationFromEl === "function") {
+        spawnCelebrationFromEl(e.currentTarget, 12);
+      }
+      renderMerch();
+      openCabinetGiftShowcase(groupId, itemId);
+    });
+    body.querySelector("#cabPinFrontBtn")?.addEventListener("click", (e) => {
+      pushUndo(`${it.pinnedFront ? "bỏ ghim" : "ghim"} "${it.name}" tâm điểm tủ kính`);
+      it.pinnedFront = !it.pinnedFront;
+      saveState();
+      if (it.pinnedFront) {
+        SFX.pop();
+        if (typeof spawnCelebrationFromEl === "function") spawnCelebrationFromEl(e.currentTarget, 10);
+      } else {
+        SFX.filter();
+      }
+      renderMerch();
+      openCabinetGiftShowcase(groupId, itemId);
+      showToast(it.pinnedFront ? `Đã ghim "${it.name}" ra tâm điểm tủ kính!` : `Đã bỏ ghim "${it.name}".`);
+    });
+    body.querySelector("#cabOpenGroupBtn")?.addEventListener("click", () => {
+      SFX.openBook();
+      openGiftGroupDetail(groupId);
+    });
+    body.querySelector("#cabOpenSeriesBtn")?.addEventListener("click", () => {
+      if (linkedSeries && typeof openSeriesDetail === "function") {
+        SFX.openBook();
+        openSeriesDetail(linkedSeries.id);
+      }
+    });
+    body.querySelector("#cabEditGiftBtn")?.addEventListener("click", () => {
+      SFX.tap();
+      openGiftItemForm(groupId, itemId);
+    });
+  });
+}
+
 // Tạo / Sửa đầu Truyện tranh / Sách có quà
 async function openGiftGroupForm(groupId = null, prefillSeriesId = null) {
   const modalTok = claimModalOpenToken();
@@ -1378,7 +1868,8 @@ async function openGiftGroupDetail(groupId, filterStatus = "Tất cả") {
         .map((it) => {
           const qty = Math.max(1, Number(it.quantity) || 1);
           return `
-            <div class="merch-card">
+            <div class="merch-card" data-gift-id="${esc(it.id)}">
+              <span class="gift-batch-chk" aria-hidden="true">✓</span>
               ${
                 resolveImg(it.image)
                   ? `<button type="button" class="merch-thumb" data-zoom-gift="${esc(it.id)}" title="Xem ảnh lớn">
@@ -1461,7 +1952,10 @@ async function openGiftGroupDetail(groupId, filterStatus = "Tất cả") {
     <div class="divider"></div>
     <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
       <span class="panel-title">Danh sách quà</span>
-      <button type="button" class="btn btn-sm btn-primary" id="addGiftItemBtn">+ Thêm quà</button>
+      <div style="display:flex; align-items:center; gap:6px;">
+        ${(g.gifts || []).length >= 2 ? `<button type="button" class="btn btn-sm" id="toggleGiftBatchBtn">☑ Chọn nhiều</button>` : ""}
+        <button type="button" class="btn btn-sm btn-primary" id="addGiftItemBtn">+ Thêm quà</button>
+      </div>
     </div>
 
     ${
@@ -1477,6 +1971,16 @@ async function openGiftGroupDetail(groupId, filterStatus = "Tất cả") {
       ${["Tất cả", "Đã có", "Đang săn"]
         .map((stLabel) => `<button type="button" class="chip ${filterStatus === stLabel ? "active" : ""}" data-gs="${stLabel}">${stLabel}</button>`)
         .join("")}
+    </div>
+
+    <div class="gift-batch-bar" id="giftBatchBar">
+      <span class="small-muted">Đã chọn <strong class="mono" id="giftBatchCount">0</strong></span>
+      <div class="gift-batch-acts">
+        <button type="button" class="btn btn-sm" id="giftBatchSelectAllBtn">Chọn tất cả</button>
+        <button type="button" class="btn btn-sm" id="giftBatchOwnedBtn">✓ Đã có</button>
+        <button type="button" class="btn btn-sm" id="giftBatchHuntBtn">◎ Đang săn</button>
+        <button type="button" class="btn btn-sm btn-danger" id="giftBatchDelBtn">Xoá</button>
+      </div>
     </div>
 
     ${listHtml}`;
@@ -1559,6 +2063,7 @@ async function openGiftGroupDetail(groupId, filterStatus = "Tất cả") {
 
     body.querySelectorAll("[data-zoom-gift]").forEach((btn) => {
       btn.addEventListener("click", (e) => {
+        if (batchMode) return;
         e.stopPropagation();
         const it = (g.gifts || []).find((x) => x.id === btn.dataset.zoomGift);
         if (resolveImg(it?.image)) {
@@ -1571,6 +2076,7 @@ async function openGiftGroupDetail(groupId, filterStatus = "Tất cả") {
 
     body.querySelectorAll("[data-cycle-gift]").forEach((btn) => {
       btn.addEventListener("click", (e) => {
+        if (batchMode) return;
         e.stopPropagation();
         const it = (g.gifts || []).find((x) => x.id === btn.dataset.cycleGift);
         if (!it) return;
@@ -1585,7 +2091,107 @@ async function openGiftGroupDetail(groupId, filterStatus = "Tất cả") {
     });
 
     body.querySelectorAll("[data-edit-gift]").forEach((el) => {
-      el.addEventListener("click", () => openGiftItemForm(groupId, el.dataset.editGift));
+      el.addEventListener("click", () => {
+        if (batchMode) return;
+        openGiftItemForm(groupId, el.dataset.editGift);
+      });
+    });
+
+    let batchMode = false;
+    const selectedBatchIds = new Set();
+    const merchListEl = body.querySelector(".merch-list");
+    const toggleBatchBtn = body.querySelector("#toggleGiftBatchBtn");
+    const batchBar = body.querySelector("#giftBatchBar");
+    const batchCountEl = body.querySelector("#giftBatchCount");
+    const batchSelAllBtn = body.querySelector("#giftBatchSelectAllBtn");
+
+    const getVisibleBatchCards = () =>
+      [...body.querySelectorAll(".merch-list .merch-card[data-gift-id]")].filter((c) => c.style.display !== "none");
+
+    const syncBatchUI = () => {
+      if (merchListEl) merchListEl.classList.toggle("is-batch-mode", batchMode);
+      if (batchBar) batchBar.classList.toggle("open", batchMode);
+      if (toggleBatchBtn) {
+        toggleBatchBtn.classList.toggle("btn-primary", batchMode);
+        toggleBatchBtn.textContent = batchMode ? "✕ Huỷ chọn" : "☑ Chọn nhiều";
+      }
+      body.querySelectorAll(".merch-list .merch-card[data-gift-id]").forEach((card) => {
+        card.classList.toggle("is-batch-selected", batchMode && selectedBatchIds.has(card.dataset.giftId));
+      });
+      if (batchCountEl) batchCountEl.textContent = String(selectedBatchIds.size);
+      if (batchSelAllBtn) {
+        const vis = getVisibleBatchCards();
+        const allVisSel = vis.length > 0 && vis.every((c) => selectedBatchIds.has(c.dataset.giftId));
+        batchSelAllBtn.textContent = allVisSel ? "Bỏ chọn hết" : "Chọn tất cả";
+      }
+    };
+
+    if (toggleBatchBtn) {
+      toggleBatchBtn.addEventListener("click", () => {
+        batchMode = !batchMode;
+        if (!batchMode) selectedBatchIds.clear();
+        SFX.filter();
+        syncBatchUI();
+      });
+    }
+
+    body.querySelectorAll(".merch-list .merch-card[data-gift-id]").forEach((card) => {
+      card.addEventListener("click", () => {
+        if (!batchMode) return;
+        const id = card.dataset.giftId;
+        if (!id) return;
+        if (selectedBatchIds.has(id)) selectedBatchIds.delete(id);
+        else selectedBatchIds.add(id);
+        SFX.tap();
+        syncBatchUI();
+      });
+    });
+
+    batchSelAllBtn?.addEventListener("click", () => {
+      const vis = getVisibleBatchCards();
+      const allVisSel = vis.length > 0 && vis.every((c) => selectedBatchIds.has(c.dataset.giftId));
+      if (allVisSel) {
+        vis.forEach((c) => selectedBatchIds.delete(c.dataset.giftId));
+      } else {
+        vis.forEach((c) => selectedBatchIds.add(c.dataset.giftId));
+      }
+      SFX.filter();
+      syncBatchUI();
+    });
+
+    const applyBatchStatus = (nextStatus) => {
+      const targets = (g.gifts || []).filter((x) => selectedBatchIds.has(x.id));
+      if (!targets.length) {
+        showToast("Chưa chọn món quà nào!");
+        return;
+      }
+      pushUndo(`đổi ${targets.length} quà sang ${nextStatus} (${g.title})`);
+      targets.forEach((it) => { it.status = nextStatus; });
+      saveState();
+      SFX.status(nextStatus === "Đã có" ? 1 : 0);
+      renderMerch();
+      renderSpending();
+      openGiftGroupDetail(groupId, filterStatus);
+      showToast(`Đã cập nhật ${targets.length} quà -> ${nextStatus}.`, { undoable: true });
+    };
+
+    body.querySelector("#giftBatchOwnedBtn")?.addEventListener("click", () => applyBatchStatus("Đã có"));
+    body.querySelector("#giftBatchHuntBtn")?.addEventListener("click", () => applyBatchStatus("Đang săn"));
+    body.querySelector("#giftBatchDelBtn")?.addEventListener("click", async () => {
+      const targets = (g.gifts || []).filter((x) => selectedBatchIds.has(x.id));
+      if (!targets.length) {
+        showToast("Chưa chọn món quà nào!");
+        return;
+      }
+      if (!(await appConfirm(`Xoá ${targets.length} món quà đã chọn khỏi "${g.title}"?`, { danger: true }))) return;
+      pushUndo(`xoá ${targets.length} quà (${g.title})`);
+      g.gifts = (g.gifts || []).filter((x) => !selectedBatchIds.has(x.id));
+      saveState();
+      SFX.del();
+      renderMerch();
+      renderSpending();
+      openGiftGroupDetail(groupId, filterStatus);
+      showToast(`Đã xoá ${targets.length} món quà.`, { undoable: true });
     });
     body.querySelectorAll("[data-import-group-pin]").forEach((btn) => {
       btn.addEventListener("click", () => {

@@ -19,13 +19,28 @@ const DEFAULT_STATE = {
   catEnabled: true,
   catNoSleep: false,
   catSoundEnabled: true,
+  catSpeechEnabled: true,
+  catTreatCount: 0,
+  catPlayCount: 0,
   catCoat: "blue", // "blue" | "yellow" | "gray" | "white" | "black"
   soundEnabled: true,
+  audioTheme: "auto", // "auto" hoặc 1 trong 8 surface
+  masterVolume: 1.0,
+  sfxVolume: 1.0,
+  catVolume: 1.0,
+  ambientMode: "off", // "off" | "rain" | "fireplace" | "forest" | "cosmos" | "cafe" | "library" | "magic"
+  ambientVolume: 0.55,
+  hapticsEnabled: true,
+  exLibrisOwner: "",
   bookView: "grid",
   shelfShowTitleOnCover: true,
   merchView: "list", // "list" | "gallery"
-  newsView: "list", // "list" | "grid"
+  cabinetAutoOrbit: false,
+  cabinetLightMode: "auto", // "auto" | "warm" | "cool" | "rainbow"
+  cabinetStatusFilter: "all", // "all" | "owned" | "hunting"
+  newsView: "list", // "list" | "grid" | "board"
   volView: "cards", // "cards" | "compact"
+  spendingExcludeLegacy: false,
   budgetLimit: 1000000,
   cloudUrl: "",
   cloudAnonKey: "",
@@ -722,11 +737,31 @@ function migrateStateData(rawObj) {
   delete merged.soundPack;
   delete merged.soundMap;
   delete merged.aiNewsCache;
+  const validSurfaces = ["classic", "glass", "emboss", "manga", "scifi", "wizard", "lotr", "chiikawa"];
+  merged.audioTheme = ["auto", ...validSurfaces].includes(rawObj?.audioTheme) ? rawObj.audioTheme : "auto";
+  const clampVol = (v, def = 1.0, max = 1.4) => {
+    const n = Number(v);
+    return Number.isFinite(n) ? Math.max(0, Math.min(max, Math.round(n * 100) / 100)) : def;
+  };
+  merged.masterVolume = clampVol(rawObj?.masterVolume, 1.0, 1.4);
+  merged.sfxVolume = clampVol(rawObj?.sfxVolume, 1.0, 1.4);
+  merged.catVolume = clampVol(rawObj?.catVolume, 1.0, 1.4);
+  merged.ambientVolume = clampVol(rawObj?.ambientVolume, 0.55, 1.2);
+  merged.ambientMode = ["off", "rain", "fireplace", "forest", "cosmos", "cafe", "library", "magic"].includes(rawObj?.ambientMode) ? rawObj.ambientMode : "off";
+  merged.hapticsEnabled = rawObj?.hapticsEnabled !== false;
+  merged.catSpeechEnabled = rawObj?.catSpeechEnabled !== false;
+  merged.catTreatCount = Math.max(0, Math.round(Number(rawObj?.catTreatCount) || 0));
+  merged.catPlayCount = Math.max(0, Math.round(Number(rawObj?.catPlayCount) || 0));
+  merged.exLibrisOwner = String(rawObj?.exLibrisOwner || "").trim().slice(0, 64);
+  merged.cabinetAutoOrbit = Boolean(rawObj?.cabinetAutoOrbit);
+  merged.cabinetLightMode = ["auto", "warm", "cool", "rainbow"].includes(rawObj?.cabinetLightMode) ? rawObj.cabinetLightMode : "auto";
+  merged.cabinetStatusFilter = ["all", "owned", "hunting"].includes(rawObj?.cabinetStatusFilter) ? rawObj.cabinetStatusFilter : "all";
+  merged.spendingExcludeLegacy = Boolean(rawObj?.spendingExcludeLegacy);
   if (!rawObj?.uiSurfaceExplicit) {
     merged.uiSurface = "classic";
     merged.uiSurfaceExplicit = false;
   } else {
-    merged.uiSurface = ["classic", "glass", "emboss", "manga", "scifi", "wizard", "lotr", "chiikawa"].includes(rawObj.uiSurface) ? rawObj.uiSurface : "classic";
+    merged.uiSurface = validSurfaces.includes(rawObj.uiSurface) ? rawObj.uiSurface : "classic";
     merged.uiSurfaceExplicit = true;
   }
 
@@ -772,10 +807,15 @@ function migrateStateData(rawObj) {
     "Boxset": "Boxset",
   };
   merged.series = merged.series.filter((s) => s && typeof s === "object").map((s) => {
-    const copy = { id: uid(), title: "Chưa đặt tên", author: "", distributor: "", spineLabelMode: "pub", ...s };
+    const copy = { id: uid(), title: "Chưa đặt tên", author: "", distributor: "", spineLabelMode: "pub", rating: 0, favorite: false, ...s };
     if (!copy.id) copy.id = uid();
     if (!copy.title) copy.title = "Chưa đặt tên";
     copy.spineLabelMode = copy.spineLabelMode === "dist" ? "dist" : "pub";
+    copy.rating = Math.max(0, Math.min(5, Math.round(Number(copy.rating) || 0)));
+    copy.favorite = Boolean(copy.favorite);
+    copy.tags = Array.isArray(copy.tags)
+      ? [...new Set(copy.tags.map((t) => String(t || "").trim()).filter(Boolean))]
+      : [];
     copy.category = migrateBookCat(copy.category, true);
     if (!Array.isArray(copy.sections)) {
       const legacyVols = Array.isArray(copy.volumes) ? copy.volumes.filter((v) => v && typeof v === "object") : [];
@@ -791,10 +831,12 @@ function migrateStateData(rawObj) {
           paidPrice: Math.max(0, Number(v.paidPrice) || 0),
           date: v.date || todayISO(),
           isLegacy: Boolean(v.isLegacy),
+          isRead: Boolean(v.isRead),
+          readDate: v.readDate || "",
           image: v.image || "",
           note: v.note || "",
           groupId: v.boxsetId || v.groupId || "",
-          groupLabel: v.boxsetLabel || v.groupLabel || "",
+          groupLabel: v.boxsetLabel || v.boxsetLabel || "",
         });
       });
       copy.sections = [...byEd.entries()].map(([name, vols]) => ({
@@ -806,6 +848,7 @@ function migrateStateData(rawObj) {
       }));
     } else {
       copy.sections = copy.sections.filter((sec) => sec && typeof sec === "object").map((sec) => ({
+        ...sec,
         id: sec.id || uid(),
         name: sec.name || "Mục chưa đặt tên",
         image: sec.image || "",
@@ -814,6 +857,7 @@ function migrateStateData(rawObj) {
           ? sec.volumes.filter((v) => v && typeof v === "object").map((v) => {
               const parsedVolNum = Number(v.number);
               return {
+              ...v,
               id: v.id || uid(),
               number: Number.isFinite(parsedVolNum) ? parsedVolNum : 1,
               title: v.title || "",
@@ -823,6 +867,8 @@ function migrateStateData(rawObj) {
               dateCustom: Boolean(v.dateCustom),
               memoryTag: v.memoryTag || "",
               isLegacy: Boolean(v.isLegacy),
+              isRead: Boolean(v.isRead),
+              readDate: v.readDate || "",
               image: v.image || "",
               note: v.note || "",
               groupId: v.groupId || v.boxsetId || "",
@@ -867,6 +913,7 @@ function migrateStateData(rawObj) {
     merged.giftGroups = [...byBook.values()];
   } else {
     merged.giftGroups = merged.giftGroups.filter((g) => g && typeof g === "object").map((g) => ({
+      ...g,
       id: g.id || uid(),
       title: g.title || "Chưa đặt tên",
       publisher: g.publisher || "Khác",
@@ -878,6 +925,7 @@ function migrateStateData(rawObj) {
       createdAt: g.createdAt || todayISO(),
       gifts: Array.isArray(g.gifts)
         ? g.gifts.filter((it) => it && typeof it === "object").map((it) => ({
+            ...it,
             id: it.id || uid(),
             name: it.name || "Quà tặng",
             quantity: Math.max(1, Number(it.quantity) || 1),
@@ -887,6 +935,7 @@ function migrateStateData(rawObj) {
             date: it.date || todayISO(),
             dateCustom: Boolean(it.dateCustom),
             isLegacy: Boolean(it.isLegacy),
+            pinnedFront: Boolean(it.pinnedFront),
             image: it.image || "",
             note: it.note || "",
           }))
@@ -955,7 +1004,9 @@ const filters = {
   bookGroup: "all", // "all" hoặc tên danh mục tự đặt trong state.bookCategories
   bookSearch: "",
   bookPub: "Tất cả",
-  bookSort: "recent", // "recent" | "name" | "vols" | "spent"
+  bookStatus: "all", // "all" | "Đang theo" | "Đã full" | "Tạm ngưng"
+  bookReadFilter: "all", // "all" | "unread" | "reading" | "read" | "missing" | "fav"
+  bookSort: "recent", // "recent" | "latestBuy" | "name" | "vols" | "spent" | "rating"
   merchSearch: "",
   merchPub: "Tất cả",
   merchSort: "recent", // "recent" | "name" | "qty" | "spent"
@@ -1383,13 +1434,28 @@ const DEVICE_PREF_KEYS = [
   "catEnabled",
   "catNoSleep",
   "catSoundEnabled",
+  "catSpeechEnabled",
+  "catTreatCount",
+  "catPlayCount",
   "catCoat",
   "soundEnabled",
+  "audioTheme",
+  "masterVolume",
+  "sfxVolume",
+  "catVolume",
+  "ambientMode",
+  "ambientVolume",
+  "hapticsEnabled",
+  "exLibrisOwner",
   "bookView",
   "shelfShowTitleOnCover",
   "merchView",
+  "cabinetAutoOrbit",
+  "cabinetLightMode",
+  "cabinetStatusFilter",
   "newsView",
   "volView",
+  "spendingExcludeLegacy",
 ];
 function keepDevicePrefs(next) {
   if (!next || !state) return next;
@@ -2628,7 +2694,7 @@ const FILTER_CLICK_SEL =
 const BACK_CLICK_SEL =
   "#backToSeriesBtn, #backFromSecFormBtn, #backSecBtn, #backBulkBtn, #lbDoneBtn, #backGiftGroupBtn, #appDialogCancelBtn, #cancelSeriesBtn, #cancelBatchBtn, #cancelPinBtn, #qiCancel, #cancelGgBtn";
 const SILENT_FALLBACK_SEL =
-  "#themeBtn, #undoBtn, #modalCloseBtn, .status-cycle, .tab-btn, .shelf-book-group, #bookGroupSwitch button, [data-sndval]";
+  "#themeBtn, #ambientQuickBtn, #undoBtn, #modalCloseBtn, .status-cycle, .tab-btn, .shelf-book-group, #bookGroupSwitch button, [data-sndval], [data-amb], .nori-treat-btn, #noriToyBtn, .nori-toy-btn, .shelf-decor-prop";
 document.addEventListener("click", (e) => {
   // Nếu nút vừa bấm đã tự phát tiếng chuyên biệt (mở sách, rút kệ, lưu, xoá, đóng, chuyển tab...) -> bỏ qua không phát chồng!
   if (performance.now() - lastSfxAt < 110) return;

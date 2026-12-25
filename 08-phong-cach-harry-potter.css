@@ -1376,3 +1376,92 @@ html[data-surface="wizard"],
   border-radius: 5px;
   border: 1px solid var(--wz-gold-soft);
 }
+
+/* WAVE 3: Tường Sắc Lệnh Hogwarts / Nhật Báo Tiên Tri (Wanted Board) & Hoa Văn Modal */
+[data-surface="wizard"] .bb-board {
+  border-radius: 10px;
+  background-color: var(--wz-well);
+  background-image:
+    radial-gradient(var(--wz-gold-soft) 1px, transparent 1px),
+    linear-gradient(180deg, rgba(0, 0, 0, 0.14) 0%, transparent 32%, rgba(0, 0, 0, 0.18) 100%);
+  background-size: 18px 18px, 100% 100%;
+  border: 3px solid var(--wz-gold);
+  box-shadow:
+    inset 0 0 0 2px var(--wz-ink-border),
+    inset 0 4px 12px var(--wz-sh),
+    0 6px 18px var(--wz-sh);
+}
+[data-surface="wizard"] .bb-card {
+  border-radius: 5px;
+  background: var(--wz-card);
+  border: 1.5px solid var(--wz-gold-soft);
+  box-shadow: inset 0 1px 0 rgba(255, 248, 224, 0.25), 0 4px 10px var(--wz-sh);
+  color: var(--wz-ink);
+}
+[data-surface="wizard"] .bb-pin {
+  width: 10px;
+  height: 10px;
+  background: radial-gradient(circle at 35% 30%, var(--wz-wax-hi) 0%, var(--wz-wax) 60%, var(--wz-wax-deep) 100%);
+  border: 1px solid var(--wz-gold);
+  box-shadow: 0 2px 4px var(--wz-sh);
+}
+[data-surface="wizard"] .bb-bounty {
+  background: rgba(212, 168, 74, 0.16);
+  color: var(--wz-gold);
+}
+[data-surface="wizard"] .modal-head {
+  border-bottom: 1.5px double var(--wz-gold-soft);
+}
+[data-surface="wizard"] .modal-title::before {
+  content: "✦ ";
+  color: var(--wz-gold);
+  font-size: 0.9em;
+}
+
+/* WAVE 4: Studio Âm thanh, Tiến độ đọc, Lô tập, Bảng xếp hạng, Tủ kính & Săn kèo/Chi tiêu 2.0 */
+[data-surface="wizard"] .audio-studio-box,
+[data-surface="wizard"] .series-read-box {
+  background: var(--wz-well);
+  border: 1.5px solid var(--wz-gold-soft);
+  border-radius: 8px;
+  box-shadow: inset 0 2px 8px var(--wz-sh), inset 0 0 0 1px var(--wz-ink-border);
+  color: var(--wz-ink);
+}
+
+[data-surface="wizard"] .ambient-chip-btn {
+  background: var(--wz-card);
+  border: 1px solid var(--wz-gold-soft);
+  border-radius: 6px;
+  color: var(--wz-ink);
+  box-shadow: 0 2px 5px var(--wz-sh);
+}
+
+[data-surface="wizard"] .ambient-chip-btn.active {
+  background: linear-gradient(180deg, var(--wz-wax-hi) 0%, var(--wz-wax) 62%, var(--wz-wax-deep) 100%);
+  border-color: var(--wz-gold);
+  color: var(--wz-wax-ink);
+}
+
+[data-surface="wizard"] .vol-batch-bar,
+[data-surface="wizard"] .cabinet-ctrl-bar,
+[data-surface="wizard"] .wish-sim-bar {
+  background: var(--wz-card);
+  border: 1.5px solid var(--wz-gold);
+  border-radius: 8px;
+  box-shadow: inset 0 0 0 1px var(--wz-ink-border), 0 4px 14px var(--wz-sh);
+  color: var(--wz-ink);
+}
+
+[data-surface="wizard"] .lb-row,
+[data-surface="wizard"] .cab-showcase-card {
+  background: var(--wz-card);
+  border: 1.5px solid var(--wz-gold-soft);
+  border-radius: 7px;
+  box-shadow: inset 0 1px 0 rgba(255, 248, 224, 0.2), 0 3px 8px var(--wz-sh);
+  color: var(--wz-ink);
+}
+
+[data-surface="wizard"] .bar-fill-merch {
+  background: linear-gradient(90deg, var(--wz-gold), #e7be62);
+  box-shadow: inset 0 1px 0 rgba(255, 248, 224, 0.35);
+}

@@ -2338,3 +2338,219 @@ body.fx-lite .bb-countdown.is-today {
     box-shadow: var(--bb-card-hover-shadow);
   }
 }
+
+/* =====================================================================
+   SĂN KÈO 2.0: LỌC NHANH + GIỎ SĂN TẠM TÍNH
+   ===================================================================== */
+.wish-quick-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.wish-quick-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.wish-qpill {
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease, transform 0.1s ease;
+}
+
+.wish-qpill:active {
+  transform: scale(0.96);
+}
+
+.wish-qpill.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+
+.wish-sim-toggle {
+  flex-shrink: 0;
+  font-weight: 600;
+}
+
+.wish-sim-check {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 1.5px solid var(--line-strong);
+  background: var(--surface);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+.bb-card.is-sim-mode .wish-sim-check,
+.wish-grid-card.is-sim-mode .wish-sim-check {
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  z-index: 4;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.28);
+}
+
+.is-sim-selected .wish-sim-check {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.is-sim-partial .wish-sim-check {
+  background: var(--amber);
+  border-color: var(--amber);
+}
+
+.bb-card.is-sim-selected,
+.wish-grid-card.is-sim-selected,
+.wish-book-row.is-sim-selected,
+.wish-sub-item.is-sim-selected {
+  outline: 2px solid var(--accent);
+  outline-offset: -1px;
+}
+
+.bb-card.is-sim-partial,
+.wish-grid-card.is-sim-partial,
+.wish-book-row.is-sim-partial {
+  outline: 2px dashed var(--amber);
+  outline-offset: -1px;
+}
+
+.wish-sim-bar {
+  position: sticky;
+  bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+  z-index: 25;
+  margin-top: 14px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1.5px solid var(--accent);
+  background: var(--surface);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+}
+
+.wish-sim-info {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  font-size: 12.5px;
+}
+
+.wish-sim-budget {
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 999px;
+}
+
+.wish-sim-budget.is-ok {
+  background: rgba(34, 139, 86, 0.14);
+  color: var(--forest);
+}
+
+.wish-sim-budget.is-over {
+  background: rgba(217, 68, 54, 0.14);
+  color: var(--accent);
+}
+
+.wish-sim-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+}
+
+/* =====================================================================
+   CHI TIÊU 2.0: CỘT CHỒNG SÁCH / QUÀ + VẠCH HẠN MỨC
+   ===================================================================== */
+.bar-track.is-stacked {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  overflow: hidden;
+}
+
+.bar-track.is-stacked .bar-fill {
+  flex: 0 0 auto;
+  border-radius: 0;
+}
+
+.bar-fill-merch {
+  flex: 0 0 auto;
+  height: 100%;
+  background: var(--amber);
+  transition: width 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.bar-budget-tick {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: var(--ink);
+  opacity: 0.78;
+  transform: translateX(-1px);
+  pointer-events: none;
+  z-index: 2;
+}
+
+.chart-stack-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-top: 8px;
+  font-size: 11px;
+}
+
+.chart-stack-legend > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.chart-leg-dot {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 2px;
+}
+
+.chart-leg-dot.is-book {
+  background: var(--accent);
+}
+
+.chart-leg-dot.is-merch {
+  background: var(--amber);
+}
+
+.chart-leg-dot.is-budget {
+  width: 3px;
+  height: 11px;
+  border-radius: 1px;
+  background: var(--ink);
+  opacity: 0.78;
+}

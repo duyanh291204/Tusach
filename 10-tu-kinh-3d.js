@@ -652,6 +652,172 @@ function veNenTu_Manga(S) {
     return _storeCabinetBgCache(cacheKey, c);
   }
 }
+
+function veNenTu_Glass(S) {
+  let { w, h, cacheKey, c, ctx, isDark, isMid, fh, fy } = S;
+  const wallGrad = ctx.createLinearGradient(0, 0, w, fy);
+  if (isDark) {
+    wallGrad.addColorStop(0, "#151821");
+    wallGrad.addColorStop(0.5, "#1E222E");
+    wallGrad.addColorStop(1, "#13161E");
+  } else if (isMid) {
+    wallGrad.addColorStop(0, "#0C182B");
+    wallGrad.addColorStop(0.5, "#152845");
+    wallGrad.addColorStop(1, "#0A1424");
+  } else {
+    wallGrad.addColorStop(0, "#EEF4FA");
+    wallGrad.addColorStop(0.5, "#F9FCFF");
+    wallGrad.addColorStop(1, "#E3ECF6");
+  }
+  ctx.fillStyle = wallGrad;
+  ctx.fillRect(0, 0, w, fy);
+
+  // 2 Quả cầu ánh sáng khúc xạ studio (Dual Ambient Studio Orbs)
+  const orb1 = ctx.createRadialGradient(w * 0.24, fy * 0.32, 4, w * 0.24, fy * 0.32, w * 0.44);
+  orb1.addColorStop(0, isDark ? "rgba(120, 196, 255, 0.20)" : isMid ? "rgba(96, 205, 255, 0.24)" : "rgba(125, 200, 255, 0.32)");
+  orb1.addColorStop(1, "rgba(125, 200, 255, 0)");
+  ctx.fillStyle = orb1;
+  ctx.fillRect(0, 0, w, fy);
+
+  const orb2 = ctx.createRadialGradient(w * 0.78, fy * 0.64, 4, w * 0.78, fy * 0.64, w * 0.42);
+  orb2.addColorStop(0, isDark ? "rgba(244, 162, 208, 0.15)" : isMid ? "rgba(167, 139, 250, 0.19)" : "rgba(255, 186, 216, 0.28)");
+  orb2.addColorStop(1, "rgba(255, 186, 216, 0)");
+  ctx.fillStyle = orb2;
+  ctx.fillRect(0, 0, w, fy);
+
+  // Vách kính lõm bảo tàng (Concave Acrylic Vitrine Ribs)
+  ctx.save();
+  ctx.strokeStyle = isDark || isMid ? "rgba(255,255,255,0.10)" : "rgba(255,255,255,0.78)";
+  ctx.lineWidth = 1.2;
+  ctx.beginPath();
+  ctx.roundRect(14, 14, w - 28, fy - 24, 16);
+  ctx.stroke();
+  for (let i = 1; i <= 3; i++) {
+    const rx = (w / 4) * i;
+    ctx.beginPath();
+    ctx.moveTo(rx, 18);
+    ctx.lineTo(rx, fy - 14);
+    ctx.strokeStyle = isDark || isMid ? "rgba(255,255,255,0.045)" : "rgba(160,185,215,0.18)";
+    ctx.stroke();
+  }
+  ctx.restore();
+
+  // Thanh đèn LED Titanium mảnh đỉnh tủ
+  const ledG = ctx.createLinearGradient(w * 0.18, 0, w * 0.82, 0);
+  ledG.addColorStop(0, "rgba(255,255,255,0)");
+  ledG.addColorStop(0.2, isDark || isMid ? "rgba(186,230,255,0.85)" : "rgba(255,255,255,0.98)");
+  ledG.addColorStop(0.8, isDark || isMid ? "rgba(186,230,255,0.85)" : "rgba(255,255,255,0.98)");
+  ledG.addColorStop(1, "rgba(255,255,255,0)");
+  ctx.fillStyle = ledG;
+  ctx.fillRect(w * 0.15, 2, w * 0.7, 3.5);
+
+  // Sàn kính gương phản chiếu (Frosted Mirror Deck)
+  const flG = ctx.createLinearGradient(0, fy, 0, h);
+  if (isDark) {
+    flG.addColorStop(0, "#242938");
+    flG.addColorStop(1, "#12151E");
+  } else if (isMid) {
+    flG.addColorStop(0, "#1A3152");
+    flG.addColorStop(1, "#0B1628");
+  } else {
+    flG.addColorStop(0, "#FFFFFF");
+    flG.addColorStop(0.35, "#EBF3FC");
+    flG.addColorStop(1, "#D5E3F2");
+  }
+  ctx.fillStyle = flG;
+  ctx.fillRect(0, fy, w, fh);
+
+  // Bóng phản quang elip mềm dưới tâm quả cầu quà
+  const poolG = ctx.createRadialGradient(w * 0.5, fy + fh * 0.45, 4, w * 0.5, fy + fh * 0.45, w * 0.36);
+  poolG.addColorStop(0, isDark || isMid ? "rgba(140,210,255,0.18)" : "rgba(110,165,220,0.20)");
+  poolG.addColorStop(1, "rgba(0,0,0,0)");
+  ctx.fillStyle = poolG;
+  ctx.fillRect(0, fy, w, fh);
+
+  ctx.fillStyle = isDark || isMid ? "rgba(210,238,255,0.38)" : "rgba(255,255,255,0.95)";
+  ctx.fillRect(0, fy, w, 1.5);
+  return _storeCabinetBgCache(cacheKey, c);
+}
+
+function veNenTu_Emboss(S) {
+  let { w, h, cacheKey, c, ctx, isDark, isMid, fh, fy } = S;
+  const bgCol = isDark ? "#1B1A18" : isMid ? "#131D2D" : "#F3EBDD";
+  const insetCol = isDark ? "#151412" : isMid ? "#0E1624" : "#EAE0CE";
+  const hiLine = isDark ? "rgba(255,248,232,0.10)" : isMid ? "rgba(220,238,255,0.12)" : "rgba(255,255,255,0.86)";
+  const shLine = isDark ? "rgba(0,0,0,0.62)" : isMid ? "rgba(2,6,14,0.65)" : "rgba(128,102,68,0.26)";
+  const brass = isDark ? "#C89D54" : isMid ? "#9BBCE0" : "#B58942";
+
+  ctx.fillStyle = bgCol;
+  ctx.fillRect(0, 0, w, fy);
+
+  // Hốc trưng bày Passe-Partout dập chìm 2 tầng
+  const pad = 14;
+  ctx.fillStyle = insetCol;
+  ctx.beginPath();
+  ctx.roundRect(pad, pad, w - pad * 2, fy - pad - 10, 10);
+  ctx.fill();
+
+  // Bóng dập chìm trên-trái & sáng dưới-phải
+  ctx.strokeStyle = shLine;
+  ctx.lineWidth = 1.6;
+  ctx.strokeRect(pad + 0.5, pad + 0.5, w - pad * 2 - 1, fy - pad - 11);
+  ctx.strokeStyle = hiLine;
+  ctx.lineWidth = 1.2;
+  ctx.strokeRect(pad + 2, pad + 2, w - pad * 2 - 4, fy - pad - 14);
+
+  // Vân giấy cotton đan chéo cực mịn
+  ctx.save();
+  ctx.strokeStyle = isDark || isMid ? "rgba(255,255,255,0.022)" : "rgba(120,92,58,0.042)";
+  ctx.lineWidth = 1;
+  for (let y = pad + 6; y < fy - 12; y += 8) {
+    ctx.beginPath();
+    ctx.moveTo(pad + 4, y);
+    ctx.lineTo(w - pad - 4, y);
+    ctx.stroke();
+  }
+  ctx.restore();
+
+  // 4 Khuy góc đồng thau chạm nổi (Antique Brass Corner Plaques)
+  const corners = [
+    [pad + 8, pad + 8, 1, 1],
+    [w - pad - 8, pad + 8, -1, 1],
+    [pad + 8, fy - 18, 1, -1],
+    [w - pad - 8, fy - 18, -1, -1],
+  ];
+  ctx.strokeStyle = brass;
+  ctx.lineWidth = 1.5;
+  corners.forEach(([cx, cy, dx, dy]) => {
+    ctx.beginPath();
+    ctx.moveTo(cx, cy + dy * 9);
+    ctx.lineTo(cx, cy);
+    ctx.lineTo(cx + dx * 9, cy);
+    ctx.stroke();
+    ctx.fillStyle = brass;
+    ctx.beginPath();
+    ctx.arc(cx + dx * 3.5, cy + dy * 3.5, 1.4, 0, Math.PI * 2);
+    ctx.fill();
+  });
+
+  // Đèn rọi bảo tàng ấm dịu từ đỉnh hốc
+  const wash = ctx.createRadialGradient(w * 0.5, pad, 8, w * 0.5, fy * 0.45, w * 0.55);
+  wash.addColorStop(0, isDark ? "rgba(255,222,168,0.16)" : isMid ? "rgba(195,226,255,0.16)" : "rgba(255,252,242,0.72)");
+  wash.addColorStop(1, "rgba(255,255,255,0)");
+  ctx.fillStyle = wash;
+  ctx.fillRect(pad, pad, w - pad * 2, fy - pad - 10);
+
+  // Sàn bệ nhung dập nổi
+  const flG = ctx.createLinearGradient(0, fy, 0, h);
+  flG.addColorStop(0, isDark ? "#252320" : isMid ? "#1A283E" : "#EFE5D4");
+  flG.addColorStop(1, isDark ? "#171614" : isMid ? "#101A2A" : "#DFD1BA");
+  ctx.fillStyle = flG;
+  ctx.fillRect(0, fy, w, fh);
+
+  ctx.fillStyle = hiLine;
+  ctx.fillRect(0, fy, w, 1.5);
+  ctx.fillStyle = shLine;
+  ctx.fillRect(0, fy - 1.2, w, 1.2);
+  return _storeCabinetBgCache(cacheKey, c);
+}
 // =========================================================================
 // 5. PHONG CÁCH BAN ĐẦU (CLASSIC — VÁCH GỖ SỌC DỌC + VÒM ĐÈN + SÀN GƯƠNG SƠN MÀI)
 // =========================================================================
@@ -909,8 +1075,7 @@ function veNenTu_CoDien(S) {
 function buildCabinetStaticBgUrl(themeId, stageW, stageH, surfaceId) {
   const key = themeId || "light";
   const rawSurf = surfaceId || (typeof getUiSurfaceId === "function" ? getUiSurfaceId() : (document.documentElement.getAttribute("data-surface") || "classic"));
-  // Dập nổi (emboss) và Kính lõm (glass) dùng Y HỆT nội thất + đèn LED + ánh sáng sàn gương của bản Ban đầu (classic)
-  const surf = (rawSurf === "scifi" || rawSurf === "manga" || rawSurf === "wizard" || rawSurf === "lotr" || rawSurf === "chiikawa") ? rawSurf : "classic";
+  const surf = (rawSurf === "scifi" || rawSurf === "manga" || rawSurf === "wizard" || rawSurf === "lotr" || rawSurf === "chiikawa" || rawSurf === "glass" || rawSurf === "emboss") ? rawSurf : "classic";
   const { w, h } = getCabinetBgDims(stageW, stageH);
   const rawDpr = typeof window !== "undefined" ? (window.devicePixelRatio || 2) : 2;
   const maxDpr = w >= 920 ? 2 : 3;
@@ -950,6 +1115,10 @@ function buildCabinetStaticBgUrl(themeId, stageW, stageH, surfaceId) {
   if (surf === "chiikawa") return veNenTu_Chiikawa(S); // → xem file vẽ nền Chiikawa
 
   if (surf === "manga") return veNenTu_Manga(S); // → xem file vẽ nền Manga
+
+  if (surf === "glass") return veNenTu_Glass(S); // → Tủ bảo tàng pha lê Kính lõm
+
+  if (surf === "emboss") return veNenTu_Emboss(S); // → Hộp trưng bày Passe-Partout Dập nổi
 
   return veNenTu_CoDien(S); // → phong cách Ban đầu (classic)
 }
@@ -1836,6 +2005,264 @@ function syncCabinetDustSize(force = false) {
   cabDust.canvas.height = Math.round(ch * dpr);
   return true;
 }
+function drawSciFiAtmosphereOverlay(ctx, w, h, baseKey, clock) {
+  ctx.save();
+  const isImp = baseKey === "dark";
+  const isReb = baseKey === "mid";
+  const isTat = baseKey === "sand";
+  const accent = isImp ? "232, 40, 46" : isReb ? "56, 189, 248" : isTat ? "245, 158, 11" : "148, 163, 184";
+
+  // Dải quét Hologram mảnh chạy dọc khoang chỉ huy
+  const scanY = ((clock * 38) % (h + 40)) - 20;
+  const scanG = ctx.createLinearGradient(0, scanY - 16, 0, scanY + 16);
+  scanG.addColorStop(0, `rgba(${accent}, 0)`);
+  scanG.addColorStop(0.5, `rgba(${accent}, ${isImp || isReb ? "0.11" : "0.07"})`);
+  scanG.addColorStop(1, `rgba(${accent}, 0)`);
+  ctx.fillStyle = scanG;
+  ctx.fillRect(0, Math.max(0, scanY - 16), w, 32);
+
+  // Vệt sao Hyperspace lướt nhẹ phía xa (cho Death Star & Rebel Base)
+  if (isImp || isReb) {
+    ctx.strokeStyle = isReb ? "rgba(186, 230, 255, 0.32)" : "rgba(255, 220, 225, 0.24)";
+    ctx.lineWidth = 1.1;
+    for (let i = 0; i < 7; i++) {
+      const p = ((clock * (0.22 + (i % 3) * 0.08)) + i * 0.17) % 1;
+      const sy = 22 + ((i * 47) % Math.max(60, h * 0.68));
+      const sx = isReb ? p * (w + 40) - 20 : w + 20 - p * (w + 40);
+      const len = 10 + (i % 4) * 6;
+      ctx.globalAlpha = Math.sin(p * Math.PI) * 0.75;
+      ctx.beginPath();
+      ctx.moveTo(sx, sy);
+      ctx.lineTo(sx + (isReb ? -len : len), sy);
+      ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  // Bóng phi thuyền TIE Fighter / X-Wing lướt tuần tra từ xa mỗi ~7 giây
+  const shipCycle = (clock * 0.14) % 1;
+  if (shipCycle < 0.65) {
+    const sp = shipCycle / 0.65;
+    const dir = isReb ? 1 : -1;
+    const sx = dir > 0 ? -24 + sp * (w + 48) : w + 24 - sp * (w + 48);
+    const sy = h * 0.24 + Math.sin(sp * Math.PI * 2) * 9;
+    ctx.save();
+    ctx.translate(sx, sy);
+    ctx.globalAlpha = Math.sin(sp * Math.PI) * (isImp || isReb ? 0.42 : 0.24);
+    ctx.strokeStyle = `rgb(${accent})`;
+    ctx.fillStyle = `rgb(${accent})`;
+    ctx.lineWidth = 1.2;
+    if (isReb) {
+      // X-Wing silhouette + engine glow
+      ctx.beginPath();
+      ctx.moveTo(-7, -3.5); ctx.lineTo(5, 0); ctx.lineTo(-7, 3.5);
+      ctx.moveTo(-5, 3.5); ctx.lineTo(5, 0); ctx.lineTo(-5, -3.5);
+      ctx.stroke();
+      ctx.fillStyle = "#38BDF8";
+      ctx.beginPath(); ctx.arc(-6, 0, 1.8, 0, Math.PI * 2); ctx.fill();
+    } else {
+      // TIE Fighter hex wing silhouette
+      ctx.beginPath();
+      ctx.moveTo(-5, -5); ctx.lineTo(-5, 5);
+      ctx.moveTo(5, -5); ctx.lineTo(5, 5);
+      ctx.moveTo(-5, 0); ctx.lineTo(5, 0);
+      ctx.stroke();
+      ctx.beginPath(); ctx.arc(0, 0, 2.2, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.restore();
+  }
+  ctx.restore();
+}
+
+function drawMangaAtmosphereOverlay(ctx, w, h, baseKey, clock) {
+  ctx.save();
+  const isDk = baseKey === "dark" || baseKey === "mid";
+  const lineCol = isDk ? "rgba(255,235,200,0.08)" : "rgba(44,29,17,0.075)";
+  ctx.strokeStyle = lineCol;
+  ctx.lineWidth = 1.05;
+  const cx = w * 0.5;
+  const cy = h * 0.46;
+  const rOuter = Math.hypot(w, h) * 0.62;
+  const rInner = Math.min(w, h) * 0.36;
+  for (let i = 0; i < 16; i++) {
+    const ang = (i / 16) * Math.PI * 2 + Math.sin(clock * 0.8 + i) * 0.015;
+    const pulse = 0.88 + 0.12 * Math.sin(clock * 3.2 + i * 1.7);
+    ctx.beginPath();
+    ctx.moveTo(cx + Math.cos(ang) * (rInner / pulse), cy + Math.sin(ang) * (rInner / pulse));
+    ctx.lineTo(cx + Math.cos(ang) * rOuter, cy + Math.sin(ang) * rOuter);
+    ctx.stroke();
+  }
+  // Sao 4 cánh manga ✦ lấp lánh ở 4 góc panel
+  const starPts = [[w * 0.14, h * 0.2], [w * 0.86, h * 0.22], [w * 0.16, h * 0.72], [w * 0.84, h * 0.68]];
+  ctx.fillStyle = isDk ? "#F6C453" : "#D95D39";
+  starPts.forEach(([sx, sy], idx) => {
+    const sc = 0.45 + 0.55 * Math.abs(Math.sin(clock * 2.4 + idx * 1.3));
+    const r = 4.5 * sc;
+    ctx.save();
+    ctx.translate(sx, sy);
+    ctx.globalAlpha = 0.35 + sc * 0.4;
+    ctx.beginPath();
+    ctx.moveTo(0, -r);
+    ctx.quadraticCurveTo(0, 0, r, 0);
+    ctx.quadraticCurveTo(0, 0, 0, r);
+    ctx.quadraticCurveTo(0, 0, -r, 0);
+    ctx.quadraticCurveTo(0, 0, 0, -r);
+    ctx.fill();
+    ctx.restore();
+  });
+  ctx.restore();
+}
+
+function drawGlassAtmosphereOverlay(ctx, w, h, baseKey, clock) {
+  ctx.save();
+  const isDk = baseKey === "dark" || baseKey === "mid";
+  const shift = Math.sin(clock * 0.55) * w * 0.12;
+  const g = ctx.createLinearGradient(w * 0.15 + shift, 0, w * 0.85 - shift, h * 0.85);
+  g.addColorStop(0, "rgba(255,255,255,0)");
+  g.addColorStop(0.42, isDk ? "rgba(130, 210, 255, 0.065)" : "rgba(255, 255, 255, 0.32)");
+  g.addColorStop(0.54, isDk ? "rgba(236, 170, 255, 0.055)" : "rgba(195, 230, 255, 0.22)");
+  g.addColorStop(1, "rgba(255,255,255,0)");
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, w, h);
+  ctx.restore();
+}
+
+function drawEmbossAtmosphereOverlay(ctx, w, h, baseKey, clock) {
+  ctx.save();
+  const isDk = baseKey === "dark";
+  const isMd = baseKey === "mid";
+  const fh = Math.round(Math.max(54, Math.min(64, h * 0.135)));
+  const fy = h - fh;
+  const pad = 14;
+  const brassRgb = isMd ? "182, 216, 252" : isDk ? "244, 198, 114" : "212, 162, 68";
+  const moteRgb = isMd ? "220, 238, 255" : "255, 232, 168";
+
+  // 1. Soft diagonal brass frame glint sweep across the museum passe-partout
+  const sweepProg = (clock * 0.18) % 1;
+  const sx0 = -w * 0.45 + sweepProg * (w * 1.9);
+  const glint = ctx.createLinearGradient(sx0, 0, sx0 + w * 0.36, fy);
+  glint.addColorStop(0, `rgba(${brassRgb}, 0)`);
+  glint.addColorStop(0.44, `rgba(${brassRgb}, ${isDk || isMd ? "0.065" : "0.10"})`);
+  glint.addColorStop(0.52, `rgba(255, 250, 234, ${isDk || isMd ? "0.09" : "0.18"})`);
+  glint.addColorStop(0.60, `rgba(${brassRgb}, ${isDk || isMd ? "0.055" : "0.08"})`);
+  glint.addColorStop(1, `rgba(${brassRgb}, 0)`);
+  ctx.fillStyle = glint;
+  ctx.fillRect(pad, pad, Math.max(0, w - pad * 2), Math.max(0, fy - pad - 10));
+
+  // Subtle brass corner plaque shimmer
+  const cornerPts = [
+    [pad + 11, pad + 11],
+    [w - pad - 11, pad + 11],
+    [pad + 11, fy - 21],
+    [w - pad - 11, fy - 21],
+  ];
+  for (let i = 0; i < cornerPts.length; i++) {
+    const [cx0, cy0] = cornerPts[i];
+    const tw = Math.pow(Math.max(0, Math.sin(clock * 1.35 + i * 1.65)), 5);
+    if (tw < 0.08) continue;
+    ctx.globalAlpha = tw * (isDk || isMd ? 0.55 : 0.65);
+    ctx.fillStyle = `rgb(${brassRgb})`;
+    ctx.beginPath();
+    ctx.arc(cx0, cy0, 1.8 + tw * 1.4, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // 2. Warm museum golden motes drifting in the top spotlight cone
+  for (let i = 0; i < 16; i++) {
+    const t = ((clock * (0.022 + (i % 4) * 0.006)) + i * 0.067) % 1;
+    const vFade = Math.sin(t * Math.PI);
+    const pulse = 0.45 + 0.55 * Math.sin(clock * (1.4 + (i % 3) * 0.45) + i * 1.9);
+    const alpha = vFade * pulse * (isDk || isMd ? 0.52 : 0.64);
+    if (alpha < 0.04) continue;
+    const spread = Math.sin(i * 2.47) * 0.42;
+    const px = w * 0.5 + spread * w * (0.45 + t * 0.35) + Math.sin(clock * 0.7 + i * 1.4) * 8;
+    const py = pad + 10 + t * Math.max(40, fy - pad - 24);
+    const r = 1.1 + (i % 3) * 0.45;
+    ctx.globalAlpha = alpha * 0.32;
+    ctx.fillStyle = `rgb(${moteRgb})`;
+    ctx.beginPath();
+    ctx.arc(px, py, r * 3.4, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.globalAlpha = alpha;
+    ctx.fillStyle = isMd ? "#F2F8FF" : "#FFF6D6";
+    ctx.beginPath();
+    ctx.arc(px, py, r, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.restore();
+}
+
+function drawLotrShireDandelionMotes(ctx, w, h, clock) {
+  ctx.save();
+  ctx.globalCompositeOperation = "screen";
+  for (let i = 0; i < 16; i++) {
+    const cycle = ((clock * (0.030 + (i % 4) * 0.008)) + i * 0.071) % 1;
+    const vFade = Math.sin(cycle * Math.PI);
+    const pulse = Math.pow(0.5 + 0.5 * Math.sin(clock * (1.6 + (i % 3) * 0.5) + i * 2.1), 1.7);
+    const alpha = vFade * (0.28 + 0.62 * pulse);
+    if (alpha < 0.05) continue;
+
+    const px = ((w * (0.08 + ((i * 0.13) % 0.84)) + cycle * w * 0.24 + Math.sin(clock * 0.85 + i * 1.7) * 14) % (w + 16)) - 8;
+    const py = h * 0.88 - cycle * (h * 0.76) + Math.cos(clock * 1.1 + i * 1.3) * 6;
+    const isSeed = i % 3 === 0;
+    const coreR = isSeed ? 1.55 : 1.9 + (i % 2) * 0.55;
+
+    ctx.globalAlpha = alpha * 0.34;
+    ctx.fillStyle = i % 4 === 0 ? "#FFE48A" : "#FFD366";
+    ctx.beginPath();
+    ctx.arc(px, py, coreR * 4.2, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.globalAlpha = alpha * 0.92;
+    ctx.fillStyle = "#FFF8D4";
+    ctx.beginPath();
+    ctx.arc(px, py, coreR, 0, Math.PI * 2);
+    ctx.fill();
+
+    if (isSeed) {
+      ctx.globalAlpha = alpha * 0.68;
+      ctx.strokeStyle = "#FFF6CC";
+      ctx.lineWidth = 0.75;
+      ctx.beginPath();
+      ctx.moveTo(px - 3.6, py - 2.2);
+      ctx.lineTo(px + 3.6, py + 2.2);
+      ctx.moveTo(px + 3.4, py - 2.4);
+      ctx.lineTo(px - 3.4, py + 2.4);
+      ctx.moveTo(px, py - 3.8);
+      ctx.lineTo(px, py + 3.8);
+      ctx.stroke();
+    }
+  }
+  ctx.restore();
+}
+
+function drawCabinetCustomSpotlight(ctx, w, h, mode, clock) {
+  if (!mode || mode === "auto") return;
+  ctx.save();
+  let col = "255, 214, 140";
+  let alpha = 0.16;
+  if (mode === "cool") {
+    col = "135, 212, 255";
+    alpha = 0.16;
+  } else if (mode === "rainbow") {
+    const hue = Math.round((clock * 34) % 360);
+    const rg = ctx.createRadialGradient(w * 0.5, 0, 8, w * 0.5, h * 0.45, w * 0.65);
+    rg.addColorStop(0, `hsla(${hue}, 88%, 68%, 0.20)`);
+    rg.addColorStop(0.55, `hsla(${(hue + 90) % 360}, 85%, 65%, 0.09)`);
+    rg.addColorStop(1, "hsla(0, 0%, 100%, 0)");
+    ctx.fillStyle = rg;
+    ctx.fillRect(0, 0, w, h);
+    ctx.restore();
+    return;
+  }
+  const sp = ctx.createRadialGradient(w * 0.5, 0, 6, w * 0.5, h * 0.44, w * 0.62);
+  sp.addColorStop(0, `rgba(${col}, ${alpha})`);
+  sp.addColorStop(1, `rgba(${col}, 0)`);
+  ctx.fillStyle = sp;
+  ctx.fillRect(0, 0, w, h);
+  ctx.restore();
+}
+
 function updateAndDrawCabinetDust(dt) {
   if (!cabinetIsOpen) return;
   const canvas = cabDust.canvas;
@@ -1864,6 +2291,7 @@ function updateAndDrawCabinetDust(dt) {
   // LOTR Argonath (light): chạy hệ hiệu ứng Canvas 2D chuyên biệt 60fps
   if (isLotrCab && baseKey === "light") {
     updateAndDrawArgonathLiveFx(ctx, cabDust.w, cabDust.h, stepDt);
+    drawLotrShireDandelionMotes(ctx, cabDust.w, cabDust.h, cabDust.clock);
     return;
   }
   // LOTR Minas Tirith / Rivendell / Mordor: phủ lớp ánh sáng & sương/lửa sống động 60fps trước khi vẽ hạt
@@ -1877,6 +2305,18 @@ function updateAndDrawCabinetDust(dt) {
   // Harry Potter v150: nến bay, caustics Hồ Đen, sao băng Thiên Văn & tia nắng Nhà kính 60fps
   if (isWizardCab) {
     drawWizardAtmosphereOverlay(ctx, cabDust.w, cabDust.h, baseKey);
+  }
+  if (isSciFiCab) {
+    drawSciFiAtmosphereOverlay(ctx, cabDust.w, cabDust.h, baseKey, cabDust.clock);
+  } else if (curSurfAttr === "manga") {
+    drawMangaAtmosphereOverlay(ctx, cabDust.w, cabDust.h, baseKey, cabDust.clock);
+  } else if (curSurfAttr === "glass") {
+    drawGlassAtmosphereOverlay(ctx, cabDust.w, cabDust.h, baseKey, cabDust.clock);
+  } else if (curSurfAttr === "emboss") {
+    drawEmbossAtmosphereOverlay(ctx, cabDust.w, cabDust.h, baseKey, cabDust.clock);
+  }
+  if (state?.cabinetLightMode && state.cabinetLightMode !== "auto") {
+    drawCabinetCustomSpotlight(ctx, cabDust.w, cabDust.h, state.cabinetLightMode, cabDust.clock);
   }
 
   const spriteKey = isSciFiCab ? `scifi_${baseKey}` : isWizardCab ? `wizard_${baseKey}` : isLotrCab ? `lotr_${baseKey}` : isChiikawaCab ? `chiikawa_${baseKey}` : baseKey;

@@ -1121,12 +1121,33 @@ html[data-surface="chiikawa"],
 
 .surface-col-list button {
   width: 100%;
-  height: 32px;
-  justify-content: center;
-  padding: 0 6px;
+  height: 34px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 0 9px;
   font-size: 11.5px;
   font-weight: 600;
   white-space: nowrap;
+}
+.surf-swatch-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  flex-shrink: 0;
+}
+.surf-swatch-dots i {
+  width: 7.5px;
+  height: 7.5px;
+  border-radius: 50%;
+  border: 1px solid rgba(0, 0, 0, 0.24);
+  display: inline-block;
+}
+[data-theme="dark"] .surf-swatch-dots i,
+[data-theme="midnight"] .surf-swatch-dots i,
+[data-theme="emerald"] .surf-swatch-dots i {
+  border-color: rgba(255, 255, 255, 0.34);
 }
 
 /* Đồng bộ .bs-row (Bảng Đi nhà sách) theo từng Chủ đề */
@@ -1235,59 +1256,8 @@ html[data-surface="chiikawa"],
   color: var(--ck-ink);
 }
 
-[data-surface="scifi"] .pin-cov-item,
-[data-surface="wizard"] .pin-cov-item,
-[data-surface="lotr"] .pin-cov-item,
 [data-surface="chiikawa"] .pin-cov-item {
   border: 1.5px solid transparent;
-}
-
-[data-surface="scifi"] .pin-cov-item.active {
-  border-radius: 5px;
-  background: var(--sf-active-bg);
-  border-color: var(--sf-acc);
-  box-shadow: inset 0 -2px 0 var(--sf-acc), 0 0 10px var(--sf-acc-soft);
-}
-[data-surface="scifi"] .pin-cov-item.active .pin-cov-lbl {
-  color: var(--sf-active-ink);
-}
-[data-surface="scifi"] .pin-cov-box,
-[data-surface="scifi"] .news-thumb {
-  border-radius: 4px;
-  border: 1px solid var(--sf-border-hi);
-}
-
-[data-surface="wizard"] .pin-cov-item.active {
-  border-radius: 6px;
-  background: linear-gradient(180deg, var(--wz-wax-hi) 0%, var(--wz-wax) 62%, var(--wz-wax-deep) 100%);
-  border-color: var(--wz-gold);
-  box-shadow: inset 0 0 0 1px rgba(244, 210, 128, 0.28), 0 2px 7px var(--wz-sh);
-}
-[data-surface="wizard"] .pin-cov-item.active .pin-cov-lbl {
-  color: var(--wz-wax-ink);
-}
-[data-surface="wizard"] .pin-cov-box,
-[data-surface="wizard"] .news-thumb {
-  border-radius: 5px;
-  border: 1px solid var(--wz-gold-soft);
-}
-
-[data-surface="lotr"] .pin-cov-item.active {
-  border-radius: 6px;
-  background: linear-gradient(180deg, var(--lt-pri-hi) 0%, var(--lt-pri) 62%, var(--lt-pri-deep) 100%);
-  border-color: var(--lt-gold);
-  box-shadow: inset 0 0 0 1px rgba(255, 232, 168, 0.26), 0 2px 7px var(--lt-sh);
-}
-[data-surface="lotr"] .pin-cov-item.active .pin-cov-lbl {
-  color: var(--lt-pri-ink);
-}
-[data-surface="lotr"] .pin-cov-box,
-[data-surface="lotr"] .news-thumb {
-  border-radius: 5px;
-  border: 1px solid var(--lt-gold-soft);
-}
-
-[data-surface="chiikawa"] .pin-cov-item {
   border-radius: 10px;
 }
 [data-surface="chiikawa"] .pin-cov-item.active {
@@ -1300,4 +1270,91 @@ html[data-surface="chiikawa"],
 }
 [data-surface="chiikawa"] .pin-cov-item.active .pin-cov-lbl {
   color: var(--ck-active-ink);
+}
+
+/* WAVE 3: Bảng Ghim Sticker Pastel Nagano (Chiikawa Pinboard) & Khung Viền Khâu Mềm */
+[data-surface="chiikawa"] .bb-board {
+  border-radius: 16px;
+  background-color: var(--ck-card-2);
+  background-image:
+    radial-gradient(var(--ck-acc-soft) 2px, transparent 2px),
+    radial-gradient(rgba(255, 255, 255, 0.55) 1.5px, transparent 1.5px);
+  background-size: 18px 18px, 18px 18px;
+  background-position: 0 0, 9px 9px;
+  border: 2px solid var(--ck-stroke);
+  box-shadow: 0 4px 0 var(--ck-sh);
+}
+[data-surface="chiikawa"] .bb-card {
+  border-radius: 11px;
+  background: var(--ck-card);
+  border: 1.5px solid var(--ck-stroke);
+  box-shadow: 0 2.5px 0 var(--ck-sh);
+  color: var(--ck-ink);
+}
+[data-surface="chiikawa"] .bb-media {
+  border-radius: 7px;
+  border: 1px solid var(--ck-stroke-soft);
+}
+[data-surface="chiikawa"] .bb-pin {
+  width: 10px;
+  height: 10px;
+  background: var(--ck-acc);
+  border: 1.5px solid var(--ck-stroke);
+  box-shadow: 0 1.5px 0 var(--ck-sh);
+}
+[data-surface="chiikawa"] .bb-bounty {
+  border-radius: 99px;
+  background: var(--ck-acc-soft);
+  color: var(--ck-ink);
+}
+[data-surface="chiikawa"] .modal-head {
+  border-bottom: 1.5px dashed var(--ck-stroke-soft);
+}
+
+/* WAVE 4: Studio Âm thanh, Tiến độ đọc, Lô tập, Bảng xếp hạng, Tủ kính & Săn kèo/Chi tiêu 2.0 */
+[data-surface="chiikawa"] .audio-studio-box,
+[data-surface="chiikawa"] .series-read-box {
+  background: var(--ck-card-2);
+  border: 1.5px solid var(--ck-stroke);
+  border-radius: 14px;
+  box-shadow: 0 2.5px 0 var(--ck-sh);
+  color: var(--ck-ink);
+}
+
+[data-surface="chiikawa"] .ambient-chip-btn {
+  background: var(--ck-card);
+  border: 1.5px solid var(--ck-stroke);
+  border-radius: 99px;
+  color: var(--ck-ink);
+  box-shadow: 0 2px 0 var(--ck-sh);
+}
+
+[data-surface="chiikawa"] .ambient-chip-btn.active {
+  background: var(--ck-active-bg);
+  border-color: var(--ck-stroke);
+  color: var(--ck-active-ink);
+  box-shadow: 0 1px 0 var(--ck-sh);
+}
+
+[data-surface="chiikawa"] .vol-batch-bar,
+[data-surface="chiikawa"] .cabinet-ctrl-bar,
+[data-surface="chiikawa"] .wish-sim-bar {
+  background: var(--ck-card);
+  border: 2px solid var(--ck-stroke);
+  border-radius: 14px;
+  box-shadow: 0 3.5px 0 var(--ck-sh);
+  color: var(--ck-ink);
+}
+
+[data-surface="chiikawa"] .lb-row,
+[data-surface="chiikawa"] .cab-showcase-card {
+  background: var(--ck-card);
+  border: 1.5px solid var(--ck-stroke);
+  border-radius: 12px;
+  box-shadow: 0 2.5px 0 var(--ck-sh);
+  color: var(--ck-ink);
+}
+
+[data-surface="chiikawa"] .bar-fill-merch {
+  background: linear-gradient(90deg, var(--ck-acc), var(--ck-acc-hi));
 }

@@ -3,7 +3,7 @@
 
 // Không cần tăng số này mỗi lần sửa file nữa: app luôn hỏi máy chủ bản mới nhất trước (no-cache).
 // Chỉ tăng khi THÊM / XOÁ / ĐỔI TÊN file (và nhớ sửa danh sách PRECACHE_URLS bên dưới).
-const CACHE_VER = "tusach-shell-v207";
+const CACHE_VER = "tusach-shell-v215";
 const FONT_CACHE = "tusach-fonts-v1";
 const PRECACHE_URLS = [
   "./",
