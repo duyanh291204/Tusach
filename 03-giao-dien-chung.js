@@ -481,7 +481,6 @@ function applyUiSurface() {
   syncThemeButtonUI();
   syncMetaThemeColor();
   if (typeof window._syncNoriSurfaceCache === "function") window._syncNoriSurfaceCache();
-  if (typeof syncNoriTreatButtonUI === "function") syncNoriTreatButtonUI();
   if (appReady && typeof refreshCabinetStaticBg === "function") {
     refreshCabinetStaticBg();
   }

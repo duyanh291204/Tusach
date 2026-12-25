@@ -34,13 +34,13 @@ const AUDIO_PACK_LIST = [
 
 const AMBIENT_LIST = [
   { id: "off", label: "Tắt", fullLabel: "Tắt nhạc nền", icon: "♪" },
-  { id: "rain", label: "Mưa hiên", fullLabel: "Mưa hiên nhà êm dịu", icon: "🌧" },
-  { id: "fireplace", label: "Lò sưởi", fullLabel: "Lò sưởi thư viện cổ", icon: "🔥" },
-  { id: "forest", label: "Chuông gió", fullLabel: "Gió rừng & Chuông gió", icon: "🍃" },
-  { id: "cosmos", label: "Đêm sao", fullLabel: "Đêm sao & Phi thuyền", icon: "✦" },
-  { id: "cafe", label: "Cà phê", fullLabel: "Quán cà phê sách Lo-fi", icon: "☕" },
-  { id: "library", label: "Thư viện", fullLabel: "Thư viện cổ đêm khuya", icon: "🕰" },
-  { id: "magic", label: "Phép thuật", fullLabel: "Đại sảnh phép thuật & Chuông sao", icon: "✨" },
+  { id: "rain", label: "Mưa đêm", fullLabel: "Mưa ngoài hiên & Piano êm", icon: "🌧" },
+  { id: "cafe", label: "Lo-fi", fullLabel: "Piano Lo-fi Chill êm dịu", icon: "☕" },
+  { id: "library", label: "Thư viện", fullLabel: "Piano chậm kiểu Satie yên tĩnh", icon: "🕰" },
+  { id: "fireplace", label: "Acoustic", fullLabel: "Guitar gỗ đêm ấm áp", icon: "🔥" },
+  { id: "forest", label: "Vườn thiền", fullLabel: "Đàn hạc & Chuông thiền êm", icon: "🍃" },
+  { id: "cosmos", label: "Đêm sao", fullLabel: "Hợp âm mơ màng & Hộp nhạc", icon: "✦" },
+  { id: "magic", label: "Hộp nhạc", fullLabel: "Hộp nhạc ru ngủ & Đàn hạc", icon: "✨" },
 ];
 
 function getActiveAudioSurface() {
@@ -3382,20 +3382,25 @@ if (typeof document !== "undefined") {
 
 function _getSoftNoiseLoopBuffer(ctx) {
   if (_ambLoopBufCache && _ambLoopBufCache.sampleRate === ctx.sampleRate) return _ambLoopBufCache;
-  const secs = 4;
+  const secs = 6;
   const len = ctx.sampleRate * secs;
   const buf = ctx.createBuffer(2, len, ctx.sampleRate);
   for (let chIdx = 0; chIdx < 2; chIdx++) {
     const ch = buf.getChannelData(chIdx);
     let seed = (0x5241494e + chIdx * 0x9e3779b9) >>> 0;
+    let last = 0;
+    let lp = 0;
     for (let i = 0; i < len; i++) {
       seed = (seed + 0x6d2b79f5) >>> 0;
       let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
       t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
       const white = (((t ^ (t >>> 14)) >>> 0) / 4294967296) * 2 - 1;
-      ch[i] = white * 0.45;
+      // Smooth velvet pink-ish noise (zero harsh high hiss, zero DC drift)
+      last = (last + 0.045 * white) / 1.045;
+      lp = lp * 0.72 + (last * 1.9 + white * 0.08) * 0.28;
+      ch[i] = Math.max(-0.85, Math.min(0.85, lp));
     }
-    const cf = Math.floor(ctx.sampleRate * 0.15);
+    const cf = Math.floor(ctx.sampleRate * 0.35);
     for (let i = 0; i < cf; i++) {
       const a = i / cf;
       const tail = ch[len - cf + i];
@@ -3403,6 +3408,32 @@ function _getSoftNoiseLoopBuffer(ctx) {
     }
   }
   _ambLoopBufCache = buf;
+  return buf;
+}
+
+let _ambReverbBufCache = null;
+function _getChillReverbBuffer(ctx) {
+  if (_ambReverbBufCache && _ambReverbBufCache.sampleRate === ctx.sampleRate) return _ambReverbBufCache;
+  const dur = 2.6;
+  const len = Math.floor(ctx.sampleRate * dur);
+  const buf = ctx.createBuffer(2, len, ctx.sampleRate);
+  for (let chIdx = 0; chIdx < 2; chIdx++) {
+    const ch = buf.getChannelData(chIdx);
+    let seed = (0x52564231 + chIdx * 0x7f4a7c15) >>> 0;
+    let lp = 0;
+    for (let i = 0; i < len; i++) {
+      seed = (seed + 0x6d2b79f5) >>> 0;
+      let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      const white = (((t ^ (t >>> 14)) >>> 0) / 4294967296) * 2 - 1;
+      const env = Math.pow(1 - i / len, 2.75);
+      // Warm silky velvet hall tail (smoothed to remove metallic high ring)
+      lp = lp * 0.78 + white * 0.22;
+      const pre = i < ctx.sampleRate * 0.018 ? (i / (ctx.sampleRate * 0.018)) : 1;
+      ch[i] = lp * env * pre * 0.55;
+    }
+  }
+  _ambReverbBufCache = buf;
   return buf;
 }
 
@@ -3457,434 +3488,409 @@ function startAmbientSoundscape(mode) {
 
   _ambActiveMode = mode;
   const dest = getAmbientDest(ctx);
+
+  // Master studio warmth chain: loại bỏ hoàn toàn ù trầm (<105Hz) và chói gắt (>2100Hz)
   const out = ctx.createGain();
   out.gain.setValueAtTime(0.0001, ctx.currentTime);
-  out.gain.linearRampToValueAtTime(1.0, ctx.currentTime + 0.65);
+  out.gain.linearRampToValueAtTime(1.0, ctx.currentTime + 1.0);
+
+  const masterHp = ctx.createBiquadFilter();
+  masterHp.type = "highpass";
+  masterHp.frequency.value = 105;
+  masterHp.Q.value = 0.65;
+
+  const masterLp = ctx.createBiquadFilter();
+  masterLp.type = "lowpass";
+  masterLp.frequency.value = 2050;
+  masterLp.Q.value = 0.65;
+
+  // Bus khô + Reverb phòng gỗ stereo siêu mượt (tạo cảm giác nhạc Lo-fi / Studio thật, không bao giờ khô gắt)
+  const dryBus = ctx.createGain();
+  dryBus.gain.value = 0.56;
+  const wetSend = ctx.createGain();
+  wetSend.gain.value = 0.58;
+  const reverb = ctx.createConvolver();
+  reverb.buffer = _getChillReverbBuffer(ctx);
+  const wetLp = ctx.createBiquadFilter();
+  wetLp.type = "lowpass";
+  wetLp.frequency.value = 1850;
+
+  dryBus.connect(masterHp);
+  wetSend.connect(reverb);
+  reverb.connect(wetLp);
+  wetLp.connect(masterHp);
+  masterHp.connect(masterLp);
+  masterLp.connect(out);
   out.connect(dest);
 
   const nodes = [];
+  const timers = [];
   let intervalId = 0;
   const hasPan = typeof ctx.createStereoPanner === "function";
 
-  const connectOut = (node, pan = 0) => {
+  const routeVoice = (node, pan = 0, reverbAmt = 1.0) => {
+    let target = node;
     if (hasPan && Math.abs(pan) > 0.01) {
       const p = ctx.createStereoPanner();
-      p.pan.value = Math.max(-0.85, Math.min(0.85, pan));
+      p.pan.value = Math.max(-0.75, Math.min(0.75, pan));
       node.connect(p);
-      p.connect(out);
-    } else {
-      node.connect(out);
+      target = p;
+    }
+    target.connect(dryBus);
+    if (reverbAmt > 0.01) {
+      if (reverbAmt >= 0.99) {
+        target.connect(wetSend);
+      } else {
+        const sg = ctx.createGain();
+        sg.gain.value = reverbAmt;
+        target.connect(sg);
+        sg.connect(wetSend);
+      }
     }
   };
 
-  const playPureNote = ({
-    freq,
-    startAt,
-    dur,
-    gain,
-    attack = 0.012,
-    h2 = 0,
-    h2Dur = 0,
-    h2Type = "sine",
-    h3 = 0,
-    lpFreq = 0,
-    pan = 0,
-  }) => {
+  // Nhạc cụ 1: Felt Piano ấm (2 sine lệch nhẹ tạo độ dày tự nhiên + búa nỉ mềm)
+  const playFeltPiano = (freq, startAt, dur = 3.8, vel = 0.032, pan = 0) => {
     const o1 = ctx.createOscillator();
-    const g1 = ctx.createGain();
+    const o2 = ctx.createOscillator();
+    const oH = ctx.createOscillator();
+    const g = ctx.createGain();
+    const gH = ctx.createGain();
+    const lp = ctx.createBiquadFilter();
+
     o1.type = "sine";
+    o2.type = "sine";
+    oH.type = "triangle";
     o1.frequency.setValueAtTime(freq, startAt);
+    o2.frequency.setValueAtTime(freq * 1.0018, startAt);
+    oH.frequency.setValueAtTime(freq * 2.0, startAt);
+
+    lp.type = "lowpass";
+    lp.frequency.setValueAtTime(Math.min(1750, freq * 3.4), startAt);
+    lp.frequency.exponentialRampToValueAtTime(Math.max(520, freq * 1.45), startAt + Math.min(1.6, dur * 0.5));
+    lp.Q.value = 0.6;
+
+    const atk = 0.042;
+    g.gain.setValueAtTime(0.0001, startAt);
+    g.gain.linearRampToValueAtTime(vel, startAt + atk);
+    g.gain.exponentialRampToValueAtTime(Math.max(0.0001, vel * 0.34), startAt + dur * 0.38);
+    g.gain.exponentialRampToValueAtTime(0.0001, startAt + dur);
+
+    gH.gain.setValueAtTime(0.0001, startAt);
+    gH.gain.linearRampToValueAtTime(vel * 0.14, startAt + 0.028);
+    gH.gain.exponentialRampToValueAtTime(0.0001, startAt + Math.min(0.45, dur * 0.2));
+
+    o1.connect(lp);
+    o2.connect(lp);
+    oH.connect(gH);
+    gH.connect(lp);
+    lp.connect(g);
+    routeVoice(g, pan, 1.0);
+
+    o1.start(startAt);
+    o2.start(startAt);
+    oH.start(startAt);
+    const stopAt = startAt + dur + 0.06;
+    o1.stop(stopAt);
+    o2.stop(stopAt);
+    oH.stop(startAt + Math.min(0.55, dur * 0.25) + 0.05);
+  };
+
+  // Nhạc cụ 2: Guitar dây nylon / Đàn hạc êm ấm
+  const playNylonPluck = (freq, startAt, dur = 2.6, vel = 0.028, pan = 0) => {
+    const o1 = ctx.createOscillator();
+    const o2 = ctx.createOscillator();
+    const g1 = ctx.createGain();
+    const g2 = ctx.createGain();
+    const lp = ctx.createBiquadFilter();
+
+    o1.type = "sine";
+    o2.type = "triangle";
+    o1.frequency.setValueAtTime(freq, startAt);
+    o2.frequency.setValueAtTime(freq * 2.0, startAt);
+
+    lp.type = "lowpass";
+    lp.frequency.setValueAtTime(Math.min(1650, freq * 3.8), startAt);
+    lp.frequency.exponentialRampToValueAtTime(Math.max(460, freq * 1.3), startAt + 0.7);
+
     g1.gain.setValueAtTime(0.0001, startAt);
-    g1.gain.linearRampToValueAtTime(gain, startAt + attack);
+    g1.gain.linearRampToValueAtTime(vel, startAt + 0.018);
     g1.gain.exponentialRampToValueAtTime(0.0001, startAt + dur);
 
-    let destNode = out;
-    if (lpFreq > 0) {
-      const lp = ctx.createBiquadFilter();
-      lp.type = "lowpass";
-      lp.frequency.value = lpFreq;
-      lp.Q.value = 0.707;
-      connectOut(lp, pan);
-      destNode = lp;
-      g1.connect(destNode);
-    } else {
-      connectOut(g1, pan);
-    }
+    g2.gain.setValueAtTime(0.0001, startAt);
+    g2.gain.linearRampToValueAtTime(vel * 0.18, startAt + 0.012);
+    g2.gain.exponentialRampToValueAtTime(0.0001, startAt + dur * 0.32);
 
     o1.connect(g1);
+    o2.connect(g2);
+    g1.connect(lp);
+    g2.connect(lp);
+    routeVoice(lp, pan, 0.95);
+
     o1.start(startAt);
-    o1.stop(startAt + dur + 0.03);
+    o2.start(startAt);
+    o1.stop(startAt + dur + 0.05);
+    o2.stop(startAt + dur * 0.38 + 0.05);
+  };
 
-    if (h2 > 0) {
-      const d2 = h2Dur || dur * 0.45;
-      const o2 = ctx.createOscillator();
-      const g2 = ctx.createGain();
-      o2.type = h2Type;
-      o2.frequency.setValueAtTime(freq * 2.0, startAt);
-      g2.gain.setValueAtTime(0.0001, startAt);
-      g2.gain.linearRampToValueAtTime(gain * h2, startAt + attack);
-      g2.gain.exponentialRampToValueAtTime(0.0001, startAt + d2);
-      o2.connect(g2);
-      if (lpFreq > 0) g2.connect(destNode);
-      else connectOut(g2, pan);
-      o2.start(startAt);
-      o2.stop(startAt + d2 + 0.03);
-    }
+  // Nhạc cụ 3: Hộp nhạc / Kalimba ngọt dịu (tần số trung-ấm, tuyệt đối không chói)
+  const playSoftBell = (freq, startAt, dur = 3.0, vel = 0.022, pan = 0) => {
+    const o1 = ctx.createOscillator();
+    const o2 = ctx.createOscillator();
+    const g1 = ctx.createGain();
+    const g2 = ctx.createGain();
+    o1.type = "sine";
+    o2.type = "sine";
+    o1.frequency.setValueAtTime(freq, startAt);
+    o2.frequency.setValueAtTime(freq * 2.0, startAt);
 
-    if (h3 > 0) {
-      const d3 = dur * 0.25;
-      const o3 = ctx.createOscillator();
-      const g3 = ctx.createGain();
-      o3.type = "sine";
-      o3.frequency.setValueAtTime(freq * 3.0, startAt);
-      g3.gain.setValueAtTime(0.0001, startAt);
-      g3.gain.linearRampToValueAtTime(gain * h3, startAt + attack);
-      g3.gain.exponentialRampToValueAtTime(0.0001, startAt + d3);
-      o3.connect(g3);
-      if (lpFreq > 0) g3.connect(destNode);
-      else connectOut(g3, pan);
-      o3.start(startAt);
-      o3.stop(startAt + d3 + 0.03);
-    }
+    g1.gain.setValueAtTime(0.0001, startAt);
+    g1.gain.linearRampToValueAtTime(vel, startAt + 0.026);
+    g1.gain.exponentialRampToValueAtTime(0.0001, startAt + dur);
+
+    g2.gain.setValueAtTime(0.0001, startAt);
+    g2.gain.linearRampToValueAtTime(vel * 0.11, startAt + 0.018);
+    g2.gain.exponentialRampToValueAtTime(0.0001, startAt + dur * 0.36);
+
+    o1.connect(g1);
+    o2.connect(g2);
+    routeVoice(g1, pan, 1.0);
+    routeVoice(g2, pan, 1.0);
+
+    o1.start(startAt);
+    o2.start(startAt);
+    o1.stop(startAt + dur + 0.05);
+    o2.stop(startAt + dur * 0.4 + 0.05);
+  };
+
+  // Nhạc cụ 4: Hợp âm mây thở chậm (nở êm rồi tắt hẳn về im lặng — KHÔNG bao giờ ù liên tục!)
+  const playBreathChord = (freqs, startAt, dur = 5.4, vel = 0.015) => {
+    freqs.forEach((f, idx) => {
+      const o = ctx.createOscillator();
+      const g = ctx.createGain();
+      o.type = "sine";
+      o.frequency.setValueAtTime(f, startAt);
+      g.gain.setValueAtTime(0.0001, startAt);
+      g.gain.linearRampToValueAtTime(vel, startAt + dur * 0.38);
+      g.gain.exponentialRampToValueAtTime(0.0001, startAt + dur);
+      o.connect(g);
+      routeVoice(g, (idx - (freqs.length - 1) / 2) * 0.25, 1.0);
+      o.start(startAt);
+      o.stop(startAt + dur + 0.08);
+    });
+  };
+
+  const sched = (fn, ms) => {
+    const id = setTimeout(() => {
+      if (_ambActiveMode !== mode || !audioCtx || audioCtx.state !== "running") return;
+      fn();
+    }, ms);
+    timers.push(id);
+    return id;
   };
 
   if (mode === "rain") {
-    // Mưa hiên nhà êm dịu: shimmer lá cây cao tần (1400-3800Hz, tuyệt đối không ù trầm) + giọt nước nhẹ
+    // Mưa ngoài hiên & Piano êm: tiếng mưa mịn nghe qua khung cửa sổ ấm áp (280–1150Hz, cực êm, 0 tiếng xì gắt, 0 tiếng ù) + hợp âm piano thoảng
     const src = ctx.createBufferSource();
     src.buffer = _getSoftNoiseLoopBuffer(ctx);
     src.loop = true;
-    const hp1 = ctx.createBiquadFilter();
-    hp1.type = "highpass";
-    hp1.frequency.value = 1400;
-    hp1.Q.value = 0.707;
-    const hp2 = ctx.createBiquadFilter();
-    hp2.type = "highpass";
-    hp2.frequency.value = 1050;
-    hp2.Q.value = 0.707;
+    const hp = ctx.createBiquadFilter();
+    hp.type = "highpass";
+    hp.frequency.value = 280;
     const lp = ctx.createBiquadFilter();
     lp.type = "lowpass";
-    lp.frequency.value = 3800;
-    lp.Q.value = 0.707;
-    const g = ctx.createGain();
-    g.gain.value = 0.042;
-    src.connect(hp1);
-    hp1.connect(hp2);
-    hp2.connect(lp);
-    lp.connect(g);
-    g.connect(out);
+    lp.frequency.value = 1150;
+    lp.Q.value = 0.55;
+    const rg = ctx.createGain();
+    rg.gain.value = 0.085;
+    src.connect(hp);
+    hp.connect(lp);
+    lp.connect(rg);
+    routeVoice(rg, 0, 0.35);
     src.start();
     nodes.push(src);
 
-    const triggerRaindrop = (startAt) => {
-      const f = 680 + Math.random() * 570;
-      const dur = 0.06 + Math.random() * 0.03;
-      const o = ctx.createOscillator();
-      const dg = ctx.createGain();
-      o.type = "sine";
-      o.frequency.setValueAtTime(f * 0.92, startAt);
-      o.frequency.exponentialRampToValueAtTime(f * 1.12, startAt + dur * 0.55);
-      dg.gain.setValueAtTime(0.0001, startAt);
-      dg.gain.linearRampToValueAtTime(0.012 + Math.random() * 0.010, startAt + 0.006);
-      dg.gain.exponentialRampToValueAtTime(0.0001, startAt + dur);
-      o.connect(dg);
-      connectOut(dg, (Math.random() - 0.5) * 1.1);
-      o.start(startAt);
-      o.stop(startAt + dur + 0.02);
-    };
-
-    triggerRaindrop(ctx.currentTime + 0.22);
-    intervalId = setInterval(() => {
-      if (document.hidden || !audioCtx || audioCtx.state !== "running") return;
-      if (Math.random() > 0.54) return;
-      const now = ctx.currentTime;
-      triggerRaindrop(now);
-      if (Math.random() < 0.24) {
-        triggerRaindrop(now + 0.09 + Math.random() * 0.11);
-      }
-    }, 320);
-  } else if (mode === "fireplace") {
-    // Lò sưởi ấm áp: không loop ồn nền — chỉ tiếng củi nổ lách tách cao tần + gảy đàn ấm áp thoảng qua
-    const hearthScale = [130.81, 196.0, 329.63, 493.88]; // C3, G3, E4, B4
-    let nextPluckAt = ctx.currentTime + 0.35;
-    intervalId = setInterval(() => {
-      if (document.hidden || !audioCtx || audioCtx.state !== "running") return;
-      const now = ctx.currentTime;
-      const bursts = 1 + (Math.random() < 0.32 ? 1 : 0);
-      for (let b = 0; b < bursts; b++) {
-        if (Math.random() > 0.65) continue;
-        const dt = b * (0.045 + Math.random() * 0.065);
-        const dur = 0.012 + Math.random() * 0.016;
-        const nBuf = getDetNoiseBuffer(ctx, dur, 3.4, "decay", 0x46495245 + ((Math.random() * 999) | 0));
-        const ns = ctx.createBufferSource();
-        ns.buffer = nBuf;
-        const hp = ctx.createBiquadFilter();
-        hp.type = "highpass";
-        hp.frequency.value = 1200;
-        const bp = ctx.createBiquadFilter();
-        bp.type = "bandpass";
-        bp.frequency.value = 2400 + Math.random() * 2800;
-        bp.Q.value = 2.6;
-        const cg = ctx.createGain();
-        cg.gain.setValueAtTime(0.0001, now + dt);
-        cg.gain.linearRampToValueAtTime(0.02 + Math.random() * 0.03, now + dt + 0.002);
-        cg.gain.exponentialRampToValueAtTime(0.0001, now + dt + dur);
-        ns.connect(hp);
-        hp.connect(bp);
-        bp.connect(cg);
-        connectOut(cg, (Math.random() - 0.5) * 0.75);
-        ns.start(now + dt);
-      }
-      if (now >= nextPluckAt && Math.random() < 0.22) {
-        const f = hearthScale[(Math.random() * hearthScale.length) | 0];
-        playPureNote({
-          freq: f,
-          startAt: now + 0.04,
-          dur: 1.4,
-          gain: 0.022,
-          attack: 0.008,
-          h2: 0.22,
-          h2Dur: 0.55,
-          h3: 0.06,
-          lpFreq: 1800,
-          pan: (Math.random() - 0.5) * 0.4,
-        });
-        nextPluckAt = now + 2.4 + Math.random() * 2.2;
-      }
-    }, 240);
-  } else if (mode === "forest") {
-    // Chuông gió & Rừng sớm: không tiếng gió rít — chuông gió ngũ cung trong trẻo + chim hót xa xăm
-    const chimeNotes = [523.25, 587.33, 659.25, 783.99, 880.0, 1046.5]; // C5, D5, E5, G5, A5, C6
-    let nextBirdAt = ctx.currentTime + 2.2;
-
-    const triggerChime = (startAt) => {
-      const f = chimeNotes[(Math.random() * chimeNotes.length) | 0];
-      playPureNote({
-        freq: f,
-        startAt,
-        dur: 2.2,
-        gain: 0.020 + Math.random() * 0.010,
-        attack: 0.014,
-        h2: 0.16,
-        h2Dur: 0.85,
-        pan: (Math.random() - 0.5) * 0.9,
-      });
-    };
-
-    const triggerBird = (startAt) => {
-      const f1 = 2200 + Math.random() * 900;
-      const f2 = Math.min(3400, Math.max(2200, f1 * (0.88 + Math.random() * 0.26)));
-      const pan = (Math.random() < 0.5 ? -1 : 1) * (0.35 + Math.random() * 0.4);
-      [
-        { f: f1, dt: 0, glide: 1.14, d: 0.065 },
-        { f: f2, dt: 0.115, glide: 0.92, d: 0.075 },
-      ].forEach((n) => {
-        const o = ctx.createOscillator();
-        const bg = ctx.createGain();
-        const t0 = startAt + n.dt;
-        o.type = "sine";
-        o.frequency.setValueAtTime(n.f, t0);
-        o.frequency.exponentialRampToValueAtTime(n.f * n.glide, t0 + n.d);
-        bg.gain.setValueAtTime(0.0001, t0);
-        bg.gain.linearRampToValueAtTime(0.011, t0 + 0.012);
-        bg.gain.exponentialRampToValueAtTime(0.0001, t0 + n.d);
-        o.connect(bg);
-        connectOut(bg, pan);
-        o.start(t0);
-        o.stop(t0 + n.d + 0.02);
-      });
-    };
-
-    triggerChime(ctx.currentTime + 0.12);
-    intervalId = setInterval(() => {
-      if (document.hidden || !audioCtx || audioCtx.state !== "running") return;
-      const now = ctx.currentTime;
-      if (Math.random() < 0.42) {
-        triggerChime(now);
-        if (Math.random() < 0.22) triggerChime(now + 0.22);
-      } else if (now >= nextBirdAt && Math.random() < 0.16) {
-        triggerBird(now + 0.06);
-        nextBirdAt = now + 4.8 + Math.random() * 4.2;
-      }
-    }, 700);
-  } else if (mode === "cosmos") {
-    // Đêm sao thanh tĩnh: không oscillator ù nền — nốt hộp nhạc / kalimba tinh thể thưa nhẹ
-    const starNotes = [587.33, 739.99, 880.0, 987.77, 1174.66, 1479.98]; // D5, F#5, A5, B5, D6, F#6
-    const triggerStar = (startAt, gainScale = 1.0) => {
-      const f = starNotes[(Math.random() * starNotes.length) | 0];
-      playPureNote({
-        freq: f,
-        startAt,
-        dur: 2.6,
-        gain: (0.018 + Math.random() * 0.007) * gainScale,
-        attack: 0.015,
-        h2: 0.12,
-        h2Dur: 0.65,
-        pan: (Math.random() - 0.5) * 0.9,
-      });
-    };
-
-    triggerStar(ctx.currentTime + 0.1, 1.0);
-    intervalId = setInterval(() => {
-      if (document.hidden || !audioCtx || audioCtx.state !== "running") return;
-      if (Math.random() > 0.38) return;
-      const now = ctx.currentTime;
-      triggerStar(now, 1.0);
-      if (Math.random() < 0.25) {
-        triggerStar(now + 0.38, 0.62);
-      }
-    }, 920);
-  } else if (mode === "cafe") {
-    // Quán cà phê sách Lo-fi: không tiếng rè đĩa than — hợp âm felt-piano Lo-fi gõ nhẹ từng ngón + tiếng tách sứ thoảng
-    const cafeChords = [
-      [174.61, 261.63, 329.63, 440.0],  // Fmaj7
-      [164.81, 246.94, 293.66, 392.0],  // Em7
-      [146.83, 220.0, 261.63, 349.23],  // Dm7
-      [130.81, 196.0, 246.94, 329.63],  // Cmaj7
+    const chords = [
+      [220.0, 261.63, 329.63, 493.88], // Am9
+      [174.61, 261.63, 329.63, 440.0], // Fmaj7
+      [196.0, 261.63, 329.63, 392.0],  // C/G
+      [196.0, 246.94, 329.63, 392.0],  // G6
     ];
-    let cafeTick = 0;
-    let nextClinkAt = ctx.currentTime + 3.2;
-
-    const triggerCafeTick = () => {
-      const now = ctx.currentTime;
-      const step = cafeTick++;
-      if (step % 4 === 0) {
-        const chord = cafeChords[Math.floor(step / 4) % cafeChords.length];
-        chord.forEach((f, idx) => {
-          const dt = idx * 0.068 + Math.random() * 0.018;
-          playPureNote({
-            freq: f,
-            startAt: now + dt,
-            dur: 2.4,
-            gain: 0.017,
-            attack: 0.022,
-            h2: 0.10,
-            h2Dur: 0.45,
-            h2Type: "triangle",
-            lpFreq: 1400,
-            pan: (idx - 1.5) * 0.16,
-          });
-        });
-      } else if (now >= nextClinkAt && Math.random() < 0.12) {
-        const dt = 0.12 + Math.random() * 0.22;
-        playPureNote({
-          freq: 3600,
-          startAt: now + dt,
-          dur: 0.075,
-          gain: 0.009,
-          attack: 0.002,
-          h2: 0.24,
-          h2Dur: 0.05,
-          pan: 0.35,
-        });
-        nextClinkAt = now + 5.5 + Math.random() * 4.5;
-      }
+    let step = 0;
+    const playBar = () => {
+      const now = ctx.currentTime + 0.04;
+      const ch = chords[step++ % chords.length];
+      ch.forEach((f, i) => playFeltPiano(f, now + i * 0.14, 4.8, 0.022, (i - 1.5) * 0.22));
     };
-
-    triggerCafeTick();
+    sched(playBar, 600);
     intervalId = setInterval(() => {
       if (document.hidden || !audioCtx || audioCtx.state !== "running") return;
-      triggerCafeTick();
-    }, 700);
+      playBar();
+    }, 5600);
+  } else if (mode === "cafe") {
+    // Piano Lo-fi Chill: vòng hợp âm Studio Ghibli / Lo-fi ấm mềm + giai điệu ngũ cung chậm rãi trong phòng vang
+    const prog = [
+      { ch: [174.61, 261.63, 329.63, 392.0], mel: [523.25, 440.0, 392.0] },   // Fmaj9
+      { ch: [164.81, 246.94, 293.66, 392.0], mel: [493.88, 392.0, 329.63] },  // Em7
+      { ch: [146.83, 220.0, 261.63, 329.63], mel: [440.0, 392.0, 329.63] },   // Dm9
+      { ch: [130.81, 196.0, 246.94, 329.63], mel: [392.0, 440.0, 523.25] },   // Cmaj9
+    ];
+    let bar = 0;
+    const playCafeBar = () => {
+      const now = ctx.currentTime + 0.05;
+      const p = prog[bar++ % prog.length];
+      p.ch.forEach((f, i) => {
+        playFeltPiano(f, now + i * 0.11, 4.1, i === 0 ? 0.028 : 0.024, (i - 1.5) * 0.2);
+      });
+      // Giai điệu nhẹ nhàng rơi trên nhịp chậm
+      playFeltPiano(p.mel[0], now + 1.05, 2.8, 0.023, 0.18);
+      if (bar % 2 === 1) {
+        playFeltPiano(p.mel[1], now + 2.15, 2.5, 0.019, -0.14);
+        playFeltPiano(p.mel[2], now + 3.05, 2.6, 0.020, 0.12);
+      } else {
+        playFeltPiano(p.mel[2], now + 2.45, 2.8, 0.020, -0.12);
+      }
+    };
+    playCafeBar();
+    intervalId = setInterval(() => {
+      if (document.hidden || !audioCtx || audioCtx.state !== "running") return;
+      playCafeBar();
+    }, 4300);
   } else if (mode === "library") {
-    // Thư viện cổ đêm khuya: không tiếng ù phòng — đồng hồ quả lắc gỗ gõ êm (1350/1080Hz) + tiếng lật trang thoáng qua
-    let libTick = 0;
-    let nextPageAt = ctx.currentTime + 3.0;
-
-    const triggerLibTick = () => {
-      const now = ctx.currentTime;
-      const isTick = (libTick++ % 2) === 0;
-      const nBuf = getDetNoiseBuffer(ctx, 0.018, 3.6, "decay", isTick ? 0x434c4b31 : 0x434c4b32);
-      const ns = ctx.createBufferSource();
-      ns.buffer = nBuf;
-      const bp = ctx.createBiquadFilter();
-      bp.type = "bandpass";
-      bp.frequency.value = isTick ? 1350 : 1080;
-      bp.Q.value = 5.4;
-      const ng = ctx.createGain();
-      ng.gain.setValueAtTime(0.0001, now);
-      ng.gain.linearRampToValueAtTime(0.032, now + 0.0015);
-      ng.gain.exponentialRampToValueAtTime(0.0001, now + 0.018);
-      ns.connect(bp);
-      bp.connect(ng);
-      ng.connect(out);
-      ns.start(now);
-
-      if (now >= nextPageAt && Math.random() < 0.14) {
-        const dt = 0.36;
-        const pBuf = getDetNoiseBuffer(ctx, 0.14, 1.0, "arch", 0x50414745);
-        const ps = ctx.createBufferSource();
-        ps.buffer = pBuf;
-        const php = ctx.createBiquadFilter();
-        php.type = "highpass";
-        php.frequency.value = 1800;
-        php.Q.value = 0.707;
-        const plp = ctx.createBiquadFilter();
-        plp.type = "lowpass";
-        plp.frequency.value = 5200;
-        plp.Q.value = 0.707;
-        const pg = ctx.createGain();
-        pg.gain.setValueAtTime(0.0001, now + dt);
-        pg.gain.linearRampToValueAtTime(0.018, now + dt + 0.04);
-        pg.gain.exponentialRampToValueAtTime(0.0001, now + dt + 0.14);
-        ps.connect(php);
-        php.connect(plp);
-        plp.connect(pg);
-        connectOut(pg, (Math.random() - 0.5) * 0.5);
-        ps.start(now + dt);
-        nextPageAt = now + 4.5 + Math.random() * 4.5;
+    // Thư viện yên tĩnh: Piano chậm kiểu Gymnopédie (Erik Satie) — nhẹ tênh, lắng đọng, không đồng hồ tích tắc gây khó chịu
+    const bars = [
+      { bass: 196.0, chord: [293.66, 369.99, 493.88], top: 587.33 }, // Gmaj7
+      { bass: 146.83, chord: [261.63, 329.63, 440.0], top: 523.25 }, // Dmaj7 color
+      { bass: 164.81, chord: [246.94, 329.63, 392.0], top: 493.88 }, // Em7
+      { bass: 220.0, chord: [293.66, 369.99, 440.0], top: 554.37 },  // A6
+    ];
+    let step = 0;
+    const playSatieBar = () => {
+      const now = ctx.currentTime + 0.05;
+      const b = bars[step++ % bars.length];
+      playFeltPiano(b.bass, now, 3.6, 0.026, -0.18);
+      b.chord.forEach((f, i) => playFeltPiano(f, now + 1.12 + i * 0.04, 3.2, 0.020, (i - 1) * 0.18));
+      if (step % 2 === 0) {
+        playFeltPiano(b.top, now + 2.24, 3.0, 0.019, 0.22);
       }
     };
-
-    triggerLibTick();
+    playSatieBar();
     intervalId = setInterval(() => {
       if (document.hidden || !audioCtx || audioCtx.state !== "running") return;
-      triggerLibTick();
-    }, 1000);
+      playSatieBar();
+    }, 3600);
+  } else if (mode === "fireplace") {
+    // Guitar gỗ đêm ấm: rải dây guitar nylon chậm rãi ấm áp trong phòng gỗ (0 tiếng nổ lách tách khó chịu)
+    const patterns = [
+      [196.0, 246.94, 293.66, 369.99, 493.88, 369.99], // Gmaj7
+      [164.81, 246.94, 293.66, 392.0, 493.88, 392.0],  // Em7
+      [130.81, 196.0, 246.94, 329.63, 392.0, 329.63],  // Cmaj7
+      [146.83, 220.0, 293.66, 369.99, 440.0, 369.99],  // D6
+    ];
+    let bar = 0;
+    const playGuitarBar = () => {
+      const now = ctx.currentTime + 0.05;
+      const pat = patterns[bar++ % patterns.length];
+      pat.forEach((f, i) => {
+        playNylonPluck(f, now + i * 0.62, 2.8, i === 0 ? 0.029 : 0.022, (i - 2.5) * 0.12);
+      });
+    };
+    playGuitarBar();
+    intervalId = setInterval(() => {
+      if (document.hidden || !audioCtx || audioCtx.state !== "running") return;
+      playGuitarBar();
+    }, 3900);
+  } else if (mode === "forest") {
+    // Vườn thiền: đàn hạc & kalimba ngũ cung ấm áp (293–659Hz, không tiếng chim chói gắt)
+    const zenPhrases = [
+      [293.66, 369.99, 440.0, 587.33],
+      [329.63, 440.0, 493.88, 659.25],
+      [246.94, 369.99, 440.0, 587.33],
+      [293.66, 329.63, 440.0, 493.88],
+    ];
+    let step = 0;
+    const playZenBar = () => {
+      const now = ctx.currentTime + 0.05;
+      const ph = zenPhrases[step++ % zenPhrases.length];
+      playNylonPluck(ph[0], now, 3.4, 0.026, -0.28);
+      playSoftBell(ph[1], now + 0.85, 3.2, 0.021, 0.22);
+      playNylonPluck(ph[2], now + 1.85, 3.2, 0.022, -0.15);
+      playSoftBell(ph[3], now + 2.85, 3.6, 0.019, 0.30);
+    };
+    playZenBar();
+    intervalId = setInterval(() => {
+      if (document.hidden || !audioCtx || audioCtx.state !== "running") return;
+      playZenBar();
+    }, 4400);
+  } else if (mode === "cosmos") {
+    // Đêm sao mơ màng: hợp âm thở nở chậm rồi lắng xuống im lặng + hộp nhạc kalimba dịu nhẹ
+    const skyBars = [
+      { pad: [261.63, 329.63, 392.0, 493.88], stars: [587.33, 659.25] }, // Cmaj9
+      { pad: [220.0, 261.63, 329.63, 493.88], stars: [523.25, 659.25] }, // Am9
+      { pad: [174.61, 261.63, 329.63, 440.0], stars: [523.25, 587.33] }, // Fmaj7
+      { pad: [196.0, 293.66, 329.63, 440.0], stars: [493.88, 587.33] },  // G6sus
+    ];
+    let step = 0;
+    const playSkyBar = () => {
+      const now = ctx.currentTime + 0.06;
+      const b = skyBars[step++ % skyBars.length];
+      playBreathChord(b.pad, now, 5.4, 0.014);
+      playSoftBell(b.stars[0], now + 1.5, 3.6, 0.019, -0.32);
+      playSoftBell(b.stars[1], now + 3.1, 3.8, 0.017, 0.32);
+    };
+    playSkyBar();
+    intervalId = setInterval(() => {
+      if (document.hidden || !audioCtx || audioCtx.state !== "running") return;
+      playSkyBar();
+    }, 5800);
   } else if (mode === "magic") {
-    // Đại sảnh phép thuật & Chuông sao: không drone quãng 5 — rải nốt celesta & đàn hạc tiên thưa dịu
-    const magicNotes = [659.25, 783.99, 987.77, 1244.51, 1318.51, 1567.98]; // E5, G5, B5, D#6, E6, G6
-    const triggerArp = (startAt, count = 3) => {
-      const startIdx = (Math.random() * magicNotes.length) | 0;
-      const dir = Math.random() < 0.7 ? 1 : -1;
-      for (let i = 0; i < count; i++) {
-        const idx = (startIdx + i * dir + magicNotes.length * 2) % magicNotes.length;
-        playPureNote({
-          freq: magicNotes[idx],
-          startAt: startAt + i * 0.105,
-          dur: 1.75,
-          gain: 0.016 + Math.random() * 0.005,
-          attack: 0.009,
-          h2: 0.18,
-          h2Dur: 0.7,
-          h3: 0.06,
-          pan: ((i - (count - 1) / 2) * 0.35),
-        });
-      }
+    // Hộp nhạc ru ngủ & Đàn hạc (nhịp valse 3/4 êm ái kiểu Ghibli, âm vực ngọt dịu 246–784Hz)
+    const waltz = [
+      [164.81, 246.94, 329.63, 392.0, 493.88, 659.25], // Em9
+      [130.81, 196.0, 261.63, 329.63, 493.88, 587.33], // Cmaj9
+      [196.0, 246.94, 293.66, 392.0, 493.88, 739.99],  // Gmaj7
+      [146.83, 220.0, 293.66, 369.99, 493.88, 587.33], // D6
+    ];
+    let step = 0;
+    const playWaltzBar = () => {
+      const now = ctx.currentTime + 0.05;
+      const w = waltz[step++ % waltz.length];
+      playNylonPluck(w[0], now, 3.4, 0.025, -0.22);
+      playNylonPluck(w[1], now + 0.58, 2.8, 0.020, 0.14);
+      playNylonPluck(w[2], now + 1.16, 2.8, 0.020, -0.10);
+      playSoftBell(w[4], now + 1.74, 3.0, 0.020, 0.25);
+      playSoftBell(w[5], now + 2.32, 3.2, 0.018, -0.20);
+      playSoftBell(w[3], now + 2.90, 2.9, 0.017, 0.12);
     };
-
-    triggerArp(ctx.currentTime + 0.1, 3);
+    playWaltzBar();
     intervalId = setInterval(() => {
       if (document.hidden || !audioCtx || audioCtx.state !== "running") return;
-      if (Math.random() > 0.42) return;
-      triggerArp(ctx.currentTime, Math.random() < 0.45 ? 3 : 1);
-    }, 840);
+      playWaltzBar();
+    }, 3650);
   }
 
   _ambCleanup = () => {
     if (intervalId) clearInterval(intervalId);
+    timers.forEach((id) => clearTimeout(id));
+    timers.length = 0;
     try {
       const now = ctx.currentTime;
       out.gain.cancelScheduledValues(now);
       out.gain.setValueAtTime(Math.max(0.0001, out.gain.value || 0.2), now);
-      out.gain.exponentialRampToValueAtTime(0.0001, now + 0.18);
+      out.gain.exponentialRampToValueAtTime(0.0001, now + 0.28);
     } catch {}
     setTimeout(() => {
       nodes.forEach((n) => {
         try { n.stop(); } catch {}
         try { n.disconnect(); } catch {}
       });
+      try { dryBus.disconnect(); } catch {}
+      try { wetSend.disconnect(); } catch {}
+      try { reverb.disconnect(); } catch {}
+      try { masterHp.disconnect(); } catch {}
+      try { masterLp.disconnect(); } catch {}
       try { out.disconnect(); } catch {}
-    }, 220);
+    }, 320);
   };
   syncAudioMixerGains();
   syncAmbientButtonUI();
