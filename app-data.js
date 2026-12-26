@@ -24,8 +24,10 @@ const DEFAULT_STATE = {
   masterVolume: 1.0,
   sfxVolume: 1.0,
   catVolume: 1.0,
-  ambientMode: "off", // "off" | "rain" | "fireplace" | "forest" | "cosmos" | "cafe" | "library" | "magic"
+  ambientMode: "off", // "off" | "custom" | "rain" | "fireplace" | "forest" | "cosmos" | "cafe" | "library" | "magic"
   ambientVolume: 0.55,
+  customAudioName: "",
+  customAudioUrl: "",
   hapticsEnabled: true,
   exLibrisOwner: "",
   bookView: "grid",
@@ -144,6 +146,24 @@ async function idbSet(key, val) {
     } catch (err) {
       resetIDBHandle();
       if (attempt === 1) throw err;
+    }
+  }
+  return false;
+}
+async function idbDel(key) {
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      const db = await openIDB();
+      return await new Promise((resolve, reject) => {
+        const tx = db.transaction(IDB_STORE, "readwrite");
+        tx.objectStore(IDB_STORE).delete(key);
+        tx.oncomplete = () => resolve(true);
+        tx.onerror = () => reject(tx.error || new Error("Lỗi xoá IndexedDB"));
+        tx.onabort = () => reject(tx.error || new Error("Giao dịch IndexedDB bị huỷ"));
+      });
+    } catch (err) {
+      resetIDBHandle();
+      if (attempt === 1) return false;
     }
   }
   return false;
@@ -743,7 +763,9 @@ function migrateStateData(rawObj) {
   merged.sfxVolume = clampVol(rawObj?.sfxVolume, 1.0, 1.4);
   merged.catVolume = clampVol(rawObj?.catVolume, 1.0, 1.4);
   merged.ambientVolume = clampVol(rawObj?.ambientVolume, 0.55, 1.2);
-  merged.ambientMode = ["off", "rain", "fireplace", "forest", "cosmos", "cafe", "library", "magic"].includes(rawObj?.ambientMode) ? rawObj.ambientMode : "off";
+  merged.ambientMode = ["off", "custom", "rain", "fireplace", "forest", "cosmos", "cafe", "library", "magic"].includes(rawObj?.ambientMode) ? rawObj.ambientMode : "off";
+  merged.customAudioName = String(rawObj?.customAudioName || "").trim().slice(0, 120);
+  merged.customAudioUrl = sanitizeHttpUrl(rawObj?.customAudioUrl || "");
   merged.hapticsEnabled = rawObj?.hapticsEnabled !== false;
   delete merged.catSpeechEnabled;
   delete merged.catPlayCount;
@@ -1438,6 +1460,8 @@ const DEVICE_PREF_KEYS = [
   "catVolume",
   "ambientMode",
   "ambientVolume",
+  "customAudioName",
+  "customAudioUrl",
   "hapticsEnabled",
   "exLibrisOwner",
   "bookView",

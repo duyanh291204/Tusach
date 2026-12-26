@@ -1420,7 +1420,7 @@ const cabCat = {
   doorL: null,
   doorR: null,
   w: 0,
-  h: 50,
+  h: 64,
   dpr: 1,
   x: 0,
   dir: -1,
@@ -1667,16 +1667,16 @@ function syncCabinetCatSize(force = false) {
   const cw = Math.round(cabCat.canvas.clientWidth || 0);
   if (cw < 40) return false;
   const dpr = typeof getAppRenderDpr === "function" ? getAppRenderDpr(3) : Math.min(window.devicePixelRatio || 1, 2);
-  if (cw === cabCat.w && cabCat.dpr === dpr && cabCat.canvas.width === Math.round(cw * dpr)) {
+  if (cw === cabCat.w && cabCat.dpr === dpr && cabCat.canvas.width === Math.round(cw * dpr) && cabCat.canvas.height === Math.round(64 * dpr)) {
     return true;
   }
   const prevW = cabCat.w;
   const wasHome = cabCat.phase === "sit" || prevW < 40;
   cabCat.w = cw;
-  cabCat.h = 50;
+  cabCat.h = 64;
   cabCat.dpr = dpr;
   cabCat.canvas.width = Math.round(cw * dpr);
-  cabCat.canvas.height = Math.round(50 * dpr);
+  cabCat.canvas.height = Math.round(64 * dpr);
   if (wasHome) {
     cabCat.x = cw - 44;
   } else {
@@ -2612,7 +2612,7 @@ function triggerCabinetCatAction(actionType, onAct, extra = {}) {
     const knockX = typeof extra.knockX === "number" ? extra.knockX : cabCat.w * 0.5;
     cabCat.knockLookDir = knockX < cabCat.x - 4 ? -1 : knockX > cabCat.x + 4 ? 1 : -1;
     cabCat.phase = "knockStartle";
-    spawnCabCatParticle("exclaim", cabCat.x, 11, { vx: 0, vy: -9, life: 0.65, text: "?!", color: "#FF6874" });
+    spawnCabCatParticle("exclaim", cabCat.x, 25, { vx: 0, vy: -9, life: 0.65, text: "?!", color: "#FF6874" });
     if (typeof SFX.catKnock === "function") SFX.catKnock();
     else SFX.catMeow("question");
   } else {
@@ -2783,21 +2783,21 @@ function updateAndDrawCabinetCat(dt) {
         cabCat.mood = "love";
         cabCat.lookDir = -1;
         cabCat.moodTimer = 2.7;
-        spawnCabCatParticle("heart", cabCat.x, 13, { vx: 0, vy: -15, life: 0.95, size: 4.8 });
-        spawnCabCatParticle("star", cabCat.x - 14, 15, { vx: -7, vy: -12, life: 0.85, size: 4.1 });
-        spawnCabCatParticle("star", cabCat.x + 14, 15, { vx: 7, vy: -12, life: 0.85, size: 4.1 });
+        spawnCabCatParticle("heart", cabCat.x, 27, { vx: 0, vy: -15, life: 0.95, size: 4.8 });
+        spawnCabCatParticle("star", cabCat.x - 14, 29, { vx: -7, vy: -12, life: 0.85, size: 4.1 });
+        spawnCabCatParticle("star", cabCat.x + 14, 29, { vx: 7, vy: -12, life: 0.85, size: 4.1 });
       } else if (evPrice >= 80000 || evQty >= 2) {
         cabCat.mood = "sparkle";
         cabCat.lookDir = -1;
         cabCat.moodTimer = 2.5;
-        spawnCabCatParticle("star", cabCat.x - 15, 16, { vx: -6, vy: -12, life: 0.88, size: 4.2 });
-        spawnCabCatParticle("star", cabCat.x + 15, 15, { vx: 6, vy: -13, life: 0.9, size: 4.4 });
+        spawnCabCatParticle("star", cabCat.x - 15, 30, { vx: -6, vy: -12, life: 0.88, size: 4.2 });
+        spawnCabCatParticle("star", cabCat.x + 15, 29, { vx: 6, vy: -13, life: 0.9, size: 4.4 });
       } else {
         cabCat.mood = "happy";
         cabCat.lookDir = -1;
         cabCat.moodTimer = 2.1;
-        spawnCabCatParticle("note", cabCat.x - 13, 16, { vx: -6, vy: -12, life: 0.9, text: "♪", color: "#FF7B89" });
-        spawnCabCatParticle("star", cabCat.x + 14, 16, { vx: 5, vy: -11, life: 0.82, size: 3.6 });
+        spawnCabCatParticle("note", cabCat.x - 13, 30, { vx: -6, vy: -12, life: 0.9, text: "♪", color: "#FF7B89" });
+        spawnCabCatParticle("star", cabCat.x + 14, 30, { vx: 5, vy: -11, life: 0.82, size: 3.6 });
       }
     }
 
@@ -2880,23 +2880,23 @@ function updateAndDrawCabinetCat(dt) {
           cabCat.moodTimer = 2.5 + Math.random() * 1.9;
           cabCat.fxCD = 0.45;
           if (nextMood === "love") {
-            spawnCabCatParticle("heart", cabCat.x, 14, { vx: 0, vy: -14, life: 0.92, size: 4.8 });
+            spawnCabCatParticle("heart", cabCat.x, 28, { vx: 0, vy: -14, life: 0.92, size: 4.8 });
           } else if (nextMood === "sparkle") {
-            spawnCabCatParticle("star", cabCat.x - 15, 16, { vx: -6, vy: -11, life: 0.85, size: 3.9 });
-            spawnCabCatParticle("star", cabCat.x + 15, 15, { vx: 6, vy: -13, life: 0.9, size: 4.4 });
+            spawnCabCatParticle("star", cabCat.x - 15, 30, { vx: -6, vy: -11, life: 0.85, size: 3.9 });
+            spawnCabCatParticle("star", cabCat.x + 15, 29, { vx: 6, vy: -13, life: 0.9, size: 4.4 });
           } else if (nextMood === "happy") {
-            spawnCabCatParticle("note", cabCat.x + 14, 17, { vx: 7, vy: -13, life: 0.95, text: "♪", color: "#FF7B89" });
-            spawnCabCatParticle("star", cabCat.x - 14, 16, { vx: -5, vy: -11, life: 0.82, size: 3.7 });
+            spawnCabCatParticle("note", cabCat.x + 14, 31, { vx: 7, vy: -13, life: 0.95, text: "♪", color: "#FF7B89" });
+            spawnCabCatParticle("star", cabCat.x - 14, 30, { vx: -5, vy: -11, life: 0.82, size: 3.7 });
           } else if (nextMood === "blep") {
-            spawnCabCatParticle("star", cabCat.x + 14, 16, { vx: 5, vy: -10, life: 0.8, size: 3.6 });
+            spawnCabCatParticle("star", cabCat.x + 14, 30, { vx: 5, vy: -10, life: 0.8, size: 3.6 });
           } else if (nextMood === "cuteBeg") {
             cabCat.moodTimer = 3.0 + Math.random() * 1.4;
-            spawnCabCatParticle("star", cabCat.x - 16, 14, { vx: -6, vy: -12, life: 0.9, size: 4.3 });
-            spawnCabCatParticle(Math.random() < 0.55 ? "peach" : "heart", cabCat.x + 15, 13, { vx: 6, vy: -14, life: 1.0, size: 4.5 });
+            spawnCabCatParticle("star", cabCat.x - 16, 28, { vx: -6, vy: -12, life: 0.9, size: 4.3 });
+            spawnCabCatParticle(Math.random() < 0.55 ? "peach" : "heart", cabCat.x + 15, 27, { vx: 6, vy: -14, life: 1.0, size: 4.5 });
           } else if (nextMood === "tantrum") {
             cabCat.moodTimer = 2.4 + Math.random() * 1.1;
             if (Math.random() < 0.6) {
-              spawnCabCatParticle("peach", cabCat.x - 14, 15, { vx: -9, vy: -13, life: 0.92, size: 4.2 });
+              spawnCabCatParticle("peach", cabCat.x - 14, 29, { vx: -9, vy: -13, life: 0.92, size: 4.2 });
             }
           } else if (nextMood === "snuggle") {
             cabCat.moodTimer = 4.2 + Math.random() * 1.8;
@@ -2907,20 +2907,20 @@ function updateAndDrawCabinetCat(dt) {
       if (cabCat.fxCD <= 0) {
         if (cabCat.mood === "love") {
           cabCat.fxCD = 0.55;
-          spawnCabCatParticle("heart", cabCat.x + (Math.random() - 0.5) * 18, 15, { vx: (Math.random() - 0.5) * 9, vy: -14, life: 0.85, size: 4.3 });
+          spawnCabCatParticle("heart", cabCat.x + (Math.random() - 0.5) * 18, 29, { vx: (Math.random() - 0.5) * 9, vy: -14, life: 0.85, size: 4.3 });
         } else if (cabCat.mood === "sparkle") {
           cabCat.fxCD = 0.52;
-          spawnCabCatParticle("star", cabCat.x + (Math.random() - 0.5) * 24, 17, { vx: (Math.random() - 0.5) * 8, vy: -11, life: 0.82, size: 3.9 });
+          spawnCabCatParticle("star", cabCat.x + (Math.random() - 0.5) * 24, 31, { vx: (Math.random() - 0.5) * 8, vy: -11, life: 0.82, size: 3.9 });
         } else if (cabCat.mood === "happy") {
           cabCat.fxCD = 0.56;
           if (Math.random() < 0.62) {
-            spawnCabCatParticle("note", cabCat.x + (Math.random() > 0.5 ? 14 : -14), 17, { vx: (Math.random() - 0.5) * 8, vy: -12, life: 0.88, text: "♪", color: "#FF7B89" });
+            spawnCabCatParticle("note", cabCat.x + (Math.random() > 0.5 ? 14 : -14), 31, { vx: (Math.random() - 0.5) * 8, vy: -12, life: 0.88, text: "♪", color: "#FF7B89" });
           } else {
-            spawnCabCatParticle("star", cabCat.x + (Math.random() - 0.5) * 22, 16, { vx: (Math.random() - 0.5) * 7, vy: -11, life: 0.82, size: 3.7 });
+            spawnCabCatParticle("star", cabCat.x + (Math.random() - 0.5) * 22, 30, { vx: (Math.random() - 0.5) * 7, vy: -11, life: 0.82, size: 3.7 });
           }
         } else if (cabCat.mood === "proud" || cabCat.mood === "cuteBeg") {
           cabCat.fxCD = 0.44;
-          spawnCabCatParticle(Math.random() < 0.55 ? "star" : "heart", cabCat.x + (Math.random() - 0.5) * 22, 15, { vx: (Math.random() - 0.5) * 9, vy: -13, life: 0.88, size: 4.2 });
+          spawnCabCatParticle(Math.random() < 0.55 ? "star" : "heart", cabCat.x + (Math.random() - 0.5) * 22, 29, { vx: (Math.random() - 0.5) * 9, vy: -13, life: 0.88, size: 4.2 });
         } else {
           cabCat.fxCD = 0.4;
         }
@@ -2931,7 +2931,7 @@ function updateAndDrawCabinetCat(dt) {
     if (cabCat.fxCD <= 0) {
       if (cabCat.isPetting) {
         cabCat.fxCD = 0.32;
-        spawnCabCatParticle(Math.random() < 0.72 ? "heart" : "star", cabCat.x + (Math.random() - 0.5) * 20, 15, {
+        spawnCabCatParticle(Math.random() < 0.72 ? "heart" : "star", cabCat.x + (Math.random() - 0.5) * 20, 29, {
           vx: (Math.random() - 0.5) * 11,
           vy: -14,
           life: 0.86,
@@ -2940,9 +2940,9 @@ function updateAndDrawCabinetCat(dt) {
       } else {
         cabCat.fxCD = 0.46;
         if (Math.random() < 0.65) {
-          spawnCabCatParticle("heart", cabCat.x + (Math.random() - 0.5) * 22, 16, { vx: (Math.random() - 0.5) * 10, vy: -14, life: 0.88, size: 4.3 });
+          spawnCabCatParticle("heart", cabCat.x + (Math.random() - 0.5) * 22, 30, { vx: (Math.random() - 0.5) * 10, vy: -14, life: 0.88, size: 4.3 });
         } else {
-          spawnCabCatParticle("star", cabCat.x + (Math.random() - 0.5) * 24, 17, { vx: (Math.random() - 0.5) * 8, vy: -12, life: 0.82, size: 3.8 });
+          spawnCabCatParticle("star", cabCat.x + (Math.random() - 0.5) * 24, 31, { vx: (Math.random() - 0.5) * 8, vy: -12, life: 0.82, size: 3.8 });
         }
       }
     }
@@ -3007,18 +3007,18 @@ function updateAndDrawCabinetCat(dt) {
     if (cabCat.wipeSqueakCount === 0 && cabCat.timer >= 0.34) {
       cabCat.wipeSqueakCount = 1;
       if (typeof SFX.catGlassSqueak === "function") SFX.catGlassSqueak();
-      spawnCabCatParticle("glint", cabCat.x + ws * 13, 25 + wyOff, { vx: 0, vy: -3, life: 0.55, size: 4.5 });
+      spawnCabCatParticle("glint", cabCat.x + ws * 13, 39 + wyOff, { vx: 0, vy: -3, life: 0.55, size: 4.5 });
     } else if (cabCat.wipeSqueakCount === 1 && cabCat.timer >= 1.15) {
       cabCat.wipeSqueakCount = 2;
       if (typeof SFX.catGlassSqueak === "function") SFX.catGlassSqueak();
-      spawnCabCatParticle("glint", cabCat.x + ws * 16, 29 + wyOff, { vx: 0, vy: -3, life: 0.55, size: 4.2 });
+      spawnCabCatParticle("glint", cabCat.x + ws * 16, 43 + wyOff, { vx: 0, vy: -3, life: 0.55, size: 4.2 });
     }
     if (cabCat.timer >= cabCat.wipeDuration) {
-      spawnCabCatParticle("star", cabCat.x - 13, 15, { vx: -7, vy: -12, life: 0.85, size: 4.0 });
-      spawnCabCatParticle("star", cabCat.x + 15, 14, { vx: 7, vy: -13, life: 0.88, size: 4.3 });
+      spawnCabCatParticle("star", cabCat.x - 13, 29, { vx: -7, vy: -12, life: 0.85, size: 4.0 });
+      spawnCabCatParticle("star", cabCat.x + 15, 28, { vx: 7, vy: -13, life: 0.88, size: 4.3 });
       if (typeof isChiikawaSurface === "function" && isChiikawaSurface()) {
         cabCat.fluffTimer = 1.65;
-        spawnCabCatParticle("star", cabCat.x, 10, { vx: 0, vy: -14, life: 0.95, size: 4.5 });
+        spawnCabCatParticle("star", cabCat.x, 24, { vx: 0, vy: -14, life: 0.95, size: 4.5 });
       }
       cabCat.mood = "proud";
       cabCat.moodTimer = 2.6;
@@ -3056,7 +3056,7 @@ function updateAndDrawCabinetCat(dt) {
     }
     if (prevT < 0.56 && cabCat.timer >= 0.56) {
       const mSide = cabCat.pounceMoteSide || -1;
-      spawnCabCatParticle("star", cabCat.x + mSide * 16, 15, { vx: mSide * 12, vy: -14, life: 0.72, size: 3.5 });
+      spawnCabCatParticle("star", cabCat.x + mSide * 16, 29, { vx: mSide * 12, vy: -14, life: 0.72, size: 3.5 });
     }
     if (cabCat.timer >= 1.42) {
       cabCat.timer = 0;
@@ -3080,9 +3080,9 @@ function updateAndDrawCabinetCat(dt) {
     cabCat.timer += dt;
     if (!cabCat.acted && cabCat.timer >= 0.16) {
       fireCabCatCallbackOnce();
-      spawnCabCatParticle("star", cabCat.x - 16, 15, { vx: -12, vy: -14, life: 0.9, size: 4.5 });
-      spawnCabCatParticle("star", cabCat.x + 16, 15, { vx: 12, vy: -14, life: 0.9, size: 4.5 });
-      spawnCabCatParticle("heart", cabCat.x, 12, { vx: 0, vy: -16, life: 0.95, size: 4.8 });
+      spawnCabCatParticle("star", cabCat.x - 16, 29, { vx: -12, vy: -14, life: 0.9, size: 4.5 });
+      spawnCabCatParticle("star", cabCat.x + 16, 29, { vx: 12, vy: -14, life: 0.9, size: 4.5 });
+      spawnCabCatParticle("heart", cabCat.x, 26, { vx: 0, vy: -16, life: 0.95, size: 4.8 });
     }
     if (cabCat.timer >= 0.46) {
       cabCat.phase = "return";
@@ -3126,7 +3126,7 @@ function updateAndDrawCabinetCat(dt) {
     cabCat.sweatCD -= dt;
     if (cabCat.sweatCD <= 0) {
       cabCat.sweatCD = 0.42;
-      spawnCabCatParticle("sweat", cabCat.x - 12, 22, { vx: -16, vy: -24, life: 0.58, size: 2.5 });
+      spawnCabCatParticle("sweat", cabCat.x - 12, 36, { vx: -16, vy: -24, life: 0.58, size: 2.5 });
     }
 
     if (cabCat.x - step <= pullEndX) {
@@ -3135,8 +3135,8 @@ function updateAndDrawCabinetCat(dt) {
       fireCabCatCallbackOnce();
       cabCat.phase = "closeRest";
       cabCat.timer = 0;
-      spawnCabCatParticle("star", cabCat.x - 14, 15, { vx: -9, vy: -13, life: 0.88, size: 4.2 });
-      spawnCabCatParticle("heart", cabCat.x + 12, 13, { vx: 8, vy: -15, life: 0.92, size: 4.5 });
+      spawnCabCatParticle("star", cabCat.x - 14, 29, { vx: -9, vy: -13, life: 0.88, size: 4.2 });
+      spawnCabCatParticle("heart", cabCat.x + 12, 27, { vx: 8, vy: -15, life: 0.92, size: 4.5 });
     } else {
       cabCat.x -= step;
       setDoorAngleFromHand(cabCat.x + pawReachX);
@@ -3528,8 +3528,8 @@ function updateAndDrawCabinetCat(dt) {
         const anchorX = isToPounceM ? cabCat.pounceTargetX : cabCat.x;
         let mx = anchorX + mSide * 15 + Math.sin(cabCat.clock * 8) * 2.2;
         let my = isToPounceM
-          ? 7 + Math.min(1, cabCat.pounceRunTime / 0.55) * 6 + Math.cos(cabCat.clock * 6) * 1.4
-          : 13 + Math.min(1, pT / 0.45) * 7 + Math.cos(cabCat.clock * 6) * 1.4;
+          ? 21 + Math.min(1, cabCat.pounceRunTime / 0.55) * 6 + Math.cos(cabCat.clock * 6) * 1.4
+          : 27 + Math.min(1, pT / 0.45) * 7 + Math.cos(cabCat.clock * 6) * 1.4;
         let mAlpha = isToPounceM
           ? Math.min(0.95, 0.25 + cabCat.pounceRunTime * 2.4)
           : cabCat.pounceRunTime > 0

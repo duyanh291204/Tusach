@@ -2571,7 +2571,7 @@ body.is-modal-open .app-shell {
   align-items: center;
   justify-content: center;
   gap: 2px;
-  padding: 6px 4px;
+  padding: 8px 4px;
   border-radius: var(--radius);
   border: 1px solid var(--line);
   background: var(--bg);

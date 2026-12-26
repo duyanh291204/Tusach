@@ -1867,7 +1867,7 @@ function ensureBudgetCatLoop() {
 
     const cw = Math.round(canvas.clientWidth || 0);
     if (cw >= 40) {
-      const ch = 50;
+      const ch = 56;
       const dpr = typeof getAppRenderDpr === "function" ? getAppRenderDpr(3) : Math.min(window.devicePixelRatio || 1, 2);
       if (canvas.width !== Math.round(cw * dpr) || canvas.height !== Math.round(ch * dpr)) {
         canvas.width = Math.round(cw * dpr);
@@ -1923,9 +1923,9 @@ function ensureBudgetCatLoop() {
       const pullShiftX = -pullHeave * 1.4 + pullShake;
 
       const _isCkB = isChiikawaSurface();
-      const baseGroundY = _isCkB ? 48.6 : 44.6;
-      const pushGroundY = _isCkB ? 48.6 : 44.2;
-      const pullGroundY = _isCkB ? 48.4 : 43.2;
+      const baseGroundY = _isCkB ? 54.6 : 50.6;
+      const pushGroundY = _isCkB ? 54.6 : 50.2;
+      const pullGroundY = _isCkB ? 54.4 : 49.2;
 
       const strainTiltVal = isPullMode ? pullTiltVal : isPushMode ? pushTiltVal : 0;
       const strainSqVal = isPullMode ? pullSqVal : isPushMode ? pushSqVal : 0;
@@ -2275,9 +2275,9 @@ function ensureBudgetCatLoop() {
         const bedLift = r < 0.5 ? 3.8 * pm : r < 1.0 ? 1.4 * pm : 0;
         const petY = (baseGroundY - bedLift) * pm + strainGroundY * (1 - pm);
         if (r < 0.5) {
-          drawMoneyPileBed(ctx, petX, 48.2, pm, propInk, budgetCat.clock, "back");
+          drawMoneyPileBed(ctx, petX, 54.2, pm, propInk, budgetCat.clock, "back");
         } else if (r < 1.0) {
-          drawSparseBillsBed(ctx, petX, 48.2, pm, propInk, budgetCat.clock, "back");
+          drawSparseBillsBed(ctx, petX, 54.2, pm, propInk, budgetCat.clock, "back");
         }
         drawExactNoriBase(ctx, {
           chiikawaChar: budgetCkChar,
@@ -2307,10 +2307,10 @@ function ensureBudgetCatLoop() {
           } else {
             drawCashBundleMini(ctx, petX + Math.sin(petTilt) * 21.5, petY - Math.cos(petTilt) * 23.8 + pm * 2.1, petTilt * 0.95, propInk, 1.0, 1.0);
           }
-          drawMoneyPileBed(ctx, petX, 48.2, pm, propInk, budgetCat.clock, "front");
+          drawMoneyPileBed(ctx, petX, 54.2, pm, propInk, budgetCat.clock, "front");
         } else if (r < 1.0) {
           drawThinCashMini(ctx, petX + Math.sin(petTilt) * 21.5, petY - Math.cos(petTilt) * 22.8 + pm * 2.1, petTilt * 0.95, propInk, 1.0, 1.0, budgetCat.clock * 4.2);
-          drawSparseBillsBed(ctx, petX, 48.2, pm, propInk, budgetCat.clock, "front");
+          drawSparseBillsBed(ctx, petX, 54.2, pm, propInk, budgetCat.clock, "front");
         } else {
           const wDist = _isCkB ? 27.6 : 21.5;
           const wx = petX + Math.sin(petTilt) * (_isCkB ? 26.8 : 20.5);
@@ -2320,7 +2320,7 @@ function ensureBudgetCatLoop() {
         if (pm > 0.15) {
           ctx.save();
           ctx.globalAlpha = pm;
-          drawPettingHeartsOverlay(ctx, cx, r < 0.5 ? 12 : 14, budgetCat.clock);
+          drawPettingHeartsOverlay(ctx, cx, r < 0.5 ? 18 : 20, budgetCat.clock);
           ctx.restore();
         }
       } else if (budgetCat.bellyTimer > 0) {
@@ -2348,9 +2348,9 @@ function ensureBudgetCatLoop() {
         const arcLift = Math.sin(propBesideMix * Math.PI) * 7.6;
 
         if (r < 0.5 && richPileMix > 0.03) {
-          drawMoneyPileBed(ctx, cx, 48.2, richPileMix, propInk, budgetCat.clock, "back");
+          drawMoneyPileBed(ctx, cx, 54.2, richPileMix, propInk, budgetCat.clock, "back");
         } else if (r >= 0.5 && r < 1.0 && sparseBedMix > 0.03) {
-          drawSparseBillsBed(ctx, cx, 48.2, sparseBedMix, propInk, budgetCat.clock, "back");
+          drawSparseBillsBed(ctx, cx, 54.2, sparseBedMix, propInk, budgetCat.clock, "back");
         }
 
         if (env > 0.22) {
@@ -2360,7 +2360,7 @@ function ensureBudgetCatLoop() {
             lotrChar: budgetLotrChar,
             wizardChar: budgetWzChar,
             x: cx,
-            y: _isCkB ? 48.2 : (r < 0.5 ? 46.2 - 5.0 * richPileMix : r < 1.0 ? 46.2 - 1.6 * sparseBedMix : 46.2),
+            y: _isCkB ? 54.2 : (r < 0.5 ? 52.2 - 5.0 * richPileMix : r < 1.0 ? 52.2 - 1.6 * sparseBedMix : 52.2),
             clock: budgetCat.clock,
             isPetting: r < 0.5,
             scaleX: 1.0 + (1 - bellyRoll) * 0.14,
@@ -2368,7 +2368,7 @@ function ensureBudgetCatLoop() {
           });
           ctx.save();
           ctx.globalAlpha = env;
-          drawPettingHeartsOverlay(ctx, cx, r < 0.5 ? 14 : r < 1.0 ? 17 : 19, budgetCat.clock);
+          drawPettingHeartsOverlay(ctx, cx, r < 0.5 ? 20 : r < 1.0 ? 23 : 25, budgetCat.clock);
           ctx.restore();
         } else {
           // Chuyển mượt không khựng: lúc bắt đầu nằm giữ nguyên dáng lim dim hạ xuống; chỉ lúc đứng dậy mới hòa mượt về dáng đẩy/kéo!
@@ -2416,38 +2416,38 @@ function ensureBudgetCatLoop() {
             const sideX = Math.max(14, cx - 22);
             const sideY = baseGroundY - 3.8 * richPileMix - 3.6;
             const px = sideX;
-            const py = sideY + (42.6 - sideY) * propBesideMix;
+            const py = sideY + (48.6 - sideY) * propBesideMix;
             drawCashBundleMini(ctx, px, py, -0.12 * propBesideMix, propInk, 0.92, 1.0);
           } else {
             const headY = baseGroundY - 3.8 * richPileMix - 23.8;
             const restX = Math.max(15, Math.min(cw - 15, cx + fallDir * 24));
-            const restY = 42.6;
+            const restY = 48.6;
             const px = cx + (restX - cx) * propBesideMix;
             const py = headY + (restY - headY) * propBesideMix - arcLift - landingBounce;
             const pRot = fallDir * 0.22 * propBesideMix;
             drawCashBundleMini(ctx, px, py, pRot, propInk, 0.94, 1.0);
           }
           if (richPileMix > 0.03) {
-            drawMoneyPileBed(ctx, cx, 48.2, richPileMix, propInk, budgetCat.clock, "front");
+            drawMoneyPileBed(ctx, cx, 54.2, richPileMix, propInk, budgetCat.clock, "front");
           }
         } else if (r < 1.0) {
           const headStrainMix = isStrainMode && isExitingBelly ? (1 - propBesideMix) : 0;
           const headX = cx + strainShiftX * headStrainMix + Math.sin(strainTiltVal * headStrainMix) * 21.5;
           const headY = ((baseGroundY - 1.4 * sparseBedMix) * (1 - headStrainMix) + strainGroundY * headStrainMix) - Math.cos(strainTiltVal * headStrainMix) * 22.8;
           const restX = Math.max(14, Math.min(cw - 14, cx + fallDir * 22.5));
-          const restY = 44.3;
+          const restY = 50.3;
           const flutterDrop = Math.sin(propBesideMix * Math.PI * 2) * 2.0 * (1 - Math.abs(propBesideMix * 2 - 1));
           const bx = headX + (restX - headX) * propBesideMix + flutterDrop * fallDir;
           const by = headY + (restY - headY) * propBesideMix - arcLift * 0.85 - landingBounce * 0.65;
           const bRot = strainTiltVal * 0.92 * headStrainMix + fallDir * 0.16 * propBesideMix + Math.sin(propBesideMix * Math.PI * 2) * 0.24 * (1 - Math.abs(propBesideMix * 2 - 1));
           drawThinCashMini(ctx, bx, by, bRot, propInk, 1.0, 1.0, budgetCat.clock * (propBesideMix > 0.85 ? 1.5 : 5.5));
           if (sparseBedMix > 0.03) {
-            drawSparseBillsBed(ctx, cx, 48.2, sparseBedMix, propInk, budgetCat.clock, "front");
+            drawSparseBillsBed(ctx, cx, 54.2, sparseBedMix, propInk, budgetCat.clock, "front");
           }
         } else {
           const headY = baseGroundY - 21.5;
           const restX = Math.max(16, Math.min(cw - 16, cx + fallDir * 32));
-          const restY = 42.0;
+          const restY = 48.0;
           const wx = cx + (restX - cx) * propBesideMix;
           const wy = headY + (restY - headY) * propBesideMix - arcLift - landingBounce;
           const wRot = fallDir * 0.24 * propBesideMix;
@@ -2536,7 +2536,7 @@ function ensureBudgetCatLoop() {
         const headX = _isSideBundle ? Math.max(14, cx - 22) : cx;
         const headY = _isSideBundle ? baseGroundY - 3.6 : baseGroundY - 23.8;
         const handX = cx + 19;
-        const handY = 39.2 - bob * 0.4;
+        const handY = 45.2 - bob * 0.4;
         const arcLift = Math.sin(blend * Math.PI) * (_isSideBundle ? 4.2 : 7.5);
         const bx = headX + (handX - headX) * blend;
         const by = headY + (handY - headY) * blend - arcLift;
@@ -2553,8 +2553,8 @@ function ensureBudgetCatLoop() {
             if (ba > 0.05) drawCashBillMini(ctx, fx, fy, 12.2, 6.2, brot, propInk, ba);
           }
           const spA = (0.35 + 0.65 * Math.abs(Math.sin(elapsed * 7.5))) * activeCount;
-          drawNoriSparkle(ctx, cx - 17, 15 - bob, 3.4, spA);
-          drawNoriSparkle(ctx, cx + 9, 10 - bob, 2.8, activeCount * (1.0 - spA * 0.5));
+          drawNoriSparkle(ctx, cx - 17, 21 - bob, 3.4, spA);
+          drawNoriSparkle(ctx, cx + 9, 16 - bob, 2.8, activeCount * (1.0 - spA * 0.5));
         }
 
       } else if (budgetCat.tapTimer > 0 && budgetCat.tapAction === "eatNoodle") {
@@ -2739,7 +2739,7 @@ function ensureBudgetCatLoop() {
 
         if (blend > 0.03) {
           const cupX = Math.max(14, Math.min(cw - 14, cx + cupSide * (17.5 + 2.5 * blend)));
-          const cupY = 49.8 + (39.0 - 49.8) * blend - slurpLift * 0.9;
+          const cupY = 55.8 + (45.0 - 55.8) * blend - slurpLift * 0.9;
           const cupScale = 0.45 + 0.55 * blend;
           const cupRot = cupSide * (-0.06 + slurpLift * 0.08) * blend;
           drawNoodleCupMini(ctx, cupX, cupY, cupRot, propInk, cupScale, blend, budgetCat.clock, slurpLift, -cupSide);
@@ -2839,7 +2839,7 @@ function ensureBudgetCatLoop() {
         const idleWx = cx;
         const idleWy = _isCkB ? baseGroundY - 27.8 : baseGroundY - 21.5;
         const leftWx = cx - 24.5;
-        const leftWy = _isCkB ? 33.6 : 30.8;
+        const leftWy = _isCkB ? 39.6 : 36.8;
         const arcUp = Math.sin(holdMix * Math.PI) * 4.2;
         const wx = idleWx + (leftWx - idleWx) * holdMix + shakeX;
         const wy = idleWy + (leftWy - idleWy) * holdMix - arcUp + shakeY;
@@ -2930,7 +2930,7 @@ function ensureBudgetCatLoop() {
           lotrChar: budgetLotrChar,
           wizardChar: budgetWzChar,
           x: cx,
-          y: _isCkB ? 49.6 : 46.8,
+          y: _isCkB ? 55.6 : 52.8,
           clock: budgetCat.clock,
           showShadow: false,
         });
@@ -3189,7 +3189,7 @@ function ensureHunterCatLoop() {
     const cw = Math.round(canvas.clientWidth || 0);
     if (cw >= 40) {
       const dpr = typeof getAppRenderDpr === "function" ? getAppRenderDpr(3) : Math.min(window.devicePixelRatio || 1, 2);
-      const _hCh = isChiikawaSurface() ? 46 : 40;
+      const _hCh = isChiikawaSurface() ? 62 : 56;
       const _hStage = document.getElementById("hunterCatStage");
       if (_hStage && state.catEnabled !== false) _hStage.style.paddingTop = isChiikawaSurface() ? "39px" : "34px";
       if (canvas.style.height !== _hCh + "px") canvas.style.height = _hCh + "px";
@@ -3202,7 +3202,7 @@ function ensureHunterCatLoop() {
       ctx.clearRect(0, 0, cw, _hCh);
 
       const cx = Math.max(42, Math.min(cw - 130, cw * 0.28));
-      const groundY = isChiikawaSurface() ? 43.8 : 35.5;
+      const groundY = isChiikawaSurface() ? 59.8 : 51.5;
       const isPet = hunterCat.isPetting;
       const isCeleb = !isPet && hunterCat.phase === "celebrate";
       const isCkHunt = isChiikawaSurface();
@@ -3552,7 +3552,7 @@ function startModalCelebrateCat() {
   setTimeout(() => SFX.catMeow("happy", isLotrSurface() ? getLotrCharForSlot("modal") : "hachiware"), 120);
   const dpr = typeof getAppRenderDpr === "function" ? getAppRenderDpr(3) : Math.min(window.devicePixelRatio || 1, 2);
   cvs.width = Math.round(144 * dpr);
-  cvs.height = Math.round(44 * dpr);
+  cvs.height = Math.round(60 * dpr);
   const ctx = cvs.getContext("2d");
   let clock = 0;
   let lastTs = performance.now();
@@ -3568,10 +3568,10 @@ function startModalCelebrateCat() {
     clock += dt;
 
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.clearRect(0, 0, 144, 44);
+    ctx.clearRect(0, 0, 144, 60);
 
     const hop = Math.abs(Math.sin(clock * 7.5)) * 4.5;
-    const groundY = 39.2;
+    const groundY = 55.2;
     const catX = 56;
 
     drawExactNoriBase(ctx, {

@@ -73,6 +73,7 @@ function getAudioDest(ctx, toCat = false) {
   return toCat ? getCatDest(ctx) : getSfxDest(ctx);
 }
 function syncAudioMixerGains() {
+  if (typeof _syncCustomAmbientVolume === "function") _syncCustomAmbientVolume();
   if (!audioCtx) return;
   const now = audioCtx.currentTime;
   const mVol = state?.soundEnabled === false ? 0 : Math.max(0, Math.min(1.4, Number(state?.masterVolume ?? 1.0)));
@@ -83,7 +84,7 @@ function syncAudioMixerGains() {
     if (masterBus) masterBus.gain.setTargetAtTime(mVol, now, 0.025);
     if (sfxBus) sfxBus.gain.setTargetAtTime(sVol, now, 0.025);
     if (catBus) catBus.gain.setTargetAtTime(cVol, now, 0.025);
-    if (ambientBus) ambientBus.gain.setTargetAtTime(aVol * 0.58, now, 0.045);
+    if (ambientBus) ambientBus.gain.setTargetAtTime(aVol * 0.65, now, 0.045);
   } catch {}
 }
 // Gán CỐ ĐỊNH 100% âm thanh cho từng thanh / khu vực (không random, không cần chỉnh tay)
@@ -1214,7 +1215,18 @@ function ensureAudioCtx(force = false) {
       ambientBus = audioCtx.createGain();
       sfxBus.connect(masterBus);
       catBus.connect(masterBus);
-      ambientBus.connect(masterBus);
+      if (typeof audioCtx.createDynamicsCompressor === "function") {
+        const ambComp = audioCtx.createDynamicsCompressor();
+        ambComp.threshold.value = -18;
+        ambComp.knee.value = 22;
+        ambComp.ratio.value = 3.5;
+        ambComp.attack.value = 0.015;
+        ambComp.release.value = 0.25;
+        ambientBus.connect(ambComp);
+        ambComp.connect(masterBus);
+      } else {
+        ambientBus.connect(masterBus);
+      }
       masterBus.connect(audioCtx.destination);
       syncAudioMixerGains();
       const runWarm = () => {

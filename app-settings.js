@@ -229,13 +229,27 @@ function openSettingsModal(initialTab = null) {
           <label>Phòng âm thanh & Không gian đọc sách</label>
           <div class="audio-studio-box">
             <div>
-              <div class="small-muted" style="font-size:11.5px; margin-bottom:5px;">Nhạc nền không gian (100% tạo âm trực tiếp · chạy mượt cả khi Offline):</div>
+              <div class="small-muted" style="font-size:11.5px; margin-bottom:5px;">Nhạc nền không gian (âm học vật lý tự nhiên + hỗ trợ file nhạc MP3 riêng):</div>
               <div class="ambient-chip-grid" id="settingsAmbientGrid">
                 ${(typeof AMBIENT_LIST !== "undefined" ? AMBIENT_LIST : []).map((a) => `
                   <button type="button" class="ambient-chip-btn ${(state.ambientMode || "off") === a.id ? "active" : ""}" data-amb="${a.id}">
-                    <span class="amb-c-ico">${a.icon}</span>
                     <span>${esc(a.label)}</span>
                   </button>`).join("")}
+              </div>
+            </div>
+
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:6px; flex-wrap:wrap; padding:7px 8px; border-radius:var(--radius); border:1px dashed var(--line-strong); background:var(--bg);">
+              <div style="min-width:0; flex:1;">
+                <div style="font-size:11.5px; font-weight:600;">Nhạc nền tự chọn (MP3 / M4A / WAV / Link)</div>
+                <div class="small-muted" id="customAudioStatusLbl" style="font-size:11px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
+                  ${state.customAudioName ? `File đã lưu: ${esc(state.customAudioName)}` : state.customAudioUrl ? `Link: ${esc(state.customAudioUrl)}` : "Chưa có — chọn file nhạc chill trên máy để nghe mượt nhất!"}
+                </div>
+              </div>
+              <div style="display:flex; align-items:center; gap:5px; flex-shrink:0;">
+                <input type="file" id="customAudioFileIn" accept="audio/*,.mp3,.m4a,.wav,.ogg" style="display:none;" />
+                <button type="button" class="btn btn-sm" id="pickCustomAudioBtn" style="height:26px; font-size:11px; padding:0 8px;">Chọn file</button>
+                <button type="button" class="btn btn-sm" id="linkCustomAudioBtn" style="height:26px; font-size:11px; padding:0 8px;">Link</button>
+                ${(state.customAudioName || state.customAudioUrl) ? `<button type="button" class="btn btn-sm btn-danger" id="clearCustomAudioBtn" style="height:26px; font-size:11px; padding:0 7px;" title="Xoá nhạc tự chọn">×</button>` : ""}
               </div>
             </div>
 
@@ -498,20 +512,74 @@ function openSettingsModal(initialTab = null) {
     }
 
     const ambGrid = body.querySelector("#settingsAmbientGrid");
+    const syncSettingsAmbActive = () => {
+      if (!ambGrid) return;
+      ambGrid.querySelectorAll("button[data-amb]").forEach((b) =>
+        b.classList.toggle("active", b.dataset.amb === (state.ambientMode || "off"))
+      );
+      if (sndSwitch) {
+        sndSwitch.querySelectorAll("button").forEach((b) =>
+          b.classList.toggle("active", b.dataset.sndval === (state.soundEnabled ? "on" : "off"))
+        );
+      }
+    };
     if (ambGrid && typeof setAmbientSoundscape === "function") {
       ambGrid.addEventListener("click", (e) => {
         const btn = e.target && e.target.closest ? e.target.closest("button[data-amb]") : null;
         if (!btn) return;
-        const info = setAmbientSoundscape(btn.dataset.amb);
-        ambGrid.querySelectorAll("button[data-amb]").forEach((b) => b.classList.toggle("active", b === btn));
-        if (sndSwitch) {
-          sndSwitch.querySelectorAll("button").forEach((b) =>
-            b.classList.toggle("active", b.dataset.sndval === (state.soundEnabled ? "on" : "off"))
-          );
+        const targetMode = btn.dataset.amb;
+        if (targetMode === "custom" && !state.customAudioName && !state.customAudioUrl) {
+          body.querySelector("#customAudioFileIn")?.click();
+          return;
         }
+        const info = setAmbientSoundscape(targetMode);
+        syncSettingsAmbActive();
         showToast(info.id === "off" ? "Đã tắt nhạc nền không gian." : `Không gian đọc sách: ${info.fullLabel}`);
       });
     }
+
+    const customAudioFileIn = body.querySelector("#customAudioFileIn");
+    const customAudioStatusLbl = body.querySelector("#customAudioStatusLbl");
+    body.querySelector("#pickCustomAudioBtn")?.addEventListener("click", () => {
+      customAudioFileIn?.click();
+    });
+    if (customAudioFileIn) {
+      customAudioFileIn.addEventListener("change", async () => {
+        const f = customAudioFileIn.files && customAudioFileIn.files[0];
+        customAudioFileIn.value = "";
+        if (!f || typeof saveCustomAmbientFile !== "function") return;
+        const ok = await saveCustomAmbientFile(f);
+        if (ok) {
+          if (customAudioStatusLbl) customAudioStatusLbl.textContent = `File đã lưu: ${f.name}`;
+          syncSettingsAmbActive();
+          showToast(`Đã lưu & phát nhạc nền: ${f.name}`);
+        }
+      });
+    }
+    body.querySelector("#linkCustomAudioBtn")?.addEventListener("click", async () => {
+      if (typeof saveCustomAmbientUrl !== "function") return;
+      const cur = state.customAudioUrl || "";
+      const url = await appPrompt("Dán đường link trực tiếp file nhạc (.mp3, .m4a, .ogg hoặc radio stream):", cur, {
+        title: "Nhạc nền từ Link Audio",
+        placeholder: "https://.../lofi-chill.mp3",
+      });
+      if (url === null) return;
+      const clean = sanitizeHttpUrl(url);
+      if (!clean) {
+        SFX.error();
+        showToast("Link không hợp lệ — cần bắt đầu bằng https://");
+        return;
+      }
+      await saveCustomAmbientUrl(clean);
+      if (customAudioStatusLbl) customAudioStatusLbl.textContent = `Link: ${clean}`;
+      syncSettingsAmbActive();
+      showToast("Đã lưu & phát nhạc nền từ Link!");
+    });
+    body.querySelector("#clearCustomAudioBtn")?.addEventListener("click", async () => {
+      if (typeof clearCustomAmbientAudio === "function") await clearCustomAmbientAudio();
+      openSettingsModal();
+      showToast("Đã xoá nhạc nền tự chọn.");
+    });
 
     const bindVolSlider = (inSel, lblSel, stateKey) => {
       const inp = body.querySelector(inSel);

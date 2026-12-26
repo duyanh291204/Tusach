@@ -1276,7 +1276,7 @@ body {
   position: relative;
   padding-top: 34px;
   margin-bottom: 10px;
-  contain: layout style paint;
+  contain: layout style;
   isolation: isolate;
 }
 
@@ -1762,14 +1762,14 @@ body {
 
 .nori-canvas {
   position: absolute;
-  top: 0;
+  top: -16px;
   left: 0;
   width: 100%;
-  height: 41px;
+  height: 57px;
   display: block;
   z-index: 6;
   pointer-events: none;
-  contain: strict;
+  contain: size style;
   transform: translate3d(0, 0, 0);
   will-change: transform;
 }
@@ -2286,7 +2286,7 @@ body {
   right: 11px;
   bottom: 8px;
   width: calc(100% - 22px);
-  height: 50px;
+  height: 64px;
   z-index: 250;
   pointer-events: none;
   display: block;
@@ -2405,7 +2405,7 @@ body {
 .budget-stage-track {
   position: relative;
   width: 100%;
-  height: 50px;
+  height: 56px;
   border-radius: 13px;
   overflow: hidden;
   background: linear-gradient(180deg, #E6D2AE 0%, #F4E6C8 46%, #FBF1DB 100%);
@@ -2601,10 +2601,10 @@ body {
 }
 .hunter-cat-canvas {
   position: absolute;
-  top: 0;
+  top: -16px;
   left: 0;
   width: 100%;
-  height: 40px;
+  height: 56px;
   z-index: 6;
   pointer-events: none;
   display: block;
@@ -3146,11 +3146,11 @@ body {
 /* Mèo ăn mừng ngồi ngay giữa mép trên modal Nhập kho nhanh */
 .modal-cat-canvas {
   position: absolute;
-  top: -40px;
+  top: -56px;
   left: 50%;
   transform: translateX(-50%);
   width: 144px;
-  height: 44px;
+  height: 60px;
   pointer-events: none;
   z-index: 10;
   display: none;

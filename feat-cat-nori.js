@@ -150,7 +150,7 @@ function isOverMonthlyBudget() {
 const NORI_IDLE_EXPRS = ["sparkle", "question", "blep", "happy", "love", "happy", "chew", "bellyup", "bellyup"];
 const nori = {
   w: 340,
-  h: 41,
+  h: 57,
   dpr: 1,
   x: 60,
   targetX: 60,
@@ -279,7 +279,7 @@ function resizeCatCanvas() {
   const rect = (bookGroupSwitchEl || catStage).getBoundingClientRect();
   const nextW = Math.round(rect.width);
   if (nextW < 40) return;
-  const nextH = 41;
+  const nextH = 57;
   const nextDpr = typeof getAppRenderDpr === "function" ? getAppRenderDpr(3) : Math.min(window.devicePixelRatio || 1, 2);
   const pxW = Math.round(nextW * nextDpr);
   const pxH = Math.round(nextH * nextDpr);
@@ -336,25 +336,25 @@ function triggerNoriExpression(kind = "", duration = 1.9, withHop = false) {
   }
 
   if (chosen === "love") {
-    spawnNoriParticle("heart", nori.x, 9, { vx: 0, vy: -16, life: 0.9, size: 5.0 });
+    spawnNoriParticle("heart", nori.x, 25, { vx: 0, vy: -16, life: 0.9, size: 5.0 });
   } else if (chosen === "sparkle") {
-    spawnNoriParticle("star", nori.x - 15, 11, { vx: -6, vy: -12, life: 0.85, size: 4.0 });
-    spawnNoriParticle("star", nori.x + 15, 10, { vx: 6, vy: -14, life: 0.9, size: 4.5 });
+    spawnNoriParticle("star", nori.x - 15, 27, { vx: -6, vy: -12, life: 0.85, size: 4.0 });
+    spawnNoriParticle("star", nori.x + 15, 26, { vx: 6, vy: -14, life: 0.9, size: 4.5 });
   } else if (chosen === "happy" || chosen === "dance") {
-    spawnNoriParticle("note", nori.x + 14, 12, { vx: 7, vy: -14, life: 0.95, text: "♪", color: "#FF7B89" });
+    spawnNoriParticle("note", nori.x + 14, 28, { vx: 7, vy: -14, life: 0.95, text: "♪", color: "#FF7B89" });
     if (chosen === "dance") {
       nori.exprTimer = Math.max(duration, 2.6);
-      spawnNoriParticle("note", nori.x - 14, 13, { vx: -7, vy: -13, life: 0.9, text: "♪", color: "#7AA8C6" });
+      spawnNoriParticle("note", nori.x - 14, 29, { vx: -7, vy: -13, life: 0.9, text: "♪", color: "#7AA8C6" });
     }
   } else if (chosen === "cry" || chosen === "waterfall" || chosen === "scared" || chosen === "teary") {
     nori.exprTimer = Math.max(duration, 2.4);
-    spawnNoriParticle("sweat", nori.x + 12, 15, { vx: 12, vy: -22, life: 0.65, size: 2.5 });
+    spawnNoriParticle("sweat", nori.x + 12, 31, { vx: 12, vy: -22, life: 0.65, size: 2.5 });
   } else if (chosen === "grimace") {
     nori.exprTimer = Math.max(duration, 2.0);
-    spawnNoriParticle("sweat", nori.x - 12, 14, { vx: -10, vy: -18, life: 0.65, size: 2.4 });
+    spawnNoriParticle("sweat", nori.x - 12, 30, { vx: -10, vy: -18, life: 0.65, size: 2.4 });
   } else if (chosen === "softSmile" || chosen === "brightSmile") {
     nori.exprTimer = Math.max(duration, 2.2);
-    spawnNoriParticle("note", nori.x + 13, 12, { vx: 6, vy: -13, life: 0.9, text: "♪", color: "#F28CA3" });
+    spawnNoriParticle("note", nori.x + 13, 28, { vx: 6, vy: -13, life: 0.9, text: "♪", color: "#F28CA3" });
   } else if (chosen === "brave") {
     const _rW = Math.random();
     nori.ckWandMood = _rW < 0.12 ? "scared" : _rW < 0.56 ? "brave" : "happy";
@@ -362,26 +362,26 @@ function triggerNoriExpression(kind = "", duration = 1.9, withHop = false) {
     if (nori.ckWandMood === "happy") {
       nori.hopV = -74;
       nori.squashV = 3.6;
-      spawnNoriParticle("star", nori.x + 13, 10, { vx: 6, vy: -14, life: 0.85, size: 4.2 });
+      spawnNoriParticle("star", nori.x + 13, 26, { vx: 6, vy: -14, life: 0.85, size: 4.2 });
     } else if (nori.ckWandMood === "brave") {
       nori.hopV = -46;
       nori.squashV = 2.4;
-      spawnNoriParticle("star", nori.x + 12, 10, { vx: 5, vy: -12, life: 0.8, size: 3.6 });
+      spawnNoriParticle("star", nori.x + 12, 26, { vx: 5, vy: -12, life: 0.8, size: 3.6 });
     } else {
       nori.hopV = -28;
       nori.squashV = -1.4;
-      spawnNoriParticle("sweat", nori.x - 12, 11, { vx: -7, vy: -11, life: 0.85, size: 3.2 });
+      spawnNoriParticle("sweat", nori.x - 12, 27, { vx: -7, vy: -11, life: 0.85, size: 3.2 });
     }
   } else if (chosen === "shy") {
     nori.exprTimer = Math.max(duration, 2.2);
-    spawnNoriParticle("heart", nori.x + 11, 11, { vx: 5, vy: -12, life: 0.85, size: 3.8 });
+    spawnNoriParticle("heart", nori.x + 11, 27, { vx: 5, vy: -12, life: 0.85, size: 3.8 });
   } else if (chosen === "read") {
     nori.exprTimer = Math.max(duration, 3.2);
-    spawnNoriParticle("note", nori.x + 12, 12, { vx: 5, vy: -11, life: 0.85, text: "♪", color: "#F28CA3" });
+    spawnNoriParticle("note", nori.x + 12, 28, { vx: 5, vy: -11, life: 0.85, text: "♪", color: "#F28CA3" });
   } else if (chosen === "gasp") {
-    spawnNoriParticle("exclaim", nori.x, 9, { vx: 0, vy: -8, life: 0.8, text: "?!", color: "#FF6874" });
+    spawnNoriParticle("exclaim", nori.x, 25, { vx: 0, vy: -8, life: 0.8, text: "?!", color: "#FF6874" });
   } else if (chosen === "pout") {
-    spawnNoriParticle("sweat", nori.x + 13, 14, { vx: 16, vy: -26, life: 0.65, size: 2.7 });
+    spawnNoriParticle("sweat", nori.x + 13, 30, { vx: 16, vy: -26, life: 0.65, size: 2.7 });
   } else if (chosen === "bellyup") {
     // Nằm ngửa ra làm nũng: lật người nhảy nhẹ + tung tim & sao lấp lánh
     nori.exprTimer = Math.max(duration, 3.2);
@@ -389,9 +389,9 @@ function triggerNoriExpression(kind = "", duration = 1.9, withHop = false) {
       nori.hopV = -74;
       nori.squashV = 3.8;
     }
-    spawnNoriParticle("heart", nori.x - 10, 12, { vx: -7, vy: -15, life: 0.95, size: 4.4 });
-    spawnNoriParticle("heart", nori.x + 10, 10, { vx: 7, vy: -17, life: 1.0, size: 4.8 });
-    spawnNoriParticle("star", nori.x, 8, { vx: 0, vy: -13, life: 0.85, size: 3.8 });
+    spawnNoriParticle("heart", nori.x - 10, 28, { vx: -7, vy: -15, life: 0.95, size: 4.4 });
+    spawnNoriParticle("heart", nori.x + 10, 26, { vx: 7, vy: -17, life: 1.0, size: 4.8 });
+    spawnNoriParticle("star", nori.x, 24, { vx: 0, vy: -13, life: 0.85, size: 3.8 });
   }
 }
 // Nối cảm xúc Nori với sự kiện thật của app!
@@ -406,8 +406,8 @@ function notifyNoriEvent(evName) {
     } else {
       const celebrate = Math.random() < 0.55 ? "love" : "happy";
       triggerNoriExpression(celebrate, 2.2, true);
-      spawnNoriParticle("star", nori.x - 14, 11, { vx: -10, vy: -16, life: 0.85, size: 4.2 });
-      spawnNoriParticle("heart", nori.x + 14, 10, { vx: 10, vy: -18, life: 0.95, size: 4.8 });
+      spawnNoriParticle("star", nori.x - 14, 27, { vx: -10, vy: -16, life: 0.85, size: 4.2 });
+      spawnNoriParticle("heart", nori.x + 14, 26, { vx: 10, vy: -18, life: 0.95, size: 4.8 });
       setTimeout(() => SFX.catMeow("happy", isChiikawaSurface() ? "chiikawa" : ""), 180);
     }
   } else if (evName === "deleted") {
@@ -443,7 +443,7 @@ function onNoriTabSwitch(groupName) {
   if (nori.state === "tired") {
     nori.wobble = 1.0;
     nori.squashV = -4.0;
-    spawnNoriParticle("sweat", nori.x + nori.dir * 12, 16, {
+    spawnNoriParticle("sweat", nori.x + nori.dir * 12, 32, {
       vx: nori.dir * 24,
       vy: -32,
       life: 0.62,
@@ -491,7 +491,7 @@ function onNoriTabSwitch(groupName) {
     nori.state = "run";
     nori.squashV = isChiikawaSurface() ? 0.6 : 3.6;
     nori.stamina = Math.max(0, nori.stamina - 15.5);
-    spawnNoriParticle("dust", nori.x - nori.dir * 14, 36, {
+    spawnNoriParticle("dust", nori.x - nori.dir * 14, 52, {
       vx: -nori.dir * 24,
       vy: -9,
       life: 0.4,
@@ -503,7 +503,7 @@ function onNoriTabSwitch(groupName) {
       nori.wobble = 1.0;
       nori.squashV = -5.6;
       SFX.catTired(isChiikawaSurface() ? "chiikawa" : "");
-      spawnNoriParticle("sweat", nori.x + nori.dir * 12, 16, {
+      spawnNoriParticle("sweat", nori.x + nori.dir * 12, 32, {
         vx: nori.dir * 22,
         vy: -34,
         life: 0.68,
@@ -548,8 +548,8 @@ if (catHitBox) {
       // Chiikawa giữ 100% mặt decal gốc (cười rưng rưng bắn tim); theme Nori lăn ngửa làm nũng!
       if (typeof isChiikawaSurface === "function" && isChiikawaSurface()) {
         triggerNoriExpression("love", 2.8, false);
-        spawnNoriParticle("heart", nori.x - 10, 12, { vx: -7, vy: -15, life: 0.95, size: 4.4 });
-        spawnNoriParticle("heart", nori.x + 10, 10, { vx: 7, vy: -17, life: 1.0, size: 4.8 });
+        spawnNoriParticle("heart", nori.x - 10, 28, { vx: -7, vy: -15, life: 0.95, size: 4.4 });
+        spawnNoriParticle("heart", nori.x + 10, 26, { vx: 7, vy: -17, life: 1.0, size: 4.8 });
       } else {
         triggerNoriExpression("bellyup", 3.4, false);
       }
@@ -560,7 +560,7 @@ if (catHitBox) {
     // Chạm nhanh — luôn kêu rõ ràng kể cả chạm liên tiếp
     if (nori.state === "tired") {
       nori.wobble = 1.0;
-      spawnNoriParticle("sweat", nori.x + 11, 16, { vx: 20, vy: -30, life: 0.58, size: 2.8 });
+      spawnNoriParticle("sweat", nori.x + 11, 32, { vx: 20, vy: -30, life: 0.58, size: 2.8 });
       SFX.catTired("chiikawa");
       return;
     }
@@ -572,9 +572,9 @@ if (catHitBox) {
       SFX.catPurr(0.36, "chiikawa");
       nori.exprTimer = 3.2;
       nori.squashV = 4.2;
-      spawnNoriParticle("heart", nori.x - 11, 11, { vx: -10, vy: -18, life: 0.9, size: 4.8 });
-      spawnNoriParticle("heart", nori.x + 11, 11, { vx: 10, vy: -18, life: 0.9, size: 4.8 });
-      spawnNoriParticle("star", nori.x, 8, { vx: 0, vy: -15, life: 0.85, size: 4.2 });
+      spawnNoriParticle("heart", nori.x - 11, 27, { vx: -10, vy: -18, life: 0.9, size: 4.8 });
+      spawnNoriParticle("heart", nori.x + 11, 27, { vx: 10, vy: -18, life: 0.9, size: 4.8 });
+      spawnNoriParticle("star", nori.x, 24, { vx: 0, vy: -15, life: 0.85, size: 4.2 });
     } else {
       SFX.catMeow(wasAsleep ? "sleepy" : (nori.expr === "cry" || nori.expr === "dance" || nori.expr === "brave" || nori.expr === "happy" ? nori.expr : "normal"), isLotrSurface() ? getLotrCharForSlot("main") : "chiikawa");
       triggerNoriExpression("", 2.2, true);
@@ -635,7 +635,7 @@ if (catHitBox) {
       _noriPurrInterval = setInterval(() => {
         if (nori.isPetting) SFX.catPurr(0.62);
       }, 640);
-      spawnNoriParticle("heart", nori.x, 9, { vx: 0, vy: -15, life: 0.9, size: 4.8 });
+      spawnNoriParticle("heart", nori.x, 25, { vx: 0, vy: -15, life: 0.9, size: 4.8 });
     }, 240);
   });
 }
@@ -688,7 +688,7 @@ function updateNoriPhysics(dt) {
     nori.fxCD -= dt;
     if (nori.fxCD <= 0) {
       nori.fxCD = 0.34;
-      spawnNoriParticle("heart", nori.x + (Math.random() - 0.5) * 20, 10, {
+      spawnNoriParticle("heart", nori.x + (Math.random() - 0.5) * 20, 26, {
         vx: (Math.random() - 0.5) * 12,
         vy: -16,
         life: 0.85,
@@ -703,7 +703,7 @@ function updateNoriPhysics(dt) {
     nori.sweatCD -= dt;
     if (nori.sweatCD <= 0) {
       nori.sweatCD = 0.58;
-      spawnNoriParticle("sweat", nori.x + nori.dir * 11, 17, {
+      spawnNoriParticle("sweat", nori.x + nori.dir * 11, 33, {
         vx: nori.dir * 16,
         vy: -26,
         life: 0.62,
@@ -769,7 +769,7 @@ function updateNoriPhysics(dt) {
         nori.dustCD -= dt;
         if (nori.dustCD <= 0 && Math.abs(nori.vx) > 155) {
           nori.dustCD = 0.11;
-          spawnNoriParticle("dust", nori.x - nori.dir * 16, 36, {
+          spawnNoriParticle("dust", nori.x - nori.dir * 16, 52, {
             vx: -nori.dir * (22 + Math.random() * 12),
             vy: -7 - Math.random() * 6,
             life: 0.34,
@@ -800,16 +800,16 @@ function updateNoriPhysics(dt) {
       if (nori.fxCD <= 0) {
         nori.fxCD = 0.55;
         if (nori.expr === "love") {
-          spawnNoriParticle("heart", nori.x + (Math.random() - 0.5) * 18, 10, { vx: (Math.random() - 0.5) * 9, vy: -15, life: 0.8, size: 4.3 });
+          spawnNoriParticle("heart", nori.x + (Math.random() - 0.5) * 18, 26, { vx: (Math.random() - 0.5) * 9, vy: -15, life: 0.8, size: 4.3 });
         } else if (nori.expr === "sparkle") {
-          spawnNoriParticle("star", nori.x + (Math.random() - 0.5) * 24, 12, { vx: (Math.random() - 0.5) * 8, vy: -12, life: 0.78, size: 3.9 });
+          spawnNoriParticle("star", nori.x + (Math.random() - 0.5) * 24, 28, { vx: (Math.random() - 0.5) * 8, vy: -12, life: 0.78, size: 3.9 });
         } else if (nori.expr === "happy") {
-          spawnNoriParticle("note", nori.x + (Math.random() > 0.5 ? 14 : -14), 13, { vx: (Math.random() - 0.5) * 9, vy: -13, life: 0.85, text: "♪", color: "#FF7B89" });
+          spawnNoriParticle("note", nori.x + (Math.random() > 0.5 ? 14 : -14), 29, { vx: (Math.random() - 0.5) * 9, vy: -13, life: 0.85, text: "♪", color: "#FF7B89" });
         } else if (nori.expr === "bellyup") {
           if (Math.random() < 0.65) {
-            spawnNoriParticle("heart", nori.x + (Math.random() - 0.5) * 24, 11, { vx: (Math.random() - 0.5) * 10, vy: -15, life: 0.88, size: 4.3 });
+            spawnNoriParticle("heart", nori.x + (Math.random() - 0.5) * 24, 27, { vx: (Math.random() - 0.5) * 10, vy: -15, life: 0.88, size: 4.3 });
           } else {
-            spawnNoriParticle("star", nori.x + (Math.random() - 0.5) * 26, 12, { vx: (Math.random() - 0.5) * 8, vy: -12, life: 0.8, size: 3.7 });
+            spawnNoriParticle("star", nori.x + (Math.random() - 0.5) * 26, 28, { vx: (Math.random() - 0.5) * 8, vy: -12, life: 0.8, size: 3.7 });
           }
         }
       }
@@ -848,7 +848,7 @@ function updateNoriPhysics(dt) {
     if (nori.zzzCD <= 0) {
       nori.zzzCD = 1.25;
       const ch = Math.floor(nori.clock) % 2 === 0 ? "z" : "Z";
-      spawnNoriParticle("zzz", nori.x + 13, 14, {
+      spawnNoriParticle("zzz", nori.x + 13, 30, {
         vx: 4.5,
         vy: -11,
         life: 1.4,
@@ -1298,7 +1298,7 @@ function drawNoriScene() {
   const _isCkMain = isChiikawaSurface();
   const pal = _isCkMain ? getChiikawaCharPalette("chiikawa") : (CAT_COLORS[getNoriColorKey()] || CAT_COLORS.blue);
   const outlineCol = _isCkMain ? pal.ink : (isDark ? pal.inkDark : pal.ink);
-  const groundY = 37.5; // khung gọn sát ngay mép trên thanh Tất cả / Truyện / Sách
+  const groundY = 53.5; // khung gọn sát ngay mép trên thanh Tất cả / Truyện / Sách (kèm 16px headroom phía trên)
 
   ctx.save();
   ctx.setTransform(nori.dpr, 0, 0, nori.dpr, 0, 0);
