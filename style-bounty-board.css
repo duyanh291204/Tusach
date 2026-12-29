@@ -123,6 +123,7 @@
 }
 
 .bb-board-decor .bb-prop {
+  display: none !important;
   position: absolute;
   pointer-events: none;
   background-repeat: no-repeat;

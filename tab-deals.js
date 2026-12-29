@@ -1342,7 +1342,7 @@ function renderNews() {
           <button type="button" class="wish-qpill ${newsQuickFilter === "noprice" ? "active" : ""}" data-wish-qfilter="noprice">Chưa điền giá</button>
           <button type="button" class="wish-qpill ${newsQuickFilter === "giftfes" ? "active" : ""}" data-wish-qfilter="giftfes">Quà / Fes</button>
         </div>
-        <button type="button" class="btn btn-sm wish-sim-toggle ${wishSimActive ? "btn-primary active" : ""}" data-wish-sim-toggle="1">🛒 Tính thử giỏ săn</button>
+        <button type="button" class="btn btn-sm wish-sim-toggle ${wishSimActive ? "btn-primary active" : ""}" data-wish-sim-toggle="1">Tính thử giỏ săn</button>
       </div>`);
   }
 
@@ -1395,10 +1395,6 @@ function renderNews() {
             <div class="bb-board">
               <div class="bb-board-decor" aria-hidden="true">
                 <div class="bb-board-plaque"><span class="bb-plaque-txt"></span></div>
-                <span class="bb-prop bb-prop-tl"></span>
-                <span class="bb-prop bb-prop-tr"></span>
-                <span class="bb-prop bb-prop-bl"></span>
-                <span class="bb-prop bb-prop-br"></span>
               </div>
               <div class="bb-grid">
                 ${wishGroups
