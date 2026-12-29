@@ -549,6 +549,9 @@ function applyUiSurface() {
   if (appReady && typeof refreshCabinetStaticBg === "function") {
     refreshCabinetStaticBg();
   }
+  if (appReady && typeof refreshWizardBountyBoardBg === "function") {
+    refreshWizardBountyBoardBg();
+  }
 }
 function applyTheme() {
   const sf = getUiSurfaceId();
@@ -564,6 +567,9 @@ function applyTheme() {
   }
   if (appReady && typeof refreshCabinetStaticBg === "function") {
     refreshCabinetStaticBg();
+  }
+  if (appReady && typeof refreshWizardBountyBoardBg === "function") {
+    refreshWizardBountyBoardBg();
   }
 }
 // Modal helpers (with smooth open/close & drill-down step transition)

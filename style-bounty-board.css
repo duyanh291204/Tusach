@@ -114,6 +114,13 @@
   overflow: visible;
 }
 
+.bb-canvas-wrap {
+  display: none;
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
 .bb-board-decor {
   display: none;
   position: absolute;

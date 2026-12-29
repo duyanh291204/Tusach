@@ -1573,6 +1573,9 @@ function renderNews() {
   }
 
   container.innerHTML = htmlParts.join("");
+  if (typeof refreshWizardBountyBoardBg === "function") {
+    requestAnimationFrame(() => refreshWizardBountyBoardBg());
+  }
 }
 
 async function openManualPinForm(editId = null, prefill = null) {
