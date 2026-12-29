@@ -660,6 +660,515 @@ function openBatchDateModal(seriesId, sectionId = null) {
     refreshSummary();
   });
 }
+
+// Sửa cả đợt (hợp nhất Phạm vi + Giá/CK + Ngày mua/Kỷ niệm + Đọc/Ghi chú) cho nhiều tập cùng lúc
+function openBatchEditModal(seriesId, sectionId, preselectedIds = null) {
+  const s = state.series.find((x) => x.id === seriesId);
+  if (!s) return;
+  const sec = sectionId ? (s.sections || []).find((x) => x.id === sectionId) : null;
+
+  const entries = [];
+  if (sec) {
+    [...(sec.volumes || [])]
+      .sort((a, b) => (Number(a.number) || 0) - (Number(b.number) || 0))
+      .forEach((v) => entries.push({ sec, vol: v }));
+  } else {
+    (s.sections || []).forEach((sc) => {
+      [...(sc.volumes || [])]
+        .sort((a, b) => (Number(a.number) || 0) - (Number(b.number) || 0))
+        .forEach((v) => entries.push({ sec: sc, vol: v }));
+    });
+  }
+
+  if (!entries.length) {
+    showToast("Chưa có tập nào để sửa.");
+    return;
+  }
+
+  const validIds = new Set(entries.map((e) => e.vol.id));
+  const preSet = new Set(
+    Array.isArray(preselectedIds) ? preselectedIds.filter((id) => validIds.has(id)) : []
+  );
+  const hasPreselected = preSet.size > 0;
+
+  let scope = hasPreselected ? "pick" : "all"; // "all" | "range" | "pick"
+  const pickedIds = hasPreselected ? preSet : new Set(entries.map((e) => e.vol.id));
+
+  const initialVols = hasPreselected
+    ? entries.filter((e) => preSet.has(e.vol.id)).map((e) => e.vol)
+    : entries.map((e) => e.vol);
+
+  const nums = entries.map((e) => Number(e.vol.number) || 0).filter((n) => Number.isFinite(n));
+  const minNum = nums.length ? Math.min(...nums) : 1;
+  const maxNum = nums.length ? Math.max(...nums) : 1;
+  const firstCp = Number(initialVols[0]?.coverPrice) || 35000;
+  const firstPp = Number(initialVols[0]?.paidPrice) || 0;
+  const initDisc = firstCp > 0 && firstPp <= firstCp
+    ? Math.round(((firstCp - firstPp) / firstCp) * 100)
+    : 15;
+  const curTotalCover = initialVols.reduce((a, v) => a + (Number(v.coverPrice) || 0), 0);
+  const curTotalPaid = initialVols.reduce((a, v) => a + (Number(v.paidPrice) || 0), 0);
+
+  const beCkPresets = [0, 10, 15, 20, 25, 30];
+  const titleStr = sec ? `${s.title} / ${sec.name} — Sửa cả đợt` : `${s.title} — Sửa cả đợt`;
+  const goBack = () => {
+    if (sec) openSectionDetail(seriesId, sec.id);
+    else openSeriesDetail(seriesId);
+  };
+
+  const html = `
+    <form id="beBatchForm" class="form-grid" style="gap:10px;">
+      <div class="field">
+        <label>Phạm vi áp dụng</label>
+        <div class="scope-switch-3" id="beScopeSeg" style="margin-bottom:0;">
+          <button type="button" class="${scope === "all" ? "active" : ""}" data-bes="all">Tất cả (${entries.length})</button>
+          <button type="button" class="${scope === "range" ? "active" : ""}" data-bes="range">Khoảng tập</button>
+          <button type="button" class="${scope === "pick" ? "active" : ""}" data-bes="pick">Tự chọn</button>
+        </div>
+      </div>
+
+      <div id="beRangeBox" class="form-row-2" style="display:none;">
+        <div class="field">
+          <label>Từ tập</label>
+          <input type="number" step="0.5" id="beFromIn" value="${esc(minNum)}" />
+        </div>
+        <div class="field">
+          <label>Đến tập</label>
+          <input type="number" step="0.5" id="beToIn" value="${esc(maxNum)}" />
+        </div>
+      </div>
+
+      <div id="bePickBox" style="display:${scope === "pick" ? "block" : "none"};">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+          <span class="small-muted" id="bePickCountLbl">Đã chọn ${pickedIds.size}/${entries.length} tập</span>
+          <div style="display:flex; gap:5px;">
+            <button type="button" class="btn btn-sm" id="bePickAllBtn" style="height:25px; font-size:11px;">Chọn hết</button>
+            <button type="button" class="btn btn-sm" id="bePickNoneBtn" style="height:25px; font-size:11px;">Bỏ chọn</button>
+          </div>
+        </div>
+        <div class="date-pick-grid" id="bePickGrid">
+          ${entries
+            .map(({ sec: sc, vol: v }) => {
+              const lbl = v.title ? v.title.slice(0, 10) : `T.${v.number}`;
+              const subTitle = sec ? lbl : `${sc.name.slice(0, 8)} · ${lbl}`;
+              const selCls = pickedIds.has(v.id) ? "selected" : "";
+              return `<button type="button" class="date-vol-pill ${selCls} mono" data-be-vid="${esc(v.id)}" title="${esc(subTitle)} · ${fmtMoney(v.paidPrice)}">${esc(lbl)}</button>`;
+            })
+            .join("")}
+        </div>
+      </div>
+
+      <div class="divider"></div>
+      <div class="small-muted">
+        Chỉ điền hoặc chọn mục bạn muốn đổi — các mục để trống / Giữ nguyên sẽ không bị ghi đè.
+      </div>
+
+      <!-- A. GIÁ BÌA & THỰC CHI -->
+      <div class="field">
+        <label>Giá bìa &amp; Thực chi</label>
+        <select id="bePriceModeSel">
+          <option value="keep" selected>Giữ nguyên giá hiện tại</option>
+          <option value="unit">Đặt giá cho TỪNG tập</option>
+          <option value="discount">Giữ nguyên giá bìa, tính lại theo % CK</option>
+          <option value="total">Chia đều TỔNG tiền cả đợt / Boxset</option>
+        </select>
+      </div>
+
+      <div id="bePriceUnitWrap" class="form-row-2" style="display:none;">
+        <div class="field">
+          <label>Giá bìa / tập (VNĐ)</label>
+          <input type="number" min="0" id="beUnitCoverIn" value="${esc(firstCp)}" />
+        </div>
+        <div class="field">
+          <label>Thực chi / tập (VNĐ)</label>
+          <input type="number" min="0" id="beUnitPaidIn" value="${esc(firstPp)}" />
+        </div>
+      </div>
+
+      <div id="bePriceDiscWrap" class="field" style="display:none;">
+        <label>% chiết khấu áp trên giá bìa hiện có</label>
+        <input type="number" min="0" max="100" step="0.5" id="beDiscIn" value="${esc(initDisc)}" />
+      </div>
+
+      <div id="bePriceTotalWrap" class="form-row-2" style="display:none;">
+        <div class="field">
+          <label>Tổng giá bìa (VNĐ)</label>
+          <input type="number" min="0" id="beTotalCoverIn" value="${esc(curTotalCover)}" />
+        </div>
+        <div class="field">
+          <label>Tổng thực chi (VNĐ)</label>
+          <input type="number" min="0" id="beTotalPaidIn" value="${esc(curTotalPaid)}" />
+        </div>
+      </div>
+
+      <div id="beCkWrap" style="display:none;">
+        <div class="small-muted" style="margin-bottom:3px;">Chọn nhanh % chiết khấu:</div>
+        <div class="ck-row" id="beCkRow">
+          ${beCkPresets.map((pct) => `<button type="button" class="ck-btn mono" data-beck="${pct}">-${pct}%</button>`).join("")}
+        </div>
+      </div>
+
+      <!-- B. NGÀY MUA & ĐỢT KỶ NIỆM -->
+      <div class="form-row-2">
+        <div class="field">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+            <label style="margin:0;">Ngày mua</label>
+            <div style="display:flex; gap:4px;">
+              <button type="button" class="preset-chip" id="beDateTodayBtn" style="padding:1px 6px; font-size:10.5px;">Hôm nay</button>
+              <button type="button" class="preset-chip" id="beDateClearBtn" style="padding:1px 6px; font-size:10.5px;">Bỏ chọn</button>
+            </div>
+          </div>
+          <input type="date" id="beDateIn" value="" />
+        </div>
+        <div class="field">
+          <label>Tính vào chi tiêu / Mua từ trước</label>
+          <select id="beLegacySel">
+            <option value="keep" selected>Giữ nguyên</option>
+            <option value="false">Tính vào chi tiêu tháng (bỏ "Mua từ trước")</option>
+            <option value="true">Đánh dấu "Mua từ trước" (không cộng chi tiêu)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Tên đợt mua / Kỷ niệm</label>
+        <input type="text" id="beMemTagIn" placeholder="Để trống = giữ nguyên (VD: Săn Fes, Boxset sinh nhật...)" />
+        <label class="check-inline" style="margin-top:4px;">
+          <input type="checkbox" id="beClearMemChk" />
+          <span>Xoá nhãn kỷ niệm cũ</span>
+        </label>
+      </div>
+
+      <!-- C. TRẠNG THÁI ĐỌC & GHI CHÚ -->
+      <div class="form-row-2">
+        <div class="field">
+          <label>Trạng thái đọc</label>
+          <select id="beReadSel">
+            <option value="keep" selected>Giữ nguyên</option>
+            <option value="read">Đánh dấu Đã đọc</option>
+            <option value="unread">Đánh dấu Chưa đọc</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Ghi chú</label>
+          <input type="text" id="beNoteIn" placeholder="Để trống = giữ nguyên ghi chú cũ" />
+          <label class="check-inline" style="margin-top:4px;">
+            <input type="checkbox" id="beClearNoteChk" />
+            <span>Xoá ghi chú cũ</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="boxset-hint mono" id="beSummaryBox"></div>
+
+      <div class="modal-actions" style="justify-content:space-between; flex-wrap:wrap;">
+        <button type="button" class="btn btn-sm" id="beBackBtn">Quay lại</button>
+        <button type="submit" class="btn btn-sm btn-primary">Lưu thay đổi cả đợt</button>
+      </div>
+    </form>`;
+
+  openModal(titleStr, html, (body) => {
+    const form = body.querySelector("#beBatchForm");
+    const scopeSeg = body.querySelector("#beScopeSeg");
+    const rangeBox = body.querySelector("#beRangeBox");
+    const pickBox = body.querySelector("#bePickBox");
+    const fromIn = body.querySelector("#beFromIn");
+    const toIn = body.querySelector("#beToIn");
+    const pickGrid = body.querySelector("#bePickGrid");
+    const pickCountLbl = body.querySelector("#bePickCountLbl");
+
+    const priceModeSel = body.querySelector("#bePriceModeSel");
+    const priceUnitWrap = body.querySelector("#bePriceUnitWrap");
+    const priceDiscWrap = body.querySelector("#bePriceDiscWrap");
+    const priceTotalWrap = body.querySelector("#bePriceTotalWrap");
+    const ckWrap = body.querySelector("#beCkWrap");
+    const ckRow = body.querySelector("#beCkRow");
+    const unitCoverIn = body.querySelector("#beUnitCoverIn");
+    const unitPaidIn = body.querySelector("#beUnitPaidIn");
+    const discIn = body.querySelector("#beDiscIn");
+    const totalCoverIn = body.querySelector("#beTotalCoverIn");
+    const totalPaidIn = body.querySelector("#beTotalPaidIn");
+
+    const dateIn = body.querySelector("#beDateIn");
+    const legacySel = body.querySelector("#beLegacySel");
+    const memTagIn = body.querySelector("#beMemTagIn");
+    const clearMemChk = body.querySelector("#beClearMemChk");
+    const readSel = body.querySelector("#beReadSel");
+    const noteIn = body.querySelector("#beNoteIn");
+    const clearNoteChk = body.querySelector("#beClearNoteChk");
+    const summaryBox = body.querySelector("#beSummaryBox");
+
+    const getTargets = () => {
+      if (scope === "all") return entries.map((e) => e.vol);
+      if (scope === "range") {
+        const rawF = String(fromIn.value ?? "").trim();
+        const rawT = String(toIn.value ?? "").trim();
+        if (rawF === "" && rawT === "") return [];
+        const f = rawF === "" ? Number(rawT) : Number(rawF);
+        const t = rawT === "" ? f : Number(rawT);
+        if (!Number.isFinite(f) || !Number.isFinite(t)) return [];
+        const lo = Math.min(f, t);
+        const hi = Math.max(f, t);
+        return entries
+          .filter((e) => {
+            const n = Number(e.vol.number);
+            return Number.isFinite(n) && n >= lo && n <= hi;
+          })
+          .map((e) => e.vol);
+      }
+      return entries.filter((e) => pickedIds.has(e.vol.id)).map((e) => e.vol);
+    };
+
+    const collectChanges = (tgts) => {
+      const pm = priceModeSel.value;
+      const newDate = String(dateIn.value || "").trim();
+      const legacyMode = legacySel.value;
+      const clearMem = Boolean(clearMemChk.checked);
+      const trimmedTag = clearMem ? "" : (memTagIn.value || "").trim();
+      const readMode = readSel.value;
+      const clearNote = Boolean(clearNoteChk.checked);
+      const trimmedNote = clearNote ? "" : (noteIn.value || "").trim();
+
+      const parts = [];
+      if (pm === "unit") {
+        const cp = Math.max(0, Math.round(Number(unitCoverIn.value) || 0));
+        const pp = Math.max(0, Math.round(Number(unitPaidIn.value) || 0));
+        parts.push(`Giá ${fmtMoney(cp)}/tập · Thực chi ${fmtMoney(pp)}/tập (tổng ${fmtMoney(pp * tgts.length)})`);
+      } else if (pm === "discount") {
+        const d = Math.min(100, Math.max(0, Number(discIn.value) || 0));
+        let sumPaid = 0;
+        tgts.forEach((v) => { sumPaid += Math.round((Number(v.coverPrice) || 0) * (1 - d / 100)); });
+        parts.push(`CK -${d}% (Thực chi tổng ${fmtMoney(sumPaid)})`);
+      } else if (pm === "total") {
+        const tc = Math.max(0, Math.round(Number(totalCoverIn.value) || 0));
+        const tp = Math.max(0, Math.round(Number(totalPaidIn.value) || 0));
+        parts.push(`Giá bìa tổng ${fmtMoney(tc)} · Thực chi tổng ${fmtMoney(tp)}`);
+      }
+      if (newDate) parts.push(`Ngày mua: ${fmtDateVNShort(newDate)}`);
+      if (legacyMode === "false") parts.push("Tính vào chi tiêu tháng");
+      else if (legacyMode === "true") parts.push('Đánh dấu "Mua từ trước"');
+      if (clearMem) parts.push("Xoá nhãn kỷ niệm");
+      else if (trimmedTag) parts.push(`Đợt: "${trimmedTag}"`);
+      if (readMode === "read") parts.push("Đã đọc");
+      else if (readMode === "unread") parts.push("Chưa đọc");
+      if (clearNote) parts.push("Xoá ghi chú");
+      else if (trimmedNote) parts.push("Ghi chú mới");
+
+      return { pm, newDate, legacyMode, clearMem, trimmedTag, readMode, clearNote, trimmedNote, parts };
+    };
+
+    const refreshPreview = () => {
+      const pm = priceModeSel.value;
+      rangeBox.style.display = scope === "range" ? "grid" : "none";
+      pickBox.style.display = scope === "pick" ? "block" : "none";
+      priceUnitWrap.style.display = pm === "unit" ? "grid" : "none";
+      priceDiscWrap.style.display = pm === "discount" ? "block" : "none";
+      priceTotalWrap.style.display = pm === "total" ? "grid" : "none";
+      ckWrap.style.display = pm === "keep" ? "none" : "block";
+      if (pickCountLbl) pickCountLbl.textContent = `Đã chọn ${pickedIds.size}/${entries.length} tập`;
+
+      ckRow.querySelectorAll(".ck-btn").forEach((b) => {
+        const p = Number(b.dataset.beck);
+        if (pm === "unit") {
+          const cp = Math.max(0, Math.round(Number(unitCoverIn.value) || 0));
+          const pp = Math.max(0, Math.round(Number(unitPaidIn.value) || 0));
+          b.classList.toggle("active", cp > 0 && pp === Math.round(cp * (1 - p / 100)));
+        } else if (pm === "discount") {
+          b.classList.toggle("active", Number(discIn.value) === p);
+        } else if (pm === "total") {
+          const tc = Math.max(0, Math.round(Number(totalCoverIn.value) || 0));
+          const tp = Math.max(0, Math.round(Number(totalPaidIn.value) || 0));
+          b.classList.toggle("active", tc > 0 && tp === Math.round(tc * (1 - p / 100)));
+        } else {
+          b.classList.remove("active");
+        }
+      });
+
+      const tgts = getTargets();
+      if (!tgts.length) {
+        summaryBox.textContent = "Chưa có tập nào khớp phạm vi đang chọn.";
+        return;
+      }
+      const { parts } = collectChanges(tgts);
+      summaryBox.textContent = parts.length
+        ? `Áp dụng cho ${tgts.length} tập · ${parts.join(" · ")}`
+        : "Chưa chọn thay đổi nào — hãy điền ngày mua, giá, hoặc mục cần sửa ở trên.";
+    };
+
+    scopeSeg.addEventListener("click", (e) => {
+      const btn = e.target && e.target.closest ? e.target.closest("button[data-bes]") : null;
+      if (!btn || btn.dataset.bes === scope) return;
+      scope = btn.dataset.bes;
+      scopeSeg.querySelectorAll("button").forEach((b) => b.classList.toggle("active", b === btn));
+      SFX.filter();
+      refreshPreview();
+    });
+
+    if (pickGrid) {
+      pickGrid.addEventListener("click", (e) => {
+        const pill = e.target && e.target.closest ? e.target.closest("[data-be-vid]") : null;
+        if (!pill) return;
+        const vid = pill.dataset.beVid;
+        if (pickedIds.has(vid)) {
+          pickedIds.delete(vid);
+          pill.classList.remove("selected");
+        } else {
+          pickedIds.add(vid);
+          pill.classList.add("selected");
+        }
+        SFX.filter();
+        refreshPreview();
+      });
+    }
+
+    body.querySelector("#bePickAllBtn")?.addEventListener("click", () => {
+      entries.forEach((e) => pickedIds.add(e.vol.id));
+      pickGrid.querySelectorAll("[data-be-vid]").forEach((p) => p.classList.add("selected"));
+      SFX.filter();
+      refreshPreview();
+    });
+
+    body.querySelector("#bePickNoneBtn")?.addEventListener("click", () => {
+      pickedIds.clear();
+      pickGrid.querySelectorAll("[data-be-vid]").forEach((p) => p.classList.remove("selected"));
+      SFX.filter();
+      refreshPreview();
+    });
+
+    ckRow.querySelectorAll(".ck-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const pct = Number(btn.dataset.beck);
+        const pm = priceModeSel.value;
+        if (pm === "unit") {
+          const cp = Math.max(0, Math.round(Number(unitCoverIn.value) || 0));
+          unitPaidIn.value = Math.round(cp * (1 - pct / 100));
+        } else if (pm === "discount") {
+          discIn.value = pct;
+        } else if (pm === "total") {
+          const tc = Math.max(0, Math.round(Number(totalCoverIn.value) || 0));
+          totalPaidIn.value = Math.round(tc * (1 - pct / 100));
+        }
+        SFX.filter();
+        refreshPreview();
+      });
+    });
+
+    body.querySelector("#beDateTodayBtn")?.addEventListener("click", () => {
+      dateIn.value = todayISO();
+      SFX.filter();
+      refreshPreview();
+    });
+    body.querySelector("#beDateClearBtn")?.addEventListener("click", () => {
+      dateIn.value = "";
+      SFX.filter();
+      refreshPreview();
+    });
+
+    clearMemChk.addEventListener("change", () => {
+      memTagIn.disabled = clearMemChk.checked;
+      refreshPreview();
+    });
+    memTagIn.addEventListener("input", () => {
+      if (memTagIn.value.trim() && clearMemChk.checked) clearMemChk.checked = false;
+      refreshPreview();
+    });
+
+    clearNoteChk.addEventListener("change", () => {
+      noteIn.disabled = clearNoteChk.checked;
+      refreshPreview();
+    });
+    noteIn.addEventListener("input", () => {
+      if (noteIn.value.trim() && clearNoteChk.checked) clearNoteChk.checked = false;
+      refreshPreview();
+    });
+
+    [
+      fromIn, toIn, priceModeSel, unitCoverIn, unitPaidIn, discIn,
+      totalCoverIn, totalPaidIn, dateIn, legacySel, readSel
+    ].forEach((el) => {
+      el.addEventListener("input", refreshPreview);
+      el.addEventListener("change", refreshPreview);
+    });
+
+    body.querySelector("#beBackBtn").addEventListener("click", goBack);
+
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const targets = getTargets();
+      if (!targets.length) {
+        SFX.error();
+        showToast("Hãy chọn ít nhất 1 tập.");
+        return;
+      }
+      const { pm, newDate, legacyMode, clearMem, trimmedTag, readMode, clearNote, trimmedNote, parts } = collectChanges(targets);
+      if (!parts.length) {
+        SFX.error();
+        showToast("Bạn chưa chọn thay đổi nào để lưu.");
+        return;
+      }
+
+      pushUndo(`sửa cả đợt ${targets.length} tập (${s.title})`);
+
+      if (pm === "unit") {
+        const cp = Math.max(0, Math.round(Number(unitCoverIn.value) || 0));
+        const pp = Math.max(0, Math.round(Number(unitPaidIn.value) || 0));
+        targets.forEach((v) => {
+          v.coverPrice = cp;
+          v.paidPrice = pp;
+        });
+      } else if (pm === "discount") {
+        const d = Math.min(100, Math.max(0, Number(discIn.value) || 0));
+        targets.forEach((v) => {
+          v.paidPrice = Math.round((Number(v.coverPrice) || 0) * (1 - d / 100));
+        });
+      } else if (pm === "total") {
+        const coverParts = splitTotalExact(totalCoverIn.value, targets.length);
+        const paidParts = splitTotalExact(totalPaidIn.value, targets.length);
+        targets.forEach((v, i) => {
+          v.coverPrice = coverParts[i];
+          v.paidPrice = paidParts[i];
+        });
+      }
+
+      const dNow = todayISO();
+      targets.forEach((v) => {
+        if (newDate) {
+          v.date = newDate;
+          v.dateCustom = true;
+        }
+        if (legacyMode === "true") {
+          v.isLegacy = true;
+          v.dateCustom = false;
+        } else if (legacyMode === "false") {
+          v.isLegacy = false;
+        }
+        if (clearMem) v.memoryTag = "";
+        else if (trimmedTag) v.memoryTag = trimmedTag;
+
+        if (readMode === "read") {
+          v.isRead = true;
+          v.readDate = v.readDate || dNow;
+        } else if (readMode === "unread") {
+          v.isRead = false;
+          v.readDate = "";
+        }
+
+        if (clearNote) v.note = "";
+        else if (trimmedNote) v.note = trimmedNote;
+      });
+
+      saveState();
+      refreshBooksLight(seriesId);
+      if (typeof renderSpending === "function") renderSpending();
+      if (typeof renderNews === "function") renderNews();
+      SFX.success();
+      showToast(`Đã cập nhật cả đợt ${targets.length} tập!`, { undoable: true });
+      goBack();
+    });
+
+    refreshPreview();
+  });
+}
 // Thêm / sửa 1 tập trong Mục (Tính giá theo CK 0–30% + Ảnh riêng + Lưu & Tập tiếp)
 async function openVolumeForm(seriesId, sectionId, volId = null, prefillVolNum = null) {
   const modalTok = claimModalOpenToken();

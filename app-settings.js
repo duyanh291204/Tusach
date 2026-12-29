@@ -1539,7 +1539,14 @@ async function optimizeAllImagesInState(targetState, onProgress = null, cancelCt
       g.cover = remapRef(g.cover);
       (g.gifts || []).forEach((it) => { it.image = remapRef(it.image); });
     });
-    (targetState.pinned || []).forEach((p) => { p.image = remapRef(p.image); });
+    (targetState.pinned || []).forEach((p) => {
+      p.image = remapRef(p.image);
+      if (p.volImages && typeof p.volImages === "object") {
+        for (const k of Object.keys(p.volImages)) {
+          p.volImages[k] = remapRef(p.volImages[k]);
+        }
+      }
+    });
     compactImagesInState(targetState);
   }
   return { total: keys.length, optimizedCount, thumbsCreated, cancelled: Boolean(cancelCtrl && cancelCtrl.cancelled) };
@@ -1895,7 +1902,16 @@ document.getElementById("importFileInput")?.addEventListener("change", async (e)
         g.cover = cleanDeadRef(g.cover);
         (g.gifts || []).forEach((it) => { it.image = cleanDeadRef(it.image); });
       });
-      (migrated.pinned || []).forEach((p) => { p.image = cleanDeadRef(p.image); });
+      (migrated.pinned || []).forEach((p) => {
+        p.image = cleanDeadRef(p.image);
+        if (p.volImages && typeof p.volImages === "object") {
+          for (const k of Object.keys(p.volImages)) {
+            const cleaned = cleanDeadRef(p.volImages[k]);
+            if (cleaned) p.volImages[k] = cleaned;
+            else delete p.volImages[k];
+          }
+        }
+      });
     }
 
     if (sizeMB > 18) {

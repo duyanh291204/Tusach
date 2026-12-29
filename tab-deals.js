@@ -87,6 +87,35 @@ function getPinTargetVols(item) {
   return parseTargetVolList(item.targetVol || "");
 }
 
+function getPinVolImageMap(item) {
+  const raw = item?.volImages;
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return {};
+  const out = {};
+  for (const k of Object.keys(raw)) {
+    const val = raw[k];
+    if (typeof val === "string" && val.trim()) {
+      out[String(k)] = val.trim();
+    }
+  }
+  return out;
+}
+
+function getPinVolImageRef(item, volNum) {
+  const key = String(volNum);
+  const vImg = item?.volImages && typeof item.volImages === "object" ? item.volImages[key] : "";
+  if (typeof vImg === "string" && vImg.trim()) return vImg.trim();
+  return typeof item?.image === "string" ? item.image : "";
+}
+
+function collectPinAllImgRefs(item) {
+  if (!item || typeof item !== "object") return [];
+  const raw = [
+    item.image,
+    ...(item.volImages && typeof item.volImages === "object" ? Object.values(item.volImages) : []),
+  ];
+  return [...new Set(raw.filter((ref) => typeof ref === "string" && ref.trim()).map((ref) => ref.trim()))];
+}
+
 function extractSafeDealUrl(raw) {
   const s = String(raw || "").trim();
   if (!s) return "";
@@ -454,7 +483,7 @@ function commitWishSimBatch() {
       ? linkedSeries.title
       : String(item.linkedSeriesTitle || item.title || "Chưa đặt tên").trim() || "Chưa đặt tên";
     const estPrice = Number(item.estPrice) || 0;
-    const carriedImg = item.image || "";
+    const carriedImg = item.image || Object.values(getPinVolImageMap(item))[0] || "";
 
     if (!isGiftOnly) {
       let targetSeries =
@@ -502,6 +531,7 @@ function commitWishSimBatch() {
 
       volsToAdd.forEach((num, idx) => {
         const isLast = idx === count - 1;
+        const perVolImg = (item.volImages && item.volImages[String(num)]) || carriedImg;
         sec.volumes.push({
           id: uid(),
           number: num,
@@ -510,7 +540,7 @@ function commitWishSimBatch() {
           date: todayStr,
           dateCustom: true,
           isLegacy: false,
-          image: carriedImg,
+          image: perVolImg,
           note: item.gift ? `Quà: ${item.gift}` : "",
         });
         addedVolCount++;
@@ -735,6 +765,13 @@ function renderWishSubItemHtml(it, groupTitle = "", opts = {}) {
   const tVolDisplay = tVols.length ? formatTargetVolList(tVols) : String(it.targetVol || "").trim();
   const safeLink = extractSafeDealUrl(it.url);
   const thumbSrc = resolveImg(it.image);
+  const volImgMap = getPinVolImageMap(it);
+  const volImgKeys = tVols.length
+    ? tVols.map((n) => String(n))
+    : Object.keys(volImgMap).sort((a, b) => Number(a) - Number(b));
+  const volImgEntries = volImgKeys
+    .map((k) => ({ num: k, ref: volImgMap[k] || "" }))
+    .filter((entry) => Boolean(entry.ref));
   const metaParts = [];
   if (it.linkedSectionName) metaParts.push(esc(it.linkedSectionName));
   if (tVolDisplay) metaParts.push(`Tập <strong class="mono">${esc(tVolDisplay)}</strong>`);
@@ -765,6 +802,22 @@ function renderWishSubItemHtml(it, groupTitle = "", opts = {}) {
           ${it.releaseDate && !cd ? `<div class="small-muted mono" style="margin-top:2px;">Ngày mở bán: ${esc(it.releaseDate)}</div>` : ""}
         </div>
       </div>
+      ${
+        volImgEntries.length >= 2
+          ? `<div class="wish-sub-vol-thumbs">
+               ${volImgEntries
+                 .map((entry) => {
+                   const vSrc = resolveImg(entry.ref);
+                   return `
+                     <button type="button" class="wish-sub-vol-chip" data-zoom-wish-vol="${esc(it.id + "::" + entry.num)}" title="Xem ảnh Tập ${esc(entry.num)}">
+                       ${vSrc ? `<img src="${esc(vSrc)}" alt="Tập ${esc(entry.num)}" loading="lazy" decoding="async" />` : `<span class="wish-sub-vol-ph mono">…</span>`}
+                       <span class="mono">T.${esc(entry.num)}</span>
+                     </button>`;
+                 })
+                 .join("")}
+             </div>`
+          : ""
+      }
       ${it.gift ? `<div class="news-gift"><strong>Quà / Ghi chú:</strong> ${esc(it.gift)}</div>` : ""}
       <div class="news-actions wish-sub-actions">
         <button type="button" class="btn btn-sm btn-primary" data-import-wish="${esc(it.id)}"${inModalAttr}>Đã mua → Vào tủ</button>
@@ -798,9 +851,10 @@ async function openWishlistGroupModal(groupKey) {
     return;
   }
 
-  const refsToLoad = [grp.coverRef, ...grp.items.map((x) => x.image)].filter(
-    (ref) => typeof ref === "string" && ref.startsWith("img:") && !resolveImg(ref)
-  );
+  const refsToLoad = [...new Set([
+    grp.coverRef,
+    ...grp.items.flatMap((x) => collectPinAllImgRefs(x)),
+  ])].filter((ref) => typeof ref === "string" && ref.startsWith("img:") && !resolveImg(ref));
   if (refsToLoad.length) {
     await ensureImgKeysLoaded(refsToLoad);
     if (!isModalOpenTokenCurrent(modalTok)) return;
@@ -866,6 +920,20 @@ async function openWishlistGroupModal(groupKey) {
               series: item.title,
             });
           }
+          return;
+        }
+
+        const zoomVolImg = (e.target && e.target.closest ? e.target.closest("[data-zoom-wish-vol]") : null);
+        if (zoomVolImg) {
+          const [itemId, volStr] = String(zoomVolImg.dataset.zoomWishVol || "").split("::");
+          const item = (state.pinned || []).find((x) => x.id === itemId);
+          if (!item) return;
+          const ref = getPinVolImageRef(item, volStr);
+          if (ref && ref.startsWith("img:") && !resolveImg(ref)) {
+            await ensureImgKeysLoaded([ref]);
+          }
+          const src = resolveImg(ref);
+          if (src) openImageLightbox(src, `${item.title} · Tập ${volStr}`);
           return;
         }
 
@@ -1050,7 +1118,7 @@ function ensureNewsContainerDelegation(container) {
     if (wishSimActive) {
       const subItemEl = (e.target && e.target.closest ? e.target.closest(".wish-sub-item[data-wish-item-id]") : null);
       const isActionControl = Boolean(
-        e.target && e.target.closest && e.target.closest("button, a, [data-zoom-wish]")
+        e.target && e.target.closest && e.target.closest("button, a, [data-zoom-wish], [data-zoom-wish-vol]")
       );
       if (subItemEl && !isActionControl) {
         toggleWishSimItemSelection(subItemEl.dataset.wishItemId);
@@ -1069,6 +1137,20 @@ function ensureNewsContainerDelegation(container) {
           series: item.title,
         });
       }
+      return;
+    }
+
+    const zoomVolImg = (e.target && e.target.closest ? e.target.closest("[data-zoom-wish-vol]") : null);
+    if (zoomVolImg) {
+      const [itemId, volStr] = String(zoomVolImg.dataset.zoomWishVol || "").split("::");
+      const item = (state.pinned || []).find((x) => x.id === itemId);
+      if (!item) return;
+      const ref = getPinVolImageRef(item, volStr);
+      if (ref && ref.startsWith("img:") && !resolveImg(ref)) {
+        await ensureImgKeysLoaded([ref]);
+      }
+      const src = resolveImg(ref);
+      if (src) openImageLightbox(src, `${item.title} · Tập ${volStr}`);
       return;
     }
 
@@ -1133,9 +1215,11 @@ function renderNews() {
 
   const missingWishImgs = [];
   allWishlist.forEach((p) => {
-    if (typeof p.image === "string" && p.image.startsWith("img:") && !resolveImg(p.image)) {
-      missingWishImgs.push(p.image);
-    }
+    collectPinAllImgRefs(p).forEach((ref) => {
+      if (ref.startsWith("img:") && !resolveImg(ref)) {
+        missingWishImgs.push(ref);
+      }
+    });
     const gInfo = resolveWishlistGroupInfo(p);
     if (gInfo.seriesCoverRef && gInfo.seriesCoverRef.startsWith("img:") && !resolveImg(gInfo.seriesCoverRef)) {
       missingWishImgs.push(gInfo.seriesCoverRef);
@@ -1499,8 +1583,9 @@ async function openManualPinForm(editId = null, prefill = null) {
   const existing = editId ? state.pinned.find((x) => x.id === editId) : null;
   const returnGroupKey = prefill && typeof prefill === "object" ? String(prefill.returnGroupKey || "") : "";
   const prefillGroupTitle = !existing && prefill && typeof prefill === "object" ? String(prefill.groupTitle || "").trim() : "";
-  if (existing?.image) {
-    await ensureImgKeysLoaded([existing.image]);
+  const initRefs = collectPinAllImgRefs(existing).filter((ref) => ref.startsWith("img:") && !resolveImg(ref));
+  if (initRefs.length) {
+    await ensureImgKeysLoaded(initRefs);
     if (!isModalOpenTokenCurrent(modalTok)) return;
   }
 
@@ -1520,6 +1605,10 @@ async function openManualPinForm(editId = null, prefill = null) {
   let currentPinImgRef = existing?.image || "";
   let currentPinImgPreview = resolveImg(currentPinImgRef);
   let selectedVols = getPinTargetVols(existing);
+  let volImgRefs = getPinVolImageMap(existing);
+  if (selectedVols.length >= 2 && Object.keys(volImgRefs).length === 0 && existing?.image) {
+    volImgRefs[String(selectedVols[0])] = existing.image;
+  }
 
   const html = `
     <form id="manualPinForm" class="form-grid" novalidate>
@@ -1621,8 +1710,8 @@ async function openManualPinForm(editId = null, prefill = null) {
       </div>
 
       <div class="field">
-        <label>Ảnh truyện / quà cần săn (tuỳ chọn)</label>
-        <div class="cover-preview-wrap">
+        <label id="pinImgFieldLabel">Ảnh truyện / quà cần săn (tuỳ chọn)</label>
+        <div id="pinSingleImgWrap" class="cover-preview-wrap">
           <div class="cover-preview" id="pinImgPreview" style="cursor:${currentPinImgPreview ? "zoom-in" : "default"};">
             ${currentPinImgPreview ? `<img src="${esc(currentPinImgPreview)}" alt="" />` : "Chưa có"}
           </div>
@@ -1638,6 +1727,7 @@ async function openManualPinForm(editId = null, prefill = null) {
             </div>
           </div>
         </div>
+        <div id="pinMultiVolImgWrap" style="display:none;"></div>
       </div>
 
       <div class="field">
@@ -1685,6 +1775,229 @@ async function openManualPinForm(editId = null, prefill = null) {
     let prevAutoTitle = matchedInit ? matchedInit.title : "";
     let isSubmitting = false;
 
+    const pinImgFieldLabel = body.querySelector("#pinImgFieldLabel");
+    const pinSingleImgWrap = body.querySelector("#pinSingleImgWrap");
+    const pinMultiVolImgWrap = body.querySelector("#pinMultiVolImgWrap");
+    const pinImgPrev = body.querySelector("#pinImgPreview");
+    const clearPinImgBtn = body.querySelector("#clearPinImgBtn");
+    const undoPinImgBtn = body.querySelector("#undoPinImgBtn");
+    let clearedPinImgBackup = null;
+    let wasMultiVolMode = Boolean(typeSel && typeSel.value !== "fes" && selectedVols.length >= 2);
+
+    const setPinPreview = (refVal, previewUrl) => {
+      currentPinImgRef = refVal || "";
+      currentPinImgPreview = previewUrl || "";
+      if (pinImgPrev) {
+        pinImgPrev.innerHTML = currentPinImgPreview ? `<img src="${esc(currentPinImgPreview)}" alt="" />` : "Chưa có";
+        pinImgPrev.style.cursor = currentPinImgPreview ? "zoom-in" : "default";
+      }
+      if (clearPinImgBtn) {
+        clearPinImgBtn.style.display = currentPinImgPreview ? "" : "none";
+      }
+    };
+
+    const handleVolSlotFile = async (volNum, file) => {
+      if (!file) return;
+      const isGiftNow = typeSel.value === "gift" || typeSel.value === "fes";
+      const cropped = await openImageCropper(file, {
+        ratio: isGiftNow ? 1 : 2 / 3,
+        maxW: 760,
+        maxH: 1140,
+        quality: 0.85,
+        title: `Cắt ảnh Tập ${volNum}`,
+      });
+      if (cropped) {
+        volImgRefs[String(volNum)] = cropped;
+        renderPinImageSlots();
+      }
+    };
+
+    const renderPinImageSlots = () => {
+      const isMulti = Boolean(typeSel && typeSel.value !== "fes" && selectedVols.length >= 2);
+      if (isMulti) {
+        if (pinImgFieldLabel) {
+          pinImgFieldLabel.textContent = `Ảnh theo từng tập (${selectedVols.length} chỗ thêm ảnh — tuỳ chọn)`;
+        }
+        if (!wasMultiVolMode && Object.keys(volImgRefs).length === 0 && currentPinImgRef) {
+          volImgRefs[String(selectedVols[0])] = currentPinImgRef;
+        }
+        if (pinSingleImgWrap) pinSingleImgWrap.style.display = "none";
+        if (pinMultiVolImgWrap) {
+          pinMultiVolImgWrap.style.display = "";
+          const attachedCount = selectedVols.filter((n) => Boolean(volImgRefs[String(n)])).length;
+          pinMultiVolImgWrap.innerHTML = `
+            <div class="pin-vol-img-head">
+              <span class="small-muted mono">Đã gắn ${attachedCount}/${selectedVols.length} tập</span>
+              <div class="pin-vol-img-head-actions">
+                <button type="button" class="btn btn-sm" id="pinMultiPickBtn">+ Chọn nhiều ảnh</button>
+                <input type="file" id="pinMultiImgInput" accept="image/*" multiple style="display:none;" />
+                ${attachedCount > 0 ? `<button type="button" class="btn btn-sm btn-danger" id="pinMultiClearBtn">Xoá hết ảnh</button>` : ""}
+              </div>
+            </div>
+            <div class="pin-vol-img-grid">
+              ${selectedVols
+                .map((n) => {
+                  const key = String(n);
+                  const ref = volImgRefs[key] || "";
+                  const src = ref ? resolveImg(ref) : "";
+                  return `
+                    <div class="pin-vol-img-slot" data-pin-vol-slot="${esc(key)}">
+                      <span class="pin-vol-img-label mono">Tập ${esc(key)}</span>
+                      <div class="pin-vol-img-thumb">
+                        ${
+                          src
+                            ? `<img src="${esc(src)}" alt="Tập ${esc(key)}" data-pin-vol-zoom="${esc(key)}" />
+                               <button type="button" class="pin-vol-img-rm" data-pin-vol-rm="${esc(key)}" title="Xoá ảnh Tập ${esc(key)}" aria-label="Xoá ảnh Tập ${esc(key)}">×</button>
+                               <button type="button" class="pin-vol-img-edit" data-pin-vol-pick="${esc(key)}">Đổi</button>`
+                            : `<button type="button" class="pin-vol-img-add" data-pin-vol-pick="${esc(key)}"><span>+</span><span>Thêm ảnh</span></button>`
+                        }
+                      </div>
+                      <input type="file" accept="image/*" class="pin-vol-slot-file" data-pin-vol-file="${esc(key)}" style="display:none;" />
+                    </div>`;
+                })
+                .join("")}
+            </div>`;
+
+          const multiPickBtn = pinMultiVolImgWrap.querySelector("#pinMultiPickBtn");
+          const multiImgInput = pinMultiVolImgWrap.querySelector("#pinMultiImgInput");
+          const multiClearBtn = pinMultiVolImgWrap.querySelector("#pinMultiClearBtn");
+
+          if (multiPickBtn && multiImgInput) {
+            multiPickBtn.addEventListener("click", () => multiImgInput.click());
+            multiImgInput.addEventListener("change", async (e) => {
+              const files = [...(e.target.files || [])].filter((f) => f && (!f.type || f.type.startsWith("image/")));
+              e.target.value = "";
+              if (!files.length) return;
+              const emptyTargets = selectedVols.filter((n) => !volImgRefs[String(n)]);
+              const targets = emptyTargets.length ? emptyTargets : [...selectedVols];
+              const count = Math.min(files.length, targets.length);
+              if (!count) return;
+              let okCount = 0;
+              for (let i = 0; i < count; i++) {
+                try {
+                  const dataUrl = await compressImageFile(files[i], 760, 1140, 0.85);
+                  if (dataUrl) {
+                    volImgRefs[String(targets[i])] = dataUrl;
+                    okCount++;
+                  }
+                } catch {}
+              }
+              if (okCount > 0) {
+                SFX.success();
+                renderPinImageSlots();
+                showToast(`Đã gắn ${okCount} ảnh vào ${okCount === 1 ? `Tập ${targets[0]}` : `${okCount} tập`}.`);
+              }
+            });
+          }
+
+          if (multiClearBtn) {
+            multiClearBtn.addEventListener("click", () => {
+              selectedVols.forEach((n) => {
+                delete volImgRefs[String(n)];
+              });
+              setPinPreview("", "");
+              SFX.del();
+              renderPinImageSlots();
+            });
+          }
+
+          pinMultiVolImgWrap.querySelectorAll(".pin-vol-img-slot").forEach((slotEl) => {
+            const volKey = slotEl.dataset.pinVolSlot || "";
+            const fileIn = slotEl.querySelector(".pin-vol-slot-file");
+            if (fileIn) {
+              fileIn.addEventListener("change", async (e) => {
+                const file = e.target.files?.[0];
+                e.target.value = "";
+                if (!file) return;
+                await handleVolSlotFile(volKey, file);
+              });
+            }
+
+            const hasFiles = (e) => {
+              const types = e.dataTransfer?.types;
+              return Boolean(types && [...types].includes("Files"));
+            };
+            slotEl.addEventListener("dragenter", (e) => {
+              if (!hasFiles(e)) return;
+              e.preventDefault();
+              e.stopPropagation();
+              slotEl.classList.add("is-dragover");
+            });
+            slotEl.addEventListener("dragover", (e) => {
+              if (!hasFiles(e)) return;
+              e.preventDefault();
+              e.stopPropagation();
+              if (e.dataTransfer) e.dataTransfer.dropEffect = "copy";
+              slotEl.classList.add("is-dragover");
+            });
+            slotEl.addEventListener("dragleave", (e) => {
+              if (!slotEl.contains(e.relatedTarget)) {
+                slotEl.classList.remove("is-dragover");
+              }
+            });
+            slotEl.addEventListener("drop", async (e) => {
+              if (!hasFiles(e)) return;
+              e.preventDefault();
+              e.stopPropagation();
+              slotEl.classList.remove("is-dragover");
+              body.classList.remove("is-img-dragover");
+              const file = [...(e.dataTransfer?.files || [])].find((f) => f && (!f.type || f.type.startsWith("image/")));
+              if (!file) {
+                showToast("Hãy thả file ảnh (JPG, PNG, WebP...).");
+                return;
+              }
+              await handleVolSlotFile(volKey, file);
+            });
+          });
+        }
+        wasMultiVolMode = true;
+      } else {
+        if (pinImgFieldLabel) {
+          pinImgFieldLabel.textContent = "Ảnh truyện / quà cần săn (tuỳ chọn)";
+        }
+        if (selectedVols.length === 1) {
+          const singleRef = volImgRefs[String(selectedVols[0])] || "";
+          if ((!currentPinImgRef || wasMultiVolMode) && singleRef) {
+            setPinPreview(singleRef, resolveImg(singleRef));
+          }
+        }
+        if (pinSingleImgWrap) pinSingleImgWrap.style.display = "";
+        if (pinMultiVolImgWrap) pinMultiVolImgWrap.style.display = "none";
+        wasMultiVolMode = false;
+      }
+    };
+
+    if (pinMultiVolImgWrap) {
+      pinMultiVolImgWrap.addEventListener("click", (e) => {
+        const pickBtn = e.target && e.target.closest ? e.target.closest("[data-pin-vol-pick]") : null;
+        if (pickBtn) {
+          const k = pickBtn.dataset.pinVolPick;
+          const fileIn = pinMultiVolImgWrap.querySelector(`.pin-vol-slot-file[data-pin-vol-file="${CSS.escape(k)}"]`);
+          if (fileIn) fileIn.click();
+          return;
+        }
+        const rmBtn = e.target && e.target.closest ? e.target.closest("[data-pin-vol-rm]") : null;
+        if (rmBtn) {
+          const k = rmBtn.dataset.pinVolRm;
+          const removedRef = volImgRefs[String(k)];
+          delete volImgRefs[String(k)];
+          if (removedRef && removedRef === currentPinImgRef) {
+            const nextFallback = selectedVols.map((n) => volImgRefs[String(n)]).find(Boolean) || "";
+            setPinPreview(nextFallback, nextFallback ? resolveImg(nextFallback) : "");
+          }
+          SFX.del();
+          renderPinImageSlots();
+          return;
+        }
+        const zoomEl = e.target && e.target.closest ? e.target.closest("[data-pin-vol-zoom]") : null;
+        if (zoomEl) {
+          const k = zoomEl.dataset.pinVolZoom;
+          const src = resolveImg(volImgRefs[String(k)] || "");
+          if (src) openFormImgOverlay(src);
+        }
+      });
+    }
+
     const getCurrentSeriesObj = () => {
       const sid = serSel ? serSel.value : "__new__";
       return sid && sid !== "__new__" ? (state.series || []).find((x) => x.id === sid) || null : null;
@@ -1721,12 +2034,16 @@ async function openManualPinForm(editId = null, prefill = null) {
         }
       }
 
-      if (!volSuggestWrap) return;
+      if (!volSuggestWrap) {
+        renderPinImageSlots();
+        return;
+      }
 
       const missingVols = secObj && !isSpecialSection(secObj) ? findMissingVolumes(secObj.volumes || []) : [];
       if (!missingVols.length) {
         volSuggestWrap.innerHTML = "";
         volSuggestWrap.style.display = "none";
+        renderPinImageSlots();
         return;
       }
 
@@ -1748,6 +2065,7 @@ async function openManualPinForm(editId = null, prefill = null) {
               .join("")}
           </div>
         </div>`;
+      renderPinImageSlots();
     };
 
     const addFromVolInput = (silentIfEmpty = false) => {
@@ -1935,19 +2253,6 @@ async function openManualPinForm(editId = null, prefill = null) {
     typeSel.addEventListener("change", () => syncSeriesMeta(false));
     syncSeriesMeta(false);
 
-    const pinImgPrev = body.querySelector("#pinImgPreview");
-    const clearPinImgBtn = body.querySelector("#clearPinImgBtn");
-    const undoPinImgBtn = body.querySelector("#undoPinImgBtn");
-    let clearedPinImgBackup = null;
-
-    const setPinPreview = (refVal, previewUrl) => {
-      currentPinImgRef = refVal || "";
-      currentPinImgPreview = previewUrl || "";
-      pinImgPrev.innerHTML = currentPinImgPreview ? `<img src="${esc(currentPinImgPreview)}" alt="" />` : "Chưa có";
-      pinImgPrev.style.cursor = currentPinImgPreview ? "zoom-in" : "default";
-      clearPinImgBtn.style.display = currentPinImgPreview ? "" : "none";
-    };
-
     pinImgPrev.addEventListener("click", () => {
       if (currentPinImgPreview) openFormImgOverlay(currentPinImgPreview);
     });
@@ -1955,6 +2260,9 @@ async function openManualPinForm(editId = null, prefill = null) {
     clearPinImgBtn.addEventListener("click", () => {
       if (currentPinImgRef || currentPinImgPreview) {
         clearedPinImgBackup = { ref: currentPinImgRef, preview: currentPinImgPreview };
+      }
+      if (selectedVols.length === 1) {
+        delete volImgRefs[String(selectedVols[0])];
       }
       setPinPreview("", "");
       SFX.del();
@@ -1964,6 +2272,9 @@ async function openManualPinForm(editId = null, prefill = null) {
 
     undoPinImgBtn.addEventListener("click", () => {
       if (!clearedPinImgBackup) return;
+      if (selectedVols.length === 1 && clearedPinImgBackup.ref) {
+        volImgRefs[String(selectedVols[0])] = clearedPinImgBackup.ref;
+      }
       setPinPreview(clearedPinImgBackup.ref, clearedPinImgBackup.preview);
       clearedPinImgBackup = null;
       undoPinImgBtn.style.display = "none";
@@ -1984,6 +2295,9 @@ async function openManualPinForm(editId = null, prefill = null) {
         title: isGiftNow ? "Cắt ảnh quà cần săn" : "Cắt ảnh truyện cần săn",
       });
       if (cropped) {
+        if (selectedVols.length === 1) {
+          volImgRefs[String(selectedVols[0])] = cropped;
+        }
         setPinPreview(cropped, cropped);
         undoPinImgBtn.style.display = "none";
       }
@@ -2027,6 +2341,22 @@ async function openManualPinForm(editId = null, prefill = null) {
         const isFes = dealType === "fes";
         const finalVols = isFes ? [] : [...selectedVols];
         const finalVolText = isFes ? "" : formatTargetVolList(finalVols);
+        if (!isFes && finalVols.length >= 2 && !wasMultiVolMode && Object.keys(volImgRefs).length === 0 && currentPinImgRef) {
+          volImgRefs[String(finalVols[0])] = currentPinImgRef;
+        }
+        const finalVolImages = {};
+        if (!isFes && finalVols.length >= 2) {
+          finalVols.forEach((n) => {
+            const ref = volImgRefs[String(n)];
+            if (typeof ref === "string" && ref.trim()) {
+              finalVolImages[String(n)] = ref.trim();
+            }
+          });
+        }
+        const firstVolImg = finalVols.map((n) => finalVolImages[String(n)]).find(Boolean) || "";
+        const finalPrimaryImg = Object.keys(finalVolImages).length > 0
+          ? firstVolImg
+          : (!isFes && finalVols.length >= 2 ? "" : currentPinImgRef);
         const rawUrl = String(fd.get("url") || "").trim();
         const cleanedUrl = extractSafeDealUrl(rawUrl);
 
@@ -2045,7 +2375,8 @@ async function openManualPinForm(editId = null, prefill = null) {
           releaseDate: String(fd.get("releaseDate") || "").trim(),
           estPrice: parseMoneyInput(fd.get("estPrice")),
           gift: String(fd.get("gift") || "").trim(),
-          image: currentPinImgRef,
+          image: finalPrimaryImg,
+          volImages: finalVolImages,
           url: cleanedUrl,
           manual: true,
         };
@@ -2087,8 +2418,9 @@ async function openManualPinForm(editId = null, prefill = null) {
 
 async function openQuickImportFromNews(item) {
   const modalTok = claimModalOpenToken();
-  if (item?.image && !resolveImg(item.image)) {
-    await ensureImgKeysLoaded([item.image]);
+  const itemRefsToLoad = collectPinAllImgRefs(item).filter((ref) => ref.startsWith("img:") && !resolveImg(ref));
+  if (itemRefsToLoad.length) {
+    await ensureImgKeysLoaded(itemRefsToLoad);
     if (!isModalOpenTokenCurrent(modalTok)) return;
   }
 
@@ -2114,17 +2446,32 @@ async function openQuickImportFromNews(item) {
   }
 
   const allSeriesSorted = [...(state.series || [])].sort((a, b) => VI_COLLATOR.compare(a.title || "", b.title || ""));
+  const itemVolImgMap = getPinVolImageMap(item);
+  const itemVolImgEntries = (dealVols.length ? dealVols.map((n) => String(n)) : Object.keys(itemVolImgMap).sort((a, b) => Number(a) - Number(b)))
+    .map((k) => ({ num: k, src: resolveImg(itemVolImgMap[k] || "") }))
+    .filter((e) => Boolean(e.src));
   const pinImgPreviewSrc = resolveImg(item.image || "");
+  const hasAnyPinPreview = itemVolImgEntries.length > 0 || Boolean(pinImgPreviewSrc);
 
   const html = `
     <form id="quickImportForm" class="form-grid" novalidate>
       ${
-        pinImgPreviewSrc
+        hasAnyPinPreview
           ? `<div class="concave-subbox" style="display:flex; align-items:center; gap:10px; padding:8px 10px;">
-               <img src="${esc(pinImgPreviewSrc)}" alt="" style="width:42px; height:58px; object-fit:cover; border-radius:3px; border:1px solid var(--line-strong); flex-shrink:0;" />
+               ${
+                 itemVolImgEntries.length > 0
+                   ? `<div class="qi-multi-img-strip">
+                        ${itemVolImgEntries
+                          .slice(0, 4)
+                          .map((e) => `<img src="${esc(e.src)}" alt="Tập ${esc(e.num)}" />`)
+                          .join("")}
+                        ${itemVolImgEntries.length > 4 ? `<span class="qi-multi-img-more mono">+${itemVolImgEntries.length - 4}</span>` : ""}
+                      </div>`
+                   : `<img src="${esc(pinImgPreviewSrc)}" alt="" style="width:42px; height:58px; object-fit:cover; border-radius:3px; border:1px solid var(--line-strong); flex-shrink:0;" />`
+               }
                <label class="check-inline" style="flex:1; margin:0; border:none; padding:0; background:transparent;">
                  <input type="checkbox" name="carryPinImg" checked />
-                 <span>Chuyển luôn ảnh kèo săn này vào mục vừa nhập</span>
+                 <span>${itemVolImgEntries.length > 0 ? "Chuyển luôn ảnh theo từng tập vừa nhập" : "Chuyển luôn ảnh kèo săn này vào mục vừa nhập"}</span>
                </label>
              </div>`
           : ""
@@ -2515,7 +2862,8 @@ async function openQuickImportFromNews(item) {
 
         const chosenQiDate = String(fd.get("date") || "").trim() || todayISO();
         const qiIsLegacy = Boolean(fd.get("isLegacy"));
-        const carriedImg = item.image && fd.get("carryPinImg") ? item.image : "";
+        const carryPinImg = Boolean(fd.get("carryPinImg"));
+        const carriedImg = carryPinImg ? (item.image || Object.values(itemVolImgMap)[0] || "") : "";
         const priceMode = String(fd.get("priceMode") || "total");
         const removeFromWishlist = Boolean(fd.get("removeFromWishlist"));
 
@@ -2562,6 +2910,9 @@ async function openQuickImportFromNews(item) {
 
           parsedVols.forEach((num, idx) => {
             const isLast = idx === count - 1;
+            const perVolImg = fd.get("carryPinImg")
+              ? ((item.volImages && item.volImages[String(num)]) || carriedImg)
+              : "";
             sec.volumes.push({
               id: uid(),
               number: num,
@@ -2570,7 +2921,7 @@ async function openQuickImportFromNews(item) {
               date: chosenQiDate,
               dateCustom: !qiIsLegacy,
               isLegacy: qiIsLegacy,
-              image: carriedImg,
+              image: perVolImg,
               note: item.gift ? `Quà: ${item.gift}` : "",
             });
           });
@@ -2617,6 +2968,18 @@ async function openQuickImportFromNews(item) {
             if (targetPin) {
               targetPin.targetVols = remainingVols;
               targetPin.targetVol = formatTargetVolList(remainingVols);
+              if (targetPin.volImages && typeof targetPin.volImages === "object") {
+                const nextVolImgs = {};
+                remainingVols.forEach((n) => {
+                  const k = String(n);
+                  if (targetPin.volImages[k]) nextVolImgs[k] = targetPin.volImages[k];
+                });
+                targetPin.volImages = nextVolImgs;
+                const firstRemImg = remainingVols.map((n) => nextVolImgs[String(n)]).find(Boolean);
+                if (firstRemImg) {
+                  targetPin.image = firstRemImg;
+                }
+              }
             }
             toastMsg = `Đã nhập Tập ${formatTargetVolList(parsedVols)} — giữ lại Tập ${formatTargetVolList(remainingVols)} trong Wishlist.`;
           }

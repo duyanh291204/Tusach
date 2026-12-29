@@ -2606,6 +2606,7 @@ async function openSectionDetail(seriesId, sectionId) {
       <div style="display:flex; gap:5px; flex-wrap:wrap;">
         ${typeof undoStack !== "undefined" && undoStack.length ? `<button type="button" class="btn btn-sm" id="secUndoBtn" style="border-color:var(--accent); color:var(--accent); background:var(--accent-soft);" title="Hoàn tác: ${esc(undoStack[undoStack.length - 1].label)}">↺ Hoàn tác</button>` : ""}
         ${vols.length ? `<button type="button" class="btn btn-sm" id="toggleBatchVolModeBtn">☑ Chọn</button>` : ""}
+        ${vols.length ? `<button type="button" class="btn btn-sm" id="batchEditSecBtn" title="Sửa đồng loạt ngày mua, giá, trạng thái đọc, ghi chú cho cả đợt">✎ Sửa cả đợt</button>` : ""}
         <button type="button" class="btn btn-sm" id="addBulkVolBtn">+ Nhiều tập</button>
         <button type="button" class="btn btn-sm btn-primary" id="addOneVolBtn">+ 1 tập</button>
       </div>
@@ -2615,6 +2616,7 @@ async function openSectionDetail(seriesId, sectionId) {
       <span class="mono" style="font-size:11.5px; font-weight:700;" id="volBatchCountLbl">Đã chọn 0</span>
       <div style="display:flex; gap:5px; flex-wrap:wrap;">
         <button type="button" class="btn btn-sm" id="volBatchAllBtn" style="height:26px; padding:0 7px; font-size:11px;">Tất cả</button>
+        <button type="button" class="btn btn-sm btn-primary" id="volBatchEditBtn" style="height:26px; padding:0 7px; font-size:11px;">✎ Sửa đợt</button>
         <button type="button" class="btn btn-sm" id="volBatchReadBtn" style="height:26px; padding:0 7px; font-size:11px;">✓ Đã đọc</button>
         <button type="button" class="btn btn-sm" id="volBatchUnreadBtn" style="height:26px; padding:0 7px; font-size:11px;">Bỏ đọc</button>
         ${(s.sections || []).length > 1 ? `<button type="button" class="btn btn-sm" id="volBatchMoveBtn" style="height:26px; padding:0 7px; font-size:11px;">⇄ Chuyển mục</button>` : ""}
@@ -2750,6 +2752,17 @@ async function openSectionDetail(seriesId, sectionId) {
       else vols.forEach((v) => selectedVolIds.add(v.id));
       SFX.filter();
       syncBatchSelectionUI();
+    });
+    body.querySelector("#batchEditSecBtn")?.addEventListener("click", () => {
+      if (typeof openBatchEditModal === "function") {
+        openBatchEditModal(seriesId, sectionId, selectedVolIds.size ? [...selectedVolIds] : null);
+      }
+    });
+    body.querySelector("#volBatchEditBtn")?.addEventListener("click", () => {
+      if (!selectedVolIds.size) { showToast("Hãy chạm chọn ít nhất 1 tập trước nhé."); return; }
+      if (typeof openBatchEditModal === "function") {
+        openBatchEditModal(seriesId, sectionId, [...selectedVolIds]);
+      }
     });
     const applyBatchRead = (markRead) => {
       if (!selectedVolIds.size) { showToast("Hãy chạm chọn ít nhất 1 tập trước nhé."); return; }

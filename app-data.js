@@ -343,7 +343,12 @@ function collectTopLevelImgKeys(obj) {
       if (firstG) add(firstG.image);
     }
   });
-  (obj?.pinned || []).forEach((p) => add(p.image));
+  (obj?.pinned || []).forEach((p) => {
+    add(p.image);
+    if (p.volImages && typeof p.volImages === "object") {
+      Object.values(p.volImages).forEach(add);
+    }
+  });
   return keys;
 }
 function cacheBlobUrlForKey(key, rawDataUrl) {
@@ -568,6 +573,14 @@ function compactImagesInState(obj) {
 
   (obj.pinned || []).forEach((p) => {
     p.image = packRef(p.image);
+    if (p.volImages && typeof p.volImages === "object") {
+      const nextVi = {};
+      for (const k of Object.keys(p.volImages)) {
+        const packed = packRef(p.volImages[k]);
+        if (packed) nextVi[k] = packed;
+      }
+      p.volImages = nextVi;
+    }
   });
 
   obj.images = nextPool;
@@ -604,7 +617,7 @@ function writeTextOnlyShadow(snapshot) {
         cover: "",
         gifts: (g.gifts || []).map((it) => ({ ...it, image: "" })),
       })),
-      pinned: (snapshot.pinned || []).map((p) => ({ ...p, image: "" })),
+      pinned: (snapshot.pinned || []).map((p) => ({ ...p, image: "", volImages: {} })),
       shadowSavedAt: new Date().toISOString(),
     };
     let serialized = JSON.stringify(shadow);
@@ -735,6 +748,15 @@ function migrateStateData(rawObj) {
                     .map((n) => Math.round(n * 10) / 10)
                 )].sort((a, b) => a - b)
               : [];
+            const cleanVolImages = {};
+            if (p.volImages && typeof p.volImages === "object" && !Array.isArray(p.volImages)) {
+              for (const k of Object.keys(p.volImages)) {
+                const v = p.volImages[k];
+                if (typeof v === "string" && v.trim()) {
+                  cleanVolImages[String(k)] = v.trim();
+                }
+              }
+            }
             return {
               ...p,
               id: p.id || "man_" + uid(),
@@ -742,6 +764,7 @@ function migrateStateData(rawObj) {
               publisher: String(p.publisher || "Khác").trim() || "Khác",
               targetVol: String(p.targetVol || "").trim(),
               targetVols: cleanVols,
+              volImages: cleanVolImages,
               estPrice: Math.max(0, Number(p.estPrice) || 0),
               url: sanitizeHttpUrl(p.url),
             };

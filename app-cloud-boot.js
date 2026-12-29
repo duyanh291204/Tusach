@@ -395,7 +395,16 @@ async function _openCloudSyncModalInner() {
         g.cover = clean(g.cover);
         (g.gifts || []).forEach((it) => { it.image = clean(it.image); });
       });
-      (obj.pinned || []).forEach((p) => { p.image = clean(p.image); });
+      (obj.pinned || []).forEach((p) => {
+        p.image = clean(p.image);
+        if (p.volImages && typeof p.volImages === "object") {
+          for (const k of Object.keys(p.volImages)) {
+            const cleaned = clean(p.volImages[k]);
+            if (cleaned) p.volImages[k] = cleaned;
+            else delete p.volImages[k];
+          }
+        }
+      });
     };
 
     const pullStateFromPath = async (filePath, triggerBtn, confirmMsg, doneLabel) => {
