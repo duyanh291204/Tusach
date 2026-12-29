@@ -456,25 +456,55 @@ const SURFACE_STATUS_COLORS = {
   classic: { light: "#FBF4E2", dark: "#141312", midnight: "#0E1521" },
   emboss: { light: "#F3EAD7", dark: "#181715", midnight: "#111A29" },
   manga: { light: "#F9EED7", dark: "#12110F", midnight: "#0B111C" },
-  glass: { light: "#F9F0DC", dark: "#11100F", midnight: "#0B111C" },
+  glass: { light: "#FAF2DF", dark: "#11100F", midnight: "#0B111C" },
   scifi: { light: "#EBF0F7", dark: "#0B0E14", midnight: "#060D1B", sand: "#EEDEC0" },
-  wizard: { light: "#F4E09E", dark: "#18080B", emerald: "#07160F", midnight: "#070E1E" },
+  wizard: { light: "#F5E4AC", dark: "#18080B", emerald: "#07160F", midnight: "#070E1E" },
   lotr: { light: "#EBE5D2", ice: "#EEF2F8", midnight: "#070E1B", dark: "#0F0A09" },
   chiikawa: { light: "#FFFBF2", sand: "#FDF6DF", ice: "#F2F9FF", dark: "#131926", midnight: "#0B1528" },
 };
+let _statusBarNudgeTimers = [];
 function getStatusBarColorForTheme(surfaceId = null, themeId = null) {
   const sf = getUiSurfaceId(surfaceId || state?.uiSurface);
   const info = getThemeInfo(themeId || state?.theme, sf);
   const map = SURFACE_STATUS_COLORS[sf];
   return (map && map[info.id]) || info.bg || "#FBF4E2";
 }
+function _commitMetaThemeTag(barColor, triggerEdgeProbe = false) {
+  const root = document.documentElement;
+  root.style.backgroundColor = barColor;
+  root.style.setProperty("--status-bar-bg", barColor);
+  if (document.body) {
+    document.body.style.backgroundColor = barColor;
+  }
+  if (document.head) {
+    const oldMetas = [...document.head.querySelectorAll('meta[name="theme-color"]')];
+    const fresh = document.createElement("meta");
+    fresh.setAttribute("name", "theme-color");
+    fresh.setAttribute("id", "metaThemeColor");
+    fresh.setAttribute("content", barColor);
+    document.head.appendChild(fresh);
+    oldMetas.forEach((m) => m.remove());
+  }
+  // iOS 18+ WebKit PWA Edge-Probe: ép Safari/PWA lấy mẫu lại màu thanh trạng thái ngay lập tức
+  if (triggerEdgeProbe && document.body) {
+    const oldProbe = document.getElementById("iosStatusColorProbe");
+    if (oldProbe) oldProbe.remove();
+    const probe = document.createElement("div");
+    probe.id = "iosStatusColorProbe";
+    probe.setAttribute("aria-hidden", "true");
+    probe.style.cssText = `position:fixed;top:0;left:0;right:0;height:1px;pointer-events:none;z-index:2147483647;background:${barColor};`;
+    document.body.appendChild(probe);
+    void probe.offsetHeight;
+    requestAnimationFrame(() => {
+      if (probe.isConnected) probe.remove();
+    });
+  }
+}
 function syncMetaThemeColor() {
   const sf = getUiSurfaceId();
   const info = getThemeInfo(state.theme, sf);
   const barColor = getStatusBarColorForTheme(sf, info.id);
   const root = document.documentElement;
-  root.style.backgroundColor = barColor;
-  root.style.setProperty("--status-bar-bg", barColor);
   root.style.colorScheme = info.dark ? "dark" : "light";
   try {
     localStorage.setItem(
@@ -482,15 +512,17 @@ function syncMetaThemeColor() {
       JSON.stringify({ sf, th: info.id, bg: barColor, dark: Boolean(info.dark) })
     );
   } catch {}
-  // Tạo mới thẻ <meta name="theme-color"> để buộc iOS Safari / PWA repaint lại thanh trạng thái ngay lập tức
-  if (document.head) {
-    document.head.querySelectorAll('meta[name="theme-color"]').forEach((m) => m.remove());
-    const fresh = document.createElement("meta");
-    fresh.setAttribute("name", "theme-color");
-    fresh.setAttribute("id", "metaThemeColor");
-    fresh.setAttribute("content", barColor);
-    document.head.appendChild(fresh);
+  _statusBarNudgeTimers.forEach((t) => clearTimeout(t));
+  _statusBarNudgeTimers = [];
+  _commitMetaThemeTag(barColor, true);
+  // Đồng bộ lại sau frame sơn & sau khi hiệu ứng theme-wave kết thúc (chống kẹt màu theme cũ trên iOS PWA)
+  if (typeof requestAnimationFrame === "function") {
+    requestAnimationFrame(() => _commitMetaThemeTag(barColor, true));
   }
+  _statusBarNudgeTimers.push(
+    setTimeout(() => _commitMetaThemeTag(barColor, true), 120),
+    setTimeout(() => _commitMetaThemeTag(barColor, true), 540)
+  );
 }
 function syncThemeButtonUI() {
   const info = getThemeInfo();

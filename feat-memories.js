@@ -62,7 +62,7 @@ async function openTimelapseModal(initialMode = null) {
         if (!v.image) continue;
         if (v.memoryTag || isSpec) {
           priorityVolRefs.unshift(v.image);
-        } else if (!v.isLegacy) {
+        } else if (!v.isLegacy || v.dateCustom) {
           priorityVolRefs.push(v.image);
         }
       }
@@ -118,8 +118,22 @@ async function openTimelapseModal(initialMode = null) {
     return `Tập ${nums[0]}–${nums[nums.length - 1]}`;
   };
 
-  // Tập/quà đánh dấu "Mua từ trước" (isLegacy) KHÔNG bao giờ bị tính vào Kỷ niệm Tháng / Năm / Hành trình!
-  const isInMemoryTimeline = (v) => Boolean(v && !v.isLegacy);
+  // Bao gồm trong Kỷ niệm:
+  // 1) Mọi cuốn/quà mua mới (!isLegacy)
+  // 2) Mọi cuốn/quà "Mua từ trước" NHƯNG đã được đặt ngày mua riêng (dateCustom), gắn nhãn kỷ niệm (memoryTag),
+  //    hoặc có ngày mua thực tế khác ngày tạo bộ (hoặc bộ có nhiều mốc ngày mua khác nhau — VD: Boxset đặt 10/10/2026).
+  // Chỉ loại bỏ các mục "Mua từ trước" vẫn giữ nguyên ngày mặc định lúc nhập hàng loạt.
+  const isInMemoryTimeline = (v, createdAtIso, multiDateHint = false) => {
+    if (!v) return false;
+    if (!v.isLegacy) return true;
+    if (v.dateCustom) return true;
+    if ((v.memoryTag || "").trim()) return true;
+    const vd = normMemDate(v.date, "");
+    const cd = createdAtIso ? normMemDate(createdAtIso, "") : "";
+    if (vd && cd && vd !== cd) return true;
+    if (vd && multiDateHint) return true;
+    return false;
+  };
 
   const allVols = [];
   const pubVols = {};
@@ -135,6 +149,12 @@ async function openTimelapseModal(initialMode = null) {
 
   state.series.forEach((s) => {
     const vols = getAllSeriesVolumes(s);
+    const seriesDatesSet = new Set();
+    vols.forEach((v) => {
+      const ds = normMemDate(v.date, "");
+      if (/^\d{4}-\d{2}-\d{2}$/.test(ds)) seriesDatesSet.add(ds);
+    });
+    const seriesHasMultiDates = seriesDatesSet.size > 1;
     const sSpent = vols.reduce((a, x) => a + (Number(x.paidPrice) || 0), 0);
     if (vols.length > topSeriesCount || (vols.length === topSeriesCount && sSpent > topSeriesSpent)) {
       topSeriesCount = vols.length;
@@ -154,7 +174,7 @@ async function openTimelapseModal(initialMode = null) {
           salePaidAll += vp;
         }
         const dStr = normMemDate(v.date, s.createdAt || todayISO());
-        const inMem = isInMemoryTimeline(v);
+        const inMem = isInMemoryTimeline(v, s.createdAt, seriesHasMultiDates);
         if (inMem && /^\d{4}-\d{2}/.test(dStr)) {
           monthKeysSet.add(dStr.slice(0, 7));
           yearKeysSet.add(dStr.slice(0, 4));
@@ -185,12 +205,18 @@ async function openTimelapseModal(initialMode = null) {
       topGiftGroupQty = st.qty;
       topGiftGroup = g;
     }
+    const gDatesSet = new Set();
+    (g.gifts || []).forEach((it) => {
+      const ds = normMemDate(it.date, "");
+      if (/^\d{4}-\d{2}-\d{2}$/.test(ds)) gDatesSet.add(ds);
+    });
+    const gHasMultiDates = gDatesSet.size > 1;
     (g.gifts || []).forEach((it) => {
       const q = Math.max(1, Number(it.quantity) || 1);
       totalGiftSpentAll += Math.max(0, Number(it.price) || 0);
       if (it.status === "Đã có") totalGiftOwnedQty += q;
       const dStr = normMemDate(it.date, g.createdAt || todayISO());
-      const inMem = Boolean(!it.isLegacy);
+      const inMem = isInMemoryTimeline(it, g.createdAt, gHasMultiDates);
       if (inMem && /^\d{4}-\d{2}/.test(dStr)) {
         monthKeysSet.add(dStr.slice(0, 7));
         yearKeysSet.add(dStr.slice(0, 4));

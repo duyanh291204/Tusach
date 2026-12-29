@@ -10,11 +10,11 @@
    HIỆU ỨNG PHONG PHÚ (STAGGER, SHEEN, PARTICLES, THEME WAVE, COUNTERS)
    ============================ */
 body {
-  transition: background-color 0.28s ease, color 0.24s ease;
+  transition: color 0.18s ease;
 }
 
 .topbar {
-  transition: background-color 0.28s ease, border-color 0.24s ease, box-shadow 0.22s ease;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
 .topbar.scrolled {

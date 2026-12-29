@@ -2410,7 +2410,7 @@ async function openGiftItemForm(groupId, giftId = null) {
         source: fd.get("source"),
         status: fd.get("status"),
         date: chosenGiftDate,
-        dateCustom: !giftIsLegacyVal && Boolean(giftDateTouched || it?.dateCustom || (chosenGiftDate !== baselineGiftDate)),
+        dateCustom: Boolean(giftDateTouched || it?.dateCustom || (chosenGiftDate !== baselineGiftDate) || (chosenGiftDate !== todayISO())),
         isLegacy: giftIsLegacyVal,
         image: currentImage,
         note: fd.get("note").trim(),

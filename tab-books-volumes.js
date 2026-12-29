@@ -449,7 +449,7 @@ function openBatchDateModal(seriesId, sectionId = null) {
 
         <label class="check-inline">
           <input type="checkbox" id="bdKeepLegacyChk" />
-          <span>Đánh dấu "Mua từ trước" (bỏ khỏi hạn mức tháng & Kỷ niệm Tháng/Năm)</span>
+          <span>Đánh dấu "Mua từ trước" (tách khỏi hạn mức tháng — vẫn đồng bộ Kỷ niệm theo ngày đã chọn)</span>
         </label>
 
         <div class="boxset-hint mono" id="bdBatchSummary"></div>
@@ -535,7 +535,7 @@ function openBatchDateModal(seriesId, sectionId = null) {
       const keepLeg = Boolean(keepLegacyChk && keepLegacyChk.checked);
       summaryEl.textContent = tgts.length
         ? keepLeg
-          ? `Cập nhật ngày ${fmtDateVNShort(dVal)} cho ${tgts.length} tập · Đánh dấu "Mua từ trước" (tách khỏi Kỷ niệm Tháng/Năm).`
+          ? `Cập nhật ngày ${fmtDateVNShort(dVal)} cho ${tgts.length} tập · Tách hạn mức tháng & vẫn đồng bộ vào Kỷ niệm.`
           : `Cập nhật ngày ${fmtDateVNShort(dVal)} cho ${tgts.length} tập · Tự đồng bộ vào Kỷ niệm.`
         : "Chưa có tập nào khớp phạm vi đang chọn.";
     };
@@ -618,7 +618,7 @@ function openBatchDateModal(seriesId, sectionId = null) {
       pushUndo(`chỉnh ngày mua ${targets.length} tập (${s.title})`);
       targets.forEach((v) => {
         v.date = chosenDate;
-        v.dateCustom = !keepLegacy;
+        v.dateCustom = true;
         if (tagTxt) v.memoryTag = tagTxt;
         v.isLegacy = keepLegacy;
       });
@@ -1032,9 +1032,14 @@ function openBatchEditModal(seriesId, sectionId, preselectedIds = null) {
           legacyStatusHint.textContent = "";
         } else {
           const legCnt = tgts.filter((v) => v.isLegacy).length;
-          legacyStatusHint.textContent = legCnt > 0
-            ? `Đang có ${legCnt}/${tgts.length} tập ở mục "Mua từ trước" (chưa hiện trong Kỷ niệm).`
-            : `Cả ${tgts.length} tập đang được đồng bộ vào Kỷ niệm.`;
+          const hiddenLegCnt = tgts.filter((v) => v.isLegacy && !v.dateCustom && !(v.memoryTag || "").trim()).length;
+          if (hiddenLegCnt > 0) {
+            legacyStatusHint.textContent = `Đang có ${legCnt}/${tgts.length} tập "Mua từ trước" (${hiddenLegCnt} tập chưa đặt ngày riêng nên chưa vào Kỷ niệm).`;
+          } else if (legCnt > 0) {
+            legacyStatusHint.textContent = `Đang có ${legCnt}/${tgts.length} tập "Mua từ trước" (tách hạn mức tháng, đã có ngày mua đồng bộ Kỷ niệm).`;
+          } else {
+            legacyStatusHint.textContent = `Cả ${tgts.length} tập đang được đồng bộ vào Kỷ niệm & chi tiêu tháng.`;
+          }
         }
       }
       if (!tgts.length) {
@@ -1203,18 +1208,17 @@ function openBatchEditModal(seriesId, sectionId, preselectedIds = null) {
       targets.forEach((v) => {
         if (newDate) {
           v.date = newDate;
+          v.dateCustom = true;
+          syncedToMem = true;
           if (legacyMode === "true") {
             v.isLegacy = true;
-            v.dateCustom = false;
-          } else {
+          } else if (legacyMode === "false") {
             v.isLegacy = false;
-            v.dateCustom = true;
-            syncedToMem = true;
           }
         }
         if (legacyMode === "true") {
           v.isLegacy = true;
-          v.dateCustom = false;
+          if (!newDate) v.dateCustom = false;
         } else if (legacyMode === "false") {
           v.isLegacy = false;
           v.date = typeof normalizeDateISO === "function"
@@ -1227,14 +1231,11 @@ function openBatchEditModal(seriesId, sectionId, preselectedIds = null) {
           v.memoryTag = "";
         } else if (trimmedTag) {
           v.memoryTag = trimmedTag;
-          if (legacyMode !== "true") {
-            v.isLegacy = false;
-            v.date = typeof normalizeDateISO === "function"
-              ? normalizeDateISO(newDate || v.date, fallbackDate)
-              : (newDate || v.date || fallbackDate);
-            v.dateCustom = true;
-            syncedToMem = true;
-          }
+          v.date = typeof normalizeDateISO === "function"
+            ? normalizeDateISO(newDate || v.date, fallbackDate)
+            : (newDate || v.date || fallbackDate);
+          v.dateCustom = true;
+          syncedToMem = true;
         }
 
         if (readMode === "read") {
@@ -1357,6 +1358,14 @@ async function openVolumeForm(seriesId, sectionId, volId = null, prefillVolNum =
           <input type="checkbox" name="isLegacy" id="volLegacyChk" ${v?.isLegacy ? "checked" : ""} />
           <span>Mua từ trước (tách khỏi hạn mức tháng)</span>
         </label>
+        ${
+          groupSiblings.length > 1
+            ? `<label class="check-inline" style="width:100%;">
+                 <input type="checkbox" id="volApplyGroupDateChk" />
+                 <span>Áp dụng ngày mua &amp; trạng thái "Mua từ trước" cho cả đợt (${groupSiblings.length} tập)</span>
+               </label>`
+            : ""
+        }
       </div>
 
       <div class="form-row-2">
@@ -1462,10 +1471,6 @@ async function openVolumeForm(seriesId, sectionId, volId = null, prefillVolNum =
     if (volDateInput) {
       volDateInput.addEventListener("change", () => {
         volDateTouched = true;
-        if (volLegacyChk && volLegacyChk.checked) {
-          volLegacyChk.checked = false;
-          showToast("Đã bỏ 'Mua từ trước' để đồng bộ ngày mới vào Kỷ niệm.");
-        }
       });
     }
 
@@ -1554,7 +1559,7 @@ async function openVolumeForm(seriesId, sectionId, volId = null, prefillVolNum =
         coverPrice: Math.max(0, Number(fd.get("coverPrice")) || 0),
         paidPrice: Math.max(0, Number(fd.get("paidPrice")) || 0),
         date: chosenDate,
-        dateCustom: !isLegacyVal && Boolean(volDateTouched || v?.dateCustom || (chosenDate !== baselineDate)),
+        dateCustom: Boolean(volDateTouched || v?.dateCustom || (chosenDate !== baselineDate) || (chosenDate !== todayISO())),
         memoryTag: (fd.get("memoryTag") || "").trim(),
         isLegacy: isLegacyVal,
         isRead: isReadVal,
@@ -1564,6 +1569,7 @@ async function openVolumeForm(seriesId, sectionId, volId = null, prefillVolNum =
         groupId: v?.groupId || "",
         groupLabel: v?.groupLabel || "",
       };
+      const applyGroupDate = Boolean(body.querySelector("#volApplyGroupDateChk")?.checked);
       sec.volumes = sec.volumes || [];
       if (!v && sec.volumes.some((x) => Number(x.number) === rec.number)) {
         if (!(await appConfirm(`Mục "${sec.name}" đã có Tập ${rec.number}. Bạn vẫn muốn thêm 1 cuốn Tập ${rec.number} nữa?`, { title: "Trùng số tập" }))) return;
@@ -1573,6 +1579,16 @@ async function openVolumeForm(seriesId, sectionId, volId = null, prefillVolNum =
         const idx = sec.volumes.findIndex((x) => x.id === volId);
         if (idx >= 0) sec.volumes[idx] = rec;
         else sec.volumes.push(rec);
+        if (applyGroupDate && v.groupId) {
+          sec.volumes.forEach((sib) => {
+            if (sib.id !== rec.id && sib.groupId === v.groupId) {
+              sib.date = rec.date;
+              sib.dateCustom = true;
+              sib.isLegacy = rec.isLegacy;
+              if (rec.memoryTag) sib.memoryTag = rec.memoryTag;
+            }
+          });
+        }
       } else {
         pushUndo(`thêm tập ${rec.number} (${s.title})`);
         sec.volumes.push(rec);
@@ -1587,7 +1603,13 @@ async function openVolumeForm(seriesId, sectionId, volId = null, prefillVolNum =
         openVolumeForm(seriesId, sectionId, null, nextN);
       } else {
         openSectionDetail(seriesId, sectionId);
-        showToast(v ? "Đã lưu tập." : `Đã thêm tập ${rec.number}.`);
+        showToast(
+          v
+            ? (applyGroupDate && groupSiblings.length > 1
+                ? `Đã lưu Tập ${rec.number} & đồng bộ ngày mua cho cả đợt (${groupSiblings.length} tập)!`
+                : "Đã lưu tập & đồng bộ Kỷ niệm.")
+            : `Đã thêm tập ${rec.number}.`
+        );
       }
     };
 
@@ -1869,7 +1891,7 @@ function openBulkVolumeForm(seriesId, sectionId) {
         paidInput: form.totalPaid.value,
         discount: form.discount.value,
         date: chosenBulkDate,
-        dateCustom: !bulkIsLegacy && Boolean(bulkDateTouched || chosenBulkDate !== todayISO()),
+        dateCustom: Boolean(bulkDateTouched || chosenBulkDate !== todayISO()),
         memoryTag: (form.memoryTag?.value || "").trim(),
         isLegacy: bulkIsLegacy,
         image: sharedImg,
