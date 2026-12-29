@@ -1303,6 +1303,13 @@ function renderNews() {
           <div>
             <div class="panel-title" style="margin-bottom:8px;">Bảng truy nã & Kèo đang săn (${wishGroups.length} bộ · ${filteredWish.length} kèo)</div>
             <div class="bb-board">
+              <div class="bb-board-decor" aria-hidden="true">
+                <div class="bb-board-plaque"><span class="bb-plaque-txt"></span></div>
+                <span class="bb-prop bb-prop-tl"></span>
+                <span class="bb-prop bb-prop-tr"></span>
+                <span class="bb-prop bb-prop-bl"></span>
+                <span class="bb-prop bb-prop-br"></span>
+              </div>
               <div class="bb-grid">
                 ${wishGroups
                   .map((g, idx) => {

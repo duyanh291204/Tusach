@@ -1400,69 +1400,306 @@ html[data-surface="wizard"],
   border: 1px solid var(--wz-gold-soft);
 }
 
-/* WAVE 3: Tường Sắc Lệnh Hogwarts / Nhật Báo Tiên Tri (Wanted Board — 4 Nhà) & Hoa Văn Modal */
+/* WAVE 3: Bảng Thông Báo Phòng Sinh Hoạt Chung Hogwarts & Nhật Báo Tiên Tri (4 Nhà) */
 [data-surface="wizard"] .bb-board {
-  border-radius: 10px;
+  padding: 38px 8px 32px;
+  border-radius: 12px;
   background-color: var(--wz-bb-bg);
   background-image:
-    radial-gradient(var(--wz-bb-speck) 1.1px, transparent 1.1px),
-    linear-gradient(180deg, rgba(0, 0, 0, 0.12) 0%, transparent 32%, rgba(0, 0, 0, 0.16) 100%);
-  background-size: 18px 18px, 100% 100%;
-  border: 2.5px solid var(--wz-gold);
+    radial-gradient(ellipse 88% 68% at 50% 42%, rgba(255, 226, 134, 0.14) 0%, transparent 72%),
+    radial-gradient(var(--wz-bb-speck) 1.3px, transparent 1.3px),
+    repeating-linear-gradient(45deg, rgba(255, 240, 196, 0.035) 0 1px, transparent 1px 14px),
+    repeating-linear-gradient(-45deg, rgba(0, 0, 0, 0.11) 0 1px, transparent 1px 14px),
+    linear-gradient(180deg, rgba(0, 0, 0, 0.28) 0%, transparent 22%, transparent 78%, rgba(0, 0, 0, 0.34) 100%);
+  background-size: 100% 100%, 20px 20px, auto, auto, 100% 100%;
+  background-position: 0 0, 10px 10px, 0 0, 0 0, 0 0;
+  border: 3px solid var(--wz-gold);
   box-shadow:
-    inset 0 0 0 2px var(--wz-ink-border),
-    inset 0 4px 12px var(--wz-sh),
-    0 6px 18px var(--wz-sh);
+    inset 0 0 0 3px #422610,
+    inset 0 0 0 4.5px var(--wz-gold-soft),
+    inset 0 6px 18px var(--wz-sh),
+    0 8px 22px var(--wz-sh);
 }
+[data-theme="dark"][data-surface="wizard"] .bb-board {
+  background-color: #2A080D;
+  background-image:
+    radial-gradient(ellipse 86% 64% at 50% 44%, rgba(214, 56, 44, 0.24) 0%, transparent 72%),
+    radial-gradient(rgba(235, 184, 68, 0.18) 1.25px, transparent 1.25px),
+    repeating-linear-gradient(45deg, rgba(255, 212, 132, 0.04) 0 1px, transparent 1px 14px),
+    repeating-linear-gradient(-45deg, rgba(0, 0, 0, 0.24) 0 1px, transparent 1px 14px),
+    linear-gradient(180deg, rgba(12, 2, 4, 0.42) 0%, transparent 24%, transparent 76%, rgba(12, 2, 4, 0.46) 100%);
+  box-shadow:
+    inset 0 0 0 3px #3E1216,
+    inset 0 0 0 4.5px var(--wz-gold-soft),
+    inset 0 8px 20px var(--wz-sh),
+    0 8px 24px var(--wz-sh);
+}
+[data-theme="emerald"][data-surface="wizard"] .bb-board {
+  background-color: #072015;
+  background-image:
+    radial-gradient(ellipse 86% 64% at 50% 44%, rgba(62, 198, 132, 0.17) 0%, transparent 72%),
+    radial-gradient(rgba(184, 207, 214, 0.16) 1.25px, transparent 1.25px),
+    repeating-linear-gradient(45deg, rgba(190, 238, 224, 0.038) 0 1px, transparent 1px 14px),
+    repeating-linear-gradient(-45deg, rgba(0, 0, 0, 0.26) 0 1px, transparent 1px 14px),
+    linear-gradient(180deg, rgba(2, 10, 6, 0.46) 0%, transparent 24%, transparent 76%, rgba(2, 10, 6, 0.50) 100%);
+  box-shadow:
+    inset 0 0 0 3px #0E3424,
+    inset 0 0 0 4.5px var(--wz-gold-soft),
+    inset 0 8px 20px var(--wz-sh),
+    0 8px 24px var(--wz-sh);
+}
+[data-theme="midnight"][data-surface="wizard"] .bb-board {
+  background-color: #091734;
+  background-image:
+    radial-gradient(ellipse 86% 64% at 50% 42%, rgba(112, 178, 255, 0.18) 0%, transparent 72%),
+    radial-gradient(rgba(216, 162, 86, 0.19) 1.25px, transparent 1.25px),
+    radial-gradient(rgba(218, 236, 255, 0.22) 0.9px, transparent 0.9px),
+    repeating-linear-gradient(45deg, rgba(176, 212, 255, 0.035) 0 1px, transparent 1px 15px),
+    repeating-linear-gradient(-45deg, rgba(0, 0, 0, 0.25) 0 1px, transparent 1px 15px),
+    linear-gradient(180deg, rgba(3, 7, 18, 0.44) 0%, transparent 24%, transparent 76%, rgba(3, 7, 18, 0.48) 100%);
+  background-size: 100% 100%, 20px 20px, 34px 34px, auto, auto, 100% 100%;
+  background-position: 0 0, 10px 10px, 5px 14px, 0 0, 0 0, 0 0;
+  box-shadow:
+    inset 0 0 0 3px #132852,
+    inset 0 0 0 4.5px var(--wz-gold-soft),
+    inset 0 8px 20px var(--wz-sh),
+    0 8px 24px var(--wz-sh);
+}
+
+[data-surface="wizard"] .bb-board-decor {
+  display: block;
+  z-index: 3;
+}
+[data-surface="wizard"] .bb-board-decor .bb-board-plaque {
+  top: 6px;
+  max-width: calc(100% - 86px);
+  padding: 2.5px 12px;
+  border-radius: 5px;
+  background: var(--wz-plaque-bg);
+  border: 1.5px solid var(--wz-gold);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 246, 208, 0.34),
+    inset 0 0 0 1.5px rgba(0, 0, 0, 0.30),
+    0 2px 8px var(--wz-sh);
+  font-family: var(--wz-serif);
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  line-height: 1.25;
+  color: var(--wz-plaque-ink);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.65);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+[data-surface="wizard"] .bb-board-decor .bb-board-plaque::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 22%, rgba(255, 248, 210, 0.22) 48%, transparent 72%);
+  pointer-events: none;
+}
+body.fx-lite [data-surface="wizard"] .bb-board-decor .bb-board-plaque::after {
+  display: none;
+}
+[data-surface="wizard"] .bb-plaque-txt::before {
+  content: "✦ HOGWARTS · DAILY PROPHET ✦";
+}
+[data-theme="dark"][data-surface="wizard"] .bb-plaque-txt::before {
+  content: "⚡ GRYFFINDOR · NOTICE BOARD ⚡";
+}
+[data-theme="emerald"][data-surface="wizard"] .bb-plaque-txt::before {
+  content: "✦ SLYTHERIN · DUNGEON BOARD ✦";
+}
+[data-theme="midnight"][data-surface="wizard"] .bb-plaque-txt::before {
+  content: "✦ RAVENCLAW · TOWER BOARD ✦";
+}
+
+[data-surface="wizard"] .bb-board-decor .bb-prop {
+  z-index: 4;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.48));
+}
+/* 1. Golden Snitch (Top-Left) */
+[data-surface="wizard"] .bb-prop-tl {
+  top: 4px;
+  left: 6px;
+  width: 32px;
+  height: 32px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 44'%3E%3Cdefs%3E%3CradialGradient id='sg' cx='36%25' cy='32%25' r='68%25'%3E%3Cstop offset='0%25' stop-color='%23FFF8C4'/%3E%3Cstop offset='52%25' stop-color='%23EDB82E'/%3E%3Cstop offset='100%25' stop-color='%238A5806'/%3E%3C/radialGradient%3E%3C/defs%3E%3Cg stroke='%232C1C06' stroke-width='1.1' stroke-linejoin='round' stroke-linecap='round'%3E%3Cpath d='M16 23 C12 18 7 12 3 8 C8 8 12 10 15 13 C11 12 7 12 4 13 C8 15 12 17 15 20 C11 18 8 18 6 19 C10 21 13 22 16 24 Z' fill='%23F4F9FF'/%3E%3Cpath d='M28 23 C32 18 37 12 41 8 C36 8 32 10 29 13 C33 12 37 12 40 13 C36 15 32 17 29 20 C33 18 36 18 38 19 C34 21 31 22 28 24 Z' fill='%23F4F9FF'/%3E%3C/g%3E%3Cg stroke='%239BB4CE' stroke-width='0.8' fill='none'%3E%3Cpath d='M7 11 L15 17 M9 15 L15 19 M37 11 L29 17 M35 15 L29 19'/%3E%3C/g%3E%3Ccircle cx='22' cy='27' r='8.2' fill='url(%23sg)' stroke='%234A2E04' stroke-width='1.2'/%3E%3Cpath d='M15.4 24.4 Q22 21.8 28.6 24.4 M14.8 28.8 Q22 31.4 29.2 28.8' fill='none' stroke='%237A4B06' stroke-width='0.95'/%3E%3Ccircle cx='19.5' cy='24.2' r='1.7' fill='%23FFFDE4' opacity='0.82'/%3E%3C/svg%3E");
+}
+/* 2. Magic Wand with Glowing Gold Sparks (Top-Right) */
+[data-surface="wizard"] .bb-prop-tr {
+  top: 4px;
+  right: 6px;
+  width: 30px;
+  height: 30px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 44'%3E%3Ccircle cx='30' cy='14' r='11' fill='%23FFE278' opacity='0.28'/%3E%3Ccircle cx='30' cy='14' r='6' fill='%23FFF5B8' opacity='0.48'/%3E%3Cg stroke='%232B1506' stroke-width='1.1' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 37 L15 29 L17.6 31.6 L9.6 39.6 Z' fill='%235B3014'/%3E%3Cpath d='M15 29 L29.5 14.5 L31 16 L16.5 30.5 Z' fill='%238A5226'/%3E%3C/g%3E%3Cpath d='M13.5 30.5 L16.5 33.5' stroke='%23F4C858' stroke-width='2' stroke-linecap='round'/%3E%3Cpath d='M31 6 L32.6 11.4 L38 13 L32.6 14.6 L31 20 L29.4 14.6 L24 13 L29.4 11.4 Z' fill='%23FFF6BA' stroke='%23C88612' stroke-width='0.9' stroke-linejoin='round'/%3E%3Cpath d='M21 6 L21.8 8.4 L24.2 9.2 L21.8 10 L21 12.4 L20.2 10 L17.8 9.2 L20.2 8.4 Z' fill='%23FFE888'/%3E%3Cpath d='M37 21 L37.7 23 L39.7 23.7 L37.7 24.4 L37 26.4 L36.3 24.4 L34.3 23.7 L36.3 23 Z' fill='%23FFE888'/%3E%3Ccircle cx='25' cy='19' r='1.1' fill='%23FFFBE0'/%3E%3Ccircle cx='36' cy='8' r='1.1' fill='%23FFFBE0'/%3E%3C/svg%3E");
+}
+/* 3. Felix Felicis Golden Potion Phial (Bottom-Left) */
+[data-surface="wizard"] .bb-prop-bl {
+  bottom: -4px;
+  left: 5px;
+  width: 28px;
+  height: 28px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cdefs%3E%3ClinearGradient id='fg' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%23FFF4A6'/%3E%3Cstop offset='48%25' stop-color='%23EBA61E'/%3E%3Cstop offset='100%25' stop-color='%23945806'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x='16.6' y='3.5' width='6.8' height='5.2' rx='1.2' fill='%23A6723E' stroke='%2346280E' stroke-width='1.1'/%3E%3Cpath d='M15 9.5 H25 L23.5 11.8 V15.4 C28 17.2 30.8 21.4 30.8 26.2 C30.8 32 26 36.6 20 36.6 C14 36.6 9.2 32 9.2 26.2 C9.2 21.4 12 17.2 16.5 15.4 V11.8 Z' fill='rgba(255,250,224,0.24)' stroke='%23EAD298' stroke-width='1.35' stroke-linejoin='round'/%3E%3Cpath d='M11.2 24.4 Q15.5 22.8 20 24.4 T28.8 24.4 C29.2 30.4 25.2 34.8 20 34.8 C14.8 34.8 10.8 30.4 11.2 24.4 Z' fill='url(%23fg)'/%3E%3Cpath d='M12 24.4 Q16 23.2 20 24.4 T28 24.4' fill='none' stroke='%23FFFBE2' stroke-width='1.1'/%3E%3Ccircle cx='17.5' cy='29' r='1.3' fill='%23FFFBE2' opacity='0.85'/%3E%3Ccircle cx='22.5' cy='27' r='0.95' fill='%23FFFBE2' opacity='0.8'/%3E%3Ccircle cx='20' cy='31.6' r='0.85' fill='%23FFFBE2' opacity='0.75'/%3E%3Cpath d='M12.6 22.2 C11.8 24.5 12 27.8 13.6 30.2' fill='none' stroke='%23FFFFFF' stroke-width='1.4' stroke-linecap='round' opacity='0.65'/%3E%3C/svg%3E");
+}
+/* 4. Hogwarts Owl-Post Wax-Sealed Envelope (Bottom-Right) */
+[data-surface="wizard"] .bb-prop-br {
+  bottom: -4px;
+  right: 5px;
+  width: 30px;
+  height: 30px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 44'%3E%3Cg transform='rotate(-7 22 22)'%3E%3Crect x='5' y='11' width='34' height='22' rx='2.5' fill='%23F7E6B4' stroke='%234A2E12' stroke-width='1.4'/%3E%3Cpath d='M6 32 L17.5 22 M38 32 L26.5 22' stroke='%23B48A46' stroke-width='1.1' stroke-linecap='round'/%3E%3Cpath d='M5.5 12 L22 24.5 L38.5 12' fill='%23FFF3CE' stroke='%234A2E12' stroke-width='1.3' stroke-linejoin='round'/%3E%3Cline x1='9' y1='28.5' x2='17' y2='28.5' stroke='%232B6A48' stroke-width='1.1' stroke-linecap='round' opacity='0.72'/%3E%3Ccircle cx='22' cy='23.5' r='5.6' fill='%23B41C24' stroke='%235E0B10' stroke-width='1.1'/%3E%3Ccircle cx='22' cy='23.5' r='3.6' fill='none' stroke='%23F6CF6E' stroke-width='0.85' opacity='0.88'/%3E%3Ccircle cx='22' cy='23.5' r='1.3' fill='%23FCE396'/%3E%3C/g%3E%3C/svg%3E");
+}
+
+@media (min-width: 640px) {
+  [data-surface="wizard"] .bb-board {
+    padding: 46px 14px 36px;
+  }
+  [data-surface="wizard"] .bb-board-decor .bb-board-plaque {
+    top: 7px;
+    max-width: calc(100% - 108px);
+    padding: 3.5px 18px;
+    font-size: 11px;
+    letter-spacing: 0.11em;
+  }
+  [data-surface="wizard"] .bb-prop-tl {
+    width: 38px;
+    height: 38px;
+  }
+  [data-surface="wizard"] .bb-prop-tr {
+    width: 38px;
+    height: 38px;
+  }
+  [data-surface="wizard"] .bb-prop-bl {
+    width: 32px;
+    height: 32px;
+  }
+  [data-surface="wizard"] .bb-prop-br {
+    width: 32px;
+    height: 32px;
+  }
+}
+
+/* Thẻ Lệnh Truy Nã / Tờ Rơi Nhật Báo Tiên Tri */
 [data-surface="wizard"] .bb-card {
+  padding: 12px 5px 6px;
   border-radius: 5px;
   background: var(--wz-card);
   border: 1.5px solid var(--wz-gold-soft);
-  box-shadow: inset 0 1px 0 rgba(255, 248, 224, 0.25), 0 4px 10px var(--wz-sh);
+  box-shadow:
+    inset 0 0 0 2px var(--wz-ink-border),
+    inset 0 1px 0 rgba(255, 248, 224, 0.24),
+    0 4px 10px var(--wz-sh);
   color: var(--wz-ink);
 }
+@media (min-width: 640px) {
+  [data-surface="wizard"] .bb-card {
+    padding: 14px 7px 8px;
+  }
+}
+@media (hover: hover) and (pointer: fine) {
+  [data-surface="wizard"] .bb-card:hover {
+    border-color: var(--wz-gold);
+    box-shadow:
+      inset 0 0 0 2px var(--wz-gold-soft),
+      0 8px 18px var(--wz-sh),
+      0 0 12px var(--wz-gold-soft);
+  }
+  body.fx-lite [data-surface="wizard"] .bb-card:hover {
+    box-shadow:
+      inset 0 0 0 2px var(--wz-gold-soft),
+      0 6px 14px var(--wz-sh);
+  }
+}
 [data-surface="wizard"] .bb-media {
-  border-color: var(--wz-gold-soft);
+  border: 1.5px solid var(--wz-gold);
+  border-radius: 3px;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.35), 0 1px 4px var(--wz-sh);
 }
+
+/* Con Dấu Sáp Hogwarts Ghim Lệnh (.bb-pin) */
 [data-surface="wizard"] .bb-pin {
-  width: 10px;
-  height: 10px;
-  background: radial-gradient(circle at 35% 30%, var(--wz-wax-hi) 0%, var(--wz-wax) 60%, var(--wz-wax-deep) 100%);
-  border: 1px solid var(--wz-gold);
-  box-shadow: 0 2px 4px var(--wz-sh);
+  top: -4px;
+  width: 15px;
+  height: 15px;
+  border: none;
+  border-radius: 0;
+  background-color: transparent;
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: contain;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Cpath d='M14 2 C16.5 1.8 18.2 3.2 20.4 3.8 C22.6 4.4 24.4 6.2 24.8 8.6 C25.2 11 26.5 12.8 25.8 15.2 C25.1 17.6 24.6 20.2 22.8 22 C21 23.8 18.6 25.4 16 25.4 C13.4 25.4 11.2 26.2 8.8 24.8 C6.4 23.4 4.2 21.8 3.4 19.2 C2.6 16.6 1.8 14.2 2.6 11.6 C3.4 9 4.2 6.4 6.4 4.8 C8.6 3.2 11.5 2.2 14 2 Z' fill='%23A81B22' stroke='%23560A0E' stroke-width='1.1'/%3E%3Ccircle cx='14' cy='14' r='7.4' fill='%238A1319' stroke='%23DF4048' stroke-width='1.25'/%3E%3Cpath d='M14 9.2 L15 12.4 L18.2 13.4 L15 14.4 L14 17.6 L13 14.4 L9.8 13.4 L13 12.4 Z' fill='%23FCE292'/%3E%3C/svg%3E");
+  box-shadow: none;
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.48));
 }
+[data-surface="wizard"] .bb-pin::after {
+  display: none;
+  content: none;
+}
+[data-theme="emerald"][data-surface="wizard"] .bb-pin {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Cpath d='M14 2 C16.5 1.8 18.2 3.2 20.4 3.8 C22.6 4.4 24.4 6.2 24.8 8.6 C25.2 11 26.5 12.8 25.8 15.2 C25.1 17.6 24.6 20.2 22.8 22 C21 23.8 18.6 25.4 16 25.4 C13.4 25.4 11.2 26.2 8.8 24.8 C6.4 23.4 4.2 21.8 3.4 19.2 C2.6 16.6 1.8 14.2 2.6 11.6 C3.4 9 4.2 6.4 6.4 4.8 C8.6 3.2 11.5 2.2 14 2 Z' fill='%23176E44' stroke='%2308321D' stroke-width='1.1'/%3E%3Ccircle cx='14' cy='14' r='7.4' fill='%23105232' stroke='%2332AA70' stroke-width='1.25'/%3E%3Cpath d='M14 9.2 L15 12.4 L18.2 13.4 L15 14.4 L14 17.6 L13 14.4 L9.8 13.4 L13 12.4 Z' fill='%23EAF6FA'/%3E%3C/svg%3E");
+}
+[data-theme="midnight"][data-surface="wizard"] .bb-pin {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Cpath d='M14 2 C16.5 1.8 18.2 3.2 20.4 3.8 C22.6 4.4 24.4 6.2 24.8 8.6 C25.2 11 26.5 12.8 25.8 15.2 C25.1 17.6 24.6 20.2 22.8 22 C21 23.8 18.6 25.4 16 25.4 C13.4 25.4 11.2 26.2 8.8 24.8 C6.4 23.4 4.2 21.8 3.4 19.2 C2.6 16.6 1.8 14.2 2.6 11.6 C3.4 9 4.2 6.4 6.4 4.8 C8.6 3.2 11.5 2.2 14 2 Z' fill='%231D4C96' stroke='%230B234E' stroke-width='1.1'/%3E%3Ccircle cx='14' cy='14' r='7.4' fill='%23133873' stroke='%23427CD6' stroke-width='1.25'/%3E%3Cpath d='M14 9.2 L15 12.4 L18.2 13.4 L15 14.4 L14 17.6 L13 14.4 L9.8 13.4 L13 12.4 Z' fill='%23F8D690'/%3E%3C/svg%3E");
+}
+@media (min-width: 640px) {
+  [data-surface="wizard"] .bb-pin {
+    top: -5px;
+    width: 18px;
+    height: 18px;
+  }
+}
+
 [data-surface="wizard"] .bb-title {
+  font-family: var(--wz-serif);
+  font-weight: 700;
   color: var(--wz-ink);
 }
 [data-surface="wizard"] .bb-sub {
   color: var(--wz-muted);
 }
 [data-surface="wizard"] .bb-countdown {
-  background: var(--wz-wax);
+  background: linear-gradient(180deg, var(--wz-wax-hi) 0%, var(--wz-wax) 65%, var(--wz-wax-deep) 100%);
   color: var(--wz-wax-ink);
-  border-color: var(--wz-gold);
+  border: 1px solid var(--wz-gold);
+  box-shadow: 0 2px 6px var(--wz-sh);
+  font-family: var(--wz-serif);
+}
+[data-surface="wizard"] .bb-countdown.is-today {
+  background: linear-gradient(180deg, #D92B32 0%, #9E141A 100%);
+  color: #FFF8E2;
+  border-color: var(--wz-gold-hi);
+  box-shadow: 0 0 10px var(--wz-light-halo);
 }
 [data-surface="wizard"] .bb-countdown.is-past {
   background: var(--wz-well);
   color: var(--wz-muted);
   border-color: var(--wz-gold-soft);
+  box-shadow: none;
 }
 [data-surface="wizard"] .bb-bounty {
   background: var(--wz-bb-bounty-bg);
-  border-top: 1px dashed var(--wz-gold-soft);
+  border-top: 1px dashed var(--wz-gold);
+  border-bottom: 1px solid var(--wz-gold-soft);
   border-radius: 3px;
 }
 [data-surface="wizard"] .bb-bounty-lbl {
+  font-family: var(--wz-serif);
+  letter-spacing: 0.06em;
   color: var(--wz-muted);
 }
 [data-surface="wizard"] .bb-bounty-val {
   color: var(--wz-bb-bounty-ink);
+  font-weight: 800;
 }
 [data-surface="wizard"] .bb-stamp {
   border-color: var(--wz-bb-stamp-col);
   outline-color: var(--wz-bb-stamp-col);
   color: var(--wz-bb-stamp-col);
   background: var(--wz-bb-stamp-bg);
+  font-family: var(--wz-serif);
+  letter-spacing: 0.1em;
+  box-shadow: 0 3px 10px var(--wz-sh), inset 0 0 8px var(--wz-gold-soft);
 }
 [data-surface="wizard"] .modal-head {
   border-bottom: 1.5px double var(--wz-gold-soft);

@@ -1263,63 +1263,358 @@ html[data-surface="scifi"],
   border: 1px solid var(--sf-border-hi);
 }
 
-/* WAVE 3: Bảng Truy Nã Hologram (Star Wars Bounty Terminal — 4 Sub-Themes) & Khung HUD Modal */
+/* WAVE 3: Bảng Truy Nã Hologram (Star Wars Bounty Hunter Guild Holo-Terminal — All Sub-Themes) */
 [data-surface="scifi"] .bb-board {
-  border-radius: 6px;
+  position: relative;
+  padding: 36px 8px 32px;
+  border-radius: 7px;
   background-color: var(--sf-bb-bg);
   background-image:
-    linear-gradient(var(--sf-bb-grid) 1px, transparent 1px),
-    linear-gradient(90deg, var(--sf-bb-grid) 1px, transparent 1px);
-  background-size: 16px 16px;
-  border: 2px solid var(--sf-bb-frame);
-  box-shadow:
-    inset 0 0 20px var(--sf-bb-glow),
-    inset 0 1px 0 var(--sf-hi),
-    0 6px 18px var(--sf-sh);
-}
-[data-theme="dark"][data-surface="scifi"] .bb-board,
-[data-theme="midnight"][data-surface="scifi"] .bb-board {
-  background-image:
+    radial-gradient(ellipse 86% 62% at 50% 48%, var(--sf-bb-glow) 0%, transparent 74%),
+    linear-gradient(180deg, var(--sf-acc-soft) 0%, transparent 48px),
+    repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.024) 0px, rgba(255, 255, 255, 0.024) 2px, transparent 2px, transparent 7px),
     repeating-linear-gradient(0deg, transparent 0px, transparent 3px, var(--sf-bb-grid) 3px, var(--sf-bb-grid) 4px),
     linear-gradient(var(--sf-bb-grid) 1px, transparent 1px),
     linear-gradient(90deg, var(--sf-bb-grid) 1px, transparent 1px);
-  background-size: auto, 16px 16px, 16px 16px;
+  background-size: 100% 100%, 100% 100%, auto, auto, 18px 18px, 18px 18px;
+  border: 2px solid var(--sf-bb-frame);
+  box-shadow:
+    inset 0 0 28px var(--sf-bb-glow),
+    inset 0 1px 0 var(--sf-hi),
+    0 0 0 1px var(--sf-border),
+    0 8px 24px var(--sf-sh);
+  overflow: visible;
 }
+@media (min-width: 640px) {
+  [data-surface="scifi"] .bb-board {
+    padding: 44px 14px 36px;
+  }
+}
+
+/* Inner corner HUD brackets + top data-rail line */
+[data-surface="scifi"] .bb-board::before {
+  content: "";
+  position: absolute;
+  inset: 5px;
+  pointer-events: none;
+  z-index: 2;
+  background-image:
+    linear-gradient(var(--sf-acc), var(--sf-acc)),
+    linear-gradient(var(--sf-acc), var(--sf-acc)),
+    linear-gradient(var(--sf-acc), var(--sf-acc)),
+    linear-gradient(var(--sf-acc), var(--sf-acc)),
+    linear-gradient(var(--sf-acc), var(--sf-acc)),
+    linear-gradient(var(--sf-acc), var(--sf-acc)),
+    linear-gradient(var(--sf-acc), var(--sf-acc)),
+    linear-gradient(var(--sf-acc), var(--sf-acc));
+  background-size:
+    14px 1.5px, 1.5px 14px,
+    14px 1.5px, 1.5px 14px,
+    14px 1.5px, 1.5px 14px,
+    14px 1.5px, 1.5px 14px;
+  background-position:
+    0 0, 0 0,
+    100% 0, 100% 0,
+    0 100%, 0 100%,
+    100% 100%, 100% 100%;
+  background-repeat: no-repeat;
+  opacity: 0.72;
+}
+[data-surface="scifi"] .bb-board::after {
+  content: "";
+  position: absolute;
+  top: 17px;
+  left: 38px;
+  right: 38px;
+  height: 1px;
+  pointer-events: none;
+  z-index: 2;
+  background: linear-gradient(90deg, transparent 0%, var(--sf-acc) 22%, var(--sf-acc-hi) 50%, var(--sf-acc) 78%, transparent 100%);
+  box-shadow: 0 0 8px var(--sf-acc-glow);
+  opacity: 0.78;
+}
+@media (min-width: 640px) {
+  [data-surface="scifi"] .bb-board::after {
+    top: 19px;
+    left: 48px;
+    right: 48px;
+  }
+}
+
+[data-surface="scifi"] .bb-board-decor {
+  display: block;
+  z-index: 3;
+}
+
+/* Top Tactical Holo-Plaque */
+[data-surface="scifi"] .bb-board-decor .bb-board-plaque {
+  top: 6px;
+  z-index: 4;
+  padding: 1.5px;
+  background: linear-gradient(90deg, var(--sf-border-hi) 0%, var(--sf-acc) 50%, var(--sf-border-hi) 100%);
+  clip-path: polygon(8px 0, calc(100% - 8px) 0, 100% 50%, calc(100% - 8px) 100%, 8px 100%, 0 50%);
+  filter: drop-shadow(0 2px 6px var(--sf-sh)) drop-shadow(0 0 8px var(--sf-acc-glow));
+}
+@media (min-width: 640px) {
+  [data-surface="scifi"] .bb-board-decor .bb-board-plaque {
+    top: 7px;
+  }
+}
+[data-surface="scifi"] .bb-board-decor .bb-board-plaque::before,
+[data-surface="scifi"] .bb-board-decor .bb-board-plaque::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  width: 4.5px;
+  height: 4.5px;
+  border-radius: 50%;
+  transform: translateY(-50%);
+  background: var(--sf-acc-hi);
+  box-shadow: 0 0 6px var(--sf-acc), 0 0 2px #FFFFFF;
+  z-index: 2;
+  animation: sfPlaqueLed 2.2s ease-in-out infinite;
+}
+[data-surface="scifi"] .bb-board-decor .bb-board-plaque::before {
+  left: 9px;
+}
+[data-surface="scifi"] .bb-board-decor .bb-board-plaque::after {
+  right: 9px;
+  animation-delay: 1.1s;
+}
+@keyframes sfPlaqueLed {
+  0%, 100% { opacity: 0.48; transform: translateY(-50%) scale(0.9); }
+  50% { opacity: 1; transform: translateY(-50%) scale(1.12); }
+}
+[data-surface="scifi"] body.fx-lite .bb-board-decor .bb-board-plaque::before,
+[data-surface="scifi"] body.fx-lite .bb-board-decor .bb-board-plaque::after {
+  animation: none;
+  opacity: 0.92;
+}
+[data-surface="scifi"] .bb-plaque-txt {
+  display: inline-flex;
+  align-items: center;
+  padding: 2.5px 18px;
+  background: var(--sf-cap-bg);
+  color: var(--sf-cap-ink);
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.11em;
+  line-height: 1.3;
+  text-transform: uppercase;
+  clip-path: polygon(7px 0, calc(100% - 7px) 0, 100% 50%, calc(100% - 7px) 100%, 7px 100%, 0 50%);
+}
+@media (min-width: 640px) {
+  [data-surface="scifi"] .bb-plaque-txt {
+    padding: 3px 22px;
+    font-size: 10px;
+    letter-spacing: 0.13em;
+  }
+}
+[data-surface="scifi"] .bb-plaque-txt::before {
+  content: "◈ BOUNTY GUILD · HOLO-PUCK";
+}
+[data-theme="dark"][data-surface="scifi"] .bb-plaque-txt::before {
+  content: "◈ IMPERIAL BOUNTY · SITH NET";
+}
+[data-theme="midnight"][data-surface="scifi"] .bb-plaque-txt::before {
+  content: "◈ REBEL ALLIANCE · HOLO-NET";
+}
+[data-theme="sand"][data-surface="scifi"] .bb-plaque-txt::before {
+  content: "◈ MANDALORIAN GUILD · TATOOINE";
+}
+[data-theme="emerald"][data-surface="scifi"] .bb-plaque-txt::before {
+  content: "◈ OUTER RIM · TRACKING NET";
+}
+
+/* 4 Corner Star Wars Movie Props */
+[data-surface="scifi"] .bb-board-decor .bb-prop {
+  z-index: 3;
+  opacity: 0.92;
+  filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.42));
+}
+[data-surface="scifi"] .bb-board-decor .bb-prop-tl {
+  top: 4px;
+  left: 6px;
+  width: 28px;
+  height: 28px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Ccircle cx='18' cy='18' r='16.5' fill='%230F172A' stroke='%2394A3B8' stroke-width='1.4'/%3E%3Ccircle cx='18' cy='18' r='14' fill='none' stroke='%2338BDF8' stroke-width='0.7' stroke-dasharray='3 2' opacity='0.6'/%3E%3Cpath d='M18 6.5 C11.5 6.5 8.5 11.2 8.5 17.5 L9.8 27.5 L15.2 29 L16 20 L20 20 L20.8 29 L26.2 27.5 L27.5 17.5 C27.5 11.2 24.5 6.5 18 6.5 Z' fill='%23CBD5E1' stroke='%23475569' stroke-width='1' stroke-linejoin='round'/%3E%3Cpath d='M18 6.5 L18 14.5 M11 15 L25 15' stroke='%23E2E8F0' stroke-width='1' opacity='0.8'/%3E%3Cpath d='M10.5 15 L25.5 15 L24.5 18 L19.6 18 L19.2 27.5 L16.8 27.5 L16.4 18 L11.5 18 Z' fill='%23090D16'/%3E%3Cpath d='M12 16.4 L24 16.4 M18 16.6 L18 26.5' stroke='%2338BDF8' stroke-width='0.9' opacity='0.85'/%3E%3Crect x='26.8' y='7.5' width='1.5' height='9' rx='0.7' fill='%23F59E0B'/%3E%3Crect x='25.5' y='6.5' width='3.8' height='2' rx='0.6' fill='%23E2E8F0'/%3E%3C/svg%3E");
+}
+[data-surface="scifi"] .bb-board-decor .bb-prop-tr {
+  top: 4px;
+  right: 6px;
+  width: 28px;
+  height: 28px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Ccircle cx='18' cy='18' r='16.5' fill='%230F172A' stroke='%2394A3B8' stroke-width='1.4'/%3E%3Cline x1='8' y1='28' x2='27.5' y2='8.5' stroke='%2338BDF8' stroke-width='3.6' stroke-linecap='round' opacity='0.45'/%3E%3Cline x1='8' y1='28' x2='27.5' y2='8.5' stroke='%23E0F2FE' stroke-width='1.6' stroke-linecap='round'/%3E%3Cline x1='28' y1='28' x2='8.5' y2='8.5' stroke='%23EF4444' stroke-width='3.6' stroke-linecap='round' opacity='0.45'/%3E%3Cline x1='28' y1='28' x2='8.5' y2='8.5' stroke='%23FFE4E6' stroke-width='1.6' stroke-linecap='round'/%3E%3Cg transform='rotate(45 18 18)'%3E%3Crect x='16.3' y='21' width='3.4' height='8.5' rx='0.8' fill='%23CBD5E1' stroke='%231E293B' stroke-width='0.7'/%3E%3Crect x='15.8' y='20.5' width='4.4' height='1.6' rx='0.4' fill='%23F59E0B'/%3E%3C/g%3E%3Cg transform='rotate(-45 18 18)'%3E%3Crect x='16.3' y='21' width='3.4' height='8.5' rx='0.8' fill='%2364748B' stroke='%230F172A' stroke-width='0.7'/%3E%3Crect x='15.8' y='20.5' width='4.4' height='1.6' rx='0.4' fill='%23E2E8F0'/%3E%3C/g%3E%3Ccircle cx='18' cy='18' r='2' fill='%23FFFFFF' opacity='0.9'/%3E%3C/svg%3E");
+}
+[data-surface="scifi"] .bb-board-decor .bb-prop-bl {
+  bottom: 4px;
+  left: 6px;
+  width: 26px;
+  height: 26px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Crect x='23.5' y='4' width='2.2' height='6.5' rx='1' fill='%2394A3B8'/%3E%3Ccircle cx='24.6' cy='4' r='1.3' fill='%23EF4444'/%3E%3Cpolygon points='11,8 25,8 29,12 29,28 25,32 11,32 7,28 7,12' fill='%23334155' stroke='%23CBD5E1' stroke-width='1.3'/%3E%3Cpolygon points='12.5,10 23.5,10 26.5,13 26.5,27 23.5,30 12.5,30 9.5,27 9.5,13' fill='%231E293B'/%3E%3Ccircle cx='18' cy='19' r='6.2' fill='%23090D16' stroke='%2364748B' stroke-width='1'/%3E%3Ccircle cx='18' cy='19' r='3.8' fill='none' stroke='%23EF4444' stroke-width='0.8' opacity='0.55'/%3E%3Ccircle cx='18' cy='19' r='2' fill='%23EF4444'/%3E%3Ccircle cx='18' cy='19' r='0.9' fill='%23FFE4E6'/%3E%3Crect x='12' y='27' width='3' height='1.4' rx='0.5' fill='%2322C55E'/%3E%3Crect x='21' y='27' width='3' height='1.4' rx='0.5' fill='%23F59E0B'/%3E%3C/svg%3E");
+}
+[data-surface="scifi"] .bb-board-decor .bb-prop-br {
+  bottom: 4px;
+  right: 6px;
+  width: 26px;
+  height: 26px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Cpolygon points='8,6 28,6 31,10 31,26 28,30 8,30 5,26 5,10' fill='%2364748B' stroke='%23E2E8F0' stroke-width='1.3'/%3E%3Cpolygon points='10,8.5 26,8.5 28.5,11.5 28.5,24.5 26,27.5 10,27.5 7.5,24.5 7.5,11.5' fill='%2394A3B8' stroke='%23334155' stroke-width='0.9'/%3E%3Cpath d='M9 14 Q13.5 12 18 14 T27 14 M9 22 Q13.5 24 18 22 T27 22' fill='none' stroke='%23E2E8F0' stroke-width='0.9' opacity='0.7'/%3E%3Cpolygon points='18,12.5 22,18 18,23.5 14,18' fill='%231E293B' stroke='%2338BDF8' stroke-width='0.9'/%3E%3Ccircle cx='18' cy='18' r='1.6' fill='%23F59E0B'/%3E%3Ccircle cx='10.5' cy='11' r='1' fill='%231E293B'/%3E%3Ccircle cx='25.5' cy='11' r='1' fill='%231E293B'/%3E%3Ccircle cx='10.5' cy='25' r='1' fill='%231E293B'/%3E%3Ccircle cx='25.5' cy='25' r='1' fill='%231E293B'/%3E%3C/svg%3E");
+}
+@media (min-width: 640px) {
+  [data-surface="scifi"] .bb-board-decor .bb-prop-tl,
+  [data-surface="scifi"] .bb-board-decor .bb-prop-tr {
+    width: 34px;
+    height: 34px;
+    top: 4px;
+  }
+  [data-surface="scifi"] .bb-board-decor .bb-prop-tl {
+    left: 8px;
+  }
+  [data-surface="scifi"] .bb-board-decor .bb-prop-tr {
+    right: 8px;
+  }
+  [data-surface="scifi"] .bb-board-decor .bb-prop-bl,
+  [data-surface="scifi"] .bb-board-decor .bb-prop-br {
+    width: 30px;
+    height: 30px;
+    bottom: 4px;
+  }
+  [data-surface="scifi"] .bb-board-decor .bb-prop-bl {
+    left: 8px;
+  }
+  [data-surface="scifi"] .bb-board-decor .bb-prop-br {
+    right: 8px;
+  }
+}
+
+/* Holo-Bounty Datapad Cards */
 [data-surface="scifi"] .bb-card {
   border-radius: 4px;
-  background: var(--sf-slab);
+  background-color: var(--sf-slab-solid);
+  background-image:
+    linear-gradient(var(--sf-acc), var(--sf-acc)),
+    linear-gradient(var(--sf-acc), var(--sf-acc)),
+    linear-gradient(var(--sf-acc), var(--sf-acc)),
+    linear-gradient(var(--sf-acc), var(--sf-acc)),
+    linear-gradient(var(--sf-acc), var(--sf-acc)),
+    linear-gradient(var(--sf-acc), var(--sf-acc)),
+    linear-gradient(var(--sf-acc), var(--sf-acc)),
+    linear-gradient(var(--sf-acc), var(--sf-acc)),
+    var(--sf-slab);
+  background-size:
+    6px 1.5px, 1.5px 6px,
+    6px 1.5px, 1.5px 6px,
+    6px 1.5px, 1.5px 6px,
+    6px 1.5px, 1.5px 6px,
+    100% 100%;
+  background-position:
+    2px 2px, 2px 2px,
+    calc(100% - 2px) 2px, calc(100% - 2px) 2px,
+    2px calc(100% - 2px), 2px calc(100% - 2px),
+    calc(100% - 2px) calc(100% - 2px), calc(100% - 2px) calc(100% - 2px),
+    0 0;
+  background-repeat: no-repeat;
   border: 1px solid var(--sf-border-hi);
   border-top: 2px solid var(--sf-acc);
-  box-shadow: inset 0 1px 0 var(--sf-hi), 0 4px 10px var(--sf-sh);
+  box-shadow:
+    inset 0 1px 0 var(--sf-hi),
+    inset 0 0 10px var(--sf-acc-soft),
+    0 4px 12px var(--sf-sh);
   color: var(--sf-ink);
 }
+@media (hover: hover) and (pointer: fine) {
+  [data-surface="scifi"] .bb-card:hover {
+    transform: translateY(-3px);
+    border-color: var(--sf-acc);
+    box-shadow:
+      inset 0 1px 0 var(--sf-hi),
+      0 0 14px var(--sf-acc-glow),
+      0 8px 18px var(--sf-sh);
+  }
+}
+
 [data-surface="scifi"] .bb-media {
   border-color: var(--sf-border-hi);
   background: var(--sf-well);
+  box-shadow: inset 0 0 0 1px var(--sf-hi), 0 0 8px var(--sf-acc-soft);
 }
+
+/* Glowing 3D Beskar Holo-Puck / Magnetic Clamp Pin + Light-Cone Projection */
 [data-surface="scifi"] .bb-pin {
-  top: 2px;
-  border-radius: 2px;
-  width: 14px;
-  height: 4.5px;
-  background: var(--sf-acc);
-  border: 1px solid rgba(255, 255, 255, 0.58);
-  box-shadow: 0 0 8px var(--sf-acc-glow);
+  top: -3px;
+  width: 18px;
+  height: 9px;
+  border-radius: 3px;
+  background: linear-gradient(180deg, #CBD5E1 0%, #475569 52%, #1E293B 100%);
+  border: 1px solid var(--sf-border-hi);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.55),
+    0 2px 6px rgba(0, 0, 0, 0.48),
+    0 0 8px var(--sf-acc-glow);
+}
+[data-surface="scifi"] .bb-pin::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 6px;
+  height: 2.5px;
+  border-radius: 999px;
+  background: var(--sf-acc-hi);
+  box-shadow: 0 0 6px var(--sf-acc), 0 0 2px #FFFFFF;
 }
 [data-surface="scifi"] .bb-pin::after {
-  display: none;
+  content: "";
+  display: block;
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 28px;
+  height: 15px;
+  border-radius: 0;
+  background: radial-gradient(ellipse 68% 100% at 50% 0%, var(--sf-acc-glow) 0%, transparent 80%);
+  clip-path: polygon(28% 0, 72% 0, 100% 100%, 0 100%);
+  pointer-events: none;
+  opacity: 0.72;
 }
+@media (min-width: 640px) {
+  [data-surface="scifi"] .bb-pin {
+    top: -4px;
+    width: 22px;
+    height: 11px;
+  }
+  [data-surface="scifi"] .bb-pin::before {
+    width: 8px;
+    height: 3px;
+  }
+  [data-surface="scifi"] .bb-pin::after {
+    width: 34px;
+    height: 18px;
+  }
+}
+
 [data-surface="scifi"] .bb-title {
   color: var(--sf-ink);
 }
 [data-surface="scifi"] .bb-sub {
   color: var(--sf-muted);
 }
+
+/* Angular HUD Alert Countdown Chip */
 [data-surface="scifi"] .bb-countdown {
+  border-radius: 2px;
   background: var(--sf-acc);
   color: var(--sf-acc-ink);
-  border-color: rgba(255, 255, 255, 0.35);
+  border: 1px solid rgba(255, 255, 255, 0.36);
   box-shadow: 0 0 8px var(--sf-acc-glow);
+  letter-spacing: 0.04em;
+}
+[data-surface="scifi"] .bb-countdown.is-today {
+  background: var(--sf-acc-hi);
+  box-shadow: 0 0 11px var(--sf-acc-glow);
 }
 [data-surface="scifi"] .bb-countdown.is-past {
   background: var(--sf-well);
@@ -1327,23 +1622,34 @@ html[data-surface="scifi"],
   border-color: var(--sf-border);
   box-shadow: none;
 }
+
+/* Galactic Credits Readout Strip */
 [data-surface="scifi"] .bb-bounty {
   background: var(--sf-acc-soft);
-  border-top: 1px solid var(--sf-border);
+  border: 1px solid var(--sf-border);
+  border-left: 2.5px solid var(--sf-acc);
   border-radius: 3px;
+  box-shadow: inset 0 1px 0 var(--sf-hi);
 }
 [data-surface="scifi"] .bb-bounty-lbl {
   color: var(--sf-muted);
+  letter-spacing: 0.06em;
 }
 [data-surface="scifi"] .bb-bounty-val {
   color: var(--sf-bb-bounty-ink);
+  text-shadow: 0 0 8px var(--sf-acc-soft);
 }
+
+/* Holographic Tactical Capture Seal ("ĐÃ SĂN") */
 [data-surface="scifi"] .bb-stamp {
   border-color: var(--sf-acc);
   outline-color: var(--sf-acc);
+  border-radius: 3px;
   color: var(--sf-acc);
   background: var(--sf-badge-bg);
-  box-shadow: 0 0 12px var(--sf-acc-glow);
+  box-shadow: 0 0 14px var(--sf-acc-glow), inset 0 0 8px var(--sf-acc-soft);
+  text-shadow: 0 0 6px var(--sf-acc-glow);
+  letter-spacing: 0.1em;
 }
 [data-surface="scifi"] .modal {
   box-shadow:

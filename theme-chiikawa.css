@@ -1335,53 +1335,246 @@ html[data-surface="chiikawa"],
   color: var(--ck-active-ink);
 }
 
-/* WAVE 3: Bảng Nhiệm Vụ Chiikawa Pastel Nagano (Labor/Quest Board — 5 Sub-Themes) & Khung Viền Khâu Mềm */
+/* WAVE 3: Bảng Thảo Phạt Chiikawa Pastel Nagano (Labor/Quest Board — All Sub-Themes) */
 [data-surface="chiikawa"] .bb-board {
-  border-radius: 16px;
+  position: relative;
+  padding: 38px 8px 34px;
+  border-radius: 18px;
   background-color: var(--ck-well);
   background-image:
-    radial-gradient(var(--ck-acc-soft) 2px, transparent 2px),
-    radial-gradient(rgba(255, 255, 255, 0.45) 1.4px, transparent 1.4px);
-  background-size: 18px 18px, 18px 18px;
-  background-position: 0 0, 9px 9px;
-  border: 2px solid var(--ck-stroke);
+    radial-gradient(rgba(255, 255, 255, 0.58) 1.7px, transparent 1.7px),
+    linear-gradient(90deg, rgba(242, 140, 163, 0.14) 1px, transparent 1px),
+    linear-gradient(rgba(242, 140, 163, 0.14) 1px, transparent 1px);
+  background-size: 18px 18px, 18px 18px, 18px 18px;
+  background-position: 9px 9px, 0 0, 0 0;
+  border: 2.5px solid var(--ck-stroke);
   box-shadow:
-    inset 0 0 0 2.5px var(--ck-card-2),
-    0 4px 0 var(--ck-sh);
+    inset 0 0 0 3.5px var(--ck-card-2),
+    0 5px 0 var(--ck-sh);
+}
+@media (min-width: 640px) {
+  [data-surface="chiikawa"] .bb-board {
+    padding: 46px 14px 38px;
+  }
+}
+[data-theme="sand"][data-surface="chiikawa"] .bb-board {
+  background-image:
+    radial-gradient(rgba(255, 253, 240, 0.65) 1.7px, transparent 1.7px),
+    linear-gradient(90deg, rgba(214, 136, 36, 0.14) 1px, transparent 1px),
+    linear-gradient(rgba(214, 136, 36, 0.14) 1px, transparent 1px);
+}
+[data-theme="ice"][data-surface="chiikawa"] .bb-board {
+  background-image:
+    radial-gradient(rgba(255, 255, 255, 0.72) 1.7px, transparent 1.7px),
+    linear-gradient(90deg, rgba(98, 178, 236, 0.16) 1px, transparent 1px),
+    linear-gradient(rgba(98, 178, 236, 0.16) 1px, transparent 1px);
 }
 [data-theme="dark"][data-surface="chiikawa"] .bb-board,
 [data-theme="midnight"][data-surface="chiikawa"] .bb-board {
   background-image:
-    radial-gradient(var(--ck-acc-soft) 2px, transparent 2px),
-    radial-gradient(rgba(186, 228, 255, 0.14) 1.3px, transparent 1.3px);
+    radial-gradient(rgba(186, 228, 255, 0.16) 1.5px, transparent 1.5px),
+    linear-gradient(90deg, rgba(126, 200, 246, 0.11) 1px, transparent 1px),
+    linear-gradient(rgba(126, 200, 246, 0.11) 1px, transparent 1px);
 }
+[data-theme="emerald"][data-surface="chiikawa"] .bb-board {
+  background-image:
+    radial-gradient(rgba(255, 255, 255, 0.55) 1.7px, transparent 1.7px),
+    linear-gradient(90deg, rgba(104, 188, 126, 0.16) 1px, transparent 1px),
+    linear-gradient(rgba(104, 188, 126, 0.16) 1px, transparent 1px);
+}
+
+/* Đồ trang trí & Bảng hiệu Bảng Thảo Phạt Chiikawa */
+[data-surface="chiikawa"] .bb-board-decor {
+  display: block;
+  z-index: 3;
+}
+[data-surface="chiikawa"] .bb-board-decor .bb-board-plaque {
+  top: 6px;
+  max-width: calc(100% - 86px);
+  padding: 3.5px 12px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, var(--ck-card) 0%, var(--ck-cap-bg) 100%);
+  border: 2px solid var(--ck-stroke);
+  outline: 1.5px dashed var(--ck-stroke-soft);
+  outline-offset: -4px;
+  box-shadow: 0 2px 0 var(--ck-sh);
+  color: var(--ck-ink);
+  font-size: 9.5px;
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: 0.04em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+@media (min-width: 640px) {
+  [data-surface="chiikawa"] .bb-board-decor .bb-board-plaque {
+    top: 7px;
+    max-width: calc(100% - 108px);
+    padding: 4.5px 18px;
+    font-size: 11px;
+  }
+}
+[data-surface="chiikawa"] .bb-plaque-txt::before {
+  content: "✿ BẢNG THẢO PHẠT · CHIIKAWA ✿";
+}
+[data-theme="sand"][data-surface="chiikawa"] .bb-plaque-txt::before {
+  content: "✦ BẢNG THẢO PHẠT · USAGI ✦";
+}
+[data-theme="ice"][data-surface="chiikawa"] .bb-plaque-txt::before {
+  content: "❄ BẢNG THẢO PHẠT · MOMONGA ❄";
+}
+[data-theme="midnight"][data-surface="chiikawa"] .bb-plaque-txt::before {
+  content: "★ NHIỆM VỤ ĐÊM · HACHIWARE ★";
+}
+[data-theme="dark"][data-surface="chiikawa"] .bb-plaque-txt::before {
+  content: "✦ KÈO SĂN ĐẶC BIỆT · USAGI ✦";
+}
+[data-theme="emerald"][data-surface="chiikawa"] .bb-plaque-txt::before {
+  content: "✿ BẢNG NHẬN VIỆC · THẢO PHẠT ✿";
+}
+
+/* 4 Phụ kiện Chiikawa 4 góc bảng (viền mực nâu Nagano #5C4338) */
+[data-surface="chiikawa"] .bb-board-decor .bb-prop {
+  z-index: 3;
+  filter: drop-shadow(0 1.5px 0 var(--ck-sh));
+}
+[data-surface="chiikawa"] .bb-board-decor .bb-prop-tl {
+  top: 4px;
+  left: 6px;
+  width: 32px;
+  height: 32px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40' fill='none' stroke-linecap='round' stroke-linejoin='round'%3E%3Cg transform='rotate(-34 20 20)'%3E%3Crect x='17.5' y='16' width='5' height='19' rx='2.5' fill='%23F79BB4' stroke='%235C4338' stroke-width='2'/%3E%3Cpath d='M11 6 C11 14 14 17 20 17 C26 17 29 14 29 6' stroke='%235C4338' stroke-width='5.2'/%3E%3Cpath d='M11 6 C11 14 14 17 20 17 C26 17 29 14 29 6' stroke='%23FFB5C8' stroke-width='2.6'/%3E%3Crect x='16' y='15' width='8' height='3.6' rx='1.8' fill='%23FFF3F6' stroke='%235C4338' stroke-width='1.6'/%3E%3C/g%3E%3Cpath d='M32 6 L33.2 9.2 L36.5 10.4 L33.2 11.6 L32 14.8 L30.8 11.6 L27.5 10.4 L30.8 9.2 Z' fill='%23FFE066' stroke='%235C4338' stroke-width='1.2'/%3E%3Ccircle cx='8' cy='29' r='2' fill='%23FFD1DF' stroke='%235C4338' stroke-width='1.2'/%3E%3C/svg%3E");
+}
+[data-surface="chiikawa"] .bb-board-decor .bb-prop-tr {
+  top: 4px;
+  right: 6px;
+  width: 32px;
+  height: 32px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40' fill='none' stroke-linecap='round' stroke-linejoin='round'%3E%3Cg transform='rotate(34 20 20)'%3E%3Crect x='17.8' y='15' width='4.4' height='20' rx='2.2' fill='%23F5C953' stroke='%235C4338' stroke-width='2'/%3E%3Ccircle cx='20' cy='10' r='6.2' fill='%23FFF08A' stroke='%235C4338' stroke-width='2'/%3E%3Cpath d='M20 6.5 L20.9 9 L23.5 10 L20.9 11 L20 13.5 L19.1 11 L16.5 10 L19.1 9 Z' fill='%23FFFFFF'/%3E%3Cpath d='M20 16.5 C16.5 14 13.5 15.5 14.5 18 C15.2 19.6 18 18.5 20 16.5 Z' fill='%23FF9EBB' stroke='%235C4338' stroke-width='1.4'/%3E%3Cpath d='M20 16.5 C23.5 14 26.5 15.5 25.5 18 C24.8 19.6 22 18.5 20 16.5 Z' fill='%23FF9EBB' stroke='%235C4338' stroke-width='1.4'/%3E%3Ccircle cx='20' cy='16.6' r='1.7' fill='%23FFD1DF' stroke='%235C4338' stroke-width='1.3'/%3E%3C/g%3E%3Cpath d='M8 7 L9.1 9.8 L12 10.8 L9.1 11.8 L8 14.6 L6.9 11.8 L4 10.8 L6.9 9.8 Z' fill='%238ED4FF' stroke='%235C4338' stroke-width='1.2'/%3E%3C/svg%3E");
+}
+[data-surface="chiikawa"] .bb-board-decor .bb-prop-bl {
+  bottom: 4px;
+  left: 6px;
+  width: 28px;
+  height: 28px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40' fill='none' stroke-linecap='round' stroke-linejoin='round'%3E%3Cellipse cx='20' cy='32.5' rx='14' ry='4.2' fill='%23FFFDF7' stroke='%235C4338' stroke-width='2'/%3E%3Cpath d='M10 31 L12.5 15 Q20 12 27.5 15 L30 31 Q20 33.5 10 31 Z' fill='%23FFD86B' stroke='%235C4338' stroke-width='2'/%3E%3Cpath d='M12.3 16.5 C12.5 11.8 27.5 11.8 27.7 16.5 Q25.5 20 23.5 17.5 Q21.5 22 19 18 Q16.5 21 15 17.5 Q13.2 19.5 12.3 16.5 Z' fill='%23854932' stroke='%235C4338' stroke-width='1.8'/%3E%3Cellipse cx='16.5' cy='14.6' rx='2.2' ry='0.95' fill='%23FFFFFF' opacity='0.85'/%3E%3Cpath d='M32.5 8 L33.4 10.2 L35.8 11 L33.4 11.8 L32.5 14 L31.6 11.8 L29.2 11 L31.6 10.2 Z' fill='%23FFE066' stroke='%235C4338' stroke-width='1.1'/%3E%3C/svg%3E");
+}
+[data-surface="chiikawa"] .bb-board-decor .bb-prop-br {
+  bottom: 4px;
+  right: 6px;
+  width: 28px;
+  height: 28px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40' fill='none' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 12.5 L22.9 18.2 L29.2 19.2 L24.6 23.7 L25.7 30 L20 27 L14.3 30 L15.4 23.7 L10.8 19.2 L17.1 18.2 Z' fill='%23FFE47A' stroke='%235C4338' stroke-width='2'/%3E%3Ccircle cx='17.6' cy='21.5' r='1.05' fill='%235C4338'/%3E%3Ccircle cx='22.4' cy='21.5' r='1.05' fill='%235C4338'/%3E%3Cellipse cx='15.6' cy='23.2' rx='1.5' ry='1' fill='%23FF9EB5'/%3E%3Cellipse cx='24.4' cy='23.2' rx='1.5' ry='1' fill='%23FF9EB5'/%3E%3Cpath d='M18.8 23.3 Q20 24.5 21.2 23.3' stroke='%235C4338' stroke-width='1.2'/%3E%3Cpath d='M20 10.2 C16 7 12.2 8.8 13.4 12 C14.3 14.2 17.8 12.8 20 10.2 Z' fill='%23FF9EBB' stroke='%235C4338' stroke-width='1.6'/%3E%3Cpath d='M20 10.2 C24 7 27.8 8.8 26.6 12 C25.7 14.2 22.2 12.8 20 10.2 Z' fill='%23FF9EBB' stroke='%235C4338' stroke-width='1.6'/%3E%3Ccircle cx='20' cy='10.4' r='2' fill='%23FFD1DF' stroke='%235C4338' stroke-width='1.4'/%3E%3Ccircle cx='7.5' cy='15' r='1.8' fill='%238ED4FF' stroke='%235C4338' stroke-width='1.1'/%3E%3C/svg%3E");
+}
+@media (min-width: 640px) {
+  [data-surface="chiikawa"] .bb-board-decor .bb-prop-tl,
+  [data-surface="chiikawa"] .bb-board-decor .bb-prop-tr {
+    width: 38px;
+    height: 38px;
+  }
+  [data-surface="chiikawa"] .bb-board-decor .bb-prop-bl,
+  [data-surface="chiikawa"] .bb-board-decor .bb-prop-br {
+    width: 32px;
+    height: 32px;
+  }
+}
+
+/* Thẻ Phiếu Thảo Phạt Kawaii */
 [data-surface="chiikawa"] .bb-card {
-  border-radius: 12px;
+  border-radius: 13px;
+  padding: 11px 5px 6px;
   background: var(--ck-card);
-  border: 1.5px solid var(--ck-stroke);
-  box-shadow: 0 2.5px 0 var(--ck-sh);
+  border: 1.8px solid var(--ck-stroke);
+  box-shadow:
+    inset 0 0 0 2px var(--ck-card-2),
+    0 3px 0 var(--ck-sh);
   color: var(--ck-ink);
 }
-[data-surface="chiikawa"] .bb-media {
-  border-radius: 7px;
-  border: 1px solid var(--ck-stroke-soft);
+[data-surface="chiikawa"] .bb-card::before {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  border-radius: 10px;
+  border: 1px dashed var(--ck-stroke-soft);
+  pointer-events: none;
+  z-index: 1;
 }
+@media (min-width: 640px) {
+  [data-surface="chiikawa"] .bb-card {
+    padding: 13px 7px 8px;
+  }
+}
+@media (hover: hover) and (pointer: fine) {
+  [data-surface="chiikawa"] .bb-card:hover {
+    transform: translateY(-2px);
+    box-shadow:
+      inset 0 0 0 2px var(--ck-card-2),
+      0 5px 0 var(--ck-sh);
+  }
+  body.fx-lite [data-surface="chiikawa"] .bb-card:hover {
+    transform: none;
+    box-shadow:
+      inset 0 0 0 2px var(--ck-card-2),
+      0 3px 0 var(--ck-sh);
+  }
+}
+[data-surface="chiikawa"] .bb-card:active,
+[data-surface="chiikawa"] .bb-card.is-pressed {
+  transform: translateY(1.5px) scale(0.97);
+  box-shadow:
+    inset 0 0 0 2px var(--ck-card-2),
+    0 1px 0 var(--ck-sh);
+}
+body.fx-lite [data-surface="chiikawa"] .bb-card {
+  transition: none;
+}
+
+[data-surface="chiikawa"] .bb-media {
+  border-radius: 8px;
+  border: 1.5px solid var(--ck-stroke-soft);
+}
+[data-surface="chiikawa"] .bb-count-badge {
+  border-radius: 99px;
+  background: var(--ck-card);
+  color: var(--ck-ink);
+  border: 1.2px solid var(--ck-stroke);
+  box-shadow: 0 1px 0 var(--ck-sh);
+}
+
+/* Đinh ghim Chiikawa · Hachiware · Usagi luân phiên */
 [data-surface="chiikawa"] .bb-pin {
-  width: 10px;
-  height: 10px;
-  background: var(--ck-acc);
-  border: 1.5px solid var(--ck-stroke);
-  box-shadow: 0 1.5px 0 var(--ck-sh);
+  top: -6px;
+  width: 16px;
+  height: 16px;
+  border: none;
+  border-radius: 0;
+  background-color: transparent;
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: contain;
+  box-shadow: none;
+  filter: drop-shadow(0 1.5px 0 var(--ck-sh));
 }
 [data-surface="chiikawa"] .bb-pin::after {
-  background: rgba(255, 255, 255, 0.85);
+  display: none;
+}
+[data-surface="chiikawa"] .bb-card:nth-child(3n+1) .bb-pin {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='6.5' cy='6.8' r='3.5' fill='%23FFF5F7' stroke='%235C4338' stroke-width='1.8'/%3E%3Ccircle cx='17.5' cy='6.8' r='3.5' fill='%23FFF5F7' stroke='%235C4338' stroke-width='1.8'/%3E%3Ccircle cx='6.5' cy='6.8' r='1.7' fill='%23FFA8C0'/%3E%3Ccircle cx='17.5' cy='6.8' r='1.7' fill='%23FFA8C0'/%3E%3Cellipse cx='12' cy='13.4' rx='8.2' ry='7.4' fill='%23FFF5F7' stroke='%235C4338' stroke-width='1.8'/%3E%3Ccircle cx='9.2' cy='12.7' r='1.05' fill='%235C4338'/%3E%3Ccircle cx='14.8' cy='12.7' r='1.05' fill='%235C4338'/%3E%3Cellipse cx='7.4' cy='14.4' rx='1.55' ry='0.95' fill='%23FF9BB5'/%3E%3Cellipse cx='16.6' cy='14.4' rx='1.55' ry='0.95' fill='%23FF9BB5'/%3E%3Cpath d='M10.7 14.3 Q11.35 15.3 12 14.3 Q12.65 15.3 13.3 14.3' stroke='%235C4338' stroke-width='1.15'/%3E%3C/svg%3E");
+}
+[data-surface="chiikawa"] .bb-card:nth-child(3n+2) .bb-pin {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5.2 10.5 L6.8 3.2 L10.8 7.2 Z' fill='%237EC8F6' stroke='%235C4338' stroke-width='1.8'/%3E%3Cpath d='M18.8 10.5 L17.2 3.2 L13.2 7.2 Z' fill='%237EC8F6' stroke='%235C4338' stroke-width='1.8'/%3E%3Cellipse cx='12' cy='13.6' rx='8' ry='7.2' fill='%23FFFFFF' stroke='%235C4338' stroke-width='1.8'/%3E%3Cpath d='M4.8 11.2 Q8.5 6.4 12 9.4 Q15.5 6.4 19.2 11.2 Q16 6.6 12 6.6 Q8 6.6 4.8 11.2 Z' fill='%237EC8F6' stroke='%235C4338' stroke-width='1.3'/%3E%3Ccircle cx='9.2' cy='13.2' r='1.05' fill='%235C4338'/%3E%3Ccircle cx='14.8' cy='13.2' r='1.05' fill='%235C4338'/%3E%3Cellipse cx='7.4' cy='14.8' rx='1.45' ry='0.9' fill='%23FFA8C0'/%3E%3Cellipse cx='16.6' cy='14.8' rx='1.45' ry='0.9' fill='%23FFA8C0'/%3E%3Cpath d='M10.9 14.9 Q12 15.9 13.1 14.9' stroke='%235C4338' stroke-width='1.15'/%3E%3C/svg%3E");
+}
+[data-surface="chiikawa"] .bb-card:nth-child(3n) .bb-pin {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke-linecap='round' stroke-linejoin='round'%3E%3Cellipse cx='8.6' cy='7' rx='2.2' ry='5' transform='rotate(-10 8.6 7)' fill='%23FFE066' stroke='%235C4338' stroke-width='1.8'/%3E%3Cellipse cx='15.4' cy='7' rx='2.2' ry='5' transform='rotate(10 15.4 7)' fill='%23FFE066' stroke='%235C4338' stroke-width='1.8'/%3E%3Cellipse cx='8.7' cy='7.3' rx='1' ry='2.6' transform='rotate(-10 8.7 7.3)' fill='%23FFB3C6'/%3E%3Cellipse cx='15.3' cy='7.3' rx='1' ry='2.6' transform='rotate(10 15.3 7.3)' fill='%23FFB3C6'/%3E%3Cellipse cx='12' cy='15' rx='7.7' ry='6.5' fill='%23FFE066' stroke='%235C4338' stroke-width='1.8'/%3E%3Ccircle cx='9.4' cy='14.5' r='1' fill='%235C4338'/%3E%3Ccircle cx='14.6' cy='14.5' r='1' fill='%235C4338'/%3E%3Cellipse cx='7.6' cy='16' rx='1.45' ry='0.9' fill='%23FF9BB5'/%3E%3Cellipse cx='16.4' cy='16' rx='1.45' ry='0.9' fill='%23FF9BB5'/%3E%3Cpath d='M10.9 15.9 Q12 16.9 13.1 15.9' stroke='%235C4338' stroke-width='1.15'/%3E%3C/svg%3E");
 }
 @media (min-width: 640px) {
   [data-surface="chiikawa"] .bb-pin {
-    width: 12px;
-    height: 12px;
+    top: -7px;
+    width: 19px;
+    height: 19px;
   }
 }
+
 [data-surface="chiikawa"] .bb-title {
   color: var(--ck-ink);
 }
@@ -1394,6 +1587,17 @@ html[data-surface="chiikawa"],
   color: var(--ck-acc-ink);
   border: 1.5px solid var(--ck-stroke);
   box-shadow: 0 1.5px 0 var(--ck-sh);
+  font-weight: 800;
+}
+[data-surface="chiikawa"] .bb-countdown.is-today {
+  background: var(--ck-acc);
+  color: var(--ck-acc-ink);
+  box-shadow: 0 2px 0 var(--ck-sh);
+}
+[data-surface="chiikawa"] .bb-countdown.is-soon,
+[data-surface="chiikawa"] .bb-countdown.is-upcoming {
+  background: var(--ck-cap-bg);
+  color: var(--ck-cap-ink);
 }
 [data-surface="chiikawa"] .bb-countdown.is-past {
   background: var(--ck-well);
@@ -1404,8 +1608,7 @@ html[data-surface="chiikawa"],
 [data-surface="chiikawa"] .bb-bounty {
   border-radius: 99px;
   background: var(--ck-acc-soft);
-  border-top: none;
-  border: 1px solid var(--ck-stroke-soft);
+  border: 1.5px solid var(--ck-stroke-soft);
   color: var(--ck-ink);
 }
 [data-surface="chiikawa"] .bb-bounty-lbl {
@@ -1416,13 +1619,22 @@ html[data-surface="chiikawa"],
   font-weight: 800;
 }
 [data-surface="chiikawa"] .bb-stamp {
-  border-radius: 10px;
+  border-radius: 999px;
+  padding: 4px 9px;
   background: var(--ck-stamp-bg);
   color: var(--ck-stamp-ink);
   border: 2px solid var(--ck-stamp-border);
   outline: 1.5px dashed var(--ck-stamp-border);
   outline-offset: -4px;
   box-shadow: 0 2.5px 0 var(--ck-sh);
+}
+@media (min-width: 640px) {
+  [data-surface="chiikawa"] .bb-stamp {
+    padding: 5px 13px;
+  }
+}
+[data-surface="chiikawa"] .bb-stamp span::after {
+  content: " ★";
 }
 [data-surface="chiikawa"] .modal-head {
   border-bottom: 1.5px dashed var(--ck-stroke-soft);
