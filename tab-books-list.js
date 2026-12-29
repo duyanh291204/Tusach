@@ -1461,9 +1461,18 @@ async function openSeriesForm(existingId = null, initialMode = "single") {
     const qDiscIn = body.querySelector("#quickDiscountIn");
     const qCkRow = body.querySelector("#quickCkRow");
     const qDateIn = body.querySelector("#quickDateIn");
+    const qLegacyChk = body.querySelector("#quickLegacyChk");
     const qSummary = body.querySelector("#quickVolSummary");
     let quickDateTouched = false;
-    if (qDateIn) qDateIn.addEventListener("change", () => { quickDateTouched = true; });
+    if (qDateIn) {
+      qDateIn.addEventListener("change", () => {
+        quickDateTouched = true;
+        if (qLegacyChk && qLegacyChk.checked) {
+          qLegacyChk.checked = false;
+          showToast("Đã bỏ 'Mua từ trước' để đồng bộ ngày mới vào Kỷ niệm.");
+        }
+      });
+    }
 
     const updateQuickVolPreview = () => {
       if (!qEnable || !qFields) return;
@@ -1658,9 +1667,18 @@ async function openSeriesForm(existingId = null, initialMode = "single") {
       const bDefCk = body.querySelector("#batchDefCk");
       const bCkRow = body.querySelector("#batchCkRow");
       const bDateIn = body.querySelector("#batchDateIn");
+      const bLegacyChk = body.querySelector("#batchLegacyChk");
       const bSummary = body.querySelector("#batchPreviewSummary");
       let batchDateTouched = false;
-      if (bDateIn) bDateIn.addEventListener("change", () => { batchDateTouched = true; });
+      if (bDateIn) {
+        bDateIn.addEventListener("change", () => {
+          batchDateTouched = true;
+          if (bLegacyChk && bLegacyChk.checked) {
+            bLegacyChk.checked = false;
+            showToast("Đã bỏ 'Mua từ trước' để đồng bộ ngày mới vào Kỷ niệm.");
+          }
+        });
+      }
 
       const getBatchDefaults = () => {
         const dv = Math.max(0, Math.round(Number(bDefVols.value) || 0));

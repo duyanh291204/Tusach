@@ -535,13 +535,19 @@ function commitWishSimBatch() {
         sec.volumes.push({
           id: uid(),
           number: num,
+          title: "",
           coverPrice: 0,
           paidPrice: basePaid + (isLast ? remPaid : 0),
           date: todayStr,
           dateCustom: true,
+          memoryTag: "",
           isLegacy: false,
+          isRead: false,
+          readDate: "",
           image: perVolImg,
           note: item.gift ? `Quà: ${item.gift}` : "",
+          groupId: "",
+          groupLabel: "",
         });
         addedVolCount++;
       });
@@ -2916,13 +2922,19 @@ async function openQuickImportFromNews(item) {
             sec.volumes.push({
               id: uid(),
               number: num,
+              title: "",
               coverPrice: baseCover + (isLast ? remCover : 0),
               paidPrice: basePaid + (isLast ? remPaid : 0),
               date: chosenQiDate,
               dateCustom: !qiIsLegacy,
+              memoryTag: "",
               isLegacy: qiIsLegacy,
+              isRead: false,
+              readDate: "",
               image: perVolImg,
               note: item.gift ? `Quà: ${item.gift}` : "",
+              groupId: "",
+              groupLabel: "",
             });
           });
 

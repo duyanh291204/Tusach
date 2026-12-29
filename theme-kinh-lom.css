@@ -410,7 +410,7 @@ html[data-surface="glass"],
 }
 
 /* 6. Nút bấm, Chip viên nang, Tag, Sort & Ô tìm kiếm rãnh kính sâu */
-[data-surface="glass"] .btn:not(.btn-primary):not(.btn-danger):not(.is-open):not(.has-active),
+[data-surface="glass"] .btn:not(.btn-primary):not(.btn-danger):not(.is-open):not(.has-active):not(.is-active),
 [data-surface="glass"] .books-filter-btn:not(.is-open):not(.has-active),
 [data-surface="glass"] .books-view-btn:not(.is-open),
 [data-surface="glass"] .books-bookstore-btn,
@@ -1056,8 +1056,8 @@ html[data-surface="glass"],
 }
 
 /* Phản hồi bấm thấu kính lõm mượt tay, không làm xỉn màu thủy tinh */
-[data-surface="glass"] .btn:not(.btn-primary):active,
-[data-surface="glass"] .btn:not(.btn-primary).is-pressed,
+[data-surface="glass"] .btn:not(.btn-primary):not(.is-active):active,
+[data-surface="glass"] .btn:not(.btn-primary):not(.is-active).is-pressed,
 [data-surface="glass"] .icon-btn:active,
 [data-surface="glass"] .icon-btn.is-pressed,
 [data-surface="glass"] .chip:not(.active):active,
@@ -1304,6 +1304,8 @@ html[data-surface="glass"],
 }
 
 [data-surface="glass"] .ambient-chip-btn.active {
+  background: var(--gl-pill-bg);
+  color: var(--gl-pill-ink);
   border-color: var(--gl-pill-border);
   box-shadow: var(--gl-well-shadow), 0 0 0 1px var(--gl-rim-hi);
 }

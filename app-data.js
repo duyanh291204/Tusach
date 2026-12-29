@@ -865,19 +865,23 @@ function migrateStateData(rawObj) {
         const secName = edNameMap[v.edition] || v.edition || "Bản thường";
         if (!byEd.has(secName)) byEd.set(secName, []);
         const parsedLegacyNum = Number(v.number);
+        const legFlag = Boolean(v.isLegacy);
         byEd.get(secName).push({
           id: v.id || uid(),
           number: Number.isFinite(parsedLegacyNum) ? parsedLegacyNum : 1,
+          title: v.title || "",
           coverPrice: Math.max(0, Number(v.coverPrice) || 0),
           paidPrice: Math.max(0, Number(v.paidPrice) || 0),
-          date: v.date || todayISO(),
-          isLegacy: Boolean(v.isLegacy),
+          date: normalizeDateISO(v.date, todayISO()),
+          dateCustom: !legFlag && Boolean(v.dateCustom),
+          memoryTag: String(v.memoryTag || "").trim(),
+          isLegacy: legFlag,
           isRead: Boolean(v.isRead),
-          readDate: v.readDate || "",
+          readDate: v.readDate ? normalizeDateISO(v.readDate, "") : "",
           image: v.image || "",
           note: v.note || "",
           groupId: v.boxsetId || v.groupId || "",
-          groupLabel: v.boxsetLabel || v.boxsetLabel || "",
+          groupLabel: v.boxsetLabel || v.groupLabel || "",
         });
       });
       copy.sections = [...byEd.entries()].map(([name, vols]) => ({
@@ -897,6 +901,7 @@ function migrateStateData(rawObj) {
         volumes: Array.isArray(sec.volumes)
           ? sec.volumes.filter((v) => v && typeof v === "object").map((v) => {
               const parsedVolNum = Number(v.number);
+              const isLeg = Boolean(v.isLegacy);
               return {
               ...v,
               id: v.id || uid(),
@@ -904,12 +909,12 @@ function migrateStateData(rawObj) {
               title: v.title || "",
               coverPrice: Math.max(0, Number(v.coverPrice) || 0),
               paidPrice: Math.max(0, Number(v.paidPrice) || 0),
-              date: v.date || todayISO(),
-              dateCustom: Boolean(v.dateCustom),
-              memoryTag: v.memoryTag || "",
-              isLegacy: Boolean(v.isLegacy),
+              date: normalizeDateISO(v.date, todayISO()),
+              dateCustom: !isLeg && Boolean(v.dateCustom),
+              memoryTag: String(v.memoryTag || "").trim(),
+              isLegacy: isLeg,
               isRead: Boolean(v.isRead),
-              readDate: v.readDate || "",
+              readDate: v.readDate ? normalizeDateISO(v.readDate, "") : "",
               image: v.image || "",
               note: v.note || "",
               groupId: v.groupId || v.boxsetId || "",
@@ -938,6 +943,7 @@ function migrateStateData(rawObj) {
           gifts: [],
         });
       }
+      const mLeg = Boolean(m.isLegacy);
       byBook.get(bookTitle).gifts.push({
         id: m.id || uid(),
         name: m.name || "Quà tặng",
@@ -945,8 +951,9 @@ function migrateStateData(rawObj) {
         price: Math.max(0, Number(m.price) || 0),
         source: m.source || "Kèm bản ĐB",
         status: m.status || "Đã có",
-        date: m.date || todayISO(),
-        isLegacy: Boolean(m.isLegacy),
+        date: normalizeDateISO(m.date, todayISO()),
+        dateCustom: !mLeg && Boolean(m.dateCustom),
+        isLegacy: mLeg,
         image: m.image || "",
         note: m.note || "",
       });
@@ -963,23 +970,26 @@ function migrateStateData(rawObj) {
       coverPosY: typeof g.coverPosY === "number" && Number.isFinite(g.coverPosY) ? Math.max(0, Math.min(100, Math.round(g.coverPosY))) : 25,
       customPosY: Boolean(g.customPosY),
       note: g.note || "",
-      createdAt: g.createdAt || todayISO(),
+      createdAt: normalizeDateISO(g.createdAt, todayISO()),
       gifts: Array.isArray(g.gifts)
-        ? g.gifts.filter((it) => it && typeof it === "object").map((it) => ({
-            ...it,
-            id: it.id || uid(),
-            name: it.name || "Quà tặng",
-            quantity: Math.max(1, Number(it.quantity) || 1),
-            price: Math.max(0, Number(it.price) || 0),
-            source: it.source || "Kèm bản ĐB",
-            status: it.status === "Đang ship" ? "Đang săn" : (it.status || "Đã có"),
-            date: it.date || todayISO(),
-            dateCustom: Boolean(it.dateCustom),
-            isLegacy: Boolean(it.isLegacy),
-            pinnedFront: Boolean(it.pinnedFront),
-            image: it.image || "",
-            note: it.note || "",
-          }))
+        ? g.gifts.filter((it) => it && typeof it === "object").map((it) => {
+            const itLeg = Boolean(it.isLegacy);
+            return {
+              ...it,
+              id: it.id || uid(),
+              name: it.name || "Quà tặng",
+              quantity: Math.max(1, Number(it.quantity) || 1),
+              price: Math.max(0, Number(it.price) || 0),
+              source: it.source || "Kèm bản ĐB",
+              status: it.status === "Đang ship" ? "Đang săn" : (it.status || "Đã có"),
+              date: normalizeDateISO(it.date, todayISO()),
+              dateCustom: !itLeg && Boolean(it.dateCustom),
+              isLegacy: itLeg,
+              pinnedFront: Boolean(it.pinnedFront),
+              image: it.image || "",
+              note: it.note || "",
+            };
+          })
         : [],
     }));
   }
@@ -1023,6 +1033,26 @@ function getGroupGiftStats(g) {
     else hunting += q;
   });
   return { itemCount: gifts.length, qty, spent, owned, hunting };
+}
+function normalizeDateISO(raw, fallback = null) {
+  const fb = fallback !== null ? fallback : todayISO();
+  const s = String(raw || "").trim();
+  if (!s) return fb;
+  const mIso = s.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})/);
+  if (mIso) {
+    const y = Number(mIso[1]), m = Number(mIso[2]), d = Number(mIso[3]);
+    if (y >= 1970 && y <= 2100 && m >= 1 && m <= 12 && d >= 1 && d <= 31) {
+      return `${String(y).padStart(4, "0")}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+    }
+  }
+  const mVn = s.match(/^(\d{1,2})[/-](\d{1,2})[/-](\d{4})$/);
+  if (mVn) {
+    const d = Number(mVn[1]), m = Number(mVn[2]), y = Number(mVn[3]);
+    if (y >= 1970 && y <= 2100 && m >= 1 && m <= 12 && d >= 1 && d <= 31) {
+      return `${String(y).padStart(4, "0")}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+    }
+  }
+  return fb;
 }
 function todayISO() {
   const d = new Date();
@@ -1284,6 +1314,7 @@ function computeDataFingerprint(obj = state) {
   try {
     const payload = {
       budgetLimit: obj.budgetLimit,
+      exLibrisOwner: obj.exLibrisOwner || "",
       bookCategories: obj.bookCategories || [],
       customPublishers: obj.customPublishers || [],
       hiddenDefaultPublishers: obj.hiddenDefaultPublishers || [],
@@ -1486,7 +1517,6 @@ const DEVICE_PREF_KEYS = [
   "customAudioName",
   "customAudioUrl",
   "hapticsEnabled",
-  "exLibrisOwner",
   "bookView",
   "shelfShowTitleOnCover",
   "merchView",

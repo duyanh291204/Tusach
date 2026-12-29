@@ -380,7 +380,7 @@ html[data-surface="emboss"],
 
 /* 6. Nút bấm, Chip, Tag, Ô tập nổi mềm — nhấn vào là LÚN CHÌM thật tay! */
 [data-surface="emboss"] .icon-btn:not(.undo-ready),
-[data-surface="emboss"] .btn:not(.btn-primary):not(.btn-danger):not(.is-open):not(.has-active),
+[data-surface="emboss"] .btn:not(.btn-primary):not(.btn-danger):not(.is-open):not(.has-active):not(.is-active),
 [data-surface="emboss"] .chip:not(.active),
 [data-surface="emboss"] .ck-btn:not(.active),
 [data-surface="emboss"] .preset-chip,
@@ -1473,6 +1473,7 @@ html[data-surface="emboss"],
 
 [data-surface="emboss"] .ambient-chip-btn.active {
   background: var(--em-well);
+  color: var(--em-active-ink);
   border-color: var(--em-accent-dot);
   box-shadow: inset 2px 2px 4px var(--em-lo), inset -1px -1px 3px var(--em-hi);
 }

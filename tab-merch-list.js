@@ -141,21 +141,30 @@ function ensureCabMemStyles() {
       font-size: 12.5px;
       font-weight: 700;
       letter-spacing: 0.03em;
+      min-width: 0;
+      line-height: 1.3;
     }
     .mem-log-head-btns {
       display: flex;
       align-items: center;
       gap: 5px;
+      flex-shrink: 0;
     }
     .mem-log-mini-btn {
-      height: 25px;
-      padding: 0 8px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 26px;
+      padding: 3px 9px;
       border-radius: 99px;
       border: 1px solid rgba(255, 244, 224, 0.24);
       background: rgba(255, 244, 224, 0.1);
       color: #FFF4E2;
       font-size: 11px;
       font-weight: 600;
+      line-height: 1.2;
+      white-space: nowrap;
+      flex-shrink: 0;
       cursor: pointer;
     }
     .mem-log-list {
@@ -2331,7 +2340,13 @@ async function openGiftItemForm(groupId, giftId = null) {
 
     let giftDateTouched = false;
     if (giftDateInput) {
-      giftDateInput.addEventListener("change", () => { giftDateTouched = true; });
+      giftDateInput.addEventListener("change", () => {
+        giftDateTouched = true;
+        if (giftLegacyChk && giftLegacyChk.checked) {
+          giftLegacyChk.checked = false;
+          showToast("Đã bỏ 'Mua từ trước' để đồng bộ ngày mới vào Kỷ niệm.");
+        }
+      });
     }
 
     clearBtn.addEventListener("click", () => {

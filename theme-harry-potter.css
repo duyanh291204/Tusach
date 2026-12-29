@@ -526,7 +526,7 @@ html[data-surface="wizard"],
 
 /* 5. Nút bấm, Thanh chuyển mục, Chip & Ô tìm kiếm — Chất liệu da cổ & nhung rượu vang */
 [data-surface="wizard"] .icon-btn:not(.undo-ready),
-[data-surface="wizard"] .btn:not(.btn-primary):not(.btn-danger):not(.is-open):not(.has-active),
+[data-surface="wizard"] .btn:not(.btn-primary):not(.btn-danger):not(.is-open):not(.has-active):not(.is-active),
 [data-surface="wizard"] .chip:not(.active),
 [data-surface="wizard"] .ck-btn:not(.active),
 [data-surface="wizard"] .preset-chip,

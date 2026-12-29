@@ -617,7 +617,7 @@ html[data-surface="lotr"],
 
 /* 5. Nút bấm, Thanh chuyển mục, Chip & Ô tìm kiếm */
 [data-surface="lotr"] .icon-btn:not(.undo-ready),
-[data-surface="lotr"] .btn:not(.btn-primary):not(.btn-danger):not(.is-open):not(.has-active),
+[data-surface="lotr"] .btn:not(.btn-primary):not(.btn-danger):not(.is-open):not(.has-active):not(.is-active),
 [data-surface="lotr"] .chip:not(.active),
 [data-surface="lotr"] .ck-btn:not(.active),
 [data-surface="lotr"] .preset-chip,

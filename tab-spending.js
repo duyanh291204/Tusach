@@ -184,9 +184,11 @@ async function openSpendingDrilldown(kind, key, label) {
 
     rows.sort((a, b) => b.paid - a.paid || (b.date || "").localeCompare(a.date || ""));
   } else if (kind === "pub") {
+    const excludeLegacy = Boolean(state.spendingExcludeLegacy);
     (state.series || []).forEach((s) => {
       if (findCanonicalPublisher(s.publisher) !== key) return;
-      const vols = getAllSeriesVolumes(s);
+      const vols = getAllSeriesVolumes(s).filter((v) => !(excludeLegacy && v.isLegacy));
+      if (excludeLegacy && !vols.length) return;
       let spent = 0, cover = 0, saleCover = 0, salePaid = 0;
       vols.forEach((v) => {
         const vp = Number(v.paidPrice) || 0;
@@ -213,17 +215,20 @@ async function openSpendingDrilldown(kind, key, label) {
     });
     (state.giftGroups || []).forEach((g) => {
       if (findCanonicalPublisher(g.publisher) !== key) return;
-      const st = getGroupGiftStats(g);
+      const gList = (g.gifts || []).filter((it) => !(excludeLegacy && it.isLegacy));
+      if (excludeLegacy && !gList.length) return;
+      const qty = gList.reduce((sum, it) => sum + Math.max(1, Number(it.quantity) || 1), 0);
+      const spent = gList.reduce((sum, it) => sum + Math.max(0, Number(it.price) || 0), 0);
       const linked = findLinkedSeriesForGiftGroup(g);
-      totalUnitCount += st.qty;
+      totalUnitCount += qty;
       rows.push({
         kind: "group",
         groupId: g.id,
         title: `Quà: ${g.title}`,
-        sub: `Quà & Đồ · ${st.itemCount} loại`,
-        rightSub: `${st.qty} quà`,
-        paid: st.spent,
-        cover: st.spent,
+        sub: `Quà & Đồ · ${gList.length} loại`,
+        rightSub: `${qty} quà`,
+        paid: spent,
+        cover: spent,
         publisher: g.publisher,
         coverRef: (g.customCover && g.cover) || linked?.cover || g.cover || "",
         posY: getGiftGroupCoverPosY(g),
@@ -261,19 +266,23 @@ async function openSpendingDrilldown(kind, key, label) {
     });
     rows.sort((a, b) => b.paid - a.paid);
   } else if (kind === "cat") {
+    const excludeLegacy = Boolean(state.spendingExcludeLegacy);
     if (key === "Quà & Đồ") {
       (state.giftGroups || []).forEach((g) => {
-        const st = getGroupGiftStats(g);
+        const gList = (g.gifts || []).filter((it) => !(excludeLegacy && it.isLegacy));
+        if (excludeLegacy && !gList.length) return;
+        const qty = gList.reduce((sum, it) => sum + Math.max(1, Number(it.quantity) || 1), 0);
+        const spent = gList.reduce((sum, it) => sum + Math.max(0, Number(it.price) || 0), 0);
         const linked = findLinkedSeriesForGiftGroup(g);
-        totalUnitCount += st.qty;
+        totalUnitCount += qty;
         rows.push({
           kind: "group",
           groupId: g.id,
           title: g.title,
-          sub: `${g.publisher} · ${st.itemCount} loại quà`,
-          rightSub: `${st.qty} quà`,
-          paid: st.spent,
-          cover: st.spent,
+          sub: `${g.publisher} · ${gList.length} loại quà`,
+          rightSub: `${qty} quà`,
+          paid: spent,
+          cover: spent,
           publisher: g.publisher,
           coverRef: (g.customCover && g.cover) || linked?.cover || g.cover || "",
           posY: getGiftGroupCoverPosY(g),
@@ -282,7 +291,8 @@ async function openSpendingDrilldown(kind, key, label) {
     } else {
       (state.series || []).forEach((s) => {
         if (findCanonicalBookCategory(s.category) !== key) return;
-        const vols = getAllSeriesVolumes(s);
+        const vols = getAllSeriesVolumes(s).filter((v) => !(excludeLegacy && v.isLegacy));
+        if (excludeLegacy && !vols.length) return;
         let spent = 0, cover = 0, saleCover = 0, salePaid = 0;
         vols.forEach((v) => {
           const vp = Number(v.paidPrice) || 0;
@@ -597,7 +607,8 @@ function renderSpending(animateSpending = false) {
     }
   }
 
-  // Quy đổi vật lý kệ sách
+  // Quy đổi vật lý kệ sách & cập nhật nhãn nút Kỷ niệm tủ theo ngày hiện tại
+  if (typeof updateTimelapseBtnLabel === "function") updateTimelapseBtnLabel();
   const phys = computePhysicalStats();
   const physGrid = document.getElementById("physicalStatsGrid");
   const physNote = document.getElementById("physicalStatsNote");

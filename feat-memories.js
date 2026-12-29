@@ -40,14 +40,15 @@ function updateTimelapseBtnLabel() {
 }
 async function openTimelapseModal(initialMode = null) {
   if (typeof ensureCabMemStyles === "function") ensureCabMemStyles();
-  if (!state.series.length) {
-    showToast("Tủ sách chưa có bộ nào để xem kỷ niệm!");
+  if (!state.series.length && !(state.giftGroups || []).length) {
+    showToast("Tủ sách chưa có truyện hay quà nào để xem kỷ niệm!");
     return;
   }
   const modalTok = claimModalOpenToken();
 
   // Nạp nhanh ảnh bìa & ảnh tiêu biểu từ IndexedDB trước khi dựng slide Kỷ niệm
   const memPreloadRefs = new Set();
+  const priorityVolRefs = [];
   (state.series || []).forEach((s) => {
     if (s.cover) memPreloadRefs.add(s.cover);
     (s.sections || []).forEach((sec) => {
@@ -55,17 +56,25 @@ async function openTimelapseModal(initialMode = null) {
       const vs = sec.volumes || [];
       if (vs[0]?.image) memPreloadRefs.add(vs[0].image);
       if (vs.length > 1 && vs[vs.length - 1]?.image) memPreloadRefs.add(vs[vs.length - 1].image);
-      for (let i = 0; i < vs.length && memPreloadRefs.size < 160; i++) {
-        if (vs[i].image && (!vs[i].isLegacy || isSpecialSection(sec))) {
-          memPreloadRefs.add(vs[i].image);
+      const isSpec = isSpecialSection(sec);
+      for (let i = 0; i < vs.length; i++) {
+        const v = vs[i];
+        if (!v.image) continue;
+        if (v.memoryTag || isSpec) {
+          priorityVolRefs.unshift(v.image);
+        } else if (!v.isLegacy) {
+          priorityVolRefs.push(v.image);
         }
       }
     });
   });
+  for (let i = 0; i < priorityVolRefs.length && memPreloadRefs.size < 240; i++) {
+    memPreloadRefs.add(priorityVolRefs[i]);
+  }
   (state.giftGroups || []).forEach((g) => {
     if (g.cover) memPreloadRefs.add(g.cover);
     for (const it of g.gifts || []) {
-      if (it.image && memPreloadRefs.size < 200) memPreloadRefs.add(it.image);
+      if (it.image && memPreloadRefs.size < 280) memPreloadRefs.add(it.image);
     }
   });
   await ensureImgKeysLoaded(memPreloadRefs);
@@ -73,6 +82,19 @@ async function openTimelapseModal(initialMode = null) {
 
   const season = getRecapSeasonInfo();
   let activeMode = initialMode || (season.isEndOfYear ? "year" : season.isEndOfMonth ? "month" : "all");
+
+  const parseLocalDateMs = (iso) => {
+    if (!iso || !/^\d{4}-\d{2}-\d{2}/.test(iso)) return NaN;
+    const [y, m, d] = iso.slice(0, 10).split("-").map(Number);
+    return new Date(y, m - 1, d).getTime();
+  };
+
+  const normMemDate = (raw, fallback) => {
+    if (typeof normalizeDateISO === "function") return normalizeDateISO(raw, normalizeDateISO(fallback, todayISO()));
+    return raw && /^\d{4}-\d{2}-\d{2}/.test(raw) ? raw.slice(0, 10) : (fallback || todayISO());
+  };
+
+  const canonPub = (pub) => (typeof findCanonicalPublisher === "function" ? findCanonicalPublisher(pub) : (pub || "Khác"));
 
   const fmtDateVN = (iso) => {
     if (!iso || !/^\d{4}-\d{2}-\d{2}/.test(iso)) return "—";
@@ -119,7 +141,7 @@ async function openTimelapseModal(initialMode = null) {
       topSeries = s;
       topSeriesSpent = sSpent;
     }
-    const pub = s.publisher || "Khác";
+    const pub = canonPub(s.publisher);
     pubVols[pub] = (pubVols[pub] || 0) + vols.length;
     (s.sections || []).forEach((sec) => {
       (sec.volumes || []).forEach((v) => {
@@ -131,7 +153,7 @@ async function openTimelapseModal(initialMode = null) {
           saleCoverAll += vc;
           salePaidAll += vp;
         }
-        const dStr = v.date && /^\d{4}-\d{2}-\d{2}/.test(v.date) ? v.date.slice(0, 10) : (s.createdAt || todayISO());
+        const dStr = normMemDate(v.date, s.createdAt || todayISO());
         const inMem = isInMemoryTimeline(v);
         if (inMem && /^\d{4}-\d{2}/.test(dStr)) {
           monthKeysSet.add(dStr.slice(0, 7));
@@ -167,7 +189,7 @@ async function openTimelapseModal(initialMode = null) {
       const q = Math.max(1, Number(it.quantity) || 1);
       totalGiftSpentAll += Math.max(0, Number(it.price) || 0);
       if (it.status === "Đã có") totalGiftOwnedQty += q;
-      const dStr = it.date && /^\d{4}-\d{2}-\d{2}/.test(it.date) ? it.date.slice(0, 10) : (g.createdAt || todayISO());
+      const dStr = normMemDate(it.date, g.createdAt || todayISO());
       const inMem = Boolean(!it.isLegacy);
       if (inMem && /^\d{4}-\d{2}/.test(dStr)) {
         monthKeysSet.add(dStr.slice(0, 7));
@@ -179,26 +201,61 @@ async function openTimelapseModal(initialMode = null) {
 
   const availMonths = [...monthKeysSet].sort((a, b) => b.localeCompare(a));
   const availYears = [...yearKeysSet].sort((a, b) => b.localeCompare(a));
-  let selectedMonth = availMonths[0] || season.ymKey;
-  let selectedYear = availYears[0] || season.yearKey;
+  let selectedMonth = monthKeysSet.has(season.ymKey)
+    ? season.ymKey
+    : (availMonths.find((m) => m <= season.ymKey) || availMonths[0] || season.ymKey);
+  let selectedYear = yearKeysSet.has(season.yearKey)
+    ? season.yearKey
+    : (availYears.find((y) => y <= season.yearKey) || availYears[0] || season.yearKey);
 
-  // Gom các tập theo từng ngày mua thực tế (để tìm Đợt mua khủng nhất & dựng Dòng thời gian Hành trình)
-  const groupHaulsByDate = (entriesList) => {
+  // Gom cả tập sách & quà theo từng ngày mua thực tế (đồng bộ 100% giữa Hành trình, Tháng, Năm & Nhật ký!)
+  const groupHaulsByDate = (entriesList, giftEntriesList = []) => {
     const byDay = new Map();
-    entriesList.forEach((x) => {
-      if (!byDay.has(x.date)) {
-        byDay.set(x.date, { date: x.date, items: [], spent: 0, cover: 0, tags: new Set(), seriesMap: new Map() });
+    const ensureDay = (dt) => {
+      if (!byDay.has(dt)) {
+        byDay.set(dt, {
+          date: dt,
+          items: [],
+          gifts: [],
+          giftQty: 0,
+          totalUnits: 0,
+          spent: 0,
+          cover: 0,
+          saleCover: 0,
+          salePaid: 0,
+          tags: new Set(),
+          seriesMap: new Map(),
+        });
       }
-      const d = byDay.get(x.date);
+      return byDay.get(dt);
+    };
+    (entriesList || []).forEach((x) => {
+      const d = ensureDay(x.date);
+      const vp = Number(x.vol.paidPrice) || 0;
+      const vc = Number(x.vol.coverPrice) || 0;
       d.items.push(x);
-      d.spent += Number(x.vol.paidPrice) || 0;
-      d.cover += Number(x.vol.coverPrice) || 0;
+      d.totalUnits += 1;
+      d.spent += vp;
+      d.cover += vc;
+      if (vc > 0 && vp > 0) {
+        d.saleCover += vc;
+        d.salePaid += vp;
+      }
       if (x.memoryTag) d.tags.add(x.memoryTag);
       const sid = x.series.id;
       if (!d.seriesMap.has(sid)) d.seriesMap.set(sid, { series: x.series, vols: [], spent: 0 });
       const sr = d.seriesMap.get(sid);
       sr.vols.push(x.vol);
-      sr.spent += Number(x.vol.paidPrice) || 0;
+      sr.spent += vp;
+    });
+    (giftEntriesList || []).forEach((x) => {
+      const d = ensureDay(x.date);
+      const qty = Math.max(1, Number(x.gift.quantity) || 1);
+      const gp = Math.max(0, Number(x.gift.price) || 0);
+      d.gifts.push({ group: x.group, gift: x.gift, qty });
+      d.giftQty += qty;
+      d.totalUnits += qty;
+      d.spent += gp;
     });
     return [...byDay.values()];
   };
@@ -223,15 +280,34 @@ async function openTimelapseModal(initialMode = null) {
         }
       });
     }
+    if (out.length < maxCount && Array.isArray(haul.gifts)) {
+      haul.gifts.forEach((gItem) => {
+        const src = resolveImg(gItem.gift?.image) || resolveImg(gItem.group?.cover);
+        if (src && !seen.has(src) && out.length < maxCount) {
+          seen.add(src);
+          out.push(src);
+        }
+      });
+    }
     return out;
   };
 
   const buildAllSlides = () => {
     const datedVols = allVols.filter((x) => x.inMemory);
-    const hasDated = datedVols.length > 0;
-    const sorted = [...datedVols].sort((a, b) => a.date.localeCompare(b.date));
-    const firstEntry = sorted[0] || null;
-    const latestEntry = sorted[sorted.length - 1] || null;
+    const datedGifts = allGifts.filter((x) => x.inMemory);
+    const hasDated = datedVols.length > 0 || datedGifts.length > 0;
+    const sortedVols = [...datedVols].sort((a, b) => a.date.localeCompare(b.date));
+    const sortedGifts = [...datedGifts].sort((a, b) => a.date.localeCompare(b.date));
+    const firstVolEntry = sortedVols[0] || null;
+    const firstGiftEntry = sortedGifts[0] || null;
+    const firstEntry = firstVolEntry && firstGiftEntry
+      ? (firstVolEntry.date <= firstGiftEntry.date ? firstVolEntry : firstGiftEntry)
+      : (firstVolEntry || firstGiftEntry);
+    const latestVolEntry = sortedVols[sortedVols.length - 1] || null;
+    const latestGiftEntry = sortedGifts[sortedGifts.length - 1] || null;
+    const latestEntry = latestVolEntry && latestGiftEntry
+      ? (latestVolEntry.date >= latestGiftEntry.date ? latestVolEntry : latestGiftEntry)
+      : (latestVolEntry || latestGiftEntry);
 
     const phys =
       typeof computePhysicalStats === "function"
@@ -249,16 +325,21 @@ async function openTimelapseModal(initialMode = null) {
       .map((s) => ({ title: s.title, src: resolveImg(s.cover) }));
 
     const favPubCovers = state.series
-      .filter((s) => s.publisher === favPub && resolveImg(s.cover))
+      .filter((s) => canonPub(s.publisher) === favPub && resolveImg(s.cover))
       .slice(0, 3)
       .map((s) => ({ title: s.title, src: resolveImg(s.cover) }));
 
-    const firstCover = firstEntry ? (resolveImg(firstEntry.vol?.image) || resolveImg(firstEntry.series?.cover)) : "";
+    const firstCover = firstEntry
+      ? (firstEntry.vol
+          ? (resolveImg(firstEntry.vol.image) || resolveImg(firstEntry.series?.cover))
+          : (resolveImg(firstEntry.gift?.image) || resolveImg(firstEntry.group?.cover)))
+      : "";
     const topCover = resolveImg(topSeries?.cover);
 
-    const startMs = firstEntry ? Date.parse(firstEntry.date) : NaN;
-    const daysCollecting = Number.isFinite(startMs)
-      ? Math.max(1, Math.floor((Date.now() - startMs) / 86400000) + 1)
+    const startMs = firstEntry ? parseLocalDateMs(firstEntry.date) : NaN;
+    const todayMs = parseLocalDateMs(todayISO());
+    const daysCollecting = Number.isFinite(startMs) && Number.isFinite(todayMs)
+      ? Math.max(1, Math.floor((todayMs - startMs) / 86400000) + 1)
       : 0;
 
     const slides = [
@@ -266,7 +347,9 @@ async function openTimelapseModal(initialMode = null) {
       {
         rgb: "214, 138, 72",
         eyebrow: "KỶ NIỆM TỦ SÁCH",
-        title: `${phys.totalVols} cuốn truyện & sách đã về chung một nhà`,
+        title: phys.totalVols > 0
+          ? `${phys.totalVols} cuốn truyện & sách đã về chung một nhà`
+          : `${phys.totalGiftQty} món quà & đồ sưu tầm trong tủ`,
         sub: hasDated
           ? `Hành trình ghi nhận từ ${fmtDateVN(firstEntry.date)} (${daysCollecting} ngày gắn bó) — đủ xếp dài ${phys.lengthText} và nặng ${phys.weightText} giấy.`
           : `Bộ sưu tập gồm ${state.series.length} đầu sách — đủ xếp dài ${phys.lengthText} và nặng ${phys.weightText} giấy.`,
@@ -279,57 +362,78 @@ async function openTimelapseModal(initialMode = null) {
       },
     ];
 
-    // 2. Cuốn đầu tiên mở màn hành trình (chỉ hiện nếu có cuốn không phải Mua từ trước)
+    // 2. Cuốn / món đầu tiên mở màn hành trình (chỉ hiện nếu có mục không phải Mua từ trước)
     if (firstEntry) {
+      const isFirstBook = Boolean(firstEntry.vol);
       slides.push({
         rgb: "110, 168, 218",
         eyebrow: "KHỞI ĐẦU HÀNH TRÌNH",
-        title: firstEntry.series?.title || "Cuốn đầu tiên",
-        sub: `Mốc đầu tiên ghi nhận ngày ${fmtDateVN(firstEntry.date)}${firstEntry.vol ? ` (${firstEntry.vol.title || `Tập ${firstEntry.vol.number}`})` : ""}${firstEntry.memoryTag ? ` · "${firstEntry.memoryTag}"` : ""}. Mọi tủ sách lớn đều bắt đầu từ cuốn đầu tiên này.`,
+        title: isFirstBook ? (firstEntry.series?.title || "Cuốn đầu tiên") : (firstEntry.gift?.name || firstEntry.group?.title || "Món quà đầu tiên"),
+        sub: isFirstBook
+          ? `Mốc đầu tiên ghi nhận ngày ${fmtDateVN(firstEntry.date)} (${firstEntry.vol.title || `Tập ${firstEntry.vol.number}`})${firstEntry.memoryTag ? ` · "${firstEntry.memoryTag}"` : ""}. Mọi tủ sách lớn đều bắt đầu từ cuốn đầu tiên này.`
+          : `Mốc đầu tiên ghi nhận ngày ${fmtDateVN(firstEntry.date)} (${firstEntry.group?.title || "Quà & Đồ"}). Hành trình sưu tầm chính thức bắt đầu từ đây.`,
         mediaHtml: firstCover
           ? `<div class="mem-polaroid"><img src="${esc(firstCover)}" alt="" /><div class="mem-polaroid-cap mono">${esc(fmtDateVN(firstEntry.date))}</div></div>`
           : "",
-        pills: [fmtDateVN(firstEntry.date), firstEntry.series?.publisher || "Tủ Sách", firstEntry.series?.category || getBookCategories()[0]],
+        pills: isFirstBook
+          ? [fmtDateVN(firstEntry.date), firstEntry.series?.publisher || "Tủ Sách", firstEntry.series?.category || getBookCategories()[0]]
+          : [fmtDateVN(firstEntry.date), firstEntry.group?.publisher || "Quà & Đồ", "Quà & Đồ"],
       });
     }
 
-    // 3. Đợt rước khủng nhất trong 1 ngày (chỉ tính các cuốn có ngày mua thực, không tính Mua từ trước)
-    const allHauls = hasDated ? groupHaulsByDate(datedVols).sort((a, b) => b.items.length - a.items.length || b.spent - a.spent) : [];
+    // 3. Đợt rước khủng nhất trong 1 ngày (gồm cả sách & quà có ngày mua thực, không tính Mua từ trước)
+    const allHauls = hasDated
+      ? groupHaulsByDate(datedVols, datedGifts).sort((a, b) => b.totalUnits - a.totalUnits || b.spent - a.spent)
+      : [];
     const bigHaul = allHauls[0];
-    if (bigHaul && bigHaul.items.length >= 2) {
+    if (bigHaul && bigHaul.totalUnits >= 2) {
       const hSeries = [...bigHaul.seriesMap.values()].sort((a, b) => b.vols.length - a.vols.length);
       const hCovers = getHaulCovers(bigHaul, 3);
       const tagStr = [...bigHaul.tags][0] || "";
+      const unitLabel = bigHaul.items.length && bigHaul.giftQty
+        ? `${bigHaul.items.length} cuốn & ${bigHaul.giftQty} quà`
+        : bigHaul.items.length
+        ? `${bigHaul.items.length} cuốn`
+        : `${bigHaul.giftQty} món quà`;
       const mainLine =
-        hSeries.length === 1
-          ? `Rước liền ${bigHaul.items.length} tập ${hSeries[0].series.title} (${formatVolNumsShort(hSeries[0].vols)})`
-          : `Đợt rước ${bigHaul.items.length} cuốn từ ${hSeries.length} đầu sách`;
+        bigHaul.items.length === 0
+          ? `Rước liền ${bigHaul.giftQty} món quà sưu tầm`
+          : hSeries.length === 1
+          ? `Rước liền ${bigHaul.items.length} tập ${hSeries[0].series.title} (${formatVolNumsShort(hSeries[0].vols)})${bigHaul.giftQty ? ` + ${bigHaul.giftQty} quà` : ""}`
+          : `Đợt rước ${unitLabel} từ ${hSeries.length} đầu sách`;
       slides.push({
         rgb: "226, 130, 88",
         eyebrow: tagStr ? `KỶ LỤC 1 NGÀY · ${tagStr.toUpperCase()}` : "NGÀY RƯỚC KHỦNG NHẤT",
-        title: `${fmtDateVN(bigHaul.date)} — ${bigHaul.items.length} cuốn về tủ`,
+        title: `${fmtDateVN(bigHaul.date)} — ${unitLabel} về tủ`,
         sub: `${mainLine} · Tổng thực chi ${fmtMoney(bigHaul.spent)}${hSeries.length > 1 ? ` (dẫn đầu là ${hSeries[0].series.title} +${hSeries[0].vols.length})` : ""}.`,
         mediaHtml:
           hCovers.length >= 2
             ? `<div class="mem-collage">${hCovers.map((u) => `<div class="mem-collage-item"><img src="${esc(u)}" alt="" /></div>`).join("")}</div>`
             : hCovers.length === 1
-            ? `<div class="mem-polaroid" style="transform:rotate(-2deg);"><img src="${esc(hCovers[0])}" alt="" /><div class="mem-polaroid-cap mono">+${bigHaul.items.length} cuốn</div></div>`
+            ? `<div class="mem-polaroid" style="transform:rotate(-2deg);"><img src="${esc(hCovers[0])}" alt="" /><div class="mem-polaroid-cap mono">+${bigHaul.totalUnits} mục</div></div>`
             : "",
-        pills: [fmtDateVN(bigHaul.date), `+${bigHaul.items.length} cuốn`, fmtMoney(bigHaul.spent)],
+        pills: [
+          fmtDateVN(bigHaul.date),
+          bigHaul.items.length ? `+${bigHaul.items.length} cuốn` : "",
+          bigHaul.giftQty ? `+${bigHaul.giftQty} quà` : "",
+          fmtMoney(bigHaul.spent),
+        ].filter(Boolean),
       });
     }
 
     // 4. Bộ tâm huyết nhất
-    slides.push({
-      rgb: "224, 112, 92",
-      eyebrow: "BỘ TÂM HUYẾT NHẤT",
-      title: topSeries?.title || "Bộ nhiều tập nhất",
-      sub: `Bạn đã gắn bó tới ${topSeriesCount} tập cho bộ này (${fmtMoney(topSeriesSpent)}) — chiếm vị trí trang trọng nhất trên kệ.`,
-      mediaHtml: topCover
-        ? `<div class="mem-polaroid" style="transform:rotate(2.2deg);"><img src="${esc(topCover)}" alt="" /><div class="mem-polaroid-cap mono">${topSeriesCount} tập</div></div>`
-        : "",
-      pills: [`${topSeriesCount} tập`, fmtMoney(topSeriesSpent), topSeries?.publisher || ""].filter(Boolean),
-    });
+    if (topSeries && topSeriesCount > 0) {
+      slides.push({
+        rgb: "224, 112, 92",
+        eyebrow: "BỘ TÂM HUYẾT NHẤT",
+        title: topSeries.title || "Bộ nhiều tập nhất",
+        sub: `Bạn đã gắn bó tới ${topSeriesCount} tập cho bộ này (${fmtMoney(topSeriesSpent)}) — chiếm vị trí trang trọng nhất trên kệ.`,
+        mediaHtml: topCover
+          ? `<div class="mem-polaroid" style="transform:rotate(2.2deg);"><img src="${esc(topCover)}" alt="" /><div class="mem-polaroid-cap mono">${topSeriesCount} tập</div></div>`
+          : "",
+        pills: [`${topSeriesCount} tập`, fmtMoney(topSeriesSpent), topSeries.publisher || ""].filter(Boolean),
+      });
+    }
 
     // 5. Danh sách bộ đã FULL
     const fullSeriesList = state.series.filter((s) => isSeriesFull(s));
@@ -399,18 +503,20 @@ async function openTimelapseModal(initialMode = null) {
     }
 
     // 8. Nhà xuất bản ruột
-    slides.push({
-      rgb: "95, 179, 156",
-      eyebrow: "NHÀ XUẤT BẢN RUỘT",
-      title: `Tín đồ ${favPub}`,
-      sub: `${favPub} chiếm ${favPubPct}% toàn bộ tủ sách của bạn với ${favPubCnt} tập đã sưu tầm.`,
-      mediaHtml: favPubCovers.length
-        ? `<div class="mem-collage">${favPubCovers
-            .map((c) => `<div class="mem-collage-item"><img src="${esc(c.src)}" alt="" /></div>`)
-            .join("")}</div>`
-        : "",
-      pills: sortedPubs.slice(0, 3).map(([p, c]) => `${p}: ${c} tập`),
-    });
+    if (allVols.length > 0 && favPubCnt > 0) {
+      slides.push({
+        rgb: "95, 179, 156",
+        eyebrow: "NHÀ XUẤT BẢN RUỘT",
+        title: `Tín đồ ${favPub}`,
+        sub: `${favPub} chiếm ${favPubPct}% toàn bộ tủ sách của bạn với ${favPubCnt} tập đã sưu tầm.`,
+        mediaHtml: favPubCovers.length
+          ? `<div class="mem-collage">${favPubCovers
+              .map((c) => `<div class="mem-collage-item"><img src="${esc(c.src)}" alt="" /></div>`)
+              .join("")}</div>`
+          : "",
+        pills: sortedPubs.slice(0, 3).map(([p, c]) => `${p}: ${c} tập`),
+      });
+    }
 
     // 9. Góc Quà tặng & Đồ sưu tầm (nếu có)
     if (phys.totalGiftQty > 0) {
@@ -499,14 +605,19 @@ async function openTimelapseModal(initialMode = null) {
     }
 
     // 10. Chốt sổ & Tiếp tục viết tiếp
-    const activeDaysCount = new Set(datedVols.map((x) => x.date)).size;
+    const activeDaysCount = allHauls.length;
     const latestCover = latestEntry
-      ? (resolveImg(latestEntry.vol?.image) || resolveImg(latestEntry.series?.cover))
+      ? (latestEntry.vol
+          ? (resolveImg(latestEntry.vol.image) || resolveImg(latestEntry.series?.cover))
+          : (resolveImg(latestEntry.gift?.image) || resolveImg(latestEntry.group?.cover)))
       : (recentCovers[0]?.src || "");
+    const latestTitle = latestEntry
+      ? (latestEntry.vol ? (latestEntry.series?.title || "Tủ Sách") : (latestEntry.gift?.name || latestEntry.group?.title || "Quà & Đồ"))
+      : "";
     slides.push({
       rgb: "212, 170, 98",
       eyebrow: "TIẾP TỤC VIẾT TIẾP",
-      title: latestEntry ? `Mới nhất: ${latestEntry.series?.title || "Tủ Sách"}` : `Tổng giá trị ${fmtMoney(totalSpentAll + totalGiftSpentAll)}`,
+      title: latestEntry ? `Mới nhất: ${latestTitle}` : `Tổng giá trị ${fmtMoney(totalSpentAll + totalGiftSpentAll)}`,
       sub: latestEntry
         ? `Ghi nhận gần nhất ngày ${fmtDateVN(latestEntry.date)} qua ${activeDaysCount} ngày đi săn · Tổng giá trị sưu tầm ${fmtMoney(totalSpentAll + totalGiftSpentAll)}.`
         : `Tủ hiện có ${phys.totalVols} cuốn và ${phys.totalGiftQty} món quà. Những cuốn mua mới sắp tới sẽ tự động lên dòng thời gian kỷ niệm!`,
@@ -521,10 +632,11 @@ async function openTimelapseModal(initialMode = null) {
     return slides;
   };
 
-  // CHẾ ĐỘ MỚI: HÀNH TRÌNH THEO DÒNG THỜI GIAN NGÀY MUA THỰC TẾ!
+  // CHẾ ĐỘ HÀNH TRÌNH THEO DÒNG THỜI GIAN NGÀY MUA THỰC TẾ (ĐỒNG BỘ CẢ SÁCH & QUÀ VỚI NHẬT KÝ!)
   const buildTimelineSlides = () => {
     const datedVols = allVols.filter((x) => x.inMemory);
-    if (!datedVols.length) {
+    const datedGifts = allGifts.filter((x) => x.inMemory);
+    if (!datedVols.length && !datedGifts.length) {
       return [
         {
           rgb: "110, 168, 218",
@@ -537,13 +649,13 @@ async function openTimelapseModal(initialMode = null) {
       ];
     }
 
-    const hauls = groupHaulsByDate(datedVols).sort((a, b) => a.date.localeCompare(b.date));
+    const hauls = groupHaulsByDate(datedVols, datedGifts).sort((a, b) => a.date.localeCompare(b.date));
     let selectedHauls = hauls;
     if (hauls.length > 10) {
       // Giữ mốc đầu, mốc cuối, các mốc có nhãn kỷ niệm và các đợt mua lớn nhất (tối đa 10 mốc)
       const mustKeep = new Set([hauls[0].date, hauls[hauls.length - 1].date]);
       hauls.forEach((h) => { if (h.tags.size > 0 && mustKeep.size < 8) mustKeep.add(h.date); });
-      const bySize = [...hauls].sort((a, b) => b.items.length - a.items.length || b.spent - a.spent);
+      const bySize = [...hauls].sort((a, b) => b.totalUnits - a.totalUnits || b.spent - a.spent);
       for (const h of bySize) {
         if (mustKeep.size >= 10) break;
         mustKeep.add(h.date);
@@ -564,13 +676,22 @@ async function openTimelapseModal(initialMode = null) {
       const sArr = [...h.seriesMap.values()].sort((a, b) => b.vols.length - a.vols.length || b.spent - a.spent);
       const covers = getHaulCovers(h, 3);
       const tagStr = [...h.tags][0] || "";
-      const savedDay = Math.max(0, h.cover - h.spent);
-      const isSingleSeries = sArr.length === 1;
-      const titleTxt = isSingleSeries
+      const savedDay = Math.max(0, h.saleCover - h.salePaid);
+      const isSingleSeries = sArr.length === 1 && h.giftQty === 0;
+      const isGiftOnly = sArr.length === 0 && h.giftQty > 0;
+      const titleTxt = isGiftOnly
+        ? (h.gifts.length === 1 ? `🎁 ${h.gifts[0].gift.name}` : `Rước ${h.giftQty} món quà & đồ sưu tầm`)
+        : isSingleSeries
         ? `${sArr[0].series.title} (${formatVolNumsShort(sArr[0].vols)})`
-        : `Rước ${h.items.length} cuốn từ ${sArr.length} bộ`;
+        : sArr.length === 1
+        ? `${sArr[0].series.title} (${formatVolNumsShort(sArr[0].vols)}) + ${h.giftQty} quà`
+        : `Rước ${h.items.length} cuốn${h.giftQty ? ` & ${h.giftQty} quà` : ""} từ ${sArr.length} bộ`;
       const descParts = sArr.slice(0, 3).map((r) => `${r.series.title} (${formatVolNumsShort(r.vols)})`);
       if (sArr.length > 3) descParts.push(`+${sArr.length - 3} bộ khác`);
+      if (h.gifts.length) {
+        descParts.push(...h.gifts.slice(0, 2).map((gIt) => `🎁 ${gIt.gift.name}${gIt.qty > 1 ? ` ×${gIt.qty}` : ""}`));
+        if (h.gifts.length > 2) descParts.push(`+${h.gifts.length - 2} quà khác`);
+      }
 
       return {
         rgb: palette[idx % palette.length],
@@ -587,9 +708,10 @@ async function openTimelapseModal(initialMode = null) {
             : "",
         pills: [
           fmtDateVN(h.date),
-          `+${h.items.length} tập`,
+          h.items.length ? `+${h.items.length} tập` : "",
+          h.giftQty ? `+${h.giftQty} quà` : "",
           fmtMoney(h.spent),
-          isSingleSeries ? sArr[0].series.publisher || "" : `${sArr.length} bộ`,
+          isSingleSeries ? sArr[0].series.publisher || "" : sArr.length ? `${sArr.length} bộ` : "Quà & Đồ",
         ].filter(Boolean),
       };
     });
@@ -691,24 +813,34 @@ async function openTimelapseModal(initialMode = null) {
       });
     }
 
-    // Đợt rước lớn nhất trong tháng
-    const mHauls = groupHaulsByDate(mVols).sort((a, b) => b.items.length - a.items.length || b.spent - a.spent);
-    if (mHauls.length && mHauls[0].items.length >= 2) {
+    // Đợt rước lớn nhất trong tháng (gồm cả sách & quà)
+    const mHauls = groupHaulsByDate(mVols, mGifts).sort((a, b) => b.totalUnits - a.totalUnits || b.spent - a.spent);
+    if (mHauls.length && mHauls[0].totalUnits >= 2) {
       const mh = mHauls[0];
       const mhCovers = getHaulCovers(mh, 3);
       const tagStr = [...mh.tags][0] || "";
+      const mhUnitTxt = mh.items.length && mh.giftQty
+        ? `${mh.items.length} cuốn & ${mh.giftQty} quà`
+        : mh.items.length
+        ? `${mh.items.length} cuốn`
+        : `${mh.giftQty} món quà`;
       slides.push({
         rgb: "218, 162, 84",
         eyebrow: tagStr ? `ĐỢT MUA ĐÁNG NHỚ · ${tagStr.toUpperCase()}` : `NGÀY BÙNG NỔ ${label.toUpperCase()}`,
-        title: `${fmtDateVN(mh.date)} — rước liền ${mh.items.length} cuốn`,
-        sub: `Ngày bạn mua nhiều nhất trong ${label} với tổng chi ${fmtMoney(mh.spent)} (${mh.seriesMap.size} đầu sách).`,
+        title: `${fmtDateVN(mh.date)} — rước liền ${mhUnitTxt}`,
+        sub: `Ngày bạn mua nhiều nhất trong ${label} với tổng chi ${fmtMoney(mh.spent)}${mh.seriesMap.size ? ` (${mh.seriesMap.size} đầu sách${mh.giftQty ? ` · ${mh.giftQty} quà` : ""})` : ""}.`,
         mediaHtml:
           mhCovers.length >= 2
             ? `<div class="mem-collage">${mhCovers.map((u) => `<div class="mem-collage-item"><img src="${esc(u)}" alt="" /></div>`).join("")}</div>`
             : mhCovers.length === 1
             ? `<div class="mem-polaroid" style="transform:rotate(-2deg);"><img src="${esc(mhCovers[0])}" alt="" /><div class="mem-polaroid-cap mono">${esc(fmtDateVN(mh.date))}</div></div>`
             : "",
-        pills: [fmtDateVN(mh.date), `+${mh.items.length} tập`, fmtMoney(mh.spent)],
+        pills: [
+          fmtDateVN(mh.date),
+          mh.items.length ? `+${mh.items.length} tập` : "",
+          mh.giftQty ? `+${mh.giftQty} quà` : "",
+          fmtMoney(mh.spent),
+        ].filter(Boolean),
       });
     }
 
@@ -729,16 +861,19 @@ async function openTimelapseModal(initialMode = null) {
       });
     }
 
-    const summaryLines = rankedSeries
-      .slice(0, 6)
-      .map((r) => `${r.series.title} (+${r.vols.length})`);
-    if (rankedSeries.length > 6) summaryLines.push(`+${rankedSeries.length - 6} bộ khác`);
+    const summaryLines = mVols.length
+      ? rankedSeries.slice(0, 6).map((r) => `${r.series.title} (+${r.vols.length})`)
+      : mGifts.slice(0, 5).map((x) => `🎁 ${x.gift.name}`);
+    if (mVols.length && rankedSeries.length > 6) summaryLines.push(`+${rankedSeries.length - 6} bộ khác`);
+    else if (!mVols.length && mGifts.length > 5) summaryLines.push(`+${mGifts.length - 5} quà khác`);
 
     slides.push({
       rgb: "95, 179, 156",
       eyebrow: `DANH SÁCH ${label.toUpperCase()}`,
       title: `Chốt sổ ${label}`,
-      sub: `Trung bình ${mVols.length ? fmtMoney(Math.round(volSpent / mVols.length)) : "0đ"}/tập${saved > 0 ? ` · Săn sale lời ${fmtMoney(saved)}` : ""}${giftQty ? ` · Kèm ${giftQty} quà` : ""}.`,
+      sub: mVols.length
+        ? `Trung bình ${fmtMoney(Math.round(volSpent / mVols.length))}/tập${saved > 0 ? ` · Săn sale lời ${fmtMoney(saved)}` : ""}${giftQty ? ` · Kèm ${giftQty} quà` : ""}.`
+        : `Tổng thực chi ${fmtMoney(totalMonthSpent)} cho ${giftQty} món quà trong ${label}.`,
       mediaHtml: "",
       pills: summaryLines,
     });
@@ -776,7 +911,7 @@ async function openTimelapseModal(initialMode = null) {
       let cm = 1.5;
       if (isTextBook) cm = 2.3;
       else if (/artbook/i.test(x.section?.name || "")) cm = 1.8;
-      else if (/light novel| ln /i.test(x.section?.name || "")) cm = 2.0;
+      else if (/light novel|\bln\b/i.test(x.section?.name || "")) cm = 2.0;
       return sum + cm;
     }, 0);
     const addedMeters = (addedCm / 100).toFixed(2).replace(".", ",");
@@ -792,17 +927,24 @@ async function openTimelapseModal(initialMode = null) {
       rec.spent += Number(x.vol.paidPrice) || 0;
 
       const mk = x.date.slice(0, 7);
-      if (!byMonth.has(mk)) byMonth.set(mk, { count: 0, spent: 0 });
+      if (!byMonth.has(mk)) byMonth.set(mk, { count: 0, giftQty: 0, spent: 0 });
       const mr = byMonth.get(mk);
       mr.count += 1;
       mr.spent += Number(x.vol.paidPrice) || 0;
 
-      const pub = x.series.publisher || "Khác";
+      const pub = canonPub(x.series.publisher);
       byPub[pub] = (byPub[pub] || 0) + 1;
+    });
+    yGifts.forEach((x) => {
+      const mk = x.date.slice(0, 7);
+      if (!byMonth.has(mk)) byMonth.set(mk, { count: 0, giftQty: 0, spent: 0 });
+      const mr = byMonth.get(mk);
+      mr.giftQty += Math.max(1, Number(x.gift.quantity) || 1);
+      mr.spent += Math.max(0, Number(x.gift.price) || 0);
     });
 
     const rankedSeries = [...bySeries.values()].sort((a, b) => b.vols.length - a.vols.length || b.spent - a.spent);
-    const rankedMonths = [...byMonth.entries()].sort((a, b) => b[1].count - a[1].count || b[1].spent - a[1].spent);
+    const rankedMonths = [...byMonth.entries()].sort((a, b) => b[1].spent - a[1].spent || (b[1].count + b[1].giftQty) - (a[1].count + a[1].giftQty));
     const topMonthEntry = rankedMonths[0];
     const topPubEntry = Object.entries(byPub).sort((a, b) => b[1] - a[1])[0];
 
@@ -841,10 +983,11 @@ async function openTimelapseModal(initialMode = null) {
 
     if (firstY && lastY && firstY !== lastY) {
       const fImg = resolveImg(firstY.vol.image) || resolveImg(firstY.series.cover);
+      const sameDayY = firstY.date === lastY.date;
       slides.push({
         rgb: "110, 168, 218",
         eyebrow: `MỞ BÁT & CHỐT SỔ NĂM ${yr}`,
-        title: `Từ ${fmtDateVN(firstY.date)} đến ${fmtDateVN(lastY.date)}`,
+        title: sameDayY ? `Ngày ${fmtDateVN(firstY.date)}` : `Từ ${fmtDateVN(firstY.date)} đến ${fmtDateVN(lastY.date)}`,
         sub: `Cuốn mở bát năm ${yr}: ${firstY.series.title} (Tập ${firstY.vol.number}). Cuốn chốt hạ năm: ${lastY.series.title} (Tập ${lastY.vol.number}).`,
         mediaHtml: fImg
           ? `<div class="mem-polaroid" style="transform:rotate(-2deg);"><img src="${esc(fImg)}" alt="" /><div class="mem-polaroid-cap mono">${esc(fmtDateVN(firstY.date))}</div></div>`
@@ -875,39 +1018,56 @@ async function openTimelapseModal(initialMode = null) {
       });
     }
 
-    // Ngày rước khủng nhất năm
-    const yHauls = groupHaulsByDate(yVols).sort((a, b) => b.items.length - a.items.length || b.spent - a.spent);
-    if (yHauls.length && yHauls[0].items.length >= 2) {
+    // Ngày rước khủng nhất năm (gồm cả sách & quà)
+    const yHauls = groupHaulsByDate(yVols, yGifts).sort((a, b) => b.totalUnits - a.totalUnits || b.spent - a.spent);
+    if (yHauls.length && yHauls[0].totalUnits >= 2) {
       const yh = yHauls[0];
       const yhCovers = getHaulCovers(yh, 3);
       const tagStr = [...yh.tags][0] || "";
+      const yhUnitTxt = yh.items.length && yh.giftQty
+        ? `${yh.items.length} cuốn & ${yh.giftQty} quà`
+        : yh.items.length
+        ? `${yh.items.length} cuốn`
+        : `${yh.giftQty} món quà`;
       slides.push({
         rgb: "226, 130, 88",
         eyebrow: tagStr ? `ĐỢT SĂN ĐỈNH NHẤT ${yr} · ${tagStr.toUpperCase()}` : `NGÀY CHÁY VÍ NHẤT NĂM ${yr}`,
-        title: `${fmtDateVN(yh.date)} — rước ${yh.items.length} cuốn`,
-        sub: `Đợt rước lớn nhất trong năm ${yr} với tổng thực chi ${fmtMoney(yh.spent)} qua ${yh.seriesMap.size} đầu sách.`,
+        title: `${fmtDateVN(yh.date)} — rước ${yhUnitTxt}`,
+        sub: `Đợt rước lớn nhất trong năm ${yr} với tổng thực chi ${fmtMoney(yh.spent)}${yh.seriesMap.size ? ` qua ${yh.seriesMap.size} đầu sách` : ""}.`,
         mediaHtml:
           yhCovers.length >= 2
             ? `<div class="mem-collage">${yhCovers.map((u) => `<div class="mem-collage-item"><img src="${esc(u)}" alt="" /></div>`).join("")}</div>`
             : yhCovers.length === 1
-            ? `<div class="mem-polaroid"><img src="${esc(yhCovers[0])}" alt="" /><div class="mem-polaroid-cap mono">+${yh.items.length} cuốn</div></div>`
+            ? `<div class="mem-polaroid"><img src="${esc(yhCovers[0])}" alt="" /><div class="mem-polaroid-cap mono">+${yh.totalUnits} mục</div></div>`
             : "",
-        pills: [fmtDateVN(yh.date), `+${yh.items.length} cuốn`, fmtMoney(yh.spent)],
+        pills: [
+          fmtDateVN(yh.date),
+          yh.items.length ? `+${yh.items.length} cuốn` : "",
+          yh.giftQty ? `+${yh.giftQty} quà` : "",
+          fmtMoney(yh.spent),
+        ].filter(Boolean),
       });
     }
 
     if (topMonthEntry) {
+      const tmInfo = topMonthEntry[1];
+      const tmUnits = tmInfo.count && tmInfo.giftQty
+        ? `${tmInfo.count} tập & ${tmInfo.giftQty} quà`
+        : tmInfo.count
+        ? `${tmInfo.count} tập`
+        : `${tmInfo.giftQty} món quà`;
       slides.push({
         rgb: "95, 179, 156",
         eyebrow: `ĐỈNH CAO SƯU TẦM ${yr}`,
         title: `${fmtMonthVN(topMonthEntry[0])} — tháng cháy ví nhất`,
-        sub: `Riêng ${fmtMonthVN(topMonthEntry[0])} bạn rước ${topMonthEntry[1].count} tập (${fmtMoney(topMonthEntry[1].spent)})${
+        sub: `Riêng ${fmtMonthVN(topMonthEntry[0])} bạn rước ${tmUnits} (${fmtMoney(tmInfo.spent)})${
           topPubEntry ? `. Nhà xuất bản ruột năm ${yr}: ${topPubEntry[0]} (${topPubEntry[1]} tập).` : "."
         }`,
         mediaHtml: "",
         pills: [
-          `${topMonthEntry[1].count} tập`,
-          fmtMoney(topMonthEntry[1].spent),
+          tmInfo.count ? `${tmInfo.count} tập` : "",
+          tmInfo.giftQty ? `${tmInfo.giftQty} quà` : "",
+          fmtMoney(tmInfo.spent),
           topPubEntry ? `NXB ${topPubEntry[0]}` : "",
         ].filter(Boolean),
       });
@@ -1739,12 +1899,12 @@ async function openTimelapseModal(initialMode = null) {
         <button type="button" class="${activeMode === "year" ? "active" : ""}" data-mm="year">Năm</button>
       </div>
 
-      <div id="memPeriodPickerWrap" style="display:${activeMode === "month" || activeMode === "year" ? "flex" : "none"}; justify-content:space-between; align-items:center; gap:8px;">
+      <div id="memPeriodPickerWrap" class="mem-period-picker" style="display:${activeMode === "month" || activeMode === "year" ? "flex" : "none"}; justify-content:space-between; align-items:center; gap:8px;">
         <span class="small-muted" id="memPeriodLabel">${activeMode === "month" ? "Chọn tháng tổng kết:" : "Chọn năm tổng kết:"}</span>
-        <select class="sort-select mono" id="memMonthSel" style="display:${activeMode === "month" ? "" : "none"}; height:30px;">
+        <select class="sort-select mem-period-select mono" id="memMonthSel" style="display:${activeMode === "month" ? "" : "none"};">
           ${availMonths.map((ym) => `<option value="${esc(ym)}" ${ym === selectedMonth ? "selected" : ""}>${esc(fmtMonthVN(ym))}</option>`).join("")}
         </select>
-        <select class="sort-select mono" id="memYearSel" style="display:${activeMode === "year" ? "" : "none"}; height:30px;">
+        <select class="sort-select mem-period-select mono" id="memYearSel" style="display:${activeMode === "year" ? "" : "none"};">
           ${availYears.map((yr) => `<option value="${esc(yr)}" ${yr === selectedYear ? "selected" : ""}>Năm ${esc(yr)}</option>`).join("")}
         </select>
       </div>

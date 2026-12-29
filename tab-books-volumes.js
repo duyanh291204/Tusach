@@ -471,12 +471,13 @@ function openBatchDateModal(seriesId, sectionId = null) {
               const vDate = v.date && /^\d{4}-\d{2}-\d{2}/.test(v.date) ? v.date.slice(0, 10) : todayISO();
               const vTitle = v.title || `Tập ${v.number}`;
               const extra = !sec ? ` · ${sc.name}` : "";
-              const badge = v.dateCustom ? ` · ✓` : "";
+              const badge = v.isLegacy ? ` · Mua từ trước` : (v.dateCustom ? ` · ✓ Kỷ niệm` : "");
               return `
                 <div class="date-row-item">
                   <div style="min-width:0;">
                     <div style="font-size:12.5px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${esc(vTitle)}</div>
                     <div class="small-muted mono" style="font-size:10.5px;">${fmtMoney(v.paidPrice)}${esc(extra)}${badge}</div>
+                    ${v.isLegacy ? `<label class="check-inline" style="margin-top:3px; font-size:10.5px; padding:2px 6px;"><input type="checkbox" data-each-sync="${esc(v.id)}" /><span>Đồng bộ vào Kỷ niệm</span></label>` : ""}
                   </div>
                   <input type="date" data-each-vid="${esc(v.id)}" data-orig-date="${esc(vDate)}" value="${esc(vDate)}" />
                 </div>`;
@@ -531,8 +532,11 @@ function openBatchDateModal(seriesId, sectionId = null) {
       if (pickCountLbl) pickCountLbl.textContent = `Đã chọn ${pickedIds.size}/${entries.length} tập`;
       const tgts = getBatchTargets();
       const dVal = dateIn.value || todayISO();
+      const keepLeg = Boolean(keepLegacyChk && keepLegacyChk.checked);
       summaryEl.textContent = tgts.length
-        ? `Cập nhật ngày ${fmtDateVNShort(dVal)} cho ${tgts.length} tập · Tự đồng bộ vào Kỷ niệm.`
+        ? keepLeg
+          ? `Cập nhật ngày ${fmtDateVNShort(dVal)} cho ${tgts.length} tập · Đánh dấu "Mua từ trước" (tách khỏi Kỷ niệm Tháng/Năm).`
+          : `Cập nhật ngày ${fmtDateVNShort(dVal)} cho ${tgts.length} tập · Tự đồng bộ vào Kỷ niệm.`
         : "Chưa có tập nào khớp phạm vi đang chọn.";
     };
 
@@ -556,6 +560,7 @@ function openBatchDateModal(seriesId, sectionId = null) {
     });
 
     [fromIn, toIn, dateIn].forEach((el) => el.addEventListener("input", refreshSummary));
+    if (keepLegacyChk) keepLegacyChk.addEventListener("change", refreshSummary);
 
     body.querySelectorAll("#bdDatePresets [data-dshift]").forEach((btn) => {
       btn.addEventListener("click", () => {
@@ -623,7 +628,12 @@ function openBatchDateModal(seriesId, sectionId = null) {
       SFX.success();
       spawnCelebration(undefined, undefined, 14);
       goBack();
-      showToast(`Đã cập nhật ngày ${fmtDateVNShort(chosenDate)} cho ${targets.length} tập & đồng bộ Kỷ niệm!`, { undoable: true });
+      showToast(
+        keepLegacy
+          ? `Đã cập nhật ngày ${fmtDateVNShort(chosenDate)} cho ${targets.length} tập (Mua từ trước).`
+          : `Đã cập nhật ngày ${fmtDateVNShort(chosenDate)} cho ${targets.length} tập & đồng bộ Kỷ niệm!`,
+        { undoable: true }
+      );
     });
 
     eachForm.addEventListener("submit", (e) => {
@@ -634,8 +644,11 @@ function openBatchDateModal(seriesId, sectionId = null) {
       inputs.forEach((inp) => {
         const val = inp.value;
         const orig = inp.dataset.origDate;
-        const v = byId.get(inp.dataset.eachVid);
-        if (v && val && val !== orig) {
+        const vid = inp.dataset.eachVid;
+        const v = byId.get(vid);
+        const syncChk = body.querySelector(`#bdEachList input[data-each-sync="${CSS.escape(vid)}"]`);
+        const forceSync = Boolean(syncChk && syncChk.checked);
+        if (v && val && (val !== orig || forceSync)) {
           changed.push({ vol: v, date: val });
         }
       });
@@ -944,7 +957,13 @@ function openBatchEditModal(seriesId, sectionId, preselectedIds = null) {
         const tp = Math.max(0, Math.round(Number(totalPaidIn.value) || 0));
         parts.push(`Giá bìa tổng ${fmtMoney(tc)} · Thực chi tổng ${fmtMoney(tp)}`);
       }
-      if (newDate) parts.push(`Ngày mua: ${fmtDateVNShort(newDate)}`);
+      if (newDate) {
+        parts.push(
+          legacyMode === "true"
+            ? `Ngày mua: ${fmtDateVNShort(newDate)}`
+            : `Ngày mua: ${fmtDateVNShort(newDate)} (đồng bộ Kỷ niệm)`
+        );
+      }
       if (legacyMode === "false") parts.push("Tính vào chi tiêu tháng");
       else if (legacyMode === "true") parts.push('Đánh dấu "Mua từ trước"');
       if (clearMem) parts.push("Xoá nhãn kỷ niệm");
@@ -1134,13 +1153,15 @@ function openBatchEditModal(seriesId, sectionId, preselectedIds = null) {
       targets.forEach((v) => {
         if (newDate) {
           v.date = newDate;
-          v.dateCustom = true;
+          v.dateCustom = legacyMode !== "true";
+          if (legacyMode === "keep") v.isLegacy = false;
         }
         if (legacyMode === "true") {
           v.isLegacy = true;
           v.dateCustom = false;
         } else if (legacyMode === "false") {
           v.isLegacy = false;
+          if (newDate || v.date) v.dateCustom = Boolean(newDate || v.dateCustom);
         }
         if (clearMem) v.memoryTag = "";
         else if (trimmedTag) v.memoryTag = trimmedTag;
@@ -1358,7 +1379,13 @@ async function openVolumeForm(seriesId, sectionId, volId = null, prefillVolNum =
 
     let volDateTouched = false;
     if (volDateInput) {
-      volDateInput.addEventListener("change", () => { volDateTouched = true; });
+      volDateInput.addEventListener("change", () => {
+        volDateTouched = true;
+        if (volLegacyChk && volLegacyChk.checked) {
+          volLegacyChk.checked = false;
+          showToast("Đã bỏ 'Mua từ trước' để đồng bộ ngày mới vào Kỷ niệm.");
+        }
+      });
     }
 
     clearBtn.addEventListener("click", () => {
@@ -1611,8 +1638,17 @@ function openBulkVolumeForm(seriesId, sectionId) {
     const clearImgBtn = body.querySelector("#clearBulkImgBtn");
     const bulkCkRow = body.querySelector("#bulkCkRow");
     const bulkDateIn = body.querySelector("#bulkDateInput");
+    const bulkLegChkEl = body.querySelector("#bulkLegacyChk");
     let bulkDateTouched = false;
-    if (bulkDateIn) bulkDateIn.addEventListener("change", () => { bulkDateTouched = true; });
+    if (bulkDateIn) {
+      bulkDateIn.addEventListener("change", () => {
+        bulkDateTouched = true;
+        if (bulkLegChkEl && bulkLegChkEl.checked) {
+          bulkLegChkEl.checked = false;
+          showToast("Đã bỏ 'Mua từ trước' để đồng bộ ngày mới vào Kỷ niệm.");
+        }
+      });
+    }
 
     const updateUI = () => {
       const isTotal = modeSel.value === "total";
@@ -2190,7 +2226,11 @@ function openBatchAttachImagesModal(seriesId, sectionId) {
                 coverPrice: defCp,
                 paidPrice: defPp,
                 date: todayISO(),
+                dateCustom: false,
+                memoryTag: "",
                 isLegacy: false,
+                isRead: false,
+                readDate: "",
                 image: dataUrl,
                 note: "",
                 groupId: "",

@@ -1724,6 +1724,9 @@ function mergeImportedStateIntoCurrent(incoming) {
     }
   }
 
+  if (!String(state.exLibrisOwner || "").trim() && String(incoming.exLibrisOwner || "").trim()) {
+    state.exLibrisOwner = String(incoming.exLibrisOwner).trim().slice(0, 64);
+  }
   (incoming.bookCategories || []).forEach((c) => {
     if (c && !state.bookCategories.some((x) => normVN(x) === normVN(c))) {
       state.bookCategories.push(c);
@@ -1764,10 +1767,19 @@ function mergeImportedStateIntoCurrent(incoming) {
         } else {
           existSec.volumes = existSec.volumes || [];
           (incSec.volumes || []).forEach((incV) => {
-            const dup = existSec.volumes.some((v) => Number(v.number) === Number(incV.number) && normVN(v.title) === normVN(incV.title));
-            if (!dup) {
+            const existV = existSec.volumes.find((v) => Number(v.number) === Number(incV.number) && normVN(v.title) === normVN(incV.title));
+            if (!existV) {
               existSec.volumes.push({ ...structuredClone(incV), id: uid() });
               addedVols++;
+            } else {
+              if (!existV.memoryTag && incV.memoryTag) existV.memoryTag = incV.memoryTag;
+              if (!existV.note && incV.note) existV.note = incV.note;
+              if (!existV.image && incV.image) existV.image = incV.image;
+              if (!existV.dateCustom && incV.dateCustom && !incV.isLegacy && incV.date) {
+                existV.date = incV.date;
+                existV.dateCustom = true;
+                existV.isLegacy = false;
+              }
             }
           });
         }
@@ -1785,10 +1797,18 @@ function mergeImportedStateIntoCurrent(incoming) {
     } else {
       existG.gifts = existG.gifts || [];
       (incG.gifts || []).forEach((incIt) => {
-        const dup = existG.gifts.some((it) => normVN(it.name) === normVN(incIt.name));
-        if (!dup) {
+        const existIt = existG.gifts.find((it) => normVN(it.name) === normVN(incIt.name));
+        if (!existIt) {
           existG.gifts.push({ ...structuredClone(incIt), id: uid() });
           addedGifts++;
+        } else {
+          if (!existIt.note && incIt.note) existIt.note = incIt.note;
+          if (!existIt.image && incIt.image) existIt.image = incIt.image;
+          if (!existIt.dateCustom && incIt.dateCustom && !incIt.isLegacy && incIt.date) {
+            existIt.date = incIt.date;
+            existIt.dateCustom = true;
+            existIt.isLegacy = false;
+          }
         }
       });
     }

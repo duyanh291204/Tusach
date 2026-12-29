@@ -303,7 +303,7 @@ html[data-surface="manga"],
 
 /* 5. Nút bấm, thanh chuyển mục, chip lọc, ô tìm kiếm & form input */
 [data-surface="manga"] .icon-btn:not(.undo-ready),
-[data-surface="manga"] .btn:not(.btn-primary):not(.btn-danger):not(.is-open):not(.has-active),
+[data-surface="manga"] .btn:not(.btn-primary):not(.btn-danger):not(.is-open):not(.has-active):not(.is-active),
 [data-surface="manga"] .chip:not(.active),
 [data-surface="manga"] .ck-btn:not(.active),
 [data-surface="manga"] .preset-chip,
@@ -1437,7 +1437,7 @@ html[data-surface="manga"],
 
 [data-surface="manga"] .ambient-chip-btn.active {
   background: var(--mg-accent-bg);
-  color: #fff;
+  color: var(--mg-accent-ink);
   transform: translate(1px, 1px);
   box-shadow: 0.5px 0.5px 0 var(--mg-sh);
 }

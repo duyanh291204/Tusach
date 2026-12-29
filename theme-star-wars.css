@@ -522,7 +522,7 @@ html[data-surface="scifi"],
 
 /* 5. Nút bấm, Thanh chuyển mục, Chip, Input — Công tắc khoang lái anodized (tuyệt đối không chói trắng!) */
 [data-surface="scifi"] .icon-btn:not(.undo-ready),
-[data-surface="scifi"] .btn:not(.btn-primary):not(.btn-danger):not(.is-open):not(.has-active),
+[data-surface="scifi"] .btn:not(.btn-primary):not(.btn-danger):not(.is-open):not(.has-active):not(.is-active),
 [data-surface="scifi"] .chip:not(.active),
 [data-surface="scifi"] .ck-btn:not(.active),
 [data-surface="scifi"] .preset-chip,

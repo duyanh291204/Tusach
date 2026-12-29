@@ -2950,16 +2950,22 @@ body {
 }
 
 .flip3d-book.is-open {
-  transform: translate3d(46px, 0, 0);
+  transform: translate3d(84px, 0, 0);
 }
 
-@media (max-width: 420px) {
+@media (max-width: 540px) {
   .flip3d-book {
     width: 184px;
     height: 270px;
   }
   .flip3d-book.is-open {
-    transform: translate3d(40px, 0, 0);
+    transform: translate3d(70px, 0, 0) scale(0.84);
+  }
+}
+
+@media (max-width: 374px) {
+  .flip3d-book.is-open {
+    transform: translate3d(62px, 0, 0) scale(0.76);
   }
 }
 

@@ -1375,8 +1375,17 @@ function openAiPasteConfirmModal(items, rawSourceText = "", orderMeta = null, so
     }
 
     const aiDateEl = body.querySelector("#aiDateIn");
+    const aiLegacyEl = body.querySelector("#aiLegacyChk");
     let aiDateTouched = false;
-    if (aiDateEl) aiDateEl.addEventListener("change", () => { aiDateTouched = true; });
+    if (aiDateEl) {
+      aiDateEl.addEventListener("change", () => {
+        aiDateTouched = true;
+        if (aiLegacyEl && aiLegacyEl.checked) {
+          aiLegacyEl.checked = false;
+          showToast("Đã bỏ 'Mua từ trước' để đồng bộ ngày mới vào Kỷ niệm.");
+        }
+      });
+    }
 
     body.querySelector("#aiPasteConfirmForm").addEventListener("submit", (e) => {
       e.preventDefault();
