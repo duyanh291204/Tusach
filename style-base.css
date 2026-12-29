@@ -2620,8 +2620,9 @@ body.is-modal-open .app-shell {
 .cover-fav-pill {
   position: absolute;
   top: 6px;
-  left: 6px;
-  z-index: 3;
+  right: 6px;
+  left: auto;
+  z-index: 4;
   padding: 1.5px 5.5px;
   border-radius: 99px;
   background: rgba(20, 18, 16, 0.78);
@@ -2706,7 +2707,8 @@ body.is-modal-open .app-shell {
 .vol-read-tick {
   position: absolute;
   top: 5px;
-  right: 5px;
+  left: 5px;
+  right: auto;
   z-index: 4;
   width: 18px;
   height: 18px;

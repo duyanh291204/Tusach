@@ -64,48 +64,50 @@
     <main class="main">
       <!-- TAB 1: TỦ SÁCH -->
       <section class="view active" id="view-books">
-        <div class="group-switch-stage" id="bookGroupStage">
-          <canvas class="nori-canvas" id="catCanvas" aria-hidden="true"></canvas>
-          <div class="nori-hit" id="catHitBox" aria-label="Mèo béo Nori"></div>
-          <div class="scope-switch-4" id="bookGroupSwitch" style="--grp-cols:4;">
-            <button class="active" data-group="all">Tất cả</button>
-            <button data-group="Truyện">Truyện</button>
-            <button data-group="Văn học">Văn học</button>
-            <button data-group="Kiến thức">Kiến thức</button>
+        <div class="books-controls-bar">
+          <div class="group-switch-stage" id="bookGroupStage">
+            <canvas class="nori-canvas" id="catCanvas" aria-hidden="true"></canvas>
+            <div class="nori-hit" id="catHitBox" aria-label="Mèo béo Nori"></div>
+            <div class="scope-switch-4" id="bookGroupSwitch" style="--grp-cols:4;">
+              <button class="active" data-group="all">Tất cả</button>
+              <button data-group="Truyện">Truyện</button>
+              <button data-group="Văn học">Văn học</button>
+              <button data-group="Kiến thức">Kiến thức</button>
+            </div>
           </div>
-        </div>
 
-        <div class="toolbar books-toolbar-clean">
-          <div class="search-wrap">
-            <svg class="search-ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.65" y2="16.65"/></svg>
-            <input type="search" class="search-input" id="bookSearch" placeholder="Tìm bộ, tác giả, tập, ghi chú..." aria-label="Tìm kiếm trong Tủ sách" />
-          </div>
-          <button type="button" class="btn books-bookstore-btn" id="bookstoreCheckBtn" title="Đi nhà sách — Check nhanh 3 giây" aria-label="Đi nhà sách — Check nhanh 3 giây">
-            <svg viewBox="0 0 24 24" width="15" height="15"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
-            <span>Nhà sách</span>
-          </button>
-          <button type="button" class="btn books-filter-btn" id="bookFilterToggleBtn" aria-expanded="false">
-            <span>Lọc</span>
-            <svg viewBox="0 0 24 24" width="15" height="15"><line x1="4" y1="6" x2="20" y2="6"/><line x1="7" y1="12" x2="17" y2="12"/><line x1="10" y1="18" x2="14" y2="18"/></svg>
-            <span class="filter-dot" id="bookFilterDot"></span>
-          </button>
-          <div class="view-menu-wrap" id="bookViewWrap">
-            <button type="button" class="btn books-view-btn" id="bookViewToggleBtn" title="Kiểu hiển thị (Lưới / Dòng / Kệ)" aria-expanded="false">
-              <svg viewBox="0 0 24 24" width="16" height="16"><rect x="3" y="3" width="7" height="7" rx="1.4"/><rect x="14" y="3" width="7" height="7" rx="1.4"/><rect x="3" y="14" width="7" height="7" rx="1.4"/><rect x="14" y="14" width="7" height="7" rx="1.4"/></svg>
+          <div class="toolbar books-toolbar-clean">
+            <div class="search-wrap">
+              <svg class="search-ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.65" y2="16.65"/></svg>
+              <input type="search" class="search-input" id="bookSearch" placeholder="Tìm bộ, tác giả, tập, ghi chú..." aria-label="Tìm kiếm trong Tủ sách" />
+            </div>
+            <button type="button" class="btn books-bookstore-btn" id="bookstoreCheckBtn" title="Đi nhà sách — Check nhanh 3 giây" aria-label="Đi nhà sách — Check nhanh 3 giây">
+              <svg viewBox="0 0 24 24" width="15" height="15"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+              <span>Nhà sách</span>
             </button>
-            <div class="view-pop" id="bookViewSeg">
-              <button type="button" class="active" data-mode="grid">
-                <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
-                <span>Lưới</span>
+            <button type="button" class="btn books-filter-btn" id="bookFilterToggleBtn" aria-expanded="false">
+              <span>Lọc</span>
+              <svg viewBox="0 0 24 24" width="15" height="15"><line x1="4" y1="6" x2="20" y2="6"/><line x1="7" y1="12" x2="17" y2="12"/><line x1="10" y1="18" x2="14" y2="18"/></svg>
+              <span class="filter-dot" id="bookFilterDot"></span>
+            </button>
+            <div class="view-menu-wrap" id="bookViewWrap">
+              <button type="button" class="btn books-view-btn" id="bookViewToggleBtn" title="Kiểu hiển thị (Lưới / Dòng / Kệ)" aria-expanded="false">
+                <svg viewBox="0 0 24 24" width="16" height="16"><rect x="3" y="3" width="7" height="7" rx="1.4"/><rect x="14" y="3" width="7" height="7" rx="1.4"/><rect x="3" y="14" width="7" height="7" rx="1.4"/><rect x="14" y="14" width="7" height="7" rx="1.4"/></svg>
               </button>
-              <button type="button" data-mode="list">
-                <svg viewBox="0 0 24 24"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/></svg>
-                <span>Dòng</span>
-              </button>
-              <button type="button" data-mode="shelf">
-                <svg viewBox="0 0 24 24"><path d="M4 19h16"/><rect x="5" y="5" width="3.5" height="12" rx="0.8"/><rect x="10.25" y="4" width="3.5" height="13" rx="0.8"/><rect x="15.5" y="6" width="3.5" height="11" rx="0.8"/></svg>
-                <span>Kệ</span>
-              </button>
+              <div class="view-pop" id="bookViewSeg">
+                <button type="button" class="active" data-mode="grid">
+                  <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+                  <span>Lưới</span>
+                </button>
+                <button type="button" data-mode="list">
+                  <svg viewBox="0 0 24 24"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/></svg>
+                  <span>Dòng</span>
+                </button>
+                <button type="button" data-mode="shelf">
+                  <svg viewBox="0 0 24 24"><path d="M4 19h16"/><rect x="5" y="5" width="3.5" height="12" rx="0.8"/><rect x="10.25" y="4" width="3.5" height="13" rx="0.8"/><rect x="15.5" y="6" width="3.5" height="11" rx="0.8"/></svg>
+                  <span>Kệ</span>
+                </button>
+              </div>
             </div>
           </div>
         </div>
@@ -191,8 +193,8 @@
           </div>
         </div>
 
-        <div class="subbar" style="flex-wrap:wrap; margin-top:4px;">
-          <div>
+        <div class="subbar merch-subbar" style="flex-wrap:wrap; margin-top:4px;">
+          <div class="merch-subbar-meta">
             <span class="mono" id="merchCountLabel">0 bộ có quà · 0 quà</span>
             <div class="small-muted" id="merchStatusSummary" style="font-size:11px;">Đã có 0 · Săn 0</div>
           </div>
@@ -209,19 +211,27 @@
       <section class="view" id="view-news">
         <div class="gift-kpi-row" id="wishlistSummaryKpis"></div>
 
-        <div class="hunter-cat-stage" id="hunterCatStage">
-          <canvas class="hunter-cat-canvas" id="hunterCatCanvas" aria-hidden="true"></canvas>
-          <div class="toolbar books-toolbar-clean" style="margin-bottom:0;">
-            <div class="search-wrap">
-              <svg class="search-ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.65" y2="16.65"/></svg>
-              <input type="search" class="search-input" id="wishlistSearch" placeholder="Tìm kèo săn, tập thiếu..." aria-label="Tìm kiếm kèo săn và tập thiếu" />
+        <div class="news-controls-bar">
+          <div class="scope-switch-3" id="newsScopeSwitch">
+            <button class="active" data-scope="all" id="scopeAllBtn">Tất cả <span class="mono" id="scopeAllCount">(0)</span></button>
+            <button data-scope="missing" id="scopeMissingBtn">Còn thiếu <span class="mono" id="scopeMissingCount">(0)</span></button>
+            <button data-scope="wishlist" id="scopeWishlistBtn">Wishlist <span class="mono" id="scopeWishlistCount">(0)</span></button>
+          </div>
+
+          <div class="hunter-cat-stage" id="hunterCatStage">
+            <canvas class="hunter-cat-canvas" id="hunterCatCanvas" aria-hidden="true"></canvas>
+            <div class="toolbar books-toolbar-clean" style="margin-bottom:0;">
+              <div class="search-wrap">
+                <svg class="search-ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.65" y2="16.65"/></svg>
+                <input type="search" class="search-input" id="wishlistSearch" placeholder="Tìm kèo săn, tập thiếu..." aria-label="Tìm kiếm kèo săn và tập thiếu" />
+              </div>
+              <button type="button" class="btn books-filter-btn" id="newsFilterToggleBtn" aria-expanded="false">
+                <span>Lọc</span>
+                <svg viewBox="0 0 24 24" width="15" height="15"><line x1="4" y1="6" x2="20" y2="6"/><line x1="7" y1="12" x2="17" y2="12"/><line x1="10" y1="18" x2="14" y2="18"/></svg>
+                <span class="filter-dot" id="newsFilterDot"></span>
+              </button>
+              <button type="button" class="btn btn-primary" id="manualPinBtn" style="height:38px; padding:0 11px;">+ Kèo săn</button>
             </div>
-            <button type="button" class="btn books-filter-btn" id="newsFilterToggleBtn" aria-expanded="false">
-              <span>Lọc</span>
-              <svg viewBox="0 0 24 24" width="15" height="15"><line x1="4" y1="6" x2="20" y2="6"/><line x1="7" y1="12" x2="17" y2="12"/><line x1="10" y1="18" x2="14" y2="18"/></svg>
-              <span class="filter-dot" id="newsFilterDot"></span>
-            </button>
-            <button type="button" class="btn btn-primary" id="manualPinBtn" style="height:38px; padding:0 11px;">+ Kèo săn</button>
           </div>
         </div>
 
@@ -244,12 +254,6 @@
           </div>
         </div>
 
-        <div class="scope-switch-3" id="newsScopeSwitch">
-          <button class="active" data-scope="all" id="scopeAllBtn">Tất cả <span class="mono" id="scopeAllCount">(0)</span></button>
-          <button data-scope="missing" id="scopeMissingBtn">Còn thiếu <span class="mono" id="scopeMissingCount">(0)</span></button>
-          <button data-scope="wishlist" id="scopeWishlistBtn">Wishlist <span class="mono" id="scopeWishlistCount">(0)</span></button>
-        </div>
-
         <div class="subbar wish-view-bar" id="newsViewBar" style="flex-wrap:wrap; margin-top:4px; margin-bottom:8px;">
           <div class="mono small-muted" id="newsGroupSummary">0 bộ · 0 kèo</div>
           <div class="seg" id="newsViewSeg">
@@ -263,7 +267,7 @@
 
       <!-- TAB 4: CHI TIÊU -->
       <section class="view" id="view-spending">
-        <div class="subbar" style="margin-bottom:8px; flex-wrap:wrap; gap:6px;">
+        <div class="subbar spending-scope-bar" style="margin-bottom:8px; flex-wrap:wrap; gap:6px;">
           <span class="small-muted" style="font-size:12px; font-weight:600;">Phạm vi thống kê:</span>
           <div class="seg" id="spendLegacyScopeSeg">
             <button type="button" class="active" data-sscope="all">Toàn bộ tủ</button>
@@ -272,60 +276,64 @@
         </div>
         <div class="kpi-grid" id="spendingKpis"></div>
 
-        <div class="panel">
-          <div class="panel-head" style="flex-wrap:wrap;">
-            <div class="panel-title">Quy đổi kệ sách vật lý</div>
-            <button type="button" class="btn btn-sm" id="openTimelapseBtn">✦ Kỷ niệm tủ</button>
-          </div>
-          <div class="phys-grid" id="physicalStatsGrid"></div>
-          <div class="small-muted" id="physicalStatsNote"></div>
-        </div>
-
-        <div class="panel">
-          <div class="panel-head" style="flex-wrap:wrap;">
-            <div class="panel-title" id="budgetMonthTitle">Hạn mức tháng</div>
-            <div style="display:flex; gap:6px; flex-wrap:wrap;">
-              <button class="btn btn-sm" id="markLegacyBtn">Mua từ trước</button>
-              <button class="btn btn-sm" id="editBudgetBtn">Đổi hạn mức</button>
+        <div class="spending-overview-grid">
+          <div class="panel panel-budget">
+            <div class="panel-head budget-panel-head" style="flex-wrap:wrap;">
+              <div class="panel-title" id="budgetMonthTitle">Hạn mức tháng</div>
+              <div class="budget-head-actions" style="display:flex; gap:6px; flex-wrap:wrap;">
+                <button class="btn btn-sm" id="markLegacyBtn">Mua từ trước</button>
+                <button class="btn btn-sm" id="editBudgetBtn">Đổi hạn mức</button>
+              </div>
             </div>
-          </div>
-          <div style="display:flex; justify-content:flex-end; align-items:baseline; gap:6px; flex-wrap:wrap; font-size:13px; margin-bottom:6px;">
-            <span class="mono" id="budgetSpentText" style="font-weight:700;">0đ</span>
-            <span class="mono small-muted" id="budgetLimitText">/ 1.000.000đ</span>
-          </div>
-          <div class="budget-stage-track" id="budgetStageTrack">
-            <div class="budget-stage-fill" id="budgetBar" style="width:0%"></div>
-            <div class="budget-cat-wrap" id="budgetCatWrap">
-              <canvas class="budget-cat-canvas" id="budgetCatCanvas" aria-hidden="true"></canvas>
+            <div class="budget-meta-row" style="display:flex; justify-content:flex-end; align-items:baseline; gap:6px; flex-wrap:wrap; font-size:13px; margin-bottom:6px;">
+              <span class="mono" id="budgetSpentText" style="font-weight:700;">0đ</span>
+              <span class="mono small-muted" id="budgetLimitText">/ 1.000.000đ</span>
             </div>
-          </div>
-          <div class="small-muted" id="budgetNote" style="margin-top:6px;"></div>
-        </div>
-
-        <div class="panel">
-          <div class="panel-head" style="flex-wrap:wrap;">
-            <div class="panel-title" id="chartMonthsTitle">Chi tiêu 6 tháng gần nhất</div>
-            <div class="seg" id="spendMonthsSeg">
-              <button type="button" class="active" data-sm="6">6T</button>
-              <button type="button" data-sm="12">12T</button>
-              <button type="button" data-sm="all">Tất cả</button>
+            <div class="budget-stage-track" id="budgetStageTrack">
+              <div class="budget-stage-fill" id="budgetBar" style="width:0%"></div>
+              <div class="budget-cat-wrap" id="budgetCatWrap">
+                <canvas class="budget-cat-canvas" id="budgetCatCanvas" aria-hidden="true"></canvas>
+              </div>
             </div>
+            <div class="small-muted" id="budgetNote" style="margin-top:6px;"></div>
           </div>
-          <div class="bar-list" id="chartMonths"></div>
+
+          <div class="panel panel-physical">
+            <div class="panel-head phys-panel-head" style="flex-wrap:wrap;">
+              <div class="panel-title">Quy đổi kệ sách vật lý</div>
+              <button type="button" class="btn btn-sm" id="openTimelapseBtn">✦ Kỷ niệm tủ</button>
+            </div>
+            <div class="phys-grid" id="physicalStatsGrid"></div>
+            <div class="small-muted" id="physicalStatsNote"></div>
+          </div>
         </div>
 
-        <div class="panel">
-          <div class="panel-head">
-            <div class="panel-title">Theo Nhà Xuất Bản</div>
+        <div class="spending-charts-grid">
+          <div class="panel panel-months">
+            <div class="panel-head months-panel-head" style="flex-wrap:wrap;">
+              <div class="panel-title" id="chartMonthsTitle">Chi tiêu 6 tháng gần nhất</div>
+              <div class="seg" id="spendMonthsSeg">
+                <button type="button" class="active" data-sm="6">6T</button>
+                <button type="button" data-sm="12">12T</button>
+                <button type="button" data-sm="all">Tất cả</button>
+              </div>
+            </div>
+            <div class="bar-list" id="chartMonths"></div>
           </div>
-          <div class="bar-list" id="chartPublishers"></div>
-        </div>
 
-        <div class="panel">
-          <div class="panel-head">
-            <div class="panel-title">Theo Danh Mục</div>
+          <div class="panel panel-cats">
+            <div class="panel-head">
+              <div class="panel-title">Theo Danh Mục</div>
+            </div>
+            <div class="bar-list" id="chartCategories"></div>
           </div>
-          <div class="bar-list" id="chartCategories"></div>
+
+          <div class="panel panel-pubs">
+            <div class="panel-head">
+              <div class="panel-title">Theo Nhà Xuất Bản</div>
+            </div>
+            <div class="bar-list" id="chartPublishers"></div>
+          </div>
         </div>
 
         <div class="panel" id="spendingLeaderboardPanel">
@@ -336,7 +344,7 @@
           <div id="spendingLeaderboards"></div>
         </div>
 
-        <div class="panel">
+        <div class="panel panel-pinned">
           <div class="panel-head">
             <div class="panel-title">Dự chi đang ghim</div>
             <span class="mono small-muted" id="pinnedTotalLabel">0đ</span>
