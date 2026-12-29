@@ -2799,15 +2799,30 @@ html[data-surface="chiikawa"] #memCard {
   box-shadow: 0 4px 0 var(--ck-sh);
 }
 
-/* Chống xuống dòng nhãn ◈ HOLO-DECK cạnh nút Đóng trên iPhone */
+/* Star Wars: đặt nhãn ◈ HOLO-DECK ngay sát tiêu đề bên trái, giữ nút Đóng cố định ngoài cùng bên phải */
+html[data-surface="scifi"] .modal-head {
+  justify-content: flex-start;
+  gap: 8px;
+}
+html[data-surface="scifi"] .modal-head .modal-title {
+  order: 1;
+  min-width: 0;
+}
 html[data-surface="scifi"] .modal-head::after {
+  order: 2;
+  margin-left: 0;
+  margin-right: auto;
   white-space: nowrap;
   flex-shrink: 0;
 }
+html[data-surface="scifi"] .modal-head > button:last-of-type,
+html[data-surface="scifi"] .modal-head #modalCloseBtn,
+html[data-surface="scifi"] .modal-head #cropCancelTopBtn {
+  order: 3;
+  margin-left: auto;
+  flex-shrink: 0;
+}
 @media (max-width: 420px) {
-  html[data-surface="scifi"] .modal-head::after {
-    display: none;
-  }
   html[data-surface] .surface-col-list button {
     padding: 0 7px;
     gap: 4px;

@@ -24,6 +24,7 @@
 
 [data-surface="emboss"] {
   --em-page: #F3EAD7;
+  --bg: var(--em-page);
   --em-grain-a: rgba(128, 92, 48, 0.030);
   --em-grain-b: rgba(255, 254, 248, 0.24);
   --em-card: linear-gradient(155deg, #FAF4E6 0%, #EFE3CA 100%);
@@ -53,6 +54,7 @@
 
 [data-theme="dark"][data-surface="emboss"] {
   --em-page: #181715;
+  --bg: var(--em-page);
   --em-grain-a: rgba(255, 244, 224, 0.022);
   --em-grain-b: rgba(0, 0, 0, 0.14);
   --em-card: linear-gradient(155deg, #211F1C 0%, #171513 100%);
@@ -82,6 +84,7 @@
 
 [data-theme="midnight"][data-surface="emboss"] {
   --em-page: #111A29;
+  --bg: var(--em-page);
   --em-grain-a: rgba(196, 222, 255, 0.025);
   --em-grain-b: rgba(3, 8, 16, 0.16);
   --em-card: linear-gradient(155deg, #18253A 0%, #101827 100%);

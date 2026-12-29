@@ -452,11 +452,45 @@ function getThemeToastText(themeId = state.theme, surfaceId = null) {
 function isDarkTheme() {
   return getThemeInfo().dark;
 }
+const SURFACE_STATUS_COLORS = {
+  classic: { light: "#FBF4E2", dark: "#141312", midnight: "#0E1521" },
+  emboss: { light: "#F3EAD7", dark: "#181715", midnight: "#111A29" },
+  manga: { light: "#F9EED7", dark: "#12110F", midnight: "#0B111C" },
+  glass: { light: "#F9F0DC", dark: "#11100F", midnight: "#0B111C" },
+  scifi: { light: "#EBF0F7", dark: "#0B0E14", midnight: "#060D1B", sand: "#EEDEC0" },
+  wizard: { light: "#F4E09E", dark: "#18080B", emerald: "#07160F", midnight: "#070E1E" },
+  lotr: { light: "#EBE5D2", ice: "#EEF2F8", midnight: "#070E1B", dark: "#0F0A09" },
+  chiikawa: { light: "#FFFBF2", sand: "#FDF6DF", ice: "#F2F9FF", dark: "#131926", midnight: "#0B1528" },
+};
+function getStatusBarColorForTheme(surfaceId = null, themeId = null) {
+  const sf = getUiSurfaceId(surfaceId || state?.uiSurface);
+  const info = getThemeInfo(themeId || state?.theme, sf);
+  const map = SURFACE_STATUS_COLORS[sf];
+  return (map && map[info.id]) || info.bg || "#FBF4E2";
+}
 function syncMetaThemeColor() {
-  const meta = document.getElementById("metaThemeColor");
-  if (!meta) return;
-  const info = getThemeInfo();
-  meta.setAttribute("content", info.bg);
+  const sf = getUiSurfaceId();
+  const info = getThemeInfo(state.theme, sf);
+  const barColor = getStatusBarColorForTheme(sf, info.id);
+  const root = document.documentElement;
+  root.style.backgroundColor = barColor;
+  root.style.setProperty("--status-bar-bg", barColor);
+  root.style.colorScheme = info.dark ? "dark" : "light";
+  try {
+    localStorage.setItem(
+      "tusach_ui_boot",
+      JSON.stringify({ sf, th: info.id, bg: barColor, dark: Boolean(info.dark) })
+    );
+  } catch {}
+  // Tạo mới thẻ <meta name="theme-color"> để buộc iOS Safari / PWA repaint lại thanh trạng thái ngay lập tức
+  if (document.head) {
+    document.head.querySelectorAll('meta[name="theme-color"]').forEach((m) => m.remove());
+    const fresh = document.createElement("meta");
+    fresh.setAttribute("name", "theme-color");
+    fresh.setAttribute("id", "metaThemeColor");
+    fresh.setAttribute("content", barColor);
+    document.head.appendChild(fresh);
+  }
 }
 function syncThemeButtonUI() {
   const info = getThemeInfo();
@@ -493,8 +527,6 @@ function applyTheme() {
   document.documentElement.setAttribute("data-theme", info.id);
   window._cachedTheme = info.id;
   applyUiSurface();
-  syncThemeButtonUI();
-  syncMetaThemeColor();
   if (appReady && state.bookView === "shelf" && typeof renderBooks === "function") {
     renderBooks();
   }

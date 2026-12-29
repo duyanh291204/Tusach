@@ -15,6 +15,7 @@
 
 [data-surface="manga"] {
   --mg-ink: #2C1D11;
+  --bg: var(--mg-page-bg);
   --mg-sh: #2C1D11;
   --mg-bg: #FFFBF1;
   --mg-in: #FFFFFF;
@@ -41,6 +42,7 @@
 
 [data-theme="dark"][data-surface="manga"] {
   --mg-ink: #EFE2CA;
+  --bg: var(--mg-page-bg);
   --mg-sh: #9C886C;
   --mg-bg: #1F1D1A;
   --mg-in: #141311;
@@ -67,6 +69,7 @@
 
 [data-theme="midnight"][data-surface="manga"] {
   --mg-ink: #D8E8FC;
+  --bg: var(--mg-page-bg);
   --mg-sh: #638CC2;
   --mg-bg: #162235;
   --mg-in: #0C1320;

@@ -37,11 +37,11 @@ function openBatchPriceModal(seriesId, sectionId = null) {
   const nums = entries.map((e) => Number(e.vol.number) || 0).filter((n) => Number.isFinite(n));
   const minNum = nums.length ? Math.min(...nums) : 1;
   const maxNum = nums.length ? Math.max(...nums) : 1;
-  const firstCp = Number(entries[0]?.vol?.coverPrice) || 35000;
-  const firstPp = Number(entries[0]?.vol?.paidPrice) || 0;
-  const initDisc = firstCp > 0 && firstPp <= firstCp ? Math.round(((firstCp - firstPp) / firstCp) * 100) : 15;
-  const curTotalCover = entries.reduce((a, e) => a + (Number(e.vol.coverPrice) || 0), 0);
-  const curTotalPaid = entries.reduce((a, e) => a + (Number(e.vol.paidPrice) || 0), 0);
+  const firstCp = Math.max(0, Math.round(Number(entries[0]?.vol?.coverPrice) || 35000));
+  const firstPp = Math.max(0, Math.round(Number(entries[0]?.vol?.paidPrice) || 0));
+  const initDisc = Math.min(100, Math.max(0, firstCp > 0 && firstPp <= firstCp ? Math.round(((firstCp - firstPp) / firstCp) * 100) : 15));
+  const curTotalCover = Math.max(0, Math.round(entries.reduce((a, e) => a + (Number(e.vol.coverPrice) || 0), 0)));
+  const curTotalPaid = Math.max(0, Math.round(entries.reduce((a, e) => a + (Number(e.vol.paidPrice) || 0), 0)));
 
   let scope = "all"; // "all" | "range" | "pick"
   const pickedIds = new Set(entries.map((e) => e.vol.id));
@@ -52,7 +52,7 @@ function openBatchPriceModal(seriesId, sectionId = null) {
   };
 
   const html = `
-    <form id="bpBatchForm" class="form-grid" style="gap:10px;">
+    <form id="bpBatchForm" class="form-grid" style="gap:10px;" novalidate>
       <div class="small-muted">
         Cập nhật đồng loạt <strong>Giá bìa</strong> và <strong>% Chiết khấu</strong> (hoặc tổng tiền Boxset) cho nhiều tập cùng lúc.
       </div>
@@ -69,11 +69,11 @@ function openBatchPriceModal(seriesId, sectionId = null) {
       <div id="bpRangeBox" class="form-row-2" style="display:none;">
         <div class="field">
           <label>Từ tập</label>
-          <input type="number" step="0.5" id="bpFromIn" value="${esc(minNum)}" />
+          <input type="number" step="any" id="bpFromIn" value="${esc(minNum)}" />
         </div>
         <div class="field">
           <label>Đến tập</label>
-          <input type="number" step="0.5" id="bpToIn" value="${esc(maxNum)}" />
+          <input type="number" step="any" id="bpToIn" value="${esc(maxNum)}" />
         </div>
       </div>
 
@@ -108,11 +108,11 @@ function openBatchPriceModal(seriesId, sectionId = null) {
       <div id="bpUnitWrap" class="form-row-2">
         <div class="field">
           <label>Giá bìa / tập (VNĐ)</label>
-          <input type="number" min="0" id="bpUnitCoverIn" value="${esc(firstCp)}" />
+          <input type="number" min="0" step="any" id="bpUnitCoverIn" value="${esc(firstCp)}" />
         </div>
         <div class="field">
           <label>Chiết khấu (%)</label>
-          <input type="number" min="0" max="100" step="0.5" id="bpDiscIn" value="${esc(initDisc)}" />
+          <input type="number" min="0" max="100" step="any" id="bpDiscIn" value="${esc(initDisc)}" />
         </div>
       </div>
 
@@ -387,7 +387,7 @@ function openBatchDateModal(seriesId, sectionId = null) {
       </div>
 
       <!-- TAB 1: CHỈNH CẢ LÔ -->
-      <form id="bdBatchForm" class="form-grid" style="gap:10px;">
+      <form id="bdBatchForm" class="form-grid" style="gap:10px;" novalidate>
         <div class="small-muted">
           Đặt cùng 1 ngày mua cho cả đống tập mua chung 1 đợt — tự động gom thành mốc <strong>Hành trình</strong> & đồng bộ vào <strong>Kỷ niệm</strong>.
         </div>
@@ -404,11 +404,11 @@ function openBatchDateModal(seriesId, sectionId = null) {
         <div id="bdRangeBox" class="form-row-2" style="display:none;">
           <div class="field">
             <label>Từ tập</label>
-            <input type="number" step="0.5" id="bdFromIn" value="${esc(minNum)}" />
+            <input type="number" step="any" id="bdFromIn" value="${esc(minNum)}" />
           </div>
           <div class="field">
             <label>Đến tập</label>
-            <input type="number" step="0.5" id="bdToIn" value="${esc(maxNum)}" />
+            <input type="number" step="any" id="bdToIn" value="${esc(maxNum)}" />
           </div>
         </div>
 
@@ -461,7 +461,7 @@ function openBatchDateModal(seriesId, sectionId = null) {
       </form>
 
       <!-- TAB 2: CHỈNH TỪNG QUYỂN -->
-      <form id="bdEachForm" class="form-grid" style="display:none; gap:10px;">
+      <form id="bdEachForm" class="form-grid" style="display:none; gap:10px;" novalidate>
         <div class="small-muted">
           Sửa nhanh ngày mua cho từng quyển bên dưới rồi bấm <strong>Lưu tất cả</strong> — mọi ngày đã sửa sẽ tự đồng bộ vào Kỷ niệm.
         </div>
@@ -714,13 +714,25 @@ function openBatchEditModal(seriesId, sectionId, preselectedIds = null) {
   const nums = entries.map((e) => Number(e.vol.number) || 0).filter((n) => Number.isFinite(n));
   const minNum = nums.length ? Math.min(...nums) : 1;
   const maxNum = nums.length ? Math.max(...nums) : 1;
-  const firstCp = Number(initialVols[0]?.coverPrice) || 35000;
-  const firstPp = Number(initialVols[0]?.paidPrice) || 0;
-  const initDisc = firstCp > 0 && firstPp <= firstCp
-    ? Math.round(((firstCp - firstPp) / firstCp) * 100)
-    : 15;
-  const curTotalCover = initialVols.reduce((a, v) => a + (Number(v.coverPrice) || 0), 0);
-  const curTotalPaid = initialVols.reduce((a, v) => a + (Number(v.paidPrice) || 0), 0);
+  const firstCp = Math.max(0, Math.round(Number(initialVols[0]?.coverPrice) || 35000));
+  const firstPp = Math.max(0, Math.round(Number(initialVols[0]?.paidPrice) || 0));
+  const initDisc = Math.min(
+    100,
+    Math.max(0, firstCp > 0 && firstPp <= firstCp ? Math.round(((firstCp - firstPp) / firstCp) * 100) : 15)
+  );
+  const curTotalCover = Math.max(0, Math.round(initialVols.reduce((a, v) => a + (Number(v.coverPrice) || 0), 0)));
+  const curTotalPaid = Math.max(0, Math.round(initialVols.reduce((a, v) => a + (Number(v.paidPrice) || 0), 0)));
+  const defaultBatchDate = (() => {
+    const raw = initialVols[0]?.date || "";
+    if (typeof normalizeDateISO === "function") return normalizeDateISO(raw, todayISO());
+    return /^\d{4}-\d{2}-\d{2}/.test(raw) ? raw.slice(0, 10) : todayISO();
+  })();
+  const shiftBeDateISO = (daysDelta) => {
+    const d = new Date();
+    d.setDate(d.getDate() + daysDelta);
+    const pad = (x) => String(x).padStart(2, "0");
+    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  };
 
   const beCkPresets = [0, 10, 15, 20, 25, 30];
   const titleStr = sec ? `${s.title} / ${sec.name} — Sửa cả đợt` : `${s.title} — Sửa cả đợt`;
@@ -730,7 +742,7 @@ function openBatchEditModal(seriesId, sectionId, preselectedIds = null) {
   };
 
   const html = `
-    <form id="beBatchForm" class="form-grid" style="gap:10px;">
+    <form id="beBatchForm" class="form-grid" style="gap:10px;" novalidate>
       <div class="field">
         <label>Phạm vi áp dụng</label>
         <div class="scope-switch-3" id="beScopeSeg" style="margin-bottom:0;">
@@ -743,11 +755,11 @@ function openBatchEditModal(seriesId, sectionId, preselectedIds = null) {
       <div id="beRangeBox" class="form-row-2" style="display:none;">
         <div class="field">
           <label>Từ tập</label>
-          <input type="number" step="0.5" id="beFromIn" value="${esc(minNum)}" />
+          <input type="number" step="any" id="beFromIn" value="${esc(minNum)}" />
         </div>
         <div class="field">
           <label>Đến tập</label>
-          <input type="number" step="0.5" id="beToIn" value="${esc(maxNum)}" />
+          <input type="number" step="any" id="beToIn" value="${esc(maxNum)}" />
         </div>
       </div>
 
@@ -765,7 +777,7 @@ function openBatchEditModal(seriesId, sectionId, preselectedIds = null) {
               const lbl = v.title ? v.title.slice(0, 10) : `T.${v.number}`;
               const subTitle = sec ? lbl : `${sc.name.slice(0, 8)} · ${lbl}`;
               const selCls = pickedIds.has(v.id) ? "selected" : "";
-              return `<button type="button" class="date-vol-pill ${selCls} mono" data-be-vid="${esc(v.id)}" title="${esc(subTitle)} · ${fmtMoney(v.paidPrice)}">${esc(lbl)}</button>`;
+              return `<button type="button" class="date-vol-pill ${selCls} mono" data-be-vid="${esc(v.id)}" title="${esc(subTitle)} · ${fmtMoney(v.paidPrice)} · ${esc(fmtDateVNShort(v.date))}${v.isLegacy ? " · Mua từ trước" : ""}">${esc(lbl)}</button>`;
             })
             .join("")}
         </div>
@@ -790,27 +802,27 @@ function openBatchEditModal(seriesId, sectionId, preselectedIds = null) {
       <div id="bePriceUnitWrap" class="form-row-2" style="display:none;">
         <div class="field">
           <label>Giá bìa / tập (VNĐ)</label>
-          <input type="number" min="0" id="beUnitCoverIn" value="${esc(firstCp)}" />
+          <input type="number" min="0" step="any" id="beUnitCoverIn" value="${esc(firstCp)}" />
         </div>
         <div class="field">
           <label>Thực chi / tập (VNĐ)</label>
-          <input type="number" min="0" id="beUnitPaidIn" value="${esc(firstPp)}" />
+          <input type="number" min="0" step="any" id="beUnitPaidIn" value="${esc(firstPp)}" />
         </div>
       </div>
 
       <div id="bePriceDiscWrap" class="field" style="display:none;">
         <label>% chiết khấu áp trên giá bìa hiện có</label>
-        <input type="number" min="0" max="100" step="0.5" id="beDiscIn" value="${esc(initDisc)}" />
+        <input type="number" min="0" max="100" step="any" id="beDiscIn" value="${esc(initDisc)}" />
       </div>
 
       <div id="bePriceTotalWrap" class="form-row-2" style="display:none;">
         <div class="field">
           <label>Tổng giá bìa (VNĐ)</label>
-          <input type="number" min="0" id="beTotalCoverIn" value="${esc(curTotalCover)}" />
+          <input type="number" min="0" step="any" id="beTotalCoverIn" value="${esc(curTotalCover)}" />
         </div>
         <div class="field">
           <label>Tổng thực chi (VNĐ)</label>
-          <input type="number" min="0" id="beTotalPaidIn" value="${esc(curTotalPaid)}" />
+          <input type="number" min="0" step="any" id="beTotalPaidIn" value="${esc(curTotalPaid)}" />
         </div>
       </div>
 
@@ -821,26 +833,31 @@ function openBatchEditModal(seriesId, sectionId, preselectedIds = null) {
         </div>
       </div>
 
-      <!-- B. NGÀY MUA & ĐỢT KỶ NIỆM -->
-      <div class="form-row-2">
-        <div class="field">
-          <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
-            <label style="margin:0;">Ngày mua</label>
-            <div style="display:flex; gap:4px;">
-              <button type="button" class="preset-chip" id="beDateTodayBtn" style="padding:1px 6px; font-size:10.5px;">Hôm nay</button>
-              <button type="button" class="preset-chip" id="beDateClearBtn" style="padding:1px 6px; font-size:10.5px;">Bỏ chọn</button>
-            </div>
-          </div>
-          <input type="date" id="beDateIn" value="" />
+      <!-- B. NGÀY MUA & ĐỒNG BỘ KỶ NIỆM -->
+      <div class="field">
+        <label style="margin-bottom:4px;">Ngày mua cả đợt</label>
+        <label class="check-inline" style="margin-bottom:6px; font-weight:600;">
+          <input type="checkbox" id="beChangeDateChk" />
+          <span>Áp dụng ngày mua bên dưới cho cả đợt (tự đồng bộ Kỷ niệm)</span>
+        </label>
+        <input type="date" id="beDateIn" value="${esc(defaultBatchDate)}" />
+        <div class="preset-chips" id="beDatePresets" style="margin-top:5px;">
+          <button type="button" class="preset-chip" data-bedshift="0">Hôm nay</button>
+          <button type="button" class="preset-chip" data-bedshift="-1">Hôm qua</button>
+          <button type="button" class="preset-chip" data-bedshift="-7">7 ngày trước</button>
+          <button type="button" class="preset-chip" data-bedshift="-30">1 tháng trước</button>
+          <button type="button" class="preset-chip" id="beDateClearBtn">Không đổi ngày</button>
         </div>
-        <div class="field">
-          <label>Tính vào chi tiêu / Mua từ trước</label>
-          <select id="beLegacySel">
-            <option value="keep" selected>Giữ nguyên</option>
-            <option value="false">Tính vào chi tiêu tháng (bỏ "Mua từ trước")</option>
-            <option value="true">Đánh dấu "Mua từ trước" (không cộng chi tiêu)</option>
-          </select>
-        </div>
+      </div>
+
+      <div class="field">
+        <label>Đồng bộ Kỷ niệm / Mua từ trước</label>
+        <div class="small-muted" id="beLegacyStatusHint" style="margin-bottom:4px;"></div>
+        <select id="beLegacySel">
+          <option value="keep" selected>Giữ nguyên (tự đồng bộ Kỷ niệm nếu đổi ngày / đặt tên đợt)</option>
+          <option value="false">✓ Đồng bộ vào Kỷ niệm &amp; chi tiêu tháng (bỏ "Mua từ trước")</option>
+          <option value="true">Đánh dấu "Mua từ trước" (tách khỏi Kỷ niệm &amp; hạn mức tháng)</option>
+        </select>
       </div>
 
       <div class="field">
@@ -876,7 +893,7 @@ function openBatchEditModal(seriesId, sectionId, preselectedIds = null) {
 
       <div class="modal-actions" style="justify-content:space-between; flex-wrap:wrap;">
         <button type="button" class="btn btn-sm" id="beBackBtn">Quay lại</button>
-        <button type="submit" class="btn btn-sm btn-primary">Lưu thay đổi cả đợt</button>
+        <button type="submit" class="btn btn-sm btn-primary" id="beSubmitBtn">Lưu thay đổi cả đợt</button>
       </div>
     </form>`;
 
@@ -902,8 +919,10 @@ function openBatchEditModal(seriesId, sectionId, preselectedIds = null) {
     const totalCoverIn = body.querySelector("#beTotalCoverIn");
     const totalPaidIn = body.querySelector("#beTotalPaidIn");
 
+    const changeDateChk = body.querySelector("#beChangeDateChk");
     const dateIn = body.querySelector("#beDateIn");
     const legacySel = body.querySelector("#beLegacySel");
+    const legacyStatusHint = body.querySelector("#beLegacyStatusHint");
     const memTagIn = body.querySelector("#beMemTagIn");
     const clearMemChk = body.querySelector("#beClearMemChk");
     const readSel = body.querySelector("#beReadSel");
@@ -934,7 +953,11 @@ function openBatchEditModal(seriesId, sectionId, preselectedIds = null) {
 
     const collectChanges = (tgts) => {
       const pm = priceModeSel.value;
-      const newDate = String(dateIn.value || "").trim();
+      const applyDate = Boolean(changeDateChk && changeDateChk.checked);
+      const rawDate = String(dateIn.value || "").trim();
+      const newDate = applyDate
+        ? (typeof normalizeDateISO === "function" ? normalizeDateISO(rawDate, todayISO()) : (rawDate || todayISO()))
+        : "";
       const legacyMode = legacySel.value;
       const clearMem = Boolean(clearMemChk.checked);
       const trimmedTag = clearMem ? "" : (memTagIn.value || "").trim();
@@ -960,20 +983,20 @@ function openBatchEditModal(seriesId, sectionId, preselectedIds = null) {
       if (newDate) {
         parts.push(
           legacyMode === "true"
-            ? `Ngày mua: ${fmtDateVNShort(newDate)}`
+            ? `Ngày mua: ${fmtDateVNShort(newDate)} (Mua từ trước)`
             : `Ngày mua: ${fmtDateVNShort(newDate)} (đồng bộ Kỷ niệm)`
         );
       }
-      if (legacyMode === "false") parts.push("Tính vào chi tiêu tháng");
+      if (legacyMode === "false") parts.push("Đồng bộ Kỷ niệm & chi tiêu tháng");
       else if (legacyMode === "true") parts.push('Đánh dấu "Mua từ trước"');
       if (clearMem) parts.push("Xoá nhãn kỷ niệm");
-      else if (trimmedTag) parts.push(`Đợt: "${trimmedTag}"`);
+      else if (trimmedTag) parts.push(`Đợt: "${trimmedTag}"${legacyMode !== "true" ? " (đồng bộ Kỷ niệm)" : ""}`);
       if (readMode === "read") parts.push("Đã đọc");
       else if (readMode === "unread") parts.push("Chưa đọc");
       if (clearNote) parts.push("Xoá ghi chú");
       else if (trimmedNote) parts.push("Ghi chú mới");
 
-      return { pm, newDate, legacyMode, clearMem, trimmedTag, readMode, clearNote, trimmedNote, parts };
+      return { pm, applyDate, newDate, legacyMode, clearMem, trimmedTag, readMode, clearNote, trimmedNote, parts };
     };
 
     const refreshPreview = () => {
@@ -1004,6 +1027,16 @@ function openBatchEditModal(seriesId, sectionId, preselectedIds = null) {
       });
 
       const tgts = getTargets();
+      if (legacyStatusHint) {
+        if (!tgts.length) {
+          legacyStatusHint.textContent = "";
+        } else {
+          const legCnt = tgts.filter((v) => v.isLegacy).length;
+          legacyStatusHint.textContent = legCnt > 0
+            ? `Đang có ${legCnt}/${tgts.length} tập ở mục "Mua từ trước" (chưa hiện trong Kỷ niệm).`
+            : `Cả ${tgts.length} tập đang được đồng bộ vào Kỷ niệm.`;
+        }
+      }
       if (!tgts.length) {
         summaryBox.textContent = "Chưa có tập nào khớp phạm vi đang chọn.";
         return;
@@ -1011,7 +1044,7 @@ function openBatchEditModal(seriesId, sectionId, preselectedIds = null) {
       const { parts } = collectChanges(tgts);
       summaryBox.textContent = parts.length
         ? `Áp dụng cho ${tgts.length} tập · ${parts.join(" · ")}`
-        : "Chưa chọn thay đổi nào — hãy điền ngày mua, giá, hoặc mục cần sửa ở trên.";
+        : "Chưa chọn thay đổi nào — hãy tích đổi ngày mua, chọn đồng bộ Kỷ niệm, hoặc sửa giá/ghi chú ở trên.";
     };
 
     scopeSeg.addEventListener("click", (e) => {
@@ -1072,16 +1105,28 @@ function openBatchEditModal(seriesId, sectionId, preselectedIds = null) {
       });
     });
 
-    body.querySelector("#beDateTodayBtn")?.addEventListener("click", () => {
-      dateIn.value = todayISO();
-      SFX.filter();
-      refreshPreview();
+    body.querySelectorAll("#beDatePresets [data-bedshift]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        dateIn.value = shiftBeDateISO(Number(btn.dataset.bedshift) || 0);
+        if (changeDateChk) changeDateChk.checked = true;
+        SFX.filter();
+        refreshPreview();
+      });
     });
     body.querySelector("#beDateClearBtn")?.addEventListener("click", () => {
-      dateIn.value = "";
+      if (changeDateChk) changeDateChk.checked = false;
       SFX.filter();
       refreshPreview();
     });
+    const markDateChanged = () => {
+      if (changeDateChk && String(dateIn.value || "").trim()) {
+        changeDateChk.checked = true;
+      }
+      refreshPreview();
+    };
+    dateIn.addEventListener("input", markDateChanged);
+    dateIn.addEventListener("change", markDateChanged);
+    if (changeDateChk) changeDateChk.addEventListener("change", refreshPreview);
 
     clearMemChk.addEventListener("change", () => {
       memTagIn.disabled = clearMemChk.checked;
@@ -1103,7 +1148,7 @@ function openBatchEditModal(seriesId, sectionId, preselectedIds = null) {
 
     [
       fromIn, toIn, priceModeSel, unitCoverIn, unitPaidIn, discIn,
-      totalCoverIn, totalPaidIn, dateIn, legacySel, readSel
+      totalCoverIn, totalPaidIn, legacySel, readSel
     ].forEach((el) => {
       el.addEventListener("input", refreshPreview);
       el.addEventListener("change", refreshPreview);
@@ -1150,21 +1195,47 @@ function openBatchEditModal(seriesId, sectionId, preselectedIds = null) {
       }
 
       const dNow = todayISO();
+      const fallbackDate = typeof normalizeDateISO === "function"
+        ? normalizeDateISO(s.createdAt, dNow)
+        : (s.createdAt || dNow);
+      let syncedToMem = false;
+
       targets.forEach((v) => {
         if (newDate) {
           v.date = newDate;
-          v.dateCustom = legacyMode !== "true";
-          if (legacyMode === "keep") v.isLegacy = false;
+          if (legacyMode === "true") {
+            v.isLegacy = true;
+            v.dateCustom = false;
+          } else {
+            v.isLegacy = false;
+            v.dateCustom = true;
+            syncedToMem = true;
+          }
         }
         if (legacyMode === "true") {
           v.isLegacy = true;
           v.dateCustom = false;
         } else if (legacyMode === "false") {
           v.isLegacy = false;
-          if (newDate || v.date) v.dateCustom = Boolean(newDate || v.dateCustom);
+          v.date = typeof normalizeDateISO === "function"
+            ? normalizeDateISO(newDate || v.date, fallbackDate)
+            : (newDate || v.date || fallbackDate);
+          v.dateCustom = true;
+          syncedToMem = true;
         }
-        if (clearMem) v.memoryTag = "";
-        else if (trimmedTag) v.memoryTag = trimmedTag;
+        if (clearMem) {
+          v.memoryTag = "";
+        } else if (trimmedTag) {
+          v.memoryTag = trimmedTag;
+          if (legacyMode !== "true") {
+            v.isLegacy = false;
+            v.date = typeof normalizeDateISO === "function"
+              ? normalizeDateISO(newDate || v.date, fallbackDate)
+              : (newDate || v.date || fallbackDate);
+            v.dateCustom = true;
+            syncedToMem = true;
+          }
+        }
 
         if (readMode === "read") {
           v.isRead = true;
@@ -1182,8 +1253,18 @@ function openBatchEditModal(seriesId, sectionId, preselectedIds = null) {
       refreshBooksLight(seriesId);
       if (typeof renderSpending === "function") renderSpending();
       if (typeof renderNews === "function") renderNews();
+      if (typeof updateTimelapseBtnLabel === "function") updateTimelapseBtnLabel();
       SFX.success();
-      showToast(`Đã cập nhật cả đợt ${targets.length} tập!`, { undoable: true });
+      const toastExtra = [
+        newDate ? `ngày ${fmtDateVNShort(newDate)}` : "",
+        syncedToMem ? "đã đồng bộ Kỷ niệm" : (legacyMode === "true" ? "đã đánh dấu Mua từ trước" : ""),
+      ].filter(Boolean).join(" · ");
+      showToast(
+        toastExtra
+          ? `Đã cập nhật cả đợt ${targets.length} tập (${toastExtra})!`
+          : `Đã cập nhật cả đợt ${targets.length} tập!`,
+        { undoable: true }
+      );
       goBack();
     });
 

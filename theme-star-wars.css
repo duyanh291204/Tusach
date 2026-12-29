@@ -1162,13 +1162,25 @@ html[data-surface="scifi"],
   background: var(--sf-slab);
   border-bottom: 1px solid var(--sf-border-hi);
   border-radius: 6px 6px 0 0;
+  justify-content: flex-start;
+  gap: 8px;
 }
 
 [data-surface="scifi"] .modal-title {
+  order: 1;
+  min-width: 0;
   font-family: "IBM Plex Mono", "Be Vietnam Pro", monospace;
   font-weight: 700;
   color: var(--sf-ink);
   letter-spacing: 0.05em;
+}
+
+[data-surface="scifi"] .modal-head > button:last-of-type,
+[data-surface="scifi"] .modal-head #modalCloseBtn,
+[data-surface="scifi"] .modal-head #cropCancelTopBtn {
+  order: 3;
+  margin-left: auto;
+  flex-shrink: 0;
 }
 
 [data-surface="scifi"] .toast {
@@ -1658,13 +1670,16 @@ html[data-surface="scifi"],
 }
 [data-surface="scifi"] .modal-head::after {
   content: "◈ HOLO-DECK";
+  order: 2;
   font-family: "IBM Plex Mono", monospace;
   font-size: 9px;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.1em;
   color: var(--sf-acc);
-  opacity: 0.72;
-  margin-left: auto;
-  margin-right: 8px;
+  opacity: 0.78;
+  margin-left: 0;
+  margin-right: auto;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 /* WAVE 4: Studio Âm thanh, Tiến độ đọc, Lô tập, Bảng xếp hạng, Tủ kính & Săn kèo/Chi tiêu 2.0 */
